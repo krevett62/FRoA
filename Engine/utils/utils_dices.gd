@@ -96,6 +96,26 @@ static func evaluate_expression(expression: String, maximize: bool = false, expl
 	return int(expression)
 
 
+# LE NOMBRE DE DÉS D'UNE NOTATION, sans en lancer un seul : « 4d8 » en compte 4, « 2d6+3d8 » cinq,
+# un nombre ou une notation sans dé zéro. C'est ce qui permet à une race de dire qu'elle apporte
+# « quatre niveaux de dés de vie » sans avoir à les lancer (voir FicheEntite.get_niveaux_de_race).
+#
+# ⚠️ Il lit la MÊME écriture que get_value (les termes séparés par « + » et « - », le multiplicateur
+# devant le « d », le 1 sous-entendu de « d8 ») mais ne s'occupe ni des faces, ni des bonus, ni des
+# suffixes (e, h, l) : seul le NOMBRE de dés compte ici.
+static func get_nombre_de_des(expression: String) -> int:
+	if expression == null or expression.strip_edges().is_empty():
+		return 0
+	var total := 0
+	for terme in expression.to_lower().replace(" ", "").replace("-", "+").split("+"):
+		if not "d" in terme:
+			continue
+		var avant := terme.split("d")[0]
+		# « d8 » vaut 1d8 : le 1 est sous-entendu, exactement comme à la lecture des dés.
+		total += int(avant) if avant.is_valid_int() else 1
+	return total
+
+
 # Évalue une formule complète avec additions/soustractions et modificateurs (ex: "4d6eh3 + 1d8 - 2")
 static func get_value(text: String, maximize: bool = false) -> int:
 	# ⭐⭐⭐ LES OPÉRATEURS : parenthèses, multiplication et division (ajout du 8 déc. 2026, à la demande

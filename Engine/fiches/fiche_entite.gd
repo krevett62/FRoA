@@ -1839,12 +1839,28 @@ func _valeur_de_don(eff: EffetCapacite, cap: FicheCapacite) -> int:
 		_lecture_d_une_source_en_cours = false
 		return modificateur
 	var texte := eff.formule.strip_edges()
-	if not texte.is_valid_int():
+	# ⭐⭐ UNE FORMULE DE NIVEAU PASSE PAR `Formules`, LE POINT UNIQUE DU JEU (demande de l'auteur,
+	# 9 déc. 2026 : « vérifie qu'un effet puisse le faire également ») : un don — et donc un trait racial —
+	# peut écrire « niveau » ou « 2*niveau » et donner ce qu'il annonce à chaque niveau.
+	# ⚠️⚠️ LES DÉS RESTENT REFUSÉS, et le contrôle se fait APRÈS le remplacement des mots : la valeur se
+	# relit à chaque total, un tirage y donnerait un nombre différent d'un affichage à l'autre. C'est
+	# aussi pourquoi « demi_niveau » ne doit pas passer pour un dé.
+	var texte_du_niveau := Formules.avec_niveau(texte, level)
+	# ⚠️ LE CONTRÔLE DES DÉS PASSE EN PREMIER : « 1d6 » se fait refuser comme un dé, et non comme une
+	# formule incomprise — et c'est bien APRÈS le remplacement, sinon « demi_niveau » passerait pour un dé.
+	if "d" in texte_du_niveau:
 		push_warning(
-			"Capacité passive « %s » : « %s » n'est pas un entier fixe. Écrire par exemple « -2 »." % [cap.nom, eff.formule]
+			"Capacité passive « %s » : « %s » se relit à chaque total, donc jamais avec des dés. " % [cap.nom, eff.formule]
+			+ "Écrire un entier (« -2 ») ou une formule de niveau (« niveau », « 2*niveau »)."
 		)
 		return 0
-	var valeur := texte.to_int()
+	if not texte_du_niveau.is_valid_int() and not ("niveau" in texte.to_lower()):
+		push_warning(
+			"Capacité passive « %s » : « %s » n'est ni un entier fixe ni une formule de niveau. " % [cap.nom, eff.formule]
+			+ "Écrire par exemple « -2 », « niveau » ou « 2*niveau »."
+		)
+		return 0
+	var valeur := DiceUtils.get_value(texte_du_niveau)
 	return valeur if eff.type == GameConstants.Effect.BOOST else -valeur
 
 
@@ -2143,10 +2159,11 @@ func get_stat_totale(nom_stat: String) -> int:
 		"initiative": total = initiative
 		"nb_attaques": total = nb_attaques
 		"attaques_main_secondaire": total = attaques_main_secondaire
-		# ⭐⭐⭐ LES PV : le champ est la BASE (la somme des dés de vie), et la Constitution s'y ajoute À LA
-		# LECTURE — « niveau × modificateur » (voir get_pv_de_constitution). C'est ce qui rend un changement
-		# de Constitution vivant à n'importe quel niveau, au lieu d'être figé à la création.
-		"pv_max": total = pv_max + get_pv_de_constitution()
+		# ⭐⭐⭐ LES PV : le champ est la BASE (la somme de TOUS les dés de vie), et le reste s'y ajoute À LA
+		# LECTURE — « niveau × modificateur » de Constitution (voir get_pv_de_constitution) et le bonus de
+		# PV par niveau de la race (voir get_pv_bonus_de_race). C'est ce qui rend un changement de
+		# Constitution, ou un niveau gagné, vivant à n'importe quel niveau au lieu d'être figé à la création.
+		"pv_max": total = pv_max + get_pv_de_constitution() + get_pv_bonus_de_race()
 		"mp_max": total = mp_max
 		"sp_max": total = sp_max
 		
@@ -2273,8 +2290,13 @@ func get_pv_max_totale() -> int:
 ##
 ## ⚠️⚠️ UN MONSTRE EST HORS JEU, comme pour la CA : sa fiche porte ses PV FINAUX, venus du catalogue —
 ## y ajouter la Constitution d'un « monstre » qui n'en a pas les gonflerait.
+##
+## ⭐⭐⭐ ET LES DÉS DE VIE DE LA RACE COMPTENT COMME DES NIVEAUX (demande de l'auteur, 9 déc. 2026 :
+## « cette race en guerrier niveau 1 aurait 4d8 (race) + 1d10 pvmax de base + 5x modificateur de
+## constitution, comme si elle était niveau 5 ») : le multiplicateur est donc « le niveau DU
+## PERSONNAGE + les dés de vie de sa race » — voir get_niveaux_de_race.
 func get_pv_de_constitution() -> int:
-	return level * get_pv_de_constitution_par_niveau()
+	return (level + get_niveaux_de_race()) * get_pv_de_constitution_par_niveau()
 
 
 ## Le même apport, POUR UN SEUL NIVEAU : c'est ce que la Constitution donne aux PV en montant d'un cran.
@@ -2287,6 +2309,47 @@ func get_pv_de_constitution_par_niveau() -> int:
 	if classe == GameConstants.Classes.MONSTRE:
 		return 0
 	return get_modificateur("constitution")
+
+
+## ⭐⭐⭐ LES NIVEAUX QUE LA RACE AJOUTE (DefinitionRace.dv_race) : ses dés de vie comptent COMME des
+## niveaux là où la Constitution se multiplie — « une race à 4d8 est niveau 5 dès le niveau 1 ». Le
+## NOMBRE de dés suffit : leurs faces et leur somme sont affaire de PV, pas de niveau.
+##
+## ⚠️ Lue EN DIRECT sur la définition de la race, comme ses immunités : une race retouchée profite donc
+## aussi aux personnages déjà créés. ⚠️ Ce n'est PAS le niveau du personnage : rien d'autre ne bouge —
+## ni ses tables de classe, ni ses capacités, ni le prix de sa montée.
+func get_niveaux_de_race() -> int:
+	var def_race := get_definition_race()
+	if def_race == null:
+		return 0
+	return DiceUtils.get_nombre_de_des(def_race.dv_race)
+
+
+## ⭐ LES DÉS DE VIE DE LA RACE, LANCÉS : leur somme entre dans la BASE des PV, avec celle du dé de vie
+## de la classe (voir appliquer_definition_classe). L'écriture est celle du moteur (« 4d8 »,
+## « 2d6+1d8 »), mais ils ne sont PAS maximisés : l'auteur écrit le maximum pour la CLASSE (« 1d10
+## pvmax ») et donne « 4d8 » à la race — c'est donc un tirage.
+func lancer_les_des_de_vie_de_race() -> int:
+	var def_race := get_definition_race()
+	if def_race == null:
+		return 0
+	return maxi(0, DiceUtils.get_value(def_race.dv_race))
+
+
+## ⭐⭐⭐ LE BONUS DE PV PAR NIVEAU DE LA RACE (DefinitionRace.pv_bonus), relu À CHAQUE FOIS comme la part
+## de Constitution : c'est ce qui fait qu'un niveau gagné, ou une formule retouchée dans le fichier de
+## la race, se voit aussitôt sur le maximum — même sur un personnage déjà créé.
+##
+## ⚠️ Il passe par `Formules`, le point unique des formules du jeu : la formule connaît donc `niveau` et
+## `demi_niveau` (« niveau » vaut +1 par niveau, « 2*niveau » en vaut deux).
+## ⚠️ `niveau_demande` sert à la MONTÉE de niveau, qui a besoin de la valeur du niveau d'ARRIVÉE avant
+## que le niveau ne soit écrit (voir augmenter_niveau) ; -1 lit celui de la fiche.
+func get_pv_bonus_de_race(niveau_demande: int = -1) -> int:
+	var def_race := get_definition_race()
+	if def_race == null:
+		return 0
+	var pour_niveau := niveau_demande if niveau_demande >= 0 else level
+	return Formules.valeur(def_race.pv_bonus, pour_niveau)
 
 
 ## Réserve de MAGIE maximum. Le classeur du d100 l'appelle TP, le d20 MP : c'est le même
@@ -5072,6 +5135,13 @@ func appliquer_definition_classe() -> Array[String]:
 	if def_classe.pv_depart > 0:
 		pv_depart = def_classe.pv_depart
 	pv_max = pv_depart
+	# ⭐⭐⭐ ET LES DÉS DE VIE DE LA RACE S'AJOUTENT AUX SIENS (demande de l'auteur, 9 déc. 2026) : une race
+	# « puissante » commence avec ses propres dés de vie, lancés une fois comme celui de la classe. Le
+	# champ reste ce qu'il est — la SOMME des dés de vie — et c'est la part de Constitution qui les compte
+	# comme des niveaux (voir get_pv_de_constitution, qui ajoute get_niveaux_de_race).
+	# ⚠️ C'EST ICI, ET NULLE PART AILLEURS : appliquer_race() pose les caractéristiques, mais c'est cette
+	# fonction qui ÉCRIT les PV — elle les écrase, donc une somme posée avant elle serait perdue.
+	pv_max += lancer_les_des_de_vie_de_race()
 	# Les maxima MODIFIÉS : un don de race « +10 PV » compte dès la création, et le personnage
 	# commence alors avec la place ET les PV (voir get_pv_max_totale).
 	pv_actuels = get_pv_max_totale()
@@ -5409,10 +5479,14 @@ func augmenter_niveau() -> Array[String]:
 	pv_max += pv_gagnes
 	# ⭐ ET LE HÉROS GAGNE AUSSI LA PART DE CONSTITUTION DU NIVEAU : le maximum monte de « dé + mod », et les
 	# PV actuels suivent le même montant — sinon la place gagnée ne se remplirait qu'au prochain repos.
+	# ⭐⭐ ET LE BONUS DE PV DE LA RACE SUIT LA MÊME RÈGLE (DefinitionRace.pv_bonus) : il se lit pour le niveau
+	# d'ARRIVÉE, puisque le niveau n'est pas encore écrit ici — c'est donc l'ÉCART entre les deux niveaux
+	# qui rejoint les PV actuels, exactement comme la part de Constitution.
 	# ⭐ La montée de niveau fait remonter des PV : si le héros était à terre, il se relève de fait —
 	# et l'état « Mort » doit suivre ses PV (voir revenir_si_releve). PV > 0 ⇒ pas d'état « Mort ».
 	var avant_montee := pv_actuels
-	pv_actuels += pv_gagnes + get_pv_de_constitution_par_niveau()
+	var bonus_de_race_du_niveau := get_pv_bonus_de_race(level + 1) - get_pv_bonus_de_race()
+	pv_actuels += pv_gagnes + get_pv_de_constitution_par_niveau() + bonus_de_race_du_niveau
 	revenir_si_releve(avant_montee)
 
 	level += 1

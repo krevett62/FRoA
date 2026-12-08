@@ -80,6 +80,32 @@ extends Resource
 ## ⚠️ C'est une règle de la RACE, lue en direct par la création (CreationPersonnage.get_stats_finales)
 ## ET à l'application (FicheEntite.appliquer_race) : rien à écrire dans une classe ni dans une partie.
 @export var sans_caracteristiques: Array[String] = []
+## ⭐⭐⭐ LES DÉS DE VIE QUE LA RACE APPORTE (demande de l'auteur, 9 déc. 2026) : une race
+## « puissante » commence avec des dés de vie EN PLUS de ceux de sa classe.
+##
+## ⭐ FORME : la notation des dés du moteur (« 4d8 », « 2d6+1d8 » — les mêmes écritures que
+## `DefinitionClasse.de_vie`). Vide = aucune, et c'est le cas de toutes les races d'aujourd'hui.
+##
+## ⚠️⚠️ CES DÉS SONT DES NIVEAUX, ET LA CONSTITUTION LES COMPTE COMME TELS : un guerrier de niveau 1
+## d'une race à « 4d8 » reçoit 4d8 (la race) + 1d10 (sa classe) + 5 × son modificateur de
+## Constitution — « comme s'il était niveau 5 » (voir FicheEntite.get_niveaux_de_race).
+## ⚠️ Ils sont LANCÉS une fois, à la création, et leur somme entre dans la BASE des PV : le champ
+## `pv_max` porte donc la somme de TOUS les dés de vie, ceux de la classe comme ceux de la race.
+## ⚠️ Ils ne changent PAS le niveau du personnage : ni ses tables de classe, ni ses capacités, ni ce
+## qu'il coûte à monter. Ils ne comptent que là où la Constitution se multiplie par le niveau.
+@export var dv_race: String = ""
+## ⭐⭐⭐ LE BONUS DE PV PAR NIVEAU DE LA RACE (demande de l'auteur, 9 déc. 2026) : les variantes de
+## nains qui reçoivent « +1 PV par niveau ».
+##
+## ⭐ FORME : une FORMULE évaluée À LA LECTURE, qui connaît `niveau` et `demi_niveau` (voir Formules,
+## le point unique des formules du jeu). « niveau » vaut donc +1 par niveau, « 2*niveau » en vaut
+## deux, et « min(3, niveau) » s'arrête à trois.
+##
+## ⚠️ ELLE EST RELUE À CHAQUE FOIS, comme la part de Constitution : un niveau gagné, ou une formule
+## retouchée dans ce fichier, et le maximum suit — même sur un personnage déjà créé.
+## ⚠️ ELLE DONNE DE LA PLACE, PAS DES SOINS : le maximum monte, et les PV actuels ne suivent qu'à la
+## montée de niveau (voir FicheEntite.augmenter_niveau).
+@export var pv_bonus: String = ""
 ## Les classes que CETTE race accepte d'embrasser. Vide = toutes. ⚠️ C'est SA règle, écrite ici et
 ## nulle part ailleurs : aucune configuration de partie ne restreint ni ne libère une race.
 @export var classes_autorisees: Array[GameConstants.Classes] = []
@@ -140,6 +166,12 @@ func get_resume() -> String:
 	# quoi sa fiche afficherait un 0 sans que rien n'explique d'où il vient.
 	if not sans_caracteristiques.is_empty():
 		morceaux.append("sans " + ", ".join(sans_caracteristiques))
+	# Les dés de vie que la race apporte, et ses PV par niveau (voir les deux champs plus haut) : ce
+	# sont eux qui expliquent des PV qu'aucune classe ne donne.
+	if not dv_race.strip_edges().is_empty():
+		morceaux.append("dés de vie " + dv_race.strip_edges())
+	if not pv_bonus.strip_edges().is_empty():
+		morceaux.append("PV bonus " + pv_bonus.strip_edges())
 	if not competences.is_empty():
 		var comps := PackedStringArray()
 		for nom_competence in competences:
