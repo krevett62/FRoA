@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pbf2h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qvljf"]
+
+[resource]
+script = ExtResource("2_qvljf")
+id = "7500_gp_bejeweled_ivory_drinking_horn_with_gold_filigree"
+nom = "7500 GP - Bejeweled ivory drinking horn with gold filigree"
+description = "This art object is worth 7500 gp."
+type = 7
+valeur_or = 7500
+poids = 0.0
+effet_value = "0"

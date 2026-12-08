@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://dqp4cheyf3gl6"]
+
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_7ql1x"]
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_tcjmf"]
+
+[sub_resource type="Resource" id="Resource_tcjmf"]
+script = ExtResource("1_tcjmf")
+stats = {
+"agilite": Array[int]([90, 10]),
+"constitution": Array[int]([75, 5]),
+"dexterite": Array[int]([90, 10]),
+"force": Array[int]([85, 5]),
+"intelligence": Array[int]([70, 0]),
+"mental": Array[int]([70, 0])
+}
+
+[resource]
+script = ExtResource("1_7ql1x")
+id = 17
+nom = "Alys (chasseur agilité)"
+de_vie = "1d8+2"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 1, 2, 2, 2, 2, 2])
+sauvegardes = {
+"reflexe": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+"vigueur": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"volonte": Array[int]([1, 1, 1, 2, 2, 2, 3, 3, 3, 4])
+}
+competences = {
+"crochetage": 3,
+"desamorcage": 3,
+"perception": 2
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": 1,
+"constitution": -1,
+"dexterite": 2,
+"force": 1,
+"intelligence": -2,
+"mental": -1
+}
+capacites = {
+1: ["foi", "vortex"],
+7: ["shift"],
+8: ["zan"],
+9: ["saner", "moonshad"],
+13: ["deathslash"],
+15: ["gifoi"],
+18: ["gizan"],
+26: ["nafoi"],
+29: ["nazan"]
+}
+usages_depart = {
+"vortex": 2
+}
+croissance_usages = {
+"deathslash": 50,
+"moonshad": 60,
+"vortex": 70
+}
+pv_depart = 24
+tp_depart = 16
+de_mp = "1d6+1"
+croissance = SubResource("Resource_tcjmf")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 27
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])
+metadata/_custom_type_script = "uid://7gvmj4cl6wsq"

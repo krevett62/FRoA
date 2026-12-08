@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_efthv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8un8x"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_j06ta"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_00pj4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_p8kux"]
+
+[sub_resource type="Resource" id="Resource_bouw3"]
+script = ExtResource("2_8un8x")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8rgbu"]
+script = ExtResource("1_efthv")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8un8x")]([SubResource("Resource_bouw3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_omw0p"]
+script = ExtResource("2_8un8x")
+type_degats = 2
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_245t6"]
+script = ExtResource("1_efthv")
+nom = "Sling"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 4 (1d4+2) bludgeoning damage.
+(bonus d'attaque +4, 1d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8un8x")]([SubResource("Resource_omw0p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vdq38"]
+script = ExtResource("1_efthv")
+nom = "Low Cunning"
+description = "The xvart can take the Disengage action as a bonus action on each of its turns.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pwevq"]
+script = ExtResource("1_efthv")
+nom = "Overbearing Pack"
+description = "The xvart has advantage on Strength (Athletics) checks to shove a creature if at least one of the xvart's allies is within 5 feet of the target and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bv066"]
+script = ExtResource("1_efthv")
+nom = "Raxivort's Tongue"
+description = "The xvart can communicate with ordinary bats and rats, as well as giant bats and giant rats.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_p8kux")
+nom = "Xvart"
+icon = ExtResource("3_j06ta")
+sprite = ExtResource("3_j06ta")
+gabarit = 1
+alignement = 3
+force = 8
+dexterite = 14
+intelligence = 8
+sagesse = 7
+chance = 7
+classe_armure = 13
+reflexe = 2
+volonte = -2
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 3
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_efthv")]([SubResource("Resource_8rgbu"), SubResource("Resource_245t6"), SubResource("Resource_vdq38"), SubResource("Resource_pwevq"), SubResource("Resource_bv066")])
+goldvalue = "0"

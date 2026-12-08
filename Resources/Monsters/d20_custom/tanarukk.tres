@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rliic"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_5i4yp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ys3ve"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vhaxv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_66b1a"]
+
+[sub_resource type="Resource" id="Resource_slgds"]
+script = ExtResource("2_5i4yp")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gabp4"]
+script = ExtResource("1_rliic")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 8 (1d8+4) piercing damage.
+(bonus d'attaque +7, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5i4yp")]([SubResource("Resource_slgds")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uoto2"]
+script = ExtResource("2_5i4yp")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_arja4"]
+script = ExtResource("1_rliic")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6+4) slashing damage.
+(bonus d'attaque +7, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5i4yp")]([SubResource("Resource_uoto2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_a0y58"]
+script = ExtResource("1_rliic")
+nom = "Aggressive"
+description = "As a bonus action, the tanarukk can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4uff5"]
+script = ExtResource("1_rliic")
+nom = "Magic Resistance"
+description = "The tanarukk has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2wxhy"]
+script = ExtResource("1_rliic")
+nom = "Unbridled Fury"
+description = "In response to being hit by a melee attack, the tanarukk can make one melee weapon attack with advantage against the attacker.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kg1h4"]
+script = ExtResource("1_rliic")
+nom = "Multiattack"
+description = "The tanarukk makes two attacks: one with its bite and one with its greatsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_66b1a")
+nom = "Tanarukk"
+icon = ExtResource("3_ys3ve")
+sprite = ExtResource("3_ys3ve")
+alignement = 3
+force = 18
+dexterite = 13
+constitution = 20
+intelligence = 9
+sagesse = 9
+chance = 9
+classe_armure = 14
+vigueur = 5
+reflexe = 1
+volonte = -1
+resistances = {
+3: 50,
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "10d8+50"
+pv_actuels = 95
+pv_max = 95
+nb_attaques = 2
+degats = "1d8+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_rliic")]([SubResource("Resource_gabp4"), SubResource("Resource_arja4"), SubResource("Resource_a0y58"), SubResource("Resource_4uff5"), SubResource("Resource_2wxhy"), SubResource("Resource_kg1h4")])
+goldvalue = "0"
+xp_donnee = 1800

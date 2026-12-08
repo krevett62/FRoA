@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rjyqy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jfebt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="3_ywwqg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="4_2ly2i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="5_usc13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heat_metal.tres" id="6_vv22t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="7_cto3l"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_kwf01"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_pr4lq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_gjege"]
+
+[sub_resource type="Resource" id="Resource_qufbj"]
+script = ExtResource("2_jfebt")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_doe8v"]
+script = ExtResource("1_rjyqy")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft, one target. Hit: 8 (1d8+4) slashing damage.
+(bonus d'attaque +6, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jfebt")]([SubResource("Resource_qufbj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8u441"]
+script = ExtResource("2_jfebt")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6dfic"]
+script = ExtResource("1_rjyqy")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 it, one target. Hit: 7 (1d6+4) piercing damage, or 8 (1d8+4) piercing damage when used with two hands to make a melee attack.
+(bonus d'attaque +6, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jfebt")]([SubResource("Resource_8u441")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_feu4q"]
+script = ExtResource("2_jfebt")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ym7gg"]
+script = ExtResource("1_rjyqy")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 it, one target. Hit: 7 (1d6+4) piercing damage, or 8 (1d8+4) piercing damage when used with two hands to make a melee attack.
+(bonus d'attaque +6, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jfebt")]([SubResource("Resource_feu4q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bni0b"]
+script = ExtResource("1_rjyqy")
+nom = "Innate Spellcasting"
+description = "The babau's innate spellcasting ability is Wisdom (spell save DC 11). The babau can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d0olb"]
+script = ExtResource("1_rjyqy")
+nom = "Multiattack"
+description = "The babau makes two melee attacks. It can also use Weakening Gaze before or after making these attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0r141"]
+script = ExtResource("1_rjyqy")
+nom = "Weakening Gaze"
+description = "The babau targets one creature that it can see within 20 feet of it. The target must make a DC 13 Constitution saving throw. On a failed save, the target deals only half damage with weapon attacks that use Strength for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_21cna"]
+script = ExtResource("1_rjyqy")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("10_gjege")
+nom = "Babau"
+icon = ExtResource("8_kwf01")
+sprite = ExtResource("8_kwf01")
+alignement = 3
+force = 19
+dexterite = 16
+constitution = 16
+intelligence = 11
+sagesse = 12
+chance = 13
+classe_armure = 16
+vigueur = 4
+reflexe = 3
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "11d8+33"
+pv_actuels = 82
+pv_max = 82
+nb_attaques = 2
+degats = "1d8+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_rjyqy")]([SubResource("Resource_doe8v"), SubResource("Resource_6dfic"), SubResource("Resource_ym7gg"), ExtResource("3_ywwqg"), ExtResource("4_2ly2i"), ExtResource("5_usc13"), ExtResource("6_vv22t"), ExtResource("7_cto3l"), SubResource("Resource_bni0b"), SubResource("Resource_d0olb"), SubResource("Resource_0r141"), SubResource("Resource_21cna")])
+cout_capacites = {
+"darkness": 4,
+"dispel_magic": 4,
+"fear": 4,
+"heat_metal": 4,
+"levitate": 4
+}
+goldvalue = "0"
+xp_donnee = 1100

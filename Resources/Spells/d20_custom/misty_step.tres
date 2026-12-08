@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_smc60"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_jn2rr"]
+
+[resource]
+script = ExtResource("2_jn2rr")
+id = "misty_step"
+nom = "Misty Step"
+description = "École : Conjuration   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Instantaneous   —   Composantes : V
+
+Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space that you can see."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

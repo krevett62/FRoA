@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8lob1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_15nrd"]
+
+[resource]
+script = ExtResource("2_15nrd")
+id = "bucket"
+nom = "Bucket"
+description = "A bucket holds 3 gallons of liquid or 1/2 cubic foot of solids."
+type = 6
+valeur_or = 1
+poids = 0.91
+effet_value = "0"

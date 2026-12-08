@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_j732e"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_fgnmr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ppbxb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3qk28"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ku8wm"]
+
+[sub_resource type="Resource" id="Resource_eaaco"]
+script = ExtResource("2_fgnmr")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rhajr"]
+script = ExtResource("1_j732e")
+nom = "Dagger"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d4 + 3) piercing damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fgnmr")]([SubResource("Resource_eaaco")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_de1lq"]
+script = ExtResource("2_fgnmr")
+type_degats = 2
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lmrg3"]
+script = ExtResource("1_j732e")
+nom = "Dropped Rock"
+description = "Ranged Weapon Attack: +5 to hit, one target directly below the kobold. Hit: 6 (1d6 + 3) bludgeoning damage.
+(bonus d'attaque +5, 1d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fgnmr")]([SubResource("Resource_de1lq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6lh3w"]
+script = ExtResource("1_j732e")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the kobold has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1a20w"]
+script = ExtResource("1_j732e")
+nom = "Pack Tactics"
+description = "The kobold has advantage on an attack roll against a creature if at least one of the kobold's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ku8wm")
+nom = "Winged Kobold"
+icon = ExtResource("3_ppbxb")
+sprite = ExtResource("3_ppbxb")
+gabarit = 1
+alignement = 3
+force = 7
+dexterite = 16
+constitution = 9
+intelligence = 8
+sagesse = 7
+chance = 8
+classe_armure = 13
+vigueur = -1
+reflexe = 3
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "3d6-3"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 5
+degats = "1d4+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_j732e")]([SubResource("Resource_rhajr"), SubResource("Resource_lmrg3"), SubResource("Resource_6lh3w"), SubResource("Resource_1a20w")])
+goldvalue = "0"
+xp_donnee = 50

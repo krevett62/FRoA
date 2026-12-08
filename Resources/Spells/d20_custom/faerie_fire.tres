@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_g61x3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_j1dtp"]
+
+[resource]
+script = ExtResource("2_j1dtp")
+id = "faerie_fire"
+nom = "Faerie Fire"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+Each object in a 20-foot cube within range is outlined in blue, green, or violet light (your choice). Any creature in the area when the spell is cast is also outlined in light if it fails a Dexterity saving throw. For the duration, objects and affected creatures shed dim light in a 10-foot radius.
+
+Any attack roll against an affected creature or object has advantage if the attacker can see it, and the affected creature or object can't benefit from being invisible."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vrnfk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tl7cn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="3_iyvdk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust.tres" id="4_l3bjy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="5_bokyj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="6_rhdey"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="7_7k1yu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="8_ybffw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="9_rk7py"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/jump.tres" id="10_0jbq1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="11_802ip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="12_15irk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/haste.tres" id="13_xhpm5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="14_gm04p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="15_c7xma"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="16_f8wx3"]
+
+[sub_resource type="Resource" id="Resource_kxrf2"]
+script = ExtResource("2_tl7cn")
+type_degats = 0
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_x7jqv"]
+script = ExtResource("1_vrnfk")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage.
+(bonus d'attaque +5, 2d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tl7cn")]([SubResource("Resource_kxrf2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kg78u"]
+script = ExtResource("2_tl7cn")
+type_degats = 1
+formule = "1d12+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mnr2a"]
+script = ExtResource("1_vrnfk")
+nom = "Lance"
+description = "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 9 (1d12 + 3) piercing damage.
+(bonus d'attaque +5, 1d12+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tl7cn")]([SubResource("Resource_kg78u")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7v2jy"]
+script = ExtResource("1_vrnfk")
+nom = "Spellcasting"
+description = "Thurl is a 5th-level spellcaster. His spellcasting ability is Charisma (spell save DC 12, +4 to hit with spell attacks). Thurl knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0so6k"]
+script = ExtResource("1_vrnfk")
+nom = "Parry"
+description = "Thurl adds 2 to his AC against one melee attack that would hit him. To do so, Thurl must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_544ip"]
+script = ExtResource("1_vrnfk")
+nom = "Multiattack"
+description = "Thurl makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_f8wx3")
+nom = "Thurl Merosska"
+icon = ExtResource("14_gm04p")
+sprite = ExtResource("14_gm04p")
+alignement = 3
+force = 16
+dexterite = 14
+constitution = 14
+intelligence = 11
+chance = 15
+classe_armure = 16
+vigueur = 3
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "11d8+21"
+pv_actuels = 71
+pv_max = 71
+nb_attaques = 2
+degats = "2d6+3"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_vrnfk")]([SubResource("Resource_x7jqv"), SubResource("Resource_mnr2a"), ExtResource("3_iyvdk"), ExtResource("4_l3bjy"), ExtResource("5_bokyj"), ExtResource("6_rhdey"), ExtResource("7_7k1yu"), ExtResource("8_ybffw"), ExtResource("9_rk7py"), ExtResource("10_0jbq1"), ExtResource("11_802ip"), ExtResource("12_15irk"), ExtResource("13_xhpm5"), SubResource("Resource_7v2jy"), SubResource("Resource_0so6k"), SubResource("Resource_544ip")])
+goldvalue = "0"
+xp_donnee = 700

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8all4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ibvcd"]
+
+[resource]
+script = ExtResource("2_ibvcd")
+id = "purple_worm_poison_injury"
+nom = "Purple Worm Poison (Injury)"
+description = "This poison must be harvested from a dead or incapacitated purple worm. A creature subjected to this poison must make a DC 19 Constitution saving throw, taking 42 (12d6) poison damage on a failed save, or half as much damage on a successful one."
+type = 6
+valeur_or = 2000
+poids = 0.0
+effet_value = "12d6"

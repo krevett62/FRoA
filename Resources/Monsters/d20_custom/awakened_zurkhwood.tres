@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oi3lt"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k0n86"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_clqtj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_e0mwk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r0qiu"]
+
+[sub_resource type="Resource" id="Resource_x4ryd"]
+script = ExtResource("2_k0n86")
+type_degats = 2
+formule = "3d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_eeuig"]
+script = ExtResource("1_oi3lt")
+nom = "Slam"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 14 (3d6 + 4) bludgeoning damage.
+(bonus d'attaque +6, 3d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k0n86")]([SubResource("Resource_x4ryd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nl14r"]
+script = ExtResource("1_oi3lt")
+nom = "False Appearance"
+description = "While the tree remains motionless, it is indistinguishable from a normal zurkhwood mushroom.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c6vi6"]
+script = ExtResource("1_oi3lt")
+nom = "Mute"
+description = "If the awakened zurkhwood was created by a myconid sovereign, it can't speak.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_r0qiu")
+nom = "Awakened Zurkhwood"
+icon = ExtResource("3_clqtj")
+sprite = ExtResource("3_clqtj")
+gabarit = 4
+alignement = 0
+force = 19
+dexterite = 6
+constitution = 15
+chance = 7
+classe_armure = 13
+vigueur = 4
+resistances = {
+1: 50,
+2: 50,
+3: -25
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d12+14"
+pv_actuels = 59
+pv_max = 59
+degats = "3d6+4"
+"capacites_innées" = Array[ExtResource("1_oi3lt")]([SubResource("Resource_eeuig"), SubResource("Resource_nl14r"), SubResource("Resource_c6vi6")])
+goldvalue = "0"
+xp_donnee = 450

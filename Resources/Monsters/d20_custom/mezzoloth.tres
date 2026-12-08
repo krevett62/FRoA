@@ -1,0 +1,184 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_e80nw"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ycoxy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="3_2ujjk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="4_vyrxj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="5_5kxan"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_xmkns"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_g8cov"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_v0ohp"]
+
+[sub_resource type="Resource" id="Resource_v5yrc"]
+script = ExtResource("2_ycoxy")
+type_degats = 0
+formule = "2d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_owi4v"]
+script = ExtResource("1_e80nw")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 9 (2d4 + 4) slashing damage.
+(bonus d'attaque +7, 2d4+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ycoxy")]([SubResource("Resource_v5yrc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hw00a"]
+script = ExtResource("2_ycoxy")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fns88"]
+script = ExtResource("1_e80nw")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 7 (1d6 + 4) piercing damage, or 8 (1d8 + 4) piercing damage when held with two claws and used to make a melee attack.
+(bonus d'attaque +7, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ycoxy")]([SubResource("Resource_hw00a")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jgdtk"]
+script = ExtResource("2_ycoxy")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cb0ju"]
+script = ExtResource("1_e80nw")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 7 (1d6 + 4) piercing damage, or 8 (1d8 + 4) piercing damage when held with two claws and used to make a melee attack.
+(bonus d'attaque +7, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ycoxy")]([SubResource("Resource_jgdtk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_w752w"]
+script = ExtResource("1_e80nw")
+nom = "Innate Spellcasting"
+description = "The mezzoloth's innate spellcasting ability is Charisma (spell save DC 11). The mezzoloth can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1krrl"]
+script = ExtResource("1_e80nw")
+nom = "Magic Resistance"
+description = "The mezzoloth has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6dkpn"]
+script = ExtResource("1_e80nw")
+nom = "Magic Weapons"
+description = "The mezzoloth's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_unb46"]
+script = ExtResource("1_e80nw")
+nom = "Multiattack"
+description = "The mezzoloth makes two attacks: one with its claws and one with its trident.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jmj5a"]
+script = ExtResource("1_e80nw")
+nom = "Teleport"
+description = "The mezzoloth magically teleports, along with any equipment it is wearing or carrying, up to 60 feet to an unoccupied space it can see.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qripa"]
+script = ExtResource("1_e80nw")
+nom = "Variant: Summon Yugoloth (1/Day)"
+description = "The yugoloth attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2uibd"]
+script = ExtResource("1_e80nw")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("8_v0ohp")
+nom = "Mezzoloth"
+icon = ExtResource("6_xmkns")
+sprite = ExtResource("6_xmkns")
+alignement = 3
+force = 18
+dexterite = 11
+constitution = 16
+intelligence = 7
+chance = 11
+classe_armure = 18
+vigueur = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 100,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "10d8+30"
+pv_actuels = 75
+pv_max = 75
+nb_attaques = 2
+degats = "2d4+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_e80nw")]([SubResource("Resource_owi4v"), SubResource("Resource_fns88"), SubResource("Resource_cb0ju"), ExtResource("3_2ujjk"), ExtResource("4_vyrxj"), ExtResource("5_5kxan"), SubResource("Resource_w752w"), SubResource("Resource_1krrl"), SubResource("Resource_6dkpn"), SubResource("Resource_unb46"), SubResource("Resource_jmj5a"), SubResource("Resource_qripa"), SubResource("Resource_2uibd")])
+usages_max_capacites = {
+"cloudkill": 1,
+"darkness": 2,
+"dispel_magic": 2
+}
+cout_capacites = {
+"cloudkill": 6,
+"darkness": 6,
+"dispel_magic": 6
+}
+goldvalue = "0"
+xp_donnee = 1800

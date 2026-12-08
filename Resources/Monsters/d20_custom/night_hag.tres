@@ -1,0 +1,196 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_85h8i"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_o5lhg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_rl6vj"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="4_tp654"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="5_uhmv4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_enfeeblement.tres" id="6_c8m31"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="7_msyr7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/identify.tres" id="8_7c600"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="9_ylq5t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="10_eh20i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/locate_object.tres" id="11_vv6df"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="12_sfohh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="13_ic5xs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="14_csyg3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_killer.tres" id="15_i0j7b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/polymorph.tres" id="16_fja4y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/contact_other_plane.tres" id="17_so7ol"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="18_h62i3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eyebite.tres" id="19_qjix1"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="20_rmbhd"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="21_ibo3b"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="22_t8eve"]
+
+[sub_resource type="Resource" id="Resource_43ing"]
+script = ExtResource("2_o5lhg")
+type_degats = 0
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5uivr"]
+script = ExtResource("1_85h8i")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage.
+(bonus d'attaque +7, 2d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o5lhg")]([SubResource("Resource_43ing")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qt7tq"]
+script = ExtResource("1_85h8i")
+nom = "Innate Spellcasting"
+description = "The hag's innate spellcasting ability is Charisma (spell save DC 14, +6 to hit with spell attacks). She can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i2ieu"]
+script = ExtResource("1_85h8i")
+nom = "Magic Resistance"
+description = "The hag has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_opb4u"]
+script = ExtResource("1_85h8i")
+nom = "Night Hag Items"
+description = "A night hag carries two very rare magic items that she must craft for herself If either object is lost, the night hag will go to great lengths to retrieve it, as creating a new tool takes time and effort.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ceyd1"]
+script = ExtResource("1_85h8i")
+nom = "Hag Coven"
+description = "When hags must work together, they form covens, in spite of their selfish natures. A coven is made up of hags of any type, all of whom are equals within the group. However, each of the hags continues to desire more personal power.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i8bt8"]
+script = ExtResource("1_85h8i")
+nom = "Shared Spellcasting (Coven Only)"
+description = "While all three members of a hag coven are within 30 feet of one another, they can each cast the following spells from the wizard's spell list but must share the spell slots among themselves:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mbpdn"]
+script = ExtResource("1_85h8i")
+nom = "Hag Eye (Coven Only)"
+description = "A hag coven can craft a magic item called a hag eye, which is made from a real eye coated in varnish and often fitted to a pendant or other wearable item. The hag eye is usually entrusted to a minion for safekeeping and transport. A hag in the coven can take an action to see what the hag eye sees if the hag eye is on the same plane of existence. A hag eye has AC 10, 1 hit point, and darkvision with a radius of 60 feet. If it is destroyed, each coven member takes 3d10 psychic damage and is blinded for 24 hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bga3i"]
+script = ExtResource("1_85h8i")
+nom = "Change Shape"
+description = "The hag magically polymorphs into a Small or Medium female humanoid, or back into her true form. Her statistics are the same in each form. Any equipment she is wearing or carrying isn't transformed. She reverts to her true form if she dies.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3h0su"]
+script = ExtResource("1_85h8i")
+nom = "Etherealness"
+description = "The hag magically enters the Ethereal Plane from the Material Plane, or vice versa. To do so, the hag must have a heartstone in her possession.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xb5dp"]
+script = ExtResource("1_85h8i")
+nom = "Nightmare Haunting (1/Day)"
+description = "While on the Ethereal Plane, the hag magically touches a sleeping humanoid on the Material Plane. A protection from evil and good spell cast on the target prevents this contact, as does a magic circle. As long as the contact persists, the target has dreadful visions. If these visions last for at least 1 hour, the target gains no benefit from its rest, and its hit point maximum is reduced by 5 (1d10). If this effect reduces the target's hit point maximum to 0, the target dies, and if the target was evil, its soul is trapped in the hag's soul bag. The reduction to the target's hit point maximum lasts until removed by the greater restoration spell or similar magic.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8qvmy"]
+script = ExtResource("1_85h8i")
+nom = "Immunités"
+description = "Insensible à ces états : Charme."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed")
+
+[resource]
+script = ExtResource("22_t8eve")
+nom = "Night Hag"
+icon = ExtResource("20_rmbhd")
+sprite = ExtResource("20_rmbhd")
+alignement = 3
+force = 18
+dexterite = 15
+constitution = 16
+intelligence = 16
+sagesse = 14
+chance = 16
+classe_armure = 17
+vigueur = 4
+reflexe = 3
+volonte = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "15d8+45"
+pv_actuels = 112
+pv_max = 112
+degats = "2d8+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_85h8i")]([SubResource("Resource_5uivr"), ExtResource("3_rl6vj"), ExtResource("4_tp654"), ExtResource("5_uhmv4"), ExtResource("6_c8m31"), ExtResource("7_msyr7"), ExtResource("8_7c600"), ExtResource("9_ylq5t"), ExtResource("10_eh20i"), ExtResource("11_vv6df"), ExtResource("12_sfohh"), ExtResource("13_ic5xs"), ExtResource("14_csyg3"), ExtResource("15_i0j7b"), ExtResource("16_fja4y"), ExtResource("17_so7ol"), ExtResource("18_h62i3"), ExtResource("19_qjix1"), SubResource("Resource_qt7tq"), SubResource("Resource_i2ieu"), SubResource("Resource_opb4u"), SubResource("Resource_ceyd1"), SubResource("Resource_i8bt8"), SubResource("Resource_mbpdn"), SubResource("Resource_bga3i"), SubResource("Resource_3h0su"), SubResource("Resource_xb5dp"), SubResource("Resource_8qvmy")])
+usages_max_capacites = {
+"plane_shift": 2,
+"ray_of_enfeeblement": 2,
+"sleep": 2
+}
+cout_capacites = {
+"detect_magic": 4,
+"magic_missile": 4,
+"plane_shift": 6,
+"ray_of_enfeeblement": 6,
+"sleep": 6
+}
+goldvalue = "0"
+xp_donnee = 1800

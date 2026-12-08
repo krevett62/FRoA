@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wi0u8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pp8c0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_q7slw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_r3d57"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_t1wcl"]
+
+[sub_resource type="Resource" id="Resource_e0xix"]
+script = ExtResource("2_pp8c0")
+type_degats = 1
+formule = "2d6+4+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_uxucd"]
+script = ExtResource("1_wi0u8")
+nom = "Spear 1H"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20 ft./60 ft., one target. Hit: 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage.
+(bonus d'attaque +7, 2d6+4+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pp8c0")]([SubResource("Resource_e0xix")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_q75hp"]
+script = ExtResource("2_pp8c0")
+type_degats = 1
+formule = "2d8+4+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_l6axg"]
+script = ExtResource("1_wi0u8")
+nom = "Spear 2H"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20 ft./60 ft., one target. Hit: 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage.
+(bonus d'attaque +7, 2d8+4+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pp8c0")]([SubResource("Resource_q75hp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ypdy4"]
+script = ExtResource("2_pp8c0")
+type_degats = 2
+formule = "2d6+4+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mnvww"]
+script = ExtResource("1_wi0u8")
+nom = "Tail"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage plus 7 (2d6) fire damage, and the target is grappled (escape DC 14). Until this grapple ends, the target is restrained, the salamander can automatically hit the target with its tail, and the salamander can't make tail attacks against other targets.
+(bonus d'attaque +7, 2d6+4+2d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pp8c0")]([SubResource("Resource_ypdy4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mv7f2"]
+script = ExtResource("1_wi0u8")
+nom = "Heated Body"
+description = "A creature that touches the salamander or hits it with a melee attack while within 5 ft. of it takes 7 (2d6) fire damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2vslv"]
+script = ExtResource("1_wi0u8")
+nom = "Heated Weapons"
+description = "Any metal melee weapon the salamander wields deals an extra 3 (1d6) fire damage on a hit (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pqhod"]
+script = ExtResource("1_wi0u8")
+nom = "Multiattack"
+description = "The salamander makes two attacks: one with its spear and one with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_t1wcl")
+nom = "Salamander"
+icon = ExtResource("3_q7slw")
+sprite = ExtResource("3_q7slw")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 14
+constitution = 15
+intelligence = 11
+chance = 12
+classe_armure = 15
+vigueur = 4
+reflexe = 2
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: -25
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d10+24"
+pv_actuels = 90
+pv_max = 90
+nb_attaques = 2
+degats = "2d6+4+1d6"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_wi0u8")]([SubResource("Resource_uxucd"), SubResource("Resource_l6axg"), SubResource("Resource_mnvww"), SubResource("Resource_mv7f2"), SubResource("Resource_2vslv"), SubResource("Resource_pqhod")])
+goldvalue = "0"
+xp_donnee = 1800

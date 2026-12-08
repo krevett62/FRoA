@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_tkpv2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3pqu2"]
+
+[sub_resource type="Resource" id="Resource_140mr"]
+script = ExtResource("1_tkpv2")
+type_degats = 9
+formule = "4d6"
+stat_effet = 5
+slot_scaling = 1
+duree_type = 1
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_3pqu2")
+id = "guiding_bolt"
+nom = "Guiding Bolt"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : 1 round   —   Composantes : V, S
+
+A flash of light streaks toward a creature of your choice within range. Make a ranged spell attack against the target. On a hit, the target takes 4d6 radiant damage, and the next attack roll made against this target before the end of your next turn has advantage, thanks to the mystical dim light glittering on the target until then.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
+effets = Array[ExtResource("1_tkpv2")]([SubResource("Resource_140mr")])
+statuts_immunises = PackedStringArray()

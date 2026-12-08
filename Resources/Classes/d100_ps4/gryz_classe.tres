@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://8vjlil50lr7n"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_x4fts"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_1jaub"]
+
+[sub_resource type="Resource" id="Resource_x4fts"]
+script = ExtResource("1_x4fts")
+stats = {
+"agilite": Array[int]([60, 0]),
+"constitution": Array[int]([80, 20]),
+"dexterite": Array[int]([80, 0]),
+"force": Array[int]([75, 25]),
+"intelligence": Array[int]([50, 0]),
+"mental": Array[int]([50, 0])
+}
+
+[resource]
+script = ExtResource("2_1jaub")
+id = 19
+nom = "Gryz (colosse)"
+de_vie = "1d10+4"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 2, 2, 2, 2, 3, 3])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"vigueur": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+"volonte": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3])
+}
+competences = {
+"perception": 1
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": -2,
+"constitution": 1,
+"dexterite": 0,
+"force": 4,
+"intelligence": -3,
+"mental": -4
+}
+capacites = {
+1: ["crash"],
+5: ["anti"],
+9: ["warcry"],
+12: ["brose"],
+15: ["sweeping"]
+}
+usages_depart = {
+"crash": 2
+}
+croissance_usages = {
+"crash": 75,
+"sweeping": 55,
+"warcry": 65
+}
+pv_depart = 36
+tp_depart = 6
+de_mp = "1d4"
+croissance = SubResource("Resource_x4fts")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 19
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ehpcm"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/seals.tres" id="2_p861x"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/rimit.tres" id="3_ss48b"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/doran.tres" id="4_mnho5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/vol.tres" id="5_8vn4t"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gelun.tres" id="6_u0vr5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/forceflash.tres" id="7_7cdeb"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="8_a2mdj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_copo6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_cwwbx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Greneris.png" id="11_pm4nk"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/stardew.tres" id="12_ac0eh"]
+
+[resource]
+script = ExtResource("10_cwwbx")
+nom = "Greneris"
+sprite = ExtResource("11_pm4nk")
+force = 40
+dexterite = 28
+constitution = 21
+intelligence = 42
+agilite = 26
+mental = 31
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 360
+pv_max = 360
+mp_actuels = 185
+mp_max = 185
+bonus_attaque = 48
+bonus_magie = 6
+bonus_classe_armure = 21
+bonus_mdf = 19
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_ehpcm")]([ExtResource("2_p861x"), ExtResource("3_ss48b"), ExtResource("4_mnho5"), ExtResource("5_8vn4t"), ExtResource("6_u0vr5"), ExtResource("7_7cdeb"), ExtResource("8_a2mdj")])
+usages_max_capacites = {
+"forceflash": 3
+}
+cout_capacites = {
+"energy_attack": 4,
+"forceflash": 6
+}
+attaque_de_base_capacites = {
+"energy_attack": true
+}
+xp_donnee = 1860
+goldvalue = "1"
+chance_de_tresor = 3
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("12_ac0eh"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 100

@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_akcm8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jf7iy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4xx03"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2mltv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fqffk"]
+
+[sub_resource type="Resource" id="Resource_7kvny"]
+script = ExtResource("2_jf7iy")
+type_degats = 1
+formule = "2d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_we0fo"]
+script = ExtResource("1_akcm8")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 12 (2d8 + 3) piercing damage.
+(bonus d'attaque +3, 2d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jf7iy")]([SubResource("Resource_7kvny")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6bot4"]
+script = ExtResource("2_jf7iy")
+type_degats = 0
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_22csy"]
+script = ExtResource("2_jf7iy")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 10
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_rs6cd"]
+script = ExtResource("1_akcm8")
+nom = "Claws"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage. If the target is a creature other than an undead, it must succeed on a DC 10 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +5, 2d6+3, Tranchant ; sauvegarde de Constitution DD 10 : inflige Paralysie pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jf7iy")]([SubResource("Resource_6bot4"), SubResource("Resource_22csy")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g13tp"]
+script = ExtResource("1_akcm8")
+nom = "Stench"
+description = "Any creature that starts its turn within 5 ft. of the ghast must succeed on a DC 10 Constitution saving throw or be poisoned until the start of its next turn. On a successful saving throw, the creature is immune to the ghast's Stench for 24 hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qga21"]
+script = ExtResource("1_akcm8")
+nom = "Turn Defiance"
+description = "The ghast and any ghouls within 30 ft. of it have advantage on saving throws against effects that turn undead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_crq6w"]
+script = ExtResource("1_akcm8")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_fqffk")
+nom = "Ghast"
+icon = ExtResource("3_4xx03")
+sprite = ExtResource("3_4xx03")
+alignement = 3
+force = 16
+dexterite = 17
+intelligence = 11
+chance = 8
+classe_armure = 13
+vigueur = 3
+reflexe = 3
+resistances = {
+10: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8"
+pv_actuels = 36
+pv_max = 36
+bonus_attaque = -2
+degats = "2d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_akcm8")]([SubResource("Resource_we0fo"), SubResource("Resource_rs6cd"), SubResource("Resource_g13tp"), SubResource("Resource_qga21"), SubResource("Resource_crq6w")])
+goldvalue = "0"
+xp_donnee = 450

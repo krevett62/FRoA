@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hyb68"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/flamesword.tres" id="2_oddbp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_rkfsl"]
+
+[resource]
+script = ExtResource("3_rkfsl")
+id = "flame_sword_2h"
+nom = "Flame sword (2H)"
+description = "A sword that has the power of 'Flaeli' magic"
+valeur_or = 12900
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16])
+effet_type = 3
+effet_value = "0"
+bonus_classe_armure = 15
+bonus_attaque = 81
+bonus_force = 4
+capacites_octroyees = Array[ExtResource("1_hyb68")]([ExtResource("2_oddbp")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

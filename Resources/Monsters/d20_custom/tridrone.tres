@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ds3ja"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_j01lq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_bw552"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_d3ein"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_44eop"]
+
+[sub_resource type="Resource" id="Resource_8squg"]
+script = ExtResource("2_j01lq")
+type_degats = 2
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4l8yx"]
+script = ExtResource("1_ds3ja")
+nom = "Fist"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning damage.
+(bonus d'attaque +3, 1d4+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j01lq")]([SubResource("Resource_8squg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tsgme"]
+script = ExtResource("2_j01lq")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_k01qo"]
+script = ExtResource("1_ds3ja")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 4 (1d6 + 1) piercing damage.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j01lq")]([SubResource("Resource_tsgme")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rbf27"]
+script = ExtResource("1_ds3ja")
+nom = "Axiomatic Mind"
+description = "The tridrone can't be compelled to act in a manner contrary to its nature or its instructions.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rj3fk"]
+script = ExtResource("1_ds3ja")
+nom = "Disintegration"
+description = "If the tridrone dies, its body disintegrates into dust, leaving behind its weapons and anything else it was carrying.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wj1fb"]
+script = ExtResource("1_ds3ja")
+nom = "Multiattack"
+description = "The tridrone makes three fist attacks or three javelin attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_44eop")
+nom = "Tridrone"
+icon = ExtResource("3_bw552")
+sprite = ExtResource("3_bw552")
+alignement = 0
+force = 12
+dexterite = 13
+constitution = 12
+intelligence = 9
+chance = 9
+classe_armure = 15
+vigueur = 1
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "3d8+3"
+pv_actuels = 16
+pv_max = 16
+nb_attaques = 3
+degats = "1d4+1"
+"capacites_innées" = Array[ExtResource("1_ds3ja")]([SubResource("Resource_4l8yx"), SubResource("Resource_k01qo"), SubResource("Resource_rbf27"), SubResource("Resource_rj3fk"), SubResource("Resource_wj1fb")])
+goldvalue = "0"
+xp_donnee = 100

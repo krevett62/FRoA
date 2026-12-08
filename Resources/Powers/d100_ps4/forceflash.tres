@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wib8t"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_l7tkp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_v2ne3"]
+
+[sub_resource type="Resource" id="Resource_d374p"]
+script = ExtResource("2_l7tkp")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "36"
+stat_defense_degats = "mdf"
+element = 14
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4232
+
+[resource]
+script = ExtResource("3_v2ne3")
+id = "forceflash"
+nom = "Forceflash"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+poids_ia = 3
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_d374p")

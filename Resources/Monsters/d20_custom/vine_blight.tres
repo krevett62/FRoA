@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yxf6w"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_oy4lb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_pnbn6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_o862n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_geg8i"]
+
+[sub_resource type="Resource" id="Resource_henf7"]
+script = ExtResource("2_oy4lb")
+type_degats = 2
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_a3dxq"]
+script = ExtResource("1_yxf6w")
+nom = "Constrict"
+description = "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 9 (2d6 + 2) bludgeoning damage, and a Large or smaller target is grappled (escape DC 12) . Until this grapple ends, the target is restrained, and the blight can't constrict another target.
+(bonus d'attaque +4, 2d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_oy4lb")]([SubResource("Resource_henf7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ujuqa"]
+script = ExtResource("1_yxf6w")
+nom = "False Appearance"
+description = "While the blight remains motionless, it is indistinguishable from a tangle of vines.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yke0m"]
+script = ExtResource("1_yxf6w")
+nom = "Entangling Plants (Recharge 5-6)"
+description = "Grasping roots and vines sprout in a 15-foot radius centered on the blight, withering away after 1 minute. For the duration, that area is difficult terrain for nonplant creatures. In addition, each creature of the blight's choice in that area when the plants appear must succeed on a DC 12 Strength saving throw or become restrained. A creature can use its action to make a DC 12 Strength check, freeing it self or another entangled creature within reach on a success.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sxupm"]
+script = ExtResource("1_yxf6w")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind")
+
+[resource]
+script = ExtResource("5_geg8i")
+nom = "Vine Blight"
+icon = ExtResource("3_pnbn6")
+sprite = ExtResource("3_pnbn6")
+alignement = 3
+force = 15
+dexterite = 8
+constitution = 14
+intelligence = 5
+chance = 3
+classe_armure = 12
+vigueur = 2
+reflexe = -1
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 26
+pv_max = 26
+degats = "2d6+2"
+"capacites_innées" = Array[ExtResource("1_yxf6w")]([SubResource("Resource_a3dxq"), SubResource("Resource_ujuqa"), SubResource("Resource_yke0m"), SubResource("Resource_sxupm")])
+goldvalue = "0"
+xp_donnee = 100

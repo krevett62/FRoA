@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r1d3l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4gc4j"]
+
+[resource]
+script = ExtResource("2_4gc4j")
+id = "luck_blade_greatsword"
+nom = "Luck Blade Greatsword"
+description = "Requires Attunement
+
+You gain a +1 bonus to attack and damage rolls made with this magic weapon. While the sword is on your person, you also gain a +1 bonus to saving throws.
+
+Luck: If the sword is on your person, you can call on its luck (no action required) to reroll one attack roll, ability check, or saving throw you dislike. You must use the second roll. This property can't be used again until the next dawn.
+
+Wish: The sword has 1d4 - 1 charges. While holding it, you can use an action to expend 1 charge and cast the wish spell from it. This property can't be used again until the next dawn. The sword loses this property if it has no charges.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 500000
+poids = 2.73
+emplacement = 3
+effet_value = "2d6+1"
+bonus_attaque = 1

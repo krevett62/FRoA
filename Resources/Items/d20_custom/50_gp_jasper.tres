@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1sv4j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_i81ti"]
+
+[resource]
+script = ExtResource("2_i81ti")
+id = "50_gp_jasper"
+nom = "50 GP - Jasper"
+description = "An opaque blue, black, or brown gemstone worth 50 gp."
+type = 7
+valeur_or = 50
+poids = 0.0
+effet_value = "0"

@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5shud"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4ojkj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_pvpnf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vnaou"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_s7l1t"]
+
+[sub_resource type="Resource" id="Resource_4otgu"]
+script = ExtResource("2_4ojkj")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_c64sj"]
+script = ExtResource("1_5shud")
+nom = "War Pick"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage, or 11 (2d8 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4ojkj")]([SubResource("Resource_4otgu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kipmj"]
+script = ExtResource("2_4ojkj")
+type_degats = 1
+formule = "2d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_isytl"]
+script = ExtResource("1_5shud")
+nom = "Enlarged"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage, or 11 (2d8 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 2d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4ojkj")]([SubResource("Resource_kipmj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yk4g2"]
+script = ExtResource("2_4ojkj")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rrvp3"]
+script = ExtResource("1_5shud")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4ojkj")]([SubResource("Resource_yk4g2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rkprw"]
+script = ExtResource("2_4ojkj")
+type_degats = 1
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_svr4b"]
+script = ExtResource("1_5shud")
+nom = "Enlarged"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 2d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4ojkj")]([SubResource("Resource_rkprw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yl3cf"]
+script = ExtResource("2_4ojkj")
+type_degats = 1
+formule = "1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_36psf"]
+script = ExtResource("1_5shud")
+nom = "Heavy Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 100/400 ft., one target. Hit: 5 (1d10) piercing damage.
+(bonus d'attaque +4, 1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4ojkj")]([SubResource("Resource_yl3cf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xroi0"]
+script = ExtResource("1_5shud")
+nom = "Mounted"
+description = "The vicious kavalrachni are the duergar cavalry of Gracklstugh, riding giant tarantualas known as steeders (see the female steeder stat block)
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lib2p"]
+script = ExtResource("1_5shud")
+nom = "Cavalry Training"
+description = "When the duergar hits a target with a melee attack while mounted on a female steeder, the steeder can make a melee attack agains the same target as a reaction.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hv546"]
+script = ExtResource("1_5shud")
+nom = "Duergar Resilience"
+description = "The duergar has advantage on saving throws against poison, spells, and illusions, as well as to resist being charmed or paralyzed.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p8bhs"]
+script = ExtResource("1_5shud")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the duergar has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rm2rk"]
+script = ExtResource("1_5shud")
+nom = "Enlarge (Recharges after a Short or Long Rest)"
+description = "For 1 minute, the duergar magically increases in size, along with anything it is wearing or carrying. While enlarged, the duergar is Large, doubles its damage dice on Strength-based weapon attacks (included in the attacks), and makes Strength checks and Strength saving throws with advantage. If the duergar lacks the room to become Large, it attains the maximum size possible in the space available.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hgnrw"]
+script = ExtResource("1_5shud")
+nom = "Invisibility (Recharges after a Short or Long Rest)"
+description = "The duergar magically turns invisible until it attacks, casts a spell, or uses its Enlarge, or until its concentration is broken, up to 1 hour (as if concentrating on a spell). Any equipment the duergar wears or carries is invisible with it .
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_s7l1t")
+nom = "Duergar Kavalrachni"
+icon = ExtResource("3_pvpnf")
+sprite = ExtResource("3_pvpnf")
+alignement = 3
+force = 14
+dexterite = 11
+constitution = 14
+intelligence = 11
+chance = 9
+classe_armure = 16
+vigueur = 2
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "4d8+4"
+pv_actuels = 26
+pv_max = 26
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_5shud")]([SubResource("Resource_c64sj"), SubResource("Resource_isytl"), SubResource("Resource_rrvp3"), SubResource("Resource_svr4b"), SubResource("Resource_36psf"), SubResource("Resource_xroi0"), SubResource("Resource_lib2p"), SubResource("Resource_hv546"), SubResource("Resource_p8bhs"), SubResource("Resource_rm2rk"), SubResource("Resource_hgnrw")])
+goldvalue = "0"
+xp_donnee = 450

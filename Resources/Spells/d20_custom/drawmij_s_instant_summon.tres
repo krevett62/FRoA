@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_jvxab"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_5ep7l"]
+
+[resource]
+script = ExtResource("2_5ep7l")
+id = "drawmij_s_instant_summon"
+nom = "Drawmij's Instant Summon"
+description = "École : Conjuration   —   Incantation : 1 minute   —   Portée : Touch   —   Durée : Until dispelled   —   Composantes : V, S, M (a sapphire worth 1,000 gp)
+
+You touch an object weighing 10 pounds or less whose longest dimension is 6 feet or less. The spell leaves an invisible mark on its surface and invisibly inscribes the name of the item on the sapphire you use as the material component. Each time you cast this spell, you must use a different sapphire.
+
+At any time thereafter, you can use your action to speak the item's name and crush the sapphire. The item instantly appears in your hand regardless of physical or planar distances, and the spell ends.
+
+If another creature is holding or carrying the item, crushing the sapphire doesn't transport the item to you, but instead you learn who the creature possessing the object is and roughly where that creature is located at that moment.
+
+Dispel magic or a similar effect successfully applied to the sapphire ends this spell's effect."
+unused_placeholder = true
+niveau_slot = 6
+statuts_immunises = PackedStringArray()

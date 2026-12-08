@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dwi0vj8kir05d"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_uc5t0"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/foi.tres" id="2_spljm"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_wiktq"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/vortex.tres" id="3_2lgyv"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_spljm"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/boomerang.tres" id="4_chv0q"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_shield.tres" id="5_fkoml"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="6_1tpp6"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_helm.tres" id="7_geumk"]
+[ext_resource type="Texture2D" uid="uid://c0t6hjvrt01um" path="res://Assets/Portraits/PSIV/Alys_mini.png" id="8_fkoml"]
+
+[resource]
+script = ExtResource("3_spljm")
+nom = "Alys"
+icon = ExtResource("8_fkoml")
+classe = 17
+race = 17
+alignement = 1
+force = 8
+dexterite = 9
+constitution = 6
+intelligence = 5
+agilite = 8
+mental = 6
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+hd = "1d8+2"
+pv_actuels = 24
+pv_max = 24
+mp_actuels = 16
+mp_max = 16
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_uc5t0")]([ExtResource("2_spljm"), ExtResource("3_2lgyv")])
+usages_max_capacites = {
+"vortex": 2
+}
+crochetage = 3
+desamorcage = 3
+perception = 4
+bonus_competences_kits = {
+"crochetage": 3,
+"desamorcage": 3,
+"perception": 4
+}
+slot_main_d = ExtResource("4_chv0q")
+slot_main_g = ExtResource("5_fkoml")
+slot_torse = ExtResource("6_1tpp6")
+slot_tete = ExtResource("7_geumk")
+equipement = {
+1: ExtResource("4_chv0q"),
+2: ExtResource("5_fkoml"),
+4: ExtResource("6_1tpp6"),
+5: ExtResource("7_geumk"),
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

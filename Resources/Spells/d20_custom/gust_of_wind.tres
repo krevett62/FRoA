@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wjusk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_t04oa"]
+
+[resource]
+script = ExtResource("2_t04oa")
+id = "gust_of_wind"
+nom = "Gust of Wind"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (60-foot line)   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a legume seed)
+
+A line of strong wind 60 feet long and 10 feet wide blasts from you in a direction you choose for the spell's duration. Each creature that starts its turn in the line must succeed on a Strength saving throw or be pushed 15 feet away from you in a direction following the line.
+
+Any creature in the line must spend 2 feet of movement for every 1 foot it moves when moving closer to you.
+
+The gust disperses gas or vapor, and it extinguishes candles, torches, and similar unprotected flames in the area. It causes protected flames, such as those of lanterns, to dance wildly and has a 50 percent chance to extinguish them.
+
+As a bonus action on each of your turns before the spell ends, you can change the direction in which the line blasts from you."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

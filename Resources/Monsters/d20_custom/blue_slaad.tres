@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_80mey"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ddfbj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7vap1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_y3o6b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_rlarm"]
+
+[sub_resource type="Resource" id="Resource_pxqn4"]
+script = ExtResource("2_ddfbj")
+type_degats = 1
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hr5r4"]
+script = ExtResource("1_80mey")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) piercing damage.
+(bonus d'attaque +8, 2d6+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ddfbj")]([SubResource("Resource_pxqn4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qf2mm"]
+script = ExtResource("2_ddfbj")
+type_degats = 0
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_21kbk"]
+script = ExtResource("1_80mey")
+nom = "Claw"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage. If the target is a humanoid, it must succeed on a DC 15 Constitution saving throw or be infected with a disease called chaos phage. While infected, the target can't regain hit points, and its hit point maximum is reduced by 10 (3d6) every 24 hours. If the disease reduces the target's hit point maximum to 0, the target instantly transforms into a red slaad or, if it has the ability to cast spells of 3rd level or higher, a green slaad. Only a wish spell can reverse the transformation.
+(bonus d'attaque +8, 2d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ddfbj")]([SubResource("Resource_qf2mm")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_q4hcc"]
+script = ExtResource("1_80mey")
+nom = "Magic Resistance"
+description = "The slaad has advantage on saving throws against spells and other magical effects
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_17n4r"]
+script = ExtResource("1_80mey")
+nom = "Regeneration"
+description = "The slaad regains 10 hit points at the start of its turn if it has at least 1 hit point.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kn8qs"]
+script = ExtResource("1_80mey")
+nom = "Variant: Control Gem"
+description = "Implanted in the slaad's brain is a magic control gem. The slaad must obey whoever possesses the gem and is immune to being charmed while so controlled.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u07q4"]
+script = ExtResource("1_80mey")
+nom = "Multiattack"
+description = "The slaad makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_rlarm")
+nom = "Blue Slaad"
+icon = ExtResource("3_7vap1")
+sprite = ExtResource("3_7vap1")
+gabarit = 3
+force = 20
+dexterite = 15
+constitution = 18
+intelligence = 7
+sagesse = 7
+chance = 9
+classe_armure = 15
+vigueur = 5
+reflexe = 2
+volonte = -1
+resistances = {
+3: 50,
+4: 50,
+5: 50,
+6: 50,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "13d10+52"
+pv_actuels = 123
+pv_max = 123
+nb_attaques = 3
+degats = "2d6+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_80mey")]([SubResource("Resource_hr5r4"), SubResource("Resource_21kbk"), SubResource("Resource_q4hcc"), SubResource("Resource_17n4r"), SubResource("Resource_kn8qs"), SubResource("Resource_u07q4")])
+goldvalue = "0"
+xp_donnee = 2900

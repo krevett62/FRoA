@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://ctdrqx5dnoulx"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ma2by"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_frpbe"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_kfbfj"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_a14wb"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_b21ur"]
+
+[sub_resource type="Resource" id="Resource_cdy3f"]
+script = ExtResource("2_frpbe")
+type_degats = 0
+formule = "2d12+4"
+
+[sub_resource type="Resource" id="Resource_ndh57"]
+script = ExtResource("1_ma2by")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 17 (2d12 + 4) slashing damage.
+(bonus d'attaque +6, 2d12+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_frpbe")]([SubResource("Resource_cdy3f")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8h10s"]
+script = ExtResource("2_frpbe")
+type_degats = 1
+formule = "2d8+4"
+
+[sub_resource type="Resource" id="Resource_pcbrs"]
+script = ExtResource("1_ma2by")
+nom = "Gore"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) piercing damage.
+(bonus d'attaque +6, 2d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_frpbe")]([SubResource("Resource_8h10s")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fr6rp"]
+script = ExtResource("1_ma2by")
+nom = "Charge"
+description = "If the skeleton moves at least 10 feet straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 9 (2d8) piercing damage. If the target is a creature, it must succeed on a DC 14 Strength saving throw or be pushed up to 10 feet away and knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[sub_resource type="Resource" id="Resource_65ei8"]
+script = ExtResource("1_ma2by")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+
+[resource]
+script = ExtResource("5_b21ur")
+nom = "Minotaur Skeleton"
+icon = ExtResource("3_kfbfj")
+sprite = ExtResource("3_kfbfj")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 11
+constitution = 15
+intelligence = 6
+sagesse = 8
+chance = 5
+classe_armure = 12
+vigueur = 4
+volonte = -1
+resistances = {
+2: -25,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "9d10+18"
+pv_actuels = 67
+pv_max = 67
+degats = "2d12+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_ma2by")]([SubResource("Resource_ndh57"), SubResource("Resource_pcbrs"), SubResource("Resource_fr6rp"), SubResource("Resource_65ei8")])
+xp_donnee = 450
+goldvalue = "0"

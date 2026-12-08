@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://tanbxxagaq70"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_ui5ir"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_hffo3"]
+
+[sub_resource type="Resource" id="Resource_ui5ir"]
+script = ExtResource("1_ui5ir")
+stats = {
+"agilite": Array[int]([80, 5]),
+"constitution": Array[int]([85, 10]),
+"dexterite": Array[int]([80, 5]),
+"force": Array[int]([85, 15]),
+"intelligence": Array[int]([80, 5]),
+"mental": Array[int]([80, 5])
+}
+
+[resource]
+script = ExtResource("2_hffo3")
+id = 16
+nom = "Chaz (chasseur force)"
+de_vie = "1d8+2"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 2, 2, 2, 2, 3, 3])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"vigueur": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+"volonte": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3])
+}
+competences = {
+"perception": 1
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": -1,
+"constitution": 0,
+"dexterite": 0,
+"force": 2,
+"intelligence": -1,
+"mental": -1
+}
+capacites = {
+1: ["res", "earth"],
+4: ["tsu"],
+6: ["crosscut"],
+7: ["anti"],
+8: ["ryuka"],
+10: ["airslash"],
+12: ["zan"],
+16: ["gires"],
+17: ["githu"],
+18: ["brose"],
+19: ["gizan"],
+20: ["rayblade"],
+22: ["rever"],
+25: ["explode"],
+28: ["nathu"],
+30: ["nazan"],
+32: ["nares"],
+35: ["megid"]
+}
+usages_depart = {
+"earth": 3
+}
+croissance_usages = {
+"airslash": 65,
+"crosscut": 65,
+"earth": 80,
+"explode": 40,
+"rayblade": 50
+}
+pv_depart = 25
+tp_depart = 10
+de_mp = "1d6+1"
+croissance = SubResource("Resource_ui5ir")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 21
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

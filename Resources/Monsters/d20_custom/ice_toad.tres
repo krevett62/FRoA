@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vw0sa"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bts68"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_562ly"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4ju6s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cy32m"]
+
+[sub_resource type="Resource" id="Resource_owi3m"]
+script = ExtResource("2_bts68")
+type_degats = 4
+formule = "1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xp34l"]
+script = ExtResource("1_vw0sa")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d8) cold damage. If the target is a Medium or smaller creature it is grappled (escape DC 11). Until this grapple ends, the toad can't bite another target.
+(bonus d'attaque +3, 1d8, Froid)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bts68")]([SubResource("Resource_owi3m")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_25rnv"]
+script = ExtResource("1_vw0sa")
+nom = "Amphibious"
+description = "The toad can breathe air or water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1bhhb"]
+script = ExtResource("1_vw0sa")
+nom = "Cold Aura"
+description = "Any creature that starts its turn within 5 feet of the toad takes 3 (1d6) cold damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bdv2s"]
+script = ExtResource("1_vw0sa")
+nom = "Standing Leap"
+description = "The toad's long jump is up to 20 feet and its high jump is up to 10 feet, with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_cy32m")
+nom = "Ice Toad"
+icon = ExtResource("3_562ly")
+sprite = ExtResource("3_562ly")
+force = 13
+constitution = 14
+intelligence = 8
+chance = 6
+classe_armure = 12
+vigueur = 2
+resistances = {
+4: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8+10"
+pv_actuels = 32
+pv_max = 32
+degats = "1d8"
+type_effet = 4
+"capacites_innées" = Array[ExtResource("1_vw0sa")]([SubResource("Resource_xp34l"), SubResource("Resource_25rnv"), SubResource("Resource_1bhhb"), SubResource("Resource_bdv2s")])
+goldvalue = "0"
+xp_donnee = 200

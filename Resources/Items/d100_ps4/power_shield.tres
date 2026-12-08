@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sdkuy"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/powershield.tres" id="2_2pmrn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_w3em6"]
+
+[resource]
+script = ExtResource("3_w3em6")
+id = "power_shield"
+nom = "Power shield"
+description = "A shield that increases the power of the wearer"
+type = 2
+valeur_or = 13200
+emplacement = 2
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19])
+effet_value = "0"
+bonus_classe_armure = 29
+bonus_attaque = 10
+bonus_force = 10
+capacites_octroyees = Array[ExtResource("1_sdkuy")]([ExtResource("2_2pmrn")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

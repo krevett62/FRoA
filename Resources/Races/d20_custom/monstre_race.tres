@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DefinitionRace" load_steps=2 format=3]
+
+; La race des monstres : elle existe pour que les fiches du bestiaire puissent porter une race,
+; mais l'écran de création ne la propose jamais (CreationPersonnage la retire de la liste).
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = 4
+nom = "Monstre"
+systeme = 0
+niveau_max = 0
+classes_autorisees = Array[int]([])

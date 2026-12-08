@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yql55"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4y5an"]
+
+[resource]
+script = ExtResource("2_4y5an")
+id = "serpent_venom_injury"
+nom = "Serpent Venom (Injury)"
+description = "This poison must be harvested from a dead or incapacitated giant poisonous snake. A creature subjected to this poison must succeed on a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one."
+type = 6
+valeur_or = 200
+poids = 0.0
+effet_value = "3d6"

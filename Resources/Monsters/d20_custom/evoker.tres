@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_jbyrr"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_g8uhh"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_3plxi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_jq7ur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="5_bf63k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="6_bj6bg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="7_vouu0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="8_nnea0"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="9_07bax"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="10_555m8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="11_paut8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shatter.tres" id="12_yutkp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="13_m2nle"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="14_rivra"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="15_kyo11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_storm.tres" id="16_pb7h7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="17_edjnl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="18_6e3eu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cone_of_cold.tres" id="19_cyb8c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chain_lightning.tres" id="20_06o2m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_ice.tres" id="21_t44w2"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="22_q1foy"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="23_xcwyn"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="24_7af2w"]
+
+[sub_resource type="Resource" id="Resource_m3qrx"]
+script = ExtResource("2_g8uhh")
+type_degats = 2
+formule = "1d6-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kmb3p"]
+script = ExtResource("1_jbyrr")
+nom = "Quarterstaff"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage, or 3 (1d8-1) bludgeoning damage if used with two hands.
+(bonus d'attaque +3, 1d6-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g8uhh")]([SubResource("Resource_m3qrx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uucal"]
+script = ExtResource("2_g8uhh")
+type_degats = 2
+formule = "1d8-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6s1ei"]
+script = ExtResource("1_jbyrr")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage, or 3 (1d8-1) bludgeoning damage if used with two hands.
+(bonus d'attaque +3, 1d8-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g8uhh")]([SubResource("Resource_uucal")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wqwo4"]
+script = ExtResource("1_jbyrr")
+nom = "Spellcasting"
+description = "The evoker is a 12th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 15, +7 to hit with spell attacks). The evoker has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b8j86"]
+script = ExtResource("1_jbyrr")
+nom = "Sculpt Spells"
+description = "When the evoker casts an evocation spell that forces other creatures it can see to make a saving throw, it can choose a number of them equal to 1+the spell's level. These creatures automatically succeed on their saving throws against the spell. If a successful save means a chosen creature would take half damage from the spell, it instead takes no damage from it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("24_7af2w")
+nom = "Evoker"
+icon = ExtResource("22_q1foy")
+sprite = ExtResource("22_q1foy")
+alignement = 0
+force = 9
+dexterite = 14
+constitution = 12
+intelligence = 17
+sagesse = 12
+chance = 11
+classe_armure = 12
+vigueur = 1
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "12d8+12"
+pv_actuels = 66
+pv_max = 66
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6-1"
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_jbyrr")]([SubResource("Resource_kmb3p"), SubResource("Resource_6s1ei"), ExtResource("3_3plxi"), ExtResource("4_jq7ur"), ExtResource("5_bf63k"), ExtResource("6_bj6bg"), ExtResource("7_vouu0"), ExtResource("8_nnea0"), ExtResource("9_07bax"), ExtResource("10_555m8"), ExtResource("11_paut8"), ExtResource("12_yutkp"), ExtResource("13_m2nle"), ExtResource("14_rivra"), ExtResource("15_kyo11"), ExtResource("16_pb7h7"), ExtResource("17_edjnl"), ExtResource("18_6e3eu"), ExtResource("19_cyb8c"), ExtResource("20_06o2m"), ExtResource("21_t44w2"), SubResource("Resource_wqwo4"), SubResource("Resource_b8j86")])
+goldvalue = "0"
+xp_donnee = 5000

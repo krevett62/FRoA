@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pdyju"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_r3xkq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_v6ihu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_tupyw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_i4hcn"]
+
+[sub_resource type="Resource" id="Resource_mrf5o"]
+script = ExtResource("2_r3xkq")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6cx4u"]
+script = ExtResource("2_r3xkq")
+type_degats = 12
+formule = "1d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 9
+
+[sub_resource type="Resource" id="Resource_2y8tr"]
+script = ExtResource("1_pdyju")
+nom = "Sting"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one creature. Hit: 1 piercing damage, and the target must make a DC 9 Constitution saving throw, taking 4 (1d8) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +2, 1, Perforant ; sauvegarde de Constitution DD 9 : 1d8 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_r3xkq")]([SubResource("Resource_mrf5o"), SubResource("Resource_6cx4u")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_i4hcn")
+nom = "Scorpion"
+icon = ExtResource("3_v6ihu")
+sprite = ExtResource("3_v6ihu")
+gabarit = 0
+alignement = 0
+force = 2
+dexterite = 11
+constitution = 8
+intelligence = 1
+sagesse = 8
+chance = 2
+classe_armure = 11
+vigueur = -1
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "1d4-1"
+pv_actuels = 1
+pv_max = 1
+bonus_attaque = 4
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_pdyju")]([SubResource("Resource_2y8tr")])
+goldvalue = "0"
+xp_donnee = 10

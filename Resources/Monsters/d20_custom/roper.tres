@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_drutu"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tmcri"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hv75w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_5yqb1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fyojl"]
+
+[sub_resource type="Resource" id="Resource_sycaa"]
+script = ExtResource("2_tmcri")
+type_degats = 1
+formule = "4d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fji3x"]
+script = ExtResource("1_drutu")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 22 (4d8 + 4) piercing damage.
+(bonus d'attaque +7, 4d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tmcri")]([SubResource("Resource_sycaa")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2x3kx"]
+script = ExtResource("2_tmcri")
+type_degats = 2
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vd7pb"]
+script = ExtResource("1_drutu")
+nom = "Tendril"
+description = "Melee Weapon Attack: +7 to hit, reach 50 ft., one creature. Hit: The target is grappled (escape DC 15). Until the grapple ends, the target is restrained and has disadvantage on Strength checks and Strength saving throws, and the roper can't use the same tendril on another target.
+(bonus d'attaque +7, 1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tmcri")]([SubResource("Resource_2x3kx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bmc57"]
+script = ExtResource("1_drutu")
+nom = "False Appearance"
+description = "While the roper remains motionless, it is indistinguishable from a normal cave formation, such as a stalagmite.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mncuq"]
+script = ExtResource("1_drutu")
+nom = "Grasping Tendrils"
+description = "The roper can have up to six tendrils at a time. Each tendril can be attacked (AC 20; 10 hit points; immunity to poison and psychic damage). Destroying a tendril deals no damage to the roper, which can extrude a replacement tendril on its next turn. A tendril can also be broken if a creature takes an action and succeeds on a DC 15 Strength check against it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ubktk"]
+script = ExtResource("1_drutu")
+nom = "Spider Climb"
+description = "The roper can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7awgv"]
+script = ExtResource("1_drutu")
+nom = "Multiattack"
+description = "The roper makes four attacks with its tendrils, uses Reel, and makes one attack with its bite.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oghht"]
+script = ExtResource("1_drutu")
+nom = "Reel"
+description = "The roper pulls each creature grappled by it up to 25 ft. straight toward it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_fyojl")
+nom = "Roper"
+icon = ExtResource("3_hv75w")
+sprite = ExtResource("3_hv75w")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 8
+constitution = 17
+intelligence = 7
+sagesse = 16
+chance = 6
+classe_armure = 20
+vigueur = 4
+reflexe = -1
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "11d10+33"
+pv_actuels = 93
+pv_max = 93
+nb_attaques = 4
+degats = "4d8+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_drutu")]([SubResource("Resource_fji3x"), SubResource("Resource_vd7pb"), SubResource("Resource_bmc57"), SubResource("Resource_mncuq"), SubResource("Resource_ubktk"), SubResource("Resource_7awgv"), SubResource("Resource_oghht")])
+goldvalue = "0"
+xp_donnee = 1800

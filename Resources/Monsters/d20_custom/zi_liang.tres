@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7pmbt"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7tea2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_d271r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_smmot"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_x6ngh"]
+
+[sub_resource type="Resource" id="Resource_hl1xq"]
+script = ExtResource("2_7tea2")
+type_degats = 2
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_chop0"]
+script = ExtResource("1_7pmbt")
+nom = "Quarterstaff"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) bludgeoning damage, or 5 (1d8+1) bludgeoning damage if used with both hands.
+(bonus d'attaque +3, 1d6+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7tea2")]([SubResource("Resource_hl1xq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_v7cpb"]
+script = ExtResource("2_7tea2")
+type_degats = 2
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_apea7"]
+script = ExtResource("1_7pmbt")
+nom = "Sling"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 4 (1d4+2) bludgeoning damage. Zi carries twenty sling stones.
+(bonus d'attaque +4, 1d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7tea2")]([SubResource("Resource_v7cpb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tl410"]
+script = ExtResource("1_7pmbt")
+nom = "Unarmored Defense"
+description = "While Zi is wearing no armor and wielding no shield, her AC includes her Wisdom modifier.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k16f6"]
+script = ExtResource("1_7pmbt")
+nom = "Roleplaying Information"
+description = "Zi Liang is a devout worshiper of Chauntea, the Earth Mother. She has considerably less faith in Goldenfields' defenders, so she patrols the temple-farm during her off-duty hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3hhip"]
+script = ExtResource("1_7pmbt")
+nom = "Multiattack"
+description = "Zi makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_x6ngh")
+nom = "Zi Liang"
+icon = ExtResource("3_d271r")
+sprite = ExtResource("3_d271r")
+alignement = 1
+force = 12
+dexterite = 15
+constitution = 11
+intelligence = 14
+sagesse = 16
+chance = 11
+classe_armure = 15
+vigueur = 1
+reflexe = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+nb_attaques = 2
+degats = "1d6+1"
+"capacites_innées" = Array[ExtResource("1_7pmbt")]([SubResource("Resource_chop0"), SubResource("Resource_apea7"), SubResource("Resource_tl410"), SubResource("Resource_k16f6"), SubResource("Resource_3hhip")])
+goldvalue = "0"
+xp_donnee = 10

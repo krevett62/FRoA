@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_87fue"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_c70gy"]
+
+[resource]
+script = ExtResource("2_c70gy")
+id = "three_dragon_ante_set"
+nom = "Three-Dragon Ante Set"
+description = "If you are proficient with a gaming set, you can add your proficiency bonus to ability checks you make to play a game with that set. Each type of gaming set requires a separate proficiency."
+type = 6
+valeur_or = 1
+poids = 0.0
+effet_value = "0"

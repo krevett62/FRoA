@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bn6wusdmy1hat"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_effet"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+
+[sub_resource type="Resource" id="effet_acide"]
+script = ExtResource("1_effet")
+type_degats = 5
+formule = "2d6"
+
+[resource]
+script = ExtResource("2_cap")
+id = "fiole_d_acide"
+nom = "Fiole d'acide"
+description = "On LANCE la fiole sur une créature, et il faut la toucher : c'est une attaque, comme un coup d'arme. Le coup qui porte inflige 2d6 dégâts d'acide. Rater, c'est rater — la fiole se brise à côté."
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("1_effet")]([SubResource("effet_acide")])
+is_spell_attack = true
+caracteristique_incantation = 1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_n6qa3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_i54ao"]
+
+[resource]
+script = ExtResource("2_i54ao")
+id = "leather_armor_3"
+nom = "Leather Armor +3"
+description = "You have a +3 bonus to AC while wearing this armor."
+type = 1
+valeur_or = 500000
+poids = 4.55
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 4

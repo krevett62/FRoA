@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://uv50bpusbjdw"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_kismv"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_5kf5n"]
+
+[resource]
+script = ExtResource("2_5kf5n")
+id = "glaive"
+nom = "Glaive"
+description = "Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 20
+poids = 2.73
+emplacement = 3
+restriction_groupe = 6
+effet_value = "1d10"
+portee = 2

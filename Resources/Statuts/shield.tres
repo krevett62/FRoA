@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Statut" format=3 uid="uid://dn4km8wy7lq46"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_dfm4k"]
+[ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="2_eifig"]
+
+[sub_resource type="Resource" id="Resource_7k8qm"]
+script = ExtResource("1_dfm4k")
+type = 2
+cible_stat = 5
+type_degats = 2
+formule = "4"
+
+[sub_resource type="Resource" id="Resource_6h5rt"]
+script = ExtResource("1_dfm4k")
+type = 2
+cible_stat = 18
+formule = "2"
+metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
+
+[resource]
+script = ExtResource("2_eifig")
+id = "shield"
+nom = "Bouclier"
+sigle = "BOU"
+description = "Une barrière invisible absorbe les coups."
+positif = true
+duree_tours = 8
+etat = 23
+effets = Array[ExtResource("1_dfm4k")]([SubResource("Resource_7k8qm"), SubResource("Resource_6h5rt")])

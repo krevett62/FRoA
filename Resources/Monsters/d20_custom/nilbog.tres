@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4yj32"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_d2j67"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_ik1mw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tasha_s_hideous_laughter.tres" id="4_60fbt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vicious_mockery.tres" id="5_0nhq0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="6_i31gu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_f32d3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_vi23q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_lkeen"]
+
+[sub_resource type="Resource" id="Resource_h5kps"]
+script = ExtResource("2_d2j67")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_84hnd"]
+script = ExtResource("1_4yj32")
+nom = "Fool's Scepter"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) bludgeoning damage.
+(bonus d'attaque +4, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d2j67")]([SubResource("Resource_h5kps")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nm7u3"]
+script = ExtResource("2_d2j67")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4i7kp"]
+script = ExtResource("1_4yj32")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d2j67")]([SubResource("Resource_nm7u3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yp2h0"]
+script = ExtResource("1_4yj32")
+nom = "Innate Spellcasting"
+description = "The nilbog's innate spellcasting ability is Charisma (spell save DC 12). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dd7q6"]
+script = ExtResource("1_4yj32")
+nom = "Nilbogism"
+description = "Any creature that attempts to damage the nilbog must first succeed on a DC 12 Charisma saving throw or be charmed until the end of the creature's next turn. A creature charmed in this way must use its action praising the nilbog. The nilbog can't regain hit points, including through magical healing, except through its Reversal of Fortune reaction.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tvo3k"]
+script = ExtResource("1_4yj32")
+nom = "Nimble Escape"
+description = "The nilbog can take the Disengage or Hide action as a bonus action on each of its turns.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ciedq"]
+script = ExtResource("1_4yj32")
+nom = "Reversal of Fortune"
+description = "In response to another creature dealing damage to the nilbog, the nilbog reduces the damage to 0 and regains 1d6 hit points.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_lkeen")
+nom = "Nilbog"
+icon = ExtResource("7_f32d3")
+sprite = ExtResource("7_f32d3")
+gabarit = 1
+alignement = 3
+force = 8
+dexterite = 14
+sagesse = 8
+chance = 15
+classe_armure = 13
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 3
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_4yj32")]([SubResource("Resource_84hnd"), SubResource("Resource_4i7kp"), ExtResource("3_ik1mw"), ExtResource("4_60fbt"), ExtResource("5_0nhq0"), ExtResource("6_i31gu"), SubResource("Resource_yp2h0"), SubResource("Resource_dd7q6"), SubResource("Resource_tvo3k"), SubResource("Resource_ciedq")])
+usages_max_capacites = {
+"confusion": 1
+}
+cout_capacites = {
+"confusion": 6,
+"mage_hand": 4,
+"tasha_s_hideous_laughter": 4,
+"vicious_mockery": 4
+}
+goldvalue = "0"
+xp_donnee = 200

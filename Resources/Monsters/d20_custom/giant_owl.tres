@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4lux5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_yr7j3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0h10r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_togad"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ygbml"]
+
+[sub_resource type="Resource" id="Resource_0duq7"]
+script = ExtResource("2_yr7j3")
+type_degats = 0
+formule = "2d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_li3s3"]
+script = ExtResource("1_4lux5")
+nom = "Talons"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 8 (2d6 + 1) slashing damage.
+(bonus d'attaque +3, 2d6+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yr7j3")]([SubResource("Resource_0duq7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8qx3r"]
+script = ExtResource("1_4lux5")
+nom = "Flyby"
+description = "The owl doesn't provoke opportunity attacks when it flies out of an enemy's reach.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_phl2b"]
+script = ExtResource("1_4lux5")
+nom = "Keen Hearing and Sight"
+description = "The owl has advantage on Wisdom (Perception) checks that rely on hearing or sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ygbml")
+nom = "Giant Owl"
+icon = ExtResource("3_0h10r")
+sprite = ExtResource("3_0h10r")
+gabarit = 3
+force = 13
+dexterite = 15
+constitution = 12
+intelligence = 8
+sagesse = 13
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d10+3"
+pv_actuels = 19
+pv_max = 19
+degats = "2d6+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_4lux5")]([SubResource("Resource_li3s3"), SubResource("Resource_8qx3r"), SubResource("Resource_phl2b")])
+goldvalue = "0"
+xp_donnee = 50

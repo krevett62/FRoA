@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1haxb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_l80m3"]
+
+[resource]
+script = ExtResource("2_l80m3")
+id = "vicious_morningstar"
+nom = "Vicious Morningstar"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 piercing damage."
+valeur_or = 5000
+poids = 1.82
+emplacement = 1
+effet_type = 1
+effet_value = "1d8"

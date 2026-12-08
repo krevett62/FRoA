@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pjf5g"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/thunderaxe.tres" id="2_qnic7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_4jks2"]
+
+[resource]
+script = ExtResource("3_4jks2")
+id = "thunder_axe_2h"
+nom = "Thunder axe (2H)"
+description = "An axe that has the power of 'Tandle' magic"
+valeur_or = 13200
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([19])
+effet_type = 6
+effet_value = "0"
+bonus_classe_armure = 14
+bonus_attaque = 84
+capacites_octroyees = Array[ExtResource("1_pjf5g")]([ExtResource("2_qnic7")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

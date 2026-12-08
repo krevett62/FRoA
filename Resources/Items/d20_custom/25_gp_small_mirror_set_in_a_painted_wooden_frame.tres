@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tl4t4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7bgst"]
+
+[resource]
+script = ExtResource("2_7bgst")
+id = "25_gp_small_mirror_set_in_a_painted_wooden_frame"
+nom = "25 GP - Small mirror set in a painted wooden frame"
+description = "This art object is worth 25 gp."
+type = 7
+valeur_or = 25
+poids = 0.0
+effet_value = "0"

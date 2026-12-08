@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dalq1k5aha6jn"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_cowt5"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_vnav5"]
+
+[sub_resource type="Resource" id="Resource_0gmpu"]
+script = ExtResource("1_cowt5")
+type_degats = 7
+formule = "1d4+1"
+slot_scaling = 1
+slot_strength = "1d4+1"
+categories_dispel = null
+
+[resource]
+script = ExtResource("2_vnav5")
+id = "magic_missile"
+nom = "Magic Missile"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+You create three glowing darts of magical force. Each dart hits a creature of your choice that you can see within range. A dart deals 1d4+1 force damage to its target. The darts all strike simultaneously and you can direct them to hit one creature or several.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the spell creates one more dart for each slot above 1st."
+effets = Array[ExtResource("1_cowt5")]([SubResource("Resource_0gmpu")])
+rm_enabled = true

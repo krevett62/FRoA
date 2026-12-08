@@ -1,0 +1,220 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4plx6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wirqu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="3_5ogs6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crown_of_madness.tres" id="4_o7rox"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="5_okhd5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="6_mhvwi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dissonant_whispers.tres" id="7_i0fyj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="8_53ekw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="9_rk0j1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_person.tres" id="10_rpc0e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="11_m7772"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="12_y60vd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/teleport.tres" id="13_xwaoy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_monster.tres" id="14_havo1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_invisibility.tres" id="15_q8mrx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="16_gvidv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="17_03w18"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="18_cx8ho"]
+
+[sub_resource type="Resource" id="Resource_vuei2"]
+script = ExtResource("2_wirqu")
+type_degats = 0
+formule = "4d6+6+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_38p0s"]
+script = ExtResource("1_4plx6")
+nom = "Wave of Sorrow (Greatsword)"
+description = "Melee Weapon Attack: +13 to hit, reach 10 ft., one target, Hit; 20 (4d6 + 6) slashing damage plus 14 (4d6) acid damage.
+(bonus d'attaque +13, 4d6+6+4d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wirqu")]([SubResource("Resource_vuei2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pdipp"]
+script = ExtResource("1_4plx6")
+nom = "Shapechanger"
+description = "Graz'zt can use his action to polymorph into a form that resembles a Medium humanoid, or back into his true form. Aside from his size, his statistics are the same in each form, Any equipment he is wearing or carrying isn't transformed.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ligs6"]
+script = ExtResource("1_4plx6")
+nom = "Innate Spellcasting"
+description = "Graz'zt's spellcasting ability is Charisma (spell save DC 23). Graz'zt can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v2ag2"]
+script = ExtResource("1_4plx6")
+nom = "Legendary Resistance (3/Day)"
+description = "If Graz'zt fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vsuos"]
+script = ExtResource("1_4plx6")
+nom = "Magic Resistance"
+description = "Graz'zt has advantage on saving throws against spell and other magic effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ysihs"]
+script = ExtResource("1_4plx6")
+nom = "Magic Weapon"
+description = "Graz'zt's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_62ad2"]
+script = ExtResource("1_4plx6")
+nom = "Attack"
+description = "Graz'zt attacks once with the Wave of Sorrow.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_io6nf"]
+script = ExtResource("1_4plx6")
+nom = "Dance, My Puppet!"
+description = "One creature charmed by Graz'zt that Graz'zt can see must use its reaction to move up to its speed as Graz'zt directs.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2kvei"]
+script = ExtResource("1_4plx6")
+nom = "Sow Discord"
+description = "Graz'zt casts crown of madness or dissonant whispers.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q4hvb"]
+script = ExtResource("1_4plx6")
+nom = "Teleport"
+description = "Graz'zt uses his Teleport action.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5nsy3"]
+script = ExtResource("1_4plx6")
+nom = "Multiattack"
+description = "Graz'zt attacks twice with the Wave of Sorrow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rkp8j"]
+script = ExtResource("1_4plx6")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("18_cx8ho")
+nom = "Graz'zt"
+icon = ExtResource("16_gvidv")
+sprite = ExtResource("16_gvidv")
+gabarit = 3
+alignement = 3
+force = 22
+dexterite = 15
+constitution = 21
+intelligence = 23
+sagesse = 21
+chance = 26
+classe_armure = 20
+vigueur = 5
+reflexe = 2
+volonte = 5
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 24
+hd = "36d10+180"
+pv_actuels = 378
+pv_max = 378
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d6+6+4d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_4plx6")]([SubResource("Resource_38p0s"), ExtResource("3_5ogs6"), ExtResource("4_o7rox"), ExtResource("5_okhd5"), ExtResource("6_mhvwi"), ExtResource("7_i0fyj"), ExtResource("8_53ekw"), ExtResource("9_rk0j1"), ExtResource("10_rpc0e"), ExtResource("11_m7772"), ExtResource("12_y60vd"), ExtResource("13_xwaoy"), ExtResource("14_havo1"), ExtResource("15_q8mrx"), SubResource("Resource_pdipp"), SubResource("Resource_ligs6"), SubResource("Resource_v2ag2"), SubResource("Resource_vsuos"), SubResource("Resource_ysihs"), SubResource("Resource_62ad2"), SubResource("Resource_io6nf"), SubResource("Resource_2kvei"), SubResource("Resource_q4hvb"), SubResource("Resource_5nsy3"), SubResource("Resource_rkp8j")])
+usages_max_capacites = {
+"counterspell": 3,
+"darkness": 3,
+"dominate_monster": 1,
+"dominate_person": 3,
+"greater_invisibility": 1,
+"sanctuary": 3,
+"telekinesis": 3,
+"teleport": 3
+}
+cout_capacites = {
+"charm_person": 4,
+"counterspell": 6,
+"crown_of_madness": 4,
+"darkness": 6,
+"detect_magic": 4,
+"dispel_magic": 4,
+"dissonant_whispers": 4,
+"dominate_monster": 6,
+"dominate_person": 6,
+"greater_invisibility": 6,
+"sanctuary": 6,
+"telekinesis": 6,
+"teleport": 6
+}
+goldvalue = "0"
+xp_donnee = 62000

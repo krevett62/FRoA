@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gj7gd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_0eay3"]
+
+[resource]
+script = ExtResource("2_0eay3")
+id = "horn_of_valhalla_brass"
+nom = "Horn of Valhalla, Brass"
+description = "You can use an action to blow this horn. In response, warrior spirits from the plane of Ysgard appear within 60 feet of you. These spirits use the berserker statistics from the Monster Manual. They return to Ysgard after 1 hour or when they drop to 0 hit points. Once you use the horn, it can't be used again until 7 days have passed.
+
+A brass horn summons 3d4 + 3 berserkers.  To use the brass horn, you must be proficient with all simple weapons.
+
+If you blow the horn without meeting its requirement, the summoned berserkers attack you. If you meet the requirement, they are friendly to you and your companions and follow your commands."
+type = 3
+valeur_or = 5000
+poids = 0.91
+effet_value = "3d4+3"

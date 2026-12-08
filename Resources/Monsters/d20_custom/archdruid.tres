@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_x4sgr"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_xm5to"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/druidcraft.tres" id="3_wxn08"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="4_1i0rp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="5_g3sif"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/produce_flame.tres" id="6_qeh7s"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="7_xwuf3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="8_8ri5l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="9_weona"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/speak_with_animals.tres" id="10_ee0cn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_messenger.tres" id="11_2c736"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/beast_sense.tres" id="12_5ko2b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="13_ff07o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_animals.tres" id="14_d302y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/meld_into_stone.tres" id="15_xfuye"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_breathing.tres" id="16_rvdsf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_beast.tres" id="17_mq2cq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/locate_creature.tres" id="18_ggs4e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="19_fonlk"]
+[ext_resource type="Resource" uid="uid://dergoboedxkmq" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="20_5irs3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/commune_with_nature.tres" id="21_r817c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_cure_wounds.tres" id="22_fver4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tree_stride.tres" id="23_y0m3q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heal.tres" id="24_3bjv1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heroes_feast.tres" id="25_ko801"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sunbeam.tres" id="26_5abxm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fire_storm.tres" id="27_ywj23"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_shapes.tres" id="28_tf2gq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/foresight.tres" id="29_fi15d"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="30_jmskx"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="31_uapeh"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="32_x2adk"]
+
+[sub_resource type="Resource" id="Resource_el35x"]
+script = ExtResource("2_xm5to")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wt6wi"]
+script = ExtResource("1_x4sgr")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) slashing damage.
+(bonus d'attaque +6, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xm5to")]([SubResource("Resource_el35x")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mrcw2"]
+script = ExtResource("1_x4sgr")
+nom = "Spellcasting"
+description = "The archdruid is an 18th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 17, +9 to hit with spell attacks). It has the following druid spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a5xs5"]
+script = ExtResource("1_x4sgr")
+nom = "Change Shape (2/Day)"
+description = "The archdruid magically polymorphs into a beast or elemental with a challenge rating of 6 or less, and can remain in this form for up to 9 hours. The archdruid can choose whether its equipment falls to the ground, melds with its new form, or is worn by the new form. The archdruid reverts to its true form if it dies or falls unconscious. The archdruid can revert to its true form using a bonus action on its turn.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("32_x2adk")
+nom = "Archdruid"
+icon = ExtResource("30_jmskx")
+sprite = ExtResource("30_jmskx")
+alignement = 0
+dexterite = 14
+constitution = 12
+intelligence = 12
+sagesse = 20
+chance = 11
+classe_armure = 16
+vigueur = 1
+reflexe = 1
+volonte = 5
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "24d8+24"
+pv_actuels = 132
+pv_max = 132
+bonus_attaque = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6+2"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+"capacites_innées" = Array[ExtResource("1_x4sgr")]([SubResource("Resource_wt6wi"), ExtResource("3_wxn08"), ExtResource("4_1i0rp"), ExtResource("5_g3sif"), ExtResource("6_qeh7s"), ExtResource("7_xwuf3"), ExtResource("8_8ri5l"), ExtResource("9_weona"), ExtResource("10_ee0cn"), ExtResource("11_2c736"), ExtResource("12_5ko2b"), ExtResource("13_ff07o"), ExtResource("14_d302y"), ExtResource("15_xfuye"), ExtResource("16_rvdsf"), ExtResource("17_mq2cq"), ExtResource("18_ggs4e"), ExtResource("19_fonlk"), ExtResource("20_5irs3"), ExtResource("21_r817c"), ExtResource("22_fver4"), ExtResource("23_y0m3q"), ExtResource("24_3bjv1"), ExtResource("25_ko801"), ExtResource("26_5abxm"), ExtResource("27_ywj23"), ExtResource("28_tf2gq"), ExtResource("29_fi15d"), SubResource("Resource_mrcw2"), SubResource("Resource_a5xs5")])
+goldvalue = "0"
+xp_donnee = 8400

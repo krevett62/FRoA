@@ -1,0 +1,86 @@
+Encounter	Niv	Name1	Num1	Name2	Num2	Name3	Num3	Name4	Num4	Name5	Num5	Name6	Num6	MinLvl	MaxLvl	Type	RandomVal	Script
+Basement-1	1	Xanafalgue	3											1	1	1	1	
+Basement-2	1	Xanafalgue	4											1	1	1	1	
+Basement-3	1	Zoran Bult	1	Xanafalgue	2									1	1	1	1	
+Basement-4	1	Zoran Bult	2											1	1	1	1	
+Piata-1	1	Crawler	1	Monsterfly	2									2	2	1	1	
+Piata-2	1	Monsterfly	4											2	2	1	1	
+Piata-3	1	Crawler	4											2	2	1	1	
+Piata-4	1	Mini Worm	4											2	2	1	1	
+Cave-1	1	Flatterplant	1											2	2	1	1	
+Krup-1	1	Sand Newt	2	Crawler	2									3	3	1	1	
+Krup-2	1	Locusta	1	Crawler	2									3	3	1	1	
+Krup-3	1	Sand Newt	4											3	3	1	1	
+Krup-4	1	Locusta	2											3	3	1	1	
+Passageway-1	1	Carrion Crawler	4											4	4	1	1	
+Passageway-2	1	Blob	4											4	4	1	1	
+Passageway-3	1	Carrion Crawler	2	Blob	2									4	4	1	1	
+Tonoe-1	1	Abe Frog	2											4	4	1	1	
+Tonoe-2	1	Toadstool	3											4	4	1	1	
+Bioplant-1	1	Gicefalgue	4											4	4	1	1	
+Bioplant-2	1	Ismounos	3											4	4	1	1	
+Bioplant-3	1	Sensor Bit	4											5	5	1	1	
+Bioplant-4	1	Neowhistle	3											5	5	1	1	
+Bioplant-5	1	Arm Drone	4											5	5	1	1	
+Wreckage-1	1	Warren286	4											5	5	1	1	
+Wreckage-2	1	Tracer	1	Whistle	2									5	5	1	1	
+Wreckage-3	1	Whistle	3											5	5	1	1	
+Aiedo-1	1	Scorpirus	2											6	6	1	1	
+Aiedo-2	1	Speard	3											6	6	1	1	
+Aiedo-3	1	Tech User	3											6	6	1	1	
+Aiedo-4	1	Zol Slug	4											6	6	1	1	
+Kadary-1	1	Speard	2	Tech User	2									6	6	1	1	
+Kadary-2	1	Shadowsaber	3											6	6	1	1	
+Kadary-3	1	Ripper	3											6	6	1	1	
+Platecenter-1	1	Gunner Bit	4											7	7	1	1	
+Platecenter-2	1	Worker Pod	4											7	7	1	1	
+Platecenter-3	1	Seeker	3											7	7	1	1	
+Platecenter-4	1	Slave	3											7	7	1	1	
+Termi-1	1	Infant Worm	4											8	100	1	1	
+Termi-2	1	Caterpillar	4											8	8	1	1	
+Termi-3	1	Fanbite	1	Caterpillar	2									8	8	1	1	
+Termi-4	1	Depcen	3											8	8	1	1	
+Tower-1	1	Centaur	3											8	8	1	1	
+Tower-2	1	Ripper	4											8	8	1	1	
+Tower-3	1	Haunt	3											8	8	1	1	
+Tower-4	1	Flyscreamer	2											8	8	1	1	
+Nurvus-1	1	Zios Guard	4											9	9	1	1	
+Nurvus-2	1	Tech Master	4											9	9	1	1	
+Nurvus-3	1	Greneris	1											9	9	1	1	
+Nurvus-4	1	Tarentella	4											9	9	1	1	
+Nurvus-5	1	Blauzen	1	Balduel	2									9	9	1	1	
+Nurvus-6	1	Floatmine	3											9	9	1	1	
+Nurvus-7	1	Tower	1											9	9	1	1	
+Edge-1	1	Gi-Le-Farg	3											20	100	1	1	
+Edge-2	1	Chaosbringer	2											20	100	1	1	
+Edge-3	1	Outerbeast	4											20	100	1	1	
+Edge-4	1	Imagiomage	4											20	100	1	1	
+Edge-5	1	Prophallus	1											20	100	1	1	
+Boss-1	1	Igglanova	1	Xanafalgue	2									1	1	32	1	SC_GenericConditional//[Meet_igglanova]//1//<3//
+Boss-2	1	GiantLocusta	1	Flatterplant	2									2	2	32	1	
+Boss-3	1	Gilguenova	1	Gicefalgue	2									3	3	32	1	
+Boss-4	1	Droid Guard	3											4	4	32	1	
+Boss-5	1	Juza	1											5	5	32	1	
+Boss-6	1	Loader	3	Gunner Bit	2									6	6	1	1	
+Boss-7	1	Gy-Laguiah	1											7	7	32	1	
+Boss-8	1	Zio	1											8	8	32	1	
+Boss-9	1	Chaossorcerer	1	Tech Master	2	Haunt	2							9	9	32	1	
+Boss-10	1	Dark Force I	1											10	10	32	1	
+Boss-11	1	Fract Ooze	2											11	11	32	1	
+Boss-12	1	Lifedeleter	3											12	12	32	1	
+Boss-13	1	Xe-A-Thoul	3											13	13	32	1	
+Boss-14	1	Lashiec	1											14	14	32	1	
+Boss-15	1	Dark Force II	1											15	15	32	1	
+Boss-16	1	Dominator	3	Vorpalsphere	2									16	16	32	1	
+Boss-17	1	Dark Force III	1											17	17	32	1	
+Boss-18	1	Sa-Lews	1	De-Vars	1									18	18	32	1	
+Boss-19	1	Prophallus	3											19	100	32	1	
+Boss-20	1	Profound Darkness I	1											20	100	32	1	
+MiniBoss-4-1	1	Warren286	3	Neowhistle	2									4	4	2	1	
+MiniBoss-4-2	1	Tracer	1	Whistle	2	Sensor Bit	2							4	4	2	1	
+MiniBoss-5-1	1	Meta Slug	2											5	5	2	1	
+MiniBoss-5-2	1	Shadowsaber	3	Tech User	2									5	5	2	1	
+MiniBoss-8-1	1	Zios Guard	3	Greneris	2									8	8	2	1	
+																		
+																		
+Blank	1													1	1	1	1	

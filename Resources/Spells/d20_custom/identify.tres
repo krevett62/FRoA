@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_1g3g1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_stqwm"]
+
+[resource]
+script = ExtResource("2_stqwm")
+id = "identify"
+nom = "Identify"
+description = "École : Divinition   —   Incantation : 1 minute   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S, M (a pearl worth at least 100 gp and an owl feather)
+
+You choose one object that you must touch throughout the casting of the spell. If it is a magic item or some other magic-imbued object, you learn its properties and how to use them, whether it requires attunement to use, and how many charges it has, if any. You learn whether any spells are affecting the item and what they are. If the item was created by a spell, you learn which spell created it.
+
+If you instead touch a creature throughout the casting, you learn what spells, if any, are currently affecting it."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()

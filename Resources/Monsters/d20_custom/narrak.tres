@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_l225c"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xllt1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eldritch_blast.tres" id="3_c5n4o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="4_fobxd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="5_pfsyx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/armor_of_agathys.tres" id="6_vy66e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="7_wety2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hex.tres" id="8_eiigw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="9_o1lhc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_enfeeblement.tres" id="10_3fh6i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spider_climb.tres" id="11_nwpiu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_l87ye"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_8ukia"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_7yf86"]
+
+[sub_resource type="Resource" id="Resource_5kccs"]
+script = ExtResource("2_xllt1")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_anihb"]
+script = ExtResource("1_l225c")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit:5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xllt1")]([SubResource("Resource_5kccs")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gb8wx"]
+script = ExtResource("1_l225c")
+nom = "Insanity"
+description = "Droki has advantage on saving throws against being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_14p05"]
+script = ExtResource("1_l225c")
+nom = "Magic Resistance"
+description = "The derro has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mxqr6"]
+script = ExtResource("1_l225c")
+nom = "Spellcasting"
+description = "Narrak is a 5th-level spellcaster. His spellcasting ability is Charisma (Save DC 13, +5 to hit with spell attacks) Narrak has two 2nd-level spell slots, which he regains after finishing a short or long rest, and knows the following Warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ngr6c"]
+script = ExtResource("1_l225c")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the derro has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eromk"]
+script = ExtResource("1_l225c")
+nom = "One with Shadows"
+description = "While he is in a dim light or darkness, Narrak can become invisible. He remains so until he moves or takes an action or reaction.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pialt"]
+script = ExtResource("1_l225c")
+nom = "Armor of Shadows (Recharges after a Short or Long Rest)"
+description = "Narrak casts mage armor on himself
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_7yf86")
+nom = "Narrak"
+icon = ExtResource("12_l87ye")
+sprite = ExtResource("12_l87ye")
+gabarit = 1
+alignement = 3
+force = 9
+dexterite = 14
+constitution = 13
+intelligence = 14
+sagesse = 5
+chance = 16
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "9d6+9"
+pv_actuels = 40
+pv_max = 40
+bonus_attaque = 3
+degats = "1d6+2"
+type_effet = 1
+spell_slots_max = Array[int]([0, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([0, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_l225c")]([SubResource("Resource_anihb"), ExtResource("3_c5n4o"), ExtResource("4_fobxd"), ExtResource("5_pfsyx"), ExtResource("6_vy66e"), ExtResource("7_wety2"), ExtResource("8_eiigw"), ExtResource("9_o1lhc"), ExtResource("10_3fh6i"), ExtResource("11_nwpiu"), SubResource("Resource_gb8wx"), SubResource("Resource_14p05"), SubResource("Resource_mxqr6"), SubResource("Resource_ngr6c"), SubResource("Resource_eromk"), SubResource("Resource_pialt")])
+goldvalue = "0"
+xp_donnee = 450

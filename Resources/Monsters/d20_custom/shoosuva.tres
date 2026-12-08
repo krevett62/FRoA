@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oc74d"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_hplrl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4b7x3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bkxgl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_c8m15"]
+
+[sub_resource type="Resource" id="Resource_25gds"]
+script = ExtResource("2_hplrl")
+type_degats = 1
+formule = "4d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hvfk4"]
+script = ExtResource("1_oc74d")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft, one target. Hit: 26 (4d10+4) piercing damage.
+(bonus d'attaque +7, 4d10+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hplrl")]([SubResource("Resource_25gds")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_aff0l"]
+script = ExtResource("2_hplrl")
+type_degats = 1
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_w6pn8"]
+script = ExtResource("2_hplrl")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+sauvegarde_par_tour = true
+
+[sub_resource type="Resource" id="Resource_ym383"]
+script = ExtResource("1_oc74d")
+nom = "Tail Stinger"
+description = "Melee Weapon Attack: +7 to hit, reach 15 ft, one creature. Hit: 13 (2d8+4) piercing damage, and the target must succeed on a DC 14 Constitution saving throw or become poisoned. While poisoned, the target is also paralyzed. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +7, 2d8+4, Perforant ; sauvegarde de Constitution DD 14 : inflige Poison, à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hplrl")]([SubResource("Resource_aff0l"), SubResource("Resource_w6pn8")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6p1a5"]
+script = ExtResource("1_oc74d")
+nom = "Rampage"
+description = "When it reduces a creature to 0 hit points with a melee attack on its turn, the shoosuva can take a bonus action to move up to half its speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wtwha"]
+script = ExtResource("1_oc74d")
+nom = "Multiattack"
+description = "The shoosuva makes two attacks: one with its bite and one with its tail stinger.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pll6l"]
+script = ExtResource("1_oc74d")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("5_c8m15")
+nom = "Shoosuva"
+icon = ExtResource("3_4b7x3")
+sprite = ExtResource("3_4b7x3")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 13
+constitution = 17
+intelligence = 7
+sagesse = 14
+chance = 9
+classe_armure = 14
+vigueur = 3
+reflexe = 1
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "13d10+39"
+pv_actuels = 110
+pv_max = 110
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d10+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_oc74d")]([SubResource("Resource_hvfk4"), SubResource("Resource_ym383"), SubResource("Resource_6p1a5"), SubResource("Resource_wtwha"), SubResource("Resource_pll6l")])
+goldvalue = "0"
+xp_donnee = 3900

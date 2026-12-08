@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uiu6d"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_kmr77"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nrqix"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_cqpcn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bpk25"]
+
+[sub_resource type="Resource" id="Resource_4ar8y"]
+script = ExtResource("2_kmr77")
+type_degats = 10
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_d6mbc"]
+script = ExtResource("1_uiu6d")
+nom = "Life Drain"
+description = "Melee Spell Attack: +4 to hit, reach 5 ft., one creature. Hit: 10 (3d6) necrotic damage. The target must succeed on a DC 10 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the creature finishes a long rest. The target dies if this effect reduces its hit point maximum to 0.
+(bonus d'attaque +4, 3d6, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kmr77")]([SubResource("Resource_4ar8y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7nci0"]
+script = ExtResource("1_uiu6d")
+nom = "Incorporeal Movement"
+description = "The specter can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vffcm"]
+script = ExtResource("1_uiu6d")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the specter has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n5unc"]
+script = ExtResource("1_uiu6d")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_bpk25")
+nom = "Specter"
+icon = ExtResource("3_nrqix")
+sprite = ExtResource("3_nrqix")
+alignement = 3
+force = 1
+dexterite = 14
+constitution = 11
+chance = 11
+classe_armure = 12
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 50,
+6: 50,
+10: 100,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 7
+degats = "3d6"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_uiu6d")]([SubResource("Resource_d6mbc"), SubResource("Resource_7nci0"), SubResource("Resource_vffcm"), SubResource("Resource_n5unc")])
+goldvalue = "0"
+xp_donnee = 200

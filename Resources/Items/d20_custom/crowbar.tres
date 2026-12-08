@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1oyg4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_of8fu"]
+
+[resource]
+script = ExtResource("2_of8fu")
+id = "crowbar"
+nom = "Crowbar"
+description = "Using a crowbar grants advantage to Strength checks where the crowbar's leverage can be applied."
+type = 6
+valeur_or = 2
+poids = 2.27
+effet_value = "0"

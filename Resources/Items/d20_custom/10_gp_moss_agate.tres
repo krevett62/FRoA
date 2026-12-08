@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tr0x3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_jg817"]
+
+[resource]
+script = ExtResource("2_jg817")
+id = "10_gp_moss_agate"
+nom = "10 GP - Moss Agate"
+description = "A translucent pink or yellow-white with mossy gray or green markings gemstone worth 10 gp."
+type = 7
+poids = 0.0
+effet_value = "0"

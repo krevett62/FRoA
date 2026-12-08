@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f1653"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_2j44q"]
+
+[resource]
+script = ExtResource("2_2j44q")
+id = "ring_of_protection"
+nom = "Ring of Protection"
+description = "Requires Attunement
+
+You gain a +1 bonus to AC and saving throws while wearing this ring."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 12
+effet_value = "0"
+bonus_classe_armure = 1

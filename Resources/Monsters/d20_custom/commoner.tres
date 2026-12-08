@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_eowdh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4fmv1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ryutx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3uiaf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0gjxt"]
+
+[sub_resource type="Resource" id="Resource_fihls"]
+script = ExtResource("2_4fmv1")
+type_degats = 2
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f4cse"]
+script = ExtResource("1_eowdh")
+nom = "Club"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage.
+(bonus d'attaque +2, 1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4fmv1")]([SubResource("Resource_fihls")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_0gjxt")
+nom = "Commoner"
+icon = ExtResource("3_ryutx")
+sprite = ExtResource("3_ryutx")
+alignement = 0
+statuts_immunises = PackedStringArray()
+hd = "1d8"
+pv_actuels = 4
+pv_max = 4
+degats = "1d4"
+"capacites_innées" = Array[ExtResource("1_eowdh")]([SubResource("Resource_f4cse")])
+goldvalue = "0"
+xp_donnee = 10

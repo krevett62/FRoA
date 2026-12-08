@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DefinitionRace" format=3 uid="uid://nkx6aagt28g1"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_dlnqh"]
+[ext_resource type="Script" uid="uid://dj2jol5rph6lg" path="res://Engine/fiches/definition_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = 3
+nom = "Halfelin"
+modificateurs = {
+"chance": 2,
+"dexterite": 2,
+"force": -1
+}
+competences = {
+"crochetage": 2
+}

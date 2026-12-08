@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ir3wa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4nu1v"]
+
+[resource]
+script = ExtResource("2_4nu1v")
+id = "forgery_kit"
+nom = "Forgery Kit"
+description = "This small box contains a variety of papers and parchments, pens and inks, seals and sealing wax, gold and silver leaf, and other supplies necessary to create convincing forgeries of physical documents. Proficiency with this kit lets you add your proficiency bonus to any ability checks you make to create a physical forgery of a document."
+type = 6
+valeur_or = 15
+poids = 2.27
+effet_value = "0"

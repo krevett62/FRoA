@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_bybee"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_1qscm"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_qdib7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_6otmv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_j4gud"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_nu13h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="7_gnxc0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="8_wnkop"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="9_2gqff"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="10_x8vvh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="11_bx0gq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="12_bbd8h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="13_hl5ce"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="14_kuovl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="15_4tao2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_invisibility.tres" id="16_6qydm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_storm.tres" id="17_guivm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cone_of_cold.tres" id="18_t3fus"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="19_x87mm"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="20_cmot4"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="21_jv8xn"]
+
+[sub_resource type="Resource" id="Resource_njkof"]
+script = ExtResource("2_1qscm")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ifg1o"]
+script = ExtResource("1_bybee")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +5, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1qscm")]([SubResource("Resource_njkof")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8ma7t"]
+script = ExtResource("1_bybee")
+nom = "Spellcasting"
+description = "The mage is a 9th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 14, +6 to hit with spell attacks). The mage has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("21_jv8xn")
+nom = "Mage"
+icon = ExtResource("19_x87mm")
+sprite = ExtResource("19_x87mm")
+alignement = 0
+force = 9
+dexterite = 14
+constitution = 11
+intelligence = 17
+sagesse = 12
+chance = 11
+classe_armure = 12
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "9d8"
+pv_actuels = 40
+pv_max = 40
+bonus_attaque = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_bybee")]([SubResource("Resource_ifg1o"), ExtResource("3_qdib7"), ExtResource("4_6otmv"), ExtResource("5_j4gud"), ExtResource("6_nu13h"), ExtResource("7_gnxc0"), ExtResource("8_wnkop"), ExtResource("9_2gqff"), ExtResource("10_x8vvh"), ExtResource("11_bx0gq"), ExtResource("12_bbd8h"), ExtResource("13_hl5ce"), ExtResource("14_kuovl"), ExtResource("15_4tao2"), ExtResource("16_6qydm"), ExtResource("17_guivm"), ExtResource("18_t3fus"), SubResource("Resource_8ma7t")])
+goldvalue = "0"
+xp_donnee = 2300

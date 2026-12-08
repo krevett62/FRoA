@@ -1,0 +1,382 @@
+class_name FicheCapacite
+extends Resource
+
+@export_group("Général")
+@export var id: String = ""
+@export var nom: String = "Boule de feu"
+@export_multiline var description: String = "Inflige des dégâts de feu à un groupe d'ennemis."
+@export_enum("Sort", "Compétence", "Don") var categorie: String = "Sort"
+@export var type: GameConstants.TypeCapacite = GameConstants.TypeCapacite.ACTIF
+## Système de coût de la capacité. C'est LUI qui choisit la mécanique :
+## MP (mana), SP (stamina), SLOT (emplacement de sort, à la D&D/Wizardry),
+## ATWILL (gratuit, sans limite), ENCOUNTER et DAILY (usages limités),
+## RECHARGE (usages puis regagnée au fil des tours), NONE (aucun coût).
+## Aucune de ces règles n'est codée ailleurs : voir FicheEntite.peut_lancer / payer_cout.
+@export var cost: GameConstants.AbilityCost = GameConstants.AbilityCost.SLOT
+@export var niveau_requis: int = 1
+@export var classe: GameConstants.Classes = GameConstants.Classes.ALL
+@export var race: GameConstants.Races = GameConstants.Races.ALL
+## À quel SYSTÈME DE RÈGLES ce pouvoir appartient (d20 ou d100). Les deux ne se mélangent pas
+## dans une partie, mais un catalogue se construit pour les deux et se range par système :
+## c'est ce champ qui les distingue. En d100, les paramètres du groupe « Second système »
+## ci-dessous sont lus par le moteur ; en d20, ils sont ignorés.
+@export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
+## ⭐ CAPACITÉ HORS RÈGLES (le « placeholder ») : elle est GARDÉE POUR MÉMOIRE, et le moteur ne la
+## touche jamais.
+##
+## Elle sert à ce qu'on ne sait pas encore reproduire : un trait de monstre de 5e (« Magic
+## Resistance », « Legendary Resistance »), une action qui n'est pas une attaque, un sort dont aucun
+## effet n'a pu être lu (« Prestidigitation », « Light », « Mage Armor »). Ces capacités sont
+## ÉCRITES sur la fiche avec leur description — la fiche doit pouvoir les montrer — mais elles ne se
+## lancent pas, ne se paient pas, ne partent jamais dans une salve, et l'IA ne les voit pas.
+##
+## ⚠️ LE SEUL VERROU EST FicheEntite.peut_lancer(), qui rend faux : par lui passent la liste des
+## capacités utilisables, le menu de magie, les attaques de base et le repli de l'IA. Il n'y a donc
+## AUCUN test à ajouter ailleurs pour qu'une capacité hors règles se tienne tranquille — et le jour
+## où le moteur saura la jouer, il suffira d'effacer ce drapeau.
+@export var unused_placeholder: bool = false
+
+@export_group("Coût & Ciblage")
+@export var cout_mana: int = 5
+@export var cout_stamina: int = 0
+## ⭐⭐⭐ COMPOSANTES DE SORT consommées au lancement (demande de l'auteur, 6 déc. 2026) : « pour lancer un
+## sort qui coûterait des composantes on doit avoir au moins X composantes en réserve (et le sort les
+## consomme) ; ce sera utile pour limiter les sorts trop puissants ».
+## ⚠️ 0 = ce sort n'en veut pas, et c'est le cas de TOUS les pouvoirs du catalogue : le verrou ne sert
+## qu'aux sorts qu'on décide de limiter (voir GameState.get_cout_en_composantes).
+@export var cout_composantes: int = 0
+## Niveau de l'emplacement de sort dépensé (cost = SLOT)
+@export var niveau_slot: int = 1
+## Nombre d'usages autorisés par rencontre ou par jour (cost = ENCOUNTER / DAILY).
+## ⚠️ Lu aussi par RECHARGE : c'est le nombre d'usages avant de devoir regagner la capacité.
+@export var usages_max: int = 1
+## TAUX DE RECHARGE, en pourcentage (cost = RECHARGE) : au début de chacun de ses tours, le porteur
+## de la capacité lance 1d100, et un résultat STRICTEMENT inférieur à ce taux la lui rend pour le
+## tour suivant. 0 % = jamais regagnée (une seule fois par combat), 100 % = à tous les coups (sauf
+## un 100 pile).
+##
+## C'est la mécanique des souffles et des pouvoirs de monstre « recharge 5-6 » : sur un d6, 5 ou 6
+## font 2 chances sur 6, soit 33 %. Ignoré pour tous les autres coûts.
+@export_range(0, 100) var recharge_rate: int = 0
+@export var cible: GameConstants.Target = GameConstants.Target.ENEMY_GROUP
+## PORTÉE de la capacité, en LIGNES de combat (voir GameConstants.Distance, dont les commentaires
+## donnent exactement cette lecture) : CLOSE n'atteint que le contact, MEDIUM va jusqu'à la seconde
+## ligne, LONG porte partout. LONG est le défaut, et c'est celui de la magie.
+##
+## ⚠️ La portée appartient à la CAPACITÉ, pas à son porteur : une boule de feu garde la même portée
+## que ce soit un magicien ou un pit fiend qui la lance. Ce qui change de porteur à porteur, c'est ce
+## qu'elle COÛTE — voir FicheEntite.cout_capacites.
+@export var portee: GameConstants.Distance = GameConstants.Distance.LONG
+## Poids d'utilisation par l'IA : quand une créature connaît plusieurs pouvoirs, c'est ce nombre
+## qui départage les tirages (la colonne « RandomVal » du classeur d'origine). 1 = neutre.
+@export var poids_ia: int = 1
+
+@export_group("Liste des Effets")
+@export var effets: Array[EffetCapacite] = []
+## Effets qui ne s'appliquent QUE si le coup a porté (le jet de touche a réussi). Une capacité
+## qui ne fait aucun jet les applique comme les autres : voir get_effets_pour().
+@export var effets_hit: Array[EffetCapacite] = []
+## Effets qui ne s'appliquent QUE si le coup a raté : la traînée de feu d'un sort manqué, le
+## poison qui gicle d'une lame qui mord à côté. Vide = un coup raté ne fait rien de plus.
+@export var effets_miss: Array[EffetCapacite] = []
+## État du catalogue infligé à la cible quand la capacité porte (Statuts.get_ids()).
+## Ex. : une morsure d'araignée inflige « poison », un sort de givre « etourdissement ».
+## Vide = aucun état. C'est le seul lien entre une capacité et un état : le catalogue ne
+## connaît pas les capacités, et le combat ne connaît ni l'un ni l'autre en détail.
+@export var statut_inflige: String = ""
+## ⭐⭐ LE NIVEAU D'EFFET QUE LA CAPACITÉ DONNE À CET ÉTAT (voir EffetCapacite.formule_effective) :
+## « je pose un poison de niveau 3 » ⇒ ses effets de base comptent trois fois. 0 = aucun niveau, le cas
+## de tout ce qui existe — un état qui ne s'en sert pas ne change donc pas d'un pouce.
+##
+## ⚠️ C'est le CATALOGUE DE L'ÉTAT qui dit ce que ce nombre multiplie : le « 1d3 par tour » d'un poison
+## vit dans les effets du statut, pas ici. La capacité ne fait que prêter sa force à l'instant où elle
+## le pose — c'est ce qui permet à deux doses du même état de coexister, chacune avec la sienne.
+@export var niveau_effet: int = 0
+## LES ÉTATS DU CATALOGUE QUE LA CAPACITÉ SOIGNE (le pendant de `statut_inflige`) : l'Antidote qui
+## lève un poison, le sort de « Anti » du classeur d'origine.
+##
+## ⭐ C'est une LISTE, et c'est le cas GÉNÉRAL — un remède qui n'en lève qu'un est une liste d'un
+## seul. Aucun remède n'a donc besoin d'un effet à lui pour dire « je lève ceci ET cela » :
+## l'Elixir of Health de 5e, qui délivre du poison, de la maladie, de la paralysie et de la
+## pétrification, écrit ses quatre identifiants ici. Le vocabulaire est celui du catalogue
+## (`Statuts.get_ids()`), le même que `statut_inflige` et `statuts_immunises`.
+##
+## ⭐ DEUX VALEURS PARTICULIÈRES, à côté des identifiants, disent « tout » en deux PORTÉES :
+##   • `TOUS_LES_STATUTS`             = « * » — tout, SANS exception (la SolDew, qui relève un mort) ;
+##   • `TOUS_LES_STATUTS_DES_VIVANTS`  = « all-status_alive » — tout SAUF ce qui appartient aux morts,
+##     c'est-à-dire « Mort » et « Cendres », que le catalogue marque `reserve_aux_morts`. C'est la
+##     délivrance complète d'un vivant : un remède qui purifie sans jamais ranimer ni ressusciter.
+## Le drapeau `soigne_tous_les_statuts` ci-dessous reste la forme la plus large, et vaut « * ».
+const TOUS_LES_STATUTS := "*"
+const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
+##
+## ⚠️ La fiche ne VÉRIFIE pas ces identifiants (un état inconnu ne lève simplement rien) : c'est
+## `Tests/test_catalogue_pouvoirs.gd` qui les confronte au catalogue, sur tout le catalogue.
+@export var statuts_soignes: PackedStringArray = []
+## ⚠️ LA FORME ANCIENNE, gardée pour ce qui est DÉJÀ ÉCRIT : un seul identifiant, celui que portent
+## les pouvoirs du classeur importés (le « dead » du MoonDew). Elle est TOUJOURS LUE — voir
+## get_statuts_soignes — mais une capacité neuve remplit la liste ci-dessus.
+@export var statut_soigne: String = ""
+## La capacité peut VISER UN MORT (le P_DEAD du classeur, le `target_dead` des listes d'états) :
+## un sort qui relève, une parole qui interroge un cadavre, une résurrection. Sans ce drapeau, une
+## cible à 0 PV est simplement refusée par les règles (« valide = false ») — c'est le cas de toutes
+## les attaques ordinaires, qui n'ont rien à faire sur un corps.
+@export var cible_les_morts: bool = false
+## États du catalogue auxquels cette capacité rend INSENSIBLE (Statuts.get_ids()) : l'immunité au
+## sommeil d'un elfe, celle au poison d'un mort-vivant. C'est le pendant de `statut_inflige` et de
+## `statuts_soignes`, et le MÊME vocabulaire.
+##
+## ⚠️ Une immunité vient d'une capacité PASSIVE : elle est permanente, donc c'est la fiche qui la
+## porte (voir FicheEntite.get_immunites et est_immunise_contre). Laisser vide pour tout le reste.
+@export var statuts_immunises: PackedStringArray = []
+
+## ⭐ LÈVE TOUS LES ÉTATS de la cible — le « tout statut » du classeur (la SolDew de PS4, qui ranime
+## ET GUÉRIT tout). C'est la forme la plus LARGE, celle qui n'a pas de liste :
+##   • `statuts_soignes` = l'Antidote, qui NOMME ce qu'il lève (un état, ou plusieurs) ;
+##   • `soigne_tous_les_statuts` = la SolDew, qui ne laisse rien derrière elle.
+## La fiche les lit dans cet ordre (voir LancementsDeCamp.lancer) : le plus large gagne.
+@export var soigne_tous_les_statuts: bool = false
+
+@export_group("Résistance magique & méthode de touche")
+## La cible peut RÉSISTER ENTIÈREMENT, avant même qu'on lance l'attaque : un tirage de
+## pourcentage contre sa Résistance Magique. Une RM de 25 = 25 % de chances de résister, et une
+## cible qui résiste n'est tout simplement pas touchée (les autres cibles du groupe le sont).
+## Un sort de soin laisse ceci à false.
+@export var rm_enabled: bool = false
+## Résistance aux sorts (d20 SEULEMENT) : la cible oppose à la capacité son niveau de RM
+## (1d20 + niveau de l'attaquant + son bonus de SP contre la RM du défenseur + son bonus de RM).
+## Une cible qui résiste n'est pas affectée du tout, mais les autres le sont normalement.
+## Le d100 n'a pas cette notion : son RM ci-dessus EST la résistance.
+@export var sr_enabled: bool = false
+## Ajuste la RM de la cible POUR CE POUVOIR SEULEMENT (la fiche de la cible n'est jamais
+## modifiée) : la valeur effective vaut « RM de la cible − mr_modifier ».
+##   • +25 : le pouvoir est difficile à résister et transperce une RM de 100 % (elle tombe à 75).
+##   • −10 : le pouvoir est au contraire plus facile à résister (100 devient 110).
+## Une RM effective au-delà de 100 résiste toujours, en dessous de 0 jamais : aucun bornage.
+## 0 = aucun ajustement, le cas courant.
+@export var mr_modifier: int = 0
+## La capacité ne fait AUCUN jet d'attaque (boule de feu, souffle de dragon). L'attaque ordinaire
+## et cette variante coexistent, capacité par capacité — c'est un choix de conception, pas une
+## exception. La capacité atteint alors simplement sa cible : ce sont les EFFETS qui se défendent
+## chacun pour soi (EffetCapacite.sauvegarde), comme dans le VBA — une capacité peut passer ses
+## dégâts pendant que son effet de statut est résisté.
+@export var no_attack: bool = false
+## La DÉFENSE que la capacité attaque, quand elle fait un jet d'attaque (méthode 1) : la classe
+## d'armure, ou une défense de sauvegarde — les règles d20 valent « 10 + la sauvegarde ».
+## Sans objet pour une capacité en no_attack : là, ce sont les effets qui portent leur sauvegarde.
+@export_enum("classe_armure", "vigueur", "reflexe", "volonte") var defense_ciblee: String = "classe_armure"
+## ⭐ LE SORT DEMANDE UN JET D'ATTAQUE (le « Firebolt », un rayon de givre) : il vise alors une
+## DÉFENSE (`defense_ciblee`, la classe d'armure le plus souvent) comme n'importe quelle arme, et
+## son bonus d'attaque ne vient PAS de l'arme tenue mais du sort lui-même — voir
+## get_attaque_de_sort().
+##
+## ⚠️ Laisser FAUX pour tout ce qui n'en demande pas : une boule de feu, un souffle, un soin. Une
+## telle capacité atteint sa cible, et ce sont ses EFFETS qui se défendent chacun pour soi.
+## ⚠️ C'est le pendant de `no_attack`, et les deux ne se contredisent pas : celui-là dit « aucun jet
+## d'attaque », celui-ci dit « et quand il y en a un, il est magique ».
+@export var is_spell_attack: bool = false
+## ⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION DE CETTE CAPACITÉ — l'Intelligence d'un mage, la Sagesse d'un
+## prêtre, le Charisme d'un ensorceleur. Elle porte DEUX choses, et c'est la même question :
+##   • le JET D'ATTAQUE du sort — son modificateur s'ajoute à la base de la classe, exactement comme
+##     la Force d'une épée (voir get_attaque_de_sort) ;
+##   • le DD de ses effets (voir EffetCapacite.get_dd), à défaut de celle que l'effet déclare.
+##
+## ⭐⭐ `NONE` (le défaut) VEUT DIRE « COMME MA CLASSE » : c'est le cas NORMAL, celui qu'il faut
+## laisser. Une classe sait déjà quelle caractéristique la nourrit (`DefinitionClasse.
+## caracteristique_incantation`), et l'immense majorité des sorts d'un personnage la suivent — un
+## magicien lance à l'Intelligence sans avoir à l'écrire sur chacun de ses sorts.
+##
+## ⚠️ La remplir est le CAS PARTICULIER, et c'est le SPÉCIFIQUE qui l'emporte sur le général : un
+## pouvoir conféré par la race, un objet ou une capacité hors classe, qui n'obéit donc pas à la
+## classe de son porteur (« ce souffle se calcule sur la Constitution »).
+## Pour le DD d'un effet l'ordre est : `EffetCapacite.stat_dd`, puis celle-ci, puis la classe.
+@export var caracteristique_incantation: GameConstants.Abilities = GameConstants.Abilities.NONE
+## La capacité est une ATTAQUE DE BASE : le coup que la créature porte elle-même — ses griffes, ses
+## crocs, la masse qu'elle tient — et non un pouvoir qu'elle lance. Le pit fiend du compendium en
+## déclare trois (« Bite », « Claw », « Mace ») : ce sont elles qui font sa multiattaque.
+##
+## ⚠️ Une fiche qui déclare une ou plusieurs attaques de base N'UTILISE PLUS son attaque par défaut
+## (FicheEntite.attaquer_avec_arme), celle qui reste pour les monstres les plus simples : à chaque
+## coup d'une salve, le combattant prend l'une des siennes À TOUR DE RÔLE (voir
+## FicheEntite.get_attaques_de_base), donc il mord, griffe puis frappe à la masse au lieu de répéter
+## trois fois la même attaque.
+@export var basic_attack: bool = false
+
+@export_group("Hors combat")
+## Lançable au camp (dans le donjon, hors des combats) : soins, bénédictions,
+## restauration de mana, délivrance... C'est ce qui alimente la liste des sorts
+## de camp de la fiche de personnage.
+@export var sort_de_camp: bool = false
+## ⭐ LE RITUEL : la capacité ne se lance PAS pendant un combat. Elle est donc absente de la liste des
+## actions du tour (voir Combat._remplir_liste_sorts) et l'IA ne la voit même pas (FicheEntite.
+## get_capacites_utilisables). C'est l'autre face de `sort_de_camp` :
+##   • `sort_de_camp` : « se lance AUSSI au camp » — le soin de 5e, qui combat ET repose ;
+##   • `rituel`       : « ne se lance QU'au camp » — un rappel, une carte du donjon, un repos. C'est
+##                      le rituel au sens propre : il se pratique hors du combat, posément.
+## ⚠️ Les deux alimentent la liste des sorts de camp de la fiche (voir est_utilisable_au_camp) :
+## cocher ici suffit, et c'est ce qu'on veut — une capacité qui ne servirait ni en combat ni au camp
+## n'aurait aucune raison d'être dans le jeu.
+##
+## ⚠️ Le verrou n'est PAS FicheEntite.peut_lancer() : au camp, la fiche lance ses sorts par le même
+## `peut_lancer` (voir popup_fiche_perso), et un rituel doit rester lançable là-bas. Ce qui l'écarte
+## d'un combat est la LISTE, et rien d'autre.
+@export var rituel: bool = false
+## Téléportation offerte par la capacité : « Hinas » ressort du donjon, « Ryuka » ramène dans un
+## lieu déjà connu. Le pouvoir ne fait que DÉCLARER la destination ; c'est le jeu qui l'exécute.
+@export var teleportation: GameConstants.Teleportation = GameConstants.Teleportation.AUCUNE
+
+@export_group("Second système (d100)")
+## Paramètres de la capacité dans le système d100 (seuils, facteurs, variance, élément).
+## Laissé vide, le système utilise ses valeurs par défaut. Le système d20 les ignore.
+@export var parametres_d100: ParametresD100 = null
+
+@export_group("Animation")
+## ⭐ L'ANIMATION DE LA CAPACITÉ : ce que le joueur VOIT se poser sur la cible au moment où la
+## capacité se résout — l'explosion de flammes d'une boule de feu, une gerbe de soin, un éclair.
+##
+## Une `PackedScene`, et non une simple texture : une explosion est une petite scène à elle
+## (AnimatedSprite2D, CPUParticles2D, AnimationPlayer, un shader...), et chacun monte la sienne sans
+## que le moteur ait à la connaître. Vide = rien ne se joue, et c'est le cas de tout ce qui existe
+## aujourd'hui.
+##
+## Elle est posée sur la cible par Combat.jouer_effet_visuel, jouée si elle sait se jouer toute
+## seule, puis effacée : un effet visuel n'est pas un état, il ne laisse rien derrière lui.
+##
+## ⚠️ Sans objet hors des combats : le camp n'a pas d'écran de bataille sur lequel la poser.
+@export var effet_visuel: PackedScene = null
+
+
+## ⭐⭐ LE JET D'ATTAQUE DE CE SORT — la MÊME forme que celui d'une arme, et c'est voulu :
+##
+##     la base de la classe (sa table d'attaque, ou sa maîtrise) + le modificateur de la
+##     caractéristique d'incantation + les bonus qui ne valent que pour les sorts
+##
+## ⭐ C'est `FicheEntite.get_attaque_magique` qui calcule, et elle prend la caractéristique de CETTE
+## capacité quand elle en déclare une, sinon celle de la CLASSE du lanceur — le général. Un sort qui
+## ne dit rien n'a donc rien à dire : un magicien lance à l'Intelligence, et c'est tout.
+##
+## ⚠️ Un bonus d'ARME n'entre pas ici (GameConstants.EffectTarget.ATTAQUE_SORT) : le « +1 » d'une
+## épée n'aide pas un rayon ardent.
+func get_attaque_de_sort(lanceur: FicheEntite) -> int:
+	if lanceur == null:
+		return 0
+	return lanceur.get_attaque_magique(caracteristique_incantation)
+
+
+## Clé stable pour compter les usages (ENCOUNTER / DAILY) : l'id si renseigné, sinon le nom.
+func get_identifiant() -> String:
+	return id if not id.is_empty() else nom
+
+
+## Les états que la capacité LÈVE, dans le vocabulaire du catalogue : `statuts_soignes`, augmentée de
+## la forme ancienne `statut_soigne` quand elle est renseignée. C'est ce qu'il faut LIRE — jamais les
+## champs — pour qu'un pouvoir importé avant la liste se conduise comme tous les autres.
+##
+## ⚠️ Elle ne dit rien du « les lever TOUS » (`soigne_tous_les_statuts`, la SolDew) : celui-là n'a
+## aucune liste, il balaie tout ce que la cible porte. Voir LancementsDeCamp.lancer.
+func get_statuts_soignes() -> PackedStringArray:
+	var liste := statuts_soignes.duplicate()
+	if not statut_soigne.is_empty() and not liste.has(statut_soigne):
+		liste.append(statut_soigne)
+	return liste
+
+
+## ⭐ CE QUE LA CAPACITÉ LÈVE, sur les états qu'une cible PORTE (`FicheEntite.get_statuts_actifs`) —
+## la règle complète, en un seul endroit : la liste `statuts_soignes`, sa forme ancienne
+## `statut_soigne`, ses deux sentinelles (« tout », « tout sauf ce qui appartient aux morts ») et le
+## drapeau le plus large `soigne_tous_les_statuts`, qui gagne sur tout.
+##
+## Elle rend les identifiants dans l'ORDRE où la cible les porte, et **seulement ceux qu'elle porte
+## vraiment** : un état nommé mais absent ne se dit pas, et un état inconnu du catalogue ne lève rien.
+func get_statuts_a_lever(portes: PackedStringArray) -> PackedStringArray:
+	var nommes := get_statuts_soignes()
+	# Le plus large gagne : tout, sans exception (la SolDew, qui relève un mort).
+	if soigne_tous_les_statuts or nommes.has(TOUS_LES_STATUTS):
+		return portes.duplicate()
+	var des_vivants := nommes.has(TOUS_LES_STATUTS_DES_VIVANTS)
+	var a_lever := PackedStringArray()
+	for statut in portes:
+		if des_vivants:
+			if not Statuts.est_reserve_aux_morts(statut):
+				a_lever.append(statut)
+		elif nommes.has(statut):
+			a_lever.append(statut)
+	return a_lever
+
+
+## La capacité atteint-elle un groupe qui se tient à cette distance ? La ligne du CONTACT est à la
+## portée de tout le monde ; viser plus loin demande une portée au moins égale. C'est la règle que le
+## combat applique des deux côtés — le joueur qui vise un groupe ennemi, et le monstre qui choisit un
+## pouvoir offensif depuis sa propre ligne.
+func atteint(distance: GameConstants.Distance) -> bool:
+	return int(distance) <= int(portee)
+
+
+## La capacité se lance-t-elle AU CAMP (dans le donjon, hors des combats) ? C'est ce que demande la
+## liste des sorts de camp de la fiche (voir FicheEntite.get_capacites_de_camp) : `sort_de_camp`
+## l'autorise EN PLUS du combat, `rituel` ne l'autorise QU'ICI. Une capacité marquée des deux côtés ne
+## se lance donc qu'au camp, ce qui est cohérent — le drapeau le plus strict gagne.
+func est_utilisable_au_camp() -> bool:
+	return sort_de_camp or rituel
+
+
+## La capacité a-t-elle sa place dans les listes d'ACTION d'un combat — le menu de magie du joueur
+## (Combat._remplir_liste_sorts), les pouvoirs d'un monstre et le choix de l'IA
+## (FicheEntite.get_capacites_utilisables) ? Un rituel n'en est pas une : c'est ici, et nulle part
+## ailleurs, que `rituel` se lit. La fiche, elle, continue de la MONTRER.
+func est_utilisable_en_combat() -> bool:
+	return not rituel
+
+
+## Les effets à appliquer selon l'ISSUE du jet de touche : toujours ceux de base, plus ceux de
+## touche ou ceux de raté. C'est le point de lecture UNIQUE — les règles décident si le coup a
+## porté, la capacité déclare ce qui s'ensuit, et l'appelant ne fait que lire le résultat.
+func get_effets_pour(a_touche: bool) -> Array[EffetCapacite]:
+	var liste: Array[EffetCapacite] = []
+	liste.append_array(effets)
+	liste.append_array(effets_hit if a_touche else effets_miss)
+	return liste
+
+
+## L'EFFET QUI JUGE L'ÉTAT : celui qui porte la sauvegarde décidant du sort de `statut_inflige`.
+## C'est lui que le combat transmet à la fiche au moment où l'état tombe, pour que l'entrée d'état
+## garde la DIFFICULTÉ ÉCRITE du compendium (« DC 14 »), la caractéristique, la DURÉE annoncée
+## (« for 1 minute ») et l'intention de rejouer le jet à chaque tour.
+##
+## ⚠️ La sauvegarde se cherche dans les DEUX listes, et l'ordre compte : un pouvoir à sauvegarde la
+## porte dans `effets` (il n'y a aucun coup à porter), une attaque à rider dans `effets_hit` (le
+## coup doit porter d'abord — c'est le coup qui décide si le venin a une raison d'exister).
+##
+## Rend null quand la capacité n'annonce aucune sauvegarde : l'état tombe alors tel quel, avec la
+## durée de son catalogue, comme les états du classeur.
+func get_effet_de_l_etat() -> EffetCapacite:
+	for effet in effets:
+		if effet != null and effet.sauvegarde != GameConstants.TypeSauvegarde.AUCUNE:
+			return effet
+	for effet in effets_hit:
+		if effet != null and effet.sauvegarde != GameConstants.TypeSauvegarde.AUCUNE:
+			return effet
+	return null
+
+
+## L'EFFET QUI DÉCRIT LA VIE DE L'ÉTAT que la capacité inflige : sa formule (la QUANTITÉ, lue par
+## `DiceUtils.get_value` à chaque tour), son ÉLÉMENT et sa DURÉE. C'est le pendant exact de ce qu'une
+## ARME annonce de son état (voir Combat.effet_de_l_etat_de_l_arme) : une capacité peut donc dire la
+## force de ce qu'elle pose — « Régénération 1d6 », « Brûlure 2d4 » — au lieu de subir celle du
+## catalogue. Sans elle, l'état suit son catalogue : c'est le cas courant, et il n'y a rien à décrire.
+##
+## ⭐ L'ORDRE DE PRÉFÉRENCE EST LA RÈGLE : l'effet qui porte la SAUVEGARDE passe d'abord (c'est lui qui
+## juge l'état, voir get_effet_de_l_etat, et il porte souvent déjà la formule), et à défaut le premier
+## effet qui se DÉCLENCHE CHAQUE TOUR — celui dont la formule EST la force de l'état, un poison qu'on
+## distille ou une régénération qu'on entretient.
+func get_source_de_l_etat() -> EffetCapacite:
+	var juge := get_effet_de_l_etat()
+	if juge != null:
+		return juge
+	for effet in effets:
+		if effet != null and effet.declencher_chaque_tour:
+			return effet
+	for effet in effets_hit:
+		if effet != null and effet.declencher_chaque_tour:
+			return effet
+	return null

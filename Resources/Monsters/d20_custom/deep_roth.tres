@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8oke7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4otce"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_a55o0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_apbvc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_ngex6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_8h1xw"]
+
+[sub_resource type="Resource" id="Resource_jynwl"]
+script = ExtResource("2_4otce")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_poanm"]
+script = ExtResource("1_8oke7")
+nom = "Gore"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d6+4) piercing damage.
+(bonus d'attaque +6, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4otce")]([SubResource("Resource_jynwl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4drcl"]
+script = ExtResource("1_8oke7")
+nom = "Charge"
+description = "If the rothé moves at least 20 feet straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 7 (2d6) piercing damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ucksf"]
+script = ExtResource("1_8oke7")
+nom = "Innate Spellcasting"
+description = "The deep rothé's spellcasting ability is Charisma. It can innately cast dancing lights at will, requiring no components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("6_8h1xw")
+nom = "Deep Rothé"
+icon = ExtResource("4_apbvc")
+sprite = ExtResource("4_apbvc")
+alignement = 0
+force = 18
+constitution = 14
+intelligence = 2
+chance = 4
+vigueur = 4
+statuts_immunises = PackedStringArray()
+hd = "2d8+4"
+pv_actuels = 13
+pv_max = 13
+degats = "1d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_8oke7")]([SubResource("Resource_poanm"), ExtResource("3_a55o0"), SubResource("Resource_4drcl"), SubResource("Resource_ucksf")])
+cout_capacites = {
+"dancing_lights": 4
+}
+goldvalue = "0"
+xp_donnee = 50

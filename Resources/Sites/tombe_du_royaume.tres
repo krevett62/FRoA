@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FicheSite" format=3 uid="uid://pvftpdsjjgl6"]
+
+[ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="1_site"]
+[ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="1_xl7sm"]
+[ext_resource type="Texture2D" uid="uid://cbs33nnr1y5im" path="res://Assets/Icons/Worldmap/mausolee.png" id="2_4j07y"]
+[ext_resource type="Resource" uid="uid://b82licj3q1qcw" path="res://Resources/Items/d20_edited/potion_of_healing.tres" id="2_hmogu"]
+[ext_resource type="Resource" uid="uid://bu4ulayln7wtd" path="res://Resources/Encounters/d20_custom/tombe_du_royaume.tres" id="2_rencontre"]
+[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="3_hmogu"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="4_2y85f"]
+
+[resource]
+script = ExtResource("1_site")
+id = "tombe_du_royaume"
+nom = "Une tombe isolée"
+nom_affiche = "Une tombe isolée"
+description = "Un tertre de pierres plates sur la lande, à l'écart du chemin. Quelqu'un l'a élevé ici, loin des vivants — et la dalle de tête a été descellée par en dessous. Ce qui est enterré là n'a pas l'intention d'y rester."
+type = 2
+icone = ExtResource("2_4j07y")
+position_carte = Vector2(820, 585)
+verbe = "Ouvrir la tombe"
+texte_action = "La dalle ne bouge qu'à peine, et l'on entend gratter dessous. La desceller ?"
+rencontre = ExtResource("2_rencontre")
+gain = Array[Dictionary]([{
+"formule": "1d2",
+"objet": "10_gp_azurite"
+}, {
+"formule": "1d2",
+"objet": ExtResource("2_hmogu")
+}])
+usage_unique = true
+voisins = Array[String](["cendregarde"])

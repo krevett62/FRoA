@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_8cpjt"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_344xr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_75omh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="4_nb7oc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resistance.tres" id="5_fbga4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="6_yvvmr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bane.tres" id="7_6ften"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="8_kkov7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guiding_bolt.tres" id="9_n0guc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/augury.tres" id="10_u1lx5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/warding_bond.tres" id="11_0y3oh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="12_cdjd0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_food_and_water.tres" id="13_kw6eh"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="14_ec5xe"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="15_dvc6w"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="16_me7xt"]
+
+[sub_resource type="Resource" id="Resource_wcfgu"]
+script = ExtResource("2_344xr")
+type_degats = 0
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3a40c"]
+script = ExtResource("1_8cpjt")
+nom = "Claw"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8+2) slashing damage.
+(bonus d'attaque +4, 1d8+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_344xr")]([SubResource("Resource_wcfgu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4y0ed"]
+script = ExtResource("1_8cpjt")
+nom = "Source"
+description = "Volo's Guide to Monsters, p. 183
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eews2"]
+script = ExtResource("1_8cpjt")
+nom = "Aggressive"
+description = "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rgdep"]
+script = ExtResource("1_8cpjt")
+nom = "Spellcasting"
+description = "The orc is a 5th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). The orc has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_25x36"]
+script = ExtResource("1_8cpjt")
+nom = "Multiattack"
+description = "The orc makes two claw attacks, or four claw attacks if it has fewer than half of its hit points remaining.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_me7xt")
+nom = "Orc Claw of Luthic"
+icon = ExtResource("14_ec5xe")
+sprite = ExtResource("14_ec5xe")
+alignement = 3
+force = 14
+dexterite = 15
+constitution = 16
+sagesse = 15
+chance = 11
+classe_armure = 14
+vigueur = 3
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+18"
+pv_actuels = 45
+pv_max = 45
+nb_attaques = 2
+degats = "1d8+2"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_8cpjt")]([SubResource("Resource_3a40c"), ExtResource("3_75omh"), ExtResource("4_nb7oc"), ExtResource("5_fbga4"), ExtResource("6_yvvmr"), ExtResource("7_6ften"), ExtResource("8_kkov7"), ExtResource("9_n0guc"), ExtResource("10_u1lx5"), ExtResource("11_0y3oh"), ExtResource("12_cdjd0"), ExtResource("13_kw6eh"), SubResource("Resource_4y0ed"), SubResource("Resource_eews2"), SubResource("Resource_rgdep"), SubResource("Resource_25x36")])
+goldvalue = "0"
+xp_donnee = 450

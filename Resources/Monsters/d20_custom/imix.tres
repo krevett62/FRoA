@@ -1,0 +1,238 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vnvcv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rtf0e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fireball.tres" id="3_2qbop"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="4_6tai2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fire_storm.tres" id="5_yqvyo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/haste.tres" id="6_hl5vf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/teleport.tres" id="7_hvdwl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_hl6om"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_a0qcc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_241pd"]
+
+[sub_resource type="Resource" id="Resource_o4j0v"]
+script = ExtResource("2_rtf0e")
+type_degats = 2
+formule = "2d10+7+5d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rnha1"]
+script = ExtResource("1_vnvcv")
+nom = "Slam"
+description = "Melee Weapon Attack: +12 to hit, reach 10 ft., one target. Hit: 18 (2d10 + 7) bludgeoning damage plus 18 (5d6) fire damage.
+(bonus d'attaque +12, 2d10+7+5d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rtf0e")]([SubResource("Resource_o4j0v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0yl3n"]
+script = ExtResource("2_rtf0e")
+type_degats = 3
+formule = "10d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6ywhq"]
+script = ExtResource("1_vnvcv")
+nom = "Flame Blast"
+description = "Ranged Spell Attack: +12 to hit, range 250 ft., one target. Hit: 35 (10d6) fire damage.
+(bonus d'attaque +12, 10d6, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rtf0e")]([SubResource("Resource_0yl3n")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_h3gmn"]
+script = ExtResource("1_vnvcv")
+nom = "Empowered Attacks"
+description = "Imix's slam attacks are treated as magical for the purpose of bypassing resistance and immunity to nonmagical weapons.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_flum8"]
+script = ExtResource("1_vnvcv")
+nom = "Fire Aura"
+description = "At the start of each of Imix's turns, each creature within 10 feet of him takes 17 (5d6) fire damage, and flammable objects in the aura that aren't being worn or carried ignite. A creature also takes 17 (5d6) fire damage if it touches Imix or hits him with a melee attack while within 10 feet of him, and a creature takes that damage the first time on a turn that Imix moves into its space. Nonmagical weapons that hit Imix are destroyed by fire immediately after dealing damage to him
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rnonu"]
+script = ExtResource("1_vnvcv")
+nom = "Fire Form"
+description = "Imix can enter a hostile creature's space and stop there. He can move through a space as narrow as 1 inch without squeezing if fire could pass through that space.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8qia0"]
+script = ExtResource("1_vnvcv")
+nom = "Illumination"
+description = "Imix sheds bright light in a 60-foot radius and dim light for an additional 60 feet.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2wtne"]
+script = ExtResource("1_vnvcv")
+nom = "Legendary Resistance (3/Day)"
+description = "If Imix fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l4xx8"]
+script = ExtResource("1_vnvcv")
+nom = "Innate Spellcasting"
+description = "Imix's innate spellcasting ability is Charisma (spell save DC 20, +12 to hit with spell attacks). He can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3bjjp"]
+script = ExtResource("1_vnvcv")
+nom = "Magic Resistance"
+description = "Imix has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_g8knh"]
+script = ExtResource("1_vnvcv")
+nom = "Heat Wave"
+description = "Imix creates a blast of heat within 300 feet of himself. Each creature in the area in physical contact with metal objects (for example, carrying metal weapons or wearing metal armor) takes 9 (2d8) fire damage. Each creature in the area that isn't resistant or immune to fire damage must make a DC 21 Constitution saving throw or gain one level of exhaustion.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y5opm"]
+script = ExtResource("1_vnvcv")
+nom = "Teleport (Costs 2 Actions)"
+description = "Imix magically teleports up to 120 feet to an unoccupied space he can see. Anything Imix is wearing or carrying isn't teleported with him.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wmjst"]
+script = ExtResource("1_vnvcv")
+nom = "Combustion (Costs 3 Actions)"
+description = "Imix causes one creature he can see within 30 feet of him to burst into flames. The target must make a DC 21 Constitution saving throw. On a failed save, the target takes 70 (20d6) fire damage and catches fire. A target on fire takes 10 (3d6) fire damage when it starts its turn, and remains on fire until it or another creature takes an action to douse the flames. On a successful save, the target takes half as much damage and doesn't catch fire.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hd3hm"]
+script = ExtResource("1_vnvcv")
+nom = "Multiattack"
+description = "Imix makes two slam attacks or two flame blast attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nhqpg"]
+script = ExtResource("1_vnvcv")
+nom = "Summon Elementals (1/Day)"
+description = "Imix summons up to three fire elementals and loses 30 hit points for each elemental he summons. Summoned elementals have maximum hit points, appear within 100 feet of Imix, and disappear if Imix is reduced to 0 hit points.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5ujma"]
+script = ExtResource("1_vnvcv")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("10_241pd")
+nom = "Imix"
+icon = ExtResource("8_hl6om")
+sprite = ExtResource("8_hl6om")
+gabarit = 4
+alignement = 3
+force = 19
+dexterite = 24
+constitution = 22
+intelligence = 15
+sagesse = 16
+chance = 23
+classe_armure = 17
+vigueur = 7
+reflexe = 8
+volonte = 7
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 19
+hd = "26d12+156"
+pv_actuels = 325
+pv_max = 325
+bonus_attaque = 2
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+7+5d6"
+"capacites_innées" = Array[ExtResource("1_vnvcv")]([SubResource("Resource_rnha1"), SubResource("Resource_6ywhq"), ExtResource("3_2qbop"), ExtResource("4_6tai2"), ExtResource("5_yqvyo"), ExtResource("6_hl5vf"), ExtResource("7_hvdwl"), SubResource("Resource_h3gmn"), SubResource("Resource_flum8"), SubResource("Resource_rnonu"), SubResource("Resource_8qia0"), SubResource("Resource_2wtne"), SubResource("Resource_l4xx8"), SubResource("Resource_3bjjp"), SubResource("Resource_g8knh"), SubResource("Resource_y5opm"), SubResource("Resource_wmjst"), SubResource("Resource_hd3hm"), SubResource("Resource_nhqpg"), SubResource("Resource_5ujma")])
+usages_max_capacites = {
+"fire_storm": 3,
+"haste": 3,
+"teleport": 3
+}
+cout_capacites = {
+"fire_storm": 6,
+"fireball": 4,
+"haste": 6,
+"teleport": 6,
+"wall_of_fire": 4
+}
+goldvalue = "0"
+xp_donnee = 22000

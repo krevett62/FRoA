@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_04f8t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_p26pt"]
+
+[resource]
+script = ExtResource("2_p26pt")
+id = "spiked_armor_of_poison_resistance"
+nom = "Spiked Armor of Poison Resistance"
+description = "Requires Attunement
+
+You have resistance to poison damage while you wear this armor."
+type = 1
+valeur_or = 0
+poids = 20.45
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 4

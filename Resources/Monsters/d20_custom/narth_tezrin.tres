@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jlhk5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dgygv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_i18m6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_j4scv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7sxpy"]
+
+[sub_resource type="Resource" id="Resource_50acs"]
+script = ExtResource("2_dgygv")
+type_degats = 1
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_evrhb"]
+script = ExtResource("1_jlhk5")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +2, 1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dgygv")]([SubResource("Resource_50acs")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tcekc"]
+script = ExtResource("2_dgygv")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qx0db"]
+script = ExtResource("1_jlhk5")
+nom = "Hand Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6+2) piercing damage. Narth carries twenty crossbow bolts.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dgygv")]([SubResource("Resource_tcekc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pboq7"]
+script = ExtResource("1_jlhk5")
+nom = "Cunning Action"
+description = "On each of his turns, Narth can use a bonus action to take the Dash, Disengage, or Hide action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m3owu"]
+script = ExtResource("1_jlhk5")
+nom = "Roleplaying Information"
+description = "Narth sells gear to adventurers, and he also has an adventurous spirit. The Lionshield Coster pays him well, but he longs to make a name for himself. At the same time, he runsa a business with his partner Alaestra and knows she wouldn't forgive him if he ran off and never returned.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_7sxpy")
+nom = "Narth Tezrin"
+icon = ExtResource("3_i18m6")
+sprite = ExtResource("3_i18m6")
+alignement = 1
+dexterite = 15
+intelligence = 12
+sagesse = 14
+chance = 16
+classe_armure = 12
+reflexe = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+hd = "4d8"
+pv_actuels = 18
+pv_max = 18
+degats = "1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_jlhk5")]([SubResource("Resource_evrhb"), SubResource("Resource_qx0db"), SubResource("Resource_pboq7"), SubResource("Resource_m3owu")])
+goldvalue = "0"
+xp_donnee = 10

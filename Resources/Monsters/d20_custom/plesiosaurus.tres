@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f7tg5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4ktg1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_i47ut"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_v8bq5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a4v0d"]
+
+[sub_resource type="Resource" id="Resource_vehyb"]
+script = ExtResource("2_4ktg1")
+type_degats = 1
+formule = "3d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5n0we"]
+script = ExtResource("1_f7tg5")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 14 (3d6 + 4) piercing damage.
+(bonus d'attaque +6, 3d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4ktg1")]([SubResource("Resource_vehyb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7g38t"]
+script = ExtResource("1_f7tg5")
+nom = "Hold Breath"
+description = "The plesiosaurus can hold its breath for 1 hour.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_a4v0d")
+nom = "Plesiosaurus"
+icon = ExtResource("3_i47ut")
+sprite = ExtResource("3_i47ut")
+gabarit = 3
+alignement = 0
+force = 18
+dexterite = 15
+constitution = 16
+intelligence = 2
+sagesse = 12
+chance = 5
+classe_armure = 13
+vigueur = 4
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d10+24"
+pv_actuels = 68
+pv_max = 68
+degats = "3d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_f7tg5")]([SubResource("Resource_5n0we"), SubResource("Resource_7g38t")])
+goldvalue = "0"
+xp_donnee = 450

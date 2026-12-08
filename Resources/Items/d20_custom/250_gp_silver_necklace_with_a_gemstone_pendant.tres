@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ghtgc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_whwvj"]
+
+[resource]
+script = ExtResource("2_whwvj")
+id = "250_gp_silver_necklace_with_a_gemstone_pendant"
+nom = "250 GP - Silver necklace with a gemstone pendant"
+description = "This art object is worth 250 gp."
+type = 7
+valeur_or = 250
+poids = 0.0
+effet_value = "0"

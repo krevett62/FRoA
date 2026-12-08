@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cd07y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_pdibs"]
+
+[resource]
+script = ExtResource("2_pdibs")
+id = "circlet_of_blasting"
+nom = "Circlet of Blasting"
+description = "While wearing this circlet, you can use an action to cast the scorching ray spell with it. When you make the spell's attacks, you do so with an attack bonus of +5. The circlet can't be used this way again until the next dawn."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 5
+effet_value = "1d20+5"

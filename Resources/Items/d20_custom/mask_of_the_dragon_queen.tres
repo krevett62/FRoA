@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_likik"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_yl4r4"]
+
+[resource]
+script = ExtResource("2_yl4r4")
+id = "mask_of_the_dragon_queen"
+nom = "Mask of the Dragon Queen"
+description = "Requires Attunement
+
+Individually, the five dragon masks resemble the dragons they are named for. When two or more of the dragon masks are assembled, however, they transform magically into the Mask of the Dragon Queen. Each mask shrinks to become the modeled head of a chromatic dragon, appearing to roar its devotion to Tiamat where all the masks brought together are arranged crown-like on the wearer's head. Below the five masks, a new mask shapes itself, granting the wearer a draconic visage that covers the face, neck, and shoulders.
+
+While you are attuned to and wear this mask, you can have any of the properties from any one mask. Additionally, you gain the Damage Absorption from each of the five dragon masks, and you gain five uses of the Legendary Resistance property."
+type = 3
+valeur_or = 0
+poids = 0.0
+emplacement = 5
+effet_value = "0"

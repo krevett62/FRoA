@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4fa6r"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_uhp25"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cpywp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7mtqg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_d0d0p"]
+
+[sub_resource type="Resource" id="Resource_q7stj"]
+script = ExtResource("2_uhp25")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5nwgv"]
+script = ExtResource("1_4fa6r")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 5 (1d4 + 3) piercing damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uhp25")]([SubResource("Resource_q7stj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hg2v8"]
+script = ExtResource("2_uhp25")
+type_degats = 0
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0cs1p"]
+script = ExtResource("1_4fa6r")
+nom = "Glaive"
+description = "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 8 (1d10 + 3) slashing damage.
+(bonus d'attaque +5, 1d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uhp25")]([SubResource("Resource_hg2v8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cvqix"]
+script = ExtResource("2_uhp25")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bxxcb"]
+script = ExtResource("1_4fa6r")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uhp25")]([SubResource("Resource_cvqix")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fc83j"]
+script = ExtResource("1_4fa6r")
+nom = "Rampage"
+description = "When the gnoll reduces a creature to 0 hit points with a melee attack on its turn, the gnoll can take a bonus action to move up to half its speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_r6sp4"]
+script = ExtResource("1_4fa6r")
+nom = "Multiattack"
+description = "The gnoll makes two attacks, either with its glaive or its longbow, and uses its Incite Rampage if it can.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ixxkg"]
+script = ExtResource("1_4fa6r")
+nom = "Incite Rampage (Recharge 5-6)"
+description = "One creature the gnoll can see within 30 feet of it can use its reaction to make a melee attack if it can hear the gnoll and has the Rampage trait.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_d0d0p")
+nom = "Gnoll Pack Lord"
+icon = ExtResource("3_cpywp")
+sprite = ExtResource("3_cpywp")
+alignement = 3
+force = 16
+dexterite = 14
+constitution = 13
+intelligence = 8
+sagesse = 11
+chance = 9
+classe_armure = 15
+vigueur = 3
+reflexe = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "9d8+9"
+pv_actuels = 49
+pv_max = 49
+nb_attaques = 2
+degats = "1d4+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_4fa6r")]([SubResource("Resource_5nwgv"), SubResource("Resource_0cs1p"), SubResource("Resource_bxxcb"), SubResource("Resource_fc83j"), SubResource("Resource_r6sp4"), SubResource("Resource_ixxkg")])
+goldvalue = "0"
+xp_donnee = 450

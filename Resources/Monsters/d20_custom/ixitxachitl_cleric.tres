@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lt8a1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_522gc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_i56ji"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="4_hveyv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="5_qb2uu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_or_destroy_water.tres" id="6_57g37"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="7_u2uj0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silence.tres" id="8_tdv8y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="9_ka453"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="10_d6wph"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_oare6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_wg2x3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_h73ft"]
+
+[sub_resource type="Resource" id="Resource_ppl4k"]
+script = ExtResource("2_522gc")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qk1bd"]
+script = ExtResource("1_lt8a1")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_522gc")]([SubResource("Resource_ppl4k")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xjfn6"]
+script = ExtResource("1_lt8a1")
+nom = "Spellcasting"
+description = "The ixtachitl is a 5th-level spellcaster that uses Wisdom as its spellcasting ability (Spell save DC 11, +3 to hit with spell attacks). The ixitxachil has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gepft"]
+script = ExtResource("1_lt8a1")
+nom = "Barbed Tail"
+description = "When a creature provokes an opportunity attack from the ixitxachitl, the ixitxachitl can make the following attack instead of using its bite.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_h73ft")
+nom = "Ixitxachitl Cleric"
+icon = ExtResource("11_oare6")
+sprite = ExtResource("11_oare6")
+gabarit = 1
+alignement = 3
+force = 12
+dexterite = 16
+constitution = 13
+intelligence = 12
+sagesse = 13
+chance = 7
+classe_armure = 15
+vigueur = 1
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d6+4"
+pv_actuels = 18
+pv_max = 18
+degats = "1d6+1"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_lt8a1")]([SubResource("Resource_qk1bd"), ExtResource("3_i56ji"), ExtResource("4_hveyv"), ExtResource("5_qb2uu"), ExtResource("6_57g37"), ExtResource("7_u2uj0"), ExtResource("8_tdv8y"), ExtResource("9_ka453"), ExtResource("10_d6wph"), SubResource("Resource_xjfn6"), SubResource("Resource_gepft")])
+goldvalue = "0"
+xp_donnee = 50

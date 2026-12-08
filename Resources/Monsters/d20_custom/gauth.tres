@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wiy0l"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_733cp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gd8st"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_oattn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_y33vo"]
+
+[sub_resource type="Resource" id="Resource_l5xjl"]
+script = ExtResource("2_733cp")
+type_degats = 1
+formule = "2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kuesy"]
+script = ExtResource("1_wiy0l")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 9 (2d8) piercing damage.
+(bonus d'attaque +6, 2d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_733cp")]([SubResource("Resource_l5xjl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qhoh3"]
+script = ExtResource("1_wiy0l")
+nom = "Stunning Gaze"
+description = "When a creature that can see the gauth's central eye starts its turn within 30 feet of the gauth, the gauth can force it to make a DC 14 Wisdom saving throw if the gauth isn't incapacitated and can see the creature. A creature that fails the save is stunned until the start of its next turn, when it can avert its eyes again. If the creature looks at the gauth in the meantime, it must immediately make the save.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_foyo5"]
+script = ExtResource("1_wiy0l")
+nom = "Death Throes"
+description = "When the gauth dies, the magical energy within it explodes, and each creature within 10 feet of it must make a DC 14 Dexterity saving throw, taking 13 (3d8) force damage on a failed save, or half as much damage on a successful one.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kdalp"]
+script = ExtResource("1_wiy0l")
+nom = "Eye Rays"
+description = "The gauth shoots three of the following magical eye rays at random (reroll duplicates), choosing one to three targets it can see within 120 feet of it:
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_y33vo")
+nom = "Gauth"
+icon = ExtResource("3_gd8st")
+sprite = ExtResource("3_gd8st")
+alignement = 3
+dexterite = 14
+constitution = 16
+intelligence = 15
+sagesse = 15
+chance = 13
+classe_armure = 15
+vigueur = 3
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "9d8+27"
+pv_actuels = 67
+pv_max = 67
+bonus_attaque = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d8"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_wiy0l")]([SubResource("Resource_kuesy"), SubResource("Resource_qhoh3"), SubResource("Resource_foyo5"), SubResource("Resource_kdalp")])
+goldvalue = "0"
+xp_donnee = 2300

@@ -1,0 +1,166 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rq2wj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lyqje"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_s3qgy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_pe3vf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_27sej"]
+
+[sub_resource type="Resource" id="Resource_ejb7a"]
+script = ExtResource("2_lyqje")
+type_degats = 2
+formule = "3d8+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ingmn"]
+script = ExtResource("1_rq2wj")
+nom = "Slam"
+description = "Melee Weapon Attack: +13 to hit, reach 5 ft., one target. Hit: 20 (3d8 + 7) bludgeoning damage.
+(bonus d'attaque +13, 3d8+7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lyqje")]([SubResource("Resource_ejb7a")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g7bav"]
+script = ExtResource("2_lyqje")
+type_degats = 0
+formule = "3d10+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3hyse"]
+script = ExtResource("1_rq2wj")
+nom = "Sword"
+description = "Melee Weapon Attack: +13 to hit, reach 10 ft., one target. Hit: 23 (3d10 + 7) slashing damage.
+(bonus d'attaque +13, 3d10+7, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lyqje")]([SubResource("Resource_g7bav")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rd64y"]
+script = ExtResource("2_lyqje")
+type_degats = 12
+formule = "10d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 19
+
+[sub_resource type="Resource" id="Resource_wbnfs"]
+script = ExtResource("1_rq2wj")
+nom = "Poison Breath"
+description = "The golem exhales poisonous gas in a 15-foot cone. Each creature in that area must make a DC 19 Constitution saving throw, taking 45 (10d8) poison damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Constitution DD 19, 10d8, Poison)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_lyqje")]([SubResource("Resource_rd64y")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_4it8k"]
+script = ExtResource("1_rq2wj")
+nom = "Fire Absorption"
+description = "Whenever the golem is subjected to fire damage, it takes no damage and instead regains a number of hit points equal to the fire damage dealt.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yh60k"]
+script = ExtResource("1_rq2wj")
+nom = "Immutable Form"
+description = "The golem is immune to any spell or effect that would alter its form.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gbpqp"]
+script = ExtResource("1_rq2wj")
+nom = "Magic Resistance"
+description = "The golem has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4awxa"]
+script = ExtResource("1_rq2wj")
+nom = "Magic Weapons"
+description = "The golem's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ofhkl"]
+script = ExtResource("1_rq2wj")
+nom = "Multiattack"
+description = "The golem makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mvxfa"]
+script = ExtResource("1_rq2wj")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_27sej")
+nom = "Iron Golem"
+icon = ExtResource("3_s3qgy")
+sprite = ExtResource("3_s3qgy")
+gabarit = 3
+alignement = 0
+force = 24
+dexterite = 9
+constitution = 20
+intelligence = 3
+sagesse = 11
+chance = 1
+classe_armure = 20
+vigueur = 7
+reflexe = -1
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 100,
+12: 100,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+level = 16
+hd = "20d10+100"
+pv_actuels = 210
+pv_max = 210
+bonus_attaque = 1
+nb_attaques = 2
+degats = "3d8+7"
+"capacites_innées" = Array[ExtResource("1_rq2wj")]([SubResource("Resource_ingmn"), SubResource("Resource_3hyse"), SubResource("Resource_wbnfs"), SubResource("Resource_4it8k"), SubResource("Resource_yh60k"), SubResource("Resource_gbpqp"), SubResource("Resource_4awxa"), SubResource("Resource_ofhkl"), SubResource("Resource_mvxfa")])
+goldvalue = "0"
+xp_donnee = 15000

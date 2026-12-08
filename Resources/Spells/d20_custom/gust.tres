@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_mmhxl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_g57x1"]
+
+[resource]
+script = ExtResource("2_g57x1")
+id = "gust"
+nom = "Gust"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+You seize the air and compel it to create one of the following effects at a point you can see within range.
+
+• One Medium or smaller creature that you choose must succeed on a Strength saving throw or be pushed up to 5 feet away from you.
+
+• You create a small blast of air capable of moving one object that is neither held nor carried and that weighs no more than 5 pounds. The object is pushed up to 10 feet away from you. It isn't pushed with enough force to cause damage.
+
+• You create a harmless sensory affect using air, such as causing leaves to rustle, wind to slam shutters shut, or your clothing to ripple in a breeze.
+
+This spell can be found in the Elemental Evil Player's Companion"
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_lhr5n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8l44p"]
+
+[sub_resource type="Resource" id="Resource_grh05"]
+script = ExtResource("1_lhr5n")
+type_degats = 2
+formule = "2d6"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_8l44p")
+id = "maximilian_s_earthen_grasp"
+nom = "Maximilian's Earthen Grasp"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a miniature hand sculpted from clay)
+
+You choose a 5-foot-square unoccupied space on the ground that you can see within range. A Medium hand made from compacted soil rises there and reaches for one creature you can see within 5 feet of it. The target must make a Strength saving throw. On a failed save, the target takes 2d6 bludgeoning damage and is restrained for the spell's duration.
+
+As an action, you can cause the hand to crush the restrained target, who must make a Strength saving throw. It takes 2d6 bludgeoning damage on a failed save, or half as much damage on a successful one.
+
+To break out, the restrained target can make a Strength check against your spell save DC. On a success, the target escapes and is no longer restrained by the hand.
+
+As an action, you can cause the hand to reach for a different creature or to move to a different unoccupied space within range. The hand releases a restrained target if you do either.
+
+This spell can be found in the Elemental Evil Player's Companion"
+niveau_slot = 2
+effets = Array[ExtResource("1_lhr5n")]([SubResource("Resource_grh05")])
+statuts_immunises = PackedStringArray()
+no_attack = true

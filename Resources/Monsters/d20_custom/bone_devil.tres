@@ -1,0 +1,136 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rui7h"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_owe0b"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_uft5x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_afkbe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r7su1"]
+
+[sub_resource type="Resource" id="Resource_uq8as"]
+script = ExtResource("2_owe0b")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5c18h"]
+script = ExtResource("1_rui7h")
+nom = "Claw"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 8 (1d8 + 4) slashing damage.
+(bonus d'attaque +8, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_owe0b")]([SubResource("Resource_uq8as")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qv2c5"]
+script = ExtResource("2_owe0b")
+type_degats = 1
+formule = "2d8+4+5d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_25msv"]
+script = ExtResource("2_owe0b")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_0nwfe"]
+script = ExtResource("1_rui7h")
+nom = "Sting"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 13 (2d8 + 4) piercing damage plus 17 (5d6) poison damage, and the target must succeed on a DC 14 Constitution saving throw or become poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success .
+(bonus d'attaque +8, 2d8+4+5d6, Perforant ; sauvegarde de Constitution DD 14 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_owe0b")]([SubResource("Resource_qv2c5"), SubResource("Resource_25msv")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ma6y3"]
+script = ExtResource("1_rui7h")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the devil's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dwmka"]
+script = ExtResource("1_rui7h")
+nom = "Magic Resistance"
+description = "The devil has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xlt40"]
+script = ExtResource("1_rui7h")
+nom = "Multiattack"
+description = "The devil makes three attacks: two with its claws and one with its sting.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kefjc"]
+script = ExtResource("1_rui7h")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_r7su1")
+nom = "Bone Devil"
+icon = ExtResource("3_uft5x")
+sprite = ExtResource("3_uft5x")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 16
+constitution = 18
+intelligence = 13
+sagesse = 14
+chance = 16
+classe_armure = 19
+vigueur = 4
+reflexe = 1
+volonte = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "15d10+60"
+pv_actuels = 142
+pv_max = 142
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d8+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_rui7h")]([SubResource("Resource_5c18h"), SubResource("Resource_0nwfe"), SubResource("Resource_ma6y3"), SubResource("Resource_dwmka"), SubResource("Resource_xlt40"), SubResource("Resource_kefjc")])
+goldvalue = "0"
+xp_donnee = 8400

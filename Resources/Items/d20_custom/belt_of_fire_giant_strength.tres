@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ptcd1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_30qqm"]
+
+[resource]
+script = ExtResource("2_30qqm")
+id = "belt_of_fire_giant_strength"
+nom = "Belt of Fire Giant Strength"
+description = "Requires Attunement
+
+While wearing this belt, your Strength score changes to 25. The item has no effect on your if your Strength without the belt is equal to or greater than the belt's score."
+type = 3
+valeur_or = 50000
+poids = 0.0
+emplacement = 9
+effet_value = "0"

@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_t03e4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_hg5ma"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_igeb4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_l14ca"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nxxjx"]
+
+[sub_resource type="Resource" id="Resource_d4c14"]
+script = ExtResource("2_hg5ma")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lc82u"]
+script = ExtResource("1_t03e4")
+nom = "Claw"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.
+(bonus d'attaque +4, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hg5ma")]([SubResource("Resource_d4c14")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jm74o"]
+script = ExtResource("2_hg5ma")
+type_degats = 10
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_wl52h"]
+script = ExtResource("1_t03e4")
+nom = "Rotting Gaze"
+description = "The nothic targets one creature it can see within 30 ft. of it. The target must succeed on a DC 12 Constitution saving throw against this magic or take 10 (3d6) necrotic damage.
+(jet de sauvegarde de Constitution DD 12, 3d6, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_hg5ma")]([SubResource("Resource_jm74o")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_n0vlw"]
+script = ExtResource("1_t03e4")
+nom = "Keen Sight"
+description = "The nothic has advantage on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x2d36"]
+script = ExtResource("1_t03e4")
+nom = "Multiattack"
+description = "The nothic makes two claw attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_g7bct"]
+script = ExtResource("1_t03e4")
+nom = "Weird Insight"
+description = "The nothic targets one creature it can see within 30 ft. of it. The target must contest its Charisma (Deception) check against the nothic's Wisdom (Insight) check. If the nothic wins, it magically learns one fact or secret about the target. The target automatically wins if it is immune to being charmed.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_nxxjx")
+nom = "Nothic"
+icon = ExtResource("3_igeb4")
+sprite = ExtResource("3_igeb4")
+alignement = 3
+force = 14
+dexterite = 16
+constitution = 16
+intelligence = 13
+chance = 8
+classe_armure = 15
+vigueur = 3
+reflexe = 3
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+18"
+pv_actuels = 45
+pv_max = 45
+nb_attaques = 2
+degats = "1d6+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_t03e4")]([SubResource("Resource_lc82u"), SubResource("Resource_wl52h"), SubResource("Resource_n0vlw"), SubResource("Resource_x2d36"), SubResource("Resource_g7bct")])
+goldvalue = "0"
+xp_donnee = 450

@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ktkuu"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_63ftw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_a6x07"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4jga5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_37k6p"]
+
+[sub_resource type="Resource" id="Resource_67qub"]
+script = ExtResource("2_63ftw")
+type_degats = 10
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cp14c"]
+script = ExtResource("1_ktkuu")
+nom = "Life Drain"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6 + 2) necrotic damage. The target must succeed on a DC 13 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0.
+(bonus d'attaque +4, 1d6+2, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_63ftw")]([SubResource("Resource_67qub")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5udsx"]
+script = ExtResource("2_63ftw")
+type_degats = 0
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6dwbf"]
+script = ExtResource("1_ktkuu")
+nom = "Longsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage, or 7 (1d10 + 2) slashing damage if used with two hands.
+(bonus d'attaque +4, 1d8+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_63ftw")]([SubResource("Resource_5udsx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2w0pe"]
+script = ExtResource("2_63ftw")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ihpjn"]
+script = ExtResource("1_ktkuu")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_63ftw")]([SubResource("Resource_2w0pe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_q80f5"]
+script = ExtResource("1_ktkuu")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the wight has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6xpei"]
+script = ExtResource("1_ktkuu")
+nom = "Multiattack"
+description = "The wight makes two longsword attacks or two longbow attacks. It can use its Life Drain in place of one longsword attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5jbbb"]
+script = ExtResource("1_ktkuu")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_37k6p")
+nom = "Wight"
+icon = ExtResource("3_a6x07")
+sprite = ExtResource("3_a6x07")
+alignement = 3
+force = 15
+dexterite = 14
+constitution = 16
+sagesse = 13
+chance = 15
+classe_armure = 14
+vigueur = 3
+reflexe = 2
+volonte = 2
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+10: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "6d8+18"
+pv_actuels = 45
+pv_max = 45
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_ktkuu")]([SubResource("Resource_cp14c"), SubResource("Resource_6dwbf"), SubResource("Resource_ihpjn"), SubResource("Resource_q80f5"), SubResource("Resource_6xpei"), SubResource("Resource_5jbbb")])
+goldvalue = "0"
+xp_donnee = 700

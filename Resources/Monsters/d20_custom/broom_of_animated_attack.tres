@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tod1w"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_hqcjv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_injs4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_v4phx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_8560y"]
+
+[sub_resource type="Resource" id="Resource_qwu6u"]
+script = ExtResource("2_hqcjv")
+type_degats = 2
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_havl5"]
+script = ExtResource("1_tod1w")
+nom = "Broomstick"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d4+3) bludgeoning damage.
+(bonus d'attaque +5, 1d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hqcjv")]([SubResource("Resource_qwu6u")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g7rql"]
+script = ExtResource("1_tod1w")
+nom = "Constructed Nature"
+description = "An animated object doesn't require air, food, drink, or sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w6sld"]
+script = ExtResource("1_tod1w")
+nom = "Antimagic Susceptibility"
+description = "The broom is incapacitated while in the area of an antimagic field. If targeted by dispel magic, the broom must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oashv"]
+script = ExtResource("1_tod1w")
+nom = "False Appearance"
+description = "While the broom remains motionless and isn't flying, it is indistinguishable from a normal broom.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cufbg"]
+script = ExtResource("1_tod1w")
+nom = "Animated Attack"
+description = "If the broom is motionless and a creature grabs hold of it, the broom makes a Dexterity check contested by the creature's Strength check. If the broom wins the contest, it flies out of the creature's grasp and makes a melee attack against it with advantage on the attack roll.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7kwy4"]
+script = ExtResource("1_tod1w")
+nom = "Multiattack"
+description = "The broom makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jhuxe"]
+script = ExtResource("1_tod1w")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_8560y")
+nom = "Broom of Animated Attack"
+icon = ExtResource("3_injs4")
+sprite = ExtResource("3_injs4")
+gabarit = 1
+alignement = 0
+dexterite = 17
+intelligence = 1
+sagesse = 5
+chance = 1
+classe_armure = 15
+reflexe = 3
+volonte = -3
+resistances = {
+12: 100,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "5d6"
+pv_actuels = 17
+pv_max = 17
+bonus_attaque = 3
+nb_attaques = 2
+degats = "1d4+3"
+"capacites_innées" = Array[ExtResource("1_tod1w")]([SubResource("Resource_havl5"), SubResource("Resource_g7rql"), SubResource("Resource_w6sld"), SubResource("Resource_oashv"), SubResource("Resource_cufbg"), SubResource("Resource_7kwy4"), SubResource("Resource_jhuxe")])
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pt3n0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ym7re"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6c278"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lmlal"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mfipa"]
+
+[sub_resource type="Resource" id="Resource_xxl7p"]
+script = ExtResource("2_ym7re")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r4qeq"]
+script = ExtResource("1_pt3n0")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) piercing damage.
+(bonus d'attaque +7, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ym7re")]([SubResource("Resource_xxl7p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hpw3f"]
+script = ExtResource("2_ym7re")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pf5ha"]
+script = ExtResource("1_pt3n0")
+nom = "Claw"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +7, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ym7re")]([SubResource("Resource_hpw3f")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_la4kk"]
+script = ExtResource("1_pt3n0")
+nom = "Keen Smell"
+description = "The troll has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_030jt"]
+script = ExtResource("1_pt3n0")
+nom = "Regeneration"
+description = "The troll regains 10 hit points at the start of its turn. If the troll takes acid or fire damage, this trait doesn't function at the start of the troll's next turn. The troll dies only if it starts its turn with 0 hit points and doesn't regenerate.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cguu3"]
+script = ExtResource("1_pt3n0")
+nom = "Variant: Loathsome Limbs"
+description = "Whenever the troll takes at least 15 slashing damage at one time, roll a d20 to determine what else happens to it:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gdn7w"]
+script = ExtResource("1_pt3n0")
+nom = "Multiattack"
+description = "The troll makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mfipa")
+nom = "Troll"
+icon = ExtResource("3_6c278")
+sprite = ExtResource("3_6c278")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 13
+constitution = 20
+intelligence = 7
+sagesse = 9
+chance = 7
+classe_armure = 15
+vigueur = 5
+reflexe = 1
+volonte = -1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "8d10+40"
+pv_actuels = 84
+pv_max = 84
+nb_attaques = 3
+degats = "1d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_pt3n0")]([SubResource("Resource_r4qeq"), SubResource("Resource_pf5ha"), SubResource("Resource_la4kk"), SubResource("Resource_030jt"), SubResource("Resource_cguu3"), SubResource("Resource_gdn7w")])
+goldvalue = "0"
+xp_donnee = 1800

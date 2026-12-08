@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pf410"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_e6qft"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="3_ronq5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="4_1ctva"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="5_txyn8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spare_the_dying.tres" id="6_ybun5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/divine_favor.tres" id="7_6jlin"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guiding_bolt.tres" id="8_nys2j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/healing_word.tres" id="9_0i3w1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="10_m70w1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lesser_restoration.tres" id="11_8ljnc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_weapon.tres" id="12_fng8m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prayer_of_healing.tres" id="13_1bvic"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silence.tres" id="14_qcf58"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="15_tbix8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/beacon_of_hope.tres" id="16_ggva3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crusader_s_mantle.tres" id="17_el58f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="18_j3y08"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/revivify.tres" id="19_dqwmi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spirit_guardians.tres" id="20_df3dg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="21_n6j5r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/freedom_of_movement.tres" id="22_8gmra"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guardian_of_faith.tres" id="23_rthil"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="24_8qjdy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/flame_strike.tres" id="25_d8kqf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_cure_wounds.tres" id="26_7l4ni"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_monster.tres" id="27_4nehp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="28_3egwj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="29_ao8y2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="30_jrh3r"]
+
+[sub_resource type="Resource" id="Resource_r17ci"]
+script = ExtResource("2_e6qft")
+type_degats = 2
+formule = "2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u27x2"]
+script = ExtResource("1_pf410")
+nom = "Maul"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 10 (2d6 +3) bludgeoning damage.
+(bonus d'attaque +7, 2d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e6qft")]([SubResource("Resource_r17ci")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_w8ewl"]
+script = ExtResource("1_pf410")
+nom = "Spellcasting"
+description = "The priest is a 9th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 15, +7 to hit with spell attacks). It has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_82vul"]
+script = ExtResource("1_pf410")
+nom = "Guided Strike (Recharges after a Short or Long Rest)"
+description = "The priest grants a +10 bonus to an attack roll made by itself or another creature within 30 feet of it. The priest can make this choice after the roll is made but before it hits or misses.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tuunt"]
+script = ExtResource("1_pf410")
+nom = "Multiattack"
+description = "The priest makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oh6jb"]
+script = ExtResource("1_pf410")
+nom = "Sorts hors catalogue"
+description = "water wall
+(spells de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("30_jrh3r")
+nom = "War Priest"
+icon = ExtResource("28_3egwj")
+sprite = ExtResource("28_3egwj")
+alignement = 0
+force = 16
+constitution = 14
+intelligence = 11
+sagesse = 17
+chance = 13
+classe_armure = 18
+vigueur = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "18d8+36"
+pv_actuels = 117
+pv_max = 117
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "2d6"
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_pf410")]([SubResource("Resource_u27x2"), ExtResource("3_ronq5"), ExtResource("4_1ctva"), ExtResource("5_txyn8"), ExtResource("6_ybun5"), ExtResource("7_6jlin"), ExtResource("8_nys2j"), ExtResource("9_0i3w1"), ExtResource("10_m70w1"), ExtResource("11_8ljnc"), ExtResource("12_fng8m"), ExtResource("13_1bvic"), ExtResource("14_qcf58"), ExtResource("15_tbix8"), ExtResource("16_ggva3"), ExtResource("17_el58f"), ExtResource("18_j3y08"), ExtResource("19_dqwmi"), ExtResource("20_df3dg"), ExtResource("21_n6j5r"), ExtResource("22_8gmra"), ExtResource("23_rthil"), ExtResource("24_8qjdy"), ExtResource("25_d8kqf"), ExtResource("26_7l4ni"), ExtResource("27_4nehp"), SubResource("Resource_w8ewl"), SubResource("Resource_82vul"), SubResource("Resource_tuunt"), SubResource("Resource_oh6jb")])
+goldvalue = "0"
+xp_donnee = 5000

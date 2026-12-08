@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dehp3"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/poison_attack.tres" id="2_n0acv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_h3gmg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_3gq68"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Igglanova.png" id="5_w77cg"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/monomate.tres" id="6_uvavx"]
+
+[resource]
+script = ExtResource("4_3gq68")
+nom = "Igglanova"
+sprite = ExtResource("5_w77cg")
+gabarit = 3
+force = 18
+dexterite = 7
+constitution = 4
+intelligence = 3
+agilite = 4
+mental = 2
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -25,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 50,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 300
+pv_max = 300
+bonus_attaque = 6
+bonus_classe_armure = 4
+bonus_mdf = 9
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_dehp3")]([ExtResource("2_n0acv")])
+cout_capacites = {
+"poison_attack": 4
+}
+attaque_de_base_capacites = {
+"poison_attack": true
+}
+xp_donnee = 173
+goldvalue = "54"
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("6_uvavx"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 0
+script_ia = "SC_Igglanova"

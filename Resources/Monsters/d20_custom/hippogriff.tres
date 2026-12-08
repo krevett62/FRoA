@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fvkah"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4efct"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_y5dih"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_g7so5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r31a3"]
+
+[sub_resource type="Resource" id="Resource_dkn3e"]
+script = ExtResource("2_4efct")
+type_degats = 1
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4wiah"]
+script = ExtResource("1_fvkah")
+nom = "Beak"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) piercing damage.
+(bonus d'attaque +5, 1d10+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4efct")]([SubResource("Resource_dkn3e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xlgnm"]
+script = ExtResource("2_4efct")
+type_degats = 0
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_738rj"]
+script = ExtResource("1_fvkah")
+nom = "Claws"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage.
+(bonus d'attaque +5, 2d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4efct")]([SubResource("Resource_xlgnm")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bpm4g"]
+script = ExtResource("1_fvkah")
+nom = "Keen Sight"
+description = "The hippogriff has advantage on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7uxdx"]
+script = ExtResource("1_fvkah")
+nom = "Multiattack"
+description = "The hippogriff makes two attacks: one with its beak and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_r31a3")
+nom = "Hippogriff"
+icon = ExtResource("3_y5dih")
+sprite = ExtResource("3_y5dih")
+gabarit = 3
+alignement = 0
+force = 17
+dexterite = 13
+constitution = 13
+intelligence = 2
+sagesse = 12
+chance = 8
+classe_armure = 11
+vigueur = 3
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d10+3"
+pv_actuels = 19
+pv_max = 19
+nb_attaques = 2
+degats = "1d10+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_fvkah")]([SubResource("Resource_4wiah"), SubResource("Resource_738rj"), SubResource("Resource_bpm4g"), SubResource("Resource_7uxdx")])
+goldvalue = "0"
+xp_donnee = 200

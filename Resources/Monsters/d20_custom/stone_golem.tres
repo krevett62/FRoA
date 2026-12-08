@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gxnpu"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ex0ph"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ehblo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ud7ns"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6m8cl"]
+
+[sub_resource type="Resource" id="Resource_hgf8n"]
+script = ExtResource("2_ex0ph")
+type_degats = 2
+formule = "3d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1xokh"]
+script = ExtResource("1_gxnpu")
+nom = "Slam"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 19 (3d8 + 6) bludgeoning damage.
+(bonus d'attaque +10, 3d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ex0ph")]([SubResource("Resource_hgf8n")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_aod3t"]
+script = ExtResource("1_gxnpu")
+nom = "Immutable Form"
+description = "The golem is immune to any spell or effect that would alter its form.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pkx8a"]
+script = ExtResource("1_gxnpu")
+nom = "Magic Resistance"
+description = "The golem has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w2u1t"]
+script = ExtResource("1_gxnpu")
+nom = "Magic Weapons"
+description = "The golem's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iuub0"]
+script = ExtResource("1_gxnpu")
+nom = "Multiattack"
+description = "The golem makes two slam attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b4osm"]
+script = ExtResource("1_gxnpu")
+nom = "Slow (Recharge 5-6)"
+description = "The golem targets one or more creatures it can see within 10 ft. of it. Each target must make a DC 17 Wisdom saving throw against this magic. On a failed save, a target can't use reactions, its speed is halved, and it can't make more than one attack on its turn. In addition, the target can take either an action or a bonus action on its turn, not both. These effects last for 1 minute. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wj0f7"]
+script = ExtResource("1_gxnpu")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_6m8cl")
+nom = "Stone Golem"
+icon = ExtResource("3_ehblo")
+sprite = ExtResource("3_ehblo")
+gabarit = 3
+alignement = 0
+force = 22
+dexterite = 9
+constitution = 20
+intelligence = 3
+sagesse = 11
+chance = 1
+classe_armure = 17
+vigueur = 6
+reflexe = -1
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+12: 100,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "17d10+85"
+pv_actuels = 178
+pv_max = 178
+nb_attaques = 2
+degats = "3d8+6"
+"capacites_innées" = Array[ExtResource("1_gxnpu")]([SubResource("Resource_1xokh"), SubResource("Resource_aod3t"), SubResource("Resource_pkx8a"), SubResource("Resource_w2u1t"), SubResource("Resource_iuub0"), SubResource("Resource_b4osm"), SubResource("Resource_wj0f7")])
+goldvalue = "0"
+xp_donnee = 5900

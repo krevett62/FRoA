@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v3l3v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_cttjv"]
+
+[resource]
+script = ExtResource("2_cttjv")
+id = "essence_of_ether_inhaled"
+nom = "Essence of Ether (Inhaled)"
+description = "A creature subjected to this poison must succeed on a DC 15 Constitution saving throw or become poisoned for 8 hours. The poisoned creature is unconscious. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
+type = 6
+valeur_or = 300
+poids = 0.0
+effet_value = "0"

@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0j03m"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_puoo6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="3_tmocq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="4_ueeqc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="5_wbex0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="6_vo1b5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_h6prj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_qo82x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_fcwvu"]
+
+[sub_resource type="Resource" id="Resource_jejn6"]
+script = ExtResource("2_puoo6")
+type_degats = 1
+formule = "2d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tp7as"]
+script = ExtResource("1_0j03m")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one creature. Hit: 16 (2d10+5) piercing damage.
+(bonus d'attaque +8, 2d10+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_puoo6")]([SubResource("Resource_jejn6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_e6sq4"]
+script = ExtResource("2_puoo6")
+type_degats = 0
+formule = "2d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_y63nm"]
+script = ExtResource("1_0j03m")
+nom = "Claws"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft, one target. Hit: 16 (2d10+5) slashing damage.
+(bonus d'attaque +8, 2d10+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_puoo6")]([SubResource("Resource_e6sq4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_q4qmb"]
+script = ExtResource("1_0j03m")
+nom = "Fey Ancestry"
+description = "The draegloth has advantage on saving throws against being charmed, and magic can't put it to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5o8is"]
+script = ExtResource("1_0j03m")
+nom = "Innate Spellcasting"
+description = "The draegloth's innate spellcasting ability is Charisma (spell save DC 11). The draegloth can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ovm7v"]
+script = ExtResource("1_0j03m")
+nom = "Multiattack"
+description = "The draegloth makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yrswx"]
+script = ExtResource("1_0j03m")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("9_fcwvu")
+nom = "Draegloth"
+icon = ExtResource("7_h6prj")
+sprite = ExtResource("7_h6prj")
+gabarit = 3
+alignement = 3
+force = 20
+dexterite = 15
+constitution = 18
+intelligence = 13
+sagesse = 11
+chance = 11
+classe_armure = 15
+vigueur = 5
+reflexe = 2
+resistances = {
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "13d10+52"
+pv_actuels = 123
+pv_max = 123
+nb_attaques = 3
+degats = "2d10+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_0j03m")]([SubResource("Resource_tp7as"), SubResource("Resource_y63nm"), ExtResource("3_tmocq"), ExtResource("4_ueeqc"), ExtResource("5_wbex0"), ExtResource("6_vo1b5"), SubResource("Resource_q4qmb"), SubResource("Resource_5o8is"), SubResource("Resource_ovm7v"), SubResource("Resource_yrswx")])
+usages_max_capacites = {
+"confusion": 1,
+"dancing_lights": 1,
+"faerie_fire": 1
+}
+cout_capacites = {
+"confusion": 6,
+"dancing_lights": 6,
+"darkness": 4,
+"faerie_fire": 6
+}
+goldvalue = "0"
+xp_donnee = 2900

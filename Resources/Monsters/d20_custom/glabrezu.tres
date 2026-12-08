@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_c7qia"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6huur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="3_xrun4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_imffi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="5_hs0bg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="6_sfm1y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="7_2lx30"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/power_word_stun.tres" id="8_tut8f"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_ah3f2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_30y5j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_hl20p"]
+
+[sub_resource type="Resource" id="Resource_4qsnt"]
+script = ExtResource("2_6huur")
+type_degats = 2
+formule = "2d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tnd3x"]
+script = ExtResource("1_c7qia")
+nom = "Pincer"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 16 (2d10 + 5) bludgeoning damage. If the target is a Medium or smaller creature, it is grappled (escape DC 15). The glabrezu has two pincers, each of which can grapple only one target.
+(bonus d'attaque +9, 2d10+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6huur")]([SubResource("Resource_4qsnt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fls3a"]
+script = ExtResource("2_6huur")
+type_degats = 2
+formule = "2d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tu605"]
+script = ExtResource("1_c7qia")
+nom = "Fist"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) bludgeoning damage.
+(bonus d'attaque +9, 2d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6huur")]([SubResource("Resource_fls3a")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4tcfm"]
+script = ExtResource("1_c7qia")
+nom = "Innate Spellcasting"
+description = "The glabrezu's spellcasting ability is Intelligence (spell save DC 16). The glabrezu can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_573nr"]
+script = ExtResource("1_c7qia")
+nom = "Magic Resistance"
+description = "The glabrezu has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_34rj0"]
+script = ExtResource("1_c7qia")
+nom = "Multiattack"
+description = "The glabrezu makes four attacks: two with its pincers and two with its fists. Alternatively, it makes two attacks with its pincers and casts one spell.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7dqxl"]
+script = ExtResource("1_c7qia")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kxnhg"]
+script = ExtResource("1_c7qia")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("11_hl20p")
+nom = "Glabrezu"
+icon = ExtResource("9_ah3f2")
+sprite = ExtResource("9_ah3f2")
+gabarit = 3
+alignement = 3
+force = 20
+dexterite = 15
+constitution = 21
+intelligence = 19
+sagesse = 17
+chance = 16
+classe_armure = 17
+vigueur = 5
+reflexe = 4
+volonte = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "15d10+75"
+pv_actuels = 157
+pv_max = 157
+nb_attaques = 4
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "2d10+5"
+"capacites_innées" = Array[ExtResource("1_c7qia")]([SubResource("Resource_tnd3x"), SubResource("Resource_tu605"), ExtResource("3_xrun4"), ExtResource("4_imffi"), ExtResource("5_hs0bg"), ExtResource("6_sfm1y"), ExtResource("7_2lx30"), ExtResource("8_tut8f"), SubResource("Resource_4tcfm"), SubResource("Resource_573nr"), SubResource("Resource_34rj0"), SubResource("Resource_7dqxl"), SubResource("Resource_kxnhg")])
+usages_max_capacites = {
+"confusion": 1,
+"fly": 1,
+"power_word_stun": 1
+}
+cout_capacites = {
+"confusion": 6,
+"darkness": 4,
+"detect_magic": 4,
+"dispel_magic": 4,
+"fly": 6,
+"power_word_stun": 6
+}
+goldvalue = "0"
+xp_donnee = 5000

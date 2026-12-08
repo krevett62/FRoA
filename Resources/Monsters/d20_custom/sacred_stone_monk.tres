@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xj420"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mjkqx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2rtxu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fv6wc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nx6ro"]
+
+[sub_resource type="Resource" id="Resource_dal6u"]
+script = ExtResource("2_mjkqx")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2np08"]
+script = ExtResource("1_xj420")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage.
+(bonus d'attaque +4, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mjkqx")]([SubResource("Resource_dal6u")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_icl0h"]
+script = ExtResource("1_xj420")
+nom = "Unarmored Defense"
+description = "While the monk is wearing no armor and wielding no shield, its AC includes its Wisdom modifier.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kmhsq"]
+script = ExtResource("1_xj420")
+nom = "Unarmored Movement"
+description = "While the monk is wearing no armor and wielding no shield, its walking speed increases by 10 feet (included in its speed).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wd24y"]
+script = ExtResource("1_xj420")
+nom = "Parry"
+description = "The monk adds 2 to its AC against one melee or ranged weapon attack that would hit it. To do so, the monk must see the attacker.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vs71o"]
+script = ExtResource("1_xj420")
+nom = "Multiattack"
+description = "The monk makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_nx6ro")
+nom = "Sacred Stone Monk"
+icon = ExtResource("3_2rtxu")
+sprite = ExtResource("3_2rtxu")
+alignement = 3
+force = 13
+dexterite = 15
+constitution = 12
+sagesse = 14
+chance = 9
+classe_armure = 14
+vigueur = 1
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 1
+nb_attaques = 2
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_xj420")]([SubResource("Resource_2np08"), SubResource("Resource_icl0h"), SubResource("Resource_kmhsq"), SubResource("Resource_wd24y"), SubResource("Resource_vs71o")])
+goldvalue = "0"
+xp_donnee = 100

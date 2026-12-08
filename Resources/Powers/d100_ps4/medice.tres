@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_cewi0"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_mgetb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_y0gqj"]
+
+[sub_resource type="Resource" id="Resource_vdyx0"]
+script = ExtResource("2_mgetb")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "128"
+element = 25
+type_effet = 1
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 200833
+
+[resource]
+script = ExtResource("3_y0gqj")
+id = "medice"
+nom = "Medice"
+description = "Healing"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 1
+statuts_immunises = PackedStringArray()
+sort_de_camp = true
+parametres_d100 = SubResource("Resource_vdyx0")

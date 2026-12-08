@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_dx7pq"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_4rlxm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_vntbi"]
+
+[sub_resource type="Resource" id="Resource_vkn5f"]
+script = ExtResource("1_dx7pq")
+type = 6
+
+[sub_resource type="Resource" id="Resource_qb8fn"]
+script = ExtResource("2_4rlxm")
+stat_attaque = "intelligence"
+modificateur_touche = "0"
+stat_defense = "constitution"
+seuil_touche = "40"
+seuil_critique = "100"
+element_touche = 24
+facteur_touche = 0.5
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 24
+type_effet = 6
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 65576
+
+[resource]
+script = ExtResource("3_vntbi")
+id = "brose"
+nom = "Brose"
+description = "Destroy"
+cost = 1
+systeme = 1
+cout_mana = 16
+effets = Array[ExtResource("1_dx7pq")]([SubResource("Resource_vkn5f")])
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_qb8fn")

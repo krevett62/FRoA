@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_87wml"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lpn6d"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_5luty"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1r8wv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1hp4f"]
+
+[sub_resource type="Resource" id="Resource_3ay0c"]
+script = ExtResource("2_lpn6d")
+type_degats = 2
+formule = "1d4-1+1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rrn5f"]
+script = ExtResource("1_87wml")
+nom = "Fist"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4- 1) bludgeoning damage plus 2 (1d4) poison damage.
+(bonus d'attaque +1, 1d4-1+1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lpn6d")]([SubResource("Resource_3ay0c")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_upxvu"]
+script = ExtResource("1_87wml")
+nom = "Distress Spores"
+description = "When the myconid takes damage, all other myconids within 240 feet of it can sense its pain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8eedl"]
+script = ExtResource("1_87wml")
+nom = "Sun Sickness"
+description = "While in sunlight, the myconid has disadvantage on ability checks, attack rolls, and saving throws. The myconid dies if it spends more than 1 hour in direct sunlight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lvcy0"]
+script = ExtResource("1_87wml")
+nom = "Rapport Spores (3/Day)"
+description = "A 10-foot radius of spores extends from the myconid. These spores can go around corners and affect only creatures with an Intelligence of 2 or higher that aren't undead, constructs, or elementals. Affected creatures can communicate telepathically with one another while they are within 30 feet of each other. The effect lasts for 1 hour.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_1hp4f")
+nom = "Myconid Sprout"
+icon = ExtResource("3_5luty")
+sprite = ExtResource("3_5luty")
+gabarit = 1
+force = 8
+intelligence = 8
+sagesse = 11
+chance = 5
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+degats = "1d4-1+1d4"
+"capacites_innées" = Array[ExtResource("1_87wml")]([SubResource("Resource_rrn5f"), SubResource("Resource_upxvu"), SubResource("Resource_8eedl"), SubResource("Resource_lvcy0")])
+goldvalue = "0"
+xp_donnee = 10

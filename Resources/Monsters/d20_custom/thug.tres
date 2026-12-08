@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ccs0a"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_peomy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0xpq4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_x44rj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_l4jeb"]
+
+[sub_resource type="Resource" id="Resource_sti0l"]
+script = ExtResource("2_peomy")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_grvla"]
+script = ExtResource("1_ccs0a")
+nom = "Mace"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6 + 2) bludgeoning damage.
+(bonus d'attaque +4, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_peomy")]([SubResource("Resource_sti0l")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t0clg"]
+script = ExtResource("2_peomy")
+type_degats = 1
+formule = "1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mq626"]
+script = ExtResource("1_ccs0a")
+nom = "Heavy Crossbow"
+description = "Ranged Weapon Attack: +2 to hit, range 100/400 ft., one target. Hit: 5 (1d10) piercing damage.
+(bonus d'attaque +2, 1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_peomy")]([SubResource("Resource_t0clg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_d7oiu"]
+script = ExtResource("1_ccs0a")
+nom = "Pack Tactics"
+description = "The thug has advantage on an attack roll against a creature if at least one of the thug's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_65eoh"]
+script = ExtResource("1_ccs0a")
+nom = "Multiattack"
+description = "The thug makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_l4jeb")
+nom = "Thug"
+icon = ExtResource("3_0xpq4")
+sprite = ExtResource("3_0xpq4")
+alignement = 0
+force = 15
+dexterite = 11
+constitution = 14
+chance = 11
+classe_armure = 11
+vigueur = 2
+statuts_immunises = PackedStringArray()
+hd = "5d8+10"
+pv_actuels = 32
+pv_max = 32
+nb_attaques = 2
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_ccs0a")]([SubResource("Resource_grvla"), SubResource("Resource_mq626"), SubResource("Resource_d7oiu"), SubResource("Resource_65eoh")])
+goldvalue = "0"
+xp_donnee = 100

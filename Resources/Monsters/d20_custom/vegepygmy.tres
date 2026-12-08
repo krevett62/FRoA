@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7u2cq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s54qs"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_iv36u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lyy1m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_q3cre"]
+
+[sub_resource type="Resource" id="Resource_cpf1s"]
+script = ExtResource("2_s54qs")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_g7lem"]
+script = ExtResource("1_7u2cq")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) slashing damage.
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s54qs")]([SubResource("Resource_cpf1s")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pqkmp"]
+script = ExtResource("2_s54qs")
+type_degats = 2
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tctsk"]
+script = ExtResource("1_7u2cq")
+nom = "Sling"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 4 (1d4+2) bludgeoning damage.
+(bonus d'attaque +4, 1d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s54qs")]([SubResource("Resource_pqkmp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_13ctw"]
+script = ExtResource("1_7u2cq")
+nom = "Plant Camouflage"
+description = "The vegepygmy has advantage on Dexterity (Stealth) checks it makes in any terrain with ample obscuring plant life.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4aekt"]
+script = ExtResource("1_7u2cq")
+nom = "Regeneration"
+description = "The vegepygmy regains 3 hit points at the start of its turn. If it takes cold, fire, or necrotic damage, this trait doesn't function at the start of the vegepygmy's next turn. The vegepygmy dies only if it starts its turn with 0 hit points and doesn't regenerate.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_q3cre")
+nom = "Vegepygmy"
+icon = ExtResource("3_iv36u")
+sprite = ExtResource("3_iv36u")
+gabarit = 1
+force = 7
+dexterite = 14
+constitution = 13
+intelligence = 6
+sagesse = 11
+chance = 7
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+resistances = {
+1: 50,
+6: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "2d6+2"
+pv_actuels = 9
+pv_max = 9
+bonus_attaque = 4
+degats = "1d6+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_7u2cq")]([SubResource("Resource_g7lem"), SubResource("Resource_tctsk"), SubResource("Resource_13ctw"), SubResource("Resource_4aekt")])
+goldvalue = "0"
+xp_donnee = 50

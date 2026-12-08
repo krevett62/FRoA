@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nicx1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cdkhk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wyail"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xy7pt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wql4n"]
+
+[sub_resource type="Resource" id="Resource_sqdws"]
+script = ExtResource("2_cdkhk")
+type_degats = 1
+formule = "1d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xvnnj"]
+script = ExtResource("1_nicx1")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 9 (1d10 + 4) piercing damage.
+(bonus d'attaque +6, 1d10+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cdkhk")]([SubResource("Resource_sqdws")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t218w"]
+script = ExtResource("2_cdkhk")
+type_degats = 3
+formule = "4d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_5oqop"]
+script = ExtResource("1_nicx1")
+nom = "Fire Breath"
+description = "Fire Breath. The dragon exhales fire in a 15-foot cone. Each creature in that area must make a DC 13 Dexterity saving throw, taking 22 (4d10) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 13, 4d10, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_cdkhk")]([SubResource("Resource_t218w")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_xwxxg"]
+script = ExtResource("1_nicx1")
+nom = "Amphibious"
+description = "The dragon can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_wql4n")
+nom = "Gold Dragon Wyrmling"
+icon = ExtResource("3_wyail")
+sprite = ExtResource("3_wyail")
+alignement = 1
+force = 19
+dexterite = 14
+constitution = 17
+intelligence = 14
+sagesse = 11
+chance = 16
+classe_armure = 17
+vigueur = 3
+reflexe = 2
+volonte = 3
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d8+24"
+pv_actuels = 60
+pv_max = 60
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d10+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_nicx1")]([SubResource("Resource_xvnnj"), SubResource("Resource_5oqop"), SubResource("Resource_xwxxg")])
+goldvalue = "0"
+xp_donnee = 700

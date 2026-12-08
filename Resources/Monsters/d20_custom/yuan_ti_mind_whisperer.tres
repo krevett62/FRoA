@@ -1,0 +1,204 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_erqw4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1ieo5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="3_8voib"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="4_hgkor"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eldritch_blast.tres" id="5_qnfts"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="6_ngtuh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="7_n3u17"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="8_5bnb5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="9_5cyxv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="10_6d8sd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="11_vnp40"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crown_of_madness.tres" id="12_ho7qx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="13_7hl6t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="14_476pj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="15_vnh41"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hypnotic_pattern.tres" id="16_xlaia"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/illusory_script.tres" id="17_sqole"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="18_jne5u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="19_0oc61"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="20_oare5"]
+
+[sub_resource type="Resource" id="Resource_2dwy5"]
+script = ExtResource("2_1ieo5")
+type_degats = 1
+formule = "1d4+3+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8dj42"]
+script = ExtResource("1_erqw4")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d4+3) piercing damage plus 7 (2d6) poison damage.
+(bonus d'attaque +5, 1d4+3+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1ieo5")]([SubResource("Resource_2dwy5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ij4yr"]
+script = ExtResource("2_1ieo5")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6t5sn"]
+script = ExtResource("1_erqw4")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1ieo5")]([SubResource("Resource_ij4yr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7t670"]
+script = ExtResource("1_erqw4")
+nom = "Shapechanger"
+description = "The yuan-ti can use its action to polymorph into a Medium snake or back into its true form. Its statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed. If it dies, it stays in its current form.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8l7gw"]
+script = ExtResource("1_erqw4")
+nom = "Innate Spellcasting"
+description = "The yuan-ti's innate spellcasting ability is Charisma (spell save DC 13). The yuan-ti can innately cast the following spells while in true form, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_31bkf"]
+script = ExtResource("1_erqw4")
+nom = "Magic Resistance"
+description = "The yuan-ti has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_deyop"]
+script = ExtResource("1_erqw4")
+nom = "Mind Fangs (2/Day)"
+description = "The first time the yuan-ti hits with a melee attack on its turn, it can deal an extra 16 (3d10) psychic damage to the target.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6154g"]
+script = ExtResource("1_erqw4")
+nom = "Spellcasting"
+description = "The yuan-ti is a 6th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It regains its expended spell slots when it finishes a short or long rest. It knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_liush"]
+script = ExtResource("1_erqw4")
+nom = "Sseth's Blessing"
+description = "When the yuan-ti reduces an enemy to 0 hit points, the yuan-ti gains 9 temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rbg37"]
+script = ExtResource("1_erqw4")
+nom = "Variant: Chameleon Skin"
+description = "The yuan-ti has advantage on Dexterity (Stealth) checks made to hide.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rvrie"]
+script = ExtResource("1_erqw4")
+nom = "Variant: Shed Skin (1/Day)"
+description = "The yuan-ti can shed its skin as a bonus action to free itself from a grapple, shackles, or other restraints. If the yuan-ti spends 1 minute eating its shed skin, it regains hit points equal to half its hit point maximum.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_r5tjs"]
+script = ExtResource("1_erqw4")
+nom = "Multiattack (Yuan-ti Form Only)"
+description = "The yuan-ti makes one bite attack and one scimitar attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hxqdn"]
+script = ExtResource("1_erqw4")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("20_oare5")
+nom = "Yuan-ti Mind Whisperer"
+icon = ExtResource("18_jne5u")
+sprite = ExtResource("18_jne5u")
+alignement = 3
+force = 16
+dexterite = 14
+constitution = 13
+intelligence = 14
+sagesse = 12
+chance = 16
+classe_armure = 14
+vigueur = 3
+reflexe = 2
+volonte = 3
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "13d8+13"
+pv_actuels = 71
+pv_max = 71
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d4+3+2d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_erqw4")]([SubResource("Resource_8dj42"), SubResource("Resource_6t5sn"), ExtResource("3_8voib"), ExtResource("4_hgkor"), ExtResource("5_qnfts"), ExtResource("6_ngtuh"), ExtResource("7_n3u17"), ExtResource("8_5bnb5"), ExtResource("9_5cyxv"), ExtResource("10_6d8sd"), ExtResource("11_vnp40"), ExtResource("12_ho7qx"), ExtResource("13_7hl6t"), ExtResource("14_476pj"), ExtResource("15_vnh41"), ExtResource("16_xlaia"), ExtResource("17_sqole"), SubResource("Resource_7t670"), SubResource("Resource_8l7gw"), SubResource("Resource_31bkf"), SubResource("Resource_deyop"), SubResource("Resource_6154g"), SubResource("Resource_liush"), SubResource("Resource_rbg37"), SubResource("Resource_rvrie"), SubResource("Resource_r5tjs"), SubResource("Resource_hxqdn")])
+usages_max_capacites = {
+"suggestion": 3
+}
+cout_capacites = {
+"animal_friendship": 4,
+"suggestion": 6
+}
+goldvalue = "0"
+xp_donnee = 1100

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://koe7csrffrxp"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_1hnc5"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_hd5f7"]
+
+[resource]
+script = ExtResource("2_hd5f7")
+id = "breastplate"
+nom = "Breastplate"
+description = "This armor consists of a fitted metal chest piece worn with supple leather. Although it leaves the legs and arms relatively unprotected, this armor provides good protection for the wearer's vital organs while leaving the wearer relatively unencumbered."
+type = 1
+valeur_or = 400
+poids = 9.09
+emplacement = 4
+restriction_groupe = 8
+effet_value = "0"
+bonus_classe_armure = 4

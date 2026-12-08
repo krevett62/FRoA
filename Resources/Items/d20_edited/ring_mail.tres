@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://bl51k65wl3wrk"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_7dx4a"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_2embm"]
+
+[resource]
+script = ExtResource("2_2embm")
+id = "ring_mail"
+nom = "Ring Mail"
+description = "This armor is leather armor with heavy rings sewn into it. The rings help reinforce the armor against blows from swords and axes. Ring mail is inferior to chain mail, and it's usually worn only by those who can't afford better armor."
+type = 1
+valeur_or = 30
+poids = 18.18
+emplacement = 4
+restriction_groupe = 8
+effet_value = "0"
+bonus_classe_armure = 4

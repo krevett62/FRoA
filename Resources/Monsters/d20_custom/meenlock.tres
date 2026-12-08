@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_joacx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pca4l"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lygwq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_p6juj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_lpr5x"]
+
+[sub_resource type="Resource" id="Resource_wwbqv"]
+script = ExtResource("2_pca4l")
+type_degats = 0
+formule = "2d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gefgx"]
+script = ExtResource("2_pca4l")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_avko5"]
+script = ExtResource("1_joacx")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4+2) slashing damage, and the target must succeed on a DC 11 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +4, 2d4+2, Tranchant ; sauvegarde de Constitution DD 11 : inflige Paralysie pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pca4l")]([SubResource("Resource_wwbqv"), SubResource("Resource_gefgx")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lqtln"]
+script = ExtResource("1_joacx")
+nom = "Fear Aura"
+description = "Any beast or humanoid that starts its turn within 10 feet of the meenlock must succeed on a DC 11 Wisdom saving throw or be frightened until the start of the creature's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uhv5a"]
+script = ExtResource("1_joacx")
+nom = "Light Sensitivity"
+description = "While in bright light, the meenlock has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wnnhm"]
+script = ExtResource("1_joacx")
+nom = "Shadow Teleport (Recharge 5-6)"
+description = "As a bonus action, the meenlock can teleport to an unoccupied space within 30 feet of it, provided that both the space it's teleporting from and its destination are in dim light or darkness. The destination need not be within line of sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e0koa"]
+script = ExtResource("1_joacx")
+nom = "Immunités"
+description = "Insensible à ces états : Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("fear")
+
+[resource]
+script = ExtResource("5_lpr5x")
+nom = "Meenlock"
+icon = ExtResource("3_lygwq")
+sprite = ExtResource("3_lygwq")
+gabarit = 1
+alignement = 3
+force = 7
+dexterite = 15
+constitution = 12
+intelligence = 11
+chance = 8
+classe_armure = 15
+vigueur = 1
+reflexe = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d6+7"
+pv_actuels = 31
+pv_max = 31
+bonus_attaque = 4
+degats = "2d4+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_joacx")]([SubResource("Resource_avko5"), SubResource("Resource_lqtln"), SubResource("Resource_uhv5a"), SubResource("Resource_wnnhm"), SubResource("Resource_e0koa")])
+goldvalue = "0"
+xp_donnee = 450

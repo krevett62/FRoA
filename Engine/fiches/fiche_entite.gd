@@ -1,0 +1,5774 @@
+@tool # Permet au script de s'exécuter dans l'éditeur quand tu modifies l'inspecteur
+class_name FicheEntite
+extends Resource
+
+@export_group("Identité")
+@export var nom: String = "Gobelin"
+@export var icon: Texture2D
+## ⭐⭐ LE CHEMIN DU PORTRAIT CHOISI EN JEU (demande de l'auteur, 7 déc. 2026). C'est LUI qui traverse la
+## sauvegarde, et non la texture : une image déposée dans `user://portraits` n'est pas importée par
+## Godot, donc `load()` échoue sur elle (mesuré), et une texture fabriquée à la main ne se sauvegarde
+## pas dans un `.tres`. Un chemin, lui, est une simple chaîne — il ne perd rien.
+## ⚠️ `icon` reste la voie des fiches ÉCRITES À LA MAIN (le monstre d'un import, une fiche du projet) :
+## `get_portrait()` essaie d'abord le chemin, puis l'icône.
+@export var chemin_du_portrait: String = ""
+@export var sprite: Texture2D
+
+
+## ⭐⭐ LE PORTRAIT À MONTRER (demande de l'auteur, 7 déc. 2026) : le chemin choisi EN JEU d'abord
+## (`chemin_du_portrait`, celui que l'écran de choix range), l'icône écrite dans la fiche ensuite
+## (`icon`, la voie des fiches rédigées à la main). Rend null quand le personnage n'en a aucun — c'est
+## le cas d'un personnage créé au centre d'entraînement, et l'écran affiche alors son vide.
+func get_portrait() -> Texture2D:
+	if not chemin_du_portrait.is_empty():
+		var choisi := Portraits.charger(chemin_du_portrait)
+		if choisi != null:
+			return choisi
+	return icon
+## La taille de la créature au sens de D&D (voir GameConstants.Gabarit). Elle se DÉDUIT de la plus
+## grande dimension du sprite à l'import — les monstres du classeur n'ont pas de taille écrite, et
+## le compendium 5e, lui, en donne une — puis reste modifiable à la main. Un humain est « Moyenne » :
+## c'est le défaut du champ, il ne change donc rien à ce que les fiches qui l'ignorent faisaient.
+@export var gabarit: GameConstants.Gabarit = GameConstants.Gabarit.MOYENNE
+@export var classe: GameConstants.Classes = GameConstants.Classes.MONSTRE
+@export var race: GameConstants.Races = GameConstants.Races.MONSTRE
+@export var alignement: GameConstants.Alignements = GameConstants.Alignements.NEUTRAL
+
+@export_group("Caractéristiques")
+@export var force: int = 10
+@export var dexterite: int = 10
+@export var constitution: int = 10
+@export var intelligence: int = 10
+@export var sagesse: int = 10
+@export var chance: int = 10
+## Le d100 se sert de l'Agilité (toucher, esquive, compétences) et du Mental (défense
+## magique) ; le d20 ne les lit pas. Voir GameConstants.STATS_SYSTEME_D20 / _D100.
+@export var agilite: int = 10
+@export var mental: int = 10
+## Réserves : deux caractéristiques encore sans règle, là pour que les fiches n'aient pas à
+## changer de forme le jour où elles serviront (elles occupent déjà leur place sauvegardée).
+@export var stat_9: int = 10
+@export var stat_10: int = 10
+
+@export_group("Défenses")
+@export var classe_armure: int = 10
+@export var vigueur: int = 0
+@export var reflexe: int = 0
+@export var volonte: int = 0
+@export var mr: int = 0
+## ⭐ LA DISSIMULATION (le « concealment » des anciennes éditions) : un POURCENTAGE de chances
+## qu'une attaque QUI FAIT UN JET DE TOUCHE rate automatiquement, sans même que le dé soit lancé.
+## 50 = une attaque sur deux passe à côté. C'est le pendant OFFENSIF de la RM : la RM annule un
+## SORT avant qu'il parte, la dissimulation fait rater un COUP avant d'être résolu.
+##
+## ⚠️ Elle ne touche QUE les attaques à jet de touche : une capacité `no_attack` (une boule de feu,
+## un souffle) n'en subit rien, et en d100 ni un soin ni un renfort — c'est le SYSTÈME qui répond à
+## « est-ce une attaque ? » (voir ReglesCombat.dissimule et ses deux appelants).
+##
+## ⚠️ Les OBJETS et les ÉTATS ne l'alimentent pas encore, contrairement à `mr` qui passe par
+## get_stat_totale : la valeur se pose sur la fiche (ou dans l'arène). Le jour où un sort de Blur
+## devra la donner, ce sera par la mécanique des statistiques, et ce champ restera sa base.
+@export var dissimulation: int = 0
+@export var sr: int = 0
+@export var dr: int = 0
+@export var drlevel: int = 0
+@export var er: int = 0
+## Ce que la fiche ENCAISSE, par type de dégâts : une résistance en POURCENTAGE (voir
+## get_resistance_totale). Les deux dictionnaires partent VIDES, et c'est voulu : les types qui
+## comptent sont ceux du SYSTÈME de la partie (13 en d20, 24 en d100 — voir
+## GameConstants.get_types_du_systeme), et l'onglet Status les énumère TOUS, écrits ou non.
+##
+## ⚠️ Ils portaient les treize types du d20 : une fiche du d100 héritait donc d'une liste qui
+## n'était pas la sienne, dans l'inspecteur comme dans le .tres. Écrire ici (ou sur une race, un
+## objet, une capacité) ne demande plus que la clé du type voulu.
+##
+## ⭐ FORME DES DEUX : `{ int: int }`
+##    • CLÉ — le type de dégâts de l'énuméré (`GameConstants.TypeDegats`, voir son ordre en tête de
+##      `constants.gd` : 0 TRANCHANT, 1 PERFORANT, 2 CONTONDANT, 3 FEU… 12 POISON). ⚠️ C'est
+##      l'INDEX qu'on écrit, et c'est lui que le moteur cherche : mettre le NOM (« Poison ») crée une
+##      clé texte qui ne sera JAMAIS lue — le champ est un dictionnaire libre, l'inspecteur ne
+##      l'interdit donc pas, et l'écran le signale (voir PopupFichePerso._cles_de_type_inconnues).
+##      Une seule clé par type qui compte : les types absents valent 0.
+##    • VALEUR — un int. Pour `resistances`, c'est un POUR CENTAGE : 50 = la moitié encaissée,
+##      100 = immunité, **150 = absorption** (voir la note ci-dessous). Pour `reduction`, c'est une
+##      RÉDUCTION FIXE, en POINTS retirés à chaque coup (5 = on encaisse 5 de moins).
+##    • Exemple : `{ GameConstants.TypeDegats.FEU: 50, GameConstants.TypeDegats.CONTONDANT: 100 }`
+@export var resistances: Dictionary = {}
+@export var reduction: Dictionary = {}
+## Les ÉTATS auxquels cette fiche est INSENSIBLE, écrits en toutes lettres : les identifiants du
+## catalogue `Statuts` (« sleep », « poison », « paralysis », « charmed »…). C'est ici qu'on
+## immunise un monstre monté à la main — sans avoir à lui inventer une capacité pour ça.
+##
+## ⚠️ Ce n'est qu'UNE des trois sources : `get_immunites()` y ajoute celles de la RACE (lue en
+## direct sur sa définition) et celles des capacités PASSIVES (le don « Sang elfique », la capacité
+## « Immunités » que l'import de D&D 5e pose sur un monstre). Toutes aboutissent au même endroit, et
+## c'est `appliquer_statut()` — le passage unique des états — qui les fait respecter.
+@export var statuts_immunises: PackedStringArray = []
+## ⚠️ Il n'y a PAS de dictionnaire « absorption » : l'absorption n'est pas une seconde
+## mécanique, c'est une résistance AU-DELÀ de 100 % (voir get_resistance_totale et
+## ReglesCombat.mitiger). Une race, un objet ou un sort qui « absorbe » un élément écrit donc
+## simplement une résistance de 100 + la part voulue : absorber 50 % du feu, c'est 150 % de
+## résistance au feu.
+
+@export_group("Combat")
+@export var level: int = 1
+@export var initiative: int = 0
+@export var hd: String = "1d10"
+@export var pv_actuels: int = 10
+@export var pv_max: int = 10
+@export var mp_actuels: int = 0
+@export var mp_max: int = 0
+@export var sp_actuels: int = 0
+@export var sp_max: int = 0
+@export var bonus_attaque: int = 0
+## ⭐ LE BONUS AUX DÉGÂTS (d20) : ce que cette créature ajoute à TOUT ce qu'elle inflige — le coup
+## d'épée comme le sort. C'est une statistique comme les autres (le champ est la base, et les
+## objets équipés, les états et les dons s'y ajoutent), donc une « Bénédiction » qui la vise vaut
+## pour toutes les méthodes d'un seul coup — c'est exactement ce qu'on lui demande.
+##
+## ⚠️ Le d100 n'en a pas besoin : il augmente ses dégâts par sa valeur d'Attaque (voir
+## ReglesD100.valeurs_degats) et un monstre par sa Force. Personne ne l'écrit donc dans une partie
+## en d100, et le champ y reste à 0 sans rien gêner.
+@export var bonus_degats: int = 0
+## ⭐⭐⭐ L'ATTAQUE SOURNOISE (demande de l'auteur, 8 déc. 2026) : les dégâts SUPPLÉMENTAIRES qu'une
+## classe ajoute à un coup porté DEPUIS la cachette (voir Discretion). 0 pour qui n'a pas cet
+## entraînement — le voleur et le roublard la portent, les autres non.
+## ⚠️ Elle ne compte QUE depuis la cachette : une fois découvert, le personnage frappe normalement.
+@export var attaque_sournoise: String = ""
+## Pénétration de sorts (le « SP » du d20) : ce que le personnage oppose à la RM d'un défenseur.
+## Comme la vigueur ou la RM, c'est une statistique à part entière : elle vient de la fiche,
+## des objets équipés (`bonus_penetration_sorts`) et des effets — jamais d'un champ spécial.
+@export var penetration_sorts: int = 0
+## Bonus PROPRES des trois autres dérivées du d100 : le classeur les écrit dans ses colonnes
+## « B-Mag », « B-Def » et « B-Mdf » (« Def 11 = Con 6 + E-Def 5 »). Un personnage les reçoit de
+## son équipement (les colonnes E-*) ; un monstre, qui n'a pas d'équipement, les porte ici.
+@export var bonus_magie: int = 0
+@export var bonus_classe_armure: int = 0 # Le bonus défense pour le d100
+@export var bonus_mdf: int = 0
+## Combien de coups porte une action « attaquer avec une arme ». Vient de la table de la
+## CLASSE (voir DefinitionClasse.get_attaques) et monte avec le niveau ; un monstre peut le
+## régler dans sa propre fiche (2 morsures, 3 griffes...). Toujours au moins 1.
+@export var nb_attaques: int = 1
+## ⭐ LES ATTAQUES DE LA MAIN SECONDAIRE (d20 seulement, voir get_attaques_de_la_main_secondaire) :
+## une par défaut, pour qui tient une arme LÉGÈRE dans chaque main. C'est ce chiffre qu'un DON
+## augmente — il se lit comme n'importe quelle statistique (« attaques_main_secondaire », donc
+## EffectTarget.ATTAQUES_MAIN_SECONDAIRE), et pas directement : un don ou un état s'y ajoute.
+@export var attaques_main_secondaire: int = 1
+
+@export_group("Système")
+## À quel SYSTÈME DE RÈGLES cette fiche appartient : les PV, les dégâts et les caractéristiques
+## d'un combattant d100 n'ont rien à voir avec ceux d'un d20 (ils sont plus élevés). Une partie
+## ne joue QU'UN système (GameConstants.SYSTEME_DE_REGLES), mais un bestiaire se construit pour
+## les deux : ce champ dit lequel, pour pouvoir trier et retrouver les ressources d'un système
+## quand on en prépare deux. Il ne sert pas au code — il sert à l'ÉDITEUR.
+@export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
+## ⭐ L'ÉDITION du d20 de cette créature (voir GameConstants.EditionD20) : recopiée de sa classe à
+## la création, et SAUVEGARDÉE. C'est elle — et pas un réglage de la partie — qui décide de ce que
+## le niveau ajoute aux nombres : un monstre de 3e et un héros de 5e se battent donc dans le même
+## combat, chacun avec sa règle. Sans effet hors du d20.
+@export var edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_5
+## Les sauvegardes MAÎTRISÉES de la créature (5e : deux seulement, celles de sa classe). Elles
+## reçoivent le bonus de maîtrise de l'édition ; les autres n'ont que la table `sauvegardes`.
+@export var sauvegardes_maitrisees: Array[String] = []
+## Le DEGRÉ de maîtrise par compétence : 0.0 = aucune, 0.5 = à demi, 1.0 = maîtrise, 2.0 = expertise
+## (les quatre états de la 5e édition). La 4e considère toute compétence écrite comme maîtrisée, la
+## 5e lit ce degré, et la 3e paie ses compétences en POINTS — le champ n'est donc lu que par la 5e.
+##
+## ⭐ FORME : `{ String: float }`
+##    • CLÉ — l'identifiant de la compétence, tel qu'il est écrit dans `GameConstants.COMPETENCES`
+##      (« perception », « crochetage », « investigation »…).
+##    • VALEUR — le degré, un float : `0.0` aucune, `0.5` à demi, `1.0` maîtrise, `2.0` expertise.
+##    • Exemple : `{ "perception": 1.0, "discretion": 2.0 }`
+@export var degres_competences: Dictionary = {}
+
+@export_group("Attaque naturelle")
+@export var degats: String = "1d2"
+@export var type_effet: GameConstants.TypeDegats = GameConstants.TypeDegats.CONTONDANT
+@export var portee: int = 1 # 1 = Mêlée, >1 = Distance/Ligne arrière
+## État infligé par l'attaque NATURELLE de la fiche (voir degats/type_effet), quand elle n'a
+## pas d'arme : le venin d'un rat malade, une morsure qui saigne. Avec une arme, c'est
+## FicheItem.statut_inflige qui parle. Même vocabulaire que FicheCapacite.statut_inflige.
+@export var statut_inflige: String = ""
+## ⭐⭐ LE NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : le venin d'un rat n'est
+## pas celui d'un serpent, même catalogue d'état. 0 = aucun niveau, comme partout.
+@export var niveau_effet: int = 0
+## Tenue à deux mains d'une arme versatile (ignoré pour les autres armes).
+## Se bascule avec definir_tenue_deux_mains() : c'est un état de combat, pas une donnée d'objet.
+@export var tenue_deux_mains: bool = false
+
+@export_group("Magie & Capacités")
+@export var spell_slots_max: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+@export var spell_slots_actuels: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+@export var capacites_innées: Array[FicheCapacite] = []
+## LES CHOIX QUE LA MONTÉE DE NIVEAU A OUVERTS et que le joueur n'a pas encore faits, une entrée
+## par choix : { "type": "don" | "sort", "nombre": 2, "niveau": 4, "candidats": ["id", …] }.
+##
+## ⭐ FORME (une entrée par choix, chacune un Dictionary) :
+##    `{ "type": String, "nombre": int, "niveau": int, "candidats": Array[String] }`
+##    • « type » — « don » ou « sort » ; « nombre » — combien il en reste à choisir ;
+##    • « niveau » — le niveau qui a ouvert le choix ; « candidats » — les identifiants proposés.
+##
+## ⚠️ Les candidats sont FIGÉS au moment de la montée : une classe retouchée en cours de partie ne
+## doit pas changer une liste déjà ouverte sous les yeux du joueur. C'est une donnée de la fiche,
+## donc elle voyage dans la sauvegarde (voir SaveData.guilde_personnages).
+@export var choix_en_attente: Array = []
+@export var grimoire_sorts: Array[FicheCapacite] = []
+## Nombre d'usages propre à CETTE fiche pour une capacité limitée (identifiant → nombre).
+## Le classeur d'origine donne ce nombre par MONSTRE, pour des pouvoirs partagés : il ne peut
+## donc pas vivre sur la capacité. Vide, c'est `FicheCapacite.usages_max` qui décide.
+##
+## ⭐ FORME : `{ String: int }`
+##    • CLÉ — l'identifiant de la capacité (celui du catalogue, ex. « fireball »).
+##    • VALEUR — le nombre d'usages, un int (au moins 1).
+##    • Exemple : `{ "fireball": 3, "heal": 1 }`
+@export var usages_max_capacites: Dictionary = {}
+## Le SYSTÈME DE COÛT que cette fiche impose à une capacité PARTAGÉE (identifiant → AbilityCost).
+##
+## Le MÊME « boule de feu » se paie en emplacement pour un magicien, se lance à volonté pour un pit
+## fiend, et s'épuise en trois usages par jour pour un autre : le pouvoir est identique, seule la
+## MÉCANIQUE change selon QUI le lance. Sans cette surcharge, il faudrait une ressource de boule de
+## feu par usage, et le catalogue se remplirait de doublons d'un même sort.
+##
+## Vide — ou sans entrée pour la capacité — c'est `FicheCapacite.cost` qui décide. Le NOMBRE d'usages
+## d'une capacité limitée a son propre dictionnaire, juste au-dessus.
+##
+## ⭐ FORME : `{ String: GameConstants.AbilityCost }`
+##    • CLÉ — l'identifiant de la capacité.
+##    • VALEUR — son mode de paiement : `MANA` (des MP), `STAMINA` (des SP), `SLOTS` (un emplacement
+##      de sort), `ENCOUNTER` (N usages par rencontre) ou `DAILY` (N usages par jour) — c'est
+##      l'énuméré `GameConstants.AbilityCost`.
+##    • Exemple : `{ "fireball": GameConstants.AbilityCost.SLOTS }`
+@export var cout_capacites: Dictionary = {}
+## Les capacités que CETTE fiche compte comme une ATTAQUE DE BASE (identifiant → true/false), quand le
+## drapeau de la capacité ne suffit pas.
+##
+## ⚠️ Un pouvoir est PARTAGÉ par tout un catalogue — le « Attack » du classeur d'origine sert
+## soixante-neuf monstres — donc le marquer sur sa ressource en ferait l'attaque de base de tous ses
+## porteurs. Or c'est le classeur qui dit, monstre par monstre, lequel frappe avec : la surcharge vit
+## ici, comme celle du coût juste au-dessus.
+##
+## La VALEUR compte : `true` l'ajoute, `false` la RETIRE (la capacité se lance alors comme un pouvoir
+## ordinaire). Une entrée absente laisse `FicheCapacite.basic_attack` décider.
+##
+## ⭐ FORME : `{ String: bool }`
+##    • CLÉ — l'identifiant de la capacité.
+##    • VALEUR — `true` (c'est une attaque de base pour CETTE fiche) ou `false` (ce n'en est pas une).
+##    • Exemple : `{ "bite": true, "fire_breath": false }`
+@export var attaque_de_base_capacites: Dictionary = {}
+## Vrai pour un lanceur qui doit PRÉPARER ses sorts (magicien, prêtre à l'ancienne) :
+## un sort du grimoire ne peut être lancé que s'il a été mémorisé au camp. Faux
+## (sorcier, ensorceleur), tous les sorts connus sont lançables tant qu'il reste
+## un emplacement du bon niveau. Même mécanique derrière, un booléen devant.
+@export var memorisation_requise: bool = false
+## Sorts préparés pour la sortie en cours (voir memoriser() / est_memorise())
+@export var sorts_memorises: Array[FicheCapacite] = []
+@export var talents_classe: Array[FicheCapacite] = []
+@export var talents_race: Array[FicheCapacite] = []
+@export var dons: Array[FicheCapacite] = []
+@export var competences: Array[FicheCapacite] = []
+
+@export_group("Compétences")
+## BONUS de compétence — plus des pourcentages. Un test se joue « d20 + modificateur de
+## caractéristique + bonus contre une difficulté cible » : c'est ReglesD20.resoudre_competence()
+## qui décide quelle caractéristique va avec quelle compétence, et ReglesD100 qui convertit ces
+## mêmes bonus en seuil de pourcentage. Un bonus peut être négatif.
+@export var crochetage: int = 0       # Pour ouvrir les coffres et les serrures
+@export var desamorcage: int = 0      # Pour repérer et désamorcer les pièges
+@export var perception: int = 0       # Pour les passages secrets, et ce qui se cache en général
+## ⭐ LES HUIT AUTRES compétences de la liste commune (GameConstants.COMPETENCES). Mêmes règles
+## que les trois du dessus : la classe et la race y versent des bonus FIXES, et la progression
+## (les points de la 3e, le degré de la 4e/5e) s'y ajoute par-dessus.
+##
+## ⚠️ « Crochetage » et « Désamorçage » sont DEUX champs pour UNE compétence : deux gestes, un
+## même savoir (voir GameConstants.COMPETENCES). Leurs bonus fixes restent distincts — le classeur
+## donne au nain une main plus sûre sur les pièges qu'un halfelin — mais leur progression est
+## commune : qui apprend à crocheter apprend à désamorcer.
+@export var athletisme: int = 0
+@export var acrobaties: int = 0
+@export var discretion: int = 0
+@export var investigation: int = 0
+@export var connaissances: int = 0
+@export var medecine: int = 0
+@export var survie: int = 0
+@export var personnalite: int = 0
+
+## ⭐ LES POINTS investis dans chaque compétence — c'est la progression de la 3e édition
+## (identifiant de compétence → rang). La 4e et la 5e ne s'en servent pas : elles lisent le DEGRÉ
+## (degres_competences). Les deux dictionnaires sont donc complémentaires, jamais concurrents.
+##
+## ⭐ FORME : `{ String: int }`
+##    • CLÉ — l'identifiant de la compétence (voir `GameConstants.COMPETENCES`).
+##    • VALEUR — le nombre de POINTS investis, un int (le « rang » de la 3e édition).
+##    • Exemple : `{ "perception": 4, "crochetage": 2 }`
+@export var rangs_competences: Dictionary = {}
+
+## Les compétences que le moteur sait lire (l'ordre est celui de l'affichage).
+## ⚠️ Elle doit correspondre EXACTEMENT au catalogue GameConstants.COMPETENCES (un test le
+## vérifie) : c'est la liste des noms que get_bonus_competence accepte.
+const COMPETENCES_CONNUES: Array[String] = [
+	"athletisme", "acrobaties", "crochetage", "desamorcage", "discretion", "investigation",
+	"connaissances", "medecine", "perception", "survie", "personnalite",
+]
+
+## Apport de la CLASSE et de la RACE dans chaque compétence, tel qu'il a été appliqué la
+## dernière fois. C'est ce qui permet d'appliquer par ÉCART : rappeler la répartition
+## (création, montée de niveau) ne cumule donc jamais deux fois, et un
+## bonus ajusté à la main sur la fiche est conservé.
+##
+## ⭐ FORME : `{ String: int }`
+##    • CLÉ — l'identifiant de la compétence.
+##    • VALEUR — le bonus que la classe et la race ont apporté, un int (peut être négatif).
+##    • Exemple : `{ "perception": 1, "desamorcage": 2 }`
+##    ⚠️ C'est une MÉMOIRE de ce qui a déjà été appliqué, pas une donnée à écrire à la main : c'est ce
+##    qui permet à `appliquer_competences_de_naissance()` de ne jamais compter deux fois le même apport.
+##    ⚠️ Son NOM garde le mot « kits » de l'époque où un réglage de partie décidait : ce nom est écrit
+##    dans les sauvegardes, on ne le renomme donc pas.
+@export var bonus_competences_kits: Dictionary = {}
+
+## ⭐⭐⭐ LA PÉNALITÉ D'ARMURE QUE LE PERSONNAGE PORTE (demande de l'auteur, 7 déc. 2026) : la somme des
+## `penalite_armure` des objets ÉQUIPÉS — une armure encombrante gêne, ce qu'on a dans le sac non.
+func get_penalite_armure() -> int:
+	var total := 0
+	for objet: FicheItem in equipement.values():
+		if objet != null:
+			total += objet.penalite_armure
+	return total
+
+
+## ⭐⭐⭐ CE QUE LA PÉNALITÉ D'ARMURE RETIRE À CETTE COMPÉTENCE : zéro si elle ne se joue pas sur la DEXTÉRITÉ,
+## la pénalité portée sinon. ⚠️ La question se pose au CATALOGUE (GameConstants.COMPETENCES) : acrobaties,
+## discrétion et crochetage/désamorçage répondent oui aujourd'hui, et une compétence ajoutée demain — ou
+## déplacée d'une caractéristique à une autre — suivra toute seule.
+func get_penalite_competence(competence: String) -> int:
+	if not GameConstants.competence_utilise_la_dexterite(competence):
+		return 0
+	return get_penalite_armure()
+
+
+## Bonus de compétence d'une compétence nommée ("perception", "desamorcage", "crochetage").
+## Point UNIQUE de lecture : le moteur ne connaît pas les champs, il demande le bonus.
+##
+## ⚠️ Il rend le TOTAL, pas le champ : les apports des objets, des états et des DONS s'ajoutent,
+## exactement comme pour une caractéristique (voir get_stat_totale). C'est ce qui fait qu'un don
+## « Crochetage +2 » compte VRAIMENT en jeu — la fouille, les serrures et les pièges passent tous
+## par ici — et pas seulement sur la fiche.
+##
+## ⭐⭐⭐ ET C'EST ICI, ET NULLE PART AILLEURS, QUE SE RETRANCHE LA PÉNALITÉ D'ARMURE (demande de l'auteur :
+## « cette valeur se retranche aux tests de compétence utilisant la dextérité »). Ce point est le SEUL par
+## lequel passent les tests de compétence des DEUX systèmes (ReglesD20.resoudre_competence et
+## ReglesD100.seuil_competence), la fouille, les serrures, les pièges et le choix du spécialiste d'un groupe :
+## une armure encombrante gêne donc partout d'un seul coup — et nulle part deux fois.
+func get_bonus_competence(competence: String) -> int:
+	if not COMPETENCES_CONNUES.has(competence):
+		return 0
+	return get_stat_totale(competence) - get_penalite_competence(competence)
+
+
+## ⭐ LE BONUS QU'UN JOUEUR LIT SUR SA FICHE — celui qu'il jettera vraiment.
+##
+## En d20, un test de compétence vaut « 1d20 + modificateur de la CARACTÉRISTIQUE + le bonus de la
+## compétence » (voir ReglesD20.resoudre_competence) : c'est cette SOMME que le joueur appelle
+## « mon Athlétisme +4 », et c'est elle qu'il faut lui montrer. Le champ de la fiche, lui, ne porte
+## que la PART de la compétence (le rang de la 3e, le degré de la 4e/5e, un don, la race) : les deux
+## se lisent donc ensemble, ici et nulle part ailleurs.
+##
+## En d100, la feuille du classeur donne le bonus d'un bloc et le modificateur d'Agilité s'ajoute au
+## moment du jet, commun à toutes les compétences : la fiche rend alors son champ tel quel.
+##
+## ⚠️ C'est un total d'AFFICHAGE : get_bonus_competence() reste la part de la compétence, et c'est
+## elle que les règles additionnent à la caractéristique. Mettre le modificateur des deux côtés le
+## compterait deux fois.
+func get_total_competence(competence: String) -> int:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return get_bonus_competence(competence)
+	return get_bonus_competence(competence) + get_modificateur(
+		GameConstants.get_stat_caracteristique_competence(competence)
+	)
+
+
+## Le petit mot qui explique d'OÙ vient le total ci-dessus : « FOR +4 ». Vide quand la
+## caractéristique n'apporte rien (un modificateur nul n'apprend rien) et hors du d20, où le
+## classeur donne le bonus d'un bloc — c'est le pendant de get_marque_competence, qui explique la
+## part de la COMPÉTENCE.
+func get_explication_competence(competence: String) -> String:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return ""
+	var nom_stat := GameConstants.get_stat_caracteristique_competence(competence)
+	var modificateur := get_modificateur(nom_stat)
+	if modificateur == 0:
+		return ""
+	return "%s %s" % [
+		GameConstants.get_abrege_stat(nom_stat),
+		GameConstants.formater_modificateur(modificateur)
+	]
+
+
+## Écrit un bonus de compétence par son NOM : c'est l'inverse de get_bonus_competence(), et
+## le seul endroit qui écrit ces champs.
+func _poser_competence(competence: String, valeur: int) -> void:
+	match competence:
+		"crochetage":
+			crochetage = valeur
+		"desamorcage":
+			desamorcage = valeur
+		"perception":
+			perception = valeur
+		"athletisme":
+			athletisme = valeur
+		"acrobaties":
+			acrobaties = valeur
+		"discretion":
+			discretion = valeur
+		"investigation":
+			investigation = valeur
+		"connaissances":
+			connaissances = valeur
+		"medecine":
+			medecine = valeur
+		"survie":
+			survie = valeur
+		"personnalite":
+			personnalite = valeur
+
+
+## ==============================================================================
+## ATTRIBUER LES COMPÉTENCES : LES POINTS DE LA 3e, LE CHOIX DE LA 4e ET DE LA 5e
+## ==============================================================================
+## C'est le SEUL endroit qui écrit la progression (rangs_competences / degres_competences), et
+## c'est la CLASSE qui décide : on ne monte que ce qu'elle enseigne (sa liste
+## `competences_de_classe`), et elle seule dit COMBIEN.
+##
+## Règle de jeu assumée : la 3e du livre laisse monter une compétence hors de sa classe pour
+## deux points au lieu d'un. On ne le fait pas — le coût serait le seul endroit du moteur où un
+## point n'en vaut pas un autre, et le joueur n'y gagnerait qu'un menu plus long.
+
+## Le premier niveau vaut quatre fois plus de points qu'un autre (règle de la 3e).
+const MULTIPLICATEUR_PREMIER_NIVEAU: int = 4
+## La 4e entraîne ses compétences : un bonus FIXE, qui ne grandit pas avec le niveau.
+const BONUS_ENTRAINEMENT_EDITION_4: int = 5
+
+
+## La liste des compétences que la CLASSE enseigne (vide si elle n'en annonce aucune).
+func get_competences_de_classe() -> Array[String]:
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return [] as Array[String]
+	return def_classe.competences_de_classe.duplicate()
+
+
+## La classe enseigne-t-elle cette compétence ? (« désamorçage » est de la classe dès que
+## « crochetage » l'est : c'est la même compétence.)
+func competence_est_de_classe(competence: String) -> bool:
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return false
+	return def_classe.competences_de_classe.has(GameConstants.competence_principale(competence))
+
+
+## LES POINTS de compétence reçus depuis le niveau 1 (3e édition). Le premier niveau en donne
+## MULTIPLICATEUR_PREMIER_NIVEAU fois plus, comme le livre.
+func get_points_competences_totaux() -> int:
+	var def_classe := get_definition_classe()
+	if def_classe == null or def_classe.points_competences_par_niveau <= 0:
+		return 0
+	var niveaux := maxi(1, level)
+	return def_classe.points_competences_par_niveau * (MULTIPLICATEUR_PREMIER_NIVEAU + niveaux - 1)
+
+
+## Les points DÉJÀ investis.
+func get_points_competences_depenses() -> int:
+	var total := 0
+	for rang in rangs_competences.values():
+		total += int(rang)
+	return total
+
+
+## Ce qu'il reste à distribuer. Jamais négatif : une fiche qui rétrécit (classe changée, niveau
+## baissé) GARDE ses rangs, elle ne « doit » rien.
+func get_points_competences_disponibles() -> int:
+	return maxi(0, get_points_competences_totaux() - get_points_competences_depenses())
+
+
+## Le rang qu'une compétence ne peut pas dépasser : niveau + 3, comme la 3e.
+func get_rang_maximum() -> int:
+	return maxi(1, level) + 3
+
+
+## Investit des points dans une compétence (3e). Refusé si la classe ne l'enseigne pas, si le
+## rang dépasserait le plafond, ou s'il n'y a pas assez de points à dépenser.
+func depenser_points_competence(competence: String, points: int = 1) -> bool:
+	var cle := GameConstants.competence_principale(competence)
+	if points <= 0 or not competence_est_de_classe(cle):
+		return false
+	if get_rang_competence(cle) + points > get_rang_maximum():
+		return false
+	if points > get_points_competences_disponibles():
+		return false
+	rangs_competences[cle] = get_rang_competence(cle) + points
+	return true
+
+
+## RETIRE des points investis (3e) : le joueur se ravise. Jamais sous zéro, et jamais toucher aux
+## autres compétences — le rang est la seule chose qui bouge.
+func retirer_points_competence(competence: String, points: int = 1) -> bool:
+	var cle := GameConstants.competence_principale(competence)
+	if points <= 0 or get_rang_competence(cle) < points:
+		return false
+	var reste := get_rang_competence(cle) - points
+	if reste <= 0:
+		rangs_competences.erase(cle)
+	else:
+		rangs_competences[cle] = reste
+	return true
+
+
+## LE CHOIX DE LA 4e ET DE LA 5e : combien de compétences la classe laisse maîtriser.
+func get_competences_maitrisables() -> int:
+	var def_classe := get_definition_classe()
+	return 0 if def_classe == null else def_classe.competences_maitrisables
+
+
+## Les compétences DÉJÀ choisies (degré non nul).
+func get_competences_maitrisees() -> Array[String]:
+	var choisies: Array[String] = []
+	for cle in degres_competences:
+		if float(degres_competences[cle]) > 0.0:
+			choisies.append(str(cle))
+	return choisies
+
+
+func get_competences_maitrisables_restantes() -> int:
+	return maxi(0, get_competences_maitrisables() - get_competences_maitrisees().size())
+
+
+## ⭐ LES EXPERTISES : le SECOND choix de la 5e, à part de celui des maîtrises.
+##
+## Le nombre vient de la CLASSE, par niveau (le voleur : une à la création, une seconde au
+## niveau 6), et une expertise se choisit PARMI ce qui est déjà maîtrisé — elle double la maîtrise
+## (voir get_terme_edition). C'est ce qui permet de n'offrir AUCUN menu de degrés : on coche des
+## maîtrises, et l'expertise est un geste de plus, seulement là où la classe en accorde.
+func get_expertises_accordees() -> int:
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return 0
+	var total := 0
+	for niveau in def_classe.expertises:
+		if int(niveau) <= maxi(1, level):
+			total += int(def_classe.expertises[niveau])
+	return total
+
+
+## Les compétences déjà passées en expertise.
+func get_competences_expertes() -> Array[String]:
+	var expertes: Array[String] = []
+	for cle in degres_competences:
+		if float(degres_competences[cle]) >= EXPERTISE:
+			expertes.append(str(cle))
+	return expertes
+
+
+func get_expertises_restantes() -> int:
+	return maxi(0, get_expertises_accordees() - get_competences_expertes().size())
+
+
+## LE GESTE D'EXPERTISE, et le SEUL qui écrive le degré 2.0. Refusé pour une compétence qui n'est
+## pas déjà maîtrisée, ou quand la classe a déjà donné toutes les expertises de ce niveau.
+## Décocher (false) retombe sur la MAÎTRISE : l'expertise se perd, la compétence reste sue.
+func definir_expertise_competence(competence: String, expert: bool) -> bool:
+	var cle := GameConstants.competence_principale(competence)
+	if not expert:
+		if not competence_est_expertisee(cle):
+			return false
+		degres_competences[cle] = MAITRISE
+		return true
+	if not competence_est_maitrisee(cle) or competence_est_expertisee(cle):
+		return false
+	if get_expertises_restantes() <= 0:
+		return false
+	degres_competences[cle] = EXPERTISE
+	return true
+
+
+## Fixe le degré d'une compétence : 0.5 = à demi, 1.0 = maîtrise, 2.0 = expertise (5e ; la 4e
+## n'en connaît qu'un seul, « entraînée », auquel elle donne un bonus fixe).
+## Refusé hors de la liste de la classe, et refusé au-delà du nombre de choix autorisé — mettre
+## à zéro reste toujours permis, c'est ainsi qu'on se ravise.
+##
+## ⚠️ C'est le point d'écriture BAS NIVEAU, et il reste permissif (les règles du moteur, un don,
+## une sauvegarde) : un ÉCRAN ne s'en sert que pour cocher et décocher une MAÎTRISE. Le degré 2.0
+## a son propre geste — voir definir_expertise_competence, qui seul connaît les expertises que la
+## classe accorde — et la demi-maîtrise ne s'écrit jamais : elle se lit sur la classe.
+func definir_degre_competence(competence: String, degre: float) -> bool:
+	var cle := GameConstants.competence_principale(competence)
+	if degre < 0.0 or degre > 2.0 or not competence_est_de_classe(cle):
+		return false
+	var deja := float(degres_competences.get(cle, 0.0))
+	if degre > 0.0 and deja <= 0.0 and get_competences_maitrisables_restantes() <= 0:
+		return false
+	if degre <= 0.0:
+		degres_competences.erase(cle)
+	else:
+		degres_competences[cle] = degre
+	return true
+
+
+## Efface toute la progression des deux éditions : ce qu'un écran appelle quand le joueur
+## recommence sa répartition.
+func reinitialiser_competences() -> void:
+	rangs_competences.clear()
+	degres_competences.clear()
+
+
+## Répartit les bonus de compétence de la CLASSE et de la RACE sur la fiche, PAR ÉCART
+## (voir bonus_competences_kits) : la classe et la race s'additionnent, et rappeler cette
+## fonction — la création le fait deux fois, une fois par définition — ne double jamais rien.
+## Renvoie la phrase de journal de ce qui vient d'être accordé.
+##
+## ⭐⭐ ELLE EST DONC REJOUABLE, ET C'EST CE QUE LA MONTÉE FAIT (8 déc. 2026, demande de l'auteur) :
+## la classe est relue AU NIVEAU COURANT (`get_competence` accepte le niveau), si bien qu'un bonus
+## écrit en FORMULE — « 2+niveau/3 » — progresse tout seul, tandis qu'un bonus fixe ne bouge pas
+## (l'écart entre les deux niveaux vaut alors 0). La race, elle, ne dépend pas du niveau : elle
+## garde son appel sans niveau.
+func appliquer_competences_de_naissance() -> Array[String]:
+	var logs: Array[String] = []
+	var def_classe := get_definition_classe()
+	var def_race := get_definition_race()
+	var apports := PackedStringArray()
+	for competence in COMPETENCES_CONNUES:
+		var apport := 0
+		if def_classe != null:
+			apport += def_classe.get_competence(competence, level)
+		if def_race != null:
+			apport += def_race.get_competence(competence)
+		var ancien := int(bonus_competences_kits.get(competence, 0))
+		if apport != ancien:
+			_poser_competence(competence, get_bonus_competence(competence) - ancien + apport)
+			bonus_competences_kits[competence] = apport
+		if apport != 0:
+			apports.append("%s %s" % [competence, GameConstants.formater_modificateur(apport)])
+	if not apports.is_empty():
+		logs.append("Compétences : " + ", ".join(apports))
+	return logs
+
+
+## ⭐⭐⭐ LE PROFIL DE CARACTÉRISTIQUES DE LA CLASSE, RELU À CE NIVEAU (demande de l'auteur, 8 déc. 2026 :
+## « oui tu peux faire ça — ça n'empêche pas d'avoir juste un bonus au niveau 1, mais aussi
+## potentiellement d'avoir une progression écrite comme les autres »).
+##
+## C'est le pendant de `appliquer_competences_de_naissance` pour les caractéristiques : la classe est
+## relue AU NIVEAU ATTEINT, et c'est l'ÉCART entre les deux niveaux qui est ajouté à la base.
+##
+## ⚠️ L'ÉCART, JAMAIS LA VALEUR : une montée ne doit pas écraser ce qu'un objet, un don, la croissance
+## ou le joueur y ont mis — c'est déjà la règle des tables d'attaque, juste en dessous dans la montée.
+## ⚠️ Pour une classe qui écrit des NOMBRES FIXES — toutes celles d'aujourd'hui — l'écart vaut 0 : cette
+## relecture ne change donc RIEN tant qu'une classe n'écrit pas une formule citant `niveau`
+## (« 2+niveau/3 » : +3 au niveau 1, +1 à chaque niveau ensuite).
+## ⚠️ LA MÊME GARDE QU'À LA CRÉATION : une classe ne rend pas une caractéristique qu'une RACE refuse
+## (voir DefinitionRace.sans_caracteristiques) — sans elle, une montée ressusciterait un « esprit ».
+func _appliquer_profil_de_classe(niveau_precedent: int, niveau: int) -> Array[String]:
+	var logs: Array[String] = []
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return logs
+	var def_race := get_definition_race()
+	var changes := PackedStringArray()
+	for stat in def_classe.modificateurs_stats:
+		if def_race != null and def_race.n_a_pas(stat):
+			continue
+		var gain := (
+			def_classe.get_modificateur(stat, niveau)
+			- def_classe.get_modificateur(stat, niveau_precedent)
+		)
+		if gain == 0:
+			continue
+		_ajouter_stat_base(stat, gain)
+		changes.append("%s %s" % [stat, GameConstants.formater_modificateur(gain)])
+	if not changes.is_empty():
+		logs.append("Caractéristiques de la classe : %s" % ", ".join(changes))
+	return logs
+
+
+## Migration : les compétences étaient des POURCENTAGES (0-100) avant de devenir des bonus.
+## Une sauvegarde d'avant porte donc des valeurs comme 30, qui se liraient aujourd'hui comme un
+## bonus énorme. On les ramène à l'échelle des bonus (÷10) — une valeur déjà plausible (≤ 20)
+## est laissée telle quelle, pour ne pas abîmer une partie récente.
+func migrer_competences_pourcentages() -> void:
+	crochetage = _pourcentage_vers_bonus(crochetage)
+	desamorcage = _pourcentage_vers_bonus(desamorcage)
+	perception = _pourcentage_vers_bonus(perception)
+	athletisme = _pourcentage_vers_bonus(athletisme)
+	acrobaties = _pourcentage_vers_bonus(acrobaties)
+	discretion = _pourcentage_vers_bonus(discretion)
+	investigation = _pourcentage_vers_bonus(investigation)
+	connaissances = _pourcentage_vers_bonus(connaissances)
+	medecine = _pourcentage_vers_bonus(medecine)
+	survie = _pourcentage_vers_bonus(survie)
+	personnalite = _pourcentage_vers_bonus(personnalite)
+
+
+## ⭐ LES SAUVEGARDES D'UNE VIEILLE PARTIE : on les RECALCULE.
+##
+## Une fiche GARDE le nombre écrit à sa création (c'est lui que les objets et les états complètent à
+## la lecture), or la règle qui le fabrique a changé : la sauvegarde partait de zéro, puis de la
+## seule Constitution, et c'est maintenant la MEILLEURE de deux caractéristiques (voir
+## get_modificateur_de_sauvegarde). Sans ce recalcul, un héros d'hier garderait pour toujours
+## l'ancien nombre — c'est exactement ce qu'on voyait sur un Guerrier de Force 16 resté à +0.
+##
+## Le calcul est celui de la CRÉATION, rejoué : la table de la classe à SON niveau, plus la
+## caractéristique. La maîtrise (get_terme_edition) et les bonus d'objet s'ajoutent à la LECTURE,
+## donc rien n'est compté deux fois, et la fonction est REJOUABLE sans risque.
+##
+## ⚠️ Sans classe (un monstre) ou hors du d20, il n'y a rien à recalculer : on ne touche à rien.
+## ⚠️ Et on ne l'appelle QUE sur les fiches du JOUEUR (la guilde, les équipes — voir GameState) :
+## un monstre a bien une classe par défaut, mais ses sauvegardes sont ÉCRITES dans sa propre fiche,
+## elles ne se recalculent pas.
+## ⚠️ La MAÎTRISE de la classe manquait aussi sur les fiches d'avant qu'elle soit recopiée : une
+## fiche qui n'en porte AUCUNE reprend celle de sa classe. Jamais l'inverse — une liste déjà écrite
+## est une donnée (un monstre peut avoir la sienne).
+func recalculer_les_sauvegardes_d20() -> void:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return
+	vigueur = def_classe.get_sauvegarde("vigueur", level) + get_modificateur_de_sauvegarde("vigueur")
+	reflexe = def_classe.get_sauvegarde("reflexe", level) + get_modificateur_de_sauvegarde("reflexe")
+	volonte = def_classe.get_sauvegarde("volonte", level) + get_modificateur_de_sauvegarde("volonte")
+	if sauvegardes_maitrisees.is_empty():
+		sauvegardes_maitrisees.assign(def_classe.sauvegardes_maitrisees)
+
+
+static func _pourcentage_vers_bonus(valeur: int) -> int:
+	if valeur > 20:
+		return maxi(0, floori(valeur / 10.0))
+	return valeur
+
+@export_group("Divers")
+## L'or PORTÉ (un personnage, un marchand), distinct du butin d'un monstre (`goldvalue`).
+@export var gold: int = 0
+
+@export_group("Monstres")
+## Où ce monstre aime se tenir en combat (voir GameConstants.Distance). C'est le placement par
+## DÉFAUT : une rencontre qui le tire peut le surcharger (colonne « distanceX » du classeur).
+@export var distance: GameConstants.Distance = GameConstants.Distance.CLOSE
+## Ce qu'un monstre laisse derrière lui : son or, et l'objet qu'il laisse parfois.
+## L'XP qu'il RAPPORTE est `xp_donnee` — il n'y a pas de doublon ici.
+##
+## ⭐ DEUX COLONNES DU CLASSEUR, DEUX MÉTIERS DIFFÉRENTS — et c'est la distinction qui compte :
+##   • `Drop`     : « or//chance//tirages//table ». C'était pour les tirages **SUR TABLE**, autour
+##                  du jeu de rôle. **Le jeu n'en prend que l'OR** (le premier champ), et cet or
+##                  TOMBE À CHAQUE FOIS : la « drop chance » ne le concerne pas ;
+##   • `GameDrop` : « chance//objet ». C'est LE TRÉSOR DU JEU : **une seule chance, pour UN seul
+##                  objet** — c'est la colonne que lisent `chance_de_tresor` et la table.
+## ⚠️ Recopier la ligne `Drop` telle quelle ne voulait RIEN dire : le moteur ne la lisait nulle
+## part, et les créatures ne laissaient donc jamais ce que le classeur leur donnait.
+@export var xp_donnee: int = 25 # XP rapportée par ce monstre lorsqu'il est vaincu
+## L'or laissé, en expression de dés (« 3d10+5 ») ou en nombre. ⚠️ Il tombe à CHAQUE victoire : la
+## « drop chance » ne le concerne pas. Vide, l'or vient de `fiche_tresor`.
+@export var goldvalue: String = "1d6"
+## ⭐ SA TABLE PAR DÉFAUT : une `FicheTresor` du catalogue (`res://Resources/Treasures`), partagée
+## par toutes les créatures qui la citent. ⚠️ Elle ne sert QUE si la créature n'a pas sa propre table
+## ci-dessous — le spécifique prime sur le général.
+@export var fiche_tresor: FicheTresor = null
+## La chance, EN POUR CENT, que le monstre tire dans sa TABLE (`table_de_tresor`) — colonne
+## « GameDrop » du classeur. 0 = jamais (le cas de la plupart des créatures), 100 = à tous les coups.
+## ⚠️ Elle ne concerne QUE la table : l'or tombe toujours.
+@export_range(0, 100, 1) var chance_de_tresor: int = 100
+## Combien de tirages dans la table (« 1d2 », « 3 »…). Au d100, le classeur ne donnait qu'UNE chance
+## pour UN objet : sa table n'a donc qu'une entrée, et l'on tire une fois.
+@export var tirages_de_tresor: String = "1d1"
+## ⭐ LA TABLE DE BUTIN : des ENTRÉES PONDÉRÉES — `{ "item": FicheItem, "poids": int, "qte": String }`,
+## la même forme que `TableDonjon.objets_possibles` et `FicheTresor.entrees`.
+##
+## Le POIDS décide la fréquence : un 30 sort trois fois plus souvent qu'un 10, et **un poids de 0
+## écarte l'entrée pour de bon** — c'est la règle des pouvoirs de l'IA (voir
+## `combat.gd::tirer_selon_poids`). `qte` est une expression de dés (« 1d3 ») ; sans elle, un
+## exemplaire.
+##
+## ⚠️ Une table d'UNE SEULE entrée est le cas du d100 (la colonne « GameDrop » ne nomme qu'un objet) ;
+## un jeu d20 peut en déclarer plusieurs, et c'est là tout l'intérêt de garder une TABLE.
+##
+## ⭐ FORME (une entrée par objet possible) :
+##    `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`
+##    • « item » — la ressource `FicheItem` (obligatoire : une entrée sans objet est ignorée) ;
+##    • « poids » — un int : la fréquence relative (30 sort trois fois plus souvent qu'un 10) ;
+##      **0 = JAMAIS** ;
+##    • « qte » — une EXPRESSION de dés en String (« 1 », « 1d3 ») ; absente = un exemplaire ;
+##    • « toujours » — un bool : `true` = donnée à CHAQUE fois, sans tirage (la récompense fixe).
+##    • Exemple : `{ "item": <FicheItem>, "poids": 30, "qte": "1d3", "toujours": false }`
+@export var table_de_tresor: Array[Dictionary] = []
+
+
+## ==============================================================================
+## LE TRÉSOR D'UN MONSTRE (ce qu'il laisse en tombant)
+## ==============================================================================
+
+## ⭐ QUI COMMANDE ? La table PROPRE de la créature si elle en a une (`table_de_tresor`), sinon celle
+## de sa fiche de butin par défaut (`fiche_tresor`) : **le spécifique prime sur le général**. Et cela
+## vaut pour tout le BLOC — les entrées, la CHANCE et les TIRAGES viennent du même endroit : mêler la
+## chance d'une créature aux entrées d'une fiche partagée ne voudrait rien dire.
+##
+## ⚠️ On regarde les entrées TIRABLES : une table dont tous les poids sont à 0 ne compte pas comme
+## une table propre, et la fiche par défaut reprend la main.
+func a_une_table_propre() -> bool:
+	return Butin.a_une_table_propre(table_de_tresor)
+
+
+## La chance de tirer, celle du bloc qui commande. 0 = jamais.
+func get_chance_effective() -> int:
+	return Butin.get_chance_effective(table_de_tresor, fiche_tresor, chance_de_tresor)
+
+
+## Les tirages, ceux du bloc qui commande.
+func get_tirages_effectifs() -> String:
+	return Butin.get_tirages_effectifs(table_de_tresor, fiche_tresor, tirages_de_tresor)
+
+
+## L'OR : celui de la créature s'il est renseigné, sinon celui de sa fiche de butin. Il tombe de
+## toute façon — mais une expression vide ne donne rien.
+func get_or_effectif() -> String:
+	return Butin.get_or_effectif(goldvalue, fiche_tresor)
+
+
+## Tire ce que ce monstre laisse derrière lui : `{ "gold": int, "items": Array[FicheItem] }`.
+##
+## ⭐ L'OR TOMBE À CHAQUE FOIS ; seul l'OBJET a une chance. C'est la règle du classeur : sa colonne
+## « GameDrop » ne dit qu'une chose — la chance de l'objet — et l'or vient d'ailleurs.
+##
+## ⚠️ Un objet marqué `droppable = false` n'est jamais rendu : c'est ainsi qu'une fiche reste au
+## catalogue sans tomber des monstres.
+##
+## La même forme que `TableDonjon.tirer_butin()` et `FicheTresor.tirer_butin()` : les butins se
+## cumulent sans se connaître.
+func tirer_butin() -> Dictionary:
+	return Butin.tirer_butin(goldvalue, table_de_tresor, fiche_tresor, chance_de_tresor, tirages_de_tresor)
+
+
+## Les entrées que l'on peut réellement tirer ici : celles de SA table si elle en a une, sinon celles
+## de sa fiche de butin par défaut. Un poids de 0 écarte une entrée pour de bon — le filtre est celui
+## du projet (`TableDonjon.get_entrees_tirables`), si bien qu'une table écrite en ligne sur une
+## créature se comporte exactement comme une `FicheTresor`.
+func get_entrees_tirables() -> Array[Dictionary]:
+	return Butin.get_entrees_tirables(table_de_tresor, fiche_tresor)
+## ⭐ LA CHANCE DE LANCER UN POUVOIR PLUTÔT QUE D'ATTAQUER, en pourcentage : c'est le « AI-bit » du
+## classeur (colonne de la table des monstres). À chaque tour, l'IA tire un d100 ; si le tirage est
+## INFÉRIEUR OU ÉGAL à ce nombre, la créature tente un de ses pouvoirs — lequel se tire ensuite au
+## POIDS de chacun (voir FicheCapacite.poids_ia) — sinon elle enchaîne ses attaques.
+##
+##   0   = elle n'en lance jamais (elle peut encore se SOIGNER ou se RENFORCER : ces deux priorités
+##         ne passent pas par ce nombre, c'est aussi la règle du classeur) ;
+##   100 = elle en lance un dès qu'un pouvoir est disponible ;
+##   50  = le défaut du moteur, c'est-à-dire le comportement d'avant ce champ.
+##
+## ⚠️ Ce n'est PAS une règle de système : en d20 comme en d100, une créature est bavarde ou pas.
+@export var ai_bit: int = 50
+@export var ai_block: Array[Array] = [["",0]] ## Array of ["powername",weight]
+
+## ⭐ L'IA SPÉCIFIQUE DE CETTE CRÉATURE : le nom du patron que le classeur appelle à son tour, tel
+## quel — « SC_Zio », « SC_Juza »… (colonne « Script » de sa table des monstres). Vide = IA normale,
+## et c'est le cas de TOUS les monstres du projet sauf ceux qui portent un patron (19 dans le
+## classeur). Voir Engine/ia_specifiques.gd : le carrefour, les patrons, et ce qu'ils ont le droit de
+## faire sur le combat.
+@export var script_ia: String = ""
+
+## ⭐ LES DEUX MÉMOIRES D'UN PATRON : les bits `STATE_SCRIPT_1` (128) et `STATE_SCRIPT_2` (256) du
+## classeur. Un patron à phases y range où il en est — « j'ai déjà lancé ma barrière magique », « j'ai
+## déjà annoncé ma métamorphose » — et c'est tout ce qu'il a pour se souvenir d'un tour à l'autre.
+## ⚠️ Ce ne sont PAS des états du catalogue : pas de durée, pas d'icône, pas de jet pour s'en
+## libérer. Et le combat les remet à zéro au début de chaque rencontre (voir
+## Combat.remettre_les_usages_a_neuf), comme la routine qui nettoie les états dans le classeur.
+@export var script_1: bool = false
+@export var script_2: bool = false
+
+@export_group("Inventaire")
+@export var inventaire: Array[FicheItem] = []
+
+@export_group("Équipement de départ")
+@export var slot_main_d: FicheItem:
+	set(val):
+		slot_main_d = val
+		_maj_slot(GameConstants.SlotType.MAIN_D, val)
+@export var slot_main_g: FicheItem:
+	set(val):
+		slot_main_g = val
+		_maj_slot(GameConstants.SlotType.MAIN_G, val)
+@export var slot_torse: FicheItem:
+	set(val):
+		slot_torse = val
+		_maj_slot(GameConstants.SlotType.TORSE, val)
+@export var slot_tete: FicheItem:
+	set(val):
+		slot_tete = val
+		_maj_slot(GameConstants.SlotType.TETE, val)
+@export var slot_epaules: FicheItem:
+	set(val):
+		slot_epaules = val
+		_maj_slot(GameConstants.SlotType.EPAULES, val)
+@export var slot_bras: FicheItem:
+	set(val):
+		slot_bras = val
+		_maj_slot(GameConstants.SlotType.BRAS, val)
+@export var slot_mains: FicheItem:
+	set(val):
+		slot_mains = val
+		_maj_slot(GameConstants.SlotType.MAINS, val)
+@export var slot_taille: FicheItem:
+	set(val):
+		slot_taille = val
+		_maj_slot(GameConstants.SlotType.TAILLE, val)
+@export var slot_jambes: FicheItem:
+	set(val):
+		slot_jambes = val
+		_maj_slot(GameConstants.SlotType.JAMBES, val)
+@export var slot_pieds: FicheItem:
+	set(val):
+		slot_pieds = val
+		_maj_slot(GameConstants.SlotType.PIEDS, val)
+@export var slot_anneau_g: FicheItem:
+	set(val):
+		slot_anneau_g = val
+		_maj_slot(GameConstants.SlotType.ANNEAU_G, val)
+@export var slot_anneau_d: FicheItem:
+	set(val):
+		slot_anneau_d = val
+		_maj_slot(GameConstants.SlotType.ANNEAU_D, val)
+@export var slot_amulette: FicheItem:
+	set(val):
+		slot_amulette = val
+		_maj_slot(GameConstants.SlotType.AMULETTE, val)
+
+## ⭐ FORME : `{ GameConstants.SlotType: FicheItem }`
+##    • CLÉ — un SLOT de l'énuméré (`GameConstants.SlotType`), écrit par son nom dans l'inspecteur
+##      (MAIN_D, MAIN_G, TORSE, TETE, EPAULES, BRAS, MAINS, TAILLE, JAMBES, PIEDS, ANNEAU_G,
+##      ANNEAU_D, AMULETTE).
+##    • VALEUR — la `FicheItem` équipée, ou `null` quand le slot est vide.
+##    ⚠️ C'est le MIROIR des champs `slot_*` ci-dessus : on écrit normalement les `slot_*`, et ce
+##    dictionnaire suit tout seul (`_maj_slot`). Le donner en entier à l'inspecteur est ce qui
+##    remplit d'un coup la tenue de départ d'un monstre monté à la main.
+@export var equipement: Dictionary = {
+	GameConstants.SlotType.MAIN_D: null,
+	GameConstants.SlotType.MAIN_G: null,
+	GameConstants.SlotType.TORSE: null,
+	GameConstants.SlotType.TETE: null,
+	GameConstants.SlotType.EPAULES: null,
+	GameConstants.SlotType.BRAS: null,
+	GameConstants.SlotType.MAINS: null,
+	GameConstants.SlotType.TAILLE: null,
+	GameConstants.SlotType.JAMBES: null,
+	GameConstants.SlotType.PIEDS: null,
+	GameConstants.SlotType.ANNEAU_G: null,
+	GameConstants.SlotType.ANNEAU_D: null,
+	GameConstants.SlotType.AMULETTE: null
+}
+# Structure d'un état actif :
+# { "nom": String, "effet": EffetCapacite, "valeur": int, "tours_restants": int,
+#   "statut": String (identifiant du catalogue Statuts, "" si l'état n'en vient pas) }
+var etats_actifs: Array[Dictionary] = []
+
+## Miroir EXPORTÉ des états : c'est lui qui part dans la sauvegarde. Il est reconstruit
+## juste avant l'écriture et relu juste après la lecture (voir synchroniser_etats /
+## restaurer_etats, plus bas).
+##
+## ⭐ FORME (une entrée par état) :
+##    `{ "statut": String, "nom": String, "effet": EffetCapacite, "valeur": int, "tours": int }`
+##    • « statut » — l'identifiant du catalogue `Statuts` (« poison », « blessing »…), "" si l'état
+##      ne vient pas du catalogue ;
+##    • « nom » — ce qu'on affiche ;
+##    • « effet » — la ressource `EffetCapacite`, ou `null` pour un état du catalogue (on le retrouve
+##      alors par son identifiant, donc une retouche d'équilibrage profite aux parties sauvegardées) ;
+##    • « valeur » — un int (la force de l'effet) ;
+##    • « tours » — un int : les tours restants (voir `GameConstants.PERMANENT` pour « sans fin »).
+## `effet` reste vide pour un état du catalogue — on le retrouve par son identifiant, donc
+## une retouche d'équilibrage profite aussi aux parties déjà sauvegardées.
+@export var etats_sauvegardes: Array[Dictionary] = []
+
+## ⭐ LES PV TEMPORAIRES EN COURS : la liste des EMPRUNTS que la fiche doit rendre (voir
+## ajouter_pv_temporaires). Elle est EXPORTÉE telle quelle — une entrée ne porte qu'un nom, un montant
+## et un temps, donc rien qui doive se reconstruire depuis un catalogue comme les états.
+## Une entrée : { "nom": String, "valeur": int, "tours": int } (PERMANENT = jamais repris).
+@export var pv_temporaires: Array[Dictionary] = []
+
+# Usages des capacités à coût ENCOUNTER / DAILY, comptés par capacité.
+# ⭐ FORME DES DEUX : { String: int } — Clé = FicheCapacite.get_identifiant() (l'id du sort, ou son
+# nom) ; Valeur = les usages QUI RESTENT (int). Ce ne sont pas des données de fiche : elles ne vivent
+# que le temps d'une rencontre ou d'une journée de jeu.
+# Clé = FicheCapacite.get_identifiant() (l'id du sort, ou son nom).
+# Ces compteurs sont remis à zéro au début d'un combat (ENCOUNTER) et au repos (DAILY).
+var usages_rencontre: Dictionary = {}
+var usages_jour: Dictionary = {}
+
+# FATIGUE : elle monte avec les heures marchées et redescend au repos (voir Fatigue).
+# Ses malus ne sont pas écrits ici : ce sont des états actifs posés par Fatigue.rafraichir().
+# ⭐ C'EST UNE VALEUR FINE, jamais arrondie par le calcul : un pas de donjon vaut 0,17 point, et
+# c'est leur SOMME qui compte (trente pas = une heure = 5). Seul l'affichage arrondit.
+@export var fatigue: float = 0.0
+
+
+##--- Fonctions ---##
+
+func _maj_slot(slot: GameConstants.SlotType, item: FicheItem) -> void:
+	equipement[slot] = item
+	notify_property_list_changed() # Force l'inspecteur à rafraîchir l'affichage du dictionnaire !
+
+## Nom de l'export correspondant à chaque emplacement. L'équipement existe sous deux
+## formes qui doivent rester d'accord : le dictionnaire `equipement` (utilisé par tout
+## le jeu) et les exports `slot_xxx` (sérialisés dans les sauvegardes).
+const CHAMPS_SLOTS: Dictionary = {
+	GameConstants.SlotType.MAIN_D: "slot_main_d",
+	GameConstants.SlotType.MAIN_G: "slot_main_g",
+	GameConstants.SlotType.TORSE: "slot_torse",
+	GameConstants.SlotType.TETE: "slot_tete",
+	GameConstants.SlotType.EPAULES: "slot_epaules",
+	GameConstants.SlotType.BRAS: "slot_bras",
+	GameConstants.SlotType.MAINS: "slot_mains",
+	GameConstants.SlotType.TAILLE: "slot_taille",
+	GameConstants.SlotType.JAMBES: "slot_jambes",
+	GameConstants.SlotType.PIEDS: "slot_pieds",
+	GameConstants.SlotType.ANNEAU_G: "slot_anneau_g",
+	GameConstants.SlotType.ANNEAU_D: "slot_anneau_d",
+	GameConstants.SlotType.AMULETTE: "slot_amulette"
+}
+
+## Écrit un emplacement dans les DEUX représentations à la fois.
+## Passer par set() déclenche le setter de l'export, qui remet `equipement` à jour :
+## sans ça une sauvegarde rechargée ressuscite l'ancien contenu de l'emplacement
+## (l'export est relu après le dictionnaire et réécrit dedans), ce qui duplique l'objet.
+func _definir_slot(slot: GameConstants.SlotType, item: FicheItem) -> void:
+	# ⭐ L'ÉTAT QUE L'OBJET DONNE À QUI LE PORTE s'en va et vient avec lui (voir FicheItem.statut_porte).
+	# C'est ICI qu'il se pose et se retire, parce que c'est le SEUL endroit qui écrit un emplacement :
+	# le faire dans equiper_item() aurait laissé passer les deux autres chemins — la prise à deux
+	# mains et le remplacement d'un emplacement déjà occupé, qui passent tous les deux par ici.
+	_retirer_etat_porte(slot)
+	var champ: String = CHAMPS_SLOTS.get(slot, "")
+	if champ.is_empty():
+		equipement[slot] = item
+	else:
+		set(champ, item)
+	_appliquer_etat_porte(item)
+
+
+## Pose sur le porteur l'état que l'objet donne (voir FicheItem.statut_porte). L'état est PERMANENT :
+## il ne se décompte pas, il tient tant que l'objet est porté — le retrait se fait au déséquipement
+## (voir _definir_slot).
+##
+## La FORCE de l'état vient de l'objet quand il en annonce une, exactement comme celle d'une arme qui
+## inflige un état (voir Combat.effet_de_l_etat_de_l_arme) : même vocabulaire, et la fiche de l'état
+## n'a rien à savoir de ses clientes. Sans force écrite, c'est celle du catalogue qui s'applique.
+func _appliquer_etat_porte(item: FicheItem) -> void:
+	if item == null or item.statut_porte.is_empty():
+		return
+	var force_ecrite := item.statut_porte_valeur.strip_edges()
+	var source: EffetCapacite = null
+	if not force_ecrite.is_empty():
+		source = EffetCapacite.new()
+		source.declencher_chaque_tour = true
+		source.formule = force_ecrite
+		source.type_degats = item.effet_type
+	appliquer_statut(item.statut_porte, 0, item.get_nom_affiche(), source, true)
+
+
+## Retire l'état que l'objet PRÉSENT sur cet emplacement donnait. Il est lu AVANT d'être remplacé :
+## c'est le seul instant où l'on sait encore ce qu'il faut enlever.
+func _retirer_etat_porte(slot: GameConstants.SlotType) -> void:
+	var ancien: FicheItem = equipement.get(slot)
+	if ancien != null and not ancien.statut_porte.is_empty():
+		retirer_statut(ancien.statut_porte)
+
+## Désolidarise le matériel possédé : chaque objet porté ou rangé devient un exemplaire
+## propre à ce personnage. À appeler après avoir chargé une fiche (guilde de départ,
+## sauvegarde, monstre instancié) : sans ça, deux porteurs du même modèle .tres
+## partagent la même Resource et modifier l'objet de l'un modifie celui de l'autre.
+func rendre_objets_uniques() -> void:
+	for slot in equipement.keys():
+		var item: FicheItem = equipement.get(slot)
+		if item != null:
+			_definir_slot(slot, item.creer_copie())
+
+	for i in range(inventaire.size()):
+		if inventaire[i] != null:
+			inventaire[i] = inventaire[i].creer_copie()
+
+func _init() -> void:
+	# Assure que le dictionnaire est prêt dès la création de la ressource
+	synchroniser_equipement()
+
+## Appelle cette fonction au chargement ou dans _init() pour lier les exports au dictionnaire
+func synchroniser_equipement() -> void:
+	equipement = {
+		GameConstants.SlotType.MAIN_D: slot_main_d,
+		GameConstants.SlotType.MAIN_G: slot_main_g,
+		GameConstants.SlotType.TORSE: slot_torse,
+		GameConstants.SlotType.TETE: slot_tete,
+		GameConstants.SlotType.EPAULES: slot_epaules,
+		GameConstants.SlotType.BRAS: slot_bras,
+		GameConstants.SlotType.MAINS: slot_mains,
+		GameConstants.SlotType.TAILLE: slot_taille,
+		GameConstants.SlotType.JAMBES: slot_jambes,
+		GameConstants.SlotType.PIEDS: slot_pieds,
+		GameConstants.SlotType.ANNEAU_G: slot_anneau_g,
+		GameConstants.SlotType.ANNEAU_D: slot_anneau_d,
+		GameConstants.SlotType.AMULETTE: slot_amulette
+	}
+
+func subir_degats(montant: int) -> void:
+	var avant := pv_actuels
+	pv_actuels = max(0, pv_actuels - montant)
+	tomber_si_mort(avant)
+
+## Rend des PV, sans jamais dépasser le maximum. Renvoie ce qui a été réellement rendu
+## (0 si la fiche était déjà au complet) : l'appelant peut ainsi n'annoncer que du vrai.
+## Nommé « rendre_pv » et non « soigner » : se_reposer() a déjà un paramètre de ce nom.
+##
+## ⚠️ LE PLAFOND N'EST PAS UN PLANCHER : au-dessus du maximum — c'est le cas pendant un emprunt de PV
+## temporaires — un soin ne rend RIEN. Sans le `maxi(0, …)`, la soustraction rendait un « rendu »
+## négatif et un soin RETIRAIT des PV à qui en avait trop : le comble.
+func rendre_pv(montant: int) -> int:
+	var avant := pv_actuels
+	var rendu: int = maxi(0, mini(get_pv_max_totale(), pv_actuels + maxi(0, montant)) - pv_actuels)
+	pv_actuels += rendu
+	revenir_si_releve(avant)
+	return rendu
+
+
+## ==============================================================================
+## LES PV TEMPORAIRES (l'emprunt — voir FicheCapacite / EffectTarget.PV_TEMPORAIRES)
+## ==============================================================================
+##
+## ⭐ LA RÈGLE, telle qu'elle a été posée : les PV temporaires se CRÉDITENT aux PV courants — qui
+## peuvent donc DÉPASSER le maximum — et le même montant est REPRIS quand leur temps est écoulé.
+## Ce sont des points EMPRUNTÉS :
+##   • ils sont les DERNIERS de la réserve, donc les PREMIERS que les dégâts retirent (l'emprunt fond
+##     avant les PV réels, sans qu'aucun compteur n'ait à le dire : la fiche n'a qu'un nombre) ;
+##   • l'échéance reprend le montant de l'EMPRUNT, pas ce qu'il en reste — un coup reçu pendant
+##     l'emprunt l'a déjà entamé, et l'échéance le reprend en entier ;
+##   • ⚠️ C'EST CE QUI PEUT TUER : à 12 PV avec un emprunt de 15 en cours, l'échéance ramène la fiche
+##     à 0 et le personnage tombe. Les points n'étaient que prêtés.
+
+## Le total des emprunts en cours : ce qu'il faudra rendre, et ce que l'écran affiche.
+func get_pv_temporaires() -> int:
+	var total := 0
+	for emprunt in pv_temporaires:
+		total += maxi(0, int(emprunt.get("valeur", 0)))
+	return total
+
+
+## Crédite des PV temporaires : les PV COURANTS montent — au-delà du maximum, c'est voulu — et
+## l'emprunt est inscrit avec son échéance. Rend la phrase du journal ("" si le montant est nul).
+##
+## `tours` : la durée en TOURS DE COMBAT (décomptée par traiter_debut_tour). 0 ou moins = PERMANENT :
+## un emprunt sans échéance n'est jamais repris. C'est à la DONNÉE de donner une durée — un sort qui
+## prête des points sans dire quand ils se remboursent les donne pour de bon.
+func ajouter_pv_temporaires(montant: int, nom_source: String = "", tours: int = 0) -> String:
+	var gain := maxi(0, montant)
+	if gain <= 0:
+		return ""
+	pv_actuels += gain
+	pv_temporaires.append({
+		"nom": nom_source,
+		"valeur": gain,
+		"tours": tours if tours > 0 else PERMANENT,
+	})
+	var duree := "" if tours <= 0 else " (%d tour%s)" % [tours, "" if tours == 1 else "s"]
+	return "%s gagne %d PV temporaires%s" % [nom, gain, duree]
+
+
+## L'ÉCHÉANCE DES EMPRUNTS. `seulement_echus` = le décompte d'un tour de combat : chaque emprunt perd
+## un tour et ceux qui arrivent à zéro sont REPRIS. Faux = on rembourse TOUT (le repos).
+## Rend les phrases du journal, mort comprise.
+##
+## ⚠️ C'est le SEUL endroit qui reprend des PV par le temps : tout ce qui efface un emprunt doit
+## passer par ici, sinon les points prêtés deviendraient des points donnés.
+func rembourser_les_pv_temporaires(seulement_echus: bool) -> Array[String]:
+	var logs: Array[String] = []
+	for i in range(pv_temporaires.size() - 1, -1, -1):
+		var emprunt: Dictionary = pv_temporaires[i]
+		var restant := int(emprunt.get("tours", PERMANENT))
+		if seulement_echus:
+			if restant == PERMANENT:
+				continue
+			restant -= 1
+			emprunt["tours"] = restant
+			if restant > 0:
+				continue
+		pv_temporaires.remove_at(i)
+		var rendu := maxi(0, int(emprunt.get("valeur", 0)))
+		if rendu <= 0:
+			continue
+		var avant := pv_actuels
+		pv_actuels = maxi(0, pv_actuels - rendu)
+		var source := str(emprunt.get("nom", ""))
+		logs.append("%s rend %d PV temporaires%s." % [
+			nom, rendu, "" if source.is_empty() else " (%s)" % source
+		])
+		if avant > 0 and pv_actuels <= 0:
+			# ⚠️ LA MORT PAR L'ÉCHÉANCE : les points n'étaient que prêtés.
+			logs.append("%s succombe : les PV empruntés viennent à échéance." % nom)
+			tomber_si_mort(avant)
+	return logs
+
+func est_vivant() -> bool:
+	return pv_actuels > 0
+
+
+## ⭐ UNE CARACTÉRISTIQUE QUI TOMBE À ZÉRO TUE (règle de l'auteur : « si l'une d'entre elles atteint
+## 0 le personnage meurt »). Comme la mort par les PV, elle passe par `tomber_si_mort` — c'est le SEUL
+## endroit où la mort s'inscrit dans la fiche : les états s'effacent, l'état « Mort » se pose.
+##
+## ⚠️ `avant` est le portrait pris JUSTE AVANT la perte (voir `_portrait_des_caracteristiques`) :
+## c'est lui qui distingue une CHUTE d'une valeur qui était DÉJÀ à zéro. Une fiche de test, un
+## monstre qu'on n'a pas encore chiffré, ne meurent pas d'exister — c'est DESCENDRE à zéro qui tue.
+##
+## Rend la phrase à journaliser, ou "" quand tout va bien : l'appelant décide de la dire, ici on
+## constate. C'est ce qui permet à un tic de maladie et à une malédiction de combat de partager la
+## même règle.
+##
+## ⚠️ La question se pose sur les CARACTÉRISTIQUES DU SYSTÈME de la partie (`get_stats_du_systeme`) :
+## un d20 n'a pas les mêmes six que le d100, et une valeur d'un autre jeu à 0 ne veut rien dire ici.
+## ⚠️ On ne constate JAMAIS la mort par une valeur DÉRIVÉE (la CA, l'Attaque) : elles peuvent
+## légitimement tomber à zéro sans que personne ne meure.
+## ⚠️ Cette vérification n'a rien à faire dans `get_stat_totale` : un lecteur ne doit pas tuer.
+func verifier_mort_par_les_caracteristiques(avant: Dictionary) -> String:
+	if not est_vivant():
+		return ""
+	for cle in GameConstants.get_stats_du_systeme(GameState.get_systeme_de_regles()):
+		if get_stat_totale(cle) > 0:
+			continue
+		if avant.has(cle) and not bool(avant[cle]):
+			continue
+		var pv_avant := pv_actuels
+		pv_actuels = 0
+		tomber_si_mort(pv_avant)
+		return "%s succombe : %s tombée à zéro." % [nom, GameConstants.get_nom_caracteristique(cle)]
+	return ""
+
+
+## Le portrait des caractéristiques du SYSTÈME de la partie, « positive ou non » : le témoin qu'on
+## donne à `verifier_mort_par_les_caracteristiques` pour savoir ce qui vient de tomber.
+func _portrait_des_caracteristiques() -> Dictionary:
+	var portrait := {}
+	for cle in GameConstants.get_stats_du_systeme(GameState.get_systeme_de_regles()):
+		portrait[cle] = get_stat_totale(cle) > 0
+	return portrait
+
+
+## ⭐ TOMBER : la fiche vient de passer de vivante à 0 PV. C'est le SEUL endroit où la mort s'inscrit
+## dans la fiche — les deux chemins qui baissent les PV (les dégâts, l'échéance d'un emprunt) passent
+## par ici.
+##
+## Ce que fait le VBA (« 'Remove status effects if character is dead! », ArenaCombat.frm:484-486) :
+## il REMET À ZÉRO la colonne d'états d'un personnage tombé — ses états ne survivent pas à sa chute.
+## Le moteur va plus loin et NOMME la mort : il pose l'état « Mort » (voir Statuts), ce qui la rend
+## visible, la fait porter par la fiche, et donne tout son sens au `statut_soigne = "dead"` des
+## réveils (le MoonDew du classeur ; voir LancementsDeCamp.lancer).
+##
+## ⚠️ `est_vivant()` (PV > 0) reste la seule vérité du jeu pour savoir si l'on agit : l'état « Mort »
+## la NOMME, il ne la remplace pas.
+##
+## ⚠️ Les RENFORTS (un effet à durée, la colonne « M-<stat> » du classeur) ne sont PAS des états et
+## gardent leur propre échéance : le VBA ne remet à zéro que le masque d'états, pas ses colonnes.
+func tomber_si_mort(avant: int) -> void:
+	if avant <= 0 or pv_actuels > 0:
+		return
+	# 1. Les états s'effacent — AVANT que la mort ne pose le sien : l'ordre compte.
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		var entree: Dictionary = etats_actifs[i]
+		if not str(entree.get("statut", "")).is_empty():
+			etats_actifs.remove_at(i)
+	# 2. La mort se NOMME : « Mort » (Statuts), permanente — un héros tombé le reste.
+	appliquer_statut("dead")
+	# 3. ⭐⭐⭐ ET LE CORPS PASSE EN DERNIÈRE LIGNE, TOUT DE SUITE. La position dans l'équipe décide de qui
+	# attire les coups (Combat.choisir_cible_equipe_ponderee pèse les vivants sur leur INDEX, voir
+	# GameState.mettre_les_morts_en_dernier) : un mort en tête ferait glisser tous les autres d'un cran.
+	# C'est la demande de l'auteur, et c'est ici que ça se joue — `tomber_si_mort` est le SEUL endroit où la
+	# mort s'inscrit dans une fiche, donc tous les chemins y passent : les coups, les pièges, un poison, une
+	# caractéristique tombée à zéro.
+	# ⚠️ Un MONSTRE n'appartient à aucune équipe : `get_equipe_de` rend null, et il ne se passe rien — c'est
+	# le cas de très loin le plus fréquent, puisque chaque créature tuée passe par ici.
+	GameState.mettre_les_morts_en_dernier(GameState.get_equipe_de(self))
+
+
+## ⭐ REVENIR : le MIROIR de tomber_si_mort. La fiche vient de repasser au-dessus de zéro : l'état
+## « Mort » s'efface, sinon elle porterait un état que ses PV contredisent — morte, et debout.
+##
+## C'est la même règle que `est_vivant()`, vue de l'autre côté : **PV > 0 ⇒ pas d'état « Mort »**.
+## Un réveil (MoonDew, SolDew : voir LancementsDeCamp) et un soin ordinaire qui relève un corps
+## passent tous deux par ici.
+func revenir_si_releve(avant: int) -> void:
+	if avant > 0 or pv_actuels <= 0:
+		return
+	retirer_statut("dead")
+
+# --- LOGIQUE D'ÉQUIPEMENT ---
+## Tente d'équiper un objet. Retourne un dictionnaire { "succes": bool, "message": String }
+##
+## `slot` range l'objet à l'emplacement DEMANDÉ — c'est ce que fait un écran qui montre une ligne par
+## emplacement (l'atelier de l'arène) : on y choisit un objet POUR la main gauche. Laissé à AUCUN, le
+## défaut, la fiche choisit elle-même (voir _emplacement_pour) : c'est le cas d'un « Équiper » cliqué
+## sur un objet du sac, qui ne dit pas d'emplacement.
+##
+## ⭐ UNE ARME À UNE MAIN SE PORTE DES DEUX MAINS (voir FicheItem.peut_aller_dans) : sans emplacement
+## demandé, la deuxième arme prend la main LIBRE au lieu de remplacer la première.
+func equiper_item(item: FicheItem, slot: GameConstants.SlotType = GameConstants.SlotType.AUCUN) -> Dictionary:
+	if item == null:
+		return { "succes": false, "message": "Objet invalide." }
+		
+	if item.emplacement == GameConstants.SlotType.AUCUN:
+		return { "succes": false, "message": "Cet objet ne peut pas être équipé." }
+		
+	# 1. Vérification des restrictions (Classe & Alignement)
+	if not item.peut_etre_utilise_par(classe, alignement, race):
+		return { "succes": false, "message": nom + " ne remplit pas les conditions pour équiper cet objet." }
+
+	# L'EMPLACEMENT VISÉ : celui qu'on demande, ou celui que la fiche choisit. ⚠️ Une arme à deux mains
+	# n'a pas de main à elle : « DEUX_MAINS » dit qu'elle occupe les deux, et la fiche la range dans la
+	# droite (voir FicheItem.peut_aller_dans).
+	var cible: GameConstants.SlotType = slot
+	if item.emplacement == GameConstants.SlotType.DEUX_MAINS:
+		cible = GameConstants.SlotType.MAIN_D
+	elif cible == GameConstants.SlotType.AUCUN:
+		cible = _emplacement_pour(item)
+
+	if not item.peut_aller_dans(cible):
+		return { "succes": false, "message": "%s ne se porte pas là." % item.get_nom_affiche() }
+
+	# 2. Gestion spéciale des armes à DEUX MAINS : elles prennent les deux mains.
+	# ⚠️ La DROITE d'abord : si elle est maudite, on refuse AVANT d'avoir vidé la gauche.
+	if item.emplacement == GameConstants.SlotType.DEUX_MAINS:
+		var res_droite_2m := desequiper_slot(GameConstants.SlotType.MAIN_D)
+		if not res_droite_2m.succes:
+			return res_droite_2m # Bloqué par un objet maudit !
+			
+		var res_gauche := desequiper_slot(GameConstants.SlotType.MAIN_G)
+		if not res_gauche.succes:
+			return res_gauche # Bloqué par un objet maudit !
+			
+		_definir_slot(GameConstants.SlotType.MAIN_D, item)
+		inventaire.erase(item)
+		rafraichir_charge()
+		return { "succes": true, "message": item.get_nom_affiche() + " équipé (2 mains)." }
+		
+	# 3. Une arme à deux mains occupe les DEUX prises : si l'on vise la gauche et que la droite en
+	# tient une, elle est reposée d'abord. C'est ce qui permet de poser une deuxième arme à une main
+	# sur une fiche qui tenait une arme à deux mains.
+	if cible == GameConstants.SlotType.MAIN_G:
+		var arme_droite: FicheItem = equipement.get(GameConstants.SlotType.MAIN_D)
+		if arme_droite != null and arme_droite.emplacement == GameConstants.SlotType.DEUX_MAINS \
+				and arme_droite != item:
+			var res_2mains := desequiper_slot(GameConstants.SlotType.MAIN_D)
+			if not res_2mains.succes:
+				return res_2mains
+				
+	# 4. Équipement standard : on retire d'abord l'objet déjà présent sur ce slot
+	var res_desequip := desequiper_slot(cible)
+	if not res_desequip.succes:
+		return res_desequip # Bloqué par un objet maudit !
+		
+	_definir_slot(cible, item)
+	inventaire.erase(item)
+	rafraichir_charge()
+	return { "succes": true, "message": item.get_nom_affiche() + " équipé." }
+
+
+## ⭐ OÙ VA CET OBJET QUAND L'ÉCRAN NE LE DIT PAS : le « Équiper » du sac, la création d'un
+## personnage, un import. Un objet a son emplacement ; une ARME À UNE MAIN prend la main LIBRE — la
+## droite d'abord, c'est la main par défaut, puis la gauche — pour qu'une deuxième arme s'AJOUTE au
+## lieu de remplacer la première (voir FicheItem.peut_aller_dans). Les deux prises étant occupées,
+## elle reprend la droite : là, elle remplace, comme avant.
+func _emplacement_pour(item: FicheItem) -> GameConstants.SlotType:
+	# ⭐⭐ UN ANNEAU PREND LE DOIGT LIBRE (le droit d'abord) : un deuxième anneau s'AJOUTE au lieu de
+	# remplacer le premier — c'est, pour les doigts, exactement ce qu'une arme à une main fait avec les
+	# deux mains. Les deux emplacements sont interchangeables (voir FicheItem.peut_aller_dans) : un
+	# anneau du catalogue (ANNEAU_D) et un anneau du classeur (ANNEAU_G) se valent.
+	if item.emplacement == GameConstants.SlotType.ANNEAU_G \
+			or item.emplacement == GameConstants.SlotType.ANNEAU_D:
+		if equipement.get(GameConstants.SlotType.ANNEAU_D) == null:
+			return GameConstants.SlotType.ANNEAU_D
+		if equipement.get(GameConstants.SlotType.ANNEAU_G) == null:
+			return GameConstants.SlotType.ANNEAU_G
+		return GameConstants.SlotType.ANNEAU_D # les deux doigts pris : le deuxième remplace, comme avant
+	if item.emplacement != GameConstants.SlotType.MAIN_D or not item.est_une_arme():
+		return item.emplacement
+	if equipement.get(GameConstants.SlotType.MAIN_D) == null:
+		return GameConstants.SlotType.MAIN_D
+	if equipement.get(GameConstants.SlotType.MAIN_G) == null:
+		return GameConstants.SlotType.MAIN_G
+	return GameConstants.SlotType.MAIN_D
+
+
+## Tente de déséquiper un emplacement (bloque si l'objet est maudit, sauf si force_retrait = true)
+func desequiper_slot(slot: GameConstants.SlotType, force_retrait: bool = false) -> Dictionary:
+	if not equipement.has(slot) or equipement[slot] == null:
+		return { "succes": true, "message": "" }
+		
+	var item_actuel: FicheItem = equipement[slot]
+	
+	# Vérification de malédiction (style Wizardry !)
+	if item_actuel.est_maudit and not force_retrait:
+		return { "succes": false, "message": "Impossible ! " + item_actuel.get_nom_affiche() + " est maudit !" }
+		
+	if not inventaire.has(item_actuel): # Évite de dupliquer l'objet s'il traîne déjà dans le sac
+		inventaire.append(item_actuel)
+	_definir_slot(slot, null)
+	rafraichir_charge()
+	return { "succes": true, "message": item_actuel.get_nom_affiche() + " retiré." }
+
+
+## Donne un objet de l'inventaire à un autre personnage.
+## Renvoie { "succes": bool, "message": String } (même convention que equiper_item).
+## ⭐⭐ RECEVOIR UN OBJET : le SEUL chemin par lequel une fiche prend un objet en main sans passer par le
+## commerce ni par l'équipement — ce dont un événement de voyage a besoin (« Guerrier1 trouve :
+## Shortsword »). La charge suit, comme partout : c'est le pendant de `donner_item`, qui le fait d'une
+## fiche à l'autre.
+##
+## Rend faux quand il n'y a rien à recevoir, jamais d'erreur : un événement de route ne doit pas
+## s'interrompre parce qu'un objet manquait.
+func recevoir_item(item: FicheItem) -> bool:
+	if item == null:
+		return false
+	inventaire.append(item)
+	rafraichir_charge()
+	return true
+
+
+## ⭐⭐ RETIRER UN OBJET DU SAC : le pendant de `recevoir_item`, pour ce qui PART — une mésaventure de
+## route (voir Voyage.tirer_objet_a_perdre). La charge suit, comme partout. Rend faux quand l'objet
+## n'était pas dans ce sac, jamais d'erreur : un événement de route ne doit pas s'interrompre.
+func retirer_item(item: FicheItem) -> bool:
+	if item == null or not inventaire.has(item):
+		return false
+	inventaire.erase(item)
+	rafraichir_charge()
+	return true
+
+
+## ⭐⭐ L'OBJET EST-IL PORTÉ ? Une seule question, un seul endroit : `equipement` est le magasin — les
+## `slot_*` n'en sont que le miroir pour l'inspecteur (voir _maj_slot). C'est exactement ce que demande
+## la règle d'une mésaventure de voyage : « un objet non équipé » (voir Voyage.tirer_objet_a_perdre).
+func est_equipe(item: FicheItem) -> bool:
+	return item != null and equipement.values().has(item)
+
+
+func donner_item(item: FicheItem, destinataire: FicheEntite) -> Dictionary:
+	if item == null:
+		return { "succes": false, "message": "Objet invalide." }
+	if destinataire == null:
+		return { "succes": false, "message": "Destinataire invalide." }
+	if destinataire == self:
+		return { "succes": false, "message": "Impossible de se donner un objet à soi-même." }
+	if not inventaire.has(item):
+		return { "succes": false, "message": "%s n'a pas %s dans son sac." % [nom, item.get_nom_affiche()] }
+
+	inventaire.erase(item)
+	destinataire.inventaire.append(item)
+	# ⭐ Les deux fiches ont changé de charge : celle qui donne s'allège, celle qui reçoit s'alourdit.
+	rafraichir_charge()
+	destinataire.rafraichir_charge()
+	return { "succes": true, "message": "%s donne %s à %s." % [nom, item.get_nom_affiche(), destinataire.nom] }
+
+
+## ⭐⭐ LA BASE D'ATTAQUE DE LA CLASSE : la table (ou la maîtrise) telle qu'elle est ÉCRITE, sans ce
+## que l'équipement et les états y ajoutent. C'est la part commune à TOUTES les attaques du
+## personnage — celle de son arme comme celle de ses sorts (voir FicheCapacite.get_attaque_de_sort)
+## — et c'est elle seule qui est « la table ou la maîtrise » : un « +1 » d'épée n'aide donc pas un
+## rayon ardent, alors que la maîtrise et le terme de l'édition aident les deux.
+##
+##   • en d20, c'est le champ `bonus_attaque` (la table de la classe, ou l'attaque d'un monstre) ;
+##   • en d100, c'est la Force plus son bonus d'attaque — l'attaque EST la Force dans ce système.
+func get_base_d_attaque() -> int:
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
+		return get_stat_totale("attaque")
+	return bonus_attaque + get_terme_edition("attaque")
+
+
+## ⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION DE CE PERSONNAGE — celle de sa CLASSE, et rien d'autre : le
+## GÉNÉRAL. C'est le dernier recours de tout calcul magique, le jet d'attaque d'un sort comme son DD,
+## et c'est ce qui fait qu'un magicien lance à l'Intelligence sans que ses sorts aient à le répéter.
+##
+## ⚠️ Le SPÉCIFIQUE l'emporte : une capacité ou un effet qui déclare la sienne la garde (voir
+## FicheCapacite.caracteristique_incantation et EffetCapacite.stat_dd).
+## `NONE` quand la classe n'en déclare pas — le calcul n'ajoute alors aucun modificateur.
+func get_caracteristique_incantation() -> GameConstants.Abilities:
+	var def_classe := get_definition_classe()
+	return def_classe.caracteristique_incantation if def_classe != null else GameConstants.Abilities.NONE
+
+
+## La CROISSANCE DU DD de la CLASSE de ce personnage (voir DefinitionClasse.scaling_dd) : le général,
+## que l'effet qui déclare la sienne remplace. `AUCUNE` quand il n'y a pas de classe.
+func get_scaling_dd() -> GameConstants.ScalingDD:
+	var def_classe := get_definition_classe()
+	return def_classe.scaling_dd if def_classe != null else GameConstants.ScalingDD.AUCUNE
+
+
+## ⭐⭐ L'ATTAQUE MAGIQUE DE CE PERSONNAGE — le jet d'attaque de ses sorts, et la ligne que sa fiche
+## affiche en tête de sa liste de sorts. C'est la MÊME forme que l'attaque d'une arme :
+##
+##     la base de la classe (sa table, ou sa maîtrise) + le modificateur de sa caractéristique
+##     d'incantation + ce qui ne vaut que pour la magie
+##
+##  • `get_base_d_attaque()` est la BASE : la part commune à TOUTES ses attaques, celle dont se sert
+##    déjà une arme. C'est ce qui fait qu'un sort « touche comme une attaque » sans emprunter le
+##    « +1 » d'une épée ;
+##  • `ability` est la caractéristique DÉCLARÉE par la capacité qui lance — le spécifique. `NONE`, le
+##    cas normal, prend celle de la CLASSE — le général ;
+##  • `get_stat_totale("attaque_sort")` : ce qui ne vaut que pour la magie — la baguette d'un objet
+##    (`FicheItem.spell_attack_bonus`), un état. Le malus d'ACTION de la fatigue vise cette cible
+##    comme les autres (voir CIBLES_DE_JET), donc un mage épuisé rate ses sorts du même nombre de
+##    points qu'il raterait ses coups d'épée.
+##
+## ⚠️ Un bonus d'ARME n'entre pas ici (voir GameConstants.EffectTarget.ATTAQUE_SORT).
+func get_attaque_magique(ability: GameConstants.Abilities = GameConstants.Abilities.NONE) -> int:
+	var caracteristique := ability
+	if caracteristique == GameConstants.Abilities.NONE:
+		caracteristique = get_caracteristique_incantation()
+	var total := get_base_d_attaque()
+	total += get_modificateur(nom_stat_pour_ability(caracteristique))
+	total += get_stat_totale("attaque_sort")
+	return total
+
+
+## ⭐⭐ LE DD DE BASE DE CE PERSONNAGE — la difficulté qu'il impose à ses cibles, SANS le niveau de la
+## capacité qui la lance : c'est la ligne « DD = 13 + niveau du sort » de sa fiche des sorts.
+##
+##     la base du catalogue + le modificateur de sa caractéristique d'incantation
+##     + les bonus de son DD + la croissance de sa classe
+##
+## La formule COMPLÈTE vit dans `EffetCapacite.get_dd`, qui appelle celle-ci : elle en est le cas sans
+## capacité, et la seule chose que l'autre y ajoute est le niveau d'emplacement. Une seule formule,
+## donc un seul endroit à corriger.
+##
+## `caracteristique` et `echelle` sont les valeurs DÉJÀ RÉSOLUES par l'appelant (le spécifique
+## l'emportant sur le général). `NONE` et `AUCUNE` — les valeurs par défaut, et le cas normal —
+## prennent celles de la CLASSE.
+func get_dd_de_base(
+	caracteristique: GameConstants.Abilities = GameConstants.Abilities.NONE,
+	echelle: GameConstants.ScalingDD = GameConstants.ScalingDD.AUCUNE
+) -> int:
+	var stat := caracteristique
+	if stat == GameConstants.Abilities.NONE:
+		stat = get_caracteristique_incantation()
+	var croissance := echelle
+	if croissance == GameConstants.ScalingDD.AUCUNE:
+		croissance = get_scaling_dd()
+	var dd := GameConstants.DD_BASE
+	dd += get_modificateur(nom_stat_pour_ability(stat))
+	dd += get_stat_totale("dd")
+	match croissance:
+		GameConstants.ScalingDD.DEMI_NIVEAU:
+			dd += int(float(level) / 2.0)
+		GameConstants.ScalingDD.NIVEAU:
+			dd += level
+	return dd
+
+
+## Statistiques touchées par l'équipement : [clé de libellé, stat pour get_stat_totale(), champ de
+## FicheItem]. La CLÉ est traduite par _libelle_equipement() — « CA » en d20, « Déf » en d100.
+const EQUIPEMENT_STATS: Array = [
+	["defense", "classe_armure", "bonus_classe_armure"],
+	["attaque", "attaque", "bonus_attaque"],
+	["Att. sorts", "attaque_sort", "spell_attack_bonus"],
+	["Mag", "magie", "bonus_magie"],
+	["Mdf", "mdf", "bonus_mdf"],
+	["FOR", "force", "bonus_force"],
+	["DEX", "dexterite", "bonus_dexterite"],
+	["CON", "constitution", "bonus_constitution"],
+	["INT", "intelligence", "bonus_intelligence"],
+	["SAG", "sagesse", "bonus_sagesse"],
+	["CHA", "chance", "bonus_chance"],
+	["AGI", "agilite", "bonus_agilite"],
+	["MEN", "mental", "bonus_mental"],
+	["S9", "stat_9", "bonus_stat_9"],
+	["S10", "stat_10", "bonus_stat_10"],
+	["VIG", "vigueur", "bonus_vigueur"],
+	["REF", "reflexe", "bonus_reflexe"],
+	["VOL", "volonte", "bonus_volonte"],
+	["RM", "mr", "bonus_mr"],
+	["DIS", "dissimulation", "bonus_dissimulation"]
+]
+
+
+## Aperçu de l'équipement : ce que l'objet changerait sur cette fiche, comparé à
+## l'objet actuellement en place sur le même emplacement.
+## Chaque entrée : { "texte": String, "delta": int } — delta > 0 = gain, < 0 = perte,
+## 0 = simple information (changement de dés par exemple). Vide si rien ne change.
+func get_apercu_equipement(item: FicheItem) -> Array[Dictionary]:
+	var lignes: Array[Dictionary] = []
+	if item == null or item.emplacement == GameConstants.SlotType.AUCUN:
+		return lignes
+
+	var actuel: FicheItem = equipement.get(item.emplacement)
+
+	# 1. Statistiques dérivées (la défense, l'attaque, les caractéristiques, les jets, la RM)
+	for entree in EQUIPEMENT_STATS:
+		var libelle := _libelle_equipement(str(entree[0]))
+		var nom_stat: String = entree[1]
+		var champ: String = entree[2]
+		var bonus_avant: int = actuel.get(champ) if actuel != null else 0
+		var bonus_apres: int = item.get(champ)
+		if bonus_avant == bonus_apres:
+			continue
+		var avant := get_stat_totale(nom_stat)
+		var delta := bonus_apres - bonus_avant
+		lignes.append({
+			"texte": "%s %s   (%d → %d)" % [libelle, GameConstants.formater_modificateur(delta), avant, avant + delta],
+			"delta": delta
+		})
+
+	# 2. Dégâts (armes). ⚠️ En d100 la section disparaît d'elle-même : get_degats_texte() rend une
+	# chaîne vide (son système ne lance pas de dé pour frapper), et une ligne « Dégâts :  →  »
+	# n'apprendrait rien à personne.
+	if item.est_une_arme() and not item.get_degats_texte().is_empty():
+		var actuel_est_arme := actuel != null and actuel.est_une_arme()
+		if not actuel_est_arme or actuel.effet_value != item.effet_value or actuel.effet_ability != item.effet_ability:
+			var avant_degats := "aucune arme" if not actuel_est_arme else actuel.get_degats_texte()
+			lignes.append({
+				"texte": "Dégâts : %s → %s" % [avant_degats, item.get_degats_texte()],
+				"delta": 0
+			})
+
+	# 3. Propriétés (versatile, finesse...)
+	for propriete in item.proprietes:
+		if actuel == null or not actuel.possede_propriete(propriete):
+			lignes.append({
+				"texte": "Propriété gagnée : %s" % GameConstants.get_nom_propriete(propriete),
+				"delta": 1
+			})
+	if actuel != null:
+		for propriete in actuel.proprietes:
+			if not item.possede_propriete(propriete):
+				lignes.append({
+					"texte": "Propriété perdue : %s" % GameConstants.get_nom_propriete(propriete),
+					"delta": -1
+				})
+
+	# 4. Résistances et réductions (dictionnaires par type de dégâts). Pas d'« absorption » :
+	# une absorption s'écrit comme une résistance au-dessus de 100 %.
+	_apercu_dictionnaire(lignes, "Résistance", actuel.bonus_resistances if actuel != null else {}, item.bonus_resistances)
+	_apercu_dictionnaire(lignes, "Réduction", actuel.bonus_reductions if actuel != null else {}, item.bonus_reductions)
+
+	return lignes
+
+
+## Le libellé d'une ligne d'aperçu : les deux statistiques que les DEUX systèmes ne nomment pas
+## pareil viennent de GameConstants (« CA »/« Déf », « Attaque »/« Att » — c'est le même champ
+## dans les deux cas) ; les autres portent leur abréviation, qui ne change pas d'un jeu à l'autre.
+func _libelle_equipement(cle: String) -> String:
+	match cle:
+		"defense":
+			return GameConstants.get_nom_defense()
+		"attaque":
+			return GameConstants.get_nom_attaque()
+	return cle
+
+
+func _apercu_dictionnaire(lignes: Array[Dictionary], libelle: String, avant_dico: Dictionary, apres_dico: Dictionary) -> void:
+	var cles := {}
+	for cle in avant_dico:
+		cles[cle] = true
+	for cle in apres_dico:
+		cles[cle] = true
+
+	for cle in cles:
+		var avant: int = avant_dico.get(cle, 0)
+		var apres: int = apres_dico.get(cle, 0)
+		if avant == apres:
+			continue
+		lignes.append({
+			"texte": "%s %s : %s → %s" % [
+				libelle,
+				GameConstants.get_nom_type_degats(cle),
+				GameConstants.formater_modificateur(avant),
+				GameConstants.formater_modificateur(apres)
+			],
+			"delta": apres - avant
+		})
+
+
+# ==============================================================================
+# CALCUL DES STATISTIQUES TOTALES (Base + Équipement + États Actifs + Dons)
+# ==============================================================================
+
+## Les modificateurs qui pèsent sur les totaux : les ÉTATS ACTIFS (temporaires) puis les
+## CAPACITÉS PASSIVES, c'est-à-dire les DONS (permanents). Les deux se lisent ici parce qu'ils
+## sont la même chose pour un total : un don n'est qu'un état qui ne s'arrête jamais.
+##
+## Entrée : { "effet": EffetCapacite, "valeur": int, "source": String } — la `valeur` est déjà
+## SIGNÉE (négative pour un malus), il n'y a qu'à l'ajouter.
+##
+## ⚠️ Un effet `declencher_chaque_tour` (poison, régénération) est écarté : il se joue à chaque
+## tour de combat, il ne pèse pas sur un total qu'on lit hors combat.
+func _modificateurs() -> Array[Dictionary]:
+	var liste: Array[Dictionary] = []
+	for etat in etats_actifs:
+		var eff: EffetCapacite = etat.effet
+		if eff == null:
+			continue
+		# ⚠️ UN EFFET PAR TOUR PÈSE SUR LES TOTAUX QUAND IL RONGE UNE VALEUR : « 1d3 PV par tour »
+		# est un poison (il se joue au tour, il n'a rien à faire dans un total qu'on lit hors
+		# combat), mais « −1d3 de Force par tour » est une MALADIE — et c'est bien là qu'elle doit
+		# peser, sinon les points qu'elle retire ne se verraient nulle part. Son entrée s'épaissit
+		# du tirage du tour (voir traiter_debut_tour).
+		if eff.declencher_chaque_tour and (
+			eff.type == GameConstants.Effect.DAMAGE or eff.type == GameConstants.Effect.HEAL
+		):
+			continue
+		liste.append({
+			"effet": eff,
+			"valeur": etat.valeur if eff.type == GameConstants.Effect.BOOST else -etat.valeur,
+			"source": str(etat.get("nom", "")),
+			# Le NIVEAU d'emplacement visé, lu par les seuls effets EMPLACEMENTS_SORTS : un état
+			# ne le porte pas encore (il faudrait le passer à ajouter_etat), il vaut donc 1.
+			"niveau": 1,
+			# ⭐ D'OÙ VIENT L'ENTRÉE — et c'est ce drapeau qui décide du CUMUL PAR DÉFAUT : un ÉTAT
+			# est temporaire, il concourt pour la place unique de sa valeur ; un DON est permanent,
+			# il s'ajoute. Voir _se_cumule et GameConstants.Cumul.
+			"est_un_etat": true,
+		})
+	# Un DON modifie le personnage en PERMANENCE : c'est donc la fiche qui l'applique, jamais le
+	# combat. Un don n'a pas de tour, pas de cible et pas de durée — il est toujours là.
+	for cap in get_capacites_passives():
+		for eff in cap.effets:
+			if eff == null or eff.declencher_chaque_tour:
+				continue
+			liste.append({
+			"effet": eff,
+			"valeur": _valeur_de_don(eff, cap),
+			"source": cap.nom,
+			# Le niveau d'emplacement visé par un don « +1 emplacement de niveau 3 » : c'est le
+			# `niveau_slot` de la capacité qui le porte, un champ qui existe déjà (les effets
+			# d'un même don peuvent viser des niveaux différents).
+			"niveau": maxi(1, cap.niveau_slot),
+			"est_un_etat": false,
+		})
+	return liste
+
+
+## ⭐⭐ LE SEUL MODIFICATEUR NON CUMULABLE QUI COMPTE — « on prend le meilleur, ou le dernier quand
+## ils s'opposent ». C'est la règle du classeur, qui ne tient qu'UNE cellule par statistique (les
+## colonnes « M-<stat> » de sa Battle sheet) et l'efface avant d'en reposer une autre.
+##
+##  • MÊME SENS : le plus fort de la famille — +5 puis +8 donnent +8, jamais +13 ; −2 puis −5
+##    donnent −5, le pire des affaiblissements ;
+##  • SENS OPPOSÉS : le DERNIER POSÉ commande et fait tomber l'autre — « on utilise le timestamp, le
+##    dernier s'applique ». Un malus de fatigue posé après un renfort l'emporte donc, et un renfort
+##    posé après un malus aussi.
+##
+## ⚠️ Un `maxi` pour un renfort et un `mini` pour un malus, dans l'ORDRE de la liste, suffisent :
+## passer d'un signe à l'autre compare à une valeur de signe opposé, qui l'emporte forcément — d'où
+## « le dernier commande », sans avoir besoin de lire un horodatage.
+##
+## L'ordre de la liste est celui des sources lues (voir get_stat_totale) : les objets, puis les
+## états et les dons dans leur ordre d'application — et un état repassé au même nom remonte à la fin
+## (voir ajouter_etat). Pour les états, qui sont le cas courant, c'est donc bien l'ordre où le jeu
+## les a posés.
+##
+## ⚠️ Deux valeurs DIFFÉRENTES s'additionnent normalement (la Force et la Dextérité, par exemple), et
+## un renfort de « toutes les caractéristiques » compte comme visant CHACUNE d'elles : le meilleur
+## des deux s'applique alors, et non leur somme.
+##
+## Elle REMPLACE `_etat_le_plus_fort`, qui ne lisait que les états et rendait exactement la même
+## chose tant que rien d'autre ne concourait.
+static func _gagnant_des_non_cumulables(concurrents: Array[Dictionary]) -> int:
+	var valeur := 0
+	for concurrent in concurrents:
+		var v := int(concurrent.get("valeur", 0))
+		valeur = maxi(valeur, v) if v >= 0 else mini(valeur, v)
+	return valeur
+
+
+## ⭐ CE MODIFICATEUR SE CUMULE-T-IL avec les autres, ou concourt-il pour la seule place de sa valeur
+## (voir GameConstants.Cumul) ? Le DRAPEAU DE L'EFFET tranche quand il est explicite ; sinon c'est la
+## SOURCE qui parle, et sa nature dit tout : un DON est permanent, il s'ajoute ; un ÉTAT est
+## temporaire, il prend la place.
+func _se_cumule(modif: Dictionary) -> bool:
+	var eff: EffetCapacite = modif.get("effet")
+	if eff != null:
+		if eff.cumul == GameConstants.Cumul.CUMULABLE:
+			return true
+		if eff.cumul == GameConstants.Cumul.NON_CUMULABLE:
+			return false
+	return not bool(modif.get("est_un_etat", false))
+
+
+## ⭐ LE BONUS QU'UNE PIÈCE ÉQUIPÉE APPORTE À UNE STATISTIQUE : le seul endroit qui sache quelle case
+## d'un objet nourrit quelle statistique (l'aperçu d'équipement, lui, décrit ces mêmes cases — voir
+## EQUIPEMENT_STATS). Un objet qui ne dit rien de cette statistique rend 0.
+##
+## ⚠️ `classe_armure` et `defense` sont la MÊME case (`bonus_classe_armure`) : « CA » en d20,
+## « Déf » en d100 — c'est le même champ, comme le rappelle GameConstants.get_nom_defense.
+func _bonus_d_un_objet(item: FicheItem, nom_stat: String) -> int:
+	match nom_stat:
+		"classe_armure", "defense": return item.bonus_classe_armure
+		"attaque": return item.bonus_attaque
+		"attaque_sort": return item.spell_attack_bonus
+		"degats": return item.bonus_degats
+		"magie": return item.bonus_magie
+		"mdf": return item.bonus_mdf
+		"force": return item.bonus_force
+		"dexterite": return item.bonus_dexterite
+		"constitution": return item.bonus_constitution
+		"intelligence": return item.bonus_intelligence
+		"sagesse": return item.bonus_sagesse
+		"chance": return item.bonus_chance
+		"agilite": return item.bonus_agilite
+		"mental": return item.bonus_mental
+		"stat_9": return item.bonus_stat_9
+		"stat_10": return item.bonus_stat_10
+		"vigueur": return item.bonus_vigueur
+		"reflexe": return item.bonus_reflexe
+		"volonte": return item.bonus_volonte
+		"mr": return item.bonus_mr
+		"dissimulation": return item.bonus_dissimulation
+		"penetration_sorts": return item.bonus_penetration_sorts
+	return 0
+
+
+## Vrai si un EFFET touche une valeur du jeu : la valeur elle-même, « toutes les caractéristiques »
+## (qui touche chaque caractéristique), « tous les jets » (qui touche ce que le personnage FAIT, voir
+## _est_jet) ou « toutes les sauvegardes ». C'est la question exacte que se pose get_stat_totale()
+## pour chaque statistique qu'on lui demande.
+func _vise_la_stat(eff: EffetCapacite, cible: GameConstants.EffectTarget) -> bool:
+	if eff.cible_stat == cible:
+		return true
+	if eff.cible_stat == GameConstants.EffectTarget.ALL_STATS and _est_caracteristique(cible):
+		return true
+	if eff.cible_stat == GameConstants.EffectTarget.TOUS_JETS and _est_jet(cible):
+		return true
+	return eff.cible_stat == GameConstants.EffectTarget.ALL_SAVES and _est_sauvegarde(cible)
+
+
+## ⚠️ GARDE DE RÉCURSION DES EXCEPTIONS DE CLASSE. Un don dont la valeur vient d'une
+## CARACTÉRISTIQUE (EffetCapacite.stat_source — le moine et sa Sagesse) doit LIRE cette
+## caractéristique : or `get_stat_totale` repasse par `_modificateurs()`, donc par ce même don, et
+## la lecture ne s'arrêterait jamais. Pendant qu'on lit une source, les dons à source valent donc 0 :
+## ils n'ont aucune valeur propre. Tout le reste — objets, états, dons ordinaires — est lu
+## normalement, donc la Sagesse du moine suit ses renforts et son équipement.
+var _lecture_d_une_source_en_cours: bool = false
+
+
+## La valeur d'un effet de DON, c'est-à-dire d'une capacité passive.
+##
+## ⚠️ Elle est relue à CHAQUE fois qu'on demande un total : elle doit donc être FIXE. Une
+## notation de dés donnerait une valeur différente à chaque affichage (« 12 » puis « 8 »), ce
+## qui n'a aucun sens pour un effet permanent — elle est donc refusée, signalée, et compte
+## pour 0. Un don s'écrit en entier, signe compris s'il en faut un (« -2 »).
+##
+## Le signe du TYPE s'applique ensuite, exactement comme pour un état : « 2 » avec CURSE vaut
+## bien -2. Ce qui n'est ni BOOST ni CURSE est traité en malus, comme un état.
+func _valeur_de_don(eff: EffetCapacite, cap: FicheCapacite) -> int:
+	# ⭐ UNE EXCEPTION DE CLASSE : la valeur n'est pas écrite, c'est le MODIFICATEUR d'une
+	# caractéristique — le moine ajoute sa Sagesse à sa CA, le paladin son Charisme à ses
+	# sauvegardes. Elle se relit donc à chaque total, comme tout le reste, et `formule` n'est pas lue.
+	if eff.stat_source != GameConstants.Abilities.NONE:
+		if _lecture_d_une_source_en_cours:
+			return 0
+		var nom_source := nom_stat_pour_ability(eff.stat_source)
+		if nom_source.is_empty():
+			return 0
+		_lecture_d_une_source_en_cours = true
+		# ⚠️ Nom à part de la `valeur` du bas : GDScript avertit quand deux variables portent le même
+		# nom dans deux blocs imbriqués, et cet avertissement s'affichait à chaque exécution.
+		var modificateur := get_modificateur(nom_source)
+		_lecture_d_une_source_en_cours = false
+		return modificateur
+	var texte := eff.formule.strip_edges()
+	if not texte.is_valid_int():
+		push_warning(
+			"Capacité passive « %s » : « %s » n'est pas un entier fixe. Écrire par exemple « -2 »." % [cap.nom, eff.formule]
+		)
+		return 0
+	var valeur := texte.to_int()
+	return valeur if eff.type == GameConstants.Effect.BOOST else -valeur
+
+
+## ⭐ Ce à quoi la 4e édition ajoute la moitié du niveau : tout ce qui se COMPARE (une attaque
+## contre une défense, un test de compétence, l'initiative). Les PV, les réserves de magie et les
+## dégâts n'y sont pas — la 4e ne les gonfle pas par niveau.
+const STATS_DE_L_EDITION_4: Array[String] = [
+	"attaque", "classe_armure", "vigueur", "reflexe", "volonte", "initiative",
+]
+
+
+## ⭐ LE TERME QUE L'ÉDITION AJOUTE, calculé sur le NIVEAU de cette fiche :
+##   • 3e : 0 — la table d'attaque de la classe EST le bonus, et les compétences se paient en points ;
+##   • 4e : niveau / 2, arrondi vers le bas ;
+##   • 5e : le bonus de maîtrise, 2 + (niveau-1)/4 — exactement la table d'attaque par défaut de
+##     DefinitionClasse, et c'est ce que la 5e ajoute aux compétences et sauvegardes MAÎTRISÉES.
+func get_bonus_edition() -> int:
+	match edition:
+		GameConstants.EditionD20.EDITION_4:
+			return int(float(level) / 2.0)
+		GameConstants.EditionD20.EDITION_5:
+			return 2 + int(float(maxi(0, level - 1)) / 4.0)
+	return 0
+
+
+## ⭐ CE QUE L'ÉDITION AJOUTE À UNE GRANDEUR DONNÉE. C'est le SEUL endroit qui sache quelle édition
+## touche quoi :
+##   • la CA et l'initiative : la 4e seulement (la 5e n'y touche pas) ;
+##   • l'attaque : les trois, mais la 3e y vaut 0 puisque sa table porte déjà tout ;
+##   • les trois sauvegardes : la 4e les touche toutes, la 5e seulement celles MAÎTRISÉES ;
+##   • les compétences : la 4e les touche toutes, la 5e celles dont le degré n'est pas nul — et au
+##     prorata du degré (à demi = la moitié du bonus, expertise = le double).
+## Tout le reste — PV, réserves, dégâts d'arme, résistances — n'y touche jamais.
+func get_terme_edition(nom_stat: String) -> int:
+	var est_competence := nom_stat in COMPETENCES_CONNUES
+	match edition:
+		GameConstants.EditionD20.EDITION_3:
+			# La 3e ne compte pas les niveaux : sa table d'attaque porte déjà tout, et ses
+			# compétences se paient en POINTS. Ce qu'elle ajoute à une compétence, c'est donc
+			# le RANG que le joueur y a investi — et rien d'autre.
+			return get_rang_competence(nom_stat) if est_competence else 0
+		GameConstants.EditionD20.EDITION_4:
+			# La 4e ajoute la moitié du niveau à tout ce qui se compare… compétences comprises.
+			if not est_competence and not (nom_stat in STATS_DE_L_EDITION_4):
+				return 0
+			var total := get_bonus_edition()
+			# …et une compétence qu'elle a ENTRAÎNÉE (choisie à la création) reçoit en plus un
+			# entraînement FIXE : la 4e ne le fait pas grandir avec le niveau, c'est justement
+			# ce qui distingue son « entraîné » de la maîtrise de la 5e.
+			if est_competence and get_degre_competence(nom_stat) > 0.0:
+				total += BONUS_ENTRAINEMENT_EDITION_4
+			return total
+		GameConstants.EditionD20.EDITION_5:
+			if nom_stat == "attaque" or nom_stat in sauvegardes_maitrisees:
+				return get_bonus_edition()
+			if est_competence:
+				return int(float(get_bonus_edition()) * get_degre_competence(nom_stat))
+			return 0
+	return 0
+
+
+## Le RANG investi dans une compétence : c'est la progression de la 3e édition. Il se lit par
+## n'importe lequel des noms de la compétence — « désamorçage » lit le rang de « crochetage »,
+## puisqu'un seul savoir sert les deux gestes.
+func get_rang_competence(competence: String) -> int:
+	return int(rangs_competences.get(GameConstants.competence_principale(competence), 0))
+
+
+## ⭐ LES TROIS DEGRÉS DE LA 5e, en un seul endroit. Ils sont LUS par get_terme_edition (qui
+## multiplie la maîtrise de l'édition) et posés par la fiche — jamais par un écran, qui ne
+## connaît que deux gestes : cocher une maîtrise, puis (si la classe en donne) une expertise.
+const DEMI_MAITRISE := 0.5
+const MAITRISE := 1.0
+const EXPERTISE := 2.0
+
+
+## Le degré de maîtrise d'une compétence : 0.0 quand la fiche ne dit rien, 0.5 = à demi, 1.0 =
+## maîtrise, 2.0 = expertise. Même règle de lecture que le rang : les deux noms de
+## « Crochetage / Désamorçage » partagent le même degré.
+##
+## ⭐ LA DEMI-MAÎTRISE EST UN TRAIT DE CLASSE, PAS UN CHOIX : le barde en a sur tout ce qu'il ne
+## maîtrise pas, sa liste comprise ou non. Elle se LIT donc ici et ne s'écrit jamais dans
+## `degres_competences` — autrement elle compterait comme un des choix de la classe, et
+## disparaîtrait au premier changement d'édition.
+func get_degre_competence(competence: String) -> float:
+	var degre := float(degres_competences.get(GameConstants.competence_principale(competence), 0.0))
+	if degre > 0.0:
+		return degre
+	var def_classe := get_definition_classe()
+	# ⚠️ La demi-maîtrise est une règle de la 5e (« touche-à-tout ») : en 4e le terme de l'édition
+	# lit « degré > 0 » pour décider de l'entraînement fixe, et un degré de 0.5 y donnerait +5 sur
+	# TOUTES les compétences. En 3e, elle n'existe pas non plus (les rangs se paient).
+	if (
+		def_classe != null
+		and def_classe.demi_maitrise
+		and edition == GameConstants.EditionD20.EDITION_5
+	):
+		return DEMI_MAITRISE
+	return 0.0
+
+
+## Vrai si la compétence est DÉJÀ maîtrisée — l'exigence d'une expertise : celle-ci double une
+## maîtrise, elle ne la remplace pas.
+func competence_est_maitrisee(competence: String) -> bool:
+	return get_degre_competence(competence) >= MAITRISE
+
+
+## Vrai si la compétence est passée en EXPERTISE (le double de la maîtrise).
+func competence_est_expertisee(competence: String) -> bool:
+	return get_degre_competence(competence) >= EXPERTISE
+
+
+## ⭐ LE SIGLE qui explique un bonus de compétence sur une ligne de fiche : le RANG de la 3e, le
+## DEGRÉ de la 4e/5e — « R3 », « D » (à demi), « M » (maîtrise), « E » (expertise). Vide quand il
+## n'y a rien à dire : c'est alors le simple bonus de la classe ou de la race, et l'écrire serait du
+## bruit.
+##
+## ⚠️ C'est une RÈGLE d'affichage, pas de la mise en forme : « R3 » ne veut rien dire en 5e et
+## « maîtrisée » ne veut rien dire en 3e. Les écrans ne font que poser le sigle — c'est pour ça qu'il
+## est ici, avec les nombres qu'il décrit, et pas dans un écran.
+func get_marque_competence(competence: String) -> String:
+	if edition == GameConstants.EditionD20.EDITION_3:
+		var rang := get_rang_competence(competence)
+		return "R%d" % rang if rang > 0 else ""
+	if edition == GameConstants.EditionD20.EDITION_4:
+		return "M" if get_degre_competence(competence) > 0.0 else ""
+	var degre := get_degre_competence(competence)
+	if degre >= EXPERTISE:
+		return "E"
+	if degre >= MAITRISE:
+		return "M"
+	if degre >= DEMI_MAITRISE:
+		return "D"
+	return ""
+
+
+## ⭐ LE PLAFOND DE DEXTÉRITÉ DE LA CA : le plus restrictif des objets portés (voir
+## FicheItem.max_dexterity_bonus), ou -1 quand rien ne limite — un personnage sans armure n'a aucun
+## plafond. C'est la pièce la PLUS restrictive qui l'emporte, jamais la somme.
+func get_plafond_de_dexterite() -> int:
+	var plafond := -1
+	for item: FicheItem in equipement.values():
+		if item == null or item.max_dexterity_bonus < 0:
+			continue
+		plafond = item.max_dexterity_bonus if plafond < 0 \
+			else mini(plafond, item.max_dexterity_bonus)
+	return plafond
+
+
+## ⭐ CE QUE LA DEXTÉRITÉ DONNE À LA CA, PLAFOND DES ARMURES COMPRIS. C'est le seul endroit qui
+## applique ce plafond, et il ne touche PAS la caractéristique : un personnage en armure lourde garde
+## sa Dextérité pour ses jets de sauvegarde, ses compétences et son initiative — c'est sa DÉFENSE qui
+## n'en profite plus (voir GameConstants.Stat et FicheItem.max_dexterity_bonus).
+func get_modificateur_dexterite_pour_la_ca() -> int:
+	var modificateur := get_modificateur("dexterite")
+	var plafond := get_plafond_de_dexterite()
+	return modificateur if plafond < 0 else mini(modificateur, plafond)
+
+
+## ⭐ LA BASE DE LA CA DU d20 : 10, plus la Dextérité du personnage (voir get_stat_totale). Le champ
+## `classe_armure` d'un HÉROS ne porte donc QUE cette base — un MONSTRE, lui, y met sa CA finale.
+const BASE_DE_LA_CA: int = 10
+
+
+## ⭐ LA CA DES FICHES ÉCRITES AVANT CETTE RÈGLE : leur champ portait « 10 + la Dextérité », figé à la
+## création. Il est maintenant lu comme la BASE — sans cette remise à plat, la Dextérité serait
+## comptée deux fois. On ne touche qu'à la valeur EXACTE que l'ancienne écriture posait : une fiche qui
+## porte autre chose garde la sienne (une CA écrite à la main reste voulue).
+##
+## ⚠️ Comme recalculer_les_sauvegardes_d20, cela ne concerne que les fiches du JOUEUR (voir
+## GameState.charger_partie) : les monstres portent leur CA finale et ne sont jamais touchés.
+func recalculer_la_ca_d20() -> void:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return
+	if classe == GameConstants.Classes.MONSTRE:
+		return
+	if classe_armure == BASE_DE_LA_CA + get_modificateur("dexterite"):
+		classe_armure = BASE_DE_LA_CA
+
+
+## ⭐ LA PART CARACTÉRISTIQUE D'UNE SAUVEGARDE du d20 : la MEILLEURE de ses deux caractéristiques.
+## La Vigueur vaut donc la Force OU la Constitution, les Réflexes l'Intelligence OU la Dextérité, la
+## Volonté la Sagesse OU le Charisme (voir GameConstants.CARACTERISTIQUES_DE_SAUVEGARDE).
+##
+## ⚠️ C'est le MODIFICATEUR qui se compare, pas la caractéristique — mais les deux vont ensemble,
+## puisque le modificateur monte avec elle. Une sauvegarde sans source (le d100, un nom inconnu)
+## rend 0 : elle n'a rien à ajouter.
+func get_modificateur_de_sauvegarde(sauvegarde: String) -> int:
+	var caracteristiques := GameConstants.get_caracteristiques_de_sauvegarde(sauvegarde)
+	if caracteristiques.is_empty():
+		return 0
+	var meilleur := get_modificateur(str(caracteristiques[0]))
+	for index in range(1, caracteristiques.size()):
+		meilleur = maxi(meilleur, get_modificateur(str(caracteristiques[index])))
+	return meilleur
+
+
+## ⭐⭐ LA CIBLE PORTE-T-ELLE UNE ARMURE ? — un objet ÉQUIPÉ qui donne une défense (`bonus_classe_armure`,
+## la colonne « E-Def » des objets du classeur comme l'armure du d20). C'est la question que se pose un
+## effet qui refuse de se poser sur une armure : voir EffetCapacite.stack_with_armor, et get_stat_totale
+## plus bas, seul endroit qui s'en sert.
+##
+## ⚠️ Ce qui est DANS LE SAC ne compte pas, seul l'équipé — même lecture que get_penalite_armure.
+func porte_une_armure() -> bool:
+	for objet: FicheItem in equipement.values():
+		if objet != null and objet.bonus_classe_armure > 0:
+			return true
+	return false
+
+
+func get_stat_totale(nom_stat: String) -> int:
+	var total: int = 0
+	var cible_enum: GameConstants.EffectTarget = _string_vers_effect_target(nom_stat)
+	
+	# 1. Stat de base
+	#
+	# ⚠️ « attaque », « magie », « defense » et « mdf » sont les quatre DÉRIVÉES du d100
+	# (GameConstants.STATS_DERIVEES_D100) : elles partent d'une CARACTÉRISTIQUE, pas d'une table.
+	# En d20 seule « attaque » existe, et elle vient de la classe ; une partie ne joue qu'un
+	# système, donc le branchement est net.
+	#
+	# Leur source est la caractéristique TOTALE, pas son champ brut : chez Alys le classeur
+	# donne « Att 10 = For 8 + E-Att 2 », et ce For 8 est déjà son total (objets et états
+	# compris). On rappelle donc get_stat_totale() — la récursion s'arrête toujours sur une
+	# vraie caractéristique, qui lit son champ. Les bonus PROPRES de la dérivée (E-Mag, un buff
+	# de Magie) s'ajoutent ensuite, une seule fois.
+	match nom_stat:
+		"classe_armure":
+			# ⭐⭐ LA CA DU d20 SE CALCULE, ELLE NE SE STOCKE PAS. Trois cas, et le champ
+			# `classe_armure` n'a pas le même sens dans les trois :
+			#   • le d100 ne le lit pas du tout (sa défense est « Constitution + bonus ») ;
+			#   • un MONSTRE y porte sa CA FINALE (celle du compendium : « dragon 19 », « zombie 9 »),
+			#     Dextérité déjà comprise — on n'y touche pas ;
+			#   • un HÉROS la CALCULE : 10 + sa Dextérité DU MOMENT, plafonnée par ses armures.
+			#
+			# ⚠️ Le discriminant est `classe == MONSTRE`, et c'est AUSSI la valeur par défaut du champ
+			# (voir l'export plus haut) : une fiche à qui l'on n'a pas donné de classe est donc lue
+			# comme un monstre et garde son champ tel quel. C'est voulu — tout ce qui sort du
+			# compendium est un monstre —, mais une fiche de héros DOIT porter sa classe (ce que fait
+			# creation_personnage.creer et ce que portent les fiches du roster).
+			#
+			# ⚠️⚠️ Le bug réparé : le champ portait la CA une fois pour toutes, écrite à la création
+			# (« 10 + la Dextérité ») — et les fiches écrites AVANT cette règle, comme les fiches
+			# importées, en étaient restées au défaut du champ (10). Leur CA ignorait donc la
+			# Dextérité et ne montrait que l'équipement, et elle ne suivait plus rien : ni un niveau,
+			# ni un objet, ni une race qui change la Dextérité.
+			# (Voir recalculer_la_ca_d20 pour les fiches déjà écrites.)
+			if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
+				total = classe_armure
+			elif classe == GameConstants.Classes.MONSTRE:
+				total = classe_armure
+			else:
+				total = BASE_DE_LA_CA + get_modificateur_dexterite_pour_la_ca()
+		"attaque":
+			if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
+				# Le classeur écrit « Att 13 = For 6 + B-Att 7 » : le bonus de la fiche s'ajoute à
+				# sa source. En d20, la table de la classe EST la valeur (il n'y a rien à ajouter).
+				total = get_stat_totale("force") + bonus_attaque
+			else:
+				total = bonus_attaque
+		"magie": total = get_stat_totale("intelligence") + bonus_magie
+		"defense": total = get_stat_totale("constitution") + bonus_classe_armure
+		"mdf": total = get_stat_totale("mental") + bonus_mdf
+		"force": total = force
+		"dexterite": total = dexterite
+		"constitution": total = constitution
+		"intelligence": total = intelligence
+		"sagesse": total = sagesse
+		"chance": total = chance
+		"agilite": total = agilite
+		"mental": total = mental
+		"stat_9": total = stat_9
+		"stat_10": total = stat_10
+		"vigueur": total = vigueur
+		"reflexe": total = reflexe
+		"volonte": total = volonte
+		"mr": total = mr
+		# ⭐ La DISSIMULATION, comme la RM, est un POURCENTAGE : le champ de la fiche en est la BASE
+		# (« Base 20 % »), et les objets équipés, les états (« Flou » 20 %, « Dissimulation » 50 %)
+		# et les dons passifs s'y ajoutent aux étapes 2 à 4. C'est ce TOTAL que lit
+		# ReglesCombat.dissimule — jamais le champ seul.
+		"dissimulation": total = dissimulation
+		"penetration_sorts": total = penetration_sorts
+		# ⭐⭐ LE DD ET L'ATTAQUE DES SORTS partent de ZÉRO : ce sont des valeurs qui se CALCULENT
+		# ailleurs (voir EffetCapacite.get_dd et FicheCapacite.get_attaque_de_sort), à partir de la
+		# base du catalogue, de la caractéristique du lanceur et de la table de sa classe. Ce que ce
+		# nom porte, ce sont les BONUS qui s'y ajoutent — un don « +1 au DD de vos sorts », l'arme
+		# d'un mage, et le malus d'action de la fatigue. Les confondre avec la valeur finale
+		# compterait la base deux fois.
+		"dd": total = 0
+		"attaque_sort": total = 0
+		"sr": total = sr
+		"dr": total = dr
+		"er": total = er
+		# Les compétences se lisent comme des caractéristiques : leur champ est la base, et
+		# les états et les DONS s'y ajoutent à l'étape 3 comme partout ailleurs.
+		"crochetage": total = crochetage
+		"desamorcage": total = desamorcage
+		"perception": total = perception
+		"athletisme": total = athletisme
+		"acrobaties": total = acrobaties
+		"discretion": total = discretion
+		"investigation": total = investigation
+		"connaissances": total = connaissances
+		"medecine": total = medecine
+		"survie": total = survie
+		"personnalite": total = personnalite
+		# L'initiative, le nombre d'attaques et les trois maxima des réserves : le CHAMP est le
+		# cas de base, les états et les dons s'y ajoutent à l'étape 3 comme partout ailleurs.
+		# ⭐ LE BONUS AUX DÉGÂTS : le champ est sa base, et tout le reste (objets, états, dons) s'y
+		# ajoute aux étapes suivantes, comme pour n'importe quelle statistique. C'est la valeur que
+		# lisent l'attaque (attaquer_avec_arme) et les sorts (combat.gd) — une seule lecture pour
+		# les deux méthodes.
+		"degats": total = bonus_degats
+		"initiative": total = initiative
+		"nb_attaques": total = nb_attaques
+		"attaques_main_secondaire": total = attaques_main_secondaire
+		"pv_max": total = pv_max
+		"mp_max": total = mp_max
+		"sp_max": total = sp_max
+		
+	# 1bis. LE TERME DE L'ÉDITION (d20 seulement)
+	#
+	# ⚠️ Il ne s'applique QUE dans une partie en d20 : une fiche du d100 porte elle aussi le champ
+	# `edition` (à sa valeur par défaut), et lui ajouter un bonus de maîtrise serait un non-sens.
+	# Le terme se calcule sur le NIVEAU DE CETTE FICHE, donc deux créatures d'éditions différentes
+	# dans le même combat reçoivent chacune le sien.
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
+		total += get_terme_edition(nom_stat)
+
+	# 2. LES OBJETS ÉQUIPÉS, 3. LES ÉTATS ACTIFS, 4. LES DONS — les trois se lisent ici, et la
+	#    question n'est plus « d'où vient le modificateur » mais « SE CUMULE-T-IL ».
+	#
+	# ⭐⭐ LA RÈGLE (décision de l'auteur) : `total = la base + TOUS les cumulables + UN SEUL
+	# non cumulable`. Un OBJET et un DON se cumulent par défaut — deux anneaux +1 donnent +2, deux
+	# dons se cumulent ; un ÉTAT, non : deux renforts sur la même valeur n'en laissent qu'un, et
+	# c'est le plus fort de la famille du DERNIER POSÉ. Chacun peut dire le contraire — c'est le
+	# « sauf cas particuliers » : voir GameConstants.Cumul, EffetCapacite.cumul et FicheItem.
+	# cumulable.
+	#
+	# ⚠️ L'ORDRE de lecture est l'ordre de la liste des concurrents, et il compte : les objets
+	# d'abord, puis les états, puis les dons (c'est l'ordre de _modificateurs, où les états sont
+	# dans leur ordre d'application). C'est ce qui fait du DERNIER POSÉ le maître quand deux valeurs
+	# s'opposent.
+	var cumulables := 0
+	var concurrents: Array[Dictionary] = []
+	for item: FicheItem in equipement.values():
+		if item == null:
+			continue
+		var bonus := _bonus_d_un_objet(item, nom_stat)
+		if bonus == 0:
+			continue
+		if item.cumulable:
+			cumulables += bonus
+		else:
+			concurrents.append({"valeur": bonus})
+	# ⭐ UN SEUL PASSAGE sur _modificateurs() : il rend les ÉTATS ACTIFS (temporaires) puis les
+	# CAPACITÉS PASSIVES, c'est-à-dire les DONS (permanents) — un don n'est qu'un état qui ne
+	# s'arrête jamais. On demandait cette liste DEUX fois autrefois, une fois par famille ; elle ne
+	# se parcourt plus qu'une, et les deux se décident par la même règle.
+	for modif in _modificateurs():
+		var eff: EffetCapacite = modif.get("effet")
+		if eff == null or not _vise_la_stat(eff, cible_enum):
+			continue
+		# ⭐⭐ L'ARMURE DÉJÀ PORTÉE (voir EffetCapacite.stack_with_armor) : un effet qui monte la DÉFENSE
+		# et refuse l'armure ne compte pas sur une cible armée. Il est écarté AVANT la règle de cumul,
+		# et pas compté comme un concurrent : il ne prend donc la place de personne.
+		# ⚠️ Seules les deux valeurs qui SONT une défense sont concernées : la CA du d20 et la Défense
+		# du d100 — un « +2 en Force » n'a rien à voir avec l'armure qu'on porte.
+		if not eff.stack_with_armor and nom_stat in ["classe_armure", "defense"] and porte_une_armure():
+			continue
+		var valeur := int(modif.get("valeur", 0))
+		if _se_cumule(modif):
+			cumulables += valeur
+		else:
+			concurrents.append({"valeur": valeur})
+	total += cumulables + _gagnant_des_non_cumulables(concurrents)
+
+	return total
+
+
+## LA VALEUR DE BASE d'une caractéristique : celle que la FICHE porte — création, race, montée de
+## niveau —, sans ce que les objets équipés, les états et les dons y ajoutent. C'est la moitié
+## gauche du « FOR : 16 (+2) » de l'écran, et le SEUL endroit qui nomme ces champs.
+##
+## ⚠️ Seules les CARACTÉRISTIQUES du système ont une base : une DÉRIVÉE (« défense » = la
+## Constitution + l'armure) part d'une autre valeur, elle n'en a pas. Elle rend donc 0, et c'est à
+## l'appelant de savoir ce qu'il demande — c'est pourquoi l'écran ne s'en sert que pour les
+## caractéristiques, celles de GameConstants.get_stats_du_systeme().
+func get_stat_base(nom_stat: String) -> int:
+	match nom_stat:
+		"force": return force
+		"dexterite": return dexterite
+		"constitution": return constitution
+		"intelligence": return intelligence
+		"sagesse": return sagesse
+		"chance": return chance
+		"agilite": return agilite
+		"mental": return mental
+		"stat_9": return stat_9
+		"stat_10": return stat_10
+	return 0
+
+
+## CE QUE TOUT LE RESTE AJOUTE à une caractéristique : les objets équipés, les états en cours, les
+## dons passifs, et le terme d'édition du d20. C'est le « (+2) » de l'écran — la différence entre
+## le total qu'on jette et la valeur de base.
+##
+## ⚠️ Le signe compte : un objet ou un état qui PÉNALISE rend un nombre négatif, et c'est ce que
+## l'écran doit montrer.
+func get_bonus_de_stat(nom_stat: String) -> int:
+	return get_stat_totale(nom_stat) - get_stat_base(nom_stat)
+
+
+## ==============================================================================
+## LES MAXIMUMS DES RÉSERVES (PV, magie, SP), modificateurs compris
+## ==============================================================================
+##
+## ⚠️ C'est ICI qu'il faut lire un maximum de réserve — jamais le champ `pv_max` seul. Un don
+## « +10 PV » (ou un état) écrit `cible_stat = PV_MAX` : sans passer par ces trois fonctions,
+## le bonus ne serait vu ni par les soins, ni par le repos, ni par les barres des cartes.
+##
+## ⚠️ Elles ne DONNENT pas la réserve : elles en donnent la PLACE. Un personnage qui reçoit des
+## PV maximum voit son « 20/30 » se remplir en se soignant ou au repos — l'équivalent d'un objet
+## qui augmente le maximum à la D&D. C'est aussi ce qui permet à un don de race de compter dès
+## la création (voir appliquer_definition_classe, qui remplit sur ces totaux).
+
+## PV maximum.
+func get_pv_max_totale() -> int:
+	return maxi(0, get_stat_totale("pv_max"))
+
+
+## Réserve de MAGIE maximum. Le classeur du d100 l'appelle TP, le d20 MP : c'est le même
+## chiffre, seul le nom affiché change (GameConstants.get_nom_reserve_magie).
+func get_mp_max_totale() -> int:
+	return maxi(0, get_stat_totale("mp_max"))
+
+
+## Vigueur (SP) maximum.
+func get_sp_max_totale() -> int:
+	return maxi(0, get_stat_totale("sp_max"))
+
+
+## Calcule la résistance totale (%) à un type de dégâts donné.
+##
+## C'EST LA SEULE GRANDEUR DÉFENSIVE PAR TYPE, et sa valeur se lit sur trois plages : négative
+## elle aggrave, jusqu'à 100 % elle réduit, AU-DELÀ la cible SE NOURRIT de l'élément (les
+## dégâts bruts deviennent des PV — voir ReglesCombat.mitiger). « Absorber » un élément n'est
+## donc plus autre chose que le dépasser de 100 : absorber la moitié du feu, c'est 150 %.
+func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
+	var total: int = resistances.get(type_degat, 0)
+	
+	# Équipement
+	for item: FicheItem in equipement.values():
+		if item != null and item.bonus_resistances.has(type_degat):
+			total += item.bonus_resistances[type_degat]
+			
+	# États actifs (ex: Sort "Protection contre les éléments" -> ALL_RESISTANCES) et dons : une
+	# peau de fer, une malédiction de famille, une bénédiction permanente.
+	for modif in _modificateurs():
+		var eff: EffetCapacite = modif.effet
+		if eff == null:
+			continue
+			
+		var modificateur: int = modif.valeur
+		if eff.cible_stat == GameConstants.EffectTarget.ALL_RESISTANCES:
+			total += modificateur
+		elif eff.cible_stat == GameConstants.EffectTarget.ABSORPTION:
+			# « Absorption » s'écrit encore dans les données (le statut « Peau de flammes »),
+			# mais elle ne dit plus qu'une chose : une résistance AU-DELÀ de 100 %. +50
+			# d'absorption vaut donc +150 de résistance, ce qui rend exactement ce que
+			# l'ancienne mécanique rendait (la cible se nourrit de la moitié des dégâts bruts).
+			total += signi(modificateur) * (100 + absi(modificateur))
+		elif eff.cible_stat == GameConstants.EffectTarget.ER and type_degat in [
+			GameConstants.TypeDegats.FEU, GameConstants.TypeDegats.FROID, 
+			GameConstants.TypeDegats.ACIDE, GameConstants.TypeDegats.ELECTRICITE]:
+			total += modificateur
+		# ⚠️ Le cas DR n'est PLUS ici : une réduction de dégâts retire des POINTS, pas des
+		# pourcents. Il vit dans get_reduction_totale(), avec les types physiques. L'échelle des
+		# résistances garde ainsi UNE seule grandeur par type, en pourcentage.
+			
+	return total
+
+
+## Calcule la réduction fixe de dégâts pour un type donné : des POINTS retirés au coup, jamais des
+## pourcentages (ceux-là sont l'affaire de get_resistance_totale).
+##
+## ⚠️ C'est ICI que vit le DR : un effet qui vise `EffectTarget.DR` — « Peau de fer », la
+## réduction d'un mort-vivant — retire des points aux types PHYSIQUES (tranchant, perforant,
+## contondant), comme le « DR 5 » du d20. Il ne touche donc pas l'échelle des résistances, qui
+## reste un pourcentage : une seule grandeur par type, de chaque côté.
+##
+## Un DR NÉGATIF est une vulnérabilité : il AJOUTE des dégâts, exactement comme une résistance
+## négative.
+func get_reduction_totale(type_degat: GameConstants.TypeDegats) -> int:
+	var total: int = reduction.get(type_degat, 0)
+	
+	for item: FicheItem in equipement.values():
+		if item != null and item.bonus_reductions.has(type_degat):
+			total += item.bonus_reductions[type_degat]
+	# La RÉDUCTION DE DÉGÂTS (DR) : le champ `dr` de la fiche et les effets qui le visent, que
+	# get_stat_totale additionne déjà — un seul calcul, donc un seul endroit à toucher le jour où
+	# l'on voudra « DR n / magie » (le champ drlevel existe et attend encore d'être lu).
+	if type_degat in [
+		GameConstants.TypeDegats.TRANCHANT, GameConstants.TypeDegats.PERFORANT,
+		GameConstants.TypeDegats.CONTONDANT]:
+		total += get_stat_totale("dr")
+			
+	return total
+
+
+# --- OUTILS INTERNES DE CORRESPONDANCE ---
+
+func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
+	match nom_stat:
+		"classe_armure": return GameConstants.EffectTarget.AC
+		"force": return GameConstants.EffectTarget.FOR
+		"dexterite": return GameConstants.EffectTarget.DEX
+		"constitution": return GameConstants.EffectTarget.CON
+		"intelligence": return GameConstants.EffectTarget.INT
+		"sagesse": return GameConstants.EffectTarget.SAG
+		"chance": return GameConstants.EffectTarget.LUC
+		"degats": return GameConstants.EffectTarget.DEGATS
+		"agilite": return GameConstants.EffectTarget.AGI
+		"mental": return GameConstants.EffectTarget.MEN
+		"stat_9": return GameConstants.EffectTarget.STAT_9
+		"stat_10": return GameConstants.EffectTarget.STAT_10
+		"vigueur": return GameConstants.EffectTarget.VIG
+		"reflexe": return GameConstants.EffectTarget.REF
+		"volonte": return GameConstants.EffectTarget.VOL
+		"mr": return GameConstants.EffectTarget.MR
+		# La dissimulation : le nom par lequel un effet BOOST/CURSE l'atteint (voir les états
+		# « Flou » et « Dissimulation » du catalogue).
+		"dissimulation": return GameConstants.EffectTarget.DISSIMULATION
+		"sr": return GameConstants.EffectTarget.SR
+		# ⚠️ DR et ER MANQUAIENT : sans eux, un effet qui visait la réduction de dégâts ou la
+		# résistance élémentaire n'était lu par aucun total — il retombait sur HP, la valeur
+		# neutre, et ne faisait donc rien. DR est une réduction PLATE (des points), ER une
+		# résistance en pourcentage : voir get_reduction_totale et get_resistance_totale.
+		"dr": return GameConstants.EffectTarget.DR
+		"er": return GameConstants.EffectTarget.ER
+		# ⭐ LE DD DES SORTS ET L'ATTAQUE DES SORTS : les deux valeurs magiques de la fiche. Elles se
+		# lisent comme des statistiques (voir EffetCapacite.get_dd et FicheCapacite.
+		# get_attaque_de_sort), ce qui permet à un don, à un objet ou à un état de les modifier —
+		# et au malus d'action de la fatigue de les baisser (FicheEntite.CIBLES_DE_JET).
+		"dd": return GameConstants.EffectTarget.DD
+		"attaque_sort": return GameConstants.EffectTarget.ATTAQUE_SORT
+		# La pénétration des sorts : c'est par ce nom que `get_stat_totale` la trouve, et par
+		# cette cible qu'un effet BOOST/CURSE peut la modifier.
+		"penetration_sorts": return GameConstants.EffectTarget.PEN
+		# Les quatre dérivées du d100 : un pouvoir peut renforcer l'Attaque sans toucher à la
+		# Force (c'est ce que déclarent EffAtt / EffBon / EffDef du classeur).
+		"attaque": return GameConstants.EffectTarget.ATTAQUE
+		"magie": return GameConstants.EffectTarget.MAGIE
+		"defense": return GameConstants.EffectTarget.DEFENSE
+		"mdf": return GameConstants.EffectTarget.MDF
+		# Les compétences : un don peut les viser comme une caractéristique — et elles sont
+		# TOUTES dans la table, la liste commune comprise (voir GameConstants.COMPETENCES).
+		"crochetage": return GameConstants.EffectTarget.CROCHETAGE
+		"desamorcage": return GameConstants.EffectTarget.DESAMORCAGE
+		"perception": return GameConstants.EffectTarget.PERCEPTION
+		"athletisme": return GameConstants.EffectTarget.ATHLETISME
+		"acrobaties": return GameConstants.EffectTarget.ACROBATIES
+		"discretion": return GameConstants.EffectTarget.DISCRETION
+		"investigation": return GameConstants.EffectTarget.INVESTIGATION
+		"connaissances": return GameConstants.EffectTarget.CONNAISSANCES
+		"medecine": return GameConstants.EffectTarget.MEDECINE
+		"survie": return GameConstants.EffectTarget.SURVIE
+		"personnalite": return GameConstants.EffectTarget.PERSONNALITE
+		# Ce qui n'était atteignable par RIEN : l'initiative (le champ existait, le combat la
+		# demandait, la table ne la connaissait pas — elle rendait donc 0), le nombre d'attaques
+		# et les trois MAXIMUMS des réserves. Un « +10 PV » n'avait aucun endroit où se poser.
+		"initiative": return GameConstants.EffectTarget.INITIATIVE
+		"nb_attaques": return GameConstants.EffectTarget.NB_ATTAQUES
+		"attaques_main_secondaire": return GameConstants.EffectTarget.ATTAQUES_MAIN_SECONDAIRE
+		"pv_max": return GameConstants.EffectTarget.PV_MAX
+		"mp_max": return GameConstants.EffectTarget.MP_MAX
+		"sp_max": return GameConstants.EffectTarget.SP_MAX
+		# ⚠️ « emplacements_sorts » n'est PAS ici, volontairement : un total n'a pas de niveau,
+		# et c'est le niveau qui décide (get_slots_max(niveau) lit les modificateurs lui-même).
+		_: return GameConstants.EffectTarget.HP # Valeur neutre par défaut (statistique inconnue)
+
+func _est_caracteristique(cible: GameConstants.EffectTarget) -> bool:
+	return cible in [
+		GameConstants.EffectTarget.FOR, GameConstants.EffectTarget.DEX,
+		GameConstants.EffectTarget.CON, GameConstants.EffectTarget.INT,
+		GameConstants.EffectTarget.SAG, GameConstants.EffectTarget.LUC,
+		GameConstants.EffectTarget.AGI, GameConstants.EffectTarget.MEN,
+		GameConstants.EffectTarget.STAT_9, GameConstants.EffectTarget.STAT_10
+	]
+
+func _est_sauvegarde(cible: GameConstants.EffectTarget) -> bool:
+	return cible in [
+		GameConstants.EffectTarget.VIG, GameConstants.EffectTarget.REF,
+		GameConstants.EffectTarget.VOL
+	]
+
+## ⭐⭐ CE QU'UN PERSONNAGE FAIT, par opposition à ce qu'il EST : les jets de dés et les valeurs qu'on
+## leur oppose. C'est ce que vise « tous les jets » (EffectTarget.TOUS_JETS) — le malus d'ACTION de
+## la fatigue, « −2 à tous les jets de dés, à ses défenses et à ses calculs de DD ».
+##
+## On y trouve l'attaque des deux systèmes (et l'attaque des sorts), la Magie du d100, les défenses
+## (la CA du d20, la Déf et la Mdf du d100, ses trois sauvegardes), l'initiative, les dégâts, le DD
+## des sorts et des capacités, et les ONZE compétences — elles se lisent comme des statistiques (voir
+## get_bonus_competence).
+##
+## ⚠️ NI LA DISSIMULATION NI LA PÉNÉTRATION DES SORTS : ce ne sont pas des gestes du personnage mais
+## des défenses qu'on lui oppose, et l'auteur ne les veut pas dans ce malus.
+##
+## ⚠️ JAMAIS une caractéristique : elles disent ce qu'il EST, et l'effort ne les change pas (voir
+## _est_caracteristique). C'est toute la différence entre gêner les gestes et affaiblir le corps —
+## et c'est ce qui empêche le rythme de fatigue de s'emballer sur sa propre Constitution.
+## ⚠️ Et jamais une réserve (PV, magie, vigueur), un emplacement de sorts ni une résistance : ce ne
+## sont pas des jets.
+##
+## ⚠️ UN DICTIONNAIRE, PAS UNE LISTE : cette question est posée à CHAQUE lecture de statistique dès
+## qu'un état est posé (voir _vise_la_stat). Une table se consulte d'un coup. Mesuré : le passage par
+## ici ne coûte que ~0,001 ms par lecture, quand le simple fait d'AVOIR un état en coûte déjà dix fois
+## plus (c'est le prix de la mécanique d'états, pas de cette cible : un état sur la Force paie pareil).
+const CIBLES_DE_JET := {
+	GameConstants.EffectTarget.ATTAQUE: true,
+	GameConstants.EffectTarget.MAGIE: true,
+	GameConstants.EffectTarget.DEFENSE: true,
+	GameConstants.EffectTarget.MDF: true,
+	GameConstants.EffectTarget.AC: true,
+	GameConstants.EffectTarget.VIG: true,
+	GameConstants.EffectTarget.REF: true,
+	GameConstants.EffectTarget.VOL: true,
+	GameConstants.EffectTarget.INITIATIVE: true,
+	GameConstants.EffectTarget.DEGATS: true,
+	GameConstants.EffectTarget.DD: true,
+	GameConstants.EffectTarget.ATTAQUE_SORT: true,
+	GameConstants.EffectTarget.CROCHETAGE: true,
+	GameConstants.EffectTarget.DESAMORCAGE: true,
+	GameConstants.EffectTarget.PERCEPTION: true,
+	GameConstants.EffectTarget.ATHLETISME: true,
+	GameConstants.EffectTarget.ACROBATIES: true,
+	GameConstants.EffectTarget.DISCRETION: true,
+	GameConstants.EffectTarget.INVESTIGATION: true,
+	GameConstants.EffectTarget.CONNAISSANCES: true,
+	GameConstants.EffectTarget.MEDECINE: true,
+	GameConstants.EffectTarget.SURVIE: true,
+	GameConstants.EffectTarget.PERSONNALITE: true,
+	# ⭐ LE DD DES SORTS ET DES CAPACITÉS VIENDRA ICI : sa formule n'existe pas encore (elle reste à
+	# écrire). Quand elle aura sa statistique, ajouter son EffectTarget à cette table suffira — et le
+	# malus de fatigue s'y appliquera comme à tous les autres jets.
+}
+
+
+func _est_jet(cible: GameConstants.EffectTarget) -> bool:
+	return CIBLES_DE_JET.has(cible)
+
+func get_toutes_capacites() -> Array[FicheCapacite]:
+	var liste := capacites_innées.duplicate()
+	liste.append_array(grimoire_sorts)
+	for item: FicheItem in equipement.values():
+		if item != null:
+			for cap in item.capacites_octroyees:
+				if not liste.has(cap):
+					liste.append(cap)
+	return liste
+
+
+## L'OBJET QUI OCTROIE UNE CAPACITÉ, s'il vient d'un objet porté : c'est lui qui porte les charges,
+## la recharge journalière et la chance de casse de ses pouvoirs (voir FicheItem). Rend null pour
+## une capacité innée, un sort de grimoire, un don, une compétence.
+func get_objet_octroyant(cap: FicheCapacite) -> FicheItem:
+	if cap == null:
+		return null
+	for item: FicheItem in equipement.values():
+		if item != null and item.capacites_octroyees.has(cap):
+			return item
+	return null
+
+
+## L'INDEX d'une capacité dans les pouvoirs octroyés d'un objet : c'est lui qui relie les trois
+## tableaux de charges de FicheItem (`power_charges[index]`, `power_daily_recharge[index]`,
+## `power_break_chance_on_use[index]`). -1 si cet objet ne l'octroie pas.
+func get_index_octroye(item: FicheItem, cap: FicheCapacite) -> int:
+	if item == null or cap == null:
+		return -1
+	return item.capacites_octroyees.find(cap)
+
+
+## ⭐ LA CHARGE D'UN POUVOIR OCTROYÉ SE DÉPENSE ICI, et l'objet peut CASSER à cet usage : c'est la
+## contrepartie du pouvoir qu'il donne (FicheItem.power_charges et power_break_chance_on_use). Un
+## pouvoir à volonté (-1) ne consomme rien. La casse se juge APRÈS la dépense : l'usage a bien eu
+## lieu, et c'est cet usage qui a pu briser l'objet.
+func _depenser_charge_octroyee(cap: FicheCapacite) -> void:
+	var objet := get_objet_octroyant(cap)
+	if objet == null:
+		return
+	var index := get_index_octroye(objet, cap)
+	if index < 0 or index >= objet.power_charges.size():
+		return
+	if objet.power_charges[index] > 0:
+		objet.power_charges[index] -= 1
+	var risque := 0
+	if index < objet.power_break_chance_on_use.size():
+		risque = objet.power_break_chance_on_use[index]
+	if risque > 0 and DiceUtils.random_int(1, 100) <= risque:
+		var phrase := casser_pouvoir_octroye(objet, index)
+		if not phrase.is_empty():
+			messages_a_annoncer.append(phrase)
+
+
+## ⭐ « CASSER » UN POUVOIR, PAS L'OBJET : l'exemplaire porté par un personnage est une COPIE
+## (FicheItem.creer_copie), donc retirer le pouvoir de sa liste suffit — l'objet garde tout le reste
+## (ses dégâts, ses bonus, ses autres pouvoirs) et perd celui-là, DÉFINITIVEMENT.
+##
+## ⚠️ Les trois tableaux de charges sont PARALLÈLES à capacites_octroyees : on retire le MÊME index
+## dans chacun, sinon les charges des pouvoirs suivants glisseraient sur les mauvais pouvoirs.
+##
+## Rend la phrase à annoncer — « le joueur ne doit pas croire à un bug » — que
+## _depenser_charge_octroyee range dans la file de la fiche.
+func casser_pouvoir_octroye(objet: FicheItem, index: int) -> String:
+	if objet == null or index < 0 or index >= objet.capacites_octroyees.size():
+		return ""
+	var pouvoir: FicheCapacite = objet.capacites_octroyees[index]
+	var nom_pouvoir := "son pouvoir"
+	if pouvoir != null and not pouvoir.nom.is_empty():
+		nom_pouvoir = pouvoir.nom
+	objet.capacites_octroyees.remove_at(index)
+	if index < objet.power_charges.size():
+		objet.power_charges.remove_at(index)
+	if index < objet.power_daily_recharge.size():
+		objet.power_daily_recharge.remove_at(index)
+	if index < objet.power_break_chance_on_use.size():
+		objet.power_break_chance_on_use.remove_at(index)
+	return "%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable." % [
+		objet.get_nom_affiche(), nom_pouvoir
+	]
+
+
+## LA FILE DES PHRASES QUE LA FICHE A À DIRE, hors d'un retour de fonction : le combat la vide juste
+## avant d'écrire sa ligne de journal, donc la phrase rejoint l'action qui l'a produite. C'est le
+## même contrat que appliquer_statut(), qui REND ses phrases — ici l'appelant (payer_cout) rend déjà
+## un booléen, d'où la file.
+var messages_a_annoncer: Array[String] = []
+
+
+## Vide la file et la rend : à appeler quand on peut écrire au journal.
+func vider_messages() -> Array[String]:
+	var phrases := messages_a_annoncer.duplicate()
+	messages_a_annoncer.clear()
+	return phrases
+
+
+## ⭐ LE JOUR QUI PASSE REGARDE LES POUVOIRS OCTROYÉS : un objet peut se regagner des charges, d'une
+## valeur ALÉATOIRE donnée par la formule de `power_daily_recharge` (« 1d3 »). Le plafond est la
+## colonne « Charges » du classeur (`charges_max`), quand l'objet en déclare une ; sans plafond
+## déclaré, la recharge s'ajoute simplement à ce qu'il reste.
+func recharger_pouvoirs_octroyes() -> Array[String]:
+	var logs: Array[String] = []
+	for item: FicheItem in equipement.values():
+		if item == null:
+			continue
+		for i in range(item.capacites_octroyees.size()):
+			if i >= item.power_charges.size() or item.power_charges[i] < 0:
+				continue
+			if i >= item.power_daily_recharge.size() or item.power_daily_recharge[i].is_empty():
+				continue
+			var gagnees := absi(DiceUtils.get_value(item.power_daily_recharge[i]))
+			if gagnees <= 0:
+				continue
+			var avant := item.power_charges[i]
+			item.power_charges[i] = avant + gagnees
+			if item.charges_max > 0:
+				item.power_charges[i] = mini(item.power_charges[i], item.charges_max)
+			if item.power_charges[i] != avant:
+				logs.append("%s se recharge de %d charge(s) de %s (%d)." % [
+					item.get_nom_affiche(), item.power_charges[i] - avant,
+					item.capacites_octroyees[i].nom, item.power_charges[i],
+				])
+	return logs
+
+
+## ==============================================================================
+## COÛT DES CAPACITÉS (mana, SP, emplacements de sorts, usages, à volonté)
+## ==============================================================================
+# La mécanique de magie vient de la DONNÉE, jamais d'un réglage global : chaque
+# capacité déclare son FicheCapacite.cost. Un mage peut donc dépenser des emplacements
+# de sorts, un prêtre du mana, un voleur des SP et un monstre lancer à volonté
+# dans la même partie. Tout le reste du jeu passe par les fonctions ci-dessous.
+
+## ⭐⭐⭐ LES POUVOIRS RÉACTIFS DES OBJETS PORTÉS (demande de l'auteur, 7 déc. 2026) : ceux qui partent quand le
+## porteur est TOUCHÉ par une attaque, ou CIBLÉ par une capacité ennemie (voir FicheItem).
+##
+## ⚠️ Les objets ÉQUIPÉS seulement : ce qu'on a dans le sac ne riposte pas, exactement comme il ne gêne pas
+## (voir get_penalite_armure).
+## ⚠️ AUCUN contrôle de coût ici : c'est `peut_lancer` puis `payer_cout` qui décident à l'instant du
+## déclenchement, comme pour n'importe quel pouvoir — et c'est là que vit le régime à volonté / par combat /
+## par jour, réglé sur la CAPACITÉ. Cette fonction ne fait que dire CE QU'ON PORTE.
+func get_capacites_reactives(par_capacite: bool) -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	for objet: FicheItem in equipement.values():
+		if objet == null:
+			continue
+		var porteuses: Array[FicheCapacite] = (
+			objet.capacites_quand_cible if par_capacite else objet.capacites_quand_touche
+		)
+		for cap in porteuses:
+			if cap != null:
+				liste.append(cap)
+	return liste
+
+
+## Les ripostes à déclencher quand on est TOUCHÉ par une attaque (« touché même avec 0 dégât »).
+func get_capacites_quand_touche() -> Array[FicheCapacite]:
+	return get_capacites_reactives(false)
+
+
+## Les ripostes à déclencher quand on est CIBLÉ par une capacité ennemie.
+func get_capacites_quand_cible() -> Array[FicheCapacite]:
+	return get_capacites_reactives(true)
+
+
+## Toutes les capacités connues (innées, grimoire, objets portés, talents de classe ET DE RACE,
+## compétences et dons).
+##
+## À utiliser pour AFFICHER ; pour savoir ce qui est LANÇABLE, voir get_capacites_utilisables(),
+## et pour ce qui MODIFIE le personnage en permanence, get_capacites_passives().
+func get_capacites_connues() -> Array[FicheCapacite]:
+	var liste := get_toutes_capacites()
+	# Les conteneurs que get_toutes_capacites() ne couvre pas : un don ou un talent de race est
+	# une capacité connue au même titre qu'un sort du grimoire.
+	for conteneur: Array[FicheCapacite] in [talents_classe, talents_race, competences, dons]:
+		for cap in conteneur:
+			if cap != null and not liste.has(cap):
+				liste.append(cap)
+	return liste
+
+
+## Capacités réellement lançables maintenant (réserves suffisantes, sort préparé...).
+## C'est ce que l'IA et l'interface doivent utiliser pour ne proposer que du possible.
+##
+## ⚠️ C'est le `type` qui décide, PAS le conteneur : un don ACTIF — le souffle d'un dragonborn —
+## se lance comme un sort et doit donc y être. Seules les capacités PASSIVES sont écartées : elles
+## ne se lancent pas, elles modifient le personnage en permanence.
+##
+## ⚠️ …et les RITUELS n'y sont pas non plus (voir FicheCapacite.est_utilisable_en_combat) : cette
+## liste est celle des ACTIONS d'un combat, et une capacité qui ne se lance qu'au camp n'en est pas
+## une. La fiche continue de la montrer, elle — voir get_capacites_connues() pour l'affichage et
+## get_capacites_de_camp() pour ce qui se lance au camp.
+func get_capacites_utilisables() -> Array[FicheCapacite]:
+	var utilisables: Array[FicheCapacite] = []
+	for cap in get_capacites_connues():
+		if cap.type != GameConstants.TypeCapacite.ACTIF or not cap.est_utilisable_en_combat():
+			continue
+		if peut_lancer(cap):
+			utilisables.append(cap)
+	return utilisables
+
+
+## Les capacités que la fiche peut lancer AU CAMP (dans le donjon, hors des combats) : soins,
+## bénédictions, restauration de mana, délivrance — ce que la fiche de personnage propose dans sa
+## section « sorts de camp ».
+##
+## ⭐ La règle est écrite sur la CAPACITÉ (FicheCapacite.est_utilisable_au_camp) et nulle part
+## ailleurs : un sort de soin s'y trouve parce qu'il se lance AUSSI au camp, un RITUEL parce qu'il ne
+## se lance QUE là. Il n'y a donc qu'une seule règle à changer.
+##
+## ⚠️ Contrairement à get_capacites_utilisables(), celle-ci ne demande PAS peut_lancer() : au camp on
+## propose le sort et on laisse le bouton éteint si la réserve manque (le repos la rend), alors
+## qu'une action de combat qui ne peut pas être payée n'a rien à faire dans la liste.
+func get_capacites_de_camp() -> Array[FicheCapacite]:
+	var sorts: Array[FicheCapacite] = []
+	for cap in get_capacites_connues():
+		if cap.type != GameConstants.TypeCapacite.ACTIF:
+			continue
+		if cap.est_utilisable_au_camp():
+			sorts.append(cap)
+	return sorts
+
+
+## ⭐ CE QUE LE SAC PEUT SERVIR (la colonne « OnUse » du classeur, lue par
+## FicheItem.capacite_utilisation) : une entrée par COUPLE (objet, capacité), parce qu'un objet peut
+## porter plusieurs pouvoirs — et c'est la CAPACITÉ que le joueur lance, l'objet n'étant que son
+## moyen. C'est elle qui a une cible, une portée et des effets.
+##
+## ⚠️ Ces pouvoirs ne sont PAS dans get_capacites_connues() : celle-ci ne regarde que les objets
+## PORTÉS (voir get_toutes_capacites), alors qu'un consommable ne s'équipe pas — il reste au sac, le
+## classeur le range dans l'emplacement AUCUN. C'est pourquoi cette liste existe.
+##
+## ⭐ `au_camp` : la même chose HORS COMBAT. C'est le camp du donjon et le menu d'objets qui le
+## demandent — une potion de soin s'y boit (FicheCapacite.sort_de_camp), là où un pouvoir de combat
+## n'y sert à rien, et un RITUEL ne sert QUE là. Les deux faces sont donc le même filtre, lu dans
+## l'autre sens (voir FicheCapacite.est_utilisable_au_camp / est_utilisable_en_combat).
+##
+## Les trois filtres sont ceux de la liste des sorts : la capacité doit être ACTIVE, utilisable à
+## l'endroit demandé (un rituel en combat, non), et son coût doit être payable PAR L'OBJET (voir
+## _capacite_payable_par_un_objet).
+func get_utilisations_du_sac(au_camp: bool = false) -> Array[Dictionary]:
+	var utilisations: Array[Dictionary] = []
+	var vues: Array[String] = []
+	for item: FicheItem in inventaire:
+		if item == null:
+			continue
+		for cap: FicheCapacite in item.capacite_utilisation:
+			if not peut_utiliser_objet(item, cap, au_camp):
+				continue
+			# ⭐ UNE PILE, UNE LIGNE : trois potions identiques ne font qu'un choix — c'est le nombre
+			# d'exemplaires qui se lit à côté (« ×3 », voir Combat._libelle_objet), et non trois fois
+			# le même nom dans la liste.
+			var marque := "%s|%s" % [_cle_d_un_objet(item), cap.get_identifiant()]
+			if vues.has(marque):
+				continue
+			vues.append(marque)
+			utilisations.append({ "objet": item, "capacite": cap })
+	return utilisations
+
+
+## Vrai si CET objet a le droit de servir MAINTENANT : il est bien au sac, la capacité est bien la
+## sienne, et elle passe les trois filtres de get_utilisations_du_sac(). `au_camp` dit de quel côté
+## on se place : au combat c'est `est_utilisable_en_combat` qui parle, au camp
+## `est_utilisable_au_camp` — le même objet peut donc n'être bon qu'à une seule des deux choses.
+func peut_utiliser_objet(item: FicheItem, cap: FicheCapacite, au_camp: bool = false) -> bool:
+	if item == null or cap == null:
+		return false
+	if not inventaire.has(item) or not item.capacite_utilisation.has(cap):
+		return false
+	var permis := cap.est_utilisable_au_camp() if au_camp else cap.est_utilisable_en_combat()
+	if cap.type != GameConstants.TypeCapacite.ACTIF or not permis:
+		return false
+	return _capacite_payable_par_un_objet(cap)
+
+
+## ⭐ UN OBJET PAIE SON POUVOIR : un pouvoir d'usage ne peut donc pas coûter les réserves du
+## personnage. Sans cette règle, une potion dont le pouvoir coûte un emplacement de sort (le DÉFAUT
+## d'une capacité écrite à la main, voir FicheCapacite.cost) ferait payer le buveur. Les vingt-deux
+## pouvoirs d'usage du classeur sont tous À VOLONTÉ : ils passent tous.
+func _capacite_payable_par_un_objet(cap: FicheCapacite) -> bool:
+	var cout := get_cout_effectif(cap)
+	return cout == GameConstants.AbilityCost.NONE or cout == GameConstants.AbilityCost.ATWILL
+
+
+## ⭐ L'USAGE D'UN OBJET EST PAYÉ PAR L'OBJET : un consommable s'épuise, donc l'exemplaire quitte le
+## sac. Un objet que son type ne dit pas consommable ne perd rien ici (voir FicheItem.est_consommable).
+##
+## Rend vrai quand l'objet a bel et bien quitté le sac : l'appelant sait alors qu'un exemplaire vient
+## d'être consommé.
+func epuiser_objet(item: FicheItem) -> bool:
+	if item == null or not item.est_consommable():
+		return false
+	var rang := inventaire.find(item)
+	if rang < 0:
+		return false
+	inventaire.remove_at(rang)
+	return true
+
+
+## ⭐ COMBIEN DE FOIS CET OBJET EST AU SAC : le nombre d'exemplaires IDENTIQUES (« une pile de
+## potions »), et non celui des objets qui lui ressemblent. Deux exemplaires sont les mêmes quand ils
+## sont le MÊME objet du catalogue — voir _cle_d_un_objet, qui porte la règle et son pourquoi.
+func get_exemplaires_de(objet: FicheItem) -> int:
+	if objet == null:
+		return 0
+	var cle := _cle_d_un_objet(objet)
+	var total := 0
+	for item: FicheItem in inventaire:
+		if item != null and _cle_d_un_objet(item) == cle:
+			total += 1
+	return total
+
+
+## ⭐⭐⭐ L'IDENTITÉ D'UN OBJET, POUR SAVOIR S'IL S'EMPILE. Deux exemplaires sont « les mêmes » quand ils
+## sont le MÊME OBJET DU CATALOGUE : c'est son IDENTIFIANT qui le dit, et lui seul.
+##
+## ⚠️⚠️ ET SURTOUT PAS SON FICHIER. Deux copies du même objet arrivent par des chemins différents — une du
+## menu de debug, une d'un événement de voyage, une d'un coffre — et l'une des deux peut perdre son chemin
+## de fichier en route : elles ne s'empilaient alors plus, alors qu'elles portent le MÊME identifiant.
+## C'est exactement le défaut signalé par l'auteur : « j'avais ajouté 2 fioles d'acide avec le menu debug et
+## j'en ai gagné une lors d'un event de voyage : elle ne s'est pas empilée avec les autres, ce n'est pas très
+## gênant mais c'est bizarre ». Le chemin ne sert donc plus que de SECOURS, pour un objet sans identifiant.
+## ⚠️ Un objet écrit à la main (ni identifiant, ni fichier) reste unique par nature : c'est son INSTANCE.
+func _cle_d_un_objet(objet: FicheItem) -> String:
+	if not objet.id.is_empty():
+		return "id:" + objet.id
+	if not objet.resource_path.is_empty():
+		return objet.resource_path
+	return "instance:%d" % objet.get_instance_id()
+
+
+## Vrai si CETTE fiche porte la capacité comme une ATTAQUE DE BASE : la capacité peut le déclarer
+## (voir FicheCapacite.basic_attack), et la fiche peut le dire autrement (voir
+## attaque_de_base_capacites) — c'est le SEUL lecteur de la règle.
+##
+## ⚠️ Une entrée du dictionnaire est la parole du PORTEUR, vrai comme faux : c'est ce qui permet au
+## même « Attack », partagé par soixante-neuf monstres, de n'être une attaque de base que pour ceux
+## dont le classeur le dit. Absente, c'est le drapeau de la capacité qui décide.
+func est_attaque_de_base(cap: FicheCapacite) -> bool:
+	if cap == null:
+		return false
+	var surcharge: Variant = attaque_de_base_capacites.get(cap.get_identifiant(), null)
+	if surcharge == null:
+		return cap.basic_attack
+	return bool(surcharge)
+
+
+## LES ATTAQUES DE BASE de la fiche : ses capacités connues qu'elle porte comme telles (voir
+## est_attaque_de_base) et qu'elle peut frapper MAINTENANT. Une créature qui en déclare une ou
+## plusieurs frappe avec elles, coup par coup ; l'attaque par défaut de sa fiche (attaquer_avec_arme)
+## ne sert plus qu'aux monstres les plus simples, qui n'ont que des dégâts naturels à opposer.
+##
+## ⚠️ L'ORDRE est celui de get_capacites_connues(), donc stable d'un tour à l'autre : c'est lui qui
+## donne son tour de passage à chaque attaque dans une salve (voir get_attaque_de_base).
+##
+## ⚠️ …et une attaque de base SE LANCE EN COMBAT, par définition : une capacité de RITUEL (voir
+## FicheCapacite.rituel) n'a rien à faire dans une salve, même si sa fiche la déclare comme une
+## attaque — le drapeau le plus strict décide, comme partout ailleurs.
+func get_attaques_de_base() -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	for cap in get_capacites_connues():
+		if cap == null or not est_attaque_de_base(cap):
+			continue
+		if cap.type != GameConstants.TypeCapacite.ACTIF or not cap.est_utilisable_en_combat():
+			continue
+		if peut_lancer(cap):
+			liste.append(cap)
+	return liste
+
+
+## L'ATTAQUE DE BASE DU `coup`-ième COUP d'une salve, prise À TOUR DE RÔLE : une multiattaque montre
+## ainsi TOUTES les attaques de la créature — morsure, griffe, masse — au lieu de répéter la même.
+##
+## Rend null quand la fiche n'en déclare aucune : l'appelant frappe alors de son attaque par défaut,
+## ce qui est le cas de tous les héros et des monstres les plus simples.
+func get_attaque_de_base(coup: int) -> FicheCapacite:
+	var attaques := get_attaques_de_base()
+	if attaques.is_empty():
+		return null
+	return attaques[posmod(coup, attaques.size())]
+
+
+## Les capacités PASSIVES du personnage : celles qui ne se lancent pas, mais le MODIFIENT en
+## permanence tant qu'il les connaît. C'est donc la fiche qui les applique (voir _modificateurs),
+## jamais le combat.
+##
+## ⚠️ Elles se reconnaissent à leur `type`, et à RIEN d'autre : un don peut être actif (le souffle
+## d'un dragonborn se lance) ou passif (l'immunité au sommeil d'un elfe agit toujours) — ce n'est
+## pas le conteneur où il est rangé qui décide de son usage. Pour ce qu'il POSSÈDE, voir
+## get_dons_et_talents().
+func get_capacites_passives() -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	for cap in get_capacites_connues():
+		if cap.type == GameConstants.TypeCapacite.PASSIF:
+			liste.append(cap)
+	return liste
+
+
+## Les DONS et TALENTS du personnage : ce qu'il tient de son ESPÈCE ou de son MÉTIER plutôt que de
+## son grimoire. C'est la même chose rangée à trois endroits — `dons`, `talents_classe`,
+## `talents_race` — et un don peut être PASSIF (la résistance au poison d'un nain, le port des
+## haches et des armures naines quelle que soit sa classe, l'immunité au sommeil d'un elfe) ou
+## ACTIF (le souffle d'un dragonborn, qui se lance et se paie comme un sort).
+##
+## ⚠️ Cette liste sert à MONTRER ce qu'il possède. get_capacites_passives() dit ce qui s'applique
+## en permanence, get_capacites_utilisables() ce qui se lance : un don peut donc figurer dans les
+## deux vues, et c'est normal — l'une dit d'où il vient, l'autre ce qu'on en fait.
+func get_dons_et_talents() -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	for conteneur: Array[FicheCapacite] in [dons, talents_classe, talents_race]:
+		for cap in conteneur:
+			if cap != null and not liste.has(cap):
+				liste.append(cap)
+	return liste
+
+
+## Vrai si un état en cours FERME LA MAGIE (le « Sceau » de Seals) : les capacités payantes ne
+## partent plus, celles qui ne coûtent rien (coups, dons innés, potions) continuent.
+func est_empeche_de_magie() -> bool:
+	for id in get_statuts_actifs():
+		var statut := Statuts.get_statut(id)
+		if statut != null and statut.bloque_magie:
+			return true
+	return false
+
+
+## Le SYSTÈME DE COÛT EFFECTIF d'une capacité : la FICHE peut surcharger celui de la capacité (voir
+## cout_capacites), sinon c'est la capacité qui décide.
+##
+## ⚠️ TOUT passe par ici — le moteur, la fiche du personnage, le camp et le combat — parce que c'est
+## le seul endroit qui sait qu'un pouvoir PARTAGÉ peut se payer autrement selon qui le lance.
+func get_cout_effectif(cap: FicheCapacite) -> GameConstants.AbilityCost:
+	if cap == null:
+		return GameConstants.AbilityCost.NONE
+	var surcharge: Variant = cout_capacites.get(cap.get_identifiant(), null)
+	if surcharge == null:
+		return cap.cost
+	return int(surcharge) as GameConstants.AbilityCost
+
+
+## Le nombre d'usages autorisé pour une capacité limitée : la FICHE peut surcharger celui de la
+## capacité (le classeur donne un compte par monstre pour des pouvoirs partagés), sinon c'est
+## celui de la capacité qui s'applique.
+func _get_usages_max(cap: FicheCapacite) -> int:
+	if cap == null:
+		return 1
+	var surcharge: int = int(usages_max_capacites.get(cap.get_identifiant(), 0))
+	return surcharge if surcharge > 0 else maxi(1, cap.usages_max)
+
+
+## Vrai si la réserve demandée par la capacité est disponible. Ne modifie rien.
+##
+## `niveau_slot` choisit l'emplacement d'un sort (0 = le plus bas possible, voir
+## niveau_d_emplacement_pour) : le joueur peut jeter un sort de niveau 1 dans un emplacement de
+## niveau 3, et c'est ce NIVEAU-LÀ qui décide de la puissance réelle de l'effet.
+func peut_lancer(cap: FicheCapacite, niveau_slot: int = 0) -> bool:
+	if cap == null:
+		return false
+
+	# ⭐ UNE CAPACITÉ HORS RÈGLES NE SE LANCE PAS (voir FicheCapacite.unused_placeholder) : elle est
+	# gardée pour mémoire sur la fiche — un trait de monstre, un sort qu'aucun effet n'a pu traduire
+	# — et c'est ce refus-ci, le seul de tout le moteur, qui l'écarte du menu de magie, de la liste
+	# des capacités utilisables, des attaques de base et de l'IA.
+	if cap.unused_placeholder:
+		return false
+
+	# ⭐⭐⭐ LES COMPOSANTES DE SORT (demande de l'auteur : « pour lancer un sort qui coûterait des composantes
+	# on doit avoir au moins X composantes en réserve »). Elles se paient SUR LA PARTIE, pas sur la fiche :
+	# c'est le seul coût de ce genre, et il est posé ICI parce que `peut_lancer` est le verrou par lequel
+	# passent le menu de magie, les attaques de base, la liste des capacités utilisables et l'IA — un sort
+	# qu'on ne peut pas payer n'apparaît donc même pas comme lançable.
+	if not GameState.peut_lancer_les_composantes(cap):
+		return false
+
+	# ⭐ LES CHARGES D'UN POUVOIR OCTROYÉ : un objet peut n'en donner qu'un nombre d'usages, et
+	# l'usage l'épuise. -1 veut dire « à volonté » (voir FicheItem.power_charges), et un objet épuisé
+	# ne propose donc plus son pouvoir — ni au menu du joueur, ni à l'IA du monstre.
+	var objet_octroyant := get_objet_octroyant(cap)
+	if objet_octroyant != null:
+		var index := get_index_octroye(objet_octroyant, cap)
+		if index >= 0 and index < objet_octroyant.power_charges.size() \
+				and objet_octroyant.power_charges[index] == 0:
+			return false
+
+	# Le coût EFFECTIF : la fiche peut imposer une autre mécanique à une capacité partagée (voir
+	# cout_capacites), donc les règles lisent celui-là et jamais cap.cost directement.
+	var cout := get_cout_effectif(cap)
+
+	# Un sceau ferme la magie : seules les capacités qui demandent du mana (ou un emplacement de
+	# sort) sont concernées.
+	if est_empeche_de_magie() and (cout == GameConstants.AbilityCost.MP \
+			or cout == GameConstants.AbilityCost.SLOT):
+		return false
+
+	match cout:
+		GameConstants.AbilityCost.MP:
+			return mp_actuels >= cap.cout_mana
+		GameConstants.AbilityCost.SP:
+			return sp_actuels >= cap.cout_stamina
+		GameConstants.AbilityCost.SLOT:
+			# Un sort de NIVEAU 0 (un tour de magie) ne consomme rien : voir _ne_coute_rien.
+			if _ne_coute_rien(cap):
+				return true
+			return niveau_d_emplacement_pour(cap, niveau_slot) >= 1
+		GameConstants.AbilityCost.ENCOUNTER, GameConstants.AbilityCost.RECHARGE:
+			# ⚠️ Les deux comptent dans la MÊME table (« par rencontre ») : une capacité de
+			# RECHARGE n'est donc jamais sauvegardée en cours de recharge, et un nouveau combat la
+			# retrouve prête (voir reinitialiser_usages_rencontre).
+			return _get_usages(cap, false) < _get_usages_max(cap)
+		GameConstants.AbilityCost.DAILY:
+			return _get_usages(cap, true) < _get_usages_max(cap)
+		_:
+			# NONE : gratuit. ATWILL : autant de fois qu'on veut.
+			return true
+
+
+## Déduit le coût de la capacité. Renvoie false SANS rien déduire si la réserve est
+## insuffisante : l'appelant n'a donc jamais à connaître le détail des systèmes.
+##
+## `niveau_slot` choisit l'emplacement dépensé par un sort (0 = le plus bas possible) : c'est lui
+## qui décide de la puissance réelle de l'effet, voir EffetCapacite.formule_effective.
+##
+## ⭐ Un pouvoir octroyé par un OBJET paie d'abord SA charge, et l'objet peut casser à cet usage :
+## la dépense a lieu ici, juste après la vérification, avant le coût ordinaire.
+func payer_cout(cap: FicheCapacite, niveau_slot: int = 0) -> bool:
+	if not peut_lancer(cap, niveau_slot):
+		return false
+
+	# ⭐⭐⭐ LES COMPOSANTES SE PAIENT AVEC LE COÛT (demande de l'auteur) : elles sont débitées ICI, avant
+	# tout le reste, pour que rien ne soit entamé si la réserve a fondu entre la vérification et le
+	# paiement. La ligne part dans la file de la fiche (`messages_a_annoncer`), donc le journal du combat
+	# la montre sans qu'aucun écran ait à s'en occuper.
+	var composantes := GameState.get_cout_en_composantes(cap)
+	if not GameState.payer_les_composantes(cap):
+		return false
+	if composantes > 0:
+		messages_a_annoncer.append("%s consomme %d composante(s) de sort." % [nom, composantes])
+
+	# ⭐ LA CHARGE DE L'OBJET PART AVEC LE COÛT : c'est la contrepartie du pouvoir qu'il octroie.
+	_depenser_charge_octroyee(cap)
+
+	match get_cout_effectif(cap):
+		GameConstants.AbilityCost.MP:
+			mp_actuels = maxi(0, mp_actuels - cap.cout_mana)
+		GameConstants.AbilityCost.SP:
+			sp_actuels = maxi(0, sp_actuels - cap.cout_stamina)
+		GameConstants.AbilityCost.SLOT:
+			# ⚠️ Un tour de magie ne retire RIEN de la réserve : l'appelant peut payer autant de fois
+			# qu'il veut, la table des emplacements n'a pas de niveau 0 à lui donner.
+			if not _ne_coute_rien(cap):
+				_consommer_slot(cap, niveau_d_emplacement_pour(cap, niveau_slot))
+		GameConstants.AbilityCost.ENCOUNTER, GameConstants.AbilityCost.RECHARGE:
+			# Une capacité de RECHARGE s'USE : c'est ce compteur que tenter_recharges() remet à
+			# zéro quand le tirage du début de tour passe.
+			_ajouter_usage(cap, false)
+		GameConstants.AbilityCost.DAILY:
+			_ajouter_usage(cap, true)
+	return true
+
+
+## ⭐ LE POIDS D'UN POUVOIR POUR CETTE CRÉATURE, prêt à servir au tirage de l'IA.
+##
+## La table `ai_block` a le DERNIER MOT : si elle nomme ce pouvoir (par son nom ou par son
+## identifiant — la casse et les espaces autour n'y font rien), c'est SON nombre qui compte, et un 0
+## ÉCARTE le pouvoir du tirage : la créature le connaît, l'IA ne le choisit pas.
+##
+## Sinon — et c'est le cas de TOUTES les fiches tant que la table reste vide, avec son défaut
+## [["",0]] — c'est le poids de la capacité elle-même (`FicheCapacite.poids_ia`, la colonne
+## « RandomVal » du classeur), un poids nul ou négatif valant 1 : une donnée muette ne doit ni
+## écraser le tirage ni écarter un pouvoir. Rien ne change donc pour qui ne règle rien.
+##
+## ⚠️ C'est le POURQUOI de cette table : `poids_ia` vit sur la CAPACITÉ, donc régler le souffle d'un
+## dragon le règle pour TOUS les dragons qui partagent ce pouvoir. Ici, un monstre dit « moi, ce
+## souffle, je le sors plus souvent » sans toucher à la ressource partagée.
+func get_poids_ia(capacite: FicheCapacite) -> int:
+	if capacite == null:
+		return 0
+	var index := _index_du_poids(capacite)
+	if index >= 0:
+		return clampi(int(ai_block[index][1]), 0, 999)
+	return maxi(1, capacite.poids_ia)
+
+
+## ⭐ RÈGLE LE POIDS DE CE POUVOIR POUR CETTE CRÉATURE : la table `ai_block` reçoit son entrée, ou met
+## la sienne à jour. C'est le pendant ÉCRITURE de get_poids_ia, avec la même clé — donc la même
+## reconnaissance par nom ou par identifiant. 0 = le pouvoir ne sera JAMAIS tiré pour elle.
+func regler_le_poids_ia(capacite: FicheCapacite, poids: int) -> void:
+	if capacite == null:
+		return
+	var index := _index_du_poids(capacite)
+	if index >= 0:
+		ai_block[index][1] = clampi(poids, 0, 999)
+		return
+	_nettoyer_les_entrees_vides()
+	ai_block.append([capacite.nom, clampi(poids, 0, 999)])
+
+
+## Retire la surcharge : le pouvoir repart au poids de sa capacité. La table peut redevenir vide —
+## c'est son état par défaut, celui qui ne change rien.
+func oublier_le_poids_ia(capacite: FicheCapacite) -> void:
+	if capacite == null:
+		return
+	var index := _index_du_poids(capacite)
+	if index >= 0:
+		ai_block.remove_at(index)
+	_nettoyer_les_entrees_vides()
+	# ⚠️ Une table qui ne dit plus rien retrouve sa forme par défaut : une entrée vide unique. C'est
+	# ce qui rend le réglage transparent — une fiche qu'on n'a pas réglée se lit exactement comme
+	# avant, à l'inspecteur comme dans le `.tres`.
+	if ai_block.is_empty():
+		var vide: Array[Array] = [["", 0]]
+		ai_block = vide
+
+
+## L'INDICE de l'entrée qui nomme ce pouvoir dans `ai_block`, ou -1 : c'est la clé commune de la
+## lecture (get_poids_ia) et des deux écritures (régler, oublier). La reconnaissance se fait sur le
+## NOM et sur l'IDENTIFIANT, en minuscules et sans espaces autour — écrire « acid breath » ou
+## « Acid Breath » revient au même — et une entrée VIDE ne correspond à rien (c'est le décor du
+## défaut).
+func _index_du_poids(capacite: FicheCapacite) -> int:
+	var noms := PackedStringArray([
+		capacite.nom.strip_edges().to_lower(),
+		capacite.get_identifiant().strip_edges().to_lower(),
+	])
+	for i in range(ai_block.size()):
+		var entree: Array = ai_block[i]
+		if entree == null or entree.size() < 2:
+			continue
+		var cle := str(entree[0]).strip_edges().to_lower()
+		if cle.is_empty() or not noms.has(cle):
+			continue
+		return i
+	return -1
+
+
+## Retire les entrées de DÉCOR — celles qui ne nomment rien : une table qui règle vraiment quelque
+## chose ne doit pas garder la ligne vide du défaut à côté de ses vraies lignes.
+func _nettoyer_les_entrees_vides() -> void:
+	var gardees: Array[Array] = []
+	for entree in ai_block:
+		if entree == null or entree.size() < 2 or str(entree[0]).strip_edges().is_empty():
+			continue
+		gardees.append(entree)
+	ai_block = gardees
+
+
+## Coût de la capacité, prêt à afficher : "5 TP", "slot n2", "à volonté", "1/jour"...
+## ⚠️ La réserve de magie porte le nom de son SYSTÈME : le d100 l'appelle TP (les points de
+## technique du classeur), le d20 MP. C'est de l'affichage pur, la mécanique est la même.
+func get_cout_texte(cap: FicheCapacite) -> String:
+	if cap == null:
+		return ""
+	if cap.unused_placeholder:
+		# Une capacité hors règles ne se paie pas : on le DIT, plutôt que d'afficher un coût qui ne
+		# veut rien dire (voir FicheCapacite.unused_placeholder).
+		return "hors règles"
+	match get_cout_effectif(cap):
+		GameConstants.AbilityCost.MP:
+			return "%d %s" % [cap.cout_mana, GameConstants.get_nom_reserve_magie()]
+		GameConstants.AbilityCost.SP:
+			return "%d SP" % cap.cout_stamina
+		GameConstants.AbilityCost.SLOT:
+			if _ne_coute_rien(cap):
+				return "à volonté"
+			return "slot n%d" % maxi(1, cap.niveau_slot)
+		GameConstants.AbilityCost.ATWILL:
+			return "à volonté"
+		GameConstants.AbilityCost.ENCOUNTER:
+			return "%d/rencontre" % _get_usages_max(cap)
+		GameConstants.AbilityCost.RECHARGE:
+			# ⚠️ « %% » : le pour cent LITTÉRAL dans une chaîne de format.
+			return "recharge %d %%" % cap.recharge_rate
+		GameConstants.AbilityCost.DAILY:
+			return "%d/jour" % _get_usages_max(cap)
+		_:
+			return "gratuit"
+
+
+## État actuel de la réserve mobilisée : "12/15 MP", "1 slot n1 restant(s)", "1/2 ce combat"...
+func get_reserve_texte(cap: FicheCapacite) -> String:
+	if cap == null:
+		return ""
+	match get_cout_effectif(cap):
+		GameConstants.AbilityCost.MP:
+			return "%d/%d %s" % [mp_actuels, get_mp_max_totale(), GameConstants.get_nom_reserve_magie()]
+		GameConstants.AbilityCost.SP:
+			return "%d/%d SP" % [sp_actuels, get_sp_max_totale()]
+		GameConstants.AbilityCost.SLOT:
+			if _ne_coute_rien(cap):
+				return "à volonté"
+			# ⚠️ On affiche l'emplacement qui SERA dépensé, pas celui du sort : à court de sorts de
+			# niveau 1, un lanceur jette le même sort depuis un emplacement de niveau 2, et c'est
+			# cette réserve-là qui compte pour lui.
+			var niveau := niveau_d_emplacement_pour(cap)
+			if niveau < 1:
+				return "aucun emplacement n%d" % maxi(1, cap.niveau_slot)
+			return "%d slot(s) n%d" % [get_slots_libres(niveau), niveau]
+		GameConstants.AbilityCost.ENCOUNTER:
+			return "%d/%d ce combat" % [_get_usages(cap, false), _get_usages_max(cap)]
+		GameConstants.AbilityCost.RECHARGE:
+			if _get_usages(cap, false) <= 0:
+				return "prêt"
+			return "en recharge (%d %%)" % cap.recharge_rate
+		GameConstants.AbilityCost.DAILY:
+			return "%d/%d aujourd'hui" % [_get_usages(cap, true), _get_usages_max(cap)]
+		_:
+			return get_cout_texte(cap)
+
+
+## --- Emplacements de sorts (cost = SLOT) ---
+
+## Emplacements encore disponibles à un niveau de sort donné (1 = niveau 1...)
+##
+## ⚠️ Borné par le MAXIMUM modifié (voir get_slots_max) : un don qui ajoute un emplacement
+## n'en donne pas un tout de suite, il en donne un de plus à remplir. C'est la règle du repos,
+## qui remplit les emplacements — et sans cette borne, un bonus momentané laisserait des
+## emplacements en trop après sa disparition.
+func get_slots_libres(niveau: int) -> int:
+	# ⚠️ Le niveau 0 n'existe PAS : les tours de magie ne consomment rien, et l'index 0 du tableau
+	# est le niveau 1. Sans ce garde-fou, une question sur le niveau 0 lirait le niveau 1.
+	if niveau <= 0 or spell_slots_actuels.is_empty():
+		return 0
+	return mini(
+		spell_slots_actuels[clampi(niveau - 1, 0, spell_slots_actuels.size() - 1)],
+		get_slots_max(niveau)
+	)
+
+
+## Emplacements MAXIMUM à un niveau donné (remplis par la progression de classe), plus ce qu'un
+## don ou un état y ajoute.
+##
+## Un bonus s'écrit avec la cible `EMPLACEMENTS_SORTS` et le NIVEAU se lit dans le
+## `niveau_slot` de la capacité qui porte l'effet : un don « +1 emplacement de niveau 3 » a donc
+## `cible_stat = EMPLACEMENTS_SORTS`, `formule = "1"` et `niveau_slot = 3` sur le don lui-même.
+## C'est ce que lit aussi le menu de camp (la préparation des sorts), donc un don augmente
+## vraiment le nombre de sorts préparables.
+func get_slots_max(niveau: int) -> int:
+	var total: int = 0
+	# Même garde-fou que get_slots_libres : le niveau 0 n'a pas d'emplacement.
+	if niveau <= 0:
+		return 0
+	if not spell_slots_max.is_empty():
+		total = spell_slots_max[clampi(niveau - 1, 0, spell_slots_max.size() - 1)]
+	for modif in _modificateurs():
+		var eff: EffetCapacite = modif.effet
+		if eff == null:
+			continue
+		if eff.cible_stat == GameConstants.EffectTarget.EMPLACEMENTS_SORTS \
+				and int(modif.get("niveau", 1)) == maxi(1, niveau):
+			total += int(modif.valeur)
+	return maxi(0, total)
+
+
+## AVEC QUEL emplacement ce sort peut-il partir ? Renvoie le niveau à dépenser, 0 quand la
+## capacité n'est pas un sort à emplacement, et -1 quand aucune réserve ne le permet.
+##
+## `niveau_slot` force un niveau précis — c'est le choix du joueur dans la liste des sorts du
+## combat. À 0, on prend le plus BAS possible : le niveau du sort s'il en reste un, sinon le
+## premier niveau AU-DESSUS qui a encore un emplacement. Un lanceur à court de sorts de niveau 1
+## peut donc toujours en jeter un depuis un emplacement de niveau 2 : il n'en profite pas, sauf si
+## l'effet monte en puissance (voir EffetCapacite.slot_scaling).
+##
+## ⚠️ La préparation (`memorisation_requise`) se vérifie ICI, et une seule fois : elle appartient
+## au SORT, pas à l'emplacement où il part. Un sort préparé part aussi bien d'un emplacement
+## supérieur.
+func niveau_d_emplacement_pour(cap: FicheCapacite, niveau_slot: int = 0) -> int:
+	if cap == null or get_cout_effectif(cap) != GameConstants.AbilityCost.SLOT:
+		return 0
+	# ⚠️ Un tour de magie n'a RIEN à dépenser : 0 veut dire « aucun emplacement à prendre », et
+	# surtout pas « le niveau 1 » (l'index 0 de la table des emplacements est le niveau 1).
+	if cap.niveau_slot <= 0:
+		return 0
+	if memorisation_requise and not est_memorise(cap):
+		return -1
+	var minimum := maxi(1, cap.niveau_slot)
+	if niveau_slot > 0:
+		if niveau_slot < minimum or get_slots_libres(niveau_slot) <= 0:
+			return -1
+		return niveau_slot
+	for niveau in range(minimum, _nb_niveaux_de_slots() + 1):
+		if get_slots_libres(niveau) > 0:
+			return niveau
+	return -1
+
+
+## Tous les niveaux d'emplacement où ce sort peut partir MAINTENANT, du plus bas au plus haut :
+## c'est la liste que le joueur choisit dans le combat (un sort de niveau 1 peut partir dans un
+## emplacement de niveau 1, 2, 3… selon ce qu'il reste).
+func get_niveaux_de_slot_possibles(cap: FicheCapacite) -> Array[int]:
+	var niveaux: Array[int] = []
+	if cap == null or get_cout_effectif(cap) != GameConstants.AbilityCost.SLOT:
+		return niveaux
+	# Un tour de magie ne se choisit pas : il ne consomme rien, donc il n'y a pas de niveau à offrir.
+	if cap.niveau_slot <= 0:
+		return niveaux
+	if memorisation_requise and not est_memorise(cap):
+		return niveaux
+	for niveau in range(maxi(1, cap.niveau_slot), _nb_niveaux_de_slots() + 1):
+		if get_slots_libres(niveau) > 0:
+			niveaux.append(niveau)
+	return niveaux
+
+
+## La capacité ne consomme RIEN : gratuite (NONE), à volonté (ATWILL), ou sort de NIVEAU 0.
+##
+## ⚠️ Un sort de niveau 0 est un TOUR DE MAGIE : la table des emplacements n'a pas de niveau 0 —
+## `spell_slots_actuels[0]` EST le niveau 1. Un sort de niveau 0 qui déclarerait quand même
+## `cost = SLOT` ne doit donc pas prendre un emplacement de niveau 1 : la règle est ICI, pour que
+## la donnée ne puisse pas la casser (l'import écrit déjà ATWILL, mais une ressource écrite à la
+## main prend SLOT par défaut).
+func _ne_coute_rien(cap: FicheCapacite) -> bool:
+	if cap == null:
+		return false
+	var cout := get_cout_effectif(cap)
+	if cout == GameConstants.AbilityCost.NONE or cout == GameConstants.AbilityCost.ATWILL:
+		return true
+	return cout == GameConstants.AbilityCost.SLOT and cap.niveau_slot <= 0
+
+
+## Le nombre de niveaux d'emplacements que la fiche connaît : les tables de classe en portent neuf,
+## et une fiche sans magie n'en a aucun.
+func _nb_niveaux_de_slots() -> int:
+	return maxi(maxi(spell_slots_actuels.size(), spell_slots_max.size()), 1)
+
+
+## Retire un emplacement. `niveau` est celui qui part réellement (celui du sort par défaut) : c'est
+## ce qui permet de dépenser un emplacement supérieur, voir niveau_d_emplacement_pour.
+func _consommer_slot(cap: FicheCapacite, niveau: int = 0) -> void:
+	if spell_slots_actuels.is_empty():
+		return
+	var choisi := niveau if niveau > 0 else maxi(1, cap.niveau_slot)
+	var index := clampi(choisi - 1, 0, spell_slots_actuels.size() - 1)
+	spell_slots_actuels[index] = maxi(0, spell_slots_actuels[index] - 1)
+
+
+## Le sort est-il préparé pour la sortie en cours ?
+func est_memorise(cap: FicheCapacite) -> bool:
+	return sorts_memorises.has(cap)
+
+
+## Sorts déjà préparés à un niveau donné
+func get_sorts_memorises(niveau: int) -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	for cap in sorts_memorises:
+		if cap != null and maxi(1, cap.niveau_slot) == maxi(1, niveau):
+			liste.append(cap)
+	return liste
+
+
+## Prépare un sort pour la sortie. Cela ne consomme pas d'emplacement tout de suite :
+## c'est l'incantation qui en dépense un. Refusé si le sort n'est pas connu, ou si le
+## niveau est déjà plein (autant de sorts préparés que d'emplacements du niveau).
+func memoriser(cap: FicheCapacite) -> bool:
+	if cap == null or not get_capacites_connues().has(cap):
+		return false
+	if est_memorise(cap):
+		return true
+	if get_sorts_memorises(cap.niveau_slot).size() >= get_slots_max(cap.niveau_slot):
+		return false
+	sorts_memorises.append(cap)
+	return true
+
+
+func oublier(cap: FicheCapacite) -> void:
+	sorts_memorises.erase(cap)
+
+
+## --- Usages limités (cost = ENCOUNTER / DAILY) ---
+
+func _get_usages(cap: FicheCapacite, par_jour: bool) -> int:
+	var table: Dictionary = usages_jour if par_jour else usages_rencontre
+	return int(table.get(cap.get_identifiant(), 0))
+
+
+func _ajouter_usage(cap: FicheCapacite, par_jour: bool) -> void:
+	var table: Dictionary = usages_jour if par_jour else usages_rencontre
+	var cle := cap.get_identifiant()
+	table[cle] = int(table.get(cle, 0)) + 1
+
+
+## À appeler au début d'un combat : les capacités « par rencontre » redeviennent disponibles.
+## C'est aussi ce qui remet les capacités de RECHARGE en état : un combat commence toujours avec
+## elles prêtes (voir tenter_recharges).
+func reinitialiser_usages_rencontre() -> void:
+	usages_rencontre.clear()
+
+
+## --- Recharge (cost = RECHARGE) ---
+## À appeler au DÉBUT DE CHACUN DE SES TOURS (voir combat.gd, phase d'exécution) : chaque capacité
+## de RECHARGE déjà dépensée retente sa chance, et un 1d100 STRICTEMENT inférieur à son taux la rend
+## disponible pour le tour suivant. On ne relance QUE ce qui a été dépensé : une capacité prête ne
+## change pas, et le porteur ne peut donc pas « perdre » son pouvoir au fil des tours.
+##
+## Rend les capacités redevenues prêtes, pour que le journal du combat puisse le dire. Un tirage par
+## capacité, donc une capacité par tirage : deux souffles rechargent indépendamment.
+func tenter_recharges() -> Array[FicheCapacite]:
+	var pretes: Array[FicheCapacite] = []
+	for cap in get_capacites_connues():
+		if cap == null or get_cout_effectif(cap) != GameConstants.AbilityCost.RECHARGE:
+			continue
+		var cle := cap.get_identifiant()
+		if int(usages_rencontre.get(cle, 0)) <= 0:
+			continue
+		if DiceUtils.random_int(1, 100) < cap.recharge_rate:
+			usages_rencontre.erase(cle)
+			pretes.append(cap)
+	return pretes
+
+
+## Complète le compte d'usages JOURNALIERS des pouvoirs journaliers qui n'en ont pas encore : le
+## pouvoir-SIGNATURE de la classe démarre au nombre que sa définition donne (« Earth », 3 usages
+## pour Chaz), tout autre pouvoir journalier démarre à UNE utilisation — ce que l'auteur décrit du
+## Crosscut gagné au niveau 6.
+##
+## ⚠️ Idempotent, et c'est essentiel : un compte déjà posé n'est JAMAIS écrasé, puisque c'est lui
+## que la croissance des usages (« DailyGrowth ») fait ensuite monter de niveau en niveau.
+func initialiser_usages_journaliers() -> void:
+	var def_classe := get_definition_classe()
+	var departs: Dictionary = def_classe.usages_depart if def_classe != null else {}
+	for cap in get_capacites_connues():
+		if cap == null or get_cout_effectif(cap) != GameConstants.AbilityCost.DAILY:
+			continue
+		var cle := cap.get_identifiant()
+		if usages_max_capacites.has(cle):
+			continue
+		usages_max_capacites[cle] = maxi(1, int(departs.get(cle, 1)))
+
+
+## À appeler À L'AUBE (voir GameState.avancer_le_temps) : les capacités « par jour »
+## redeviennent disponibles. Le repos (`se_reposer_selon`) fait la même chose.
+func reinitialiser_usages_jour() -> void:
+	usages_jour.clear()
+
+
+## Ajoute (ou retire, avec un montant négatif) de la fatigue, bornée à FATIGUE_MAX, puis
+## remet à jour le palier correspondant. Renvoie la nouvelle valeur.
+## ⭐ ON N'ARRONDIT RIEN : `montant` est une valeur fine (voir Fatigue), et c'est l'ACCUMULATION qui
+## donne son sens au rythme — arrondir chaque pas de donjon les ramènerait tous à zéro.
+## Les rythmes et les paliers vivent dans Fatigue / GameConstants : ici, on ne fait que compter.
+func ajouter_fatigue(montant: float) -> float:
+	# ⭐⭐ EN d100, ON N'ACCUMULE RIEN : le système ignore la fatigue (voir Fatigue.est_geree) — et
+	# c'est ici, au seul endroit qui écrit le compteur, que la règle se tient.
+	if not Fatigue.est_geree() or is_zero_approx(montant):
+		return fatigue
+	fatigue = clampf(fatigue + montant, 0.0, float(Fatigue.FATIGUE_MAX))
+	Fatigue.rafraichir(self)
+	return fatigue
+
+
+## ⭐ LA CHARGE : ce qu'il porte (le poids en d20, ses objets de sac en d100) contre ce qu'il peut
+## porter. À appeler dès que le sac ou l'équipement a bougé — c'est déjà fait par equiper_item,
+## desequiper_slot et donner_item, et au chargement d'une partie (voir Charge).
+func rafraichir_charge() -> void:
+	Charge.rafraichir(self)
+
+
+## Retire tous les états actifs venus d'une source donnée (par exemple les paliers de
+## fatigue, qu'il ne faut jamais cumuler). Renvoie le nombre d'états retirés.
+func retirer_etats_de_source(nom_source: String) -> int:
+	var retires := 0
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		if str(etats_actifs[i].get("nom", "")) == nom_source:
+			etats_actifs.remove_at(i)
+			retires += 1
+	return retires
+
+
+## Vrai si la fiche porte un objet maudit, où que ce soit — équipement ou sac. C'est ce que la levée
+## de malédiction du temple doit trouver pour valoir son prix (voir ServicesDuTemple).
+func porte_un_objet_maudit() -> bool:
+	for objet in _tous_les_objets():
+		var item: FicheItem = objet
+		if item != null and item.est_maudit:
+			return true
+	return false
+
+
+## ⭐ Combien d'ÉTATS maudits pèsent sur la fiche : les entrées dont l'effet est de type CURSE. C'est
+## la notion de malédiction DU MOTEUR — celle que lève déjà tout effet DISPEL.
+##
+## ⚠️ On lit les entrées BRUTES (`etats_actifs`) et non `get_effets_actifs()` : cette dernière
+## FUSIONNE les effets d'un même état et n'en montrerait qu'un — la malédiction d'une « Rage »
+## (un bonus de Force ET un malus d'armure) y disparaîtrait, et le prêtre ne verrait rien à lever.
+func nb_etats_maudits() -> int:
+	var nb := 0
+	for etat in etats_actifs:
+		var effet: EffetCapacite = etat.get("effet")
+		if effet != null and effet.type == GameConstants.Effect.CURSE:
+			nb += 1
+	return nb
+
+
+## ⭐⭐⭐ LA LEVÉE D'ÉTATS, EN UN SEUL ENDROIT (demande de l'auteur, 7 déc. 2026 : « regarde ce qui est
+## déjà en place et ce qui est faisable »). Le combat et la fiche l'appellent tous les deux, et une
+## seule règle décide de ce qui tombe.
+##
+## `categories` dit ce que la levée SAIT PRENDRE — c'est `EffetCapacite.categories_dispel` :
+##   • VIDE ⇒ UNIVERSELLE : tout tombe, sauf ce qui ÉCHAPPE à la levée (voir
+##     _etat_echappe_a_la_levee : un effet `dispellable = false` — les paliers de fatigue —, un état
+##     du catalogue marqué de même, ou un état que le catalogue réserve aux morts) ;
+##   • SINON ⇒ seules les entrées dont UNE catégorie est annoncée (voir _categories_de_l_etat).
+##
+## Rend le nombre d'entrées levées — l'appelant en fait sa phrase de journal.
+func dissiper_les_etats(categories: PackedStringArray = PackedStringArray()) -> int:
+	var universel := categories.is_empty()
+	var levees := 0
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		var etat: Dictionary = etats_actifs[i]
+		if _etat_echappe_a_la_levee(etat):
+			continue
+		if not universel:
+			var prise := false
+			for categorie in _categories_de_l_etat(etat):
+				if categories.has(categorie):
+					prise = true
+					break
+			if not prise:
+				continue
+		etats_actifs.remove_at(i)
+		levees += 1
+	return levees
+
+
+## Les catégories d'une entrée d'état : celle de son ÉTAT au catalogue (`Statut.categorie`, écrite par
+## l'auteur), plus celle de son GENRE quand il en a un qui se nomme — un effet CURSE est
+## `GameConstants.CATEGORIE_CURSE`, ce qui laisse « lever les malédictions » s'écrire comme avant.
+func _categories_de_l_etat(etat: Dictionary) -> PackedStringArray:
+	var categories := PackedStringArray()
+	var statut := Statuts.get_statut(str(etat.get("statut", "")))
+	if statut != null and not statut.categorie.is_empty():
+		categories.append(statut.categorie)
+	var effet: EffetCapacite = etat.get("effet")
+	if effet != null:
+		var categorie := GameConstants.get_categorie_du_genre(effet.type)
+		if not categorie.is_empty():
+			categories.append(categorie)
+	return categories
+
+
+## Vrai si l'état échappe à TOUTE levée, même universelle. Trois raisons, et une seule question :
+## « ce que je porte dit-il NON ? »
+##   • son EFFET est marqué `dispellable = false` — c'est le cas des PALIERS DE FATIGUE : marcher use,
+##     et aucun sort ne rend le repos (demande de l'auteur, 8 déc. 2026) ;
+##   • son ÉTAT au catalogue l'est aussi (`Statut.dispellable = false`) ;
+##   • ou le catalogue le RÉSERVE AUX MORTS (`reserve_aux_morts` — un mort ne se dissipe pas, et la
+##     sentinelle `all-status_alive` s'appuie déjà dessus pour les remèdes).
+## ⚠️ « Réservé » reste le mot du projet pour « ce qui ne se lève pas », d'où le nom.
+func _etat_echappe_a_la_levee(etat: Dictionary) -> bool:
+	var effet: EffetCapacite = etat.get("effet")
+	if effet != null and not effet.dispellable:
+		return true
+	var statut := Statuts.get_statut(str(etat.get("statut", "")))
+	if statut == null:
+		return false
+	return not statut.dispellable or statut.reserve_aux_morts
+
+
+## Vrai si un état maudit pèse sur la fiche (voir nb_etats_maudits).
+func porte_un_etat_maudit() -> bool:
+	return nb_etats_maudits() > 0
+
+
+## ⭐ LA LEVÉE DES MALÉDICTIONS D'OBJETS : c'est l'AUTRE FACE du « Remove Curse » — un objet maudit
+## (`FicheItem.est_maudit`) colle aux mains de son porteur et refuse d'être retiré (voir
+## desequiper). Le temple l'en délivre : l'objet RESTE en place, mais redevient retirable.
+##
+## Elle couvre l'ÉQUIPEMENT ET LE SAC, et ne dit qu'une fois ce qu'elle a levé (un même objet peut
+## traîner des deux côtés). Rend les phrases du journal — vide s'il n'y avait rien à lever.
+func lever_les_maledictions_d_objets() -> Array[String]:
+	var logs: Array[String] = []
+	var deja_vus := {}
+	for objet in _tous_les_objets():
+		var item: FicheItem = objet
+		if item == null or not item.est_maudit or deja_vus.has(item.get_instance_id()):
+			continue
+		deja_vus[item.get_instance_id()] = true
+		item.est_maudit = false
+		logs.append("%s n'est plus maudit : « %s » peut enfin être retiré." % [nom, item.get_nom_affiche()])
+	return logs
+
+
+## Tous les objets que la fiche porte, équipement et sac mêlés.
+func _tous_les_objets() -> Array:
+	var liste: Array = inventaire.duplicate()
+	liste.append_array(equipement.values())
+	return liste
+
+
+## Repos selon une QUALITÉ DE SERVICE (voir Repos.get_qualites()) : les PV et les MP (au JET ou au
+## POURCENTAGE, selon le RÉGLAGE DE LA PARTIE — voir Repos.get_type_de_repos), la vigueur, les
+## emplacements de sorts jusqu'au niveau que la qualité annonce, les usages limités et la fatigue
+## dépendent d'elle. C'est ici, et nulle part ailleurs, que le repos s'écrit.
+##
+## ⚠️⭐⭐ LE REPOS NE SOIGNE NI LES ÉTATS NI LA MORT (règle de l'auteur) : il ne retire AUCUN état de la
+## fiche, et il ne relève JAMAIS un tombé (0 PV), quelle que soit la qualité. Ce qui guérit une
+## maladie, un poison ou une malédiction, c'est le TEMPLE ; ce qui relève un mort, c'est la
+## résurrection (voir ServicesDuTemple). Le repos, lui, ne rend que des RESSOURCES.
+## Renvoie les phrases à écrire dans le journal.
+func se_reposer_selon(qualite: QualiteRepos) -> Array[String]:
+	var logs: Array[String] = []
+	if qualite == null:
+		return logs
+
+	# ⭐ LE JOUR QUI PASSE REGARDE AUSSI LES POUVOIRS OCTROYÉS : certains objets se regagnent des
+	# charges au repos, d'une valeur aléatoire par jour (voir recharger_pouvoirs_octroyes).
+	logs.append_array(recharger_pouvoirs_octroyes())
+
+	# DORMIR AUTORISE LA MONTÉE quand la PARTIE le demande (mode REPOS — voir GameConstants.ModeMontee
+	# et a_l_autorisation_de_monter) : l'XP peut s'accumuler pendant des jours de donjon, mais un
+	# niveau se prend en se couchant. En mode IMMEDIATE, ce drapeau ne sert à rien.
+	montee_autorisee = true
+
+	# ⭐ UN REPOS REMBOURSE LES EMPRUNTS : c'est la même échéance, appliquée d'un coup — une nuit ne
+	# rend pas définitif ce qui n'était que prêté. Le remboursement passe AVANT les soins, si bien
+	# qu'un personnage que l'échéance ramène à zéro est ensuite relevé (ou pas) par la qualité du
+	# repos, exactement comme un tombé.
+	logs.append_array(rembourser_les_pv_temporaires(false))
+
+	# ⚠️⭐ UN TOMBÉ (0 PV) NE SE RELÈVE PAS EN DORMANT, ET AUCUNE QUALITÉ NE LE FAIT PLUS : on ne le
+	# relève qu'au temple, par une résurrection. On le DIT, sans quoi la nuit se paierait sans rien
+	# faire — et le joueur chercherait pourquoi son héros ne se réveille pas.
+	if pv_actuels <= 0:
+		logs.append("%s reste sans connaissance : le repos ne relève pas les tombés." % nom)
+	elif pv_actuels < get_pv_max_totale():
+		# Le maximum MODIFIÉ (un don « +10 PV »), jamais le champ : un personnage qui reçoit des
+		# PV maximum les remplit en se reposant.
+		var rendus := _repos_rendu(pv_actuels, get_pv_max_totale(), qualite)
+		if rendus > 0:
+			pv_actuels += rendus
+			logs.append("%s récupère %d PV (%d/%d)." % [nom, rendus, pv_actuels, get_pv_max_totale()])
+
+	if get_mp_max_totale() > 0:
+		var mp_rendus := _repos_rendu(mp_actuels, get_mp_max_totale(), qualite)
+		if mp_rendus > 0:
+			mp_actuels += mp_rendus
+			logs.append("%s récupère %d %s (%d/%d)." % [
+				nom, mp_rendus, GameConstants.get_nom_reserve_magie(),
+				mp_actuels, get_mp_max_totale(),
+			])
+
+	if get_sp_max_totale() > 0:
+		# La VIGUEUR n'a que son ratio : ni jet, ni modificateur — les deux modes la traitent pareil.
+		var sp_rendus := (
+			get_sp_max_totale() - sp_actuels if qualite.rend_tout
+			else _repos_recuperer(sp_actuels, get_sp_max_totale(), qualite.ratio_sp)
+		)
+		if sp_rendus > 0:
+			sp_actuels += sp_rendus
+			logs.append("%s récupère %d de vigueur (%d/%d)." % [nom, sp_rendus, sp_actuels, get_sp_max_totale()])
+
+	# ⭐⭐⭐ LES EMPLACEMENTS DE SORTS : on rend ceux dont le NIVEAU ne dépasse pas `slots_max`
+	# (-1 = tous les niveaux sans exception, 0 = aucun). Les sorts MÉMORISÉS ne bougent pas : c'est
+	# l'emplacement qui revient, pas la préparation.
+	if qualite.slots_max != 0 and not spell_slots_actuels.is_empty():
+		var slots_rendus := false
+		# ⚠️ L'index 0 EST le niveau 1 (la table n'a pas de niveau 0), et le maximum est le maximum
+		# MODIFIÉ du niveau : un don qui ajoute un emplacement de niveau 3 en donne donc un de plus à
+		# remplir ici (voir get_slots_max).
+		var jusqu_a := spell_slots_actuels.size()
+		if qualite.slots_max > 0:
+			jusqu_a = mini(qualite.slots_max, jusqu_a)
+		for i in range(jusqu_a):
+			var maximum := get_slots_max(i + 1)
+			if spell_slots_actuels[i] < maximum:
+				slots_rendus = true
+			spell_slots_actuels[i] = maximum
+		if slots_rendus:
+			logs.append(
+				"%s retrouve tous ses emplacements de sorts." % nom if qualite.slots_max < 0
+				else "%s retrouve ses emplacements de sorts jusqu'au niveau %d." % [nom, qualite.slots_max]
+			)
+
+	if qualite.rend_usages:
+		usages_jour.clear()
+		usages_rencontre.clear()
+
+	# ⚠️⭐⭐ ICI SE TROUVAIT LA DISSIPATION DES EFFETS DE LONGUE DURÉE — ELLE EST PARTIE. Règle de
+	# l'auteur : « le repos ne soigne pas les états ni la mort ». Un effet de la sortie (bénédiction,
+	# malédiction) court donc jusqu'à sa propre échéance, exactement comme une maladie, qui garde son
+	# calendrier horaire ; ce qui l'enlève, c'est le TEMPLE (sacrements « malediction », « poison »,
+	# « maladie », « resurrection » — voir ServicesDuTemple). Le repos n'a plus rien à y faire.
+
+	# La fatigue : la nuit en efface une part (ratio_fatigue), puis le palier est remis à
+	# jour — posé en un seul endroit, jamais cumulé (voir Fatigue.rafraichir).
+	# ⭐ ET SANS ARRONDI : la part effacée est fine elle aussi, sinon la nuit rendrait au joueur ce
+	# que le calcul lui a pris (un centième de point de fatigue compte autant qu'un pas).
+	# ⚠️ EN d100, LA QUESTION NE SE POSE PAS : le système ignore la fatigue, et une valeur héritée
+	# d'ailleurs n'a rien à raconter dans le journal (voir Fatigue.est_geree).
+	if Fatigue.est_geree() and fatigue > 0.0 and qualite.ratio_fatigue > 0.0:
+		fatigue = clampf(fatigue - fatigue * qualite.ratio_fatigue, 0.0, float(Fatigue.FATIGUE_MAX))
+		logs.append("%s récupère de sa fatigue (%s)." % [nom, Fatigue.get_texte(fatigue)])
+	Fatigue.rafraichir(self)
+
+	return logs
+
+
+## Repos : mana, vigueur, emplacements de sorts et usages quotidiens reviennent au
+## maximum, et les effets de longue durée (qui tenaient toute la sortie) se dissipent.
+## `soigner` est le raccourci historique : vrai = repos complet, faux = camp de fortune.
+## Pour choisir un vrai service (dortoir, chambre, suite...), voir se_reposer_selon().
+func se_reposer(soigner: bool = false) -> Array[String]:
+	return se_reposer_selon(QualiteRepos.complete() if soigner else QualiteRepos.camp())
+
+
+## Part des points manquants rendue par un repos, bornée à ce qui manque réellement
+static func _repos_recuperer(actuel: int, maximum: int, ratio: float) -> int:
+	if ratio <= 0.0 or actuel >= maximum:
+		return 0
+	return clampi(roundi((maximum - actuel) * ratio), 0, maximum - actuel)
+
+
+## ⭐⭐⭐ CE QU'UNE NUIT REND DANS UNE RÉSERVE (les PV ou les MP) — C'EST ICI QUE LE RÉGLAGE DE LA
+## PARTIE S'APPLIQUE, et nulle part ailleurs (voir Repos.get_type_de_repos) :
+##   • ROLL    : un JET lu par DiceUtils (« 1 », « 1d8 », « 2d8 »…) auquel s'AJOUTE le modificateur de
+##               CONSTITUTION du personnage (celui de la caractéristique totale du moment) ;
+##   • PERCENT : une PART de ce qui manque.
+##
+## ⚠️ Le résultat est borné par ce qui MANQUE — on ne dépasse jamais le maximum — et il ne peut pas
+## être négatif : un modificateur de Constitution négatif ne transforme pas une nuit en blessure, il
+## la rend simplement sans effet. Une qualité qui rend TOUT (`rend_tout`) ignore le mode.
+func _repos_rendu(actuel: int, maximum: int, qualite: QualiteRepos) -> int:
+	var manque := maximum - actuel
+	if manque <= 0:
+		return 0
+	if qualite.rend_tout:
+		return manque
+	if Repos.get_type_de_repos() == GameConstants.RestTypeValues.ROLL:
+		return clampi(
+			DiceUtils.get_value(qualite.pv_roll) + get_modificateur("constitution"), 0, manque
+		)
+	return clampi(roundi(manque * qualite.pv_percent), 0, manque)
+
+func get_poids_total() -> float:
+	var poids: float = 0.0
+	for item in inventaire:
+		if item != null:
+			poids += item.poids
+	for item in equipement.values():
+		if item != null:
+			poids += item.poids
+	return poids
+
+## Nom de la statistique ("force", "dexterite"...) associée à une caractéristique.
+## NONE renvoie une chaîne vide : l'objet ne dépend alors d'aucune caractéristique.
+static func nom_stat_pour_ability(ability: GameConstants.Abilities) -> String:
+	match ability:
+		GameConstants.Abilities.STRENGTH: return "force"
+		GameConstants.Abilities.DEXTERITY: return "dexterite"
+		GameConstants.Abilities.CONSTITUTION: return "constitution"
+		GameConstants.Abilities.INTELLIGENCE: return "intelligence"
+		GameConstants.Abilities.WISDOM: return "sagesse"
+		GameConstants.Abilities.AGILITY: return "agilite"
+		GameConstants.Abilities.MENTAL: return "mental"
+		GameConstants.Abilities.CHANCE: return "chance"
+		_: return ""
+
+## Modificateur D&D d'une statistique totale : (valeur - 10) / 2, arrondi vers le bas
+func get_modificateur(nom_stat: String) -> int:
+	if nom_stat.is_empty():
+		return 0
+	return floori((get_stat_totale(nom_stat) - 10) / 2.0)
+
+## Arme tenue en main. Une arme à deux mains occupe aussi la main droite (voir equiper_item)
+func get_arme_equipee() -> FicheItem:
+	var arme: FicheItem = equipement.get(GameConstants.SlotType.MAIN_D)
+	return arme
+
+## Caractéristique qui alimente réellement l'arme tenue, propriétés comprises :
+## - Finesse : on garde le meilleur modificateur entre Force et Dextérité
+##   (uniquement pour une arme basée sur la Force ou la Dextérité : un bâton d'Intelligence reste sur l'Intelligence)
+## - sans arme : Force (attaque naturelle)
+##
+## ⭐ `main_secondaire` LIT L'AUTRE MAIN (voir get_arme_secondaire) : l'attaque de la gauche suit la
+## caractéristique de SON arme, pas de celle de la droite.
+func get_caracteristique_arme(main_secondaire: bool = false) -> GameConstants.Abilities:
+	var arme := get_arme_secondaire() if main_secondaire else get_arme_equipee()
+	if arme == null:
+		return GameConstants.Abilities.STRENGTH
+
+	if arme.est_finesse() and arme.effet_ability in [
+		GameConstants.Abilities.STRENGTH, GameConstants.Abilities.DEXTERITY
+	]:
+		if get_modificateur("dexterite") > get_modificateur("force"):
+			return GameConstants.Abilities.DEXTERITY
+		return GameConstants.Abilities.STRENGTH
+
+	return arme.effet_ability
+
+## Modificateur apporté par la caractéristique de l'arme (0 si elle n'en dépend pas).
+## C'est lui qui alimente le jet d'attaque.
+func get_modificateur_attaque(main_secondaire: bool = false) -> int:
+	return get_modificateur(nom_stat_pour_ability(get_caracteristique_arme(main_secondaire)))
+
+## ⭐ LE MODIFICATEUR DE DÉGÂTS DE L'ARME, et c'est ICI que vivent les trois règles du d20 :
+##   • une arme à UNE main ajoute UNE fois le modificateur de sa caractéristique ;
+##   • tenue à DEUX mains — une arme à deux mains, ou une arme versatile pour laquelle la prise à
+##     deux mains a été choisie —, elle l'ajoute UNE FOIS ET DEMIE (BONUS_DEGATS_DEUX_MAINS) ;
+##   • la MAIN SECONDAIRE n'en ajoute que la MOITIÉ (BONUS_DEGATS_MAIN_SECONDAIRE).
+## La majoration ne dégrade jamais un modificateur négatif : un personnage faible ne perd rien à
+## tenir son arme à deux mains.
+func get_modificateur_degats_arme(main_secondaire: bool = false) -> int:
+	var modificateur := get_modificateur_attaque(main_secondaire)
+	if main_secondaire:
+		return floori(modificateur * GameConstants.BONUS_DEGATS_MAIN_SECONDAIRE)
+	if est_tenue_deux_mains():
+		var majore := floori(modificateur * (1.0 + GameConstants.BONUS_DEGATS_DEUX_MAINS))
+		modificateur = maxi(modificateur, majore)
+	return modificateur
+
+## Bonus total pour toucher : bonus d'attaque (fiche + équipement + états) + caractéristique de
+## l'arme. `main_secondaire` lit l'arme de la GAUCHE : le jet de la main secondaire suit la
+## caractéristique de SON arme, à sa valeur pleine — c'est aux DÉGÂTS que la moitié s'applique (voir
+## get_modificateur_degats_arme).
+func get_bonus_attaque_arme(main_secondaire: bool = false) -> int:
+	return get_stat_totale("attaque") + get_modificateur_attaque(main_secondaire)
+
+## Vrai si l'arme est utilisée à deux mains : arme à deux mains, ou arme versatile
+## pour laquelle la prise à deux mains a été choisie (voir definir_tenue_deux_mains)
+func est_tenue_deux_mains() -> bool:
+	var arme := get_arme_equipee()
+	if arme == null:
+		return false
+	if arme.emplacement == GameConstants.SlotType.DEUX_MAINS:
+		return true
+	return tenue_deux_mains and arme.est_versatile()
+
+## Choisit (ou annule) la prise à deux mains. Sans effet pour une arme qui n'est pas versatile.
+func definir_tenue_deux_mains(deux_mains: bool) -> void:
+	var arme := get_arme_equipee()
+	tenue_deux_mains = deux_mains and arme != null and arme.est_versatile()
+
+## ⭐ L'ARME DE LA MAIN SECONDAIRE : l'arme portée à GAUCHE (voir FicheItem.peut_aller_dans — au d20
+## une arme LÉGÈRE, en d100 n'importe quelle arme à une main). Un bouclier n'en est pas une : il
+## protège, il ne frappe pas. Nulle quand la gauche est vide.
+func get_arme_secondaire() -> FicheItem:
+	var arme: FicheItem = equipement.get(GameConstants.SlotType.MAIN_G)
+	if arme == null or not arme.est_une_arme():
+		return null
+	return arme
+
+
+## ⭐ LE NOMBRE D'ATTAQUES DE LA MAIN SECONDAIRE : une par défaut, pour qui tient une arme dans chaque
+## main — et c'est `attaques_main_secondaire` qui le dit, donc un DON peut en offrir d'autres (il s'y
+## ajoute comme à n'importe quelle statistique, voir EffectTarget.ATTAQUES_MAIN_SECONDAIRE).
+##
+## ZÉRO dans trois cas, et ils comptent :
+##   • la droite ne tient RIEN (frapper de la seule gauche n'est pas un combat à deux armes) ;
+##   • la gauche ne tient pas d'ARME (un bouclier protège, il ne frappe pas) ;
+##   • le jeu est en d100 — là, une deuxième arme n'ajoute pas d'attaque, elle ajoute à l'ATTAQUE
+##     (donc aux dégâts), et c'est déjà ce que fait l'équipement.
+func get_attaques_de_la_main_secondaire() -> int:
+	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
+		return 0
+	if get_arme_equipee() == null or get_arme_secondaire() == null:
+		return 0
+	return maxi(1, get_stat_totale("attaques_main_secondaire"))
+
+
+## ⭐ LE BONUS AUX DÉGÂTS, APPLIQUÉ UNE SEULE FOIS POUR TOUT LE JEU : c'est ICI — et nulle part
+## ailleurs — que la créature ajoute son `bonus_degats` à ce qu'elle inflige. Les deux méthodes
+## passent par là (le coup d'arme, voir attaquer_avec_arme ; les sorts, voir combat.gd), donc une
+## « Bénédiction » qui vise `EffectTarget.DEGATS` vaut pour les deux, et les deux ne peuvent pas
+## diverger.
+##
+## ⚠️ Il ne s'applique qu'aux DÉGÂTS : un soin, un drainage de mana ou un effet qui retire des
+## points ailleurs n'en profitent pas — un bonus aux dégâts n'est pas un bonus à tout.
+##
+## ⚠️ Le paramètre ne s'appelle PAS `degats` : la fiche a un champ de ce nom (ses dégâts naturels),
+## et Godot signale alors un masquage.
+func degats_augmentes(montant: int) -> int:
+	return maxi(0, montant + get_stat_totale("degats"))
+
+
+## ⭐ LA VALEUR D'UN EFFET QU'ELLE LANCE : ses dés (avec ses deux croissances, voir
+## EffetCapacite.formule_effective), PLUS le modificateur de la caractéristique que l'effet déclare
+## dans `stat_effet`. C'est ce qui écrit « 1d6 + Force » : l'effet porte « 1d6 », la caractéristique
+## porte le reste — et le total suit donc les renforts, la fatigue et l'équipement du lanceur au lieu
+## d'être figé dans la formule.
+##
+## ⚠️ Le MODIFICATEUR, pas la caractéristique : un effet qui ajouterait la Force entière (18) ferait
+## trois fois les dégâts d'un coup d'épée, qui n'en ajoute que +4. C'est la même lecture que
+## `stat_source` (le moine et sa Sagesse, voir _valeur_de_don).
+## ⚠️ Rien à voir avec `degats_augmentes` : celui-là ajoute le BONUS AUX DÉGÂTS de la créature
+## (un état, une arme magique) et ne concerne que des dégâts. Ici c'est la valeur de l'effet, quel
+## qu'il soit — un soin qui lit la Sagesse de son lanceur passe par le même chemin.
+## ⚠️ NONE (le défaut) ne change RIEN : c'est la formule seule, comme avant.
+## ⚠️ `niveau_de_l_effet` et non `niveau_effet` : ce dernier est le CHAMP de cette classe (l'attaque
+## naturelle du monstre), et un paramètre qui porte le nom d'un champ le masque — Godot le signale, et
+## c'est le genre de bruit qui finit par cacher une vraie erreur.
+func valeur_d_un_effet(effet: EffetCapacite, niveau_lanceur: int = 0, slots_en_plus: int = 0,
+		niveau_de_l_effet: int = 0) -> int:
+	if effet == null:
+		return 0
+	var valeur := DiceUtils.get_value(effet.formule_effective(niveau_lanceur, slots_en_plus, niveau_de_l_effet))
+	# ⭐⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE : celle que l'effet NOMME (`stat_effet`, le cas particulier
+	# — « 1d6 + Force »), sinon celle de la CLASSE du lanceur quand l'effet le demande
+	# (`ajoute_l_incantation`). C'est la même cascade que le DD (voir EffetCapacite.get_dd) : le
+	# spécifique l'emporte sur le général, et le cas normal — un mage qui ajoute son Intelligence à
+	# ses sorts — n'a rien à écrire.
+	var caracteristique := effet.stat_effet
+	if caracteristique == GameConstants.Abilities.NONE and effet.ajoute_l_incantation:
+		caracteristique = get_caracteristique_incantation()
+	if caracteristique == GameConstants.Abilities.NONE:
+		return maxi(0, valeur)
+	var nom_source := nom_stat_pour_ability(caracteristique)
+	if nom_source.is_empty():
+		return maxi(0, valeur)
+	return maxi(0, valeur + get_modificateur(nom_source))
+
+
+## Effectue une attaque avec l'arme équipée (ou les dégâts naturels/innés de l'entité).
+## `main_secondaire` frappe de l'arme de la GAUCHE : ses dés, sa portée et son type viennent d'elle,
+## et son modificateur de dégâts est celui de la main secondaire (voir get_modificateur_degats_arme).
+func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
+	var arme := get_arme_secondaire() if main_secondaire else get_arme_equipee()
+	if arme != null:
+		# Dégâts = dés de l'objet (effet_value) + modificateur de sa caractéristique
+		# (effet_ability, finesse, prise à deux mains et main secondaire comprises)
+		# ⭐ + LE BONUS AUX DÉGÂTS de la créature — un état (« Bénédiction »), un don, une arme
+		# magique — appliqué par degats_augmentes, le même point de passage que les sorts.
+		var damage := degats_augmentes(
+			arme.lancer_effet() + get_modificateur_degats_arme(main_secondaire)
+		)
+		return {
+			# ⭐⭐⭐ UN COUP PORTÉ DEPUIS LA CACHETTE EST DOUBLÉ (voir Discretion) : la fonction rend les
+			# dégâts tels quels quand on n'est pas caché, il n'y a donc rien à vérifier ici.
+			"degats": max(1, Discretion.multiplier_les_degats(self, damage)),
+			"type": arme.effet_type,
+			"portee": arme.portee
+		}
+	else:
+		# Utilise les dégâts naturels de la fiche (ex: "1d6+2" pour un Gobelin, ou "1d2" pour un héros sans arme)
+		# ⭐ Le bonus aux dégâts s'y ajoute comme sur une arme : une morsure de monstre en profite.
+		var degats_base := degats_augmentes(DiceUtils.get_value(degats))
+		return {
+			"degats": max(1, degats_base),
+			"type": type_effet,
+			"portee": portee
+		}
+
+## La sentinelle de durée d'un état qui ne se dissipe PAS tout seul (voir `ajouter_etat`).
+const PERMANENT: int = -1
+
+## Ajoute un effet persistant (Buff, Debuff, Poison, etc.) sur l'entité.
+## tours_restants : durée forcée (utile hors combat, où le décompte par tour n'a pas
+## encore commencé). Sans valeur, c'est la durée de l'effet qui s'applique.
+## `statut` : identifiant du statut du catalogue quand l'effet vient d'un état nommé
+## (Poison, Bénédiction...) — c'est ce qui permet de l'afficher et de le retirer d'un coup.
+##
+## ⚠️ `effet` peut être NUL : c'est le cas des états qui sont une RÈGLE et non un modificateur
+## (Charmé, Confus, Aveugle, un état de script). L'entrée existe alors pour porter l'identifiant du
+## statut — c'est elle qui fait vivre `a_le_statut()`, l'affichage et la sauvegarde.
+## ⚠️ `permanent` l'emporte sur les deux durées : PERMANENT est la sentinelle que
+## `traiter_debut_tour()` ne décompte jamais.
+## ⭐ `niveau` est le NIVEAU D'EFFET porté par cette entrée (voir EffetCapacite.formule_effective) : il
+## ne change RIEN ici — la valeur arrive déjà calculée — mais il voyage avec l'entrée, ce qui permet à
+## un effet qui ronge de le relire à chaque tic. 0 = aucun niveau, le cas de tout ce qui existe.
+func ajouter_etat(nom_source: String, effet: EffetCapacite, valeur_calculee: int, tours_restants: int = -1, statut: String = "", permanent: bool = false, niveau: int = 0) -> String:
+	var duree := tours_restants
+	if permanent:
+		duree = PERMANENT
+	elif duree <= 0:
+		duree = effet.duree_tours if effet != null else PERMANENT
+	# ⭐ TOUTE ENTRÉE POSÉE PASSE PAR ICI, donc c'est ICI que se constate la mort par une
+	# caractéristique vidée : une malédiction qui met une Force à zéro emporte sa victime sur-le-champ.
+	# ⚠️ Le portrait est pris AVANT d'ajouter l'entrée : c'est la CHUTE qui tue, pas une valeur qui
+	# était déjà à zéro. La phrase remonte à l'appelant (qui la journalise), et un appelant qui
+	# l'ignore ne perd que la phrase — la mort, elle, a bien eu lieu.
+	var portrait := _portrait_des_caracteristiques()
+	etats_actifs.append({
+		"nom": nom_source,
+		"effet": effet,
+		"valeur": valeur_calculee,
+		"tours_restants": duree,
+		"statut": statut,
+		# ⭐ LE NIVEAU D'EFFET voyage avec l'entrée (voir ajouter_etat) : c'est lui qui permet à un
+		# poison de niveau 3 de ronger trois fois sa formule, et à deux doses du même état de coexister.
+		"niveau": niveau
+	})
+	return verifier_mort_par_les_caracteristiques(portrait)
+
+
+## ⭐ LE JET QUI RÉSISTE À UN TIC — il ne soigne PAS l'état : la victime échappe au tic de la
+## période, et l'état continue son œuvre. C'est ce que demande une maladie qui ronge (voir
+## Statut.resiste_au_tic) : une fièvre ne se « dissipe » pas au premier jet réussi.
+##
+## Comment on y résiste, dans chaque système — les mêmes champs que la libération, et c'est le
+## système de la partie qui tranche :
+##   • d100 : la CARACTÉRISTIQUE de l'état (`jet_stat`, Constitution par défaut) contre son
+##     `jet_seuil`, qui est un pourcentage — le jet du classeur, `1d100 + Fix(caractéristique / 4)` ;
+##   • d20 : le TYPE de sauvegarde de l'état (`jet_sauvegarde`) contre le même `jet_seuil`, qui est
+##     alors un degré de difficulté.
+## Un seuil à 0 veut dire qu'il n'y a rien à jouer : on ne résiste pas à ce qui ne se chiffre pas.
+func _resiste_au_tic(statut: Statut) -> bool:
+	if statut == null or statut.jet_seuil <= 0:
+		return false
+	var regles := ReglesCombat.pour_systeme(GameState.get_systeme_de_regles())
+	var regles_d100 := regles as ReglesD100
+	if regles_d100 != null:
+		var cle := statut.jet_stat if not statut.jet_stat.is_empty() else "constitution"
+		return regles_d100.jet_de_sauvegarde(get_stat_totale(cle), statut.jet_seuil)
+	if statut.jet_sauvegarde == GameConstants.TypeSauvegarde.AUCUNE:
+		return false
+	var effet := EffetCapacite.new()
+	effet.sauvegarde = statut.jet_sauvegarde
+	return regles.jet_de_sauvegarde_d_effet(self, effet, statut.jet_seuil)
+
+
+## Vrai pour un effet qui S'ÉPAISSIT à chaque tic — la maladie, un renfort qui monte : la valeur de
+## son entrée est un COMPTEUR (il grandit à chaque tic), et non un montant posé une fois pour toutes.
+## Sa valeur de départ est donc ZÉRO : il ronge à sa première échéance, jamais d'avance.
+func _ronge_a_chaque_tic(eff: EffetCapacite) -> bool:
+	if eff == null or not eff.declencher_chaque_tour:
+		return false
+	return eff.type == GameConstants.Effect.CURSE or eff.type == GameConstants.Effect.BOOST
+
+
+## ==============================================================================
+## ÉTATS NOMMÉS (le catalogue Statuts : Poison, Paralysie, Bénédiction...)
+## ==============================================================================
+## Un état nommé s'installe dans `etats_actifs` : un effet = une entrée, et chaque entrée
+## garde l'identifiant de son statut. Les dégâts/soins par tour et le décompte des tours
+## sont déjà gérés par traiter_debut_tour() : un état ne demande donc aucun code de plus.
+
+## Les états auxquels cette fiche est INSENSIBLE : l'immunité au sommeil d'un elfe, celle au poison
+## d'un mort-vivant. Rend les identifiants du CATALOGUE (Statuts), sans doublon, dans l'ordre des
+## sources.
+##
+## TROIS SOURCES, un seul endroit :
+##   • le champ `statuts_immunises` de la fiche — un monstre monté à la main, un héros ;
+##   • celui de sa RACE, lu EN DIRECT sur sa définition : une retouche du .tres vaut donc aussi
+##     pour un personnage déjà créé, alors qu'une copie faite à la création ne bougerait plus ;
+##   • les capacités PASSIVES qu'elle connaît (dons, talents de classe et de race, objets portés).
+##
+## ⚠️ Seules les capacités PASSIVES comptent : une immunité est permanente, elle ne se lance pas
+## et ne s'achète pas avec des TP. Un don ACTIF n'en donne donc jamais.
+func get_immunites() -> Array[String]:
+	var liste: Array[String] = []
+	_ajouter_immunites(liste, statuts_immunises)
+	var def_race := get_definition_race()
+	if def_race != null:
+		_ajouter_immunites(liste, def_race.statuts_immunises)
+	for cap in get_capacites_passives():
+		_ajouter_immunites(liste, cap.statuts_immunises)
+	return liste
+
+
+## Verse les identifiants d'un paquet dans la liste, en sautant les vides et les doublons. Les
+## trois sources d'immunité (la fiche, la race, les capacités) passent toutes par ici.
+func _ajouter_immunites(liste: Array[String], paquet: PackedStringArray) -> void:
+	for id: String in paquet:
+		if not id.is_empty() and not liste.has(id):
+			liste.append(id)
+
+
+## Vrai si un état du catalogue ne peut PAS être posé sur cette fiche (voir get_immunites).
+func est_immunise_contre(id_statut: String) -> bool:
+	return not id_statut.is_empty() and get_immunites().has(id_statut)
+
+
+## Applique un statut du catalogue à cette fiche. `tours` = -1 pour prendre la durée du
+## statut. Renvoie les phrases de journal (« Ragnar : Poison (6 tours) »).
+##
+## Un état déjà en place est REMPLACÉ, pas empilé : trois morsures d'araignée ne font pas
+## trois poisons, la dernière relance la durée (sinon un poison deviendrait un arrêt de mort).
+##
+## ⚠️ C'est le point de passage UNIQUE des états : les quatre sources (capacité, arme, attaque
+## naturelle, événement ou piège) viennent ici, et c'est donc ici que l'immunité d'un don
+## s'applique — sinon elle ne servirait à rien.
+##
+## Le niveau le plus fort parmi les instances DÉJÀ POSÉES de cet état (0 s'il n'y en a aucune). C'est lui
+## qui fait que réappliquer un état ne l'affaiblit jamais, et que la durée se relance sans qu'on perde
+## la force acquise (voir appliquer_statut).
+func _niveau_le_plus_fort(id_statut: String) -> int:
+	for etat in etats_actifs:
+		if str(etat.get("statut", "")) == id_statut:
+			return maxi(0, int(etat.get("niveau", 0)))
+	return 0
+
+
+## ⭐ `niveau` est le NIVEAU D'EFFET que la source donne à cet état (voir
+## EffetCapacite.formule_effective) : « je pose un poison de niveau 3 ». Il multiplie la formule de
+## base des effets de l'état, et il voyage ensuite avec l'entrée — c'est ce qui permet à deux doses du
+## même état d'exister, chacune avec sa force. 0 = aucun niveau, le cas de tout ce qui existe.
+##
+## ⭐⭐ DEUX RÈGLES D'ÉCRASEMENT, selon le catalogue (demande de l'auteur, 7 déc. 2026) :
+##   • `Statut.cumulable` VRAI : chaque application vit à côté des autres, aucune n'est retirée ;
+##   • sinon UNE SEULE INSTANCE, LA PLUS ÉLEVÉE : réappliquer l'état ne l'affaiblit jamais — c'est le
+##     niveau le plus fort qui reste, et la durée est relancée (c'est ce que veut une deuxième morsure
+##     d'araignée : le poison ne redevient pas plus faible parce qu'il a remordu).
+func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", source: EffetCapacite = null,
+		force_permanent: bool = false, niveau: int = 0) -> Array[String]:
+	var logs: Array[String] = []
+	var statut := Statuts.get_statut(id)
+	if statut == null:
+		logs.append("État inconnu : %s" % id)
+		return logs
+	if est_immunise_contre(id):
+		# Rien n'est posé, et le journal le DIT : sans quoi le joueur croirait à un poison qui
+		# n'a pas pris, ou à un sommeil qu'il aurait raté.
+		logs.append("%s : insensible à %s" % [nom, statut.nom])
+		return logs
+
+	# ⭐⭐ CE QUI ARRIVE À L'ÉTAT DÉJÀ POSÉ, et c'est le CATALOGUE qui tranche (voir Statut.cumulable) :
+	#   • CUMULABLE : on ne retire RIEN, la nouvelle application vit à côté — avec SA force et son
+	#     compteur de tic à elle (deux saignements qui s'ajoutent, deux doses du même venin) ;
+	#   • NON CUMULABLE : on retire, MAIS LE NIVEAU LE PLUS FORT RESTE — réappliquer un état ne
+	#     l'affaiblit jamais. Tout ce qui suit utilise donc `niveau_retenu`, et non `niveau` : une
+	#     deuxième morsure d'araignée relance la durée du poison sans le rendre plus faible.
+	var niveau_retenu := niveau
+	if statut.cumulable:
+		pass
+	else:
+		niveau_retenu = maxi(niveau, _niveau_le_plus_fort(id))
+		retirer_statut(id)
+
+	var permanent := force_permanent or statut.duree == GameConstants.EffectDuration.PERMANENT
+	var duree := PERMANENT if force_permanent else (tours if tours > 0 else statut.duree_tours)
+	# ⭐ LA DURÉE VIENT DU POUVOIR quand il en annonce une : 5e écrit « for 1 minute » (10 tours),
+	# « for 1 hour », « until the end of its next turn ». Elle prend le pas sur celle du catalogue,
+	# et un état que le catalogue dit PERMANENT cesse de l'être le temps du pouvoir : un charme de
+	# dix tours n'est pas un charme éternel.
+	# ⚠️ `force_permanent` l'emporte sur TOUT, y compris sur la durée du pouvoir : c'est ce que
+	# demande un état porté par un OBJET, qui ne tient ni un nombre de tours ni le temps d'un sort,
+	# mais tant qu'on le porte.
+	if not force_permanent and source != null and tours <= 0 and source.duree_tours > 0:
+		duree = source.duree_tours
+		permanent = false
+	var nom_etat := nom_source if not nom_source.is_empty() else statut.nom
+	var debut := etats_actifs.size()
+	var mort := ""
+	for effet in statut.effets:
+		if effet == null:
+			continue
+		# ⭐ LES DÉGÂTS PAR TOUR VIENNENT DE LA SOURCE quand elle en annonce. Une morsure glaciale
+		# n'est pas le poison du catalogue : sa formule (1d6) et son ÉLÉMENT (froid) sont ceux de
+		# l'ARME ou du POUVOIR qui l'a posée. Sans cette précision, l'état suit son catalogue.
+		var retenu := _effet_par_tour(effet, source)
+		# ⭐ CE QUI RONGE NE RONGE PAS D'AVANCE : un effet qui s'ÉPAISSIT à chaque tic (une maladie)
+		# part de ZÉRO — son premier point tombe à sa PREMIÈRE ÉCHÉANCE, pas à l'instant où on
+		# l'attrape. Un malus ordinaire, lui, est tiré tout de suite : c'est tout de suite qu'il pèse.
+		# ⭐⭐ LE NIVEAU D'EFFET ENTRE ICI : la valeur part de la formule EFFECTIVE — celle que l'effet
+		# donne quand on lui dit son niveau — et non de la formule nue. Un poison de niveau 3 applique
+		# donc trois fois son « 1d3 » sans qu'aucune entrée du catalogue ait été dupliquée.
+		var depart := 0 if _ronge_a_chaque_tic(retenu) else DiceUtils.get_value(retenu.formule_effective(0, 0, niveau_retenu))
+		var phrase := ajouter_etat(nom_etat, retenu, depart, duree, id, permanent, niveau_retenu)
+		if mort.is_empty():
+			mort = phrase
+
+	# Un état SANS effet est une RÈGLE (Charmé, Confus, Aveugle, un état de script) : il lui faut
+	# tout de même son entrée, sans quoi il n'existerait pas — a_le_statut() ne le verrait pas,
+	# l'affichage l'ignorerait et la sauvegarde le perdrait.
+	if statut.effets.is_empty():
+		var phrase := ajouter_etat(nom_etat, null, 0, duree, id, permanent, niveau_retenu)
+		if mort.is_empty():
+			mort = phrase
+
+	# ⭐ LA SAUVEGARDE QUI LIBÈRE, recopiée du POUVOIR sur ce qui vient d'être posé : le type, la
+	# difficulté ÉCRITE (« DC 14 ») et l'intention de la rejouer à chaque tour. Un instantané, et
+	# non un lien : l'entrée survit à la sauvegarde de la partie sans traîner la capacité entière.
+	# C'est ce que relit `tenter_sauvegardes_d_etats`, et ce qui permet à deux paralysies de sources
+	# différentes de ne pas se conduire pareil.
+	if source != null:
+		for i in range(debut, etats_actifs.size()):
+			etats_actifs[i]["jet_sauvegarde"] = source.sauvegarde
+			etats_actifs[i]["jet_seuil"] = source.dd_fixe
+			etats_actifs[i]["par_tour"] = source.sauvegarde_par_tour
+
+	# ⭐ UN ÉTAT QUI SE COMPTE EN HEURES (une maladie, une bénédiction de temple) : on lui donne la
+	# durée « longue » de la sortie en tours — un combat n'en consomme donc AUCUNE — et c'est
+	# l'ÉCHÉANCE HORAIRE qui décide (voir avancer_le_temps). La PÉRIODE voyage avec l'entrée : c'est
+	# elle qui dit tous les combien de temps l'effet se joue (un poison au round, une maladie
+	# toutes les six heures).
+	var en_heures := statut.duree_heures > 0.0 and not force_permanent and tours <= 0
+	if en_heures:
+		for i in range(debut, etats_actifs.size()):
+			etats_actifs[i]["tours_restants"] = DUREE_LONGUE_HORS_COMBAT
+			etats_actifs[i]["heures_restantes"] = statut.duree_heures
+			etats_actifs[i]["heures_depuis_le_tic"] = 0.0
+			etats_actifs[i]["periode_heures"] = statut.periode_heures
+
+	if en_heures:
+		logs.append("%s : %s (%s)" % [nom, statut.nom, get_texte_heures(statut.duree_heures)])
+	else:
+		logs.append("%s : %s%s" % [
+			nom, statut.nom, "" if permanent or duree <= 0 else " (%d tours)" % duree
+		])
+
+	# ⭐ UNE CARACTÉRISTIQUE TOMBÉE À ZÉRO TUE — et la phrase vient des ENTRÉES elles-mêmes : c'est
+	# `ajouter_etat` qui constate la mort, ici on ne fait que la reporter au journal.
+	if not mort.is_empty():
+		logs.append(mort)
+	return logs
+
+
+## ⭐ POSER UN ÉTAT POUR UNE DURÉE EN HEURES DE JEU (le temps de ville) : c'est la durée des
+## sacrements du temple — « une bénédiction tient 24 h ». Elle est mesurée par l'horloge de la
+## partie (`GameState.temps`), pas par les tours de combat : voir `avancer_le_temps`.
+##
+## La durée en tours reste celle, longue, de la sortie : pendant ces heures, un combat n'use donc
+## pas l'état — c'est l'échéance horaire qui décide, et rien d'autre.
+func appliquer_statut_pour_heures(id: String, heures: float, nom_source: String = "") -> Array[String]:
+	var debut := etats_actifs.size()
+	var logs := appliquer_statut(id, DUREE_LONGUE_HORS_COMBAT, nom_source)
+	if etats_actifs.size() == debut:
+		# Rien n'a été posé (immunité, état inconnu, durée nulle) : le journal qui l'explique est
+		# déjà écrit, on le laisse tel quel.
+		return logs
+	for i in range(debut, etats_actifs.size()):
+		etats_actifs[i]["heures_restantes"] = heures
+	# Le journal du catalogue annonce des tours : ici, c'est une durée en heures.
+	if not logs.is_empty():
+		logs[logs.size() - 1] = "%s : %s (%s)" % [nom, Statuts.get_nom(id), get_texte_heures(heures)]
+	return logs
+
+
+## ⭐ LE TEMPS DE VILLE PASSE — une route, une nuit, un pas de donjon : tout passe par
+## `GameState.avancer_le_temps`, qui appelle ceci pour chaque membre de la guilde. Les états posés
+## EN HEURES s'égrènent, et s'effacent à l'échéance. Renvoie les phrases à journaliser.
+##
+## ⚠️ Les autres états ne sont PAS touchés : leur vie se compte en tours de combat, et le temps de
+## ville n'a rien à y dire (seul le repos les dissipe, voir se_reposer_selon).
+func avancer_le_temps(heures: float) -> Array[String]:
+	var logs: Array[String] = []
+	if heures <= 0.0:
+		return logs
+	var eteints := {}
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		var etat: Dictionary = etats_actifs[i]
+		if not etat.has("heures_restantes"):
+			continue
+		# ⭐ LE TIC D'ABORD, L'ÉCHÉANCE ENSUITE — et il peut y en avoir PLUSIEURS : une nuit de huit
+		# heures fait ronger DEUX fois une maladie qui sévit toutes les six. L'accumulateur vit sur
+		# l'ENTRÉE (`heures_depuis_le_tic`) : il survit donc à une sauvegarde, comme la valeur rongée.
+		var periode := float(etat.get("periode_heures", 0.0))
+		if periode > 0.0 and etat.effet != null:
+			var depuis := float(etat.get("heures_depuis_le_tic", 0.0)) + heures
+			while depuis >= periode:
+				depuis -= periode
+				_tic_d_un_etat(etat, logs)
+			etat["heures_depuis_le_tic"] = depuis
+		var reste := float(etat["heures_restantes"]) - heures
+		if reste > 0.0:
+			etat["heures_restantes"] = reste
+			continue
+		# Plusieurs entrées peuvent porter le même état (une par effet) : on ne l'annonce qu'une fois.
+		eteints[str(etat.get("nom", ""))] = true
+		etats_actifs.remove_at(i)
+	for nom_etat in eteints:
+		logs.append("%s se dissipe sur %s." % [nom_etat, nom])
+	return logs
+
+
+## L'effet qui décide des DÉGÂTS OU DES SOINS PAR TOUR : celui du catalogue, sauf quand la SOURCE
+## en annonce un — un effet marqué `declencher_chaque_tour`, comme le venin d'une morsure glaciale.
+## Sa formule (la QUANTITÉ) et son `type_degats` (l'ÉLÉMENT) prennent alors le pas ; tout le reste
+## (la cible, le type d'effet) reste celui du catalogue, qui décrit l'état lui-même.
+##
+## ⚠️ Un effet qui ne se déclenche PAS chaque tour ne dit rien de l'état : c'est le cas des riders
+## de l'import 5e, dont les dés sont ceux du COUP et non ceux de l'état. Il est donc ignoré, et
+## l'état garde ses valeurs — sans quoi un rider à « 0 » dégât annulerait un poison.
+## ⚠️ La copie est OBLIGATOIRE : l'effet du catalogue est partagé par tout le jeu, on n'écrit pas
+## dedans (une bénédiction retouchée par une source le serait pour tout le monde).
+func _effet_par_tour(effet_catalogue: EffetCapacite, source: EffetCapacite) -> EffetCapacite:
+	if source == null or not source.declencher_chaque_tour:
+		return effet_catalogue
+	var melange := effet_catalogue.duplicate() as EffetCapacite
+	if not source.formule.strip_edges().is_empty():
+		melange.formule = source.formule
+	melange.type_degats = source.type_degats
+	return melange
+
+
+## Enlève un statut et tous ses effets. Renvoie le nombre d'entrées retirées.
+func retirer_statut(id: String) -> int:
+	var retires := 0
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		if _etat_est_du_statut(etats_actifs[i], id):
+			etats_actifs.remove_at(i)
+			retires += 1
+	return retires
+
+
+func a_le_statut(id: String) -> bool:
+	for etat in etats_actifs:
+		if _etat_est_du_statut(etat, id):
+			return true
+	return false
+
+
+## ⭐⭐ UNE FAMILLE D'ÉTATS, PAS UN NOM PRÉCIS. L'identifiant canonique d'une famille est son `etat` en
+## minuscules (« disease »), et ses VARIANTES suivent librement (« disease_con », « disease_dex »… —
+## voir Statuts) : un remède qui soigne « la maladie » ne peut donc pas nommer ce qu'il soigne.
+## C'est le cas du temple (« Soin des maladies », voir ServicesDuTemple), et ce sera celui de n'importe
+## quelle potion écrite plus tard.
+##
+## ⚠️ Un état posé À LA MAIN (sans identifiant de catalogue, comme un palier de fatigue) n'appartient à
+## aucune famille : le remède l'ignore, exactement comme il l'a toujours fait.
+func a_une_famille_de_statut(famille: GameConstants.States) -> bool:
+	for id in get_statuts_actifs():
+		if _statut_est_de_la_famille(str(id), famille):
+			return true
+	return false
+
+
+## Lève TOUTE une famille d'états, variantes comprises. Renvoie le nombre d'entrées retirées — le même
+## contrat que retirer_statut, dont c'est le pendant « au pluriel ».
+func retirer_les_statuts_de_famille(famille: GameConstants.States) -> int:
+	var retires := 0
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		if _statut_est_de_la_famille(str(etats_actifs[i].get("statut", "")), famille):
+			etats_actifs.remove_at(i)
+			retires += 1
+	return retires
+
+
+## Vrai si cet identifiant d'état appartient à la famille demandée. C'est le CATALOGUE qui répond (le
+## même renseignement que _etat_est_du_statut, mais par famille au lieu du nom).
+func _statut_est_de_la_famille(id: String, famille: GameConstants.States) -> bool:
+	if id.is_empty():
+		return false
+	var statut := Statuts.get_statut(id)
+	return statut != null and statut.etat == famille
+
+
+## Identifiants des statuts en cours, sans doublon, dans l'ordre d'application.
+func get_statuts_actifs() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for etat in etats_actifs:
+		var id := str(etat.get("statut", ""))
+		if not id.is_empty() and not ids.has(id):
+			ids.append(id)
+	return ids
+
+
+## Vrai si un état en cours empêche d'agir (Paralysie, Sommeil, Étourdissement).
+## combat.gd s'en sert pour sauter le tour du personnage : il est donc immobilisé mais
+## continue de subir les dégâts par tour, et le décompte de ses états continue.
+func est_incapable_d_agir() -> bool:
+	return not get_raison_blocage().is_empty()
+
+
+## Nom du statut qui empêche d'agir, ou "" si l'entité agit normalement. Sert au journal
+## de combat (« paralysé » plutôt qu'un vague « ne peut pas agir »).
+func get_raison_blocage() -> String:
+	for id in get_statuts_actifs():
+		var statut := Statuts.get_statut(id)
+		if statut != null and statut.bloque_action:
+			return statut.nom
+	return ""
+
+
+## Ce qu'il faut afficher pour les états en cours : un dictionnaire par état (ses effets
+## multiples sont fusionnés), dans l'ordre d'application. C'est la source des pastilles
+## des cartes de héros et de la ligne « États » de la fiche.
+func get_effets_actifs() -> Array[Dictionary]:
+	var par_nom := {}
+	for etat in etats_actifs:
+		# ⭐⭐⭐ UN ÉTAT SANS EFFET EXISTE (la CACHETTE : voir Discretion) — il occupe etats_actifs sans
+		# rien changer aux nombres, et il DOIT s'afficher comme les autres : on ne le saute donc plus.
+		# Sans ce retour, se cacher ne se voyait nulle part (ni pastille, ni info-bulle) alors que le
+		# journal, lui, racontait tout.
+		# ⚠️ Sans effet, il n'y a AUCUNE polarité à lire : l'entrée se déclare NEUTRE, et l'affichage
+		# lui donne sa troisième couleur au lieu de la peindre en malus.
+		var effet: EffetCapacite = etat.get("effet")
+		var nom_etat := str(etat.get("nom", ""))
+		var id := str(etat.get("statut", ""))
+		var statut := Statuts.get_statut(id)
+		var entree: Dictionary = par_nom.get(nom_etat, {})
+		if entree.is_empty():
+			entree = {
+				"nom": nom_etat,
+				# ⭐⭐ UN ÉTAT SANS EFFET MAIS AVEC UN STATUT N'EST PAS NEUTRE : c'est le CATALOGUE qui
+				# dit s'il aide ou s'il nuit (`Statut.positif` — la cachette aide). « Neutre » ne reste
+				# que pour une RÈGLE sans définition, qui n'a aucun avis à donner.
+				"neutre": effet == null and statut == null,
+				"sigle": statut.sigle if statut != null else _sigle_libre(nom_etat),
+				# La polarité se lit sur l'effet, pas sur le statut : la Rage donne de la
+				# Force (un bonus) et retire de la défense (un malus), et chacun doit se
+				# voir pour ce qu'il est.
+				"positif": (
+					effet != null and (
+						effet.type == GameConstants.Effect.BOOST
+						or effet.type == GameConstants.Effect.HEAL
+					)
+				) or (effet == null and statut != null and statut.positif),
+				"description": statut.description if statut != null else "",
+				"statut": id,
+				"effets": 1
+			}
+		else:
+			entree["effets"] = int(entree["effets"]) + 1
+		# La durée annoncée est celle qui reste la plus longue : l'état vit tant qu'un de
+		# ses effets vit.
+		# ⚠️ LE SENTINELLE PERMANENT (-1) NE PASSE PAS PAR UN maxi : mêlé à un 0, il deviendrait
+		# « 0 tours » et l'affichage annoncerait une durée à ce qui n'en a pas. Permanent l'emporte
+		# donc sur tout — un état qui ne doit jamais finir ne finit pas parce qu'une de ses entrées
+		# est datée.
+		var tours_etat := int(etat.get("tours_restants", 0))
+		if not entree.has("tours_restants"):
+			entree["tours_restants"] = tours_etat
+		elif tours_etat == PERMANENT or int(entree["tours_restants"]) == PERMANENT:
+			entree["tours_restants"] = PERMANENT
+		else:
+			entree["tours_restants"] = maxi(int(entree["tours_restants"]), tours_etat)
+		# ⭐ LE NIVEAU D'EFFET des entrées fusionnées : c'est le PLUS FORT qui est annoncé, comme la
+		# durée est la plus longue. 0 (aucune entrée n'en porte) laisse l'affichage inchangé : voir
+		# _texte_etat.
+		entree["niveau"] = maxi(int(entree.get("niveau", 0)), int(etat.get("niveau", 0)))
+		# ⭐ La durée EN HEURES (le temps de ville) suit la même règle : c'est la plus longue qui
+		# reste. Sa seule présence suffit à ce que l'affichage la préfère aux tours.
+		if etat.has("heures_restantes"):
+			entree["heures_restantes"] = maxf(
+				float(entree.get("heures_restantes", 0.0)), float(etat["heures_restantes"])
+			)
+		par_nom[nom_etat] = entree
+
+	var liste: Array[Dictionary] = []
+	for nom_etat in par_nom:
+		var entree: Dictionary = par_nom[nom_etat]
+		entree["texte"] = _texte_etat(entree)
+		liste.append(entree)
+	return liste
+
+
+## « Poison (3 tours) », « Bénédiction (24 h) », ou juste le nom pour un effet de longue durée
+## (un buff de camp, dont le décompte n'a pas de sens hors combat).
+##
+## ⭐ UNE DURÉE EN HEURES passe avant le décompte par tours : c'est le temps de ville qui la
+## mesure (voir appliquer_statut_pour_heures), et lui seul dit la vérité au joueur.
+func _texte_etat(entree: Dictionary) -> String:
+	# ⭐⭐ LE NIVEAU D'EFFET SE VOIT (demande de l'auteur, 7 déc. 2026) : l'affichage devient « État (X) »
+	# — et SEULEMENT quand un niveau a été donné. À 0 (le défaut de tout ce qui existe), le texte est
+	# celui d'avant, au caractère près : « Poison (3 tours) ».
+	var niveau := int(entree.get("niveau", 0))
+	# ⚠️ `nom_etat` et non `nom` : `nom` est le NOM DE LA FICHE (un membre de cette classe), et le
+	# masquer fait lever Godot — la variable d'une fonction ne doit pas porter le nom d'un champ.
+	var nom_etat := str(entree.get("nom", ""))
+	var duree := ""
+	if entree.has("heures_restantes"):
+		duree = get_texte_heures(float(entree["heures_restantes"]))
+	else:
+		var tours := int(entree.get("tours_restants", 0))
+		# ⚠️ ON N'ANNONCE QUE DES TOURS QU'IL RESTE VRAIMENT. PERMANENT (-1, la sentinelle) et 0
+		# (un état instantané ou épuisé) ne disent rien : sans cette borne, la cachette s'affichait
+		# « Caché (0 tours) » — un état qui ne finit pas, annoncé comme fini.
+		if tours > 0 and tours < DUREE_LONGUE_HORS_COMBAT:
+			duree = "%d tours" % tours
+	if niveau <= 0:
+		if duree.is_empty():
+			return nom_etat
+		return "%s (%s)" % [nom_etat, duree]
+	if duree.is_empty():
+		return "%s (%d)" % [nom_etat, niveau]
+	return "%s (%d), %s" % [nom_etat, niveau, duree]
+
+
+## Une durée en heures de jeu, écrite comme le fait l'horloge : « 24 h », « 1 h 30 », « 45 min ».
+## C'est la même écriture que TempsJeu.get_heure_texte, vue d'une DURÉE et non d'un instant.
+static func get_texte_heures(heures: float) -> String:
+	var total_minutes := int(round(maxf(0.0, heures) * 60.0))
+	@warning_ignore("integer_division")
+	var h := total_minutes / 60
+	var m := total_minutes % 60
+	if h == 0:
+		return "%d min" % m
+	if m == 0:
+		return "%d h" % h
+	return "%d h %02d" % [h, m]
+
+
+## Sigle de secours pour un état qui n'est pas au catalogue : ses trois premières lettres.
+func _sigle_libre(nom_etat: String) -> String:
+	return nom_etat.substr(0, mini(3, nom_etat.length())).to_upper()
+
+
+## Vrai si l'entrée d'état correspond au statut demandé (par identifiant, ou par nom pour
+## un état posé à la main, comme ceux du palier de fatigue).
+func _etat_est_du_statut(etat: Dictionary, id: String) -> bool:
+	var id_etat := str(etat.get("statut", ""))
+	if not id_etat.is_empty():
+		return id_etat == id
+	var statut := Statuts.get_statut(id)
+	return statut != null and str(etat.get("nom", "")) == statut.nom
+
+
+## ==============================================================================
+## SAUVEGARDE DES ÉTATS
+## ==============================================================================
+## `etats_actifs` n'est pas exporté : il contient des Resources et surtout des états
+## DÉRIVÉS (les paliers de fatigue, recalculés au chargement). On sauvegarde donc
+## l'essentiel dans `etats_sauvegardes` — l'identifiant du catalogue quand l'état vient de
+## là (« poison »), sinon l'effet lui-même — et on repose tout au chargement.
+##
+## GameState appelle synchroniser_etats() juste avant d'écrire le fichier et
+## restaurer_etats() juste après l'avoir relu. Le miroir est donc reconstruit plutôt que
+## tenu à jour à chaque modification : un sort qui vide les états (DISPEL en combat) ne
+## peut pas le laisser mentir.
+
+## Reconstruit `etats_sauvegardes` depuis les états en cours. Renvoie ce qui a été gardé.
+func synchroniser_etats() -> int:
+	etats_sauvegardes.clear()
+	var par_statut := {}
+	for etat in etats_actifs:
+		var effet: EffetCapacite = etat.get("effet")
+		if effet == null:
+			continue
+		# La fatigue se recalcule au chargement (Fatigue.rafraichir, d'après le compteur
+		# `fatigue` qui est exporté) : la sauvegarder poserait deux fois les mêmes malus.
+		if str(etat.get("nom", "")) == Fatigue.SOURCE:
+			continue
+
+		var id := str(etat.get("statut", ""))
+		if not id.is_empty():
+			# Un état du catalogue tient en UNE entrée, même s'il porte plusieurs effets
+			# (la Rage en a deux) : il sera reconstruit entièrement depuis le catalogue.
+			# Sa durée est la plus longue de ses effets : il vit tant qu'un effet vit.
+			var deja: Dictionary = par_statut.get(id, {})
+			# ⭐ LA VALEUR ACCUMULÉE EST SAUVÉE, elle aussi : une maladie qui ronge la Force depuis
+			# quatre tours ne doit pas repartir de zéro parce qu'on a rechargé la partie. On garde
+			# la plus forte des entrées du même état (un état n'a qu'une entrée, mais plusieurs de
+			# ses effets peuvent en porter).
+			par_statut[id] = {
+				"statut": id,
+				"nom": str(etat.get("nom", "")),
+				"effet": null,
+				"valeur": maxi(int(deja.get("valeur", 0)), int(etat.get("valeur", 0))),
+				"tours": maxi(int(deja.get("tours", 0)), int(etat.get("tours_restants", 0))),
+				# ⭐ ET SON HORLOGE, quand elle en a une : le temps qu'il lui restait, et le temps
+				# écoulé depuis son dernier tic — sans quoi une maladie rechargée repartirait pour
+				# trois jours pleins, et rongerait à contretemps.
+				"heures": maxf(float(deja.get("heures", 0.0)), float(etat.get("heures_restantes", 0.0))),
+				"tic": maxf(float(deja.get("tic", 0.0)), float(etat.get("heures_depuis_le_tic", 0.0)))
+			}
+			continue
+
+		# Un état hors catalogue (un buff de sort, une malédiction de monstre) garde son
+		# effet : c'est la seule façon de le refaire à l'identique.
+		etats_sauvegardes.append({
+			"statut": "",
+			"nom": str(etat.get("nom", "")),
+			"effet": effet,
+			"valeur": int(etat.get("valeur", 0)),
+			"tours": int(etat.get("tours_restants", 0))
+		})
+
+	# Les états du catalogue à la suite des autres, dans leur ordre d'application
+	for id in par_statut:
+		etats_sauvegardes.append(par_statut[id])
+	return etats_sauvegardes.size()
+
+
+## Repose les états d'une sauvegarde. Renvoie le nombre d'entrées reconstruites.
+## Les états du catalogue sont refaits À PARTIR DU CATALOGUE : une retouche d'équilibrage
+## s'applique donc aussi aux parties déjà sauvegardées.
+func restaurer_etats() -> int:
+	etats_actifs.clear()
+	var restaures := 0
+	for entree in etats_sauvegardes:
+		var id := str(entree.get("statut", ""))
+		var tours := int(entree.get("tours", 0))
+		if not id.is_empty() and Statuts.existe(id):
+			var premier_effet := etats_actifs.size()
+			appliquer_statut(id, tours)
+			# ⭐ CE QUI S'ÉTAIT ACCUMULÉ SE REPOSE TEL QUEL : le catalogue redonne l'état et sa
+			# formule (il ne sait rien du passé), et c'est la valeur sauvegardée qui rend à la
+			# maladie les points qu'elle avait déjà rongés.
+			var valeur_sauvee := int(entree.get("valeur", 0))
+			if valeur_sauvee != 0:
+				for i in range(premier_effet, etats_actifs.size()):
+					etats_actifs[i]["valeur"] = valeur_sauvee
+			# ⭐ ⚠️ ET SON HORLOGE : le catalogue redonne l'état avec sa durée PLEINE (trois jours de
+			# maladie). Ce qu'il lui restait vraiment est dans la sauvegarde, et il faut le reposer
+			# AVANT que le prochain pas de temps ne la fasse ronger.
+			var heures_sauvees := float(entree.get("heures", 0.0))
+			if heures_sauvees > 0.0:
+				for i in range(premier_effet, etats_actifs.size()):
+					etats_actifs[i]["heures_restantes"] = heures_sauvees
+					etats_actifs[i]["heures_depuis_le_tic"] = float(entree.get("tic", 0.0))
+			restaures += 1
+			continue
+		# Un état qui ne vient pas du catalogue (un buff de sort, une malédiction lancée
+		# par un monstre) est reposé tel quel, avec son effet et sa valeur d'origine.
+		var effet: EffetCapacite = entree.get("effet")
+		if effet != null:
+			ajouter_etat(str(entree.get("nom", "")), effet, int(entree.get("valeur", 0)), tours, id)
+			restaures += 1
+	return restaures
+
+## À appeler au début ou à la fin du tour de l'entité en combat
+func traiter_debut_tour() -> Array[String]:
+	var logs: Array[String] = []
+	# ⭐ L'ÉCHÉANCE DES PV EMPRUNTÉS PASSE EN PREMIER : les points prêtés se remboursent avant que le
+	# tour ne commence, et une fiche que l'échéance ramène à zéro tombe ici même (voir
+	# FicheEntite.rembourser_les_pv_temporaires).
+	logs.append_array(rembourser_les_pv_temporaires(true))
+	
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		var etat: Dictionary = etats_actifs[i]
+		var eff: EffetCapacite = etat.effet
+		
+		# 1. LE TIC DE CE QUI DURE (Poison, Saignement, Régén, MALADIE) — mais SEULEMENT s'il se compte
+		# en TOURS : un état qui a une PÉRIODE EN HEURES (une maladie) se joue sur l'horloge de ville,
+		# jamais au round (voir avancer_le_temps). Un poison mord à chaque tour, une maladie ronge
+		# toutes les six heures, et les deux ne se rencontrent jamais.
+		# ⚠️ `eff` peut être nul : un état qui n'est qu'une RÈGLE (Charmé, Aveugle, un état de
+		# script) n'a aucun effet à dérouler — seule sa durée court.
+		if eff != null and eff.declencher_chaque_tour and float(etat.get("periode_heures", 0.0)) <= 0.0:
+			_tic_d_un_etat(etat, logs)
+				
+		# 2. Décompte de la durée. PERMANENT ne bouge JAMAIS : c'est ce qui distingue une paralysie
+		# (que seule une capacité lève) d'un étourdissement (qui passe tout seul).
+		if etat.tours_restants != PERMANENT:
+			etat.tours_restants -= 1
+			if etat.tours_restants <= 0:
+				logs.append("L'effet %s sur %s se dissipe." % [etat.nom, nom])
+				etats_actifs.remove_at(i)
+			
+	return logs
+
+
+## ⭐ LE TIC D'UN EFFET QUI DURE — LE MÊME CODE POUR LES DEUX HORLOGES. Un poison le joue au tour de
+## combat (`traiter_debut_tour`), une maladie toutes les six heures de ville (`avancer_le_temps`) :
+## ce qui change est le RYTHME, jamais la façon de frapper, de soigner ou de ronger.
+##
+##   • `DAMAGE` : des dégâts, qui traversent les mêmes défenses qu'un coup d'épée — l'absorption
+##     comprise, elle rend des PV ;
+##   • `HEAL` : des PV rendus, jamais au-delà du maximum (`rendre_pv`) ;
+##   • `CURSE` / `BOOST` : la valeur de l'entrée S'ÉPAISSIT du tirage. C'est ce qui fait qu'une
+##     maladie s'installe au lieu de simplement repasser, et c'est `_modificateurs` qui la lit.
+##
+## ⚠️ La valeur est TIRÉE À CHAQUE TIC : un poison « 1d3 » ne fait pas toujours 3, une maladie ne
+## ronge pas toujours autant. C'est ce qui la distingue d'un bonus posé une fois pour toutes, dont
+## la valeur est tirée à l'application et ne bouge plus.
+## ⚠️ Ce qui a été rongé REVIENT quand l'état se dissipe : l'entrée s'en va avec lui, et le total
+## relu sur la fiche suit donc exactement la maladie. Deux états sur la même valeur ne se cumulent
+## PAS — c'est le PLUS FORT qui compte, comme partout ailleurs (voir _gagnant_des_non_cumulables).
+func _tic_d_un_etat(etat: Dictionary, logs: Array[String]) -> void:
+	var eff: EffetCapacite = etat.effet
+	if eff == null:
+		return
+	# ⚠️ ON NE TIC PLUS SUR UN CORPS : une maladie qui vient d'emporter sa victime a déjà effacé les
+	# états (`tomber_si_mort`), mais la boucle peut encore tenir l'entrée entre ses mains — sans cette
+	# garde, elle annoncerait un dernier « il se dégrade » après la mort.
+	if not est_vivant():
+		return
+	# ⭐ LE JET QUI RÉSISTE AU TIC : la victime peut échapper à CETTE période — sans guérir pour
+	# autant. C'est le cas d'une maladie qui ronge : elle laisse respirer, elle ne se dissipe pas.
+	var statut := Statuts.get_statut(str(etat.get("statut", "")))
+	if statut != null and statut.resiste_au_tic and _resiste_au_tic(statut):
+		logs.append("%s résiste à %s : ce tic ne lui fait rien." % [nom, statut.nom])
+		return
+	var valeur_du_tour: int = etat.valeur
+	if not eff.formule.is_empty():
+		# ⭐ LE NIVEAU D'EFFET EST RELU ICI, sur l'ENTRÉE (voir ajouter_etat) : un poison de niveau 3
+		# ronge trois fois sa formule à chaque tic — et « les dés sont tirés à chaque tic » reste vrai.
+		# ⚠️ `niveau_de_l_effet` : `niveau_effet` est un CHAMP de cette classe, on ne le masque pas.
+		var niveau_de_l_effet := int(etat.get("niveau", 0))
+		valeur_du_tour = maxi(0, DiceUtils.get_value(eff.formule_effective(0, 0, niveau_de_l_effet)))
+	if eff.type == GameConstants.Effect.DAMAGE:
+		# Le poison, la brûlure ou le saignement traversent les MÊMES défenses qu'un coup d'épée :
+		# on ne brûle pas un élémentaire de feu. Seule l'absorption rend des PV — c'est la même
+		# règle qu'en combat (voir ReglesCombat.mitiger).
+		var defenses := ReglesCombat.mitiger(valeur_du_tour, eff.type_degats, self)
+		if defenses.degats > 0:
+			subir_degats(defenses.degats)
+			logs.append("%s subit %d dégâts (%s)." % [nom, defenses.degats, etat.nom])
+		else:
+			logs.append("%s ne subit aucun dégât (%s)." % [nom, etat.nom])
+		if defenses.soins > 0:
+			rendre_pv(defenses.soins)
+			logs.append("%s absorbe %d PV (%s)." % [nom, defenses.soins, etat.nom])
+	elif eff.type == GameConstants.Effect.HEAL:
+		# ⚠️ `rendre_pv`, jamais le plafond écrit à la main : au-dessus du maximum (un emprunt de PV
+		# temporaires en cours), une régénération ne rend RIEN — et elle ne doit surtout pas retirer
+		# des PV. Le journal annonce ce qui a été réellement rendu.
+		var rendus := rendre_pv(valeur_du_tour)
+		logs.append("%s récupère %d PV (%s)." % [nom, rendus, etat.nom])
+	elif eff.type == GameConstants.Effect.CURSE or eff.type == GameConstants.Effect.BOOST:
+		var portrait := _portrait_des_caracteristiques()
+		etat.valeur += valeur_du_tour
+		var sens := "se dégrade" if eff.type == GameConstants.Effect.CURSE else "se renforce"
+		logs.append("%s %s : %s %s%d (%s)." % [
+			nom, sens, GameConstants.get_nom_cible_effet(eff.cible_stat),
+			"-" if eff.type == GameConstants.Effect.CURSE else "+",
+			valeur_du_tour, etat.nom,
+		])
+		# ⭐ RONGER PEUT TUER : une caractéristique qui TOMBE à zéro emporte la victime, sur-le-champ.
+		var mort := verifier_mort_par_les_caracteristiques(portrait)
+		if not mort.is_empty():
+			logs.append(mort)
+
+
+## LE JET QUI LIBÈRE, au début du tour : un état dont le catalogue donne un seuil peut se dissiper
+## ici — « Ragnar se libère de Paralysie ! ».
+##
+## Le seuil vient de l'ÉTAT, comme dans le classeur qui l'écrit en dur (`ArenaCombat.frm:467-483` :
+## Constitution contre 80 pour la paralysie, Mental contre 70 pour le sommeil). Le JET, lui,
+## appartient au système : chacun a son `jet_de_sauvegarde_d_effet`, et le d100 a en plus son
+## `jet_de_sauvegarde(valeur, seuil)`.
+##
+## ⚠️ En d20, seule la 5e ÉDITION honore ce jet : la 3e et la 4e ne connaissent que la durée —
+## c'est l'édition de la FICHE qui tranche, il n'y a donc aucun réglage à dupliquer par état.
+func tenter_sauvegardes_d_etats(regles: ReglesCombat) -> Array[String]:
+	var logs: Array[String] = []
+	if regles == null:
+		return logs
+	var regles_d100 := regles as ReglesD100
+	var regles_d20 := regles as ReglesD20
+	if regles_d100 == null and edition != GameConstants.EditionD20.EDITION_5:
+		return logs
+
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		var etat: Dictionary = etats_actifs[i]
+		var eff: EffetCapacite = etat.effet
+		var statut := Statuts.get_statut(str(etat.get("statut", "")))
+		if statut == null:
+			continue
+		# ⭐ UN ÉTAT QUI RÉSISTE À SES TICS NE SE LIBÈRE PAS PAR SON JET : sa sauvegarde sert à
+		# échapper au tic de la période (voir _resiste_au_tic), jamais à se soigner — une maladie ne
+		# s'arrête pas parce qu'on a bien dormi une nuit, il faut un remède.
+		if statut.resiste_au_tic:
+			continue
+		var reussi := false
+		if regles_d100 != null:
+			if statut.jet_seuil <= 0:
+				continue
+			# La caractéristique que l'état désigne (Constitution, Mental) : le jet y ajoute
+			# Fix(caractéristique / 4), comme tout jet de sauvegarde du d100.
+			var cle := statut.jet_stat if not statut.jet_stat.is_empty() else "constitution"
+			reussi = regles_d100.jet_de_sauvegarde(get_stat_totale(cle), statut.jet_seuil)
+		elif regles_d20 != null:
+			# ⭐ LA SAUVEGARDE DU POUVOIR D'ABORD : c'est celle qui a jugé l'état au moment où il a
+			# été posé, avec SA caractéristique et SA difficulté écrite. « Repeat the saving throw
+			# at the end of each of its turns » n'a de sens qu'avec elles — et quand le pouvoir ne
+			# la répète PAS, il n'y a aucun jet à rejouer : la sauvegarde a eu lieu une fois, pour
+			# toutes (l'état tient alors sa durée).
+			var type_jet := GameConstants.TypeSauvegarde.AUCUNE
+			var seuil := 0
+			var venu_du_pouvoir := etat.has("jet_sauvegarde")
+			if venu_du_pouvoir:
+				type_jet = etat["jet_sauvegarde"] as GameConstants.TypeSauvegarde
+				seuil = int(etat.get("jet_seuil", 0))
+				if not bool(etat.get("par_tour", false)):
+					continue
+			if type_jet == GameConstants.TypeSauvegarde.AUCUNE:
+				# À défaut (état posé par une arme, un piège, la main d'un auteur), le couple du
+				# catalogue ; la difficulté, elle, reste celle de la formule habituelle.
+				type_jet = statut.jet_sauvegarde
+				seuil = eff.dd_fixe if eff != null and eff.dd_fixe > 0 else 10 + level
+			if type_jet == GameConstants.TypeSauvegarde.AUCUNE:
+				continue
+			if seuil <= 0:
+				seuil = 10 + level
+			reussi = regles_d20.jet_de_sauvegarde_contre(
+				self, str(ReglesD20.NOMS_DE_SAUVEGARDE.get(type_jet, "vigueur")), seuil
+			)
+		else:
+			continue
+		if reussi:
+			# ⚠️ TOUTES les entrées de l'état, et pas seulement celle-ci : un état pose une entrée
+			# PAR EFFET (une paralysie en a trois), et n'en retirer qu'une laisserait ses malus
+			# derrière elle.
+			var id_etat := str(etat.get("statut", ""))
+			if not id_etat.is_empty():
+				retirer_statut(id_etat)
+			else:
+				etats_actifs.remove_at(i)
+			logs.append("%s se libère de %s !" % [nom, statut.nom])
+		else:
+			logs.append("%s reste sous l'emprise de %s." % [nom, statut.nom])
+	return logs
+
+
+## LA FIN DU COMBAT : les états TEMPORAIRES s'effacent (le RemoveTemporaryStatus du classeur :
+## Défense, Sommeil, Sceau, les états de script). Les autres — poison, paralysie, maladie, une
+## malédiction — RESTENT après la bataille, et demandent un soin ou une nuit de repos.
+## Rend le nom des états levés, pour que l'écran puisse le dire.
+func retirer_etats_temporaires() -> PackedStringArray:
+	var leves := PackedStringArray()
+	for statut in Statuts.get_temporaires():
+		if retirer_statut(statut.id) > 0:
+			leves.append(statut.nom)
+	return leves
+
+
+## Durée (en tours de combat) donnée à un effet à durée longue lancé hors combat : il tient donc
+## toute la sortie.
+##
+## ⭐ DEPUIS L'HORLOGE DE VILLE, un état peut aussi se compter EN HEURES (`heures_restantes`, voir
+## appliquer_statut_pour_heures) : c'est ce que font les sacrements du temple, et cette durée-là
+## passe avant celle-ci, à l'affichage comme à l'échéance.
+const DUREE_LONGUE_HORS_COMBAT: int = 999
+
+## Applique un effet de capacité hors combat (au camp) : soins, restauration de
+## mana/vigueur, bénédiction, malédiction, délivrance. Renvoie une phrase pour le
+## journal, ou "" si l'effet n'a pas de sens hors combat (les dégâts, par exemple).
+func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String) -> String:
+	if effet == null:
+		return ""
+
+	var valeur := DiceUtils.get_value(effet.formule)
+
+	match effet.type:
+		GameConstants.Effect.HEAL:
+			# Soins : on n'annonce jamais "0 PV", on dit que la réserve est déjà pleine
+			match effet.cible_stat:
+				GameConstants.EffectTarget.MP:
+					if mp_actuels >= get_mp_max_totale():
+						return "%s a déjà toute sa réserve de %s" % [nom, GameConstants.get_nom_reserve_magie()]
+					var rendu_mp := mini(get_mp_max_totale() - mp_actuels, maxi(1, valeur))
+					mp_actuels += rendu_mp
+					return "%s récupère %d %s" % [nom, rendu_mp, GameConstants.get_nom_reserve_magie()]
+				GameConstants.EffectTarget.SP:
+					if sp_actuels >= get_sp_max_totale():
+						return "%s a déjà toute sa vigueur" % nom
+					var rendu_sp := mini(get_sp_max_totale() - sp_actuels, maxi(1, valeur))
+					sp_actuels += rendu_sp
+					return "%s récupère %d SP" % [nom, rendu_sp]
+				GameConstants.EffectTarget.PV_TEMPORAIRES:
+					# ⭐ Un emprunt se prend AUSSI au camp (un rituel, une potion de vigueur) : il y
+					# tient toute la sortie comme les autres effets de durée longue, faute de
+					# décompte en heures (voir DUREE_LONGUE_HORS_COMBAT).
+					var duree_temp := effet.duree_tours
+					if effet.duree_type in [GameConstants.EffectDuration.HOURS,
+							GameConstants.EffectDuration.PERMANENT]:
+						duree_temp = DUREE_LONGUE_HORS_COMBAT
+					return ajouter_pv_temporaires(maxi(1, valeur), nom_source, maxi(duree_temp, 1))
+				_:
+					if pv_actuels >= get_pv_max_totale():
+						return "%s a déjà tous ses PV" % nom
+					var avant_pv := pv_actuels
+					var rendu_pv := mini(get_pv_max_totale() - pv_actuels, maxi(1, valeur))
+					pv_actuels += rendu_pv
+					# ⭐ Un soin qui relève un corps défait aussi sa mort (voir revenir_si_releve) :
+					# c'est ce que fait un réveil, et cela se dit avant la phrase des PV.
+					var releve := avant_pv <= 0
+					revenir_si_releve(avant_pv)
+					var phrase_pv := "%s récupère %d PV" % [nom, rendu_pv]
+					return "%s revient à lui ! %s" % [nom, phrase_pv] if releve else phrase_pv
+
+		GameConstants.Effect.BOOST, GameConstants.Effect.CURSE:
+			# Un effet à durée longue tient toute la sortie (il n'y a pas encore de
+			# décompte en heures) ; sinon il tiendra au moins le prochain combat.
+			#
+			# ⭐⭐ UN EFFET PERMANENT NE SE DÉCOMPTE PAS DU TOUT, et c'est autre chose que « très
+			# long » : la sentinelle PERMANENT (voir ajouter_etat) est le seul état que
+			# `traiter_debut_tour` ne retire jamais. C'est ce qu'il faut à une CONDITION — un palier
+			# de fatigue est une usure, pas un sort. Sans cela, un effet sans durée déclarée
+			# (duree_tours = 0, le défaut du champ) tombait sur `maxi(duree, 1)` et n'était posé que
+			# pour UN tour : le malus s'évaporait dès le premier tour de combat, et les valeurs du
+			# personnage bougeaient en pleine bataille. Mesuré : la fiche annonçait
+			# « États : Fatigue (1 tours) ».
+			var duree := effet.duree_tours
+			var permanent := effet.duree_type == GameConstants.EffectDuration.PERMANENT
+			if effet.duree_type == GameConstants.EffectDuration.HOURS:
+				duree = DUREE_LONGUE_HORS_COMBAT
+			ajouter_etat(nom_source, effet, valeur, maxi(duree, 1), "", permanent)
+			var signe := GameConstants.formater_modificateur(valeur)
+			if effet.type == GameConstants.Effect.CURSE:
+				signe = GameConstants.formater_modificateur(-valeur)
+				return "%s subit %s (%s)" % [nom, nom_source, signe]
+			return "%s bénéficie de %s (%s)" % [nom, nom_source, signe]
+
+		GameConstants.Effect.DISPEL:
+			# ⭐⭐⭐ LA MÊME RÈGLE QU'AILLEURS (voir dissiper_les_etats) : c'est l'EFFET qui dit ce que sa
+			# levée sait prendre. Liste vide = universelle ; sinon ses catégories. ⚠️ La liste des
+			# dispels EXISTANTS vaut `[curse]`, donc leur sens ne change pas d'un pouce.
+			var nb_levees := dissiper_les_etats(effet.categories_dispel)
+			# ⭐ RIEN À DIRE QUAND RIEN N'EST LEVÉ : un remède qui nomme l'état qu'il guérit
+			# (`FicheCapacite.statut_soigne`) n'a aucune malédiction à retirer, et « délivré
+			# (0 malédiction levée) » serait une phrase absurde dans le journal. C'est l'ÉTAT qui
+			# parlera, juste après (voir LancementsDeCamp.lancer).
+			# ⭐ ON COMPTE DES ÉTATS, PAS SEULEMENT DES MALÉDICTIONS (demande de l'auteur) : une levée
+			# peut désormais prendre une maladie ou tout autre état selon ce qu'elle annonce.
+			if nb_levees == 0:
+				return ""
+			return "%s est délivré (%d état(s) levé(s))" % [nom, nb_levees]
+
+	# Les dégâts ne s'appliquent pas au camp : il n'y a personne à frapper
+	return ""
+
+## Vérifie si un effet (via son EffectTarget) s'applique à la statistique demandée
+func _correspond_a_stat(cible_effet: GameConstants.EffectTarget, nom_stat: String) -> bool:
+	match nom_stat:
+		"classe_armure":
+			return cible_effet == GameConstants.EffectTarget.AC
+		"force":
+			return cible_effet in [GameConstants.EffectTarget.FOR, GameConstants.EffectTarget.ALL_STATS]
+		"dexterite":
+			return cible_effet in [GameConstants.EffectTarget.DEX, GameConstants.EffectTarget.ALL_STATS]
+		"constitution":
+			return cible_effet in [GameConstants.EffectTarget.CON, GameConstants.EffectTarget.ALL_STATS]
+		"intelligence":
+			return cible_effet in [GameConstants.EffectTarget.INT, GameConstants.EffectTarget.ALL_STATS]
+		"sagesse":
+			return cible_effet in [GameConstants.EffectTarget.SAG, GameConstants.EffectTarget.ALL_STATS]
+		"chance":
+			return cible_effet in [GameConstants.EffectTarget.LUC, GameConstants.EffectTarget.ALL_STATS]
+		"agilite":
+			return cible_effet in [GameConstants.EffectTarget.AGI, GameConstants.EffectTarget.ALL_STATS]
+		"mental":
+			return cible_effet in [GameConstants.EffectTarget.MEN, GameConstants.EffectTarget.ALL_STATS]
+		"stat_9":
+			return cible_effet in [GameConstants.EffectTarget.STAT_9, GameConstants.EffectTarget.ALL_STATS]
+		"stat_10":
+			return cible_effet in [GameConstants.EffectTarget.STAT_10, GameConstants.EffectTarget.ALL_STATS]
+		"vigueur":
+			return cible_effet in [GameConstants.EffectTarget.VIG, GameConstants.EffectTarget.ALL_SAVES]
+		"reflexe":
+			return cible_effet in [GameConstants.EffectTarget.REF, GameConstants.EffectTarget.ALL_SAVES]
+		"volonte":
+			return cible_effet in [GameConstants.EffectTarget.VOL, GameConstants.EffectTarget.ALL_SAVES]
+		"mr":
+			return cible_effet == GameConstants.EffectTarget.MR
+		"dissimulation":
+			return cible_effet == GameConstants.EffectTarget.DISSIMULATION
+		"sr":
+			return cible_effet == GameConstants.EffectTarget.SR
+		_:
+			return false
+
+# ==============================================================================
+# DÉFINITIONS DE CLASSE / DE RACE ET MONTÉE DE NIVEAU
+# ==============================================================================
+# Les tables de progression vivent dans la CLASSE (DefinitionClasse — et son .tres quand elle en a
+# un ; le code n'est que le défaut). Ici on ne fait que les APPLIQUER à une fiche concrète, en
+# travaillant toujours par ÉCART entre deux niveaux : une montée de niveau n'écrase donc jamais ce
+# qui vient des objets, des dons ou d'une autre source.
+
+## L'XP ACQUISE par cette fiche (un personnage qui monte de niveau). Le second champ, plus bas,
+## est l'XP qu'un MONSTRE rapporte : deux choses différentes, d'où deux champs et pas quatre.
+@export var xp_actuelle: int = 0
+## Le REPOS a-t-il autorisé la montée ? En d100 la règle est immédiate et ce champ ne sert à rien ;
+## ailleurs il faut avoir dormi : l'auberge ou le campement du donjon le posent à vrai (voir
+## FicheEntite.se_reposer_selon), et une montée le consomme — un repos, un niveau.
+@export var montee_autorisee: bool = false
+
+
+## Tables de progression de la classe de cette fiche
+func get_definition_classe() -> DefinitionClasse:
+	return DefinitionsPersonnage.get_classe(classe)
+
+
+## Définition de sa race
+func get_definition_race() -> DefinitionRace:
+	return DefinitionsPersonnage.get_race(race)
+
+
+## La race autorise-t-elle cette classe ? ⭐ C'est SA règle, et elle seule : `DefinitionRace`
+## `classes_autorisees`, écrite dans le fichier de la race. Aucune restriction n'est imposée de
+## l'extérieur, et une liste vide — le cas de toutes les races qui ne disent rien — ouvre tout.
+func classe_autorisee() -> bool:
+	return DefinitionsPersonnage.peut_embrasser(race, classe)
+
+
+## Le nombre de coups qu'une action « attaquer avec une arme » porte : la table de la classe,
+## plus ce que les objets et les états y ajoutent (voir combat.gd, executer_et_annoncer_salve).
+## Jamais moins d'un coup — on attaque toujours au moins une fois.
+##
+## ⚠️ On passe par get_stat_totale, comme pour n'importe quelle statistique : un don ou un état
+## peut donc viser `EffectTarget.NB_ATTAQUES` (« ce guerrier frappe deux fois »). C'est le SEUL
+## point de lecture : combat.gd et la fiche s'y adressent tous les deux.
+func get_nb_attaques() -> int:
+	return maxi(1, get_stat_totale("nb_attaques"))
+
+
+## Applique les tables de la classe à un personnage de NIVEAU 1 : attaque, sauvegardes,
+## mana / vigueur / emplacements de départ, style de coût des sorts et mémorisation.
+## À appeler à la création du personnage (pas à chaque chargement).
+func appliquer_definition_classe() -> Array[String]:
+	var logs: Array[String] = []
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		logs.append("%s n'a pas de définition de classe." % nom)
+		return logs
+
+	level = 1
+	xp_actuelle = 0
+
+	# Les modificateurs de DÉPART de la classe : même mécanique que ceux d'une race (ils sont
+	# écrits dans les caractéristiques de base), et AVANT les PV — la Constitution de départ
+	# compte dans les PV du niveau 1 quand la classe le prévoit (pv_bonus_constitution).
+	var changes := PackedStringArray()
+	var def_race := get_definition_race()
+	for stat in def_classe.modificateurs_stats:
+		# ⭐ ET CE QU'UNE RACE N'A PAS RESTE À ZÉRO : le profil d'une classe ne rend pas un esprit à
+		# un cyborg (voir DefinitionRace.sans_caracteristiques). Sans cette garde, la classe — qui
+		# s'applique APRÈS la race à la création — remettrait la caractéristique en place.
+		if def_race != null and def_race.n_a_pas(stat):
+			continue
+		var delta := def_classe.get_modificateur(stat, 1)
+		if delta == 0:
+			continue
+		_ajouter_stat_base(stat, delta)
+		changes.append("%s %s" % [stat, GameConstants.formater_modificateur(delta)])
+	if not changes.is_empty():
+		logs.append("Caractéristiques de la classe : %s" % ", ".join(changes))
+
+	bonus_attaque = def_classe.get_attaque(1)
+	# Les attaques par action, par ÉCART autour d'une base de 1 : une fiche qui en porte déjà
+	# davantage (un monstre à trois griffes, un objet qui en donne une) garde son avance.
+	nb_attaques = maxi(1, nb_attaques + def_classe.get_attaques(1) - 1)
+	vigueur = def_classe.get_sauvegarde("vigueur", 1)
+	reflexe = def_classe.get_sauvegarde("reflexe", 1)
+	volonte = def_classe.get_sauvegarde("volonte", 1)
+	# ⭐ EN d20, LES TROIS SAUVEGARDES PARTENT DE LA MEILLEURE DE LEURS DEUX CARACTÉRISTIQUES : la
+	# Vigueur de la Force ou de la Constitution, les Réflexes de l'Intelligence ou de la Dextérité,
+	# la Volonté de la Sagesse ou du Charisme (voir get_modificateur_de_sauvegarde). La table de la
+	# classe n'existe, elle, que pour la 3e et la 4e éditions (et pour le classeur du d100, dont les
+	# nombres sont déjà des totaux) : en 5e elle est vide, et un héros laissé à zéro n'aurait qu'un
+	# d20 nu là où une Force de 16 doit donner +3.
+	# ⚠️ La MAÎTRISE de la classe ne s'écrit PAS ici : c'est get_terme_edition qui l'ajoute, et
+	# seulement à ce qui est maîtrisé (les trois sauvegardes en 4e, celles de la liste en 5e). L'écrire
+	# aussi ici la compterait deux fois.
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
+		vigueur += get_modificateur_de_sauvegarde("vigueur")
+		reflexe += get_modificateur_de_sauvegarde("reflexe")
+		volonte += get_modificateur_de_sauvegarde("volonte")
+
+	# La réserve magique du niveau 1 : une valeur FIXE d'abord (le classeur du d100 donne 16 TP à
+	# Alys), puis la table `mana`, puis le dé `de_mp` — dont on prend le MAXIMUM, comme pour le dé
+	# de vie.
+	if def_classe.tp_depart > 0:
+		mp_max = def_classe.tp_depart
+	elif not def_classe.mana.is_empty():
+		mp_max = def_classe.get_mana(1)
+	elif not def_classe.de_mp.is_empty():
+		mp_max = maxi(1, DiceUtils.get_value(def_classe.de_mp, GameConstants.PV_MAX_AU_NIVEAU_1))
+	mp_actuels = get_mp_max_totale()
+
+	# La vigueur, sur le même principe : `sp_depart`, puis la table `vigueur`, puis le dé `de_sp`.
+	if def_classe.sp_depart > 0:
+		sp_max = def_classe.sp_depart
+	elif not def_classe.sp.is_empty():
+		sp_max = def_classe.get_sp(1)
+	elif not def_classe.de_sp.is_empty():
+		sp_max = maxi(1, DiceUtils.get_value(def_classe.de_sp, GameConstants.PV_MAX_AU_NIVEAU_1))
+	sp_actuels = get_sp_max_totale()
+	if def_classe.a_des_emplacements():
+		spell_slots_max = def_classe.get_emplacements(1)
+		spell_slots_actuels = spell_slots_max.duplicate()
+		# Un don qui ajoute des emplacements compte DÈS LA CRÉATION : le personnage peut s'en
+		# servir tout de suite (voir get_slots_max, et le repos qui les remplit ensuite).
+		for i in range(spell_slots_actuels.size()):
+			spell_slots_actuels[i] = get_slots_max(i + 1)
+
+	memorisation_requise = def_classe.memorisation_requise
+
+	# PV de départ : le maximum du dé de vie de la classe (+ Constitution si elle
+	# le prévoit), ou un jet — c'est GameConstants.PV_MAX_AU_NIVEAU_1 qui tranche. Les montées
+	# de niveau, elles, lancent toujours le dé (voir augmenter_niveau).
+	var pv_depart := maxi(1, DiceUtils.get_value(def_classe.de_vie, GameConstants.PV_MAX_AU_NIVEAU_1))
+	if def_classe.pv_bonus_constitution:
+		pv_depart = maxi(1, pv_depart + get_modificateur("constitution"))
+	# Un PV de départ FIXE (le classeur du d100 : 25 pour Chaz) passe avant tout le reste.
+	if def_classe.pv_depart > 0:
+		pv_depart = def_classe.pv_depart
+	pv_max = pv_depart
+	# Les maxima MODIFIÉS : un don de race « +10 PV » compte dès la création, et le personnage
+	# commence alors avec la place ET les PV (voir get_pv_max_totale).
+	pv_actuels = get_pv_max_totale()
+
+	# LES CAPACITÉS DU NIVEAU 1. Le classeur donne à chaque héros un pouvoir-SIGNATURE dès le
+	# premier niveau (le « Earth » de Chaz, le « Recover » des androïdes), et quelques classes un
+	# don de naissance : c'est le même chemin que la montée de niveau, donc la même source.
+	for id_cap in def_classe.get_ids_capacites(1):
+		var apprise := apprendre_capacite(id_cap)
+		if apprise != null:
+			logs.append("Capacité de naissance : %s" % apprise.nom)
+	# …et leurs usages : le pouvoir-signature démarre au nombre de sa définition, les autres à 1.
+	initialiser_usages_journaliers()
+
+	# ⭐ L'ÉDITION et les MAÎTRISES de la classe, recopiées sur la FICHE : c'est elle qui fait foi en
+	# jeu (elle est sauvegardée), et c'est ce qui permet à deux créatures d'éditions différentes de
+	# se battre dans le même combat avec chacune sa propre règle.
+	edition = def_classe.edition
+	sauvegardes_maitrisees.assign(def_classe.sauvegardes_maitrisees)
+	logs.append("%s : %s, niveau 1" % [nom, def_classe.nom])
+	logs.append(def_classe.get_resume())
+	logs.append_array(appliquer_competences_de_naissance())
+	return logs
+
+
+## Applique les modificateurs de la race, UNE SEULE FOIS (à la création) : ils sont
+## écrits dans les caractéristiques de base de la fiche.
+func appliquer_race() -> Array[String]:
+	var logs: Array[String] = []
+	var def_race := get_definition_race()
+	if def_race == null:
+		logs.append("%s n'a pas de définition de race." % nom)
+		return logs
+
+	var changes := PackedStringArray()
+	for stat in def_race.modificateurs:
+		var delta := int(def_race.modificateurs[stat])
+		if delta == 0:
+			continue
+		_ajouter_stat_base(stat, delta)
+		changes.append("%s %s" % [stat, GameConstants.formater_modificateur(delta)])
+	if not changes.is_empty():
+		logs.append("%s : %s" % [def_race.nom, ", ".join(changes)])
+
+	# ⭐ ET LES CARACTÉRISTIQUES QU'ELLE N'A PAS : 0, et rien ne les relève. C'est la règle de la
+	# RACE (DefinitionRace.sans_caracteristiques) — les cyborgs du d100 n'ont ni Intelligence ni
+	# Mental — et elle s'applique APRÈS les modificateurs : un « +2 en Intelligence » sur une telle
+	# race ne la lui rendrait pas.
+	for stat in def_race.sans_caracteristiques:
+		_ajouter_stat_base(stat, -int(get(stat)))
+		logs.append("%s %s : 0 (cette race n'en a pas)" % [def_race.nom, stat])
+
+	# Défenses de base de la race. Le champ `resistances` existait depuis le début mais
+	# n'était jamais appliqué : résistances et absorptions passent maintenant par ici.
+	for ligne in appliquer_defenses_de_race(def_race):
+		logs.append("%s %s" % [def_race.nom, ligne])
+	logs.append_array(appliquer_competences_de_naissance())
+	logs.append_array(appliquer_talents_de_race(def_race))
+	logs.append_array(appliquer_capacites_de_race(def_race))
+	return logs
+
+
+## Les TALENTS de la race : ses `talents` sont des identifiants du catalogue des capacités
+## (`Resources/Powers/`), résolus ici et rangés dans `talents_race` — le conteneur des capacités
+## qui viennent de l'ESPÈCE (voir get_dons_et_talents). C'est par là qu'une race porte un don, une
+## résistance ou une IMMUNITÉ : « Sang elfique » avec `statuts_immunises = ["sleep"]`.
+##
+## ⚠️ Un identifiant introuvable est SIGNALÉ — une faute de frappe dans un .tres doit se voir — et
+## laissé de côté : une race a le droit de nommer un pouvoir qui n'existe pas encore. Rappeler
+## cette fonction ne double rien.
+func appliquer_talents_de_race(def_race: DefinitionRace) -> Array[String]:
+	var logs: Array[String] = []
+	if def_race == null:
+		return logs
+	for identifiant: String in def_race.talents:
+		var capacite := CatalogueCapacites.get_capacite(identifiant)
+		if capacite == null:
+			push_warning("%s : talent racial inconnu « %s »" % [def_race.nom, identifiant])
+			logs.append("Talent introuvable : %s" % identifiant)
+			continue
+		if talents_race.has(capacite):
+			continue
+		talents_race.append(capacite)
+		logs.append("Talent racial : %s" % capacite.nom)
+	return logs
+
+
+## ⭐ LES CAPACITÉS QUE LA RACE DONNE EN DIRECT (voir DefinitionRace.capacites) : un don, un sort
+## mineur, un trait — « un gnome connaît Illusion mineure, quelle que soit sa classe ». Elles
+## rejoignent `talents_race`, le conteneur des capacités qui viennent de l'ESPÈCE, exactement comme
+## celles résolues par identifiant : un don PASSIF y agit en permanence, un don ACTIF s'y lance.
+##
+## ⚠️ C'est le seul chemin par lequel une race peut donner une capacité rangée HORS de
+## Resources/Powers — un sort de 5e, par exemple — puisque CatalogueCapacites ne fouille que ce
+## dossier-là (voir CatalogueCapacites.DOSSIER_RACINE). Rappeler cette fonction ne double rien.
+func appliquer_capacites_de_race(def_race: DefinitionRace) -> Array[String]:
+	var logs: Array[String] = []
+	if def_race == null:
+		return logs
+	for capacite in def_race.capacites:
+		if capacite == null or talents_race.has(capacite):
+			continue
+		talents_race.append(capacite)
+		logs.append("Don racial : %s" % capacite.nom)
+	return logs
+
+
+## Applique les défenses de base d'une définition de race : ses résistances, par type de
+## dégâts (une valeur au-delà de 100 % fait que la race se nourrit de l'élément). Séparé de
+## appliquer_race() pour être vérifiable sans dépendre des tables de races du jeu.
+func appliquer_defenses_de_race(def_race: DefinitionRace) -> Array[String]:
+	var logs: Array[String] = []
+	if def_race == null:
+		return logs
+
+	var ajouts_resistances := _ajouter_defenses_base(def_race.resistances, resistances)
+	if not ajouts_resistances.is_empty():
+		logs.append("Résistances : %s" % ", ".join(ajouts_resistances))
+	return logs
+
+
+## Ajoute un dictionnaire { type de dégâts: valeur } aux défenses de la fiche, en ignorant
+## les zéros. Renvoie les ajouts mis en forme (« Feu +20 »).
+func _ajouter_defenses_base(ajouts: Dictionary, cible: Dictionary) -> PackedStringArray:
+	var texte := PackedStringArray()
+	for type_degat in ajouts:
+		var valeur := int(ajouts[type_degat])
+		if valeur == 0:
+			continue
+		cible[type_degat] = int(cible.get(type_degat, 0)) + valeur
+		texte.append("%s %s" % [
+			GameConstants.get_nom_type_degats(type_degat), GameConstants.formater_modificateur(valeur)
+		])
+	return texte
+
+
+## Modifie une caractéristique de BASE (celle que lisent les tables et get_stat_totale)
+func _ajouter_stat_base(nom_stat: String, delta: int) -> void:
+	match nom_stat:
+		"force": force += delta
+		"dexterite": dexterite += delta
+		"constitution": constitution += delta
+		"intelligence": intelligence += delta
+		"sagesse": sagesse += delta
+		"chance": chance += delta
+		"agilite": agilite += delta
+		"mental": mental += delta
+		"stat_9": stat_9 += delta
+		"stat_10": stat_10 += delta
+		"vigueur": vigueur += delta
+		"reflexe": reflexe += delta
+		"volonte": volonte += delta
+		"mr": mr += delta
+		"dissimulation": dissimulation += delta
+
+
+## --- Condition de montée de niveau ---
+
+## XP totale nécessaire pour atteindre le niveau suivant (0 = plus de progression)
+func xp_requis_prochain_niveau() -> int:
+	var def_classe := get_definition_classe()
+	return def_classe.get_xp_requis(level + 1) if def_classe != null else 0
+
+
+## Or demandé pour s'entraîner et gagner le niveau suivant
+func cout_entrainement() -> int:
+	var def_classe := get_definition_classe()
+	return def_classe.get_cout_entrainement(level + 1) if def_classe != null else 0
+
+
+## Plafond de niveau : celui de la CLASSE, resserré par celui que la RACE écrit dans SON fichier
+## (0 = aucun). ⚠️ Aucun réglage de partie n'en impose : ce qui n'est pas écrit ne plafonne rien.
+func niveau_maximum() -> int:
+	var def_classe := get_definition_classe()
+	var def_race := get_definition_race()
+	var plafond := def_classe.niveau_max if def_classe != null else 0
+	if def_race != null and def_race.niveau_max > 0:
+		plafond = def_race.niveau_max if plafond <= 0 else mini(plafond, def_race.niveau_max)
+	return plafond
+
+
+func plafond_atteint() -> bool:
+	var plafond := niveau_maximum()
+	return plafond > 0 and level >= plafond
+
+
+## L'XP est-elle là, sans rien savoir du repos ni de la règle de montée ? C'est la moitié « chiffres »
+## de la question, et la seule que regarde le centre d'entraînement.
+func a_de_l_xp_en_attente() -> bool:
+	return not plafond_atteint() and xp_actuelle >= xp_requis_prochain_niveau()
+
+
+## LA RÈGLE DE LA PARTIE autorise-t-elle la montée ici et maintenant ?
+##   • IMMEDIATE    : oui, dès que l'XP suffit — même en pleine exploration ;
+##   • REPOS        : il faut avoir reposé (l'auberge ou le campement posent `montee_autorisee`),
+##                    et c'est ce qui fait qu'un gain d'XP en exploration s'ACCUMULE ;
+##   • ENTRAINEMENT : jamais ici — la montée s'achète au centre d'entraînement, et lui seul sait le
+##                    faire (voir CreationPersonnage.entrainer).
+func a_l_autorisation_de_monter() -> bool:
+	match DefinitionsPersonnage.get_mode_montee():
+		GameConstants.ModeMontee.IMMEDIATE:
+			return true
+		GameConstants.ModeMontee.REPOS:
+			return montee_autorisee
+		_:
+			return false
+
+
+## Le personnage peut-il monter de niveau MAINTENANT ? C'est la question que pose la fiche, et elle
+## réunit les trois conditions : la PARTIE donne la montée à l'XP (une partie à entraînement passe
+## par le centre d'entraînement, qui a son propre écran), l'XP suffit, et le système l'autorise.
+func peut_monter_maintenant() -> bool:
+	if plafond_atteint():
+		return false
+	if DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.ENTRAINEMENT:
+		return false
+	if not a_de_l_xp_en_attente():
+		return false
+	return a_l_autorisation_de_monter()
+
+
+## Amène la fiche à un niveau donné en montant UNE FOIS par niveau manquant : c'est ainsi que
+## l'arène de debug fabrique la variante « niveau 12 » d'un monstre ou d'un héros, en respectant le
+## plafond de la classe et de la race comme le fait une partie.
+##
+## ⚠️ Ne DESCEND jamais : un personnage qu'on demanderait plus bas garde son niveau, on ne rejoue
+## pas une progression à l'envers. Renvoie tout ce que les montées ont écrit au journal.
+func passer_au_niveau(niveau_vise: int) -> Array[String]:
+	var logs: Array[String] = []
+	# ⚠️ On avance sur le NIVEAU, pas sur un compteur : une montée qui refuse (classe introuvable,
+	# plafond) ne doit pas boucler indéfiniment.
+	while level < niveau_vise and not plafond_atteint():
+		var avant := level
+		logs.append_array(augmenter_niveau())
+		if level <= avant:
+			break
+	return logs
+
+
+## ⭐⭐ LE NIVEAU DE DÉPART (voir GameConstants.NIVEAU_DEPART) : hisse une fiche NEUVE au niveau du
+## réglage. À 1 — le défaut — elle ne touche à RIEN. C'est un raccourci de DEBUG, pour arriver tout de
+## suite à la mécanique qu'on veut essayer au lieu de jouer dix heures.
+##
+## ⚠️ C'est `passer_au_niveau` qui monte, une VRAIE montée par niveau (dés, tables, capacités,
+## choix) : jamais un `level` posé à la main, qui laisserait la fiche sans ce qui va avec. Une fiche
+## déjà plus haute n'est jamais redescendue.
+##
+## ⚠️ `niveau_vise` existe pour les TESTS et pour l'arène : le réglage est une CONSTANTE, que seul le
+## code change, donc un test ne peut pas la bouger — il demande le niveau qu'il veut vérifier.
+func appliquer_le_niveau_de_depart(niveau_vise: int = GameConstants.NIVEAU_DEPART) -> Array[String]:
+	return passer_au_niveau(niveau_vise)
+
+
+## Le personnage peut-il payer sa montée, ici ? ⭐ **L'XP EST TOUJOURS NÉCESSAIRE** : c'est elle qui
+## mesure l'expérience, et elle manquait au centre d'entraînement — on y montait donc à l'infini dès
+## la création (signalé par l'auteur). La PARTIE décide seulement OÙ et QUAND on la dépense (voir
+## a_l_autorisation_de_monter, et le bouton de la fiche) ; le centre y ajoute son prix quand la CLASSE
+## en déclare un.
+##
+## ⚠️ L'XP n'est pas dépensée : elle est un SEUIL (voir a_de_l_xp_en_attente), pas une monnaie — un
+## niveau atteint reste atteint, et le palier suivant est celui du niveau d'après.
+func peut_monter_niveau(or_disponible: int = 0) -> bool:
+	if not a_de_l_xp_en_attente():
+		return false
+	if DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.ENTRAINEMENT:
+		return or_disponible >= cout_entrainement()
+	return true
+
+
+## Ajoute de l'XP. La montée est automatique quand la PARTIE la donne à l'XP **et** que le système
+## l'autorise (le d100 monte tout de suite) ; ailleurs l'XP s'ACCUMULE, et c'est le repos qui
+## ouvrira la montée (voir peut_monter_maintenant), ou le centre d'entraînement qui la vendra.
+func gagner_xp(montant: int) -> bool:
+	xp_actuelle += montant
+	if DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.ENTRAINEMENT:
+		return false
+	if plafond_atteint() or xp_actuelle < xp_requis_prochain_niveau():
+		return false
+	if not a_l_autorisation_de_monter():
+		return false
+	augmenter_niveau()
+	return true
+
+
+## Montée de niveau : réserves, caractéristiques, progressions de table, capacités apprises et
+## choix ouverts. Renvoie les phrases à écrire dans le journal.
+##
+## ⚠️ C'est le SYSTÈME DE LA CLASSE qui décide de la marche à suivre, jamais la présence d'une
+## croissance — une classe d20 peut très bien grandir par des pourcentages du d100 et garder ses
+## tables :
+##   • d100 : les caractéristiques montent par la CROISSANCE (des pourcentages), et AUCUNE table
+##     ne parle — ni attaque (elle vient de sa Force), ni sauvegardes ;
+##   • d20 : les TABLES donnent l'attaque, les sauvegardes, les réserves et les emplacements, et
+##     la croissance — si la classe en déclare une — ajoute les caractéristiques.
+##
+## Dans les deux cas, les RÉSERVES (PV, réserve magique, vigueur) viennent du DÉ DE LA CLASSE
+## (`de_vie`, `de_mp`, `de_sp`) ou de ses TABLES : jamais de la croissance (voir Croissance).
+func augmenter_niveau() -> Array[String]:
+	var logs: Array[String] = []
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		logs.append("%s n'a pas de définition de classe : pas de progression." % nom)
+		return logs
+	if plafond_atteint():
+		logs.append("%s a atteint son niveau maximum (%d)." % [nom, niveau_maximum()])
+		return logs
+
+	var niveau_precedent := level
+	var est_d100 := def_classe.systeme == GameConstants.SystemeRegles.D100
+	var croissance := def_classe.croissance
+
+	# Un SEUL tirage de croissance pour ce niveau : les CARACTÉRISTIQUES qu'elle donne.
+	var gains: Dictionary = {}
+	if croissance != null:
+		gains = croissance.tirer_gains(niveau_precedent + 1)
+
+	# 1. POINTS DE VIE : le DÉ DE VIE DE LA CLASSE (« 1d8+2 » du classeur, qui porte son propre
+	# bonus), plus le modificateur de Constitution quand la classe le prévoit.
+	#
+	# ⚠️ Un seul endroit pour les PV, donc : le dé. Le classeur du d100, lui, ne veut PAS du
+	# modificateur en plus — son « +2 » EST l'effet de la Constitution, et c'est
+	# DefinitionsPersonnage qui éteint `pv_bonus_constitution` pour ces classes.
+	var pv_gagnes := maxi(1, DiceUtils.get_value(def_classe.de_vie))
+	if def_classe.pv_bonus_constitution:
+		pv_gagnes = maxi(1, pv_gagnes + get_modificateur("constitution"))
+	pv_max += pv_gagnes
+	# ⭐ La montée de niveau fait remonter des PV : si le héros était à terre, il se relève de fait —
+	# et l'état « Mort » doit suivre ses PV (voir revenir_si_releve). PV > 0 ⇒ pas d'état « Mort ».
+	var avant_montee := pv_actuels
+	pv_actuels += pv_gagnes
+	revenir_si_releve(avant_montee)
+
+	level += 1
+	# Un repos, UN niveau : la montée consomme l'autorisation que le repos avait donnée (sans
+	# effet en d100, dont la règle est immédiate — le drapeau n'y est jamais posé).
+	montee_autorisee = false
+
+	# 2. CARACTÉRISTIQUES. TOUT ce que le tirage a donné en est une : les POURCENTAGES du d100
+	# comme les gains FIXES du d20 passent par ici — les réserves, elles, ne passent JAMAIS par
+	# le tirage (elles sont sur la classe, voir les dés ci-dessus), la fiche ne fait qu'appliquer.
+	var montees := PackedStringArray()
+	for cle in gains:
+		_ajouter_stat_base(str(cle), int(gains[cle]))
+		montees.append("%s %s" % [
+			GameConstants.get_abrege_stat(str(cle)),
+			GameConstants.formater_modificateur(int(gains[cle])),
+		])
+
+	# 2bis. ⭐⭐⭐ CE QUE LA CLASSE DONNE ELLE-MÊME, RELU À CE NIVEAU (demande de l'auteur, 8 déc. 2026).
+	# Deux choses, et deux seulement, dépendent du niveau de la CLASSE : son profil de caractéristiques
+	# (`modificateurs_stats`) et ses bonus de compétence (`competences`). Les deux travaillent PAR ÉCART
+	# — le profil ici, les compétences par `bonus_competences_kits`, qui se rejoue sans rien doubler —
+	# donc rien n'est écrasé et rien n'est compté deux fois.
+	# ⚠️ C'est ce qui permet d'écrire un profil en formule (« 2+niveau/3 ») au lieu d'un nombre fixe, et
+	# pour une classe à nombres fixes l'écart vaut 0 : RIEN ne change pour ce qui existe aujourd'hui.
+	logs.append_array(_appliquer_profil_de_classe(niveau_precedent, level))
+	logs.append_array(appliquer_competences_de_naissance())
+
+	var delta_mp := 0
+	var delta_sp := 0
+	if not est_d100:
+		# 3. Les TABLES de la classe, en ÉCART entre les deux niveaux : attaque, attaques par
+		# action et jets de sauvegarde. Un d100 n'en lit AUCUNE — son attaque se DÉDUIT de sa
+		# Force (Att = For, Def = Con) et il n'a pas de sauvegardes.
+		bonus_attaque += def_classe.get_attaque(level) - def_classe.get_attaque(niveau_precedent)
+		# Les attaques par action montent par le même écart : au niveau où la table en donne
+		# une deuxième, le personnage la gagne — sans écraser ce qu'un objet lui a donné.
+		nb_attaques = maxi(1, nb_attaques + def_classe.get_attaques(level) - def_classe.get_attaques(niveau_precedent))
+		vigueur += def_classe.get_sauvegarde("vigueur", level) - def_classe.get_sauvegarde("vigueur", niveau_precedent)
+		reflexe += def_classe.get_sauvegarde("reflexe", level) - def_classe.get_sauvegarde("reflexe", niveau_precedent)
+		volonte += def_classe.get_sauvegarde("volonte", level) - def_classe.get_sauvegarde("volonte", niveau_precedent)
+
+		# 3ter. Les emplacements de sorts de la classe (une table, ou la formule) : les nouveaux
+		# arrivent pleins, ceux déjà dépensés le restent.
+		var emplacements_avant := def_classe.get_emplacements(niveau_precedent)
+		var emplacements_apres := def_classe.get_emplacements(level)
+		if emplacements_apres != emplacements_avant:
+			_ajuster_emplacements(emplacements_avant, emplacements_apres)
+
+	# 3bis. LES RÉSERVES. Leur règle ne dépend PAS du système — une classe du d100 a une réserve
+	# magique elle aussi, le classeur l'appelle des TP. Un seul endroit, donc : la TABLE de la
+	# classe (l'écart entre les deux niveaux), sinon son DÉ (`de_mp` / `de_sp`, « +1d4 TP par
+	# niveau »). Voir DefinitionClasse.get_gain_mp : la croissance n'en donne jamais.
+	delta_mp = def_classe.get_gain_mp(niveau_precedent, level)
+	delta_sp = def_classe.get_gain_sp(niveau_precedent, level)
+
+	# 4. Le modificateur de la caractéristique de lancement s'ajoute, à CHAQUE niveau, aux réserves
+	# que la classe possède VRAIMENT : un personnage sans réserve magique n'en gagne pas parce
+	# qu'il est intelligent.
+	var bonus_lancement := get_bonus_incantation(def_classe)
+	if bonus_lancement != 0:
+		if def_classe.a_des_mp():
+			delta_mp += bonus_lancement
+		if def_classe.a_des_sp():
+			delta_sp += bonus_lancement
+
+	# 5. On inscrit les réserves : celles du DÉ de la classe comme celles de ses TABLES — un seul
+	# calcul, deux sources selon ce que la classe déclare.
+	if delta_mp != 0:
+		mp_max = maxi(0, mp_max + delta_mp)
+		mp_actuels = maxi(0, mp_actuels + delta_mp)
+	if delta_sp != 0:
+		sp_max = maxi(0, sp_max + delta_sp)
+		sp_actuels = maxi(0, sp_actuels + delta_sp)
+
+	logs.append("%s passe au niveau %d : +%d PV, attaque %s" % [
+		nom, level, pv_gagnes, GameConstants.formater_modificateur(bonus_attaque)
+	])
+	if delta_mp != 0:
+		logs.append("+%d %s (%d au total)" % [
+			delta_mp, GameConstants.get_nom_reserve_magie(), get_mp_max_totale(),
+		])
+	if delta_sp != 0:
+		logs.append("+%d SP (%d au total)" % [delta_sp, get_sp_max_totale()])
+	if not montees.is_empty():
+		logs.append("Caractéristiques gagnées : %s" % ", ".join(montees))
+
+	# 5bis. LA CROISSANCE DES USAGES JOURNALIERS (« DailyGrowth » de la feuille) : chaque pouvoir
+	# journalier DÉJÀ CONNU a, à ce niveau, son pourcentage de chances de gagner une utilisation de
+	# plus par jour — Chaz apprend Crosscut au niveau 6, puis a 65 % par niveau d'en monter la
+	# réserve.
+	#
+	# ⚠️ AVANT les capacités apprises à ce niveau, et c'est voulu : un pouvoir qu'on vient
+	# d'apprendre démarre à UNE utilisation, il ne tente pas son pourcentage le jour même.
+	var apprises_maintenant := def_classe.get_ids_capacites(level)
+	for cap in get_capacites_connues():
+		if cap == null or get_cout_effectif(cap) != GameConstants.AbilityCost.DAILY:
+			continue
+		var cle_usage := cap.get_identifiant()
+		if apprises_maintenant.has(cle_usage):
+			continue
+		var pourcentage := int(def_classe.croissance_usages.get(cle_usage, 0))
+		if pourcentage > 0 and DiceUtils.random_int(1, 100) <= pourcentage:
+			usages_max_capacites[cle_usage] = int(usages_max_capacites.get(cle_usage, 0)) + 1
+			logs.append("%s : une utilisation de plus par jour (%d au total)" % [
+				cap.nom, usages_max_capacites[cle_usage],
+			])
+
+	# 6. Capacités gagnées : la classe donne des IDENTIFIANTS, le catalogue les résout (voir
+	# CatalogueCapacites) et la CATÉGORIE de chacune dit où la ranger.
+	for id_cap in def_classe.get_ids_capacites(level):
+		var apprise := apprendre_capacite(id_cap)
+		if apprise == null:
+			logs.append("Capacité introuvable : %s" % id_cap)
+		else:
+			logs.append("Capacité apprise : %s" % apprise.nom)
+
+	# Les usages des capacités qui viennent d'arriver : UNE utilisation pour un pouvoir journalier
+	# appris en cours de jeu (voir initialiser_usages_journaliers).
+	initialiser_usages_journaliers()
+
+	# 7. Les choix ouverts à ce niveau attendent que le joueur tranche (écran de la fiche).
+	_ouvrir_les_choix(def_classe, level, logs)
+
+	return logs
+
+
+## ==============================================================================
+## MONTÉE DE NIVEAU : CAPACITÉS APPRISES ET CHOIX OUVERTS
+## ==============================================================================
+
+## Le modificateur de la caractéristique de lancement de la classe : c'est lui qui s'ajoute, à
+## chaque niveau, aux réserves que la classe possède vraiment. 0 sans caractéristique de lancement
+## (NONE) — et 0 vaut aussi pour une caractéristique que le moteur ne sait pas nommer.
+func get_bonus_incantation(definition: DefinitionClasse = null) -> int:
+	var def_classe: DefinitionClasse = definition if definition != null else get_definition_classe()
+	if def_classe == null:
+		return 0
+	return get_modificateur(nom_stat_pour_ability(def_classe.caracteristique_incantation))
+
+
+## Fait ENTRER une capacité dans le personnage depuis son identifiant (« black_wave ») : le
+## catalogue la retrouve, et sa CATÉGORIE dit où la ranger. Renvoie null quand l'identifiant ne
+## correspond à rien — une classe a le droit de nommer un pouvoir qui n'existe pas encore.
+func apprendre_capacite(identifiant: String) -> FicheCapacite:
+	var cap := CatalogueCapacites.get_capacite(identifiant)
+	if cap == null:
+		return null
+	_ranger_capacite(cap)
+	return cap
+
+
+## Range une capacité dans le conteneur que sa CATÉGORIE désigne : les dons chez les dons, les
+## sorts au grimoire, le reste chez les capacités innées.
+##
+## ⚠️ « Compétence » n'est PAS une compétence ici : le catalogue du classeur range là ses pouvoirs
+## GRATUITS (un pouvoir qui ne coûte rien n'est ni un sort ni un don à ses yeux). Une vraie
+## compétence n'est pas une capacité — elle se déclare dans DefinitionClasse.competences, un
+## dictionnaire de bonus. Les deux vocabulaires ne se mélangent donc pas.
+func _ranger_capacite(cap: FicheCapacite) -> void:
+	if get_capacites_connues().has(cap):
+		return
+	match cap.categorie:
+		"Don":
+			dons.append(cap)
+		"Sort":
+			grimoire_sorts.append(cap)
+		_:
+			capacites_innées.append(cap)
+
+
+## Ouvre les choix d'un niveau, s'il y en a : « tu dois choisir 1 don », « tu as 2 points à
+## répartir ». Trois genres, un seul mécanisme — voir choisir_capacite et choisir_caracteristique.
+func _ouvrir_les_choix(def_classe: DefinitionClasse, niveau: int, logs: Array[String]) -> void:
+	_ouvrir_un_choix("don", def_classe.get_nb_choix_dons(niveau), def_classe.dons_disponibles, niveau, logs)
+	_ouvrir_un_choix("sort", def_classe.get_nb_choix_sorts(niveau), def_classe.sorts_disponibles, niveau, logs)
+	# ⭐ LES POINTS À RÉPARTIR de la croissance (voir CroissanceParPoints) : ce n'est pas un gain,
+	# c'est un choix — il se range donc avec les autres. La liste des caractéristiques est FIGÉE ici,
+	# comme celle des dons : c'est le SYSTÈME DE LA CLASSE qui dit lesquelles il a.
+	_ouvrir_un_choix(
+		"caracteristique",
+		def_classe.get_points_de_caracteristiques(niveau),
+		GameConstants.get_stats_du_systeme(def_classe.systeme),
+		niveau,
+		logs,
+	)
+
+
+func _ouvrir_un_choix(type: String, nombre: int, pool: Array[String], niveau: int, logs: Array[String]) -> void:
+	if nombre <= 0:
+		return
+	choix_en_attente.append({
+		"type": type,
+		"nombre": nombre,
+		"niveau": niveau,
+		"candidats": pool.duplicate(),
+	})
+	if type == "caracteristique":
+		logs.append("À répartir : %d point%s de caractéristique" % [nombre, "s" if nombre > 1 else ""])
+	else:
+		logs.append("À choisir : %d %s%s" % [nombre, type, "s" if nombre > 1 else ""])
+
+
+## Le joueur a-t-il des choix à faire avant de continuer ?
+func a_des_choix_en_attente() -> bool:
+	return not choix_en_attente.is_empty()
+
+
+## Les candidats d'un choix, FILTRÉS : ce que le personnage possède déjà sort de la liste, comme
+## ce qui demande un niveau plus haut. Le pool est celui de la classe, ou tout le catalogue de la
+## catégorie quand elle n'en déclare aucun — dans le système de la classe, et lui seul.
+func get_candidats_choix(index: int) -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	if index < 0 or index >= choix_en_attente.size():
+		return liste
+	var choix: Dictionary = choix_en_attente[index]
+	var type: String = str(choix.get("type", ""))
+	# Un choix de POINTS ne puise dans aucun catalogue : il se lit avec get_stats_choisissables.
+	if type == "caracteristique":
+		return liste
+	var categorie := "Don" if type == "don" else "Sort"
+	var def_classe := get_definition_classe()
+	var possedes := get_capacites_connues()
+	var pool: Array = choix.get("candidats", [])
+	if pool.is_empty():
+		var systeme_classe := int(def_classe.systeme) if def_classe != null else -1
+		for cap in CatalogueCapacites.get_par_categorie(categorie, systeme_classe):
+			_ajouter_candidat(liste, cap, possedes)
+		return liste
+	for id_cap in pool:
+		_ajouter_candidat(liste, CatalogueCapacites.get_capacite(str(id_cap)), possedes)
+	return liste
+
+
+func _ajouter_candidat(liste: Array[FicheCapacite], cap: FicheCapacite, possedes: Array[FicheCapacite]) -> void:
+	if cap == null or liste.has(cap) or possedes.has(cap):
+		return
+	if cap.niveau_requis > level:
+		return
+	liste.append(cap)
+
+
+## Tranche un choix : la capacité rejoint le personnage, et le choix se referme quand son compte
+## tombe à zéro. Renvoie la capacité retenue, ou null si l'identifiant n'est pas un candidat — le
+## choix n'est alors PAS consommé.
+func choisir_capacite(index: int, identifiant: String) -> FicheCapacite:
+	for cap in get_candidats_choix(index):
+		if cap.get_identifiant() == identifiant or cap.id == identifiant:
+			_ranger_capacite(cap)
+			var choix: Dictionary = choix_en_attente[index]
+			choix["nombre"] = int(choix.get("nombre", 1)) - 1
+			if int(choix["nombre"]) <= 0:
+				choix_en_attente.remove_at(index)
+			return cap
+	return null
+
+
+## Les CARACTÉRISTIQUES qu'un choix de POINTS propose, dans l'ordre où elles s'affichent — la liste
+## que la MONTÉE a figée (celle du système de la classe), jamais une liste relue à l'écran.
+##
+## Un choix d'un autre genre n'en propose AUCUNE : c'est ainsi que l'écran sait quel genre de choix
+## il a sous les yeux, et que choisir_caracteristique refuse tout ce qui ne vient pas de là.
+func get_stats_choisissables(index: int) -> Array[String]:
+	var liste: Array[String] = []
+	if index < 0 or index >= choix_en_attente.size():
+		return liste
+	var choix: Dictionary = choix_en_attente[index]
+	if str(choix.get("type", "")) != "caracteristique":
+		return liste
+	var pool: Array = choix.get("candidats", [])
+	if pool.is_empty():
+		# Une fiche dont le choix ne dit rien garde la règle du moteur : les six de son système.
+		var def_classe := get_definition_classe()
+		var systeme_de_la_classe := GameConstants.SystemeRegles.D20 if def_classe == null else def_classe.systeme
+		liste.assign(GameConstants.get_stats_du_systeme(systeme_de_la_classe))
+		return liste
+	for cle in pool:
+		var nom_stat := str(cle)
+		if nom_stat in GameConstants.CARACTERISTIQUES:
+			liste.append(nom_stat)
+	return liste
+
+
+## PLACE un point d'un choix de caractéristiques : +1 à la BASE de la fiche, par le même chemin que
+## les gains de croissance — une montée n'écrase JAMAIS ce qu'un objet ou un don a donné.
+##
+## Renvoie faux, sans rien consommer, si ce choix n'est pas un choix de points ou si la
+## caractéristique n'est pas une des siennes : un clic à côté ne doit pas coûter un point.
+func choisir_caracteristique(index: int, nom_stat: String) -> bool:
+	if not get_stats_choisissables(index).has(nom_stat):
+		return false
+	_ajouter_stat_base(nom_stat, 1)
+	var choix: Dictionary = choix_en_attente[index]
+	choix["nombre"] = int(choix.get("nombre", 1)) - 1
+	if int(choix["nombre"]) <= 0:
+		choix_en_attente.remove_at(index)
+	return true
+
+
+## Les nouveaux emplacements de sorts arrivent pleins ; ceux déjà dépensés le restent.
+func _ajuster_emplacements(avant: Array[int], apres: Array[int]) -> void:
+	spell_slots_max = apres.duplicate()
+	while spell_slots_actuels.size() < spell_slots_max.size():
+		spell_slots_actuels.append(0)
+	for i in range(spell_slots_max.size()):
+		var gagnes: int = spell_slots_max[i] - (avant[i] if i < avant.size() else 0)
+		spell_slots_actuels[i] = maxi(0, spell_slots_actuels[i] + maxi(0, gagnes))
+
+
+## ⭐ « Gue N1 » : la CLASSE ET LE NIVEAU en abrégé, pour les tableaux d'écran (voir
+## GameConstants.get_abrege_classe, et DefinitionClasse.get_abrege pour celle que la classe écrit
+## elle-même). Une fiche sans définition — un monstre — n'est pas muette pour autant : l'abréviation
+## vient alors du code, sur son identifiant de classe.
+func get_classe_et_niveau() -> String:
+	var def_classe := get_definition_classe()
+	var abrege := GameConstants.get_abrege_classe(classe)
+	if def_classe != null:
+		abrege = def_classe.get_abrege()
+	return "%s N%d" % [abrege, level]
+
+
+## Résumé lisible de la progression, pour une future interface
+func get_progression_texte() -> String:
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return "%s (niveau %d)" % [nom, level]
+
+	var morceaux := PackedStringArray()
+	morceaux.append("%s niveau %d" % [def_classe.nom, level])
+	if plafond_atteint():
+		morceaux.append("niveau maximum")
+	else:
+		morceaux.append("XP %d/%d" % [xp_actuelle, xp_requis_prochain_niveau()])
+		# Le coût d'entraînement ne s'affiche que là où il compte : au centre d'entraînement, et
+		# seulement si la classe en déclare un (sans table, la montée y est gratuite).
+		if DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.ENTRAINEMENT \
+				and cout_entrainement() > 0:
+			morceaux.append("entraînement %d po" % cout_entrainement())
+	morceaux.append("PV %d/%d" % [pv_actuels, get_pv_max_totale()])
+	if get_mp_max_totale() > 0:
+		morceaux.append("%s %d/%d" % [
+			GameConstants.get_nom_reserve_magie(), mp_actuels, get_mp_max_totale(),
+		])
+	if get_sp_max_totale() > 0:
+		morceaux.append("SP %d/%d" % [sp_actuels, get_sp_max_totale()])
+
+	var emplacements := PackedStringArray()
+	for i in range(DefinitionClasse.NIVEAUX_SORTS):
+		if get_slots_max(i + 1) > 0:
+			emplacements.append("n%d %d/%d" % [i + 1, get_slots_libres(i + 1), get_slots_max(i + 1)])
+	if not emplacements.is_empty():
+		morceaux.append("emplacements " + ", ".join(emplacements))
+
+	return " · ".join(morceaux)

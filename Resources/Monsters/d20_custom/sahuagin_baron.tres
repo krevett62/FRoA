@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_s50dl"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_oljub"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ju38b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lyo2b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_m3h5d"]
+
+[sub_resource type="Resource" id="Resource_1axc7"]
+script = ExtResource("2_oljub")
+type_degats = 1
+formule = "2d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_01yhr"]
+script = ExtResource("1_s50dl")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 9 (2d4 + 4) piercing damage.
+(bonus d'attaque +7, 2d4+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_oljub")]([SubResource("Resource_1axc7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_l0fg7"]
+script = ExtResource("2_oljub")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fg6h2"]
+script = ExtResource("1_s50dl")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +7, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_oljub")]([SubResource("Resource_l0fg7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bej7o"]
+script = ExtResource("2_oljub")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nquld"]
+script = ExtResource("1_s50dl")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +7, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_oljub")]([SubResource("Resource_bej7o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i5apd"]
+script = ExtResource("2_oljub")
+type_degats = 1
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4kuh5"]
+script = ExtResource("1_s50dl")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +7, 2d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_oljub")]([SubResource("Resource_i5apd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ywj21"]
+script = ExtResource("1_s50dl")
+nom = "Blood Frenzy"
+description = "The sahuagin has advantage on melee attack rolls against any creature that doesn't have all its hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s6pg2"]
+script = ExtResource("1_s50dl")
+nom = "Limited Amphibiousness"
+description = "The sahuagin can breathe air and water, but it needs to be submerged at least once every 4 hours to avoid suffocating.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tojed"]
+script = ExtResource("1_s50dl")
+nom = "Shark Telepathy"
+description = "The sahuagin can magically command any shark within 120 feet of it, using a limited telepathy.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iu3kq"]
+script = ExtResource("1_s50dl")
+nom = "Multiattack"
+description = "The sahuagin makes three attacks: one with his bite and two with his claws or trident.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_m3h5d")
+nom = "Sahuagin Baron"
+icon = ExtResource("3_ju38b")
+sprite = ExtResource("3_ju38b")
+alignement = 3
+force = 19
+dexterite = 15
+constitution = 16
+intelligence = 14
+sagesse = 13
+chance = 17
+classe_armure = 16
+vigueur = 3
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "9d10+27"
+pv_actuels = 76
+pv_max = 76
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d4+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_s50dl")]([SubResource("Resource_01yhr"), SubResource("Resource_fg6h2"), SubResource("Resource_nquld"), SubResource("Resource_4kuh5"), SubResource("Resource_ywj21"), SubResource("Resource_s6pg2"), SubResource("Resource_tojed"), SubResource("Resource_iu3kq")])
+goldvalue = "0"
+xp_donnee = 1800

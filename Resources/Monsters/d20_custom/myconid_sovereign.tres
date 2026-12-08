@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5y5dh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k2ms6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_byq8e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_flopn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mnrjh"]
+
+[sub_resource type="Resource" id="Resource_7ww73"]
+script = ExtResource("2_k2ms6")
+type_degats = 2
+formule = "3d4+1+3d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jtcjk"]
+script = ExtResource("1_5y5dh")
+nom = "Fist"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 8 (3d4 + 1) bludgeoning damage plus 7 (3d4) poison damage.
+(bonus d'attaque +3, 3d4+1+3d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k2ms6")]([SubResource("Resource_7ww73")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_awsm3"]
+script = ExtResource("2_k2ms6")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_qopr6"]
+script = ExtResource("1_5y5dh")
+nom = "Hallucination Spores"
+description = "The myconid ejects spores at one creature it can see within 5 feet of it. The target must succeed on a DC 12 Constitution saving throw or be poisoned for 1 minute. The poisoned target is incapacitated while it hallucinates. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Constitution DD 12, inflige Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_k2ms6")]([SubResource("Resource_awsm3")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_5crpb"]
+script = ExtResource("2_k2ms6")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_vwbup"]
+script = ExtResource("1_5y5dh")
+nom = "Pacifying Spores"
+description = "The myconid ejects spores at one creature it can see within 5 feet of it. The target must succeed on a DC 12 Constitution saving throw or be stunned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Constitution DD 12, inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_k2ms6")]([SubResource("Resource_5crpb")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_2wmdh"]
+script = ExtResource("1_5y5dh")
+nom = "Distress Spores"
+description = "When the myconid takes damage, all other myconids within 240 feet of it can sense its pain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xcp5g"]
+script = ExtResource("1_5y5dh")
+nom = "Sun Sickness"
+description = "While in sunlight, the myconid has disadvantage on ability checks, attack rolls, and saving throws. The myconid dies if it spends more than 1 hour in direct sunlight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wm3r1"]
+script = ExtResource("1_5y5dh")
+nom = "Multiattack"
+description = "The myconid uses either its Hallucination Spores or its Pacifying Spores, then makes a fist attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4x1b1"]
+script = ExtResource("1_5y5dh")
+nom = "Animating Spores"
+description = "The myconid targets one corpse of a humanoid or a Large or smaller beast within 5 feet of it and releases spores at the corpse. In 24 hours, the corpse rises as a spore servant. The corpse stays animated for 1d4 + 1 weeks or until destroyed, and it can't be animated again in this way.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i14gy"]
+script = ExtResource("1_5y5dh")
+nom = "Rapport Spores"
+description = "A 30-foot radius of spores extends from the myconid. These spores can go around corners and affect only creatures with an Intelligence of 2 or higher that aren't undead, constructs, or elementals. Affected creatures can communicate telepathically with one another while they are within 30 feet of each other. The effect lasts for 1 hour.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mnrjh")
+nom = "Myconid Sovereign"
+icon = ExtResource("3_byq8e")
+sprite = ExtResource("3_byq8e")
+gabarit = 3
+force = 12
+constitution = 14
+intelligence = 13
+sagesse = 15
+classe_armure = 13
+vigueur = 2
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d10+16"
+pv_actuels = 60
+pv_max = 60
+degats = "3d4+1+3d4"
+"capacites_innées" = Array[ExtResource("1_5y5dh")]([SubResource("Resource_jtcjk"), SubResource("Resource_qopr6"), SubResource("Resource_vwbup"), SubResource("Resource_2wmdh"), SubResource("Resource_xcp5g"), SubResource("Resource_wm3r1"), SubResource("Resource_4x1b1"), SubResource("Resource_i14gy")])
+goldvalue = "0"
+xp_donnee = 450

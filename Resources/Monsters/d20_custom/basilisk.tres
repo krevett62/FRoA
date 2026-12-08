@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ohdsp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nrp3o"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_5orbw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0gg2k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gu0fo"]
+
+[sub_resource type="Resource" id="Resource_20ur5"]
+script = ExtResource("2_nrp3o")
+type_degats = 1
+formule = "2d6+3+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pcfr0"]
+script = ExtResource("1_ohdsp")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) piercing damage plus 7 (2d6) poison damage.
+(bonus d'attaque +5, 2d6+3+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nrp3o")]([SubResource("Resource_20ur5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_odw6h"]
+script = ExtResource("1_ohdsp")
+nom = "Petrifying Gaze"
+description = "If a creature starts its turn within 30 ft. of the basilisk and the two of them can see each other, the basilisk can force the creature to make a DC 12 Constitution saving throw if the basilisk isn't incapacitated. On a failed save, the creature magically begins to turn to stone and is restrained. It must repeat the saving throw at the end of its next turn. On a success, the effect ends. On a failure, the creature is petrified until freed by the greater restoration spell or other magic.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_gu0fo")
+nom = "Basilisk"
+icon = ExtResource("3_5orbw")
+sprite = ExtResource("3_5orbw")
+alignement = 0
+force = 16
+dexterite = 8
+constitution = 15
+intelligence = 2
+sagesse = 8
+chance = 7
+classe_armure = 12
+vigueur = 3
+reflexe = -1
+volonte = -1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+degats = "2d6+3+2d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ohdsp")]([SubResource("Resource_pcfr0"), SubResource("Resource_odw6h")])
+goldvalue = "0"
+xp_donnee = 700

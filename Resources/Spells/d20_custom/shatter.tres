@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_3iiw8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_653aw"]
+
+[resource]
+script = ExtResource("2_653aw")
+id = "shatter"
+nom = "Shatter"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a chip of mica)
+
+A sudden loud ringing noise, painfully intense, erupts from a point of your choice within range. Each creature in a 10-foot-radius sphere centered on that point must make a Constitution saving throw. A creature takes 3d8 thunder damage on a failed save, or half as much damage on a successful one. A creature made of inorganic material such as stone, crystal, or metal has disadvantage on this saving throw.
+
+A nonmagical object that isn't being worn or carried also takes the damage if it's in the spell's area.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 2nd."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

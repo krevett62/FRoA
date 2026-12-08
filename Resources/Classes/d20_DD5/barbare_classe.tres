@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://32d5w20we4fp"]
+
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_d7jqw"]
+
+[resource]
+script = ExtResource("1_d7jqw")
+id = 4
+nom = "Barbare"
+de_vie = "1d10"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 2, 2, 2, 2, 3, 3])
+sp = Array[int]([4, 6, 8, 10, 12, 14, 16, 18, 20, 22])
+competences = {
+"perception": 2
+}
+competences_de_classe = Array[String](["athletisme", "acrobaties", "perception", "survie", "personnalite"])
+points_competences_par_niveau = 2
+competences_maitrisables = 3
+sauvegardes_maitrisees = Array[String](["vigueur"])
+exigences = {
+"constitution": 12,
+"force": 12
+}
+pv_bonus_constitution = true
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

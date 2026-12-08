@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_j3um5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_k58rp"]
+
+[sub_resource type="Resource" id="Resource_15om0"]
+script = ExtResource("1_j3um5")
+type_degats = 12
+formule = "2d8"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d8"
+
+[resource]
+script = ExtResource("2_k58rp")
+id = "ray_of_sickness"
+nom = "Ray of Sickness"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+A ray of sickening greenish energy lashes out toward a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 2d8 poison damage and must make a Constitution saving throw. On a failed save, it is also poisoned until the end of your next turn.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d8 for each slot level above 1st."
+effets = Array[ExtResource("1_j3um5")]([SubResource("Resource_15om0")])
+statuts_immunises = PackedStringArray()
+no_attack = true

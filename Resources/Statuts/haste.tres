@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Statut" format=3 uid="uid://cukbwfmvayy7c"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_xj8nj"]
+[ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="2_tbj4k"]
+
+[sub_resource type="Resource" id="Resource_5m05p"]
+script = ExtResource("1_xj8nj")
+type = 2
+cible_stat = 9
+type_degats = 2
+formule = "2"
+
+[sub_resource type="Resource" id="Resource_y3yn2"]
+script = ExtResource("1_xj8nj")
+type = 2
+cible_stat = 5
+type_degats = 2
+formule = "2"
+
+[resource]
+script = ExtResource("2_tbj4k")
+id = "haste"
+nom = "Hâte"
+sigle = "HAT"
+description = "Le temps s'accélère : on agit avant les autres, et une ACTION SUPPLÉMENTAIRE par tour (en d20, la fin de l'effet laisse une fatigue de 50)."
+positif = true
+duree_tours = 6
+etat = 5
+effets = Array[ExtResource("1_xj8nj")]([SubResource("Resource_5m05p"), SubResource("Resource_y3yn2")])

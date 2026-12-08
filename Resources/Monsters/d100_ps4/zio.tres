@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wslfi"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/corrosion.tres" id="2_txnek"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/hewn.tres" id="3_h6ix3"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/black_wave.tres" id="4_fdvq0"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deathspell.tres" id="5_njusr"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/mindblast.tres" id="6_mj3b4"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="7_xh4fd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_hnyjd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_ag3gg"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Zio.png" id="10_mkrhj"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/amulet_of_wizardry.tres" id="11_kaho4"]
+
+[resource]
+script = ExtResource("9_ag3gg")
+nom = "Zio"
+sprite = ExtResource("10_mkrhj")
+force = 35
+dexterite = 219
+constitution = 25
+intelligence = 48
+agilite = 283
+mental = 38
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 25,
+4: 50,
+5: 0,
+6: 0,
+8: 50,
+9: -50,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 3236
+pv_max = 3236
+mp_actuels = 300
+mp_max = 300
+bonus_attaque = 129
+bonus_classe_armure = 10
+bonus_mdf = 38
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_wslfi")]([ExtResource("2_txnek"), ExtResource("3_h6ix3"), ExtResource("4_fdvq0"), ExtResource("5_njusr"), ExtResource("6_mj3b4"), ExtResource("7_xh4fd")])
+usages_max_capacites = {
+"deathspell": 2,
+"mindblast": 2
+}
+cout_capacites = {
+"deathspell": 6,
+"energy_attack": 4,
+"mindblast": 6
+}
+attaque_de_base_capacites = {
+"energy_attack": true
+}
+xp_donnee = 25999
+goldvalue = "1884"
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("11_kaho4"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 85
+script_ia = "SC_Zio"

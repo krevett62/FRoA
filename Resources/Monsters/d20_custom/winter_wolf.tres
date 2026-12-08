@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xttym"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_epoyu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sgcr0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_dtaib"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_aueh3"]
+
+[sub_resource type="Resource" id="Resource_lafbc"]
+script = ExtResource("2_epoyu")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lomrx"]
+script = ExtResource("1_xttym")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) piercing damage. If the target is a creature, it must succeed on a DC 14 Strength saving throw or be knocked prone.
+(bonus d'attaque +6, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_epoyu")]([SubResource("Resource_lafbc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rox7h"]
+script = ExtResource("2_epoyu")
+type_degats = 4
+formule = "4d8"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_eqeaa"]
+script = ExtResource("1_xttym")
+nom = "Cold Breath"
+description = "The wolf exhales a blast of freezing wind in a 15-foot cone. Each creature in that area must make a DC 12 Dexterity saving throw, taking 18 (4d8) cold damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 12, 4d8, Froid)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_epoyu")]([SubResource("Resource_rox7h")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_h26ti"]
+script = ExtResource("1_xttym")
+nom = "Keen Hearing and Smell"
+description = "The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_15gov"]
+script = ExtResource("1_xttym")
+nom = "Pack Tactics"
+description = "The wolf has advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mtybi"]
+script = ExtResource("1_xttym")
+nom = "Snow Camouflage"
+description = "The wolf has advantage on Dexterity (Stealth) checks made to hide in snowy terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_aueh3")
+nom = "Winter Wolf"
+icon = ExtResource("3_sgcr0")
+sprite = ExtResource("3_sgcr0")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 13
+constitution = 14
+intelligence = 7
+sagesse = 12
+chance = 8
+classe_armure = 13
+vigueur = 4
+reflexe = 1
+volonte = 1
+resistances = {
+4: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "10d10+20"
+pv_actuels = 75
+pv_max = 75
+degats = "2d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_xttym")]([SubResource("Resource_lomrx"), SubResource("Resource_eqeaa"), SubResource("Resource_h26ti"), SubResource("Resource_15gov"), SubResource("Resource_mtybi")])
+goldvalue = "0"
+xp_donnee = 700

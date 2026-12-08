@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5km2h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4p16u"]
+
+[resource]
+script = ExtResource("2_4p16u")
+id = "sword_of_answering_last_quip"
+nom = "Sword of Answering (Last Quip)"
+description = "Requires Attunement by a Chaotic Neutral Creature)
+
+In the world of Greyhawk, only nine of these blades are known to exist. Each is patterned after the legendary sword Fragarach, which is variously translated as \"Final Word.\" Each of the nine swords has its own name and alignment, and each bears a different gem in its pommel.
+
+Last Quip, the Chaotic Neutral sword, has a tourmaline set in its pommel.
+
+You gain a +3 bonus to attack and damage rolls made with this sword. In addition, while you hold the sword, you can use your reaction to make one melee attack with it against any creature in your reach that deals damage to you. You have advantage on the attack roll, and any damage dealt with this special attack ignores any damage immunity or resistance the target has.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 500000
+poids = 1.36
+emplacement = 1
+effet_value = "1d8+3"
+proprietes = Array[int]([0])
+bonus_attaque = 3

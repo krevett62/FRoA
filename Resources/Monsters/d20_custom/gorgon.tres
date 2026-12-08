@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_23u1k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bt12p"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_v4jei"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_exkkp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_qxfei"]
+
+[sub_resource type="Resource" id="Resource_audox"]
+script = ExtResource("2_bt12p")
+type_degats = 1
+formule = "2d12+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_y3trb"]
+script = ExtResource("1_23u1k")
+nom = "Gore"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 18 (2d12 + 5) piercing damage.
+(bonus d'attaque +8, 2d12+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bt12p")]([SubResource("Resource_audox")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mjsds"]
+script = ExtResource("2_bt12p")
+type_degats = 2
+formule = "2d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2cwfm"]
+script = ExtResource("1_23u1k")
+nom = "Hooves"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 16 (2d10 + 5) bludgeoning damage.
+(bonus d'attaque +8, 2d10+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bt12p")]([SubResource("Resource_mjsds")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_iy5rg"]
+script = ExtResource("2_bt12p")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 13
+sauvegarde_par_tour = true
+
+[sub_resource type="Resource" id="Resource_7jkcs"]
+script = ExtResource("1_23u1k")
+nom = "Petrifying Breath"
+description = "The gorgon exhales petrifying gas in a 30-foot cone. Each creature in that area must succeed on a DC 13 Constitution saving throw. On a failed save, a target begins to turn to stone and is restrained. The restrained target must repeat the saving throw at the end of its next turn. On a success, the effect ends on the target. On a failure, the target is petrified until freed by the greater restoration spell or other magic.
+(jet de sauvegarde de Constitution DD 13, inflige Pétrifié)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_bt12p")]([SubResource("Resource_iy5rg")])
+statut_inflige = "petrified"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_0gs5p"]
+script = ExtResource("1_23u1k")
+nom = "Trampling Charge"
+description = "If the gorgon moves at least 20 feet straight toward a creature and then hits it with a gore attack on the same turn, that target must succeed on a DC 16 Strength saving throw or be knocked prone. If the target is prone, the gorgon can make one attack with its hooves against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u6gwf"]
+script = ExtResource("1_23u1k")
+nom = "Petrifying Breath (Recharge 5-6)"
+description = "The gorgon exhales petrifying gas in a 30-foot cone. Each creature in that area must succeed on a DC 13 Constitution saving throw. On a failed save, a target begins to turn to stone and is restrained. The restrained target must repeat the saving throw at the end of its next turn. On a success, the effect ends on the target. On a failure, the target is petrified until freed by the greater restoration spell or other magic.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_qxfei")
+nom = "Gorgon"
+icon = ExtResource("3_v4jei")
+sprite = ExtResource("3_v4jei")
+gabarit = 3
+alignement = 0
+force = 20
+dexterite = 11
+constitution = 18
+intelligence = 2
+sagesse = 12
+chance = 7
+classe_armure = 19
+vigueur = 5
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d10+48"
+pv_actuels = 114
+pv_max = 114
+degats = "2d12+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_23u1k")]([SubResource("Resource_y3trb"), SubResource("Resource_2cwfm"), SubResource("Resource_7jkcs"), SubResource("Resource_0gs5p"), SubResource("Resource_u6gwf")])
+goldvalue = "0"
+xp_donnee = 1800

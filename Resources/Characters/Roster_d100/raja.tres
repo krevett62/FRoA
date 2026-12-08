@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://nat31tkkobq7"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_eu3pr"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_dfth3"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/blessing.tres" id="2_e7saw"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_4jnah"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/wood_cane_2h.tres" id="3_hsnye"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/cotton_robe.tres" id="4_o4x1k"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/head_band.tres" id="5_sohvn"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="6_d7yuo"]
+[ext_resource type="Texture2D" uid="uid://beh5ga41uj2i3" path="res://Assets/Portraits/PSIV/Raja_mini.png" id="7_hsnye"]
+
+[resource]
+script = ExtResource("3_4jnah")
+nom = "Raja"
+icon = ExtResource("7_hsnye")
+classe = 21
+race = 19
+force = 5
+dexterite = 6
+constitution = 4
+agilite = 4
+mental = 11
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+pv_actuels = 16
+pv_max = 16
+mp_actuels = 30
+mp_max = 30
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_eu3pr")]([ExtResource("2_e7saw")])
+grimoire_sorts = Array[ExtResource("1_eu3pr")]([ExtResource("6_d7yuo")])
+usages_max_capacites = {
+"blessing": 3
+}
+perception = 4
+bonus_competences_kits = {
+"perception": 4
+}
+slot_main_d = ExtResource("3_hsnye")
+slot_torse = ExtResource("4_o4x1k")
+slot_tete = ExtResource("5_sohvn")
+equipement = {
+1: ExtResource("3_hsnye"),
+2: null,
+4: ExtResource("4_o4x1k"),
+5: ExtResource("5_sohvn"),
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

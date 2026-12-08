@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_i65jw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_xkerm"]
+
+[sub_resource type="Resource" id="Resource_xch82"]
+script = ExtResource("1_i65jw")
+type_degats = 27
+formule = "2d8"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d8"
+
+[resource]
+script = ExtResource("2_xkerm")
+id = "thunderwave"
+nom = "Thunderwave"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (15-foot cube)   —   Durée : Instantaneous   —   Composantes : V, S
+
+A wave of thunderous force sweeps out from you. Each creature in a 15-foot cube originating from you must make a Constitution saving throw. On a failed save, a creature takes 2d8 thunder damage and is pushed 10 feet away from you. On a successful save, the creature takes half as much damage and isn't pushed.
+
+In addition, unsecured objects that are completely within the area of effect are automatically pushed 10 feet away from you by the spell's effect, and the spell emits a thunderous boom audible out to 300 feet.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d8 for each slot level above 1st."
+effets = Array[ExtResource("1_i65jw")]([SubResource("Resource_xch82")])
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ypb62"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k8ity"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_oei1j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_a5pqt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3kb4v"]
+
+[sub_resource type="Resource" id="Resource_i3tv0"]
+script = ExtResource("2_k8ity")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1fci2"]
+script = ExtResource("1_ypb62")
+nom = "Tentacle"
+description = "Melee Weapon Attack: +8 to hit, reach 20 ft., one target. Hit: 14 (3d6+4) piercing damage, and the target is grappled (escape DC 14) if it is a Huge or smaller creature. Until this grapple ends, the target is restrained, and the death kiss can't use the same tentacle on another target. The death kiss has ten tentacles.
+(bonus d'attaque +6, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k8ity")]([SubResource("Resource_i3tv0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_81ho4"]
+script = ExtResource("2_k8ity")
+type_degats = 6
+formule = "4d10"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 16
+
+[sub_resource type="Resource" id="Resource_ekycr"]
+script = ExtResource("1_ypb62")
+nom = "Blood Drain"
+description = "One creature grappled by a tentacle of the death kiss must make a DC 16 Constitution saving throw. On a failed save, the target takes 22 (4d10) lightning damage, and the death kiss regains half as many hit points.
+(jet de sauvegarde de Constitution DD 16, 4d10, Électricité)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_k8ity")]([SubResource("Resource_81ho4")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_dx457"]
+script = ExtResource("1_ypb62")
+nom = "Lightning Blood"
+description = "A creature within 5 feet of the death kiss takes 5 (1d10) lightning damage whenever it hits the death kiss with a melee attack that deals piercing or slashing damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gaqux"]
+script = ExtResource("1_ypb62")
+nom = "Multiattack"
+description = "The death kiss makes three tentacle attacks. Up to three of these attacks can be replaced by Blood Drain, one replacement per tentacle grappling a creature
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_3kb4v")
+nom = "Death Kiss"
+icon = ExtResource("3_oei1j")
+sprite = ExtResource("3_oei1j")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 14
+constitution = 18
+sagesse = 12
+classe_armure = 16
+vigueur = 4
+reflexe = 2
+volonte = 1
+resistances = {
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "17d10+68"
+pv_actuels = 161
+pv_max = 161
+bonus_attaque = -2
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d8+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ypb62")]([SubResource("Resource_1fci2"), SubResource("Resource_ekycr"), SubResource("Resource_dx457"), SubResource("Resource_gaqux")])
+goldvalue = "0"
+xp_donnee = 5900

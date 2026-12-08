@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vkxvd"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wh1ks"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ax7oe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1igvj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_q1jcr"]
+
+[sub_resource type="Resource" id="Resource_u444y"]
+script = ExtResource("2_wh1ks")
+type_degats = 1
+formule = "1d4+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4aaeo"]
+script = ExtResource("1_vkxvd")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +8 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 8 (1d4+6) piercing damage.
+(bonus d'attaque +8, 1d4+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wh1ks")]([SubResource("Resource_u444y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ec083"]
+script = ExtResource("1_vkxvd")
+nom = "Blurred Movement"
+description = "Attack rolls against the quickling have disadvantage unless the quickling is incapacitated or restrained.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bpg1s"]
+script = ExtResource("1_vkxvd")
+nom = "Evasion"
+description = "If the quickling is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, it instead takes no damage if it succeeds on the saving throw, and only half damage if it fails.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q58pl"]
+script = ExtResource("1_vkxvd")
+nom = "Multiattack"
+description = "The quickling makes three dagger attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_q1jcr")
+nom = "Quickling"
+icon = ExtResource("3_ax7oe")
+sprite = ExtResource("3_ax7oe")
+gabarit = 0
+alignement = 3
+force = 4
+dexterite = 23
+constitution = 13
+sagesse = 12
+chance = 7
+classe_armure = 16
+vigueur = 1
+reflexe = 6
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d4+3"
+bonus_attaque = 9
+nb_attaques = 3
+degats = "1d4+6"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_vkxvd")]([SubResource("Resource_4aaeo"), SubResource("Resource_ec083"), SubResource("Resource_bpg1s"), SubResource("Resource_q58pl")])
+goldvalue = "0"
+xp_donnee = 200

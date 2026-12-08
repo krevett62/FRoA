@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_w3oku"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_x7qbk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_q5o1o"]
+
+[sub_resource type="Resource" id="Resource_jrkv2"]
+script = ExtResource("2_x7qbk")
+stat_attaque = "force"
+modificateur_touche = "0"
+stat_defense = "mental"
+seuil_critique = "100"
+element_touche = 20
+stat_degats = "force"
+modificateur_degats = "0"
+element = 25
+type_effet = 3
+cible_effet = 9
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 136
+
+[resource]
+script = ExtResource("3_q5o1o")
+id = "flash"
+nom = "Flash"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_jrkv2")

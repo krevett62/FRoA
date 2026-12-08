@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qspv3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_i26sn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_pqk80"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0yk8i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tortb"]
+
+[sub_resource type="Resource" id="Resource_cykni"]
+script = ExtResource("2_i26sn")
+type_degats = 1
+formule = "1d10+3+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_d0unw"]
+script = ExtResource("1_qspv3")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) piercing damage plus 3 (1d6) lightning damage.
+(bonus d'attaque +5, 1d10+3+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i26sn")]([SubResource("Resource_cykni")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5ntms"]
+script = ExtResource("2_i26sn")
+type_degats = 6
+formule = "4d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_ybxus"]
+script = ExtResource("1_qspv3")
+nom = "Lightning Breath"
+description = "The dragon exhales lightning in a 30-foot line that is 5 feet wide. Each creature in that line must make a DC 12 Dexterity saving throw, taking 22 (4d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 12, 4d10, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_i26sn")]([SubResource("Resource_5ntms")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_tortb")
+nom = "Blue Dragon Wyrmling"
+icon = ExtResource("3_pqk80")
+sprite = ExtResource("3_pqk80")
+alignement = 3
+force = 17
+constitution = 15
+intelligence = 12
+sagesse = 11
+chance = 15
+classe_armure = 17
+vigueur = 2
+volonte = 2
+resistances = {
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d10+3+1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_qspv3")]([SubResource("Resource_d0unw"), SubResource("Resource_ybxus")])
+goldvalue = "0"
+xp_donnee = 700

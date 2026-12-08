@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8gggd"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jw1my"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8wti5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rllul"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_e34f1"]
+
+[sub_resource type="Resource" id="Resource_huxi6"]
+script = ExtResource("2_jw1my")
+type_degats = 1
+formule = "2d6+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_17fqp"]
+script = ExtResource("1_8gggd")
+nom = "Bite"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) piercing damage plus 10 (3d6) cold damage.
+(bonus d'attaque +10, 2d6+5+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jw1my")]([SubResource("Resource_huxi6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xq2us"]
+script = ExtResource("2_jw1my")
+type_degats = 0
+formule = "2d4+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_17bt3"]
+script = ExtResource("1_8gggd")
+nom = "Claws"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 10 (2d4 + 5) slashing damage plus 10 (3d6) cold damage.
+(bonus d'attaque +10, 2d4+5+3d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jw1my")]([SubResource("Resource_xq2us")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kq8hw"]
+script = ExtResource("2_jw1my")
+type_degats = 2
+formule = "2d6+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vxlx7"]
+script = ExtResource("1_8gggd")
+nom = "Tail"
+description = "Melee Weapon Attack:+10 to hit, reach 10 ft., one target. Hit: 12 (2d6 + 5) bludgeoning damage plus 10 (3d6) cold damage.
+(bonus d'attaque +10, 2d6+5+3d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jw1my")]([SubResource("Resource_kq8hw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_f774v"]
+script = ExtResource("1_8gggd")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the devil's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oflh0"]
+script = ExtResource("1_8gggd")
+nom = "Magic Resistance"
+description = "The devil has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kdks7"]
+script = ExtResource("1_8gggd")
+nom = "Multiattack"
+description = "The devil makes three attacks: one with its bite, one with its claws, and one with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4f1dy"]
+script = ExtResource("1_8gggd")
+nom = "Wall of Ice"
+description = "The devil magically forms an opaque wall of ice on a solid surface it can see within 60 feet of it. The wall is 1 foot thick and up to 30 feet long and 10 feet high, or it's a hemispherical dome up to 20 feet in diameter.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l2ls4"]
+script = ExtResource("1_8gggd")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_e34f1")
+nom = "Ice Devil"
+icon = ExtResource("3_8wti5")
+sprite = ExtResource("3_8wti5")
+gabarit = 3
+alignement = 3
+force = 21
+dexterite = 14
+constitution = 18
+intelligence = 18
+sagesse = 15
+chance = 18
+classe_armure = 18
+vigueur = 4
+reflexe = 2
+volonte = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 14
+hd = "19d10+76"
+pv_actuels = 180
+pv_max = 180
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d6+5+3d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_8gggd")]([SubResource("Resource_17fqp"), SubResource("Resource_17bt3"), SubResource("Resource_vxlx7"), SubResource("Resource_f774v"), SubResource("Resource_oflh0"), SubResource("Resource_kdks7"), SubResource("Resource_4f1dy"), SubResource("Resource_l2ls4")])
+goldvalue = "0"
+xp_donnee = 11500

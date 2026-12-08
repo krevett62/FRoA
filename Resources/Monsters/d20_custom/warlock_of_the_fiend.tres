@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_2knpo"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_cxvtr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="3_aulci"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/false_life.tres" id="4_xnkg3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="5_6srhr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="6_b7kjf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silent_image.tres" id="7_hwn1p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feeblemind.tres" id="8_xp33j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="9_wenar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="10_q6ouv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eldritch_blast.tres" id="11_w5ddk"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="12_qepfp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="13_ymou6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="14_artbx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="15_8ohi1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="16_hu2jo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="17_1qacg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="18_xdsn6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="19_qakmg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/flame_strike.tres" id="20_tjwj7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hellish_rebuke.tres" id="21_lo6fw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_circle.tres" id="22_q21mb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="23_pdfwl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="24_dyeip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stinking_cloud.tres" id="25_j2jik"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="26_yj0md"]
+[ext_resource type="Resource" uid="uid://dergoboedxkmq" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="27_6kes8"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="28_8ie4u"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="29_2egkp"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="30_1oim4"]
+
+[sub_resource type="Resource" id="Resource_eeyx5"]
+script = ExtResource("2_cxvtr")
+type_degats = 2
+formule = "1d6+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bhjgo"]
+script = ExtResource("1_2knpo")
+nom = "Mace"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d6) bludgeoning damage plus 10 (3d6) fire damage.
+(bonus d'attaque +3, 1d6+3d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cxvtr")]([SubResource("Resource_eeyx5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_d7qd2"]
+script = ExtResource("1_2knpo")
+nom = "Innate Spellcasting"
+description = "The warlock's innate spellcasting ability is Charisma (spell save DC 15). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xrrjm"]
+script = ExtResource("1_2knpo")
+nom = "Spellcasting"
+description = "The warlock is a l7th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 15, +7 to hit with spell attacks). It regains its expended spell slots when it finishes a short or long rest. It knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kgaxx"]
+script = ExtResource("1_2knpo")
+nom = "Dark One's Own Luck (Recharges after a Short or Long Rest)"
+description = "When the warlock makes an ability check or saving throw, it can add a d10 to the roll. It can do this after the roll is made but before any of the roll's effects occur.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("30_1oim4")
+nom = "Warlock of the Fiend"
+icon = ExtResource("28_8ie4u")
+sprite = ExtResource("28_8ie4u")
+alignement = 0
+dexterite = 14
+constitution = 15
+intelligence = 12
+sagesse = 12
+chance = 18
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+volonte = 4
+resistances = {
+0: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "12d8+24"
+pv_actuels = 78
+pv_max = 78
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d6+3d6"
+spell_slots_max = Array[int]([0, 0, 0, 0, 4, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([0, 0, 0, 0, 4, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_2knpo")]([SubResource("Resource_bhjgo"), ExtResource("3_aulci"), ExtResource("4_xnkg3"), ExtResource("5_6srhr"), ExtResource("6_b7kjf"), ExtResource("7_hwn1p"), ExtResource("8_xp33j"), ExtResource("9_wenar"), ExtResource("10_q6ouv"), ExtResource("11_w5ddk"), ExtResource("12_qepfp"), ExtResource("13_ymou6"), ExtResource("14_artbx"), ExtResource("15_8ohi1"), ExtResource("16_hu2jo"), ExtResource("17_1qacg"), ExtResource("18_xdsn6"), ExtResource("19_qakmg"), ExtResource("20_tjwj7"), ExtResource("21_lo6fw"), ExtResource("22_q21mb"), ExtResource("23_pdfwl"), ExtResource("24_dyeip"), ExtResource("25_j2jik"), ExtResource("26_yj0md"), ExtResource("27_6kes8"), SubResource("Resource_d7qd2"), SubResource("Resource_xrrjm"), SubResource("Resource_kgaxx")])
+usages_max_capacites = {
+"feeblemind": 1,
+"finger_of_death": 1,
+"plane_shift": 1
+}
+cout_capacites = {
+"alter_self": 4,
+"false_life": 4,
+"feeblemind": 6,
+"finger_of_death": 6,
+"levitate": 4,
+"mage_armor": 4,
+"plane_shift": 6,
+"silent_image": 4
+}
+goldvalue = "0"
+xp_donnee = 2900

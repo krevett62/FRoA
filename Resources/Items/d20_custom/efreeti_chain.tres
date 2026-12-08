@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ljtdh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ysjqx"]
+
+[resource]
+script = ExtResource("2_ysjqx")
+id = "efreeti_chain"
+nom = "Efreeti Chain"
+description = "Requires Attunement
+
+While wearing this armor, you gain a +3 bonus to AC, you are immune to fire damage, and you can understand and speak Primordial. In addition, you can stand on and walk across molten rock as if it were solid ground."
+type = 1
+valeur_or = 500000
+poids = 25.0
+emplacement = 4
+stats_requirements = Array[int]([13, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 9

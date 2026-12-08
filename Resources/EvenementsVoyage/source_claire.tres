@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_haygp" uid="uid://bg5wkp5ea1mna"]
+[ext_resource type="Resource" path="res://Resources/Effects/effet_soin_1d8.tres" id="2_oohmd" uid="uid://csy0i23xew1yy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_yl4rr" uid="uid://dohakb26uyrrx"]
+[ext_resource type="Script" path="res://Engine/region/evenement_voyage.gd" id="4_txfcj" uid="uid://cfyl4vcvgwbey"]
+
+[resource]
+script = ExtResource("4_txfcj")
+id = "source_claire"
+nom = "Source claire"
+texte = "Un filet d'eau claire coule entre les rochers, à l'ombre d'un vieux chêne. Vous faites halte le temps de reprendre des forces."
+poids = 14
+effets = Array[ExtResource("1_haygp")]([ExtResource("2_oohmd")])

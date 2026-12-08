@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_36lfy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7x88c"]
+
+[resource]
+script = ExtResource("2_7x88c")
+id = "ring_of_fire_resistance"
+nom = "Ring of Fire Resistance"
+description = "Requires Attunement
+
+You have resistance to fire damage while wearing this ring."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

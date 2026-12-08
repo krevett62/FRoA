@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_effet"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+
+[sub_resource type="Resource" id="effet_feu"]
+script = ExtResource("1_effet")
+type_degats = 3
+formule = "2d6"
+sauvegarde = 2
+si_reussite = 2
+dd_fixe = 13
+
+[resource]
+script = ExtResource("2_cap")
+id = "feu_gregeois"
+nom = "Feu grégeois"
+description = "La fiole s'écrase et embrase tout un groupe : 2d6 dégâts de feu. AUCUN jet d'attaque — l'explosion prend tout le monde — mais chaque victime tente un jet de Réflexes DD 13, qui n'en laisse que la moitié."
+cost = 4
+cible = 3
+effets = Array[ExtResource("1_effet")]([SubResource("effet_feu")])

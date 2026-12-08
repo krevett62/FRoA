@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6jkow"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_uni6v"]
+
+[resource]
+script = ExtResource("2_uni6v")
+id = "holy_water_flask"
+nom = "Holy Water (flask)"
+description = "As an action, you can splash the contents of this flask onto a creature within 5 feet of you or throw it up to 20 feet, shattering it on impact. In either case, make a ranged attack against a target creature, treating the holy water as an improvised weapon. If the target is a fiend or undead, it takes 2d6 radiant damage.\\n\\tA cleric or paladin may create holy water by performing a special ritual. The ritual takes 1 hour to perform, uses 25 gp worth of powdered silver, and requires the caster to expend a 1st-level spell slot."
+type = 6
+valeur_or = 25
+poids = 0.45
+effet_value = "0"

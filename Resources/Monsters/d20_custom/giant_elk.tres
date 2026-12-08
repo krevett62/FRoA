@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7tm4n"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_t6cd2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cyh6n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0rb8p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gpip7"]
+
+[sub_resource type="Resource" id="Resource_ny0dc"]
+script = ExtResource("2_t6cd2")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_llha3"]
+script = ExtResource("1_7tm4n")
+nom = "Ram"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+(bonus d'attaque +6, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t6cd2")]([SubResource("Resource_ny0dc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5juuw"]
+script = ExtResource("2_t6cd2")
+type_degats = 2
+formule = "4d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pkkfg"]
+script = ExtResource("1_7tm4n")
+nom = "Hooves"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one prone creature. Hit: 22 (4d8 + 4) bludgeoning damage.
+(bonus d'attaque +6, 4d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t6cd2")]([SubResource("Resource_5juuw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bprf7"]
+script = ExtResource("1_7tm4n")
+nom = "Charge"
+description = "If the elk moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) damage. If the target is a creature, it must succeed on a DC 14 Strength saving throw or be knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_gpip7")
+nom = "Giant Elk"
+icon = ExtResource("3_cyh6n")
+sprite = ExtResource("3_cyh6n")
+gabarit = 4
+alignement = 0
+force = 19
+dexterite = 16
+constitution = 14
+intelligence = 7
+sagesse = 14
+classe_armure = 15
+vigueur = 4
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d12+10"
+pv_actuels = 42
+pv_max = 42
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_7tm4n")]([SubResource("Resource_llha3"), SubResource("Resource_pkkfg"), SubResource("Resource_bprf7")])
+goldvalue = "0"
+xp_donnee = 450

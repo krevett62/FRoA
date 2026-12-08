@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TableDonjon" format=3 uid="uid://ufvi7bm3iwgh"]
+
+[ext_resource type="Resource" uid="uid://dyk0qh14w3oad" path="res://Resources/Monsters/d20_edited/goblin.tres" id="1_gobelin"]
+[ext_resource type="Resource" uid="uid://cnrtfpl4fd0ef" path="res://Resources/Monsters/d20_custom/kobold.tres" id="2_surci"]
+[ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/region/table_donjon.gd" id="2_table"]
+
+[resource]
+script = ExtResource("2_table")
+rencontres_possibles = Array[Dictionary]([{
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("1_gobelin"),
+"max": 3,
+"min": 1
+}],
+"poids": 60
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("2_surci"),
+"max": 4,
+"min": 2
+}],
+"poids": 40
+}])
+groupes_monstres = "1d1"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lcp4e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_wr1ya"]
+
+[resource]
+script = ExtResource("2_wr1ya")
+id = "brooch_of_shielding"
+nom = "Brooch of Shielding"
+description = "Requires Attunement
+
+While wearing this brooch, you have resistance to force damage, and you have immunity to damage from the magic missile spell."
+type = 3
+valeur_or = 500
+poids = 0.0
+effet_value = "0"

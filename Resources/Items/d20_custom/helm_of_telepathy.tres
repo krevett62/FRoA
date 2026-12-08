@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_os0kj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_18idg"]
+
+[resource]
+script = ExtResource("2_18idg")
+id = "helm_of_telepathy"
+nom = "Helm of Telepathy"
+description = "Requires Attunement
+
+While wearing this helm, you can use an action to cast the detect thoughts spell (save DC 13) from it. As long as you maintain concentration on the spell, you can use a bonus action to send a telepathic message to a creature you are focused on. It can reply  —  using a bonus action to do so  —  while your focus on it continues.
+
+While focusing on a creature with detect thoughts, you can use an action to cast the suggestion spell (save DC 13) from the helm on that creature. Once used, the suggestion property can't be used again until the next dawn."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 5
+effet_value = "0"

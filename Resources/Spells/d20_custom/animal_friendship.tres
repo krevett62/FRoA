@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_mc7ov"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ahx7w"]
+
+[resource]
+script = ExtResource("2_ahx7w")
+id = "animal_friendship"
+nom = "Animal Friendship"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 24 hours   —   Composantes : V, S, M (a morsel of food)
+
+This spell lets you convince a beast that you mean it no harm. Choose a beast that you can see within range. It must see and hear you. If the beast's Intelligence is 4 or higher, the spell fails. Otherwise, the beast must succeed on a Wisdom saving throw or be charmed by you for the spell's duration. If you or one of your companions harms the target, the spell ends.
+
+At Higher Levels: When you cast this spell using a 2nd level spell slot or higher, you can affect one additional beast for each slot level above 1st."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vpskm"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k8hco"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_bnj1e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_74cpq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5d3sn"]
+
+[sub_resource type="Resource" id="Resource_j3854"]
+script = ExtResource("2_k8hco")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_k4ny2"]
+script = ExtResource("1_vpskm")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft, one creature. Hit: 7 (1d6+4) piercing damage.
+(bonus d'attaque +6, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k8hco")]([SubResource("Resource_j3854")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6sstt"]
+script = ExtResource("2_k8hco")
+type_degats = 0
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jqgkr"]
+script = ExtResource("1_vpskm")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit. reach 10 ft., one target. Hit: 7 (1d6+4) slashing damage.
+(bonus d'attaque +6, 1d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k8hco")]([SubResource("Resource_6sstt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_aj68f"]
+script = ExtResource("1_vpskm")
+nom = "Source"
+description = "Volo's Guide to Monsters, p. 152
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dfjb1"]
+script = ExtResource("1_vpskm")
+nom = "Aggressive"
+description = "As a bonus action, the girallon can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sumbn"]
+script = ExtResource("1_vpskm")
+nom = "Multiattack"
+description = "The girallon makes five attacks: one with its bite and four with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_5d3sn")
+nom = "Girallon"
+icon = ExtResource("3_bnj1e")
+sprite = ExtResource("3_bnj1e")
+gabarit = 3
+alignement = 0
+force = 18
+dexterite = 16
+constitution = 16
+intelligence = 5
+sagesse = 12
+chance = 7
+classe_armure = 13
+vigueur = 4
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "7d10+21"
+pv_actuels = 59
+pv_max = 59
+nb_attaques = 5
+degats = "1d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_vpskm")]([SubResource("Resource_k4ny2"), SubResource("Resource_jqgkr"), SubResource("Resource_aj68f"), SubResource("Resource_dfjb1"), SubResource("Resource_sumbn")])
+goldvalue = "0"
+xp_donnee = 1100

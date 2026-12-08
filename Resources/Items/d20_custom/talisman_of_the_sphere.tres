@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6g425"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bxhhb"]
+
+[resource]
+script = ExtResource("2_bxhhb")
+id = "talisman_of_the_sphere"
+nom = "Talisman of the Sphere"
+description = "Requires Attunement
+
+When you make an Intelligence (Arcana) check to control a sphere of annihilation while you are holding this talisman, you double your proficiency bonus on the check. In addition, when you start your turn with control over a sphere of annihilation, you can use an action to levitate it 10 feet plus a number of additional feet equal to 10 x your Intelligence modifier."
+type = 3
+valeur_or = 500000
+poids = 0.45
+emplacement = 14
+effet_value = "0"

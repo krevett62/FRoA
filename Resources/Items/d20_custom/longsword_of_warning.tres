@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2lx5b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_igvhi"]
+
+[resource]
+script = ExtResource("2_igvhi")
+id = "longsword_of_warning"
+nom = "Longsword of Warning"
+description = "Requires Attunement
+
+This magic weapon warns you of danger. While the weapon is on your person, you have advantage on initiative rolls. In addition, you and any of your companions within 30 feet of you can't be surprised, except when incapacitated by something other than nonmagical sleep. The weapon magically awakens you and your companions within range if any of you are sleeping naturally when combat begins.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 500
+poids = 1.36
+emplacement = 1
+effet_value = "1d8"
+proprietes = Array[int]([0])

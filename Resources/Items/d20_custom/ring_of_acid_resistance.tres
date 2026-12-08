@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ct4kj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qnaey"]
+
+[resource]
+script = ExtResource("2_qnaey")
+id = "ring_of_acid_resistance"
+nom = "Ring of Acid Resistance"
+description = "Requires Attunement
+
+You have resistance to acid damage while wearing this ring."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

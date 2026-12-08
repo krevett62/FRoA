@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ubny2"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_ry7x3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_vbxbx"]
+
+[sub_resource type="Resource" id="Resource_5hluo"]
+script = ExtResource("2_ry7x3")
+stat_attaque = "constitution"
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "50"
+seuil_critique = "100"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 32770
+
+[resource]
+script = ExtResource("3_vbxbx")
+id = "save_vs_effect"
+nom = "Save vs Effect"
+description = "Select ability and effect to save against"
+categorie = "Don"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 6
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_5hluo")

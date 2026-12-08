@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://nudwv2gp8r4n"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_o043n"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_vcdi0"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_iqvr8"]
+[ext_resource type="Texture2D" uid="uid://bsat0dk31s0h5" path="res://Assets/Sprites/Monsters/Wizardry/Creeping_Crud.png" id="4_o043n"]
+[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_custom/10_gp_azurite.tres" id="5_vcdi0"]
+
+[resource]
+script = ExtResource("3_iqvr8")
+nom = "Zombie"
+sprite = ExtResource("4_o043n")
+gabarit = 1
+classe = 36
+alignement = 3
+force = 8
+dexterite = 8
+intelligence = 6
+sagesse = 7
+chance = 8
+classe_armure = 8
+statuts_immunises = PackedStringArray()
+hd = "1d8"
+pv_actuels = 5
+pv_max = 5
+degats = "1d3+1"
+xp_donnee = 10
+goldvalue = "1d4"
+chance_de_tresor = 1
+table_de_tresor = Array[Dictionary]([{
+ExtResource("5_vcdi0"): 1
+}])
+ai_bit = 0
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

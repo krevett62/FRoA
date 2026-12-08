@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uy6ll"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bicea"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_awr0w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kphy8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cufbi"]
+
+[sub_resource type="Resource" id="Resource_uuods"]
+script = ExtResource("2_bicea")
+type_degats = 2
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_02kyn"]
+script = ExtResource("1_uy6ll")
+nom = "Tail"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (1d10+2) bludgeoning damage.
+(bonus d'attaque +4, 1d10+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bicea")]([SubResource("Resource_uuods")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_cufbi")
+nom = "Hadrosaurus"
+icon = ExtResource("3_awr0w")
+sprite = ExtResource("3_awr0w")
+gabarit = 3
+alignement = 0
+force = 15
+constitution = 13
+intelligence = 2
+chance = 5
+classe_armure = 11
+vigueur = 2
+statuts_immunises = PackedStringArray()
+hd = "3d10+3"
+pv_actuels = 19
+pv_max = 19
+degats = "1d10+2"
+"capacites_innées" = Array[ExtResource("1_uy6ll")]([SubResource("Resource_02kyn")])
+goldvalue = "0"
+xp_donnee = 50

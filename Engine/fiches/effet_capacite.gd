@@ -1,0 +1,352 @@
+class_name EffetCapacite
+extends Resource
+
+@export_group("Nature de l'effet")
+@export var type: GameConstants.Effect = GameConstants.Effect.DAMAGE
+@export var cible_stat: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
+@export var type_degats: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
+@export var formule: String = "1d6" # Ex: "2d6+4" ou "-2" pour un malus de stat
+## ⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE À LA VALEUR — c'est ce qui écrit « 1d6 + Force » : l'effet porte
+## ses dés, cette caractéristique porte le reste (son MODIFICATEUR, pas sa valeur entière).
+##
+## Le total suit donc les renforts, la fatigue et l'équipement du LANCEUR, au lieu d'être figé dans
+## la formule — c'est ce qui distingue un sort de niveau 1 d'un sort de niveau 20 qui le surclasse.
+## ⚠️ Lu par FicheEntite.valeur_d_un_effet, le point de passage de la valeur d'un effet lancé.
+##
+## ⚠️ NONE (le défaut) ne change rien : la valeur est celle de `formule`, comme avant. Et quand le
+## nombre est DÉJÀ dans les dés — les compendiums de 5e écrivent « 2d6 + 5 » — il faut laisser NONE,
+## sinon la caractéristique serait comptée deux fois (c'est ce que fait l'import des monstres).
+@export var stat_effet: GameConstants.Abilities = GameConstants.Abilities.NONE # Stat qui ajoute à l'effet
+## ⭐⭐ « ET SI CE N'EST PAS UNE CARACTÉRISTIQUE À MOI, MAIS CELLE DE MA CLASSE ? » — le bool qui
+## ajoute le modificateur de la caractéristique d'INCANTATION du lanceur sans avoir à la nommer.
+##
+## Demande de l'auteur : « il faut un bool pour spécifier si on ajoute le modificateur de la
+## statistique d'incantation aux effets — on peut spécifier une stat, mais on ne précise pas si on
+## l'ajoute aux dégâts, et souvent on n'en précise aucune : on utilise celle de la définition de
+## classe. Il y a des sorts où on ajoute, d'autres non. »
+##
+## Les deux champs se partagent donc le travail :
+##   • `stat_effet` NOMME la caractéristique (« 1d6 + Force », le cas particulier) ;
+##   • celui-ci dit « celle de ma CLASSE » — un magicien ajoute son Intelligence à ses sorts sans
+##     qu'aucun d'eux ait à la répéter. C'est la MÊME cascade que le DD (voir get_dd) : le spécifique
+##     l'emporte sur le général, donc un effet qui nomme la sienne garde la sienne.
+##
+## ⚠️ Faux (le défaut) ne change RIEN : la valeur est celle de `formule` et de `stat_effet`, comme
+## avant. Un sort dont le nombre est DÉJÀ dans les dés (« 2d6 + 5 ») doit le laisser faux, sinon la
+## caractéristique serait comptée deux fois.
+##
+## ⚠️ Lu par FicheEntite.valeur_d_un_effet, le point de passage de la valeur d'un effet lancé.
+@export var ajoute_l_incantation: bool = false
+## ⭐ LA VALEUR VIENT D'UNE CARACTÉRISTIQUE, et non de `formule` : c'est par là que passent les
+## EXCEPTIONS DE CLASSE du d20, qui ajoutent le modificateur d'une caractéristique à un total — le
+## moine ajoute sa Sagesse à sa CA, le paladin son Charisme (le « chance » de la fiche) à TOUTES ses
+## sauvegardes.
+##
+## NONE (le défaut) = rien de tout cela : la valeur est celle de `formule`, comme avant.
+##
+## ⚠️ « EN SUPPLÉMENT », jamais « à la place » : sur un don PASSIF, cet effet s'AJOUTE à ce que la
+## valeur contient déjà — la Dextérité d'une CA ne disparaît pas parce qu'un moine y ajoute sa
+## Sagesse. Et comme la valeur se relit à chaque total, elle suit les renforts et les objets.
+##
+## ⚠️ `formule` est alors IGNORÉE : laisser « 0 ».
+@export var stat_source: GameConstants.Abilities = GameConstants.Abilities.NONE
+@export var level_scaling: int = 0 # 0 = No scaling, >0 = adds scaling_strength every level_scaling levels
+@export var scaling_strength: String = "1d6"
+@export var level_scaling_offset: int = 0 # Niveau du PREMIER palier ; 0 = aucun décalage
+@export var level_scaling_cap: int = 0 # Nombre MAXIMUM de paliers de niveau ; 0 = aucun plafond
+@export var slot_scaling: int = 0 # 0 = aucun ; >0 = ajoute slot_strength tous les slot_scaling niveaux de slot AU-DESSUS du minimum
+@export var slot_strength: String = "1d6"
+
+## ⭐⭐ LA CUMULABILITÉ DE CET EFFET (voir GameConstants.Cumul) : quand deux sources touchent la MÊME
+## valeur de la fiche, s'ajoutent-elles, ou une seule compte-t-elle ?
+##
+## `SELON_LA_SOURCE` (le défaut) ne change RIEN à la nature de l'effet : un DON s'ajoute (il est
+## permanent), un ÉTAT concourt pour la place unique (il est temporaire — deux bénédictions ne se
+## sont jamais additionnées).
+##
+## Les deux autres valeurs servent aux « cas particuliers » de l'auteur : une bénédiction qui
+## s'AJOUTE à l'objet qu'on porte (`CUMULABLE`), ou un effet qui ne s'ajoute à rien
+## (`NON_CUMULABLE`).
+##
+## ⚠️ Elle ne dit rien de l'EFFICACITÉ : un effet non cumulable n'est pas plus faible, il prend
+## seulement la place d'un autre. Voir FicheEntite.get_stat_totale.
+@export var cumul: GameConstants.Cumul = GameConstants.Cumul.SELON_LA_SOURCE
+## ⭐⭐ « CE BOUCLIER SE POSE-T-IL PAR-DESSUS L'ARMURE QUE JE PORTE ? » — le SECOND réglage, propre aux
+## effets qui AUGMENTENT LA DÉFENSE (la `classe_armure` du d20, la `defense` du d100).
+##
+## Demande de l'auteur : « on a une sélection cumulable ou pas, mais il faut une seconde option
+## spécifique aux sorts qui augmentent la CA : un bool stack_with_armor ». Les deux disent des choses
+## différentes, et un sort peut avoir besoin des deux :
+##   • `cumul` dit s'il s'ajoute à un AUTRE EFFET posé sur la même valeur ;
+##   • ce bool dit s'il s'ajoute à l'ARMURE que la cible porte déjà — le « mage armor » de 5e, qui ne
+##     se pose pas sur une cotte de mailles mais se cumule très bien avec une bénédiction.
+##
+## ⚠️ Vrai (le défaut) ne change RIEN : l'effet compte, comme tous ceux d'aujourd'hui.
+## ⚠️ Faux = l'effet ne compte QUE sur une cible qui ne porte aucune armure (voir
+## FicheEntite.porte_une_armure) : sur une cible déjà armée il est ignoré — ni cumulé, ni mis en
+## concurrence, il ne prend même pas la place d'un autre. C'est voulu : un sort qui recouvre le corps
+## d'une carapace ne fait rien de plus sur quelqu'un qui en porte déjà une.
+@export var stack_with_armor: bool = true
+
+## ⭐⭐⭐ CE QUE CETTE LEVÉE (type DISPEL) SAIT PRENDRE, et c'est la réponse à « l'effet dispel est
+## universel et retire tout, mais un sort en faisant usage peut être restreint à certaines catégories,
+## et certains statuts ne se retirent que par des moyens bien spécifiques » (demande de l'auteur,
+## 7 déc. 2026).
+##
+##   • VIDE (ou pas d'effet DISPEL du tout) ⇒ LA LEVÉE EST UNIVERSELLE : tout tombe, sauf ce que le
+##     catalogue RÉSERVE (`Statut.reserve_aux_morts` — un mort ne se dissipe pas) ;
+##   • SINON ⇒ seules les entrées dont une catégorie est dans cette liste. Les catégories d'une entrée
+##     sont celles de son ÉTAT au catalogue (`Statut.categorie` — « maladie », « type_a »…) ET celle
+##     de son GENRE quand il en a un : un effet CURSE est `GameConstants.CATEGORIE_CURSE`.
+##
+## ⚠️ LE DÉFAUT EST VIDE, DONC **UNIVERSELLE** — et c'est la fidélité au classeur : son Dispel
+## (`SpecificFunctions.bas:443`) appelle `ApplyDispel` sur les dix statistiques, `"All status"` vide
+## toute la colonne des états, et **seuls** les états RÉSERVÉS (`Statut.reserve_aux_morts`) y échappent.
+## ⭐ Un sort qui ne lève QUE certaines choses les ÉCRIT : `[GameConstants.CATEGORIE_CURSE]` pour une
+## levée de malédictions seule (c'est ce que fait le temple), `["boost", "curse"]` pour la levée des
+## renforts ET des malédictions d'un coup, ou un mot de son cru posé sur un état
+## (`Statut.categorie = "maladie"`).
+@export var categories_dispel: PackedStringArray = PackedStringArray()
+## ⭐⭐⭐ CET EFFET SE LÈVE-T-IL ? (demande de l'auteur, 8 déc. 2026 : « il faudrait un bool dispellable
+## car la fatigue crée un effet CURSE qui pourrait être dissipé avec un sort ».)
+##
+## VRAI (le défaut) = un sort de levée peut l'enlever (`categories_dispel` décidant ce que la levée
+## sait prendre). FAUX = il échappe à TOUTE levée, même une universelle — c'est une contrainte qui ne
+## se soigne pas à la magie, et le seul moyen de s'en défaire est celui qui l'a posée (le repos, pour
+## la fatigue).
+##
+## ⚠️ C'est le pendant de `Statut.dispellable`, et la règle regarde LES DEUX : si l'un des deux dit
+## non, l'état posé reste. Un état du CATALOGUE se marque donc chez lui, et un état fabriqué en CODE
+## (les paliers de fatigue, justement) se marque ici.
+## ⚠️ À ne pas confondre avec `categories_dispel` : celle-ci dit ce qu'une LEVÉE sait prendre, celle-là
+## dit ce qu'un ÉTAT accepte qu'on lui fasse.
+@export var dispellable: bool = true
+
+@export_group("Jet de sauvegarde (Style D&D)")
+@export var sauvegarde: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
+## Ce que devient l'effet quand la sauvegarde RÉUSSIT : AUCUN = aucune règle (l'effet s'applique),
+## ANNULE = rien du tout, DEMI_DEGATS = la moitié. Laisser AUCUN tant que l'effet n'a pas de
+## raison de s'annuler.
+@export var si_reussite: GameConstants.EffetSauvegarde = GameConstants.EffetSauvegarde.AUCUN
+## ⭐⭐ LA CARACTÉRISTIQUE QUI CALCULE LE DD DE CET EFFET. `NONE` (le défaut) = « comme ma CAPACITÉ,
+## puis comme ma CLASSE » : le SPÉCIFIQUE l'emporte sur le général, et le cas normal est de ne rien
+## écrire ici — voir FicheCapacite.caracteristique_incantation et DefinitionClasse.
+## caracteristique_incantation.
+##
+## ⚠️ Ne la remplir que pour un effet qui n'obéit PAS à la classe de celui qui le lance : le souffle
+## d'un dragon qui se calcule sur sa Constitution, le pouvoir d'un objet, qui n'a pas de classe.
+## ⚠️ EN d100 ELLE DIT AUTRE CHOSE : la caractéristique par laquelle la CIBLE se défend (un poison se
+## défend par la Constitution, un sommeil par la Sagesse — voir ReglesD100.jet_de_sauvegarde_d_effet).
+## `NONE` y vaut alors « aucune caractéristique n'aide la cible », et non « celle de ma classe ».
+@export var stat_dd: GameConstants.Abilities = GameConstants.Abilities.NONE
+## LA DIFFICULTÉ, quand elle est ÉCRITE quelque part plutôt que calculée : un compendium qui donne
+## « DC 18 », un piège posé à la main, un pouvoir dont la difficulté ne suit pas le lanceur.
+##
+## 0 (le défaut) = elle se calcule, comme toujours : « 10 + le niveau d'emplacement de la capacité +
+## le modificateur de `stat_dd` du lanceur » (voir combat.gd, le seul endroit qui la calcule).
+## ⚠️ Une valeur écrite ici est ABSOLUE : elle ne suit ni le niveau de la capacité, ni la
+## caractéristique du lanceur.
+@export var dd_fixe: int = 0
+## ⭐ LA CROISSANCE DU DD PAR LE NIVEAU DU LANCEUR (voir GameConstants.ScalingDD) : AUCUNE par
+## défaut — la difficulté d'un sort ne monte pas toute seule, c'est la règle de la 3e édition.
+## DEMI_NIVEAU et NIVEAU donnent la difficulté qui suit celui qui la lance, et c'est ce qui permet
+## à un pouvoir SANS caractéristique — un souffle, un monstre du compendium — d'avoir un DD qui
+## vaille quelque chose à haut niveau.
+##
+## ⚠️ Sans objet quand `dd_fixe` est écrit (une difficulté écrite ne se calcule pas), et sans objet
+## en d100 : le classeur a son propre seuil.
+@export var scaling_dd: GameConstants.ScalingDD = GameConstants.ScalingDD.AUCUNE
+## LE JET QUI SE RÉPÈTE : la sauvegarde ci-dessus n'est pas jouée qu'une fois — la cible la rejoue
+## au début de chacun de ses tours, jusqu'à ce qu'elle réussisse. C'est la formulation de 5e,
+## écrite en toutes lettres dans le compendium : « the target can repeat the saving throw at the
+## end of each of its turns, ending the effect on itself on a success ».
+##
+## ⚠️ Elle concerne l'ÉTAT que la capacité inflige, et lui seul : c'est lui qui dure, alors que
+## l'effet d'un coup n'a pas de tour suivant. La fiche qui reçoit l'état recopie donc, sur son
+## ENTRÉE d'état, la sauvegarde, sa difficulté et cette intention (voir FicheEntite.appliquer_statut)
+## — et c'est cet instantané que relit `tenter_sauvegardes_d_etats` : le catalogue n'a rien à
+## savoir des intentions d'un pouvoir.
+##
+## ⚠️ En d100, elle n'est pas lue : le couple de libération y est écrit en dur sur l'état du
+## catalogue (`Statut.jet_stat`/`jet_seuil`), comme dans le classeur.
+@export var sauvegarde_par_tour: bool = false
+
+
+## ⭐⭐ LE DD DE CET EFFET — la difficulté qu'une cible doit ATTEINDRE pour y échapper. C'est la SEULE
+## formule du jeu, et elle tient en une ligne (voir GameConstants.DD_BASE) :
+##
+##     base (10) + le modificateur de la caractéristique du lanceur + les bonus de son DD
+##     + la croissance de niveau
+##
+##  • la caractéristique est celle que l'EFFET déclare (`stat_dd`) : un poison se défend par la
+##    Constitution, un sommeil par la Sagesse — c'est le lanceur qui la fournit, et son
+##    modificateur se lit sur sa valeur TOTALE (objets et renforts compris, comme partout) ;
+##  • les bonus passent par `lanceur.get_stat_totale("dd")` : un don « +1 au DD de vos sorts »,
+##    l'anneau d'un archimage, et le malus d'ACTION de la fatigue s'y ajoutent. C'est ce qu'on
+##    appelle « −2 à ses calculs de DD » ;
+##  • la croissance suit le niveau du lanceur, selon `scaling_dd`.
+##
+## ⚠️ TROIS EXCEPTIONS, dans cet ordre : une difficulté ÉCRITE (`dd_fixe` — le « DC 18 » d'un
+## compendium, une difficulté qui ne suit pas le lanceur) ne se calcule pas ; et un jeu en d100 n'a
+## pas cette formule du tout — son seuil de sauvegarde vient du classeur, ou du défaut de ses règles.
+##
+## ⭐⭐ `capacite` : la capacité qui lance l'effet, quand elle est connue. C'est elle qui porte la
+## caractéristique d'incantation de SES sorts, et c'est le SPÉCIFIQUE qui l'emporte sur le général.
+## Le calcul entier vit dans `FicheEntite.get_dd_de_base`, dont celle-ci n'est que le cas « avec
+## niveau d'emplacement » : une seule formule, donc un seul endroit à corriger.
+##
+## ⭐ LE NIVEAU D'EMPLACEMENT S'AJOUTE (auteur : « si un sort/capacité a un niveau de slot > 0, il
+## faut en effet l'ajouter au DD »). C'est le `niveau_slot` de la CAPACITÉ qui le lance, passé par
+## l'appelant — un simple réglage de la capacité, et il compte même quand elle ne consomme pas
+## d'emplacement du tout (un sort payé en mana garde son niveau). C'est ce qui fait qu'un sort de
+## niveau 3 a un DD de 3 points plus haut que le même sort écrit au niveau 0.
+func get_dd(lanceur: FicheEntite, niveau_slot: int = 0, capacite: FicheCapacite = null) -> int:
+	if dd_fixe > 0:
+		return dd_fixe
+	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D100:
+		return ReglesD100.SEUIL_SAUVEGARDE_DEFAUT
+	var slot := maxi(0, niveau_slot)
+	if lanceur == null:
+		return GameConstants.DD_BASE + slot
+	# ⭐⭐ LE SPÉCIFIQUE L'EMPORTE SUR LE GÉNÉRAL, dans cet ordre : la caractéristique de l'EFFET, puis
+	# celle de sa CAPACITÉ, puis celle de la CLASSE du lanceur — le cas normal, où rien n'est écrit et
+	# où un magicien lance donc à l'Intelligence sans qu'aucun de ses sorts ait à le répéter.
+	var caracteristique := stat_dd
+	if caracteristique == GameConstants.Abilities.NONE and capacite != null:
+		caracteristique = capacite.caracteristique_incantation
+	# La croissance suit la même règle : celle de l'effet, sinon celle de sa classe.
+	var echelle := scaling_dd
+	if echelle == GameConstants.ScalingDD.AUCUNE:
+		echelle = lanceur.get_scaling_dd()
+	return lanceur.get_dd_de_base(caracteristique, echelle) + slot
+
+
+## Le pourcentage des dégâts d'ARME d'un effet `WEAPON_DAMAGE` : 300 = ×3, 50 = la moitié,
+## 100 = les dégâts tels quels. C'est le champ `formule` qui le porte, donc sans aucun paramètre
+## nouveau.
+##
+## ⚠️ `formule` est lue ailleurs par un évaluateur de DÉS, qui accepte en silence ce qu'il ne
+## comprend pas : « arme*3 » rend 3, « 0.5 » rend 0. Un multiplicateur faux passerait donc sans
+## rien dire, d'où ce contrôle — il REFUSE au lieu de laisser faire, et le pourcentage est un
+## ENTIER, jamais une décimale. En cas d'écriture invalide on rend 100 % (le neutre) après avoir
+## signalé l'erreur : une donnée mal écrite ne doit pas tripler les dégâts en silence.
+func pourcentage_de_degats_d_arme() -> int:
+	var texte := formule.strip_edges()
+	if texte.ends_with("%"):
+		texte = texte.substr(0, texte.length() - 1).strip_edges()
+	if not texte.is_valid_int():
+		push_error("Effet WEAPON_DAMAGE : « %s » n'est pas un pourcentage entier. Écrire par exemple « 300 » pour 300 %% des dégâts d'arme." % formule)
+		return 100
+	var valeur := texte.to_int()
+	return valeur if valeur > 0 else 100
+
+@export_group("Durée & Persistance")
+@export var duree_type: GameConstants.EffectDuration = GameConstants.EffectDuration.INSTANT
+@export var duree_tours: int = 0 # 0 = Instantané, >0 = Reste actif sur l'entité
+@export var declencher_chaque_tour: bool = false # True = Poison/Régénération (DoT/HoT), False = Buff/Debuff passif
+
+## ⭐ LE SECOND EFFET D'UN POUVOIR (le « EffType » du classeur d100) : celui qui dépend de SON propre
+## jet, et non de la touche. Une attaque empoisonneuse touche avec ses colonnes « Dam* » et
+## n'empoisonne que si `DoEffect` réussit (voir ReglesD100.resoudre_effet_secondaire, et la colonne
+## « EffAtt »/« EffDef »/« Eff TV » qui le décrivent).
+##
+## ⚠️ Un effet ordinaire (le premier du pouvoir, ou un effet du d20) ne l'est pas : le champ reste
+## faux, et l'effet s'applique dès que l'action porte. C'est ce qui rend un `.tres` d'hier inchangé.
+@export var secondaire: bool = false
+
+
+## La formule EFFECTIVE d'un effet, une fois comptées ses DEUX croissances. C'est elle — et non
+## `formule` — que doivent lire les appelants qui savent dans quelles conditions l'effet part.
+##
+##  • `level_scaling` : un palier tous les `level_scaling` NIVEAUX du lanceur, chacun ajoutant
+##    `scaling_strength`. C'est la croissance en niveau des sorts (un sort de 1d6 qui monte tous les
+##    5 niveaux) ; 0 = aucune. `level_scaling_offset` décale le PREMIER palier (les cantrips de 5e
+##    montent aux niveaux 5, 11 et 17 : pas 6, décalage 5) et `level_scaling_cap` borne le nombre de
+##    paliers pour une capacité qui monte puis s'arrête — voir `_paliers_de_niveau`, qui décrit les
+##    trois formes.
+##  • `slot_scaling` : un palier tous les `slot_scaling` niveaux d'emplacement passés AU-DESSUS du
+##    minimum requis, chacun ajoutant `slot_strength`. C'est le « At Higher Levels » de D&D 5e : un
+##    sort de niveau 3 lancé dans un emplacement de 5 a DEUX niveaux de plus, donc deux paliers —
+##    « increases by 1d6 for each slot level above 3rd » s'écrit `slot_scaling = 1`,
+##    `slot_strength = "1d6"` ; 0 = aucune.
+##
+## Le résultat est une somme que l'évaluateur de dés sait lire (« 8d6 + 2d6 », voir
+## DiceUtils.get_value). L'effet de base est toujours le premier terme, et il n'y a jamais de
+## chaîne vide en sortie : un effet sans formule et sans croissance rend « 0 ».
+## ⭐⭐⭐ LE NIVEAU D'EFFET — l'effet de base RÉPÉTÉ (ou multiplié) par la valeur qu'on lui donne.
+## Demande de l'auteur (7 déc. 2026) : un poison de niveau 3 fait trois fois son « 1d3 », une
+## bénédiction de niveau 4 vaut +4. Le niveau vient de CE QUI APPLIQUE l'effet — la capacité, l'objet,
+## le piège, l'événement — et jamais d'un champ de l'état, qui n'en sait rien : c'est ce qui permet à
+## deux poisons du MÊME état d'avoir deux doses, sans dupliquer une entrée du catalogue.
+##
+## ⚠️ `niveau_effet` à 0 ou 1 = la base UNE fois : c'est le cas de tous les effets d'aujourd'hui,
+## donc rien ne change tant qu'on ne le demande pas.
+## ⚠️`_termes` fait la distinction juste : un NOMBRE se multiplie (« 2 » × 3 = « 6 »), une notation
+## de DÉS se répète (« 1d6 » × 3 = « 1d6 + 1d6 + 1d6 ») — jamais un « 3d6 », qui ne veut pas dire ça.
+## ⚠️⚠️ LE POURCENTAGE D'ARME EST EXCLU : un `WEAPON_DAMAGE` porte dans `formule` un pourcentage
+## (« 300 » = trois fois les dégâts d'arme), lu par `pourcentage_de_degats_d_arme()` — le multiplier
+## par un niveau donnerait 900 % ✗. C'est le SEUL genre d'effet qui ne se multiplie pas.
+func formule_effective(niveau_lanceur: int = 0, slots_en_plus: int = 0, niveau_effet: int = 0) -> String:
+	var morceaux := PackedStringArray()
+	var base := formule.strip_edges()
+	if type == GameConstants.Effect.WEAPON_DAMAGE:
+		if not base.is_empty():
+			morceaux.append(base)
+	else:
+		morceaux.append_array(_termes(base, maxi(1, niveau_effet)))
+	morceaux.append_array(_termes(scaling_strength, _paliers_de_niveau(niveau_lanceur)))
+	morceaux.append_array(_termes(slot_strength, _paliers(slots_en_plus, slot_scaling)))
+	if morceaux.is_empty():
+		return "0"
+	return " + ".join(morceaux)
+
+
+## Les paliers d'une croissance à pas régulier : `quantite` divisée par `pas`, jamais négative.
+## C'est TOUTE la règle des emplacements, et celle du niveau tant qu'il n'y a pas de décalage.
+static func _paliers(quantite: int, pas: int) -> int:
+	if pas <= 0 or quantite <= 0:
+		return 0
+	return int(float(quantite) / float(pas))
+
+
+## Les paliers d'une croissance de NIVEAU, DÉCALAGE et PLAFOND compris. Trois formes, et il faut
+## choisir la bonne :
+##
+##  • **pas seul** (`level_scaling = 1`) — « 1d6 par niveau », la boule de feu des anciennes éditions :
+##    10 paliers au niveau 10. Le pas compte les niveaux ATTEINTS, le premier palier tombe au niveau 1.
+##  • **pas + décalage** (`level_scaling = 6`, `level_scaling_offset = 5`) — « 1d6 de plus aux niveaux
+##    5, 11 et 17 », la forme des cantrips de 5e : le décalage dit le niveau du PREMIER palier, et il
+##    ne se passe rien avant.
+##  • **+ plafond** (`level_scaling_cap = 3`) — une capacité qui monte puis s'arrête, quel que soit le
+##    niveau atteint ensuite.
+func _paliers_de_niveau(niveau: int) -> int:
+	if level_scaling <= 0 or niveau <= 0:
+		return 0
+	var nombre := 0
+	if level_scaling_offset > 0:
+		if niveau < level_scaling_offset:
+			return 0
+		nombre = 1 + _paliers(niveau - level_scaling_offset, level_scaling)
+	else:
+		nombre = _paliers(niveau, level_scaling)
+	if level_scaling_cap > 0:
+		nombre = mini(nombre, level_scaling_cap)
+	return nombre
+
+
+## Les termes à ajouter pour `nombre` paliers, chacun valant `force`.
+##
+## « 2 » avec 3 paliers donne « 6 » — un bonus qui est un NOMBRE se multiplie ; « 1d6 » avec 3 paliers
+## donne « 1d6 + 1d6 + 1d6 » — une notation de dés se RÉPÈTE, un « 3d6 » ne voulant pas dire trois dés
+## à additionner.
+static func _termes(force: String, nombre: int) -> PackedStringArray:
+	var morceaux := PackedStringArray()
+	var unite := force.strip_edges()
+	if nombre <= 0 or unite.is_empty():
+		return morceaux
+	if unite.is_valid_int():
+		morceaux.append(str(nombre * unite.to_int()))
+		return morceaux
+	for i in nombre:
+		morceaux.append(unite)
+	return morceaux

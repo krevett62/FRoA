@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://bdyh4acwcxxw3"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4bpu1"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_r8po5"]
+
+[resource]
+script = ExtResource("2_r8po5")
+id = "pike"
+nom = "Pike"
+description = "Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 5
+poids = 8.18
+emplacement = 3
+restriction_groupe = 6
+effet_type = 1
+effet_value = "1d10"
+portee = 2

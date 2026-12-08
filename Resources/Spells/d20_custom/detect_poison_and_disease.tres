@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_i4ubn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_scsye"]
+
+[resource]
+script = ExtResource("2_scsye")
+id = "detect_poison_and_disease"
+nom = "Detect Poison and Disease"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a yew leaf)
+
+For the duration, you can sense the presence and location of poisons, poisonous creatures, and diseases within 30 feet of you. You also identify the kind of poison, poisonous creature, or disease in each case.
+
+The spell can penetrate most barriers, but is blocked by 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood or dirt."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()

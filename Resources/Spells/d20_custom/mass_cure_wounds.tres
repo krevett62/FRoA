@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wstfm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_c6gje"]
+
+[sub_resource type="Resource" id="Resource_jt2pa"]
+script = ExtResource("1_wstfm")
+type = 1
+formule = "3d8"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d8"
+
+[resource]
+script = ExtResource("2_c6gje")
+id = "mass_cure_wounds"
+nom = "Mass Cure Wounds"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+A wave of healing energy washes out from a point of your choice within range. Choose up to six creatures in a 30-foot-radius sphere centered on that point. Each target regains hit points equal to 3d8 + your spellcasting ability modifier. This spell has no effect on undead or constructs.
+
+At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the healing increases by 1d8 for each slot level above 5th."
+niveau_slot = 5
+cible = 1
+effets = Array[ExtResource("1_wstfm")]([SubResource("Resource_jt2pa")])
+statuts_immunises = PackedStringArray()
+sort_de_camp = true

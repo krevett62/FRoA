@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_edpb2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7hxlq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_loau4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_o8lbh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_igrd3"]
+
+[sub_resource type="Resource" id="Resource_kqda8"]
+script = ExtResource("2_7hxlq")
+type_degats = 2
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_osuer"]
+script = ExtResource("1_edpb2")
+nom = "Ram"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage.
+(bonus d'attaque +3, 1d6+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7hxlq")]([SubResource("Resource_kqda8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2drhs"]
+script = ExtResource("1_edpb2")
+nom = "Charge"
+description = "If the sea horse moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) bludgeoning damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7283h"]
+script = ExtResource("1_edpb2")
+nom = "Water Breathing"
+description = "The sea horse can breathe only underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_igrd3")
+nom = "Giant Sea Horse"
+icon = ExtResource("3_loau4")
+sprite = ExtResource("3_loau4")
+gabarit = 3
+alignement = 0
+force = 12
+dexterite = 15
+constitution = 11
+intelligence = 2
+sagesse = 12
+chance = 5
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d10"
+pv_actuels = 16
+pv_max = 16
+degats = "1d6+1"
+"capacites_innées" = Array[ExtResource("1_edpb2")]([SubResource("Resource_osuer"), SubResource("Resource_2drhs"), SubResource("Resource_7283h")])
+goldvalue = "0"
+xp_donnee = 100

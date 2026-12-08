@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v0ghc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gih63"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_i4i00"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3f8ec"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_rxbgc"]
+
+[sub_resource type="Resource" id="Resource_547tj"]
+script = ExtResource("2_gih63")
+type_degats = 10
+formule = "1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ahdkm"]
+script = ExtResource("1_v0ghc")
+nom = "Rotting Touch"
+description = "Melee Weapon Attack: +2 to hit, reach 10 ft., one creature. Hit: 4 (1d8) necrotic damage.
+(bonus d'attaque +2, 1d8, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gih63")]([SubResource("Resource_547tj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_q4ovp"]
+script = ExtResource("1_v0ghc")
+nom = "False Appearance"
+description = "While the violet fungus remains motionless, it is indistinguishable from an ordinary fungus.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jlg3t"]
+script = ExtResource("1_v0ghc")
+nom = "Multiattack"
+description = "The fungus makes 1d4 Rotting Touch attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5eumg"]
+script = ExtResource("1_v0ghc")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "fear")
+
+[resource]
+script = ExtResource("5_rxbgc")
+nom = "Violet Fungus"
+icon = ExtResource("3_i4i00")
+sprite = ExtResource("3_i4i00")
+alignement = 0
+force = 3
+dexterite = 1
+intelligence = 1
+sagesse = 3
+chance = 1
+classe_armure = 5
+reflexe = -5
+volonte = -4
+statuts_immunises = PackedStringArray()
+hd = "4d8"
+pv_actuels = 18
+pv_max = 18
+bonus_attaque = 4
+degats = "1d8"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_v0ghc")]([SubResource("Resource_ahdkm"), SubResource("Resource_q4ovp"), SubResource("Resource_jlg3t"), SubResource("Resource_5eumg")])
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,2276 @@
+class_name GameConstants
+extends RefCounted
+
+# Scenes
+const MENU_PRINCIPAL = "res://Scenes/Menu/menu_principal.tscn"
+const SAVE_SLOTS = "res://Scenes/Menu/save_slots.tscn"
+const OPTIONS = "res://Scenes/Menu/options_screen.tscn"
+const TOWN_HUB = "res://Scenes/Hub/town_hub.tscn"
+const TAVERN_HUB = "res://Scenes/Hub/tavern_screen.tscn"
+const INN_HUB = "res://Scenes/Hub/inn_screen.tscn"
+const MARKET_HUB = "res://Scenes/Hub/market_screen.tscn"
+const TEMPLE_HUB = "res://Scenes/Hub/temple_screen.tscn"
+const TRAINING_GROUNDS = "res://Scenes/Hub/training_grounds.tscn"
+const WORLDMAP = "res://Scenes/World/worldmap.tscn"
+const BATTLE_SCREEN = "res://Scenes/Battle/combat.tscn"
+const DEBUG_COMBAT = "res://Scenes/Debug/combat_debug.tscn"
+const DUNGEON_SCENE = "res://Scenes/Dungeon/dungeon.tscn"
+# Constants
+const MAX_EQUIPES: int = 4
+const MAX_CHARACTERS: int = 20
+const MAX_LEVEL: int = 500
+const BASE_CRIT_MULTIPLIER: float = 1.5
+## Majoration du modificateur de dégâts d'une arme tenue à DEUX MAINS : le personnage y ajoute
+## 1,5 × le modificateur de la caractéristique de l'arme (« une fois et demie »).
+const BONUS_DEGATS_DEUX_MAINS: float = 0.5
+## Ce que la MAIN SECONDAIRE apporte à ses dégâts (d20 seulement, voir FicheEntite) : la moitié du
+## modificateur de la caractéristique de l'arme légère. Une attaque de la main gauche est moins
+## appuyée que celle de la main forte.
+const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
+const INVENTORY_SLOTS: int = 30
+
+## ⭐⭐⭐ SE CACHER (demande de l'auteur, 8 déc. 2026) : « une action offensive depuis la cachette donne
+## AVANTAGE + DÉGÂTS DOUBLÉS ». C'est le facteur appliqué aux dégâts d'un coup porté depuis la
+## cachette — 2 = doublés, comme la vulnérabilité « double dégâts » de la fatigue.
+const DISCRETION_MULTIPLICATEUR: int = 2
+## ⭐⭐⭐ L'AVANTAGE DANS LE d100 (décision de l'auteur, 8 déc. 2026) : « ce serait plutôt −X au seuil car
+## plus le seuil est bas plus c'est facile en d100 (si c'est le cas fait −10) ». C'EST le cas :
+## `ReglesD100._issue_de_touche` touche quand `val >= seuil`, donc ABAISSER le seuil rend le coup plus
+## facile — c'est l'équivalent exact de l'avantage du d20 (deux dés, on garde le meilleur), où l'on ne
+## peut pas relancer un dé qui n'existe pas.
+const DISCRETION_MALUS_SEUIL_D100: int = 10
+
+# ⭐⭐ LES ICÔNES DE LA CARTE : une par type de lieu, nommée d'après la VALEUR de TYPE_SITE
+# (« town.png », « donjon.png », « site.png »). Un lieu peut poser la sienne (`FicheSite.icone`) ; à défaut,
+# c'est celle de son type qui s'affiche (voir `FicheSite.get_icone_carte`) — personne n'a donc à l'assigner
+# à la main pour un lieu ordinaire.
+const DOSSIER_ICONES_CARTE: String = "res://Assets/Icons/Worldmap/"
+
+# ⭐⭐ LES PORTRAITS DES PERSONNAGES (demande de l'auteur, 7 déc. 2026). Un personnage porte le sien dans
+# `FicheEntite.icon`, et DEUX dossiers sont balayés : celui du JEU (livré avec lui) et celui des DONNÉES
+# de l'utilisateur (`user://`, à côté des sauvegardes et du fichier d'options), où il dépose les siens
+# sans toucher au projet. Voir Engine/utils/portraits.gd.
+const DOSSIER_PORTRAITS: String = "res://Assets/Portraits/"
+const DOSSIER_PORTRAITS_JOUEUR: String = "user://portraits/"
+
+# ⭐⭐⭐ LES CATÉGORIES D'UN ÉTAT, POUR LES LEVÉES (l'effet DISPEL). Une levée annonce ce qu'elle sait
+# prendre : vide, elle est UNIVERSELLE ; sinon, seules les entrées dont une catégorie est annoncée
+# tombent. Chaque entrée a DEUX sources de catégories, et une levée les interroge toutes les deux :
+#
+#   1. LE GENRE DE L'EFFET qui l'a posée — c'est ici, et c'est la fidélité au classeur : `ApplyDispel`
+#      y retire les MODIFICATIONS DE STATISTIQUES, donc les BOOST comme les CURSE. Un état de dégâts
+#      par tour (un poison) est « damage », un état qui rend des points (une régénération) est « heal » ;
+#   2. `Statut.categorie` — un mot LIBRE écrit par l'auteur sur l'état (« maladie », « type_a »…) : ce
+#      qui permet à un sort de ne lever que ce qu'il nomme.
+#
+# ⚠️ DISPEL, WEAPON_DAMAGE et EXECUTION n'ont PAS de catégorie : ce ne sont pas des états qu'on porte,
+# ce sont des gestes (dissiper, frapper à la place d'une arme, tuer d'un coup).
+const CATEGORIE_BOOST: String = "boost"
+const CATEGORIE_CURSE: String = "curse"
+const CATEGORIE_DAMAGE: String = "damage"
+const CATEGORIE_HEAL: String = "heal"
+
+
+## La catégorie d'un GENRE d'effet — le mot à écrire dans `EffetCapacite.categories_dispel` pour lever
+## ce genre d'état. Rend une chaîne vide pour les genres qui ne sont pas des états (voir ci-dessus).
+static func get_categorie_du_genre(genre: GameConstants.Effect) -> String:
+	match genre:
+		GameConstants.Effect.BOOST:
+			return CATEGORIE_BOOST
+		GameConstants.Effect.CURSE:
+			return CATEGORIE_CURSE
+		GameConstants.Effect.DAMAGE:
+			return CATEGORIE_DAMAGE
+		GameConstants.Effect.HEAL:
+			return CATEGORIE_HEAL
+	return ""
+
+
+## Toutes les catégories qu'un genre d'effet peut donner — c'est la liste des mots que la jeu connaît
+## déjà, à côté de ceux que l'auteur invente sur ses états (`Statut.categorie`).
+static func get_categories_connues() -> PackedStringArray:
+	return PackedStringArray([CATEGORIE_BOOST, CATEGORIE_CURSE, CATEGORIE_DAMAGE, CATEGORIE_HEAL])
+
+# ⭐⭐⭐ LE MODE DE SAUVEGARDE DE LA PARTIE (demande de l'auteur, 7 déc. 2026).
+#
+#   • `false` — LE MODE HARDCORE, celui du jeu aujourd'hui : la partie s'écrit TOUTE SEULE à chaque
+#     changement d'écran, à chaque début et à chaque fin de combat, et à chaque geste de gestion (voir
+#     les appels à GameState.sauvegarder_partie des écrans). Les boutons « Sauvegarder » sont alors
+#     CACHÉS : ils n'auraient rien à faire, et les montrer ferait croire le contraire.
+#   • `true` — LE MODE MANUEL, à venir : plus aucune écriture automatique, et deux boutons rendus au
+#     joueur (la taverne et le menu de camp), plus un « Quitter sans sauvegarder » au hub.
+#
+# ⚠️ ON NE LA LIT QU'À UN SEUL ENDROIT : `Options.get_mode_par_defaut`, qui s'en sert comme valeur de
+# DÉPART d'une installation neuve (voir Engine/jeu/options.gd).
+const SAUVEGARDE_MANUELLE: bool = false
+
+
+## ⚠️⚠️ IL N'Y A PAS DE FONCTION DE LECTURE ICI, ET C'EST VOULU : la question « cette partie est-elle en
+## mode manuel ? » n'a qu'une seule réponse possible, celle de la PARTIE — `GameState.sauvegarde_manuelle()`,
+## qui lit `SaveData.mode_sauvegarde`. Cette constante-ci ne dit que le mode de départ des parties à venir.
+
+# ⭐⭐ CE QU'ON A EN POCHE ET AU NIVEAU QUAND UNE PARTIE COMMENCE. C'est ICI qu'on règle le départ du
+# jeu, et c'est le premier endroit à regarder quand on veut essayer une mécanique tardive sans jouer
+# dix heures pour y arriver : NIVEAU_DEPART hisse d'un coup le roster de départ ET tout personnage
+# créé. Les deux valeurs sont du CODE : rien en jeu ne les change.
+#
+# ⚠️ Une sauvegarde DÉJÀ ENREGISTRÉE n'est jamais retouchée — un héros de niveau 12 le reste, quel
+# que soit le réglage. Seules les fiches du roster au moment où on les charge, et les créations, en
+# tiennent compte : relancez une partie NEUVE après avoir bougé les valeurs.
+const OR_DEPART: int = 100
+const NIVEAU_DEPART: int = 1
+
+## ⭐⭐⭐ LES QUATRE RESSOURCES DE LA PARTIE (demande de l'auteur, 6 déc. 2026 — la quatrième, « Trousses de
+## soins », ajoutée le 7) : ce que la guilde consomme pour camper, pour crocheter, pour panser les blessures
+## et pour lancer les sorts qui exigent des composantes.
+## Le dictionnaire donne, pour chacune : son libellé LONG (les écrans de détail), son libellé COURT (le
+## bandeau), son PRIX d'achat chez les marchands en po, et ce qu'on en a AU DÉBUT d'une partie (« depart »).
+##
+## ⚠️ TOUT SE RÈGLE ICI, RESSOURCE PAR RESSOURCE. Le départ n'est plus un chiffre commun aux trois (demande
+## de l'auteur : « c'est possible de les séparer pour spécifier individuellement ? ») : il est posé à côté du
+## nom et du prix de celle qu'il concerne. Trois ressources, trois réglages indépendants — on peut donner du
+## matériel de bricolage sans donner une seule composante.
+##
+## ⚠️ LES PRIX ET LES DÉPARTS SONT ICI POUR ÊTRE RÉGLÉS — l'auteur les ajuste entre deux essais.
+## ⚠️ L'ORDRE des clés est celui du bandeau et des rayons de marchand.
+## ⚠️ Un « depart » absent vaut ZÉRO (voir get_ressources_depart).
+## ⭐⭐⭐ LES RESSOURCES DE LA PARTIE (demande de l'auteur, 6 déc. 2026 ; la quatrième « Trousses de soins »
+## ajoutée le 7 ; les deux dernières, « Matériaux d'alchimie » et « Matériaux précieux », le 8) : ce que la
+## guilde consomme pour camper, pour crocheter, pour panser les blessures, pour lancer les sorts qui exigent
+## des composantes, et — à venir — pour distiller des potions et tailler du précieux.
+## Le dictionnaire donne, pour chacune : son libellé LONG (les écrans de détail), son libellé COURT (le
+## bandeau), son PRIX d'achat chez les marchands en po, et ce qu'on en a AU DÉBUT d'une partie (« depart »).
+##
+## ⚠️ TOUT SE RÈGLE ICI, RESSOURCE PAR RESSOURCE. Le départ n'est plus un chiffre commun (demande
+## de l'auteur : « c'est possible de les séparer pour spécifier individuellement ? ») : il est posé à côté du
+## nom et du prix de celle qu'il concerne — on peut donner du matériel de bricolage sans donner une seule
+## composante.
+##
+## ⚠️ LES PRIX ET LES DÉPARTS SONT ICI POUR ÊTRE RÉGLÉS — l'auteur les ajuste entre deux essais.
+## ⚠️ L'ORDRE des clés est celui du bandeau et des rayons de marchand.
+## ⚠️ Un « depart » absent vaut ZÉRO (voir get_ressources_depart).
+## ⭐⭐ AJOUTER UNE RESSOURCE NE DEMANDE RIEN D'AUTRE QUE CES DEUX ENDROITS (le dictionnaire et sa clé) : le
+## bandeau, les paiements, la sauvegarde et le départ lisent tous le dictionnaire — vérifié le 8 déc. 2026.
+const RESSOURCES: Dictionary = {
+	"camp": {"nom": "Ressources de camp", "court": "Camp", "prix": 10, "depart": 10},
+	"bricolage": {"nom": "Matériel de bricolage", "court": "Bricolage", "prix": 25, "depart": 2},
+	"composantes": {"nom": "Composantes de sort", "court": "Composantes", "prix": 50, "depart": 0},
+	"trousses": {"nom": "Trousses de soins", "court": "Trousses", "prix": 15, "depart": 2},
+	"alchimie": {"nom": "Matériaux d'alchimie", "court": "Alchimie", "prix": 30, "depart": 0},
+	"precieux": {"nom": "Matériaux précieux", "court": "Précieux", "prix": 100, "depart": 0},
+}
+## Les CLÉS des ressources : le code les nomme par ici, jamais à la main.
+const RESSOURCE_CAMP: String = "camp"
+const RESSOURCE_BRICOLAGE: String = "bricolage"
+const RESSOURCE_COMPOSANTES: String = "composantes"
+const RESSOURCE_TROUSSES: String = "trousses"
+## ⭐ Les deux dernières : l'alchimie vient des SITES (un filon, un jardin, une tour de mage) et servira à
+## distiller ; le précieux vient des mêmes lieux et se vend — c'est ce que le camp ne produit pas.
+const RESSOURCE_ALCHIMIE: String = "alchimie"
+const RESSOURCE_PRECIEUX: String = "precieux"
+
+
+## ⭐⭐⭐ CE QUE LA GUILDE POSSÈDE AU DÉBUT, ressource par ressource — prêt à être donné à la partie : le
+## « depart » de chaque entrée de RESSOURCES, dans l'ordre du dictionnaire.
+## C'est la SEULE façon de lire un départ (GameState.reinitialiser_les_ressources et le chargement d'une
+## vieille sauvegarde passent par ici) : un réglage dans RESSOURCES se voit donc partout d'un coup.
+## ⚠️ Une ressource sans « depart » écrit commence à zéro, plutôt que d'empêcher le jeu de démarrer.
+## `depuis` n'est là que pour ÉPROUVER la loi avec un dictionnaire à soi (voir test_ressources) : en jeu on
+## ne le passe jamais, et les constantes de l'auteur sont alors la seule source.
+static func get_ressources_depart(depuis: Dictionary = RESSOURCES) -> Dictionary:
+	var depart: Dictionary = {}
+	for cle in depuis:
+		depart[cle] = int((depuis[cle] as Dictionary).get("depart", 0))
+	return depart
+
+
+enum GroupeRestriction {
+	ALL,
+	ARCANE,
+	DIVINE,
+	MARTIAL,
+	EXPERT,
+	SIMPLE,
+	WAR,
+	LIGHT,
+	MEDIUM,
+	HEAVY,
+	MARTIAL_ARCANE,
+	MARTIAL_DIVINE,
+	MARTIAL_EXPERT,
+	EXPERT_ARCANE,
+	EXPERT_DIVINE,
+	ARCANE_DIVINE,
+	MARTIAL_ARCANE_EXPERT,
+	MARTIAL_ARCANE_DIVINE,
+	MARTIAL_EXPERT_DIVINE
+}
+
+
+## ⭐⭐⭐ LES GROUPES DE RESTRICTION D'UN OBJET (demande de l'auteur, 7 déc. 2026) : « un paramètre nommé
+## restriction_groupe où tu ajouteras un enum {ALL, ARCANE, DIVINE, MARTIAL, EXPERT, SIMPLE, LIGHT, MEDIUM,
+## HEAVY}, défaut sur ALL. On associe chaque valeur de cette enum à un array de classes : ça permet de créer
+## des restrictions rapides sans avoir à taper chaque classe individuellement pour les objets les plus
+## communs. »
+##
+## ⚠️ C'EST ICI QU'ON RÈGLE QUI EST DANS CHAQUE GROUPE, et nulle part ailleurs : la table qui suit est un
+## réglage, pas une règle. La liste est VIDE pour ALL — « tout le monde », donc le comportement d'avant.
+## ⚠️ Un groupe à la liste VIDE laisse aussi passer tout le monde (voir groupe_autorise_classe) : un groupe
+## sans classe ne doit pas fermer un objet par accident, il doit se VOIR dans cette table.
+##
+## Les trois noms de MÉTIER, tels qu'on les lit dans les livres :
+##   ARCANE — les lanceurs de sorts profanes ;        DIVINE — les serviteurs des dieux ;
+##   MARTIAL — ceux qui se battent en armure ;        EXPERT — les débrouillards (roublards, bardes, artisans).
+## Et les cinq de MAÎTRISE, nommés comme les catégories du jeu :
+##   SIMPLE — les classes dont l'armement s'arrête aux armes simples. ⭐ Lu comme « sait manier une arme
+##            simple », ce groupe désignerait tout le monde et ne restreindrait rien : il est donc écrit comme
+##            « tout le monde SAUF les MARTIAL », qui est la seule lecture utile pour une restriction.
+##   WAR — les ARMES DE GUERRE : le miroir exact de SIMPLE. ⭐ C'est la liste courte qui sert, et elle suit
+##            aujourd'hui les MARTIAL ; elle peut s'en écarter le jour où une classe maniera la guerre sans
+##            être martiale (un Barde, par exemple) — c'est un réglage, comme le reste de cette table.
+##   LIGHT / MEDIUM / HEAVY — ce que la classe peut porter comme ARMURE.
+## Et les six CROISÉS, à la fin de l'énuméré : les PAIRES des quatre métiers, déduites de la table ci-dessous
+## (voir GROUPES_COMBINES, plus bas — ils ne se règlent pas ici).
+##
+## ⚠️ LES DIX HÉROS DU d100 (CHAZ, ALYS, RIKA, GRYZ, RUNE, RAJA, HAHN, KYRA, WREN, DEMI) NE SONT DANS AUCUN
+## GROUPE DE MÉTIER : ce sont des PERSONNAGES, pas des classes — leur métier est écrit sur leur fiche et leur
+## kit, pas ici. Un objet qui restreint par métier ne leur est donc pas ouvert tant que tu ne les y mets pas :
+## c'est un réglage, pas une règle. Ajoute-les au groupe qui leur convient.
+## ⚠️ Les MONSTRES non plus, volontairement (MONSTRE, MONSTRE_3ED/4ED/5ED, MINION) : ils ne s'équipent pas
+## comme des héros, et les y mettre ouvrirait ou fermerait des objets sans que personne l'ait demandé.
+const GROUPES_DE_CLASSES: Dictionary = {
+	GroupeRestriction.ALL: [],
+	GroupeRestriction.ARCANE: [
+		Classes.MAGE, Classes.SORCIER, Classes.PSION, Classes.BISHOP,
+	],
+	GroupeRestriction.DIVINE: [
+		Classes.CLERC, Classes.DRUIDE, Classes.PALADIN, Classes.BISHOP,
+	],
+	GroupeRestriction.MARTIAL: [
+		Classes.GUERRIER, Classes.BARBARE, Classes.PALADIN, Classes.RODEUR, Classes.SAMURAI,
+		Classes.NINJA, Classes.MOINE,
+	],
+	GroupeRestriction.EXPERT: [
+		Classes.VOLEUR, Classes.BARDE, Classes.ALCHIMISTE, Classes.INGENIEUR,
+	],
+	GroupeRestriction.SIMPLE: [
+		Classes.VOLEUR, Classes.MAGE, Classes.CLERC, Classes.BARDE, Classes.MOINE, Classes.DRUIDE,
+		Classes.SORCIER, Classes.PSION, Classes.ALCHIMISTE, Classes.INGENIEUR,
+		Classes.GUERRIER, Classes.BARBARE, Classes.PALADIN, Classes.RODEUR, Classes.SAMURAI,
+		Classes.NINJA, Classes.MOINE,
+		],
+	# ⭐ LES ARMES DE GUERRE — le miroir de SIMPLE : la liste COURTE de qui les manie. Aujourd'hui les mêmes
+	# classes que les MARTIAL ; à régler ici si elles doivent différer.
+	GroupeRestriction.WAR: [
+		Classes.GUERRIER, Classes.BARBARE, Classes.PALADIN, Classes.RODEUR, Classes.SAMURAI,
+		Classes.NINJA,# Classes.MOINE,
+	],
+	GroupeRestriction.LIGHT: [
+		Classes.VOLEUR, Classes.BARDE, Classes.RODEUR, Classes.DRUIDE, Classes.CLERC,
+		Classes.SORCIER, Classes.ALCHIMISTE, Classes.INGENIEUR, Classes.GUERRIER,
+		Classes.BARBARE, Classes.PALADIN, Classes.SAMURAI, Classes.NINJA,
+	],
+	GroupeRestriction.MEDIUM: [
+		Classes.GUERRIER, Classes.BARBARE, Classes.PALADIN, Classes.RODEUR, Classes.CLERC,
+		Classes.DRUIDE, Classes.SAMURAI, Classes.NINJA, Classes.BARDE,
+	],
+	GroupeRestriction.HEAVY: [
+		Classes.GUERRIER, Classes.PALADIN, Classes.SAMURAI,
+	],
+}
+
+
+## ⭐⭐⭐ LES GROUPES CROISÉS (demande de l'auteur, 7 déc. 2026 : « j'ai besoin de groupes en plus et je devrais
+## être bon : MARTIAL_ARCANE, MARTIAL_DIVINE, MARTIAL_EXPERT, EXPERT_ARCANE, EXPERT_DIVINE, ARCANE_DIVINE »).
+## Ce sont les six PAIRES des quatre métiers : il n'en existe pas d'autre, la liste est donc complète.
+##
+## ⭐⭐ ILS NE SE RÈGLENT PAS ICI : un groupe croisé est la RÉUNION de ses deux groupes (« martiales OU
+## arcanes ») et se DÉDUIT de GROUPES_DE_CLASSES. Régler MARTIAL met donc à jour MARTIAL_ARCANE,
+## MARTIAL_DIVINE et MARTIAL_EXPERT du même coup, et une classe ajoutée y entre toute seule : rien ne peut
+## être périmé, et aucune classe n'est écrite deux fois dans ce fichier.
+## ⚠️ Si un jour l'un de ces six doit avoir SA PROPRE liste, indépendante des deux qu'il croise, il suffit
+## d'écrire son entrée dans GROUPES_DE_CLASSES : la liste écrite reprend la main (voir get_classes_du_groupe).
+const GROUPES_COMBINES: Dictionary = {
+	GroupeRestriction.MARTIAL_ARCANE: [GroupeRestriction.MARTIAL, GroupeRestriction.ARCANE],
+	GroupeRestriction.MARTIAL_DIVINE: [GroupeRestriction.MARTIAL, GroupeRestriction.DIVINE],
+	GroupeRestriction.MARTIAL_EXPERT: [GroupeRestriction.MARTIAL, GroupeRestriction.EXPERT],
+	GroupeRestriction.EXPERT_ARCANE: [GroupeRestriction.EXPERT, GroupeRestriction.ARCANE],
+	GroupeRestriction.EXPERT_DIVINE: [GroupeRestriction.EXPERT, GroupeRestriction.DIVINE],
+	GroupeRestriction.ARCANE_DIVINE: [GroupeRestriction.ARCANE, GroupeRestriction.DIVINE],
+	GroupeRestriction.MARTIAL_ARCANE_EXPERT: [GroupeRestriction.MARTIAL, GroupeRestriction.ARCANE, GroupeRestriction.EXPERT],
+	GroupeRestriction.MARTIAL_ARCANE_DIVINE: [GroupeRestriction.MARTIAL, GroupeRestriction.ARCANE, GroupeRestriction.DIVINE],
+	GroupeRestriction.MARTIAL_EXPERT_DIVINE: [GroupeRestriction.MARTIAL, GroupeRestriction.EXPERT, GroupeRestriction.EXPERT],
+}
+
+
+## LE NOM LONG d'une ressource, tel que le donnent les écrans de détail (« Ressources de camp »). Un
+## identifiant inconnu revient tel quel : l'appelant décide de ce qu'il en fait, comme partout ici.
+static func get_nom_ressource(cle: String) -> String:
+	return str((RESSOURCES.get(cle, {}) as Dictionary).get("nom", cle))
+
+
+## ⭐⭐⭐ LES ÉVÉNEMENTS DE « ROUTE CALME » (demande de l'auteur, 7 déc. 2026) : « des évènements
+## "automatiques" de voyage quand la route est calme : tirage au hasard entre cueillette, chasse, trouvaille
+## mineure, plantes médicinales… quand il ne se passe rien sur une étape (aucun évènement), on tire un élément
+## de cette table au hasard auquel on associe une compétence. Le jet réussi, on gagne une ressource ; le jet
+## raté, l'évènement reste silencieux (la route est calme...). Un seul jet par étape, on prend le meilleur de
+## l'équipe active. »
+##
+## ⚠️ TOUT SE RÈGLE ICI, ET RIEN NE SE CODE : ajouter une ligne suffit. Chaque entrée dit trois choses — ce
+## qu'on raconte, ce qu'il faut réussir, ce qu'on gagne :
+##   nom         : le titre montré au joueur.
+##   texte       : l'ambiance, en une phrase.
+##   competences : la ou les compétences qui peuvent le réussir (identifiants du catalogue COMPETENCES, plus
+##                 haut). Le groupe envoie son MEILLEUR sur chacune, et c'est le meilleur des deux qui tente —
+##                 une seule fois, jamais deux jets.
+##   dd          : la difficulté à égaler ou dépasser. C'est le DD de l'auteur.
+##   gain        : ce qu'on obtient. Trois formes, et la ligne prend celle qui lui convient :
+##                   {"ressource": "camp", "formule": "1d3"}       → la réserve de la partie
+##                   {"objet": "potion_of_healing", "formule": "1"} → un objet du catalogue, PAR IDENTIFIANT
+##                                                                    (voir CatalogueObjets)
+##                   {"or": "2d6"}                                   → la bourse
+##                 La formule suit DiceUtils (« 1 », « 1d3 », « 1d3+2 »). Sans « gain », l'entrée est une
+##                 simple saynète : elle se raconte et ne donne rien.
+##
+## ⚠️ LE TIRAGE EST UNIFORME : chaque ligne a la même chance. Il n'y a pas de `poids` ici (contrairement aux
+## événements programmés, voir EvenementVoyage) — pour rendre une ligne plus rare, on la retire, ou on
+## duplique celles qu'on veut voir plus souvent.
+## ⚠️ L'ORDRE des clés est celui du catalogue, pour la lecture seulement : le tirage l'ignore.
+const EVENEMENTS_ROUTE_CALME: Dictionary = {
+	# (code de l'auteur : « cueillette », survie, DD 12, +1d3 ressource de camp)
+	"cueillette": {
+		"nom": "Cueillette",
+		"texte": "Des buissons chargés de baies mûres bordent le sentier.",
+		"competences": ["survie"],
+		"dd": 12,
+		"gain": {"ressource": "camp", "formule": "1d3"},
+	},
+	# (code de l'auteur : « chasse », survie, DD 15, +1d3+2 ressource de camp)
+	"chasse": {
+		"nom": "Chasse",
+		"texte": "Une piste fraîche traverse la route : de quoi nourrir la troupe, si on sait la suivre.",
+		"competences": ["survie"],
+		"dd": 15,
+		"gain": {"ressource": "camp", "formule": "1d3+2"},
+	},
+	# (code de l'auteur : « bricolage », survie, DD 15, +1 matériel de bricolage)
+	"bois_de_reparation": {
+		"nom": "Bois de réparation",
+		"texte": "Un arbre mort, droit et sec, à portée de hache.",
+		"competences": ["survie"],
+		"dd": 15,
+		"gain": {"ressource": "bricolage", "formule": "1"},
+	},
+	# (code de l'auteur : « récolte », survie OU médecine, DD 15, +1 trousse de soins)
+	"recolte": {
+		"nom": "Récolte",
+		"texte": "Un talus dense, à l'écart du chemin : de quoi refaire une trousse de soins.",
+		"competences": ["survie", "medecine"],
+		"dd": 15,
+		"gain": {"ressource": "trousses", "formule": "1"},
+	},
+	# (code de l'auteur : « alchimie », médecine, DD 20, 1 potion of healing)
+	"distillation_de_soins": {
+		"nom": "Distillation de soins",
+		"texte": "Une source claire, un feu de camp et les herbes qu'il faut : la nuit peut servir à ça.",
+		"competences": ["medecine"],
+		"dd": 20,
+		"gain": {"objet": "potion_of_healing", "formule": "1"},
+	},
+	# (code de l'auteur : « alchimie », connaissance, DD 20, 1 alchemist fire flask)
+	"feu_gregrois": {
+		"nom": "Feu grégeois",
+		"texte": "Résine, huile et chiffons : de quoi préparer une fiole qui brûlera longtemps.",
+		"competences": ["connaissances"],
+		"dd": 20,
+		"gain": {"objet": "alchemist_s_fire_flask", "formule": "1"},
+	},
+	# (code de l'auteur : « alchimie », connaissance, DD 20, 1 acid vial)
+	"eau_forte": {
+		"nom": "Eau-forte",
+		"texte": "Un minéral noir et friable affleure : la bonne pierre pour un acide qui mord.",
+		"competences": ["connaissances"],
+		"dd": 20,
+		"gain": {"objet": "acid_vial", "formule": "1"},
+	},
+	# ⭐ PROPOSITION : les composantes de sort se récoltent aussi sur la route. Retire la ligne si elle ne te
+	# plaît pas — la table n'en dépend pas.
+	"herboristerie": {
+		"nom": "Herboristerie",
+		"texte": "À l'ombre d'un vieux mur, un carré d'herbes rares que personne n'a cueillies.",
+		"competences": ["medecine", "connaissances"],
+		"dd": 13,
+		"gain": {"ressource": "composantes", "formule": "1"},
+	},
+	# ⭐ PROPOSITION : une trouvaille mineure, en or. Retire la ligne si elle ne te plaît pas.
+	"ruine_de_pierre": {
+		"nom": "Ruine de pierre",
+		"texte": "Un pan de mur effondré : sous les pierres, quelque chose accroche la lumière.",
+		"competences": ["connaissances", "perception"],
+		"dd": 16,
+		"gain": {"or": "2d6"},
+	},
+}
+
+# ⭐⭐ LA LARGEUR D'UNE INFO-BULLE, EN CARACTÈRES. C'est ici qu'on la règle.
+#
+# ⚠️ Godot NE COUPE PAS le texte d'une bulle : une description d'UNE SEULE longue phrase — « A
+# creature you touch regains a number of hit points equal to 1d8 + your spellcasting ability
+# modifier… », ce que portent les sorts importés du compendium — s'étalait d'un bout à l'autre de
+# l'écran et sortait par la droite (signalé par l'auteur, capture à l'appui). Ce sont donc nos
+# affichages qui plient, aux mots, à cette largeur-là.
+#
+# Plus grand, la bulle s'élargit ; plus petit, elle monte en hauteur. Voir PopupFichePerso.
+const LARGEUR_INFO_BULLE: int = 100
+
+# ⭐⭐ OÙ L'ÉQUIPE EST ENVOYÉE QUAND ON PART EN EXPLORATION. C'est ICI qu'on règle le départ du jeu.
+#
+#   • une SCENE (le défaut) : on ouvre cet écran, l'équipe part de la ville — WORLDMAP pour jouer
+#     normalement ;
+#   • l'IDENTIFIANT D'UN LIEU (« cryptes_cendregarde », « cendregarde », celui d'une FicheSite) :
+#     l'équipe y est TÉLÉPORTÉE d'un coup, et l'écran du lieu s'ouvre (le donjon, le hub d'une ville).
+#     C'est l'outil pour éprouver une zone précise sans y marcher.
+const LIEU_DE_DEPART: String = WORLDMAP
+
+# ⭐⭐ LE MENU DE DEBUG, CACHÉ DERRIÈRE CETTE CONSTANTE. À `true`, la touche F10 ouvre une petite
+# fenêtre PAR-DESSUS n'importe quel écran — combat compris : elle ouvre la fiche de chaque membre de
+# l'équipe active (on y écrit tout ce qu'une fiche accepte) et téléporte l'équipe à n'importe quel
+# lieu, ou sur la carte du monde.
+#
+# ⚠️ C'est un outil de DÉVELOPPEMENT, et rien d'autre : à `false`, plus rien n'existe dans le jeu —
+# pas de touche, pas de fenêtre. Aucune partie ne s'en aperçoit.
+const DEBUG_ENABLED: bool = true
+
+# ⭐⭐ LA CHARGE (l'encombrement) : LES SEUILS, PAR SYSTÈME. C'est ICI qu'on règle le rythme du jeu.
+##
+##   • EN d20, un MULTIPLICATEUR DE LA FORCE, en kilos : on porte sans peine 2,5 fois sa Force ;
+##   • EN d100, un NOMBRE D'OBJETS de sac (l'équipement ne compte pas, voir Charge).
+##
+## Au-delà du PREMIER seuil, on est ENCOMBRÉ : malus au combat, et la marche use plus vite. Au-delà du
+## SECOND, on est SURCHARGÉ : immobilisé, il faut jeter des objets pour avancer. Voir Charge.
+const CHARGE_D20_ENCOMBRE: float = 2.5
+const CHARGE_D20_SURCHARGE: float = 5.0
+const CHARGE_D100_ENCOMBRE: int = 8
+const CHARGE_D100_SURCHARGE: int = 15
+
+## ⭐⭐⭐ LES VALEURS DE MODIFICATION, PAR SEUIL ET PAR SYSTÈME (demande de l'auteur, 8 déc. 2026 :
+## « tu peux me passer ces valeurs de modification par seuil dans constants comme c'est fait pour la
+## fatigue »). C'est le pendant des seuils ci-dessus, et chaque palier a donc LA SIENNE : on peut
+## durcir la surcharge sans toucher à l'encombrement.
+##
+## ⚠️ DEUX SYSTÈMES, DEUX ÉCHELLES — c'est pourquoi il y a quatre constantes et non deux, exactement
+## comme les seuils : en d20 les jets se comptent en petites unités (2), en d100 en dizaines de pour
+## cent (10). La même morsure, dite deux fois. Ce sont `get_malus_encombrement` et
+## `get_malus_surcharge` qui choisissent la bonne selon le SYSTÈME DE LA PARTIE — les appelants ne
+## connaissent que ces deux fonctions.
+const CHARGE_D20_EFFET_ENCOMBRE: int = 1
+const CHARGE_D20_EFFET_SURCHARGE: int = 2
+const CHARGE_D100_EFFET_ENCOMBRE: int = 5
+const CHARGE_D100_EFFET_SURCHARGE: int = 10
+
+## ⭐ ET LA MARCHE COÛTE PLUS CHER QUAND ON EST CHARGÉ : le rythme de fatigue est multiplié d'autant
+## (1,5 = un tiers d'usure en plus que ses camarades légers, voir Charge et Fatigue).
+const FATIGUE_ENCOMBRE: float = 1.5
+
+# ⭐⭐ LA FATIGUE : LES RYTHMES, LES SEUILS ET LES DURÉES. C'est ici qu'on règle l'usure du jeu.
+##
+## ⭐⭐ ELLE N'EXISTE QU'EN d20 : l'auteur l'a tranché — le d100 est un jeu d'un autre genre, le
+## classeur d'origine ne connaît pas l'usure, on l'y IGNORE complètement. Dans ce système rien ne
+## s'accumule, aucun palier ne s'applique, et RIEN ne s'affiche (ni la fiche, ni les tableaux de
+## l'auberge, de la taverne et du temple, ni la ligne du donjon). Voir Fatigue.est_geree().
+##
+## La fatigue est une valeur FINE : on n'arrondit JAMAIS le calcul, ni la valeur portée par un
+## personnage. Un pas de donjon vaut 0,17 point (2 minutes à 5/heure), et c'est leur SOMME qui
+## compte : trente pas valent exactement une heure de marche. Seule l'ÉCRITURE pour le joueur est un
+## entier — et elle est TRONQUÉE (49,5 se lit 49), pour ne jamais annoncer plus de fatigue qu'il n'y
+## en a (voir Fatigue.get_texte).
+const FATIGUE_MAX: int = 100              # le bout du rouleau
+const FATIGUE_PAR_HEURE_DONJON: float = 3.0   # marcher sous terre
+const FATIGUE_PAR_HEURE_ROUTE: float = 1.0    # marcher sur la route
+## ⭐⭐ ET CHACUN S'USE À SON RYTHME, SELON SA CONSTITUTION : le ratio vaut `15 / Constitution`, et
+## c'est la VALEUR de la caractéristique — pas son modificateur — qui compte. 15 = le rythme
+## nominal, 10 = une fois et demie plus vite, 20 = 0,75 fois (un quart plus lentement), 8 = presque
+## le double. Voir Fatigue.get_ratio_constitution.
+const FATIGUE_CONSTITUTION_REFERENCE: int = 15
+const FATIGUE_SEUIL_FATIGUE: int = 60     # « Fatigué » : −1 à tout les jets et dd
+const FATIGUE_SEUIL_EPUISE: int = 80      # « Épuisé » : −2 à tout les jets et dd
+const FATIGUE_SEUIL_ROMPU: int = 100      # « Rompu » : −4 à tout et double dégâts subis
+const FATIGUE_EFFET_SEUIL_1: int = 1
+const FATIGUE_EFFET_SEUIL_2: int = 2
+const FATIGUE_EFFET_SEUIL_3: int = 4
+const MINUTES_PAR_PAS: float = 1.0        # la durée d'un pas de donjon (l'étage peut en décider autrement)
+## ⭐⭐ LA LONGUEUR D'UNE ÉTAPE DE VOYAGE, en heures. Un trajet de la carte ne se fait plus d'une
+## traite : il se découpe en étapes de cette durée, et CHACUNE raconte ce qui lui arrive — c'est ce qui
+## fait qu'un combat a lieu EN CHEMIN et non à l'arrivée, et ce qui laisse le temps de camper entre
+## deux (demande de l'auteur : « 1 tous les X heures, message à chaque fois, puis on arrive à
+## destination »). Baisser cette valeur rend la route plus bavarde ; la monter la rend plus rare.
+const HEURES_PAR_ETAPE: float = 4.0
+const MINUTES_FOUILLE: float = 10.0       # une inspection de case
+const MINUTES_GESTE: float = 10.0         # forcer une serrure, désamorcer, enfoncer une porte
+
+## CE QUE LA NUIT EFFACE, PAR QUALITÉ DE REPOS : la part de la fatigue accumulée qui disparaît ainsi que la quantité de vigueur récupérée (sp si utilisés)
+## (0,25 = un quart). Ce sont les valeurs des qualités du jeu — voir Repos et QualiteRepos.
+const REPOS_RATIO_CAMP: float = 0.25
+const REPOS_RATIO_ECURIE: float = 0.35
+const REPOS_RATIO_DORTOIR: float = 0.5
+const REPOS_RATIO_CHAMBRE: float = 0.85
+const REPOS_RATIO_SUITE: float = 1.0
+
+# type de repos utilisé pour les pv/mp
+const REPOS_BASE_TYPE: int = RestTypeValues.ROLL
+
+# quantités de pv/mp regagnés en style qty
+const REPOS_CAMP_PV_ROLL: String = "0"
+const REPOS_ECURIE_PV_ROLL: String = "1"
+const REPOS_DORTOIR_PV_ROLL: String = "1d8"
+const REPOS_CHAMBRE_PV_ROLL: String = "2d8"
+const REPOS_SUITE_PV_ROLL: String = "4d8"
+
+# ratios de pv/mp regagnés en style %
+const REPOS_CAMP_PV_PERCENT: float = 0.10
+const REPOS_ECURIE_PV_PERCENT: float = 0.25
+const REPOS_DORTOIR_PV_PERCENT: float = 0.50
+const REPOS_CHAMBRE_PV_PERCENT: float = 0.75
+const REPOS_SUITE_PV_PERCENT: float = 1.0
+
+# niveau maximum des slots regagnés au repos
+const REPOS_CAMP_SLOTS_MAX: int = 3
+const REPOS_ECURIE_SLOTS_MAX: int = 5
+const REPOS_DORTOIR_SLOTS_MAX: int = 7
+const REPOS_CHAMBRE_SLOTS_MAX: int = -1
+const REPOS_SUITE_SLOTS_MAX: int = -1
+
+# ⭐⭐ LES PRIX DES SERVICES DE LA VILLE — l'auberge et le temple. C'est ICI qu'on les règle, avec les
+# ratios de repos juste au-dessus : l'auteur veut tout regrouper dans ce fichier.
+#
+# ⚠️ Un prix est celui du CATALOGUE. Un LIEU peut le MAJORER (voir FicheSite.majoration_prix_auberge et
+# majoration_prix_temple — une auberge au bout de la région, un temple de village) : la majoration est un
+# réglage du site, le prix est celui du service.
+#
+# --- L'AUBERGE : le prix d'UNE personne, par qualité de lit (voir Repos.get_qualites).
+const PRIX_AUBERGE_ECURIE: int = 0
+const PRIX_AUBERGE_DORTOIR: int = 5
+const PRIX_AUBERGE_CHAMBRE: int = 20
+const PRIX_AUBERGE_SUITE: int = 50
+
+# --- LE TEMPLE : le prix d'un sacrement (voir ServicesDuTemple.SERVICES), par fidèle.
+# ⚠️ La RÉSURRECTION et le MIRACLE se paient PAR NIVEAU : le prix écrit ici est celui du premier
+# niveau, et ServicesDuTemple.cout_pour le multiplie.
+const PRIX_TEMPLE_BENEDICTION: int = 50
+const PRIX_TEMPLE_PROTECTION: int = 100
+const PRIX_TEMPLE_SOIN: int = 50
+const PRIX_TEMPLE_POISON: int = 50
+const PRIX_TEMPLE_MALADIE: int = 150
+const PRIX_TEMPLE_MALEDICTION: int = 250
+const PRIX_TEMPLE_RESURRECTION: int = 500
+const PRIX_TEMPLE_MIRACLE: int = 1500
+
+## ⭐⭐ L'ÉCHELLE DE LA RÉGION : les PIXELS de la carte parcourus en une heure de marche. C'est LE réglage
+## qui donne sa taille à la région — `Voyage.duree_heures` = distance (en pixels) / cette valeur, donc
+## une valeur plus petite = une région plus vaste. Un région peut en décider autrement pour lui tout
+## seul (FicheRegion.pixels_par_heure) ; c'est celle-ci qui sert quand il ne dit rien.
+const REGION_PIXELS_PAR_HEURE: float = 60.0
+
+# ⭐⭐ LE DD DES SORTS ET DES CAPACITÉS : la difficulté qu'une cible doit ATTEINDRE pour échapper à un
+## effet — « DD 15, sauvegarde de Vigueur ». Sa formule s'écrit UNE seule fois, dans
+## EffetCapacite.get_dd() :
+##
+##     DD = la BASE ci-dessous
+##          + le modificateur de la caractéristique du lanceur (celle que l'effet déclare, stat_dd)
+##          + les bonus de son DD (objets, dons, états, et le malus d'action de la fatigue)
+##          + la croissance de niveau (voir ScalingDD)
+##
+## ⚠️ C'est ici qu'on règle la difficulté de toute la magie du jeu : le « 10 » qui était écrit en
+## clair dans combat.gd n'y est plus.
+const DD_BASE: int = 10
+
+## ⭐ LA CROISSANCE DU DD PAR LE NIVEAU : certaines éditions font monter la difficulté des sorts avec
+## celui qui les lance — et c'est la seule façon de donner un DD à un pouvoir qui n'en a pas d'écrit
+## et que rien ne caractéristique (un monstre du compendium, un souffle).
+##   • AUCUNE       — la difficulté ne suit pas le niveau : le cas par défaut, et celui de la 3e ;
+##   • DEMI_NIVEAU  — la moitié du niveau, arrondie vers le bas (la 4e édition) ;
+##   • NIVEAU       — le niveau entier.
+##
+## ⚠️ Un `dd_fixe` écrit sur l'effet (« DC 18 » du compendium) l'emporte sur tout cela : une
+## difficulté ÉCRITE ne se calcule pas.
+enum ScalingDD {
+	AUCUNE,
+	DEMI_NIVEAU,
+	NIVEAU
+}
+
+# ⭐⭐ LA CUMULABILITÉ D'UN MODIFICATEUR — quand DEUX sources touchent la MÊME valeur, s'ajoutent-elles,
+## ou une seule compte-t-elle ? C'est la question que pose chaque lecture de statistique (voir
+## FicheEntite.get_stat_totale), et la réponse tient en une ligne :
+##
+##     total = la base + TOUS les modificateurs CUMULABLES + UN SEUL modificateur non cumulable
+##
+## Le défaut dépend de la SOURCE, parce que c'est sa nature qui le dit :
+##   • un OBJET et un DON sont PERMANENTS — deux anneaux +1 donnent +2, deux dons se cumulent ;
+##   • un ÉTAT est TEMPORAIRE — deux renforts sur la même valeur n'en laissent qu'un, le plus fort
+##     de la famille du DERNIER POSÉ (voir FicheEntite._gagnant_des_non_cumulables).
+##
+## C'est le « sauf cas particuliers » de l'auteur : une pièce qui ne s'ajoute pas à une autre, une
+## bénédiction qui s'ajoute au contraire à l'objet qu'on porte. Voir EffetCapacite.cumul (par effet)
+## et FicheItem.cumulable (par pièce).
+enum Cumul {
+	SELON_LA_SOURCE,  ## le défaut : un objet ou un don se cumule, un état concourt
+	CUMULABLE,        ## s'ajoute toujours, même à un autre modificateur de la même valeur
+	NON_CUMULABLE     ## concourt pour la place unique, quelle que soit sa source
+}
+
+# Règles du jeu
+# Deux points de configuration du moteur. Un jour, des options de partie les basculeront ;
+# en attendant, c'est ICI qu'on choisit, et nulle part ailleurs.
+## PV de départ d'un personnage de niveau 1 : true = le MAXIMUM de son dé de vie (la convention
+## D&D — un personnage qui commence avec 1 PV n'est pas jouable), false = le dé est LANCÉ, comme
+## à chaque montée de niveau.
+const PV_MAX_AU_NIVEAU_1: bool = false
+
+## LE SYSTÈME DE RÈGLES D'UNE PARTIE. Le d20 (D&D / Wizardry) et le d100 (le moteur d'origine,
+## celui de l'Excel) ne se mélangent JAMAIS dans la même partie : c'est une option FIXE, choisie
+## ici, et tout le jeu s'y conforme — les définitions de classe et de race, les caractéristiques
+## utilisées, les fiches de monstre (FicheEntite.systeme) et les pouvoirs
+## (FicheCapacite.systeme), qui portent tous leur système pour qu'on puisse ranger deux jeux
+## de ressources côte à côte.
+##
+## C'est ce qui permet de faire deux créations différentes avec le même moteur.
+enum SystemeRegles {
+	D20,  ## D&D / Wizardry : classe d'armure, bonus de touche, 6 caractéristiques
+	D100  ## Le moteur d'origine : att/def/matt/mdef, Agilité et Mental, PV et dégâts plus élevés
+}
+
+## ⭐⭐⭐ LE MODE DE SAUVEGARDE D'UNE PARTIE (demande de l'auteur, 7 déc. 2026). C'est une propriété de la
+## PARTIE et non un réglage qu'on retourne en jouant : le mode se choisit à la création (le défaut vient
+## des options, voir Options.get_mode_par_defaut), il part dans la sauvegarde, et une partie commencée ne
+## change PLUS de mode — passer de HARDCORE à MANUEL en cours de jeu serait une triche d'une seconde.
+##
+##   • HARDCORE — la partie s'écrit TOUTE SEULE : à chaque changement d'écran, à chaque début et fin de
+##     combat, à chaque geste de gestion. Le joueur ne décide de rien, donc il ne peut rien annuler.
+##   • MANUEL — l'écriture automatique ne touche JAMAIS le slot du joueur : elle alimente une sauvegarde
+##     AUTOMATIQUE à part (voir GameState.chemin_autosave), qu'on ne peut reprendre QUE depuis l'écran de
+##     chargement. Le slot, lui, ne bouge que sur un geste explicite : les boutons « Sauvegarder » de la
+##     taverne et du menu de camp.
+##
+## ⚠️ Une sauvegarde d'avant ce champ est HARDCORE : c'est ce qu'elle était, et rien ne la change.
+enum ModeSauvegarde {
+	HARDCORE,  ## La partie s'écrit seule : le joueur ne peut rien annuler
+	MANUEL     ## Le slot du joueur ne bouge que sur « Sauvegarder » ; l'autosave garde la reprise
+}
+
+
+## Le nom du mode, tel qu'il s'écrit à l'écran (la liste des sauvegardes). Comme les noms de réserves
+## (voir get_nom_reserve_magie), le mot vit ICI et nulle part ailleurs.
+static func get_nom_mode(mode: ModeSauvegarde) -> String:
+	return "MANUEL" if mode == ModeSauvegarde.MANUEL else "HARDCORE"
+
+## ⭐ L'ÉDITION du d20 : les trois donjons « d20 ascendant » que ce moteur sait faire tourner.
+##
+## ⚠️ Ce n'est PAS un système de règles : la partie reste en d20 (voir SystemeRegles), et c'est
+## l'édition qui dit COMMENT les nombres se construisent au fil des niveaux. Elle se porte sur
+## l'ENTITÉ, pas sur la partie : un barbare de 3e et un mage de 5e peuvent donc cohabiter dans la
+## même équipe, chacun suivant sa propre règle — c'est ce qui permet de mélanger des créatures de
+## provenances différentes sans que le niveau de puissance de l'une écrase l'autre.
+##
+## Les trois se distinguent par ce qu'elles ajoutent au NIVEAU (voir FicheEntite.get_terme_edition) :
+##   • 3e : RIEN par niveau — la table d'attaque de la classe EST le bonus, et les compétences se
+##     paient en POINTS répartis à chaque montée de niveau ;
+##   • 4e : la moitié du niveau, arrondie vers le bas, sur TOUT ce qui se compare — attaque, CA,
+##     défenses, compétences, initiative ;
+##   • 5e : le bonus de maîtrise (2 + (niveau-1)/4) sur l'attaque, et sur les compétences et les
+##     sauvegardes MAÎTRISÉES seulement.
+enum EditionD20 {
+	EDITION_3,  ## tables de classe et points de compétence
+	EDITION_4,  ## + niveau/2 partout
+	EDITION_5   ## + bonus de maîtrise (attaque, compétences et sauvegardes maîtrisées)
+}
+
+## ⭐⭐⭐ COMMENT LE REPOS REND LES PV ET LES MP — un RÉGLAGE DE LA PARTIE, offert en choix dans le
+## fichier de configuration (voir ConfigurationPartie.repos_type) :
+##
+##   • ROLL    : on rend un JET, lu par DiceUtils (« 1 », « 1d8 », « 2d8 »…) et augmenté du
+##               MODIFICATEUR DE CONSTITUTION du personnage ;
+##   • PERCENT : on rend une PART de ce qui manque (0.5 = la moitié, 1.0 = tout).
+##
+## Les deux ne concernent QUE les PV et les MP — les mêmes constantes servent aux deux réserves
+## (REPOS_*_PV_ROLL / REPOS_*_PV_PERCENT, plus bas). La vigueur, la fatigue et les emplacements de
+## sorts ont leurs propres réglages, qui ne changent pas avec ce choix : voir Repos et QualiteRepos.
+##
+## ⚠️ `REPOS_BASE_TYPE` n'est que le POINT DE DÉPART du code : ensuite, c'est la configuration de la
+## partie qui fait foi (voir Repos.get_type_de_repos, seul endroit qui pose la question).
+enum RestTypeValues {
+	ROLL,
+	PERCENT
+}
+
+## Le nom AFFICHÉ d'un mode de repos, pour le journal du démarrage et les écrans.
+const NOMS_REPOS_TYPES: Dictionary = {
+	RestTypeValues.ROLL: "repos au jet (+ modificateur de Constitution)",
+	RestTypeValues.PERCENT: "repos au pourcentage",
+}
+
+static func get_nom_repos_type(type: RestTypeValues) -> String:
+	return NOMS_REPOS_TYPES.get(type, "repos au jet")
+
+## Le nom d'une édition, pour le journal et les écrans. Rend « d20 » si l'édition est inconnue.
+static func get_nom_edition(edition: EditionD20) -> String:
+	match edition:
+		EditionD20.EDITION_3:
+			return "d20 (3e édition)"
+		EditionD20.EDITION_4:
+			return "d20 (4e édition)"
+		EditionD20.EDITION_5:
+			return "d20 (5e édition)"
+	return "d20"
+
+## ⚠️ Le réglage de règles de la PARTIE (voir le commentaire des caractéristiques plus bas).
+## C'est une `static var` et non une `const` pour une seule raison : l'écran de mise au point des
+## combats (Scenes/Debug/combat_debug.tscn) doit pouvoir basculer d20/d100 pour essayer une
+## ressource dans les deux systèmes. Rien d'autre ne l'écrit, et une valeur changée à l'exécution
+## ne survit pas au redémarrage : le projet reste la référence.
+## Le système de règles PAR DÉFAUT du projet : la seule ligne à changer pour faire un jeu en d100.
+##
+## ⚠️ Ce n'est PAS la vérité en cours de partie : celle-ci vit dans `GameState.systeme_de_regles`,
+## qui est sauvegardée (un jeu joue d20 ou d100, jamais les deux). Cette constante ne sert qu'à
+## initialiser ce champ — la lire pour juger un jet serait une erreur.
+const SYSTEME_DE_REGLES: SystemeRegles = SystemeRegles.D20
+
+const NOMS_SYSTEMES: Dictionary = {
+	SystemeRegles.D20: "d20",
+	SystemeRegles.D100: "d100"
+}
+
+## Nom court d'un système ("d20"), pour les journaux et les résumés.
+static func get_nom_systeme(systeme: SystemeRegles) -> String:
+	return NOMS_SYSTEMES.get(systeme, "d20")
+
+## Le nom AFFICHÉ de la réserve de magie : le d100 l'appelle « TP » (les points de technique
+## du classeur d'origine), le d20 « MP ». C'est purement de l'affichage — en interne la
+## réserve reste `mp_*`, et `sp_*` est libre si un jeu veut un autre réservoir plus tard.
+static func get_nom_reserve_magie() -> String:
+	return "TP" if GameState.systeme_de_regles == SystemeRegles.D100 else "MP"
+
+
+## ==============================================================================
+## COMMENT ON NOMME LA DÉFENSE ET L'ATTAQUE D'UN OBJET
+## ==============================================================================
+## Un objet qui renforce la défense écrit TOUJOURS dans le même champ — `bonus_classe_armure` —
+## mais les deux systèmes ne l'appellent pas pareil : le d20 dit « CA » (sa classe d'armure
+## s'ajoute à 10), le d100 dit « Déf » (sa défense se CALCULE : Constitution + l'armure, voir
+## STATS_DERIVEES_D100). Même chose pour le bonus d'attaque : « Attaque » en d20, « Att » en
+## d100, où c'est la Force qui touche. C'est de l'AFFICHAGE — la donnée ne change pas de champ.
+static func get_nom_defense() -> String:
+	return "Déf" if GameState.systeme_de_regles == SystemeRegles.D100 else "CA"
+
+
+static func get_nom_attaque() -> String:
+	return "Att" if GameState.systeme_de_regles == SystemeRegles.D100 else "Attaque"
+
+
+## ⭐⭐ LE MALUS D'ENCOMBREMENT, dans l'échelle du système : il vient des constantes ci-dessus (2 points
+## en d20, 10 en d100). Même morsure, deux façons de la dire — c'est le palier « Encombré » qui s'en
+## sert, et lui seul (voir Charge).
+static func get_malus_encombrement() -> int:
+	if GameState.systeme_de_regles == SystemeRegles.D100:
+		return CHARGE_D100_EFFET_ENCOMBRE
+	return CHARGE_D20_EFFET_ENCOMBRE
+
+
+## ⭐⭐ LE MALUS DE SURCHARGE, sur le même principe : le second palier a SA valeur (demande de l'auteur,
+## 8 déc. 2026), pour qu'on puisse les régler séparément. Il s'ajoute à l'immobilisation, qui reste la
+## punition principale de ce palier.
+static func get_malus_surcharge() -> int:
+	if GameState.systeme_de_regles == SystemeRegles.D100:
+		return CHARGE_D100_EFFET_SURCHARGE
+	return CHARGE_D20_EFFET_SURCHARGE
+
+
+## ==============================================================================
+## COMMENT UN PERSONNAGE OBTIENT SES CARACTÉRISTIQUES
+## ==============================================================================
+## Un choix de RÈGLES, comme SYSTEME_DE_REGLES — ni une affaire de classe ni un style de jeu : les deux jeux
+## n'ont pas la même création. Le d20 (Wizardry) fait répartir une réserve de points ; le
+## d100 ne distribue RIEN : on choisit une classe, et c'est elle qui donne le profil (base
+## fixe + ses modificateurs de classe, comme une race en donne en d20).
+enum MethodeCaracteristiques {
+	AUCUNE,      ## base fixe (BASES_SANS_REPARTITION : 10 en d20, 7 en d100) + les modificateurs
+	REPARTITION, ## base + une réserve de points à répartir : le d20 / Wizardry
+	TIRAGE       ## un lancer de jet par caractéristique (voir ConfigurationPartie.jet_caracteristiques)
+}
+
+## ⭐ LA MÉTHODE EST UNE RÈGLE DE PARTIE (ConfigurationPartie.methode_caracteristiques), comme le mode
+## de montée : l'auteur la choisit dans le fichier de configuration de son jeu. Ce qui reste ICI,
+## c'est la valeur de DÉPART d'un système, pour une configuration qui n'en dit rien — et c'est
+## CreationPersonnage.get_methode() qui lit.
+##
+## ⚠️ Elle vivait ici en `const METHODE_CARACTERISTIQUES` : c'était un réglage de partie déguisé en
+## constante du moteur. Rien d'autre ne l'a remplacée — la valeur de la partie l'a fait.
+const METHODE_CARACTERISTIQUES_PAR_SYSTEME: Dictionary = {
+	## Le d20 (Wizardry) fait répartir une réserve de points…
+	SystemeRegles.D20: MethodeCaracteristiques.REPARTITION,
+	## …et le d100 ne distribue RIEN : on choisit une classe, et c'est elle qui donne le profil.
+	SystemeRegles.D100: MethodeCaracteristiques.AUCUNE,
+}
+
+static func get_methode_caracteristiques_par_defaut(systeme: SystemeRegles) -> MethodeCaracteristiques:
+	return METHODE_CARACTERISTIQUES_PAR_SYSTEME.get(systeme, MethodeCaracteristiques.REPARTITION)
+
+
+## ⭐ LA BASE D'UNE RÉPARTITION, par système : c'est le plancher d'où part chaque caractéristique,
+## AVANT les modificateurs (la race les ajoute, la classe aussi — voir CreationPersonnage
+## .get_stats_finales). Le d20 part de 8, le d100 de 4 : son classeur donne des profils de classe
+## plus généreux, la base est donc plus basse pour retrouver les mêmes totaux.
+##
+## ⚠️ Ne concerne QUE la répartition : le mode AUCUNE a la sienne (BASES_SANS_REPARTITION, 10 en d20
+## et 7 en d100) et le mode TIRAGE part du dé lui-même.
+const BASES_DE_REPARTITION: Dictionary = {
+	SystemeRegles.D20: 8,
+	SystemeRegles.D100: 4,
+}
+
+static func get_base_de_repartition(systeme: SystemeRegles) -> int:
+	return int(BASES_DE_REPARTITION.get(systeme, 8))
+
+
+## ⭐ LE JET PAR DÉFAUT D'UNE MÉTHODE — la même chaîne, lue par DiceUtils (voir
+## ConfigurationPartie.jet_caracteristiques) :
+##   • REPARTITION : ce qui remplit la RÉSERVE de points, un entier fixe (« 27 ») ou des dés
+##     (« 1d10e+4 » : la réserve est alors tirée à chaque personnage) ;
+##   • TIRAGE : ce qui est lancé UNE FOIS PAR CARACTÉRISTIQUE (« 4d6h3 », notation de DiceUtils).
+## ⚠️ Les deux lectures passent par `DiceUtils.get_value` : un nombre est une formule sans dé, et une
+## formule est légitime dans les DEUX modes. Ce qui les distingue n'est pas la chaîne écrite, c'est ce
+## qu'on en fait — une réserve qu'on répartit, ou une valeur qui remplace la caractéristique.
+## ⚠️ Et JAMAIS `int(texte)` : Godot COLLE les chiffres qu'il rencontre, si bien que
+## int(« 1d10e+4 ») vaut 1104 — c'est ainsi que l'écran de création a affiché « 1104 points à
+## répartir » le jour où ce jet a été écrit dans le champ des points.
+## ⚠️ Le défaut suit la MÉTHODE, pas le système : c'est elle qui lit la chaîne, et un défaut de
+## répartition en mode TIRAGE donnerait un même score à tout le monde.
+const JETS_CARACTERISTIQUES_PAR_METHODE: Dictionary = {
+	MethodeCaracteristiques.AUCUNE: "",
+	MethodeCaracteristiques.REPARTITION: "1d10e+4",
+	MethodeCaracteristiques.TIRAGE: "4d6h3",
+}
+
+static func get_jet_caracteristiques_par_defaut(methode: MethodeCaracteristiques) -> String:
+	return str(JETS_CARACTERISTIQUES_PAR_METHODE.get(methode, "15"))
+
+
+## ⭐⭐ LA BASE DU MODE AUCUNE, par système : 10 en d20 (où ce mode n'arrive jamais — le d20 répartit
+## ou tire), **7 en d100**, où c'est le mode du classeur. Le modificateur de la race et le profil de
+## la classe s'y AJOUTENT, comme partout.
+##
+## ⚠️ C'est une BASE, pas une valeur : le profil d'une classe du d100 est exprimé en « colonnes B- du
+## classeur − cette base » (voir DefinitionsPersonnage.MODIFICATEURS_D100_PAR_CLASSE). La changer
+## décale donc les profils avec elle : ce qui doit rester vrai, c'est `base + profil = la feuille`.
+const BASES_SANS_REPARTITION: Dictionary = {
+	SystemeRegles.D20: 10,
+	SystemeRegles.D100: 7,
+}
+
+static func get_base_sans_repartition(systeme: SystemeRegles) -> int:
+	return int(BASES_SANS_REPARTITION.get(systeme, 7))
+
+const NOMS_METHODES_CARACTERISTIQUES: Dictionary = {
+	MethodeCaracteristiques.AUCUNE: "aucune répartition",
+	MethodeCaracteristiques.REPARTITION: "répartition de points",
+	MethodeCaracteristiques.TIRAGE: "tirage de dés"
+}
+
+## Nom affiché d'une méthode de création ("répartition de points"), pour les écrans et les
+## journaux. Le paramètre est OBLIGATOIRE : la méthode est celle de la PARTIE, et c'est
+## CreationPersonnage.get_methode() qui la connaît — la lui faire deviner ici ferait une seconde
+## source de vérité.
+static func get_nom_methode_caracteristiques(methode: MethodeCaracteristiques) -> String:
+	return NOMS_METHODES_CARACTERISTIQUES.get(methode, "inconnue")
+
+###########################
+## Tables & Enums
+###########################
+# A revoir (peu_commun = magique, mythique, relique et divin à ajouter)
+const RARITY_COLORS: Dictionary = {
+	"Commun": Color.WHITE,
+	"Peu commun": Color.WEB_GREEN,
+	"Rare": Color.DODGER_BLUE,
+	"Épique": Color.MEDIUM_PURPLE,
+	"Légendaire": Color.GOLD
+}
+
+enum TypeDegats {
+	TRANCHANT, #0
+	PERFORANT, #1
+	CONTONDANT, #2
+	FEU, #3
+	FROID, #4
+	ACIDE, #5
+	ELECTRICITE, #6
+	FORCE, #7
+	MAGIQUE, #8
+	SACRE, #9
+	NECROTIQUE, #10
+	SOIN, #11
+	## Ajouté EN FIN d'énumération : les types sont sauvegardés comme des index (dans les
+	## résistances des fiches, les éléments des capacités…), insérer au milieu rebrancherait
+	## tous les éléments existants sur le mauvais type.
+	POISON, #12
+	## ==============================================================================
+	## LES TYPES DU d100 (classeur d'origine, feuille « Party data »)
+	## ==============================================================================
+	## Le d100 a sa propre liste de 24 types (voir TYPES_DEGATS_SYSTEME_D100). Les deux jeux
+	## ne se mélangent jamais dans une partie, mais ils PARTAGENT cet énuméré : un type qui
+	## veut dire la même chose des deux côtés (Feu, Poison, Sacré…) n'existe qu'une fois.
+	## Toujours en fin d'énumération, pour la même raison que POISON.
+	PHYSIQUE,      ## « Physical » : un coup qui n'a pas d'élément propre
+	ENERGIE,       ## « Energy »
+	EAU,
+	TERRE,
+	AIR,
+	GRAVITE,       ## « Gravity »
+	LUMIERE,       ## « Light »
+	PSYCHIQUE,   #20     ## « Psychic » : les attaques mentales
+	BIO,         #21    ## « Bio » : ne touche que le vivant
+	MECHANIQUE,  #22    ## « Mech » : ne touche que les machines
+	MORT_VIVANT, #23   ## « Undead » : ne touche que les morts-vivants
+	DESTRUCTION,   ## « Destroy »
+	## Hors des 24 : « None » (aucun élément) et « Weapon » (l'élément de l'arme tenue).
+	AUCUN,
+	ARME,
+	## Ajouté EN FIN d'énumération, comme les autres : c'est le « thunder » de D&D 5e, dont le
+	## moteur n'avait pas l'équivalent (un son brutal, qui n'est ni la Force ni la Magie). Le d100
+	## garde ses 24 types de la feuille et ne s'en sert pas.
+	SONIQUE #27
+}
+
+## Les types du d20 (D&D / Wizardry) : ceux que ses règles attaquent et que sa fiche affiche.
+##
+## ⚠️ Les DEUX DERNIERS sont venus avec l'import de D&D 5e : sans eux, « thunder » (le sonique)
+## n'avait aucun équivalent et « psychic » tombait sur un type absent de cette liste. Ils sont
+## AJOUTÉS À LA FIN pour ne pas déplacer les treize premiers, dont l'ordre est celui que la fiche
+## affiche et celui des résistances déjà écrites.
+const TYPES_DEGATS_SYSTEME_D20: Array[TypeDegats] = [
+	TypeDegats.TRANCHANT, TypeDegats.PERFORANT, TypeDegats.CONTONDANT, TypeDegats.FEU,
+	TypeDegats.FROID, TypeDegats.ACIDE, TypeDegats.ELECTRICITE, TypeDegats.FORCE,
+	TypeDegats.MAGIQUE, TypeDegats.SACRE, TypeDegats.NECROTIQUE, TypeDegats.SOIN,
+	TypeDegats.POISON, TypeDegats.PSYCHIQUE, TypeDegats.SONIQUE
+]
+
+## Les 24 types du d100, DANS L'ORDRE DE LA FEUILLE D'ORIGINE. Les résistances du d100 sont
+## MULTIPLICATIVES : 1 = normal, 0,5 = résiste, 1,5 = vulnérable, 0 = le type ne fait rien.
+## ⚠️ Bio / Mécanique / Mort-vivant ne sont pas des éléments mais des NATURES : presque tout
+## la région est à 0 dessus, et seuls les êtres du type correspondant sont à 1 (une capacité
+## « Mech » ne touche donc que les machines, une « Bio » que le vivant).
+const TYPES_DEGATS_SYSTEME_D100: Array[TypeDegats] = [
+	TypeDegats.PHYSIQUE, TypeDegats.TRANCHANT, TypeDegats.PERFORANT, TypeDegats.CONTONDANT,
+	TypeDegats.ENERGIE, TypeDegats.MAGIQUE, TypeDegats.FEU, TypeDegats.FROID,
+	TypeDegats.ACIDE, TypeDegats.ELECTRICITE, TypeDegats.EAU, TypeDegats.TERRE,
+	TypeDegats.AIR, TypeDegats.GRAVITE, TypeDegats.LUMIERE, TypeDegats.POISON,
+	TypeDegats.SOIN, TypeDegats.PSYCHIQUE, TypeDegats.BIO, TypeDegats.MECHANIQUE,
+	TypeDegats.MORT_VIVANT, TypeDegats.DESTRUCTION, TypeDegats.SACRE, TypeDegats.NECROTIQUE
+]
+
+## Les types d'un système : ce que ses règles attaquent, et ce que sa fiche propose.
+static func get_types_du_systeme(systeme: SystemeRegles) -> Array[TypeDegats]:
+	return TYPES_DEGATS_SYSTEME_D100 if systeme == SystemeRegles.D100 else TYPES_DEGATS_SYSTEME_D20
+
+enum TypeItem {
+	ARME,
+	ARMURE,
+	BOUCLIER,
+	ACCESSOIRE,
+	CONSOMMABLE,
+	OBJET_QUETE,
+	MISC,
+	TRESOR,
+	AUCUN,
+	TOUS
+}
+
+enum SlotType {
+	AUCUN, #Concommables, misc items
+	MAIN_D, #Arme principale
+	MAIN_G, #Bouclier, arme secondaire, torche
+	DEUX_MAINS, #Armes à deux mains
+	TORSE, #Armures, robes
+	TETE, #Casques
+	EPAULES, #Capes
+	BRAS, #Bracelets
+	MAINS, #Gants
+	TAILLE, #Ceintures
+	JAMBES, #
+	PIEDS, #Bottes
+	ANNEAU_G,
+	ANNEAU_D,
+	AMULETTE
+}
+
+enum Classes {
+	GUERRIER,
+	VOLEUR,
+	MAGE,
+	CLERC,
+	BARBARE,
+	PALADIN,
+	RODEUR,
+	BARDE,
+	SAMURAI,
+	NINJA,
+	BISHOP,
+	MOINE,
+	DRUIDE,
+	SORCIER,
+	MONSTRE,
+	ALL,
+	## ==============================================================================
+	## LES CLASSES DU d100 (classeur d'origine, feuille « XP table »)
+	## ==============================================================================
+	## Les dix héros de la campagne d'origine servent de « classes » — c'est ainsi que la
+	## feuille les nomme — plus cinq archétypes de monstres. Ce sont des PLACEHOLDERS : les
+	## renommer ici ne change aucun index, donc aucune sauvegarde (voir DefinitionsPersonnage).
+	## ⚠️ Toujours en fin d'énumération : les classes sont sauvegardées par index.
+	CHAZ,
+	ALYS,
+	RIKA,
+	GRYZ,
+	RUNE,
+	RAJA,
+	HAHN,
+	KYRA,
+	WREN,
+	DEMI,
+	MINION,
+	ELITE,
+	CHAMPION,
+	MAGICIEN,
+	BOSS,
+	## ==============================================================================
+	## Autres possibilités pour le d20
+	## ==============================================================================
+	PSION,
+	ALCHIMISTE,
+	INGENIEUR,
+	## ==============================================================================
+	## LES TROIS MONSTRES DU d20, un par ÉDITION (voir EditionD20)
+	## ==============================================================================
+	## Ils existent pour qu'une créature puisse MONTER DE NIVEAU en suivant les règles de son
+	## édition : c'est la classe qui porte la progression, comme pour un personnage — un monstre
+	## gagné par une formule ne peut pas suivre deux règles à la fois.
+	## ⚠️ Toujours en fin d'énumération : les classes sont sauvegardées par index.
+	MONSTRE_3ED,
+	MONSTRE_4ED,
+	MONSTRE_5ED
+}
+
+enum Races {
+	HUMAIN,
+	NAIN,
+	ELFE,
+	HALFELIN,
+	MONSTRE,
+	ALL,
+	GNOME,
+	ORC,
+	GOBELIN,
+	KOBOLD,
+	DRAGONBORN,
+	ELADRIN,
+	AASIMAR,
+	TIEFLING,
+	LIZARDMAN,
+	MINOTAUR,
+	NUMAN,
+	PARMANIAN,
+	MOTAVIAN,
+	DEZOLISIAN,
+	CYBORG
+}
+
+enum Alignements {
+	NONE,
+	GOOD,
+	NEUTRAL,
+	EVIL,
+	ALL
+}
+
+enum Abilities {
+	STRENGTH,
+	DEXTERITY,
+	CONSTITUTION,
+	INTELLIGENCE,
+	WISDOM,
+	NONE,
+	## Ajoutées en FIN d'énumération, comme partout : un objet garde l'index qu'il a sauvegardé.
+	## Le d100 s'en sert vraiment (toucher, esquiver, magie), le d20 les ignore.
+	AGILITY,
+	MENTAL,
+	## Le CHARISME de la fiche (le « chance » des caractéristiques) : le d20 s'en sert — le paladin
+	## y ajoute son Charisme à toutes ses sauvegardes — et le d100 non. Ajouté EN FIN, comme les
+	## précédents : un .tres garde l'index qu'il a sauvegardé.
+	CHANCE
+}
+
+## Style de magie d'une CLASSE : c'est lui qui décide comment les capacités
+## d'une classe se paient. Les MÉCANIQUES sont dans FicheEntite (peut_lancer/payer_cout),
+## le style est fourni par DefinitionClasse.
+enum StyleMagie {
+	MANA, ## Tout le monde dépense du mana (réserve linéaire, pas de préparation)
+	SLOTS, ## Lanceurs à emplacements de sorts (D&D/Wizardry), avec mémorisation
+	MIXTE ## Les deux dans la même partie : le mage prépare, le prêtre dépense du mana
+}
+
+## COMMENT ON MONTE DE NIVEAU — c'est LA RÈGLE DE LA PARTIE, et elle seule. Elle vit dans la
+## configuration de partie (ConfigurationPartie.mode_montee) ; le système ne fournit plus qu'une
+## VALEUR DE DÉPART (voir `get_mode_montee_par_defaut`), et ensuite c'est ce champ qui fait foi.
+##
+##   • IMMEDIATE    : l'XP suffit — on monte tout de suite, même en plein donjon ;
+##   • REPOS        : il faut avoir CAMPÉ ou DORMI à l'auberge pour que la montée soit proposée ;
+##   • ENTRAINEMENT : uniquement au centre d'entraînement, dans une ville qui en a un. ⭐ Si la
+##                    classe ne déclare AUCUN coût (`cout_entrainement`), la montée y est GRATUITE :
+##                    la seule limitation est d'être au centre. Une table renseignée fait payer
+##                    ce coût en plus.
+enum ModeMontee {
+	IMMEDIATE,
+	REPOS,
+	ENTRAINEMENT
+}
+
+## Le nom AFFICHÉ d'un mode de montée, pour les journaux et les écrans (« Progression : … »).
+const NOMS_MODES_MONTEE: Dictionary = {
+	ModeMontee.IMMEDIATE: "montée immédiate, dès que l'XP suffit",
+	ModeMontee.REPOS: "montée au repos (campement ou auberge)",
+	ModeMontee.ENTRAINEMENT: "montée au centre d'entraînement"
+}
+
+static func get_nom_mode_montee(mode: ModeMontee) -> String:
+	return NOMS_MODES_MONTEE.get(mode, "montée au repos")
+
+
+## LA VALEUR DE DÉPART d'un système : ce n'est PAS une règle, c'est le point de départ qu'une
+## configuration prend quand elle n'en dit rien (voir ConfigurationPartie.defaut). Le d20 demande un
+## repos, le d100 monte dès que l'XP est là — son classeur ne connaît pas d'auberge.
+const MODE_MONTEE_PAR_SYSTEME: Dictionary = {
+	SystemeRegles.D20: ModeMontee.REPOS,
+	SystemeRegles.D100: ModeMontee.IMMEDIATE
+}
+
+static func get_mode_montee_par_defaut(systeme: SystemeRegles) -> ModeMontee:
+	return MODE_MONTEE_PAR_SYSTEME.get(systeme, ModeMontee.REPOS)
+
+## Un coût qui dépend du style passe par DefinitionClasse.get_cout_capacite() :
+## c'est lui qui traduit le style de la CLASSE en AbilityCost.
+## On garde le type de donnée là où il n'y a qu'un type de magicien (aliases) :
+const MAGIE_MANA := StyleMagie.MANA
+const MAGIE_EMPLACEMENTS := StyleMagie.SLOTS
+const MAGIE_MIXTE := StyleMagie.MIXTE
+
+enum Target {
+	ALL,
+	ALLY,
+	ENEMY,
+	ENEMY_GROUP,
+	ALL_ALLY,
+	ALL_ENEMY,
+	SELF,
+	ANY
+}
+
+## Où mène une TÉLÉPORTATION offerte par un pouvoir : les deux sorts du classeur d'origine,
+## « Hinas » (sortir du donjon) et « Ryuka » (rejoindre une ville déjà connue). Le pouvoir ne
+## fait que DÉCLARER sa destination ; c'est le jeu qui l'exécute.
+enum Teleportation {
+	AUCUNE,
+	ENTREE_DONJON,
+	SITE_CONNU
+}
+
+
+## Nom affichable d'une téléportation de pouvoir.
+static func get_nom_teleportation(teleportation: Teleportation) -> String:
+	match teleportation:
+		Teleportation.ENTREE_DONJON:
+			return "entrée du donjon"
+		Teleportation.SITE_CONNU:
+			return "lieu déjà connu"
+		_:
+			return "aucune"
+
+enum Distance {
+	CLOSE = 1,  # Mêlée / Ligne de front (Portée >= 1)
+	MEDIUM = 2, # Lance, Hallebarde, Dague de jet (Portée >= 2)
+	LONG = 3    # Arc, Arbalète, Magie (Portée >= 3)
+}
+
+## Ce qu'un pouvoir (ou une capacité) demande pour être lancé : la DONNÉE en décide, jamais la
+## classe (voir FicheCapacite.cost). Une classe qui a des emplacements dans sa table ET du mana
+## peut donc utiliser les deux selon ce que ses sorts déclarent.
+enum AbilityCost {
+	NONE,
+	MP,
+	SP,
+	SLOT,
+	ATWILL,
+	ENCOUNTER,
+	DAILY,
+	RECHARGE
+}
+
+## Ce que fait un effet. ⚠️ WEAPON_DAMAGE est AJOUTÉ EN FIN : ces valeurs sont des indices, on
+## n'insère jamais au milieu.
+enum Effect {
+	DAMAGE,
+	HEAL,
+	BOOST,
+	CURSE,
+	DISPEL,
+	## Des dégâts tirés de l'ARME de celui qui frappe, à un pourcentage de ceux-ci — le « coup
+	## brutal » à 300 % des dégâts d'arme. Le pourcentage s'écrit dans FicheCapacite.formule, en
+	## ENTIER et sans décimale, et il est validé : voir EffetCapacite.pourcentage_de_degats_d_arme().
+	WEAPON_DAMAGE,
+	## LA MORT SUBITE du classeur (« Type » ou « EffType » = « Death », 17 pouvoirs) : ce n'est PAS
+	## une valeur de dégâts. Le VBA écrit exactement ce qu'elle fait — `ApplyDamage(defpos, HP, HP, 0)`,
+	## c'est-à-dire « retire-lui tout ce qu'il a » — donc la cible tombe à 0 PV, sans résistance, sans
+	## absorption et sans le plancher de 1 dégât de DoDamage. Le 9999 que le classeur porte ailleurs
+	## n'est qu'une valeur de formule, jamais appliquée telle quelle (voir Docs/VBA/GameScripts.bas).
+	EXECUTION
+}
+
+enum EffectTarget {
+	HP,
+	MP,
+	SP,
+	MR,
+	SR,
+	AC,
+	DR,
+	ER,
+	FOR,
+	DEX,
+	CON,
+	INT,
+	SAG,
+	LUC,
+	VIG,
+	REF,
+	VOL,
+	ALL_STATS,
+	ALL_SAVES,
+	ALL_RESISTANCES,
+	## Une résistance AU-DELÀ de 100 % : la cible SE NOURRIT de l'élément. Le nom reste
+	## « absorption » parce que c'est celui des données (statut « Peau de flammes »), mais le
+	## moteur l'applique comme une résistance de 100 + la valeur : +50 d'absorption vaut +150,
+	## soit la moitié des dégâts bruts rendue en PV.
+	## Ajouté en fin d'énumération, jamais au milieu : les valeurs sont sauvegardées en
+	## clair dans les .tres et dans les parties, un décalage rebrancherait les anciens effets.
+	ABSORPTION,
+	## Les quatre dernières caractéristiques du moteur (voir CARACTERISTIQUES), ajoutées en
+	## fin pour la même raison. Agilité et Mental servent vraiment au d100 ; les deux
+	## réserves attendent leur nom, mais elles ont déjà leur place ici.
+	AGI,
+	MEN,
+	STAT_9,
+	STAT_10,
+	## Les quatre statistiques DÉRIVÉES du d100 (voir STATS_DERIVEES_D100), ajoutées en fin
+	## d'énumération comme les précédentes — jamais au milieu : les .tres et les parties
+	## sauvegardent cet index, un décalage rebrancherait tous les effets existants.
+	## ATTAQUE sert aux DEUX systèmes : en d20 c'est le bonus d'attaque de la classe, en d100
+	## la Force. Avant, un effet qui visait « attaque » retombait sur HP (il soignait !).
+	ATTAQUE,
+	MAGIE,
+	DEFENSE,
+	MDF,
+	## Pénétration des sorts (le « Pen » du d20) : ce qu'un personnage oppose à la résistance
+	## aux sorts d'un défenseur. Ajouté EN FIN d'énumération comme les précédents — les .tres et
+	## les parties sauvegardent cet index, un décalage rebrancherait tous les effets existants.
+	PEN,
+	## Les trois COMPÉTENCES de la fiche (voir FicheEntite.get_bonus_competence) : un don ou un
+	## état peut les modifier comme une caractéristique — « Crochetage +2 » pour un voleur né, la
+	## main sûre d'un nain. Ajoutées en FIN d'énumération comme les précédentes, jamais au
+	## milieu : les .tres et les parties sauvegardent cet index, un décalage rebrancherait tous
+	## les effets existants.
+	## ⚠️ Elles ne sont PAS des caractéristiques : « toutes les caractéristiques » (ALL_STATS)
+	## ne les touche donc pas, volontairement — un buff de Force ne rend pas plus habile.
+	CROCHETAGE,
+	DESAMORCAGE,
+	PERCEPTION,
+	## L'INITIATIVE : ce qui s'ajoute au jet d'ordre du combat (voir combat.gd,
+	## _generer_ordre_initiative : 1d20 + le modificateur de Dextérité + cette valeur).
+	## ⚠️ Le champ `FicheEntite.initiative` existait déjà mais n'était lu par PERSONNE :
+	## `get_stat_totale("initiative")` n'avait pas de cas et rendait 0. Le d20 s'en sert ;
+	## le d100 a sa propre formule (ReglesD100.jet_initiative, sur l'Agilité).
+	INITIATIVE,
+	## Le NOMBRE D'ATTAQUES par action (FicheEntite.get_nb_attaques) : un monstre qui frappe
+	## trois fois, une arme rapide, un don de combattant. Toujours au moins 1.
+	NB_ATTAQUES,
+	## Les trois MAXIMUMS des réserves : les PV, la réserve de MAGIE (le d20 l'appelle MP, le
+	## d100 TP : même chiffre, voir GameConstants.get_nom_reserve_magie) et la VIGUEUR (SP).
+	## ⚠️ Jusqu'ici HP/MP/SP ne pouvaient PAS être des buffs : ils infligeaient ou soignaient
+	## des dégâts, mais un « +10 PV » ne relevait aucun maximum. C'est ce que ces trois cibles
+	## viennent faire — et elles ne DONNENT pas les PV, elles en donnent la place (les PV se
+	## gagnent en se soignant ou en se reposant, voir FicheEntite.get_pv_max_totale).
+	PV_MAX,
+	MP_MAX,
+	SP_MAX,
+	## Les EMPLACEMENTS DE SORTS : un don ou un état qui en ajoute. Le NIVEAU visé se lit dans
+	## `FicheCapacite.niveau_slot` de la capacité qui porte l'effet (« +1 emplacement de
+	## niveau 3 » = effet sur cette cible + `niveau_slot = 3`), jamais dans une formule :
+	## voir FicheEntite.get_slots_max(niveau).
+	EMPLACEMENTS_SORTS,
+	## ⭐ LES HUIT AUTRES COMPÉTENCES de la liste commune (voir COMPETENCES, juste en dessous).
+	## Un don ou un état peut les viser comme une caractéristique : « Athlétisme +2 » pour un
+	## colosse, l'œil du chasseur pour la Survie. Ajoutées en FIN d'énumération comme les
+	## précédentes — les .tres et les parties sauvegardent cet index, un décalage au milieu
+	## rebrancherait tous les effets existants.
+	## ⚠️ Comme les trois premières, ce ne sont PAS des caractéristiques : ALL_STATS ne les touche
+	## pas.
+	ATHLETISME,
+	ACROBATIES,
+	DISCRETION,
+	INVESTIGATION,
+	CONNAISSANCES,
+	MEDECINE,
+	SURVIE,
+	PERSONNALITE,
+	## ⭐ LA DISSIMULATION (le « concealment ») : le pendant OFFENSIF de la résistance à la magie.
+	## Là où la RM fait rater un SORT, elle fait rater une ATTAQUE — un pourcentage de chances qu'un
+	## coup se perde AVANT même son jet de touche (voir ReglesCombat.dissimule). C'est donc une cible
+	## d'effet BOOST/CURSE comme les autres : l'état « Flou » en donne 20, « Dissimulation » 50.
+	## Ajoutée en FIN d'énumération comme toutes les précédentes : les .tres et les parties
+	## sauvegardent cet index, un décalage au milieu rebrancherait tous les effets existants.
+	DISSIMULATION,
+	## ⭐ LES PV TEMPORAIRES : ce qu'un sort ou une potion PRÊTE au-dessus du maximum (« False Life »,
+	## un bouclier d'énergie, une potion de vigueur). La valeur se crédite aux PV COURANTS, qui
+	## peuvent donc dépasser le maximum, et le MÊME MONTANT est repris quand la durée s'achève — voir
+	## FicheEntite.ajouter_pv_temporaires. C'est un EMPRUNT, pas un cadeau : les points empruntés sont
+	## les derniers de la réserve (donc les premiers que les dégâts retirent), et l'échéance peut tuer
+	## celui qui les avait reçus.
+	## ⚠️ C'est une cible d'effet HEAL (`EffectTarget.PV_TEMPORAIRES` dans un effet de SOIN) : la
+	## valeur, les dés et la croissance d'un soin servent donc tels quels.
+	## Ajoutée en FIN d'énumération comme toutes celles du dessus : les .tres et les parties
+	## sauvegardent cet index, un décalage au milieu rebrancherait tous les effets existants.
+	PV_TEMPORAIRES,
+	## ⭐ LES ATTAQUES DE LA MAIN SECONDAIRE (d20 seulement) : une par défaut pour qui tient une arme
+	## LÉGÈRE dans chaque main, et c'est ce compteur qu'un DON augmente — « ce bretteur frappe deux
+	## fois de la gauche ». Même mécanique que NB_ATTAQUES : le champ de la fiche est le cas de base,
+	## les dons et les états s'y ajoutent (voir FicheEntite.get_attaques_de_la_main_secondaire).
+	## Ajoutée en FIN d'énumération comme les précédentes — un décalage au milieu rebrancherait tous
+	## les effets existants.
+	ATTAQUES_MAIN_SECONDAIRE,
+	## ⭐ LE BONUS AUX DÉGÂTS : ce qu'une créature ajoute à TOUT ce qu'elle inflige — le coup d'épée
+	## comme le sort. C'est une statistique comme une autre (le champ de la fiche est la base, et les
+	## objets, les états et les dons s'y ajoutent), donc une « Bénédiction » qui vise `DEGATS` vaut
+	## pour les deux méthodes d'un seul coup.
+	##
+	## ⚠️ À NE PAS CONFONDRE avec `Effect.WEAPON_DAMAGE` : celui-ci dit « tant de POUR CENT des dégâts
+	## d'ARME », et n'a de sens que dans un pouvoir qui frappe ; celui-là est une valeur de la FICHE,
+	## qu'on lit au moment où les dégâts partent. Le d100 n'en a pas besoin — il augmente ses dégâts
+	## par son Attaque (voir ReglesD100.valeurs_degats) — et personne ne l'écrit donc dans une partie
+	## en d100.
+	##
+	## Ajouté en FIN d'énumération comme les précédents — un décalage au milieu rebrancherait tous
+	## les effets existants.
+	DEGATS,
+	## ⭐⭐ TOUS LES JETS : ce qu'un personnage FAIT, par opposition à ce qu'il EST. C'est la cible
+	## des malus d'ACTION — la fatigue, notamment : « −2 à tous les jets de dés, à ses défenses (CA,
+	## jets de sauvegarde) et à ses calculs de DD ». Elle touche l'attaque, les défenses,
+	## l'initiative, les dégâts, les compétences et les sorts, mais JAMAIS une caractéristique :
+	## celles-ci disent ce qu'il est, et l'effort ne les change pas.
+	##
+	## ⚠️ C'est exactement l'inverse d'ALL_STATS : « toutes les caractéristiques » AFFAIBLIT le
+	## personnage (un poison, une malédiction le rendent plus faible), « tous les jets » le GÊNE
+	## (la fatigue, l'encombrement rendent ses gestes moins sûrs sans l'entamer). La liste de ce
+	## qu'elle touche vit dans FicheEntite._est_jet.
+	##
+	## Ajoutée en FIN d'énumération comme toutes les précédentes : les .tres et les parties
+	## sauvegardent cet index, un décalage au milieu rebrancherait tous les effets existants.
+	TOUS_JETS,
+	## ⭐ LE DD DES SORTS ET DES CAPACITÉS : la difficulté que la cible doit ATTEINDRE pour échapper
+	## à un effet — « DD 15, sauvegarde de Vigueur ». C'est une statistique comme les autres : un
+	## don, un objet ou un état peut la HAUSSER (« +1 au DD de vos sorts »), et le malus d'ACTION de
+	## la fatigue la BAISSE — c'est ce que veut dire « −2 à ses calculs de DD » (elle figure dans
+	## FicheEntite.CIBLES_DE_JET).
+	##
+	## ⚠️ Ce nom ne porte QUE les bonus : la BASE, la caractéristique du lanceur et la croissance
+	## de niveau se calculent dans EffetCapacite.get_dd(), à partir de GameConstants.DD_BASE.
+	## Ajouté en FIN d'énumération comme tous les précédents : les .tres et les parties sauvegardent
+	## cet index, un décalage au milieu rebrancherait tous les effets existants.
+	DD,
+	## ⭐ L'ATTAQUE DES SORTS : le pendant d'« attaque » pour un sort qui demande un jet de touche
+	## (voir FicheCapacite.is_spell_attack) — un « Firebolt » qui vise la CA comme n'importe quelle
+	## arme. Elle n'est donc PAS un bonus d'arme : ce nom porte ce qui ne vaut que pour les sorts
+	## (« +1 aux jets d'attaque des sorts »), et le total d'un sort vaut
+	## « attaque (la table de la classe) + le modificateur de sa caractéristique + ceci » — voir
+	## FicheCapacite.get_attaque_de_sort().
+	## ⚠️ Les malus d'ACTION, eux, visent les DEUX (FicheEntite.CIBLES_DE_JET) : un mage fatigué
+	## rate ses sorts comme ses coups d'épée.
+	## Ajoutée en FIN d'énumération comme toutes les précédentes — jamais au milieu, les .tres et les
+	## parties sauvegardent cet index.
+	ATTAQUE_SORT
+}
+
+## ==============================================================================
+## LES DIX COMPÉTENCES, COMMUNES AUX TROIS ÉDITIONS DU d20
+## ==============================================================================
+## Une liste VOLONTAIREMENT courte : on fait un jeu, pas une table de règles. Les mêmes dix
+## partout, chacune avec SA caractéristique — c'est elle qui donne le modificateur du test
+## (ReglesD20.resoudre_competence), et elle ne change pas d'une édition à l'autre.
+##
+## `id`   : le nom que la fiche sait lire (FicheEntite.get_bonus_competence).
+## `ids`  : TOUS les noms qui partagent cette compétence. « Crochetage / Désamorçage » est un seul
+##          savoir pour deux gestes : une seule PROGRESSION (les points de la 3e, le degré de la
+##          4e/5e), mais deux champs de bonus fixes — le classeur donne au nain la main plus sûre
+##          sur les pièges qu'un halfelin, et cela reste vrai.
+## `caracteristique` : un NOM DE STATISTIQUE ("force", "sagesse", "chance"…), celui que lit
+##          FicheEntite.get_modificateur. Et non un `Abilities` : « Chance » (le CHA des livres)
+##          n'a pas d'entrée dans cet énuméré.
+## ⭐⭐⭐ À QUOI SERT CHAQUE COMPÉTENCE, ÉCRIT UNE FOIS (demande de l'auteur, 8 déc. 2026 : « il faudra
+## leur rajouter un tooltip en jeu pour préciser leurs différentes utilisations »). L'écran de
+## compétences, la fiche du personnage et n'importe quel autre écran lisent CE texte, par
+## `get_utilisation_competence` — c'est le même endroit pour tout le monde (une règle = un seul endroit).
+##
+## ⚠️ AUCUNE VALEUR N'Y EST RECOPIÉE : un DD, un seuil, un malus vivent dans leur règle (Serrure, Fouille,
+## Discretion, la case du donjon…) et changent quand l'auteur les change — un texte qui les citerait
+## vieillirait tout seul. Quand un usage n'existe pas encore, le texte le DIT (« aucun usage pour
+## l'instant ») au lieu de laisser croire le contraire.
+const COMPETENCES: Array[Dictionary] = [
+	{"id": "athletisme", "nom": "Athlétisme", "ids": ["athletisme"],
+		"caracteristique": "force",
+		"usages": "Enfoncer une porte, résister à la fatigue : la cible porte sa propre solidité."},
+	{"id": "acrobaties", "nom": "Acrobaties", "ids": ["acrobaties"],
+		"caracteristique": "dexterite",
+		"usages": "Eviter les effets d'un piège ou d'un sort visant les réflexes."},
+	{"id": "crochetage", "nom": "Crochetage / Désamorçage", "ids": ["crochetage", "desamorcage"],
+		"caracteristique": "dexterite",
+		"usages": "Crocheter une serrure, et désamorcer un piège. Crocheter demande un matériel de bricolage, et un échec de plus de cinq points le casse. La difficulté est celle de la serrure ou du piège."},
+	{"id": "discretion", "nom": "Discrétion", "ids": ["discretion"],
+		"caracteristique": "dexterite",
+		"usages": "En combat, se cacher : un jet contre la Perception du meilleur adversaire. Réussi, on reste caché du ciblage des adversaires — une capacité de masse touche quand même — et le premier coup porte avantage et dégâts doublés."},
+	{"id": "investigation", "nom": "Investigation", "ids": ["investigation"],
+		"caracteristique": "intelligence",
+		"usages": "Chercher : fouiller un endroit, trouver un piège, un passage secret ou ce qu'un meuble dissimule. C'est elle qui révèle."},
+	{"id": "connaissances", "nom": "Connaissances", "ids": ["connaissances"],
+		"caracteristique": "intelligence",
+		"usages": "Identifier un objet ou un monstre, et fabriquer des parchemins ou d'autres objets."},
+	{"id": "medecine", "nom": "Médecine", "ids": ["medecine"],
+		"caracteristique": "sagesse",
+		"usages": "Trouver des plantes médicinales en voyageant, et fabriquer des potions."},
+	{"id": "perception", "nom": "Perception", "ids": ["perception"],
+		"caracteristique": "sagesse",
+		"usages": "Repérer un adversaire, et repérer des indices en marchant, en score passif (10 + la valeur). Evite la surprise lors des combats en extérieur."},
+	{"id": "survie", "nom": "Survie", "ids": ["survie"],
+		"caracteristique": "sagesse",
+		"usages": "Récolter des ressources en voyageant et se sortir de situations difficiles en pleine nature. C'est lévènement qui fixe la difficulté."},
+	{"id": "personnalite", "nom": "Personnalité", "ids": ["personnalite"],
+		"caracteristique": "chance",
+		"usages": "Aucun usage en jeu pour l'instant."},
+]
+
+
+## CE QUE SERT UNE COMPÉTENCE, tel que le catalogue le dit — le texte que montrent les info-bulles.
+## Vide si l'identifiant est inconnu (et un test vérifie que ça n'arrive pas).
+## ⚠️ La CARACTÉRISTIQUE d'une compétence se lit avec `get_stat_caracteristique_competence`, qui
+## existait déjà : il n'y en a qu'une.
+static func get_utilisation_competence(id: String) -> String:
+	for entree in COMPETENCES:
+		if str(entree["id"]) == id:
+			return str(entree.get("usages", ""))
+	return ""
+
+enum EffectDuration {
+	INSTANT,
+	ROUNDS,
+	HOURS,
+	PERMANENT
+}
+
+## LES ÉTATS DU JEU — **UNE SEULE LISTE, POUR LES DEUX SYSTÈMES**.
+##
+## C'est le vocabulaire commun (celui du moteur d'origine, Wizardry/VBA, voir Docs/VBA) : les
+## mêmes NOMS servent en d20 et en d100, et le d100 en utilise simplement moins. Ce qui change
+## d'un système à l'autre, ce sont les MÉCANIQUES, jamais le nom — c'est pourquoi il n'y a pas
+## deux listes à tenir en parallèle.
+##
+## Le catalogue jouable est `Engine/statuts.gd` (`Statuts`) : chaque `Statut` déclare son `etat`
+## (une entrée d'ici) et porte ses effets et ses drapeaux. Les identifiants du catalogue sont ces
+## noms-là, en minuscules (« sleep », « paralysis », « sealed »…) : un test le vérifie, pour
+## qu'aucune entrée ne puisse exister sans son état, ni l'inverse.
+##
+## ⚠️ L'énuméré est SAUVEGARDÉ EN INDICES dès qu'une valeur traîne dans une donnée : on n'insère
+## JAMAIS au milieu, on ajoute à la fin (les ajouts sont regroupés en bas).
+enum States {
+	NONE,
+	SLEEP, # d100/d20: Ne peut pas agir, effectue un jet de sauvegarde à chaque tour et si réussi se réveille (attention en d100 revoir la formule des jets de sauvegarde dans le classeur!) - Disparaît à la fin du combat
+	POISON, # d100/d20: Subit get_value("poison_strength") à chaque début de tour ou pas en déplacement dans le donjon
+	PARALYSIS, # d100/d20: Ne peut pas agir, jet de sauvegarde à chaque début de tour (d100). En d20 ne peut agir et offre un bonus aux attaquants (avantage qui est un paramètre de formule dans DiceUtils) - Ne disparaît pas à la fin du combat
+	DEFENSE, # d100/d20: En mode défense jusqu'au début du prochain tour: d100: dégâts réduits, d20: +2 aux défenses et dégâts réduits si touché
+	HASTE, # d100/d20: Effectue une action supplémentaire, en d20 fatigue +50 à la fin de l'effet
+	SLOW, # d20: -5 en initiative, cappé à une attaque maximum par tour même si capable de plus
+	STUN, # d20: Similaire à paralysie, mais s'arrête automatiquement au tour suivant/fin du combat
+	CONFUSED, # d100/d20: Effectue une action au hasard (peut cibler allié ou ennemi)
+	CHARMED, # d100/d20: Contrôlé par l'ennemi
+	DEAD, # d100/d20: Peut uniquement être ciblé par les capacités avec le flag target_dead (à ajouter en variable sous no_attack)
+	ASHES, # d20: Ne peut être réscussité que par un souhait ou miracle au temple
+	BLIND, # d20: Désavantage aux jets d'attaque (d20)
+	SEALED, # d100/d20: Ne peux utiliser de capacités autres que attaque standard ou recharge (pas de sort consommant mp/tp ou slot)
+	PETRIFIED, # d20: Changé en pierre, retiré du combat (considéré comme "mort")
+	FATIGUED, # d20: fatigue > 50 -2 sur tous les jets
+	EXHAUSTED, # d20: fatigue > 75 -5 sur tous les jets
+	DRAINED, # d20: fatigue >=100 -5 sur tous les jets et subit double dégâts
+	ONGOING, # d20/d100: subit des dégâts continus à chaque tour (comme le poison mais associé à un élément de la liste, nécessite plusieurs variables je pense on peut avoir ongoing 1d6 froid pour une morsure glaciale et ongoing 1d3 none pour un saignement par exemple qui se cumulent pendant leur durée respective) offre souvent un jet de sauvegarde pour mettre fin aux dégâts.
+
+	# --- AJOUTÉS APRÈS COUP, TOUJOURS À LA FIN (l'énuméré se sauvegarde en indices) ---
+	# Ce que le classeur d'origine connaît et que la liste du haut ne nommait pas encore.
+	DISEASE, # d100/d20: la maladie — le classeur a l'état (« Disease » dans GetStatusName) et ses monstres s'en servent
+	STATE_SCRIPT_1, # d100/d20: libre, pour scripter un comportement unique (un boss, une énigme) — retiré en fin de combat
+	STATE_SCRIPT_2, # d100/d20: idem
+	# Les états FAVORABLES et les DEBUFFS que le catalogue porte déjà : ce sont des suites d'effets
+	# plutôt que des conditions au sens strict, mais le moteur les applique exactement comme les
+	# autres (l'état est le porteur des effets et de la durée). Ils vivent ici pour qu'il n'y ait
+	# qu'une seule liste, et parce que la fiche les affiche comme les autres.
+	BLESSING, # d20/d100: une faveur divine, on encaisse et on frappe mieux
+	SHIELD, # d20/d100: une barrière invisible qui absorbe les coups
+	STONESKIN, # d20/d100: un épiderme minéral qui émousse les armes physiques
+	FLAMESKIN, # d20/d100: le feu ne blesse plus, il nourrit
+	REGENERATION, # d20/d100: les chairs se referment d'elles-mêmes, tour après tour
+	RAGE, # d20/d100: une fureur qui donne de la force et retire toute prudence
+	WEAKEN, # d20/d100: les forces quittent les muscles
+	FEAR, # d20/d100: la terreur fait trembler la main et la volonté
+	CURSE, # d20/d100: un mauvais sort qui pèse sur tout
+	# La DISSIMULATION (le « concealment ») : l'image se brouille, la silhouette se perd, et une
+	# attaque peut passer à côté SANS même être jetée. C'est le pendant offensif de la résistance à
+	# la magie, et le catalogue en porte deux degrés : « Flou » (20 %) et « Dissimulation » (50 %).
+	BLUR, # d100/d20: 20 % des attaques à jet de touche ratent automatiquement
+	CONCEALED, # d100/d20: idem, à 50 %
+	REINFORCED, # Increase all abilities
+	HP_DRAINED, # Reduction in max hp (cumulative)
+	LEVEL_DRAINED, # -1 to all rolls and dd, -5 maximum hp, [-1 effective level (slots?)] for each level drained
+	DIVINE_RANK, # Increase almost everything for each rank and provide resistances/immunities
+	# ⭐⭐⭐ LA CACHETTE (demande de l'auteur, « ajout d'un statut "HIDDEN" », 8 déc. 2026) : le
+	# personnage s'est fondu dans l'ombre en combat (voir Discretion, et le statut « hidden » du
+	# catalogue). ⚠️ RIEN À VOIR AVEC LA DISSIMULATION (`CONCEALED`, qui fait rater un coup sur deux) :
+	# ici on ne le CHOISIT plus du tout — ni une attaque, ni une capacité à cible UNIQUE. Il n'est donc
+	# jamais « raté » par un jet : il est ignoré dans le choix. Une capacité de MASSE ne choisit
+	# personne, et le touche quand même.
+	# Ajouté À LA FIN : l'énuméré se sauvegarde en indices, on n'insère jamais au milieu.
+	HIDDEN # d20/d100: invisible : écarté du choix des cibles de l'IA
+}
+
+enum TypeSauvegarde { AUCUNE, VIGUEUR, REFLEXE, VOLONTE }
+## ⭐ QUELLES CARACTÉRISTIQUES PORTENT UNE SAUVEGARDE du d20 (règle de l'auteur) : DEUX, et c'est la
+## MEILLEURE des deux qui compte. La Vigueur prend donc la Force ou la Constitution, les Réflexes
+## l'Intelligence ou la Dextérité, la Volonté la Sagesse ou le Charisme (le champ `chance` de la
+## fiche — voir GameConstants.Abilities.CHANCE).
+##
+## ⭐ FORME : `{ String: Array[String] }`
+##    • CLÉ — le nom de la sauvegarde, en minuscules, comme partout ailleurs (`sauvegardes["vigueur"]`,
+##      `FicheItem.bonus_vigueur`, `ReglesD20.DEFENSES_DE_SAUVEGARDE`).
+##    • VALEUR — les DEUX identifiants de caractéristique, ceux que lit `FicheEntite.get_modificateur`.
+## ⚠️ Le d100 n'a pas de sauvegardes (son classeur compare l'Attaque à la Défense) : cette table ne
+## sert qu'au d20, et c'est `FicheEntite.get_modificateur_de_sauvegarde` qui la lit — jamais un écran.
+const CARACTERISTIQUES_DE_SAUVEGARDE: Dictionary = {
+	"vigueur": ["force", "constitution"],
+	"reflexe": ["intelligence", "dexterite"],
+	"volonte": ["sagesse", "chance"],
+}
+
+
+## Les deux caractéristiques qui portent une sauvegarde, dans l'ordre où la table les écrit.
+## Une sauvegarde inconnue n'a aucune source : c'est une liste VIDE, jamais une erreur.
+static func get_caracteristiques_de_sauvegarde(sauvegarde: String) -> Array:
+	return CARACTERISTIQUES_DE_SAUVEGARDE.get(sauvegarde, [])
+## Ce qu'un effet devient quand la cible RÉUSSIT sa sauvegarde.
+## AUCUN est le défaut et veut dire « non concerné » : ni annulé ni réduit, l'effet s'applique
+## normalement — une sauvegarde réussie sans conséquence déclarée n'est pas une règle.
+## ⚠️ Un effet qui doit s'annuler sur une sauvegarde réussie doit le DIRE (ANNULE) : ne jamais
+## compter sur le défaut. Toute valeur égale au défaut étant omise d'un .tres, l'ancien défaut
+## (ANNULE) faisait annuler silencieusement tout effet qui ne l'écrivait pas.
+enum EffetSauvegarde { AUCUN, ANNULE, DEMI_DEGATS }
+enum TypeCapacite { ACTIF, PASSIF }
+
+## Propriétés spéciales des armes (FicheItem.proprietes).
+## Une arme peut en cumuler plusieurs ; laisser la liste vide pour une arme normale.
+## Les RÈGLES de ces propriétés sont dans FicheEntite (get_caracteristique_arme,
+## get_modificateur_degats_arme) : ajouter une propriété ici ne casse rien ailleurs.
+enum ProprieteArme {
+	VERSATILE, # Utilisable à une ou deux mains : à deux mains, +50 % au modificateur de dégâts
+	FINESSE,   # Utilise le meilleur modificateur entre Force et Dextérité
+	## ⭐ LÉGÈRE : la SEULE arme à une main qu'on puisse porter en MAIN SECONDAIRE (voir
+	## FicheItem.peut_aller_dans). C'est la règle du d20 — deux armes légères, une dans chaque main,
+	## et la gauche frappe une fois de plus avec la MOITIÉ de son modificateur. En d100 elle ne sert à
+	## rien : une deuxième arme y ajoute à l'ATTAQUE (donc aux dégâts), et toutes conviennent.
+	## Ajoutée en FIN d'énumération comme toujours : les .tres sauvegardent cet index.
+	LEGERE
+	# Prochaines propriétés possibles : LOURDE, ALLONGE, LANCEE, ARME_D_HAST...
+}
+
+enum TYPE_ZONE {DONJON, WILDERNESS}
+## ⭐⭐ LE TROISIÈME TYPE DE LIEU, « SITE » — le POINT D'INTÉRÊT (idée de l'auteur, 7 déc. 2026 : « on le
+## représenterait juste par une icône sur la map », avec une action et, si l'on veut, un écran).
+## Sa fiche dit tout (voir FicheSite, groupe « Point d'intérêt ») : l'écran à ouvrir, un texte à lire ou une
+## question à poser, un geste (les effets d'un placeable), une rencontre, et le nombre de fois qu'on peut y
+## revenir. Un lieu de ce type ne demande AUCUNE règle nouvelle pour exister.
+## ⚠️ À LA FIN DE LA LISTE : la valeur d'un énuméré ne se déplace pas, elle est écrite dans les .tres.
+enum TYPE_SITE {TOWN, DONJON, SITE}
+
+
+## ==============================================================================
+## LE GABARIT D'UNE CRÉATURE (sa taille au sens de D&D)
+## ==============================================================================
+## Les six tailles de D&D 5e, du plus petit au plus grand. Elles disent quelle place une créature
+## mérite à l'écran, et elles serviront aux règles qui s'y intéressent un jour (une prise, une
+## bousculade, ou la taille des emplacements de l'écran de combat).
+##
+## ⚠️ LA TABLE EST CELLE DE L'AUTEUR, calibrée sur les sprites du dossier PSIV : dans ce dossier, la
+## taille du FICHIER EST la taille de la créature, parce que les images sont découpées au plus juste
+## autour d'elle. Ses repères, vérifiés sur les 142 sprites : 54 px = un humain (le ZiosGuard, et la
+## Dark Witch est du même gabarit que lui), 62 px = un peu plus grand (Browen486), 80 px = « Large ».
+## ⚠️ La catégorie se lit sur la PLUS GRANDE des deux dimensions : un monstre large (80x48) est
+## aussi « grand » qu'un monstre haut. Les boss du jeu sont au-delà : plus de 100 px de haut ET
+## jusqu'à 320 de large.
+enum Gabarit {
+	TRES_PETITE,  ## Tiny — plus petit qu'un enfant
+	PETITE,       ## Small — un enfant, un kobold (jusqu'à 50 px PSIV)
+	MOYENNE,      ## Medium — un humain (54 px PSIV, le ZiosGuard)
+	GRANDE,       ## Large — un ogre, une monture (80 px PSIV)
+	ENORME,       ## Huge — un géant (90-100 px PSIV)
+	GIGANTESQUE   ## Gargantuan — un dragon ancien, un boss (plus de 100 px, jusqu'à 320 de large)
+}
+
+## Les bornes du barème, en pixels du dossier PSIV (voir get_gabarit_pour_dimension).
+const GABARIT_BORNE_PETITE := 50
+const GABARIT_BORNE_MOYENNE := 70
+const GABARIT_BORNE_GRANDE := 80
+const GABARIT_BORNE_ENORME := 100
+
+## ⚠️ Les sprites de monstres du projet sont désormais les versions MODERNISÉES, dessinées à l'échelle
+## ×3 des fichiers d'origine (le dossier PSIV comme celui de Wizardry). Toute dimension LUE DANS UNE
+## IMAGE doit donc être divisée par ce facteur avant d'être passée au barème : c'est ce que fait
+## l'import du classeur, et c'est ce que fait le test du gabarit.
+const FACTEUR_MODERNISATION := 3
+
+
+## Le nom d'un gabarit, tel qu'on l'écrit dans les écrans.
+static func get_nom_gabarit(gabarit: Gabarit) -> String:
+	match gabarit:
+		Gabarit.TRES_PETITE:
+			return "Très petite"
+		Gabarit.PETITE:
+			return "Petite"
+		Gabarit.GRANDE:
+			return "Grande"
+		Gabarit.ENORME:
+			return "Énorme"
+		Gabarit.GIGANTESQUE:
+			return "Gigantesque"
+	return "Moyenne"
+
+
+## Le gabarit que mérite une créature d'après la PLUS GRANDE des deux dimensions de son image, en
+## pixels du dossier PSIV (la table de l'auteur, voir l'énuméré ci-dessus).
+##
+## ⚠️ Une image MODERNISÉE (les ×3 de Assets/generated) doit d'abord être ramenée à l'échelle PSIV :
+## on divise alors la dimension par trois avant d'appeler cette fonction.
+static func get_gabarit_pour_dimension(dimension_pixels: int) -> Gabarit:
+	if dimension_pixels > GABARIT_BORNE_ENORME:
+		return Gabarit.GIGANTESQUE
+	if dimension_pixels > GABARIT_BORNE_GRANDE:
+		return Gabarit.ENORME
+	if dimension_pixels > GABARIT_BORNE_MOYENNE:
+		return Gabarit.GRANDE
+	if dimension_pixels > GABARIT_BORNE_PETITE:
+		return Gabarit.MOYENNE
+	return Gabarit.PETITE
+
+const NOMS_CLASSES: Dictionary = {
+	Classes.GUERRIER: "Guerrier",
+	Classes.VOLEUR: "Voleur",
+	Classes.MAGE: "Mage",
+	Classes.CLERC: "Clerc",
+	Classes.BARBARE: "Barbare",
+	Classes.PALADIN: "Paladin",
+	Classes.RODEUR: "Rôdeur",
+	Classes.BARDE: "Barde",
+	Classes.SAMURAI: "Samouraï",
+	Classes.NINJA: "Ninja",
+	Classes.BISHOP: "Bishop",
+	Classes.MOINE: "Moine",
+	Classes.DRUIDE: "Druide",
+	Classes.SORCIER: "Sorcier",
+	## --- Les classes du d100 (feuille « XP table » de CampaignPS4) ---
+	Classes.CHAZ: "Chaz (chasseur force)",
+	Classes.ALYS: "Alys (chasseur agilité)",
+	Classes.RIKA: "Rika (experte hybride)",
+	Classes.GRYZ: "Gryz (colosse)",
+	Classes.RUNE: "Rune (mage)",
+	Classes.RAJA: "Raja (prêtre)",
+	Classes.HAHN: "Hahn (savant)",
+	Classes.KYRA: "Kyra (ensorceleur)",
+	Classes.WREN: "Wren (machine de combat)",
+	Classes.DEMI: "Demi (androïde de support)",
+	Classes.MINION: "Créature mineure",
+	Classes.ELITE: "Créature d'élite",
+	Classes.CHAMPION: "Champion",
+	Classes.MAGICIEN: "Magicien",
+	Classes.BOSS: "Boss",
+	Classes.MONSTRE: "Monstre",
+	## --- Les trois monstres du d20, un par édition (voir EditionD20) ---
+	## Ils ne se proposent jamais au joueur (`CLASSES_INDISPONIBLES`), mais ils portent un nom
+	## lisible : c'est celui qu'affichent le bestiaire, la fiche et le journal quand une créature
+	## monte de niveau selon les règles de SON édition.
+	Classes.MONSTRE_3ED: "Monstre (3e édition)",
+	Classes.MONSTRE_4ED: "Monstre (4e édition)",
+	Classes.MONSTRE_5ED: "Monstre (5e édition)",
+	Classes.ALL: "Toutes les classes"
+}
+
+const NOMS_RACES: Dictionary = {
+	Races.HUMAIN: "Humain",
+	Races.NAIN: "Nain",
+	Races.ELFE: "Elfe",
+	Races.HALFELIN: "Halfelin",
+	Races.MONSTRE: "Monstre",
+	Races.ALL: "Toutes les races",
+	# Les quatre races du d100 : leurs définitions sont écrites à la main dans
+	# Resources/Races/d100_ps4. Sans nom ICI, une fiche d'hero afficherait « Inconnue ».
+	Races.NUMAN: "Numan",
+	Races.PARMANIAN: "Parmanien",
+	Races.MOTAVIAN: "Motavien",
+	Races.DEZOLISIAN: "Dezolisien",
+	Races.CYBORG: "Cyborg"
+}
+
+const NOMS_ALIGNEMENTS: Dictionary = {
+	Alignements.NONE: "Aucun",
+	Alignements.GOOD: "Bon",
+	Alignements.NEUTRAL: "Neutre",
+	Alignements.EVIL: "Mauvais",
+	Alignements.ALL: "Tous"
+}
+
+const NOMS_PROPRIETES_ARME: Dictionary = {
+	ProprieteArme.VERSATILE: "Versatile",
+	ProprieteArme.FINESSE: "Finesse",
+	ProprieteArme.LEGERE: "Légère"
+}
+
+const NOMS_TYPES_ITEM: Dictionary = {
+	TypeItem.ARME: "Arme",
+	TypeItem.ARMURE: "Armure",
+	TypeItem.BOUCLIER: "Bouclier",
+	TypeItem.ACCESSOIRE: "Accessoire",
+	TypeItem.CONSOMMABLE: "Consommable",
+	TypeItem.OBJET_QUETE: "Objet de quête",
+	TypeItem.MISC: "Divers",
+	TypeItem.TRESOR: "Trésor",
+	# ⚠️ Ces deux-là ne sont JAMAIS le type d'un objet : ce sont les deux réponses possibles d'une
+	# boutique à la question « qu'est-ce que tu rachètes ? » (voir FicheBoutique.types_achetes).
+	TypeItem.AUCUN: "Aucun",
+	TypeItem.TOUS: "Tous"
+}
+
+## Abréviations utilisées dans le journal de combat (ex: "FOR +3")
+const ABREVIATIONS_CARACTERISTIQUES: Dictionary = {
+	Abilities.STRENGTH: "FOR",
+	Abilities.DEXTERITY: "DEX",
+	Abilities.CONSTITUTION: "CON",
+	Abilities.INTELLIGENCE: "INT",
+	Abilities.WISDOM: "SAG",
+	Abilities.AGILITY: "AGI",
+	Abilities.MENTAL: "MEN"
+}
+
+const NOMS_TYPES_DEGATS: Dictionary = {
+	TypeDegats.TRANCHANT: "Tranchant",
+	TypeDegats.PERFORANT: "Perforant",
+	TypeDegats.CONTONDANT: "Contondant",
+	TypeDegats.FEU: "Feu",
+	TypeDegats.FROID: "Froid",
+	TypeDegats.ACIDE: "Acide",
+	TypeDegats.ELECTRICITE: "Électricité",
+	TypeDegats.FORCE: "Force",
+	TypeDegats.MAGIQUE: "Magique",
+	TypeDegats.SACRE: "Sacré",
+	## --- Les types propres au d100 (voir TYPES_DEGATS_SYSTEME_D100) ---
+	TypeDegats.PHYSIQUE: "Physique",
+	TypeDegats.ENERGIE: "Énergie",
+	TypeDegats.EAU: "Eau",
+	TypeDegats.TERRE: "Terre",
+	TypeDegats.AIR: "Air",
+	TypeDegats.GRAVITE: "Gravité",
+	TypeDegats.LUMIERE: "Lumière",
+	TypeDegats.PSYCHIQUE: "Psychique",
+	## Ajouté avec l'import de D&D 5e : le sonique (« thunder ») manquait au moteur.
+	TypeDegats.SONIQUE: "Sonique",
+	TypeDegats.BIO: "Bio",
+	TypeDegats.MECHANIQUE: "Mécanique",
+	TypeDegats.MORT_VIVANT: "Mort-vivant",
+	TypeDegats.DESTRUCTION: "Destruction",
+	TypeDegats.AUCUN: "Aucun",
+	TypeDegats.ARME: "Arme",
+	TypeDegats.NECROTIQUE: "Nécrotique",
+	TypeDegats.SOIN: "Soin",
+	TypeDegats.POISON: "Poison"
+}
+
+const NOMS_SLOTS: Dictionary = {
+	SlotType.MAIN_D: "Main droite",
+	SlotType.MAIN_G: "Main gauche",
+	SlotType.DEUX_MAINS: "Deux mains",
+	SlotType.TORSE: "Torse",
+	SlotType.TETE: "Tête",
+	SlotType.EPAULES: "Épaules",
+	SlotType.BRAS: "Bras",
+	SlotType.MAINS: "Mains",
+	SlotType.TAILLE: "Taille",
+	SlotType.JAMBES: "Jambes",
+	SlotType.PIEDS: "Pieds",
+	SlotType.ANNEAU_G: "Anneau gauche",
+	SlotType.ANNEAU_D: "Anneau droit",
+	SlotType.AMULETTE: "Amulette"
+}
+
+# Fonctions pratiques pour récupérer le nom en toute sécurité
+## ⭐⭐⭐ LES CLASSES D'UN GROUPE. Pour un groupe SIMPLE, c'est la liste écrite dans GROUPES_DE_CLASSES, telle
+## quelle. Pour un groupe CROISÉ (MARTIAL_ARCANE…), c'est la RÉUNION des deux groupes qu'il croise — « les
+## martiales OU les arcanes » — sans doublon (le Paladin, martial ET divin, ne s'y compte qu'une fois).
+## ⚠️ Une liste ÉCRITE dans GROUPES_DE_CLASSES a toujours la main sur le croisement : c'est ce qui permet de
+## régler un croisé à part, un jour, sans changer le lecteur.
+static func get_classes_du_groupe(groupe: GroupeRestriction) -> Array:
+	var ecrites: Array = GROUPES_DE_CLASSES.get(groupe, [] as Array)
+	if not ecrites.is_empty():
+		return ecrites
+	var classes: Array = []
+	for base in GROUPES_COMBINES.get(groupe, [] as Array):
+		for classe in GROUPES_DE_CLASSES.get(base as GroupeRestriction, [] as Array):
+			if not classes.has(classe):
+				classes.append(classe)
+	return classes
+
+
+## ⭐⭐⭐ LE GROUPE D'OBJET LAISSE-T-IL PASSER CETTE CLASSE ? La seule question à poser pour un groupe : ALL
+## (le défaut) laisse passer tout le monde, et un groupe à la liste vide aussi — un groupe sans classe ne
+## doit pas fermer un objet par accident, il doit se voir dans GROUPES_DE_CLASSES.
+static func groupe_autorise_classe(groupe: GroupeRestriction, classe: Classes) -> bool:
+	if groupe == GroupeRestriction.ALL:
+		return true
+	var liste: Array = get_classes_du_groupe(groupe)
+	return liste.is_empty() or liste.has(classe)
+
+
+## Le NOM d'un groupe, pour les écrans et les info-bulles (même rôle que get_nom_classe).
+static func get_nom_groupe(groupe: GroupeRestriction) -> String:
+	match groupe:
+		GroupeRestriction.ARCANE:
+			return "Classes arcane"
+		GroupeRestriction.DIVINE:
+			return "Classes divines"
+		GroupeRestriction.MARTIAL:
+			return "Classes martiales"
+		GroupeRestriction.EXPERT:
+			return "Classes expertes"
+		GroupeRestriction.SIMPLE:
+			return "Armes simples"
+		GroupeRestriction.WAR:
+			return "Armes de guerre"
+		GroupeRestriction.LIGHT:
+			return "Armures légères"
+		GroupeRestriction.MEDIUM:
+			return "Armures intermédiaires"
+		GroupeRestriction.HEAVY:
+			return "Armures lourdes"
+		GroupeRestriction.MARTIAL_ARCANE:
+			return "Classes martiales ou arcanes"
+		GroupeRestriction.MARTIAL_DIVINE:
+			return "Classes martiales ou divines"
+		GroupeRestriction.MARTIAL_EXPERT:
+			return "Classes martiales ou expertes"
+		GroupeRestriction.EXPERT_ARCANE:
+			return "Classes expertes ou arcanes"
+		GroupeRestriction.EXPERT_DIVINE:
+			return "Classes expertes ou divines"
+		GroupeRestriction.ARCANE_DIVINE:
+			return "Classes arcanes ou divines"
+		GroupeRestriction.MARTIAL_ARCANE_EXPERT:
+			return "Classes martiales, arcanes ou expertes"
+		GroupeRestriction.MARTIAL_ARCANE_DIVINE:
+			return "Classes martiales, arcanes ou divines"
+		GroupeRestriction.MARTIAL_EXPERT_DIVINE:
+			return "Classes martiales, expertes ou divines"
+	return "Toutes les classes"
+
+
+static func get_nom_classe(id_classe: Classes) -> String:
+	return NOMS_CLASSES.get(id_classe, "Inconnu")
+static func get_nom_race(id_race: Races) -> String:
+	return NOMS_RACES.get(id_race, "Inconnue")
+
+
+## ⭐ L'ABRÉVIATION D'UNE CLASSE — TROIS LETTRES, pour les tableaux d'écran où la place est comptée
+## (« Gue N1 » plutôt que « Guerrier · niveau 1 »).
+##
+## ⚠️ CE N'EST QU'UN DÉFAUT, et c'est voulu : une `DefinitionClasse` qui écrit son propre `abrege`
+## gagne (voir DefinitionClasse.get_abrege). Les classes déjà écrites ne changent donc de rien —
+## elles prennent celle d'ici — et une classe qui veut la sienne n'a qu'un champ à remplir.
+##
+## ⚠️ Une classe ABSENTE de cette table ne reste pas muette : on prend les trois premières lettres de
+## son nom (voir get_abrege_classe), donc une classe ajoutée demain s'affiche sans toucher à ce code.
+const ABREGES_CLASSES: Dictionary = {
+	## --- Les classes du d20 ---
+	Classes.GUERRIER: "Gue",
+	Classes.VOLEUR: "Vol",
+	Classes.MAGE: "Mag",
+	Classes.CLERC: "Cle",
+	Classes.BARBARE: "Bar",
+	Classes.PALADIN: "Pal",
+	Classes.RODEUR: "Rod",
+	Classes.BARDE: "Brd",
+	Classes.SAMURAI: "Sam",
+	Classes.NINJA: "Nin",
+	Classes.BISHOP: "Bis",
+	Classes.MOINE: "Moi",
+	Classes.DRUIDE: "Dru",
+	Classes.SORCIER: "Sor",
+	Classes.MONSTRE: "Mns",
+	## Le passe-partout (ALL / MONSTRE passent partout) : il n'est pas une classe, il les accepte.
+	Classes.ALL: "Tou",
+	## --- Les classes du d100 (les dix héros du classeur, puis ses archétypes) ---
+	Classes.CHAZ: "Chz",
+	Classes.ALYS: "Aly",
+	Classes.RIKA: "Rik",
+	Classes.GRYZ: "Gry",
+	Classes.RUNE: "Run",
+	Classes.RAJA: "Raj",
+	Classes.HAHN: "Hah",
+	Classes.KYRA: "Kyr",
+	Classes.WREN: "Wre",
+	Classes.DEMI: "Dem",
+	Classes.MINION: "Min",
+	Classes.ELITE: "Eli",
+	Classes.CHAMPION: "Cha",
+	Classes.MAGICIEN: "Mgc",
+	Classes.BOSS: "Bos",
+	## --- Les autres possibilités du d20 ---
+	Classes.PSION: "Psi",
+	Classes.ALCHIMISTE: "Alc",
+	Classes.INGENIEUR: "Ing",
+	## --- Les monstres d'édition (la classe qui porte leur progression) ---
+	Classes.MONSTRE_3ED: "M3E",
+	Classes.MONSTRE_4ED: "M4E",
+	Classes.MONSTRE_5ED: "M5E",
+}
+
+
+## L'abréviation d'une classe : celle de la table ci-dessus, sinon les trois premières lettres de son
+## nom. Jamais vide pour une classe qui a un nom.
+static func get_abrege_classe(id_classe: Classes) -> String:
+	if ABREGES_CLASSES.has(id_classe):
+		return str(ABREGES_CLASSES[id_classe])
+	var nom := get_nom_classe(id_classe)
+	return nom.substr(0, 3)
+
+static func get_nom_slot(id_slot: SlotType) -> String:
+	return NOMS_SLOTS.get(id_slot, "Aucun")
+
+static func get_nom_alignement(id_alignement: Alignements) -> String:
+	return NOMS_ALIGNEMENTS.get(id_alignement, "Aucun")
+
+static func get_nom_propriete(propriete: ProprieteArme) -> String:
+	return NOMS_PROPRIETES_ARME.get(propriete, "Inconnue")
+
+
+## ⭐ LE SYSTÈME QUE DIT UN CHEMIN DE FICHIER : « d100 » ou « d20 » quelque part dans son dossier.
+## C'est ainsi qu'un catalogue se range sans qu'aucune liste n'ait à être tenue à jour — l'arène s'en
+## sert pour ses monstres, son atelier pour les objets et les capacités.
+##
+## ⚠️ Le NOM DU FICHIER ne compte pas : `d20_custom/d100_robin.tres` reste un d20. Seul le dossier
+## parle, et « d100 » est testé AVANT « d20 » (« d100 » ne contient pas « d20 », mais l'ordre est
+## écrit pour qu'on n'ait pas à le vérifier).
+##
+## Rend -1 quand le chemin ne dit rien : c'est à l'appelant de décider (l'arène montre alors le
+## fichier à tout le monde — un outil ne cache jamais ce qu'on vient d'écrire).
+static func systeme_du_chemin(chemin: String) -> int:
+	var dossier := chemin.get_base_dir()
+	if dossier.contains("d100"):
+		return int(SystemeRegles.D100)
+	if dossier.contains("d20"):
+		return int(SystemeRegles.D20)
+	return -1
+
+
+## Tous les `.tres` d'un dossier, SOUS-DOSSIERS COMPRIS : c'est ainsi qu'un catalogue se lit sans
+## qu'aucune liste n'ait à être tenue à jour — l'arène voit un dossier de travail dès qu'on le crée.
+## L'ordre est celui du disque, les appelants trient.
+static func fichiers_de(dossier: String) -> PackedStringArray:
+	var trouves := PackedStringArray()
+	if not DirAccess.dir_exists_absolute(dossier):
+		return trouves
+	for fichier in DirAccess.get_files_at(dossier):
+		if fichier.ends_with(".tres"):
+			trouves.append("%s/%s" % [dossier, fichier])
+	for sous_dossier in DirAccess.get_directories_at(dossier):
+		trouves.append_array(fichiers_de("%s/%s" % [dossier, sous_dossier]))
+	return trouves
+
+
+## Le NOM d'un COÛT de capacité, pour les listes qui font CHOISIR un coût (l'atelier de l'arène).
+## C'est le vocabulaire de FicheEntite.get_cout_texte, sans la valeur ni la surcharge du porteur :
+## celles-là n'existent qu'une fois la capacité posée sur une fiche.
+static func get_nom_cout(cout: AbilityCost) -> String:
+	match cout:
+		AbilityCost.MP:
+			return "Réserve magique"
+		AbilityCost.SP:
+			return "Vigueur (SP)"
+		AbilityCost.SLOT:
+			return "Emplacement de sort"
+		AbilityCost.ATWILL:
+			return "À volonté"
+		AbilityCost.ENCOUNTER:
+			return "Par rencontre"
+		AbilityCost.RECHARGE:
+			return "Recharge (dé)"
+		AbilityCost.DAILY:
+			return "Par jour"
+		_:
+			return "Aucun (gratuit)"
+
+
+## ==============================================================================
+## LES COMPÉTENCES (voir le catalogue COMPETENCES, plus haut)
+## ==============================================================================
+
+## L'identifiant qui PORTE la progression d'une compétence : « desamorcage » est le même savoir
+## que « crochetage ». Un nom hors catalogue revient tel quel — l'appelant décide de ce qu'il en
+## fait (la fiche, elle, rend 0 pour une compétence qu'elle ne connaît pas).
+static func competence_principale(id_competence: String) -> String:
+	for entree in COMPETENCES:
+		if (entree["ids"] as Array).has(id_competence):
+			return str(entree["id"])
+	return id_competence
+
+
+## L'entrée du catalogue d'une compétence (dictionnaire vide si elle est inconnue).
+static func get_entree_competence(id_competence: String) -> Dictionary:
+	var principale := competence_principale(id_competence)
+	for entree in COMPETENCES:
+		if str(entree["id"]) == principale:
+			return entree
+	return {}
+
+
+## Le nom LISIBLE d'une compétence : « Crochetage / Désamorçage », « Personnalité »…
+static func get_nom_competence(id_competence: String) -> String:
+	var entree := get_entree_competence(id_competence)
+	return str(entree.get("nom", id_competence))
+
+
+## Le NOM DE STATISTIQUE qui porte une compétence : c'est avec lui qu'on demande le modificateur
+## (FicheEntite.get_modificateur). On stocke un nom et non un `Abilities` parce que « Chance » —
+## le CHA des livres — n'a pas d'entrée dans cet énuméré.
+## ⭐⭐⭐ LES COMPÉTENCES QUI SE JOUENT SUR LA DEXTÉRITÉ (demande de l'auteur, 7 déc. 2026) : « un paramètre
+## nommé penalite_armure […] cette valeur se retranche aux tests de compétence utilisant la dextérité
+## (acrobaties, discrétion, crochetage/désamorçage) ».
+## ⚠️ La question se pose au CATALOGUE, jamais sur une liste écrite à la main : c'est la caractéristique de la
+## compétence qui répond (voir COMPETENCES, plus haut). Une compétence ajoutée demain — ou déplacée d'une
+## caractéristique à une autre — suit donc toute seule.
+const STAT_DE_DEXTERITE: String = "dexterite"
+
+
+## Cette compétence se joue-t-elle sur la Dextérité ? C'est la question que pose la pénalité d'armure.
+static func competence_utilise_la_dexterite(competence: String) -> bool:
+	return get_stat_caracteristique_competence(competence) == STAT_DE_DEXTERITE
+
+
+static func get_stat_caracteristique_competence(id_competence: String) -> String:
+	var entree := get_entree_competence(id_competence)
+	return str(entree.get("caracteristique", "sagesse"))
+
+## "FOR", "DEX"... Chaîne vide si la caractéristique n'a pas d'abréviation (NONE)
+static func get_abrege_caracteristique(ability: Abilities) -> String:
+	return ABREVIATIONS_CARACTERISTIQUES.get(ability, "")
+
+
+## ==============================================================================
+## LES DIX CARACTÉRISTIQUES DU MOTEUR
+## ==============================================================================
+## Le moteur porte un jeu COMPLET de dix caractéristiques : chaque fiche, de personnage comme
+## de monstre, les a toutes, même si son système n'en lit que six. Ça évite de retoucher les
+## sauvegardes le jour où le vocabulaire bouge, et ça permet à un objet de servir dans les
+## deux systèmes.
+##
+## ⚠️ Un moteur, UN système : une partie joue D20 ou D100 (voir SYSTEME_DE_REGLES), et c'est
+## ce choix qui décide des caractéristiques affichées, tirées à la création et lues par les
+## règles. Les deux jeux ne se mélangent jamais dans la même partie.
+
+## Toutes les caractéristiques, dans l'ordre d'affichage. Les deux dernières sont des
+## RÉSERVES : pas encore de nom dans les règles, mais la place est prise.
+const CARACTERISTIQUES: Array[String] = [
+	"force", "dexterite", "constitution", "intelligence", "sagesse", "chance",
+	"agilite", "mental", "stat_9", "stat_10"
+]
+
+## Abréviation de chaque caractéristique, pour les colonnes et le journal ("FOR +3").
+const ABREVIATIONS_STATS: Dictionary = {
+	"force": "FOR",
+	"dexterite": "DEX",
+	"constitution": "CON",
+	"intelligence": "INT",
+	"sagesse": "SAG",
+	"chance": "CHA",
+	"agilite": "AGI",
+	"mental": "MEN",
+	"stat_9": "S9",
+	"stat_10": "S10"
+}
+
+## Nom affiché de chaque caractéristique.
+const NOMS_CARACTERISTIQUES: Dictionary = {
+	"force": "Force",
+	"dexterite": "Dextérité",
+	"constitution": "Constitution",
+	"intelligence": "Intelligence",
+	"sagesse": "Sagesse",
+	"chance": "Chance",
+	"agilite": "Agilité",
+	"mental": "Mental",
+	"stat_9": "Réserve 1",
+	"stat_10": "Réserve 2"
+}
+
+## Les six caractéristiques du d20 (D&D / Wizardry) : celles qu'on affiche et qu'on fait tirer.
+const STATS_SYSTEME_D20: Array[String] = [
+	"force", "dexterite", "constitution", "intelligence", "sagesse", "chance"
+]
+
+## Les six du d100 (le moteur d'origine). La Sagesse y devient le MENTAL (il donne la défense
+## magique) et la Chance y devient l'AGILITÉ, qui sert à toucher, à esquiver et aux
+## compétences — le d100 n'a pas de classe d'armure. FOR/CON/INT/MEN nourrissent les quatre
+## statistiques dérivées (attaque, défense, attaque magique, défense magique).
+const STATS_SYSTEME_D100: Array[String] = [
+	"force", "constitution", "agilite", "dexterite", "intelligence", "mental"
+]
+
+## Les caractéristiques d'un système : ce qu'affiche la fiche, ce que tire la création.
+static func get_stats_du_systeme(systeme: SystemeRegles) -> Array[String]:
+	return STATS_SYSTEME_D100 if systeme == SystemeRegles.D100 else STATS_SYSTEME_D20
+
+
+## ==============================================================================
+## QUAND ON A LE DROIT DE MONTER DE NIVEAU
+## ==============================================================================
+## ⚠️ CE N'EST PLUS UNE RÈGLE DU SYSTÈME : c'est le MODE DE MONTÉE DE LA PARTIE — voir l'énuméré
+## `ModeMontee`, en haut de ce fichier, et ConfigurationPartie.mode_montee. Le système ne fournit
+## plus qu'une VALEUR DE DÉPART (`get_mode_montee_par_defaut`).
+##
+## Ce qui décide, ensuite, est le mode : `FicheEntite.a_l_autorisation_de_monter` (le bouton de la
+## fiche, et un gain d'XP qui fait monter tout de suite ou pas) et `CreationPersonnage.entrainer`
+## (le centre d'entraînement, seul chemin du mode ENTRAINEMENT).
+## `AutorisationMontee` a été SUPPRIMÉE avec cette bascule : elle doublait `ModeMontee`.
+
+static func get_abrege_stat(cle: String) -> String:
+	var abrege: String = ABREVIATIONS_STATS.get(cle, cle)
+	return abrege
+
+static func get_nom_caracteristique(cle: String) -> String:
+	var nom: String = NOMS_CARACTERISTIQUES.get(cle, cle)
+	return nom
+
+
+## ==============================================================================
+## LES QUATRE STATISTIQUES DÉRIVÉES DU d100
+## ==============================================================================
+## Le classeur d'origine ne fait pas attaquer avec la Force : chaque fiche porte quatre valeurs
+## DÉRIVÉES, chacune partant d'une caractéristique et recevant en plus les bonus de
+## l'équipement (les colonnes E- de Party data — vérifié : chez Alys, Att 10 = For 8 + E-Att 2,
+## et Def 11 = Con 6 + E-Def 5). Il n'y a PAS de classe d'armure dans ce système.
+##
+## Les règles y accèdent par leur NOM (`FicheEntite.get_stat_totale()`), et c'est justement ce
+## que déclare chaque pouvoir du classeur : `HitAtt`, `HitDef`, `DamAtt`, `DamDef` désignent la
+## statistique qui attaque et celle qui défend (ParametresD100.stat_attaque / stat_defense).
+##
+## « attaque » veut dire la même CHOSE dans les deux systèmes — ce qui touche — mais elle ne se
+## calcule pas de la même façon : en d20 c'est la table de la classe (`bonus_attaque`), en d100
+## c'est la Force. Une partie ne joue qu'un système, donc le branchement est net.
+const STATS_DERIVEES_D100: Dictionary = {
+	"attaque": "force",        ## Att : toucher physique
+	"magie": "intelligence",   ## Mag : toucher magique
+	"defense": "constitution", ## Def : encaisser le physique
+	"mdf": "mental"            ## Mdf : encaisser le magique
+}
+
+const NOMS_STATS_DERIVEES: Dictionary = {
+	"attaque": "Attaque",
+	"magie": "Magie",
+	"defense": "Défense",
+	"mdf": "Défense magique"
+}
+
+## Nom affiché d'une statistique dérivée ("Défense magique"), ou la clé elle-même.
+static func get_nom_stat_derivee(cle: String) -> String:
+	return NOMS_STATS_DERIVEES.get(cle, cle)
+
+## La caractéristique d'où part une dérivée ("force" pour « attaque »). Vide si inconnue.
+static func get_source_stat_derivee(cle: String) -> String:
+	return STATS_DERIVEES_D100.get(cle, "")
+
+static func get_nom_type_degats(type_degats: TypeDegats) -> String:
+	return NOMS_TYPES_DEGATS.get(type_degats, "Inconnu")
+
+static func get_nom_type_item(type_item: TypeItem) -> String:
+	return NOMS_TYPES_ITEM.get(type_item, "Divers")
+
+
+## Nom lisible de ce qu'une capacité ou un état vise (EffectTarget). Sert aux résumés
+## affichés (« défense +1 », « toutes les caractéristiques -2 ») : une seule table pour
+## tout le jeu, sinon chaque écran invente son vocabulaire.
+static func get_nom_cible_effet(cible: EffectTarget) -> String:
+	match cible:
+		EffectTarget.HP: return "PV"
+		EffectTarget.PV_TEMPORAIRES: return "PV temporaires"
+		EffectTarget.MP: return "mana"
+		EffectTarget.SP: return "stamina"
+		EffectTarget.MR: return "résistance à la magie"
+		EffectTarget.SR: return "résistance aux sorts"
+		# ⭐⭐ CES TROIS-LÀ SUIVENT LE SYSTÈME (demande de l'auteur, 8 déc. 2026 : « en d100 Att/Def, en
+		# d20 Attaque/CA ») : les noms viennent de get_nom_attaque / get_nom_defense, les MÊMES que
+		# partout ailleurs — c'est tout l'intérêt de cette table unique, et sinon chaque écran
+		# réinventerait le vocabulaire du système.
+		EffectTarget.AC: return get_nom_defense()
+		EffectTarget.DR: return "résistance physique"
+		EffectTarget.ER: return "résistance élémentaire"
+		EffectTarget.ABSORPTION: return "absorption"
+		EffectTarget.ALL_STATS: return "toutes les caractéristiques"
+		EffectTarget.TOUS_JETS: return "tous les jets"
+		EffectTarget.DD: return "DD des sorts"
+		EffectTarget.ATTAQUE_SORT: return "attaque des sorts"
+		EffectTarget.ALL_SAVES: return "toutes les sauvegardes"
+		EffectTarget.ALL_RESISTANCES: return "toutes les résistances"
+		EffectTarget.FOR: return "Force"
+		EffectTarget.DEX: return "Dextérité"
+		EffectTarget.CON: return "Constitution"
+		EffectTarget.INT: return "Intelligence"
+		EffectTarget.SAG: return "Sagesse"
+		EffectTarget.LUC: return "Chance"
+		EffectTarget.AGI: return "Agilité"
+		EffectTarget.MEN: return "Mental"
+		EffectTarget.STAT_9: return "Réserve 1"
+		EffectTarget.STAT_10: return "Réserve 2"
+		EffectTarget.VIG: return "Vigueur"
+		EffectTarget.REF: return "Réflexes"
+		EffectTarget.VOL: return "Volonté"
+		EffectTarget.PEN: return "pénétration des sorts"
+		# Les quatre dérivées du d100, ABRÉGÉES comme dans le classeur d'origine : « +3 ATT » se
+		# lit mieux qu'un résumé qui déroule le mot entier. Elles manquaient, et un effet qui les
+		# visait s'affichait « ? ».
+		EffectTarget.ATTAQUE: return get_nom_attaque()
+		EffectTarget.MAGIE: return "MATT"
+		EffectTarget.DEFENSE: return get_nom_defense()
+		EffectTarget.MDF: return "MDEF"
+		# La dissimulation se dit en toutes lettres, comme la RM : c'est un POURCENTAGE, et son
+		# résumé (« dissimulation +20 ») doit se lire sans abréviation dans une infobulle.
+		EffectTarget.DISSIMULATION: return "dissimulation"
+		# Les dégâts, en toutes lettres : c'est ce que lit le résumé d'un état (« dégâts +2 »).
+		EffectTarget.DEGATS: return "dégâts"
+		_: return "?"
+
+## Met en forme un modificateur avec son signe : "+3", "-2", "+0"
+static func formater_modificateur(valeur: int) -> String:
+	return "+%d" % valeur if valeur >= 0 else str(valeur)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1jned"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_g0sai"]
+
+[resource]
+script = ExtResource("2_g0sai")
+id = "shovel"
+nom = "Shovel"
+type = 6
+valeur_or = 2
+poids = 2.27
+effet_value = "0"

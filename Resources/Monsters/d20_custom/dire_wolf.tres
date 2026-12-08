@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_opf64"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rgsaw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_dibyl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_30q68"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mjmto"]
+
+[sub_resource type="Resource" id="Resource_qcox5"]
+script = ExtResource("2_rgsaw")
+type_degats = 1
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u2l78"]
+script = ExtResource("1_opf64")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) piercing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone.
+(bonus d'attaque +5, 2d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rgsaw")]([SubResource("Resource_qcox5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_a4hgq"]
+script = ExtResource("1_opf64")
+nom = "Keen Hearing and Smell"
+description = "The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_52u5e"]
+script = ExtResource("1_opf64")
+nom = "Pack Tactics"
+description = "The wolf has advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mjmto")
+nom = "Dire Wolf"
+icon = ExtResource("3_dibyl")
+sprite = ExtResource("3_dibyl")
+gabarit = 3
+alignement = 0
+force = 17
+dexterite = 15
+constitution = 15
+intelligence = 3
+sagesse = 12
+chance = 7
+classe_armure = 14
+vigueur = 3
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "5d10+10"
+pv_actuels = 37
+pv_max = 37
+degats = "2d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_opf64")]([SubResource("Resource_u2l78"), SubResource("Resource_a4hgq"), SubResource("Resource_52u5e")])
+goldvalue = "0"
+xp_donnee = 200

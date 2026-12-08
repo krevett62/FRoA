@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m7s4a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_k8vy8"]
+
+[resource]
+script = ExtResource("2_k8vy8")
+id = "winged_boots"
+nom = "Winged Boots"
+description = "Requires Attunement
+
+While you wear these boots, you have a flying speed equal to your walking speed. You can use the boots to fly for up to 4 hours, all at once or in several shorter flights, each one using a minimum of 1 minute from the duration. If you are flying when the duration expires, you descend at a rate of 30 feet per round until you land.
+
+The boots regain 2 hours of flying capability for every 12 hours they aren't in use."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 11
+effet_value = "0"

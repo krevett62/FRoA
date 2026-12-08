@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sn2oj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_60c30"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vd424"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rxhes"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r4mik"]
+
+[sub_resource type="Resource" id="Resource_63j2c"]
+script = ExtResource("2_60c30")
+type_degats = 1
+formule = "1d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ocdhq"]
+script = ExtResource("1_sn2oj")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (1d10 + 5) piercing damage.
+(bonus d'attaque +6, 1d10+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_60c30")]([SubResource("Resource_63j2c")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_eyn68"]
+script = ExtResource("2_60c30")
+type_degats = 0
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3nj06"]
+script = ExtResource("1_sn2oj")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.
+(bonus d'attaque +6, 2d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_60c30")]([SubResource("Resource_eyn68")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_btmkr"]
+script = ExtResource("1_sn2oj")
+nom = "Keen Smell"
+description = "The tiger has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sr0l1"]
+script = ExtResource("1_sn2oj")
+nom = "Pounce"
+description = "If the tiger moves at least 20 ft. straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the tiger can make one bite attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_r4mik")
+nom = "Saber-Toothed Tiger"
+icon = ExtResource("3_vd424")
+sprite = ExtResource("3_vd424")
+gabarit = 3
+alignement = 0
+force = 18
+dexterite = 14
+constitution = 15
+intelligence = 3
+sagesse = 12
+chance = 8
+classe_armure = 12
+vigueur = 4
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d10+14"
+pv_actuels = 52
+pv_max = 52
+degats = "1d10+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_sn2oj")]([SubResource("Resource_ocdhq"), SubResource("Resource_3nj06"), SubResource("Resource_btmkr"), SubResource("Resource_sr0l1")])
+goldvalue = "0"
+xp_donnee = 450

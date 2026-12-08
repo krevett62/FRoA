@@ -1,0 +1,142 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7ri74"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_d35br"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="3_jkt00"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/comprehend_languages.tres" id="4_1uj0w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="5_j3a2k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="6_rpynm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_monster.tres" id="7_m73f3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_l6mto"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_s5mw8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_6f63p"]
+
+[sub_resource type="Resource" id="Resource_ycpo1"]
+script = ExtResource("2_d35br")
+type_degats = 1
+formule = "4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_m0mn4"]
+script = ExtResource("1_7ri74")
+nom = "Bites"
+description = "Melee Weapon Attack: +5 to hit, reach 0 ft., one target in the swarm's space. Hit: 14 (4d6) piercing damage, or 7 (2d6) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +5, 4d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d35br")]([SubResource("Resource_ycpo1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_x7hjn"]
+script = ExtResource("2_d35br")
+type_degats = 1
+formule = "2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sykvy"]
+script = ExtResource("1_7ri74")
+nom = "Half Hit Points"
+description = "Melee Weapon Attack: +5 to hit, reach 0 ft., one target in the swarm's space. Hit: 14 (4d6) piercing damage, or 7 (2d6) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +5, 2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d35br")]([SubResource("Resource_x7hjn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0ws5w"]
+script = ExtResource("1_7ri74")
+nom = "Illumination"
+description = "As a bonus action, the swarm can shed dim light from its brains in a 5-foot radius, increase the illumination to bright light in a 5- to 20-foot radius (and dim light for an additional number of feet equal to the chosen radius), or extinguish the light.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_da42u"]
+script = ExtResource("1_7ri74")
+nom = "Innate Spellcasting"
+description = "The swarm's innate spellcasting ability is Intelligence (spell save DC 13). As long as it has more than half of its hit points, it can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cmw1u"]
+script = ExtResource("1_7ri74")
+nom = "Swarm"
+description = "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny rat. The swarm can't regain hit points or gain temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yss64"]
+script = ExtResource("1_7ri74")
+nom = "Telepathic Shroud"
+description = "The swarm is immune to any effect that would sense its emotions or read its thoughts. as well as to all divination spells.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e0owb"]
+script = ExtResource("1_7ri74")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "stun")
+
+[resource]
+script = ExtResource("10_6f63p")
+nom = "Swarm of Cranium Rats"
+icon = ExtResource("8_l6mto")
+sprite = ExtResource("8_l6mto")
+alignement = 3
+force = 9
+dexterite = 14
+intelligence = 15
+sagesse = 11
+chance = 14
+classe_armure = 12
+reflexe = 2
+volonte = 2
+resistances = {
+0: 50,
+1: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "8d8"
+pv_actuels = 36
+pv_max = 36
+bonus_attaque = 3
+degats = "4d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_7ri74")]([SubResource("Resource_m0mn4"), SubResource("Resource_sykvy"), ExtResource("3_jkt00"), ExtResource("4_1uj0w"), ExtResource("5_j3a2k"), ExtResource("6_rpynm"), ExtResource("7_m73f3"), SubResource("Resource_0ws5w"), SubResource("Resource_da42u"), SubResource("Resource_cmw1u"), SubResource("Resource_yss64"), SubResource("Resource_e0owb")])
+usages_max_capacites = {
+"confusion": 1,
+"dominate_monster": 1
+}
+cout_capacites = {
+"command": 4,
+"comprehend_languages": 4,
+"confusion": 6,
+"detect_thoughts": 4,
+"dominate_monster": 6
+}
+goldvalue = "0"
+xp_donnee = 1800

@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ibc21"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mf706"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_v6sic"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rf766"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mkoar"]
+
+[sub_resource type="Resource" id="Resource_o1bqn"]
+script = ExtResource("2_mf706")
+type_degats = 2
+formule = "3d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u6eva"]
+script = ExtResource("1_ibc21")
+nom = "Slam"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 16 (3d6 + 6) bludgeoning damage.
+(bonus d'attaque +10, 3d6+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mf706")]([SubResource("Resource_o1bqn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1l7e7"]
+script = ExtResource("2_mf706")
+type_degats = 2
+formule = "4d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hglkt"]
+script = ExtResource("1_ibc21")
+nom = "Rock"
+description = "Ranged Weapon Attack: +10 to hit, range 60/180 ft., one target. Hit: 28 (4d10 + 6) bludgeoning damage.
+(bonus d'attaque +10, 4d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mf706")]([SubResource("Resource_1l7e7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nvm1c"]
+script = ExtResource("1_ibc21")
+nom = "False Appearance"
+description = "While the treant remains motionless, it is indistinguishable from a normal tree.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bov06"]
+script = ExtResource("1_ibc21")
+nom = "Siege Monster"
+description = "The treant deals double damage to objects and structures.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yl18j"]
+script = ExtResource("1_ibc21")
+nom = "Multiattack"
+description = "The treant makes two slam attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gfgw3"]
+script = ExtResource("1_ibc21")
+nom = "Animate Trees (1/Day)"
+description = "The treant magically animates one or two trees it can see within 60 feet of it. These trees have the same statistics as a treant, except they have Intelligence and Charisma scores of 1, they can't speak, and they have only the Slam action option. An animated tree acts as an ally of the treant. The tree remains animate for 1 day or until it dies; until the treant dies or is more than 120 feet from the tree; or until the treant takes a bonus action to turn it back into an inanimate tree. The tree then takes root if possible.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mkoar")
+nom = "Treant"
+icon = ExtResource("3_v6sic")
+sprite = ExtResource("3_v6sic")
+gabarit = 4
+alignement = 1
+force = 23
+dexterite = 8
+constitution = 21
+intelligence = 12
+sagesse = 16
+chance = 12
+classe_armure = 16
+vigueur = 6
+reflexe = 1
+volonte = 3
+resistances = {
+1: 50,
+2: 50,
+3: -25
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "12d12+60"
+pv_actuels = 138
+pv_max = 138
+nb_attaques = 2
+degats = "3d6+6"
+"capacites_innées" = Array[ExtResource("1_ibc21")]([SubResource("Resource_u6eva"), SubResource("Resource_hglkt"), SubResource("Resource_nvm1c"), SubResource("Resource_bov06"), SubResource("Resource_yl18j"), SubResource("Resource_gfgw3")])
+goldvalue = "0"
+xp_donnee = 5000

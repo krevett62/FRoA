@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://ivauh1s0sbjo"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_ojrxg"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_7rtvg"]
+
+[sub_resource type="Resource" id="Resource_knmsn"]
+script = ExtResource("1_ojrxg")
+type = 1
+formule = "2d4+2"
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_7rtvg")
+id = "potion_of_healing"
+nom = "Potion of Healing"
+description = "Pouvoir d'usage de « Potion of Healing » (importé du compendium de D&D 5e)."
+cost = 4
+cible = 1
+effets = Array[ExtResource("1_ojrxg")]([SubResource("Resource_knmsn")])
+sort_de_camp = true

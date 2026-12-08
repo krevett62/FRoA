@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_80i66"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_iibu7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_xqqpo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0etc7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_t3oyx"]
+
+[sub_resource type="Resource" id="Resource_okspf"]
+script = ExtResource("2_iibu7")
+type_degats = 1
+formule = "1d6+3+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_igln5"]
+script = ExtResource("1_80i66")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage plus 10 (3d6) damage of the type to which the dragonsoul has resistance.
+(bonus d'attaque +5, 1d6+3+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iibu7")]([SubResource("Resource_okspf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ntoea"]
+script = ExtResource("2_iibu7")
+type_degats = 2
+formule = "6d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5ipbb"]
+script = ExtResource("1_80i66")
+nom = "Orb of Dragon's Breath"
+description = "Ranged Spell Attack: +7 to hit, range 90 ft., one target. Hit: 27 (6d8) damage of the type to which the dragonsoul has damage resistance.
+(bonus d'attaque +7, 6d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iibu7")]([SubResource("Resource_ntoea")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6bg4b"]
+script = ExtResource("1_80i66")
+nom = "Dragon Fanatic"
+description = "The dragonsoul has advantage on saving throws against being charmed or frightened. While the dragonsoul can see a dragon or higher-ranking Cult of the Dragon cultist friendly to it, the dragonsoul ignores the effects of being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l0hrq"]
+script = ExtResource("1_80i66")
+nom = "Fanatic Advantage"
+description = "Once per turn, if the dragonsoul makes a weapon attack with advantage on the attack roll and hits, the target takes an extra 10 (3d6) damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d3axf"]
+script = ExtResource("1_80i66")
+nom = "Limited Flight"
+description = "The dragonsoul can use a bonus action to gain a flying speed of 30 feet until the end of its turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fjrql"]
+script = ExtResource("1_80i66")
+nom = "Pack Tactics"
+description = "The dragonsoul has advantage on an attack roll against a creature if at least one of the dragonclaw's allies is within 5 feet of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ua844"]
+script = ExtResource("1_80i66")
+nom = "Multiattack"
+description = "The Dragonsoul attacks twice with its shortsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_t3oyx")
+nom = "Dragonsoul"
+icon = ExtResource("3_xqqpo")
+sprite = ExtResource("3_xqqpo")
+alignement = 3
+force = 11
+dexterite = 18
+constitution = 14
+intelligence = 13
+sagesse = 12
+chance = 16
+classe_armure = 16
+vigueur = 2
+reflexe = 4
+volonte = 1
+resistances = {
+3: 50,
+4: 50,
+6: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "17d8+34"
+pv_actuels = 110
+pv_max = 110
+bonus_attaque = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d6+3+3d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_80i66")]([SubResource("Resource_igln5"), SubResource("Resource_5ipbb"), SubResource("Resource_6bg4b"), SubResource("Resource_l0hrq"), SubResource("Resource_d3axf"), SubResource("Resource_fjrql"), SubResource("Resource_ua844")])
+goldvalue = "0"
+xp_donnee = 2900

@@ -1,0 +1,183 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dkeo1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_o3v6t"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gw1yx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_25jsi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_402df"]
+
+[sub_resource type="Resource" id="Resource_uqmy8"]
+script = ExtResource("2_o3v6t")
+type_degats = 2
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0xy5u"]
+script = ExtResource("2_o3v6t")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_reqgc"]
+script = ExtResource("1_dkeo1")
+nom = "Tentacle"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 12 (2d6 + 5) bludgeoning damage. If the target is a creature, it must succeed on a DC 14 Constitution saving throw or become diseased. The disease has no effect for 1 minute and can be removed by any magic that cures disease. After 1 minute, the diseased creature's skin becomes translucent and slimy, the creature can't regain hit points unless it is underwater, and the disease can be removed only by heal or another disease-curing spell of 6th level or higher. When the creature is outside a body of water, it takes 6 (1d12) acid damage every 10 minutes unless moisture is applied to the skin before 10 minutes have passed.
+(bonus d'attaque +9, 2d6+5, Contondant ; sauvegarde de Constitution DD 14 : inflige Maladie pendant 10 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o3v6t")]([SubResource("Resource_uqmy8"), SubResource("Resource_0xy5u")])
+statut_inflige = "disease"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_07fad"]
+script = ExtResource("2_o3v6t")
+type_degats = 2
+formule = "3d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vydcb"]
+script = ExtResource("1_dkeo1")
+nom = "Tail"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft. one target. Hit: 15 (3d6 + 5) bludgeoning damage.
+(bonus d'attaque +9, 3d6+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o3v6t")]([SubResource("Resource_07fad")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_odxg8"]
+script = ExtResource("2_o3v6t")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_sn0u0"]
+script = ExtResource("1_dkeo1")
+nom = "Enslave (3/day)"
+description = "The aboleth targets one creature it can see within 30 ft. of it. The target must succeed on a DC 14 Wisdom saving throw or be magically charmed by the aboleth until the aboleth dies or until it is on a different plane of existence from the target. The charmed target is under the aboleth's control and can't take reactions, and the aboleth and the target can communicate telepathically with each other over any distance.
+(jet de sauvegarde de Sagesse DD 14, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_o3v6t")]([SubResource("Resource_odxg8")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_415de"]
+script = ExtResource("1_dkeo1")
+nom = "Amphibious"
+description = "The aboleth can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rdxpa"]
+script = ExtResource("1_dkeo1")
+nom = "Mucous Cloud"
+description = "While underwater, the aboleth is surrounded by transformative mucus. A creature that touches the aboleth or that hits it with a melee attack while within 5 ft. of it must make a DC 14 Constitution saving throw. On a failure, the creature is diseased for 1d4 hours. The diseased creature can breathe only underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3cmj5"]
+script = ExtResource("1_dkeo1")
+nom = "Probing Telepathy"
+description = "If a creature communicates telepathically with the aboleth, the aboleth learns the creature's greatest desires if the aboleth can see the creature.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_csk6o"]
+script = ExtResource("1_dkeo1")
+nom = "Detect"
+description = "The aboleth makes a Wisdom (Perception) check.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gativ"]
+script = ExtResource("1_dkeo1")
+nom = "Tail Swipe"
+description = "The aboleth makes one tail attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qojyk"]
+script = ExtResource("1_dkeo1")
+nom = "Psychic Drain (Costs 2 Actions)"
+description = "One creature charmed by the aboleth takes 10 (3d6) psychic damage, and the aboleth regains hit points equal to the damage the creature takes.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_safqn"]
+script = ExtResource("1_dkeo1")
+nom = "Multiattack"
+description = "The aboleth makes three tentacle attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_402df")
+nom = "Aboleth"
+icon = ExtResource("3_gw1yx")
+sprite = ExtResource("3_gw1yx")
+gabarit = 3
+alignement = 3
+force = 21
+dexterite = 9
+constitution = 15
+intelligence = 18
+sagesse = 15
+chance = 18
+classe_armure = 17
+vigueur = 2
+reflexe = 4
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "18d10+36"
+pv_actuels = 135
+pv_max = 135
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d6+5"
+"capacites_innées" = Array[ExtResource("1_dkeo1")]([SubResource("Resource_reqgc"), SubResource("Resource_vydcb"), SubResource("Resource_sn0u0"), SubResource("Resource_415de"), SubResource("Resource_rdxpa"), SubResource("Resource_3cmj5"), SubResource("Resource_csk6o"), SubResource("Resource_gativ"), SubResource("Resource_qojyk"), SubResource("Resource_safqn")])
+goldvalue = "0"
+xp_donnee = 5900

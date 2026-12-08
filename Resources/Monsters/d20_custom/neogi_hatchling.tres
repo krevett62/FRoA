@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2p48w"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_blxke"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mfber"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fs0t1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_usndi"]
+
+[sub_resource type="Resource" id="Resource_pvv5a"]
+script = ExtResource("2_blxke")
+type_degats = 1
+formule = "1d4+1+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_y0c8b"]
+script = ExtResource("2_blxke")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 10
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_w7lf6"]
+script = ExtResource("1_2p48w")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4+1) piercing damage plus 7 (2d6) poison damage, and the target must succeed on a DC 10 Constitution saving throw or become poisoned for 1 minute. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +3, 1d4+1+2d6, Perforant ; sauvegarde de Constitution DD 10 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_blxke")]([SubResource("Resource_pvv5a"), SubResource("Resource_y0c8b")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fu2we"]
+script = ExtResource("1_2p48w")
+nom = "Mental Fortitude"
+description = "The hatchling has advantage on saving throws against being charmed or frightened, and magic can't put the hatchling to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2phj8"]
+script = ExtResource("1_2p48w")
+nom = "Spider Climb"
+description = "The hatchling can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_usndi")
+nom = "Neogi Hatchling"
+icon = ExtResource("3_mfber")
+sprite = ExtResource("3_mfber")
+gabarit = 0
+alignement = 3
+force = 3
+dexterite = 13
+intelligence = 6
+chance = 9
+classe_armure = 11
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "3d4"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 5
+degats = "1d4+1+2d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_2p48w")]([SubResource("Resource_w7lf6"), SubResource("Resource_fu2we"), SubResource("Resource_2phj8")])
+goldvalue = "0"

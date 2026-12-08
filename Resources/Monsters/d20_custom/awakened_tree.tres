@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vv68p"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6w8bm"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ij6a5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7t7vw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_eprlf"]
+
+[sub_resource type="Resource" id="Resource_vxr5h"]
+script = ExtResource("2_6w8bm")
+type_degats = 2
+formule = "3d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4dnra"]
+script = ExtResource("1_vv68p")
+nom = "Slam"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 14 (3d6 + 4) bludgeoning damage.
+(bonus d'attaque +6, 3d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6w8bm")]([SubResource("Resource_vxr5h")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8cqbb"]
+script = ExtResource("1_vv68p")
+nom = "False Appearance"
+description = "While the tree remains motionless, it is indistinguishable from a normal tree.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_eprlf")
+nom = "Awakened Tree"
+icon = ExtResource("3_ij6a5")
+sprite = ExtResource("3_ij6a5")
+gabarit = 4
+alignement = 0
+force = 19
+dexterite = 6
+constitution = 15
+chance = 7
+classe_armure = 13
+vigueur = 4
+resistances = {
+1: 50,
+2: 50,
+3: -25
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d12+14"
+pv_actuels = 59
+pv_max = 59
+degats = "3d6+4"
+"capacites_innées" = Array[ExtResource("1_vv68p")]([SubResource("Resource_4dnra"), SubResource("Resource_8cqbb")])
+goldvalue = "0"
+xp_donnee = 450

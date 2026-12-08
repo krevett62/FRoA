@@ -1,0 +1,182 @@
+class_name DefinitionRace
+extends Resource
+
+## Définition d'une race, côté MOTEUR : modificateurs de caractéristiques, résistances de base,
+## talents raciaux (par identifiant, le data les résoudra), immunités, et — si elle le veut — les
+## classes qu'elle accepte d'embrasser et son plafond de niveau.
+##
+## ⭐ Les valeurs sont construites en code (Engine/definitions_personnage.gd), et un fichier de
+## Resources/Races REMPLACE cette construction : ce que le .tres écrit est ce que le jeu lit.
+
+@export var id: GameConstants.Races = GameConstants.Races.ALL
+@export var nom: String = "Inconnue"
+## Le système de règles avec lequel cette race se joue : c'est celui du JEU
+## (GameConstants.SYSTEME_DE_REGLES), et une définition d'un autre système ne doit pas être
+## utilisée — ses valeurs ne veulent pas dire la même chose. C'est ce champ qui permet de trier
+## les races jouables (voir DefinitionsPersonnage.get_races_du_systeme).
+@export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
+## Modificateurs appliqués à la création : { "force": +1, "constitution": -1, ... }
+##
+## ⭐ FORME : `{ String: int }`
+##    • CLÉ — le nom d'une caractéristique (`GameConstants.CARACTERISTIQUES` : « force »,
+##      « dexterite », « constitution », « intelligence », « sagesse », « charisme »…).
+##    • VALEUR — le modificateur, un int (peut être négatif).
+##    • Exemple : `{ "force": 1, "constitution": -1 }`
+@export var modificateurs: Dictionary = {}
+## Résistances de base par type de dégâts : { GameConstants.TypeDegats.FEU: 20, ... }.
+## AU-DELÀ de 100 %, la race SE NOURRIT de l'élément (un élémentaire du feu porte 150 en
+## Feu : il encaisse la moitié et rend l'autre en PV). Il n'y a pas de champ « absorption » :
+## absorber est exactement ce que fait une résistance supérieure à 100.
+##
+## ⭐ FORME : `{ GameConstants.TypeDegats: int }`
+##    • CLÉ — un type de dégâts de l'énuméré, écrit par son NOM dans l'inspecteur (FEU, FROID,
+##      POISON, NECROTIQUE…). Une seule clé par type qui compte.
+##    • VALEUR — la résistance, un int EN POUR CENT : 50 = la moitié encaissée, 100 = immunité,
+##      **150 = la race SE NOURRIT de l'élément** (voir le paragraphe du dessus).
+##    • Exemple : `{ GameConstants.TypeDegats.FEU: 150, GameConstants.TypeDegats.POISON: 100 }`
+@export var resistances: Dictionary = {}
+## Bonus de compétence que la race apporte : { "perception": 1, "desamorcage": 2, ... }.
+## Ils s'AJOUTENT à ceux de la classe (voir FicheEntite.appliquer_competences_de_naissance).
+##
+## ⭐ FORME : `{ String: int }`
+##    • CLÉ — l'identifiant de la compétence (`GameConstants.COMPETENCES` : « perception »,
+##      « desamorcage », « discretion »…).
+##    • VALEUR — le bonus, un int (peut être négatif).
+##    • Exemple : `{ "perception": 1, "desamorcage": 2 }`
+@export var competences: Dictionary = {}
+## Les ÉTATS auxquels cette race est INSENSIBLE : l'immunité au sommeil d'un elfe, celle au poison
+## d'un mort-vivant. Ce sont les identifiants du catalogue `Statuts` (« sleep », « poison »,
+## « paralysis », « charmed »…), le MÊME vocabulaire que FicheCapacite.statuts_immunises et
+## FicheEntite.statuts_immunises.
+##
+## ⚠️ Elle est lue EN DIRECT par FicheEntite.get_immunites() : il n'y a donc rien à appliquer à la
+## création, et une retouche de ce fichier profite AUSSI aux personnages déjà créés.
+@export var statuts_immunises: PackedStringArray = []
+## Identifiants des capacités raciales (« Resources/Powers/<système>/<id>.tres »), résolus à la
+## création par FicheEntite.appliquer_race() : c'est par elles qu'une espèce porte un don, une
+## résistance ou une immunité — un elfe qui ne dort pas, un nain qui résiste au poison.
+##
+## ⚠️ Un identifiant introuvable est signalé et laissé de côté : une race a le droit de nommer un
+## pouvoir qui n'existe pas encore.
+@export var talents: Array[String] = []
+## ⭐ LES CAPACITÉS QUE LA RACE DONNE, EN DIRECT — dons, traits, SORTS MINEURS : « un gnome connaît
+## Illusion mineure, quelle que soit sa classe ». Ce sont de vraies ressources, et non des
+## identifiants : une race peut donc donner une capacité rangée n'importe où, y compris dans le
+## catalogue d'un AUTRE système que ses pouvoirs — là où `talents` passe par CatalogueCapacites, qui
+## ne fouille que Resources/Powers (voir CatalogueCapacites.DOSSIER_RACINE).
+##
+## Elles rejoignent `FicheEntite.talents_race`, le conteneur des capacités qui viennent de l'ESPÈCE :
+## un don PASSIF y agit en permanence, un don ACTIF s'y lance — et la classe n'y est pour rien, ce
+## qui est exactement leur raison d'être.
+@export var capacites: Array[FicheCapacite] = []
+## ⭐ LES CARACTÉRISTIQUES QUE CETTE RACE N'A PAS — elles valent 0, QUEL QUE SOIT le mode de création.
+##
+## Un cyborg du d100 n'a ni Intelligence ni Mental : il n'a pas « 4 moins quelque chose », il n'en a
+## AUCUNE. Sans cette liste, une répartition partirait de la base (8 ou 4) et un tirage lui donnerait
+## un vrai score — deux façons de lui inventer un esprit.
+##
+## ⭐ FORME : `Array[String]`, les MÊMES noms que les clés de `modificateurs` ci-dessus.
+##    • Exemple : `["intelligence", "mental"]` (le cyborg : 0 Int, 0 Men)
+## ⚠️ C'est une règle de la RACE, lue en direct par la création (CreationPersonnage.get_stats_finales)
+## ET à l'application (FicheEntite.appliquer_race) : rien à écrire dans une classe ni dans une partie.
+@export var sans_caracteristiques: Array[String] = []
+## Les classes que CETTE race accepte d'embrasser. Vide = toutes. ⚠️ C'est SA règle, écrite ici et
+## nulle part ailleurs : aucune configuration de partie ne restreint ni ne libère une race.
+@export var classes_autorisees: Array[GameConstants.Classes] = []
+## Le niveau au-delà duquel cette race ne monte plus (0 = aucun). Même principe : c'est le fichier
+## de la race qui décide, et quand la CLASSE a aussi un plafond (DefinitionClasse.niveau_max), le
+## plus bas des deux s'applique.
+@export var niveau_max: int = 0
+
+## ⚠️ Pour RETIRER une race du jeu, ne commente JAMAIS son entrée dans l'énuméré (les valeurs
+## sont séquentielles et les sauvegardes stockent l'index) : mets-la ici à `false`. Elle garde
+## son identifiant et ses valeurs, mais disparaît des listes proposées.
+@export var disponible: bool = true
+
+## ⭐ LA PROPOSITION AU JOUEUR — à ne pas confondre avec `disponible` juste au-dessus :
+##   • `disponible = false` → la race QUITTE LE JEU : elle n'existe plus pour personne ;
+##   • `proposable = false` → la race EXISTE (le bestiaire s'en sert, une fiche la nomme) mais ne
+##     se propose JAMAIS à la création.
+##
+## C'est le cas de la race MONSTRE : les créatures la portent pour leurs traits et leurs
+## résistances, et l'écran de création n'en veut pas. Voir CreationPersonnage.get_races_jouables.
+@export var proposable: bool = true
+
+
+## Cette race peut-elle embrasser cette classe ?
+func autorise(classe: GameConstants.Classes) -> bool:
+	if classes_autorisees.is_empty():
+		return true
+	return classe in classes_autorisees
+
+
+func get_modificateur(nom_stat: String) -> int:
+	return int(modificateurs.get(nom_stat, 0))
+
+
+## Cette race a-t-elle cette caractéristique ? Faux pour celles qu'elle déclare NE PAS avoir
+## (`sans_caracteristiques`) : elles valent alors 0, et aucun modificateur ne les relève.
+func n_a_pas(nom_stat: String) -> bool:
+	return nom_stat in sans_caracteristiques
+
+
+## Bonus de cette race dans une compétence ("perception", "desamorcage", "crochetage").
+## 0 quand elle n'y touche pas.
+func get_competence(nom_competence: String) -> int:
+	return int(competences.get(nom_competence, 0))
+
+
+func get_resume() -> String:
+	var morceaux := PackedStringArray()
+	morceaux.append(nom)
+	if not modificateurs.is_empty():
+		var mods := PackedStringArray()
+		for stat in modificateurs:
+			var valeur := int(modificateurs[stat])
+			if valeur != 0:
+				mods.append("%s %s" % [stat, GameConstants.formater_modificateur(valeur)])
+		morceaux.append(", ".join(mods))
+	# Les caractéristiques qu'elle n'a PAS (0, quel que soit le mode de création) : on le dit, sans
+	# quoi sa fiche afficherait un 0 sans que rien n'explique d'où il vient.
+	if not sans_caracteristiques.is_empty():
+		morceaux.append("sans " + ", ".join(sans_caracteristiques))
+	if not competences.is_empty():
+		var comps := PackedStringArray()
+		for nom_competence in competences:
+			var bonus := int(competences[nom_competence])
+			if bonus != 0:
+				comps.append("%s %s" % [nom_competence, GameConstants.formater_modificateur(bonus)])
+		if not comps.is_empty():
+			morceaux.append("compétences " + ", ".join(comps))
+	if not resistances.is_empty():
+		var res := PackedStringArray()
+		for type_degat in resistances:
+			res.append("%s %d%%" % [GameConstants.get_nom_type_degats(type_degat), int(resistances[type_degat])])
+		morceaux.append("rés. " + ", ".join(res))
+	if not statuts_immunises.is_empty():
+		# Les identifiants du catalogue portent déjà leur nom : « sleep » se lit « Sommeil ».
+		var immunos := PackedStringArray()
+		for identifiant: String in statuts_immunises:
+			immunos.append(Statuts.get_nom(identifiant))
+		morceaux.append("insensible à " + ", ".join(immunos))
+	if not capacites.is_empty():
+		# Les capacités données en direct (voir `capacites`) : elles se lisent par leur NOM, c'est
+		# tout ce que la fiche a besoin de dire d'elles.
+		var dons := PackedStringArray()
+		for capacite in capacites:
+			if capacite != null:
+				dons.append(capacite.nom)
+		if not dons.is_empty():
+			morceaux.append("dons : " + ", ".join(dons))
+	if degree_restriction():
+		var noms := PackedStringArray()
+		for classe in classes_autorisees:
+			noms.append(GameConstants.get_nom_classe(classe))
+		morceaux.append("classes : " + ", ".join(noms))
+	if niveau_max > 0:
+		morceaux.append("niveau max %d" % niveau_max)
+	return " · ".join(morceaux)
+
+
+func degree_restriction() -> bool:
+	return not classes_autorisees.is_empty()

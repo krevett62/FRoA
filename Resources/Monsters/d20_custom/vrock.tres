@@ -1,0 +1,183 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a8hd4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_5kguo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hgjid"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_nvl2s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mhxu4"]
+
+[sub_resource type="Resource" id="Resource_ove2p"]
+script = ExtResource("2_5kguo")
+type_degats = 1
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0lyjg"]
+script = ExtResource("1_a8hd4")
+nom = "Beak"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) piercing damage.
+(bonus d'attaque +6, 2d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5kguo")]([SubResource("Resource_ove2p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_48lhn"]
+script = ExtResource("2_5kguo")
+type_degats = 0
+formule = "2d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hytvh"]
+script = ExtResource("1_a8hd4")
+nom = "Talons"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 14 (2d10 + 3) slashing damage.
+(bonus d'attaque +6, 2d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5kguo")]([SubResource("Resource_48lhn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6n1hb"]
+script = ExtResource("2_5kguo")
+type_degats = 12
+formule = "1d10"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+sauvegarde_par_tour = true
+
+[sub_resource type="Resource" id="Resource_btgkm"]
+script = ExtResource("1_a8hd4")
+nom = "Spores"
+description = "A 15-foot-radius cloud of toxic spores extends out from the vrock. The spores spread around corners. Each creature in that area must succeed on a DC 14 Constitution saving throw or become poisoned. While poisoned in this way, a target takes 5 (1d10) poison damage at the start of each of its turns. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. Emptying a vial of holy water on the target also ends the effect on it.
+(jet de sauvegarde de Constitution DD 14, 1d10, Poison, inflige Poison)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_5kguo")]([SubResource("Resource_6n1hb")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_8cigk"]
+script = ExtResource("2_5kguo")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_5tne8"]
+script = ExtResource("1_a8hd4")
+nom = "Stunning Screech (1/Day)"
+description = "The vrock emits a horrific screech. Each creature within 20 feet of it that can hear it and that isn't a demon must succeed on a DC 14 Constitution saving throw or be stunned until the end of the vrock's next turn .
+(jet de sauvegarde de Constitution DD 14, inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_5kguo")]([SubResource("Resource_8cigk")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_nht6a"]
+script = ExtResource("1_a8hd4")
+nom = "Magic Resistance"
+description = "The vrock has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0gsoc"]
+script = ExtResource("1_a8hd4")
+nom = "Multiattack"
+description = "The vrock makes two attacks: one with its beak and one with its talons.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ijn86"]
+script = ExtResource("1_a8hd4")
+nom = "Spores (Recharge 6)"
+description = "A 15-foot-radius cloud of toxic spores extends out from the vrock. The spores spread around corners. Each creature in that area must succeed on a DC 14 Constitution saving throw or become poisoned. While poisoned in this way, a target takes 5 (1d10) poison damage at the start of each of its turns. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. Emptying a vial of holy water on the target also ends the effect on it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qs7ic"]
+script = ExtResource("1_a8hd4")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l0l40"]
+script = ExtResource("1_a8hd4")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_mhxu4")
+nom = "Vrock"
+icon = ExtResource("3_hgjid")
+sprite = ExtResource("3_hgjid")
+gabarit = 3
+alignement = 3
+force = 17
+dexterite = 15
+constitution = 18
+intelligence = 8
+sagesse = 13
+chance = 8
+classe_armure = 15
+vigueur = 4
+reflexe = 2
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "11d10+44"
+pv_actuels = 104
+pv_max = 104
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_a8hd4")]([SubResource("Resource_0lyjg"), SubResource("Resource_hytvh"), SubResource("Resource_btgkm"), SubResource("Resource_5tne8"), SubResource("Resource_nht6a"), SubResource("Resource_0gsoc"), SubResource("Resource_ijn86"), SubResource("Resource_qs7ic"), SubResource("Resource_l0l40")])
+goldvalue = "0"
+xp_donnee = 2300

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="1_hidden"]
+
+[resource]
+script = ExtResource("1_hidden")
+id = "hidden"
+nom = "Caché"
+sigle = "HID"
+description = "On s'est fondu dans l'ombre : on n'est plus CHOISI — ni par une attaque, ni par une capacité à cible unique (l'intelligence artificielle l'écarte de sa liste, elle ne le rate pas). Une capacité de MASSE, qui ne choisit personne, le touche quand même. Le premier coup porté depuis la cachette est avantagé et fait le double, puis découvre. On en sort aussi à la fin du combat."
+positif = true
+duree = 3
+duree_tours = 1
+etat = 37
+temporaire = true

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_sm4q4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_655s0"]
+
+[sub_resource type="Resource" id="Resource_l7beb"]
+script = ExtResource("1_sm4q4")
+type_degats = 1
+stat_effet = 5
+slot_scaling = 1
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_655s0")
+id = "ensnaring_strike"
+nom = "Ensnaring Strike"
+description = "École : Conjuration   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+The next time you hit a creature with a weapon attack before this spell ends, a writhing mass of thorny vines appears at the point of impact, and the target must succeed on a Strength saving throw or be restrained by the magical vines until the spell ends. A Large or larger creature has advantage on this saving throw. If the target succeeds on the save, the vines shrivel away.
+
+While restrained by this spell, the target takes 1d6 piercing damage at the start of each of its turns. A creature restrained by the vines or one that can touch the creature can use its action to make a Strength check against your spell save DC. On a success, the target is freed.
+
+At Higher Levels: If you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
+effets = Array[ExtResource("1_sm4q4")]([SubResource("Resource_l7beb")])
+statuts_immunises = PackedStringArray()
+no_attack = true

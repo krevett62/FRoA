@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_byvrq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_p1qq0"]
+
+[resource]
+script = ExtResource("2_p1qq0")
+id = "phanta_robe"
+nom = "Phanta robe"
+description = "A robe that creates an illusion of the wearer"
+type = 1
+valeur_or = 8400
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 23])
+effet_value = "0"
+bonus_classe_armure = 52
+bonus_dexterite = 5
+bonus_agilite = 5
+bonus_mdf = 12

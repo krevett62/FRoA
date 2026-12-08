@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_aaqvv"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_x0dxc"]
+
+[resource]
+script = ExtResource("2_x0dxc")
+id = "state_script_1"
+nom = "État de script 1"
+sigle = "S1"
+description = "Libre : sert à scripter un comportement unique (retiré en fin de combat)."
+etat = 20
+temporaire = true

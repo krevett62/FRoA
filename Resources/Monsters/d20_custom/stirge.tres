@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3xasu"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_fs6p0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jclpj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q2qo8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_8dh0h"]
+
+[sub_resource type="Resource" id="Resource_t3sja"]
+script = ExtResource("2_fs6p0")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_76y10"]
+script = ExtResource("1_3xasu")
+nom = "Blood Drain"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 5 (1d4 + 3) piercing damage, and the stirge attaches to the target. While attached, the stirge doesn't attack. Instead, at the start of each of the stirge's turns, the target loses 5 (1d4 + 3) hit points due to blood loss.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fs6p0")]([SubResource("Resource_t3sja")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_8dh0h")
+nom = "Stirge"
+icon = ExtResource("3_jclpj")
+sprite = ExtResource("3_jclpj")
+gabarit = 0
+alignement = 0
+force = 4
+dexterite = 16
+constitution = 11
+intelligence = 2
+sagesse = 8
+chance = 6
+classe_armure = 14
+reflexe = 3
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "1d4"
+pv_actuels = 2
+pv_max = 2
+bonus_attaque = 6
+degats = "1d4+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_3xasu")]([SubResource("Resource_76y10")])
+goldvalue = "0"

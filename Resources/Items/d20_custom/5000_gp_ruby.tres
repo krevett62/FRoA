@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d7dd1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ythoa"]
+
+[resource]
+script = ExtResource("2_ythoa")
+id = "5000_gp_ruby"
+nom = "5000 GP - Ruby"
+description = "A transparent clear red to deep crimson gemstone worth 5000 gp."
+type = 7
+valeur_or = 5000
+poids = 0.0
+effet_value = "0"

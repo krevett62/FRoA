@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_75keb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_60348"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_f2wrn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ycmbe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_p4e5u"]
+
+[sub_resource type="Resource" id="Resource_ah8uk"]
+script = ExtResource("2_60348")
+type_degats = 1
+formule = "1d10+2+1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_q1lmx"]
+script = ExtResource("1_75keb")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (1d10 + 2) piercing damage plus 5 (1d10) poison damage, and the target is grappled (escape DC 13). Until this grapple ends, the target is restrained, and the toad can't bite another target.
+(bonus d'attaque +4, 1d10+2+1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_60348")]([SubResource("Resource_ah8uk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_prqci"]
+script = ExtResource("1_75keb")
+nom = "Amphibious"
+description = "The toad can breathe air and water
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m312p"]
+script = ExtResource("1_75keb")
+nom = "Standing Leap"
+description = "The toad's long jump is up to 20 ft. and its high jump is up to 10 ft., with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pehog"]
+script = ExtResource("1_75keb")
+nom = "Swallow"
+description = "The toad makes one bite attack against a Medium or smaller target it is grappling. If the attack hits, the target is swallowed, and the grapple ends. The swallowed target is blinded and restrained, it has total cover against attacks and other effects outside the toad, and it takes 10 (3d6) acid damage at the start of each of the toad's turns. The toad can have only one target swallowed at a time.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_p4e5u")
+nom = "Giant Toad"
+icon = ExtResource("3_f2wrn")
+sprite = ExtResource("3_f2wrn")
+gabarit = 3
+alignement = 0
+force = 15
+dexterite = 13
+constitution = 13
+intelligence = 2
+chance = 3
+classe_armure = 11
+vigueur = 2
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "6d10+6"
+pv_actuels = 39
+pv_max = 39
+degats = "1d10+2+1d10"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_75keb")]([SubResource("Resource_q1lmx"), SubResource("Resource_prqci"), SubResource("Resource_m312p"), SubResource("Resource_pehog")])
+goldvalue = "0"
+xp_donnee = 200

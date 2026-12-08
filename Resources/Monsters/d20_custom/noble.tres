@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_08d54"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7jhbc"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lop5c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_whtum"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_sm3i7"]
+
+[sub_resource type="Resource" id="Resource_016pm"]
+script = ExtResource("2_7jhbc")
+type_degats = 1
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_uttvc"]
+script = ExtResource("1_08d54")
+nom = "Rapier"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) piercing damage.
+(bonus d'attaque +3, 1d8+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7jhbc")]([SubResource("Resource_016pm")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_x6bol"]
+script = ExtResource("1_08d54")
+nom = "Parry"
+description = "The noble adds 2 to its AC against one melee attack that would hit it. To do so, the noble must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_sm3i7")
+nom = "Noble"
+icon = ExtResource("3_lop5c")
+sprite = ExtResource("3_lop5c")
+alignement = 0
+force = 11
+dexterite = 12
+constitution = 11
+intelligence = 12
+sagesse = 14
+chance = 16
+classe_armure = 15
+reflexe = 1
+volonte = 3
+statuts_immunises = PackedStringArray()
+hd = "2d8"
+pv_actuels = 9
+pv_max = 9
+bonus_attaque = 1
+degats = "1d8+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_08d54")]([SubResource("Resource_uttvc"), SubResource("Resource_x6bol")])
+goldvalue = "0"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ua22n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4c7ak"]
+
+[resource]
+script = ExtResource("2_4c7ak")
+id = "cape_of_defense"
+nom = "Cape of defense"
+description = "A cape that increase its wearer defenses"
+type = 1
+valeur_or = 10000
+emplacement = 6
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+bonus_classe_armure = 12
+bonus_mdf = 6

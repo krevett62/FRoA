@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ebo3c"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_obm6l"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0bmbp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_unprr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4peta"]
+
+[sub_resource type="Resource" id="Resource_s4ont"]
+script = ExtResource("2_obm6l")
+type_degats = 2
+formule = "2d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xcr43"]
+script = ExtResource("1_ebo3c")
+nom = "Hooves"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) bludgeoning damage.
+(bonus d'attaque +4, 2d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_obm6l")]([SubResource("Resource_s4ont")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_4peta")
+nom = "Pony"
+icon = ExtResource("3_0bmbp")
+sprite = ExtResource("3_0bmbp")
+alignement = 0
+force = 15
+constitution = 13
+intelligence = 2
+sagesse = 11
+chance = 7
+vigueur = 2
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+degats = "2d4+2"
+"capacites_innées" = Array[ExtResource("1_ebo3c")]([SubResource("Resource_xcr43")])
+goldvalue = "0"

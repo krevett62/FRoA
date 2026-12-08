@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_blgt8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k800e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_m35fy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_kxh2j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_v7njy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_n4hdn"]
+
+[sub_resource type="Resource" id="Resource_vex4y"]
+script = ExtResource("2_k800e")
+type_degats = 0
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_15vco"]
+script = ExtResource("1_blgt8")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) slashing damage.
+(bonus d'attaque +4, 1d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k800e")]([SubResource("Resource_vex4y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fcwbv"]
+script = ExtResource("2_k800e")
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 10
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_ud0mt"]
+script = ExtResource("1_blgt8")
+nom = "Cinder Breath"
+description = "The mephit exhales a 15-foot cone of smoldering ash. Each creature in that area must succeed on a DC 10 Dexterity saving throw or be blinded until the end of the mephit's next turn .
+(jet de sauvegarde de Dextérité DD 10, inflige Aveuglement)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_k800e")]([SubResource("Resource_fcwbv")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_i8yy1"]
+script = ExtResource("1_blgt8")
+nom = "Death Burst"
+description = "When the mephit dies, it leaves behind a cloud of smoke that fills a 5-foot-radius sphere centered on its space. The sphere is heavily obscured. Wind disperses the cloud, which otherwise lasts for 1 minute.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_chqoj"]
+script = ExtResource("1_blgt8")
+nom = "Innate Spellcasting"
+description = "The mephit's innate spellcasting ability is Charisma. The mephit can innately cast dancing lights, requiring no material components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_76v0y"]
+script = ExtResource("1_blgt8")
+nom = "Cinder Breath (Recharge 6)"
+description = "The mephit exhales a 15-foot cone of smoldering ash. Each creature in that area must succeed on a DC 10 Dexterity saving throw or be blinded until the end of the mephit's next turn .
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pq2rp"]
+script = ExtResource("1_blgt8")
+nom = "Variant: Summon Mephits (1/Day)"
+description = "The mephit has a 25 percent chance of summoning 1d4 mephits of its kind. A summoned mephit appears in an unoccupied space within 60 feet of its summoner, acts as an ally of its summoner, and can't summon other mephits. It remains for 1 minute, until it or its summoner dies, or until its summoner dismisses it as an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_r6eew"]
+script = ExtResource("1_blgt8")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("6_n4hdn")
+nom = "Smoke Mephit"
+icon = ExtResource("4_kxh2j")
+sprite = ExtResource("4_kxh2j")
+gabarit = 1
+alignement = 3
+force = 6
+dexterite = 14
+constitution = 12
+chance = 11
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+resistances = {
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "5d6+5"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_blgt8")]([SubResource("Resource_15vco"), SubResource("Resource_ud0mt"), ExtResource("3_m35fy"), SubResource("Resource_i8yy1"), SubResource("Resource_chqoj"), SubResource("Resource_76v0y"), SubResource("Resource_pq2rp"), SubResource("Resource_r6eew")])
+usages_max_capacites = {
+"dancing_lights": 1
+}
+cout_capacites = {
+"dancing_lights": 6
+}
+goldvalue = "0"
+xp_donnee = 50

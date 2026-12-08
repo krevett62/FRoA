@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ppppj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xqo3p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="3_m48fl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_ward.tres" id="4_nu6kc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="5_lmvdn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="6_r8uc1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mold_earth.tres" id="7_1kr48"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="8_3a004"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/false_life.tres" id="9_xt4dk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="10_qdjsn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/maximilian_s_earthen_grasp.tres" id="11_v8vql"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shatter.tres" id="12_265q2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/erupting_earth.tres" id="13_lfdqm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/meld_into_stone.tres" id="14_nv7vo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="15_rk17e"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="16_3tmcd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="17_uqqfi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="18_faqyv"]
+
+[sub_resource type="Resource" id="Resource_aphvh"]
+script = ExtResource("2_xqo3p")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hc3y4"]
+script = ExtResource("1_ppppj")
+nom = "Black Earth Rod"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage. The Stonemelder can also expend a spell slot to deal extra damage, dealing 2d8 bludgeoning damage for a 1st level slot, plus an additional 1d8 for each level of the slot above 1st.
+(bonus d'attaque +5, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xqo3p")]([SubResource("Resource_aphvh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_n6vvl"]
+script = ExtResource("1_ppppj")
+nom = "Death Burst"
+description = "When the Stonemelder dies, it turns to stone and explodes in a burst of rock shards, becoming a smoking pile of rubble. Each creature within 10 feet of the exploding Stonemelder must make a DC 14 Dexterity saving throw, taking 11 (2d10) bludgeoning damage on a failed save, or half as much damage on a successful one.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lg7p8"]
+script = ExtResource("1_ppppj")
+nom = "Spellcasting"
+description = "The Stonemelder is a 7th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("18_faqyv")
+nom = "Stonemelder"
+icon = ExtResource("16_3tmcd")
+sprite = ExtResource("16_3tmcd")
+alignement = 3
+force = 15
+constitution = 16
+intelligence = 12
+sagesse = 11
+chance = 17
+classe_armure = 17
+vigueur = 3
+reflexe = 1
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "10d8+30"
+pv_actuels = 75
+pv_max = 75
+bonus_attaque = 1
+degats = "1d6+2"
+spell_slots_max = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_ppppj")]([SubResource("Resource_hc3y4"), ExtResource("3_m48fl"), ExtResource("4_nu6kc"), ExtResource("5_lmvdn"), ExtResource("6_r8uc1"), ExtResource("7_1kr48"), ExtResource("8_3a004"), ExtResource("9_xt4dk"), ExtResource("10_qdjsn"), ExtResource("11_v8vql"), ExtResource("12_265q2"), ExtResource("13_lfdqm"), ExtResource("14_nv7vo"), ExtResource("15_rk17e"), SubResource("Resource_n6vvl"), SubResource("Resource_lg7p8")])
+goldvalue = "0"
+xp_donnee = 1100

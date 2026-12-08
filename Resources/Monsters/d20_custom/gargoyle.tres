@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ppqqy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ky5jb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_p3elj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6pe6g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xa4hl"]
+
+[sub_resource type="Resource" id="Resource_1m48d"]
+script = ExtResource("2_ky5jb")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fg4wy"]
+script = ExtResource("1_ppqqy")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ky5jb")]([SubResource("Resource_1m48d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ne3nv"]
+script = ExtResource("2_ky5jb")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ttb78"]
+script = ExtResource("1_ppqqy")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ky5jb")]([SubResource("Resource_ne3nv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1533e"]
+script = ExtResource("1_ppqqy")
+nom = "False Appearance"
+description = "While the gargoyle remains motion less, it is indistinguishable from an inanimate statue.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cutxm"]
+script = ExtResource("1_ppqqy")
+nom = "Multiattack"
+description = "The gargoyle makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1ribj"]
+script = ExtResource("1_ppqqy")
+nom = "Immunités"
+description = "Insensible à ces états : Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("petrified", "poison")
+
+[resource]
+script = ExtResource("5_xa4hl")
+nom = "Gargoyle"
+icon = ExtResource("3_p3elj")
+sprite = ExtResource("3_p3elj")
+alignement = 3
+force = 15
+dexterite = 11
+constitution = 16
+intelligence = 6
+sagesse = 11
+chance = 7
+classe_armure = 15
+vigueur = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d8+21"
+pv_actuels = 52
+pv_max = 52
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ppqqy")]([SubResource("Resource_fg4wy"), SubResource("Resource_ttb78"), SubResource("Resource_1533e"), SubResource("Resource_cutxm"), SubResource("Resource_1ribj")])
+goldvalue = "0"
+xp_donnee = 450

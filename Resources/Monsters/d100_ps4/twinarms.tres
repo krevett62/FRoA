@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_e14jt"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/haken_bolt.tres" id="2_nih7y"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/bladeshine.tres" id="3_pcj6a"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="4_xdoci"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_6tnx4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_nlcva"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Twinarms.png" id="7_cgy4p"]
+
+[resource]
+script = ExtResource("6_nlcva")
+nom = "Twinarms"
+sprite = ExtResource("7_cgy4p")
+gabarit = 3
+force = 80
+dexterite = 62
+constitution = 27
+intelligence = 55
+agilite = 49
+mental = 55
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 400
+pv_max = 400
+bonus_attaque = 119
+bonus_classe_armure = 10
+bonus_mdf = 10
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_e14jt")]([ExtResource("2_nih7y"), ExtResource("3_pcj6a"), ExtResource("4_xdoci")])
+usages_max_capacites = {
+"bladeshine": 2,
+"haken_bolt": 3
+}
+cout_capacites = {
+"attack": 4,
+"bladeshine": 6,
+"haken_bolt": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 6000
+goldvalue = "326"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 75

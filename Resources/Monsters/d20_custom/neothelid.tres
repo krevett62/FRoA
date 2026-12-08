@@ -1,0 +1,157 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sflfg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_87pme"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="3_ttri2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="4_v33jq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feeblemind.tres" id="5_th676"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="6_ch255"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_pkmil"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_ssgoa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_2iang"]
+
+[sub_resource type="Resource" id="Resource_qlvj3"]
+script = ExtResource("2_87pme")
+type_degats = 2
+formule = "3d8+8+3d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vksdf"]
+script = ExtResource("2_87pme")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 0
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_6uc1m"]
+script = ExtResource("1_sflfg")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +13 to hit, reach 15 ft., one target. Hit: 21 (3d8+8) bludgeoning damage plus 13 (3d8) psychic damage. If the target is a Large or smaller creature, it must succeed on a DC 18 Strength saving throw or be swallowed by the neothelid. A swallowed creature is blinded and restrained, it has total cover against attacks and other effects outside the neothelid, and it takes 35 (10d6) acid damage at the start of each of the neothelid's turns.
+(bonus d'attaque +13, 3d8+8+3d8, Contondant ; sauvegarde de Force DD 18 : inflige Aveuglement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_87pme")]([SubResource("Resource_qlvj3"), SubResource("Resource_vksdf")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oq7k5"]
+script = ExtResource("2_87pme")
+type_degats = 2
+formule = "10d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 0
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_wgssp"]
+script = ExtResource("1_sflfg")
+nom = "Acid Damage"
+description = "Melee Weapon Attack: +13 to hit, reach 15 ft., one target. Hit: 21 (3d8+8) bludgeoning damage plus 13 (3d8) psychic damage. If the target is a Large or smaller creature, it must succeed on a DC 18 Strength saving throw or be swallowed by the neothelid. A swallowed creature is blinded and restrained, it has total cover against attacks and other effects outside the neothelid, and it takes 35 (10d6) acid damage at the start of each of the neothelid's turns.
+(jet de sauvegarde de Force DD 18, 10d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_87pme")]([SubResource("Resource_oq7k5")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_xjckj"]
+script = ExtResource("2_87pme")
+type_degats = 5
+formule = "10d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_77xmp"]
+script = ExtResource("1_sflfg")
+nom = "Acid Breath"
+description = "The neothelid exhales acid in a 60-foot cone. Each creature in that area must make a DC 18 Dexterity saving throw, taking 35 (10d6) acid damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 18, 10d6, Acide)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_87pme")]([SubResource("Resource_xjckj")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_5v6tq"]
+script = ExtResource("1_sflfg")
+nom = "Creature Sense"
+description = "The neothelid is aware of the presence of creatures within 1 mile of it that have an Intelligence score of 4 or higher. It knows the distance and direction to each creature, as well as each creature's Intelligence score, but can't sense anything else about it. A creature protected by a mind blank spell, a nondetection spell, or similar magic can't be perceived in this manner.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rhkul"]
+script = ExtResource("1_sflfg")
+nom = "Innate Spellcasting"
+description = "The neothelid's innate spellcasting ability is Wisdom (spell save DC 16). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kgdo2"]
+script = ExtResource("1_sflfg")
+nom = "Magic Resistance"
+description = "The neothelid has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_2iang")
+nom = "Neothelid"
+icon = ExtResource("7_pkmil")
+sprite = ExtResource("7_pkmil")
+gabarit = 5
+alignement = 3
+force = 27
+dexterite = 7
+constitution = 21
+intelligence = 3
+sagesse = 16
+chance = 12
+classe_armure = 16
+vigueur = 8
+reflexe = -4
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 13
+hd = "21d20+105"
+pv_actuels = 325
+pv_max = 325
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "3d8+8+3d8"
+"capacites_innées" = Array[ExtResource("1_sflfg")]([SubResource("Resource_6uc1m"), SubResource("Resource_wgssp"), SubResource("Resource_77xmp"), ExtResource("3_ttri2"), ExtResource("4_v33jq"), ExtResource("5_th676"), ExtResource("6_ch255"), SubResource("Resource_5v6tq"), SubResource("Resource_rhkul"), SubResource("Resource_kgdo2")])
+usages_max_capacites = {
+"confusion": 1,
+"feeblemind": 1,
+"telekinesis": 1
+}
+cout_capacites = {
+"confusion": 6,
+"feeblemind": 6,
+"levitate": 4,
+"telekinesis": 6
+}
+goldvalue = "0"
+xp_donnee = 10000

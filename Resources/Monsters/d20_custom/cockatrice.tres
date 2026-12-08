@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_polvo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_r1suf"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_iqb4k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_w1hc7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2w5ld"]
+
+[sub_resource type="Resource" id="Resource_73po4"]
+script = ExtResource("2_r1suf")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wixf0"]
+script = ExtResource("2_r1suf")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+sauvegarde_par_tour = true
+duree_tours = 14400
+
+[sub_resource type="Resource" id="Resource_stq41"]
+script = ExtResource("1_polvo")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 3 (1d4 + 1) piercing damage, and the target must succeed on a DC 11 Constitution saving throw against being magically petrified. On a failed save, the creature begins to turn to stone and is restrained. It must repeat the saving throw at the end of its next turn. On a success, the effect ends. On a failure, the creature is petrified for 24 hours.
+(bonus d'attaque +3, 1d4+1, Perforant ; sauvegarde de Constitution DD 11 : inflige Pétrifié pendant 14400 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_r1suf")]([SubResource("Resource_73po4"), SubResource("Resource_wixf0")])
+statut_inflige = "petrified"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_2w5ld")
+nom = "Cockatrice"
+icon = ExtResource("3_iqb4k")
+sprite = ExtResource("3_iqb4k")
+gabarit = 1
+alignement = 0
+force = 6
+dexterite = 12
+constitution = 12
+intelligence = 2
+sagesse = 13
+chance = 5
+classe_armure = 11
+vigueur = 1
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "6d6+6"
+pv_actuels = 27
+pv_max = 27
+bonus_attaque = 3
+degats = "1d4+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_polvo")]([SubResource("Resource_stq41")])
+goldvalue = "0"
+xp_donnee = 100

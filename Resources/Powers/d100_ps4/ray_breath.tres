@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_f0wtd"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_p24bl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_6tre8"]
+
+[sub_resource type="Resource" id="Resource_2kl8p"]
+script = ExtResource("2_p24bl")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+modificateur_degats = "72"
+stat_defense_degats = "mdf"
+element = 14
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4225
+
+[resource]
+script = ExtResource("3_6tre8")
+id = "ray_breath"
+nom = "Ray breath"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 2
+poids_ia = 2
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_2kl8p")

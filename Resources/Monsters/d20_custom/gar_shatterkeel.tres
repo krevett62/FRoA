@@ -1,0 +1,175 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_wuho7"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_rre0q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="3_0cgur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resistance.tres" id="4_fcymb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shape_water.tres" id="5_pucp3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_or_destroy_water.tres" id="6_4syqp"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="7_xfw62"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="8_ywsvb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="9_b2cha"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkvision.tres" id="10_6fhjh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="11_8idm7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_poison.tres" id="12_6k5ug"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/call_lightning.tres" id="13_ekmr3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleet_storm.tres" id="14_5lkrx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tidal_wave.tres" id="15_hhyxt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="16_sm6i5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_storm.tres" id="17_llop8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="18_li8ls"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="19_hcg0k"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="20_y7iwp"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="21_072yw"]
+
+[sub_resource type="Resource" id="Resource_ctyom"]
+script = ExtResource("2_rre0q")
+type_degats = 2
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wdl8t"]
+script = ExtResource("1_wuho7")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) bludgeoning damage, and the target is grappled (escape DC 13). Until the grapple ends, Gar can't attack other creatures with his claw.
+(bonus d'attaque +6, 2d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rre0q")]([SubResource("Resource_ctyom")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cxgr8"]
+script = ExtResource("2_rre0q")
+type_degats = 1
+formule = "1d6+3+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_q1flu"]
+script = ExtResource("1_wuho7")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 6 (1d6 + 3) piercing damage plus 4 (1d8) cold damage.
+(bonus d'attaque +7, 1d6+3+1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rre0q")]([SubResource("Resource_cxgr8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ydl4h"]
+script = ExtResource("2_rre0q")
+type_degats = 1
+formule = "1d8+3+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_57qsm"]
+script = ExtResource("1_wuho7")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 6 (1d6 + 3) piercing damage plus 4 (1d8) cold damage.
+(bonus d'attaque +7, 1d8+3+1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rre0q")]([SubResource("Resource_ydl4h")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dka18"]
+script = ExtResource("1_wuho7")
+nom = "Amphibious"
+description = "Gar can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tg2ss"]
+script = ExtResource("1_wuho7")
+nom = "Legendary Resistance (2/Day)"
+description = "If Gar fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_anw6i"]
+script = ExtResource("1_wuho7")
+nom = "Spellcasting"
+description = "Gar is a 9th-level spellcaster. His spellcasting ability is Wisdom (spell save DC 16, +8 to hit with spell attacks). He has the following druid spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tyrly"]
+script = ExtResource("1_wuho7")
+nom = "Water Walk"
+description = "Gar can stand and move on liquid surfaces as if they were solid ground.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_albth"]
+script = ExtResource("1_wuho7")
+nom = "Watery Fall"
+description = "When Gar drops to 0 hit points, his body collapses into a pool of inky water that rapidly disperses. Anything he was wearing or carrying is left behind.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1bsde"]
+script = ExtResource("1_wuho7")
+nom = "Multiattack"
+description = "Gar makes two melee attacks, one with his claw and one with Drown.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("21_072yw")
+nom = "Gar Shatterkeel"
+icon = ExtResource("19_hcg0k")
+sprite = ExtResource("19_hcg0k")
+alignement = 3
+force = 15
+dexterite = 15
+constitution = 16
+intelligence = 12
+sagesse = 18
+chance = 13
+classe_armure = 16
+vigueur = 3
+reflexe = 2
+volonte = 4
+resistances = {
+4: 50
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "15d8+45"
+pv_actuels = 30
+pv_max = 30
+nb_attaques = 2
+degats = "2d6+2"
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_wuho7")]([SubResource("Resource_wdl8t"), SubResource("Resource_q1flu"), SubResource("Resource_57qsm"), ExtResource("3_0cgur"), ExtResource("4_fcymb"), ExtResource("5_pucp3"), ExtResource("6_4syqp"), ExtResource("7_xfw62"), ExtResource("8_ywsvb"), ExtResource("9_b2cha"), ExtResource("10_6fhjh"), ExtResource("11_8idm7"), ExtResource("12_6k5ug"), ExtResource("13_ekmr3"), ExtResource("14_5lkrx"), ExtResource("15_hhyxt"), ExtResource("16_sm6i5"), ExtResource("17_llop8"), ExtResource("18_li8ls"), SubResource("Resource_dka18"), SubResource("Resource_tg2ss"), SubResource("Resource_anw6i"), SubResource("Resource_tyrly"), SubResource("Resource_albth"), SubResource("Resource_1bsde")])
+goldvalue = "0"
+xp_donnee = 5000

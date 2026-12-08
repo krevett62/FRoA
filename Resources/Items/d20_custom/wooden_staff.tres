@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_067f5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_jfiff"]
+
+[resource]
+script = ExtResource("2_jfiff")
+id = "wooden_staff"
+nom = "Wooden Staff"
+description = "A druid can use such a druidic focus as a spellcasting focus, using it in place of any material component that does not have a cost."
+type = 6
+valeur_or = 5
+poids = 1.82
+effet_value = "0"

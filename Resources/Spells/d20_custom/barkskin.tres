@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_sar5m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_tfbc6"]
+
+[resource]
+script = ExtResource("2_tfbc6")
+id = "barkskin"
+nom = "Barkskin"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (a handful of oak bark)
+
+You touch a willing creature. Until the spell ends, the target's skin has a rough, bark-like appearance, and the target's AC can't be less than 16, regardless of what kind of armor it is wearing."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i25p6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4s4th"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sv38x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6fdw7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jyko3"]
+
+[sub_resource type="Resource" id="Resource_28rov"]
+script = ExtResource("2_4s4th")
+type_degats = 1
+formule = "2d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_oy5up"]
+script = ExtResource("1_i25p6")
+nom = "Morningstar"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 11 (2d8 + 2) piercing damage.
+(bonus d'attaque +4, 2d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4s4th")]([SubResource("Resource_28rov")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_a1v5d"]
+script = ExtResource("2_4s4th")
+type_degats = 1
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f65ub"]
+script = ExtResource("1_i25p6")
+nom = "Melee"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 9 (2d6 + 2) piercing damage in melee or 5 (1d6 + 2) piercing damage at range.
+(bonus d'attaque +4, 2d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4s4th")]([SubResource("Resource_a1v5d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ukuaq"]
+script = ExtResource("2_4s4th")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ylf0h"]
+script = ExtResource("1_i25p6")
+nom = "Ranged"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 9 (2d6 + 2) piercing damage in melee or 5 (1d6 + 2) piercing damage at range.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4s4th")]([SubResource("Resource_ukuaq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_redfj"]
+script = ExtResource("1_i25p6")
+nom = "Brute"
+description = "A melee weapon deals one extra die of its damage when the bugbear hits with it (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mr4rj"]
+script = ExtResource("1_i25p6")
+nom = "Surprise Attack"
+description = "If the bugbear surprises a creature and hits it with an attack during the first round of combat, the target takes an extra 7 (2d6) damage from the attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jyko3")
+nom = "Bugbear"
+icon = ExtResource("3_sv38x")
+sprite = ExtResource("3_sv38x")
+alignement = 3
+force = 15
+dexterite = 14
+constitution = 13
+intelligence = 8
+sagesse = 11
+chance = 9
+classe_armure = 16
+vigueur = 2
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "5d8+5"
+pv_actuels = 27
+pv_max = 27
+degats = "2d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_i25p6")]([SubResource("Resource_oy5up"), SubResource("Resource_f65ub"), SubResource("Resource_ylf0h"), SubResource("Resource_redfj"), SubResource("Resource_mr4rj")])
+goldvalue = "0"
+xp_donnee = 200

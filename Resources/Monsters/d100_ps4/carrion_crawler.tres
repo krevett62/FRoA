@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qhyi8"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/thread.tres" id="2_oeyer"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/paralysis_attack.tres" id="3_gk012"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_j30gk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_huf13"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/CarrionCrawler.png" id="6_68als"]
+
+[resource]
+script = ExtResource("5_huf13")
+nom = "Carrion Crawler"
+sprite = ExtResource("6_68als")
+gabarit = 1
+force = 28
+dexterite = 7
+constitution = 8
+intelligence = 6
+mental = 7
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -25,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 35
+pv_max = 35
+bonus_attaque = 14
+bonus_classe_armure = 4
+bonus_mdf = 5
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_qhyi8")]([ExtResource("2_oeyer"), ExtResource("3_gk012")])
+usages_max_capacites = {
+"thread": 3
+}
+cout_capacites = {
+"paralysis_attack": 4,
+"thread": 6
+}
+attaque_de_base_capacites = {
+"paralysis_attack": true
+}
+xp_donnee = 86
+goldvalue = "48"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 30

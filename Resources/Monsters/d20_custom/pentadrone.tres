@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dotv7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pf1ob"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_62cyf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6v5li"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_f584k"]
+
+[sub_resource type="Resource" id="Resource_lnvro"]
+script = ExtResource("2_pf1ob")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_433gg"]
+script = ExtResource("1_dotv7")
+nom = "Arm"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage.
+(bonus d'attaque +4, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pf1ob")]([SubResource("Resource_lnvro")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qs37n"]
+script = ExtResource("2_pf1ob")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_2pt7u"]
+script = ExtResource("1_dotv7")
+nom = "Paralysis Gas"
+description = "The pentadrone exhales a 30-foot cone of gas. Each creature in that area must succeed on a DC 11 Constitution saving throw or be paralyzed for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Constitution DD 11, inflige Paralysie)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_pf1ob")]([SubResource("Resource_qs37n")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_qm7eu"]
+script = ExtResource("1_dotv7")
+nom = "Axiomatic Mind"
+description = "The pentadrone can't be compelled to act in a manner contrary to its nature or its instructions.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gtu6w"]
+script = ExtResource("1_dotv7")
+nom = "Disintegration"
+description = "If the pentadrone dies, its body disintegrates into dust, leaving behind its weapons and anything else it was carrying.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jm8dd"]
+script = ExtResource("1_dotv7")
+nom = "Multiattack"
+description = "The pentadrone makes five arm attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i42t1"]
+script = ExtResource("1_dotv7")
+nom = "Paralysis Gas (Recharge 5-6)"
+description = "The pentadrone exhales a 30-foot cone of gas. Each creature in that area must succeed on a DC 11 Constitution saving throw or be paralyzed for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_f584k")
+nom = "Pentadrone"
+icon = ExtResource("3_62cyf")
+sprite = ExtResource("3_62cyf")
+alignement = 0
+force = 15
+dexterite = 14
+constitution = 12
+chance = 13
+classe_armure = 16
+vigueur = 2
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d10+5"
+pv_actuels = 32
+pv_max = 32
+nb_attaques = 5
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_dotv7")]([SubResource("Resource_433gg"), SubResource("Resource_2pt7u"), SubResource("Resource_qm7eu"), SubResource("Resource_gtu6w"), SubResource("Resource_jm8dd"), SubResource("Resource_i42t1")])
+goldvalue = "0"
+xp_donnee = 450

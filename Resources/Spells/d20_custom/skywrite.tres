@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_rnkk3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_80nk7"]
+
+[resource]
+script = ExtResource("2_80nk7")
+id = "skywrite"
+nom = "Skywrite"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Sight   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S
+
+You cause up to ten words to form in a part of the sky you can see. The words appear to be made of cloud and remain in place for the spell's duration. The words dissipate when the spell ends. A strong wind can disperse the clouds and end the spell early.
+
+This spell can be found in the Elemental Evil Player's Companion"
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ogvwx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_uawj0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hael0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_l6ugw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4dmdy"]
+
+[sub_resource type="Resource" id="Resource_u360w"]
+script = ExtResource("2_uawj0")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h3x8l"]
+script = ExtResource("1_ogvwx")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uawj0")]([SubResource("Resource_u360w")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oaik2"]
+script = ExtResource("1_ogvwx")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis")
+
+[resource]
+script = ExtResource("5_4dmdy")
+nom = "Drow Spore Servant"
+icon = ExtResource("3_hael0")
+sprite = ExtResource("3_hael0")
+alignement = 0
+dexterite = 14
+intelligence = 2
+sagesse = 6
+chance = 1
+classe_armure = 15
+reflexe = 2
+volonte = -2
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ogvwx")]([SubResource("Resource_h3x8l"), SubResource("Resource_oaik2")])
+goldvalue = "0"

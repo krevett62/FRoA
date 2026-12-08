@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mivcg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_b7pcp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tgibo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_gx1nv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_relos"]
+
+[sub_resource type="Resource" id="Resource_npibd"]
+script = ExtResource("2_b7pcp")
+type_degats = 2
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_edxn2"]
+script = ExtResource("1_mivcg")
+nom = "Fists"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d6 + 1) bludgeoning damage.
+(bonus d'attaque +3, 1d6+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_b7pcp")]([SubResource("Resource_npibd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_whwqx"]
+script = ExtResource("1_mivcg")
+nom = "Death Burst"
+description = "When the mephit dies, it explodes in a burst of sticky mud. Each Medium or smaller creature within 5 ft. of it must succeed on a DC 11 Dexterity saving throw or be restrained until the end of the creature's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eipjr"]
+script = ExtResource("1_mivcg")
+nom = "False Appearance"
+description = "While the mephit remains motionless, it is indistinguishable from an ordinary mound of mud.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i03ld"]
+script = ExtResource("1_mivcg")
+nom = "Mud Breath (Recharge 6)"
+description = "The mephit belches viscid mud onto one creature within 5 ft. of it. If the target is Medium or smaller, it must succeed on a DC 11 Dexterity saving throw or be restrained for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_whgtk"]
+script = ExtResource("1_mivcg")
+nom = "Variant: Summon Mephits (1/Day)"
+description = "The mephit has a 25 percent chance of summoning 1d4 mephits of its kind. A summoned mephit appears in an unoccupied space within 60 feet of its summoner, acts as an ally of its summoner, and can't summon other mephits. It remains for 1 minute, until it or its summoner dies, or until its summoner dismisses it as an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7igla"]
+script = ExtResource("1_mivcg")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_relos")
+nom = "Mud Mephit"
+icon = ExtResource("3_tgibo")
+sprite = ExtResource("3_tgibo")
+gabarit = 1
+alignement = 3
+force = 8
+dexterite = 12
+constitution = 12
+intelligence = 9
+sagesse = 11
+chance = 7
+classe_armure = 11
+vigueur = 1
+reflexe = 1
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "6d6+6"
+pv_actuels = 27
+pv_max = 27
+bonus_attaque = 2
+degats = "1d6+1"
+"capacites_innées" = Array[ExtResource("1_mivcg")]([SubResource("Resource_edxn2"), SubResource("Resource_whwqx"), SubResource("Resource_eipjr"), SubResource("Resource_i03ld"), SubResource("Resource_whgtk"), SubResource("Resource_7igla")])
+goldvalue = "0"
+xp_donnee = 50

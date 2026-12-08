@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hcvjy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_x10sp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_clvt6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_dq1rt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7nx6w"]
+
+[sub_resource type="Resource" id="Resource_vo6tt"]
+script = ExtResource("2_x10sp")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_aukd3"]
+script = ExtResource("1_hcvjy")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 6 (1d6 + 3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 7 (2d6) poison damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_x10sp")]([SubResource("Resource_vo6tt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bn3gn"]
+script = ExtResource("2_x10sp")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_iw0lr"]
+script = ExtResource("1_hcvjy")
+nom = "Claw"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage.
+(bonus d'attaque +5, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_x10sp")]([SubResource("Resource_bn3gn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rbmer"]
+script = ExtResource("1_hcvjy")
+nom = "Rampage"
+description = "When the gnoll reduces a creature to 0 hit points with a melee attack on its turn, the gnoll can take a bonus action to move up to half its speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mwlac"]
+script = ExtResource("1_hcvjy")
+nom = "Multiattack"
+description = "The gnoll makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_7nx6w")
+nom = "Gnoll Fang of Yeenoghu"
+icon = ExtResource("3_clvt6")
+sprite = ExtResource("3_clvt6")
+alignement = 3
+force = 17
+dexterite = 15
+constitution = 15
+sagesse = 11
+chance = 13
+classe_armure = 14
+vigueur = 2
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "10d8+20"
+pv_actuels = 65
+pv_max = 65
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_hcvjy")]([SubResource("Resource_aukd3"), SubResource("Resource_iw0lr"), SubResource("Resource_rbmer"), SubResource("Resource_mwlac")])
+goldvalue = "0"
+xp_donnee = 1100

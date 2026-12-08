@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xy51q"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ormoe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_kmjn7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="4_j3fpt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="5_uirfm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="6_cc2c8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_weather.tres" id="7_vo6wp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_breathing.tres" id="8_uc8xy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_2hcrm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_qmvnn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_fs4ja"]
+
+[sub_resource type="Resource" id="Resource_ghxt6"]
+script = ExtResource("2_ormoe")
+type_degats = 0
+formule = "6d6+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cuggg"]
+script = ExtResource("1_xy51q")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +14 to hit, reach 10 ft., one target. Hit: 30 (6d6 + 9) slashing damage.
+(bonus d'attaque +14, 6d6+9, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ormoe")]([SubResource("Resource_ghxt6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_b1i2f"]
+script = ExtResource("2_ormoe")
+type_degats = 2
+formule = "4d12+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_egnyl"]
+script = ExtResource("1_xy51q")
+nom = "Rock"
+description = "Ranged Weapon Attack: +14 to hit, range 60/240 ft., one target. Hit: 35 (4d12 + 9) bludgeoning damage.
+(bonus d'attaque +14, 4d12+9, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ormoe")]([SubResource("Resource_b1i2f")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g0raa"]
+script = ExtResource("2_ormoe")
+type_degats = 6
+formule = "12d8"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_s3ptl"]
+script = ExtResource("1_xy51q")
+nom = "Lightning Strike"
+description = "The giant hurls a magical lightning bolt at a point it can see within 500 feet of it. Each creature within 10 feet of that point must make a DC 17 Dexterity saving throw, taking 54 (12d8) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 17, 12d8, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_ormoe")]([SubResource("Resource_g0raa")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_jn38e"]
+script = ExtResource("1_xy51q")
+nom = "Amphibious"
+description = "The giant can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_clqlq"]
+script = ExtResource("1_xy51q")
+nom = "Innate Spellcasting"
+description = "The giant's innate spellcasting ability is Charisma (spell save DC 17). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_32wo6"]
+script = ExtResource("1_xy51q")
+nom = "Multiattack"
+description = "The giant makes two greatsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("11_fs4ja")
+nom = "Storm Giant"
+icon = ExtResource("9_2hcrm")
+sprite = ExtResource("9_2hcrm")
+gabarit = 4
+alignement = 1
+force = 29
+dexterite = 14
+constitution = 20
+intelligence = 16
+sagesse = 18
+chance = 18
+classe_armure = 16
+vigueur = 9
+reflexe = 3
+volonte = 4
+resistances = {
+4: 50,
+6: 100,
+27: 100
+}
+statuts_immunises = PackedStringArray()
+level = 13
+hd = "20d12+100"
+pv_actuels = 230
+pv_max = 230
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "6d6+9"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_xy51q")]([SubResource("Resource_cuggg"), SubResource("Resource_egnyl"), SubResource("Resource_s3ptl"), ExtResource("3_kmjn7"), ExtResource("4_j3fpt"), ExtResource("5_uirfm"), ExtResource("6_cc2c8"), ExtResource("7_vo6wp"), ExtResource("8_uc8xy"), SubResource("Resource_jn38e"), SubResource("Resource_clqlq"), SubResource("Resource_32wo6")])
+usages_max_capacites = {
+"control_weather": 3,
+"water_breathing": 3
+}
+cout_capacites = {
+"control_weather": 6,
+"detect_magic": 4,
+"feather_fall": 4,
+"levitate": 4,
+"light": 4,
+"water_breathing": 6
+}
+goldvalue = "0"
+xp_donnee = 10000

@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0wqqo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rkfmq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_e8jqd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="4_iqree"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_7issq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="6_xqaae"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/augury.tres" id="7_ul130"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="8_oovs4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cordon_of_arrows.tres" id="9_0horq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="10_xsjxe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hex.tres" id="11_2y8gu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prayer_of_healing.tres" id="12_sx2ns"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/speak_with_dead.tres" id="13_4ad46"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spirit_guardians.tres" id="14_prcap"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="15_fkx0f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="16_k7i8a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="17_35ray"]
+
+[sub_resource type="Resource" id="Resource_575h8"]
+script = ExtResource("2_rkfmq")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kjhhh"]
+script = ExtResource("1_0wqqo")
+nom = "Spear"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d6+2) piercing damage, or 6 (1d8 + 2) piercing damage if wielded with two hands.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rkfmq")]([SubResource("Resource_575h8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wot57"]
+script = ExtResource("2_rkfmq")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_d50an"]
+script = ExtResource("1_0wqqo")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +3 to hit, range 80/320 ft., one target. Hit: 4 (1d6 + 1) piercing damage.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rkfmq")]([SubResource("Resource_wot57")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vy7ym"]
+script = ExtResource("1_0wqqo")
+nom = "Innate Spellcasting"
+description = "The shaman's innate spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). It can innately cast the following spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("17_35ray")
+nom = "Uthgardt Shaman"
+icon = ExtResource("15_fkx0f")
+sprite = ExtResource("15_fkx0f")
+alignement = 3
+force = 14
+dexterite = 12
+constitution = 13
+sagesse = 15
+chance = 12
+classe_armure = 13
+vigueur = 2
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d8+7"
+pv_actuels = 38
+pv_max = 38
+degats = "1d6+2"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_0wqqo")]([SubResource("Resource_kjhhh"), SubResource("Resource_d50an"), ExtResource("3_e8jqd"), ExtResource("4_iqree"), ExtResource("5_7issq"), ExtResource("6_xqaae"), ExtResource("7_ul130"), ExtResource("8_oovs4"), ExtResource("9_0horq"), ExtResource("10_xsjxe"), ExtResource("11_2y8gu"), ExtResource("12_sx2ns"), ExtResource("13_4ad46"), ExtResource("14_prcap"), SubResource("Resource_vy7ym")])
+usages_max_capacites = {
+"augury": 1,
+"bestow_curse": 1,
+"cordon_of_arrows": 1,
+"detect_magic": 1,
+"hex": 1,
+"prayer_of_healing": 1,
+"speak_with_dead": 1,
+"spirit_guardians": 1
+}
+cout_capacites = {
+"augury": 6,
+"bestow_curse": 6,
+"cordon_of_arrows": 6,
+"dancing_lights": 4,
+"detect_magic": 6,
+"hex": 6,
+"mage_hand": 4,
+"message": 4,
+"prayer_of_healing": 6,
+"speak_with_dead": 6,
+"spirit_guardians": 6,
+"thaumaturgy": 4
+}
+goldvalue = "0"
+xp_donnee = 450

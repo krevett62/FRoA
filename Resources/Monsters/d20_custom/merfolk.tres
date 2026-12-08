@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_52rbd"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_i4ty6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mjtur"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0po3i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_n2tq0"]
+
+[sub_resource type="Resource" id="Resource_6b1a6"]
+script = ExtResource("2_i4ty6")
+type_degats = 1
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mvev1"]
+script = ExtResource("1_52rbd")
+nom = "Spear"
+description = "Melee or Ranged Weapon Attack: +2 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 3 (1d6) piercing damage, or 4 (1d8) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +2, 1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i4ty6")]([SubResource("Resource_6b1a6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i4dia"]
+script = ExtResource("1_52rbd")
+nom = "Amphibious"
+description = "The merfolk can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_n2tq0")
+nom = "Merfolk"
+icon = ExtResource("3_mjtur")
+sprite = ExtResource("3_mjtur")
+dexterite = 13
+constitution = 12
+intelligence = 11
+sagesse = 11
+chance = 12
+classe_armure = 11
+vigueur = 1
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+degats = "1d6"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_52rbd")]([SubResource("Resource_mvev1"), SubResource("Resource_i4dia")])
+goldvalue = "0"

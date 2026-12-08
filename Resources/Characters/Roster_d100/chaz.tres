@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dgo2wb6571e2r"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_8avol"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_j0xht"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/earth.tres" id="2_mvm10"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_0df3v"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/hunt_knife.tres" id="3_ut0e5"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="4_1d8h4"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_helm.tres" id="5_wwj8r"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="6_qchsi"]
+[ext_resource type="Texture2D" uid="uid://dhlvdn1xsxjm1" path="res://Assets/Portraits/PSIV/Chaz_mini.png" id="7_ut0e5"]
+
+[resource]
+script = ExtResource("3_0df3v")
+nom = "Chaz"
+icon = ExtResource("7_ut0e5")
+classe = 16
+race = 17
+force = 9
+dexterite = 7
+constitution = 7
+intelligence = 6
+agilite = 6
+mental = 6
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+pv_actuels = 25
+pv_max = 25
+mp_actuels = 10
+mp_max = 10
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_8avol")]([ExtResource("2_mvm10")])
+grimoire_sorts = Array[ExtResource("1_8avol")]([ExtResource("6_qchsi")])
+usages_max_capacites = {
+"earth": 3
+}
+perception = 3
+bonus_competences_kits = {
+"perception": 3
+}
+slot_main_d = ExtResource("3_ut0e5")
+slot_main_g = ExtResource("3_ut0e5")
+slot_torse = ExtResource("4_1d8h4")
+slot_tete = ExtResource("5_wwj8r")
+equipement = {
+1: ExtResource("3_ut0e5"),
+2: ExtResource("3_ut0e5"),
+4: ExtResource("4_1d8h4"),
+5: ExtResource("5_wwj8r"),
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_3bblf"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_yi7n5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_78tij"]
+
+[sub_resource type="Resource" id="Resource_4ycwt"]
+script = ExtResource("2_yi7n5")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "72"
+stat_defense_degats = "mdf"
+element = 3
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69665
+
+[resource]
+script = ExtResource("3_78tij")
+id = "gifoi"
+nom = "Gifoi"
+description = "Fire"
+cost = 1
+systeme = 1
+cout_mana = 6
+cible = 2
+poids_ia = 4
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_4ycwt")

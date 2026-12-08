@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_diryj"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/lightning_breath.tres" id="2_b3j6p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_e05ln"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_u7mjp"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Culla-bellr.png" id="5_fiau2"]
+
+[resource]
+script = ExtResource("4_u7mjp")
+nom = "Culla-bellar"
+sprite = ExtResource("5_fiau2")
+gabarit = 3
+force = 99
+dexterite = 60
+constitution = 33
+intelligence = 35
+agilite = 65
+mental = 35
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 50,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 999
+pv_max = 999
+bonus_attaque = 115
+bonus_classe_armure = 20
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_diryj")]([ExtResource("2_b3j6p")])
+usages_max_capacites = {
+"lightning_breath": 5
+}
+cout_capacites = {
+"lightning_breath": 6
+}
+xp_donnee = 4363
+goldvalue = "1"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

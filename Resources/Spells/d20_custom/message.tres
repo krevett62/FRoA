@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_lgptx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_qmvc4"]
+
+[resource]
+script = ExtResource("2_qmvc4")
+id = "message"
+nom = "Message"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : 1 round   —   Composantes : V, S, M (a short piece of copper wire)
+
+You point your finger toward a creature within range and whisper a message. The target (and only the target) hears the message and can reply in a whisper that only you can hear.
+
+You can cast this spell through solid objects if you are familiar with the target and know it is beyond the barrier. Magical silence, 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood blocks the spell. The spell doesn't have to follow a straight line and can travel freely around corners or through openings."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()

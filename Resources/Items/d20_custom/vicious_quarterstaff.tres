@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bs05f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_upy42"]
+
+[resource]
+script = ExtResource("2_upy42")
+id = "vicious_quarterstaff"
+nom = "Vicious Quarterstaff"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 bludgeoning damage.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d8."
+valeur_or = 5000
+poids = 1.82
+emplacement = 1
+effet_type = 2
+proprietes = Array[int]([0])

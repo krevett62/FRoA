@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gl0wc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_30v55"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_864p4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_07qa8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hxelr"]
+
+[sub_resource type="Resource" id="Resource_avy12"]
+script = ExtResource("2_30v55")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_v748n"]
+script = ExtResource("1_gl0wc")
+nom = "Beak"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) piercing damage.
+(bonus d'attaque +6, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_30v55")]([SubResource("Resource_avy12")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_falym"]
+script = ExtResource("2_30v55")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ijblc"]
+script = ExtResource("1_gl0wc")
+nom = "Claws"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +6, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_30v55")]([SubResource("Resource_falym")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ljsm0"]
+script = ExtResource("1_gl0wc")
+nom = "Keen Sight"
+description = "The griffon has advantage on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7ts0b"]
+script = ExtResource("1_gl0wc")
+nom = "Multiattack"
+description = "The griffon makes two attacks: one with its beak and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_hxelr")
+nom = "Griffon"
+icon = ExtResource("3_864p4")
+sprite = ExtResource("3_864p4")
+gabarit = 3
+alignement = 0
+force = 18
+dexterite = 15
+constitution = 16
+intelligence = 2
+sagesse = 13
+chance = 8
+classe_armure = 12
+vigueur = 4
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d10+21"
+pv_actuels = 59
+pv_max = 59
+nb_attaques = 2
+degats = "1d8+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_gl0wc")]([SubResource("Resource_v748n"), SubResource("Resource_ijblc"), SubResource("Resource_ljsm0"), SubResource("Resource_7ts0b")])
+goldvalue = "0"
+xp_donnee = 450

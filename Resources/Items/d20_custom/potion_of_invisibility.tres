@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bgls7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_oey1s"]
+
+[resource]
+script = ExtResource("2_oey1s")
+id = "potion_of_invisibility"
+nom = "Potion of Invisibility"
+description = "This potion's container looks empty but feels as though it holds liquid. When you drink it, you become invisible for 1 hour. Anything you wear or carry is invisible with you. The effect ends early if you attack or cast a spell."
+type = 4
+valeur_or = 50000
+poids = 0.23
+effet_value = "0"

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dwv2g"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_fhvmf"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_o3tnt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_yd8yo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0h413"]
+
+[sub_resource type="Resource" id="Resource_yngcv"]
+script = ExtResource("2_fhvmf")
+type_degats = 1
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5rfto"]
+script = ExtResource("1_dwv2g")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 9 (2d6+2) piercing damage.
+(bonus d'attaque +4, 2d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fhvmf")]([SubResource("Resource_yngcv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_663e0"]
+script = ExtResource("1_dwv2g")
+nom = "Source"
+description = "Volo's Guide to Monsters, p. 139
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_0h413")
+nom = "Dimetrodon"
+icon = ExtResource("3_o3tnt")
+sprite = ExtResource("3_o3tnt")
+alignement = 0
+force = 14
+constitution = 15
+intelligence = 2
+chance = 5
+classe_armure = 12
+vigueur = 2
+statuts_immunises = PackedStringArray()
+hd = "3d8+6"
+pv_actuels = 19
+pv_max = 19
+degats = "2d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_dwv2g")]([SubResource("Resource_5rfto"), SubResource("Resource_663e0")])
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mkilp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dce71"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_13our"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_etknn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ebye1"]
+
+[sub_resource type="Resource" id="Resource_eugrr"]
+script = ExtResource("2_dce71")
+type_degats = 1
+formule = "1d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_57spb"]
+script = ExtResource("1_mkilp")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 9 (1d8 + 5) piercing damage.
+(bonus d'attaque +7, 1d8+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dce71")]([SubResource("Resource_eugrr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4qh07"]
+script = ExtResource("2_dce71")
+type_degats = 0
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_buuai"]
+script = ExtResource("1_mkilp")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.
+(bonus d'attaque +7, 2d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dce71")]([SubResource("Resource_4qh07")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5ypdb"]
+script = ExtResource("1_mkilp")
+nom = "Keen Smell"
+description = "The bear has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6y0ll"]
+script = ExtResource("1_mkilp")
+nom = "Multiattack"
+description = "The bear makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ebye1")
+nom = "Polar Bear"
+icon = ExtResource("3_13our")
+sprite = ExtResource("3_13our")
+gabarit = 3
+alignement = 0
+force = 20
+constitution = 16
+intelligence = 2
+sagesse = 13
+chance = 7
+classe_armure = 12
+vigueur = 5
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d10+15"
+pv_actuels = 42
+pv_max = 42
+nb_attaques = 2
+degats = "1d8+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_mkilp")]([SubResource("Resource_57spb"), SubResource("Resource_buuai"), SubResource("Resource_5ypdb"), SubResource("Resource_6y0ll")])
+goldvalue = "0"
+xp_donnee = 450

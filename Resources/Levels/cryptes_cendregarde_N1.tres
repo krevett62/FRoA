@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="DonjonEtage" format=3]
+
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_custom/minotaur_skeleton.tres" id="1_xi1og"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_niveau.gd" id="2_pr4nx"]
+[ext_resource type="Resource" path="res://Resources/Levels/cryptes_cendregarde_table.tres" id="3_qjaxe"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_escalier_descendant.png" id="12_vh1fm"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_escalier_montant.png" id="13_hctlt"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur.png" id="14_o01n7"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_torche.png" id="15_54ubb"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_plafond.png" id="16_4rcgk"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_porte.png" id="17_wfsai"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_porte_verrouillee.png" id="18_jd7de"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_sol.png" id="19_f2gvn"]
+
+[resource]
+script = ExtResource("2_pr4nx")
+id_etage = "cryptes_cendregarde_N1"
+nom_affiche = "Niveau 1 — Cryptes de Cendregarde"
+carte_grille = Array[String](["#  #  #  #  #  #  #  #  #  #  #", "#  E  .  .  #T .  .  .  .  #  #", "#  #  #  .  #  .  #  #  .  #  #", "#  .  .  .  #  .  #  .  .  .  #", "#  .  #  #  #  .  #  .  #  #  #", "#  .  .  .  .  .  #  .  .  .  #", "#  #  #  #  PV #  #  #  #  .  #", "#  C  .  .  .  .  .  B  #  .  #", "#  #  #  #  #  #  #  S  #  #  #"])
+table_donjon = ExtResource("3_qjaxe")
+taux_rencontre_par_pas = 3
+rencontres_fixes = {
+Vector2i(7, 7): [{
+"distance": 1,
+"fiche": ExtResource("1_xi1og"),
+"quantite": 1
+}]
+}
+evenements_cases = {
+Vector2i(4, 6): {
+"difficulte": 15,
+"message": "Une porte de crypte, cerclée de fer : la serrure est ancienne.",
+"type": "PORTE_VERROUILLEE"
+}
+}
+tex_mur_defaut = ExtResource("14_o01n7")
+tex_mur_torche = ExtResource("15_54ubb")
+tex_porte = ExtResource("17_wfsai")
+tex_porte_verrouillee = ExtResource("18_jd7de")
+tex_escalier_bas = ExtResource("12_vh1fm")
+tex_escalier_haut = ExtResource("13_hctlt")
+tex_sol = ExtResource("19_f2gvn")
+tex_plafond = ExtResource("16_4rcgk")

@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_e81e2"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_j6ysi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/produce_flame.tres" id="3_8p6rl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="4_dfswl"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="5_8sigw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="6_8kgks"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="7_ea7sk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="8_o71rw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="9_t4tpu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="10_oll1h"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="11_iru3n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="12_nqcmd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="13_8r1ap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="14_2p18w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="15_wks10"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="16_xr3rq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="17_1r8bv"]
+[ext_resource type="Resource" uid="uid://dergoboedxkmq" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="18_1ec8u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_monster.tres" id="19_et4jl"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="20_lqa8p"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="21_qnb1s"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="22_4a2h7"]
+
+[sub_resource type="Resource" id="Resource_b50hi"]
+script = ExtResource("2_j6ysi")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_la4at"]
+script = ExtResource("1_e81e2")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +5, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j6ysi")]([SubResource("Resource_b50hi")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2ddxl"]
+script = ExtResource("1_e81e2")
+nom = "Innate Spellcasting"
+description = "Bastian's innate spellcasting ability is Constitution (spell save DC 13, +5 to hit with spell attacks). He can innately cast the following spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5l8d2"]
+script = ExtResource("1_e81e2")
+nom = "Spellcasting"
+description = "Bastian is a 9th-level spellcaster. His spellcasting ability is Charisma (spell save DC 15, +7 to hit with spell attacks). Bastian knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("22_4a2h7")
+nom = "Bastian Thermandar"
+icon = ExtResource("20_lqa8p")
+sprite = ExtResource("20_lqa8p")
+alignement = 3
+force = 12
+dexterite = 14
+constitution = 15
+intelligence = 11
+sagesse = 9
+chance = 18
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+volonte = 4
+resistances = {
+3: 50
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "12d8+24"
+pv_actuels = 78
+pv_max = 78
+bonus_attaque = 1
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_e81e2")]([SubResource("Resource_la4at"), ExtResource("3_8p6rl"), ExtResource("4_dfswl"), ExtResource("5_8sigw"), ExtResource("6_8kgks"), ExtResource("7_ea7sk"), ExtResource("8_o71rw"), ExtResource("9_t4tpu"), ExtResource("10_oll1h"), ExtResource("11_iru3n"), ExtResource("12_nqcmd"), ExtResource("13_8r1ap"), ExtResource("14_2p18w"), ExtResource("15_wks10"), ExtResource("16_xr3rq"), ExtResource("17_1r8bv"), ExtResource("18_1ec8u"), ExtResource("19_et4jl"), SubResource("Resource_2ddxl"), SubResource("Resource_5l8d2")])
+usages_max_capacites = {
+"burning_hands": 1
+}
+cout_capacites = {
+"burning_hands": 6,
+"produce_flame": 4
+}
+goldvalue = "0"
+xp_donnee = 3900

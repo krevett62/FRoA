@@ -1,0 +1,249 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ot1yb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1rneo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_e23ec"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="4_ul4oo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="5_uk2uh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/comprehend_languages.tres" id="6_bbj7a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="7_5aa2j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="8_s316o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="9_xtka1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="10_ckqv8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="11_jt25p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="12_ox6pb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fireball.tres" id="13_al7lu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/nondetection.tres" id="14_yrwqf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="15_y1x3t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_invisibility.tres" id="16_ow0is"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/polymorph.tres" id="17_makby"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_objects.tres" id="18_cd5qw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="19_6l3gn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="20_n8uhc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="21_ino1n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="22_w1gm3"]
+
+[sub_resource type="Resource" id="Resource_ucmnv"]
+script = ExtResource("2_1rneo")
+type_degats = 2
+formule = "1d8+4+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ynppg"]
+script = ExtResource("1_ot1yb")
+nom = "Unarmed Strike (Vampire Form Only)"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one creature. Hit: 8 (1d8+4) bludgeoning damage, plus 14 (4d6) necrotic damage. If the target is a creature, Strahd can grapple it (escape DC 18) instead of dealing the bludgeoning damage.
+(bonus d'attaque +9, 1d8+4+4d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1rneo")]([SubResource("Resource_ucmnv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1dp28"]
+script = ExtResource("2_1rneo")
+type_degats = 1
+formule = "1d6+4+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7tfla"]
+script = ExtResource("1_ot1yb")
+nom = "Bite (Bat or Vampire Form Only)"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one willing creature, or a creature that is grappled by Strahd, incapacitated, or restrained. Hit: 7 (1d6+4) piercing damage plus 10 (3d6) necrotic damage. The target's hit point maximum is reduced by an amount equal to the necrotic damage taken, and Strahd regains hit points equal to that amount. The reduction lasts until the target finishes a long rest. The target dies if  its hit point maximum is reduced to 0. A humanoid slain in this way and then buried in the ground rises the following night as a vampire spawn under Strahd's control.
+(bonus d'attaque +9, 1d6+4+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1rneo")]([SubResource("Resource_1dp28")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4p8y3"]
+script = ExtResource("2_1rneo")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_onq0w"]
+script = ExtResource("1_ot1yb")
+nom = "Charm"
+description = "Strahd targets one humanoid he can see within 30 ft. of him. If the target can see Strahd, the target must succeed on a DC 17 Wisdom saving throw against this magic or be charmed. The charmed target regards Strahd as a trusted friend to be heeded and protected. The target isn't under Strahd's control, but it takes Strahd's requests and actions in the most favorable way and lets Strahd bite it.
+(jet de sauvegarde de Sagesse DD 17, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_1rneo")]([SubResource("Resource_4p8y3")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_iubla"]
+script = ExtResource("1_ot1yb")
+nom = "Shapechanger"
+description = "If Strahd isn't in running water or sunlight, he can use his action to polymorph into a Tiny bat, a Medium wolf, or a Medium cloud of mist, or back into his true form.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xlcj1"]
+script = ExtResource("1_ot1yb")
+nom = "Legendary Resistance (3/Day)"
+description = "If Strahd fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e084k"]
+script = ExtResource("1_ot1yb")
+nom = "Misty Escape"
+description = "When he drops to 0 hit points outside his coffin, Strahd transforms into a cloud of mist (as in the Shapechanger trait) instead of falling unconscious, provided that he isn't in running water or sunlight. If he can't transform, he is destroyed.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_10fyb"]
+script = ExtResource("1_ot1yb")
+nom = "Regeneration"
+description = "Strahd regains 20 hit points at the start of his turn if he has at least 1 hit point and isn't in running water or sunlight. If he takes radiant damage or damage from holy water, this trait doesn't function at the start of his next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8ryy3"]
+script = ExtResource("1_ot1yb")
+nom = "Spellcasting"
+description = "Strahd is a 9th-level spellcaster. His spellcasting ability is Intelligence (spell save DC 18, +10 to hit with spell attacks). Strahd has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_04eys"]
+script = ExtResource("1_ot1yb")
+nom = "Spider Climb"
+description = "Strahd can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v1j0w"]
+script = ExtResource("1_ot1yb")
+nom = "Vampire Weaknesses"
+description = "Strahd has the following flaws.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_reuue"]
+script = ExtResource("1_ot1yb")
+nom = "Move"
+description = "Strahd moves up to his speed without provoking opportunity attacks.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_impeb"]
+script = ExtResource("1_ot1yb")
+nom = "Unarmed Strike"
+description = "Strahd makes one unarmed strike.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8sm8o"]
+script = ExtResource("1_ot1yb")
+nom = "Bite (Costs 2 Actions)"
+description = "Strahd makes one bite attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5ae2e"]
+script = ExtResource("1_ot1yb")
+nom = "Multiattack (Vampire Form Only)"
+description = "Strahd makes two attacks, only one of which can be a bite attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yya7y"]
+script = ExtResource("1_ot1yb")
+nom = "Children of the Night (1/day)"
+description = "Strahd magically calls 2d4 swarms of bats or swarms rats, provided that the sun isn't up. While outdoors, Strahd can call 3d6 wolves instead. The called creatures arrive in 1d4 rounds, acting as allies of Strahd and obeying his spoken commands. The beasts remain for 1 hour, until Strahd dies, or until he dismisses them as a bonus action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("22_w1gm3")
+nom = "Strahd von Zarovich"
+icon = ExtResource("20_n8uhc")
+sprite = ExtResource("20_n8uhc")
+alignement = 3
+force = 18
+dexterite = 18
+constitution = 18
+intelligence = 20
+sagesse = 15
+chance = 18
+classe_armure = 16
+vigueur = 4
+reflexe = 4
+volonte = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+10: 50
+}
+statuts_immunises = PackedStringArray()
+level = 15
+hd = "17d8+68"
+pv_actuels = 144
+pv_max = 144
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d8+4+4d6"
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_ot1yb")]([SubResource("Resource_ynppg"), SubResource("Resource_7tfla"), SubResource("Resource_onq0w"), ExtResource("3_e23ec"), ExtResource("4_ul4oo"), ExtResource("5_uk2uh"), ExtResource("6_bbj7a"), ExtResource("7_5aa2j"), ExtResource("8_s316o"), ExtResource("9_xtka1"), ExtResource("10_ckqv8"), ExtResource("11_jt25p"), ExtResource("12_ox6pb"), ExtResource("13_al7lu"), ExtResource("14_yrwqf"), ExtResource("15_y1x3t"), ExtResource("16_ow0is"), ExtResource("17_makby"), ExtResource("18_cd5qw"), ExtResource("19_6l3gn"), SubResource("Resource_iubla"), SubResource("Resource_xlcj1"), SubResource("Resource_e084k"), SubResource("Resource_10fyb"), SubResource("Resource_8ryy3"), SubResource("Resource_04eys"), SubResource("Resource_v1j0w"), SubResource("Resource_reuue"), SubResource("Resource_impeb"), SubResource("Resource_8sm8o"), SubResource("Resource_5ae2e"), SubResource("Resource_yya7y")])
+goldvalue = "0"
+xp_donnee = 13000

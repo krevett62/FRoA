@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://b6dlgnc508evw"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_bkgdt"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_01xwf"]
+[ext_resource type="Resource" uid="uid://beha1k30boc71" path="res://Resources/Items/d20_edited/longsword.tres" id="2_a64r1"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="2_tnytg"]
+[ext_resource type="Texture2D" uid="uid://b3pyda5ijs3d3" path="res://Assets/Portraits/Characters/cdymf2l.bmp" id="3_ejeod"]
+[ext_resource type="Resource" uid="uid://jv5r1xipt2lt" path="res://Resources/Items/d20_edited/smallshield.tres" id="3_vb0ax"]
+[ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="4_8iuuh"]
+
+[resource]
+script = ExtResource("2_tnytg")
+nom = "Guerrier2"
+icon = ExtResource("3_ejeod")
+classe = 0
+race = 0
+force = 15
+dexterite = 14
+constitution = 15
+intelligence = 11
+sagesse = 9
+chance = 14
+statuts_immunises = PackedStringArray()
+sauvegardes_maitrisees = Array[String](["vigueur"])
+slot_main_d = ExtResource("2_a64r1")
+slot_main_g = ExtResource("3_vb0ax")
+slot_torse = ExtResource("4_8iuuh")
+equipement = {
+1: ExtResource("2_a64r1"),
+2: ExtResource("3_vb0ax"),
+4: ExtResource("4_8iuuh"),
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

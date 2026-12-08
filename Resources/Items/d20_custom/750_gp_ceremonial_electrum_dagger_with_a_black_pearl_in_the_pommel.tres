@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_twl3x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_meogk"]
+
+[resource]
+script = ExtResource("2_meogk")
+id = "750_gp_ceremonial_electrum_dagger_with_a_black_pearl_in_the_pommel"
+nom = "750 GP - Ceremonial electrum dagger with a black pearl in the pommel"
+description = "This art object is worth 750 gp."
+type = 7
+valeur_or = 750
+poids = 0.0
+effet_value = "0"

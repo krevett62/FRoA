@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0428o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_m0noo"]
+
+[resource]
+script = ExtResource("2_m0noo")
+id = "tome_of_clear_thought"
+nom = "Tome of Clear Thought"
+description = "This book contains memory and logic exercises, and its words are charged with magic. If you spend 48 hours over a period of 6 days or fewer studying the book's contents and practicing its guidelines, your Intelligence score increases by 2, as does your maximum for that score. The manual then loses its magic, but regains it in a century."
+type = 3
+valeur_or = 50000
+poids = 2.27
+effet_value = "0"

@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vhqbj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_sb4ya"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_xgc6a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_n41ee"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ow2go"]
+
+[sub_resource type="Resource" id="Resource_e7350"]
+script = ExtResource("2_sb4ya")
+type_degats = 1
+formule = "5d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5d5la"]
+script = ExtResource("1_vhqbj")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 22 (5d6+5) piercing damage, and the target is grappled (escape DC 15) if it is a Large or smaller creature. Until this grapple ends, the target is restrained, and the banderhobb can't use its bite attack or tongue attack on another target.
+(bonus d'attaque +8, 5d6+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sb4ya")]([SubResource("Resource_e7350")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rxmtx"]
+script = ExtResource("2_sb4ya")
+type_degats = 10
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_b2hkp"]
+script = ExtResource("1_vhqbj")
+nom = "Tongue"
+description = "Melee Weapon Attack: +8 to hit, reach 15 ft., one target. Hit: 10 (3d6) necrotic damage, and the target must make a DC 15 Strength savng throw. On a failed save, the target is pulled to a space within 5 feet of the banderhobb, which can use a bonus action to make a bite attack against the target.
+(bonus d'attaque +8, 3d6, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sb4ya")]([SubResource("Resource_rxmtx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wlfk4"]
+script = ExtResource("2_sb4ya")
+type_degats = 10
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ss8s2"]
+script = ExtResource("1_vhqbj")
+nom = "Swallow"
+description = "The banderhobb makes a bite attack against a Medium or smaller creature it is grappling. If the attack hits, the target is swallowed, and the grapple ends. The swallowed creature is blinded and restrained, it has total cover against attacks and other effects outside the banderhobb and it takes 10 (3d6) necrotic damage at the start of each of the banderhobb's turns. A creature reduced to 0 hit points in this way stops taking necrotic damage and becomes stable.
+(bonus d'attaque +0, 3d6, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sb4ya")]([SubResource("Resource_wlfk4")])
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mrgs7"]
+script = ExtResource("1_vhqbj")
+nom = "Resonant Connection"
+description = "If the banderhobb has even a tiny piece of a creature or an obect in its possession, such as a lock of hair or a splinter of wood, it knows the most direct route to that creature or object if it is within1 mile of the banderhobb.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_27bdj"]
+script = ExtResource("1_vhqbj")
+nom = "Shadow Stealth"
+description = "While in dim light or darkness, the banderhobb can take the Hide action as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_30mi7"]
+script = ExtResource("1_vhqbj")
+nom = "Shadow Step"
+description = "The banderhobb magically teleports up to 30 feet to an unoccupied space of dim light or darkness that it can see. Before or after teleporting, it can make a bite or tongue attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n7bdl"]
+script = ExtResource("1_vhqbj")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear")
+
+[resource]
+script = ExtResource("5_ow2go")
+nom = "Banderhobb"
+icon = ExtResource("3_xgc6a")
+sprite = ExtResource("3_xgc6a")
+gabarit = 3
+alignement = 3
+force = 20
+dexterite = 12
+constitution = 20
+intelligence = 11
+sagesse = 14
+chance = 8
+classe_armure = 15
+vigueur = 5
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "8d10+40"
+pv_actuels = 84
+pv_max = 84
+degats = "5d6+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_vhqbj")]([SubResource("Resource_5d5la"), SubResource("Resource_b2hkp"), SubResource("Resource_ss8s2"), SubResource("Resource_mrgs7"), SubResource("Resource_27bdj"), SubResource("Resource_30mi7"), SubResource("Resource_n7bdl")])
+goldvalue = "0"
+xp_donnee = 1800

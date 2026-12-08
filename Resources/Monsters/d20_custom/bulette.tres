@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fo6q8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ymer5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2ycrf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_omkwm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5d2nl"]
+
+[sub_resource type="Resource" id="Resource_1ifet"]
+script = ExtResource("2_ymer5")
+type_degats = 1
+formule = "4d12+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_01m41"]
+script = ExtResource("1_fo6q8")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 30 (4d12 + 4) piercing damage.
+(bonus d'attaque +7, 4d12+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ymer5")]([SubResource("Resource_1ifet")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_klhkf"]
+script = ExtResource("2_ymer5")
+type_degats = 2
+formule = "3d6 + 4"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 16
+
+[sub_resource type="Resource" id="Resource_p22nd"]
+script = ExtResource("1_fo6q8")
+nom = "Deadly Leap"
+description = "If the bulette jumps at least 15 ft. as part of its movement, it can then use this action to land on its ft. in a space that contains one or more other creatures. Each of those creatures must succeed on a DC 16 Strength or Dexterity saving throw (target's choice) or be knocked prone and take 14 (3d6 + 4) bludgeoning damage plus 14 (3d6 + 4) slashing damage. On a successful save, the creature takes only half the damage, isn't knocked prone, and is pushed 5 ft. out of the bulette's space into an unoccupied space of the creature's choice. If no unoccupied space is within range, the creature instead falls prone in the bulette's space.
+(jet de sauvegarde de Dextérité DD 16, 3d6 + 4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ymer5")]([SubResource("Resource_klhkf")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_6n8ut"]
+script = ExtResource("1_fo6q8")
+nom = "Standing Leap"
+description = "The bulette's long jump is up to 30 ft. and its high jump is up to 15 ft., with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_5d2nl")
+nom = "Bulette"
+icon = ExtResource("3_2ycrf")
+sprite = ExtResource("3_2ycrf")
+gabarit = 3
+alignement = 0
+force = 19
+dexterite = 11
+constitution = 21
+intelligence = 2
+chance = 5
+classe_armure = 17
+vigueur = 5
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "9d10+45"
+pv_actuels = 94
+pv_max = 94
+degats = "4d12+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_fo6q8")]([SubResource("Resource_01m41"), SubResource("Resource_p22nd"), SubResource("Resource_6n8ut")])
+goldvalue = "0"
+xp_donnee = 1800

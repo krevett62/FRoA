@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://ck6qlbgllxym6"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_6jtfj"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_67dvj"]
+[ext_resource type="Resource" uid="uid://bwosjhq8orfc0" path="res://Resources/Items/d20_edited/greataxe.tres" id="2_bxrjy"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="2_smalo"]
+[ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="3_0doug"]
+[ext_resource type="Texture2D" uid="uid://dvbip6mx8v0h8" path="res://Assets/Portraits/Characters/cdukagal.bmp" id="3_32rvv"]
+
+[resource]
+script = ExtResource("2_smalo")
+nom = "Guerrier1"
+icon = ExtResource("3_32rvv")
+classe = 0
+race = 1
+force = 16
+dexterite = 13
+constitution = 16
+intelligence = 9
+sagesse = 12
+chance = 8
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray("poison")
+pv_actuels = 12
+pv_max = 12
+sauvegardes_maitrisees = Array[String](["vigueur"])
+slot_main_d = ExtResource("2_bxrjy")
+slot_torse = ExtResource("3_0doug")
+equipement = {
+1: ExtResource("2_bxrjy"),
+2: null,
+4: ExtResource("3_0doug"),
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yarip"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hdyda"]
+
+[resource]
+script = ExtResource("2_hdyda")
+id = "holy_avenger_longsword"
+nom = "Holy Avenger Longsword"
+description = "Requires Attunement by a Paladin
+
+You gain a +3 bonus to attack and damage rolls made with this magic weapon. When you hit a fiend or an undead with it, that creature takes an extra 2d10 radiant damage.
+
+While you hold the drawn sword, it creates an aura in a 10-foot radius around you. You and all creatures friendly to you in the aura have advantage on saving throws against spells and other magical effects. If you have 17 or more levels in the paladin class, the radius of the aura increases to 30 feet.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 500000
+poids = 1.36
+emplacement = 1
+effet_value = "1d8+3"
+proprietes = Array[int]([0])
+bonus_attaque = 3

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_37i2j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_jt6i1"]
+
+[resource]
+script = ExtResource("2_jt6i1")
+id = "10_gp_eye_agate"
+nom = "10 GP - Eye Agate"
+description = "A translucent circles of gray, white, brown, blue, or green gemstone worth 10 gp."
+type = 7
+poids = 0.0
+effet_value = "0"

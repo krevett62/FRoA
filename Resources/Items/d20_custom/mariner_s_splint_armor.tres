@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m4dr8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_drfc6"]
+
+[resource]
+script = ExtResource("2_drfc6")
+id = "mariner_s_splint_armor"
+nom = "Mariner's Splint Armor"
+description = "While wearing this armor, you have a swimming speed equal to your walking speed. In addition, whenever you start your turn underwater with 0 hit points, the armor causes you to rise 60 feet toward the surface. The armor is decorated with fish and shell motifs."
+type = 1
+valeur_or = 500
+poids = 27.27
+emplacement = 4
+stats_requirements = Array[int]([15, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 7

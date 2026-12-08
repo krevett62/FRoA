@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5t3cm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_6mw5x"]
+
+[resource]
+script = ExtResource("2_6mw5x")
+id = "manual_of_iron_golems"
+nom = "Manual of Iron Golems"
+description = "This tome contains information and incantations necessary to make a particular type of golem. The DM chooses the type or determines it randomly. To decipher and use the manual, you must be a spellcaster with at least two 5th-level spell slots. A creature that can't use a manual of golems and attempts to read it takes 6d6 psychic damage.
+
+To create an iron golem, you must spend 120 days, working without interruption with the manual at hand and resting no more than 8 hours per day. You must also pay 100,000 gp to purchase supplies. Once you finish creating the golem, the book is consumed in eldritch flames. The golem becomes animate when the ashes of the manual are sprinkled on it. It is under your control, and it understands and obeys your spoken commands. See the Monster Manual for its game statistics."
+type = 3
+valeur_or = 50000
+poids = 2.27
+effet_value = "0"

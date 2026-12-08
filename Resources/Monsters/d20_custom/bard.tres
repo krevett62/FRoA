@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_l7jfw"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nhmtp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="3_ui3dj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_ucuqj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vicious_mockery.tres" id="5_a7wli"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="6_v6ru1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/healing_word.tres" id="7_tlwq5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heroism.tres" id="8_we44x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="9_8bs01"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="10_gdsra"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="11_xl84t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shatter.tres" id="12_jj2wk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="13_668ic"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="14_3qqh3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="15_agq26"]
+
+[sub_resource type="Resource" id="Resource_doflk"]
+script = ExtResource("2_nhmtp")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_umcwc"]
+script = ExtResource("1_l7jfw")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nhmtp")]([SubResource("Resource_doflk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xx2xg"]
+script = ExtResource("2_nhmtp")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_meo1b"]
+script = ExtResource("1_l7jfw")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one: target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nhmtp")]([SubResource("Resource_xx2xg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ksji2"]
+script = ExtResource("1_l7jfw")
+nom = "Spellcasting"
+description = "The bard is a 4th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 12, +4 to hit with spell attacks). It has the following bard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5p2sm"]
+script = ExtResource("1_l7jfw")
+nom = "Song of Rest"
+description = "The bard can perform a song while taking a short rest. Any ally who hears the song regains an extra ld6 hit points if it spends any Hit Dice to regain hit points at the end of that rest. The bard can confer this benefit on itself as well.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5h45o"]
+script = ExtResource("1_l7jfw")
+nom = "Taunt (2/day)"
+description = "The bard can use a bonus action on its turn to target one creature within 30 feet of it. If the target can hear the bard, the target must succeed on a DC 12 Charisma saving throw or have disadvantage on ability checks, attack rolls, and saving throws until the start of the bard's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("15_agq26")
+nom = "Bard"
+icon = ExtResource("13_668ic")
+sprite = ExtResource("13_668ic")
+alignement = 0
+force = 11
+dexterite = 14
+constitution = 12
+sagesse = 13
+chance = 14
+classe_armure = 15
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8+8"
+pv_actuels = 44
+pv_max = 44
+bonus_attaque = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6+2"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_l7jfw")]([SubResource("Resource_umcwc"), SubResource("Resource_meo1b"), ExtResource("3_ui3dj"), ExtResource("4_ucuqj"), ExtResource("5_a7wli"), ExtResource("6_v6ru1"), ExtResource("7_tlwq5"), ExtResource("8_we44x"), ExtResource("9_8bs01"), ExtResource("10_gdsra"), ExtResource("11_xl84t"), ExtResource("12_jj2wk"), SubResource("Resource_ksji2"), SubResource("Resource_5p2sm"), SubResource("Resource_5h45o")])
+goldvalue = "0"
+xp_donnee = 450

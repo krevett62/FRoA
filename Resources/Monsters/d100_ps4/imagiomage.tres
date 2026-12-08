@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_77826"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deathspell.tres" id="2_tq5s5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/mindblast.tres" id="3_xgcbs"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/tandle.tres" id="4_c8tw5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/legeon.tres" id="5_p7o7t"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/hewn.tres" id="6_xrwsm"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/flaeli.tres" id="7_fiy6r"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/corrosion.tres" id="8_lag58"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="9_7hsfq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_grcbj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_3wdnx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Imagiomage.png" id="12_o5rp6"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/soldew.tres" id="13_xsvl7"]
+
+[resource]
+script = ExtResource("11_3wdnx")
+nom = "Imagiomage"
+sprite = ExtResource("12_o5rp6")
+gabarit = 3
+force = 54
+dexterite = 62
+constitution = 25
+intelligence = 83
+agilite = 42
+mental = 83
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 586
+pv_max = 586
+mp_actuels = 240
+mp_max = 240
+bonus_attaque = 180
+bonus_mdf = 40
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_77826")]([ExtResource("2_tq5s5"), ExtResource("3_xgcbs"), ExtResource("4_c8tw5"), ExtResource("5_p7o7t"), ExtResource("6_xrwsm"), ExtResource("7_fiy6r"), ExtResource("8_lag58"), ExtResource("9_7hsfq")])
+usages_max_capacites = {
+"corrosion": 5,
+"deathspell": 3,
+"flaeli": 8,
+"hewn": 5,
+"legeon": 3,
+"mindblast": 3,
+"tandle": 5
+}
+cout_capacites = {
+"corrosion": 6,
+"deathspell": 6,
+"energy_attack": 4,
+"flaeli": 6,
+"hewn": 6,
+"legeon": 6,
+"mindblast": 6,
+"tandle": 6
+}
+attaque_de_base_capacites = {
+"energy_attack": true
+}
+xp_donnee = 5054
+goldvalue = "688"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("13_xsvl7"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 85

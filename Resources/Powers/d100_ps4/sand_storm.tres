@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_vvu6j"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_3lw6e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_84waw"]
+
+[sub_resource type="Resource" id="Resource_chbw1"]
+script = ExtResource("2_3lw6e")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+modificateur_degats = "48"
+stat_defense_degats = "defense"
+element = 13
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4232
+
+[resource]
+script = ExtResource("3_84waw")
+id = "sand_storm"
+nom = "Sand storm"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_chbw1")

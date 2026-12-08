@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_xh1t7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_mkqs8"]
+
+[resource]
+script = ExtResource("2_mkqs8")
+id = "prestidigitation"
+nom = "Prestidigitation"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 10 feet   —   Durée : Up to 1 hour   —   Composantes : V, S
+
+This spell is a minor magical trick that novice spellcasters use for practice. You create one of the following magical effects within range.
+
+• You create an instantaneous, harmless sensory effect, such as a shower of sparks, a puff of wind, faint musical notes, or an odd odor.
+
+• You instantaneously light or snuff out a candle, a torch, or a small campfire.
+
+• You instantaneously clean or soil an object no larger than 1 cubic foot.
+
+• You chill, warm, or flavor up to 1 cubic foot of nonliving material for 1 hour.
+
+• You make a color, a small mark, or a symbol appear on an object or a surface for 1 hour.
+
+• You create a nonmagical trinket or an illusory image that can fit in your hand and that lasts until the end of your next turn.
+
+If you cast this spell multiple times, you can have up to three of its non-instantaneous effects active at a time, and you can dismiss such an effect as an action."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()

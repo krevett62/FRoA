@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_uiojs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_a6ppx"]
+
+[sub_resource type="Resource" id="Resource_h0p0h"]
+script = ExtResource("1_uiojs")
+type_degats = 4
+formule = "2d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 100
+
+[resource]
+script = ExtResource("2_a6ppx")
+id = "fire_shield"
+nom = "Fire Shield"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self   —   Durée : 10 minutes   —   Composantes : V, S, M (a bit of phosphorous or a firefly)
+
+Thin and wispy flames wreathe your body for the duration, shedding bright light in a 10-foot radius and dim light for an additional 10 feet. You can end the spell early by using an action to dismiss it.
+
+The flames provide you with a warm shield or a chill shield, as you choose. The warm shield grants you resistance to cold damage, and the chill shield grants you resistance to fire damage.
+
+In addition, whenever a creature within 5 feet of you hits you with a melee attack, the shield erupts with flame. The attacker takes 2d8 fire damage from a warm shield, or 2d8 cold damage from a cold shield."
+niveau_slot = 4
+effets = Array[ExtResource("1_uiojs")]([SubResource("Resource_h0p0h")])
+statuts_immunises = PackedStringArray()

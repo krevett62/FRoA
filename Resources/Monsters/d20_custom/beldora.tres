@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_x3to4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3e0ab"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4krus"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_44y75"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ldxye"]
+
+[sub_resource type="Resource" id="Resource_vv0r8"]
+script = ExtResource("2_3e0ab")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4l1se"]
+script = ExtResource("1_x3to4")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) slashing damage, .
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3e0ab")]([SubResource("Resource_vv0r8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wxljd"]
+script = ExtResource("2_3e0ab")
+type_degats = 1
+formule = "1d10+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_s53tl"]
+script = ExtResource("1_x3to4")
+nom = "Hand Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6+2) piercing damage. Beldora carries ten crossbow bolts.
+(bonus d'attaque +3, 1d10+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3e0ab")]([SubResource("Resource_wxljd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ngswc"]
+script = ExtResource("1_x3to4")
+nom = "Roleplaying Information"
+description = "Beldora is a member of the harpers who survives using her wits and wiles. She looks like a homeless waif, but she's a survivor who shies away from material wealth.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7lurx"]
+script = ExtResource("1_x3to4")
+nom = "Duck and Cover"
+description = "Beldora adds 2 to her AC against on melee attack that would hit her. To do so, Duvessa must see the attacker and can't be grappled or restrained.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ldxye")
+nom = "Beldora"
+icon = ExtResource("3_4krus")
+sprite = ExtResource("3_4krus")
+alignement = 1
+dexterite = 14
+intelligence = 16
+sagesse = 12
+chance = 16
+classe_armure = 12
+reflexe = 3
+volonte = 3
+statuts_immunises = PackedStringArray()
+hd = "4d8"
+pv_actuels = 18
+pv_max = 18
+bonus_attaque = 2
+degats = "1d6+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_x3to4")]([SubResource("Resource_4l1se"), SubResource("Resource_s53tl"), SubResource("Resource_ngswc"), SubResource("Resource_7lurx")])
+goldvalue = "0"
+xp_donnee = 10

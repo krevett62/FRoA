@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tqabo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_d7hr6"]
+
+[resource]
+script = ExtResource("2_d7hr6")
+id = "potion_of_animal_friendship"
+nom = "Potion of Animal Friendship"
+description = "When you drink this potion, you can cast the animal friendship spell (save DC 13) for 1 hour at will. Agitating this muddy liquid brings little bits into view: a fish scale, a hummingbird tongue, a cat claw, or a squirrel hair."
+type = 4
+valeur_or = 500
+poids = 0.23
+effet_value = "0"

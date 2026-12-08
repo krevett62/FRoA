@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_or8p3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_moht3"]
+
+[resource]
+script = ExtResource("2_moht3")
+id = "cloak_of_elvenkind"
+nom = "Cloak of Elvenkind"
+description = "Requires Attunement
+
+While you wear this cloak with its hood up, Wisdom (Perception) checks made to see you have disadvantage. and you have advantage on Dexterity (Stealth) checks made to hide, as the cloak's color shifts to camouflage you. Pulling the hood up or down requires an action."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 6
+effet_value = "0"

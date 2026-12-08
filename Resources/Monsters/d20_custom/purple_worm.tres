@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_n0chi"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_asgg1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wdu4h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_o8x5b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_upxmi"]
+
+[sub_resource type="Resource" id="Resource_jbcxl"]
+script = ExtResource("2_asgg1")
+type_degats = 1
+formule = "3d8+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ce7yj"]
+script = ExtResource("2_asgg1")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 19
+
+[sub_resource type="Resource" id="Resource_3237h"]
+script = ExtResource("1_n0chi")
+nom = "Bite"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 22 (3d8 + 9) piercing damage. If the target is a Large or smaller creature, it must succeed on a DC 19 Dexterity saving throw or be swallowed by the worm. A swallowed creature is blinded and restrained, it has total cover against attacks and other effects outside the worm, and it takes 21 (6d6) acid damage at the start of each of the worm's turns.
+(bonus d'attaque +9, 3d8+9, Perforant ; sauvegarde de Dextérité DD 19 : inflige Aveuglement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_asgg1")]([SubResource("Resource_jbcxl"), SubResource("Resource_ce7yj")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xbgir"]
+script = ExtResource("2_asgg1")
+type_degats = 1
+formule = "3d6+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1pjfr"]
+script = ExtResource("2_asgg1")
+type_degats = 12
+formule = "12d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 19
+
+[sub_resource type="Resource" id="Resource_pkes0"]
+script = ExtResource("1_n0chi")
+nom = "Tail Stinger"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one creature. Hit: 19 (3d6 + 9) piercing damage, and the target must make a DC 19 Constitution saving throw, taking 42 (12d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +9, 3d6+9, Perforant ; sauvegarde de Constitution DD 19 : 12d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_asgg1")]([SubResource("Resource_xbgir"), SubResource("Resource_1pjfr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lr76k"]
+script = ExtResource("1_n0chi")
+nom = "Tunneler"
+description = "The worm can burrow through solid rock at half its burrow speed and leaves a 10-foot-diameter tunnel in its wake.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uio5i"]
+script = ExtResource("1_n0chi")
+nom = "Multiattack"
+description = "The worm makes two attacks: one with its bite and one with its stinger.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_upxmi")
+nom = "Purple Worm"
+icon = ExtResource("3_wdu4h")
+sprite = ExtResource("3_wdu4h")
+gabarit = 5
+alignement = 0
+force = 28
+dexterite = 7
+constitution = 22
+intelligence = 1
+sagesse = 8
+chance = 4
+classe_armure = 18
+vigueur = 6
+reflexe = -2
+volonte = -1
+statuts_immunises = PackedStringArray()
+level = 15
+hd = "15d20+90"
+pv_actuels = 247
+pv_max = 247
+bonus_attaque = -5
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "3d8+9"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_n0chi")]([SubResource("Resource_3237h"), SubResource("Resource_pkes0"), SubResource("Resource_lr76k"), SubResource("Resource_uio5i")])
+goldvalue = "0"
+xp_donnee = 13000

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_g736r"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_cihd7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_153m0"]
+
+[sub_resource type="Resource" id="Resource_wsx4y"]
+script = ExtResource("2_cihd7")
+stat_attaque = "force"
+modificateur_touche = "0"
+stat_defense = "constitution"
+seuil_critique = "100"
+element_touche = 22
+stat_degats = ""
+modificateur_degats = "0"
+element = 22
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 65672
+
+[resource]
+script = ExtResource("3_153m0")
+id = "hijammer"
+nom = "Hijammer"
+description = "Disable mechs"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_wsx4y")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uxv7h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_d7rmq"]
+
+[resource]
+script = ExtResource("2_d7rmq")
+id = "dice_set"
+nom = "Dice Set"
+description = "If you are proficient with a gaming set, you can add your proficiency bonus to ability checks you make to play a game with that set. Each type of gaming set requires a separate proficiency."
+type = 6
+valeur_or = 1
+poids = 0.0
+effet_value = "0"

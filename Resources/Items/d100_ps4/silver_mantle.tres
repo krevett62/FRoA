@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_31eeh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4uhoh"]
+
+[resource]
+script = ExtResource("2_4uhoh")
+id = "silver_mantle"
+nom = "Silver mantle"
+description = "A mantle woven of low purity Laconian fibers"
+type = 1
+valeur_or = 7300
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 23])
+effet_value = "0"
+bonus_classe_armure = 49
+bonus_intelligence = 3
+bonus_mdf = 11

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g4b6f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ka00r"]
+
+[resource]
+script = ExtResource("2_ka00r")
+id = "broad_axe_2h"
+nom = "Broad axe (2H)"
+description = "A large axe, made of a titanium alloy"
+valeur_or = 1800
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([19])
+effet_type = 13
+effet_value = "0"
+bonus_classe_armure = 6
+bonus_attaque = 37

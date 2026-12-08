@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ConfigurationPartie" format=3 uid="uid://cv376aq7jlhsr"]
+
+[ext_resource type="Script" uid="uid://b1p8515hnlvcc" path="res://Engine/jeu/configuration_partie.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+nom_du_jeu = "d100 — catalogue PSIV"
+systeme_de_regles = 1
+mode_montee = 0
+repos_type = 1
+jet_caracteristiques = "1d10e+4"
+dossier_classes = "res://Resources/Classes/d100_ps4"
+dossier_races = "res://Resources/Races/d100_ps4"
+roster_de_depart = "res://Resources/Characters/Roster_d100"

@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8rvat"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/ray_breath.tres" id="2_64cf2"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/supersonic.tres" id="3_cilwe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_oxa4b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_netqq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Blindheads.png" id="6_23och"]
+
+[resource]
+script = ExtResource("5_netqq")
+nom = "Blindheads"
+sprite = ExtResource("6_23och")
+gabarit = 3
+force = 96
+dexterite = 50
+constitution = 27
+intelligence = 48
+agilite = 56
+mental = 48
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 50,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 299
+pv_max = 299
+bonus_attaque = 107
+bonus_classe_armure = 10
+bonus_mdf = 6
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_8rvat")]([ExtResource("2_64cf2"), ExtResource("3_cilwe")])
+usages_max_capacites = {
+"ray_breath": 3,
+"supersonic": 1
+}
+cout_capacites = {
+"ray_breath": 6,
+"supersonic": 6
+}
+xp_donnee = 4389
+goldvalue = "336"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

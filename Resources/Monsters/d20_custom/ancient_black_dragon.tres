@@ -1,0 +1,229 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wpys7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ojue4"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_deehh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_06puw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_waq12"]
+
+[sub_resource type="Resource" id="Resource_fx8sa"]
+script = ExtResource("2_ojue4")
+type_degats = 1
+formule = "2d10+8+2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ipenx"]
+script = ExtResource("1_wpys7")
+nom = "Bite"
+description = "Melee Weapon Attack: +15 to hit, reach 15 ft., one target. Hit: 19 (2d10 + 8) piercing damage plus 9 (2d8) acid damage.
+(bonus d'attaque +15, 2d10+8+2d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ojue4")]([SubResource("Resource_fx8sa")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_u1ti5"]
+script = ExtResource("2_ojue4")
+type_degats = 0
+formule = "2d6+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_a2ml4"]
+script = ExtResource("1_wpys7")
+nom = "Claw"
+description = "Melee Weapon Attack: +15 to hit, reach 10 ft., one target. Hit: 15 (2d6 + 8) slashing damage.
+(bonus d'attaque +15, 2d6+8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ojue4")]([SubResource("Resource_u1ti5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1tk5q"]
+script = ExtResource("2_ojue4")
+type_degats = 2
+formule = "2d8+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_md2i8"]
+script = ExtResource("1_wpys7")
+nom = "Tail"
+description = "Melee Weapon Attack: +15 to hit, reach 20 ft ., one target. Hit: 17 (2d8 + 8) bludgeoning damage.
+(bonus d'attaque +15, 2d8+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ojue4")]([SubResource("Resource_1tk5q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_m83s2"]
+script = ExtResource("2_ojue4")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 19
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_cel2f"]
+script = ExtResource("1_wpys7")
+nom = "Frightful Presence"
+description = "Each creature of the dragon's choice that is within 120 feet of the dragon and aware of it must succeed on a DC 19 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the dragon's Frightful Presence for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 19, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ojue4")]([SubResource("Resource_m83s2")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_hc4hl"]
+script = ExtResource("2_ojue4")
+type_degats = 5
+formule = "15d8"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 22
+
+[sub_resource type="Resource" id="Resource_dkgyj"]
+script = ExtResource("1_wpys7")
+nom = "Acid Breath"
+description = "The dragon exhales acid in a 90-foot line that is 10 feet wide. Each creature in that line must make a DC 22 Dexterity saving throw, taking 67 (15d8) acid damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 22, 15d8, Acide)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_ojue4")]([SubResource("Resource_hc4hl")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_8wx26"]
+script = ExtResource("2_ojue4")
+type_degats = 2
+formule = "2d6 + 8"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 23
+
+[sub_resource type="Resource" id="Resource_pyj3c"]
+script = ExtResource("1_wpys7")
+nom = "Wing Attack (Costs 2 Actions)"
+description = "The dragon beats its wings. Each creature within 15 ft. of the dragon must succeed on a DC 23 Dexterity saving throw or take 15 (2d6 + 8) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.
+(jet de sauvegarde de Dextérité DD 23, 2d6 + 8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ojue4")]([SubResource("Resource_8wx26")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_5vebw"]
+script = ExtResource("1_wpys7")
+nom = "Amphibious"
+description = "The dragon can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_irh3s"]
+script = ExtResource("1_wpys7")
+nom = "Legendary Resistance (3/Day)"
+description = "If the dragon fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5qf1y"]
+script = ExtResource("1_wpys7")
+nom = "Detect"
+description = "The dragon makes a Wisdom (Perception) check.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_svudf"]
+script = ExtResource("1_wpys7")
+nom = "Tail Attack"
+description = "The dragon makes a tail attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_85tt6"]
+script = ExtResource("1_wpys7")
+nom = "Multiattack"
+description = "The dragon can use its Frightful Presence. It then makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qhvp4"]
+script = ExtResource("1_wpys7")
+nom = "Acid Breath (Recharge 5-6)"
+description = "The dragon exhales acid in a 90-foot line that is 10 feet wide. Each creature in that line must make a DC 22 Dexterity saving throw, taking 67 (15d8) acid damage on a failed save, or half as much damage on a successful one.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_waq12")
+nom = "Ancient Black Dragon"
+icon = ExtResource("3_deehh")
+sprite = ExtResource("3_deehh")
+gabarit = 5
+alignement = 3
+force = 27
+dexterite = 14
+constitution = 25
+intelligence = 16
+sagesse = 15
+chance = 19
+classe_armure = 22
+vigueur = 7
+reflexe = 2
+volonte = 4
+resistances = {
+5: 100
+}
+statuts_immunises = PackedStringArray()
+level = 21
+hd = "21d20+147"
+pv_actuels = 367
+pv_max = 367
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+8+2d8"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_wpys7")]([SubResource("Resource_ipenx"), SubResource("Resource_a2ml4"), SubResource("Resource_md2i8"), SubResource("Resource_cel2f"), SubResource("Resource_dkgyj"), SubResource("Resource_pyj3c"), SubResource("Resource_5vebw"), SubResource("Resource_irh3s"), SubResource("Resource_5qf1y"), SubResource("Resource_svudf"), SubResource("Resource_85tt6"), SubResource("Resource_qhvp4")])
+goldvalue = "0"
+xp_donnee = 33000

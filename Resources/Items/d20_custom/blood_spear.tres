@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2pv7q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_oamv8"]
+
+[resource]
+script = ExtResource("2_oamv8")
+id = "blood_spear"
+nom = "Blood Spear"
+description = "This item requires attunement
+
+Kavan was a ruthless chieftain whose tribe lived in the Balinok Mountains centuries before the arrival of Strahd von Zarovich. Although he was very much alive, Kavan had some traits in common with vampires: he slept during the day and hunted at night, he drank the blood of his prey, and he lived underground. In battle, he wielded a spear stained with blood. His was the first blood spear, a weapon that drains life from those it kills and transfers that life to its wielder, imbuing that individual with the stamina to keep fighting.
+
+When you hit with a melee attack using this magic spear and reduce the target to 0 hit points, you gain 2d6 temporary hit points.
+
+À deux mains : 1d8."
+valeur_or = 0
+poids = 1.36
+emplacement = 1
+effet_type = 1
+portee = 2
+proprietes = Array[int]([0])

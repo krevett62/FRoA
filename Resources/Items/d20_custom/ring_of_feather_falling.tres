@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rx1py"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_cxqj7"]
+
+[resource]
+script = ExtResource("2_cxqj7")
+id = "ring_of_feather_falling"
+nom = "Ring of Feather Falling"
+description = "Requires Attunement
+
+When you fall while wearing this ring, you descend 60 feet per round and take no damage from falling."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

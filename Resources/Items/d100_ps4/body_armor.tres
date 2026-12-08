@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wbwp3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_k0dmj"]
+
+[resource]
+script = ExtResource("2_k0dmj")
+id = "body_armor"
+nom = "Body armor"
+description = "A body armor made for androids"
+type = 1
+valeur_or = 300
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_value = "0"
+bonus_classe_armure = 5

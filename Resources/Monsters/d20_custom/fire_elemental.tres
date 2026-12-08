@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_weoe8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jr61d"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1ct7m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_d1ng2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_b2osb"]
+
+[sub_resource type="Resource" id="Resource_dm50a"]
+script = ExtResource("2_jr61d")
+type_degats = 3
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_si4cu"]
+script = ExtResource("1_weoe8")
+nom = "Touch"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) fire damage. If the target is a creature or a flammable object, it ignites. Until a creature takes an action to douse the fire, the target takes 5 (1d10) fire damage at the start of each of its turns.
+(bonus d'attaque +6, 2d6+3, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jr61d")]([SubResource("Resource_dm50a")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gr1og"]
+script = ExtResource("1_weoe8")
+nom = "Fire Form"
+description = "The elemental can move through a space as narrow as 1 inch wide without squeezing. A creature that touches the elemental or hits it with a melee attack while within 5 ft. of it takes 5 (1d10) fire damage. In addition, the elemental can enter a hostile creature's space and stop there. The first time it enters a creature's space on a turn, that creature takes 5 (1d10) fire damage and catches fire; until someone takes an action to douse the fire, the creature takes 5 (1d10) fire damage at the start of each of its turns.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sulfc"]
+script = ExtResource("1_weoe8")
+nom = "Illumination"
+description = "The elemental sheds bright light in a 30-foot radius and dim light in an additional 30 ft..
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bv0as"]
+script = ExtResource("1_weoe8")
+nom = "Water Susceptibility"
+description = "For every 5 ft. the elemental moves in water, or for every gallon of water splashed on it, it takes 1 cold damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_myuv6"]
+script = ExtResource("1_weoe8")
+nom = "Multiattack"
+description = "The elemental makes two touch attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sjlxh"]
+script = ExtResource("1_weoe8")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_b2osb")
+nom = "Fire Elemental"
+icon = ExtResource("3_1ct7m")
+sprite = ExtResource("3_1ct7m")
+gabarit = 3
+dexterite = 17
+constitution = 16
+intelligence = 6
+chance = 7
+classe_armure = 13
+vigueur = 3
+reflexe = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d10+36"
+pv_actuels = 102
+pv_max = 102
+bonus_attaque = 3
+nb_attaques = 2
+degats = "2d6+3"
+type_effet = 3
+"capacites_innées" = Array[ExtResource("1_weoe8")]([SubResource("Resource_si4cu"), SubResource("Resource_gr1og"), SubResource("Resource_sulfc"), SubResource("Resource_bv0as"), SubResource("Resource_myuv6"), SubResource("Resource_sjlxh")])
+goldvalue = "0"
+xp_donnee = 1800

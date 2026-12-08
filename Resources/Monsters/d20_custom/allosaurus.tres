@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_n3777"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gkwj6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_r2pol"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4x5gy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cl6w8"]
+
+[sub_resource type="Resource" id="Resource_30snr"]
+script = ExtResource("2_gkwj6")
+type_degats = 1
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4haxx"]
+script = ExtResource("1_n3777")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 15 (2d10 + 4) piercing damage.
+(bonus d'attaque +6, 2d10+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gkwj6")]([SubResource("Resource_30snr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_x2awf"]
+script = ExtResource("2_gkwj6")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xquwy"]
+script = ExtResource("1_n3777")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) slashing damage.
+(bonus d'attaque +6, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gkwj6")]([SubResource("Resource_x2awf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dmmvv"]
+script = ExtResource("1_n3777")
+nom = "Pounce"
+description = "If the allosaurus moves at least 30 ft. straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 13 Strength saving throw or be knocked prone. If the target is prone, the allosaurus can make one bite attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_cl6w8")
+nom = "Allosaurus"
+icon = ExtResource("3_r2pol")
+sprite = ExtResource("3_r2pol")
+gabarit = 3
+alignement = 0
+force = 19
+dexterite = 13
+constitution = 17
+intelligence = 2
+sagesse = 12
+chance = 5
+classe_armure = 15
+vigueur = 4
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d10+18"
+pv_actuels = 60
+pv_max = 60
+degats = "2d10+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_n3777")]([SubResource("Resource_4haxx"), SubResource("Resource_xquwy"), SubResource("Resource_dmmvv")])
+goldvalue = "0"
+xp_donnee = 450

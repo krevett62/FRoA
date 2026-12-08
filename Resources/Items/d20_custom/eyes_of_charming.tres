@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oqea4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_s4snx"]
+
+[resource]
+script = ExtResource("2_s4snx")
+id = "eyes_of_charming"
+nom = "Eyes of Charming"
+description = "Requires Attunement
+
+These crystal lenses fit over the eyes. They have 3 charges. While wearing them, you can expend 1 charge as an action to cast the charm person spell (save DC 13) on a humanoid within 30 feet of you, provided that you and the target can see each other. The lenses regain all expended charges daily at dawn."
+type = 3
+valeur_or = 500
+poids = 0.0
+effet_value = "0"

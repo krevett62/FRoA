@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0jyak"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_yua2b"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_5c272"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_h3srh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_sb4pg"]
+
+[sub_resource type="Resource" id="Resource_v0oo7"]
+script = ExtResource("2_yua2b")
+type_degats = 1
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_b84o0"]
+script = ExtResource("1_0jyak")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 15 (2d10 + 4) piercing damage. If the target is a humanoid, it must succeed on a DC 14 Constitution saving throw or be cursed with were bear lycanthropy.
+(bonus d'attaque +7, 2d10+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yua2b")]([SubResource("Resource_v0oo7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_72kvl"]
+script = ExtResource("2_yua2b")
+type_degats = 0
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gmvtl"]
+script = ExtResource("1_0jyak")
+nom = "Claw"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage.
+(bonus d'attaque +7, 2d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yua2b")]([SubResource("Resource_72kvl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_k3pag"]
+script = ExtResource("2_yua2b")
+type_degats = 0
+formule = "1d12+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pjf7q"]
+script = ExtResource("1_0jyak")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 10 (1d12 + 4) slashing damage.
+(bonus d'attaque +7, 1d12+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yua2b")]([SubResource("Resource_k3pag")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_h1oi7"]
+script = ExtResource("1_0jyak")
+nom = "Shapechanger"
+description = "The werebear can use its action to polymorph into a Large bear-humanoid hybrid or into a Large bear, or back into its true form, which is humanoid. Its statistics, other than its size and AC, are the same in each form. Any equipment it. is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_abvww"]
+script = ExtResource("1_0jyak")
+nom = "Keen Smell"
+description = "The werebear has advantage on WisGlom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i5enn"]
+script = ExtResource("1_0jyak")
+nom = "Multiattack"
+description = "In bear form, the werebear makes two claw attacks. In humanoid form, it makes two greataxe attacks. In hybrid form, it can attack like a bear or a humanoid.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_sb4pg")
+nom = "Werebear"
+icon = ExtResource("3_5c272")
+sprite = ExtResource("3_5c272")
+alignement = 1
+force = 19
+constitution = 17
+intelligence = 11
+sagesse = 12
+chance = 12
+vigueur = 4
+volonte = 1
+resistances = {
+0: 100,
+1: 100,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "18d8+54"
+pv_actuels = 135
+pv_max = 135
+nb_attaques = 2
+degats = "2d10+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_0jyak")]([SubResource("Resource_b84o0"), SubResource("Resource_gmvtl"), SubResource("Resource_pjf7q"), SubResource("Resource_h1oi7"), SubResource("Resource_abvww"), SubResource("Resource_i5enn")])
+goldvalue = "0"
+xp_donnee = 1800

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kq43k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tqybk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_o1cex"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_hjipu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_8fy45"]
+
+[sub_resource type="Resource" id="Resource_k4qds"]
+script = ExtResource("2_tqybk")
+type_degats = 1
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6qrw0"]
+script = ExtResource("1_kq43k")
+nom = "Bite"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) piercing damage.
+(bonus d'attaque +2, 1d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tqybk")]([SubResource("Resource_k4qds")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_8fy45")
+nom = "Deer"
+icon = ExtResource("3_o1cex")
+sprite = ExtResource("3_o1cex")
+alignement = 0
+force = 11
+dexterite = 16
+constitution = 11
+intelligence = 2
+sagesse = 14
+chance = 5
+classe_armure = 13
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "1d8"
+pv_actuels = 4
+pv_max = 4
+degats = "1d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_kq43k")]([SubResource("Resource_6qrw0")])
+goldvalue = "0"
+xp_donnee = 10

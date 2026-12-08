@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_27b2w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_xpi6t"]
+
+[resource]
+script = ExtResource("2_xpi6t")
+id = "25_gp_black_velvet_mask_stitched_with_silver_thread"
+nom = "25 GP - Black velvet mask stitched with silver thread"
+description = "This art object is worth 25 gp."
+type = 7
+valeur_or = 25
+poids = 0.0
+effet_value = "0"

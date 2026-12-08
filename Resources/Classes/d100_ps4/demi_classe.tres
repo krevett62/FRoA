@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://d128211spmbor"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_t5lqq"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_c3is5"]
+
+[sub_resource type="Resource" id="Resource_t5lqq"]
+script = ExtResource("1_t5lqq")
+stats = {
+"agilite": Array[int]([80, 0]),
+"constitution": Array[int]([85, 15]),
+"dexterite": Array[int]([90, 0]),
+"force": Array[int]([85, 15]),
+"intelligence": Array[int]([0, 0]),
+"mental": Array[int]([0, 0])
+}
+
+[resource]
+script = ExtResource("2_c3is5")
+id = 25
+nom = "Demi (androïde de support)"
+de_vie = "1d10+4"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 1, 1, 2, 2, 2, 2])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"vigueur": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+"volonte": Array[int]([1, 1, 1, 2, 2, 2, 3, 3, 3, 4])
+}
+competences = {
+"crochetage": 1,
+"perception": 1
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": -1,
+"constitution": 1,
+"dexterite": 1,
+"force": 2,
+"intelligence": -7,
+"mental": -7
+}
+capacites = {
+1: ["recover"],
+5: ["stasisbeam"],
+9: ["spark"],
+10: ["barrier"],
+12: ["medicpower"],
+16: ["phonon"]
+}
+usages_depart = {
+"recover": 3
+}
+croissance_usages = {
+"barrier": 55,
+"medicpower": 40,
+"phonon": 40,
+"recover": 80,
+"spark": 60,
+"stasisbeam": 70
+}
+pv_depart = 34
+croissance = SubResource("Resource_t5lqq")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 24
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

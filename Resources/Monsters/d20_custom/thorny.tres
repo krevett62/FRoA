@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5swtb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_sthgw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sqkg6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4pr32"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4avye"]
+
+[sub_resource type="Resource" id="Resource_a5qyf"]
+script = ExtResource("2_sthgw")
+type_degats = 1
+formule = "2d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qh2d4"]
+script = ExtResource("1_5swtb")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 8 (2d6+1) piercing damage.
+(bonus d'attaque +3, 2d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sthgw")]([SubResource("Resource_a5qyf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_26ep8"]
+script = ExtResource("1_5swtb")
+nom = "Plant Camouflage"
+description = "The thorny has advantage on Dexterity (Stealth) checks it makes in any terrain with ample obscuring plant life.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lli5c"]
+script = ExtResource("1_5swtb")
+nom = "Regeneration"
+description = "The thorny regains 5 hit points at the start of its turn. If it takes cold, fire, or necrotic damage, this trait doesn't function at the start of the thorny's next turn. The thorny dies only if it starts its turn with 0 hit points and doesn't regenerate.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_4avye")
+nom = "Thorny"
+icon = ExtResource("3_sqkg6")
+sprite = ExtResource("3_sqkg6")
+force = 13
+dexterite = 12
+constitution = 13
+intelligence = 2
+chance = 6
+classe_armure = 14
+vigueur = 1
+reflexe = 1
+resistances = {
+1: 50,
+6: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8+5"
+pv_actuels = 27
+pv_max = 27
+degats = "2d6+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_5swtb")]([SubResource("Resource_qh2d4"), SubResource("Resource_26ep8"), SubResource("Resource_lli5c")])
+goldvalue = "0"
+xp_donnee = 200

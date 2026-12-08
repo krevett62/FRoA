@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tmans"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_0oy6b"]
+
+[resource]
+script = ExtResource("2_0oy6b")
+id = "giant_slayer_rapier"
+nom = "Giant Slayer Rapier"
+description = "You gain a +1 bonus to attack and damage rolls made with this magic weapon.
+
+When you hit a giant with it, the giant takes an extra 2d6 damage of the weapon's type and must succeed on a DC 15 Strength saving throw or fall prone. For the purpose of this weapon, \"giant\" refers to any creature with the giant type, including ettins and trolls.
+
+Finesse: When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls."
+valeur_or = 5000
+poids = 0.91
+emplacement = 1
+effet_type = 1
+effet_value = "1d8+1"
+proprietes = Array[int]([1])
+bonus_attaque = 1

@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oks82"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_p6fiy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_t4m1m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_f4q8l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_myet6"]
+
+[sub_resource type="Resource" id="Resource_d0ag1"]
+script = ExtResource("2_p6fiy")
+type_degats = 1
+formule = "1d8+3+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_riu6o"]
+script = ExtResource("1_oks82")
+nom = "Snake Hair"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage plus 14 (4d6) poison damage.
+(bonus d'attaque +6, 1d8+3+4d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_p6fiy")]([SubResource("Resource_d0ag1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_344xl"]
+script = ExtResource("2_p6fiy")
+type_degats = 1
+formule = "1d8+3+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_s1a4a"]
+script = ExtResource("1_oks82")
+nom = "Ironfang"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage plus 4 (1d8) thunder damage.
+(bonus d'attaque +9, 1d8+3+1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_p6fiy")]([SubResource("Resource_344xl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7dndh"]
+script = ExtResource("1_oks82")
+nom = "Earthen Defeat"
+description = "When Marlos drops to 0 hit points, his body transforms into mud and collapses into a pool. Anything he is wearing or carrying is left behind.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3thff"]
+script = ExtResource("1_oks82")
+nom = "Earth Passage"
+description = "Marlos can move in difficult terrain composed of anything made from earth or stone as if it were normal terrain. He can move through solid earth and rock as if it were difficult terrain. If he ends his turn there, he is shunted into the nearest space he last occupied.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rdwpa"]
+script = ExtResource("1_oks82")
+nom = "Legendary Resistance (2/Day)"
+description = "If Marlos fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6vvmn"]
+script = ExtResource("1_oks82")
+nom = "Petrifying Gaze"
+description = "When a creature that can see Marlos's eyes starts its turn within 30 feet of him, Marlos can force it to make a DC 14 Constitution saving throw if Marlos isn't incapacitated and can see the creature. If the saving throw fails by 5 or more, the creature is instantly petrified. Otherwise, a creature that fails the save begins to turn to stone and is restrained. The restrained creature must repeat the saving throw at the end of its next turn, becoming petrified on a failure or ending the effect on a success. The petrification lasts until the creature is freed by the greater restoration spell or other magic.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0m7kn"]
+script = ExtResource("1_oks82")
+nom = "Multiattack"
+description = "Marlos makes three melee attacks, one with his snake hair and two with Ironfang.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_myet6")
+nom = "Marlos Urnrayle"
+icon = ExtResource("3_t4m1m")
+sprite = ExtResource("3_t4m1m")
+alignement = 3
+force = 17
+dexterite = 11
+constitution = 18
+intelligence = 12
+sagesse = 13
+chance = 17
+classe_armure = 15
+vigueur = 4
+reflexe = 1
+volonte = 3
+resistances = {
+5: 50
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "16d8+64"
+pv_actuels = 136
+pv_max = 136
+nb_attaques = 3
+degats = "1d8+3+4d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_oks82")]([SubResource("Resource_riu6o"), SubResource("Resource_s1a4a"), SubResource("Resource_7dndh"), SubResource("Resource_3thff"), SubResource("Resource_rdwpa"), SubResource("Resource_6vvmn"), SubResource("Resource_0m7kn")])
+goldvalue = "0"
+xp_donnee = 3900

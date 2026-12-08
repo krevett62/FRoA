@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xjajo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qdom8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jpd2t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xi4ur"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_voqju"]
+
+[sub_resource type="Resource" id="Resource_d2vkx"]
+script = ExtResource("2_qdom8")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7fwjj"]
+script = ExtResource("1_xjajo")
+nom = "Slam"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage.
+(bonus d'attaque +4, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qdom8")]([SubResource("Resource_d2vkx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j3xey"]
+script = ExtResource("1_xjajo")
+nom = "Antimagic Susceptibility"
+description = "The armor is incapacitated while in the area of an antimagic field. If targeted by dispel magic, the armor must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nbgbi"]
+script = ExtResource("1_xjajo")
+nom = "False Appearance"
+description = "While the armor remains motionless, it is indistinguishable from a normal suit of armor.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d1rap"]
+script = ExtResource("1_xjajo")
+nom = "Multiattack"
+description = "The armor makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6b4gu"]
+script = ExtResource("1_xjajo")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_voqju")
+nom = "Animated Armor"
+icon = ExtResource("3_jpd2t")
+sprite = ExtResource("3_jpd2t")
+alignement = 0
+force = 14
+dexterite = 11
+constitution = 13
+intelligence = 1
+sagesse = 3
+chance = 1
+classe_armure = 18
+vigueur = 2
+volonte = -4
+resistances = {
+12: 100,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+nb_attaques = 2
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_xjajo")]([SubResource("Resource_7fwjj"), SubResource("Resource_j3xey"), SubResource("Resource_nbgbi"), SubResource("Resource_d1rap"), SubResource("Resource_6b4gu")])
+goldvalue = "0"
+xp_donnee = 200

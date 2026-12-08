@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bcg87"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_fa7fg"]
+
+[resource]
+script = ExtResource("2_fa7fg")
+id = "1000_gp_star_ruby"
+nom = "1000 GP - Star Ruby"
+description = "A translucent ruby with white star-shaped center gemstone worth 1000 gp."
+type = 7
+valeur_or = 1000
+poids = 0.0
+effet_value = "0"

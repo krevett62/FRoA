@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g820o"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7ljqa"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nlw25"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_swi3f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nbccl"]
+
+[sub_resource type="Resource" id="Resource_x2n8o"]
+script = ExtResource("2_7ljqa")
+type_degats = 1
+formule = "1d10+4+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pc8pn"]
+script = ExtResource("1_g820o")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 9 (1d10 + 4) piercing damage plus 3 (1d6) fire damage.
+(bonus d'attaque +6, 1d10+4+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7ljqa")]([SubResource("Resource_x2n8o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pqvah"]
+script = ExtResource("2_7ljqa")
+type_degats = 3
+formule = "7d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_1vu78"]
+script = ExtResource("1_g820o")
+nom = "Fire Breath"
+description = "The dragon exhales fire in a 15-foot cone. Each creature in that area must make a DC l3 Dexterity saving throw, taking 24 (7d6) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 13, 7d6, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_7ljqa")]([SubResource("Resource_pqvah")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_nbccl")
+nom = "Red Dragon Wyrmling"
+icon = ExtResource("3_nlw25")
+sprite = ExtResource("3_nlw25")
+alignement = 3
+force = 19
+constitution = 17
+intelligence = 12
+sagesse = 11
+chance = 15
+classe_armure = 17
+vigueur = 3
+volonte = 2
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "10d8+30"
+pv_actuels = 75
+pv_max = 75
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d10+4+1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_g820o")]([SubResource("Resource_pc8pn"), SubResource("Resource_1vu78")])
+goldvalue = "0"
+xp_donnee = 1100

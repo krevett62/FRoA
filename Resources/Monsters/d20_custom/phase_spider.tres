@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dibnk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bxwia"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8ox87"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3364d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tgreh"]
+
+[sub_resource type="Resource" id="Resource_fo2v1"]
+script = ExtResource("2_bxwia")
+type_degats = 1
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pustf"]
+script = ExtResource("2_bxwia")
+type_degats = 12
+formule = "4d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 11
+duree_tours = 600
+
+[sub_resource type="Resource" id="Resource_n0fus"]
+script = ExtResource("1_dibnk")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 7 (1d10 + 2) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 18 (4d8) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way.
+(bonus d'attaque +4, 1d10+2, Perforant ; sauvegarde de Constitution DD 11 : 4d8 Poison en plus et inflige Paralysie pendant 600 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bxwia")]([SubResource("Resource_fo2v1"), SubResource("Resource_pustf")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_x8b20"]
+script = ExtResource("2_bxwia")
+type_degats = 1
+formule = "4d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 11
+
+[sub_resource type="Resource" id="Resource_btq3p"]
+script = ExtResource("1_dibnk")
+nom = "Poison"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 7 (1d10 + 2) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 18 (4d8) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way.
+(jet de sauvegarde de Constitution DD 11, 4d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_bxwia")]([SubResource("Resource_x8b20")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_a6dll"]
+script = ExtResource("1_dibnk")
+nom = "Ethereal Jaunt"
+description = "As a bonus action, the spider can magically shift from the Material Plane to the Ethereal Plane, or vice versa.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ivwxe"]
+script = ExtResource("1_dibnk")
+nom = "Spider Climb"
+description = "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_du4b3"]
+script = ExtResource("1_dibnk")
+nom = "Web Walker"
+description = "The spider ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_tgreh")
+nom = "Phase Spider"
+icon = ExtResource("3_8ox87")
+sprite = ExtResource("3_8ox87")
+gabarit = 3
+alignement = 0
+force = 15
+dexterite = 15
+constitution = 12
+intelligence = 6
+chance = 6
+classe_armure = 13
+vigueur = 2
+reflexe = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "5d10+5"
+pv_actuels = 32
+pv_max = 32
+degats = "1d10+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_dibnk")]([SubResource("Resource_n0fus"), SubResource("Resource_btq3p"), SubResource("Resource_a6dll"), SubResource("Resource_ivwxe"), SubResource("Resource_du4b3")])
+goldvalue = "0"
+xp_donnee = 700

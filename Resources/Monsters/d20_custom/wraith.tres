@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0iljx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jehok"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mvre6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3yowr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_svl4n"]
+
+[sub_resource type="Resource" id="Resource_1ivi5"]
+script = ExtResource("2_jehok")
+type_degats = 10
+formule = "4d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rlsrc"]
+script = ExtResource("1_0iljx")
+nom = "Life Drain"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 21 (4d8 + 3) necrotic damage. The target must succeed on a DC 14 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0.
+(bonus d'attaque +6, 4d8+3, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jehok")]([SubResource("Resource_1ivi5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mogc0"]
+script = ExtResource("1_0iljx")
+nom = "Incorporeal Movement"
+description = "The wraith can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4my6b"]
+script = ExtResource("1_0iljx")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the wraith has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m306x"]
+script = ExtResource("1_0iljx")
+nom = "Create Specter"
+description = "The wraith targets a humanoid within 10 feet of it that has been dead for no longer than 1 minute and died violently. The target's spirit rises as a specter in the space of its corpse or in the nearest unoccupied space. The specter is under the wraith's control. The wraith can have no more than seven specters under its control at one time.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gp4w5"]
+script = ExtResource("1_0iljx")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_svl4n")
+nom = "Wraith"
+icon = ExtResource("3_mvre6")
+sprite = ExtResource("3_mvre6")
+alignement = 3
+force = 6
+dexterite = 16
+constitution = 16
+intelligence = 12
+sagesse = 14
+chance = 15
+classe_armure = 13
+vigueur = 3
+reflexe = 3
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 50,
+6: 50,
+10: 100,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "9d8+27"
+pv_actuels = 67
+pv_max = 67
+bonus_attaque = 5
+degats = "4d8+3"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_0iljx")]([SubResource("Resource_rlsrc"), SubResource("Resource_mogc0"), SubResource("Resource_4my6b"), SubResource("Resource_m306x"), SubResource("Resource_gp4w5")])
+goldvalue = "0"
+xp_donnee = 1800

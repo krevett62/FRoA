@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_rmjtu"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_4aafk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="3_qfccv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="4_yh0mp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="5_en80j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="6_3irct"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/false_life.tres" id="7_7ug7k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="8_8127i"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="9_enp7g"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="10_b44jc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crown_of_madness.tres" id="11_w7xjx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="12_h8q5v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="13_0wbeu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vampiric_touch.tres" id="14_pnai2"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="15_spreg"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="16_fboco"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="17_poxvq"]
+
+[sub_resource type="Resource" id="Resource_i7nxo"]
+script = ExtResource("2_4aafk")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dxgc6"]
+script = ExtResource("1_rmjtu")
+nom = "Dagger"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) piercing damage.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4aafk")]([SubResource("Resource_i7nxo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kvws0"]
+script = ExtResource("1_rmjtu")
+nom = "Grim Harvest"
+description = "Once per turn when Oreioth kills one or more creatures with a spell of 1st level or higher, he regains hit points equal to twice the spell's level.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hdqya"]
+script = ExtResource("1_rmjtu")
+nom = "Spellcasting"
+description = "Oreioth is a 6th-level spellcaster. His spellcasting ability is Intelligence (spell save DC 13, +5 to hit with spell attacks). He has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_grpsh"]
+script = ExtResource("1_rmjtu")
+nom = "Swift Animation (Recharges after a Long Rest)"
+description = "When a living Medium or Small humanoid within 30 feet of Oreioth dies, he can use an action on his next turn to cast animate dead on that humanoid's corpse, instead of using the spell's normal casting time.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("17_poxvq")
+nom = "Oreioth"
+icon = ExtResource("15_spreg")
+sprite = ExtResource("15_spreg")
+alignement = 3
+force = 8
+dexterite = 13
+constitution = 14
+intelligence = 16
+sagesse = 9
+chance = 11
+classe_armure = 11
+vigueur = 2
+reflexe = 3
+volonte = -1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+12"
+pv_actuels = 39
+pv_max = 39
+bonus_attaque = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d4+1"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_rmjtu")]([SubResource("Resource_dxgc6"), ExtResource("3_qfccv"), ExtResource("4_yh0mp"), ExtResource("5_en80j"), ExtResource("6_3irct"), ExtResource("7_7ug7k"), ExtResource("8_8127i"), ExtResource("9_enp7g"), ExtResource("10_b44jc"), ExtResource("11_w7xjx"), ExtResource("12_h8q5v"), ExtResource("13_0wbeu"), ExtResource("14_pnai2"), SubResource("Resource_kvws0"), SubResource("Resource_hdqya"), SubResource("Resource_grpsh")])
+goldvalue = "0"
+xp_donnee = 450

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_0ciyt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_tnfsn"]
+
+[resource]
+script = ExtResource("2_tnfsn")
+id = "spider_climb"
+nom = "Spider Climb"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (a drop of bitumen and a spider)
+
+Until the spell ends, one willing creature you touch gains the ability to move up, down, and across vertical surfaces and upside down along ceilings, while leaving its hands free. The target also gains a climbing speed equal to its walking speed."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

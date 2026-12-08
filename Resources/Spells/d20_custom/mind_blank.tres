@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_xa5ch"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_u7m1s"]
+
+[resource]
+script = ExtResource("2_u7m1s")
+id = "mind_blank"
+nom = "Mind Blank"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 24 hours   —   Composantes : V, S
+
+Until the spell ends, one willing creature you touch is immune to psychic damage, any effect that would sense its emotions or read its thoughts, divination spells, and the charmed condition. The spell even foils wish spells and spells or effects of similar power used to affect the target's mind or to gain information about the target."
+unused_placeholder = true
+niveau_slot = 8
+statuts_immunises = PackedStringArray()

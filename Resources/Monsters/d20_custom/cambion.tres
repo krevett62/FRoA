@@ -1,0 +1,173 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0g02e"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bvfly"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="3_r6p6d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="4_j1j06"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="5_h4f0p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="6_qkah0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_uf7ws"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_wo3vn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_pokkj"]
+
+[sub_resource type="Resource" id="Resource_qpyjr"]
+script = ExtResource("2_bvfly")
+type_degats = 1
+formule = "1d6+4+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_be67g"]
+script = ExtResource("1_0g02e")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft ., one target. Hit: 7 (1d6 + 4) piercing damage, or 8 (1d8 + 4) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage.
+(bonus d'attaque +7, 1d6+4+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bvfly")]([SubResource("Resource_qpyjr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yii1s"]
+script = ExtResource("2_bvfly")
+type_degats = 1
+formule = "1d8+4+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4drjw"]
+script = ExtResource("1_0g02e")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or range 20/60 ft ., one target. Hit: 7 (1d6 + 4) piercing damage, or 8 (1d8 + 4) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage.
+(bonus d'attaque +7, 1d8+4+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bvfly")]([SubResource("Resource_yii1s")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yfdrc"]
+script = ExtResource("2_bvfly")
+type_degats = 3
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_d5vxq"]
+script = ExtResource("1_0g02e")
+nom = "Fire Ray"
+description = "Ranged Spell Attack: +7 to hit, range 120 ft., one target. Hit: 10 (3d6) fire damage.
+(bonus d'attaque +7, 3d6, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bvfly")]([SubResource("Resource_yfdrc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yemsi"]
+script = ExtResource("2_bvfly")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 14
+sauvegarde_par_tour = true
+duree_tours = 14400
+
+[sub_resource type="Resource" id="Resource_cc6v1"]
+script = ExtResource("1_0g02e")
+nom = "Fiendish Charm"
+description = "One humanoid the cambion can see within 30 ft. of it must succeed on a DC 14 Wisdom saving throw or be magically charmed for 1 day. The charmed target obeys the cambion's spoken commands. If the target suffers any harm from the cambion or another creature or receives a suicidal command from the cambion, the target can repeat the saving throw, ending the effect on itself on a success. If a target's saving throw is successful, or if the effect ends for it, the creature is immune to the cambion's Fiendish Charm for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 14, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_bvfly")]([SubResource("Resource_yemsi")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_7ufbv"]
+script = ExtResource("1_0g02e")
+nom = "Fiendish Blessing"
+description = "The AC of the cambion includes its Charisma bonus.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3vj1a"]
+script = ExtResource("1_0g02e")
+nom = "Innate Spellcasting"
+description = "The cambion's spellcasting ability is Charisma (spell save DC 14). The cambion can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aop8b"]
+script = ExtResource("1_0g02e")
+nom = "Multiattack"
+description = "The cambion makes two melee attacks or uses its Fire Ray twice.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_pokkj")
+nom = "Cambion"
+icon = ExtResource("7_uf7ws")
+sprite = ExtResource("7_uf7ws")
+alignement = 0
+force = 18
+dexterite = 18
+constitution = 16
+intelligence = 14
+sagesse = 12
+chance = 16
+classe_armure = 19
+vigueur = 4
+reflexe = 2
+volonte = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "11d8+33"
+pv_actuels = 82
+pv_max = 82
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d6+4+1d6"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_0g02e")]([SubResource("Resource_be67g"), SubResource("Resource_4drjw"), SubResource("Resource_d5vxq"), SubResource("Resource_cc6v1"), ExtResource("3_r6p6d"), ExtResource("4_j1j06"), ExtResource("5_h4f0p"), ExtResource("6_qkah0"), SubResource("Resource_7ufbv"), SubResource("Resource_3vj1a"), SubResource("Resource_aop8b")])
+usages_max_capacites = {
+"alter_self": 3,
+"command": 3,
+"detect_magic": 3,
+"plane_shift": 1
+}
+cout_capacites = {
+"alter_self": 6,
+"command": 6,
+"detect_magic": 6,
+"plane_shift": 6
+}
+goldvalue = "0"
+xp_donnee = 1800

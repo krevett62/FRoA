@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_p64qw"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k23me"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_fgm6r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kaftd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_lkp1n"]
+
+[sub_resource type="Resource" id="Resource_4gipc"]
+script = ExtResource("2_k23me")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ilikj"]
+script = ExtResource("1_p64qw")
+nom = "Slam"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) bludgeoning damage.
+(bonus d'attaque +4, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k23me")]([SubResource("Resource_4gipc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gok6f"]
+script = ExtResource("1_p64qw")
+nom = "Charge"
+description = "If the dolphin moves at least 30 feet straight toward a target and then hits it with a slam attack on the same turn, the target takes an extra 3 (1d6) bludgeoning damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e2hht"]
+script = ExtResource("1_p64qw")
+nom = "Hold Breath"
+description = "The dolphin can hold its breath for 20 minutes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_lkp1n")
+nom = "Dolphin"
+icon = ExtResource("3_fgm6r")
+sprite = ExtResource("3_fgm6r")
+alignement = 0
+force = 14
+dexterite = 13
+constitution = 13
+intelligence = 6
+sagesse = 12
+chance = 7
+classe_armure = 12
+vigueur = 2
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_p64qw")]([SubResource("Resource_ilikj"), SubResource("Resource_gok6f"), SubResource("Resource_e2hht")])
+goldvalue = "0"

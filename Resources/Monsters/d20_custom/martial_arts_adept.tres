@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_of0fb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ntf6p"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gga64"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_v1qko"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6j7r6"]
+
+[sub_resource type="Resource" id="Resource_wfesj"]
+script = ExtResource("2_ntf6p")
+type_degats = 2
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3lel2"]
+script = ExtResource("1_of0fb")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8+3) bludgeoning damage. If the target is a creature, the adept can choose one of the following additional effects:
+(bonus d'attaque +5, 1d8+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ntf6p")]([SubResource("Resource_wfesj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ttmo3"]
+script = ExtResource("2_ntf6p")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_evunf"]
+script = ExtResource("1_of0fb")
+nom = "Dart"
+description = "Ranged Weapon Attack: +5 to hit, range 20/60 ft, one target. Hit: 5 (1d4+3) piercing damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ntf6p")]([SubResource("Resource_ttmo3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xmi5p"]
+script = ExtResource("1_of0fb")
+nom = "Unarmored Defense"
+description = "While the adept is wearing no armor and wielding no shield, its AC includes its Wisdom modifier.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6etw4"]
+script = ExtResource("1_of0fb")
+nom = "Deflect Missile"
+description = "In response to being hit by a ranged weapon attack, the adept deflects the missile. The damage it takes from the attack is reduced by 1d10+3. If the damage is reduced to 0, the adept catches the missile if it's small enough to hold in one hand and the adept has a hand free.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x43ey"]
+script = ExtResource("1_of0fb")
+nom = "Multiattack"
+description = "The adept makes three unarmed strikes or three dart attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_6j7r6")
+nom = "Martial Arts Adept"
+icon = ExtResource("3_gga64")
+sprite = ExtResource("3_gga64")
+alignement = 0
+force = 11
+dexterite = 17
+constitution = 13
+intelligence = 11
+sagesse = 16
+classe_armure = 16
+vigueur = 1
+reflexe = 3
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "11d8+11"
+pv_actuels = 60
+pv_max = 60
+bonus_attaque = 3
+nb_attaques = 3
+degats = "1d8+3"
+"capacites_innées" = Array[ExtResource("1_of0fb")]([SubResource("Resource_3lel2"), SubResource("Resource_evunf"), SubResource("Resource_xmi5p"), SubResource("Resource_6etw4"), SubResource("Resource_x43ey")])
+goldvalue = "0"
+xp_donnee = 700

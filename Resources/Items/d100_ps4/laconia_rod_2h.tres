@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1youe"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/lacorod.tres" id="2_4krlh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_fystn"]
+
+[resource]
+script = ExtResource("3_fystn")
+id = "laconia_rod_2h"
+nom = "Laconia rod (2H)"
+description = "Rod made of hi-Laconia that has the power of 'Efess'"
+valeur_or = 9600
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21])
+effet_type = 14
+effet_value = "0"
+bonus_attaque = 26
+bonus_intelligence = 3
+bonus_mental = 2
+capacites_octroyees = Array[ExtResource("1_1youe")]([ExtResource("2_4krlh")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

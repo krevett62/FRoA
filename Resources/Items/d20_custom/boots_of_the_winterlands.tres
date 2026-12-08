@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b82j5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_nbvks"]
+
+[resource]
+script = ExtResource("2_nbvks")
+id = "boots_of_the_winterlands"
+nom = "Boots of the Winterlands"
+description = "Requires Attunement
+
+These furred boots are snug and feel quite warm. While you wear them, you gain the following benefits:
+
+• You have resistance to cold damage.
+
+• You ignore difficult terrain created by ice or snow.
+
+• You can tolerate temperatures as low as -50 degrees Fahrenheit without any additional protection. If you wear heavy clothes, you can tolerate temperatures as low as -100 degrees Fahrenheit."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 11
+effet_value = "0"

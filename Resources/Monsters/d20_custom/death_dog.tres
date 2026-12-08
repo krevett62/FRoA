@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rxy5j"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nqapk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_m2py0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ympk2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5f8kf"]
+
+[sub_resource type="Resource" id="Resource_nq5co"]
+script = ExtResource("2_nqapk")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hyar7"]
+script = ExtResource("2_nqapk")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+sauvegarde_par_tour = true
+
+[sub_resource type="Resource" id="Resource_42gvo"]
+script = ExtResource("1_rxy5j")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage. If the target is a creature, it must succeed on a DC 12 Constitution saving throw against disease or become poisoned until the disease is cured. Every 24 hours that elapse, the creature must repeat the saving throw, reducing its hit point maximum by 5 (1d10) on a failure. This reduction lasts until the disease is cured. The creature dies if the disease reduces its hit point maximum to 0.
+(bonus d'attaque +4, 1d6+2, Perforant ; sauvegarde de Constitution DD 12 : inflige Poison, à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nqapk")]([SubResource("Resource_nq5co"), SubResource("Resource_hyar7")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kriw3"]
+script = ExtResource("1_rxy5j")
+nom = "Two-Headed"
+description = "The dog has advantage on Wisdom (Perception) checks and on saving throws against being blinded, charmed, deafened, frightened, stunned, or knocked unconscious.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nhdpm"]
+script = ExtResource("1_rxy5j")
+nom = "Multiattack"
+description = "The dog makes two bite attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_5f8kf")
+nom = "Death Dog"
+icon = ExtResource("3_m2py0")
+sprite = ExtResource("3_m2py0")
+alignement = 3
+force = 15
+dexterite = 14
+constitution = 14
+intelligence = 3
+sagesse = 13
+chance = 6
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "6d8+12"
+pv_actuels = 39
+pv_max = 39
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_rxy5j")]([SubResource("Resource_42gvo"), SubResource("Resource_kriw3"), SubResource("Resource_nhdpm")])
+goldvalue = "0"
+xp_donnee = 200

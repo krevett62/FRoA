@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheRegion" format=3 uid="uid://j6uy6j118y7r"]
+
+[ext_resource type="Script" uid="uid://cpx6c5bwx43b" path="res://Engine/fiches/fiche_region.gd" id="1_region"]
+[ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="2_fnlw3"]
+[ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="2_site"]
+[ext_resource type="Script" uid="uid://hrxd8qbwj35v" path="res://Engine/fiches/liaison_region.gd" id="3_liais"]
+[ext_resource type="Texture2D" uid="uid://bgh7knstdb067" path="res://Assets/Backgrounds/Regions/hautes_terres.png" id="4_carte"]
+[ext_resource type="Texture2D" uid="uid://d3amvsq0fcxpd" path="res://Assets/Backgrounds/Battle/Worldmap/route_neige.png" id="5_route"]
+[ext_resource type="Resource" uid="uid://boitwemdejlf0" path="res://Resources/Sites/le_haut_col.tres" id="6_site"]
+[ext_resource type="Texture2D" uid="uid://carbumothlgwb" path="res://Assets/Backgrounds/Battle/Worldmap/route_montagnes.png" id="7_montagnes"]
+[ext_resource type="Texture2D" uid="uid://c3acfycx4wwfr" path="res://Assets/Backgrounds/Battle/Worldmap/route_collines.png" id="8_collines"]
+[ext_resource type="Resource" path="res://Resources/Sites/relais_du_col.tres" id="9_relais"]
+[ext_resource type="Resource" path="res://Resources/Sites/filon_du_col.tres" id="10_filon"]
+
+[sub_resource type="Resource" id="PorteSud"]
+script = ExtResource("3_liais")
+id = "route_du_sud"
+nom = "La route du sud"
+depart = Vector2(640, 690)
+region_cible = "terres_oubliees"
+site_arrivee = "cendregarde"
+heures = 6.0
+
+[resource]
+script = ExtResource("1_region")
+id = "hautes_terres"
+nom = "Les Hautes Terres"
+description = "Au nord des Terres Oubliées, la route s'élève : forêts de sapins, neige tardive, et le vieux col où le vent ne tombe jamais."
+fond_carte = ExtResource("4_carte")
+backgrounds_combat = Array[Texture2D]([ExtResource("5_route"), ExtResource("7_montagnes"), ExtResource("8_collines")])
+sites = Array[ExtResource("2_site")]([ExtResource("6_site"), ExtResource("9_relais"), ExtResource("10_filon")])
+liaisons = Array[ExtResource("3_liais")]([SubResource("PorteSud")])

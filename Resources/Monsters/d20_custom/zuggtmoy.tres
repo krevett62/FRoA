@@ -1,0 +1,223 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gjrkp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_v8cgx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_luh1m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/locate_animals_or_plants.tres" id="4_35sck"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="5_tv3ih"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="6_xwrtc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ensnaring_strike.tres" id="7_fvm2k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="8_g8n4u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plant_growth.tres" id="9_qwifg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/etherealness.tres" id="10_mioii"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/teleport.tres" id="11_gdwor"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_vg23o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_b8o5e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_ltqpo"]
+
+[sub_resource type="Resource" id="Resource_5i0rg"]
+script = ExtResource("2_v8cgx")
+type_degats = 2
+formule = "2d8+6+2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gvlee"]
+script = ExtResource("1_gjrkp")
+nom = "Pseudopod"
+description = "Melee Weapon Attack: +13 to hit, reach 10 ft., one target. Hit: 15 (2d8 + 6) bludgeoning damage plus 9 (2d8) poison damage.
+(bonus d'attaque +13, 2d8+6+2d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_v8cgx")]([SubResource("Resource_5i0rg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bxsv6"]
+script = ExtResource("2_v8cgx")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 19
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_nwodp"]
+script = ExtResource("1_gjrkp")
+nom = "Mind Control Spores"
+description = "Zuggtmoy releases spores that burst out in a cloud that fills a 20-foot-radius sphere centered on her, and it lingers for 1 minute. Humanoids and beasts in the cloud when it appears, or that enter it later, must make a DC 19 Wisdom saving throw. On a successful save, the creature can't be infected by these spores for 24 hours. On a failed save, the creature is infected with a disease called the influence of Zuggtmoy for 24 hours. While infected, the creature is charmed by her and can't be reinfected by these spores.
+(jet de sauvegarde de Sagesse DD 19, inflige Charme)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_v8cgx")]([SubResource("Resource_bxsv6")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_cdh4g"]
+script = ExtResource("1_gjrkp")
+nom = "Innate Spellcasting"
+description = "Zuggtmoy's spellcasting ability is Charisma (spell save DC 22). She can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ul7u8"]
+script = ExtResource("1_gjrkp")
+nom = "Legendary Resistance (3/Day)"
+description = "If Zuggtmoy fails a saving throw, she can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gspbb"]
+script = ExtResource("1_gjrkp")
+nom = "Magic Resistance"
+description = "Zuggtmoy has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ktadb"]
+script = ExtResource("1_gjrkp")
+nom = "Magic Weapon"
+description = "Zuggtmoy's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mvf6x"]
+script = ExtResource("1_gjrkp")
+nom = "Attack"
+description = "Zuggtmoy makes one pseudopod attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b3u4t"]
+script = ExtResource("1_gjrkp")
+nom = "Exert Will"
+description = "One creature charmed by Zuggtmoy that she can see must use its reaction to move up to its speed as she directs or to make a weapon attack against a target that she designates.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ygt0r"]
+script = ExtResource("1_gjrkp")
+nom = "Multiattack"
+description = "Zuggtmoy makes four pseudopod attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ghafm"]
+script = ExtResource("1_gjrkp")
+nom = "Infestation Spores (3/Day)"
+description = "Zuggtmoy releases spores that burst out in cloud fills a 20-foof-radius sphere centered on her, and it lingers for 1 minute. Any flesh-and-blood creature in the cloud when it appears, or that enters it later, must make a DC 19 Constitution saving throw. On a successful save, the creature can't be infected by these spores for 24 hours. On a failed save, the creature is infected with a disease called the spores of Zuggtmoy and also gains a random form of madness (determined by rolling on the Madness of Zuggtmoy table) that lasts until the creature is cured of the disease or dies. While infected in this way, the creature can't be reinfected, and it must repeat the saving throw at the end of every 24 hours, ending the infection on a success. On a failure, the infected creature's body is slowly taken over by fungal growth, and after three such failed saves, the creature dies and is reanimated as a spore servant if it's a type of creature that can be (see the \"Myconids\" entry in the Monster Manual).
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5iry6"]
+script = ExtResource("1_gjrkp")
+nom = "Mind Control Spores (Recharge 5—6)"
+description = "Zuggtmoy releases spores that burst out in a cloud that fills a 20-foot-radius sphere centered on her, and it lingers for 1 minute. Humanoids and beasts in the cloud when it appears, or that enter it later, must make a DC 19 Wisdom saving throw. On a successful save, the creature can't be infected by these spores for 24 hours. On a failed save, the creature is infected with a disease called the influence of Zuggtmoy for 24 hours. While infected, the creature is charmed by her and can't be reinfected by these spores.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sq814"]
+script = ExtResource("1_gjrkp")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("14_ltqpo")
+nom = "Zuggtmoy"
+icon = ExtResource("12_vg23o")
+sprite = ExtResource("12_vg23o")
+gabarit = 3
+alignement = 3
+force = 22
+dexterite = 15
+constitution = 18
+intelligence = 20
+sagesse = 19
+chance = 24
+classe_armure = 18
+vigueur = 4
+reflexe = 2
+volonte = 4
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 23
+hd = "32d10+128"
+pv_actuels = 304
+pv_max = 304
+nb_attaques = 4
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d8+6+2d8"
+"capacites_innées" = Array[ExtResource("1_gjrkp")]([SubResource("Resource_gvlee"), SubResource("Resource_nwodp"), ExtResource("3_luh1m"), ExtResource("4_35sck"), ExtResource("5_tv3ih"), ExtResource("6_xwrtc"), ExtResource("7_fvm2k"), ExtResource("8_g8n4u"), ExtResource("9_qwifg"), ExtResource("10_mioii"), ExtResource("11_gdwor"), SubResource("Resource_cdh4g"), SubResource("Resource_ul7u8"), SubResource("Resource_gspbb"), SubResource("Resource_ktadb"), SubResource("Resource_mvf6x"), SubResource("Resource_b3u4t"), SubResource("Resource_ygt0r"), SubResource("Resource_ghafm"), SubResource("Resource_5iry6"), SubResource("Resource_sq814")])
+usages_max_capacites = {
+"dispel_magic": 3,
+"ensnaring_strike": 3,
+"entangle": 3,
+"etherealness": 1,
+"plant_growth": 3,
+"teleport": 1
+}
+cout_capacites = {
+"detect_magic": 4,
+"dispel_magic": 6,
+"ensnaring_strike": 6,
+"entangle": 6,
+"etherealness": 6,
+"locate_animals_or_plants": 4,
+"plant_growth": 6,
+"ray_of_sickness": 4,
+"teleport": 6
+}
+goldvalue = "0"
+xp_donnee = 50000

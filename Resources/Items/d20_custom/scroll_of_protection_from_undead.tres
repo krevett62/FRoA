@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hdo6l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ga0h0"]
+
+[resource]
+script = ExtResource("2_ga0h0")
+id = "scroll_of_protection_from_undead"
+nom = "Scroll of Protection from Undead"
+description = "Using an action to read the scroll encloses you in an invisible barrier that extends from you to form a 5-foot-radius, 10-foot-high cylinder. For 5 minutes, this barrier prevents undead from entering or affecting anything within the cylinder. The cylinder moves with you and remains centered on you. However, if you move in such a way that an undead would be inside the cylinder, the effect ends. A creature can attempt to overcome the barrier by using an action to make a DC 15 Charisma check. On a success, the creature ceases to be affected by the barrier."
+type = 4
+valeur_or = 5000
+poids = 0.0
+effet_value = "0"

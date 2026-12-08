@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8cj8d"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3d2it"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gsgeu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kdvf3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bn7dl"]
+
+[sub_resource type="Resource" id="Resource_ywiqk"]
+script = ExtResource("2_3d2it")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tbkg4"]
+script = ExtResource("1_8cj8d")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3d2it")]([SubResource("Resource_ywiqk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kplrf"]
+script = ExtResource("2_3d2it")
+type_degats = 1
+formule = "1d12+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wdpmo"]
+script = ExtResource("1_8cj8d")
+nom = "Lance"
+description = "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 9 (1d12 + 3) piercing damage.
+(bonus d'attaque +5, 1d12+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3d2it")]([SubResource("Resource_kplrf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dv47x"]
+script = ExtResource("1_8cj8d")
+nom = "Bonded Mount"
+description = "The knight is magically bound to a beast with an innate swimming speed trained to serve as its mount. While mounted on this beast, the knight gains the beast's senses and ability to breathe underwater. The bonded mount obeys the knight's commands. If its mount dies, the knight can train a new beast to serve as its bonded mount, a process requiring a month.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ro5gu"]
+script = ExtResource("1_8cj8d")
+nom = "Sneak Attack"
+description = "The knight deals an extra 7 (2d6) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of the knight that isn't incapacitated and the knight doesn't have disadvantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3hne3"]
+script = ExtResource("1_8cj8d")
+nom = "Uncanny Dodge"
+description = "When an attacker the knight can see hits it with an attack, the knight can halve the damage against it.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8i3s4"]
+script = ExtResource("1_8cj8d")
+nom = "Multiattack"
+description = "The knight makes two shortsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bn7dl")
+nom = "Dark Tide Knight"
+icon = ExtResource("3_gsgeu")
+sprite = ExtResource("3_gsgeu")
+alignement = 3
+force = 17
+dexterite = 16
+constitution = 14
+sagesse = 11
+chance = 11
+classe_armure = 13
+vigueur = 3
+reflexe = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "9d8+18"
+pv_actuels = 58
+pv_max = 58
+nb_attaques = 2
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_8cj8d")]([SubResource("Resource_tbkg4"), SubResource("Resource_wdpmo"), SubResource("Resource_dv47x"), SubResource("Resource_ro5gu"), SubResource("Resource_3hne3"), SubResource("Resource_8i3s4")])
+goldvalue = "0"
+xp_donnee = 700

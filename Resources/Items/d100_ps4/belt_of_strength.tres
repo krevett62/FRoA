@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kc3ro"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_g7ss3"]
+
+[resource]
+script = ExtResource("2_g7ss3")
+id = "belt_of_strength"
+nom = "Belt of strength"
+description = "A belt that greatly increase its wearer strength"
+type = 1
+valeur_or = 10000
+emplacement = 9
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+bonus_force = 10
+bonus_constitution = 5

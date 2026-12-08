@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_i13g6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_mk48t"]
+
+[sub_resource type="Resource" id="Resource_6pcvp"]
+script = ExtResource("1_i13g6")
+type_degats = 20
+formule = "4d10"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_mk48t")
+id = "weird"
+nom = "Weird"
+description = "École : Illusion   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+Drawing on the deepest fears of a group of creatures, you create illusory creatures in their minds, visible only to them. Each creature in a 30-foot-radius sphere centered on a point of your choice within range must make a Wisdom saving throw. On a failed save, a creature becomes frightened for the duration. The illusion calls on the creature's deepest fears, manifesting its worst nightmares as an implacable threat. At the end of each of the frightened creature's turns, it must succeed on a Wisdom saving throw or take 4d10 psychic damage. On a successful save, the spell ends for that creature."
+niveau_slot = 9
+effets = Array[ExtResource("1_i13g6")]([SubResource("Resource_6pcvp")])
+statuts_immunises = PackedStringArray()
+no_attack = true

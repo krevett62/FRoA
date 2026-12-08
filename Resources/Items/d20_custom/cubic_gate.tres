@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cikfn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_klaye"]
+
+[resource]
+script = ExtResource("2_klaye")
+id = "cubic_gate"
+nom = "Cubic Gate"
+description = "This cube is 3 inches across and radiates palpable magical energy. The six sides of the cube are each keyed to a different plane of existence, one of which is the Material Plane. The other sides are linked to planes determined by the DM.
+
+You can use an action to press one side of the cube to cast the gate spell with it, opening a portal to the plane keyed to that side. Alternatively, if you use an action to press one side twice, you can cast the plane shift spell (save DC 17) with the cube and transport the targets to the plane keyed to that side.
+
+The cube has 3 charges. Each use of the cube expends 1 charge. The cube regains 1d3 expended charges daily at dawn."
+type = 3
+valeur_or = 500000
+poids = 0.0
+effet_value = "1d3"

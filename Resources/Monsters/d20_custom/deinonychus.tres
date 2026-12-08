@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_eoclh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k3gsc"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sm25r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lcioo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xg5ix"]
+
+[sub_resource type="Resource" id="Resource_dwd0e"]
+script = ExtResource("2_k3gsc")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tn31l"]
+script = ExtResource("1_eoclh")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8+2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k3gsc")]([SubResource("Resource_dwd0e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jvyqg"]
+script = ExtResource("2_k3gsc")
+type_degats = 0
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h04dv"]
+script = ExtResource("1_eoclh")
+nom = "Claw"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8+2) slashing damage.
+(bonus d'attaque +4, 1d8+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k3gsc")]([SubResource("Resource_jvyqg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3l6r0"]
+script = ExtResource("1_eoclh")
+nom = "Pounce"
+description = "If the deinonychus moves at least 20 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 12 Strength saving throw or be knocked prone. If the target is prone, the deinonychus can make one bite attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fvol6"]
+script = ExtResource("1_eoclh")
+nom = "Multiattack"
+description = "The deinonychus makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_xg5ix")
+nom = "Deinonychus"
+icon = ExtResource("3_sm25r")
+sprite = ExtResource("3_sm25r")
+alignement = 0
+force = 15
+dexterite = 15
+constitution = 14
+intelligence = 4
+sagesse = 12
+chance = 6
+classe_armure = 13
+vigueur = 2
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d8+8"
+pv_actuels = 26
+pv_max = 26
+nb_attaques = 3
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_eoclh")]([SubResource("Resource_tn31l"), SubResource("Resource_h04dv"), SubResource("Resource_3l6r0"), SubResource("Resource_fvol6")])
+goldvalue = "0"
+xp_donnee = 200

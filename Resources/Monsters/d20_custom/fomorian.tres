@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_61jc6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6i5w7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_o886p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_44cn0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1couj"]
+
+[sub_resource type="Resource" id="Resource_vitu0"]
+script = ExtResource("2_6i5w7")
+type_degats = 2
+formule = "3d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qsy02"]
+script = ExtResource("1_61jc6")
+nom = "Greatclub"
+description = "Melee Weapon Attack: +9 to hit, reach 15 ft., one target. Hit: 19 (3d8 + 6) bludgeoning damage.
+(bonus d'attaque +9, 3d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6i5w7")]([SubResource("Resource_vitu0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fe5t8"]
+script = ExtResource("2_6i5w7")
+type_degats = 20
+formule = "6d8"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 2
+stat_dd = 7
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_gdy3f"]
+script = ExtResource("1_61jc6")
+nom = "Evil Eye"
+description = "The fomorian magically forces a creature it can see within 60 feet of it to make a DC 14 Charisma saving throw. The creature takes 27 (6d8) psychic damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Charisme DD 14, 6d8, Psychique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_6i5w7")]([SubResource("Resource_fe5t8")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_abgix"]
+script = ExtResource("1_61jc6")
+nom = "Multiattack"
+description = "The fomorian attacks twice with its greatclub or makes one greatclub attack and uses Evil Eye once.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_r1li8"]
+script = ExtResource("1_61jc6")
+nom = "Curse of the Evil Eye (Recharges after a Short or Long Rest)"
+description = "With a stare, the fomorian uses Evil Eye, but on a failed save, the creature is also cursed with magical deformities. While deformed, the creature has its speed halved and has disadvantage on ability checks, saving throws, and attacks based on Strength or Dexterity.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_1couj")
+nom = "Fomorian"
+icon = ExtResource("3_o886p")
+sprite = ExtResource("3_o886p")
+gabarit = 4
+alignement = 3
+force = 23
+constitution = 20
+intelligence = 9
+sagesse = 14
+chance = 6
+classe_armure = 14
+vigueur = 6
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "13d12+65"
+pv_actuels = 149
+pv_max = 149
+degats = "3d8+6"
+"capacites_innées" = Array[ExtResource("1_61jc6")]([SubResource("Resource_qsy02"), SubResource("Resource_gdy3f"), SubResource("Resource_abgix"), SubResource("Resource_r1li8")])
+goldvalue = "0"
+xp_donnee = 3900

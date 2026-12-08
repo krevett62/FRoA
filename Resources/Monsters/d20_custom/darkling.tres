@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jqust"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cx6ld"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vbiec"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_uo1nu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6jn82"]
+
+[sub_resource type="Resource" id="Resource_r0ito"]
+script = ExtResource("2_cx6ld")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_s5t7d"]
+script = ExtResource("1_jqust")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4+3) piercing damage. If the darkling has advantage on the attack roll, the attack deals an extra 7 (2d6) piercing damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cx6ld")]([SubResource("Resource_r0ito")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ybwyc"]
+script = ExtResource("2_cx6ld")
+type_degats = 1
+formule = "1d4+3+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ssxxv"]
+script = ExtResource("1_jqust")
+nom = "With Advantage"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4+3) piercing damage. If the darkling has advantage on the attack roll, the attack deals an extra 7 (2d6) piercing damage.
+(bonus d'attaque +5, 1d4+3+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cx6ld")]([SubResource("Resource_ybwyc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fdv1s"]
+script = ExtResource("1_jqust")
+nom = "Death Flash"
+description = "When the darkling dies, nonmagical light flashes out from it in a 10-foot radius as its body and possessions, other than metal or magic objects, burn to ash. Any creature in that area and able to see the bright light must succeed on a DC 10 Constitution saving throw or be blinded until the end of the creature's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rimjb"]
+script = ExtResource("1_jqust")
+nom = "Light Sensitivity"
+description = "While in bright light, the darkling has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_6jn82")
+nom = "Darkling"
+icon = ExtResource("3_vbiec")
+sprite = ExtResource("3_vbiec")
+gabarit = 1
+force = 9
+dexterite = 16
+constitution = 112
+sagesse = 12
+classe_armure = 14
+vigueur = 51
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d6+3"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 4
+degats = "1d4+3"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_jqust")]([SubResource("Resource_s5t7d"), SubResource("Resource_ssxxv"), SubResource("Resource_fdv1s"), SubResource("Resource_rimjb")])
+goldvalue = "0"
+xp_donnee = 100

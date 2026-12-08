@@ -1,0 +1,208 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ara0g"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tenqo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6en4u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ocwni"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jq4kh"]
+
+[sub_resource type="Resource" id="Resource_jvyeq"]
+script = ExtResource("2_tenqo")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lui6j"]
+script = ExtResource("1_ara0g")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 it, one target. Hit: 5 (1d4+3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tenqo")]([SubResource("Resource_jvyeq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1yt1k"]
+script = ExtResource("2_tenqo")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_velhi"]
+script = ExtResource("1_ara0g")
+nom = "Poison"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 it, one target. Hit: 5 (1d4+3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(jet de sauvegarde de Constitution DD 12, 2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_tenqo")]([SubResource("Resource_1yt1k")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_4eqhw"]
+script = ExtResource("2_tenqo")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pi3sm"]
+script = ExtResource("1_ara0g")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +5 to hit, range 80/320 ft., one target. Hit: 6 (1d6+3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tenqo")]([SubResource("Resource_4eqhw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_384i1"]
+script = ExtResource("2_tenqo")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_qujmo"]
+script = ExtResource("1_ara0g")
+nom = "Poison"
+description = "Ranged Weapon Attack: +5 to hit, range 80/320 ft., one target. Hit: 6 (1d6+3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(jet de sauvegarde de Constitution DD 12, 2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_tenqo")]([SubResource("Resource_384i1")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_lrtmh"]
+script = ExtResource("2_tenqo")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 12
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_dxorv"]
+script = ExtResource("1_ara0g")
+nom = "Mesmerizing Chirr"
+description = "The grung makes a chirring noise to which grungs are immune. Each humanoid or beast that is within 15 feet of the grung and able to hear it must succeed on a DC 12 Wisdom saving throw or be stunned until the end of the grung's next turn.
+(jet de sauvegarde de Sagesse DD 12, inflige Étourdissement)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_tenqo")]([SubResource("Resource_lrtmh")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_7be8d"]
+script = ExtResource("1_ara0g")
+nom = "Amphibious"
+description = "The grung can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vre1d"]
+script = ExtResource("1_ara0g")
+nom = "Poisonous Skin"
+description = "Any creature that grapples the grung or otherwise comes into direct contact with the grung's skin must succeed on a DC 12 Constitution saving throw or become poisoned for 1 minute. A poisoned creature no longer in direct contact with the grung can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ojfen"]
+script = ExtResource("1_ara0g")
+nom = "Standing Leap"
+description = "The grung's long jump is up to 25 feet and its high jump is up to 15 feet, with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6aavw"]
+script = ExtResource("1_ara0g")
+nom = "Variant: Grung Poison"
+description = "Grung poison loses its potency 1 minute after being removed from a grung. A similar breakdown occurs if the grung dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fejrs"]
+script = ExtResource("1_ara0g")
+nom = "Mesmerizing Chirr (Recharge 6)"
+description = "The grung makes a chirring noise to which grungs are immune. Each humanoid or beast that is within 15 feet of the grung and able to hear it must succeed on a DC 12 Wisdom saving throw or be stunned until the end of the grung's next turn.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v2hud"]
+script = ExtResource("1_ara0g")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_jq4kh")
+nom = "Grung Elite Warrior"
+icon = ExtResource("3_6en4u")
+sprite = ExtResource("3_6en4u")
+gabarit = 1
+alignement = 3
+force = 7
+dexterite = 16
+constitution = 15
+sagesse = 11
+chance = 12
+classe_armure = 13
+vigueur = 2
+reflexe = 3
+volonte = 1
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "9d6+18"
+pv_actuels = 49
+pv_max = 49
+bonus_attaque = 5
+sauvegardes_maitrisees = Array[String](["reflexe"])
+degats = "1d4+3"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_ara0g")]([SubResource("Resource_lui6j"), SubResource("Resource_velhi"), SubResource("Resource_pi3sm"), SubResource("Resource_qujmo"), SubResource("Resource_dxorv"), SubResource("Resource_7be8d"), SubResource("Resource_vre1d"), SubResource("Resource_ojfen"), SubResource("Resource_6aavw"), SubResource("Resource_fejrs"), SubResource("Resource_v2hud")])
+goldvalue = "0"
+xp_donnee = 450

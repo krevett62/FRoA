@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fadhp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_b3qd6"]
+
+[resource]
+script = ExtResource("2_b3qd6")
+id = "arrows_3"
+nom = "Arrows +3"
+description = "You have a +3 bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical."
+type = 6
+valeur_or = 50000
+poids = 0.02
+effet_value = "0"
+bonus_attaque = 3

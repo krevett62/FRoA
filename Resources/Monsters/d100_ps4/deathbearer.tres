@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7sh8l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_gw4ts"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_e1x8v"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Deathbearer.png" id="4_c5piq"]
+
+[resource]
+script = ExtResource("3_e1x8v")
+nom = "Deathbearer"
+sprite = ExtResource("4_c5piq")
+gabarit = 3
+force = 76
+dexterite = 52
+constitution = 44
+intelligence = 43
+agilite = 49
+mental = 43
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 580
+pv_max = 580
+bonus_attaque = 153
+bonus_classe_armure = 38
+bonus_mdf = 17
+systeme = 1
+xp_donnee = 4695
+goldvalue = "311"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

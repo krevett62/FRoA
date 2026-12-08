@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bb716"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xegd3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vxxdv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_31mei"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1k16f"]
+
+[sub_resource type="Resource" id="Resource_43740"]
+script = ExtResource("2_xegd3")
+type_degats = 0
+formule = "1d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lla1e"]
+script = ExtResource("1_bb716")
+nom = "Claw"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 9 (1d8 + 5) slashing damage.
+(bonus d'attaque +8, 1d8+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xegd3")]([SubResource("Resource_43740")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_er7ix"]
+script = ExtResource("2_xegd3")
+type_degats = 0
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tbirb"]
+script = ExtResource("1_bb716")
+nom = "Mandibles"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 14 (2d8 + 5) slashing damage.
+(bonus d'attaque +8, 2d8+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xegd3")]([SubResource("Resource_er7ix")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j5fip"]
+script = ExtResource("1_bb716")
+nom = "Confusing Gaze"
+description = "When a creature starts its turn within 30 feet of the umber hulk and is able to see the umber hulk's eyes, the umber hulk can magically force it to make a DC 15 Charisma saving throw, unless the umber hulk is incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3b24a"]
+script = ExtResource("1_bb716")
+nom = "Tunneler"
+description = "The umber hulk can burrow through solid rock at half its burrowing speed and leaves a 5 foot-wide, 8-foot-high tunnel in its wake.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ldf16"]
+script = ExtResource("1_bb716")
+nom = "Multiattack"
+description = "The umber hulk makes three attacks: two with its claws and one with its mandibles.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_1k16f")
+nom = "Umber Hulk"
+icon = ExtResource("3_vxxdv")
+sprite = ExtResource("3_vxxdv")
+gabarit = 3
+alignement = 3
+force = 20
+dexterite = 13
+constitution = 16
+intelligence = 9
+classe_armure = 18
+vigueur = 5
+reflexe = 1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "11d10+33"
+pv_actuels = 93
+pv_max = 93
+nb_attaques = 3
+degats = "1d8+5"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_bb716")]([SubResource("Resource_lla1e"), SubResource("Resource_tbirb"), SubResource("Resource_j5fip"), SubResource("Resource_3b24a"), SubResource("Resource_ldf16")])
+goldvalue = "0"
+xp_donnee = 1800

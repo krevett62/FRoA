@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fkgx2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jamii"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4rkht"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kgqjb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_uwsu7"]
+
+[sub_resource type="Resource" id="Resource_cnbjh"]
+script = ExtResource("2_jamii")
+type_degats = 0
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yfwvo"]
+script = ExtResource("1_fkgx2")
+nom = "One Handed"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage.
+(bonus d'attaque +3, 1d8+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jamii")]([SubResource("Resource_cnbjh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_w6ymp"]
+script = ExtResource("2_jamii")
+type_degats = 0
+formule = "1d10+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hepui"]
+script = ExtResource("1_fkgx2")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage.
+(bonus d'attaque +3, 1d10+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jamii")]([SubResource("Resource_w6ymp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cc3k4"]
+script = ExtResource("2_jamii")
+type_degats = 1
+formule = "1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_st0re"]
+script = ExtResource("1_fkgx2")
+nom = "Heavy Crossbow"
+description = "Ranged Weapon Attack: +2 to hit, range 100 ft./400 ft., one target. Hit: 5 (1d10) piercing damage.
+(bonus d'attaque +2, 1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jamii")]([SubResource("Resource_cc3k4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kh2fa"]
+script = ExtResource("1_fkgx2")
+nom = "Parry"
+description = "When an attacker hits Sildar with a melee attack and Sildar can see the attacker, he can roll 1d6 and add the number rolled to his AC against the triggering attack, provided that he's wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_723c1"]
+script = ExtResource("1_fkgx2")
+nom = "Multiattack"
+description = "Sildar makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_uwsu7")
+nom = "Sildar Hallwinter"
+icon = ExtResource("3_4rkht")
+sprite = ExtResource("3_4rkht")
+alignement = 1
+force = 13
+constitution = 12
+sagesse = 11
+classe_armure = 16
+vigueur = 1
+statuts_immunises = PackedStringArray()
+hd = "5d8+5"
+pv_actuels = 27
+pv_max = 27
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "1d8+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_fkgx2")]([SubResource("Resource_yfwvo"), SubResource("Resource_hepui"), SubResource("Resource_st0re"), SubResource("Resource_kh2fa"), SubResource("Resource_723c1")])
+goldvalue = "0"
+xp_donnee = 200

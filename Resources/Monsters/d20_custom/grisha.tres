@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_lrsmo"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_3l45j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_y0ltc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_j68af"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="5_q28h4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="6_dmpwd"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="7_m3mqe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/divine_favor.tres" id="8_wl3rp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/inflict_wounds.tres" id="9_f1utx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_evil_and_good.tres" id="10_sg5nk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="11_dqy1l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/continual_flame.tres" id="12_uepop"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="13_5xjcc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_weapon.tres" id="14_gla87"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="15_leani"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="16_275xv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="17_fsaay"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="18_eem7l"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="19_67qh5"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="20_ulhko"]
+
+[sub_resource type="Resource" id="Resource_gi5vv"]
+script = ExtResource("2_3l45j")
+type_degats = 2
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hue3n"]
+script = ExtResource("1_lrsmo")
+nom = "+1 Flail"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit:7 (1d8 + 3) bludgeoning damage
+(bonus d'attaque +5, 1d8+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3l45j")]([SubResource("Resource_gi5vv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2t01y"]
+script = ExtResource("1_lrsmo")
+nom = "Spellcasting"
+description = "Grisha is a 6th-level-spellcaster. His spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). He has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7xjii"]
+script = ExtResource("1_lrsmo")
+nom = "Multiattack"
+description = "Grisha makes two attacks with his +1 flail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xq5v3"]
+script = ExtResource("1_lrsmo")
+nom = "Sorts hors catalogue"
+description = "spirit guardian
+(spells de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("20_ulhko")
+nom = "Grisha"
+icon = ExtResource("18_eem7l")
+sprite = ExtResource("18_eem7l")
+alignement = 3
+force = 14
+dexterite = 12
+constitution = 12
+intelligence = 11
+sagesse = 14
+chance = 16
+classe_armure = 18
+vigueur = 2
+reflexe = 1
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+bonus_attaque = 1
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d8+3"
+spell_slots_max = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_lrsmo")]([SubResource("Resource_hue3n"), ExtResource("3_y0ltc"), ExtResource("4_j68af"), ExtResource("5_q28h4"), ExtResource("6_dmpwd"), ExtResource("7_m3mqe"), ExtResource("8_wl3rp"), ExtResource("9_f1utx"), ExtResource("10_sg5nk"), ExtResource("11_dqy1l"), ExtResource("12_uepop"), ExtResource("13_5xjcc"), ExtResource("14_gla87"), ExtResource("15_leani"), ExtResource("16_275xv"), ExtResource("17_fsaay"), SubResource("Resource_2t01y"), SubResource("Resource_7xjii"), SubResource("Resource_xq5v3")])
+goldvalue = "0"
+xp_donnee = 450

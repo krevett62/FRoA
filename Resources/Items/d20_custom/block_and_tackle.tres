@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rengb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_g2hew"]
+
+[resource]
+script = ExtResource("2_g2hew")
+id = "block_and_tackle"
+nom = "Block and Tackle"
+description = "A set of pulleys with a cable threaded through them and a hook to attach to objects, a block and tackle allows you to hoist up to four times the weight you can normally lift."
+type = 6
+valeur_or = 1
+poids = 2.27
+effet_value = "0"

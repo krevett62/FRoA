@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2nphh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bxbt8"]
+
+[resource]
+script = ExtResource("2_bxbt8")
+id = "whip_2"
+nom = "Whip +2"
+description = "You have a +2 bonus to attack and damage rolls made with this weapon.
+
+Finesse: When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it."
+valeur_or = 5000
+poids = 1.36
+emplacement = 1
+effet_value = "1d4+2"
+proprietes = Array[int]([1])
+bonus_attaque = 2

@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wxuem"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_j033p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="3_gq202"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantom_steed.tres" id="4_bb4r1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_weapon.tres" id="5_o5gjr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/nondetection.tres" id="6_p7rpl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_bgkpy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_dxe7a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_6888c"]
+
+[sub_resource type="Resource" id="Resource_q0m5h"]
+script = ExtResource("2_j033p")
+type_degats = 0
+formule = "1d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r4bnl"]
+script = ExtResource("1_wxuem")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 9 (1d6+6) slashing damage.
+(bonus d'attaque +10, 1d6+6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j033p")]([SubResource("Resource_q0m5h")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_smk5q"]
+script = ExtResource("2_j033p")
+type_degats = 1
+formule = "1d4+6+2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ef6fx"]
+script = ExtResource("1_wxuem")
+nom = "Poisoned Dart"
+description = "Ranged Weapon Attack: +10 to hit, range 20/60 ft., one target. Hit: 8 (1d4+6) piercing damage plus 5 (2d4) poison damage.
+(bonus d'attaque +10, 1d4+6+2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j033p")]([SubResource("Resource_smk5q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4vi7a"]
+script = ExtResource("1_wxuem")
+nom = "Deathly Choir"
+description = "Any creature within 10 feet of Rahadin that isn't protected by a mind blank spell hears in its mind the screams of the thousands of people Rahadin has killed. As a bonus action, Rahadin can force all creatures that can hear the screams to make a DC 16 Wisdom saving throw. Each creature takes 16 (3d10) psychic damage on a failed save, or half as much damage on a successful one.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dmae4"]
+script = ExtResource("1_wxuem")
+nom = "Fey Ancestry"
+description = "Rahadin has advantage on saving throws against being charmed, and magic can't put him to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0fbtm"]
+script = ExtResource("1_wxuem")
+nom = "Innate Spellcasting"
+description = "Rahadin's innate spellcasting ability is Intelligence. He can innately cast the following spells, requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_trglj"]
+script = ExtResource("1_wxuem")
+nom = "Mask of the Wild"
+description = "Rahadin can attempt to hide even when he is only lightly obscured by foliage, heavy rain, falling snow, mist, and other natural phenomena.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tognw"]
+script = ExtResource("1_wxuem")
+nom = "Multiattack"
+description = "Rahadin attacks three times with his scimitar, or twice with his poisoned darts.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_6888c")
+nom = "Rahadin"
+icon = ExtResource("7_bgkpy")
+sprite = ExtResource("7_bgkpy")
+alignement = 3
+force = 14
+dexterite = 22
+constitution = 17
+intelligence = 15
+sagesse = 16
+chance = 18
+classe_armure = 18
+vigueur = 3
+reflexe = 6
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "18d8+54"
+pv_actuels = 135
+pv_max = 135
+bonus_attaque = 4
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d6+6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_wxuem")]([SubResource("Resource_r4bnl"), SubResource("Resource_ef6fx"), ExtResource("3_gq202"), ExtResource("4_bb4r1"), ExtResource("5_o5gjr"), ExtResource("6_p7rpl"), SubResource("Resource_4vi7a"), SubResource("Resource_dmae4"), SubResource("Resource_0fbtm"), SubResource("Resource_trglj"), SubResource("Resource_tognw")])
+usages_max_capacites = {
+"magic_weapon": 1,
+"misty_step": 3,
+"nondetection": 1,
+"phantom_steed": 3
+}
+cout_capacites = {
+"magic_weapon": 6,
+"misty_step": 6,
+"nondetection": 6,
+"phantom_steed": 6
+}
+goldvalue = "0"
+xp_donnee = 5900

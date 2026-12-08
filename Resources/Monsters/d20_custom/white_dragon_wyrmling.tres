@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ifq4u"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_fxiyh"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wyr4q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2fovp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_i504p"]
+
+[sub_resource type="Resource" id="Resource_vkqew"]
+script = ExtResource("2_fxiyh")
+type_degats = 1
+formule = "1d10+2+1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_txvpb"]
+script = ExtResource("1_ifq4u")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (1d10 + 2) piercing damage plus 2 (1d4) cold damage.
+(bonus d'attaque +4, 1d10+2+1d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fxiyh")]([SubResource("Resource_vkqew")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2s26u"]
+script = ExtResource("2_fxiyh")
+type_degats = 4
+formule = "5d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_bsrvl"]
+script = ExtResource("1_ifq4u")
+nom = "Cold Breath"
+description = "The dragon exhales an icy blast of hail in a 15-foot cone. Each creature in that area must make a DC 12 Constitution saving throw, taking 22 (5d8) cold damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Constitution DD 12, 5d8, Froid)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_fxiyh")]([SubResource("Resource_2s26u")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_i504p")
+nom = "White Dragon Wyrmling"
+icon = ExtResource("3_wyr4q")
+sprite = ExtResource("3_wyr4q")
+alignement = 3
+force = 14
+constitution = 14
+intelligence = 5
+chance = 11
+classe_armure = 16
+vigueur = 2
+resistances = {
+4: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8+10"
+pv_actuels = 32
+pv_max = 32
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d10+2+1d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ifq4u")]([SubResource("Resource_txvpb"), SubResource("Resource_bsrvl")])
+goldvalue = "0"
+xp_donnee = 450

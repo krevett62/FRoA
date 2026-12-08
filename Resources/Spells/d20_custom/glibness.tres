@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_3hkhy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_x0b4n"]
+
+[resource]
+script = ExtResource("2_x0b4n")
+id = "glibness"
+nom = "Glibness"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Self   —   Durée : 1 hour   —   Composantes : V
+
+Until the spell ends, when you make a Charisma check, you can replace the number you roll with a 15. Additionally, no matter what you say, magic that would determine if you are telling the truth indicates that you are being truthful."
+unused_placeholder = true
+niveau_slot = 8
+statuts_immunises = PackedStringArray()

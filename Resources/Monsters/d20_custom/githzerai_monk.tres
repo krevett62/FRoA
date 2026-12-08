@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jrvc7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3qcdo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_ukupu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="4_t0o64"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/jump.tres" id="5_ildu6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/see_invisibility.tres" id="6_f0ksm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="7_1ilhx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_71nke"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_8jp1m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_sl3ik"]
+
+[sub_resource type="Resource" id="Resource_ix0nn"]
+script = ExtResource("2_3qcdo")
+type_degats = 2
+formule = "1d8+2+2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_y31gc"]
+script = ExtResource("1_jrvc7")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage plus 9 (2d8) psychic damage. This is a magic weapon attack.
+(bonus d'attaque +4, 1d8+2+2d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3qcdo")]([SubResource("Resource_ix0nn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3kto2"]
+script = ExtResource("1_jrvc7")
+nom = "Innate Spellcasting"
+description = "The githzerai's innate spellcasting ability is Wisdom (spell save DC 12). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_08jdn"]
+script = ExtResource("1_jrvc7")
+nom = "Psychic Defense"
+description = "While the githzerai is wearing no armor and wielding no shield, its AC includes its Wisdom modifier.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4bwro"]
+script = ExtResource("1_jrvc7")
+nom = "Multiattack"
+description = "The githzerai makes two unarmed strikes.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("10_sl3ik")
+nom = "Githzerai Monk"
+icon = ExtResource("8_71nke")
+sprite = ExtResource("8_71nke")
+force = 12
+dexterite = 15
+constitution = 12
+intelligence = 13
+sagesse = 14
+classe_armure = 14
+vigueur = 1
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d8+7"
+pv_actuels = 38
+pv_max = 38
+bonus_attaque = 1
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d8+2+2d8"
+"capacites_innées" = Array[ExtResource("1_jrvc7")]([SubResource("Resource_y31gc"), ExtResource("3_ukupu"), ExtResource("4_t0o64"), ExtResource("5_ildu6"), ExtResource("6_f0ksm"), ExtResource("7_1ilhx"), SubResource("Resource_3kto2"), SubResource("Resource_08jdn"), SubResource("Resource_4bwro")])
+usages_max_capacites = {
+"feather_fall": 3,
+"jump": 3,
+"see_invisibility": 3,
+"shield": 3
+}
+cout_capacites = {
+"feather_fall": 6,
+"jump": 6,
+"mage_hand": 4,
+"see_invisibility": 6,
+"shield": 6
+}
+goldvalue = "0"
+xp_donnee = 450

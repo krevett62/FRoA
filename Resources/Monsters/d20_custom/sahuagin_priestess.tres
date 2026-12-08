@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dok6f"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_741y2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_7kk3s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="4_b48ny"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bless.tres" id="5_pqgmo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="6_hq8ha"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guiding_bolt.tres" id="7_t83xu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="8_865pj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="9_i8438"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_healing_word.tres" id="10_w6m5q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="11_k45gy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_cacaw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_wfr08"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_mxxwk"]
+
+[sub_resource type="Resource" id="Resource_nsdy2"]
+script = ExtResource("2_741y2")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yiqv4"]
+script = ExtResource("1_dok6f")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) piercing damage.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_741y2")]([SubResource("Resource_nsdy2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_d26fb"]
+script = ExtResource("2_741y2")
+type_degats = 0
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_w1n8n"]
+script = ExtResource("1_dok6f")
+nom = "Claws"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) slashing damage.
+(bonus d'attaque +3, 1d4+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_741y2")]([SubResource("Resource_d26fb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_n5heq"]
+script = ExtResource("1_dok6f")
+nom = "Blood Frenzy"
+description = "The sahuagin has advantage on melee attack rolls against any creature that doesn't have all its hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y8vqy"]
+script = ExtResource("1_dok6f")
+nom = "Limited Amphibiousness"
+description = "The sahuagin can breathe air and water, but it needs to be submerged at least once every 4 hours to avoid suffocating.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_06ya6"]
+script = ExtResource("1_dok6f")
+nom = "Shark Telepathy"
+description = "The sahuagin can magically command any shark within 120 feet of it, using a limited telepathy.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_63205"]
+script = ExtResource("1_dok6f")
+nom = "Spellcasting"
+description = "The sahuagin is a 6th-level spellcaster. Her spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). She has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_guyqk"]
+script = ExtResource("1_dok6f")
+nom = "Multiattack"
+description = "The sahuagin makes two melee attacks: one with her bite and one with her claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_mxxwk")
+nom = "Sahuagin Priestess"
+icon = ExtResource("12_cacaw")
+sprite = ExtResource("12_cacaw")
+alignement = 3
+force = 13
+dexterite = 11
+constitution = 12
+intelligence = 12
+sagesse = 14
+chance = 13
+classe_armure = 12
+vigueur = 1
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+nb_attaques = 2
+degats = "1d4+1"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_dok6f")]([SubResource("Resource_yiqv4"), SubResource("Resource_w1n8n"), ExtResource("3_7kk3s"), ExtResource("4_b48ny"), ExtResource("5_pqgmo"), ExtResource("6_hq8ha"), ExtResource("7_t83xu"), ExtResource("8_865pj"), ExtResource("9_i8438"), ExtResource("10_w6m5q"), ExtResource("11_k45gy"), SubResource("Resource_n5heq"), SubResource("Resource_y8vqy"), SubResource("Resource_06ya6"), SubResource("Resource_63205"), SubResource("Resource_guyqk")])
+goldvalue = "0"
+xp_donnee = 450

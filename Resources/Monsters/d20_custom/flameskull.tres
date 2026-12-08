@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_64rux"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_dx3ys"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_k6ilr"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="4_dumvw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="5_cl81o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="6_buva4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/flaming_sphere.tres" id="7_8e2gq"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="8_71lam"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="9_x2kph"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="10_0ecjg"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="11_l3eoa"]
+
+[sub_resource type="Resource" id="Resource_ubkuw"]
+script = ExtResource("2_dx3ys")
+type_degats = 3
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3x5sh"]
+script = ExtResource("1_64rux")
+nom = "Fire Ray"
+description = "Ranged Spell Attack: +5 to hit, range 30 ft., one target. Hit: 10 (3d6) fire damage.
+(bonus d'attaque +5, 3d6, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dx3ys")]([SubResource("Resource_ubkuw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1jdqy"]
+script = ExtResource("1_64rux")
+nom = "Illumination"
+description = "The flameskull sheds either dim light in a 15- foot radius, or bright light in a 15-foot radius and dim light for an additional 15 ft.. It can switch between the options as an action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8hp07"]
+script = ExtResource("1_64rux")
+nom = "Magic Resistance"
+description = "The flameskull has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ttbkw"]
+script = ExtResource("1_64rux")
+nom = "Rejuvenation"
+description = "If the flameskull is destroyed, it regains all its hit points in 1 hour unless holy water is sprinkled on its remains or a dispel magic or remove curse spell is cast on them.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_adpka"]
+script = ExtResource("1_64rux")
+nom = "Spellcasting"
+description = "The flameskull is a 5th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 13, +5 to hit with spell attacks). It requires no somatic or material components to cast its spells. The flameskull has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dngjn"]
+script = ExtResource("1_64rux")
+nom = "Multiattack"
+description = "The flameskull uses Fire Ray twice.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mue07"]
+script = ExtResource("1_64rux")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("11_l3eoa")
+nom = "Flameskull"
+icon = ExtResource("9_x2kph")
+sprite = ExtResource("9_x2kph")
+gabarit = 0
+alignement = 3
+force = 1
+dexterite = 17
+constitution = 14
+intelligence = 16
+chance = 11
+classe_armure = 13
+vigueur = 2
+reflexe = 3
+resistances = {
+1: 50,
+3: 100,
+4: 100,
+6: 50,
+10: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "9d4+18"
+pv_actuels = 40
+pv_max = 40
+bonus_attaque = 8
+degats = "3d6"
+type_effet = 3
+portee = 2
+spell_slots_max = Array[int]([3, 2, 1, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([3, 2, 1, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_64rux")]([SubResource("Resource_3x5sh"), ExtResource("3_k6ilr"), ExtResource("4_dumvw"), ExtResource("5_cl81o"), ExtResource("6_buva4"), ExtResource("7_8e2gq"), ExtResource("8_71lam"), SubResource("Resource_1jdqy"), SubResource("Resource_8hp07"), SubResource("Resource_ttbkw"), SubResource("Resource_adpka"), SubResource("Resource_dngjn"), SubResource("Resource_mue07")])
+goldvalue = "0"
+xp_donnee = 1100

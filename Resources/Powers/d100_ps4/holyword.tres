@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_q4ct4"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_8dgbp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_sj1yh"]
+
+[sub_resource type="Resource" id="Resource_nfo4d"]
+script = ExtResource("1_q4ct4")
+type = 6
+secondaire = true
+
+[sub_resource type="Resource" id="Resource_pu5ck"]
+script = ExtResource("2_8dgbp")
+stat_attaque = "intelligence"
+modificateur_touche = "0"
+stat_defense = "mental"
+seuil_critique = "100"
+element_touche = 9
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 9
+modificateur_effet = "0"
+element_effet = 24
+autorise_critique = false
+secondaire = true
+bits_options = 73857
+
+[resource]
+script = ExtResource("3_sj1yh")
+id = "holyword"
+nom = "Holyword"
+description = "Death"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 2
+effets = Array[ExtResource("1_q4ct4")]([SubResource("Resource_nfo4d")])
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_pu5ck")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f27v2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_prg72"]
+
+[resource]
+script = ExtResource("2_prg72")
+id = "midnight_tears_ingested"
+nom = "Midnight Tears (Ingested)"
+description = "A creature that ingests this poison suffers no effect until the stroke of midnight. If the poison has not been neutralized before then, the creature must succeed on a DC 17 Constitution saving throw, taking 31 (9d6) poison damage on a failed save, or half as much damage on a successful one."
+type = 6
+valeur_or = 1500
+poids = 0.0
+effet_value = "9d6"

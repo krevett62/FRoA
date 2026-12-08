@@ -1,0 +1,229 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bc33u"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_23xmy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="3_wd3lq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="4_uadkc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="5_ird0x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guiding_bolt.tres" id="6_jjdh5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="7_dhgvl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="8_ey26t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silence.tres" id="9_wty56"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="10_t4ti7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="11_px68m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="12_286bd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/divination.tres" id="13_gwf1b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guardian_of_faith.tres" id="14_cku4f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/contagion.tres" id="15_btcql"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/insect_plague.tres" id="16_5yx1b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/harm.tres" id="17_iwlts"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="18_mc7ta"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="19_hu3n5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="20_ew3xw"]
+
+[sub_resource type="Resource" id="Resource_bnghe"]
+script = ExtResource("2_23xmy")
+type_degats = 2
+formule = "3d6+4+6d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_587fm"]
+script = ExtResource("1_bc33u")
+nom = "Rotting Fist"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 14 (3d6 + 4) bludgeoning damage plus 21 (6d6) necrotic damage. If the target is a creature, it must succeed on a DC 16 Constitution saving throw or be cursed with mummy rot. The cursed target can't regain hit points, and its hit point maximum decreases by 10 (3d6) for every 24 hours that elapse. If the curse reduces the target's hit point maximum to 0, the target dies, and its body turns to dust. The curse lasts until removed by the remove curse spell or other magic.
+(bonus d'attaque +9, 3d6+4+6d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_23xmy")]([SubResource("Resource_bnghe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_en33s"]
+script = ExtResource("2_23xmy")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 16
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_yycg6"]
+script = ExtResource("1_bc33u")
+nom = "Dreadful Glare"
+description = "The mummy lord targets one creature it can see within 60 feet of it. If the target can see the mummy lord, it must succeed on a DC 16 Wisdom saving throw against this magic or become frightened until the end of the mummy's next turn. If the target fails the saving throw by 5 or more, it is also paralyzed for the same duration. A target that succeeds on the saving throw is immune to the Dreadful Glare of all mummies and mummy lords for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 16, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_23xmy")]([SubResource("Resource_en33s")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_fsis8"]
+script = ExtResource("2_23xmy")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 16
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_srp5j"]
+script = ExtResource("1_bc33u")
+nom = "Blinding Dust"
+description = "Blinding dust and sand swirls magically around the mummy lord. Each creature within 5 feet of the mummy lord must succeed on a DC 16 Constitution saving throw or be blinded until the end of the creature's next turn.
+(jet de sauvegarde de Constitution DD 16, inflige Aveuglement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_23xmy")]([SubResource("Resource_fsis8")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_ypowy"]
+script = ExtResource("2_23xmy")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 16
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_63je2"]
+script = ExtResource("1_bc33u")
+nom = "Blasphemous Word (Costs 2 Actions)"
+description = "The mummy lord utters a blasphemous word. Each non-undead creature within 10 feet of the mummy lord that can hear the magical utterance must succeed on a DC 16 Constitution saving throw or be stunned until the end of the mummy lord's next turn.
+(jet de sauvegarde de Constitution DD 16, inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_23xmy")]([SubResource("Resource_ypowy")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_m8rgx"]
+script = ExtResource("1_bc33u")
+nom = "Magic Resistance"
+description = "The mummy lord has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vmoab"]
+script = ExtResource("1_bc33u")
+nom = "Rejuvenation"
+description = "A destroyed mummy lord gains a new body in 24 hours if its heart is intact, regaining all its hit points and becoming active again. The new body appears within 5 feet of the mummy lord's heart.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6h36t"]
+script = ExtResource("1_bc33u")
+nom = "Spellcasting"
+description = "The mummy lord is a 10th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 17, +9 to hit with spell attacks). The mummy lord has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_85dmu"]
+script = ExtResource("1_bc33u")
+nom = "Attack"
+description = "The mummy lord makes one attack with its rotting fist or uses its Dreadful Glare.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ci7i5"]
+script = ExtResource("1_bc33u")
+nom = "Channel Negative Energy (Costs 2 Actions)"
+description = "The mummy lord magically unleashes negative energy. Creatures within 60 feet of the mummy lord, including ones behind barriers and around corners, can't regain hit points until the end of the mummy lord's next turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rncru"]
+script = ExtResource("1_bc33u")
+nom = "Whirlwind of Sand (Costs 2 Actions)"
+description = "The mummy lord magically transforms into a whirlwind of sand, moves up to 60 feet, and reverts to its normal form. While in whirlwind form, the mummy lord is immune to all damage, and it can't be grappled, petrified, knocked prone, restrained, or stunned. Equipment worn or carried by the mummy lord remain in its possession.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e0god"]
+script = ExtResource("1_bc33u")
+nom = "Multiattack"
+description = "The mummy can use its Dreadful Glare and makes one attack with its rotting fist.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_orkct"]
+script = ExtResource("1_bc33u")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("20_ew3xw")
+nom = "Mummy Lord"
+icon = ExtResource("18_mc7ta")
+sprite = ExtResource("18_mc7ta")
+alignement = 3
+force = 18
+constitution = 17
+intelligence = 11
+sagesse = 18
+chance = 16
+classe_armure = 17
+vigueur = 3
+volonte = 4
+resistances = {
+0: 100,
+1: 100,
+2: -25,
+10: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 15
+hd = "13d8+39"
+pv_actuels = 97
+pv_max = 97
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d6+4+6d6"
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_bc33u")]([SubResource("Resource_587fm"), SubResource("Resource_yycg6"), SubResource("Resource_srp5j"), SubResource("Resource_63je2"), ExtResource("3_wd3lq"), ExtResource("4_uadkc"), ExtResource("5_ird0x"), ExtResource("6_jjdh5"), ExtResource("7_dhgvl"), ExtResource("8_ey26t"), ExtResource("9_wty56"), ExtResource("10_t4ti7"), ExtResource("11_px68m"), ExtResource("12_286bd"), ExtResource("13_gwf1b"), ExtResource("14_cku4f"), ExtResource("15_btcql"), ExtResource("16_5yx1b"), ExtResource("17_iwlts"), SubResource("Resource_m8rgx"), SubResource("Resource_vmoab"), SubResource("Resource_6h36t"), SubResource("Resource_85dmu"), SubResource("Resource_ci7i5"), SubResource("Resource_rncru"), SubResource("Resource_e0god"), SubResource("Resource_orkct")])
+goldvalue = "0"
+xp_donnee = 13000

@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fixuf"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_d48lv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_h0d4a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_aesyj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4cdfe"]
+
+[sub_resource type="Resource" id="Resource_xvwfn"]
+script = ExtResource("2_d48lv")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xtim8"]
+script = ExtResource("1_fixuf")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4+1) piercing damage.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d48lv")]([SubResource("Resource_xvwfn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jchjl"]
+script = ExtResource("2_d48lv")
+type_degats = 0
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lc4ju"]
+script = ExtResource("1_fixuf")
+nom = "Claw"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) slashing damage.
+(bonus d'attaque +3, 1d6+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d48lv")]([SubResource("Resource_jchjl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_js0di"]
+script = ExtResource("1_fixuf")
+nom = "Loathsome Limbs"
+description = "Whenever the zombie takes at least 5 bludgeoning or slashing damage at one time, roll a d20 to determine what else happens to it:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hy5ba"]
+script = ExtResource("1_fixuf")
+nom = "Multiattack"
+description = "The zombie makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w8osq"]
+script = ExtResource("1_fixuf")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_4cdfe")
+nom = "Strahd Zombie"
+icon = ExtResource("3_h0d4a")
+sprite = ExtResource("3_h0d4a")
+alignement = 0
+force = 13
+dexterite = 6
+constitution = 16
+intelligence = 3
+sagesse = 6
+chance = 5
+classe_armure = 8
+vigueur = 3
+reflexe = -2
+volonte = -2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "4d8+12"
+pv_actuels = 30
+pv_max = 30
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d4+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_fixuf")]([SubResource("Resource_xtim8"), SubResource("Resource_lc4ju"), SubResource("Resource_js0di"), SubResource("Resource_hy5ba"), SubResource("Resource_w8osq")])
+goldvalue = "0"
+xp_donnee = 200

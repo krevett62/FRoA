@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6p171"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ym1a5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_vs8fg"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Protect Bit.png" id="4_6vrdl"]
+
+[resource]
+script = ExtResource("3_vs8fg")
+nom = "Protect Bit"
+sprite = ExtResource("4_6vrdl")
+gabarit = 1
+force = 45
+dexterite = 53
+constitution = 30
+intelligence = 0
+agilite = 42
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: -25,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 100
+pv_max = 100
+bonus_attaque = 115
+bonus_classe_armure = 24
+bonus_mdf = 12
+systeme = 1
+xp_donnee = 1368
+goldvalue = "182"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

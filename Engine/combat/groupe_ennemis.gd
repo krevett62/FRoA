@@ -1,0 +1,82 @@
+class_name GroupeEnnemis
+extends RefCounted
+
+var index_slot: int = 0 # De 0 à 4 (correspond à tes 5 TextureRect)
+var nom_groupe: String = "" # Ex: "Gobelins"
+var distance: GameConstants.Distance = GameConstants.Distance.CLOSE
+var membres: Array[FicheEntite] = [] # Les instances dupliquées des monstres
+
+func _init(_index: int, fiche_modele: FicheEntite, quantite: int, _distance: GameConstants.Distance) -> void:
+	index_slot = _index
+	nom_groupe = fiche_modele.nom
+	distance = _distance
+	
+	for i in range(quantite):
+		var instance := accueillir(fiche_modele)
+		if instance != null and quantite > 1:
+			instance.nom = "%s %s" % [fiche_modele.nom, char(65 + i)] # "Gobelin A", "Gobelin B"...
+
+
+## ⭐ ACCUEILLIR UN MONSTRE dans ce groupe : il entre en scène DUPLIQUÉ (jamais la ressource du
+## catalogue, qui sert toutes les rencontres), son équipement synchronisé et ses objets rendus
+## uniques. C'est LA règle d'un monstre qui entre en jeu, et elle vit ici pour qu'il n'y ait qu'une
+## façon de le faire — l'import, une rencontre, et une IA spécifique qui fait naître un renfort.
+##
+## `position` < 0 ajoute à la fin ; sinon on s'insère à cet endroit (un patron du classeur place ses
+## créatures à des places précises : c'est ainsi que le Commandball fait naître ses deux mines).
+func accueillir(modele: FicheEntite, position: int = -1) -> FicheEntite:
+	var instance := _instance_de(modele)
+	if instance == null:
+		return null
+	if position < 0 or position >= membres.size():
+		membres.append(instance)
+	else:
+		membres.insert(position, instance)
+	return instance
+
+
+## Remplace un membre par une autre fiche, À SA PLACE : c'est la MÉTAMORPHOSE du classeur — l'infant
+## worm qui devient un ver des sables, Profound Darkness I qui devient II. La nouvelle forme entre en
+## scène neuve (ses PV sont les siens), et le combat la voit au tour suivant.
+func remplacer(index: int, modele: FicheEntite) -> FicheEntite:
+	if index < 0 or index >= membres.size():
+		return null
+	var instance := _instance_de(modele)
+	if instance == null:
+		return null
+	membres[index] = instance
+	return instance
+
+
+## La règle d'un monstre qui entre en scène, en un seul endroit.
+func _instance_de(modele: FicheEntite) -> FicheEntite:
+	if modele == null:
+		return null
+	# IMPORTANT : duplicate(true) pour que chaque créature ait ses propres PV !
+	var instance: FicheEntite = modele.duplicate(true)
+	instance.synchroniser_equipement()
+	instance.rendre_objets_uniques()
+	return instance
+
+func get_vivants() -> Array[FicheEntite]:
+	return membres.filter(func(m: FicheEntite): return m.est_vivant())
+
+func est_elimine() -> bool:
+	return get_vivants().is_empty()
+
+func get_premier_vivant() -> FicheEntite:
+	var vivants := get_vivants()
+	return vivants[0] if not vivants.is_empty() else null
+
+func get_texte_affichage() -> String:
+	var nb := get_vivants().size()
+	if nb <= 0:
+		return ""
+	return "%s (%d)" % [nom_groupe, nb]
+
+
+## La distance du groupe, pour l'infobulle de son emplacement. Elle occupait autrefois l'étiquette
+## elle-même (« Gobelin des caves (2) [CLOSE] ») : sur un emplacement étroit elle se faisait couper
+## par le panneau des actions, et deux étiquettes voisines se chevauchaient.
+func get_texte_distance() -> String:
+	return "Distance : %s" % GameConstants.Distance.keys()[distance - 1]

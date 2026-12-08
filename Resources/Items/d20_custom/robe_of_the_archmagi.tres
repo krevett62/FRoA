@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5hhqk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_wuqvu"]
+
+[resource]
+script = ExtResource("2_wuqvu")
+id = "robe_of_the_archmagi"
+nom = "Robe of the Archmagi"
+description = "Requires Attunement by a Sorcerer, Warlock, or Wizard
+
+This elegant garment is made from exquisite cloth of white, gray, or black and adorned with silvery runes. The robe's color corresponds to the alignment for which the item was created. A white robe was made for good, gray for neutral, and black for evil. You can't attune to a robe of the archmagi that doesn't correspond to your alignment.
+
+You gain these benefits while wearing the robe:
+
+• If you aren't wearing armor, your base Armor Class is 15 + your Dexterity modifier.
+
+• You have advantage on saving throws against spell and other magical effects.
+
+• Your spell save DC and spell attack bonus each increase by 2."
+type = 3
+valeur_or = 500000
+poids = 0.0
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 5

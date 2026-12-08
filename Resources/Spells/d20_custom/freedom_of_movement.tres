@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_0ppmf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wbpfm"]
+
+[resource]
+script = ExtResource("2_wbpfm")
+id = "freedom_of_movement"
+nom = "Freedom of Movement"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S, M (a leather strap, bound around the arm or a similar appendage)
+
+You touch a willing creature. For the duration, the target's movement is unaffected by difficult terrain, and spells and other magical effects can neither reduce the target's speed nor cause the target to be paralyzed or restrained.
+
+The target can also spend 5 feet of movement to automatically escape from nonmagical restraints, such as manacles or a creature that has it grappled. Finally, being underwater imposes no penalties on the target's movement or attacks."
+unused_placeholder = true
+niveau_slot = 4
+statuts_immunises = PackedStringArray()

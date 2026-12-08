@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_3c4kk"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_0x52s"]
+[ext_resource type="Resource" uid="uid://bqpffvtmm2gj8" path="res://Resources/Items/d20_edited/shortsword.tres" id="3_0ss0w"]
+[ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="4_w555y"]
+
+[resource]
+script = ExtResource("4_w555y")
+id = "trouvaille"
+nom = "Trouvaille"
+texte = "Au pied d'un arbre foudroyé, à moitié enseveli sous les feuilles mortes, quelque chose accroche la lumière."
+poids = 12
+objet_gagne = Array[ExtResource("2_0x52s")]([ExtResource("3_0ss0w")])

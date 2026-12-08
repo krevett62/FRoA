@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://j6rrwqfgdp05"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_njw03"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/crash.tres" id="2_5p2at"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_kpyta"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/hunt_knife.tres" id="3_ewp30"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_j2021"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="4_ou66d"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_helm.tres" id="5_ueqvt"]
+[ext_resource type="Texture2D" uid="uid://d2vmk143xqgd3" path="res://Assets/Portraits/PSIV/Gryz_mini.png" id="6_ewp30"]
+
+[resource]
+script = ExtResource("3_j2021")
+nom = "Gryz"
+icon = ExtResource("6_ewp30")
+classe = 19
+race = 18
+force = 11
+dexterite = 7
+constitution = 8
+intelligence = 4
+agilite = 5
+mental = 3
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+pv_actuels = 36
+pv_max = 36
+mp_actuels = 6
+mp_max = 6
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_njw03")]([ExtResource("2_5p2at")])
+usages_max_capacites = {
+"crash": 2
+}
+perception = 3
+bonus_competences_kits = {
+"perception": 3
+}
+slot_main_d = ExtResource("3_ewp30")
+slot_main_g = ExtResource("3_ewp30")
+slot_torse = ExtResource("4_ou66d")
+slot_tete = ExtResource("5_ueqvt")
+equipement = {
+1: ExtResource("3_ewp30"),
+2: ExtResource("3_ewp30"),
+4: ExtResource("4_ou66d"),
+5: ExtResource("5_ueqvt"),
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

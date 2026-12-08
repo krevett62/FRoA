@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yauxq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wmkfo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1iag5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4x6rd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_d85on"]
+
+[sub_resource type="Resource" id="Resource_ipflg"]
+script = ExtResource("2_wmkfo")
+type_degats = 1
+formule = "4d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mkot0"]
+script = ExtResource("1_yauxq")
+nom = "Full"
+description = "Melee Weapon Attack: +3 to hit, reach 0 ft., one target in the swarm's space. Hit: 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +3, 4d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wmkfo")]([SubResource("Resource_ipflg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ksm1f"]
+script = ExtResource("2_wmkfo")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wh2mw"]
+script = ExtResource("1_yauxq")
+nom = "Half"
+description = "Melee Weapon Attack: +3 to hit, reach 0 ft., one target in the swarm's space. Hit: 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +3, 2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wmkfo")]([SubResource("Resource_ksm1f")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ox0r2"]
+script = ExtResource("1_yauxq")
+nom = "Swarm"
+description = "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny insect. The swarm can't regain hit points or gain temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3svb5"]
+script = ExtResource("1_yauxq")
+nom = "Spider Climb"
+description = "The swarm can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ph53y"]
+script = ExtResource("1_yauxq")
+nom = "Web Sense"
+description = "While in contact with a web, the swarm knows the exact location of any other creature in contact with the same web.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l6005"]
+script = ExtResource("1_yauxq")
+nom = "Web Walker"
+description = "The swarm ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0gxtx"]
+script = ExtResource("1_yauxq")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "stun")
+
+[resource]
+script = ExtResource("5_d85on")
+nom = "Swarm of Spiders"
+icon = ExtResource("3_1iag5")
+sprite = ExtResource("3_1iag5")
+alignement = 0
+force = 3
+dexterite = 13
+intelligence = 1
+sagesse = 7
+chance = 1
+classe_armure = 12
+reflexe = 1
+volonte = -2
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 5
+degats = "4d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_yauxq")]([SubResource("Resource_mkot0"), SubResource("Resource_wh2mw"), SubResource("Resource_ox0r2"), SubResource("Resource_3svb5"), SubResource("Resource_ph53y"), SubResource("Resource_l6005"), SubResource("Resource_0gxtx")])
+goldvalue = "0"
+xp_donnee = 100

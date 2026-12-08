@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_c83or"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4wbgg"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ahoco"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_a7as8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_yktoe"]
+
+[sub_resource type="Resource" id="Resource_tikn7"]
+script = ExtResource("2_4wbgg")
+type_degats = 2
+formule = "4d10+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6bmvx"]
+script = ExtResource("1_c83or")
+nom = "Root"
+description = "Melee Weapon Attack: +12 to hit, reach 60 ft., one target. Hit: 30 (4d10+8) bludgeoning damage.
+(bonus d'attaque +12, 4d10+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4wbgg")]([SubResource("Resource_tikn7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_aphof"]
+script = ExtResource("2_4wbgg")
+type_degats = 2
+formule = "3d8+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6s8ok"]
+script = ExtResource("1_c83or")
+nom = "Rock"
+description = "Ranged Weapon Attack: +12 to hit, range 120 ft., one target. Hit: 21 (3d8+8) bludegoning damage.
+(bonus d'attaque +12, 3d8+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4wbgg")]([SubResource("Resource_aphof")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rt1wk"]
+script = ExtResource("1_c83or")
+nom = "Constructed Nature"
+description = "An animated object doesn't require air, food, drink, or sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mxb4y"]
+script = ExtResource("1_c83or")
+nom = "Antimagic Susceptibility"
+description = "The hut is incapacitated while the magic gem that animates it is in the area of an antimagic field. If targeted by dispel magic, the hut must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_477xh"]
+script = ExtResource("1_c83or")
+nom = "Siege Monster"
+description = "The hut deals double damage to objects and structures.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7lobp"]
+script = ExtResource("1_c83or")
+nom = "Multiattack"
+description = "The hut makes three attacks with its roots. It can replace one of these attacks with a rock attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dsje6"]
+script = ExtResource("1_c83or")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Pétrifié."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified")
+
+[resource]
+script = ExtResource("5_yktoe")
+nom = "Baba Lysaga's Creeping Hut"
+icon = ExtResource("3_ahoco")
+sprite = ExtResource("3_ahoco")
+gabarit = 5
+alignement = 0
+force = 26
+dexterite = 7
+constitution = 20
+intelligence = 1
+sagesse = 3
+chance = 3
+classe_armure = 16
+vigueur = 5
+reflexe = -2
+volonte = -4
+resistances = {
+12: 100,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "17d10+85"
+pv_actuels = 263
+pv_max = 263
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "4d10+8"
+"capacites_innées" = Array[ExtResource("1_c83or")]([SubResource("Resource_6bmvx"), SubResource("Resource_6s8ok"), SubResource("Resource_rt1wk"), SubResource("Resource_mxb4y"), SubResource("Resource_477xh"), SubResource("Resource_7lobp"), SubResource("Resource_dsje6")])
+goldvalue = "0"
+xp_donnee = 7200

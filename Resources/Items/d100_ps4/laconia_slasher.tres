@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lk63u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_n0x6x"]
+
+[resource]
+script = ExtResource("2_n0x6x")
+id = "laconia_slasher"
+nom = "Laconia slasher"
+description = "A slasher made of high grade Laconia"
+valeur_or = 16800
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([17, 23])
+effet_type = 14
+effet_value = "0"
+portee = 3
+attaque_le_groupe = true
+bonus_attaque = 30

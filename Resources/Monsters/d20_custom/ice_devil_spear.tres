@@ -1,0 +1,169 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dtraa"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7ad54"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_rsoly"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6eu4k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kein7"]
+
+[sub_resource type="Resource" id="Resource_vd6f7"]
+script = ExtResource("2_7ad54")
+type_degats = 1
+formule = "2d8+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ps24s"]
+script = ExtResource("1_dtraa")
+nom = "Spear"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 14 (2d8 + 5) piercing damage plus 10 (3d6) cold damage. If the target is a creature, it must succeed on a DC 15 Constitution saving throw, or for 1 minute, its speed is reduced by 10 feet; it can take either an action or a bonus action on each of its turns, not both; and it can't take reactions. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +10, 2d8+5+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7ad54")]([SubResource("Resource_vd6f7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_peods"]
+script = ExtResource("2_7ad54")
+type_degats = 1
+formule = "2d6+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0qcr0"]
+script = ExtResource("1_dtraa")
+nom = "Bite"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) piercing damage plus 10 (3d6) cold damage.
+(bonus d'attaque +10, 2d6+5+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7ad54")]([SubResource("Resource_peods")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_n6iaj"]
+script = ExtResource("2_7ad54")
+type_degats = 0
+formule = "2d4+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pcydi"]
+script = ExtResource("1_dtraa")
+nom = "Claws"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 10 (2d4 + 5) slashing damage plus 10 (3d6) cold damage.
+(bonus d'attaque +10, 2d4+5+3d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7ad54")]([SubResource("Resource_n6iaj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ofl78"]
+script = ExtResource("2_7ad54")
+type_degats = 2
+formule = "2d6+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_k61hd"]
+script = ExtResource("1_dtraa")
+nom = "Tail"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 12 (2d6 + 5) bludgeoning damage plus 10 (3d6) cold damage.
+(bonus d'attaque +10, 2d6+5+3d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7ad54")]([SubResource("Resource_ofl78")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ka8dg"]
+script = ExtResource("1_dtraa")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the devil's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bb42f"]
+script = ExtResource("1_dtraa")
+nom = "Magic Resistance"
+description = "The devil has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_euulq"]
+script = ExtResource("1_dtraa")
+nom = "Multiattack"
+description = "The devil makes two attacks: one with its spear and one with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oegbf"]
+script = ExtResource("1_dtraa")
+nom = "Wall of Ice"
+description = "The devil magically forms an opaque wall of ice on a solid surface it can see within 60 feet of it. The wall is 1 foot thick and up to 30 feet long and 10 feet high, or it's a hemispherical dome up to 20 feet in diameter.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w74hf"]
+script = ExtResource("1_dtraa")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_kein7")
+nom = "Ice Devil Spear"
+icon = ExtResource("3_rsoly")
+sprite = ExtResource("3_rsoly")
+gabarit = 3
+alignement = 3
+force = 21
+dexterite = 14
+constitution = 18
+intelligence = 18
+sagesse = 15
+chance = 18
+classe_armure = 18
+vigueur = 4
+reflexe = 2
+volonte = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 14
+hd = "19d10+76"
+pv_actuels = 180
+pv_max = 180
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d8+5+3d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_dtraa")]([SubResource("Resource_ps24s"), SubResource("Resource_0qcr0"), SubResource("Resource_pcydi"), SubResource("Resource_k61hd"), SubResource("Resource_ka8dg"), SubResource("Resource_bb42f"), SubResource("Resource_euulq"), SubResource("Resource_oegbf"), SubResource("Resource_w74hf")])
+goldvalue = "0"
+xp_donnee = 11500

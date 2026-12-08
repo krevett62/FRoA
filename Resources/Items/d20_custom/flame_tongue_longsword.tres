@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fgien"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_13krk"]
+
+[resource]
+script = ExtResource("2_13krk")
+id = "flame_tongue_longsword"
+nom = "Flame Tongue Longsword"
+description = "Requires Attunement
+
+You can use a bonus action to speak this magic sword' command word, causing flames to erupt from the blade. These flames shed bright light in a 40-foot radius and dim light for an additional 40 feet. While the sword is ablaze, it deals an extra 2d6 fire damage to any target it hits. The flames last until you use a bonus action to speak the command word again or until you drop or sheathe the sword.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 5000
+poids = 1.36
+emplacement = 1
+effet_value = "1d8"
+proprietes = Array[int]([0])

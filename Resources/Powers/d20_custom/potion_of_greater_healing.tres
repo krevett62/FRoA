@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_w6h7y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8tduh"]
+
+[sub_resource type="Resource" id="Resource_jijap"]
+script = ExtResource("1_w6h7y")
+type = 1
+formule = "4d4+4"
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_8tduh")
+id = "potion_of_greater_healing"
+nom = "Potion of Greater Healing"
+description = "Pouvoir d'usage de « Potion of Greater Healing » (importé du compendium de D&D 5e)."
+cost = 4
+cible = 1
+effets = Array[ExtResource("1_w6h7y")]([SubResource("Resource_jijap")])
+statuts_immunises = PackedStringArray()
+sort_de_camp = true

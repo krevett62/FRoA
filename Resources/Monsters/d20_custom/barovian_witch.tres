@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vobod"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ip71q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_qg6js"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="4_oh1h7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="5_0pl27"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="6_5n3s1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="7_5lxx8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tasha_s_hideous_laughter.tres" id="8_lnitk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="9_2t0jw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="10_8sngw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_d03dj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_tj364"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_hwptv"]
+
+[sub_resource type="Resource" id="Resource_iqv86"]
+script = ExtResource("2_ip71q")
+type_degats = 0
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gw5i5"]
+script = ExtResource("1_vobod")
+nom = "Claws"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) slashing damage. This attack is magical.
+(bonus d'attaque +3, 1d6+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ip71q")]([SubResource("Resource_iqv86")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_k802r"]
+script = ExtResource("2_ip71q")
+type_degats = 1
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ct56l"]
+script = ExtResource("1_vobod")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +2 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 2 (1d4) piercing damage.
+(bonus d'attaque +2, 1d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ip71q")]([SubResource("Resource_k802r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wggmn"]
+script = ExtResource("1_vobod")
+nom = "Spellcasting"
+description = "The witch is a 3rd-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 12, +4 to hit with spell attacks). The witch has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_hwptv")
+nom = "Barovian Witch"
+icon = ExtResource("11_d03dj")
+sprite = ExtResource("11_d03dj")
+alignement = 3
+force = 7
+dexterite = 11
+constitution = 13
+intelligence = 14
+sagesse = 11
+chance = 12
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d8+3"
+pv_actuels = 16
+pv_max = 16
+bonus_attaque = 3
+degats = "1d6+1"
+type_effet = 0
+spell_slots_max = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_vobod")]([SubResource("Resource_gw5i5"), SubResource("Resource_ct56l"), ExtResource("3_qg6js"), ExtResource("4_oh1h7"), ExtResource("5_0pl27"), ExtResource("6_5n3s1"), ExtResource("7_5lxx8"), ExtResource("8_lnitk"), ExtResource("9_2t0jw"), ExtResource("10_8sngw"), SubResource("Resource_wggmn")])
+goldvalue = "0"
+xp_donnee = 100

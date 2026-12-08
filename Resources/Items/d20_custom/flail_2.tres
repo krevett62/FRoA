@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nagow"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_usig2"]
+
+[resource]
+script = ExtResource("2_usig2")
+id = "flail_2"
+nom = "Flail +2"
+description = "You have a +2 bonus to attack and damage rolls made with this weapon."
+valeur_or = 5000
+poids = 0.91
+emplacement = 1
+effet_type = 2
+effet_value = "1d8+2"
+bonus_attaque = 2

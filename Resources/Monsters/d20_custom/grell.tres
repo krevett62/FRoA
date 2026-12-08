@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cag2w"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lp313"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_njpvl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_t1dqp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_x0uxo"]
+
+[sub_resource type="Resource" id="Resource_4a3mg"]
+script = ExtResource("2_lp313")
+type_degats = 1
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dl6b7"]
+script = ExtResource("2_lp313")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_kdns6"]
+script = ExtResource("1_cag2w")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +4 to hit, reach 10 ft., one creature. Hit: 7 (1d10 + 2) piercing damage, and the target must succeed on a DC 11 Constitution saving throw or be poisoned for 1 minute. The poisoned target is paralyzed, and it can repeat the saving throw at the end of each of its turns, ending the effect on a success.
+(bonus d'attaque +4, 1d10+2, Perforant ; sauvegarde de Constitution DD 11 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lp313")]([SubResource("Resource_4a3mg"), SubResource("Resource_dl6b7")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ik7xr"]
+script = ExtResource("2_lp313")
+type_degats = 1
+formule = "2d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dufa6"]
+script = ExtResource("1_cag2w")
+nom = "Beak"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 7 (2d4 + 2) piercing damage.
+(bonus d'attaque +4, 2d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lp313")]([SubResource("Resource_ik7xr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7ehrd"]
+script = ExtResource("1_cag2w")
+nom = "Multiattack"
+description = "The grell makes two attacks: one with its tentacles and one with its beak.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sraoj"]
+script = ExtResource("1_cag2w")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind")
+
+[resource]
+script = ExtResource("5_x0uxo")
+nom = "Grell"
+icon = ExtResource("3_njpvl")
+sprite = ExtResource("3_njpvl")
+alignement = 3
+force = 15
+dexterite = 14
+constitution = 13
+intelligence = 12
+sagesse = 11
+chance = 9
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+resistances = {
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "10d8+10"
+pv_actuels = 55
+pv_max = 55
+nb_attaques = 2
+degats = "1d10+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_cag2w")]([SubResource("Resource_kdns6"), SubResource("Resource_dufa6"), SubResource("Resource_7ehrd"), SubResource("Resource_sraoj")])
+goldvalue = "0"
+xp_donnee = 700

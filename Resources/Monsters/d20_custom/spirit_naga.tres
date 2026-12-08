@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tjk7t"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_l2kra"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_bjr6p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="4_wrwc6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="5_egc2l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="6_xsud8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="7_l3i6u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="8_oecev"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="9_xkoxs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="10_4tttl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="11_k2gx0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_breathing.tres" id="12_g4a1y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="13_50sjw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="14_4xxts"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_person.tres" id="15_yy4gl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="16_asf2m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="17_r0wxl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="18_6jc3i"]
+
+[sub_resource type="Resource" id="Resource_6n3jg"]
+script = ExtResource("2_l2kra")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_p560a"]
+script = ExtResource("2_l2kra")
+type_degats = 12
+formule = "7d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_gr12j"]
+script = ExtResource("1_tjk7t")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one creature. Hit: 7 (1d6 + 4) piercing damage, and the target must make a DC 13 Constitution saving throw, taking 31 (7d8) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +7, 1d6+4, Perforant ; sauvegarde de Constitution DD 13 : 7d8 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_l2kra")]([SubResource("Resource_6n3jg"), SubResource("Resource_p560a")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xmfel"]
+script = ExtResource("1_tjk7t")
+nom = "Rejuvenation"
+description = "If it dies, the naga returns to life in 1d6 days and regains all its hit points. Only a wish spell can prevent this trait from functioning.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ib7ff"]
+script = ExtResource("1_tjk7t")
+nom = "Spellcasting"
+description = "The naga is a 10th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 14, +6 to hit with spell attacks), and it needs only verbal components to cast its spells. It has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_esehx"]
+script = ExtResource("1_tjk7t")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "poison")
+
+[resource]
+script = ExtResource("18_6jc3i")
+nom = "Spirit Naga"
+icon = ExtResource("16_asf2m")
+sprite = ExtResource("16_asf2m")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 17
+constitution = 14
+intelligence = 16
+sagesse = 15
+chance = 16
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+volonte = 3
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "10d10+20"
+pv_actuels = 75
+pv_max = 75
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d6+4"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_tjk7t")]([SubResource("Resource_gr12j"), ExtResource("3_bjr6p"), ExtResource("4_wrwc6"), ExtResource("5_egc2l"), ExtResource("6_xsud8"), ExtResource("7_l3i6u"), ExtResource("8_oecev"), ExtResource("9_xkoxs"), ExtResource("10_4tttl"), ExtResource("11_k2gx0"), ExtResource("12_g4a1y"), ExtResource("13_50sjw"), ExtResource("14_4xxts"), ExtResource("15_yy4gl"), SubResource("Resource_xmfel"), SubResource("Resource_ib7ff"), SubResource("Resource_esehx")])
+goldvalue = "0"
+xp_donnee = 3900

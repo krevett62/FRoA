@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_vr7gh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_0tedf"]
+
+[resource]
+script = ExtResource("2_0tedf")
+id = "telepathy"
+nom = "Telepathy"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Unlimited   —   Durée : 24 hours   —   Composantes : V, S, M (a pair of linked silver rings)
+
+You create a telepathic link between yourself and a willing creature with which you are familiar. The creature can be anywhere on the same plane of existence as you. The spell ends if you or the target are no longer on the same plane.
+
+Until the spell ends, you and the target can instantaneously share words, images, sounds, and other sensory messages with one another through the link, and the target recognizes you as the creature it is communicating with. The spell enables a creature with an Intelligence score of at least 1 to understand the meaning of your words and take in the scope of any sensory messages you send to it."
+unused_placeholder = true
+niveau_slot = 8
+statuts_immunises = PackedStringArray()

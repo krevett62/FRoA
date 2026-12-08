@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ik6sk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_n8uda"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7ukls"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_g7gmc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a2i4p"]
+
+[sub_resource type="Resource" id="Resource_pmkgl"]
+script = ExtResource("2_n8uda")
+type_degats = 2
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_orwwn"]
+script = ExtResource("1_ik6sk")
+nom = "Fist"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage
+(bonus d'attaque +3, 1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_n8uda")]([SubResource("Resource_pmkgl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0r8ho"]
+script = ExtResource("1_ik6sk")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the lemure's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wyx76"]
+script = ExtResource("1_ik6sk")
+nom = "Hellish Rejuvenation"
+description = "A lemure that dies in the Nine Hells comes back to life with all its hit points in 1d10 days unless it is killed by a good-aligned creature with a bless spell cast on that creature or its remains are sprinkled with holy water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nrmxf"]
+script = ExtResource("1_ik6sk")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("5_a2i4p")
+nom = "Lemure"
+icon = ExtResource("3_7ukls")
+sprite = ExtResource("3_7ukls")
+alignement = 3
+dexterite = 5
+constitution = 11
+intelligence = 1
+sagesse = 11
+chance = 3
+classe_armure = 7
+reflexe = -3
+resistances = {
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 1
+degats = "1d4"
+"capacites_innées" = Array[ExtResource("1_ik6sk")]([SubResource("Resource_orwwn"), SubResource("Resource_0r8ho"), SubResource("Resource_wyx76"), SubResource("Resource_nrmxf")])
+goldvalue = "0"
+xp_donnee = 10

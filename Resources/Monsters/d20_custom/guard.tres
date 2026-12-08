@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lbeh3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vxcdi"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mswm0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_h68lt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_al1tn"]
+
+[sub_resource type="Resource" id="Resource_e7w1o"]
+script = ExtResource("2_vxcdi")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hbtu8"]
+script = ExtResource("1_lbeh3")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vxcdi")]([SubResource("Resource_e7w1o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nxv2k"]
+script = ExtResource("2_vxcdi")
+type_degats = 1
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ody1n"]
+script = ExtResource("1_lbeh3")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +3, 1d8+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vxcdi")]([SubResource("Resource_nxv2k")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_al1tn")
+nom = "Guard"
+icon = ExtResource("3_mswm0")
+sprite = ExtResource("3_mswm0")
+alignement = 0
+force = 13
+dexterite = 12
+constitution = 12
+sagesse = 11
+classe_armure = 16
+vigueur = 1
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+degats = "1d6+1"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_lbeh3")]([SubResource("Resource_hbtu8"), SubResource("Resource_ody1n")])
+goldvalue = "0"

@@ -1,0 +1,182 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v31b3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3mg3b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fireball.tres" id="3_36kgi"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_j6hrw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_5frjb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_3742f"]
+
+[sub_resource type="Resource" id="Resource_av2i0"]
+script = ExtResource("2_3mg3b")
+type_degats = 2
+formule = "3d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kfxgr"]
+script = ExtResource("1_v31b3")
+nom = "Slam"
+description = "Melee Weapon Attack: +12 to hit, reach 15 ft., one target. Hit: 15 (3d6 + 5) bludgeoning damage plus 35 (10d6) fire damage
+(bonus d'attaque +12, 3d6+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3mg3b")]([SubResource("Resource_av2i0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bpdhw"]
+script = ExtResource("1_v31b3")
+nom = "Empowered Attacks"
+description = "Maegera's slam attacks are treated as magical for the purpose of overcoming resistance and immunity to damage from nonmagical attacks.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lhpp2"]
+script = ExtResource("1_v31b3")
+nom = "Fire Aura"
+description = "At the start of each of Maegera's turns, each creature within 30 feet of it takes 35 (10d6) fire damage, and flammable objects in the aura that aren't being worn or carried ignite. A creature also takes 35 (10d6) fire damage from touching Maegera or from hitting it with a melee attack while within 10 feet of it, and a creature takes that damage the first time on a turn that Maegera moves into its space. Nonmagical weapons that hit Maegera are destroyed by fire immediately after dealing damage to it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2frr2"]
+script = ExtResource("1_v31b3")
+nom = "Fire Form"
+description = "Maegera can enter a hostile creature's space and stop there. It can move through a space as narrow as 1 inch wide without squeezing if fire could pass through that space.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oe4mi"]
+script = ExtResource("1_v31b3")
+nom = "Illumination"
+description = "Maegera sheds bright light in a 120-foot radius and dim light in an additional 120 ft..
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rs3ar"]
+script = ExtResource("1_v31b3")
+nom = "Innate Spellcasting"
+description = "Maegera's innate spellcasting ability is Charisma (spell save DC 19). Maegera's can innately cast fireball at will, requiring no material components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ejd0t"]
+script = ExtResource("1_v31b3")
+nom = "Magic Resistance"
+description = "Maegera has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_010uu"]
+script = ExtResource("1_v31b3")
+nom = "Quench Magic"
+description = "Maegera targets one creature that it can see within 60 feet of it. Any resistence or immunity to fire damage that the target gains from a spell or magic item is suppressed.  The effect lasts until the end of Maegera's next turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1elcn"]
+script = ExtResource("1_v31b3")
+nom = "Smoke Cloud (Costs 2 Actions)"
+description = "Maegera exhales a billowing cloud of hot smoke and embers that fills a 60 feet cube. Each creature in the area takes 11 (2d10) fire damage. The cloud lasts until the end of Maegera's next turn. Creatures completely in the cloud are blinded and can't be seen.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gtw64"]
+script = ExtResource("1_v31b3")
+nom = "Create Fire Elemental (Costs 3 Actions)"
+description = "Maegera's hit points are reduced by 50 as part of it separates and becomes a fire elemental with 102 hit points. The fire element appears in an unoccupied space within 15 feet of Maegera and acts on Maegera's initiative count. Maegera can't use this action if it has 50 hit points or fewer. The fire element obeys Maegera's commands and fights until destroyed.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_47xf4"]
+script = ExtResource("1_v31b3")
+nom = "Multiattack"
+description = "Maegera makes three slam attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_weoxc"]
+script = ExtResource("1_v31b3")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("6_3742f")
+nom = "Maegera the Dawn Titan"
+icon = ExtResource("4_j6hrw")
+sprite = ExtResource("4_j6hrw")
+gabarit = 5
+alignement = 3
+force = 21
+dexterite = 22
+constitution = 20
+chance = 19
+classe_armure = 16
+vigueur = 5
+reflexe = 6
+volonte = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 23
+hd = "22d20+110"
+pv_actuels = 341
+pv_max = 341
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "3d6+5"
+"capacites_innées" = Array[ExtResource("1_v31b3")]([SubResource("Resource_kfxgr"), ExtResource("3_36kgi"), SubResource("Resource_bpdhw"), SubResource("Resource_lhpp2"), SubResource("Resource_2frr2"), SubResource("Resource_oe4mi"), SubResource("Resource_rs3ar"), SubResource("Resource_ejd0t"), SubResource("Resource_010uu"), SubResource("Resource_1elcn"), SubResource("Resource_gtw64"), SubResource("Resource_47xf4"), SubResource("Resource_weoxc")])
+cout_capacites = {
+"fireball": 4
+}
+goldvalue = "0"
+xp_donnee = 50000

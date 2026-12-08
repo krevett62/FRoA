@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dj1ejjpwqu25r"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_kq15b"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/medice.tres" id="2_e54lj"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_l8k7w"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_b2kr0"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/boomerang.tres" id="3_m861f"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_shield.tres" id="4_gonvi"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/cotton_robe.tres" id="5_63axo"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/head_band.tres" id="6_wcr7f"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/foi.tres" id="7_o56nb"]
+[ext_resource type="Texture2D" uid="uid://cogbsvdhho8lj" path="res://Assets/Portraits/PSIV/Kyra_mini.png" id="8_m861f"]
+
+[resource]
+script = ExtResource("3_b2kr0")
+nom = "Kyra"
+icon = ExtResource("8_m861f")
+classe = 23
+race = 17
+force = 6
+dexterite = 7
+constitution = 5
+intelligence = 8
+agilite = 7
+mental = 8
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+pv_actuels = 22
+pv_max = 22
+mp_actuels = 26
+mp_max = 26
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_kq15b")]([ExtResource("2_e54lj")])
+grimoire_sorts = Array[ExtResource("1_kq15b")]([ExtResource("7_o56nb")])
+usages_max_capacites = {
+"medice": 2
+}
+perception = 3
+bonus_competences_kits = {
+"perception": 3
+}
+slot_main_d = ExtResource("3_m861f")
+slot_main_g = ExtResource("4_gonvi")
+slot_torse = ExtResource("5_63axo")
+slot_tete = ExtResource("6_wcr7f")
+equipement = {
+1: ExtResource("3_m861f"),
+2: ExtResource("4_gonvi"),
+4: ExtResource("5_63axo"),
+5: ExtResource("6_wcr7f"),
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

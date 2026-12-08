@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dekhx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2bqyc"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_qhwbq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fnr4f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cqyfx"]
+
+[sub_resource type="Resource" id="Resource_v2eif"]
+script = ExtResource("2_2bqyc")
+type_degats = 1
+formule = "4d6+2+7d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_252x5"]
+script = ExtResource("1_dekhx")
+nom = "Proboscis"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 16 (4d6 + 2) piercing damage plus 24 (7d6) necrotic damage, and the target's hit point maximum is reduced by an amount equal to the necrotic damage taken. If this effect reduces a creature's hit point maximum to 0, the creature dies. This reduction to a creature's hit point maximum lasts until the creature finishes a long rest or until it is affected by a spell like greater restoration .
+(bonus d'attaque +5, 4d6+2+7d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2bqyc")]([SubResource("Resource_v2eif")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_si082"]
+script = ExtResource("1_dekhx")
+nom = "Drone"
+description = "The chasme produces a horrid droning sound to which demons are immune. Any other creature that starts its turn with in 30 feet of the chasme must succeed on a DC 12 Constitution saving throw or fall unconscious for 10 minutes. A creature that can't hear the drone automatically succeeds on the save. The effect on the creature ends if it takes damage or if another creature takes an action to splash it with holy water. If a creature's saving throw is successful or the effect ends for it, it is immune to the drone for the next 24 hours .
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ejslv"]
+script = ExtResource("1_dekhx")
+nom = "Magic Resistance"
+description = "The chasme has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cvrn1"]
+script = ExtResource("1_dekhx")
+nom = "Spider Climb"
+description = "The chasme can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_us6ps"]
+script = ExtResource("1_dekhx")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_na071"]
+script = ExtResource("1_dekhx")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_cqyfx")
+nom = "Chasme"
+icon = ExtResource("3_qhwbq")
+sprite = ExtResource("3_qhwbq")
+gabarit = 3
+alignement = 3
+force = 15
+dexterite = 15
+constitution = 12
+intelligence = 11
+sagesse = 14
+classe_armure = 15
+vigueur = 2
+reflexe = 2
+volonte = 2
+resistances = {
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "13d10+13"
+pv_actuels = 84
+pv_max = 84
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "4d6+2+7d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_dekhx")]([SubResource("Resource_252x5"), SubResource("Resource_si082"), SubResource("Resource_ejslv"), SubResource("Resource_cvrn1"), SubResource("Resource_us6ps"), SubResource("Resource_na071")])
+goldvalue = "0"
+xp_donnee = 2300

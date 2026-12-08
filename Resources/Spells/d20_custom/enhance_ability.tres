@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_4lmxf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_7c6mu"]
+
+[resource]
+script = ExtResource("2_7c6mu")
+id = "enhance_ability"
+nom = "Enhance Ability"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (fur or a feather from a beast)
+
+You touch a creature and bestow upon it a magical enhancement. Choose one of the following effects - the target gains the effect until the spell ends.
+
+Bear's Endurance: The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends.
+
+Bull's Strength: The target has advantage on Strength checks, and his or her carrying capacity doubles.
+
+Cat's Grace: The target has advantage on Dexterity checks. It also doesn't take damage from falling 20 feet or less if it isn't incapacitated.
+
+Eagle's Splendor: The target has advantage on Charisma checks.
+
+Fox's Cunning: The target has advantage on Intelligence checks.
+
+Owl's Wisdom: The target has advantage on Wisdom checks.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, you can target one additional creature for each slot level above 2nd."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

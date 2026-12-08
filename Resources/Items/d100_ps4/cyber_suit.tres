@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ppsfb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_uflu3"]
+
+[resource]
+script = ExtResource("2_uflu3")
+id = "cyber_suit"
+nom = "Cyber suit"
+description = "A reinforced suit that enhances its wearer physical prowess"
+type = 1
+valeur_or = 30000
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19, 22, 23])
+effet_value = "0"
+bonus_classe_armure = 64
+bonus_force = 5
+bonus_dexterite = 5
+bonus_agilite = 5

@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6t7qm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="2_wiqut"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crown_of_madness.tres" id="3_2485q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hypnotic_pattern.tres" id="4_fhgx5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="5_o8ifp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="6_1fbn5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_r1avv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_hqomn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_dnjrw"]
+
+[sub_resource type="Resource" id="Resource_choob"]
+script = ExtResource("1_6t7qm")
+nom = "Constructed Nature"
+description = "An animated object doesn't require air, food, drink, or sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dios6"]
+script = ExtResource("1_6t7qm")
+nom = "Antimagic Susceptibility"
+description = "The portrait is incapacitated while in the area of an antimagic field. If targeted by dispel magic, the portrait must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b78ty"]
+script = ExtResource("1_6t7qm")
+nom = "Innate Spellcasting"
+description = "The portrait's innate spellcasting ability os Intelligence (spell save DC 12). The portrait can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tqdn3"]
+script = ExtResource("1_6t7qm")
+nom = "False Appearance"
+description = "While the figure in the portrait remains motionless, it is indistinguishable from a normal painting.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6t875"]
+script = ExtResource("1_6t7qm")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("9_dnjrw")
+nom = "Guardian Portrait"
+icon = ExtResource("7_r1avv")
+sprite = ExtResource("7_r1avv")
+alignement = 0
+force = 1
+dexterite = 1
+intelligence = 14
+classe_armure = 5
+reflexe = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+"capacites_innées" = Array[ExtResource("1_6t7qm")]([ExtResource("2_wiqut"), ExtResource("3_2485q"), ExtResource("4_fhgx5"), ExtResource("5_o8ifp"), SubResource("Resource_choob"), SubResource("Resource_dios6"), SubResource("Resource_b78ty"), SubResource("Resource_tqdn3"), SubResource("Resource_6t875")])
+usages_max_capacites = {
+"counterspell": 3,
+"crown_of_madness": 3,
+"hypnotic_pattern": 3,
+"telekinesis": 3
+}
+cout_capacites = {
+"counterspell": 6,
+"crown_of_madness": 6,
+"hypnotic_pattern": 6,
+"telekinesis": 6
+}
+goldvalue = "0"
+xp_donnee = 200

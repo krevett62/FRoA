@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qgdlf"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xpdyt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_87f5v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_tlik5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_613ww"]
+
+[sub_resource type="Resource" id="Resource_8lkme"]
+script = ExtResource("2_xpdyt")
+type_degats = 0
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_oarvd"]
+script = ExtResource("1_qgdlf")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) slashing damage.
+(bonus d'attaque +7, 1d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xpdyt")]([SubResource("Resource_8lkme")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5qcrs"]
+script = ExtResource("2_xpdyt")
+type_degats = 3
+formule = "1d6+4+1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1u6n5"]
+script = ExtResource("1_qgdlf")
+nom = "Fiery Strikes"
+description = "The myrmidon uses Multiattack. Each attack that hits deals an extra 5 (1d10) fire damage.
+(bonus d'attaque +7, 1d6+4+1d10, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets_hit = Array[ExtResource("2_xpdyt")]([SubResource("Resource_5qcrs")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_l6rf6"]
+script = ExtResource("1_qgdlf")
+nom = "Illumination"
+description = "The myrmidon sheds bright light in a 20-foot radius and dim light in a 40-foot radius.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xeafk"]
+script = ExtResource("1_qgdlf")
+nom = "Magic Weapons"
+description = "The myrmidon's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y6vsx"]
+script = ExtResource("1_qgdlf")
+nom = "Water Susceptibility"
+description = "For every 5 feet the myrmidon moves in water, it takes 2 (1d4) cold damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lvbot"]
+script = ExtResource("1_qgdlf")
+nom = "Multiattack"
+description = "The myrmidon makes three scimitar attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ph1td"]
+script = ExtResource("1_qgdlf")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_613ww")
+nom = "Fire Elemental Myrmidon"
+icon = ExtResource("3_87f5v")
+sprite = ExtResource("3_87f5v")
+force = 13
+dexterite = 18
+constitution = 15
+intelligence = 9
+classe_armure = 18
+vigueur = 2
+reflexe = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "18d8+36"
+pv_actuels = 117
+pv_max = 117
+bonus_attaque = 3
+nb_attaques = 3
+degats = "1d6+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_qgdlf")]([SubResource("Resource_oarvd"), SubResource("Resource_1u6n5"), SubResource("Resource_l6rf6"), SubResource("Resource_xeafk"), SubResource("Resource_y6vsx"), SubResource("Resource_lvbot"), SubResource("Resource_ph1td")])
+goldvalue = "0"
+xp_donnee = 2900

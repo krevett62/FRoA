@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Statut" format=3 uid="uid://ddsfpa8qqfgak"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_dc5tb"]
+[ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="2_k400l"]
+
+[sub_resource type="Resource" id="Resource_kgum3"]
+script = ExtResource("1_dc5tb")
+type_degats = 12
+formule = "1d3"
+declencher_chaque_tour = true
+
+[resource]
+script = ExtResource("2_k400l")
+id = "poison"
+nom = "Poison"
+sigle = "POI"
+description = "Le venin ronge lentement : à chaque tour, il inflige la force du poison."
+duree_tours = 6
+etat = 2
+effets = Array[ExtResource("1_dc5tb")]([SubResource("Resource_kgum3")])

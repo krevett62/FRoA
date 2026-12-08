@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hvbpk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_shwr6"]
+
+[resource]
+script = ExtResource("2_shwr6")
+id = "titanium_mace"
+nom = "Titanium mace"
+description = "A blunt weapon made of a titanium alloy"
+valeur_or = 380
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([19])
+effet_type = 13
+effet_value = "0"
+bonus_attaque = 13

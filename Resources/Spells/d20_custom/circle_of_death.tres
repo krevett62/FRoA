@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_p8pup"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8odye"]
+
+[sub_resource type="Resource" id="Resource_k0pub"]
+script = ExtResource("1_p8pup")
+type_degats = 10
+formule = "8d6"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "2d6"
+
+[resource]
+script = ExtResource("2_8odye")
+id = "circle_of_death"
+nom = "Circle of Death"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (the powder of a crushed black pearl worth at least 500 gp)
+
+A sphere of negative energy ripples out in a 60-foot-radius sphere from a point within range. Each creature in that area must make a Constitution saving throw. A target takes 8d6 necrotic damage on a failed save, or half as much damage on a successful one.
+
+At Higher Levels: When you cast this spell using a spell slot of 7th level or higher, the damage increases by 2d6 for each slot level above 6th."
+niveau_slot = 6
+effets = Array[ExtResource("1_p8pup")]([SubResource("Resource_k0pub")])
+statuts_immunises = PackedStringArray()
+no_attack = true

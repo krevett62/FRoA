@@ -1,0 +1,171 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6s1sa"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_e7hvj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="3_mexvd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/web.tres" id="4_csirv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_person.tres" id="5_76xkj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_qtuuo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_ighbr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_j60ei"]
+
+[sub_resource type="Resource" id="Resource_35xvg"]
+script = ExtResource("2_e7hvj")
+type_degats = 12
+formule = "1d6+2+6d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xfs1y"]
+script = ExtResource("1_6s1sa")
+nom = "Slam/Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft. (10 ft. in demon form), one target. Hit: 5 (1d6 + 2) bludgeoning (piercing in spider form) damage plus 21 (6d6) poison damage.
+(bonus d'attaque +6, 1d6+2+6d6, Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e7hvj")]([SubResource("Resource_35xvg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_enshv"]
+script = ExtResource("1_6s1sa")
+nom = "Shapechanger"
+description = "The yochlol can use its action to polymorph into a form that resembles a female drow or giant spider, or back into its true form. Its statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1ahtj"]
+script = ExtResource("1_6s1sa")
+nom = "Magic Resistance"
+description = "The yochlol has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3ndfy"]
+script = ExtResource("1_6s1sa")
+nom = "Spider Climb"
+description = "The yochlol can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h8tnk"]
+script = ExtResource("1_6s1sa")
+nom = "Innate Spellcasting"
+description = "The yochlol's spellcasting ability is Charisma (spell save DC 14). The yochlol can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_26jwr"]
+script = ExtResource("1_6s1sa")
+nom = "Web Walker"
+description = "The yochlol ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qclh7"]
+script = ExtResource("1_6s1sa")
+nom = "Multiattack"
+description = "The yochlol makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u4jy7"]
+script = ExtResource("1_6s1sa")
+nom = "Mist Form"
+description = "The yochlol transforms into toxic mist or reverts to its true form. Any equipment it is wearing or carrying is also transformed. It reverts to its true form if it dies.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qunxi"]
+script = ExtResource("1_6s1sa")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oitl4"]
+script = ExtResource("1_6s1sa")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("8_j60ei")
+nom = "Yochlol"
+icon = ExtResource("6_qtuuo")
+sprite = ExtResource("6_qtuuo")
+alignement = 3
+force = 15
+dexterite = 14
+constitution = 18
+intelligence = 13
+sagesse = 15
+chance = 15
+classe_armure = 15
+vigueur = 4
+reflexe = 2
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "16d8+64"
+pv_actuels = 136
+pv_max = 136
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6+2+6d6"
+type_effet = 12
+"capacites_innées" = Array[ExtResource("1_6s1sa")]([SubResource("Resource_xfs1y"), ExtResource("3_mexvd"), ExtResource("4_csirv"), ExtResource("5_76xkj"), SubResource("Resource_enshv"), SubResource("Resource_1ahtj"), SubResource("Resource_3ndfy"), SubResource("Resource_h8tnk"), SubResource("Resource_26jwr"), SubResource("Resource_qclh7"), SubResource("Resource_u4jy7"), SubResource("Resource_qunxi"), SubResource("Resource_oitl4")])
+usages_max_capacites = {
+"dominate_person": 1
+}
+cout_capacites = {
+"detect_thoughts": 4,
+"dominate_person": 6,
+"web": 4
+}
+goldvalue = "0"
+xp_donnee = 5900

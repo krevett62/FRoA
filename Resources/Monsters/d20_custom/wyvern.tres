@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_p643n"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6isj2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gs077"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2xf8x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_8ecq4"]
+
+[sub_resource type="Resource" id="Resource_817re"]
+script = ExtResource("2_6isj2")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_po28k"]
+script = ExtResource("1_p643n")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one creature. Hit: 11 (2d6 + 4) piercing damage.
+(bonus d'attaque +7, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6isj2")]([SubResource("Resource_817re")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_y0wvk"]
+script = ExtResource("2_6isj2")
+type_degats = 0
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wsw11"]
+script = ExtResource("1_p643n")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage.
+(bonus d'attaque +7, 2d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6isj2")]([SubResource("Resource_y0wvk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cme52"]
+script = ExtResource("2_6isj2")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fqd7d"]
+script = ExtResource("2_6isj2")
+type_degats = 12
+formule = "7d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_vlsji"]
+script = ExtResource("1_p643n")
+nom = "Stinger"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one creature. Hit: 11 (2d6 + 4) piercing damage. The target must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +7, 2d6+4, Perforant ; sauvegarde de Constitution DD 15 : 7d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6isj2")]([SubResource("Resource_cme52"), SubResource("Resource_fqd7d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qwofw"]
+script = ExtResource("1_p643n")
+nom = "Multiattack"
+description = "The wyvern makes two attacks: one with its bite and one with its stinger. While flying, it can use its claws in place of one other attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_8ecq4")
+nom = "Wyvern"
+icon = ExtResource("3_gs077")
+sprite = ExtResource("3_gs077")
+gabarit = 3
+alignement = 0
+force = 19
+constitution = 16
+intelligence = 5
+sagesse = 12
+chance = 6
+classe_armure = 13
+vigueur = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "13d10+39"
+pv_actuels = 110
+pv_max = 110
+nb_attaques = 2
+degats = "2d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_p643n")]([SubResource("Resource_po28k"), SubResource("Resource_wsw11"), SubResource("Resource_vlsji"), SubResource("Resource_qwofw")])
+goldvalue = "0"
+xp_donnee = 2300

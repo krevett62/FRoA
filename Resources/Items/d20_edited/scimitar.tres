@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://bk156n663vy1c"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_xg5j7"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_5k0gw"]
+
+[resource]
+script = ExtResource("2_5k0gw")
+id = "scimitar"
+nom = "Scimitar"
+description = "Finesse: When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 25
+poids = 1.36
+emplacement = 1
+restriction_groupe = 12
+proprietes = Array[int]([1, 2])

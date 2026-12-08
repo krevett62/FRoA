@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ey6pj"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_x38x3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_yyiqe"]
+
+[sub_resource type="Resource" id="Resource_05ifl"]
+script = ExtResource("2_x38x3")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 135202
+
+[resource]
+script = ExtResource("3_yyiqe")
+id = "ryuka"
+nom = "Ryuka"
+description = "Game only!!"
+cost = 1
+systeme = 1
+cout_mana = 8
+cible = 6
+statuts_immunises = PackedStringArray()
+sort_de_camp = true
+teleportation = 2
+parametres_d100 = SubResource("Resource_05ifl")

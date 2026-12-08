@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_51jsl"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_o1801"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kt6mc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ntl0h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a8jyk"]
+
+[sub_resource type="Resource" id="Resource_mhe0p"]
+script = ExtResource("2_o1801")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jay0f"]
+script = ExtResource("1_51jsl")
+nom = "Hooves"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+(bonus d'attaque +6, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o1801")]([SubResource("Resource_mhe0p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_w30ra"]
+script = ExtResource("1_51jsl")
+nom = "Trampling Charge"
+description = "If the horse moves at least 20 ft. straight toward a creature and then hits it with a hooves attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the horse can make another attack with its hooves against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_a8jyk")
+nom = "Warhorse"
+icon = ExtResource("3_kt6mc")
+sprite = ExtResource("3_kt6mc")
+gabarit = 3
+alignement = 0
+force = 18
+dexterite = 12
+constitution = 13
+intelligence = 2
+sagesse = 12
+chance = 7
+classe_armure = 11
+vigueur = 4
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d10+3"
+pv_actuels = 19
+pv_max = 19
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_51jsl")]([SubResource("Resource_jay0f"), SubResource("Resource_w30ra")])
+goldvalue = "0"
+xp_donnee = 100

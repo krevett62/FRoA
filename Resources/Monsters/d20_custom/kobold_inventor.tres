@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oq0hp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mpyse"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wb3av"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0nuy1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_yn7lk"]
+
+[sub_resource type="Resource" id="Resource_ldi40"]
+script = ExtResource("2_mpyse")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_danlx"]
+script = ExtResource("1_oq0hp")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_ldi40")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5nlsc"]
+script = ExtResource("2_mpyse")
+type_degats = 2
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ge6o7"]
+script = ExtResource("1_oq0hp")
+nom = "Sling"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 4 (1d4+2) bludgeoning damage.
+(bonus d'attaque +4, 1d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_5nlsc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vwviw"]
+script = ExtResource("2_mpyse")
+type_degats = 2
+formule = "2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_y3m5x"]
+script = ExtResource("1_oq0hp")
+nom = "Acid"
+description = "The kobold uses one of the following options (roll a d8 or choose one); the kobold can use each one no more than once per day:
+(bonus d'attaque +4, 2d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_vwviw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bt8uv"]
+script = ExtResource("2_mpyse")
+type_degats = 2
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1a07n"]
+script = ExtResource("1_oq0hp")
+nom = "Alchemist's Fire"
+description = "The kobold uses one of the following options (roll a d8 or choose one); the kobold can use each one no more than once per day:
+(bonus d'attaque +4, 1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_bt8uv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_r8o1y"]
+script = ExtResource("2_mpyse")
+type_degats = 2
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_txomc"]
+script = ExtResource("1_oq0hp")
+nom = "Green Slime Pot"
+description = "The kobold uses one of the following options (roll a d8 or choose one); the kobold can use each one no more than once per day:
+(bonus d'attaque +4, 1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_r8o1y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wu3xo"]
+script = ExtResource("2_mpyse")
+type_degats = 2
+formule = "1+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qj2n6"]
+script = ExtResource("1_oq0hp")
+nom = "Scorpion on a Stick"
+description = "The kobold uses one of the following options (roll a d8 or choose one); the kobold can use each one no more than once per day:
+(bonus d'attaque +4, 1+1d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_wu3xo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_yn7lk")
+nom = "Kobold Inventor"
+icon = ExtResource("3_wb3av")
+sprite = ExtResource("3_wb3av")
+gabarit = 1
+alignement = 3
+force = 7
+dexterite = 15
+constitution = 12
+intelligence = 8
+sagesse = 7
+chance = 8
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "3d6+3"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_oq0hp")]([SubResource("Resource_danlx"), SubResource("Resource_ge6o7"), SubResource("Resource_y3m5x"), SubResource("Resource_1a07n"), SubResource("Resource_txomc"), SubResource("Resource_qj2n6")])
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,185 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6y0av"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_i3bxw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jwlok"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xsxmk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_evg52"]
+
+[sub_resource type="Resource" id="Resource_b3ys0"]
+script = ExtResource("2_i3bxw")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ijxvd"]
+script = ExtResource("1_6y0av")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4+3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i3bxw")]([SubResource("Resource_b3ys0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2hf4s"]
+script = ExtResource("2_i3bxw")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_0yhit"]
+script = ExtResource("1_6y0av")
+nom = "Poison"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4+3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(jet de sauvegarde de Constitution DD 12, 2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_i3bxw")]([SubResource("Resource_2hf4s")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_mcsr8"]
+script = ExtResource("2_i3bxw")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qcosk"]
+script = ExtResource("1_6y0av")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +5 to hit, range 80/320 ft., one target. Hit: 6 (1d6+3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i3bxw")]([SubResource("Resource_mcsr8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_is2cm"]
+script = ExtResource("2_i3bxw")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_2mgnp"]
+script = ExtResource("1_6y0av")
+nom = "Poison"
+description = "Ranged Weapon Attack: +5 to hit, range 80/320 ft., one target. Hit: 6 (1d6+3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(jet de sauvegarde de Constitution DD 12, 2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_i3bxw")]([SubResource("Resource_is2cm")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_tagcu"]
+script = ExtResource("1_6y0av")
+nom = "Amphibious"
+description = "The grung can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w0rui"]
+script = ExtResource("1_6y0av")
+nom = "Poisonous Skin"
+description = "Any creature that grapples the grung or otherwise comes into direct contact with the grung's skin must succeed on a DC 12 Constitution saving throw or become poisoned for 1 minute. A poisoned creature no longer in direct contact with the grung can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yxwnc"]
+script = ExtResource("1_6y0av")
+nom = "Spellcasting"
+description = "The grung is a 9th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). It knows the following ranger spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8qp12"]
+script = ExtResource("1_6y0av")
+nom = "Standing Leap"
+description = "The grung's long jump is up to 25 feet and its high jump is up to 15 feet, with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1j44u"]
+script = ExtResource("1_6y0av")
+nom = "Variant: Grung Poison"
+description = "Grung poison loses its potency 1 minute after being removed from a grung. A similar breakdown occurs if the grung dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ghmxq"]
+script = ExtResource("1_6y0av")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_evg52")
+nom = "Grung Wildling"
+icon = ExtResource("3_jwlok")
+sprite = ExtResource("3_jwlok")
+gabarit = 1
+alignement = 3
+force = 7
+dexterite = 16
+constitution = 15
+sagesse = 15
+chance = 11
+classe_armure = 13
+vigueur = 2
+reflexe = 3
+volonte = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "5d6+10"
+pv_actuels = 27
+pv_max = 27
+bonus_attaque = 5
+sauvegardes_maitrisees = Array[String](["reflexe"])
+degats = "1d4+3"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_6y0av")]([SubResource("Resource_ijxvd"), SubResource("Resource_0yhit"), SubResource("Resource_qcosk"), SubResource("Resource_2mgnp"), SubResource("Resource_tagcu"), SubResource("Resource_w0rui"), SubResource("Resource_yxwnc"), SubResource("Resource_8qp12"), SubResource("Resource_1j44u"), SubResource("Resource_ghmxq")])
+goldvalue = "0"
+xp_donnee = 200

@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_aphi4"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/corrosion.tres" id="2_hk8te"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/evileye.tres" id="3_dlmfe"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="4_o6dq5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_sgffr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_wvfpb"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Haunt.png" id="7_s7gdv"]
+
+[resource]
+script = ExtResource("6_wvfpb")
+nom = "Haunt"
+sprite = ExtResource("7_s7gdv")
+force = 1
+dexterite = 22
+constitution = 13
+intelligence = 18
+agilite = 26
+mental = 24
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 100,
+8: 0,
+9: -25,
+10: 0,
+11: 200,
+12: 0,
+13: 100,
+14: 100,
+15: 0,
+16: 0,
+17: 0,
+18: 100,
+19: -25,
+20: 100,
+21: 100,
+22: 100,
+23: 0,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 3
+pv_max = 3
+bonus_attaque = 109
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_aphi4")]([ExtResource("2_hk8te"), ExtResource("3_dlmfe"), ExtResource("4_o6dq5")])
+usages_max_capacites = {
+"corrosion": 3,
+"evileye": 3
+}
+cout_capacites = {
+"corrosion": 6,
+"energy_attack": 4,
+"evileye": 6
+}
+attaque_de_base_capacites = {
+"energy_attack": true
+}
+xp_donnee = 511
+goldvalue = "77"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

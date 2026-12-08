@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_hevyx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ejj8o"]
+
+[resource]
+script = ExtResource("2_ejj8o")
+id = "transport_via_plants"
+nom = "Transport via Plants"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 10 feet   —   Durée : 1 round   —   Composantes : V, S
+
+This spell creates a magical link between a Large or larger inanimate plant within range and another plant, at any distance, on the same plane of existence. You must have seen or touched the destination plant at least once before. For the duration, any creature can step into the target plant and exit from the destination plant by using 5 feet of movement."
+unused_placeholder = true
+niveau_slot = 6
+statuts_immunises = PackedStringArray()

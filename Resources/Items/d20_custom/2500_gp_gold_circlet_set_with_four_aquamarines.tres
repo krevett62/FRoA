@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0runv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_utjid"]
+
+[resource]
+script = ExtResource("2_utjid")
+id = "2500_gp_gold_circlet_set_with_four_aquamarines"
+nom = "2500 GP - Gold circlet set with four aquamarines"
+description = "This art object is worth 2500 gp."
+type = 7
+valeur_or = 2500
+poids = 0.0
+effet_value = "0"

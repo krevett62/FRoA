@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_t8ktt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_to8fw"]
+
+[resource]
+script = ExtResource("2_to8fw")
+id = "7500_gp_painted_gold_child_s_sarcophagus"
+nom = "7500 GP - Painted gold child's sarcophagus"
+description = "This art object is worth 7500 gp."
+type = 7
+valeur_or = 7500
+poids = 0.0
+effet_value = "0"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_y6opk"]
+[ext_resource type="Resource" path="res://Resources/Powers/d20_custom/potion_of_superior_healing.tres" id="2_rww8h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ugmco"]
+
+[resource]
+script = ExtResource("3_ugmco")
+id = "potion_of_superior_healing"
+nom = "Potion of Superior Healing"
+description = "You regain 8d4 + 8 hit points when you drink this potion.  The potion's red liquid glimmers when agitated."
+type = 4
+valeur_or = 5000
+poids = 0.23
+effet_value = "8d4+8"
+capacite_utilisation = Array[ExtResource("1_y6opk")]([ExtResource("2_rww8h")])

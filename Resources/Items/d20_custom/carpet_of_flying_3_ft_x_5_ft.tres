@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o4h85"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_li6y3"]
+
+[resource]
+script = ExtResource("2_li6y3")
+id = "carpet_of_flying_3_ft_x_5_ft"
+nom = "Carpet of Flying, 3 ft. x 5 ft."
+description = "You can speak the carpet's command word as an action to make the carpet hover and fly. It moves according to your spoken directions, provided that you are within 30 feet of it.
+
+A 3 ft. x 5 ft. carpet can carry up to 200 lb. at a fly speed of 80 feet.  A carpet can carry up to twice the weight shown on the table, but it flies at half speed if it carries more than its normal capacity."
+type = 3
+valeur_or = 50000
+poids = 0.0
+effet_value = "0"

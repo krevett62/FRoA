@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hol50"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_42jla"]
+
+[resource]
+script = ExtResource("2_42jla")
+id = "wind_fan"
+nom = "Wind Fan"
+description = "While holding this fan, you can use an action to cast the gust of wind spell (save DC 13) from it. Once used, the fan shouldn't be used again until the next dawn. Each time it is used again before then, it has a cumulative 20 percent chance of not working and tearing into useless, nonmagical tatters."
+type = 3
+valeur_or = 500
+poids = 0.0
+effet_value = "0"

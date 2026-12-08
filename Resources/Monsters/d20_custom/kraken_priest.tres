@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0ces5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mbbsa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="3_nnqp6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_or_destroy_water.tres" id="4_bs61y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="5_uwypi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="6_qiw6n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_breathing.tres" id="7_xuf4k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_walk.tres" id="8_u7m3v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/call_lightning.tres" id="9_m3iki"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/evard_s_black_tentacles.tres" id="10_vybkp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_op1yj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_afehi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_vji0l"]
+
+[sub_resource type="Resource" id="Resource_n2oh1"]
+script = ExtResource("2_mbbsa")
+type_degats = 27
+formule = "5d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rysth"]
+script = ExtResource("1_0ces5")
+nom = "Thunderous Touch"
+description = "Melee Spell Attack: +5 to hit, reach 5 ft., one creature. Hit: 27 (5d10) thunder damage.
+(bonus d'attaque +5, 5d10, Sonique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mbbsa")]([SubResource("Resource_n2oh1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vdjed"]
+script = ExtResource("2_mbbsa")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 7
+dd_fixe = 14
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_8om8u"]
+script = ExtResource("1_0ces5")
+nom = "Voice of the Kraken (Recharges after a Short or Long Rest)"
+description = "A kraken speaks through the priest with a thunderous voice audible within 300 feet. Creatures of the priest's choice that can hear the kraken's words (which are spoken in Abyssal, Infernal, or Primordial) must succeed on a DC 14 Charisma saving throw or be frightened for 1 minute. A frightened target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Charisme DD 14, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_mbbsa")]([SubResource("Resource_vdjed")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_7ut6t"]
+script = ExtResource("1_0ces5")
+nom = "Amphibious"
+description = "The priest can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p1px5"]
+script = ExtResource("1_0ces5")
+nom = "Innate Spellcasting"
+description = "The priest's spellcasting ability is Wisdom (spell save DC 13, +5 to hit with spell attacks). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_vji0l")
+nom = "Kraken Priest"
+icon = ExtResource("11_op1yj")
+sprite = ExtResource("11_op1yj")
+alignement = 0
+force = 12
+constitution = 16
+sagesse = 15
+chance = 14
+vigueur = 3
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "10d8+30"
+pv_actuels = 75
+pv_max = 75
+bonus_attaque = 1
+degats = "5d10"
+type_effet = 27
+"capacites_innées" = Array[ExtResource("1_0ces5")]([SubResource("Resource_rysth"), SubResource("Resource_8om8u"), ExtResource("3_nnqp6"), ExtResource("4_bs61y"), ExtResource("5_uwypi"), ExtResource("6_qiw6n"), ExtResource("7_xuf4k"), ExtResource("8_u7m3v"), ExtResource("9_m3iki"), ExtResource("10_vybkp"), SubResource("Resource_7ut6t"), SubResource("Resource_p1px5")])
+usages_max_capacites = {
+"call_lightning": 1,
+"control_water": 3,
+"darkness": 3,
+"evard_s_black_tentacles": 1,
+"water_breathing": 3,
+"water_walk": 3
+}
+cout_capacites = {
+"call_lightning": 6,
+"command": 4,
+"control_water": 6,
+"create_or_destroy_water": 4,
+"darkness": 6,
+"evard_s_black_tentacles": 6,
+"water_breathing": 6,
+"water_walk": 6
+}
+goldvalue = "0"
+xp_donnee = 1800

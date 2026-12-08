@@ -1,0 +1,193 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7uqlb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_fiqmj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_or_destroy_water.tres" id="3_8cq5e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="4_jgnf7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="5_ss24j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="6_g8dpk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/purify_food_and_drink.tres" id="7_hjas7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="8_odvo4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_breathing.tres" id="9_irlra"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_walk.tres" id="10_maaht"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_elemental.tres" id="11_myl2i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="12_7ly8g"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="13_ll5ry"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="14_ufpeo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="15_0nup2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="16_815om"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="17_vdk42"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="18_ioehe"]
+
+[sub_resource type="Resource" id="Resource_4tfxi"]
+script = ExtResource("2_fiqmj")
+type_degats = 1
+formule = "2d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xdq3i"]
+script = ExtResource("1_7uqlb")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +10 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 13 (2d6 + 6) piercing damage, or 15 (2d8 + 6) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +10, 2d6+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fiqmj")]([SubResource("Resource_4tfxi")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7guli"]
+script = ExtResource("2_fiqmj")
+type_degats = 1
+formule = "2d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rtuk6"]
+script = ExtResource("1_7uqlb")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +10 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 13 (2d6 + 6) piercing damage, or 15 (2d8 + 6) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +10, 2d8+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fiqmj")]([SubResource("Resource_7guli")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ujohd"]
+script = ExtResource("2_fiqmj")
+type_degats = 2
+formule = "6d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 16
+
+[sub_resource type="Resource" id="Resource_8m0do"]
+script = ExtResource("1_7uqlb")
+nom = "Water Jet"
+description = "The marid magically shoots water in a 60-foot line that is 5 feet wide. Each creature in that line must make a DC 16 Dexterity saving throw. On a failure, a target takes 21 (6d6) bludgeoning damage and, if it is Huge or smaller, is pushed up to 20 feet away from the marid and knocked prone. On a success, a target takes half the bludgeoning damage, but is neither pushed nor knocked prone.
+(jet de sauvegarde de Dextérité DD 16, 6d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_fiqmj")]([SubResource("Resource_ujohd")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_knqho"]
+script = ExtResource("1_7uqlb")
+nom = "Amphibious"
+description = "The marid can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6eigo"]
+script = ExtResource("1_7uqlb")
+nom = "Elemental Demise"
+description = "If the marid dies, its body disintegrates into a burst of water and foam, leaving behind only equipment the marid was wearing or carrying.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2n3ax"]
+script = ExtResource("1_7uqlb")
+nom = "Innate Spellcasting"
+description = "The marid's innate spellcasting ability is Charisma (spell save DC 16, +8 to hit with spell attacks). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yk0ug"]
+script = ExtResource("1_7uqlb")
+nom = "Variant: Genie Powers"
+description = "Genies have a variety of magical capabilities, including spells. A few have even greater powers that allow them to alter their appearance or the nature of reality.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bpa1w"]
+script = ExtResource("1_7uqlb")
+nom = "Multiattack"
+description = "The marid makes two trident attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("18_ioehe")
+nom = "Marid"
+icon = ExtResource("16_815om")
+sprite = ExtResource("16_815om")
+gabarit = 3
+force = 22
+dexterite = 12
+constitution = 26
+intelligence = 18
+sagesse = 17
+chance = 18
+classe_armure = 17
+vigueur = 8
+reflexe = 1
+volonte = 4
+resistances = {
+4: 50,
+5: 50,
+6: 50
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "17d10+136"
+pv_actuels = 229
+pv_max = 229
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d6+6"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_7uqlb")]([SubResource("Resource_xdq3i"), SubResource("Resource_rtuk6"), SubResource("Resource_8m0do"), ExtResource("3_8cq5e"), ExtResource("4_jgnf7"), ExtResource("5_ss24j"), ExtResource("6_g8dpk"), ExtResource("7_hjas7"), ExtResource("8_odvo4"), ExtResource("9_irlra"), ExtResource("10_maaht"), ExtResource("11_myl2i"), ExtResource("12_7ly8g"), ExtResource("13_ll5ry"), ExtResource("14_ufpeo"), ExtResource("15_0nup2"), SubResource("Resource_knqho"), SubResource("Resource_6eigo"), SubResource("Resource_2n3ax"), SubResource("Resource_yk0ug"), SubResource("Resource_bpa1w")])
+usages_max_capacites = {
+"conjure_elemental": 1,
+"control_water": 1,
+"gaseous_form": 1,
+"invisibility": 1,
+"plane_shift": 1,
+"tongues": 3,
+"water_breathing": 3,
+"water_walk": 3
+}
+cout_capacites = {
+"conjure_elemental": 6,
+"control_water": 6,
+"create_or_destroy_water": 4,
+"detect_evil_and_good": 4,
+"detect_magic": 4,
+"fog_cloud": 4,
+"gaseous_form": 6,
+"invisibility": 6,
+"plane_shift": 6,
+"purify_food_and_drink": 4,
+"tongues": 6,
+"water_breathing": 6,
+"water_walk": 6
+}
+goldvalue = "0"
+xp_donnee = 7200

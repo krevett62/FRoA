@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i0u6f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_xt3ej"]
+
+[resource]
+script = ExtResource("2_xt3ej")
+id = "heavy_rifle_2h"
+nom = "Heavy rifle (2H)"
+description = "A heavy rifle made for androids"
+valeur_or = 780
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_type = 13
+effet_value = "0"
+portee = 3
+bonus_attaque = 19

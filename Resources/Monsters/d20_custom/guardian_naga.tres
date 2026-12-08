@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_p75wl"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_iri63"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="3_qotrc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="4_prc1w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_uvyro"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="6_3ffo3"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="7_yr30p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="8_1amg4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/calm_emotions.tres" id="9_8smnv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="10_pryss"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="11_66g2x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/clairvoyance.tres" id="12_b1qyo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="13_5edm0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/freedom_of_movement.tres" id="14_1t2l1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/flame_strike.tres" id="15_1x35b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/geas.tres" id="16_ftbai"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/true_seeing.tres" id="17_8qhaj"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="18_xhp6r"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="19_o7uho"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="20_vcrwh"]
+
+[sub_resource type="Resource" id="Resource_lanqx"]
+script = ExtResource("2_iri63")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yknhh"]
+script = ExtResource("2_iri63")
+type_degats = 12
+formule = "10d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_qwaul"]
+script = ExtResource("1_p75wl")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one creature. Hit: 8 (1d8 + 4) piercing damage, and the target must make a DC 15 Constitution saving throw, taking 45 (10d8) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +8, 1d8+4, Perforant ; sauvegarde de Constitution DD 15 : 10d8 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iri63")]([SubResource("Resource_lanqx"), SubResource("Resource_yknhh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0038y"]
+script = ExtResource("2_iri63")
+type_degats = 12
+formule = "10d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0qym0"]
+script = ExtResource("2_iri63")
+type_degats = 12
+formule = "10d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_dg71g"]
+script = ExtResource("1_p75wl")
+nom = "Spit Poison"
+description = "Ranged Weapon Attack: +8 to hit, range 15/30 ft., one creature. Hit: The target must make a DC 15 Constitution saving throw, taking 45 (10d8) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +8, 10d8, Poison ; sauvegarde de Constitution DD 15 : 10d8 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iri63")]([SubResource("Resource_0038y"), SubResource("Resource_0qym0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6gamc"]
+script = ExtResource("1_p75wl")
+nom = "Rejuvenation"
+description = "If it dies, the naga returns to life in 1d6 days and regains all its hit points. Only a wish spell can prevent this trait from functioning.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ohwsu"]
+script = ExtResource("1_p75wl")
+nom = "Spellcasting"
+description = "The naga is an 11th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 16, +8 to hit with spell attacks), and it needs only verbal components to cast its spells. It has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wj3os"]
+script = ExtResource("1_p75wl")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "poison")
+
+[resource]
+script = ExtResource("20_vcrwh")
+nom = "Guardian Naga"
+icon = ExtResource("18_xhp6r")
+sprite = ExtResource("18_xhp6r")
+gabarit = 3
+alignement = 1
+force = 19
+dexterite = 18
+constitution = 16
+intelligence = 16
+sagesse = 19
+chance = 18
+classe_armure = 18
+vigueur = 3
+reflexe = 4
+volonte = 4
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "15d10+45"
+pv_actuels = 127
+pv_max = 127
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d8+4"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_p75wl")]([SubResource("Resource_qwaul"), SubResource("Resource_dg71g"), ExtResource("3_qotrc"), ExtResource("4_prc1w"), ExtResource("5_uvyro"), ExtResource("6_3ffo3"), ExtResource("7_yr30p"), ExtResource("8_1amg4"), ExtResource("9_8smnv"), ExtResource("10_pryss"), ExtResource("11_66g2x"), ExtResource("12_b1qyo"), ExtResource("13_5edm0"), ExtResource("14_1t2l1"), ExtResource("15_1x35b"), ExtResource("16_ftbai"), ExtResource("17_8qhaj"), SubResource("Resource_6gamc"), SubResource("Resource_ohwsu"), SubResource("Resource_wj3os")])
+goldvalue = "0"
+xp_donnee = 5900

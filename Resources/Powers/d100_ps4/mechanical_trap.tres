@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_4epgy"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_51cdj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_vj4xq"]
+
+[sub_resource type="Resource" id="Resource_q5boh"]
+script = ExtResource("2_51cdj")
+stat_attaque = "dexterite"
+modificateur_touche = "0"
+stat_defense = "agilite"
+seuil_touche = "40"
+seuil_critique = "100"
+element_touche = 25
+modificateur_degats = "0"
+stat_defense_degats = "defense"
+element = 13
+modificateur_effet = "0"
+bits_options = 545
+
+[resource]
+script = ExtResource("3_vj4xq")
+id = "mechanical_trap"
+nom = "Mechanical Trap"
+description = ""
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 2
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_q5boh")

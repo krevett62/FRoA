@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pebng"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cdp63"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_dgbgd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4btnb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_v44dq"]
+
+[sub_resource type="Resource" id="Resource_go5e1"]
+script = ExtResource("2_cdp63")
+type_degats = 1
+formule = "2d10+6+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3rkx5"]
+script = ExtResource("1_pebng")
+nom = "Bite"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 17 (2d10 + 6) piercing damage plus 3 (1d6) necrotic damage.
+(bonus d'attaque +10, 2d10+6+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cdp63")]([SubResource("Resource_go5e1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6ol24"]
+script = ExtResource("2_cdp63")
+type_degats = 0
+formule = "2d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ujcir"]
+script = ExtResource("1_pebng")
+nom = "Claw"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 13 (2d6 + 6) slashing damage.
+(bonus d'attaque +10, 2d6+6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cdp63")]([SubResource("Resource_6ol24")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hrm14"]
+script = ExtResource("2_cdp63")
+type_degats = 10
+formule = "16d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_wt7vv"]
+script = ExtResource("1_pebng")
+nom = "Shadow Breath"
+description = "The dragon exhales shadowy fire in a 30-foot cone. Each creature in that area must make a DC 18 Dexterity saving throw, taking 56 (16d6) necrotic damage on a failed save, or half as much damage on a successful one. A humanoid reduced to 0 hit points by this damage dies, and an undead shadow rises from its corpse and acts immediately after the dragon in the initiative count. The shadow is under the dragon's control.
+(jet de sauvegarde de Dextérité DD 18, 16d6, Nécrotique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_cdp63")]([SubResource("Resource_hrm14")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_wsf07"]
+script = ExtResource("1_pebng")
+nom = "Living Shadow"
+description = "While in dim light or darkness, the dragon has resistance to damage that isn't force, psychic, or radiant.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f5n8v"]
+script = ExtResource("1_pebng")
+nom = "Shadow Stealth"
+description = "While in dim light or darkness, the dragon can take the Hide action as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qbckx"]
+script = ExtResource("1_pebng")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the dragon has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hyfds"]
+script = ExtResource("1_pebng")
+nom = "Multiattack"
+description = "The dragon makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_v44dq")
+nom = "Young Red Shadow Dragon"
+icon = ExtResource("3_dgbgd")
+sprite = ExtResource("3_dgbgd")
+gabarit = 3
+alignement = 3
+force = 23
+constitution = 21
+intelligence = 14
+sagesse = 11
+chance = 19
+classe_armure = 18
+vigueur = 4
+reflexe = -1
+volonte = 3
+resistances = {
+3: 100,
+10: 50
+}
+statuts_immunises = PackedStringArray()
+level = 13
+hd = "17d10+85"
+pv_actuels = 178
+pv_max = 178
+bonus_attaque = -1
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+6+1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_pebng")]([SubResource("Resource_3rkx5"), SubResource("Resource_ujcir"), SubResource("Resource_wt7vv"), SubResource("Resource_wsf07"), SubResource("Resource_f5n8v"), SubResource("Resource_qbckx"), SubResource("Resource_hyfds")])
+goldvalue = "0"
+xp_donnee = 10000

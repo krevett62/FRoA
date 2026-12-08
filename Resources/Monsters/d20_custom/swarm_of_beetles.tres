@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_84pg2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xpq4s"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_bnfak"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_wb11x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4mu32"]
+
+[sub_resource type="Resource" id="Resource_4lpex"]
+script = ExtResource("2_xpq4s")
+type_degats = 1
+formule = "4d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lutff"]
+script = ExtResource("1_84pg2")
+nom = "Full"
+description = "Melee Weapon Attack: +3 to hit, reach 0 ft., one target in the swarm's space. Hit: 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +3, 4d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xpq4s")]([SubResource("Resource_4lpex")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_s587m"]
+script = ExtResource("2_xpq4s")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1uyrs"]
+script = ExtResource("1_84pg2")
+nom = "Half"
+description = "Melee Weapon Attack: +3 to hit, reach 0 ft., one target in the swarm's space. Hit: 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +3, 2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xpq4s")]([SubResource("Resource_s587m")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pv3oo"]
+script = ExtResource("1_84pg2")
+nom = "Swarm"
+description = "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny insect. The swarm can't regain hit points or gain temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x5ovm"]
+script = ExtResource("1_84pg2")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "stun")
+
+[resource]
+script = ExtResource("5_4mu32")
+nom = "Swarm of Beetles"
+icon = ExtResource("3_bnfak")
+sprite = ExtResource("3_bnfak")
+alignement = 0
+force = 3
+dexterite = 13
+intelligence = 1
+sagesse = 7
+chance = 1
+classe_armure = 12
+reflexe = 1
+volonte = -2
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 5
+degats = "4d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_84pg2")]([SubResource("Resource_lutff"), SubResource("Resource_1uyrs"), SubResource("Resource_pv3oo"), SubResource("Resource_x5ovm")])
+goldvalue = "0"
+xp_donnee = 100

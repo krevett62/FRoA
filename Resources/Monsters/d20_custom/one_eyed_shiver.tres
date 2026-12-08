@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_t280c"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_8xojs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="3_qayoy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_nt8jy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="5_ek3va"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="6_06nc5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="7_3rn0w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="8_ullod"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="9_gct8u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="10_77r0e"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="11_fyy7o"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="12_g0kfw"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="13_gdv6f"]
+
+[sub_resource type="Resource" id="Resource_dedu1"]
+script = ExtResource("2_8xojs")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rjdyw"]
+script = ExtResource("1_t280c")
+nom = "Dagger"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8xojs")]([SubResource("Resource_dedu1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_o587x"]
+script = ExtResource("1_t280c")
+nom = "Chilling Mist"
+description = "While it is alive, the one-eyed shiver projects an aura of cold mist within 10 feet of itself. If the one-eyed shiver deals damage to a creature in this area, the creature also takes 5 (1d10) cold damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2244k"]
+script = ExtResource("1_t280c")
+nom = "Spellcasting"
+description = "The one-eyed shiver is a 5th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_07s8n"]
+script = ExtResource("1_t280c")
+nom = "Eye of Frost"
+description = "The one-eyed shiver casts ray of frost from its missing eye. If it hits, the target is also restrained. A target restrained in this way can end the condition by using an action, succeeding on a DC 13 Strength check.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_gdv6f")
+nom = "One-Eyed Shiver"
+icon = ExtResource("11_fyy7o")
+sprite = ExtResource("11_fyy7o")
+alignement = 3
+dexterite = 14
+constitution = 12
+intelligence = 13
+sagesse = 13
+chance = 17
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+volonte = 3
+resistances = {
+4: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "9d8+9"
+pv_actuels = 49
+pv_max = 49
+bonus_attaque = 2
+degats = "1d4+2"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_t280c")]([SubResource("Resource_rjdyw"), ExtResource("3_qayoy"), ExtResource("4_nt8jy"), ExtResource("5_ek3va"), ExtResource("6_06nc5"), ExtResource("7_3rn0w"), ExtResource("8_ullod"), ExtResource("9_gct8u"), ExtResource("10_77r0e"), SubResource("Resource_o587x"), SubResource("Resource_2244k"), SubResource("Resource_07s8n")])
+goldvalue = "0"
+xp_donnee = 700

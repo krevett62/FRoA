@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_pgn8r"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_0j4af"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_iribr"]
+
+[sub_resource type="Resource" id="Resource_xwte5"]
+script = ExtResource("1_pgn8r")
+type = 6
+secondaire = true
+
+[sub_resource type="Resource" id="Resource_yye08"]
+script = ExtResource("2_0j4af")
+stat_attaque = ""
+modificateur_touche = "48"
+stat_defense = "mental"
+seuil_touche = "50"
+seuil_critique = "100"
+element_touche = 9
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 9
+modificateur_effet = "0"
+element_effet = 24
+autorise_critique = false
+secondaire = true
+bits_options = 8225
+
+[resource]
+script = ExtResource("3_iribr")
+id = "elsydeon_hit"
+nom = "Elsydeon (hit)"
+description = "Kills enemies"
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 2
+effets = Array[ExtResource("1_pgn8r")]([SubResource("Resource_xwte5")])
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_yye08")

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_fly7v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_4n23k"]
+
+[sub_resource type="Resource" id="Resource_dfj15"]
+script = ExtResource("1_fly7v")
+type_degats = 2
+formule = "6d6"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_4n23k")
+id = "maelstrom"
+nom = "Maelstrom"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (paper or leaf in the shape of a funnel)
+
+A mass of 5-foot-deep water appears and swirls in a 30-foot radius centered on a point you can see within range. The point must be on ground or in a body of water. Until the spell ends, that area is difficult terrain, and any creature that starts its turn there must succeed on a Strength saving throw or take 6d6 bludgeoning damage and be pulled 10 feet toward the center.
+
+This spell can be found in the Elemental Evil Player's Companion"
+niveau_slot = 5
+effets = Array[ExtResource("1_fly7v")]([SubResource("Resource_dfj15")])
+statuts_immunises = PackedStringArray()
+no_attack = true

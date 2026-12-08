@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v64ql"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_u76jy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cfw2s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fq6cv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_sqyf1"]
+
+[sub_resource type="Resource" id="Resource_tc58v"]
+script = ExtResource("2_u76jy")
+type_degats = 2
+formule = "5d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ju00g"]
+script = ExtResource("2_u76jy")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 16
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_oj6tm"]
+script = ExtResource("1_v64ql")
+nom = "Tail"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 21 (5d6+4) bludgeoning damage, and the target must succeed on a DC 16 Constitution saving throw or be stunned until the start of the catoblepas's next turn.
+(bonus d'attaque +7, 5d6+4, Contondant ; sauvegarde de Constitution DD 16 : inflige Étourdissement pendant 1 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u76jy")]([SubResource("Resource_tc58v"), SubResource("Resource_ju00g")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_udnik"]
+script = ExtResource("2_u76jy")
+type_degats = 10
+formule = "8d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 16
+
+[sub_resource type="Resource" id="Resource_muoch"]
+script = ExtResource("1_v64ql")
+nom = "Death Ray"
+description = "The catoblepas targets a creature that it can see within 30 feet of it. The target must make a DC 16 Constitution saving throw, taking 36 (8d8) necrotic damage on a failed save, or half as much damage on a successful one. If the saving throw fails by 5 or more, the target instead takes 64 necrotic damage. The target dies if reduced to 0 hit points by this ray.
+(jet de sauvegarde de Constitution DD 16, 8d8, Nécrotique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_u76jy")]([SubResource("Resource_udnik")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_byxbi"]
+script = ExtResource("1_v64ql")
+nom = "Keen Smell"
+description = "The catoblepas has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4oa0r"]
+script = ExtResource("1_v64ql")
+nom = "Stench"
+description = "Any creature other than a catoblepas that starts its turn within 10 feet of the catoblepas must succeed on a DC 16 Constitution saving throw or be poisoned until the start of the creature's next turn. On a successful saving throw, the creature is immune to the stench of any catoblepas for 1 hour.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_sqyf1")
+nom = "Catoblepas"
+icon = ExtResource("3_cfw2s")
+sprite = ExtResource("3_cfw2s")
+gabarit = 3
+alignement = 0
+force = 19
+dexterite = 12
+constitution = 21
+intelligence = 3
+sagesse = 14
+chance = 8
+classe_armure = 14
+vigueur = 5
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "8d10+40"
+pv_actuels = 84
+pv_max = 84
+degats = "5d6+4"
+"capacites_innées" = Array[ExtResource("1_v64ql")]([SubResource("Resource_oj6tm"), SubResource("Resource_muoch"), SubResource("Resource_byxbi"), SubResource("Resource_4oa0r")])
+goldvalue = "0"
+xp_donnee = 1800

@@ -1,0 +1,206 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ljsey"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0vcni"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_thylb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_r12cf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_foorh"]
+
+[sub_resource type="Resource" id="Resource_d84m7"]
+script = ExtResource("2_0vcni")
+type_degats = 0
+formule = "2d6+6+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wuauq"]
+script = ExtResource("1_ljsey")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 13 (2d6 + 6) slashing damage plus 7 (2d6) necrotic damage. If the target is a creature, it can't regain hit points for 1 minute. The target can make a DC 15 Constitution saving throw at the end of each of its turns, ending this effect early on a success.
+(bonus d'attaque +9, 2d6+6+2d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0vcni")]([SubResource("Resource_d84m7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_37m0y"]
+script = ExtResource("2_0vcni")
+type_degats = 5
+formule = "4d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_05von"]
+script = ExtResource("1_ljsey")
+nom = "Caustic Bolt"
+description = "Ranged Spell Attack: +8 to hit, range 90 ft., one target. Hit: 18 (4d8) acid damage.
+(bonus d'attaque +8, 4d8, Acide)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0vcni")]([SubResource("Resource_37m0y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6765j"]
+script = ExtResource("2_0vcni")
+type_degats = 5
+formule = "5d8"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_cfnee"]
+script = ExtResource("1_ljsey")
+nom = "Acid Breath"
+description = "Rezmir breathes acid in a 30-foot line that is 5 feet wide. Each creature in the line must make a DC 14 Dexterity saving throw, taking 22 (5d8) acid damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 14, 5d8, Acide)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_0vcni")]([SubResource("Resource_6765j")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_7oxuf"]
+script = ExtResource("1_ljsey")
+nom = "Special Equipment"
+description = "Rezmir has the Black Dragon Mask, Hazirawn, and an insignia of claws.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0emlj"]
+script = ExtResource("1_ljsey")
+nom = "Amphibious"
+description = "Rezmir can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qc4la"]
+script = ExtResource("1_ljsey")
+nom = "Dark Advantage"
+description = "Once per turn, Rezmir can deal an extra 10 (3d6) damage when she hits with a weapon attack, provided Rezmir has advantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_777nw"]
+script = ExtResource("1_ljsey")
+nom = "Draconic Majesty"
+description = "While wearing no armor and wearing the Black Dragon Mask, Rezmir adds her Charisma bonus to her AC (included).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xjtvo"]
+script = ExtResource("1_ljsey")
+nom = "Immolation"
+description = "When Rezmir is reduced to 0 hit points, her body disintegrates into a pile of ash.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_01yr0"]
+script = ExtResource("1_ljsey")
+nom = "Legendary Resistance (1/Day)"
+description = "If Rezmir fails a saving throw while wearing the Black Dragon Mask, she can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wf8b8"]
+script = ExtResource("1_ljsey")
+nom = "Darkness (Costs 2 Actions)"
+description = "If she is wearing the Black Dragon Mask, Rezmir can take up to two legendary actions between each of her turns, taking the actions all at once or spreading them over the round. A legendary action can be taken only at the start or end of a turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ifhor"]
+script = ExtResource("1_ljsey")
+nom = "Attack"
+description = "Rezmir makes one melee attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sx4m4"]
+script = ExtResource("1_ljsey")
+nom = "Hide"
+description = "Rezmir takes the Hide action.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ucgmv"]
+script = ExtResource("1_ljsey")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear")
+
+[resource]
+script = ExtResource("5_foorh")
+nom = "Rezmir"
+icon = ExtResource("3_thylb")
+sprite = ExtResource("3_thylb")
+alignement = 3
+force = 18
+dexterite = 16
+constitution = 16
+intelligence = 15
+sagesse = 12
+chance = 14
+classe_armure = 13
+vigueur = 4
+reflexe = 3
+volonte = 1
+resistances = {
+5: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "12d8+36"
+pv_actuels = 90
+pv_max = 90
+bonus_attaque = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d6+6+2d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_ljsey")]([SubResource("Resource_wuauq"), SubResource("Resource_05von"), SubResource("Resource_cfnee"), SubResource("Resource_7oxuf"), SubResource("Resource_0emlj"), SubResource("Resource_qc4la"), SubResource("Resource_777nw"), SubResource("Resource_xjtvo"), SubResource("Resource_01yr0"), SubResource("Resource_wf8b8"), SubResource("Resource_ifhor"), SubResource("Resource_sx4m4"), SubResource("Resource_ucgmv")])
+goldvalue = "0"
+xp_donnee = 2900

@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_y5f5p"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_foa28"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cxjgg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_15j3q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_s12pi"]
+
+[sub_resource type="Resource" id="Resource_h4mog"]
+script = ExtResource("2_foa28")
+type_degats = 1
+formule = "2d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ujvj2"]
+script = ExtResource("1_y5f5p")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 16 (2d10 + 5) piercing damage.
+(bonus d'attaque +8, 2d10+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_foa28")]([SubResource("Resource_h4mog")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uoxx8"]
+script = ExtResource("2_foa28")
+type_degats = 0
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r2rog"]
+script = ExtResource("1_y5f5p")
+nom = "Claw"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.
+(bonus d'attaque +8, 2d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_foa28")]([SubResource("Resource_uoxx8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j7drn"]
+script = ExtResource("2_foa28")
+type_degats = 6
+formule = "10d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_nfm72"]
+script = ExtResource("1_y5f5p")
+nom = "Lightning Breath"
+description = "Lightning Breath. The dragon exhales lightning in a 60-foot line that is 5 feet wide. Each creature in that line must make a DC 15 Dexterity saving throw, taking 55 (10d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 15, 10d10, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_foa28")]([SubResource("Resource_j7drn")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_fne3v"]
+script = ExtResource("1_y5f5p")
+nom = "Amphibious"
+description = "The dragon can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m75hv"]
+script = ExtResource("1_y5f5p")
+nom = "Multiattack"
+description = "The dragon makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_s12pi")
+nom = "Young Bronze Dragon"
+icon = ExtResource("3_cxjgg")
+sprite = ExtResource("3_cxjgg")
+gabarit = 3
+alignement = 1
+force = 21
+constitution = 19
+intelligence = 14
+sagesse = 13
+chance = 17
+classe_armure = 18
+vigueur = 4
+volonte = 3
+resistances = {
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "15d10+60"
+pv_actuels = 142
+pv_max = 142
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_y5f5p")]([SubResource("Resource_ujvj2"), SubResource("Resource_r2rog"), SubResource("Resource_nfm72"), SubResource("Resource_fne3v"), SubResource("Resource_m75hv")])
+goldvalue = "0"
+xp_donnee = 3900

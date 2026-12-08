@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xkugm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7ii8k"]
+
+[resource]
+script = ExtResource("2_7ii8k")
+id = "500_gp_topaz"
+nom = "500 GP - Topaz"
+description = "A transparent golden yellow gemstone worth 500 gp."
+type = 7
+valeur_or = 500
+poids = 0.0
+effet_value = "0"

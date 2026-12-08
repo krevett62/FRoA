@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://cbc5j5puri4l0"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_grp2e"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_i0tl2"]
+[ext_resource type="Resource" uid="uid://in7ecxk0p0bt" path="res://Resources/Items/d20_edited/mace.tres" id="2_b8nai"]
+[ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="3_el6la"]
+
+[sub_resource type="Resource" id="Resource_1qsot"]
+script = ExtResource("1_grp2e")
+stats = {
+"chance": [15, 5],
+"constitution": [10, 0],
+"dexterite": [5, 0],
+"force": [10, 0],
+"intelligence": [5, 0],
+"sagesse": [20, 5]
+}
+metadata/_custom_type_script = "uid://cs37vt6kbb87h"
+
+[resource]
+script = ExtResource("1_i0tl2")
+id = 3
+nom = "Clerc"
+style_magie = 1
+memorisation_requise = true
+attaque = []
+attaques = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]
+mana = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+emplacements = ["min(5, max(0, 2+niveau))", "min(5, max(0, (niveau-1)/2))", "min(4, max(0, (niveau-3)/2))", "min(4, max(0, (niveau-5)/2))", "min(3, max(0, (niveau-7)/2))", "min(3, max(0, (niveau-9)/2))", "min(2, max(0, (niveau-11)/2))", "min(2, max(0, (niveau-13)/2))", "min(1, max(0, (niveau-15)/2))"]
+competences = {
+"medecine": 2
+}
+competences_de_classe = Array[String](["connaissances", "medecine", "perception", "personnalite", "survie"])
+competences_maitrisables = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+exigences = {
+"sagesse": 13
+}
+equipement_de_depart = Array[Dictionary]([{
+"item": ExtResource("2_b8nai"),
+"quantite": 1
+}, {
+"item": ExtResource("3_el6la"),
+"quantite": 1
+}])
+pv_bonus_constitution = true
+choix_sorts = {
+1: 2,
+2: 1
+}
+croissance = SubResource("Resource_1qsot")
+caracteristique_incantation = 4

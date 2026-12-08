@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_8d0pd"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_81awc"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_xmriy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="4_k6gq0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="5_hmmhc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/longstrider.tres" id="6_npmv0"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="7_lraas"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="8_p7kx8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="9_cksg6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_weapon.tres" id="10_axkbp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="11_dwnf0"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="12_dcgb4"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="13_unwfn"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="14_5xgaj"]
+
+[sub_resource type="Resource" id="Resource_3q2kh"]
+script = ExtResource("2_81awc")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7x8uk"]
+script = ExtResource("1_8d0pd")
+nom = "One Handed"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) slashing damage.
+(bonus d'attaque +6, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_81awc")]([SubResource("Resource_3q2kh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qov1a"]
+script = ExtResource("2_81awc")
+type_degats = 0
+formule = "1d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2yngk"]
+script = ExtResource("1_8d0pd")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) slashing damage.
+(bonus d'attaque +6, 1d10+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_81awc")]([SubResource("Resource_qov1a")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_r56bx"]
+script = ExtResource("2_81awc")
+type_degats = 1
+formule = "1d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_urphc"]
+script = ExtResource("1_8d0pd")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or ranged 20 ft./60 ft., one target. Hit: 6 (1d4 + 4) piercing damage.
+(bonus d'attaque +6, 1d4+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_81awc")]([SubResource("Resource_r56bx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mphld"]
+script = ExtResource("1_8d0pd")
+nom = "Fey Ancestry"
+description = "Dralmorrer has advantage on saving throws against being charmed, and magic can't put him to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k5v1g"]
+script = ExtResource("1_8d0pd")
+nom = "Spellcasting"
+description = "Dralmorrer is a 7th-level spellcaster that uses Intelligence as his spellcasting ability (spell save DC 13, +5 to hit with spell attacks). Dralmorrer has the following spells prepared from the wizard spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_70c1y"]
+script = ExtResource("1_8d0pd")
+nom = "War Magic"
+description = "When Dralmorrer uses his action to cast a cantrip, he can also take a bonus action to make one weapon attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jj661"]
+script = ExtResource("1_8d0pd")
+nom = "Weapon Bond"
+description = "Provided his longsword is on the same plane Dralmorrer can take a bonus action to teleport it to his hand.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7wgyg"]
+script = ExtResource("1_8d0pd")
+nom = "Multiattack"
+description = "Dralmorrer attacks twice, either with his longsword or dagger.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_5xgaj")
+nom = "Dralmorrer Borngray"
+icon = ExtResource("12_dcgb4")
+sprite = ExtResource("12_dcgb4")
+alignement = 3
+force = 18
+dexterite = 14
+constitution = 14
+intelligence = 16
+chance = 8
+classe_armure = 16
+vigueur = 4
+reflexe = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "7d10+14"
+pv_actuels = 52
+pv_max = 52
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "1d8+4"
+type_effet = 0
+spell_slots_max = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_8d0pd")]([SubResource("Resource_7x8uk"), SubResource("Resource_2yngk"), SubResource("Resource_urphc"), ExtResource("3_xmriy"), ExtResource("4_k6gq0"), ExtResource("5_hmmhc"), ExtResource("6_npmv0"), ExtResource("7_lraas"), ExtResource("8_p7kx8"), ExtResource("9_cksg6"), ExtResource("10_axkbp"), ExtResource("11_dwnf0"), SubResource("Resource_mphld"), SubResource("Resource_k5v1g"), SubResource("Resource_70c1y"), SubResource("Resource_jj661"), SubResource("Resource_7wgyg")])
+goldvalue = "0"
+xp_donnee = 700

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://c6tdjj085cmex"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_st47i"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_a21d0"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/illusion.tres" id="2_csv15"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_0mn5q"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/claw.tres" id="3_7wlbq"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="4_v0qs8"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_helm.tres" id="5_ttw6d"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="6_3kmv3"]
+[ext_resource type="Texture2D" uid="uid://dllhs3ewtc36o" path="res://Assets/Portraits/PSIV/Rika_mini.png" id="7_7wlbq"]
+
+[resource]
+script = ExtResource("3_0mn5q")
+nom = "Rika"
+icon = ExtResource("7_7wlbq")
+classe = 18
+race = 16
+force = 7
+constitution = 5
+intelligence = 5
+mental = 4
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+pv_actuels = 26
+pv_max = 26
+mp_actuels = 15
+mp_max = 15
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_st47i")]([ExtResource("2_csv15")])
+grimoire_sorts = Array[ExtResource("1_st47i")]([ExtResource("6_3kmv3")])
+usages_max_capacites = {
+"illusion": 3
+}
+crochetage = 1
+perception = 3
+bonus_competences_kits = {
+"crochetage": 1,
+"perception": 3
+}
+slot_main_d = ExtResource("3_7wlbq")
+slot_main_g = ExtResource("3_7wlbq")
+slot_torse = ExtResource("4_v0qs8")
+slot_tete = ExtResource("5_ttw6d")
+equipement = {
+1: ExtResource("3_7wlbq"),
+2: ExtResource("3_7wlbq"),
+4: ExtResource("4_v0qs8"),
+5: ExtResource("5_ttw6d"),
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0jr5e"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="2_2i7t1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_e0tvc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_bj72i"]
+
+[resource]
+script = ExtResource("4_bj72i")
+nom = "Giant Fly"
+icon = ExtResource("2_2i7t1")
+sprite = ExtResource("2_2i7t1")
+gabarit = 3
+alignement = 0
+force = 14
+dexterite = 13
+constitution = 13
+intelligence = 2
+chance = 3
+classe_armure = 11
+vigueur = 2
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "3d10+3"
+pv_actuels = 19
+pv_max = 19
+goldvalue = "0"
+xp_donnee = 10

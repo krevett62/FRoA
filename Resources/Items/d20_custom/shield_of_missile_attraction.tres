@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0f5q2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_0l068"]
+
+[resource]
+script = ExtResource("2_0l068")
+id = "shield_of_missile_attraction"
+nom = "Shield of Missile Attraction"
+description = "Requires Attunement
+
+While holding this shield, you have resistance to damage from ranged weapon attacks.
+
+Curse: This shield is cursed. Attuning to it curses you until you are targeted by the remove curse spell or similar magic. Removing the shield fails to end the curse on you. Whenever a ranged weapon attack is made against a target within 10 feet of you, the curse causes you to become the target instead."
+type = 2
+valeur_or = 5000
+poids = 2.73
+emplacement = 2
+effet_value = "0"
+bonus_classe_armure = 2

@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fh8r7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/druidcraft.tres" id="2_0qa3y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="3_v8dqd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="4_utxgg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="5_thqbp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="6_07bds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="7_8oc12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="8_w80x0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="9_okttg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_force.tres" id="10_roovs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/polymorph.tres" id="11_y3bcf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="12_boojh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="13_7qmkw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="14_pg1ov"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="15_d7s0f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="16_08pj7"]
+
+[sub_resource type="Resource" id="Resource_55ab5"]
+script = ExtResource("1_fh8r7")
+nom = "Magic Resistance"
+description = "The pixie has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fy4xr"]
+script = ExtResource("1_fh8r7")
+nom = "Innate Spellcasting"
+description = "The pixie's innate spellcasting ability is Charisma (spell save DC 12). It can innately cast the following spells, requiring only its pixie dust as a component:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cjsy1"]
+script = ExtResource("1_fh8r7")
+nom = "Superior Invisibility"
+description = "The pixie magically turns invisible until its concentration ends (as if concentrating on a spell). Any equipment the pixie wears or carries is invisible with it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_08pj7")
+nom = "Pixie"
+icon = ExtResource("14_pg1ov")
+sprite = ExtResource("14_pg1ov")
+gabarit = 0
+alignement = 1
+force = 2
+dexterite = 20
+constitution = 8
+sagesse = 14
+chance = 15
+classe_armure = 15
+vigueur = -1
+reflexe = 5
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "1d4-1"
+pv_actuels = 1
+pv_max = 1
+"capacites_innées" = Array[ExtResource("1_fh8r7")]([ExtResource("2_0qa3y"), ExtResource("3_v8dqd"), ExtResource("4_utxgg"), ExtResource("5_thqbp"), ExtResource("6_07bds"), ExtResource("7_8oc12"), ExtResource("8_w80x0"), ExtResource("9_okttg"), ExtResource("10_roovs"), ExtResource("11_y3bcf"), ExtResource("12_boojh"), SubResource("Resource_55ab5"), SubResource("Resource_fy4xr"), SubResource("Resource_cjsy1")])
+usages_max_capacites = {
+"confusion": 1,
+"dancing_lights": 1,
+"detect_evil_and_good": 1,
+"detect_thoughts": 1,
+"dispel_magic": 1,
+"entangle": 1,
+"fly": 1,
+"phantasmal_force": 1,
+"polymorph": 1,
+"sleep": 1
+}
+cout_capacites = {
+"confusion": 6,
+"dancing_lights": 6,
+"detect_evil_and_good": 6,
+"detect_thoughts": 6,
+"dispel_magic": 6,
+"druidcraft": 4,
+"entangle": 6,
+"fly": 6,
+"phantasmal_force": 6,
+"polymorph": 6,
+"sleep": 6
+}
+goldvalue = "0"
+xp_donnee = 50

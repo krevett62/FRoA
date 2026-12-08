@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_venqe"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_irn5u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_bhi24"]
+
+[sub_resource type="Resource" id="Resource_f8t6v"]
+script = ExtResource("2_irn5u")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "32"
+element = 11
+type_effet = 1
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69665
+
+[resource]
+script = ExtResource("3_bhi24")
+id = "woodcane"
+nom = "WoodCane"
+description = "Item use power"
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 1
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_f8t6v")

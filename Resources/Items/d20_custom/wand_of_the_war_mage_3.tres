@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b30aa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_b67du"]
+
+[resource]
+script = ExtResource("2_b67du")
+id = "wand_of_the_war_mage_3"
+nom = "Wand of the War Mage, +3"
+description = "Requires Attunement by a Spellcaster
+
+While you are holding this wand, you gain a +3 bonus to spell attack rolls. In addition, you ignore half cover when making a spell attack."
+type = 3
+valeur_or = 50000
+poids = 0.45
+emplacement = 2
+effet_value = "0"

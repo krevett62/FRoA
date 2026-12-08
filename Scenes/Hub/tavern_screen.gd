@@ -1,0 +1,499 @@
+extends Control
+signal _choix_reset_effectue(valide: bool)
+
+# --- RÉFÉRENCES VERS LES NŒUDS ---
+@onready var input_nom_equipe: LineEdit = $MarginContainer/MainHBox/ColEquipes/HBoxNouvelleEquipe/InputNomEquipe
+@onready var btn_creer_equipe: Button = $MarginContainer/MainHBox/ColEquipes/HBoxNouvelleEquipe/BtnCreerEquipe
+@onready var liste_equipes: VBoxContainer = $MarginContainer/MainHBox/ColEquipes/ListeEquipes
+@onready var label_equipe_sel: Label = $MarginContainer/MainHBox/ColMembresEquipe/LabelEquipeSelectionnee
+@onready var btn_activer: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnActiverEquipe
+@onready var btn_explorer: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnExplorer
+@onready var btn_rappeler: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnRappeler
+@onready var input_renommer: LineEdit = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/InputRenommerEquipe
+@onready var btn_renommer: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnRenommer
+@onready var btn_supprimer: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnSupprimer
+@onready var liste_membres: VBoxContainer = $MarginContainer/MainHBox/ColMembresEquipe/ListeMembres
+@onready var liste_libres: VBoxContainer = $MarginContainer/MainHBox/ColLibres/ListeLibres
+@onready var btn_sauvegarder: Button = $MarginContainer/MainHBox/ColLibres/BtnSauvegarder
+@onready var btn_reinitialiser: Button = $MarginContainer/MainHBox/ColLibres/BtnReinitialiser
+@onready var btn_retour: Button = $MarginContainer/MainHBox/ColLibres/BtnRetour
+@onready var confirm_reset: ConfirmationDialog = find_child("ConfirmReinitialiser", true, false)
+
+# --- RÉFÉRENCES DE LA POPUP ---
+@onready var popup_fiche: PopupFichePerso = $PopupFichePerso
+# Garde en mémoire le personnage affiché dans la popup
+var perso_fiche_actuel: Resource = null # Remplace Resource par ta classe (ex: CharacterData) si tu en as une
+# Garde en mémoire l'e personnage affiché dans la popupéquipe selectionnée'
+var equipe_selectionnee: PartyData = null
+## ⭐ Le message du dernier geste (un transfert, un refus) : la Gestion d'équipe n'avait aucun
+## journal, et un bouton qui ne dit rien laisse croire qu'il n'a pas marché.
+var label_message: Label = null
+## ⭐⭐⭐ LES GESTES SUR UN MEMBRE, DANS UN SEUL MENU — il vit dans `GestionEquipe` (Scenes/Commun),
+## avec l'écran qui les propose partout : la taverne, le donjon et la carte partagent ainsi le même
+## menu, et il n'y a qu'un seul endroit où le lire. Voir GestionEquipe.GESTE_TRANSFERER.
+var _menu_gestion: PopupMenu = null
+
+func _ready() -> void:
+	# ⭐⭐⭐ LE BOUTON « SAUVEGARDER » NE SERT QU'EN MODE MANUEL (demande de l'auteur, 7 déc. 2026 : « le
+	# bouton sauvegarder tu peux le rendre invisible (pas le retirer), car avec le système actuel on
+	# sauvegarde automatiquement à chaque changement d'écran et chaque début/fin de combat »). En mode
+	# hardcore la partie s'écrit toute seule : le bouton est CACHÉ, jamais retiré — il n'y a donc qu'un seul
+	# interrupteur à basculer, et c'est le MODE DE LA PARTIE qui le bascule (voir GameConstants.ModeSauvegarde).
+	btn_sauvegarder.visible = GameState.sauvegarde_manuelle()
+
+	# Connexion des boutons fixes
+	btn_creer_equipe.pressed.connect(_on_creer_equipe_pressed)
+	btn_activer.pressed.connect(_on_activer_equipe_pressed)
+	btn_explorer.pressed.connect(_on_explorer_equipe_pressed)
+	btn_rappeler.pressed.connect(_on_rappeler_equipe_pressed)
+	btn_renommer.pressed.connect(_on_renommer_equipe_pressed)
+	btn_supprimer.pressed.connect(_on_supprimer_equipe_pressed)
+	btn_sauvegarder.pressed.connect(_on_sauvegarder_pressed)
+	btn_reinitialiser.pressed.connect(_on_reinitialiser_pressed)
+	btn_retour.pressed.connect(_on_retour_pressed)
+	popup_fiche.hide()
+	# Quand la popup signale un changement, on rafraîchit l'écran derrière
+	popup_fiche.fiche_modifiee.connect(rafraichir_interface)
+
+	# ⭐ LE MESSAGE ET LE MENU DES GESTES sont construits dans le code : leur contenu change à chaque
+	# geste et à chaque équipe, comme le dialogue de don de la fiche de personnage.
+	label_message = Label.new()
+	label_message.name = "LabelMessageEquipe"
+	label_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label_message.custom_minimum_size = Vector2(360, 0)
+	label_message.add_theme_color_override("font_color", Color(0.82, 0.79, 0.72))
+	liste_membres.get_parent().add_child(label_message)
+
+	_menu_gestion = PopupMenu.new()
+	_menu_gestion.name = "MenuGestionMembre"
+	_menu_gestion.id_pressed.connect(_sur_gestion)
+	add_child(_menu_gestion)
+	
+	if GameState.equipe_active != null:
+		equipe_selectionnee = GameState.equipe_active
+	elif not GameState.equipes.is_empty():
+		equipe_selectionnee = GameState.equipes[0]
+		
+	rafraichir_interface()
+
+
+# --- RAFRAÎCHISSEMENT COMPLET DE L'ÉCRAN ---
+
+func rafraichir_interface() -> void:
+	rafraichir_liste_equipes()
+	rafraichir_detail_equipe()
+	rafraichir_aventuriers_libres()
+
+
+func rafraichir_liste_equipes() -> void:
+	vider_conteneur(liste_equipes)
+	
+	# Gestion de la limite maximale d'équipes
+	var limite_atteinte := GameState.equipes.size() >= GameConstants.MAX_EQUIPES
+	btn_creer_equipe.disabled = limite_atteinte
+	input_nom_equipe.editable = not limite_atteinte
+	input_nom_equipe.placeholder_text = "Maximum atteint (" + str(GameConstants.MAX_EQUIPES) + ")" if limite_atteinte else "Nom de l'équipe..."
+	
+	for eq in GameState.equipes:
+		var btn := Button.new()
+		var tag_statut: String = ""
+		
+		match eq.statut:
+			PartyData.Status.ACTIVE:
+				tag_statut = " [ACTIVE]"
+			PartyData.Status.AUBERGE:
+				tag_statut = " [Auberge]"
+			PartyData.Status.EXPLORATION:
+				# ⭐ OÙ elle est, pas ce qu'elle a dans `map` : c'est un chemin de ressource depuis que
+				# le donjon y écrit son étage (« res://Resources/Levels/… », illisible).
+				tag_statut = " [Sur le terrain : %s]" % GameState.get_texte_endroit(eq)
+				
+		btn.text = eq.nom_equipe + " (" + str(eq.membres.size()) + "/6)" + tag_statut
+		btn.pressed.connect(func():
+			equipe_selectionnee = eq
+			input_renommer.clear()
+			rafraichir_interface()
+		)
+		liste_equipes.add_child(btn)
+
+
+func rafraichir_detail_equipe() -> void:
+	vider_conteneur(liste_membres)
+	
+	if equipe_selectionnee == null:
+		label_equipe_sel.text = "Aucune équipe sélectionnée"
+		btn_activer.disabled = true
+		btn_explorer.disabled = true
+		btn_rappeler.disabled = true
+		input_renommer.editable = false
+		btn_renommer.disabled = true
+		btn_supprimer.disabled = true
+		btn_supprimer.tooltip_text = ""
+		return
+		
+	label_equipe_sel.text = "Équipe : " + equipe_selectionnee.nom_equipe
+	
+	var est_en_explo := (equipe_selectionnee.statut == PartyData.Status.EXPLORATION)
+	var a_des_membres := not equipe_selectionnee.membres.is_empty()
+	
+	btn_activer.disabled = est_en_explo or not a_des_membres or (equipe_selectionnee == GameState.equipe_active)
+	btn_explorer.disabled = est_en_explo or not a_des_membres
+	btn_rappeler.disabled = not est_en_explo
+	
+	# On autorise le renommage à tout moment, mais la suppression uniquement hors exploration
+	input_renommer.editable = true
+	btn_renommer.disabled = false
+	# ⭐⭐ LA SUPPRESSION SE JUGE AU LIEU, PAS AU STATUT (voir GameState.raison_de_ne_pas_supprimer) :
+	# dissoudre une équipe renvoie ses membres à la guilde, donc EN VILLE — la supprimer depuis un donjon
+	# faisait rentrer tout le monde d'un coup (défaut signalé par l'auteur). Un bouton grisé ne dit pas
+	# pourquoi : la raison est au survol, et le gestionnaire la vérifie de nouveau avant d'agir.
+	var refus_suppression := GameState.raison_de_ne_pas_supprimer(equipe_selectionnee)
+	btn_supprimer.disabled = not refus_suppression.is_empty()
+	btn_supprimer.tooltip_text = refus_suppression
+	
+	# ⭐ LE TABLEAU DES MEMBRES (voir TableauPersonnages, partagé avec l'auberge et le temple) : une
+	# ligne d'en-tête, puis une ligne par membre aux colonnes du SYSTÈME de la partie. C'est ici
+	# qu'on a la place de tout montrer — attaque, dégâts, CA et PV, ou les dérivées et les deux
+	# réserves du d100.
+	if a_des_membres:
+		liste_membres.add_child(TableauPersonnages.ligne_d_entete())
+	for perso in equipe_selectionnee.membres:
+		var ligne := TableauPersonnages.construire_ligne(
+			TableauPersonnages.colonnes(),
+			TableauPersonnages.valeurs(perso),
+			equipe_selectionnee.membres.find(perso),
+			perso
+		)
+		# Le nom est un bouton plat : c'est le chemin vers la fiche complète.
+		var btn_perso := ligne.get_child(0) as Button
+		if btn_perso != null:
+			# ⭐ La même INFO-BULLE qu'à l'auberge (TableauPersonnages.resume : les colonnes, les
+			# réserves, le palier de fatigue), puis le geste que ce bouton fait.
+			btn_perso.tooltip_text = "%s\nOuvrir la fiche de %s" % [TableauPersonnages.resume(perso), perso.nom]
+			btn_perso.pressed.connect(func(): ouvrir_fiche_perso(perso))
+
+		# ⭐⭐⭐ LES GESTES SUR UN MEMBRE — c'est ici que se fait la RÉORGANISATION DES ÉQUIPES (demande de
+		# l'auteur : « on doit pouvoir aussi bien séparer des membres qu'en récupérer »). Tout passe par
+		# le moteur, qui vérifie la règle du même endroit (GameState.raison_de_ne_pas_rejoindre) : on ne
+		# fait pas voyager un héros par la Gestion d'équipe.
+		#
+		# ⚠️ LE BOUTON EST LÀ POUR TOUTE ÉQUIPE, y compris une équipe GARÉE SUR LE TERRAIN (défaut
+		# signalé par l'auteur : « je n'ai aucun bouton pour gérer l'équipe en exploration, et donc je ne
+		# peux gérer le regroupement des deux équipes »). C'étaient les boutons qui se cachaient pour les
+		# équipes en exploration ; c'est le MENU qui décide maintenant, geste par geste, et il dit
+		# pourquoi : « Transférer » vers une équipe du même endroit, « Séparer » ici même, « Retirer »
+		# seulement depuis l'auberge.
+		#
+		# ⚠️ UN SEUL BOUTON, ET C'EST VOULU : la ligne est étroite (le tableau des membres la remplit
+		# déjà), et trois boutons s'y écrasaient — « Retirer » ne s'affichait plus du tout.
+		# ⭐⭐⭐ LES FLÈCHES D'ORDRE (demande de l'auteur : « tu peux aussi me rajouter les flèches haut/bas sur
+		# les équipes pour gérer l'ordre des membres à la taverne ? »). ⚠️ L'ORDRE DES MEMBRES N'EST PAS UN
+		# DÉTAIL D'AFFICHAGE : c'est celui de la marche, et celui des fiches qu'on feuillette avec les ◀ ▶
+		# (voir PopupFichePerso._fiche_voisine). Elles se posent AVANT « Gérer… », qui reste le dernier mot
+		# de la ligne.
+		#
+		# ⚠️⚠️ PAS DE COLONNE DE RANG ICI, contrairement à la Gestion d'équipe : `TableauPersonnages` remplit
+		# la ligne à partir de l'indice 0, et ce fichier lit `get_child(0)` pour le bouton du nom — glisser un
+		# libellé devant casserait les deux (l'ordre se lit dans les lignes elles-mêmes).
+		var rang := equipe_selectionnee.membres.find(perso)
+		var dernier := equipe_selectionnee.membres.size() - 1
+		var btn_haut := _bouton_d_ordre(
+			"▲", rang <= 0,
+			"Monter %s d'un rang" % perso.nom,
+			"%s est déjà en tête de l'équipe" % perso.nom
+		)
+		btn_haut.pressed.connect(_deplacer_membre.bind(perso, -1))
+		ligne.add_child(btn_haut)
+
+		var btn_bas := _bouton_d_ordre(
+			"▼", rang < 0 or rang >= dernier,
+			"Descendre %s d'un rang" % perso.nom,
+			"%s est déjà en dernier" % perso.nom
+		)
+		btn_bas.pressed.connect(_deplacer_membre.bind(perso, 1))
+		ligne.add_child(btn_bas)
+
+		var btn_gerer := Button.new()
+		btn_gerer.text = "Gérer…"
+		btn_gerer.tooltip_text = "Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde." % perso.nom
+		btn_gerer.pressed.connect(_demander_gestion.bind(perso))
+		ligne.add_child(btn_gerer)
+
+		liste_membres.add_child(ligne)
+
+
+func rafraichir_aventuriers_libres() -> void:
+	vider_conteneur(liste_libres)
+	
+	var libres := GameState.get_personnages_disponibles()
+
+	for perso in libres:
+		var hbox := HBoxContainer.new()
+
+		var btn_perso := Button.new()
+		# ⚠️ La colonne des libres est ÉTROITE (280 px, voir la scène) : elle ne peut pas recevoir le
+		# tableau des membres. On y garde donc la forme courte, avec la MÊME classe et le même niveau
+		# en abrégé (« Guerrier1 · Gue N1 »).
+		btn_perso.text = "%s · %s" % [perso.nom, perso.get_classe_et_niveau()]
+		btn_perso.flat = true
+		btn_perso.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# ⚠️⚠️ CES DEUX LIGNES SONT LE CORRECTIF D'UN DÉBORDEMENT, et c'est la taille MINIMUM d'un Button qui
+		# en était la cause : sans elles, il réclame TOUTE LA LARGEUR DE SON TEXTE. Mesuré sur un nom long :
+		# la ligne demandait 396 px — et 558 px pour un nom très long — dans une colonne de 280 px, si bien
+		# que la colonne s'élargissait et que les « + Ajouter » sortaient de l'écran. Défaut signalé par
+		# l'auteur : « quand on débute, la première fois qu'on entre dans la taverne les boutons ajouter à
+		# côté des personnages sortent légèrement de l'écran en fonction des personnages libres ».
+		# ⭐ C'est `text_overrun_behavior` qui RETIRE cette largeur minimum (mesuré : 396 → 218 px) ; `clip_text`
+		# ne fait que couper le dessin. Les deux ensemble, donc : la ligne tient, et la coupe se voit.
+		# ⭐ Et le nom entier reste lisible dans l'infobulle, juste en dessous.
+		btn_perso.clip_text = true
+		btn_perso.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		btn_perso.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn_perso.tooltip_text = "Ouvrir la fiche de %s" % perso.nom
+		btn_perso.pressed.connect(func(): ouvrir_fiche_perso(perso))
+		hbox.add_child(btn_perso)
+
+		# ⭐⭐ UN PERSONNAGE SANS ÉQUIPE EST À LA GUILDE (voir GameState.personnage_est_a_l_auberge) : il
+		# ne peut donc rejoindre qu'une équipe qui y est. C'est la même règle que pour un transfert, et
+		# c'est elle qui empêche d'envoyer une recrue fraîche au fond d'un donjon en deux clics.
+		var refus := GameState.raison_de_ne_pas_rejoindre(perso, equipe_selectionnee)
+		var btn_ajouter := Button.new()
+		btn_ajouter.text = "+ Ajouter"
+		btn_ajouter.disabled = not refus.is_empty()
+		btn_ajouter.tooltip_text = "" if refus.is_empty() else refus
+		btn_ajouter.pressed.connect(func():
+			if GameState.transferer_membre(perso, equipe_selectionnee):
+				_message("%s rejoint %s." % [perso.nom, equipe_selectionnee.nom_equipe])
+			rafraichir_interface()
+		)
+		hbox.add_child(btn_ajouter)
+		
+		liste_libres.add_child(hbox)
+
+
+func vider_conteneur(conteneur: Node) -> void:
+	for enfant in conteneur.get_children():
+		enfant.queue_free()
+
+
+# --- ACTIONS DES BOUTONS ---
+
+func _on_creer_equipe_pressed() -> void:
+	if GameState.equipes.size() >= GameConstants.MAX_EQUIPES:
+		return
+		
+	var nom := input_nom_equipe.text.strip_edges()
+	if nom.is_empty():
+		nom = "Équipe " + str(GameState.equipes.size() + 1)
+	
+	equipe_selectionnee = GameState.creer_equipe(nom)
+	input_nom_equipe.clear()
+	rafraichir_interface()
+
+
+func _on_renommer_equipe_pressed() -> void:
+	if equipe_selectionnee == null:
+		return
+		
+	var nouveau_nom := input_renommer.text.strip_edges()
+	if not nouveau_nom.is_empty():
+		equipe_selectionnee.nom_equipe = nouveau_nom
+		input_renommer.clear()
+		rafraichir_interface()
+
+
+func _on_supprimer_equipe_pressed() -> void:
+	# ⭐⭐ LA RÈGLE EST DANS LE MOTEUR, ET ON LA REDIT ICI (GameState.raison_de_ne_pas_supprimer) : griser
+	# le bouton ne suffit pas — un geste appelé sans passer par l'écran ne se verrait rien refuser, et
+	# c'est exactement ce qui laissait dissoudre une équipe restée dehors (« ce qui a renvoyé tout le monde
+	# en ville », l'auteur).
+	var refus := GameState.raison_de_ne_pas_supprimer(equipe_selectionnee)
+	if not refus.is_empty():
+		_message(refus)
+		return
+
+	# 1. On retire tous les membres pour qu'ils redeviennent libres dans GameState
+	for perso in equipe_selectionnee.membres.duplicate():
+		GameState.retirer_membre(equipe_selectionnee, perso)
+		
+	# 2. Si c'était l'équipe active, on réinitialise la référence
+	if GameState.equipe_active == equipe_selectionnee:
+		GameState.equipe_active = null
+		
+	# 3. On supprime l'équipe de la liste (ou appelle GameState.supprimer_equipe si tu as une méthode dédiée)
+	GameState.equipes.erase(equipe_selectionnee)
+	
+	# 4. On sélectionne la première équipe restante s'il y en a une
+	equipe_selectionnee = GameState.equipes[0] if not GameState.equipes.is_empty() else null
+	
+	input_renommer.clear()
+	rafraichir_interface()
+
+
+func _on_activer_equipe_pressed() -> void:
+	if equipe_selectionnee != null:
+		GameState.definir_equipe_active(equipe_selectionnee)
+		rafraichir_interface()
+
+
+## ⭐⭐ PARTIR EXPLORER, PAR LE MÊME CHEMIN QUE LE HUB (GameState.partir_en_exploration) : on joue
+## l'équipe, puis elle part — et c'est `GameConstants.LIEU_DE_DEPART` qui décide où, comme au hub.
+## ⚠️ Avant, ce bouton la mettait « en exploration » à un endroit qui n'existait pas (« Donjon », un
+## reste du portage) sans passer par le chemin des lieux : l'équipe se retrouvait sur le terrain nulle
+## part. L'auteur : « le bouton gestion d'équipe sert aussi bien pour équipe en cours que le
+## regroupement avec une autre équipe ».
+func _on_explorer_equipe_pressed() -> void:
+	if equipe_selectionnee == null:
+		return
+	if not GameState.definir_equipe_active(equipe_selectionnee):
+		_message("Impossible de jouer une équipe déjà en expédition.")
+		return
+	var scene := GameState.partir_en_exploration()
+	if scene.is_empty():
+		_message("Personne à envoyer : l'équipe est vide.")
+		return
+	get_tree().change_scene_to_file(scene)
+
+
+## ⭐ RAPPELER, C'EST RENTRER CHEZ SOI : le même chemin que le bouton « Entrer » d'une ville
+## (GameState.teleporter_equipe). Elle rentre donc à l'auberge, elle n'est plus « dedans », et elle
+## cesse d'être jouée si c'était elle qu'on jouait.
+func _on_rappeler_equipe_pressed() -> void:
+	if equipe_selectionnee == null:
+		return
+	var scene := GameState.teleporter_equipe(equipe_selectionnee, GameState.get_ville_guilde())
+	if not scene.is_empty():
+		get_tree().change_scene_to_file(scene)
+
+
+## ==============================================================================
+## LA RÉORGANISATION (transférer, séparer) — voir GameState, qui en tient la règle
+## ==============================================================================
+
+func _message(texte: String) -> void:
+	if label_message != null:
+		label_message.text = texte
+
+
+## ⭐⭐⭐ LE MENU DES GESTES D'UN MEMBRE — et il vit maintenant dans `GestionEquipe`, avec l'écran qui
+## les propose partout ailleurs (le donjon, la carte). La taverne n'en garde que l'ouverture : une
+## seconde copie du menu finissait toujours par diverger de la première.
+## ⭐⭐ UNE FLÈCHE D'ORDRE, DESSINÉE COMME CELLE DE LA GESTION D'ÉQUIPE (voir GestionEquipe._bouton_d_ordre) :
+## même largeur, même refus de prendre le focus, et surtout la même façon de dire POURQUOI un côté est grisé.
+## ⚠️ C'est la règle déjà écrite dans ce fichier pour le bouton « Supprimer » : « un bouton grisé ne dit pas
+## pourquoi : la raison est au survol ». Une flèche morte sans explication laisse le joueur croire à un bug.
+func _bouton_d_ordre(
+	texte: String, impossible: bool, quand_on_peut: String, quand_on_ne_peut_pas: String
+) -> Button:
+	var bouton := Button.new()
+	bouton.text = texte
+	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.custom_minimum_size = Vector2(34, 0)
+	bouton.disabled = impossible
+	bouton.tooltip_text = quand_on_ne_peut_pas if impossible else quand_on_peut
+	return bouton
+
+
+## ⭐⭐⭐ MONTER OU DESCENDRE UN MEMBRE D'UN RANG DANS SON ÉQUIPE (voir les flèches ▲▼ de
+## rafraichir_detail_equipe). ⚠️ On ne touche QU'À l'ordre : ni le lieu, ni le statut, ni la sauvegarde —
+## la taverne a son bouton « Sauvegarder » pour cela (voir _on_sauvegarder_pressed), et c'est la convention
+## de cet écran (aucun autre geste de membre n'écrit une sauvegarde ici).
+func _deplacer_membre(perso: FicheEntite, pas: int) -> void:
+	if equipe_selectionnee == null or perso == null:
+		return
+	var membres := equipe_selectionnee.membres
+	var rang := membres.find(perso)
+	if rang < 0:
+		return
+	var cible := rang + pas
+	if cible < 0 or cible >= membres.size():
+		return
+	membres.remove_at(rang)
+	membres.insert(cible, perso)
+	rafraichir_interface()
+
+
+func _demander_gestion(perso: FicheEntite) -> void:
+	if _menu_gestion == null or equipe_selectionnee == null:
+		return
+	GestionEquipe.remplir_menu(_menu_gestion, equipe_selectionnee, perso)
+	_menu_gestion.position = Vector2i(get_viewport().get_mouse_position())
+	_menu_gestion.popup()
+
+
+func _sur_gestion(id: int) -> void:
+	if _menu_gestion == null or equipe_selectionnee == null:
+		return
+	var perso: FicheEntite = _menu_gestion.get_meta("perso", null)
+	# ⚠️ La règle est redite par le moteur, dans GestionEquipe.appliquer : le menu ne propose que le
+	# possible, mais rien ne se fait sans elle.
+	var phrase := GestionEquipe.appliquer(_menu_gestion.get_item_metadata(id), equipe_selectionnee, perso)
+	if not phrase.is_empty():
+		_message(phrase)
+	# ⭐⭐⭐ LE GESTE PEUT AVOIR EMPORTÉ L'ÉQUIPE : son dernier membre vient de partir, et une équipe vide
+	# n'existe plus (voir GameState.supprimer_equipe_si_vide). La sélection retombe alors à zéro —
+	# sans quoi la colonne des membres afficherait une équipe qui n'est plus dans la liste.
+	if not GameState.equipes.has(equipe_selectionnee):
+		equipe_selectionnee = null
+	rafraichir_interface()
+
+## ⭐⭐⭐ ET LE BOUTON DIT CE QU'IL A FAIT — demande de l'auteur, 7 déc. 2026 : « peux-tu ajouter un message
+## comme quoi la partie a bien été sauvegardée quand on clique sur le bouton de la taverne ? ». Un geste qui
+## écrit la partie sans rien dire laisse le joueur dans le doute : c'est le seul bouton par lequel il peut la
+## garder lui-même, il doit savoir que c'est fait.
+##
+## ⚠️⚠️ `sauvegarder_manuellement`, PAS `sauvegarder_partie` : c'est LE GESTE DU JOUEUR, le seul qui écrive
+## dans son slot en mode manuel (voir GameState). Les deux portent le même nom trompeur de « sauvegarde » ;
+## celui-ci est le seul du côté du joueur.
+##
+## ⭐ ET L'ÉCHEC SE DIT AUSSI : la fonction rend vrai ou faux, donc on ne promet pas ce qui n'a pas eu lieu —
+## un dossier refusé laisserait sinon le joueur repartir tranquille, sa partie perdue.
+func _on_sauvegarder_pressed() -> void:
+	if not GameState.sauvegarder_manuellement():
+		_message("⚠️ La sauvegarde a échoué — rien n'a été écrit.")
+		return
+	var quand: String = GameState.temps.get_texte() if GameState.temps != null else ""
+	_message("Partie sauvegardée dans le slot %d%s." % [
+		GameState.slot_actuel,
+		"" if quand.is_empty() else " — %s" % quand,
+	])
+
+func _on_reinitialiser_pressed() -> void:
+	if confirm_reset == null:
+		return
+	confirm_reset.always_on_top = true
+	confirm_reset.title = "Réinitialiser la partie"
+	confirm_reset.dialog_text = "Voulez-vous vraiment restaurer la partie à son état par défaut ?\nTous les groupes et personnages créés seront supprimés\nCette action est irréversible."
+	# On branche temporairement OK et Annuler en mode ONE_SHOT (se débranchent tout seuls après le clic !)
+	confirm_reset.confirmed.connect(func(): _choix_reset_effectue.emit(true), CONNECT_ONE_SHOT)
+	confirm_reset.canceled.connect(func(): _choix_reset_effectue.emit(false), CONNECT_ONE_SHOT)
+	confirm_reset.popup_centered()
+	## Le script se met en pause ici exactement comme un MsgBox(..., vbYesNo) en VBA !
+	var est_confirme: bool = await _choix_reset_effectue
+	if not est_confirme:
+		return # Le joueur a cliqué sur Annuler ou fermé la croix
+	## --- Suite exécutée UNIQUEMENT si OK ---
+	equipe_selectionnee = null
+	GameState.guilde_personnages.clear()
+	GameState.equipes.clear()
+	GameState.equipe_active = null
+	GameState.gold = 100
+	GameState.inventaire_guilde = []
+	GameState.coffres_ouverts = []
+	GameState.boss_vaincus = []
+	GameState.cases_explorees = []
+	GameState.pieges_declenches = []
+	GameState.cases_revelees = []
+	GameState.pieges_desamorces = []
+	GameState.serrures_ouvertes = []
+	GameState.charger_guilde_initiale()
+	rafraichir_interface()
+
+func _on_retour_pressed() -> void:
+	#GameState.sauvegarder_partie()
+	get_tree().change_scene_to_file(GameConstants.TOWN_HUB)
+
+# --- GESTION DE LA FICHE PERSONNAGE (POPUP) ---
+
+func ouvrir_fiche_perso(perso: FicheEntite) -> void:
+	popup_fiche.ouvrir(perso)

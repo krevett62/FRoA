@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_825l8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_irtjm"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_o7ok5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_8gvtu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_pm50u"]
+
+[sub_resource type="Resource" id="Resource_nrmm5"]
+script = ExtResource("2_irtjm")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8i647"]
+script = ExtResource("1_825l8")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +6, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_irtjm")]([SubResource("Resource_nrmm5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hssiq"]
+script = ExtResource("2_irtjm")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_d5xs3"]
+script = ExtResource("1_825l8")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or ranged 20 ft.,/60 ft., one target. Hit: 7 (1d6 + 4) piercing damage.
+(bonus d'attaque +6, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_irtjm")]([SubResource("Resource_hssiq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dr613"]
+script = ExtResource("2_irtjm")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_udww7"]
+script = ExtResource("1_825l8")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or ranged 20 ft.,/60 ft., one target. Hit: 7 (1d6 + 4) piercing damage.
+(bonus d'attaque +6, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_irtjm")]([SubResource("Resource_dr613")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jchxd"]
+script = ExtResource("2_irtjm")
+type_degats = 6
+formule = "4d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_eithb"]
+script = ExtResource("1_825l8")
+nom = "Lightning Breath"
+description = "Langdedrosa breathes lightning in a 30-foot line that is 5 feet wide. Each creature in the line must make a DC 13 Dexterity saving throw, taking 22 (4d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 13, 4d10, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_irtjm")]([SubResource("Resource_jchxd")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_da6ri"]
+script = ExtResource("1_825l8")
+nom = "Action Surge (Recharges on a Short or Long Rest)"
+description = "On his turn, Langdedrosa can take one additional action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tw5g0"]
+script = ExtResource("1_825l8")
+nom = "Improved Critical"
+description = "Langdedrosa's weapon attacks score a critical hit on a roll of 19 or 20.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yec4v"]
+script = ExtResource("1_825l8")
+nom = "Multiattack"
+description = "Langdedrosa attacks twice, either with his greatsword or spear.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_pm50u")
+nom = "Langdedrosa Cyanwrath"
+icon = ExtResource("3_o7ok5")
+sprite = ExtResource("3_o7ok5")
+alignement = 3
+force = 19
+dexterite = 13
+constitution = 16
+sagesse = 14
+chance = 12
+classe_armure = 17
+vigueur = 4
+reflexe = 1
+volonte = 2
+resistances = {
+6: 50
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "6d12+18"
+pv_actuels = 57
+pv_max = 57
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "2d6+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_825l8")]([SubResource("Resource_8i647"), SubResource("Resource_d5xs3"), SubResource("Resource_udww7"), SubResource("Resource_eithb"), SubResource("Resource_da6ri"), SubResource("Resource_tw5g0"), SubResource("Resource_yec4v")])
+goldvalue = "0"
+xp_donnee = 1100

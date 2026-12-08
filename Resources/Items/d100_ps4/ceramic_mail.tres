@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wx0ec"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_n3bvn"]
+
+[resource]
+script = ExtResource("2_n3bvn")
+id = "ceramic_mail"
+nom = "Ceramic mail"
+description = "Armor made of ceramic, anti-heat,but heavy"
+type = 1
+valeur_or = 3700
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19])
+effet_value = "0"
+bonus_classe_armure = 24
+bonus_resistances = {
+3: 25
+}

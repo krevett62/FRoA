@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3rp53"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_5uyq8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7mqya"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vwb5d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_poen2"]
+
+[sub_resource type="Resource" id="Resource_j85jy"]
+script = ExtResource("2_5uyq8")
+type_degats = 12
+formule = "1"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 10
+
+[sub_resource type="Resource" id="Resource_ctskr"]
+script = ExtResource("1_3rp53")
+nom = "Touch"
+description = "Melee Weapon Attack: +0 to hit, reach 5 ft., one creature. Hit: 1 poison damage, and the creature must succeed on a DC 10 Constitution saving throw or become infected with the disease described in the Death Burst trait.
+(jet de sauvegarde de Constitution DD 10, 1, Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_5uyq8")]([SubResource("Resource_j85jy")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_05fer"]
+script = ExtResource("1_3rp53")
+nom = "Death Burst"
+description = "The gas spore explodes when it drops to 0 hit points. Each creature within 20 feet of it must succeed on a DC 15 Constitution saving throw or take 10 (3d6) poison damage and become infected with a disease on a failed save. Creatures immune to the poisoned condition are immune to this disease.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_odjcw"]
+script = ExtResource("1_3rp53")
+nom = "Eerie Resemblance"
+description = "The gas spore resembles a beholder. A creature that can see the gas spore can discern its true nature with a successful DC 15 Intelligence (Nature) check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ytmuc"]
+script = ExtResource("1_3rp53")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("5_poen2")
+nom = "Gas Spore"
+icon = ExtResource("3_7mqya")
+sprite = ExtResource("3_7mqya")
+gabarit = 3
+alignement = 0
+force = 5
+dexterite = 1
+constitution = 3
+intelligence = 1
+sagesse = 1
+chance = 1
+classe_armure = 5
+vigueur = -3
+reflexe = -5
+volonte = -5
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "1d10-4"
+pv_actuels = 1
+pv_max = 1
+bonus_attaque = 1
+degats = "1"
+type_effet = 12
+"capacites_innées" = Array[ExtResource("1_3rp53")]([SubResource("Resource_ctskr"), SubResource("Resource_05fer"), SubResource("Resource_odjcw"), SubResource("Resource_ytmuc")])
+goldvalue = "0"
+xp_donnee = 100

@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_swxoh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_di0dw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_s5fg1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_t15lr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_b1fkh"]
+
+[sub_resource type="Resource" id="Resource_47yvu"]
+script = ExtResource("2_di0dw")
+type_degats = 1
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_muq8h"]
+script = ExtResource("1_swxoh")
+nom = "Bites"
+description = "Melee Weapon Attack: +0 to hit, reach 0 ft., one creature in the swarm's space. Hit: The target is infested by 1d4 rot grubs. At the start of each of the target's turns, the target takes 1d6 piercing damage per rot grub infesting it. Applying fire to the bite wound before the end of the target's next turn deals 1 fire damage to the target and kills these rot grubs. After this time, these rot grubs are too far under the skin to be burned. If a target infested by rot grubs ends its turn with 0 hit points, it dies as the rot grubs burrow into its heart and kill it. Any effect that cures disease kills all rot grubs infesting the target.
+(bonus d'attaque +0, 1d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_di0dw")]([SubResource("Resource_47yvu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8h8s6"]
+script = ExtResource("1_swxoh")
+nom = "Swarm"
+description = "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny maggot. The swarm can't regain hit points or gain temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ujw2p"]
+script = ExtResource("1_swxoh")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified")
+
+[resource]
+script = ExtResource("5_b1fkh")
+nom = "Swarm of Rot Grubs"
+icon = ExtResource("3_s5fg1")
+sprite = ExtResource("3_s5fg1")
+alignement = 0
+force = 2
+dexterite = 7
+intelligence = 1
+sagesse = 2
+chance = 1
+classe_armure = 8
+reflexe = -2
+volonte = -4
+resistances = {
+0: 50,
+1: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 2
+degats = "1d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_swxoh")]([SubResource("Resource_muq8h"), SubResource("Resource_8h8s6"), SubResource("Resource_ujw2p")])
+goldvalue = "0"
+xp_donnee = 100

@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_qgph3"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_35o3q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="3_dn1fu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_dc4iu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="5_pus8d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="6_k7mbf"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="7_0ddv7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="8_3q5ak"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="9_v6blm"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="10_auxox"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="11_woa7u"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="12_3pntt"]
+
+[sub_resource type="Resource" id="Resource_lfdkw"]
+script = ExtResource("2_35o3q")
+type_degats = 2
+formule = "1d6-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_60nrj"]
+script = ExtResource("1_qgph3")
+nom = "One Handed"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target.  Hit: 3 (1d8-1) bludgeoning damage.
+(bonus d'attaque +1, 1d6-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_35o3q")]([SubResource("Resource_lfdkw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2bvrh"]
+script = ExtResource("2_35o3q")
+type_degats = 2
+formule = "1d8-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h5kkh"]
+script = ExtResource("1_qgph3")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target.  Hit: 3 (1d8-1) bludgeoning damage.
+(bonus d'attaque +1, 1d8-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_35o3q")]([SubResource("Resource_2bvrh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uljr0"]
+script = ExtResource("1_qgph3")
+nom = "Spellcasting"
+description = "The mage is a 4th-level spellcaster that uses Intelligence as its spellcasting ability (spell save DC 13, +5 to hit with spell attacks). The mage knows the following spells from the wizard's spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("12_3pntt")
+nom = "Evil Mage"
+icon = ExtResource("10_auxox")
+sprite = ExtResource("10_auxox")
+alignement = 3
+force = 9
+dexterite = 14
+constitution = 11
+intelligence = 17
+sagesse = 12
+chance = 11
+classe_armure = 12
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6-1"
+spell_slots_max = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_qgph3")]([SubResource("Resource_60nrj"), SubResource("Resource_h5kkh"), ExtResource("3_dn1fu"), ExtResource("4_dc4iu"), ExtResource("5_pus8d"), ExtResource("6_k7mbf"), ExtResource("7_0ddv7"), ExtResource("8_3q5ak"), ExtResource("9_v6blm"), SubResource("Resource_uljr0")])
+goldvalue = "0"
+xp_donnee = 200

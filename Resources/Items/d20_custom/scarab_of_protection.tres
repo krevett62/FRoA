@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lonvf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_8nt30"]
+
+[resource]
+script = ExtResource("2_8nt30")
+id = "scarab_of_protection"
+nom = "Scarab of Protection"
+description = "Requires Attunement
+
+If you hold this beetle-shaped medallion in your hand for 1 round, an inscription appears on its surface revealing its magical nature. It provides two benefits while it is on your person:
+
+• You have advantage on saving throws against spells.
+
+• The scarab has 12 charges. If you fail a saving throw against a necromancy spell or a harmful effect originating from an undead creature, you can use your reaction to expend 1 charge and turn the failed save into a successful one. The scarab crumbles into powder and is destroyed when its last charge is expended."
+type = 3
+valeur_or = 500000
+poids = 0.0
+emplacement = 14
+effet_value = "0"

@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_34ssv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tc3gp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nkffo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_8hj8h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1nf75"]
+
+[sub_resource type="Resource" id="Resource_q5q7g"]
+script = ExtResource("2_tc3gp")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hn4op"]
+script = ExtResource("1_34ssv")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tc3gp")]([SubResource("Resource_q5q7g")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_e3q8e"]
+script = ExtResource("2_tc3gp")
+type_degats = 0
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kocgs"]
+script = ExtResource("1_34ssv")
+nom = "Claws"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d4 + 3) slashing damage.
+(bonus d'attaque +5, 1d4+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tc3gp")]([SubResource("Resource_e3q8e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_csb16"]
+script = ExtResource("2_tc3gp")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e6wqx"]
+script = ExtResource("1_34ssv")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 6 (1d6 + 3) piercing damage, or 7 (1d8 + 3) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tc3gp")]([SubResource("Resource_csb16")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i2vnf"]
+script = ExtResource("2_tc3gp")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ecm1j"]
+script = ExtResource("1_34ssv")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 6 (1d6 + 3) piercing damage, or 7 (1d8 + 3) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +5, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tc3gp")]([SubResource("Resource_i2vnf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6f80c"]
+script = ExtResource("1_34ssv")
+nom = "Hold Breath"
+description = "The lizardfolk can hold its breath for 15 minutes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6bghj"]
+script = ExtResource("1_34ssv")
+nom = "Skewer"
+description = "Once per turn, when the lizardfolk makes a melee attack with its trident and hits, the target takes an extra 10 (3d6) damage, and the lizardfolk gains temporary hit points equal to the extra damage dealt.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kxqa8"]
+script = ExtResource("1_34ssv")
+nom = "Multiattack"
+description = "The lizardfolk makes two attacks: one with its bite and one with its claws or trident or two melee attacks with its trident.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fdqtn"]
+script = ExtResource("1_34ssv")
+nom = "Immunités"
+description = "Insensible à ces états : Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("fear")
+
+[resource]
+script = ExtResource("5_1nf75")
+nom = "Lizard King/Queen"
+icon = ExtResource("3_nkffo")
+sprite = ExtResource("3_nkffo")
+alignement = 3
+force = 17
+dexterite = 12
+constitution = 15
+intelligence = 11
+sagesse = 11
+chance = 15
+classe_armure = 15
+vigueur = 2
+reflexe = 1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "12d8+24"
+pv_actuels = 78
+pv_max = 78
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_34ssv")]([SubResource("Resource_hn4op"), SubResource("Resource_kocgs"), SubResource("Resource_e6wqx"), SubResource("Resource_ecm1j"), SubResource("Resource_6f80c"), SubResource("Resource_6bghj"), SubResource("Resource_kxqa8"), SubResource("Resource_fdqtn")])
+goldvalue = "0"
+xp_donnee = 1100

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wxowy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_f10wb"]
+
+[resource]
+script = ExtResource("2_f10wb")
+id = "10_gp_blue_quartz"
+nom = "10 GP - Blue Quartz"
+description = "A transparent pale blue gemstone worth 10 gp."
+type = 7
+poids = 0.0
+effet_value = "0"

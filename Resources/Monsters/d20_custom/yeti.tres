@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vuggt"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0dabw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1hke4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0dgtx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_y6u62"]
+
+[sub_resource type="Resource" id="Resource_xlayr"]
+script = ExtResource("2_0dabw")
+type_degats = 0
+formule = "1d6+4+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_m8ye7"]
+script = ExtResource("1_vuggt")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) slashing damage plus 3 (1d6) cold damage.
+(bonus d'attaque +6, 1d6+4+1d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0dabw")]([SubResource("Resource_xlayr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vj6q5"]
+script = ExtResource("2_0dabw")
+type_degats = 4
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 13
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_eu1bm"]
+script = ExtResource("1_vuggt")
+nom = "Chilling Gaze"
+description = "The yeti targets one creature it can see within 30 ft. of it. If the target can see the yeti, the target must succeed on a DC 13 Constitution saving throw against this magic or take 10 (3d6) cold damage and then be paralyzed for 1 minute, unless it is immune to cold damage. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If the target's saving throw is successful, or if the effect ends on it, the target is immune to the Chilling Gaze of all yetis (but not abominable yetis) for 1 hour.
+(jet de sauvegarde de Constitution DD 13, 3d6, Froid, inflige Paralysie)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_0dabw")]([SubResource("Resource_vj6q5")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_pmma8"]
+script = ExtResource("1_vuggt")
+nom = "Fear of Fire"
+description = "If the yeti takes fire damage, it has disadvantage on attack rolls and ability checks until the end of its next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gctob"]
+script = ExtResource("1_vuggt")
+nom = "Keen Smell"
+description = "The yeti has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jd6fy"]
+script = ExtResource("1_vuggt")
+nom = "Snow Camouflage"
+description = "The yeti has advantage on Dexterity (Stealth) checks made to hide in snowy terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_87dix"]
+script = ExtResource("1_vuggt")
+nom = "Multiattack"
+description = "The yeti can use its Chilling Gaze and makes two claw attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_y6u62")
+nom = "Yeti"
+icon = ExtResource("3_1hke4")
+sprite = ExtResource("3_1hke4")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 13
+constitution = 16
+intelligence = 8
+sagesse = 12
+chance = 7
+classe_armure = 12
+vigueur = 4
+reflexe = 1
+volonte = 1
+resistances = {
+4: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "6d10+18"
+pv_actuels = 51
+pv_max = 51
+nb_attaques = 2
+degats = "1d6+4+1d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_vuggt")]([SubResource("Resource_m8ye7"), SubResource("Resource_eu1bm"), SubResource("Resource_pmma8"), SubResource("Resource_gctob"), SubResource("Resource_jd6fy"), SubResource("Resource_87dix")])
+goldvalue = "0"
+xp_donnee = 700

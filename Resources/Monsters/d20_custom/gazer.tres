@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2fdcn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6n0pl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_u5g33"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_nffox"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_vdo83"]
+
+[sub_resource type="Resource" id="Resource_00icj"]
+script = ExtResource("2_6n0pl")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pe144"]
+script = ExtResource("1_2fdcn")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1 piercing damage.
+(bonus d'attaque +5, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6n0pl")]([SubResource("Resource_00icj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_50kx5"]
+script = ExtResource("1_2fdcn")
+nom = "Aggressive"
+description = "As a bonus action, the gazer can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2w0yw"]
+script = ExtResource("1_2fdcn")
+nom = "Mimicry"
+description = "The gazer can mimic simple sounds of speech it has heard, in any language. A creature that hears the sounds can tell they are imitations with a successful DC 10 Wisdom (Insight) check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mnbwu"]
+script = ExtResource("1_2fdcn")
+nom = "Eye Rays"
+description = "The gazer shoots two of the following magical eye rays at random (reroll duplicates), choosing one or two targets it can see within 60 feet of it:
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_vdo83")
+nom = "Gazer"
+icon = ExtResource("3_u5g33")
+sprite = ExtResource("3_u5g33")
+gabarit = 0
+alignement = 3
+force = 3
+dexterite = 17
+constitution = 14
+intelligence = 3
+chance = 7
+classe_armure = 13
+vigueur = 2
+reflexe = 3
+statuts_immunises = PackedStringArray()
+hd = "3d4+6"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 7
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_2fdcn")]([SubResource("Resource_pe144"), SubResource("Resource_50kx5"), SubResource("Resource_2w0yw"), SubResource("Resource_mnbwu")])
+goldvalue = "0"
+xp_donnee = 100

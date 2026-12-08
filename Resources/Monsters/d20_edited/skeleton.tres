@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://c8h6r2oumhw2b"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_pni5n"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_iay83"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_8vxsc"]
+[ext_resource type="Texture2D" uid="uid://cs07h2c7bul2v" path="res://Assets/Sprites/Monsters/DnD/Skeleton.png" id="5_pni5n"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_rbast"]
+
+[sub_resource type="Resource" id="Resource_flhu6"]
+script = ExtResource("2_iay83")
+type_degats = 1
+formule = "1d6+2"
+
+[sub_resource type="Resource" id="Resource_3fali"]
+script = ExtResource("1_pni5n")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iay83")]([SubResource("Resource_flhu6")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nbk8p"]
+script = ExtResource("2_iay83")
+type_degats = 1
+formule = "1d6+2"
+
+[sub_resource type="Resource" id="Resource_5ey0m"]
+script = ExtResource("1_pni5n")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iay83")]([SubResource("Resource_nbk8p")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i5b7p"]
+script = ExtResource("1_pni5n")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+
+[resource]
+script = ExtResource("5_rbast")
+nom = "Skeleton"
+sprite = ExtResource("5_pni5n")
+alignement = 3
+dexterite = 14
+constitution = 15
+intelligence = 6
+sagesse = 8
+chance = 5
+classe_armure = 13
+vigueur = 2
+reflexe = 2
+volonte = -1
+resistances = {
+2: -25
+}
+statuts_immunises = PackedStringArray()
+hd = "2d8+4"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_pni5n")]([SubResource("Resource_3fali"), SubResource("Resource_5ey0m"), SubResource("Resource_i5b7p")])
+xp_donnee = 50
+goldvalue = "0"

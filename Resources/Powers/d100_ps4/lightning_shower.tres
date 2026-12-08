@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_fgngb"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_c2ii1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_yof02"]
+
+[sub_resource type="Resource" id="Resource_mgiii"]
+script = ExtResource("2_c2ii1")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "128"
+stat_defense_degats = "mdf"
+element = 6
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4232
+
+[resource]
+script = ExtResource("3_yof02")
+id = "lightning_shower"
+nom = "Lightning shower"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+poids_ia = 3
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_mgiii")

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_w6jlh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wlm3o"]
+
+[sub_resource type="Resource" id="Resource_42qgj"]
+script = ExtResource("1_w6jlh")
+type_degats = 3
+formule = "7d6"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_x813i"]
+script = ExtResource("1_w6jlh")
+type_degats = 3
+formule = "3d6"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_wlm3o")
+id = "immolation"
+nom = "Immolation"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+Flames wreathe one creature you can see within range. The target must make a Dexterity saving throw. It takes 7d6 fire damage on a failed save, or half as much damage on a successful one. On a failed save, the target also burns for the spell's duration. The burning target sheds bright light in a 30-foot radius and dim light for an additional 30 feet. At the end of each of its turns, the target repeats the saving throw. It takes 3d6 fire damage on a failed save, and the spell ends on a successful one. These magical flames can't be extinguished through nonmagical means.
+
+If damage from this spell reduces a target to 0 hit points, the target is turned to ash.
+
+This spell can be found in the Elemental Evil Player's Companion"
+niveau_slot = 5
+effets = Array[ExtResource("1_w6jlh")]([SubResource("Resource_42qgj"), SubResource("Resource_x813i")])
+statuts_immunises = PackedStringArray()
+no_attack = true

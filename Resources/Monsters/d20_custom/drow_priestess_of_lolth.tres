@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4fiob"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_4mjvb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_m4lv8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_lywex"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="5_7sec4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="6_rapi2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="7_j8pi6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="8_dahlp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resistance.tres" id="9_1nisd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spare_the_dying.tres" id="10_qhoka"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="11_n704l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="12_x04ld"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="13_817cj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_poison_and_disease.tres" id="14_vhg0c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="15_n4415"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lesser_restoration.tres" id="16_xgv6q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_poison.tres" id="17_elk5g"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/web.tres" id="18_ew3j5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_animals.tres" id="19_vaopr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="20_aesj2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/divination.tres" id="21_x5hx1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/freedom_of_movement.tres" id="22_0b30r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/insect_plague.tres" id="23_v1r2d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_cure_wounds.tres" id="24_syuq5"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="25_k0atd"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="26_xilp4"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="27_mfqwc"]
+
+[sub_resource type="Resource" id="Resource_lm8fg"]
+script = ExtResource("2_4mjvb")
+type_degats = 1
+formule = "1d6+2+5d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jf5wm"]
+script = ExtResource("1_4fiob")
+nom = "Scourge"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage plus 17 (5d6) poison damage.
+(bonus d'attaque +5, 1d6+2+5d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4mjvb")]([SubResource("Resource_lm8fg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2cosd"]
+script = ExtResource("1_4fiob")
+nom = "Fey Ancestry"
+description = "The drow has advantage on saving throws against being charmed, and magic can't put the drow to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lml0v"]
+script = ExtResource("1_4fiob")
+nom = "Innate Spellcasting"
+description = "The drow's spellcasting ability is Charisma (spell save DC 15). She can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u60ew"]
+script = ExtResource("1_4fiob")
+nom = "Spellcasting"
+description = "The drow is a 10th-level spellcaster. Her spellcasting ability is Wisdom (save DC 14, +6 to hit with spell attacks). The drow has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aogvy"]
+script = ExtResource("1_4fiob")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the drow has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_06wnf"]
+script = ExtResource("1_4fiob")
+nom = "Multiattack"
+description = "The drow makes two scourge attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d1me1"]
+script = ExtResource("1_4fiob")
+nom = "Summon Demon (1/Day)"
+description = "The drow attempts to magically summon a yochlol with a 30 percent chance of success. If the attempt fails, the drow takes 5 (1d10) psychic damage. Otherwise, the summoned demon appears in an unoccupied space within 60 feet of its summoner, acts as an ally of its summoner, and can't summon other demons. It remains for 10 minutes, until it or its summoner dies, or until its summoner dismisses it as an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("27_mfqwc")
+nom = "Drow Priestess of Lolth"
+icon = ExtResource("25_k0atd")
+sprite = ExtResource("25_k0atd")
+alignement = 3
+dexterite = 14
+constitution = 12
+intelligence = 13
+sagesse = 17
+chance = 18
+classe_armure = 15
+vigueur = 1
+reflexe = 2
+volonte = 4
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "13d8+13"
+pv_actuels = 71
+pv_max = 71
+bonus_attaque = 2
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d6+2+5d6"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_4fiob")]([SubResource("Resource_jf5wm"), ExtResource("3_m4lv8"), ExtResource("4_lywex"), ExtResource("5_7sec4"), ExtResource("6_rapi2"), ExtResource("7_j8pi6"), ExtResource("8_dahlp"), ExtResource("9_1nisd"), ExtResource("10_qhoka"), ExtResource("11_n704l"), ExtResource("12_x04ld"), ExtResource("13_817cj"), ExtResource("14_vhg0c"), ExtResource("15_n4415"), ExtResource("16_xgv6q"), ExtResource("17_elk5g"), ExtResource("18_ew3j5"), ExtResource("19_vaopr"), ExtResource("20_aesj2"), ExtResource("21_x5hx1"), ExtResource("22_0b30r"), ExtResource("23_v1r2d"), ExtResource("24_syuq5"), SubResource("Resource_2cosd"), SubResource("Resource_lml0v"), SubResource("Resource_u60ew"), SubResource("Resource_aogvy"), SubResource("Resource_06wnf"), SubResource("Resource_d1me1")])
+usages_max_capacites = {
+"darkness": 1,
+"faerie_fire": 1,
+"levitate": 1
+}
+cout_capacites = {
+"dancing_lights": 4,
+"darkness": 6,
+"faerie_fire": 6,
+"levitate": 6
+}
+goldvalue = "0"
+xp_donnee = 3900

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rbvtu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_l6io4"]
+
+[resource]
+script = ExtResource("2_l6io4")
+id = "shortsword_3"
+nom = "Shortsword +3"
+description = "You have a +3 bonus to attack and damage rolls made with this weapon.
+
+Finesse: When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 50000
+poids = 0.91
+emplacement = 1
+effet_type = 1
+effet_value = "1d6+3"
+proprietes = Array[int]([1, 2])
+bonus_attaque = 3

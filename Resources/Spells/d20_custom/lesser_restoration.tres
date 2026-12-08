@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_2xqes"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_iypcq"]
+
+[resource]
+script = ExtResource("2_iypcq")
+id = "lesser_restoration"
+nom = "Lesser Restoration"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
+
+You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

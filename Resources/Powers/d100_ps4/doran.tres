@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_y27er"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_0q6ae"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_2rtpc"]
+
+[sub_resource type="Resource" id="Resource_hqnmw"]
+script = ExtResource("2_0q6ae")
+stat_attaque = "intelligence"
+modificateur_touche = "0"
+stat_defense = "mental"
+seuil_critique = "100"
+element_touche = 20
+stat_degats = "magie"
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+type_effet = 3
+cible_effet = 21
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 65576
+
+[resource]
+script = ExtResource("3_2rtpc")
+id = "doran"
+nom = "Doran"
+description = "Reduce agi"
+cost = 1
+systeme = 1
+cout_mana = 4
+poids_ia = 2
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_hqnmw")

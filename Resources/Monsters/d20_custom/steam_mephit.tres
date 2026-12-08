@@ -1,0 +1,135 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tstx5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_eiyui"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="3_pt30j"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_hf67u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_t7iba"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_lvn6e"]
+
+[sub_resource type="Resource" id="Resource_sp1ag"]
+script = ExtResource("2_eiyui")
+type_degats = 0
+formule = "1d4+1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3npu8"]
+script = ExtResource("1_tstx5")
+nom = "Claws"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one creature. Hit: 2 (1d4) slashing damage plus 2 (1d4) fire damage.
+(bonus d'attaque +2, 1d4+1d4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_eiyui")]([SubResource("Resource_sp1ag")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_urv02"]
+script = ExtResource("2_eiyui")
+type_degats = 3
+formule = "1d8"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 10
+
+[sub_resource type="Resource" id="Resource_6p0kg"]
+script = ExtResource("1_tstx5")
+nom = "Steam Breath"
+description = "The mephit exhales a 15-foot cone of scalding steam. Each creature in that area must succeed on a DC 10 Dexterity saving throw, taking 4 (1d8) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 10, 1d8, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_eiyui")]([SubResource("Resource_urv02")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_7hhqp"]
+script = ExtResource("1_tstx5")
+nom = "Death Burst"
+description = "When the mephit dies, it explodes in a cloud of steam. Each creature within 5 ft. of the mephit must succeed on a DC 10 Dexterity saving throw or take 4 (1d8) fire damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_scydp"]
+script = ExtResource("1_tstx5")
+nom = "Innate Spellcasting"
+description = "The mephit's innate spellcasting ability is Charisma. The mephit can innately cast blur, requiring no material components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sy7rl"]
+script = ExtResource("1_tstx5")
+nom = "Steam Breath (Recharge 6)"
+description = "The mephit exhales a 15-foot cone of scalding steam. Each creature in that area must succeed on a DC 10 Dexterity saving throw, taking 4 (1d8) fire damage on a failed save, or half as much damage on a successful one.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4pgs8"]
+script = ExtResource("1_tstx5")
+nom = "Variant: Summon Mephits (1/Day)"
+description = "The mephit has a 25 percent chance of summoning 1d4 mephits of its kind. A summoned mephit appears in an unoccupied space within 60 feet of its summoner, acts as an ally of its summoner, and can't summon other mephits. It remains for 1 minute, until it or its summoner dies, or until its summoner dismisses it as an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tn2cs"]
+script = ExtResource("1_tstx5")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("6_lvn6e")
+nom = "Steam Mephit"
+icon = ExtResource("4_hf67u")
+sprite = ExtResource("4_hf67u")
+gabarit = 1
+alignement = 3
+force = 5
+dexterite = 11
+intelligence = 11
+chance = 12
+volonte = 1
+resistances = {
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "6d6"
+pv_actuels = 21
+pv_max = 21
+bonus_attaque = 3
+degats = "1d4+1d4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_tstx5")]([SubResource("Resource_3npu8"), SubResource("Resource_6p0kg"), ExtResource("3_pt30j"), SubResource("Resource_7hhqp"), SubResource("Resource_scydp"), SubResource("Resource_sy7rl"), SubResource("Resource_4pgs8"), SubResource("Resource_tn2cs")])
+usages_max_capacites = {
+"blur": 1
+}
+cout_capacites = {
+"blur": 6
+}
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bof38"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_vcbpq"]
+
+[resource]
+script = ExtResource("2_vcbpq")
+id = "10_gp_banded_agate"
+nom = "10 GP - Banded Agate"
+description = "A translucent striped brown, blue, white, or red gemstone worth 10 gp."
+type = 7
+poids = 0.0
+effet_value = "0"

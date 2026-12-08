@@ -1,0 +1,194 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7uw82"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wxw5m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_h5pjy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="4_bnuxh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="5_a5gjd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="6_fbk3k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="7_x1o5t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feeblemind.tres" id="8_x6ni7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/project_image.tres" id="9_478da"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_nhmtg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_tprv8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_6yq0r"]
+
+[sub_resource type="Resource" id="Resource_oflml"]
+script = ExtResource("2_wxw5m")
+type_degats = 2
+formule = "4d12+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6rbce"]
+script = ExtResource("1_7uw82")
+nom = "Tentacle"
+description = "Melee Weapon Attack: +17 to hit, reach 10 ft., one target. Hit: 35 (4d12 + 9) bludgeoning damage. If the target is a creature, it must succeed on a DC 23 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if its hit point maximum is reduced to 0.
+(bonus d'attaque +17, 4d12+9, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wxw5m")]([SubResource("Resource_oflml")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4b5w4"]
+script = ExtResource("1_7uw82")
+nom = "Innate Spellcasting"
+description = "Demogorgon's spellcasting ability is Charisma (spell save DC 23). Demogorgon can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fxads"]
+script = ExtResource("1_7uw82")
+nom = "Legendary Resistance (3/Day)"
+description = "If Demogorgon fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6wmtg"]
+script = ExtResource("1_7uw82")
+nom = "Magic Resistance"
+description = "Demogorgon has advantage on saving throws against spell and other magic effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jrcvt"]
+script = ExtResource("1_7uw82")
+nom = "Magic Weapon"
+description = "Demogorgon's weapon attacks are magical
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ymi5r"]
+script = ExtResource("1_7uw82")
+nom = "Two Heads"
+description = "Demogorgon has advantage on saving throws against being blinded, defened, stunned, and knocked unconscious.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ptalk"]
+script = ExtResource("1_7uw82")
+nom = "Tail"
+description = "Melee Weapon Attack: +17 to hit, reach 15 ft., one target. Hit: 31 (4d10 + 9) bludgeoning damage plus 22 (4d10) necrotic damage.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oandw"]
+script = ExtResource("1_7uw82")
+nom = "Maddening Gaze"
+description = "Demogorgon uses his Gaze action, and must choose either the Beguiling Gaze or the Insanity Gaze effect.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_btuuv"]
+script = ExtResource("1_7uw82")
+nom = "Multiattack"
+description = "Demogorgon makes two tentacle attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0peot"]
+script = ExtResource("1_7uw82")
+nom = "Gaze"
+description = "Demogorgon turns his magical gaze toward one creature that he can see within 120 feet of him. That target must make a DC 23 Wisdom saving throw. Unless the target is incapacitated, it can avert its eyes to avoid the gaze and to automatically succeed on the save. If the target does so, it can't see Demogorgon until the start of his next turn. If the target looks at him in the meantime, it must immediately make the save.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p36gh"]
+script = ExtResource("1_7uw82")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("12_6yq0r")
+nom = "Demogorgon"
+icon = ExtResource("10_nhmtg")
+sprite = ExtResource("10_nhmtg")
+gabarit = 4
+alignement = 3
+force = 29
+dexterite = 14
+constitution = 26
+intelligence = 20
+sagesse = 17
+chance = 25
+classe_armure = 22
+vigueur = 8
+reflexe = 2
+volonte = 7
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 26
+hd = "34d12+272"
+pv_actuels = 496
+pv_max = 496
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d12+9"
+"capacites_innées" = Array[ExtResource("1_7uw82")]([SubResource("Resource_6rbce"), ExtResource("3_h5pjy"), ExtResource("4_bnuxh"), ExtResource("5_a5gjd"), ExtResource("6_fbk3k"), ExtResource("7_x1o5t"), ExtResource("8_x6ni7"), ExtResource("9_478da"), SubResource("Resource_4b5w4"), SubResource("Resource_fxads"), SubResource("Resource_6wmtg"), SubResource("Resource_jrcvt"), SubResource("Resource_ymi5r"), SubResource("Resource_ptalk"), SubResource("Resource_oandw"), SubResource("Resource_btuuv"), SubResource("Resource_0peot"), SubResource("Resource_p36gh")])
+usages_max_capacites = {
+"dispel_magic": 3,
+"fear": 3,
+"feeblemind": 1,
+"project_image": 1,
+"telekinesis": 3
+}
+cout_capacites = {
+"detect_magic": 4,
+"dispel_magic": 6,
+"fear": 6,
+"feeblemind": 6,
+"major_image": 4,
+"project_image": 6,
+"telekinesis": 6
+}
+goldvalue = "0"
+xp_donnee = 90000

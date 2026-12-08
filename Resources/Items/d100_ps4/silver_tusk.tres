@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cu8y4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_s8204"]
+
+[resource]
+script = ExtResource("2_s8204")
+id = "silver_tusk"
+nom = "Silver tusk"
+description = "A mystical weapon, secret treasure of the musk cats"
+valeur_or = 0
+droppable = false
+sellable = false
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([18])
+effet_type = 19
+effet_value = "0"
+bonus_classe_armure = 2
+bonus_attaque = 42

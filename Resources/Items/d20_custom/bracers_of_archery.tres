@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_j06yx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ot51q"]
+
+[resource]
+script = ExtResource("2_ot51q")
+id = "bracers_of_archery"
+nom = "Bracers of Archery"
+description = "Requires Attunement
+
+While wearing these bracers, you have proficiency with the longbow and shortbow, and you gain a +2 bonus to damage rolls on ranged attacks made with such weapons."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 7
+effet_value = "0"

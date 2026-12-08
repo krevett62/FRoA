@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kx5t2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tbd1s"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jka3n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_p5dwf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jtjs4"]
+
+[sub_resource type="Resource" id="Resource_j8pvu"]
+script = ExtResource("2_tbd1s")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_10dua"]
+script = ExtResource("1_kx5t2")
+nom = "Tail"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+(bonus d'attaque +7, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tbd1s")]([SubResource("Resource_j8pvu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3qdhp"]
+script = ExtResource("2_tbd1s")
+type_degats = 0
+formule = "4d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wcv34"]
+script = ExtResource("1_kx5t2")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 22 (4d8 + 4) slashing damage.
+(bonus d'attaque +7, 4d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tbd1s")]([SubResource("Resource_3qdhp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gkxu8"]
+script = ExtResource("2_tbd1s")
+type_degats = 1
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_iniuq"]
+script = ExtResource("1_kx5t2")
+nom = "Beak"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 13 (2d8 + 4) piercing damage.
+(bonus d'attaque +7, 2d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tbd1s")]([SubResource("Resource_gkxu8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g308m"]
+script = ExtResource("1_kx5t2")
+nom = "Stone Camouflage"
+description = "The grick has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_blfy0"]
+script = ExtResource("1_kx5t2")
+nom = "Multiattack"
+description = "The grick makes two attacks: one with its tail and one with its tentacles. If it hits with its tentacles, the grick can make one beak attack against the same target.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jtjs4")
+nom = "Grick Alpha"
+icon = ExtResource("3_jka3n")
+sprite = ExtResource("3_jka3n")
+gabarit = 3
+force = 18
+dexterite = 16
+constitution = 15
+intelligence = 4
+sagesse = 14
+chance = 9
+classe_armure = 18
+vigueur = 4
+reflexe = 3
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "10d10+20"
+pv_actuels = 75
+pv_max = 75
+nb_attaques = 2
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_kx5t2")]([SubResource("Resource_10dua"), SubResource("Resource_wcv34"), SubResource("Resource_iniuq"), SubResource("Resource_g308m"), SubResource("Resource_blfy0")])
+goldvalue = "0"
+xp_donnee = 2900

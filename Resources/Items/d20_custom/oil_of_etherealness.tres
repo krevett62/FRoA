@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rjxrg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_i0gom"]
+
+[resource]
+script = ExtResource("2_i0gom")
+id = "oil_of_etherealness"
+nom = "Oil of Etherealness"
+description = "Beads of this cloudy gray oil form on the outside of its container and quickly evaporate. The oil can cover a Medium or smaller creature, along with the equipment it's wearing and carrying (one additional vial is required for each size category above Medium). Applying the oil takes 10 minutes. The affected creature then gains the effect of the etherealness spell for 1 hour."
+type = 4
+valeur_or = 5000
+poids = 0.23
+effet_value = "0"

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_x6jhb"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_cu5mg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_n5avp"]
+
+[sub_resource type="Resource" id="Resource_cf4xx"]
+script = ExtResource("2_cu5mg")
+stat_attaque = ""
+modificateur_touche = "64"
+stat_defense = "mental"
+seuil_touche = "40"
+seuil_critique = "100"
+element_touche = 20
+stat_degats = ""
+modificateur_degats = "0"
+element = 20
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 65569
+
+[resource]
+script = ExtResource("3_n5avp")
+id = "moonslasher"
+nom = "MoonSlasher"
+description = "Paralyze enemies"
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 2
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_cf4xx")

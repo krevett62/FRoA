@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rvupo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bj76j"]
+
+[resource]
+script = ExtResource("2_bj76j")
+id = "monster_hunter_s_pack"
+nom = "Monster Hunter's Pack"
+description = "Includes:
+
+• a chest
+
+• a crowbar
+
+• a hammer
+
+• three wooden stakes
+
+• a holy symbol
+
+• a flask of holy water
+
+• a set of manacles
+
+• a steel mirror
+
+• a flask of oil
+
+• a tinderbox
+
+• 3 torches
+
+Cost: 33 gp"
+type = 6
+valeur_or = 33
+poids = 22.05
+effet_value = "0"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_vi5xd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ipx8d"]
+
+[resource]
+script = ExtResource("2_ipx8d")
+id = "remove_curse"
+nom = "Remove Curse"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
+
+At your touch, all curses affecting one creature or object end. If the object is a cursed magic item, its curse remains, but the spell breaks its owner's attunement to the object so it can be removed or discarded."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()

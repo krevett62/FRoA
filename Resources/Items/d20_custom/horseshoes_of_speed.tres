@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bvmed"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_eerbe"]
+
+[resource]
+script = ExtResource("2_eerbe")
+id = "horseshoes_of_speed"
+nom = "Horseshoes of Speed"
+description = "These iron horseshoes come in a set of four. While all four shoes are affixed to the hooves of a horse or similar creature, they increase the creature's walking speed by 30 feet."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 11
+effet_value = "0"

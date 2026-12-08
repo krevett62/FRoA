@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_w5bco"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_tjcdb"]
+
+[resource]
+script = ExtResource("2_tjcdb")
+id = "gloves_of_thievery"
+nom = "Gloves of Thievery"
+description = "These gloves are invisible while worn. While wearing them, you gain a +5 bonus to Dexterity (Sleight of Hand) checks and Dexterity checks made to pick locks."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 8
+effet_value = "0"

@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_oxp05"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_ynes4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="3_y4pfb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="4_4ynfx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="5_8fxm4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="6_2v1gw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bane.tres" id="7_8dmhp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="8_8blrn"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="9_gvxce"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="10_bxmef"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/augury.tres" id="11_11cd6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="12_opbud"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="13_tflnv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="14_oyptf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_energy.tres" id="15_k3p0q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sending.tres" id="16_eo0ia"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="17_tqlqv"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="18_3at6t"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="19_7orbi"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="20_61yxs"]
+
+[sub_resource type="Resource" id="Resource_b2mw8"]
+script = ExtResource("2_ynes4")
+type_degats = 2
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wa7r8"]
+script = ExtResource("1_oxp05")
+nom = "Quarterstaff"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6+3) bludgeoning damage, or 12 (2d8+3) bludgeoning damage if used with two hands.
+(bonus d'attaque +5, 2d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ynes4")]([SubResource("Resource_b2mw8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ymcbo"]
+script = ExtResource("1_oxp05")
+nom = "Possession (Recharges after a rest"
+description = "The yakfolk attempts to magically possess a humanoid or giant. The yakfolk must touch the target throughout a short rest or the attempt fails. At the end of the rest, the target must succeed a DC 12 Con saving throw or be possessed by the yakfolk, which disappears with everything its carrying and wearing. Until the possession ends, the target is incapacitated, loses control of its body, and it unaware of its surroundings. The yakfolk now controls the body and cannot be targeted by any attack, spell, or other effect, and it retains its alignment, its Intelligence, Wisdom, and Charisma scores; and its proficiencies. It otherwise uses the target's statistics, except the target's knowledge, class features, feats, and proficiencies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6kw5c"]
+script = ExtResource("1_oxp05")
+nom = "Spellcasting"
+description = "The yakfolk is a 7th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 14, +6 to hit with spell attacks). The priest has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ci733"]
+script = ExtResource("1_oxp05")
+nom = "Multiattack"
+description = "The yakfolk makes two attacks, either with it's greatsword or its longbow
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qcs07"]
+script = ExtResource("1_oxp05")
+nom = "Summon Earth Elemental (1/day)"
+description = "The yakfolk summons an earth elemental. The elemental appears in an unoccupied space within 60 feet of its summoner and acts as an ally of the summoner. It remains for 10 minutes, until it dies, or until its summoner dismisses it as an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("20_61yxs")
+nom = "Yakfolk Priest"
+icon = ExtResource("18_3at6t")
+sprite = ExtResource("18_3at6t")
+gabarit = 3
+alignement = 3
+force = 16
+dexterite = 11
+constitution = 15
+intelligence = 14
+sagesse = 18
+chance = 14
+classe_armure = 12
+vigueur = 3
+reflexe = 2
+volonte = 4
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "7d10+14"
+pv_actuels = 52
+pv_max = 52
+nb_attaques = 2
+degats = "2d6+3"
+spell_slots_max = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_oxp05")]([SubResource("Resource_wa7r8"), ExtResource("3_y4pfb"), ExtResource("4_4ynfx"), ExtResource("5_8fxm4"), ExtResource("6_2v1gw"), ExtResource("7_8dmhp"), ExtResource("8_8blrn"), ExtResource("9_gvxce"), ExtResource("10_bxmef"), ExtResource("11_11cd6"), ExtResource("12_opbud"), ExtResource("13_tflnv"), ExtResource("14_oyptf"), ExtResource("15_k3p0q"), ExtResource("16_eo0ia"), ExtResource("17_tqlqv"), SubResource("Resource_ymcbo"), SubResource("Resource_6kw5c"), SubResource("Resource_ci733"), SubResource("Resource_qcs07")])
+goldvalue = "0"
+xp_donnee = 1100

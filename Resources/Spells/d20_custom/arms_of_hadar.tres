@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_7m08y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_yewr5"]
+
+[sub_resource type="Resource" id="Resource_vwl4o"]
+script = ExtResource("1_7m08y")
+type_degats = 10
+formule = "2d6"
+stat_effet = 5
+slot_scaling = 1
+
+[resource]
+script = ExtResource("2_yewr5")
+id = "arms_of_hadar"
+nom = "Arms of Hadar"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : Self (10-foot radius)   —   Durée : Instantaneous   —   Composantes : V, S
+
+You invoke the power of Hadar, the Dark Hunger. Tendrils of dark energy erupt from you and batter all creatures within 10 feet of you. Each creature in that area must make a Strength saving throw. On a failed save, a target takes 2d6 necrotic damage and can't take reactions until its next turn. On a successful save, the creature takes half damage, but suffers no other effect.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
+effets = Array[ExtResource("1_7m08y")]([SubResource("Resource_vwl4o")])
+statuts_immunises = PackedStringArray()
+no_attack = true

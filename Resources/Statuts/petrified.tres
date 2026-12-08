@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_cp3vb"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_nttoy"]
+
+[resource]
+script = ExtResource("2_nttoy")
+id = "petrified"
+nom = "Pétrifié"
+sigle = "PET"
+description = "Changé en pierre : retiré du combat, il ne peut ni agir ni être blessé."
+duree_tours = 3
+etat = 14
+duree = 3
+bloque_action = true

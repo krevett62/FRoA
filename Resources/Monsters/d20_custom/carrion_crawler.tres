@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5vqul"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6rs1s"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1hs6k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_j2ah2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xcka2"]
+
+[sub_resource type="Resource" id="Resource_n03gd"]
+script = ExtResource("2_6rs1s")
+type_degats = 12
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kpacl"]
+script = ExtResource("2_6rs1s")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 13
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_8vpwh"]
+script = ExtResource("1_5vqul")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one creature. Hit: 4 (1d4 + 2) poison damage, and the target must succeed on a DC 13 Constitution saving throw or be poisoned for 1 minute. Until this poison ends, the target is paralyzed. The target can repeat the saving throw at the end of each of its turns, ending the poison on itself on a success.
+(bonus d'attaque +8, 1d4+2, Poison ; sauvegarde de Constitution DD 13 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6rs1s")]([SubResource("Resource_n03gd"), SubResource("Resource_kpacl")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_saiua"]
+script = ExtResource("2_6rs1s")
+type_degats = 1
+formule = "2d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6likf"]
+script = ExtResource("1_5vqul")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage.
+(bonus d'attaque +4, 2d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6rs1s")]([SubResource("Resource_saiua")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_biy5p"]
+script = ExtResource("1_5vqul")
+nom = "Keen Smell"
+description = "The carrion crawler has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qbr74"]
+script = ExtResource("1_5vqul")
+nom = "Spider Climb"
+description = "The carrion crawler can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kngpe"]
+script = ExtResource("1_5vqul")
+nom = "Multiattack"
+description = "The carrion crawler makes two attacks: one with its tentacles and one with its bite.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_xcka2")
+nom = "Carrion Crawler"
+icon = ExtResource("3_1hs6k")
+sprite = ExtResource("3_1hs6k")
+gabarit = 3
+alignement = 0
+force = 14
+dexterite = 13
+constitution = 16
+intelligence = 1
+sagesse = 12
+chance = 5
+classe_armure = 13
+vigueur = 3
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d10+18"
+pv_actuels = 51
+pv_max = 51
+bonus_attaque = 4
+nb_attaques = 2
+degats = "1d4+2"
+type_effet = 12
+"capacites_innées" = Array[ExtResource("1_5vqul")]([SubResource("Resource_8vpwh"), SubResource("Resource_6likf"), SubResource("Resource_biy5p"), SubResource("Resource_qbr74"), SubResource("Resource_kngpe")])
+goldvalue = "0"
+xp_donnee = 450

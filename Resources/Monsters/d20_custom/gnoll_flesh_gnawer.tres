@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lm0jh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ad3ku"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vu10g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_uit66"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xoiob"]
+
+[sub_resource type="Resource" id="Resource_smckk"]
+script = ExtResource("2_ad3ku")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r5r4y"]
+script = ExtResource("1_lm0jh")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ad3ku")]([SubResource("Resource_smckk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jh8lr"]
+script = ExtResource("2_ad3ku")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_s16wk"]
+script = ExtResource("1_lm0jh")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft, one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ad3ku")]([SubResource("Resource_jh8lr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fnxc3"]
+script = ExtResource("1_lm0jh")
+nom = "Rampage"
+description = "When the gnoll reduces a creature to 0 hit points with a melee attack on its turn, the gnoll can take a bonus action to move up to half its speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s1w0u"]
+script = ExtResource("1_lm0jh")
+nom = "Multiattack"
+description = "The gnoll makes three attacks: one with its bite and two with its shortsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6t2wc"]
+script = ExtResource("1_lm0jh")
+nom = "Sudden Rush"
+description = "Until the end of the turn, the gnoll's speed increases by 60 feet and it doesn't provoke opportunity attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_xoiob")
+nom = "Gnoll Flesh Gnawer"
+icon = ExtResource("3_vu10g")
+sprite = ExtResource("3_vu10g")
+alignement = 3
+force = 12
+dexterite = 14
+constitution = 12
+intelligence = 8
+chance = 8
+classe_armure = 14
+vigueur = 1
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 1
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["reflexe"])
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_lm0jh")]([SubResource("Resource_r5r4y"), SubResource("Resource_s16wk"), SubResource("Resource_fnxc3"), SubResource("Resource_s1w0u"), SubResource("Resource_6t2wc")])
+goldvalue = "0"
+xp_donnee = 200

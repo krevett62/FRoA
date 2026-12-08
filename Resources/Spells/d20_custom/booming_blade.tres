@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ekvfk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_c475v"]
+
+[sub_resource type="Resource" id="Resource_lkgdi"]
+script = ExtResource("1_ekvfk")
+type_degats = 27
+formule = "1d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_688rp"]
+script = ExtResource("1_ekvfk")
+type_degats = 27
+formule = "2d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_o2j7m"]
+script = ExtResource("1_ekvfk")
+type_degats = 27
+formule = "3d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_avlej"]
+script = ExtResource("1_ekvfk")
+type_degats = 27
+formule = "4d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_c475v")
+id = "booming_blade"
+nom = "Booming Blade"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 5 feet   —   Durée : 1 round   —   Composantes : V, M (a weapon)
+
+As part of the action used to cast this spell, you must make a melee attack with a weapon against one creature within the spell's range, otherwise the spell fails. On a hit, the target suffers the attack's normal effects, and it becomes sheathed in booming energy until the start of your next turn. If the target willingly moves before then, it immediately takes 1d8 thunder damage, and the spell ends.
+
+This spell's damage increases when you reach higher levels. At 5th level, the melee attack deals an extra 1d8 thunder damage to the target, and the damage the target takes for moving increases to 2d8. Both damage rolls increase by 1d8 at 11th level and 17th level."
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_ekvfk")]([SubResource("Resource_lkgdi"), SubResource("Resource_688rp"), SubResource("Resource_o2j7m"), SubResource("Resource_avlej")])
+statuts_immunises = PackedStringArray()

@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pl4mv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_87pe6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_yy3fd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0kt0j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_sga2a"]
+
+[sub_resource type="Resource" id="Resource_yluxc"]
+script = ExtResource("2_87pe6")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r7kdj"]
+script = ExtResource("1_pl4mv")
+nom = "Chain"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) slashing damage. The target is grappled (escape DC 14) if the devil isn't already grappling a creature. Until this grapple ends, the target is restrained and takes 7 (2d6) piercing damage at the start of each of its turns.
+(bonus d'attaque +8, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_87pe6")]([SubResource("Resource_yluxc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mh3oc"]
+script = ExtResource("1_pl4mv")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the devil's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sj5tg"]
+script = ExtResource("1_pl4mv")
+nom = "Magic Resistance"
+description = "The devil has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vcsi0"]
+script = ExtResource("1_pl4mv")
+nom = "Unnerving Mask"
+description = "When a creature the devil can see starts its turn within 30 feet of the devil, the devil can create the illusion that it looks like one of the creature's departed loved ones or bitter enemies. If the creature can see the devil, it must succeed on a DC 14 Wisdom saving throw or be frightened until the end of its turn.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0o248"]
+script = ExtResource("1_pl4mv")
+nom = "Multiattack"
+description = "The devil makes two attacks with its chains.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x3t21"]
+script = ExtResource("1_pl4mv")
+nom = "Animate Chains (Recharges after a Short or Long Rest)"
+description = "Up to four chains the devil can see within 60 feet of it magically sprout razor-edged barbs and animate under the devil's control, provided that the chains aren't being worn or carried.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rynb3"]
+script = ExtResource("1_pl4mv")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_sga2a")
+nom = "Chain Devil"
+icon = ExtResource("3_yy3fd")
+sprite = ExtResource("3_yy3fd")
+alignement = 3
+force = 18
+dexterite = 15
+constitution = 18
+intelligence = 11
+sagesse = 12
+chance = 14
+classe_armure = 16
+vigueur = 3
+reflexe = 2
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "10d8+40"
+pv_actuels = 85
+pv_max = 85
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "2d6+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_pl4mv")]([SubResource("Resource_r7kdj"), SubResource("Resource_mh3oc"), SubResource("Resource_sj5tg"), SubResource("Resource_vcsi0"), SubResource("Resource_0o248"), SubResource("Resource_x3t21"), SubResource("Resource_rynb3")])
+goldvalue = "0"
+xp_donnee = 7200

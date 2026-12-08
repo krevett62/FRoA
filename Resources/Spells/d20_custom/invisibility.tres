@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_edoie"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_pj0yw"]
+
+[resource]
+script = ExtResource("2_pj0yw")
+id = "invisibility"
+nom = "Invisibility"
+description = "École : Illusion   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (an eyelash encased in gum arabic)
+
+A creature you touch becomes invisible until the spell ends. Anything the target is wearing or carrying is invisible as long as it is on the target's person. The spell ends for a target that attacks or casts a spell.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, you can target one additional creature for each slot level above 2nd."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

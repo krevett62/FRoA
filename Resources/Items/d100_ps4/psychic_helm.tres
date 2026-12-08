@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_amyrc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_a1ndr"]
+
+[resource]
+script = ExtResource("2_a1ndr")
+id = "psychic_helm"
+nom = "Psychic helm"
+description = "A steel helmet imbued with defensive magic"
+type = 1
+valeur_or = 2800
+emplacement = 5
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19])
+effet_value = "0"
+bonus_classe_armure = 13
+bonus_mental = 2
+bonus_mdf = 4

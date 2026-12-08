@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8b3lg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qg0r6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1r4w5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1020u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hssgx"]
+
+[sub_resource type="Resource" id="Resource_l7svu"]
+script = ExtResource("2_qg0r6")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_koe1b"]
+script = ExtResource("1_8b3lg")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qg0r6")]([SubResource("Resource_l7svu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5fgbc"]
+script = ExtResource("1_8b3lg")
+nom = "Multiattack"
+description = "The ruffian makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_hssgx")
+nom = "Redbrand Ruffian"
+icon = ExtResource("3_1r4w5")
+sprite = ExtResource("3_1r4w5")
+alignement = 3
+force = 11
+dexterite = 14
+constitution = 12
+intelligence = 9
+sagesse = 9
+chance = 11
+classe_armure = 14
+vigueur = 1
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "3d8+3"
+pv_actuels = 16
+pv_max = 16
+bonus_attaque = 2
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_8b3lg")]([SubResource("Resource_koe1b"), SubResource("Resource_5fgbc")])
+goldvalue = "0"
+xp_donnee = 100

@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_shljj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3kgkg"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lullh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_nkfp2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_vui4e"]
+
+[sub_resource type="Resource" id="Resource_ovlff"]
+script = ExtResource("2_3kgkg")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_w5j3g"]
+script = ExtResource("1_shljj")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft ., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +6, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3kgkg")]([SubResource("Resource_ovlff")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1ir0p"]
+script = ExtResource("2_3kgkg")
+type_degats = 1
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0waj8"]
+script = ExtResource("1_shljj")
+nom = "Tail"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) piercing damage.
+(bonus d'attaque +6, 2d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3kgkg")]([SubResource("Resource_1ir0p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_iur42"]
+script = ExtResource("2_3kgkg")
+type_degats = 3
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8ev6a"]
+script = ExtResource("1_shljj")
+nom = "Flame"
+description = "Ranged Spell Attack: +5 to hit, range 150 ft., one target. Hit: 10 (3d6) fire damage. If the target is a flammable object that isn't being worn or carried, it also catches fire.
+(bonus d'attaque +5, 3d6, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3kgkg")]([SubResource("Resource_iur42")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1onfa"]
+script = ExtResource("1_shljj")
+nom = "Barbed Hide"
+description = "At the start of each of its turns, the barbed devil deals 5 (1d10) piercing damage to any creature grappling it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pqi07"]
+script = ExtResource("1_shljj")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the devil's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_elscq"]
+script = ExtResource("1_shljj")
+nom = "Magic Resistance"
+description = "The devil has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ln7rr"]
+script = ExtResource("1_shljj")
+nom = "Multiattack"
+description = "The devil makes three melee attacks: one with its tail and two with its claws. Alternatively, it can use Hurl Flame twice.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c5bjo"]
+script = ExtResource("1_shljj")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_vui4e")
+nom = "Barbed Devil"
+icon = ExtResource("3_lullh")
+sprite = ExtResource("3_lullh")
+alignement = 3
+force = 16
+dexterite = 17
+constitution = 18
+intelligence = 12
+sagesse = 14
+chance = 14
+classe_armure = 15
+vigueur = 4
+reflexe = 3
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "13d8+52"
+pv_actuels = 110
+pv_max = 110
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_shljj")]([SubResource("Resource_w5j3g"), SubResource("Resource_0waj8"), SubResource("Resource_8ev6a"), SubResource("Resource_1onfa"), SubResource("Resource_pqi07"), SubResource("Resource_elscq"), SubResource("Resource_ln7rr"), SubResource("Resource_c5bjo")])
+goldvalue = "0"
+xp_donnee = 1800

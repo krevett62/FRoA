@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jk62d"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_q5fh5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_et5dt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_8b34m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_u81jt"]
+
+[sub_resource type="Resource" id="Resource_7ys3t"]
+script = ExtResource("2_q5fh5")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8abrp"]
+script = ExtResource("1_jk62d")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_q5fh5")]([SubResource("Resource_7ys3t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_el8u5"]
+script = ExtResource("1_jk62d")
+nom = "Echolocation"
+description = "The bat can't use its blindsight while deafened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wbkmj"]
+script = ExtResource("1_jk62d")
+nom = "Keen Hearing"
+description = "The bat has advantage on Wisdom (Perception) checks that rely on hearing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_u81jt")
+nom = "Giant Bat"
+icon = ExtResource("3_et5dt")
+sprite = ExtResource("3_et5dt")
+gabarit = 3
+alignement = 0
+force = 15
+dexterite = 16
+constitution = 11
+intelligence = 2
+sagesse = 12
+chance = 6
+classe_armure = 13
+vigueur = 2
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d10"
+pv_actuels = 22
+pv_max = 22
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_jk62d")]([SubResource("Resource_8abrp"), SubResource("Resource_el8u5"), SubResource("Resource_wbkmj")])
+goldvalue = "0"
+xp_donnee = 50

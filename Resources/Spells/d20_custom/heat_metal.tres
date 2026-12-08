@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_us514"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_f270y"]
+
+[sub_resource type="Resource" id="Resource_ucmpr"]
+script = ExtResource("1_us514")
+type_degats = 3
+formule = "2d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_f270y")
+id = "heat_metal"
+nom = "Heat Metal"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a piece of iron and a flame)
+
+Choose a manufactured metal object, such as a metal weapon or a suit of heavy or medium metal armor, that you can see within range. You cause the object to glow red-hot. Any creature in physical contact with the object takes 2d8 fire damage when you cast the spell. Until the spell ends, you can use a bonus action on each of your subsequent turns to cause this damage again.
+
+If a creature is holding or wearing the object and takes the damage from it, the creature must succeed on a Constitution saving throw or drop the object if it can. If it doesn't drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot above 2nd."
+niveau_slot = 2
+effets = Array[ExtResource("1_us514")]([SubResource("Resource_ucmpr")])
+statuts_immunises = PackedStringArray()
+no_attack = true

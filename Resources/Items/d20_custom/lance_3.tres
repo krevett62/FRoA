@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bj7cm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rvuaw"]
+
+[resource]
+script = ExtResource("2_rvuaw")
+id = "lance_3"
+nom = "Lance +3"
+description = "You have a +3 bonus to attack and damage rolls made with this weapon.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it."
+valeur_or = 50000
+poids = 2.73
+emplacement = 1
+effet_type = 1
+effet_value = "1d12+3"
+bonus_attaque = 3

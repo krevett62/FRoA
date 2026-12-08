@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qtcq2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_atgwe"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_r6vba"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jf2nk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_g5d3q"]
+
+[sub_resource type="Resource" id="Resource_dltq5"]
+script = ExtResource("2_atgwe")
+type_degats = 2
+formule = "3d10+6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_2s73e"]
+script = ExtResource("1_qtcq2")
+nom = "Rolling Rock"
+description = "The giant sends a rock tumbling along the ground in a 30-foot line that is 5 feet wide. Each creature in that line must make a DC 17 Dexterity saving throw, taking 22 (3d10 + 6) bludgeoning damage and falling prone on a failed save
+(jet de sauvegarde de Dextérité DD 17, 3d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_atgwe")]([SubResource("Resource_dltq5")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_e8lub"]
+script = ExtResource("2_atgwe")
+type_degats = 2
+formule = "3d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hxl8b"]
+script = ExtResource("1_qtcq2")
+nom = "Greatclub"
+description = "Melee Weapon Attack: +9 to hit, reach 15 ft., one target. Hit: 19 (3d8 + 6) bludgeoning damage.
+(bonus d'attaque +9, 3d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_atgwe")]([SubResource("Resource_e8lub")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ditjy"]
+script = ExtResource("2_atgwe")
+type_degats = 2
+formule = "4d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_g0fp2"]
+script = ExtResource("1_qtcq2")
+nom = "Rock"
+description = "Ranged Weapon Attack: +9 to hit, range 60/240 ft., one target. Hit: 28 (4d10 + 6) bludgeoning damage. If the target is a creature, it must succeed on a DC 17 Strength saving throw or be knocked prone.
+(bonus d'attaque +9, 4d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_atgwe")]([SubResource("Resource_ditjy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_assk2"]
+script = ExtResource("1_qtcq2")
+nom = "Stone Camouflage"
+description = "The giant has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t3kaw"]
+script = ExtResource("1_qtcq2")
+nom = "Rock Catching"
+description = "If a rock or similar object is hurled at the giant, the giant can, with a successful DC 10 Dexterity saving throw, catch the missile and take no bludgeoning damage from it.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b3vw6"]
+script = ExtResource("1_qtcq2")
+nom = "Fling"
+description = "The giant tries to throw a Small or Medium creature within 10 feet of it. The target must succeed on a DC 17 Dexterity saving throw or be hurled up to 60 feet horizontally in a direction of the giant's choice. and land prone, taking 1d6 bludgeoning damage for every 10 feet it was thrown.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vqetq"]
+script = ExtResource("1_qtcq2")
+nom = "Multiattack"
+description = "The giant makes two greatclub attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_g5d3q")
+nom = "Stone Giant"
+icon = ExtResource("3_r6vba")
+sprite = ExtResource("3_r6vba")
+gabarit = 4
+force = 23
+dexterite = 15
+constitution = 20
+sagesse = 12
+chance = 9
+classe_armure = 17
+vigueur = 5
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "11d12+55"
+pv_actuels = 126
+pv_max = 126
+bonus_attaque = -9
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d10+6"
+"capacites_innées" = Array[ExtResource("1_qtcq2")]([SubResource("Resource_2s73e"), SubResource("Resource_hxl8b"), SubResource("Resource_g0fp2"), SubResource("Resource_assk2"), SubResource("Resource_t3kaw"), SubResource("Resource_b3vw6"), SubResource("Resource_vqetq")])
+goldvalue = "0"
+xp_donnee = 2900

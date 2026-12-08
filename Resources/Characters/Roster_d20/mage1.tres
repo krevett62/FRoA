@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://blsf4mcodc0da"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_s2r5v"]
+[ext_resource type="Resource" uid="uid://biig0pmmabyc7" path="res://Resources/Items/d20_edited/quarterstaff.tres" id="2_pc3fl"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_oybgp"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_wr52r"]
+[ext_resource type="Resource" uid="uid://ccwsblt7qf2yq" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="4_74txx"]
+[ext_resource type="Texture2D" uid="uid://dmxj6h1x5vuvp" path="res://Assets/Portraits/Characters/cdyfwl.bmp" id="4_oybgp"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="4_rhx54"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="5_4tkyy"]
+
+[resource]
+script = ExtResource("4_rhx54")
+nom = "Mage1"
+icon = ExtResource("4_oybgp")
+classe = 2
+race = 2
+alignement = 1
+force = 8
+dexterite = 14
+constitution = 11
+intelligence = 16
+sagesse = 13
+chance = 14
+statuts_immunises = PackedStringArray()
+hd = "1d6"
+pv_actuels = 5
+pv_max = 5
+spell_slots_max = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+grimoire_sorts = Array[ExtResource("1_s2r5v")]([ExtResource("3_wr52r"), ExtResource("4_74txx"), ExtResource("5_4tkyy")])
+slot_main_d = ExtResource("2_pc3fl")
+equipement = {
+1: ExtResource("2_pc3fl"),
+2: null,
+4: null,
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wjv61"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7lkwb"]
+
+[resource]
+script = ExtResource("2_7lkwb")
+id = "chain_mail_1"
+nom = "Chain Mail +1"
+description = "You have a +1 bonus to AC while wearing this armor."
+type = 1
+valeur_or = 5000
+poids = 25.0
+emplacement = 4
+stats_requirements = Array[int]([13, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 7

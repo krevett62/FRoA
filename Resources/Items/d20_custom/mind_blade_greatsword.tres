@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lnniv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3i5vb"]
+
+[resource]
+script = ExtResource("2_3i5vb")
+id = "mind_blade_greatsword"
+nom = "Mind Blade Greatsword"
+description = "Requires Attunement by a specific individual
+
+Mind flayers can turn any nonmagical sword into a mind blade. Only one creature can attune to it: either a specific mind flayer or one of its thralls. In the hands of any other creature, the mind blade functions as a normal sword of its kind. In the hands of its intended wielder, the mind blade is a magic weapon that deals an extra 2d6 psychic damage to any target it hits.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Two-Handed: This weapon requires two hands to use.  When not attacking, you may hold the weapon in one hand."
+valeur_or = 0
+poids = 2.73
+emplacement = 3
+effet_value = "2d6"

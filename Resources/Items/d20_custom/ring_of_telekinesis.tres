@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ff81t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_do7ao"]
+
+[resource]
+script = ExtResource("2_do7ao")
+id = "ring_of_telekinesis"
+nom = "Ring of Telekinesis"
+description = "Requires Attunement
+
+While wearing this ring, you can cast the telekinesis spell at will, but you can target only objects that aren't being worn or carried."
+type = 3
+valeur_or = 50000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

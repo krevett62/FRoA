@@ -1,0 +1,214 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jltec"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_g00lp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="3_w1mwr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/clairvoyance.tres" id="4_rasnp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="5_xvbfb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="6_4581v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="7_4qi34"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="8_7ejcc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="9_u8cmg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="10_s3ch2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="11_wtm4r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="12_63uui"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="13_2vdwx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fire_storm.tres" id="14_a7fvx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_suggestion.tres" id="15_67q3p"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="16_y1xjk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="17_0sffn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="18_aw0n2"]
+
+[sub_resource type="Resource" id="Resource_flxtj"]
+script = ExtResource("2_g00lp")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_furfn"]
+script = ExtResource("1_jltec")
+nom = "One Handed"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +8, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g00lp")]([SubResource("Resource_flxtj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tnha3"]
+script = ExtResource("2_g00lp")
+type_degats = 0
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bxxuv"]
+script = ExtResource("1_jltec")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +8, 1d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g00lp")]([SubResource("Resource_tnha3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4yc62"]
+script = ExtResource("2_g00lp")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 17
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_q2irm"]
+script = ExtResource("1_jltec")
+nom = "Hypnotic Gaze"
+description = "The ultroloth's eyes sparkle with opalescent light as it targets one creature it can see within 30 feet of it. If the target can see the ultroloth, the target must succeed on a DC 17 Wisdom saving throw against this magic or be charmed until the end of the ultroloth's next turn. The charmed target is stunned. If the target's saving throw is successful, the target is immune to the ultroloth's gaze for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 17, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_g00lp")]([SubResource("Resource_4yc62")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_xekwx"]
+script = ExtResource("1_jltec")
+nom = "Innate Spellcasting"
+description = "The ultroloth's innate spellcasting ability is Charisma (spell save DC 17). The ultroloth can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b7c1p"]
+script = ExtResource("1_jltec")
+nom = "Magic Resistance"
+description = "The ultroloth has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_swkxe"]
+script = ExtResource("1_jltec")
+nom = "Magic Weapons"
+description = "The ultroloth's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l24rj"]
+script = ExtResource("1_jltec")
+nom = "Multiattack"
+description = "The ultroloth can use its Hypnotic Gaze and makes three melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0afgp"]
+script = ExtResource("1_jltec")
+nom = "Teleport"
+description = "The ultroloth magically teleports, along with any equipment it is wearing or carrying, up to 60 feet to an unoccupied space it can see.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nl0ux"]
+script = ExtResource("1_jltec")
+nom = "Variant: Summon Yugoloth (1/Day)"
+description = "The yugoloth chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wpwep"]
+script = ExtResource("1_jltec")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("18_aw0n2")
+nom = "Ultroloth"
+icon = ExtResource("16_y1xjk")
+sprite = ExtResource("16_y1xjk")
+alignement = 3
+force = 16
+dexterite = 16
+constitution = 18
+intelligence = 18
+sagesse = 15
+chance = 19
+classe_armure = 19
+vigueur = 4
+reflexe = 4
+volonte = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 100,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 13
+hd = "18d8+72"
+pv_actuels = 153
+pv_max = 153
+nb_attaques = 3
+degats = "1d8+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_jltec")]([SubResource("Resource_furfn"), SubResource("Resource_bxxuv"), SubResource("Resource_q2irm"), ExtResource("3_w1mwr"), ExtResource("4_rasnp"), ExtResource("5_xvbfb"), ExtResource("6_4581v"), ExtResource("7_4qi34"), ExtResource("8_7ejcc"), ExtResource("9_u8cmg"), ExtResource("10_s3ch2"), ExtResource("11_wtm4r"), ExtResource("12_63uui"), ExtResource("13_2vdwx"), ExtResource("14_a7fvx"), ExtResource("15_67q3p"), SubResource("Resource_xekwx"), SubResource("Resource_b7c1p"), SubResource("Resource_swkxe"), SubResource("Resource_l24rj"), SubResource("Resource_0afgp"), SubResource("Resource_nl0ux"), SubResource("Resource_wpwep")])
+usages_max_capacites = {
+"dimension_door": 3,
+"fear": 3,
+"fire_storm": 1,
+"mass_suggestion": 1,
+"wall_of_fire": 3
+}
+cout_capacites = {
+"alter_self": 4,
+"clairvoyance": 4,
+"darkness": 4,
+"detect_magic": 4,
+"detect_thoughts": 4,
+"dimension_door": 6,
+"dispel_magic": 4,
+"fear": 6,
+"fire_storm": 6,
+"invisibility": 4,
+"mass_suggestion": 6,
+"suggestion": 4,
+"wall_of_fire": 6
+}
+goldvalue = "0"
+xp_donnee = 10000

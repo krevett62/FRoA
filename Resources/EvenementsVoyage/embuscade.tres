@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3 uid="uid://dljo2jc7qqkqo"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_w5j17"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_j3sh3"]
+[ext_resource type="Resource" uid="uid://ufvi7bm3iwgh" path="res://Resources/Encounters/d20_custom/embuscade_route.tres" id="3_j20p0"]
+[ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="4_aii6c"]
+
+[resource]
+script = ExtResource("4_aii6c")
+id = "embuscade"
+nom = "Embuscade"
+texte = "Des silhouettes se dressent sur la crête, au bord du chemin. Il est trop tard pour reculer."
+poids = 15
+rencontre = ExtResource("3_j20p0")

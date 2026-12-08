@@ -1,0 +1,164 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hrmk0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rmcj1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lo6oo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q3bg1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_vc7s5"]
+
+[sub_resource type="Resource" id="Resource_0px0e"]
+script = ExtResource("2_rmcj1")
+type_degats = 27
+formule = "6d10"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_rl0k1"]
+script = ExtResource("1_hrmk0")
+nom = "Thunderous Stomp"
+description = "The storm giant stomps the ground, triggering a thunderclap. All other creatures within 15 feet of the giant must succeed on a DC 17 Constitution saving throw or take 33 (6d10) thunder damage and be deafened until the start of the giant's next turn. On a successful save, a creature takes half as much damage and isn't deafened. The thunderclap can be heard out to a range of 1,200 feet.
+(jet de sauvegarde de Constitution DD 17, 6d10, Sonique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_rmcj1")]([SubResource("Resource_0px0e")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_jygbg"]
+script = ExtResource("2_rmcj1")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_b6wlb"]
+script = ExtResource("1_hrmk0")
+nom = "Claw"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rmcj1")]([SubResource("Resource_jygbg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_h617f"]
+script = ExtResource("2_rmcj1")
+type_degats = 20
+formule = "5d10+5"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_glwg6"]
+script = ExtResource("1_hrmk0")
+nom = "Draining Kiss"
+description = "The fiend kisses a creature charmed by it or a willing creature. The target must make a DC 15 Constitution saving throw against this magic, taking 32 (5d10 + 5) psychic damage on a failed save, or half as much damage on a successful one. The target's hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0.
+(jet de sauvegarde de Constitution DD 15, 5d10+5, Psychique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_rmcj1")]([SubResource("Resource_h617f")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_jf2jh"]
+script = ExtResource("2_rmcj1")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 15
+sauvegarde_par_tour = true
+duree_tours = 14400
+
+[sub_resource type="Resource" id="Resource_3o4fm"]
+script = ExtResource("1_hrmk0")
+nom = "Charm"
+description = "One humanoid the fiend can see within 30 feet of it must succeed on a DC 15 Wisdom saving throw or be magically charmed for 1 day. The charmed target obeys the fiend's verbal or telepathic commands. If the target suffers any harm or receives a suicidal command, it can repeat the saving throw, ending the effect on a success. If the target successfully saves against the effect, or if the effect on it ends, the target is immune to this fiend's Charm for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 15, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_rmcj1")]([SubResource("Resource_jf2jh")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_r280w"]
+script = ExtResource("1_hrmk0")
+nom = "Telepathic Bond"
+description = "The fiend ignores the range restriction on its telepathy when communicating with a creature it has charmed. The two don't even need to be on the same plane of existence.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q46ns"]
+script = ExtResource("1_hrmk0")
+nom = "Shapechanger"
+description = "The fiend can use its action to polymorph into a Small or Medium humanoid, or back into its true form. Without wings, the fiend loses its flying speed. Other than its size and speed, its statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f80k8"]
+script = ExtResource("1_hrmk0")
+nom = "Etherealness"
+description = "The fiend magically enters the Ethereal Plane from the Material Plane, or vice versa.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_vc7s5")
+nom = "Succubus/Incubus"
+icon = ExtResource("3_lo6oo")
+sprite = ExtResource("3_lo6oo")
+alignement = 3
+force = 8
+dexterite = 17
+constitution = 13
+intelligence = 15
+sagesse = 12
+chance = 20
+classe_armure = 15
+vigueur = 1
+reflexe = 3
+volonte = 5
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "12d8+12"
+pv_actuels = 66
+pv_max = 66
+bonus_attaque = -1
+degats = "6d10"
+type_effet = 27
+"capacites_innées" = Array[ExtResource("1_hrmk0")]([SubResource("Resource_rl0k1"), SubResource("Resource_b6wlb"), SubResource("Resource_glwg6"), SubResource("Resource_3o4fm"), SubResource("Resource_r280w"), SubResource("Resource_q46ns"), SubResource("Resource_f80k8")])
+goldvalue = "0"
+xp_donnee = 1100

@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_al2u7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_sje4t"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_yv0a5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q1yxb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_dnjqp"]
+
+[sub_resource type="Resource" id="Resource_gcswv"]
+script = ExtResource("2_sje4t")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f2na6"]
+script = ExtResource("1_al2u7")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) piercing damage.
+(bonus d'attaque +7, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sje4t")]([SubResource("Resource_gcswv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yh0pm"]
+script = ExtResource("2_sje4t")
+type_degats = 2
+formule = "1d12+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e5mw3"]
+script = ExtResource("1_al2u7")
+nom = "Horns"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 10 (1d12 + 4) bludgeoning damage.
+(bonus d'attaque +7, 1d12+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sje4t")]([SubResource("Resource_yh0pm")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4eqep"]
+script = ExtResource("2_sje4t")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fatj8"]
+script = ExtResource("1_al2u7")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +7, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sje4t")]([SubResource("Resource_4eqep")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2r30h"]
+script = ExtResource("2_sje4t")
+type_degats = 3
+formule = "7d8"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_8oxny"]
+script = ExtResource("1_al2u7")
+nom = "Fire Breath"
+description = "The dragon head exhales fire in a 15-foot cone. Each creature in that area must make a DC 15 Dexterity saving throw, taking 31 (7d8) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 15, 7d8, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_sje4t")]([SubResource("Resource_2r30h")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_fn55o"]
+script = ExtResource("1_al2u7")
+nom = "Multiattack"
+description = "The chimera makes three attacks: one with its bite, one with its horns, and one with its claws. When its fire breath is available, it can use the breath in place of its bite or horns.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_dnjqp")
+nom = "Chimera"
+icon = ExtResource("3_yv0a5")
+sprite = ExtResource("3_yv0a5")
+gabarit = 3
+alignement = 3
+force = 19
+dexterite = 11
+constitution = 19
+intelligence = 3
+sagesse = 14
+classe_armure = 14
+vigueur = 4
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "12d10+48"
+pv_actuels = 114
+pv_max = 114
+nb_attaques = 3
+degats = "2d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_al2u7")]([SubResource("Resource_f2na6"), SubResource("Resource_e5mw3"), SubResource("Resource_fatj8"), SubResource("Resource_8oxny"), SubResource("Resource_fn55o")])
+goldvalue = "0"
+xp_donnee = 2300

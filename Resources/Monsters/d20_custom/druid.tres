@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_w7s0x"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2btsr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/druidcraft.tres" id="3_py6yf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/produce_flame.tres" id="4_elan1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shillelagh.tres" id="5_msdef"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="6_vd1cu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/longstrider.tres" id="7_q0pk8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/speak_with_animals.tres" id="8_dgdhp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="9_t0433"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_messenger.tres" id="10_p7f5u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/barkskin.tres" id="11_rv4kn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_sjwqc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_86bid"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_lg7lu"]
+
+[sub_resource type="Resource" id="Resource_84rmv"]
+script = ExtResource("2_2btsr")
+type_degats = 2
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ygd3a"]
+script = ExtResource("1_w7s0x")
+nom = "Quarterstaff"
+description = "Melee Weapon Attack: +2 to hit (+4 to hit with shillelagh), reach 5 ft., one target. Hit: 3 (1d6) bludgeoning damage, or 6 (1d8 + 2) bludgeoning damage with shillelagh or if wielded with two hands.
+(bonus d'attaque +2, 1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2btsr")]([SubResource("Resource_84rmv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pyspf"]
+script = ExtResource("2_2btsr")
+type_degats = 2
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e5f7e"]
+script = ExtResource("1_w7s0x")
+nom = "Shillelagh"
+description = "Melee Weapon Attack: +2 to hit (+4 to hit with shillelagh), reach 5 ft., one target. Hit: 3 (1d6) bludgeoning damage, or 6 (1d8 + 2) bludgeoning damage with shillelagh or if wielded with two hands.
+(bonus d'attaque +4, 1d8+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2btsr")]([SubResource("Resource_pyspf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ucs4o"]
+script = ExtResource("1_w7s0x")
+nom = "Spellcasting"
+description = "The druid is a 4th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). It has the following druid spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_lg7lu")
+nom = "Druid"
+icon = ExtResource("12_sjwqc")
+sprite = ExtResource("12_sjwqc")
+alignement = 0
+dexterite = 12
+constitution = 13
+intelligence = 12
+sagesse = 15
+chance = 11
+classe_armure = 11
+vigueur = 1
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8+5"
+pv_actuels = 27
+pv_max = 27
+degats = "1d6"
+spell_slots_max = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_w7s0x")]([SubResource("Resource_ygd3a"), SubResource("Resource_e5f7e"), ExtResource("3_py6yf"), ExtResource("4_elan1"), ExtResource("5_msdef"), ExtResource("6_vd1cu"), ExtResource("7_q0pk8"), ExtResource("8_dgdhp"), ExtResource("9_t0433"), ExtResource("10_p7f5u"), ExtResource("11_rv4kn"), SubResource("Resource_ucs4o")])
+goldvalue = "0"
+xp_donnee = 450

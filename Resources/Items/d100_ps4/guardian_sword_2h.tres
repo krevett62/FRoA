@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_q2fkp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hqhdf"]
+
+[resource]
+script = ExtResource("2_hqhdf")
+id = "guardian_sword_2h"
+nom = "Guardian sword (2H)"
+description = "A mysterious sword"
+valeur_or = 25100
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16])
+effet_type = 14
+effet_value = "0"
+bonus_classe_armure = 22
+bonus_attaque = 122
+bonus_force = 10
+bonus_dexterite = 10

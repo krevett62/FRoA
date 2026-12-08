@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4b1ee"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_a1bg5"]
+
+[resource]
+script = ExtResource("2_a1bg5")
+id = "ladder_10_foot"
+nom = "Ladder (10-foot)"
+type = 6
+valeur_or = 1
+poids = 11.36
+effet_value = "0"

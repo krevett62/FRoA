@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_snpra"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_i7uqs"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2c6ss"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_imofh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hf44h"]
+
+[sub_resource type="Resource" id="Resource_nsymj"]
+script = ExtResource("2_i7uqs")
+type_degats = 0
+formule = "2d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wt1uj"]
+script = ExtResource("1_snpra")
+nom = "One Handed"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 12 (2d8 + 3) slashing damage, or 14 (2d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +5, 2d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i7uqs")]([SubResource("Resource_nsymj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fpfvw"]
+script = ExtResource("2_i7uqs")
+type_degats = 0
+formule = "2d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1rouj"]
+script = ExtResource("1_snpra")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 12 (2d8 + 3) slashing damage, or 14 (2d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +5, 2d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i7uqs")]([SubResource("Resource_fpfvw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lh0rm"]
+script = ExtResource("2_i7uqs")
+type_degats = 1
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_b1emj"]
+script = ExtResource("1_snpra")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 10 (2d6 + 3) piercing damage.
+(bonus d'attaque +5, 2d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i7uqs")]([SubResource("Resource_lh0rm")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_hf44h")
+nom = "Half-Ogre (Ogrillon)"
+icon = ExtResource("3_2c6ss")
+sprite = ExtResource("3_2c6ss")
+gabarit = 3
+alignement = 0
+force = 17
+constitution = 14
+intelligence = 7
+sagesse = 9
+classe_armure = 12
+vigueur = 3
+statuts_immunises = PackedStringArray()
+hd = "4d10+8"
+pv_actuels = 30
+pv_max = 30
+degats = "2d8+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_snpra")]([SubResource("Resource_wt1uj"), SubResource("Resource_1rouj"), SubResource("Resource_b1emj")])
+goldvalue = "0"
+xp_donnee = 200

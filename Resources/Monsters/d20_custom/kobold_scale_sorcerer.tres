@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_1rm8m"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_whwr4"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_6m6c1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_ocjog"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="5_slber"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="6_8suae"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="7_fbcuj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chromatic_orb.tres" id="8_6648m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="9_qh1kh"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="10_g7vop"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="11_6kk63"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="12_4ilnd"]
+
+[sub_resource type="Resource" id="Resource_8kjoe"]
+script = ExtResource("2_whwr4")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bx0m6"]
+script = ExtResource("1_1rm8m")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 it, one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_whwr4")]([SubResource("Resource_8kjoe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8cbho"]
+script = ExtResource("1_1rm8m")
+nom = "Spellcasting"
+description = "The kobold is a 3rd-level spellcaster. Its spellcasting ability is Charisma (spell save DC 12, +4 to hit with spell attacks). It has the following sorcerer spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xp6kj"]
+script = ExtResource("1_1rm8m")
+nom = "Sorcery Points"
+description = "Sorcery Points. The kobold has 3 sorcery points. It can spend 1 or more sorcery points as a bonus action to gain one of the following benefits:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mp3fr"]
+script = ExtResource("1_1rm8m")
+nom = "Pack Tactics"
+description = "The kobold has advantage on an attack roll against a creature it at least one of the kobold's allies is within 5 feet of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_axkr2"]
+script = ExtResource("1_1rm8m")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the kobold has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kqb75"]
+script = ExtResource("1_1rm8m")
+nom = "Sorts hors catalogue"
+description = "expeditious retrea
+(spells de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("12_4ilnd")
+nom = "Kobold Scale Sorcerer"
+icon = ExtResource("10_g7vop")
+sprite = ExtResource("10_g7vop")
+gabarit = 1
+alignement = 3
+force = 7
+dexterite = 15
+constitution = 14
+sagesse = 9
+chance = 14
+classe_armure = 15
+vigueur = 2
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "5d6+10"
+pv_actuels = 27
+pv_max = 27
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_1rm8m")]([SubResource("Resource_bx0m6"), ExtResource("3_6m6c1"), ExtResource("4_ocjog"), ExtResource("5_slber"), ExtResource("6_8suae"), ExtResource("7_fbcuj"), ExtResource("8_6648m"), ExtResource("9_qh1kh"), SubResource("Resource_8cbho"), SubResource("Resource_xp6kj"), SubResource("Resource_mp3fr"), SubResource("Resource_axkr2"), SubResource("Resource_kqb75")])
+goldvalue = "0"
+xp_donnee = 200

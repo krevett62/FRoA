@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_olsvx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4chlp"]
+
+[resource]
+script = ExtResource("2_4chlp")
+id = "250_gp_box_of_turquoise_animal_figurines"
+nom = "250 GP - Box of turquoise animal figurines"
+description = "This art object is worth 250 gp."
+type = 7
+valeur_or = 250
+poids = 0.0
+effet_value = "0"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_mmms0"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_ke5jt"]
+
+[sub_resource type="Resource" id="Resource_6xeyd"]
+script = ExtResource("1_mmms0")
+type = 2
+cible_stat = 20
+type_degats = 2
+formule = "50"
+
+[resource]
+script = ExtResource("2_ke5jt")
+id = "flameskin"
+nom = "Peau de flammes"
+sigle = "FLM"
+description = "Le feu ne blesse plus, il nourrit."
+positif = true
+duree_tours = 8
+etat = 25
+effets = Array[ExtResource("1_mmms0")]([SubResource("Resource_6xeyd")])

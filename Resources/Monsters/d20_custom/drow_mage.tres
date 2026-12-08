@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ngsv0"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_4roqu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_af04c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_2xety"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="5_uh5y4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="6_jfqr3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="7_kd4f2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="8_jkua8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="9_dkff1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="10_3ju20"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="11_c65fh"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="12_g3lrg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="13_60soc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/witch_bolt.tres" id="14_221nr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="15_uc3pv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="16_noqo7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/web.tres" id="17_8i8tk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="18_6m2co"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="19_gpjc3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/evard_s_black_tentacles.tres" id="20_wr1gb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_invisibility.tres" id="21_lgjpd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="22_4utnw"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="23_c3euf"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="24_msh7b"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="25_jlgmj"]
+
+[sub_resource type="Resource" id="Resource_wuqc7"]
+script = ExtResource("2_4roqu")
+type_degats = 2
+formule = "1d6-1+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_y248s"]
+script = ExtResource("1_ngsv0")
+nom = "One Handed"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage, or 3 (1d8-1) bludgeoning damage if used with two hands, plus 3 (1d6) poison damage.
+(bonus d'attaque +2, 1d6-1+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4roqu")]([SubResource("Resource_wuqc7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g82db"]
+script = ExtResource("2_4roqu")
+type_degats = 2
+formule = "1d8-1+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_oj1qo"]
+script = ExtResource("1_ngsv0")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage, or 3 (1d8-1) bludgeoning damage if used with two hands, plus 3 (1d6) poison damage.
+(bonus d'attaque +2, 1d8-1+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4roqu")]([SubResource("Resource_g82db")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_v1hds"]
+script = ExtResource("1_ngsv0")
+nom = "Fey Ancestry"
+description = "The drow has advantage on saving throws against being charmed, and magic can't put the drow to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k8o2p"]
+script = ExtResource("1_ngsv0")
+nom = "Innate Spellcasting"
+description = "The drow's spellcasting ability is Charisma (spell save DC 12). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qmbrw"]
+script = ExtResource("1_ngsv0")
+nom = "Spellcasting"
+description = "The drow is a 10th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 14, +6 to hit with spell attacks). The drow has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uwxlp"]
+script = ExtResource("1_ngsv0")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the drow has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o1gxr"]
+script = ExtResource("1_ngsv0")
+nom = "Summon Demon (1/Day)"
+description = "The drow magically summons a quasit, or attempts to summon a shadow demon with a 50 percent chance of success. The summoned demon appears in an unoccupied space within 60 feet of its summoner, acts as an ally of its summoner, and can't summon other demons. It remains for 10 minutes, until it or its summoner dies, or until its summoner dismisses it as an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("25_jlgmj")
+nom = "Drow Mage"
+icon = ExtResource("23_c3euf")
+sprite = ExtResource("23_c3euf")
+alignement = 3
+force = 9
+dexterite = 14
+intelligence = 17
+sagesse = 13
+chance = 12
+classe_armure = 12
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "10d8"
+pv_actuels = 45
+pv_max = 45
+degats = "1d6-1+1d6"
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_ngsv0")]([SubResource("Resource_y248s"), SubResource("Resource_oj1qo"), ExtResource("3_af04c"), ExtResource("4_2xety"), ExtResource("5_uh5y4"), ExtResource("6_jfqr3"), ExtResource("7_kd4f2"), ExtResource("8_jkua8"), ExtResource("9_dkff1"), ExtResource("10_3ju20"), ExtResource("11_c65fh"), ExtResource("12_g3lrg"), ExtResource("13_60soc"), ExtResource("14_221nr"), ExtResource("15_uc3pv"), ExtResource("16_noqo7"), ExtResource("17_8i8tk"), ExtResource("18_6m2co"), ExtResource("19_gpjc3"), ExtResource("20_wr1gb"), ExtResource("21_lgjpd"), ExtResource("22_4utnw"), SubResource("Resource_v1hds"), SubResource("Resource_k8o2p"), SubResource("Resource_qmbrw"), SubResource("Resource_uwxlp"), SubResource("Resource_o1gxr")])
+usages_max_capacites = {
+"darkness": 1,
+"faerie_fire": 1,
+"levitate": 1
+}
+cout_capacites = {
+"dancing_lights": 4,
+"darkness": 6,
+"faerie_fire": 6,
+"levitate": 6
+}
+goldvalue = "0"
+xp_donnee = 2900

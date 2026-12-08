@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_vck4g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_v1rbx"]
+
+[resource]
+script = ExtResource("2_v1rbx")
+id = "greater_restoration"
+nom = "Greater Restoration"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S, M (diamond dust worth 100 gp, which the spell consumes)
+
+You imbue a creature you touch with positive energy to undo a debilitating effect. You can reduce the target's exhaustion level by one, or end one of the following effects on the target.
+
+• One effect that charmed or petrified the target
+
+• One curse, including the target's attunement to a cursed magic item
+
+• Any reduction to one of the target's ability scores
+
+• One effect reducing the target's hit point maximum"
+unused_placeholder = true
+niveau_slot = 5
+statuts_immunises = PackedStringArray()

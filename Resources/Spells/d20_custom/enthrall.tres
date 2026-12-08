@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_6uuba"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_bt8jw"]
+
+[resource]
+script = ExtResource("2_bt8jw")
+id = "enthrall"
+nom = "Enthrall"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : 1 minute   —   Composantes : V, S
+
+You weave a distracting string of words, causing creatures of your choice that you can see within range and that can hear you to make a Wisdom saving throw. Any creature that can't be charmed succeeds on this saving throw automatically, and if you or your companions are fighting a creature, it has advantage on the save. On a failed save, the target has disadvantage on Wisdom (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you. The spell ends if you are incapacitated or can no longer speak."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

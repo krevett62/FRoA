@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_54kcd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wnedb"]
+
+[resource]
+script = ExtResource("2_wnedb")
+id = "bane"
+nom = "Bane"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a drop of blood)
+
+Up to three creatures of your choice that you can see within range must make Charisma saving throws. Whenever a target that fails this saving throw makes an attack roll or a saving throw before the spell ends, the target must roll a d4 and subtract the number rolled from the attack roll or saving throw.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each slot level above 1st."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_67xql"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tssom"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7r8xt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2vtcj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2w6vs"]
+
+[sub_resource type="Resource" id="Resource_quw0d"]
+script = ExtResource("2_tssom")
+type_degats = 1
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6rnv7"]
+script = ExtResource("1_67xql")
+nom = "Beak"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) piercing damage.
+(bonus d'attaque +2, 1d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tssom")]([SubResource("Resource_quw0d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tayvk"]
+script = ExtResource("1_67xql")
+nom = "Keen Sight and Smell"
+description = "The vulture has advantage on Wisdom (Perception) checks that rely on sight or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0t5f5"]
+script = ExtResource("1_67xql")
+nom = "Pack Tactics"
+description = "The vulture has advantage on an attack roll against a creature if at least one of the vulture's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_2w6vs")
+nom = "Vulture"
+icon = ExtResource("3_7r8xt")
+sprite = ExtResource("3_7r8xt")
+alignement = 0
+force = 7
+constitution = 13
+intelligence = 2
+sagesse = 12
+chance = 4
+vigueur = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "1d8+1"
+pv_actuels = 5
+pv_max = 5
+bonus_attaque = 2
+degats = "1d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_67xql")]([SubResource("Resource_6rnv7"), SubResource("Resource_tayvk"), SubResource("Resource_0t5f5")])
+goldvalue = "0"
+xp_donnee = 10

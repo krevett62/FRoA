@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_roc8l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_2ag5x"]
+
+[resource]
+script = ExtResource("2_2ag5x")
+id = "10_gp_tiger_eye"
+nom = "10 GP - Tiger Eye"
+description = "A translucent brown with golden center gemstone worth 10 gp."
+type = 7
+poids = 0.0
+effet_value = "0"

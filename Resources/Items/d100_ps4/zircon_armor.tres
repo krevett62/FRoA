@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2medy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3p1yw"]
+
+[resource]
+script = ExtResource("2_3p1yw")
+id = "zircon_armor"
+nom = "Zircon armor"
+description = "An armor for androids made of anti-heat-metal"
+type = 1
+valeur_or = 16400
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_value = "0"
+bonus_classe_armure = 62
+bonus_mdf = 16

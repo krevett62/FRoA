@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_215au"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_0g3t0"]
+
+[resource]
+script = ExtResource("2_0g3t0")
+id = "shortsword_of_life_stealing"
+nom = "Shortsword of Life Stealing"
+description = "Requires Attunement
+
+When you attack a creature with this magic weapon and roll a 20 on the attack roll, that target takes an extra 10 necrotic damage if it isn't a construct or an undead. You also gain 10 temporary hit points.
+
+Finesse: When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 5000
+poids = 0.91
+emplacement = 1
+effet_type = 1
+proprietes = Array[int]([1, 2])

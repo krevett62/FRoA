@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_le7pv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hkyxd"]
+
+[resource]
+script = ExtResource("2_hkyxd")
+id = "compound_gear"
+nom = "Compound gear"
+description = "Compound headgear of ceramic and titan"
+type = 1
+valeur_or = 7300
+emplacement = 5
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_value = "0"
+bonus_classe_armure = 18
+bonus_mdf = 4

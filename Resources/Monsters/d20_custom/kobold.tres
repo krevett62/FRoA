@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://cnrtfpl4fd0ef"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_7vaky"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_o4niy"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_id7b1"]
+[ext_resource type="Texture2D" uid="uid://ba1100wjfk2u1" path="res://Assets/Sprites/Monsters/DnD/Kobold.png" id="5_7vaky"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_rtywl"]
+
+[sub_resource type="Resource" id="Resource_20iqs"]
+script = ExtResource("2_o4niy")
+type_degats = 1
+formule = "1d4+2"
+
+[sub_resource type="Resource" id="Resource_d2rfw"]
+script = ExtResource("1_7vaky")
+nom = "Dagger"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o4niy")]([SubResource("Resource_20iqs")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3tjq4"]
+script = ExtResource("2_o4niy")
+type_degats = 2
+formule = "1d4+2"
+
+[sub_resource type="Resource" id="Resource_v8kdg"]
+script = ExtResource("1_7vaky")
+nom = "Sling"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 4 (1d4 + 2) bludgeoning damage.
+(bonus d'attaque +4, 1d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o4niy")]([SubResource("Resource_3tjq4")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6hslp"]
+script = ExtResource("1_7vaky")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the kobold has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[sub_resource type="Resource" id="Resource_50oi1"]
+script = ExtResource("1_7vaky")
+nom = "Pack Tactics"
+description = "The kobold has advantage on an attack roll against a creature if at least one of the kobold's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[resource]
+script = ExtResource("5_rtywl")
+nom = "Kobold"
+sprite = ExtResource("5_7vaky")
+gabarit = 1
+alignement = 3
+force = 7
+dexterite = 15
+constitution = 9
+intelligence = 8
+sagesse = 7
+chance = 8
+classe_armure = 12
+vigueur = -1
+reflexe = 2
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "2d6-2"
+pv_actuels = 5
+pv_max = 5
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_7vaky")]([SubResource("Resource_d2rfw"), SubResource("Resource_v8kdg"), SubResource("Resource_6hslp"), SubResource("Resource_50oi1")])
+goldvalue = "0"

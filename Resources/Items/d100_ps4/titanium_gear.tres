@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f158b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_31dnq"]
+
+[resource]
+script = ExtResource("2_31dnq")
+id = "titanium_gear"
+nom = "Titanium gear"
+description = "A helmet for androids made of a titan alloy"
+type = 1
+valeur_or = 900
+emplacement = 5
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_value = "0"
+bonus_classe_armure = 8
+bonus_mdf = 2

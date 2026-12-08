@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_mb2o6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ndstn"]
+
+[sub_resource type="Resource" id="Resource_llekr"]
+script = ExtResource("1_mb2o6")
+type_degats = 6
+formule = "1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1i60r"]
+script = ExtResource("1_mb2o6")
+type_degats = 6
+formule = "2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_c6dgd"]
+script = ExtResource("1_mb2o6")
+type_degats = 6
+formule = "3d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_37qey"]
+script = ExtResource("1_mb2o6")
+type_degats = 6
+formule = "4d8"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_ndstn")
+id = "shocking_grasp"
+nom = "Shocking Grasp"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
+
+Lightning springs from your hand to deliver a shock to a creature you try to touch. Make a melee spell attack against the target. You have advantage on the attack roll if the target is wearing armor made of metal. On a hit, the target takes 1d8 lightning damage, and it can't take reactions until the start of its next turn.
+
+The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_mb2o6")]([SubResource("Resource_llekr"), SubResource("Resource_1i60r"), SubResource("Resource_c6dgd"), SubResource("Resource_37qey")])
+statuts_immunises = PackedStringArray()

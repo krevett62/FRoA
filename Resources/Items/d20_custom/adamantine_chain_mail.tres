@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f4mpp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_vf2o7"]
+
+[resource]
+script = ExtResource("2_vf2o7")
+id = "adamantine_chain_mail"
+nom = "Adamantine Chain Mail"
+description = "This suit of armor is reinforced with adamantine, one of the hardest substances in existence. While you're wearing it, any critical hit against you becomes a normal hit."
+type = 1
+valeur_or = 500
+poids = 25.0
+emplacement = 4
+stats_requirements = Array[int]([13, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 6

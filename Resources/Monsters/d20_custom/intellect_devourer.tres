@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_e2yv0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_t5jis"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lce67"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vdb8t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_m5oxp"]
+
+[sub_resource type="Resource" id="Resource_yelyb"]
+script = ExtResource("2_t5jis")
+type_degats = 0
+formule = "2d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lvr8w"]
+script = ExtResource("1_e2yv0")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage.
+(bonus d'attaque +4, 2d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t5jis")]([SubResource("Resource_yelyb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7fljt"]
+script = ExtResource("2_t5jis")
+type_degats = 20
+formule = "2d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_d6mq1"]
+script = ExtResource("1_e2yv0")
+nom = "Devour Intellect"
+description = "The intellect devourer targets one creature it can see within 10 feet of it that has a brain. The target must succeed on a DC 12 Intelligence saving throw against this magic or take 11 (2d10) psychic damage. Also on a failure, roll 3d6: If the total equals or exceeds the target's Intelligence score, that score is reduced to 0. The target is stunned until it regains at least one point of Intelligence.
+(jet de sauvegarde de Intelligence DD 12, 2d10, Psychique, inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_t5jis")]([SubResource("Resource_7fljt")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_coghn"]
+script = ExtResource("1_e2yv0")
+nom = "Detect Sentience"
+description = "The intellect devourer can sense the presence and location of any creature within 300 feet of it that has an Intelligence of 3 or higher, regardless of interposing barriers, unless the creature is protected by a mind blank spell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_76trd"]
+script = ExtResource("1_e2yv0")
+nom = "Multiattack"
+description = "The intellect devourer makes one attack with its claws and uses Devour Intellect.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2ls7o"]
+script = ExtResource("1_e2yv0")
+nom = "Body Thief"
+description = "The intellect devourer initiates an Intelligence contest with an incapacitated humanoid within 5 feet of it that isn't protected by protection from evil and good. If it wins the contest, the intellect devourer magically consumes the target's brain, teleports into the target's skull, and takes control of the target's body. While inside a creature, the intellect devourer has total cover against attacks and other effects originating outside its host. The intellect devourer retains its Intelligence, Wisdom, and Charisma scores, as well as its understanding of Deep Speech, its telepathy, and its traits. It otherwise adopts the target's statistics. It knows everything the creature knew, including spells and languages.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l8t22"]
+script = ExtResource("1_e2yv0")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind")
+
+[resource]
+script = ExtResource("5_m5oxp")
+nom = "Intellect Devourer"
+icon = ExtResource("3_lce67")
+sprite = ExtResource("3_lce67")
+gabarit = 0
+alignement = 3
+force = 6
+dexterite = 14
+constitution = 13
+intelligence = 12
+sagesse = 11
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d4+6"
+pv_actuels = 21
+pv_max = 21
+bonus_attaque = 4
+degats = "2d4+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_e2yv0")]([SubResource("Resource_lvr8w"), SubResource("Resource_d6mq1"), SubResource("Resource_coghn"), SubResource("Resource_76trd"), SubResource("Resource_2ls7o"), SubResource("Resource_l8t22")])
+goldvalue = "0"
+xp_donnee = 450

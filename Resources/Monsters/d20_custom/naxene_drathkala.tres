@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_e5v54"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_2p5ql"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_300gr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_sd7sy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_li6gr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_4tjly"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="7_qmroj"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="8_uqghx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="9_w177s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="10_pn5i8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="11_dks1k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="12_iw3hf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="13_lifow"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="14_gh3c7"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="15_txkol"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="16_rxk52"]
+
+[sub_resource type="Resource" id="Resource_p652y"]
+script = ExtResource("2_2p5ql")
+type_degats = 2
+formule = "1d6-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yr3yq"]
+script = ExtResource("1_e5v54")
+nom = "Staff"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one creature. Hit: 2 (1d6-1) bludgeoning damage, or 3 (1d8-1) bludgeoning damage if used with two hands.
+(bonus d'attaque +1, 1d6-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2p5ql")]([SubResource("Resource_p652y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ymxmq"]
+script = ExtResource("1_e5v54")
+nom = "Spellcasting"
+description = "Naxene is a 6th level spellcaster. Her spellcasting ability is Intelligence (spell save DC 13, +5 to hit with spell attacks). She has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_g1fd3"]
+script = ExtResource("1_e5v54")
+nom = "Roleplaying Information"
+description = "Goldenfields' crops are vital Waterdeep's survival, which is why the Watchful Order of Magists and Protectors sent Naxene to make sure the temple-farm is adeuately defended. At first she regarded the task as a punishment, but now she appreciates the peace and quiet.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_rxk52")
+nom = "Naxene Drathkala"
+icon = ExtResource("14_gh3c7")
+sprite = ExtResource("14_gh3c7")
+alignement = 1
+force = 8
+dexterite = 11
+constitution = 11
+intelligence = 17
+sagesse = 12
+chance = 11
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "6d8"
+pv_actuels = 27
+pv_max = 27
+degats = "1d6-1"
+spell_slots_max = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_e5v54")]([SubResource("Resource_yr3yq"), ExtResource("3_300gr"), ExtResource("4_sd7sy"), ExtResource("5_li6gr"), ExtResource("6_4tjly"), ExtResource("7_qmroj"), ExtResource("8_uqghx"), ExtResource("9_w177s"), ExtResource("10_pn5i8"), ExtResource("11_dks1k"), ExtResource("12_iw3hf"), ExtResource("13_lifow"), SubResource("Resource_ymxmq"), SubResource("Resource_g1fd3")])
+goldvalue = "0"
+xp_donnee = 10

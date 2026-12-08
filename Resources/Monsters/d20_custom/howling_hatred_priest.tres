@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_p27mn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tl7ul"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_ward.tres" id="3_ls4n1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust.tres" id="4_hexxi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="5_tuvqp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_gy3ku"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="7_28db7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="8_m62e1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="9_a64b2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/witch_bolt.tres" id="10_6npt0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dust_devil.tres" id="11_qojmf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="12_lgvhk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="13_4223v"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="14_uhuv5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="15_mwiml"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="16_opb12"]
+
+[sub_resource type="Resource" id="Resource_bnp8w"]
+script = ExtResource("2_tl7ul")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_y7qw0"]
+script = ExtResource("1_p27mn")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tl7ul")]([SubResource("Resource_bnp8w")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5jqsr"]
+script = ExtResource("2_tl7ul")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_payn5"]
+script = ExtResource("1_p27mn")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4 + 3) piercing damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tl7ul")]([SubResource("Resource_5jqsr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hxg8h"]
+script = ExtResource("1_p27mn")
+nom = "Hold Breath"
+description = "The priest can hold its breath for 30 minutes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cp0uj"]
+script = ExtResource("1_p27mn")
+nom = "Spellcasting"
+description = "The priest is a 5th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 12, +4 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ca4v1"]
+script = ExtResource("1_p27mn")
+nom = "Multiattack"
+description = "The priest makes two melee attacks or two ranged attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_opb12")
+nom = "Howling Hatred Priest"
+icon = ExtResource("14_uhuv5")
+sprite = ExtResource("14_uhuv5")
+alignement = 3
+force = 12
+dexterite = 16
+intelligence = 14
+chance = 14
+classe_armure = 15
+vigueur = 1
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "10d8"
+pv_actuels = 45
+pv_max = 45
+bonus_attaque = 2
+nb_attaques = 2
+degats = "1d6+3"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_p27mn")]([SubResource("Resource_y7qw0"), SubResource("Resource_payn5"), ExtResource("3_ls4n1"), ExtResource("4_hexxi"), ExtResource("5_tuvqp"), ExtResource("6_gy3ku"), ExtResource("7_28db7"), ExtResource("8_m62e1"), ExtResource("9_a64b2"), ExtResource("10_6npt0"), ExtResource("11_qojmf"), ExtResource("12_lgvhk"), ExtResource("13_4223v"), SubResource("Resource_hxg8h"), SubResource("Resource_cp0uj"), SubResource("Resource_ca4v1")])
+goldvalue = "0"
+xp_donnee = 450

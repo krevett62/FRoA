@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ru81m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bscgc"]
+
+[resource]
+script = ExtResource("2_bscgc")
+id = "traveler_s_clothes"
+nom = "Traveler's Clothes"
+type = 6
+valeur_or = 2
+poids = 1.82
+effet_value = "0"

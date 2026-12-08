@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_50n4i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_oyiap"]
+
+[resource]
+script = ExtResource("2_oyiap")
+id = "wrathful_smite"
+nom = "Wrathful Smite"
+description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M
+
+The next time you hit with a melee weapon attack during this spell's duration, your attack deals an extra 1d6 psychic damage. Additionally, if the target is a creature, it must make a Wisdom saving throw or be frightened of you until the spell ends. As an action, the creature can make a Wisdom check against your spell save DC to steel its resolve and end this spell."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+no_attack = true

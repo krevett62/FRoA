@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_svk2f"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_is3b6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8vmrg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_li2yv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_h0g4c"]
+
+[sub_resource type="Resource" id="Resource_wkb1w"]
+script = ExtResource("2_is3b6")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fcptv"]
+script = ExtResource("1_svk2f")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_is3b6")]([SubResource("Resource_wkb1w")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1xh3k"]
+script = ExtResource("1_svk2f")
+nom = "Pack Tactics"
+description = "The shark has advantage on an attack roll against a creature if at least one of the shark's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rwwii"]
+script = ExtResource("1_svk2f")
+nom = "Water Breathing"
+description = "The shark can breathe only underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_h0g4c")
+nom = "Reef Shark"
+icon = ExtResource("3_8vmrg")
+sprite = ExtResource("3_8vmrg")
+alignement = 0
+force = 14
+dexterite = 13
+constitution = 13
+intelligence = 1
+chance = 4
+classe_armure = 12
+vigueur = 2
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 22
+pv_max = 22
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_svk2f")]([SubResource("Resource_fcptv"), SubResource("Resource_1xh3k"), SubResource("Resource_rwwii")])
+goldvalue = "0"
+xp_donnee = 100

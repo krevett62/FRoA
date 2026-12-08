@@ -1,0 +1,236 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_oohoq"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_dm80m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="3_4w3ux"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="4_rx5xw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wind_walk.tres" id="5_jpusy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_food_and_water.tres" id="6_352r7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="7_lqd4b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="8_qf3pa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="9_bgaeq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spare_the_dying.tres" id="10_78o6y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="11_tg87n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="12_6gmyo"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="13_uuoge"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="14_mpixq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_evil_and_good.tres" id="15_f2i0k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="16_fbg00"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/calm_emotions.tres" id="17_2hkrg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lesser_restoration.tres" id="18_3gfpe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silence.tres" id="19_hiccl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="20_tvymq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/remove_curse.tres" id="21_10uua"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sending.tres" id="22_w0xtt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="23_jbvwc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/freedom_of_movement.tres" id="24_5ija6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guardian_of_faith.tres" id="25_k6cc8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_restoration.tres" id="26_mgu51"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_cure_wounds.tres" id="27_s8v1j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="28_ug08a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heroes_feast.tres" id="29_whvfx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/true_seeing.tres" id="30_r3x4q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/etherealness.tres" id="31_gqgcl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="32_5glur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_weather.tres" id="33_bnqms"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/true_resurrection.tres" id="34_uec0r"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="35_py5uc"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="36_h27gb"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="37_jc8j1"]
+
+[sub_resource type="Resource" id="Resource_6r4ix"]
+script = ExtResource("2_dm80m")
+type_degats = 2
+formule = "2d4+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u66ug"]
+script = ExtResource("1_oohoq")
+nom = "Hoof"
+description = "Melee Weapon Attack: +9 to hit, reach 15 ft, one target. Hit: 10 (2d4+5) bludgeoning damage.
+(bonus d'attaque +9, 2d4+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dm80m")]([SubResource("Resource_6r4ix")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wpcln"]
+script = ExtResource("2_dm80m")
+type_degats = 1
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_p8eut"]
+script = ExtResource("1_oohoq")
+nom = "Horn"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 14 (2d8+5) piercing damage.
+(bonus d'attaque +9, 2d8+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dm80m")]([SubResource("Resource_wpcln")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wtrp6"]
+script = ExtResource("1_oohoq")
+nom = "Innate Spellcasting"
+description = "The ki-rin's innate spellcasting ability is Charisma (spell save DC 17). The ki-rin can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q6p0k"]
+script = ExtResource("1_oohoq")
+nom = "Legendary Resistance (3/Day)"
+description = "If the ki-rin fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w8s0s"]
+script = ExtResource("1_oohoq")
+nom = "Magic Resistance"
+description = "The ki-rin has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ldsim"]
+script = ExtResource("1_oohoq")
+nom = "Magic Weapons"
+description = "The ki-rin's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uufbx"]
+script = ExtResource("1_oohoq")
+nom = "Spellcasting"
+description = "The ki-rin is a 18th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 17, +9 to hit with spell attacks). It has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xm2qf"]
+script = ExtResource("1_oohoq")
+nom = "Legendary Actions (3/Turn)"
+description = "The ki-rin can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The ki-rin regains spent legendary actions at the start of its turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qpliq"]
+script = ExtResource("1_oohoq")
+nom = "Detect"
+description = "The ki-rin makes a Wisdom (Perception) check or a Wisdom (Insight) check.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jqxlb"]
+script = ExtResource("1_oohoq")
+nom = "Smite"
+description = "The ki-rin makes a hoof attack or casts sacred flame.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ihd58"]
+script = ExtResource("1_oohoq")
+nom = "Move"
+description = "The ki-rin moves up to its half its speed without provoking opportunity attacks.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h48vr"]
+script = ExtResource("1_oohoq")
+nom = "Multiattack"
+description = "The ki-rin makes three attacks: two with its hooves and one with its horn.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qhcqq"]
+script = ExtResource("1_oohoq")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("37_jc8j1")
+nom = "Ki-rin"
+icon = ExtResource("35_py5uc")
+sprite = ExtResource("35_py5uc")
+gabarit = 4
+alignement = 1
+force = 21
+dexterite = 16
+constitution = 16
+intelligence = 19
+sagesse = 20
+chance = 20
+classe_armure = 20
+vigueur = 5
+reflexe = 4
+volonte = 5
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "16d12+48"
+pv_actuels = 152
+pv_max = 152
+nb_attaques = 3
+degats = "2d4+5"
+spell_slots_max = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+"capacites_innées" = Array[ExtResource("1_oohoq")]([SubResource("Resource_u66ug"), SubResource("Resource_p8eut"), ExtResource("3_4w3ux"), ExtResource("4_rx5xw"), ExtResource("5_jpusy"), ExtResource("6_352r7"), ExtResource("7_lqd4b"), ExtResource("8_qf3pa"), ExtResource("9_bgaeq"), ExtResource("10_78o6y"), ExtResource("11_tg87n"), ExtResource("12_6gmyo"), ExtResource("13_uuoge"), ExtResource("14_mpixq"), ExtResource("15_f2i0k"), ExtResource("16_fbg00"), ExtResource("17_2hkrg"), ExtResource("18_3gfpe"), ExtResource("19_hiccl"), ExtResource("20_tvymq"), ExtResource("21_10uua"), ExtResource("22_w0xtt"), ExtResource("23_jbvwc"), ExtResource("24_5ija6"), ExtResource("25_k6cc8"), ExtResource("26_mgu51"), ExtResource("27_s8v1j"), ExtResource("28_ug08a"), ExtResource("29_whvfx"), ExtResource("30_r3x4q"), ExtResource("31_gqgcl"), ExtResource("32_5glur"), ExtResource("33_bnqms"), ExtResource("34_uec0r"), SubResource("Resource_wtrp6"), SubResource("Resource_q6p0k"), SubResource("Resource_w8s0s"), SubResource("Resource_ldsim"), SubResource("Resource_uufbx"), SubResource("Resource_xm2qf"), SubResource("Resource_qpliq"), SubResource("Resource_jqxlb"), SubResource("Resource_ihd58"), SubResource("Resource_h48vr"), SubResource("Resource_qhcqq")])
+usages_max_capacites = {
+"create_food_and_water": 1
+}
+cout_capacites = {
+"create_food_and_water": 6,
+"gaseous_form": 4,
+"major_image": 4,
+"wind_walk": 4
+}
+goldvalue = "0"
+xp_donnee = 8400

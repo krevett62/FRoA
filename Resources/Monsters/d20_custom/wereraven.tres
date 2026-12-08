@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g6w07"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_hr7dd"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_o5hbc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ytkls"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2tvk6"]
+
+[sub_resource type="Resource" id="Resource_v5nof"]
+script = ExtResource("2_hr7dd")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8k5ft"]
+script = ExtResource("1_g6w07")
+nom = "Beak (Raven Form)"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 1 piercing damage in raven form, or 4 (1d4+2) piercing damage in hybrid form. If the target is humanoid, it must succeed on a DC 10 Constitution saving throw or be cursed with wereraven lycanthropy.
+(bonus d'attaque +4, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hr7dd")]([SubResource("Resource_v5nof")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_b7n06"]
+script = ExtResource("2_hr7dd")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sp2tj"]
+script = ExtResource("1_g6w07")
+nom = "Beak (Hybrid Form)"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 1 piercing damage in raven form, or 4 (1d4+2) piercing damage in hybrid form. If the target is humanoid, it must succeed on a DC 10 Constitution saving throw or be cursed with wereraven lycanthropy.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hr7dd")]([SubResource("Resource_b7n06")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4ushk"]
+script = ExtResource("2_hr7dd")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2koxd"]
+script = ExtResource("1_g6w07")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hr7dd")]([SubResource("Resource_4ushk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7xisd"]
+script = ExtResource("2_hr7dd")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_m7bxj"]
+script = ExtResource("1_g6w07")
+nom = "Hand Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hr7dd")]([SubResource("Resource_7xisd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1uwf2"]
+script = ExtResource("1_g6w07")
+nom = "Shapechanger"
+description = "The wereraven can use its action to polymorph into a raven-humanoid hybrid or into a raven, or back into its human form. Any equipment it is wearing or carrying isn't transformed. It reverts to its human form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vqlvi"]
+script = ExtResource("1_g6w07")
+nom = "Mimicry"
+description = "The wereraven can mimic simple sounds it has heard, such as a person whispering, a baby crying, or an animal chittering. A creature that hears the sounds can tell they are imitations with a successful DC 10 Wisdom (Insight) check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_md0oe"]
+script = ExtResource("1_g6w07")
+nom = "Multiattack (Human or Hybrid Form Only)"
+description = "The wereraven makes two weapon attacks, one of which can be with its hand crossbow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_2tvk6")
+nom = "Wereraven"
+icon = ExtResource("3_o5hbc")
+sprite = ExtResource("3_o5hbc")
+alignement = 1
+dexterite = 15
+constitution = 11
+intelligence = 13
+sagesse = 15
+chance = 14
+classe_armure = 12
+reflexe = 2
+volonte = 2
+resistances = {
+0: 100,
+1: 100,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d8"
+pv_actuels = 31
+pv_max = 31
+bonus_attaque = 2
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_g6w07")]([SubResource("Resource_8k5ft"), SubResource("Resource_sp2tj"), SubResource("Resource_2koxd"), SubResource("Resource_m7bxj"), SubResource("Resource_1uwf2"), SubResource("Resource_vqlvi"), SubResource("Resource_md0oe")])
+goldvalue = "0"
+xp_donnee = 450

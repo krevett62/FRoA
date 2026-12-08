@@ -1,0 +1,180 @@
+[gd_scene format=3 uid="uid://d2tiim5cf6rgd"]
+
+[ext_resource type="Script" uid="uid://dkyc4pudtdnb1" path="res://Scenes/Hub/town_hub.gd" id="1_4hmpw"]
+[ext_resource type="Texture2D" uid="uid://dj6rmt2rmh2cn" path="res://Assets/Backgrounds/Towns/Cendregarde.jpg" id="1_ywnq4"]
+[ext_resource type="FontFile" uid="uid://c0hqmeav8ljfy" path="res://Assets/Polices/Vecna.otf" id="2_qpd4i"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.05, 0.08, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.5, 0.24, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="TownHub" type="Control" unique_id=1864875701]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4hmpw")
+
+[node name="ArrierePlan" type="TextureRect" parent="." unique_id=1509167276]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_ywnq4")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PanneauInfo" type="PanelContainer" parent="." unique_id=1684745102]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 624.0
+offset_bottom = 158.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_info")
+
+[node name="VBoxInfo" type="VBoxContainer" parent="PanneauInfo" unique_id=256121500]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LabelLieu" type="Label" parent="PanneauInfo/VBoxInfo" unique_id=691497536]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.82, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 22
+text = "Lieu inconnu"
+
+[node name="LabelGold" type="Label" parent="PanneauInfo/VBoxInfo" unique_id=569310922]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 26
+text = "Or : 0 po"
+
+[node name="LabelTemps" type="Label" parent="PanneauInfo/VBoxInfo" unique_id=664139833]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 22
+text = "Jour 1 — 8 h (matin)"
+
+[node name="LabelEquipeActive" type="Label" parent="PanneauInfo/VBoxInfo" unique_id=1622845555]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 22
+text = "Aucune équipe active sélectionnée"
+autowrap_mode = 3
+
+[node name="LabelSauvegarde" type="Label" parent="PanneauInfo/VBoxInfo" unique_id=1599461802]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 18
+text = "Aucune partie en cours"
+autowrap_mode = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1081981508]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -28.0
+offset_right = 20.0
+offset_bottom = 28.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+
+[node name="GestionEquipe" type="Button" parent="VBoxContainer" unique_id=228085054]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Gestion de l'équipe"
+
+[node name="Auberge" type="Button" parent="VBoxContainer" unique_id=118140438]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Auberge"
+
+[node name="Marchand" type="Button" parent="VBoxContainer" unique_id=1261602438]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Marchand"
+
+[node name="Temple" type="Button" parent="VBoxContainer" unique_id=1904771233]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Temple"
+
+[node name="TrainingGrounds" type="Button" parent="VBoxContainer" unique_id=1822939993]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Centre d'entraînement"
+
+[node name="BtnExploreStart" type="Button" parent="VBoxContainer" unique_id=500807496]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Commencer l'exploration"
+
+[node name="BtnExploreResume" type="Button" parent="VBoxContainer" unique_id=1365240322]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Sélectionner une équipe en exploration"
+
+[node name="QuitSansSauvegarder" type="Button" parent="VBoxContainer" unique_id=1874655118]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Quitter sans sauvegarder"
+
+[node name="SaveQuit" type="Button" parent="VBoxContainer" unique_id=2107507671]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Sauvegarder et quitter"
+
+[connection signal="pressed" from="VBoxContainer/GestionEquipe" to="." method="_on_bouton_GestionEquipe_pressed"]
+[connection signal="pressed" from="VBoxContainer/Auberge" to="." method="_on_bouton_Auberge_pressed"]
+[connection signal="pressed" from="VBoxContainer/Marchand" to="." method="_on_bouton_Marchand_pressed"]
+[connection signal="pressed" from="VBoxContainer/Temple" to="." method="_on_bouton_Temple_pressed"]
+[connection signal="pressed" from="VBoxContainer/TrainingGrounds" to="." method="_on_bouton_TrainingGrounds_pressed"]
+[connection signal="pressed" from="VBoxContainer/BtnExploreStart" to="." method="_on_bouton_Explorer_pressed"]
+[connection signal="pressed" from="VBoxContainer/BtnExploreResume" to="." method="_on_bouton_EquipeOut_pressed"]
+[connection signal="pressed" from="VBoxContainer/SaveQuit" to="." method="_on_bouton_SaveQuit_pressed"]
+[connection signal="pressed" from="VBoxContainer/QuitSansSauvegarder" to="." method="_on_bouton_QuitSansSauvegarder_pressed"]

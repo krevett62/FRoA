@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://d1r53ea08bmex"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_wqls8"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_etupo"]
+
+[sub_resource type="Resource" id="Resource_wqls8"]
+script = ExtResource("1_wqls8")
+stats = {
+"agilite": Array[int]([75, 0]),
+"constitution": Array[int]([65, 0]),
+"dexterite": Array[int]([80, 0]),
+"force": Array[int]([65, 0]),
+"intelligence": Array[int]([90, 10]),
+"mental": Array[int]([85, 15])
+}
+
+[resource]
+script = ExtResource("2_etupo")
+id = 23
+nom = "Kyra (ensorceleur)"
+de_vie = "1d6+2"
+attaque = Array[int]([])
+attaques = Array[int]([1])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"vigueur": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3]),
+"volonte": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+}
+competences = {
+"perception": 1
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": 0,
+"constitution": -2,
+"dexterite": 0,
+"force": -1,
+"intelligence": 1,
+"mental": 1
+}
+capacites = {
+1: ["foi", "medice"],
+3: ["telele"],
+5: ["flaeli"],
+7: ["gra"],
+8: ["bindwa"],
+10: ["saner"],
+12: ["rimit", "hewn"],
+14: ["warla"],
+15: ["gifoi"],
+24: ["gigra"],
+26: ["nafoi"],
+28: ["tandle"],
+29: ["nares"],
+32: ["nagra"]
+}
+usages_depart = {
+"medice": 2
+}
+croissance_usages = {
+"bindwa": 60,
+"flaeli": 65,
+"hewn": 60,
+"medice": 70,
+"tandle": 50,
+"telele": 70,
+"warla": 50
+}
+pv_depart = 22
+tp_depart = 26
+de_mp = "1d8+1"
+croissance = SubResource("Resource_wqls8")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 25
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://b14phytoclhmi"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_cmxeo"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_pqnfg"]
+
+[resource]
+script = ExtResource("2_pqnfg")
+id = "morningstar"
+nom = "Morningstar"
+valeur_or = 15
+poids = 1.82
+emplacement = 1
+restriction_groupe = 11
+effet_type = 1
+effet_value = "1d8"

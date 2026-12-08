@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_abta2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5pudw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_3lrwq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Piercer.png" id="4_xtnr0"]
+
+[resource]
+script = ExtResource("3_3lrwq")
+nom = "Piercer"
+sprite = ExtResource("4_xtnr0")
+force = 128
+dexterite = 42
+constitution = 26
+intelligence = 35
+agilite = 28
+mental = 35
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 120
+pv_max = 120
+bonus_attaque = 12
+bonus_classe_armure = 20
+bonus_mdf = 11
+systeme = 1
+xp_donnee = 1725
+goldvalue = "236"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

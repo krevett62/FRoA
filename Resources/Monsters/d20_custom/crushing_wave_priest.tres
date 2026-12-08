@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_r12ei"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_e2781"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="3_frutr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_6e7ki"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="5_031nx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_0hpq2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="7_o5owf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="8_tyjty"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_knife.tres" id="9_m7lmu"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="10_ku4dp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="11_0ytrk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="12_5jhc0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="13_pbfby"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleet_storm.tres" id="14_ftaaf"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="15_kqfyy"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="16_3gery"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="17_fae2q"]
+
+[sub_resource type="Resource" id="Resource_h0nms"]
+script = ExtResource("2_e2781")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_11t8x"]
+script = ExtResource("1_r12ei")
+nom = "One Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage.
+(bonus d'attaque +4, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e2781")]([SubResource("Resource_h0nms")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_p4y1j"]
+script = ExtResource("2_e2781")
+type_degats = 2
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mntji"]
+script = ExtResource("1_r12ei")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage.
+(bonus d'attaque +4, 1d8+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e2781")]([SubResource("Resource_p4y1j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t1pnr"]
+script = ExtResource("1_r12ei")
+nom = "Spellcasting"
+description = "The priest is a 5th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("17_fae2q")
+nom = "Crushing Wave Priest"
+icon = ExtResource("15_kqfyy")
+sprite = ExtResource("15_kqfyy")
+alignement = 3
+force = 15
+dexterite = 11
+constitution = 14
+sagesse = 11
+chance = 16
+classe_armure = 13
+vigueur = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+degats = "1d6+2"
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_r12ei")]([SubResource("Resource_11t8x"), SubResource("Resource_mntji"), ExtResource("3_frutr"), ExtResource("4_6e7ki"), ExtResource("5_031nx"), ExtResource("6_0hpq2"), ExtResource("7_o5owf"), ExtResource("8_tyjty"), ExtResource("9_m7lmu"), ExtResource("10_ku4dp"), ExtResource("11_0ytrk"), ExtResource("12_5jhc0"), ExtResource("13_pbfby"), ExtResource("14_ftaaf"), SubResource("Resource_t1pnr")])
+goldvalue = "0"
+xp_donnee = 450

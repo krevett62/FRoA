@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xgdbg"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/dynamite.tres" id="2_kyi70"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_3wldw"]
+
+[resource]
+script = ExtResource("3_3wldw")
+id = "dynamite"
+nom = "Dynamite"
+description = "An unusual weapon that can be thrown"
+type = 4
+valeur_or = 120
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_xgdbg")]([ExtResource("2_kyi70")])

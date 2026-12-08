@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://ccwsblt7qf2yq"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_oyhi6"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_cd32k"]
+
+[sub_resource type="Resource" id="Resource_q77hs"]
+script = ExtResource("1_oyhi6")
+type = 2
+cible_stat = 5
+formule = "3"
+cumul = 2
+stack_with_armor = false
+categories_dispel = null
+duree_type = 2
+duree_tours = 8
+metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
+
+[resource]
+script = ExtResource("2_cd32k")
+id = "mage_armor"
+nom = "Mage Armor"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S, M (a piece of cured leather)
+
+You touch a willing creature who isn't wearing armor, and a protective magical force surrounds it until the spell ends. The target's base AC becomes 13 + its Dexterity modifier. The spell ends it if the target dons armor or if you dismiss the spell as an action."
+cible = 1
+effets = Array[ExtResource("1_oyhi6")]([SubResource("Resource_q77hs")])

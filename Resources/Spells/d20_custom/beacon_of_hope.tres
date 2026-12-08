@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_sl586"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_750ym"]
+
+[resource]
+script = ExtResource("2_750ym")
+id = "beacon_of_hope"
+nom = "Beacon of Hope"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+This spell bestows hope and vitality. Choose any number of creatures within range. For the duration, each target has advantage on Wisdom saving throws and death saving throws, and regains the maximum number of hit points possible from any healing."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()
+no_attack = true

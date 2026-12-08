@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ugc4j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_f5cw7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_lmi3c"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Phantom.png" id="4_5oeyv"]
+
+[resource]
+script = ExtResource("3_lmi3c")
+nom = "Phantom"
+sprite = ExtResource("4_5oeyv")
+force = 0
+dexterite = 52
+constitution = 24
+intelligence = 55
+agilite = 52
+mental = 55
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: 50,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 100,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 100,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 180
+pv_max = 180
+bonus_attaque = 224
+systeme = 1
+xp_donnee = 1000
+goldvalue = "1"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

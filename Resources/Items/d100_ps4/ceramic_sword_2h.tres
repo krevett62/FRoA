@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_np8di"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5ip4r"]
+
+[resource]
+script = ExtResource("2_5ip4r")
+id = "ceramic_sword_2h"
+nom = "Ceramic sword (2H)"
+description = "A sword made of ceramic"
+valeur_or = 3200
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16])
+effet_type = 13
+effet_value = "0"
+bonus_classe_armure = 7
+bonus_attaque = 43

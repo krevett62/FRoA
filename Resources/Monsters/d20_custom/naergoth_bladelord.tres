@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dfi5m"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2842x"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_d22yr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kshar"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a1oxr"]
+
+[sub_resource type="Resource" id="Resource_jh4md"]
+script = ExtResource("2_2842x")
+type_degats = 10
+formule = "5d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fxvlp"]
+script = ExtResource("1_dfi5m")
+nom = "Life Drain"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 20 (5d6 + 3) necrotic damage. The target must succeed on a DC 15 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0.
+(bonus d'attaque +9, 5d6+3, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2842x")]([SubResource("Resource_jh4md")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yjybs"]
+script = ExtResource("2_2842x")
+type_degats = 0
+formule = "1d8+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sbt7n"]
+script = ExtResource("1_dfi5m")
+nom = "One Handed"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 9 (1d8 + 5) slashing damage, or 10 (1d10 + 5) if used with two hands, plus 10 (3d6) necrotic damage.
+(bonus d'attaque +9, 1d8+5+3d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2842x")]([SubResource("Resource_yjybs")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vp6e1"]
+script = ExtResource("2_2842x")
+type_degats = 0
+formule = "1d10+5+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lutvl"]
+script = ExtResource("1_dfi5m")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 9 (1d8 + 5) slashing damage, or 10 (1d10 + 5) if used with two hands, plus 10 (3d6) necrotic damage.
+(bonus d'attaque +9, 1d10+5+3d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2842x")]([SubResource("Resource_vp6e1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_u7ct1"]
+script = ExtResource("2_2842x")
+type_degats = 1
+formule = "1d8+1+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_18v4s"]
+script = ExtResource("1_dfi5m")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +5 to hit, range 150/600 ft., one target. Hit: 5 (1d8 + 1) piercing damage plus 10 (3d6) necrotic damage.
+(bonus d'attaque +5, 1d8+1+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2842x")]([SubResource("Resource_u7ct1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bjqt8"]
+script = ExtResource("1_dfi5m")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, Naergoth has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mjgm2"]
+script = ExtResource("1_dfi5m")
+nom = "Multiattack"
+description = "Naergoth makes three attacks, either with his longsword or longbow. He can use Life Drain in place of one longsword attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bea8o"]
+script = ExtResource("1_dfi5m")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_a1oxr")
+nom = "Naergoth Bladelord"
+icon = ExtResource("3_d22yr")
+sprite = ExtResource("3_d22yr")
+alignement = 3
+force = 20
+dexterite = 12
+constitution = 16
+intelligence = 12
+sagesse = 14
+chance = 16
+classe_armure = 18
+vigueur = 5
+reflexe = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+10: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "18d8+54"
+pv_actuels = 135
+pv_max = 135
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "5d6+3"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_dfi5m")]([SubResource("Resource_fxvlp"), SubResource("Resource_sbt7n"), SubResource("Resource_lutvl"), SubResource("Resource_18v4s"), SubResource("Resource_bjqt8"), SubResource("Resource_mjgm2"), SubResource("Resource_bea8o")])
+goldvalue = "0"
+xp_donnee = 7200

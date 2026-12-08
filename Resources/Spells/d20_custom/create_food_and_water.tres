@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_thutm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ksj17"]
+
+[resource]
+script = ExtResource("2_ksj17")
+id = "create_food_and_water"
+nom = "Create Food and Water"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+You create 45 pounds of food and 30 gallons of water on the ground or in containers within range, enough to sustain up to fifteen humanoids or five steeds for 24 hours. The food is bland but nourishing, and spoils if uneaten after 24 hours. The water is clean and doesn't go bad."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()

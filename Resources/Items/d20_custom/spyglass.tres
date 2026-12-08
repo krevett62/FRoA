@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yrkxa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_8fp54"]
+
+[resource]
+script = ExtResource("2_8fp54")
+id = "spyglass"
+nom = "Spyglass"
+description = "Objects viewed through a spyglass are magnified to twice their size."
+type = 6
+valeur_or = 1000
+poids = 0.45
+effet_value = "0"

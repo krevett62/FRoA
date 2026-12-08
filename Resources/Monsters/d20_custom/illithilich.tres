@@ -1,0 +1,313 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_svwgx"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_glhpe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_t86fe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="4_oms13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="5_mkahl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="6_3pn4s"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="7_i3l4k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="8_ell2q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="9_r6h7q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="10_rgolh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="11_7rskn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="12_dw286"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/melf_s_acid_arrow.tres" id="13_26d6r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="14_icv6k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="15_rf02d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="16_1etoa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="17_x3ltj"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="18_akotv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="19_hfxbd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="20_qf4vt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="21_dl4la"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="22_r5idg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disintegrate.tres" id="23_b36mf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/globe_of_invulnerability.tres" id="24_w3t2f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="25_q7no2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="26_bn443"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_monster.tres" id="27_2yhto"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/power_word_stun.tres" id="28_l6gcv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/power_word_kill.tres" id="29_dgq61"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="30_vorgb"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="31_wly6d"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="32_jyp5c"]
+
+[sub_resource type="Resource" id="Resource_30cgn"]
+script = ExtResource("2_glhpe")
+type_degats = 4
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yrbsj"]
+script = ExtResource("2_glhpe")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 18
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_n6d5o"]
+script = ExtResource("1_svwgx")
+nom = "Paralyzing Touch"
+description = "Melee Spell Attack: +12 to hit, reach 5 ft., one creature. Hit: 10 (3d6) cold damage. The target must succeed on a DC 18 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +12, 3d6, Froid ; sauvegarde de Constitution DD 18 : inflige Paralysie pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_glhpe")]([SubResource("Resource_30cgn"), SubResource("Resource_yrbsj")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_l7oyr"]
+script = ExtResource("2_glhpe")
+type_degats = 20
+formule = "3d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0dfl8"]
+script = ExtResource("2_glhpe")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_48mxd"]
+script = ExtResource("1_svwgx")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +12 to hit, reach 5 ft., one creature. Hit: 21 (3d10+5) psychic damage. If the target is Large or smaller, it is grappled (escape DC 15) and must succeed on a DC 20 Intelligence saving throw or be stunned until this grapple ends.
+(bonus d'attaque +12, 3d10+5, Psychique ; sauvegarde de Intelligence DD 15 : inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_glhpe")]([SubResource("Resource_l7oyr"), SubResource("Resource_0dfl8")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_arcg6"]
+script = ExtResource("2_glhpe")
+type_degats = 1
+formule = "10d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_g0kd2"]
+script = ExtResource("1_svwgx")
+nom = "Extract Brain"
+description = "Melee Weapon Attack: +12 to hit, reach 5 ft., one incapacitated humanoid grappled by the lich. Hit: 55 (10d10) piercing damage. If this damage reduces the target to 0 hit points, the lich kills the target by extracting and devouring its brain.
+(bonus d'attaque +12, 10d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_glhpe")]([SubResource("Resource_arcg6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3pyg6"]
+script = ExtResource("2_glhpe")
+type_degats = 20
+formule = "5d8+5"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_vb3ug"]
+script = ExtResource("1_svwgx")
+nom = "Mind Blast"
+description = "The illithilich magically emits psychic energy in a 60-foot cone. Each creature in that area must succeed on a DC 18 Intelligence saving throw or take 27 (5d8+5) psychic damage and be stunned for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Intelligence DD 18, 5d8+5, Psychique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_glhpe")]([SubResource("Resource_3pyg6")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_hv67t"]
+script = ExtResource("1_svwgx")
+nom = "Legendary Resistance (3/Day)"
+description = "If the illithilich fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e1tr3"]
+script = ExtResource("1_svwgx")
+nom = "Rejuvenation"
+description = "If it has a phylactery, a destroyed illithilich gains a new body in 1d10 days, regaining all its hit points and becoming active again. The new body appears within 5 feet of the phylactery.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ga7c6"]
+script = ExtResource("1_svwgx")
+nom = "Spellcasting"
+description = "The illithilich is an 18th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 20, +12 to hit with spell attacks). The lich has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b4m4g"]
+script = ExtResource("1_svwgx")
+nom = "Turn Resistance"
+description = "The illithilich has advantage on saving throws against any effect that turns undead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cfjou"]
+script = ExtResource("1_svwgx")
+nom = "Magic Resistance"
+description = "The illithilich has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jl5dh"]
+script = ExtResource("1_svwgx")
+nom = "Innate Spellcasting"
+description = "The illithilich's innate spellcasting ability is Intelligence (spell save DC 20). It can innately cast the following spells (psionics), requiring no components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w58iv"]
+script = ExtResource("1_svwgx")
+nom = "Legendary Actions (3/Turn)"
+description = "The illithilich can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time, and only at the end of another creature's turn. The illithilich regains spent legendary actions at the start of its turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vs2a3"]
+script = ExtResource("1_svwgx")
+nom = "Tentacles"
+description = "The illithilich makes one attack with its tentacles.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vvyuk"]
+script = ExtResource("1_svwgx")
+nom = "Extract Brain (Costs 2 Actions)"
+description = "The illithilich uses Extract Brain.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2ofk8"]
+script = ExtResource("1_svwgx")
+nom = "Mind Blast (Costs 3 Actions)"
+description = "The illithilich recharges its Mind Blast and uses it.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_in5dd"]
+script = ExtResource("1_svwgx")
+nom = "Cast Spell (Costs 1-3 Actions)"
+description = "The illithilich uses a spell slot to cast a 1st-, 2nd-, or 3rd-level spell that it has prepared. Doing so costs 1 legendary action per level of the spell.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n07ur"]
+script = ExtResource("1_svwgx")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("32_jyp5c")
+nom = "Illithilich"
+icon = ExtResource("30_vorgb")
+sprite = ExtResource("30_vorgb")
+alignement = 0
+force = 11
+dexterite = 16
+constitution = 16
+intelligence = 20
+sagesse = 14
+chance = 16
+classe_armure = 17
+vigueur = 3
+reflexe = 5
+volonte = 2
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+4: 50,
+6: 50,
+10: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 22
+hd = "18d8+54"
+pv_actuels = 135
+pv_max = 135
+bonus_attaque = 5
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d6"
+type_effet = 4
+spell_slots_max = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+"capacites_innées" = Array[ExtResource("1_svwgx")]([SubResource("Resource_n6d5o"), SubResource("Resource_48mxd"), SubResource("Resource_g0kd2"), SubResource("Resource_vb3ug"), ExtResource("3_t86fe"), ExtResource("4_oms13"), ExtResource("5_mkahl"), ExtResource("6_3pn4s"), ExtResource("7_i3l4k"), ExtResource("8_ell2q"), ExtResource("9_r6h7q"), ExtResource("10_rgolh"), ExtResource("11_7rskn"), ExtResource("12_dw286"), ExtResource("13_26d6r"), ExtResource("14_icv6k"), ExtResource("15_rf02d"), ExtResource("16_1etoa"), ExtResource("17_x3ltj"), ExtResource("18_akotv"), ExtResource("19_hfxbd"), ExtResource("20_qf4vt"), ExtResource("21_dl4la"), ExtResource("22_r5idg"), ExtResource("23_b36mf"), ExtResource("24_w3t2f"), ExtResource("25_q7no2"), ExtResource("26_bn443"), ExtResource("27_2yhto"), ExtResource("28_l6gcv"), ExtResource("29_dgq61"), SubResource("Resource_hv67t"), SubResource("Resource_e1tr3"), SubResource("Resource_ga7c6"), SubResource("Resource_b4m4g"), SubResource("Resource_cfjou"), SubResource("Resource_jl5dh"), SubResource("Resource_w58iv"), SubResource("Resource_vs2a3"), SubResource("Resource_vvyuk"), SubResource("Resource_2ofk8"), SubResource("Resource_in5dd"), SubResource("Resource_n07ur")])
+usages_max_capacites = {
+"dominate_monster": 1,
+"plane_shift": 1
+}
+cout_capacites = {
+"detect_thoughts": 4,
+"dominate_monster": 6,
+"levitate": 4,
+"plane_shift": 6
+}
+goldvalue = "0"
+xp_donnee = 41000

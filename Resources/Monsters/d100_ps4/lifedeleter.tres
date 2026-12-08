@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m5ei3"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/micromissiles.tres" id="2_un3aa"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/spark.tres" id="3_7y74w"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/stasisbeam.tres" id="4_jjuot"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/phonon.tres" id="5_4dtdk"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/motorcanon.tres" id="6_021jq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_ipdqc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_h0nqs"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Lifedeletr.png" id="9_5yeug"]
+
+[resource]
+script = ExtResource("8_h0nqs")
+nom = "Lifedeleter"
+sprite = ExtResource("9_5yeug")
+gabarit = 3
+force = 70
+dexterite = 42
+constitution = 37
+intelligence = 0
+agilite = 40
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 50,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: 0,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 436
+pv_max = 436
+bonus_attaque = 100
+bonus_classe_armure = 36
+bonus_mdf = 32
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_m5ei3")]([ExtResource("2_un3aa"), ExtResource("3_7y74w"), ExtResource("4_jjuot"), ExtResource("5_4dtdk"), ExtResource("6_021jq")])
+usages_max_capacites = {
+"micromissiles": 5,
+"phonon": 2,
+"spark": 2,
+"stasisbeam": 2
+}
+cout_capacites = {
+"micromissiles": 6,
+"motorcanon": 4,
+"phonon": 6,
+"spark": 6,
+"stasisbeam": 6
+}
+attaque_de_base_capacites = {
+"motorcanon": true
+}
+xp_donnee = 10000
+goldvalue = "1000"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 70

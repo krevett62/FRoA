@@ -1,0 +1,245 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5fsd6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ainj0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="3_6ffl4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="4_6t4vh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="5_iopau"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_evil_and_good.tres" id="6_7g8g0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resurrection.tres" id="7_21jqy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/commune.tres" id="8_sail5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_weather.tres" id="9_0an4n"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_n3saf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_6pymv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_66fsn"]
+
+[sub_resource type="Resource" id="Resource_ujpy7"]
+script = ExtResource("2_ainj0")
+type_degats = 0
+formule = "4d6+8+6d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sf3tk"]
+script = ExtResource("1_5fsd6")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +15 to hit, reach 5 ft., one target. Hit: 22 (4d6 + 8) slashing damage plus 27 (6d8) radiant damage.
+(bonus d'attaque +15, 4d6+8+6d8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ainj0")]([SubResource("Resource_ujpy7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_u6g4s"]
+script = ExtResource("2_ainj0")
+type_degats = 1
+formule = "2d8+6+6d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ob35u"]
+script = ExtResource("1_5fsd6")
+nom = "Slaying Longbow"
+description = "Ranged Weapon Attack: +13 to hit, range 150/600 ft., one target. Hit: 15 (2d8 + 6) piercing damage plus 27 (6d8) radiant damage. If the target is a creature that has 190 hit points or fewer, it must succeed on a DC 15 Constitution saving throw or die.
+(bonus d'attaque +13, 2d8+6+6d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ainj0")]([SubResource("Resource_u6g4s")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0gujs"]
+script = ExtResource("2_ainj0")
+type_degats = 3
+formule = "4d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 23
+
+[sub_resource type="Resource" id="Resource_4blqm"]
+script = ExtResource("1_5fsd6")
+nom = "Searing Burst (Costs 2 Actions)"
+description = "The solar emits magical, divine energy. Each creature of its choice in a 10 -foot radius must make a DC 23 Dexterity saving throw, taking 14 (4d6) fire damage plus 14 (4d6) radiant damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 23, 4d6, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ainj0")]([SubResource("Resource_0gujs")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_vanlt"]
+script = ExtResource("2_ainj0")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_awgwt"]
+script = ExtResource("1_5fsd6")
+nom = "Blinding Gaze (Costs 3 Actions)"
+description = "The solar targets one creature it can see within 30 ft. of it. If the target can see it, the target must succeed on a DC 15 Constitution saving throw or be blinded until magic such as the lesser restoration spell removes the blindness.
+(jet de sauvegarde de Constitution DD 15, inflige Aveuglement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ainj0")]([SubResource("Resource_vanlt")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_kskgf"]
+script = ExtResource("1_5fsd6")
+nom = "Angelic Weapons"
+description = "The solar's weapon attacks are magical. When the solar hits with any weapon, the weapon deals an extra 6d8 radiant damage (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cu0kj"]
+script = ExtResource("1_5fsd6")
+nom = "Divine Awareness"
+description = "The solar knows if it hears a lie.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uybjb"]
+script = ExtResource("1_5fsd6")
+nom = "Innate Spellcasting"
+description = "The solar's spell casting ability is Charisma (spell save DC 25). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pxnlc"]
+script = ExtResource("1_5fsd6")
+nom = "Magic Resistance"
+description = "The solar has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ucror"]
+script = ExtResource("1_5fsd6")
+nom = "Teleport"
+description = "The solar magically teleports, along with any equipment it is wearing or carrying, up to 120 ft. to an unoccupied space it can see.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cqtd6"]
+script = ExtResource("1_5fsd6")
+nom = "Multiattack"
+description = "The solar makes two greatsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qg0hj"]
+script = ExtResource("1_5fsd6")
+nom = "Flying Sword"
+description = "The solar releases its greatsword to hover magically in an unoccupied space within 5 ft. of it. If the solar can see the sword, the solar can mentally command it as a bonus action to fly up to 50 ft. and either make one attack against a target or return to the solar's hands. If the hovering sword is targeted by any effect, the solar is considered to be holding it. The hovering sword falls if the solar dies.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p4k24"]
+script = ExtResource("1_5fsd6")
+nom = "Healing Touch (4/Day)"
+description = "The solar touches another creature. The target magically regains 40 (8d8 + 4) hit points and is freed from any curse, disease, poison, blindness, or deafness.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0rcn3"]
+script = ExtResource("1_5fsd6")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("12_66fsn")
+nom = "Solar"
+icon = ExtResource("10_n3saf")
+sprite = ExtResource("10_n3saf")
+gabarit = 3
+alignement = 1
+force = 26
+dexterite = 22
+constitution = 26
+intelligence = 25
+sagesse = 25
+chance = 30
+classe_armure = 21
+vigueur = 8
+reflexe = 7
+volonte = 10
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+9: 50,
+10: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 21
+hd = "18d10+144"
+pv_actuels = 243
+pv_max = 243
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "4d6+8+6d8"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_5fsd6")]([SubResource("Resource_sf3tk"), SubResource("Resource_ob35u"), SubResource("Resource_4blqm"), SubResource("Resource_awgwt"), ExtResource("3_6ffl4"), ExtResource("4_6t4vh"), ExtResource("5_iopau"), ExtResource("6_7g8g0"), ExtResource("7_21jqy"), ExtResource("8_sail5"), ExtResource("9_0an4n"), SubResource("Resource_kskgf"), SubResource("Resource_cu0kj"), SubResource("Resource_uybjb"), SubResource("Resource_pxnlc"), SubResource("Resource_ucror"), SubResource("Resource_cqtd6"), SubResource("Resource_qg0hj"), SubResource("Resource_p4k24"), SubResource("Resource_0rcn3")])
+usages_max_capacites = {
+"blade_barrier": 3,
+"commune": 1,
+"control_weather": 1,
+"dispel_evil_and_good": 3,
+"resurrection": 3
+}
+cout_capacites = {
+"blade_barrier": 6,
+"commune": 6,
+"control_weather": 6,
+"detect_evil_and_good": 4,
+"dispel_evil_and_good": 6,
+"invisibility": 4,
+"resurrection": 6
+}
+goldvalue = "0"
+xp_donnee = 33000

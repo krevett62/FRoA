@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://d4c114btkkydc"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_nrnpo"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_a4evg"]
+
+[sub_resource type="Resource" id="Resource_nrnpo"]
+script = ExtResource("1_nrnpo")
+stats = {
+"agilite": Array[int]([85, 15]),
+"constitution": Array[int]([75, 0]),
+"dexterite": Array[int]([90, 10]),
+"force": Array[int]([80, 5]),
+"intelligence": Array[int]([70, 0]),
+"mental": Array[int]([60, 0])
+}
+
+[resource]
+script = ExtResource("2_a4evg")
+id = 18
+nom = "Rika (experte hybride)"
+de_vie = "1d8+1"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 1, 1, 2, 2, 2, 2])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"vigueur": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+"volonte": Array[int]([1, 1, 1, 2, 2, 2, 3, 3, 3, 4])
+}
+competences = {
+"crochetage": 1,
+"perception": 1
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": 3,
+"constitution": -2,
+"dexterite": 3,
+"force": 0,
+"intelligence": -2,
+"mental": -3
+}
+capacites = {
+1: ["res", "illusion"],
+5: ["doubleslash"],
+6: ["saner"],
+9: ["shift"],
+10: ["eliminat"],
+11: ["gires"],
+12: ["sar"],
+13: ["deban"],
+16: ["disrupt"],
+18: ["gisar"],
+24: ["nares"],
+30: ["nasar"]
+}
+usages_depart = {
+"illusion": 3
+}
+croissance_usages = {
+"disrupt": 45,
+"doubleslash": 65,
+"eliminat": 55,
+"illusion": 80
+}
+pv_depart = 26
+tp_depart = 15
+de_mp = "1d6+1"
+croissance = SubResource("Resource_nrnpo")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 16
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

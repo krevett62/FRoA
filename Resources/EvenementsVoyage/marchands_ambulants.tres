@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_dtp6h" uid="uid://bg5wkp5ea1mna"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ey35o" uid="uid://dohakb26uyrrx"]
+[ext_resource type="Script" path="res://Engine/region/evenement_voyage.gd" id="3_wu5tc" uid="uid://cfyl4vcvgwbey"]
+
+[resource]
+script = ExtResource("3_wu5tc")
+id = "marchands_ambulants"
+texte = "Une carriole bringuebalante croise votre route. Deux colporteurs vous vendent des rubans, des nouvelles du pays et vous laissent quelques pièces pour un service rendu."
+poids = 20
+or_gain = "2d6"

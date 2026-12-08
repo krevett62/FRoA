@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lgj2w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_jwo7g"]
+
+[resource]
+script = ExtResource("2_jwo7g")
+id = "chime_of_opening"
+nom = "Chime of Opening"
+description = "This hollow metal tube measures about 1 foot long and weighs 1 pound. You can strike it as an action, pointing it at an object within 120 feet of you that can be opened, such as a door, lid, or lock. The chime issues a clear tone, and one lock or latch on the object opens unless the sound can't reach the object. If no locks or latches remain, the object itself opens.
+
+The chime can be used ten times. After the tenth time it cracks and becomes useless."
+type = 3
+valeur_or = 5000
+poids = 0.45
+effet_value = "0"

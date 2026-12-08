@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_brq5o"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_su0qs"]
+
+[resource]
+script = ExtResource("2_su0qs")
+id = "confused"
+nom = "Confusion"
+sigle = "CFU"
+description = "L'esprit s'embrouille : l'action part au hasard, et peut viser un allié."
+duree_tours = 3
+etat = 8
+temporaire = true

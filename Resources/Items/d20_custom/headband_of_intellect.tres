@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4r3vv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_whjj8"]
+
+[resource]
+script = ExtResource("2_whjj8")
+id = "headband_of_intellect"
+nom = "Headband of Intellect"
+description = "Requires Attunement
+
+Your Intelligence score is 19 while you wear this headband. It has no effect on you if your Intelligence is already 19 or higher without it."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 5
+effet_value = "0"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_imx20"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_iwpxn"]
+
+[resource]
+script = ExtResource("2_iwpxn")
+id = "pyrotechnics"
+nom = "Pyrotechnics"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+Choose an area of flame that you can see and that can fit within a 5-foot cube within range. You can extinguish the fire in that area, and you create either fireworks or smoke.
+
+Fireworks: The target explodes with a dazzling display of colors. Each creature within 10 feet of the target must succeed on a Constitution saving throw or become blinded until the end of your next turn.
+
+Smoke: Thick black smoke spreads out from the target in a 20-foot radius, moving around corners. The area of the smoke is heavily obscured. The smoke persists for 1 minute or until a strong wind disperses it.
+
+This spell can be found in the Elemental Evil Player's Companion"
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

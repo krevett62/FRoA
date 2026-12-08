@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_lpevc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_livyw"]
+
+[resource]
+script = ExtResource("2_livyw")
+id = "aura_of_life"
+nom = "Aura of Life"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self (30-foot radius)   —   Durée : Concentration, up to 10 minutes   —   Composantes : V
+
+Life-preserving energy radiates from you in an aura with a 30-foot radius. Until the spell ends, the aura moves with you, centered on you. Each non-hostile creature in the aura (including you) has resistance to necrotic damage, and its hit point maximum can't be reduced. In addition, a non-hostile, living creature regains 1 hit point when it starts its turn in the aura with 0 hit points."
+unused_placeholder = true
+niveau_slot = 4
+statuts_immunises = PackedStringArray()

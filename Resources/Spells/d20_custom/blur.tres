@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_j8luk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cjico"]
+
+[resource]
+script = ExtResource("2_cjico")
+id = "blur"
+nom = "Blur"
+description = "École : Illusion   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+Your body becomes blurred, shifting and wavering to all who can see you. For the duration, any creature has disadvantage on attack rolls against you. An attacker is immune to this effect if it doesn't rely on sight, as with blindsight, or can see through illusions, as with truesight."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

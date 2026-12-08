@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fv77j"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_81w07"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_13rnp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_p4fo1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_issn8"]
+
+[sub_resource type="Resource" id="Resource_rmihh"]
+script = ExtResource("2_81w07")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ru8kd"]
+script = ExtResource("2_81w07")
+type_degats = 5
+formule = "2d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_j6boo"]
+script = ExtResource("1_fv77j")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 7 (1d8 + 3) piercing damage, and the target must make a DC 12 Constitution saving throw, taking 9 (2d8) acid damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +5, 1d8+3, Perforant ; sauvegarde de Constitution DD 12 : 2d8 Acide en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_81w07")]([SubResource("Resource_rmihh"), SubResource("Resource_ru8kd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yju4j"]
+script = ExtResource("2_81w07")
+type_degats = 1
+formule = "2d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_644r8"]
+script = ExtResource("1_fv77j")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 7 (1d8 + 3) piercing damage, and the target must make a DC 12 Constitution saving throw, taking 9 (2d8) acid damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Constitution DD 12, 2d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_81w07")]([SubResource("Resource_yju4j")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_bryfd"]
+script = ExtResource("2_81w07")
+type_degats = 2
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rac2p"]
+script = ExtResource("1_fv77j")
+nom = "Sticky Leg (Recharges when the Steeder Has No Creatures Grappled"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one Medium or smaller creature. Hit: The target is stuck ot the steeder's leg and grappled until it escapes (escape DC 12)
+(bonus d'attaque +5, 1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_81w07")]([SubResource("Resource_bryfd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tyeio"]
+script = ExtResource("1_fv77j")
+nom = "Spider Climb"
+description = "The steeder can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wwrxd"]
+script = ExtResource("1_fv77j")
+nom = "Leap"
+description = "The steeder can expend all its movement on its turn to jump up to 90 feet vertically or horizontally, provided that is speed is at least 30 feet.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_issn8")
+nom = "Female Steeder"
+icon = ExtResource("3_13rnp")
+sprite = ExtResource("3_13rnp")
+gabarit = 3
+alignement = 0
+force = 15
+dexterite = 16
+constitution = 14
+intelligence = 2
+chance = 3
+classe_armure = 14
+vigueur = 2
+reflexe = 3
+statuts_immunises = PackedStringArray()
+hd = "4d10+8"
+pv_actuels = 30
+pv_max = 30
+bonus_attaque = 1
+degats = "1d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_fv77j")]([SubResource("Resource_j6boo"), SubResource("Resource_644r8"), SubResource("Resource_rac2p"), SubResource("Resource_tyeio"), SubResource("Resource_wwrxd")])
+goldvalue = "0"
+xp_donnee = 200

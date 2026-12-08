@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ginj0"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_5a3ac"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_cw1rb"]
+
+[sub_resource type="Resource" id="Resource_4i8mx"]
+script = ExtResource("2_5a3ac")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "64"
+stat_defense_degats = "mdf"
+element = 6
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69665
+
+[resource]
+script = ExtResource("3_cw1rb")
+id = "thunderaxe"
+nom = "ThunderAxe"
+description = "Lightning"
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 2
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_4i8mx")

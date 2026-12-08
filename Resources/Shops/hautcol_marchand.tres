@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FicheBoutique" format=3 uid="uid://5elc3lhtpn5v"]
+
+[ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="1_nmv66"]
+[ext_resource type="Resource" uid="uid://bqpffvtmm2gj8" path="res://Resources/Items/d20_edited/shortsword.tres" id="2_ivle4"]
+[ext_resource type="Resource" uid="uid://beha1k30boc71" path="res://Resources/Items/d20_edited/longsword.tres" id="3_g4p0v"]
+[ext_resource type="Resource" uid="uid://d4jhpnx1nonyk" path="res://Resources/Items/d20_edited/shield.tres" id="4_srlgd"]
+[ext_resource type="Resource" uid="uid://bajkbtdp31j6h" path="res://Resources/Items/d20_edited/shortbow.tres" id="5_r0318"]
+[ext_resource type="Resource" uid="uid://buyegk48v5dit" path="res://Resources/Items/d20_edited/leather_armor.tres" id="6_5w40w"]
+[ext_resource type="Resource" uid="uid://bf04o7bqqno1p" path="res://Resources/Items/d20_edited/studded_leather_armor.tres" id="7_4rarh"]
+[ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="8_0evn2"]
+[ext_resource type="Resource" uid="uid://bjut3ejte5prk" path="res://Resources/Items/d20_edited/chain_mail.tres" id="9_hrjxb"]
+[ext_resource type="Resource" uid="uid://jv5r1xipt2lt" path="res://Resources/Items/d20_edited/smallshield.tres" id="10_7gav4"]
+[ext_resource type="Resource" uid="uid://bqbmaxaayh2hy" path="res://Resources/Items/d20_edited/spear.tres" id="11_v81co"]
+[ext_resource type="Resource" uid="uid://bmlfrt31ofv" path="res://Resources/Items/d20_edited/greatsword.tres" id="12_7jm13"]
+
+[resource]
+script = ExtResource("1_nmv66")
+id = "cendregarde_marchand"
+nom = "Marché de Cendregarde"
+description = "L'étal du marchand de Cendregarde."
+site_id = "cendregarde"
+stock_initial = Array[Dictionary]([{
+"item": ExtResource("2_ivle4"),
+"quantite": -1
+}, {
+"item": ExtResource("3_g4p0v"),
+"quantite": -1
+}, {
+"item": ExtResource("4_srlgd"),
+"quantite": -1
+}, {
+"item": ExtResource("5_r0318"),
+"quantite": -1
+}, {
+"item": ExtResource("6_5w40w"),
+"quantite": -1
+}, {
+"item": ExtResource("7_4rarh"),
+"quantite": -1
+}, {
+"item": ExtResource("8_0evn2"),
+"quantite": -1
+}, {
+"item": ExtResource("9_hrjxb"),
+"quantite": -1
+}, {
+"item": ExtResource("10_7gav4"),
+"quantite": -1
+}, {
+"item": ExtResource("11_v81co"),
+"quantite": -1
+}, {
+"item": ExtResource("12_7jm13"),
+"quantite": -1
+}, {}])
+majoration_prix = 1.15
+taux_rachat = 1.05

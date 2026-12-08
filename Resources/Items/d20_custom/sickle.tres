@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mulnt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_0fiqk"]
+
+[resource]
+script = ExtResource("2_0fiqk")
+id = "sickle"
+nom = "Sickle"
+description = "Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 1
+poids = 0.91
+emplacement = 1
+effet_value = "1d4"
+proprietes = Array[int]([2])

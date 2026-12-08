@@ -1,0 +1,267 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nwbb4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ggjse"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_j6ayp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="4_fbn54"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_beast.tres" id="5_eowvt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hunter_s_mark.tres" id="6_fvptn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/maze.tres" id="7_bsa4b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_stone.tres" id="8_807ev"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/teleport.tres" id="9_lmjob"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_wbo7w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_ks5wa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_jukrr"]
+
+[sub_resource type="Resource" id="Resource_ilo8d"]
+script = ExtResource("2_ggjse")
+type_degats = 0
+formule = "4d6+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_67ufl"]
+script = ExtResource("1_nwbb4")
+nom = "Heartcleaver"
+description = "Melee Weapon Attack: +17 to hit, reach 15 ft., one target. Hit: 24 (4d6 + 10) slashing damage
+(bonus d'attaque +17, 4d6+10, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ggjse")]([SubResource("Resource_ilo8d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lcf6r"]
+script = ExtResource("2_ggjse")
+type_degats = 1
+formule = "2d8+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_k64ph"]
+script = ExtResource("1_nwbb4")
+nom = "Bite"
+description = "Melee Weapon Attack: +17 to hit, reach 10 ft., one target. Hit: 19 (2d8+10) piercing damage.
+(bonus d'attaque +17, 2d8+10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ggjse")]([SubResource("Resource_lcf6r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_53qb0"]
+script = ExtResource("2_ggjse")
+type_degats = 1
+formule = "2d10+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_375qv"]
+script = ExtResource("1_nwbb4")
+nom = "Gore"
+description = "Melee Weapon Attack: +17 to hit, reach 10 ft., one target. Hit: 21 (2d10 + 10) piercing damage.
+(bonus d'attaque +17, 2d10+10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ggjse")]([SubResource("Resource_53qb0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_o2c3d"]
+script = ExtResource("2_ggjse")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 18
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_x0dps"]
+script = ExtResource("1_nwbb4")
+nom = "Frightful Presence"
+description = "Each creature of Baphomet's choice within 120 feet of him and aware of him must succeed on a DC 18 Wisdom saving throw or become frightened for 1 minute. A frightened creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. These later saves have disadvantage if Baphomet is within line of sight of the creature.
+(jet de sauvegarde de Sagesse DD 18, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ggjse")]([SubResource("Resource_o2c3d")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_anh5x"]
+script = ExtResource("1_nwbb4")
+nom = "Charge"
+description = "If Baphomet moves at least 10 feet straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 22 (4d10) piercing damage. If the target is a creature, it must succeed on a DC 25 Strength saving throw or be pushed up to 10 feet away and knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nul6y"]
+script = ExtResource("1_nwbb4")
+nom = "Innate Spellcasting"
+description = "Baphomet's spellcasting ability is Charisma (spell save DC 18). He can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e5lr8"]
+script = ExtResource("1_nwbb4")
+nom = "Labyrinthine Recall"
+description = "Baphomet can perfectly recall any path he has traveled, and he is immune to the maze spell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jibgl"]
+script = ExtResource("1_nwbb4")
+nom = "Legendary Resistance (3/Day)"
+description = "If Baphomet fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_athk1"]
+script = ExtResource("1_nwbb4")
+nom = "Magic Resistance"
+description = "Baphomet has advantage on saving throws against spell and other magic effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rfysn"]
+script = ExtResource("1_nwbb4")
+nom = "Magic Weapon"
+description = "Baphomet's weapon attacks are magical
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nv1hu"]
+script = ExtResource("1_nwbb4")
+nom = "Reckless"
+description = "At the start of his turn, Baphomet can gain advantage on all melee weapon attack rolls during that turn, but attack rolls against him have advantage until the start of his next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4knkj"]
+script = ExtResource("1_nwbb4")
+nom = "Heartcleaver attack"
+description = "Baphomet makes a melee attack with Heartcleaver.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mgppl"]
+script = ExtResource("1_nwbb4")
+nom = "Charge (Costs 2 actions)"
+description = "Baphomet moves up to his speed, then makes a gore attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_30cn6"]
+script = ExtResource("1_nwbb4")
+nom = "Multiattack"
+description = "Baphomet makes three attacks: one with Heartcleaver, one with his bite, and one with his gore attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bxchk"]
+script = ExtResource("1_nwbb4")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("12_jukrr")
+nom = "Baphomet"
+icon = ExtResource("10_wbo7w")
+sprite = ExtResource("10_wbo7w")
+gabarit = 4
+alignement = 3
+force = 30
+dexterite = 14
+constitution = 26
+intelligence = 18
+sagesse = 24
+chance = 16
+classe_armure = 22
+vigueur = 8
+reflexe = 2
+volonte = 7
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 23
+hd = "23d12+184"
+pv_actuels = 333
+pv_max = 333
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d6+10"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_nwbb4")]([SubResource("Resource_67ufl"), SubResource("Resource_k64ph"), SubResource("Resource_375qv"), SubResource("Resource_x0dps"), ExtResource("3_j6ayp"), ExtResource("4_fbn54"), ExtResource("5_eowvt"), ExtResource("6_fvptn"), ExtResource("7_bsa4b"), ExtResource("8_807ev"), ExtResource("9_lmjob"), SubResource("Resource_anh5x"), SubResource("Resource_nul6y"), SubResource("Resource_e5lr8"), SubResource("Resource_jibgl"), SubResource("Resource_athk1"), SubResource("Resource_rfysn"), SubResource("Resource_nv1hu"), SubResource("Resource_4knkj"), SubResource("Resource_mgppl"), SubResource("Resource_30cn6"), SubResource("Resource_bxchk")])
+usages_max_capacites = {
+"dispel_magic": 3,
+"dominate_beast": 3,
+"hunter_s_mark": 3,
+"maze": 3,
+"teleport": 1,
+"wall_of_stone": 3
+}
+cout_capacites = {
+"detect_magic": 4,
+"dispel_magic": 6,
+"dominate_beast": 6,
+"hunter_s_mark": 6,
+"maze": 6,
+"teleport": 6,
+"wall_of_stone": 6
+}
+goldvalue = "0"
+xp_donnee = 50000

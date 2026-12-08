@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_84dxw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_wnchs"]
+
+[resource]
+script = ExtResource("2_wnchs")
+id = "circlet"
+nom = "Circlet"
+description = "A forehead patch made of carbon-based fiber"
+type = 1
+valeur_or = 100
+emplacement = 5
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 22, 23])
+effet_value = "0"
+bonus_classe_armure = 2
+bonus_intelligence = 1
+bonus_mental = 1

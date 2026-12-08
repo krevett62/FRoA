@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_loyd0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_q4hkb"]
+
+[resource]
+script = ExtResource("2_q4hkb")
+id = "grasping_vine"
+nom = "Grasping Vine"
+description = "École : Conjuration   —   Incantation : 1 bonus action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+You conjure a vine that sprouts from the ground in an unoccupied space of your choice that you can see within range. When you cast this spell, you can direct the vine to lash out at a creature within 30 feet of it that you can see. That creature must succeed on a Dexterity saving throw or be pulled 20 feet directly toward the vine.
+
+Until the spell ends, you can direct the vine to lash out at the same creature or another one as a bonus action on each of your turns."
+unused_placeholder = true
+niveau_slot = 4
+statuts_immunises = PackedStringArray()
+no_attack = true

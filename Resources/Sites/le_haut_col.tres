@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheSite" format=3 uid="uid://boitwemdejlf0"]
+
+[ext_resource type="Texture2D" uid="uid://cjoaa26rvupqy" path="res://Assets/Backgrounds/Towns/le_haut_col.png" id="1_ville"]
+[ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="2_ha3a4"]
+[ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="2_site"]
+[ext_resource type="Resource" uid="uid://5elc3lhtpn5v" path="res://Resources/Shops/hautcol_marchand.tres" id="3_6dao2"]
+[ext_resource type="Texture2D" uid="uid://n6bhskwn8kxf" path="res://Assets/Icons/Worldmap/town.png" id="3_canlj"]
+[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="3_ik0a2"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="4_canlj"]
+
+[resource]
+script = ExtResource("2_site")
+id = "le_haut_col"
+nom = "Le Haut-Col"
+nom_affiche = "Le Haut-Col"
+description = "Une arche de pierre à demi ensevelie sous la neige, et la route qui basculle de l'autre côté. C'est ici que débouche la route du nord : le dernier abri avant les hautes terres, et le premier quand on en redescend."
+background = ExtResource("1_ville")
+icone = ExtResource("3_canlj")
+position_carte = Vector2(640, 360)
+has_guild = true
+has_inn = true
+has_merchant = true
+has_training = true
+has_temple = true
+boutiques = Array[ExtResource("2_ha3a4")]([ExtResource("3_6dao2")])
+qualites_auberge = Array[String](["ecuries", "dortoir", "chambre"])
+voisins = Array[String](["relais_du_col", "filon_du_col"])

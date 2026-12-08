@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cka2k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_otthy"]
+
+[resource]
+script = ExtResource("2_otthy")
+id = "50_gp_quartz"
+nom = "50 GP - Quartz"
+description = "A transparent white, smoky gray, or yellow gemstone worth 50 gp."
+type = 7
+valeur_or = 50
+poids = 0.0
+effet_value = "0"

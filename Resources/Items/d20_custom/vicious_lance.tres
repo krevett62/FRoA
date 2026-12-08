@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i1syo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qqf78"]
+
+[resource]
+script = ExtResource("2_qqf78")
+id = "vicious_lance"
+nom = "Vicious Lance"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 piercing damage.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it."
+valeur_or = 5000
+poids = 2.73
+emplacement = 1
+effet_type = 1
+effet_value = "1d12"

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_n2upp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1tlvf"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_in3x4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6m6o3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_qjo8r"]
+
+[sub_resource type="Resource" id="Resource_77xjj"]
+script = ExtResource("2_1tlvf")
+type_degats = 0
+formule = "2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bqxki"]
+script = ExtResource("1_n2upp")
+nom = "Claws"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 5 (2d4) slashing damage.
+(bonus d'attaque +2, 2d4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1tlvf")]([SubResource("Resource_77xjj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oferh"]
+script = ExtResource("1_n2upp")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("5_qjo8r")
+nom = "Manes"
+icon = ExtResource("3_in3x4")
+sprite = ExtResource("3_in3x4")
+gabarit = 1
+alignement = 3
+dexterite = 9
+constitution = 13
+intelligence = 3
+sagesse = 8
+chance = 4
+classe_armure = 9
+vigueur = 1
+reflexe = -1
+volonte = -1
+resistances = {
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "2d6+2"
+pv_actuels = 9
+pv_max = 9
+degats = "2d4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_n2upp")]([SubResource("Resource_bqxki"), SubResource("Resource_oferh")])
+goldvalue = "0"

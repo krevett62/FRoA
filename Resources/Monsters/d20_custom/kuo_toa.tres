@@ -1,0 +1,156 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g51sy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_66ke8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_a6rgs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_dq2ai"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_riq2y"]
+
+[sub_resource type="Resource" id="Resource_qwu3p"]
+script = ExtResource("2_66ke8")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_urdry"]
+script = ExtResource("1_g51sy")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) piercing damage.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_66ke8")]([SubResource("Resource_qwu3p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_iiq3l"]
+script = ExtResource("2_66ke8")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2j1cx"]
+script = ExtResource("1_g51sy")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_66ke8")]([SubResource("Resource_iiq3l")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ht0yg"]
+script = ExtResource("2_66ke8")
+type_degats = 1
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_b2b14"]
+script = ExtResource("1_g51sy")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +3, 1d8+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_66ke8")]([SubResource("Resource_ht0yg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6wmst"]
+script = ExtResource("2_66ke8")
+type_degats = 0
+formule = "0"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pex8a"]
+script = ExtResource("1_g51sy")
+nom = "Net"
+description = "Ranged Weapon Attack: +3 to hit, range 5/15 ft., one Large or smaller creature. Hit: The target is restrained. A creature can use its action to make a DC 10 Strength check to free itself or another creature in a net, ending the effect on a success. Dealing 5 slashing damage to the net (AC 10) frees the target without harming it and destroys the net.
+(bonus d'attaque +3, 0, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_66ke8")]([SubResource("Resource_6wmst")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_muveo"]
+script = ExtResource("1_g51sy")
+nom = "Amphibious"
+description = "The kuo-toa can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qgciu"]
+script = ExtResource("1_g51sy")
+nom = "Otherwordly Perception"
+description = "The kuo-toa can sense the presence of any creature within 30 feet of it that is invisible or on the Ethereal Plane. It can pinpoint such a creature that is moving.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s7hlq"]
+script = ExtResource("1_g51sy")
+nom = "Slippery"
+description = "The kuo-toa has advantage on ability checks and saving throws made to escape a grapple.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dndbl"]
+script = ExtResource("1_g51sy")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the kuo-toa has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ce6mj"]
+script = ExtResource("1_g51sy")
+nom = "Sticky Shield"
+description = "When a creature misses the kuo-toa with a melee weapon attack, the kuo-toa uses its sticky shield to catch the weapon. The attacker must succeed on a DC 11 Strength saving throw, or the weapon becomes stuck to the kuo-toa's shield. If the weapon's wielder can't or won't let go of the weapon, the wielder is grappled while the weapon is stuck. While stuck, the weapon can't be used. A creature can pull the weapon free by taking an action to make a DC 11 Strength check and succeeding.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_riq2y")
+nom = "Kuo-Toa"
+icon = ExtResource("3_a6rgs")
+sprite = ExtResource("3_a6rgs")
+alignement = 3
+force = 13
+constitution = 11
+intelligence = 11
+chance = 8
+classe_armure = 13
+vigueur = 1
+statuts_immunises = PackedStringArray()
+hd = "4d8"
+pv_actuels = 18
+pv_max = 18
+degats = "1d4+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_g51sy")]([SubResource("Resource_urdry"), SubResource("Resource_2j1cx"), SubResource("Resource_b2b14"), SubResource("Resource_pex8a"), SubResource("Resource_muveo"), SubResource("Resource_qgciu"), SubResource("Resource_s7hlq"), SubResource("Resource_dndbl"), SubResource("Resource_ce6mj")])
+goldvalue = "0"
+xp_donnee = 50

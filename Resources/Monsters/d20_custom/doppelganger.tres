@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a20s5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qlxic"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vmt51"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bvnhm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xd6gg"]
+
+[sub_resource type="Resource" id="Resource_j11ki"]
+script = ExtResource("2_qlxic")
+type_degats = 2
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yw0v8"]
+script = ExtResource("1_a20s5")
+nom = "Slam"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) bludgeoning damage.
+(bonus d'attaque +6, 1d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qlxic")]([SubResource("Resource_j11ki")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hbruo"]
+script = ExtResource("1_a20s5")
+nom = "Shapechanger"
+description = "The doppelganger can use its action to polymorph into a Small or Medium humanoid it has seen, or back into its true form. Its statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x62eg"]
+script = ExtResource("1_a20s5")
+nom = "Ambusher"
+description = "In the first round of a combat, the doppelganger has advantage on attack rolls against any creature it surprised
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2abgh"]
+script = ExtResource("1_a20s5")
+nom = "Surprise Attack"
+description = "If the doppelganger surprises a creature and hits it with an attack during the first round of combat, the target takes an extra 10 (3d6) damage from the attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4t1wh"]
+script = ExtResource("1_a20s5")
+nom = "Multiattack"
+description = "The doppelganger makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n2dgt"]
+script = ExtResource("1_a20s5")
+nom = "Read Thoughts"
+description = "The doppelganger magically reads the surface thoughts of one creature within 60 ft. of it. The effect can penetrate barriers, but 3 ft. of wood or dirt, 2 ft. of stone, 2 inches of metal, or a thin sheet of lead blocks it. While the target is in range, the doppelganger can continue reading its thoughts, as long as the doppelganger's concentration isn't broken (as if concentrating on a spell). While reading the target's mind, the doppelganger has advantage on Wisdom (Insight) and Charisma (Deception, Intimidation, and Persuasion) checks against the target.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j1kry"]
+script = ExtResource("1_a20s5")
+nom = "Immunités"
+description = "Insensible à ces états : Charme."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed")
+
+[resource]
+script = ExtResource("5_xd6gg")
+nom = "Doppelganger"
+icon = ExtResource("3_vmt51")
+sprite = ExtResource("3_vmt51")
+alignement = 0
+force = 11
+dexterite = 18
+constitution = 14
+intelligence = 11
+sagesse = 12
+chance = 14
+classe_armure = 14
+vigueur = 2
+reflexe = 4
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+bonus_attaque = 4
+nb_attaques = 2
+degats = "1d6+4"
+"capacites_innées" = Array[ExtResource("1_a20s5")]([SubResource("Resource_yw0v8"), SubResource("Resource_hbruo"), SubResource("Resource_x62eg"), SubResource("Resource_2abgh"), SubResource("Resource_4t1wh"), SubResource("Resource_n2dgt"), SubResource("Resource_j1kry")])
+goldvalue = "0"
+xp_donnee = 700

@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_pbxgg"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_gqcbn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_sbp68"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_w6ndf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="5_wyy3v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shillelagh.tres" id="6_ndcdb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="7_e1k3f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="8_76ne1"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="9_mspbb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/healing_word.tres" id="10_xgwvt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/inflict_wounds.tres" id="11_w4osq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/speak_with_animals.tres" id="12_8113t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/barkskin.tres" id="13_o3i3x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spike_growth.tres" id="14_n5es2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="15_s6bab"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="16_vtrhv"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="17_vbgpa"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="18_ibuqy"]
+
+[sub_resource type="Resource" id="Resource_aa26y"]
+script = ExtResource("2_gqcbn")
+type_degats = 2
+formule = "1d4-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vcvs5"]
+script = ExtResource("1_pbxgg")
+nom = "Wooden Cane"
+description = "Melee Weapon Attack: +0 to hit (+4 to hit with shillelagh), reach 5 ft., one target. Hit: 1 (1d4-1) bludgeoning damage, or 6 (1d8 + 2) bludgeoning damage with shillelagh.
+(bonus d'attaque +0, 1d4-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gqcbn")]([SubResource("Resource_aa26y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_l6qoi"]
+script = ExtResource("2_gqcbn")
+type_degats = 2
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5q0r1"]
+script = ExtResource("1_pbxgg")
+nom = "Shillelagh"
+description = "Melee Weapon Attack: +0 to hit (+4 to hit with shillelagh), reach 5 ft., one target. Hit: 1 (1d4-1) bludgeoning damage, or 6 (1d8 + 2) bludgeoning damage with shillelagh.
+(bonus d'attaque +4, 1d8+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gqcbn")]([SubResource("Resource_l6qoi")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ma4dx"]
+script = ExtResource("1_pbxgg")
+nom = "Brave Devotion"
+description = "Wiggan has advantage on saving throws against being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e7gv2"]
+script = ExtResource("1_pbxgg")
+nom = "Spellcasting"
+description = "Wiggan is a 4th-level spellcaster. His spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). He has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sw8x3"]
+script = ExtResource("1_pbxgg")
+nom = "Multiattack"
+description = "Wiggan makes two attacks with his wooden cane.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("18_ibuqy")
+nom = "Wiggan Nettlebee"
+icon = ExtResource("16_vtrhv")
+sprite = ExtResource("16_vtrhv")
+gabarit = 1
+alignement = 3
+force = 8
+dexterite = 12
+constitution = 12
+intelligence = 14
+sagesse = 15
+chance = 13
+classe_armure = 11
+vigueur = 1
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d6+8"
+pv_actuels = 36
+pv_max = 36
+bonus_attaque = -1
+nb_attaques = 2
+degats = "1d4-1"
+spell_slots_max = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_pbxgg")]([SubResource("Resource_vcvs5"), SubResource("Resource_5q0r1"), ExtResource("3_sbp68"), ExtResource("4_w6ndf"), ExtResource("5_wyy3v"), ExtResource("6_ndcdb"), ExtResource("7_e1k3f"), ExtResource("8_76ne1"), ExtResource("9_mspbb"), ExtResource("10_xgwvt"), ExtResource("11_w4osq"), ExtResource("12_8113t"), ExtResource("13_o3i3x"), ExtResource("14_n5es2"), ExtResource("15_s6bab"), SubResource("Resource_ma4dx"), SubResource("Resource_e7gv2"), SubResource("Resource_sw8x3")])
+goldvalue = "0"
+xp_donnee = 450

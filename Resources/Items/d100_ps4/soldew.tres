@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_shi05"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/soldew.tres" id="2_fgapg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_n77ld"]
+
+[resource]
+script = ExtResource("3_n77ld")
+id = "soldew"
+nom = "SolDew"
+description = "A mysterious red perfume"
+type = 4
+valeur_or = 20000
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_shi05")]([ExtResource("2_fgapg")])

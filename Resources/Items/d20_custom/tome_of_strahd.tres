@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vd1if"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7t6ca"]
+
+[resource]
+script = ExtResource("2_7t6ca")
+id = "tome_of_strahd"
+nom = "Tome of Strahd"
+description = "The Tome of Strahd is an ancient work penned by Strahd, a tragic tale of how he came to his fallen state. The book is bound in a thick leather cover with steel hinges and fastenings. The pages are of parchment and very brittle. Most of the book is written in the curious shorthand that only Strahd employs. Stains and age have made most of the work illegible, but several paragraphs remain intact."
+type = 6
+valeur_or = 0
+poids = 2.27
+effet_value = "0"

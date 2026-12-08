@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7h145"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_457ki"]
+
+[resource]
+script = ExtResource("2_457ki")
+id = "periapt_of_proof_against_poison"
+nom = "Periapt of Proof Against Poison"
+description = "This delicate silver chain has a brilliant-cut black gem pendant. While you wear it, poisons have no effect on you. You are immune to the poisoned condition and have immunity to poison damage."
+type = 3
+valeur_or = 5000
+poids = 0.45
+emplacement = 14
+effet_value = "0"

@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_k2mn2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_d7j5h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_6hc5n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_xkpy1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="5_317j1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_cfq2d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_vbknk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_h5fxs"]
+
+[sub_resource type="Resource" id="Resource_hyc7j"]
+script = ExtResource("2_d7j5h")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xxb3y"]
+script = ExtResource("1_k2mn2")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one creature. Hit: 1 piercing damage.
+(bonus d'attaque +7, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d7j5h")]([SubResource("Resource_hyc7j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0lpoe"]
+script = ExtResource("1_k2mn2")
+nom = "The Colors of Age"
+description = "A faerie dragon's scales change hue as it ages, moving through all the colors of the rainbow. All faerie dragons have innate spellcasting ability, gaining new spells as they mature.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_27jq1"]
+script = ExtResource("1_k2mn2")
+nom = "Superior Invisibility"
+description = "As a bonus action, the dragon can magically turn invisible until its concentration ends (as if concentrating on a spell). Any equipment the dragon wears or carries is invisible with it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_se0m5"]
+script = ExtResource("1_k2mn2")
+nom = "Limited Telepathy"
+description = "Using telepathy, the dragon can magically communicate with any other faerie dragon within 60 feet of it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lfion"]
+script = ExtResource("1_k2mn2")
+nom = "Magic Resistance"
+description = "The faerie dragon has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5mjba"]
+script = ExtResource("1_k2mn2")
+nom = "Innate Spellcasting"
+description = "The dragon's innate spellcasting ability is Charisma (spell save DC 13). It can innately cast a number of spells, requiring no material components. As the dragon ages and changes color, it gains additional spells as shown below.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_02kyd"]
+script = ExtResource("1_k2mn2")
+nom = "Euphoria Breath (Recharge 5-6)"
+description = "The dragon exhales a puff of euphoria gas at one creature within 5 feet of it. The target must succeed on a DC 11 Wisdom saving throw, or for 1 minute, the target can't take reactions and must roll a d6 at the start of each of its turns to determine its behavior during the turn:
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("8_h5fxs")
+nom = "Faerie Dragon (Red)"
+icon = ExtResource("6_cfq2d")
+sprite = ExtResource("6_cfq2d")
+gabarit = 0
+alignement = 1
+force = 3
+dexterite = 20
+constitution = 13
+intelligence = 14
+sagesse = 12
+chance = 16
+classe_armure = 15
+vigueur = 1
+reflexe = 5
+volonte = 3
+statuts_immunises = PackedStringArray()
+hd = "4d4+4"
+pv_actuels = 14
+pv_max = 14
+bonus_attaque = 9
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_k2mn2")]([SubResource("Resource_xxb3y"), ExtResource("3_6hc5n"), ExtResource("4_xkpy1"), ExtResource("5_317j1"), SubResource("Resource_0lpoe"), SubResource("Resource_27jq1"), SubResource("Resource_se0m5"), SubResource("Resource_lfion"), SubResource("Resource_5mjba"), SubResource("Resource_02kyd")])
+usages_max_capacites = {
+"dancing_lights": 1,
+"mage_hand": 1,
+"minor_illusion": 1
+}
+cout_capacites = {
+"dancing_lights": 6,
+"mage_hand": 6,
+"minor_illusion": 6
+}
+goldvalue = "0"
+xp_donnee = 200

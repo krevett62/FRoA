@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2mtrx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1p7rv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_b0n8w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0dv4o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_16gb0"]
+
+[sub_resource type="Resource" id="Resource_wigth"]
+script = ExtResource("2_1p7rv")
+type_degats = 2
+formule = "1d4+2+2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yxj10"]
+script = ExtResource("1_2mtrx")
+nom = "Fist"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) bludgeoning damage plus 9 (2d8) necrotic damage.
+(bonus d'attaque +5, 1d4+2+2d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1p7rv")]([SubResource("Resource_wigth")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_q0gt4"]
+script = ExtResource("2_1p7rv")
+type_degats = 10
+formule = "4d10"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_auqnf"]
+script = ExtResource("1_2mtrx")
+nom = "Withering Gaze"
+description = "One creature that the bodak can see within 60 feet of it must make a DC 13 Constitution saving throw, taking 22 (4d10) necrotic damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Constitution DD 13, 4d10, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_1p7rv")]([SubResource("Resource_q0gt4")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_jupej"]
+script = ExtResource("1_2mtrx")
+nom = "Aura of Annihilation"
+description = "The bodak can activate or deactivate this feature as a bonus action. While active, the aura deals 5 necrotic damage to any creature that ends its turn within 30 feet of the bodak. Undead and fiends ignore this effect.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ivbx0"]
+script = ExtResource("1_2mtrx")
+nom = "Death Gaze"
+description = "When a creature that can see the bodak's eyes starts its turn within 30 feet of the bodak, the bodak can force it to make a DC 13 Constitution saving throw if the bodak isn't incapacitated and can see the creature. If the saving throw fails by 5 or more, the creature is reduced to 0 hit points, unless it is immune to the frightened condition. Otherwise, a creature takes 16 (3d10) psychic damage on a failed save.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_16d3m"]
+script = ExtResource("1_2mtrx")
+nom = "Sunlight Hypersensitivity"
+description = "The bodak takes 5 radiant damage when it starts its turn in sunlight. While in sunlight, it has disadvantage on attack rolls and ability checks.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jkuji"]
+script = ExtResource("1_2mtrx")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("5_16gb0")
+nom = "Bodak"
+icon = ExtResource("3_b0n8w")
+sprite = ExtResource("3_b0n8w")
+alignement = 3
+force = 15
+dexterite = 16
+constitution = 15
+intelligence = 7
+sagesse = 12
+chance = 12
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 100,
+10: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "9d8+18"
+pv_actuels = 58
+pv_max = 58
+degats = "1d4+2+2d8"
+"capacites_innées" = Array[ExtResource("1_2mtrx")]([SubResource("Resource_yxj10"), SubResource("Resource_auqnf"), SubResource("Resource_jupej"), SubResource("Resource_ivbx0"), SubResource("Resource_16d3m"), SubResource("Resource_jkuji")])
+goldvalue = "0"
+xp_donnee = 2300

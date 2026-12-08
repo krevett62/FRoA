@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wkjou"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_p862q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_c60e7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_jfjia"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/ZiosGuard.png" id="5_0b1fy"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/ceramic_sword_2h.tres" id="6_cuk8p"]
+
+[resource]
+script = ExtResource("4_jfjia")
+nom = "Zios Guard"
+sprite = ExtResource("5_0b1fy")
+force = 40
+dexterite = 27
+constitution = 17
+intelligence = 24
+agilite = 26
+mental = 24
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: 50,
+10: 50,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 145
+pv_max = 145
+bonus_attaque = 65
+bonus_classe_armure = 10
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_wkjou")]([ExtResource("2_p862q")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 712
+goldvalue = "107"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("6_cuk8p"),
+"poids": 1,
+"qte": "1"
+}])

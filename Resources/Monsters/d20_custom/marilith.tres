@@ -1,0 +1,168 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2oyb7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2kyn7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_k1pi0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_i7tpq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_rsu16"]
+
+[sub_resource type="Resource" id="Resource_6af58"]
+script = ExtResource("2_2kyn7")
+type_degats = 0
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_o88h5"]
+script = ExtResource("1_2oyb7")
+nom = "Longsword"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage.
+(bonus d'attaque +9, 2d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2kyn7")]([SubResource("Resource_6af58")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_01ge8"]
+script = ExtResource("2_2kyn7")
+type_degats = 2
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3en6g"]
+script = ExtResource("1_2oyb7")
+nom = "Tail"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one creature. Hit: 15 (2d10 + 4) bludgeoning damage. If the target is Medium or smaller, it is grappled (escape DC 19). Until this grapple ends, the target is restrained, the marilith can automatically hit the target with its tail, and the marilith can't make tail attacks against other targets.
+(bonus d'attaque +9, 2d10+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2kyn7")]([SubResource("Resource_01ge8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_21t6t"]
+script = ExtResource("1_2oyb7")
+nom = "Magic Resistance"
+description = "The marilith has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a3rqu"]
+script = ExtResource("1_2oyb7")
+nom = "Magic Weapons"
+description = "The marilith's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ol8sh"]
+script = ExtResource("1_2oyb7")
+nom = "Reactive"
+description = "The marilith can take one reaction on every turn in combat.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4hdab"]
+script = ExtResource("1_2oyb7")
+nom = "Parry"
+description = "The marilith adds 5 to its AC against one melee attack that would hit it. To do so, the marilith must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t8lin"]
+script = ExtResource("1_2oyb7")
+nom = "Multiattack"
+description = "The marilith can make seven attacks: six with its longswords and one with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7ikx2"]
+script = ExtResource("1_2oyb7")
+nom = "Teleport"
+description = "The marilith magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1f26v"]
+script = ExtResource("1_2oyb7")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5jm2w"]
+script = ExtResource("1_2oyb7")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_rsu16")
+nom = "Marilith"
+icon = ExtResource("3_k1pi0")
+sprite = ExtResource("3_k1pi0")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 20
+constitution = 20
+intelligence = 18
+sagesse = 16
+chance = 20
+classe_armure = 18
+vigueur = 5
+reflexe = 5
+volonte = 5
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 16
+hd = "18d10+90"
+pv_actuels = 189
+pv_max = 189
+nb_attaques = 7
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "2d8+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_2oyb7")]([SubResource("Resource_o88h5"), SubResource("Resource_3en6g"), SubResource("Resource_21t6t"), SubResource("Resource_a3rqu"), SubResource("Resource_ol8sh"), SubResource("Resource_4hdab"), SubResource("Resource_t8lin"), SubResource("Resource_7ikx2"), SubResource("Resource_1f26v"), SubResource("Resource_5jm2w")])
+goldvalue = "0"
+xp_donnee = 15000

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_s4o3u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ea0i8"]
+
+[resource]
+script = ExtResource("2_ea0i8")
+id = "insignia_of_claws"
+nom = "Insignia of Claws"
+description = "The jewels in the insignia of the Cult of the Dragon flare with purple light when you enter combat, empowering your natural fists or natural weapons.
+
+While wearing the insignia you gain a +1 bonus to the attack rolls and the damage rolls you make with unarmed strikes and natural weapons. Such attacks are considered to be magical."
+type = 3
+valeur_or = 0
+poids = 0.0
+effet_value = "0"
+bonus_attaque = 1

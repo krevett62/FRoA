@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ntai4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_r25hn"]
+
+[resource]
+script = ExtResource("2_r25hn")
+id = "caltrops"
+nom = "Caltrops"
+description = "As an action, you can spread a single bag of caltrops to cover a 5-foot-square area. Any creature that enters the area must succeed on a DC 15 Dexterity saving throw or stop moving and take 1 piercing damage. Until the creature regains at least 1 hit point, its walking speed is reduced by 10 feet. A creature moving through the area at half speed doesn't need to make the saving throw."
+type = 6
+valeur_or = 1
+poids = 0.05
+effet_value = "0"

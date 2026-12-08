@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_u6dxx"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_u7jqq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="3_shubq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="4_5nr5q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="5_2o0io"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="6_b8c85"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="7_441k3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="8_4rd5d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/identify.tres" id="9_3sbdg"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="10_vi3l6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="11_0ct1k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="12_qe3je"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="13_2m17f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shatter.tres" id="14_lt2pr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="15_1uxqs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="16_r41wa"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="17_d8u3e"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="18_ntnwk"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="19_vss7e"]
+
+[sub_resource type="Resource" id="Resource_18joj"]
+script = ExtResource("2_u7jqq")
+type_degats = 1
+formule = "3d8+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1gnej"]
+script = ExtResource("1_u6dxx")
+nom = "Morningstar"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 21 (3d8 + 8) piercing damage.
+(bonus d'attaque +10, 3d8+8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u7jqq")]([SubResource("Resource_18joj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dqbsp"]
+script = ExtResource("1_u6dxx")
+nom = "Keen Smell"
+description = "Blagothkus has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7s5t3"]
+script = ExtResource("1_u6dxx")
+nom = "Innate Spellcasting"
+description = "Blagothkus can innately cast the following spells (spell save DC 15), requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_glt5e"]
+script = ExtResource("1_u6dxx")
+nom = "Spellcasting"
+description = "Blagothkus is a 5th-level spellcaster that uses Intelligence as his spellcasting ability (spell save DC 15, +7 to hit with spell attacks). Blagothkus has the following spells prepared from the wizard spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_burlh"]
+script = ExtResource("1_u6dxx")
+nom = "Multiattack"
+description = "Blagothkus attacks twice with his morningstar.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("19_vss7e")
+nom = "Blagothkus"
+icon = ExtResource("17_d8u3e")
+sprite = ExtResource("17_d8u3e")
+gabarit = 4
+alignement = 3
+force = 26
+dexterite = 13
+constitution = 20
+intelligence = 16
+sagesse = 15
+chance = 15
+classe_armure = 17
+vigueur = 5
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "12d12+60"
+pv_actuels = 138
+pv_max = 138
+bonus_attaque = -2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "3d8+8"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_u6dxx")]([SubResource("Resource_1gnej"), ExtResource("3_shubq"), ExtResource("4_5nr5q"), ExtResource("5_2o0io"), ExtResource("6_b8c85"), ExtResource("7_441k3"), ExtResource("8_4rd5d"), ExtResource("9_3sbdg"), ExtResource("10_vi3l6"), ExtResource("11_0ct1k"), ExtResource("12_qe3je"), ExtResource("13_2m17f"), ExtResource("14_lt2pr"), ExtResource("15_1uxqs"), ExtResource("16_r41wa"), SubResource("Resource_dqbsp"), SubResource("Resource_7s5t3"), SubResource("Resource_glt5e"), SubResource("Resource_burlh")])
+usages_max_capacites = {
+"fog_cloud": 3,
+"levitate": 3
+}
+cout_capacites = {
+"fog_cloud": 6,
+"levitate": 6
+}
+goldvalue = "0"
+xp_donnee = 5000

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_88lkx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_gf3n8"]
+
+[resource]
+script = ExtResource("2_gf3n8")
+id = "light"
+nom = "Light"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, M (a firefly or phosphorescent moss)
+
+You touch one object that is no larger than 10 feet in any dimension. Until the spell ends, the object sheds bright light in a 20-foot radius and dim light for an additional 20 feet. The light can be colored as you like. Completely covering the object with something opaque blocks the light. The spell ends if you cast it again or dismiss it as an action.
+
+If you target an object held or worn by a hostile creature, that creature must succeed on a Dexterity saving throw to avoid the spell."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()
+no_attack = true

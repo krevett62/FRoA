@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mvlfi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_g1pv2"]
+
+[resource]
+script = ExtResource("2_g1pv2")
+id = "amulet_of_health"
+nom = "Amulet of Health"
+description = "Requires Attunement
+
+Your Constitution score is 19 while you wear this amulet.  It has no effect on you if your Constitution score is already 19 or higher without it."
+type = 3
+valeur_or = 5000
+poids = 0.45
+emplacement = 14
+effet_value = "0"

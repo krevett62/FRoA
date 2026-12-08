@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_oug88"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_b7382"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_ecqan"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resistance.tres" id="4_sm4hs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_0c7kt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="6_aqcje"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="7_odr13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/healing_word.tres" id="8_yvy6g"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/inflict_wounds.tres" id="9_756aa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blindness_deafness.tres" id="10_b0hx1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lesser_restoration.tres" id="11_0p85o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="12_euvop"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="13_odmpn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_healing_word.tres" id="14_eg2xw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sending.tres" id="15_xpic7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/death_ward.tres" id="16_3tpy3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/freedom_of_movement.tres" id="17_gqxhr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/insect_plague.tres" id="18_bi4ta"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="19_yrrne"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="20_qh00e"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="21_fu1ry"]
+
+[sub_resource type="Resource" id="Resource_fbdox"]
+script = ExtResource("2_b7382")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rfqdh"]
+script = ExtResource("1_oug88")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or ranged 20 ft./60 ft., one target. Hit: 6 (1d6 + 2) piercing damage.
+(bonus d'attaque +5, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_b7382")]([SubResource("Resource_fbdox")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0c53d"]
+script = ExtResource("2_b7382")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lor6l"]
+script = ExtResource("1_oug88")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or ranged 20 ft./60 ft., one target. Hit: 6 (1d6 + 2) piercing damage.
+(bonus d'attaque +5, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_b7382")]([SubResource("Resource_0c53d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0iibq"]
+script = ExtResource("1_oug88")
+nom = "Special Equipment"
+description = "Talis has +1 scale mail and a wand of winter.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ok0wf"]
+script = ExtResource("1_oug88")
+nom = "Fey Ancestry"
+description = "Talis has advantage on saving throws against being charmed, and magic can't put her to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aaxx1"]
+script = ExtResource("1_oug88")
+nom = "Spellcasting"
+description = "Talis is a 9th-level spellcaster that uses Wisdom as her spellcasting ability (spell save DC 14, +6 to hit with spell attacks). Talis has the following spells prepared from the cleric spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ln36y"]
+script = ExtResource("1_oug88")
+nom = "Winter Strike (3/Day)"
+description = "Once per turn, when Talis hits with a melee attack, she can expend a use of this trait to deal an extra 9 (2d8) cold damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("21_fu1ry")
+nom = "Talis the White"
+icon = ExtResource("19_yrrne")
+sprite = ExtResource("19_yrrne")
+alignement = 3
+force = 14
+dexterite = 12
+constitution = 14
+sagesse = 16
+chance = 16
+classe_armure = 18
+vigueur = 2
+reflexe = 1
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "9d8+18"
+pv_actuels = 58
+pv_max = 58
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d6+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_oug88")]([SubResource("Resource_rfqdh"), SubResource("Resource_lor6l"), ExtResource("3_ecqan"), ExtResource("4_sm4hs"), ExtResource("5_0c7kt"), ExtResource("6_aqcje"), ExtResource("7_odr13"), ExtResource("8_yvy6g"), ExtResource("9_756aa"), ExtResource("10_b0hx1"), ExtResource("11_0p85o"), ExtResource("12_euvop"), ExtResource("13_odmpn"), ExtResource("14_eg2xw"), ExtResource("15_xpic7"), ExtResource("16_3tpy3"), ExtResource("17_gqxhr"), ExtResource("18_bi4ta"), SubResource("Resource_0iibq"), SubResource("Resource_ok0wf"), SubResource("Resource_aaxx1"), SubResource("Resource_ln36y")])
+goldvalue = "0"
+xp_donnee = 1800

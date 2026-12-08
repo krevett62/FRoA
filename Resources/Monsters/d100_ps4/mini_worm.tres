@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_l3t74"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_np8n1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_0gqv7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_1b3n2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Mini Worm.png" id="5_r05ri"]
+
+[resource]
+script = ExtResource("4_1b3n2")
+nom = "Mini Worm"
+sprite = ExtResource("5_r05ri")
+gabarit = 1
+force = 12
+dexterite = 9
+constitution = 4
+intelligence = 1
+agilite = 9
+mental = 1
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: -25,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: -25,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 25
+pv_max = 25
+bonus_attaque = 5
+bonus_mdf = 4
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_l3t74")]([ExtResource("2_np8n1")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 37
+goldvalue = "13"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 0

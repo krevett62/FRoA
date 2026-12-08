@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5sjwu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_sqmlf"]
+
+[resource]
+script = ExtResource("2_sqmlf")
+id = "diplomat_s_pack"
+nom = "Diplomat's Pack"
+description = "Includes:
+
+• a chest
+
+• 2 cases for maps and scrolls
+
+• a set of fine clothes
+
+• a bottle of ink
+
+• an ink pen
+
+• a lamp
+
+• 2 flasks of oil
+
+• 5 sheets of paper
+
+• a vial of perfume
+
+• sealing wax
+
+• soap."
+type = 6
+valeur_or = 39
+poids = 16.36
+effet_value = "0"

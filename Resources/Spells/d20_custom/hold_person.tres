@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_iutqp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_xdn2p"]
+
+[resource]
+script = ExtResource("2_xdn2p")
+id = "hold_person"
+nom = "Hold Person"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a small, straight piece of iron)
+
+Choose a humanoid that you can see within range. The target must succeed on a Wisdom saving throw or be paralyzed for the duration. At the end of each of its turns, the target can make another Wisdom saving throw. On a success, the spell ends on the target.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, you can target on additional humanoid for each slot level above 2nd. The humanoids must be within 30 feet of each other when you target them."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

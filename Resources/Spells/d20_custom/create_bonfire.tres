@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_idq14"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_joscl"]
+
+[sub_resource type="Resource" id="Resource_14ca1"]
+script = ExtResource("1_idq14")
+type_degats = 3
+formule = "1d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_vmhl7"]
+script = ExtResource("1_idq14")
+type_degats = 3
+formule = "2d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_00gqp"]
+script = ExtResource("1_idq14")
+type_degats = 3
+formule = "3d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_d3nv7"]
+script = ExtResource("1_idq14")
+type_degats = 3
+formule = "4d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_joscl")
+id = "create_bonfire"
+nom = "Create Bonfire"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+You create a bonfire on ground that you can see within range. Until the spells ends, the bonfire fills a 5-foot cube. Any creature in the bonfire's space when you cast the spell must succeed on a Dexterity saving throw or take 1d8 fire damage. A creature must also make the saving throw when it enters the bonfire's space for the first time on a turn or ends its turn there.
+
+The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8).
+
+This spell can be found in the Elemental Evil Player's Companion"
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_idq14")]([SubResource("Resource_14ca1"), SubResource("Resource_vmhl7"), SubResource("Resource_00gqp"), SubResource("Resource_d3nv7")])
+statuts_immunises = PackedStringArray()
+no_attack = true

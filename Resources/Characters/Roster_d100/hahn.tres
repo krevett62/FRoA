@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://biwe8virpky5n"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_b2xdb"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_5ulus"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/vision.tres" id="2_cylav"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/dagger.tres" id="3_gugmq"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_ub1ux"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_shield.tres" id="4_fenfs"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="5_rqhwi"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/head_band.tres" id="6_vqep3"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="7_l737l"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gelun.tres" id="8_lxqgu"]
+[ext_resource type="Texture2D" uid="uid://urs8s2ptil" path="res://Assets/Portraits/PSIV/Hahn_mini.png" id="9_gugmq"]
+
+[resource]
+script = ExtResource("3_ub1ux")
+nom = "Hahn"
+icon = ExtResource("9_gugmq")
+classe = 22
+race = 17
+force = 6
+dexterite = 6
+constitution = 4
+intelligence = 9
+agilite = 5
+mental = 9
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+pv_actuels = 21
+pv_max = 21
+mp_actuels = 25
+mp_max = 25
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_b2xdb")]([ExtResource("2_cylav")])
+grimoire_sorts = Array[ExtResource("1_b2xdb")]([ExtResource("7_l737l"), ExtResource("8_lxqgu")])
+usages_max_capacites = {
+"vision": 3
+}
+perception = 3
+bonus_competences_kits = {
+"perception": 3
+}
+slot_main_d = ExtResource("3_gugmq")
+slot_main_g = ExtResource("4_fenfs")
+slot_torse = ExtResource("5_rqhwi")
+slot_tete = ExtResource("6_vqep3")
+equipement = {
+1: ExtResource("3_gugmq"),
+2: ExtResource("4_fenfs"),
+4: ExtResource("5_rqhwi"),
+5: ExtResource("6_vqep3"),
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

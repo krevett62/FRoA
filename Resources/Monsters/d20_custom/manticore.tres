@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tgkb2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_84y6g"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lnmpj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rnvcw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ss4vb"]
+
+[sub_resource type="Resource" id="Resource_mikvn"]
+script = ExtResource("2_84y6g")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_itdxr"]
+script = ExtResource("1_tgkb2")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage.
+(bonus d'attaque +5, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_84y6g")]([SubResource("Resource_mikvn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wnomi"]
+script = ExtResource("2_84y6g")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7bu87"]
+script = ExtResource("1_tgkb2")
+nom = "Claw"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_84y6g")]([SubResource("Resource_wnomi")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tyj1v"]
+script = ExtResource("2_84y6g")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wgwyh"]
+script = ExtResource("1_tgkb2")
+nom = "Tail Spike"
+description = "Ranged Weapon Attack: +5 to hit, range 100/200 ft., one target. Hit: 7 (1d8 + 3) piercing damage.
+(bonus d'attaque +5, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_84y6g")]([SubResource("Resource_tyj1v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wmw5a"]
+script = ExtResource("1_tgkb2")
+nom = "Tail Spike Regrowth"
+description = "The manticore has twenty-four tail spikes. Used spikes regrow when the manticore finishes a long rest.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gug6n"]
+script = ExtResource("1_tgkb2")
+nom = "Multiattack"
+description = "The manticore makes three attacks: one with its bite and two with its claws or three with its tail spikes.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ss4vb")
+nom = "Manticore"
+icon = ExtResource("3_lnmpj")
+sprite = ExtResource("3_lnmpj")
+gabarit = 3
+alignement = 3
+force = 17
+dexterite = 16
+constitution = 17
+intelligence = 7
+sagesse = 12
+chance = 8
+classe_armure = 14
+vigueur = 3
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d10+24"
+pv_actuels = 68
+pv_max = 68
+nb_attaques = 3
+degats = "1d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_tgkb2")]([SubResource("Resource_itdxr"), SubResource("Resource_7bu87"), SubResource("Resource_wgwyh"), SubResource("Resource_wmw5a"), SubResource("Resource_gug6n")])
+goldvalue = "0"
+xp_donnee = 700

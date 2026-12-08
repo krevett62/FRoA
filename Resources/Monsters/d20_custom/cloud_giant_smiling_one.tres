@@ -1,0 +1,212 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_855rv"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_dqhmg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_xj2h4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="4_qqcfu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="5_so5h6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="6_awcpi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="7_fgqq1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="8_v657s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_weather.tres" id="9_1s78n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="10_sm73w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="11_l4fqx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="12_wm01o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vicious_mockery.tres" id="13_seyrs"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="14_ph5yj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="15_voj1e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silent_image.tres" id="16_pv28o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tasha_s_hideous_laughter.tres" id="17_lpfam"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="18_fxugd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="19_sxrq0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="20_p5d7w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="21_wnqnc"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="22_myqxc"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="23_fylsk"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="24_fxbhg"]
+
+[sub_resource type="Resource" id="Resource_25m1j"]
+script = ExtResource("2_dqhmg")
+type_degats = 2
+formule = "3d8+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_85ku5"]
+script = ExtResource("1_855rv")
+nom = "Morningstar"
+description = "Melee Weapon Attack: +12 to hit, reach 10 ft., one target. Hit: 21 (3d8+8) bludgeoning damage. The attack deals an extra 14 (4d6) damage if the giant has advantage on the attack roll.
+(bonus d'attaque +12, 3d8+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dqhmg")]([SubResource("Resource_25m1j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5gtgy"]
+script = ExtResource("2_dqhmg")
+type_degats = 2
+formule = "3d8+8+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8c8lq"]
+script = ExtResource("1_855rv")
+nom = "With Advantage"
+description = "Melee Weapon Attack: +12 to hit, reach 10 ft., one target. Hit: 21 (3d8+8) bludgeoning damage. The attack deals an extra 14 (4d6) damage if the giant has advantage on the attack roll.
+(bonus d'attaque +12, 3d8+8+4d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dqhmg")]([SubResource("Resource_5gtgy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ubep2"]
+script = ExtResource("2_dqhmg")
+type_degats = 2
+formule = "4d10+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2o07g"]
+script = ExtResource("1_855rv")
+nom = "Rock"
+description = "Ranged Weapon Attack: +12 to hit, range 60/240 ft., one target. Hit: 30 (4d10+8) bludgeoning damage. The attack deals an extra 14 (4d6) damage if the giant has advantage on the attack roll.
+(bonus d'attaque +12, 4d10+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dqhmg")]([SubResource("Resource_ubep2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_s1ixb"]
+script = ExtResource("2_dqhmg")
+type_degats = 2
+formule = "4d10+8+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ieaa5"]
+script = ExtResource("1_855rv")
+nom = "With Advantage"
+description = "Ranged Weapon Attack: +12 to hit, range 60/240 ft., one target. Hit: 30 (4d10+8) bludgeoning damage. The attack deals an extra 14 (4d6) damage if the giant has advantage on the attack roll.
+(bonus d'attaque +12, 4d10+8+4d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dqhmg")]([SubResource("Resource_s1ixb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hfgfi"]
+script = ExtResource("1_855rv")
+nom = "Innate Spellcasting"
+description = "The giant's innate spellcasting ability is Charisma (spell save DC 15). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8hf71"]
+script = ExtResource("1_855rv")
+nom = "Spellcasting"
+description = "The giant is a 5th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 15, +7 to hit with spell attacks). The giant has the following bard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_msqur"]
+script = ExtResource("1_855rv")
+nom = "Keen Smell"
+description = "The giant has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hnpa1"]
+script = ExtResource("1_855rv")
+nom = "Multiattack"
+description = "The giant makes two attacks with its morningstar.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c6er5"]
+script = ExtResource("1_855rv")
+nom = "Change Shape"
+description = "The giant magically polymorphs into a beast or humanoid it has seen, or back into its true form. Any equipment the giant is wearing or carrying is absorbed by the new form. Its statistics, other than its size, are the same in each form. It reverts to its true form if it dies.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1ri6d"]
+script = ExtResource("1_855rv")
+nom = "Sorts hors catalogue"
+description = "featherfall
+featherfall
+(spells de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("24_fxbhg")
+nom = "Cloud Giant Smiling One"
+icon = ExtResource("22_myqxc")
+sprite = ExtResource("22_myqxc")
+gabarit = 4
+force = 26
+dexterite = 12
+constitution = 22
+intelligence = 15
+sagesse = 16
+chance = 17
+classe_armure = 15
+vigueur = 6
+reflexe = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "21d12+128"
+pv_actuels = 262
+pv_max = 262
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d8+8"
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_855rv")]([SubResource("Resource_85ku5"), SubResource("Resource_8c8lq"), SubResource("Resource_2o07g"), SubResource("Resource_ieaa5"), ExtResource("3_xj2h4"), ExtResource("4_qqcfu"), ExtResource("5_so5h6"), ExtResource("6_awcpi"), ExtResource("7_fgqq1"), ExtResource("8_v657s"), ExtResource("9_1s78n"), ExtResource("10_sm73w"), ExtResource("11_l4fqx"), ExtResource("12_wm01o"), ExtResource("13_seyrs"), ExtResource("14_ph5yj"), ExtResource("15_voj1e"), ExtResource("16_pv28o"), ExtResource("17_lpfam"), ExtResource("18_fxugd"), ExtResource("19_sxrq0"), ExtResource("20_p5d7w"), ExtResource("21_wnqnc"), SubResource("Resource_hfgfi"), SubResource("Resource_8hf71"), SubResource("Resource_msqur"), SubResource("Resource_hnpa1"), SubResource("Resource_c6er5"), SubResource("Resource_1ri6d")])
+usages_max_capacites = {
+"control_weather": 1,
+"fly": 3,
+"gaseous_form": 1,
+"misty_step": 3,
+"telekinesis": 3
+}
+cout_capacites = {
+"control_weather": 6,
+"detect_magic": 4,
+"fly": 6,
+"fog_cloud": 4,
+"gaseous_form": 6,
+"light": 4,
+"misty_step": 6,
+"telekinesis": 6
+}
+goldvalue = "0"
+xp_donnee = 7200

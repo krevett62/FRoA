@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0gfpg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wb83o"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_stq3x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_wamgj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_itp6m"]
+
+[sub_resource type="Resource" id="Resource_qpyde"]
+script = ExtResource("2_wb83o")
+type_degats = 2
+formule = "4d6+8+2d6+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f273u"]
+script = ExtResource("1_0gfpg")
+nom = "Fireshield"
+description = "Melee Weapon Attack: +13 to hit, reach 5 ft., one target. Hit: 22 (4d6+8) bludgeoning damage plus 7 (2d6) fire damage plus 7 (2d6) piercing damage.
+(bonus d'attaque +13, 4d6+8+2d6+2d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wb83o")]([SubResource("Resource_qpyde")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vax36"]
+script = ExtResource("2_wb83o")
+type_degats = 2
+formule = "4d10+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qd1vm"]
+script = ExtResource("1_0gfpg")
+nom = "Rock"
+description = "Ranged Weapon Attack: +13 to hit, range 60/240 ft, one target. Hit: 30 (4d10+8) bludgeoning damage.
+(bonus d'attaque +13, 4d10+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wb83o")]([SubResource("Resource_vax36")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qlf5g"]
+script = ExtResource("2_wb83o")
+type_degats = 2
+formule = "3d6+8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 0
+dd_fixe = 21
+
+[sub_resource type="Resource" id="Resource_oqntx"]
+script = ExtResource("1_0gfpg")
+nom = "Failed Save"
+description = "The giant moves up to 30 feet in a straight line and can move through the space of any creature smaller than Huge. The first time it enters a creature's space during this move, it makes a fireshield attack against that creature. If the attack hits, the target must also succeed on a DC 21 Strength saving throw or be pushed ahead of the giant for the rest of this move. If a creature fails the save by 5 or more, it is also knocked prone and takes 18 (3d6+8) bludgeoning damage, or 29 (6d6+8) bludgeoning damage if it was already prone.
+(jet de sauvegarde de Force DD 21, 3d6+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_wb83o")]([SubResource("Resource_qlf5g")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_o0bjh"]
+script = ExtResource("2_wb83o")
+type_degats = 2
+formule = "6d6+8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 0
+dd_fixe = 21
+
+[sub_resource type="Resource" id="Resource_kug23"]
+script = ExtResource("1_0gfpg")
+nom = "Prone Failed Save"
+description = "The giant moves up to 30 feet in a straight line and can move through the space of any creature smaller than Huge. The first time it enters a creature's space during this move, it makes a fireshield attack against that creature. If the attack hits, the target must also succeed on a DC 21 Strength saving throw or be pushed ahead of the giant for the rest of this move. If a creature fails the save by 5 or more, it is also knocked prone and takes 18 (3d6+8) bludgeoning damage, or 29 (6d6+8) bludgeoning damage if it was already prone.
+(jet de sauvegarde de Force DD 21, 6d6+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_wb83o")]([SubResource("Resource_o0bjh")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_eaigw"]
+script = ExtResource("1_0gfpg")
+nom = "Dual Shields"
+description = "The giant carries two shields, each of which is accounted for in the giant's AC. The giant must stow or drop one of its shields to hurl rocks.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pnnct"]
+script = ExtResource("1_0gfpg")
+nom = "Multiattack"
+description = "The giant makes two fireshield attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_itp6m")
+nom = "Fire Giant Dreadnought"
+icon = ExtResource("3_stq3x")
+sprite = ExtResource("3_stq3x")
+gabarit = 4
+alignement = 3
+force = 27
+dexterite = 9
+constitution = 23
+intelligence = 8
+chance = 11
+classe_armure = 21
+vigueur = 6
+reflexe = -1
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 14
+hd = "15d12+90"
+pv_actuels = 187
+pv_max = 187
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d6+8+2d6+2d6"
+"capacites_innées" = Array[ExtResource("1_0gfpg")]([SubResource("Resource_f273u"), SubResource("Resource_qd1vm"), SubResource("Resource_oqntx"), SubResource("Resource_kug23"), SubResource("Resource_eaigw"), SubResource("Resource_pnnct")])
+goldvalue = "0"
+xp_donnee = 11500

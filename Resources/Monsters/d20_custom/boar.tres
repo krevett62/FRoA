@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ek24o"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cfgo0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kgmw6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mbjwc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ggosi"]
+
+[sub_resource type="Resource" id="Resource_a1g4h"]
+script = ExtResource("2_cfgo0")
+type_degats = 0
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_od8jh"]
+script = ExtResource("1_ek24o")
+nom = "Tusk"
+description = "Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) slashing damage.
+(bonus d'attaque +3, 1d6+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cfgo0")]([SubResource("Resource_a1g4h")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qv617"]
+script = ExtResource("1_ek24o")
+nom = "Charge"
+description = "If the boar moves at least 20 ft. straight toward a target and then hits it with a tusk attack on the same turn, the target takes an extra 3 (1d6) slashing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cfflr"]
+script = ExtResource("1_ek24o")
+nom = "Relentless (Recharges after a Short or Long Rest)"
+description = "If the boar takes 7 damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ggosi")
+nom = "Boar"
+icon = ExtResource("3_kgmw6")
+sprite = ExtResource("3_kgmw6")
+alignement = 0
+force = 13
+dexterite = 11
+constitution = 12
+intelligence = 2
+sagesse = 9
+chance = 5
+classe_armure = 11
+vigueur = 1
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+degats = "1d6+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_ek24o")]([SubResource("Resource_od8jh"), SubResource("Resource_qv617"), SubResource("Resource_cfflr")])
+goldvalue = "0"
+xp_donnee = 50

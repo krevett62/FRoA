@@ -1,0 +1,237 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_j4npw"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_5je0o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="3_gchap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="4_albbw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="5_sud4x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chain_lightning.tres" id="6_f7bl0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="7_c8hto"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/haste.tres" id="8_s1oh7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_dx4rm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_rwh8o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_r773h"]
+
+[sub_resource type="Resource" id="Resource_ach2e"]
+script = ExtResource("2_5je0o")
+type_degats = 7
+formule = "3d8+7+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h6ojs"]
+script = ExtResource("1_j4npw")
+nom = "Slam"
+description = "Melee Weapon Attack: +14 to hit, reach 10 ft., one target. Hit: 20 (3d8 + 7) force damage plus 10 (3d6) lightning damage.
+(bonus d'attaque +14, 3d8+7+3d6, Force)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5je0o")]([SubResource("Resource_ach2e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_s8dnm"]
+script = ExtResource("2_5je0o")
+type_degats = 27
+formule = "9d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 24
+
+[sub_resource type="Resource" id="Resource_kbk3j"]
+script = ExtResource("1_j4npw")
+nom = "Thundercrack"
+description = "Yan-C-Bin unleashes a terrible thundercrack in a 100-foot- radius sphere centered on himself. All other creatures in the area must succeed on a DC 24 Constitution saving throw or take 31 (9d6) thunder damage and be deafened for 1 minute. On a successful save, a creature takes half as much damage and is deafened until the start of Yan-C-Bin's next turn.
+(jet de sauvegarde de Constitution DD 24, 9d6, Sonique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_5je0o")]([SubResource("Resource_s8dnm")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_45psc"]
+script = ExtResource("1_j4npw")
+nom = "Air Form"
+description = "Yan-C-Bin can enter a hostile creature's space and stop there. He can move through a space as narrow as 1 inch wide without squeezing if air could pass through that space.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_573ys"]
+script = ExtResource("1_j4npw")
+nom = "Empowered Attacks"
+description = "Yan-C-Bin's slam attacks are treated as magical for the purpose of bypassing resistance and immunity to nonmagical weapons.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_12mlg"]
+script = ExtResource("1_j4npw")
+nom = "Innate Spellcasting"
+description = "Yan-C-Bin's innate spellcasting ability is Charisma (spell save DC 20, +12 to hit with spell attacks). He can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6nkeh"]
+script = ExtResource("1_j4npw")
+nom = "Legendary Resistance (3/Day)"
+description = "If Yan-C-Bin fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3t4wc"]
+script = ExtResource("1_j4npw")
+nom = "Magic Resistance"
+description = "Yan-C-Bin has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e8s6l"]
+script = ExtResource("1_j4npw")
+nom = "Peal of Thunder"
+description = "Yan-C-Bin unleashes a peal of thunder that can be heard out to a range of 300 feet. Each creature within 30 feet of Yan-C-Bin takes 5 (1d10) thunder damage.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i5bs6"]
+script = ExtResource("1_j4npw")
+nom = "Teleport (Costs 2 Actions)"
+description = "Yan-C-Bin magically teleports up to 120 feet to an unoccupied space he can see. Anything Yan-C-Bin is wearing or carrying is teleported with him.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l122l"]
+script = ExtResource("1_j4npw")
+nom = "Suffocate (Costs 3 Actions)"
+description = "Yan-C-Bin steals the air of one breathing creature he can see within 60 feet of him. The target must make a DC 21 Constitution saving throw. On a failed save, the target drops to 0 hit points and is dying. On a successful save, the target can't breathe or speak until the start of its next turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5s7kp"]
+script = ExtResource("1_j4npw")
+nom = "Multiattack"
+description = "Yan-C-Bin makes two slam attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uikt5"]
+script = ExtResource("1_j4npw")
+nom = "Change Shape"
+description = "Yan-C-Bin polymorphs into a Medium humanoid. While in polymorphed form, a swirling breeze surrounds him, his eyes are pale and cloudy, and he loses the Air Form trait. He can remain in polymorphed form for up to 1 hour. Reverting to his true form requires an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gclic"]
+script = ExtResource("1_j4npw")
+nom = "Summon Elementals (1/Day)"
+description = "Yan-C-Bin summons up to three air elementals and loses 30 hit points for each elemental he summons. Summoned elementals have maximum hit points, appear within 100 feet of Yan-C-Bin, and disappear if Yan-C-Bin is reduced to 0 hit points.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0438n"]
+script = ExtResource("1_j4npw")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("11_r773h")
+nom = "Yan-C-Bin"
+icon = ExtResource("9_dx4rm")
+sprite = ExtResource("9_dx4rm")
+gabarit = 4
+alignement = 3
+force = 18
+dexterite = 24
+constitution = 24
+intelligence = 16
+sagesse = 21
+chance = 23
+classe_armure = 22
+vigueur = 7
+reflexe = 7
+volonte = 6
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 100,
+12: 100,
+27: 100
+}
+statuts_immunises = PackedStringArray()
+level = 18
+hd = "21d12+147"
+pv_actuels = 283
+pv_max = 283
+bonus_attaque = 4
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "3d8+7+3d6"
+type_effet = 7
+"capacites_innées" = Array[ExtResource("1_j4npw")]([SubResource("Resource_h6ojs"), SubResource("Resource_kbk3j"), ExtResource("3_gchap"), ExtResource("4_albbw"), ExtResource("5_sud4x"), ExtResource("6_f7bl0"), ExtResource("7_c8hto"), ExtResource("8_s1oh7"), SubResource("Resource_45psc"), SubResource("Resource_573ys"), SubResource("Resource_12mlg"), SubResource("Resource_6nkeh"), SubResource("Resource_3t4wc"), SubResource("Resource_e8s6l"), SubResource("Resource_i5bs6"), SubResource("Resource_l122l"), SubResource("Resource_5s7kp"), SubResource("Resource_uikt5"), SubResource("Resource_gclic"), SubResource("Resource_0438n")])
+usages_max_capacites = {
+"chain_lightning": 2,
+"cloudkill": 2,
+"haste": 2
+}
+cout_capacites = {
+"chain_lightning": 6,
+"cloudkill": 6,
+"gust_of_wind": 4,
+"haste": 6,
+"invisibility": 4,
+"lightning_bolt": 4
+}
+goldvalue = "0"
+xp_donnee = 20000

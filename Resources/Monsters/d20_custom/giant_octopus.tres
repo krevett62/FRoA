@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_atoxt"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dyghu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ns147"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kbb2c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kvvxx"]
+
+[sub_resource type="Resource" id="Resource_sf35f"]
+script = ExtResource("2_dyghu")
+type_degats = 2
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1qply"]
+script = ExtResource("1_atoxt")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +5 to hit, reach 15 ft., one target. Hit: 10 (2d6 + 3) bludgeoning damage. If the target is a creature, it is grappled (escape DC 16). Until this grapple ends, the target is restrained, and the octopus can't use its tentacles on another target.
+(bonus d'attaque +5, 2d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dyghu")]([SubResource("Resource_sf35f")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4g5dq"]
+script = ExtResource("1_atoxt")
+nom = "Hold Breath"
+description = "While out of water, the octopus can hold its breath for 1 hour.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x3cuc"]
+script = ExtResource("1_atoxt")
+nom = "Underwater Camouflage"
+description = "The octopus has advantage on Dexterity (Stealth) checks made while underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ja4t3"]
+script = ExtResource("1_atoxt")
+nom = "Water Breathing"
+description = "The octopus can breathe only underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_212ra"]
+script = ExtResource("1_atoxt")
+nom = "Ink Cloud (Recharges after a Short or Long Rest)"
+description = "A 20-foot-radius cloud of ink extends all around the octopus if it is underwater. The area is heavily obscured for 1 minute, although a significant current can disperse the ink. After releasing the ink, the octopus can use the Dash action as a bonus action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_kvvxx")
+nom = "Giant Octopus"
+icon = ExtResource("3_ns147")
+sprite = ExtResource("3_ns147")
+gabarit = 3
+alignement = 0
+force = 17
+dexterite = 13
+constitution = 13
+intelligence = 4
+chance = 4
+classe_armure = 11
+vigueur = 3
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "8d10+8"
+pv_actuels = 52
+pv_max = 52
+degats = "2d6+3"
+"capacites_innées" = Array[ExtResource("1_atoxt")]([SubResource("Resource_1qply"), SubResource("Resource_4g5dq"), SubResource("Resource_x3cuc"), SubResource("Resource_ja4t3"), SubResource("Resource_212ra")])
+goldvalue = "0"
+xp_donnee = 200

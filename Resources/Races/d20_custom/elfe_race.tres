@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DefinitionRace" format=3 uid="uid://k2uu6nvelstb"]
+
+[ext_resource type="Script" uid="uid://dj2jol5rph6lg" path="res://Engine/fiches/definition_race.gd" id="1_race"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ss2ci"]
+
+[resource]
+script = ExtResource("1_race")
+id = 2
+nom = "Elfe"
+modificateurs = {
+"constitution": -1,
+"dexterite": 2,
+"intelligence": 1
+}
+competences = {
+"perception": 2
+}
+statuts_immunises = ["sleep"]

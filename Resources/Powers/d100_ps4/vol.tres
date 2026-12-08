@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_5bobh"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_55xa4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_wb0xp"]
+
+[sub_resource type="Resource" id="Resource_0w4lv"]
+script = ExtResource("1_5bobh")
+type = 6
+
+[sub_resource type="Resource" id="Resource_lhhv0"]
+script = ExtResource("2_55xa4")
+stat_attaque = "intelligence"
+modificateur_touche = "0"
+stat_defense = "mental"
+seuil_touche = "50"
+seuil_critique = "100"
+element_touche = 21
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 21
+type_effet = 6
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 65569
+
+[resource]
+script = ExtResource("3_wb0xp")
+id = "vol"
+nom = "Vol"
+description = "Death"
+cost = 1
+systeme = 1
+cout_mana = 8
+cible = 2
+poids_ia = 3
+effets = Array[ExtResource("1_5bobh")]([SubResource("Resource_0w4lv")])
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_lhhv0")

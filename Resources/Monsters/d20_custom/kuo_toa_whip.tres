@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5il8t"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_brsuh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="3_f6q1j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="4_y75s4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bane.tres" id="5_74khl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="6_av2oj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_ej25m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_2bvat"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_kanxk"]
+
+[sub_resource type="Resource" id="Resource_70qmp"]
+script = ExtResource("2_brsuh")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_uegnw"]
+script = ExtResource("1_5il8t")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_brsuh")]([SubResource("Resource_70qmp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tyaru"]
+script = ExtResource("2_brsuh")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hbhj7"]
+script = ExtResource("1_5il8t")
+nom = "Pincer Staff"
+description = "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 5 (1d6 + 2) piercing damage. If the target is a Medium or smaller creature, it is grappled (escape DC 14). Until this grapple ends, the kuo-toa can't use its pincer staff on another target.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_brsuh")]([SubResource("Resource_tyaru")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5wydo"]
+script = ExtResource("1_5il8t")
+nom = "Amphibious"
+description = "The kuo-toa can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l6jk8"]
+script = ExtResource("1_5il8t")
+nom = "Otherwordly Perception"
+description = "The kuo-toa can sense the presence of any creature within 30 feet of it that is invisible or on the Ethereal Plane. It can pinpoint such a creature that is moving.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iiluw"]
+script = ExtResource("1_5il8t")
+nom = "Slippery"
+description = "The kuo-toa has advantage on ability checks and saving throws made to escape a grapple.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gdc3t"]
+script = ExtResource("1_5il8t")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the kuo-toa has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_52gsr"]
+script = ExtResource("1_5il8t")
+nom = "Spellcasting"
+description = "The kuo-toa is a 2nd-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). The kuo-toa has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mhpu6"]
+script = ExtResource("1_5il8t")
+nom = "Multiattack"
+description = "The kuo-toa makes two attacks: one with its bite and one with its pincer staff.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_kanxk")
+nom = "Kuo-Toa Whip"
+icon = ExtResource("7_ej25m")
+sprite = ExtResource("7_ej25m")
+alignement = 3
+force = 14
+constitution = 14
+intelligence = 12
+sagesse = 14
+chance = 11
+classe_armure = 11
+vigueur = 2
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "10d8+20"
+pv_actuels = 65
+pv_max = 65
+nb_attaques = 2
+degats = "1d4+2"
+type_effet = 1
+spell_slots_max = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_5il8t")]([SubResource("Resource_uegnw"), SubResource("Resource_hbhj7"), ExtResource("3_f6q1j"), ExtResource("4_y75s4"), ExtResource("5_74khl"), ExtResource("6_av2oj"), SubResource("Resource_5wydo"), SubResource("Resource_l6jk8"), SubResource("Resource_iiluw"), SubResource("Resource_gdc3t"), SubResource("Resource_52gsr"), SubResource("Resource_mhpu6")])
+goldvalue = "0"
+xp_donnee = 200

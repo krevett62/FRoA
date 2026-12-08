@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DefinitionRace" load_steps=2 format=3]
+
+; L'HUMAIN DU d100 (le « Parmanian » de Phantasy Star IV). Ses modificateurs restent à écrire :
+; il n'en porte aucun pour l'instant, et surtout AUCUNE caractéristique du d20 (« chance » n'existe
+; pas dans ce système — PreferencesPersonnage refuse un modificateur hors des stats du système).
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = 17
+nom = "Parmanien"
+systeme = 1
+niveau_max = 0
+classes_autorisees = Array[int]([])

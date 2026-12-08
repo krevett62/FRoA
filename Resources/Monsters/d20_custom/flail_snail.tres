@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xtiv0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_u6k3i"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kqax4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_p3ixx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_lcdia"]
+
+[sub_resource type="Resource" id="Resource_847h4"]
+script = ExtResource("2_u6k3i")
+type_degats = 2
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_v7jtl"]
+script = ExtResource("1_xtiv0")
+nom = "Flail Tentacle"
+description = "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 6 (1d6+3) bludgeoning damage.
+(bonus d'attaque +5, 1d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u6k3i")]([SubResource("Resource_847h4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qaoki"]
+script = ExtResource("2_u6k3i")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 15
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_0ncv7"]
+script = ExtResource("1_xtiv0")
+nom = "Scintillating Shell (Recharges after a Short or Long Rest)"
+description = "The snail's shell emits dazzling, colored light until the end of the snail's next turn. During this time, the shell sheds bright light in a 30-foot radius and dim light for an additional 30 feet, and creatures that can see the snail have disadvantage on attack rolls against it. In addition, any creature within the bright light and able to see the snail when this power is activated must succeed on a DC 15 Wisdom saving throw or be stunned until the light ends.
+(jet de sauvegarde de Sagesse DD 15, inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_u6k3i")]([SubResource("Resource_qaoki")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_dssvl"]
+script = ExtResource("1_xtiv0")
+nom = "Antimagic Shell"
+description = "The snail has advantage on saving throws against spells, and any creature making a spell attack against the snail has disadvantage on the attack roll. If the snail succeeds on its saving throw against a spell or a spell attack misses it, an additional effect might occur, as determined by rolling a d6:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8ffkm"]
+script = ExtResource("1_xtiv0")
+nom = "Flail Tentacles"
+description = "The flail snail has five flail tentacles. Whenever the snail takes 10 damage or more on a single turn, one of its tentacles dies. If even one tentacle remains, the snail regrows all dead ones within 1d4 days. If all its tentacles die, the snail retracts into its shell, gaining total cover, and it begins wailing, a sound that can be heard for 600 feet, stopping only when it dies 5d6 minutes later. Healing magic that restores limbs, such as the regenerate spell, can halt this dying process.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f8a0i"]
+script = ExtResource("1_xtiv0")
+nom = "Multiattack"
+description = "The flail snail makes as many flail tentacle attacks as it has flail tentacles, all against the same target.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cf00v"]
+script = ExtResource("1_xtiv0")
+nom = "Shell Defense"
+description = "The flail snail withdraws into its shell, gaining a +4 bonus to AC until it emerges. It can emerge from its shell as a bonus action on its turn.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5jxj3"]
+script = ExtResource("1_xtiv0")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_lcdia")
+nom = "Flail Snail"
+icon = ExtResource("3_kqax4")
+sprite = ExtResource("3_kqax4")
+gabarit = 3
+alignement = 0
+force = 17
+dexterite = 5
+constitution = 20
+intelligence = 3
+chance = 5
+classe_armure = 16
+vigueur = 5
+reflexe = -3
+resistances = {
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "5d10+25"
+pv_actuels = 52
+pv_max = 52
+degats = "1d6+3"
+"capacites_innées" = Array[ExtResource("1_xtiv0")]([SubResource("Resource_v7jtl"), SubResource("Resource_0ncv7"), SubResource("Resource_dssvl"), SubResource("Resource_8ffkm"), SubResource("Resource_f8a0i"), SubResource("Resource_cf00v"), SubResource("Resource_5jxj3")])
+goldvalue = "0"
+xp_donnee = 700

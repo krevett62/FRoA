@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m8qys"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_84mla"]
+
+[resource]
+script = ExtResource("2_84mla")
+id = "helm_of_comprehending_languages"
+nom = "Helm of Comprehending Languages"
+description = "While wearing this helm, you can use an action to cast the comprehend languages spell from it at will."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 5
+effet_value = "0"

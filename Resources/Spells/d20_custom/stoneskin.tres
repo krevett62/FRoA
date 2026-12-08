@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_jisna"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ptbyj"]
+
+[resource]
+script = ExtResource("2_ptbyj")
+id = "stoneskin"
+nom = "Stoneskin"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (diamond dust worth 100 gp, which the spell consumes)
+
+This spell turns the flesh of a willing creature you touch as hard as stone. Until the spell ends, the target has resistance to nonmagical bludgeoning, piercing, and slashing damage."
+unused_placeholder = true
+niveau_slot = 4
+statuts_immunises = PackedStringArray()

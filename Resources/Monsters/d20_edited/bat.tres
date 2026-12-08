@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ef0ck"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_sj1te"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ipy7n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_igs2s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_dnqyd"]
+
+[sub_resource type="Resource" id="Resource_n4tka"]
+script = ExtResource("2_sj1te")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4d0sr"]
+script = ExtResource("1_ef0ck")
+nom = "Bite"
+description = "Melee Weapon Attack: +0 to hit, reach 5 ft., one creature. Hit: 1 piercing damage.
+(bonus d'attaque +0, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sj1te")]([SubResource("Resource_n4tka")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4kkvc"]
+script = ExtResource("1_ef0ck")
+nom = "Echolocation"
+description = "The bat can't use its blindsight while deafened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_156og"]
+script = ExtResource("1_ef0ck")
+nom = "Keen Hearing"
+description = "The bat has advantage on Wisdom (Perception) checks that rely on hearing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_dnqyd")
+nom = "Bat"
+icon = ExtResource("3_ipy7n")
+sprite = ExtResource("3_ipy7n")
+gabarit = 0
+alignement = 0
+force = 2
+dexterite = 15
+constitution = 8
+intelligence = 2
+sagesse = 12
+chance = 4
+classe_armure = 12
+vigueur = -1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "1d4-1"
+pv_actuels = 1
+pv_max = 1
+bonus_attaque = 2
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ef0ck")]([SubResource("Resource_4d0sr"), SubResource("Resource_4kkvc"), SubResource("Resource_156og")])
+goldvalue = "0"
+xp_donnee = 10

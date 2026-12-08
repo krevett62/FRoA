@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_hknln"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_x0t1r"]
+
+[resource]
+script = ExtResource("2_x0t1r")
+id = "haste"
+nom = "Haste"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a shaving of licorice root)
+
+Choose a willing creature that you can see within range. Until the spell ends, the target's speed is doubled, it gains a +2 bonus to AC, it has advantage on Dexterity saving throws, and it gains an additional action on each of its turns. That action can be used only to take the Attack (one weapon attack only), Dash, Disengage, Hide, or Use an Object action.
+
+When the spell ends, the target can't move or take actions until after its next turn, as a wave of lethargy sweeps over it."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()
+no_attack = true

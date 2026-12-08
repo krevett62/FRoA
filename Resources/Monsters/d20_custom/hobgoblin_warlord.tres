@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_x63ex"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3xdm1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_dirix"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6xc1c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7f8h3"]
+
+[sub_resource type="Resource" id="Resource_cfhg8"]
+script = ExtResource("2_3xdm1")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_iiow1"]
+script = ExtResource("1_x63ex")
+nom = "One Handed"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +9, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3xdm1")]([SubResource("Resource_cfhg8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_eu8h8"]
+script = ExtResource("2_3xdm1")
+type_degats = 0
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_co2yq"]
+script = ExtResource("1_x63ex")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +9, 1d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3xdm1")]([SubResource("Resource_eu8h8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kqe2t"]
+script = ExtResource("2_3xdm1")
+type_degats = 2
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_x383c"]
+script = ExtResource("1_x63ex")
+nom = "Shield Bash"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one creature. Hit: 5 (1d4 + 3) bludgeoning damage. If the target is Large or smaller, it must succeed on a DC 14 Strength saving throw or be knocked prone.
+(bonus d'attaque +9, 1d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3xdm1")]([SubResource("Resource_kqe2t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ysp3q"]
+script = ExtResource("2_3xdm1")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ew15b"]
+script = ExtResource("1_x63ex")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +9 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +9, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3xdm1")]([SubResource("Resource_ysp3q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nafbk"]
+script = ExtResource("1_x63ex")
+nom = "Martial Advantage"
+description = "Once per turn, the hobgoblin can deal an extra 14 (4d6) damage to a creature it hits with a weapon attack if that creature is within 5 ft. of an ally of the hobgoblin that isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8nblh"]
+script = ExtResource("1_x63ex")
+nom = "Parry"
+description = "The hobgoblin adds 3 to its AC against one melee attack that would hit it. To do so, the hobgoblin must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_37qke"]
+script = ExtResource("1_x63ex")
+nom = "Multiattack"
+description = "The hobgoblin makes three melee attacks. Alternatively, it can make two ranged attacks with its javelins.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_htie3"]
+script = ExtResource("1_x63ex")
+nom = "Leadership (Recharges after a Short or Long Rest)"
+description = "For 1 minute, the hobgoblin can utter a special command or warning whenever a nonhostile creature that it can see within 30 feet of it makes an attack roll or a saving throw. The creature can add a d4 to its roll provided it can hear and understand the hobgoblin. A creature can benefit from only one Leadership die at a time. This effect ends if the hobgoblin is incapacitated.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_7f8h3")
+nom = "Hobgoblin Warlord"
+icon = ExtResource("3_dirix")
+sprite = ExtResource("3_dirix")
+alignement = 3
+force = 16
+dexterite = 14
+constitution = 16
+intelligence = 14
+sagesse = 11
+chance = 15
+classe_armure = 20
+vigueur = 3
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "13d8+39"
+pv_actuels = 97
+pv_max = 97
+bonus_attaque = 3
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d8+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_x63ex")]([SubResource("Resource_iiow1"), SubResource("Resource_co2yq"), SubResource("Resource_x383c"), SubResource("Resource_ew15b"), SubResource("Resource_nafbk"), SubResource("Resource_8nblh"), SubResource("Resource_37qke"), SubResource("Resource_htie3")])
+goldvalue = "0"
+xp_donnee = 2300

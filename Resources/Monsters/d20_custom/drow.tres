@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_io5ft"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vhspd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_8o3om"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_pfd67"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="5_dyjv5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_pehe3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_kxvlm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_8dfjj"]
+
+[sub_resource type="Resource" id="Resource_7iatq"]
+script = ExtResource("2_vhspd")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_q6dx2"]
+script = ExtResource("1_io5ft")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vhspd")]([SubResource("Resource_7iatq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2kgb4"]
+script = ExtResource("2_vhspd")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mtmdf"]
+script = ExtResource("2_vhspd")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 13
+duree_tours = 600
+
+[sub_resource type="Resource" id="Resource_qlx4u"]
+script = ExtResource("1_io5ft")
+nom = "Hand Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, and the target must succeed on a DC 13 Constitution saving throw or be poisoned for 1 hour. If the saving throw fails by 5 or more, the target is also unconscious while poisoned in this way. The target wakes up if it takes damage or if another creature takes an action to shake it awake.
+(bonus d'attaque +4, 1d6+2, Perforant ; sauvegarde de Constitution DD 13 : inflige Poison pendant 600 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vhspd")]([SubResource("Resource_2kgb4"), SubResource("Resource_mtmdf")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pqst2"]
+script = ExtResource("1_io5ft")
+nom = "Fey Ancestry"
+description = "The drow has advantage on saving throws against being charmed, and magic can't put the drow to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_81pu4"]
+script = ExtResource("1_io5ft")
+nom = "Innate Spellcasting"
+description = "The drow's spellcasting ability is Charisma (spell save DC 11). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w5oe5"]
+script = ExtResource("1_io5ft")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the drow has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("8_8dfjj")
+nom = "Drow"
+icon = ExtResource("6_pehe3")
+sprite = ExtResource("6_pehe3")
+alignement = 3
+dexterite = 14
+intelligence = 11
+sagesse = 11
+chance = 12
+classe_armure = 15
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_io5ft")]([SubResource("Resource_q6dx2"), SubResource("Resource_qlx4u"), ExtResource("3_8o3om"), ExtResource("4_pfd67"), ExtResource("5_dyjv5"), SubResource("Resource_pqst2"), SubResource("Resource_81pu4"), SubResource("Resource_w5oe5")])
+usages_max_capacites = {
+"darkness": 1,
+"faerie_fire": 1
+}
+cout_capacites = {
+"dancing_lights": 4,
+"darkness": 6,
+"faerie_fire": 6
+}
+goldvalue = "0"
+xp_donnee = 50

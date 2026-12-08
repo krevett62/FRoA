@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_fs7xx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_h6s2g"]
+
+[sub_resource type="Resource" id="Resource_ckocg"]
+script = ExtResource("1_fs7xx")
+type_degats = 7
+formule = "1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_120ia"]
+script = ExtResource("1_fs7xx")
+type_degats = 7
+formule = "1d10"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_h6s2g")
+id = "eldritch_blast"
+nom = "Eldritch Blast"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+A beam of crackling energy streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 force damage.
+
+The spell creates more than one beam when you reach higher levels - two beams at 5th level, three beams at 11th level, and four beams at 17th level. you can direct the beams at the same target or at different ones. Make a separate attack roll for each beam."
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_fs7xx")]([SubResource("Resource_ckocg"), SubResource("Resource_120ia")])
+statuts_immunises = PackedStringArray()

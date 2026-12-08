@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_guofj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ddoi2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mvtqv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ivv5o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_c5kwn"]
+
+[sub_resource type="Resource" id="Resource_pc5uk"]
+script = ExtResource("2_ddoi2")
+type_degats = 2
+formule = "6d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ajdys"]
+script = ExtResource("1_guofj")
+nom = "Squash"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one Medium or Smaller creature. Hit: 26 (6d6 + 5) bludgeoning damage, the giant lands prone in the target's space, and the target is grappled (escape DC 15). Until this grapple ends, the target is prone. The grapple ends early if the giant stands up.
+(bonus d'attaque +8, 6d6+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ddoi2")]([SubResource("Resource_pc5uk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3irgf"]
+script = ExtResource("2_ddoi2")
+type_degats = 2
+formule = "3d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_j7dju"]
+script = ExtResource("1_guofj")
+nom = "Greatclub"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 18 (3d8 + 5) bludgeoning damage.
+(bonus d'attaque +8, 3d8+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ddoi2")]([SubResource("Resource_3irgf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_edj7n"]
+script = ExtResource("2_ddoi2")
+type_degats = 2
+formule = "3d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0jbj0"]
+script = ExtResource("1_guofj")
+nom = "Rock"
+description = "Ranged Weapon Attack: +8 to hit, range 60/240 ft., one target. Hit: 21 (3d10 + 5) bludgeoning damage.
+(bonus d'attaque +8, 3d10+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ddoi2")]([SubResource("Resource_edj7n")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bdl8j"]
+script = ExtResource("1_guofj")
+nom = "Multiattack"
+description = "The giant makes two greatclub attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_c5kwn")
+nom = "Hill Giant"
+icon = ExtResource("3_mvtqv")
+sprite = ExtResource("3_mvtqv")
+gabarit = 4
+alignement = 3
+force = 21
+dexterite = 8
+constitution = 19
+intelligence = 5
+sagesse = 9
+chance = 6
+classe_armure = 13
+vigueur = 5
+reflexe = -1
+volonte = -1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "10d12+40"
+pv_actuels = 105
+pv_max = 105
+nb_attaques = 2
+degats = "6d6+5"
+"capacites_innées" = Array[ExtResource("1_guofj")]([SubResource("Resource_ajdys"), SubResource("Resource_j7dju"), SubResource("Resource_0jbj0"), SubResource("Resource_bdl8j")])
+goldvalue = "0"
+xp_donnee = 1800

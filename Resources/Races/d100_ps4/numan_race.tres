@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DefinitionRace" load_steps=2 format=3]
+
+; UNE RACE DU d100 (Phantasy Star IV). Elle est volontairement SANS modificateurs ni compétences :
+; l'auteur du jeu écrira ce qu'il veut, ici même — le code ne construit plus rien pour elle.
+; `systeme = 1` la range dans le catalogue d100 : le tri des écrans suit ce champ.
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = 16
+nom = "Numan"
+systeme = 1
+niveau_max = 0
+classes_autorisees = Array[int]([])

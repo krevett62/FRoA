@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://rpkknpcjc85v"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_5u50y"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_hd3js"]
+
+[resource]
+script = ExtResource("2_hd3js")
+id = "flail"
+nom = "Flail"
+poids = 0.91
+emplacement = 1
+restriction_groupe = 6
+effet_type = 2
+effet_value = "1d8"

@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_18ckt"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_b7hh6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="3_y45hl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_0b2is"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="5_0hten"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_dpoi2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="7_kanig"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="8_qyrxw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/unseen_servant.tres" id="9_p3nbo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloud_of_daggers.tres" id="10_wqrao"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="11_hbhpa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/web.tres" id="12_bxp6g"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="13_udonp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stinking_cloud.tres" id="14_ckk18"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/evard_s_black_tentacles.tres" id="15_tfsaq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="16_vq6ub"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="17_uhca7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_elemental.tres" id="18_3jts3"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="19_kbvht"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="20_udk7a"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="21_4nfln"]
+
+[sub_resource type="Resource" id="Resource_3ya0t"]
+script = ExtResource("2_b7hh6")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2c7e3"]
+script = ExtResource("1_18ckt")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +5, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_b7hh6")]([SubResource("Resource_3ya0t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3viy8"]
+script = ExtResource("1_18ckt")
+nom = "Spellcasting"
+description = "The conjurer is a 9th-level spellcaster. Its spellcasting ability is intelligence (spell save DC 14, +6 to hit with spell attacks). The conjurer has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oui4n"]
+script = ExtResource("1_18ckt")
+nom = "Benign Transportation (Recharges after the Conjurer Casts a Conjuration Spell of 1st Level or Higher)"
+description = "As a bonus action, the conjurer teleports up to 30 feet to an unoccupied space that it can see. If it instead chooses a space within range that is occupied by a willing Small or Medium creature, they both teleport, swapping places.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("21_4nfln")
+nom = "Conjurer"
+icon = ExtResource("19_kbvht")
+sprite = ExtResource("19_kbvht")
+alignement = 0
+force = 9
+dexterite = 14
+constitution = 11
+intelligence = 17
+sagesse = 12
+chance = 11
+classe_armure = 12
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "9d8"
+pv_actuels = 40
+pv_max = 40
+bonus_attaque = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_18ckt")]([SubResource("Resource_2c7e3"), ExtResource("3_y45hl"), ExtResource("4_0b2is"), ExtResource("5_0hten"), ExtResource("6_dpoi2"), ExtResource("7_kanig"), ExtResource("8_qyrxw"), ExtResource("9_p3nbo"), ExtResource("10_wqrao"), ExtResource("11_hbhpa"), ExtResource("12_bxp6g"), ExtResource("13_udonp"), ExtResource("14_ckk18"), ExtResource("15_tfsaq"), ExtResource("16_vq6ub"), ExtResource("17_uhca7"), ExtResource("18_3jts3"), SubResource("Resource_3viy8"), SubResource("Resource_oui4n")])
+goldvalue = "0"
+xp_donnee = 2300

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dp8o5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/burstroc.tres" id="2_gysux"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/phonon.tres" id="3_blnu7"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/flareshot.tres" id="4_tsegn"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="5_0s47o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_foe72"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_dvgxi"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Dark Force 1.png" id="8_kiyts"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/stardew.tres" id="9_m7hdt"]
+
+[resource]
+script = ExtResource("7_dvgxi")
+nom = "Dark Force I"
+sprite = ExtResource("8_kiyts")
+gabarit = 5
+force = 100
+dexterite = 32
+constitution = 27
+intelligence = 46
+agilite = 20
+mental = 32
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 50,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 4540
+pv_max = 4540
+mp_actuels = 250
+mp_max = 250
+bonus_attaque = 130
+bonus_classe_armure = 5
+bonus_mdf = 5
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_dp8o5")]([ExtResource("2_gysux"), ExtResource("3_blnu7"), ExtResource("4_tsegn"), ExtResource("5_0s47o")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 32600
+goldvalue = "2436"
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("9_m7hdt"),
+"poids": 1,
+"qte": "1"
+}])

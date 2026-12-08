@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ijrgn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_sukhg"]
+
+[sub_resource type="Resource" id="Resource_cn1eg"]
+script = ExtResource("1_ijrgn")
+type_degats = 7
+formule = "10d6+40"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "3d6"
+
+[resource]
+script = ExtResource("2_sukhg")
+id = "disintegrate"
+nom = "Disintegrate"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a lodestone and a pinch of dust)
+
+A thin green ray springs from your pointing finger to a target that you can see within range. The target can be a creature, an object, or a creation of magical force, such as the wall created by Wall of Force.
+
+A creature targeted by this spell must make a Dexterity saving throw. On a failed save, the target takes 10d6+40 force damage. If this damage reduces the target to 0 hit points, it is disintegrated.
+
+A disintegrated creature and everything it is wearing and carrying, except magic items, are reduced to a pile of fine gray dust. The creature can be restored to life only by means of a true resurrection or a wish spell.
+
+This spell automatically disintegrates a Large or smaller nonmagical object or a creation of magical force. If the target is a Huge or larger object or creation of force, this spell disintegrates a 10-foot-cube portion of it. A magic item is unaffected by this spell.
+
+At Higher Levels: When you cast this spell using a spell slot of 7th level or higher, the damage increases by 3d6 for each slot level above 6th."
+niveau_slot = 6
+effets = Array[ExtResource("1_ijrgn")]([SubResource("Resource_cn1eg")])
+statuts_immunises = PackedStringArray()
+no_attack = true

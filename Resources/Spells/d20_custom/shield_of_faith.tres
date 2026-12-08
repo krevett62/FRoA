@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_fus3w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_15oa6"]
+
+[resource]
+script = ExtResource("2_15oa6")
+id = "shield_of_faith"
+nom = "Shield of Faith"
+description = "École : Abjuration   —   Incantation : 1 bonus action   —   Portée : 60 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a small parchment with a bit of holy text written on it)
+
+A shimmering field appears and surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()

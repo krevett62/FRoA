@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oa2k0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2u382"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_xc76l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_n61td"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cdws6"]
+
+[sub_resource type="Resource" id="Resource_8rljc"]
+script = ExtResource("2_2u382")
+type_degats = 1
+formule = "1d8+3+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kwmjb"]
+script = ExtResource("1_oa2k0")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage plus 7 (2d6) fire damage.
+(bonus d'attaque +5, 1d8+3+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2u382")]([SubResource("Resource_8rljc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tlutq"]
+script = ExtResource("2_2u382")
+type_degats = 3
+formule = "6d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_qa2yl"]
+script = ExtResource("1_oa2k0")
+nom = "Fire Breath"
+description = "The hound exhales fire in a 15-foot cone. Each creature in that area must make a DC 12 Dexterity saving throw, taking 21 (6d6) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 12, 6d6, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_2u382")]([SubResource("Resource_tlutq")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_sf7qt"]
+script = ExtResource("1_oa2k0")
+nom = "Keen Hearing and Smell"
+description = "The hound has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vabug"]
+script = ExtResource("1_oa2k0")
+nom = "Pack Tactics"
+description = "The hound has advantage on an attack roll against a creature if at least one of the hound's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_cdws6")
+nom = "Hell Hound"
+icon = ExtResource("3_xc76l")
+sprite = ExtResource("3_xc76l")
+alignement = 3
+force = 17
+dexterite = 12
+constitution = 14
+intelligence = 6
+sagesse = 13
+chance = 6
+classe_armure = 15
+vigueur = 3
+reflexe = 1
+volonte = 1
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "7d8+14"
+pv_actuels = 45
+pv_max = 45
+degats = "1d8+3+2d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_oa2k0")]([SubResource("Resource_kwmjb"), SubResource("Resource_qa2yl"), SubResource("Resource_sf7qt"), SubResource("Resource_vabug")])
+goldvalue = "0"
+xp_donnee = 700

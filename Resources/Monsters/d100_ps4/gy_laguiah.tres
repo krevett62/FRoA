@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gcpdm"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/fire_breath.tres" id="2_yvp7h"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/poison_mist.tres" id="3_pa4ki"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="4_pirnc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_60wpt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_o7o85"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Gy-Laguiah.png" id="7_wm8yv"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/psycho_wand_2h.tres" id="8_dova2"]
+
+[resource]
+script = ExtResource("6_o7o85")
+nom = "Gy-Laguiah"
+sprite = ExtResource("7_wm8yv")
+gabarit = 3
+force = 100
+dexterite = 227
+constitution = 27
+intelligence = 26
+agilite = 23
+mental = 24
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 100,
+4: -50,
+5: 0,
+6: 0,
+8: 0,
+9: -50,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 2580
+pv_max = 2580
+bonus_attaque = 50
+bonus_classe_armure = 20
+bonus_mdf = 15
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_gcpdm")]([ExtResource("2_yvp7h"), ExtResource("3_pa4ki"), ExtResource("4_pirnc")])
+usages_max_capacites = {
+"fire_breath": 10,
+"poison_mist": 2
+}
+cout_capacites = {
+"attack": 4,
+"fire_breath": 6,
+"poison_mist": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 10000
+goldvalue = "1224"
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("8_dova2"),
+"poids": 1,
+"qte": "1"
+}])

@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i73wc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dnnof"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_iqp7s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_eh35e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bjlxi"]
+
+[sub_resource type="Resource" id="Resource_6ax2b"]
+script = ExtResource("2_dnnof")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5oxko"]
+script = ExtResource("1_i73wc")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) piercing  damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dnnof")]([SubResource("Resource_6ax2b")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mlsmn"]
+script = ExtResource("2_dnnof")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1htdu"]
+script = ExtResource("1_i73wc")
+nom = "Dart"
+description = "Ranged Weapon Attack: +5 to hit, range 20/60 ft., one target. Hit: 5 (1d4+3) piercing damage. Sirac carries six darts.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dnnof")]([SubResource("Resource_mlsmn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jxjd6"]
+script = ExtResource("1_i73wc")
+nom = "Roleplaying Information"
+description = "An acolyte of Torm, Sirac grew up on the streets of Suzail, the capital of Cormyr. He came to Icewind Dale to become a knucklehead trout fishe but instead found religion. The misbegotten son of Artus Climber, a renowened human adventurer, Sirac hasn't seen his father since he was a baby.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xqv3a"]
+script = ExtResource("1_i73wc")
+nom = "Parry"
+description = "Sirac adds 2 to his AC against on melee attack that would hit him. To do so, Sirac must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bjlxi")
+nom = "Sirac of Suzail"
+icon = ExtResource("3_iqp7s")
+sprite = ExtResource("3_iqp7s")
+alignement = 1
+force = 14
+dexterite = 17
+constitution = 11
+intelligence = 12
+sagesse = 13
+chance = 16
+classe_armure = 14
+vigueur = 2
+reflexe = 3
+volonte = 3
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 1
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_i73wc")]([SubResource("Resource_5oxko"), SubResource("Resource_1htdu"), SubResource("Resource_jxjd6"), SubResource("Resource_xqv3a")])
+goldvalue = "0"
+xp_donnee = 10

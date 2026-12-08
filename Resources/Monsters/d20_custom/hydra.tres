@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v1gvi"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rgsp2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tq7ql"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_phwkq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_utgiy"]
+
+[sub_resource type="Resource" id="Resource_7i5ro"]
+script = ExtResource("2_rgsp2")
+type_degats = 1
+formule = "1d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_t7tyi"]
+script = ExtResource("1_v1gvi")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 10 (1d10 + 5) piercing damage.
+(bonus d'attaque +8, 1d10+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rgsp2")]([SubResource("Resource_7i5ro")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i6hmf"]
+script = ExtResource("1_v1gvi")
+nom = "Hold Breath"
+description = "The hydra can hold its breath for 1 hour.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7dpvj"]
+script = ExtResource("1_v1gvi")
+nom = "Multiple Heads"
+description = "The hydra has five heads. While it has more than one head, the hydra has advantage on saving throws against being blinded, charmed, deafened, frightened, stunned, and knocked unconscious.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aahel"]
+script = ExtResource("1_v1gvi")
+nom = "Reactive Heads"
+description = "For each head the hydra has beyond one, it gets an extra reaction that can be used only for opportunity attacks.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t6yee"]
+script = ExtResource("1_v1gvi")
+nom = "Wakeful"
+description = "While the hydra sleeps, at least one of its heads is awake.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h8g64"]
+script = ExtResource("1_v1gvi")
+nom = "Multiattack"
+description = "The hydra makes as many bite attacks as it has heads.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_utgiy")
+nom = "Hydra"
+icon = ExtResource("3_tq7ql")
+sprite = ExtResource("3_tq7ql")
+gabarit = 4
+alignement = 0
+force = 20
+dexterite = 12
+constitution = 20
+intelligence = 2
+chance = 7
+classe_armure = 15
+vigueur = 5
+reflexe = 1
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "15d12+75"
+pv_actuels = 172
+pv_max = 172
+degats = "1d10+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_v1gvi")]([SubResource("Resource_t7tyi"), SubResource("Resource_i6hmf"), SubResource("Resource_7dpvj"), SubResource("Resource_aahel"), SubResource("Resource_t6yee"), SubResource("Resource_h8g64")])
+goldvalue = "0"
+xp_donnee = 3900

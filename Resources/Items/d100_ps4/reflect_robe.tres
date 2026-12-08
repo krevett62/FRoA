@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5ivfh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_8ctk7"]
+
+[resource]
+script = ExtResource("2_8ctk7")
+id = "reflect_robe"
+nom = "Reflect robe"
+description = "A robe with high resist to techniques and magic"
+type = 1
+valeur_or = 18400
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 23])
+effet_value = "0"
+bonus_classe_armure = 58
+bonus_mdf = 16
+bonus_resistances = {
+14: 5
+}

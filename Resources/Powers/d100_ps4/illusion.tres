@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_c8m36"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_ceors"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_pismm"]
+
+[sub_resource type="Resource" id="Resource_syasu"]
+script = ExtResource("2_ceors")
+stat_attaque = "agilite"
+modificateur_touche = "0"
+stat_defense = "mental"
+seuil_critique = "100"
+element_touche = 20
+stat_degats = "agilite"
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+type_effet = 3
+cible_effet = 21
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 65672
+
+[resource]
+script = ExtResource("3_pismm")
+id = "illusion"
+nom = "Illusion"
+description = "Reduce agi"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_syasu")

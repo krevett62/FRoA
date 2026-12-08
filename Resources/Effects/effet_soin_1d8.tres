@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffetCapacite" format=3 uid="uid://csy0i23xew1yy"]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_1sqxp" uid="uid://bg5wkp5ea1mna"]
+
+[resource]
+script = ExtResource("1_1sqxp")
+type = 1
+type_degats = 11
+formule = "1d8"
+level_scaling = 1
+scaling_strength = "1"
+stat_dd = 5
+metadata/_custom_type_script = "uid://bg5wkp5ea1mna"

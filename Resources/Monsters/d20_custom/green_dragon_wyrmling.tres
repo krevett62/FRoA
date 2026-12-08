@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r7dr2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s27js"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_amafp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_v85xm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0hfe6"]
+
+[sub_resource type="Resource" id="Resource_de4tc"]
+script = ExtResource("2_s27js")
+type_degats = 1
+formule = "1d10+2+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vpkpo"]
+script = ExtResource("1_r7dr2")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (1d10 + 2) piercing damage plus 3 (1d6) poison damage.
+(bonus d'attaque +4, 1d10+2+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s27js")]([SubResource("Resource_de4tc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_aey0o"]
+script = ExtResource("2_s27js")
+type_degats = 12
+formule = "6d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 11
+
+[sub_resource type="Resource" id="Resource_bf1eo"]
+script = ExtResource("1_r7dr2")
+nom = "Poison Breath"
+description = "The dragon exhales poisonous gas in a 15-foot cone. Each creature in that area must make a DC 11 Constitution saving throw, taking 21 (6d6) poison damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Constitution DD 11, 6d6, Poison)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_s27js")]([SubResource("Resource_aey0o")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_hyidc"]
+script = ExtResource("1_r7dr2")
+nom = "Amphibious"
+description = "The dragon can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xardi"]
+script = ExtResource("1_r7dr2")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_0hfe6")
+nom = "Green Dragon Wyrmling"
+icon = ExtResource("3_amafp")
+sprite = ExtResource("3_amafp")
+alignement = 3
+force = 15
+dexterite = 12
+constitution = 13
+intelligence = 14
+sagesse = 11
+chance = 13
+classe_armure = 17
+vigueur = 1
+reflexe = 1
+volonte = 1
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d8+7"
+pv_actuels = 38
+pv_max = 38
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d10+2+1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_r7dr2")]([SubResource("Resource_vpkpo"), SubResource("Resource_bf1eo"), SubResource("Resource_hyidc"), SubResource("Resource_xardi")])
+goldvalue = "0"
+xp_donnee = 450

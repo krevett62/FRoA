@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheSite" format=3 uid="uid://c7pal5411qrmm"]
+
+[ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="1_8hu8f"]
+[ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="1_site"]
+[ext_resource type="Texture2D" uid="uid://bu2tnwssb7ao8" path="res://Assets/Icons/Worldmap/relais.png" id="2_mxfmw"]
+[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="3_7i3sf"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="4_id2mi"]
+
+[resource]
+script = ExtResource("1_site")
+id = "relais_du_col"
+nom = "Le Relais du Col"
+nom_affiche = "Le Relais du Col"
+description = "Une auberge basse aux murs de pierre sèche, à mi-chemin entre le col et la route du sud. La lanterne reste allumée : on y dort, on y mange, et l'on repart au matin. Rien de plus — c'est un relais, pas une ville."
+type = 2
+icone = ExtResource("2_mxfmw")
+position_carte = Vector2(560, 520)
+has_inn = true
+qualites_auberge = Array[String](["dortoir"])
+voisins = Array[String](["le_haut_col"])

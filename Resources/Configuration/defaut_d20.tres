@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ConfigurationPartie" format=3 uid="uid://6d4huyj7mlej"]
+
+[ext_resource type="Script" uid="uid://b1p8515hnlvcc" path="res://Engine/jeu/configuration_partie.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+nom_du_jeu = "d20 — catalogue d20_custom"
+mode_montee = 2
+jet_caracteristiques = "1d10e+4"
+dossier_classes = "res://Resources/Classes/d20_custom"
+dossier_races = "res://Resources/Races/d20_custom"
+roster_de_depart = "res://Resources/Characters/Roster_d20"

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d67e0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0pra5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_fyias"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_808qo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bwxbn"]
+
+[sub_resource type="Resource" id="Resource_ar7qj"]
+script = ExtResource("2_0pra5")
+type_degats = 2
+formule = "2d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_apwvl"]
+script = ExtResource("1_d67e0")
+nom = "Hooves"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4 + 3) bludgeoning damage.
+(bonus d'attaque +5, 2d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0pra5")]([SubResource("Resource_ar7qj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_bwxbn")
+nom = "Riding Horse"
+icon = ExtResource("3_fyias")
+sprite = ExtResource("3_fyias")
+gabarit = 3
+alignement = 0
+force = 16
+constitution = 12
+intelligence = 2
+sagesse = 11
+chance = 7
+vigueur = 3
+statuts_immunises = PackedStringArray()
+hd = "2d10+2"
+pv_actuels = 13
+pv_max = 13
+degats = "2d4+3"
+"capacites_innées" = Array[ExtResource("1_d67e0")]([SubResource("Resource_apwvl")])
+goldvalue = "0"
+xp_donnee = 50

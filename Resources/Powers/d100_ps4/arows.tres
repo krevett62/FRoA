@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_4w0ei"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_3tsx7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_vwtvu"]
+
+[sub_resource type="Resource" id="Resource_amj1t"]
+script = ExtResource("1_4w0ei")
+type = 4
+
+[sub_resource type="Resource" id="Resource_h70oy"]
+script = ExtResource("2_3tsx7")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 11
+type_effet = 4
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69668
+
+[resource]
+script = ExtResource("3_vwtvu")
+id = "arows"
+nom = "Arows"
+description = "Cure sleep"
+cost = 1
+systeme = 1
+cible = 4
+effets = Array[ExtResource("1_4w0ei")]([SubResource("Resource_amj1t")])
+statut_soigne = "sleep"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_h70oy")

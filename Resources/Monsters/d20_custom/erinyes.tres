@@ -1,0 +1,173 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_08hms"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ep7u0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_aslcr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_pvyu4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ad313"]
+
+[sub_resource type="Resource" id="Resource_f6ri6"]
+script = ExtResource("2_ep7u0")
+type_degats = 0
+formule = "1d8+4+3d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3tbeq"]
+script = ExtResource("1_08hms")
+nom = "One Handed"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) slashing damage, or 9 (1d10 + 4) slashing damage if used with two hands, plus 13 (3d8) poison damage.
+(bonus d'attaque +8, 1d8+4+3d8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ep7u0")]([SubResource("Resource_f6ri6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_obw0d"]
+script = ExtResource("2_ep7u0")
+type_degats = 0
+formule = "1d10+4+3d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_o4p60"]
+script = ExtResource("1_08hms")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) slashing damage, or 9 (1d10 + 4) slashing damage if used with two hands, plus 13 (3d8) poison damage.
+(bonus d'attaque +8, 1d10+4+3d8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ep7u0")]([SubResource("Resource_obw0d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_50j38"]
+script = ExtResource("2_ep7u0")
+type_degats = 1
+formule = "1d8+3+3d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gtkq5"]
+script = ExtResource("2_ep7u0")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_uv3hc"]
+script = ExtResource("1_08hms")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +7 to hit, range 150/600 ft., one target. Hit: 7 (1d8 + 3) piercing damage plus 13 (3d8) poison damage, and the target must succeed on a DC 14 Constitution saving throw or be poisoned. The poison lasts until it is removed by the lesser restoration spell or similar magic.
+(bonus d'attaque +7, 1d8+3+3d8, Perforant ; sauvegarde de Constitution DD 14 : inflige Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ep7u0")]([SubResource("Resource_50j38"), SubResource("Resource_gtkq5")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kolhn"]
+script = ExtResource("1_08hms")
+nom = "Hellish Weapons"
+description = "The erinyes's weapon attacks are magical and deal an extra 13 (3d8) poison damage on a hit (included in the attacks).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sshy1"]
+script = ExtResource("1_08hms")
+nom = "Magic Resistance"
+description = "The erinyes has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dvqc7"]
+script = ExtResource("1_08hms")
+nom = "Parry"
+description = "The erinyes adds 4 to its AC against one melee attack that would hit it. To do so, the erinyes must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u41wa"]
+script = ExtResource("1_08hms")
+nom = "Multiattack"
+description = "The erinyes makes three attacks
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ly1ai"]
+script = ExtResource("1_08hms")
+nom = "Variant: Rope of Entanglement"
+description = "Some erinyes carry a rope of entanglement (detailed in the Dungeon Master's Guide). When such an erinyes uses its Multiattack, the erinyes can use the rope in place of two of the attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ud2lf"]
+script = ExtResource("1_08hms")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_ad313")
+nom = "Erinyes"
+icon = ExtResource("3_aslcr")
+sprite = ExtResource("3_aslcr")
+alignement = 3
+force = 18
+dexterite = 16
+constitution = 18
+intelligence = 14
+sagesse = 14
+chance = 18
+classe_armure = 18
+vigueur = 4
+reflexe = 3
+volonte = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "18d8+72"
+pv_actuels = 153
+pv_max = 153
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d8+4+3d8"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_08hms")]([SubResource("Resource_3tbeq"), SubResource("Resource_o4p60"), SubResource("Resource_uv3hc"), SubResource("Resource_kolhn"), SubResource("Resource_sshy1"), SubResource("Resource_dvqc7"), SubResource("Resource_u41wa"), SubResource("Resource_ly1ai"), SubResource("Resource_ud2lf")])
+goldvalue = "0"
+xp_donnee = 8400

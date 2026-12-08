@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_57nvd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_vi0uo"]
+
+[resource]
+script = ExtResource("2_vi0uo")
+id = "gloves_of_missile_snaring"
+nom = "Gloves of Missile Snaring"
+description = "Requires Attunement
+
+These gloves seem to almost meld into your hands when you don them. When a ranged weapon attack hits you while you're wearing them, you can use your reaction to reduce the damage by 1d10 +your Dexterity modifier. provided that you have a free hand. If you reduce the damage to 0, you can catch the missile if it is small enough for you to hold in that hand."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 8
+effet_value = "0"

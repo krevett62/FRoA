@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_5g778"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_be3vm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_yf6jl"]
+
+[sub_resource type="Resource" id="Resource_lpqb0"]
+script = ExtResource("2_be3vm")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "255"
+variance_degats = 0.0
+element = 25
+type_effet = 2
+cible_effet = 17
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4226
+
+[resource]
+script = ExtResource("3_yf6jl")
+id = "magic_barrier"
+nom = "Magic barrier"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 6
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_lpqb0")

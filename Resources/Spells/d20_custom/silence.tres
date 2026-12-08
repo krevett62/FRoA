@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_0g6ha"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_1r85y"]
+
+[resource]
+script = ExtResource("2_1r85y")
+id = "silence"
+nom = "Silence"
+description = "École : Illusion   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
+
+For the duration, no sound can be created within or pass through a 20-foot-radius sphere centered on a point you choose within range. Any creature or object entirely inside the sphere is immune to thunder damage, and creatures are deafened while entirely inside it. Casting a spell that includes a verbal component is impossible there."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

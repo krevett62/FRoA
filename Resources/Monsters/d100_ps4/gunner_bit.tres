@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xunk2"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/railgun.tres" id="2_mbm6h"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="3_d0wwu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7jsc2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nvs6q"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Gunner Bit.png" id="6_6kq8t"]
+
+[resource]
+script = ExtResource("5_nvs6q")
+nom = "Gunner Bit"
+sprite = ExtResource("6_6kq8t")
+gabarit = 1
+force = 26
+dexterite = 22
+constitution = 11
+intelligence = 0
+agilite = 23
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: -25,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: -25,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 70
+pv_max = 70
+bonus_attaque = 64
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_xunk2")]([ExtResource("2_mbm6h"), ExtResource("3_d0wwu")])
+usages_max_capacites = {
+"railgun": 5
+}
+cout_capacites = {
+"attack": 4,
+"railgun": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 321
+goldvalue = "72"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

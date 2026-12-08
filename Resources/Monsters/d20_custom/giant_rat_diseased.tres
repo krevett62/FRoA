@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xa58h"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_awixp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ynauh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_nxtlw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_u0b5o"]
+
+[sub_resource type="Resource" id="Resource_8r2ij"]
+script = ExtResource("2_awixp")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xeoi5"]
+script = ExtResource("1_xa58h")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage. If the target is a creature, it must succeed on a DC 10 Constitution saving throw or contract a disease. Until the disease is cured, the target can't regain hit points except by magical means, and the target's hit point maximum decreases by 3 (1d6) every 24 hours. If the target's hit point maximum drops to 0 as a result of this disease, the target dies.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_awixp")]([SubResource("Resource_8r2ij")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_u0b5o")
+nom = "Giant Rat (Diseased)"
+icon = ExtResource("3_ynauh")
+sprite = ExtResource("3_ynauh")
+gabarit = 1
+alignement = 0
+force = 7
+dexterite = 15
+constitution = 11
+intelligence = 2
+chance = 4
+classe_armure = 12
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_xa58h")]([SubResource("Resource_xeoi5")])
+goldvalue = "0"

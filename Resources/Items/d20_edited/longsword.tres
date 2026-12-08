@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://beha1k30boc71"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_y3x5j"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_6vior"]
+
+[resource]
+script = ExtResource("2_6vior")
+id = "longsword"
+nom = "Longsword"
+description = "Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 15
+poids = 1.36
+emplacement = 1
+restriction_groupe = 12
+effet_value = "1d8"
+proprietes = Array[int]([0])

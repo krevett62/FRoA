@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_obiun"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_f7miy"]
+
+[sub_resource type="Resource" id="Resource_jv4ur"]
+script = ExtResource("1_obiun")
+type = 1
+formule = "4d8+15"
+stat_effet = 5
+duree_type = 2
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_f7miy")
+id = "regenerate"
+nom = "Regenerate"
+description = "École : Transmutation   —   Incantation : 1 minute   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S, M (a prayer wheel and holy water)
+
+You touch a creature and stimulate its natural healing ability. The target regains 4d8 + 15 hit points. For the duration of the spell, the target regains 1 hit point at the start of each of its turns (10 hit points each minute).
+
+The target's severed body members (fingers, legs, tails, and so on), if any, are restored after 2 minutes. If you have the severed part and hold it to the stump, the spell instantaneously causes the limb to knit to the stump."
+niveau_slot = 7
+cible = 1
+effets = Array[ExtResource("1_obiun")]([SubResource("Resource_jv4ur")])
+statuts_immunises = PackedStringArray()
+sort_de_camp = true

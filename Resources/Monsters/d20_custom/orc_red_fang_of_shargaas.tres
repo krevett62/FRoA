@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_k2eap"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qf6gy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="3_mst3t"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_jjl4t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_wc5vc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_nhtwy"]
+
+[sub_resource type="Resource" id="Resource_ufteg"]
+script = ExtResource("2_qf6gy")
+type_degats = 0
+formule = "3d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qgrja"]
+script = ExtResource("1_k2eap")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 13 (3d6+3) slashing damage.
+(bonus d'attaque +5, 3d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qf6gy")]([SubResource("Resource_ufteg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4p3cc"]
+script = ExtResource("2_qf6gy")
+type_degats = 1
+formule = "3d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_teir1"]
+script = ExtResource("1_k2eap")
+nom = "Dart"
+description = "Ranged Weapon Attack: +5 to hit, range 20/60 ft., one target. Hit: 10 (3d4+3) piercing damage.
+(bonus d'attaque +5, 3d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qf6gy")]([SubResource("Resource_4p3cc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vjju8"]
+script = ExtResource("1_k2eap")
+nom = "Cunning Action"
+description = "On each of its turns, the orc can use a bonus action to take the Dash, Disengage, or Hide action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4i21x"]
+script = ExtResource("1_k2eap")
+nom = "Hand of Shargaas"
+description = "The orc deals an 2 extra dice of damage when it hits a target with a weapon attack (included in its attacks).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_io5ua"]
+script = ExtResource("1_k2eap")
+nom = "Shargaas's Sight"
+description = "Magical darkness doesn't impede the orc's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gwtx6"]
+script = ExtResource("1_k2eap")
+nom = "Slayer"
+description = "In the first round of a combat, the orc has advantage on attack rolls against any creature that hasn't taken a turn yet. If the orc hits a creature that round who was surprised, the hit is automatically a critical hit.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xr3m6"]
+script = ExtResource("1_k2eap")
+nom = "Multiattack"
+description = "The orc makes two scimitar or dart attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_krkkt"]
+script = ExtResource("1_k2eap")
+nom = "Veil of Shargaas (Recharges after a Short or Long Rest)"
+description = "The orc casts darkness without any components. Wisdom is its spellcasting ability.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("6_nhtwy")
+nom = "Orc Red Fang of Shargaas"
+icon = ExtResource("4_jjl4t")
+sprite = ExtResource("4_jjl4t")
+alignement = 3
+force = 11
+dexterite = 16
+constitution = 15
+intelligence = 9
+sagesse = 11
+chance = 9
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+bonus_attaque = 3
+nb_attaques = 2
+degats = "3d6+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_k2eap")]([SubResource("Resource_qgrja"), SubResource("Resource_teir1"), ExtResource("3_mst3t"), SubResource("Resource_vjju8"), SubResource("Resource_4i21x"), SubResource("Resource_io5ua"), SubResource("Resource_gwtx6"), SubResource("Resource_xr3m6"), SubResource("Resource_krkkt")])
+goldvalue = "0"
+xp_donnee = 700

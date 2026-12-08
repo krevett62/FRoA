@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_k8sfe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_bmww1"]
+
+[resource]
+script = ExtResource("2_bmww1")
+id = "blindness_deafness"
+nom = "Blindness/Deafness"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 1 minute   —   Composantes : V
+
+You can blind or deafen a foe. Choose one creature that you can see within range to make a Constitution saving throw. If it fails, the target is either blinded or deafened (your choice) for the duration. At the end of each of its turns, the target can make a Constitution saving throw. On a success, the spell ends.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, you can target one additional creature for each slot level above 2nd."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_k8asg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_hpumw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4lrr0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_axgvt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3a4eo"]
+
+[sub_resource type="Resource" id="Resource_2l7ev"]
+script = ExtResource("2_hpumw")
+type_degats = 1
+formule = "4d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_56gq0"]
+script = ExtResource("1_k8asg")
+nom = "Gore"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 24 (4d8 + 6) piercing damage.
+(bonus d'attaque +9, 4d8+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hpumw")]([SubResource("Resource_2l7ev")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pbtbf"]
+script = ExtResource("2_hpumw")
+type_degats = 2
+formule = "3d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_b1tbs"]
+script = ExtResource("1_k8asg")
+nom = "Stomp"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one prone creature. Hit: 22 (3d10 + 6) bludgeoning damage
+(bonus d'attaque +9, 3d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hpumw")]([SubResource("Resource_pbtbf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_x4chg"]
+script = ExtResource("1_k8asg")
+nom = "Trampling Charge"
+description = "If the triceratops moves at least 20 ft. straight toward a creature and then hits it with a gore attack on the same turn, that target must succeed on a DC 13 Strength saving throw or be knocked prone. If the target is prone, the triceratops can make one stomp attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_3a4eo")
+nom = "Triceratops"
+icon = ExtResource("3_4lrr0")
+sprite = ExtResource("3_4lrr0")
+gabarit = 4
+alignement = 0
+force = 22
+dexterite = 9
+constitution = 17
+intelligence = 2
+sagesse = 11
+chance = 5
+classe_armure = 13
+vigueur = 6
+reflexe = -1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "10d12+30"
+pv_actuels = 95
+pv_max = 95
+degats = "4d8+6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_k8asg")]([SubResource("Resource_56gq0"), SubResource("Resource_b1tbs"), SubResource("Resource_x4chg")])
+goldvalue = "0"
+xp_donnee = 1800

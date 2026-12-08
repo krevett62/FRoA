@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_law8j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hdntw"]
+
+[resource]
+script = ExtResource("2_hdntw")
+id = "silver_mail"
+nom = "Silver mail"
+description = "Armor made of low purity Laconia"
+type = 1
+valeur_or = 13200
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19])
+effet_value = "0"
+bonus_classe_armure = 49
+bonus_mdf = 4

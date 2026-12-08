@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ceo3t"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jbiv5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_c3sml"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ih7yf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_p2jlv"]
+
+[sub_resource type="Resource" id="Resource_clv80"]
+script = ExtResource("2_jbiv5")
+type_degats = 2
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2wol0"]
+script = ExtResource("1_ceo3t")
+nom = "Club"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage.
+(bonus d'attaque +2, 1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jbiv5")]([SubResource("Resource_clv80")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_p11a7"]
+script = ExtResource("2_jbiv5")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xwldl"]
+script = ExtResource("1_ceo3t")
+nom = "Dart"
+description = "Ranged Weapon Attack: +4 to hit, range 20/60 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jbiv5")]([SubResource("Resource_p11a7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_olw3k"]
+script = ExtResource("1_ceo3t")
+nom = "Ambusher"
+description = "During the first round of combat, Pidlwick II has advantage on attack rolls against any creature that hasn't had a turn yet.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ww0wl"]
+script = ExtResource("1_ceo3t")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_p2jlv")
+nom = "Pidlwick II"
+icon = ExtResource("3_c3sml")
+sprite = ExtResource("3_c3sml")
+gabarit = 1
+alignement = 3
+dexterite = 14
+constitution = 11
+intelligence = 8
+sagesse = 13
+classe_armure = 14
+reflexe = 2
+volonte = 1
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "3d6"
+degats = "1d4"
+"capacites_innées" = Array[ExtResource("1_ceo3t")]([SubResource("Resource_2wol0"), SubResource("Resource_xwldl"), SubResource("Resource_olw3k"), SubResource("Resource_ww0wl")])
+goldvalue = "0"
+xp_donnee = 50

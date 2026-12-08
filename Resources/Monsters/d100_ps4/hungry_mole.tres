@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_x5166"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3hdjw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_jtch2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Hungry Mole.png" id="4_w0ure"]
+
+[resource]
+script = ExtResource("3_jtch2")
+nom = "Hungry Mole"
+sprite = ExtResource("4_w0ure")
+gabarit = 1
+force = 48
+dexterite = 47
+constitution = 20
+intelligence = 26
+agilite = 38
+mental = 26
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -50,
+4: 50,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 163
+pv_max = 163
+bonus_attaque = 90
+bonus_classe_armure = 8
+bonus_mdf = 3
+systeme = 1
+xp_donnee = 2205
+goldvalue = "311"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

@@ -1,0 +1,277 @@
+class_name FicheSite
+extends Resource
+
+## Un LIEU de la région : une ville, un donjon, un point d'intérêt. C'est une **donnée pure** :
+## elle déclare ce qu'on y trouve, elle ne fait rien elle-même.
+##
+## Rien n'est codé en dur sur une ville : l'auberge, le marchand, l'entraînement et les
+## étages d'un donjon viennent d'ici. Les RÈGLES, elles, restent là où elles sont déjà
+## (Repos pour le repos, Marche pour le commerce, CreationPersonnage pour la création) :
+## ce fichier ne fait que dire ce que le lieu propose, et par quoi il est peuplé.
+##
+## Une ville = un fichier .tres déposé dans res://Resources/Sites. Elle est alors trouvée
+## toute seule par DefinitionsSites (comme les personnages de départ le sont depuis
+## Resources/Characters), sans aucune ligne de code à ajouter.
+
+@export_group("Identité")
+## Identifiant stable : il sert aux sauvegardes et aux voyages entre sites
+@export var id: String = ""
+@export var nom: String = ""
+## Nom affiché quand on est sur place (écran du donjon, par exemple). Vide : on utilise `nom`
+@export var nom_affiche: String = ""
+@export_multiline var description: String = ""
+@export var type: GameConstants.TYPE_SITE = GameConstants.TYPE_SITE.TOWN
+## Image de fond de l'écran du lieu
+@export var background: Texture2D
+## Icône sur une carte du monde (facultatif)
+@export var icone: Texture2D
+## Position sur la carte du monde, en PIXELS de l'image de la région (FicheRegion.fond_carte) :
+## 0,0 = coin haut-gauche. C'est de là que Voyage calcule les distances.
+@export var position_carte: Vector2 = Vector2.ZERO
+
+@export_group("Ce qu'on trouve sur place")
+@export var has_guild: bool = false
+@export var has_inn: bool = false
+@export var has_merchant: bool = false
+@export var has_training: bool = false
+@export var has_temple: bool = false
+
+@export_group("Boutiques")
+## ⭐ LES BOUTIQUES DE CE LIEU (des .tres de FicheBoutique, dans res://Resources/Shops) : plusieurs
+## marchands peuvent coexister — un forgeron, un apothicaire, une caravane de passage — et chacun a
+## son RAYON : des quantités qui s'épuisent, la mémoire de ce qu'on lui a revendu, son or et son
+## réassort.
+##
+## ⚠️ Ce qui VIT n'est pas ici, mais dans `GameState.boutiques` : un .tres est une donnée, et les
+## rayons entamés d'une partie n'ont rien à y écrire. Voir Marche.get_boutiques.
+##
+## ⭐ UN LIEU QUI N'EN DÉCLARE AUCUNE reçoit un POINT DE VENTE : un étal vide, qui ne propose rien
+## mais qui rachète — le joueur y vend son butin, et rien d'autre. C'est ce qui remplace l'ancienne
+## liste `merchant` (un seul marchand, sans or ni quantités ni mémoire).
+@export var boutiques: Array[FicheBoutique] = []
+
+@export_group("Auberge")
+## Qualités de repos proposées ici, par leur identifiant (« ecurie », « dortoir », « chambre »,
+## « suite » : voir Repos.get_qualite). Vide = toutes les qualités des règles.
+## Un village peut n'avoir qu'un dortoir, une capitale proposer la suite seigneuriale.
+@export var qualites_auberge: Array[String] = []
+## Majoration des prix de l'auberge : 1.0 = prix normal, 1.5 = 50 % plus cher
+## (une auberge isolée au bout de la région, par exemple)
+@export_range(1.0, 3.0, 0.05) var majoration_prix_auberge: float = 1.0
+
+@export_group("Temple")
+## Sacrements proposés ici, par leur identifiant (« benediction », « protection », « soin », « poison »,
+## « maladie », « malediction », « resurrection », « miracle » : voir ServicesDuTemple.get_service).
+## Vide = TOUS les sacrements des règles, comme pour les qualités de l'auberge.
+##
+## ⭐ C'est ce qui permet au temple d'un village de ne faire que des soins et des bénédictions, et à
+## celui d'une grande ville de ressusciter les morts : le catalogue dit ce qui existe, le LIEU dit ce
+## qu'il propose.
+@export var services_temple: Array[String] = []
+## Majoration des prix du temple : 1.0 = prix normal, 1.5 = 50 % plus cher
+## (le même réglage que celui de l'auberge, pour la même raison)
+@export_range(1.0, 3.0, 0.05) var majoration_prix_temple: float = 1.0
+
+@export_group("Donjon")
+## Étages de ce site, du premier au dernier (vide pour une ville)
+@export var levels: Array[DonjonEtage] = []
+## ⭐ LA PALETTE PAR DÉFAUT DU SITE : les placeables que TOUS ses étages peuvent porter — l'autel et
+## la stèle communs à un donjon entier, déclarés une fois au lieu d'être recopiés sur chaque niveau.
+## Un étage qui déclare la sienne (voir `DonjonEtage.placeables`) l'emporte : le spécifique prime.
+@export var placeables: Array[FichePlaceable] = []
+
+@export_group("Point d'intérêt")
+## ⭐⭐⭐ CE QU'UN POINT D'INTÉRÊT FAIT — et c'est TOUT ce qu'il fait : rien n'est codé en dur sur un lieu
+## (idée de l'auteur, 7 déc. 2026 : « je cherche tes idées pour les fonctions qu'on peut leur attribuer »).
+## Un lieu de type `SITE` est une ICÔNE sur la carte et une ACTION ; ce groupe dit laquelle.
+##
+## ⚠️ LES AUTRES GROUPES RESTENT VALIDES : un point d'intérêt qui déclare `has_inn`, `has_temple` ou
+## `boutiques` ouvre l'écran correspondant, un autre peut avoir des `voisins` et servir de raccourci.
+##
+## L'ÉCRAN À OUVRIR : le chemin d'une scène (les constantes de `GameConstants`, comme `INN_HUB` ou
+## `MARKET_HUB`). Vide = le point d'intérêt AGIT SUR LA CARTE (texte, question, geste, rencontre) et ne
+## change pas d'écran. ⚠️ L'équipe reste SUR LA CARTE (voir PartyData.sur_la_carte) : visiter l'auberge de
+## relais ne l'installe pas dedans.
+@export_file("*.tscn") var ecran: String = ""
+## LE VERBE DU BOUTON, sur la carte : ce qu'on y fait — « Puiser », « Fouiller », « Prier », « Camper ».
+## Vide = « Explorer ». Sans lui, le bouton annoncerait « Entrer dans la source », ce qui ne veut rien dire.
+@export var verbe: String = ""
+## CE QU'IL DIT OU CE QU'IL DEMANDE, avant d'agir : « L'eau est glacée. Y puiser ? ». Non vide, il est posé
+## en QUESTION (on peut renoncer) ; vide, on agit sans rien demander.
+@export_multiline var texte_action: String = ""
+## ⭐⭐ LE GESTE DU LIEU : une `FichePlaceable` (voir res://Resources/Placeables) — le vocabulaire des
+## placeables, RÉUTILISÉ plutôt que réinventé. Ce sont ses `effets_utilisation` (des `EffetCapacite`), son
+## `statut_utilisation`, sa `cible_utilisation`, son `message`, et ses deux bornes de répétition.
+## ⚠️ C'est son `nom` qui apparaît dans le journal (« La source vous rend … ») : nommez-le donc.
+@export var geste: FichePlaceable
+## LA RENCONTRE : le combat que ce lieu déclenche (une `TableDonjon`). Comme sur la route, il est
+## PROPOSÉ et jamais imposé. Vide = aucun combat.
+@export var rencontre: TableDonjon
+## ⭐⭐ CE QU'IL DONNE, dans le vocabulaire des gains des événements de route (« ressource » avec sa
+## « formule » de dés, « objet », « or » — voir `Voyage.appliquer_un_gain`). C'est ainsi qu'un filon rend du
+## matériel, une source de l'eau, un rucher du miel : ce que les chemins savaient déjà faire, un lieu posé sur
+## la carte le sait maintenant aussi, et sans qu'aucune règle ait été réécrite.
+## ⚠️ C'EST UNE LISTE, et c'est voulu : une tombe peut rendre des pierres précieuses ET des potions de soin
+## (demande de l'auteur, 7 déc. 2026). Une entrée se lit donc comme le gain d'un événement, et plusieurs
+## entrées se donnent à la suite.
+@export var gain: Array[Dictionary] = []
+## ⭐ COMBIEN DE FOIS ON PEUT Y REVENIR — les deux bornes des placeables, à la lettre (voir `Usage`) :
+##   • `usage_unique` : UNE SEULE FOIS pour toute la partie (« un gisement épuisé le reste ») ;
+##   • `usage_delai_minutes` : on y revient, mais pas avant ce délai, en minutes de JEU (0 = à volonté).
+## ⚠️ L'ÉTAT N'EST PAS ICI (une fiche est une donnée) : la partie retient l'heure du dernier usage dans
+## `GameState.usages_sites`, exactement comme `usages_placeables` le fait pour les placeables.
+@export var usage_unique: bool = false
+@export var usage_delai_minutes: float = 0.0
+
+@export_group("Monde")
+## Sites que l'on peut rejoindre DEPUIS CELUI-CI (voyages), par leur identifiant.
+## Ce sont des identifiants et non des références directes : un lieu ne se référence pas
+## lui-même (cela faisait une boucle de ressources), et une sauvegarde peut citer un site
+## qu'on renommera plus tard. Voir DefinitionsSites.get_voisins().
+@export var voisins: Array[String] = []
+## Site de départ de la guilde : c'est là que commence une nouvelle partie
+@export var site_de_depart: bool = false
+
+
+## ==============================================================================
+## CE QUE LE LIEU PROPOSE (utilisé par les écrans)
+## ==============================================================================
+
+## Ce site propose-t-il ce service ? Les écrans s'en servent pour activer ou griser
+## leurs boutons : un village sans temple ne doit pas offrir de porte vers rien.
+## Services connus : "guilde", "auberge", "marchand", "entrainement", "temple".
+func a_un_service(service: String) -> bool:
+	match service:
+		"guilde":
+			return has_guild
+		"auberge":
+			return has_inn
+		"marchand":
+			return has_merchant
+		"entrainement":
+			return has_training
+		"temple":
+			return has_temple
+	return false
+
+
+func est_une_ville() -> bool:
+	return type == GameConstants.TYPE_SITE.TOWN
+
+
+func est_un_donjon() -> bool:
+	return type == GameConstants.TYPE_SITE.DONJON
+
+
+## ⭐ Le POINT D'INTÉRÊT (le type s'appelle `SITE`) : une icône sur la carte et une action — pas forcément
+## d'écran. Voir le groupe « Point d'intérêt » plus bas, et `PointInteret` pour les règles.
+func est_un_point_d_interet() -> bool:
+	return type == GameConstants.TYPE_SITE.SITE
+
+
+## Nom à afficher, avec repli sur le nom court
+func get_titre() -> String:
+	return nom_affiche if not nom_affiche.is_empty() else nom
+
+
+## Le genre de lieu, en un mot : les écrans peuvent l'afficher à côté du nom
+## (« Cendregarde — Ville », « Cryptes de Cendregarde — Donjon »).
+func get_type_texte() -> String:
+	if est_un_donjon():
+		return "Donjon"
+	if est_un_point_d_interet():
+		return "Point d'intérêt"
+	return "Ville"
+
+
+## ⭐⭐⭐ L'ICÔNE DU MARQUEUR, sur la carte : celle que CETTE fiche déclare, sinon celle de son TYPE (voir
+## `GameConstants.DOSSIER_ICONES_CARTE` — « town.png », « donjon.png », « site.png »). Un lieu n'est donc
+## jamais sans icône, et personne n'a à l'assigner à la main.
+## ⚠️ Le nom du fichier vient de la VALEUR de l'énuméré (`TYPE_SITE.keys()[type]`) : renommer une valeur de
+## `TYPE_SITE` demande de renommer son image. Une image absente ne casse rien — le marqueur reste un texte.
+func get_icone_carte() -> Texture2D:
+	if icone != null:
+		return icone
+	var nom_fichier := str(GameConstants.TYPE_SITE.keys()[type]).to_lower()
+	return load("%s%s.png" % [GameConstants.DOSSIER_ICONES_CARTE, nom_fichier])
+
+
+## Étages du donjon, du premier au dernier
+func get_etages() -> Array[DonjonEtage]:
+	var etages: Array[DonjonEtage] = []
+	for etage in levels:
+		if etage != null:
+			etages.append(etage)
+	return etages
+
+
+## Qualités de repos de cette auberge : celles déclarées ici, sinon toutes celles des règles.
+## Les identifiants sont traduits en qualités réelles (Repos reste la seule source de vérité).
+func get_qualites_auberge() -> Array[QualiteRepos]:
+	var liste: Array[QualiteRepos] = []
+	if qualites_auberge.is_empty():
+		return Repos.get_qualites()
+	for identifiant in qualites_auberge:
+		var qualite := Repos.get_qualite(identifiant)
+		if qualite != null:
+			liste.append(qualite)
+	return liste
+
+
+## Prix d'une nuit ici : celui des règles, majoré si le lieu est isolé
+func get_prix_auberge(qualite: QualiteRepos, nb_personnages: int) -> int:
+	return Repos.cout_total(qualite, nb_personnages, majoration_prix_auberge)
+
+
+## ⭐⭐ LES SACREMENTS DE CE TEMPLE : ceux qu'il DÉCLARE, ou tous ceux des règles s'il ne dit rien —
+## exactement la règle des qualités de l'auberge juste au-dessus (voir FicheSite.qualites_auberge).
+## Un identifiant inconnu est ignoré plutôt que de faire échouer l'écran : c'est ce qui permet de
+## renommer ou de retirer un sacrement du catalogue sans casser les lieux qui le proposaient.
+func get_services_temple() -> Array:
+	if services_temple.is_empty():
+		return ServicesDuTemple.get_services()
+	var liste: Array = []
+	for identifiant in services_temple:
+		var service := ServicesDuTemple.get_service(identifiant)
+		if not service.is_empty():
+			liste.append(service)
+	return liste
+
+
+## Prix d'un sacrement ici : celui des règles, majoré si le lieu est isolé (et multiplié par le niveau
+## du fidèle quand le sacrement le demande — voir ServicesDuTemple.cout_pour).
+## ⚠️ Le paramètre s'appelle `identifiant` et non `id` : `id` est déjà le champ de la FICHE (`FicheSite.id`,
+## l'identifiant du lieu) — le masquer ferait un avertissement à chaque rechargement du script.
+func get_prix_temple(identifiant: String, perso: FicheEntite) -> int:
+	return ServicesDuTemple.cout_pour(identifiant, perso, majoration_prix_temple)
+
+
+## Le même prix, écrit comme on l'annonce : « 50 po », « 1 500 po (500 × niveau 3) ».
+func get_texte_prix_temple(identifiant: String, perso: FicheEntite) -> String:
+	return ServicesDuTemple.get_texte_cout(identifiant, perso, majoration_prix_temple)
+
+
+## ==============================================================================
+## LA PALETTE DES PLACEABLES DE CE SITE
+## ==============================================================================
+
+## ⭐ LA PALETTE D'UN ÉTAGE : celle de l'ÉTAGE s'il en déclare une, sinon celle du SITE. C'est la
+## règle du spécifique qui prime, comme partout — et c'est ICI qu'elle se lit, parce qu'un étage ne
+## connaît pas son site (c'est le site qui connaît ses étages).
+func get_palette_placeables(etage: DonjonEtage = null) -> Array[FichePlaceable]:
+	if etage != null and not etage.placeables.is_empty():
+		return etage.placeables
+	var palette: Array[FichePlaceable] = []
+	for placeable in placeables:
+		if placeable != null:
+			palette.append(placeable)
+	return palette
+
+
+## Le placeable de la palette dont le CODE est celui-là — c'est ce que cherche l'éditeur de cartes
+## en relisant une grille, ou une règle qui veut l'image d'un code d'étage.
+func get_placeable_par_code(code: String, etage: DonjonEtage = null) -> FichePlaceable:
+	for placeable in get_palette_placeables(etage):
+		if placeable.code == code:
+			return placeable
+	return null

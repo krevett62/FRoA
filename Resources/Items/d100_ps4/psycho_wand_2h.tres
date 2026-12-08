@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bdyxm"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/psychowand.tres" id="2_c5fcc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_3cw1i"]
+
+[resource]
+script = ExtResource("3_3cw1i")
+id = "psycho_wand_2h"
+nom = "Psycho wand (2H)"
+description = "A staff that can dispel enemy defenses and magic"
+valeur_or = 0
+droppable = false
+sellable = false
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21])
+effet_type = 19
+effet_value = "0"
+bonus_attaque = 11
+bonus_intelligence = 4
+bonus_mental = 4
+bonus_mdf = 8
+capacites_octroyees = Array[ExtResource("1_bdyxm")]([ExtResource("2_c5fcc")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_33xpm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_w65lc"]
+
+[resource]
+script = ExtResource("2_w65lc")
+id = "mind_blade_scimitar"
+nom = "Mind Blade Scimitar"
+description = "Requires Attunement by a specific individual
+
+Mind flayers can turn any nonmagical sword into a mind blade. Only one creature can attune to it: either a specific mind flayer or one of its thralls. In the hands of any other creature, the mind blade functions as a normal sword of its kind. In the hands of its intended wielder, the mind blade is a magic weapon that deals an extra 2d6 psychic damage to any target it hits.
+
+Finesse: When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 0
+poids = 1.36
+emplacement = 1
+proprietes = Array[int]([1, 2])

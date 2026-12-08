@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wxu7r"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1ft0u"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_5sqy1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_8spu3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_16vbq"]
+
+[sub_resource type="Resource" id="Resource_370n3"]
+script = ExtResource("2_1ft0u")
+type_degats = 2
+formule = "5d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dvcjw"]
+script = ExtResource("1_wxu7r")
+nom = "Stomp"
+description = "Melee Weapon Attack: +8 to hit, reach 20 ft., one target. Hit: 27 (5d8+5) bludgeoning damage, and the target must succed on a DC 14 Strength saving throw or be knocked prone.
+(bonus d'attaque +8, 5d8+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1ft0u")]([SubResource("Resource_370n3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ea5gh"]
+script = ExtResource("2_1ft0u")
+type_degats = 2
+formule = "6d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gx0ob"]
+script = ExtResource("1_wxu7r")
+nom = "Tail"
+description = "Melee Weapon Attack: +8 to hit, reach 20 ft., one target. Hit: 32 (6d8+5) bludgeoning damage.
+(bonus d'attaque +8, 6d8+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1ft0u")]([SubResource("Resource_ea5gh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_16vbq")
+nom = "Brontosaurus"
+icon = ExtResource("3_5sqy1")
+sprite = ExtResource("3_5sqy1")
+gabarit = 5
+alignement = 0
+force = 21
+dexterite = 9
+constitution = 17
+intelligence = 2
+chance = 7
+classe_armure = 15
+vigueur = 3
+reflexe = -1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "9d20+27"
+pv_actuels = 121
+pv_max = 121
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "5d8+5"
+"capacites_innées" = Array[ExtResource("1_wxu7r")]([SubResource("Resource_dvcjw"), SubResource("Resource_gx0ob")])
+goldvalue = "0"
+xp_donnee = 1800

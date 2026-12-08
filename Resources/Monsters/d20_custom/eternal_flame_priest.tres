@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_kp2gd"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_xswpr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_flames.tres" id="3_do452"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_bonfire.tres" id="4_l1qps"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="5_p3b6m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="6_d2loc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="7_o8r5t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="8_5p02x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="9_ufwxe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="10_tmek7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="11_uw6qd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="12_sw78p"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="13_j6h0q"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="14_m2nvg"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="15_acf36"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="16_tjkm0"]
+
+[sub_resource type="Resource" id="Resource_kti7v"]
+script = ExtResource("2_xswpr")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_j5pas"]
+script = ExtResource("1_kp2gd")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xswpr")]([SubResource("Resource_kti7v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0np8u"]
+script = ExtResource("1_kp2gd")
+nom = "Spellcasting"
+description = "The priest is a 5th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_tjkm0")
+nom = "Eternal Flame Priest"
+icon = ExtResource("14_m2nvg")
+sprite = ExtResource("14_m2nvg")
+alignement = 3
+force = 12
+dexterite = 15
+constitution = 14
+sagesse = 11
+chance = 16
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+volonte = 3
+resistances = {
+3: 50
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+bonus_attaque = 1
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_kp2gd")]([SubResource("Resource_j5pas"), ExtResource("3_do452"), ExtResource("4_l1qps"), ExtResource("5_p3b6m"), ExtResource("6_d2loc"), ExtResource("7_o8r5t"), ExtResource("8_5p02x"), ExtResource("9_ufwxe"), ExtResource("10_tmek7"), ExtResource("11_uw6qd"), ExtResource("12_sw78p"), ExtResource("13_j6h0q"), SubResource("Resource_0np8u")])
+goldvalue = "0"
+xp_donnee = 700

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_1b2hp" uid="uid://bg5wkp5ea1mna"]
+[ext_resource type="Resource" path="res://Resources/Effects/effet_degats_1d4.tres" id="2_8ed2h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ixq4t" uid="uid://dohakb26uyrrx"]
+[ext_resource type="Script" path="res://Engine/region/evenement_voyage.gd" id="4_b46vb" uid="uid://cfyl4vcvgwbey"]
+
+[resource]
+script = ExtResource("4_b46vb")
+id = "pluie_battante"
+nom = "Pluie battante"
+texte = "Une pluie glaciale s'abat sans prévenir. La route devient un bourbier et vous arrivez trempés jusqu'aux os."
+poids = 15
+effets = Array[ExtResource("1_1b2hp")]([ExtResource("2_8ed2h")])
+statut_inflige = "weaken"

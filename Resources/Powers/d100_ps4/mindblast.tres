@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_cqav6"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_wxpj5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_pb7ir"]
+
+[sub_resource type="Resource" id="Resource_x4072"]
+script = ExtResource("2_wxpj5")
+stat_attaque = "intelligence"
+modificateur_touche = "0"
+stat_defense = "mental"
+seuil_touche = "40"
+seuil_critique = "100"
+element_touche = 20
+stat_degats = ""
+modificateur_degats = "0"
+element = 20
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 136
+
+[resource]
+script = ExtResource("3_pb7ir")
+id = "mindblast"
+nom = "Mindblast"
+description = "Paralyze enemies"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+poids_ia = 2
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_x4072")

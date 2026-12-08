@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_jbf3p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_x2v63"]
+
+[sub_resource type="Resource" id="Resource_rvcre"]
+script = ExtResource("1_jbf3p")
+type = 1
+formule = "10d4+20"
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_x2v63")
+id = "potion_of_supreme_healing"
+nom = "Potion of Supreme Healing"
+description = "Pouvoir d'usage de « Potion of Supreme Healing » (importé du compendium de D&D 5e)."
+cost = 4
+cible = 1
+effets = Array[ExtResource("1_jbf3p")]([SubResource("Resource_rvcre")])
+statuts_immunises = PackedStringArray()
+sort_de_camp = true

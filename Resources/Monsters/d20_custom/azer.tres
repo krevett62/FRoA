@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1x3ac"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nmrxt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_inya8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kgywh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2ut7g"]
+
+[sub_resource type="Resource" id="Resource_nau74"]
+script = ExtResource("2_nmrxt")
+type_degats = 2
+formule = "1d8+3+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_j2fi8"]
+script = ExtResource("1_1x3ac")
+nom = "Warhammer"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage, or 8 (1d10 + 3) bludgeoning damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage.
+(bonus d'attaque +5, 1d8+3+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nmrxt")]([SubResource("Resource_nau74")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jhrk4"]
+script = ExtResource("1_1x3ac")
+nom = "Heated Body"
+description = "A creature that touches the azer or hits it with a melee attack while within 5 ft. of it takes 5 (1d10) fire damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fkkii"]
+script = ExtResource("1_1x3ac")
+nom = "Heated Weapons"
+description = "When the azer hits with a metal melee weapon, it deals an extra 3 (1d6) fire damage (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ek6wt"]
+script = ExtResource("1_1x3ac")
+nom = "Illumination"
+description = "The azer sheds bright light in a 10-foot radius and dim light for an additional 10 ft..
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wt6c2"]
+script = ExtResource("1_1x3ac")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_2ut7g")
+nom = "Azer"
+icon = ExtResource("3_inya8")
+sprite = ExtResource("3_inya8")
+force = 17
+dexterite = 12
+constitution = 15
+intelligence = 12
+sagesse = 13
+classe_armure = 17
+vigueur = 2
+reflexe = 1
+volonte = 1
+resistances = {
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+12"
+pv_actuels = 39
+pv_max = 39
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "1d8+3+1d6"
+"capacites_innées" = Array[ExtResource("1_1x3ac")]([SubResource("Resource_j2fi8"), SubResource("Resource_jhrk4"), SubResource("Resource_fkkii"), SubResource("Resource_ek6wt"), SubResource("Resource_wt6c2")])
+goldvalue = "0"
+xp_donnee = 450

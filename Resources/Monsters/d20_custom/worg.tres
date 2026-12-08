@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_y687l"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_e2ilv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_s5kow"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_oj6fr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ksvl3"]
+
+[sub_resource type="Resource" id="Resource_w764q"]
+script = ExtResource("2_e2ilv")
+type_degats = 1
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tx6ae"]
+script = ExtResource("1_y687l")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) piercing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone.
+(bonus d'attaque +5, 2d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e2ilv")]([SubResource("Resource_w764q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_c25o3"]
+script = ExtResource("1_y687l")
+nom = "Keen Hearing and Smell"
+description = "The worg has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ksvl3")
+nom = "Worg"
+icon = ExtResource("3_s5kow")
+sprite = ExtResource("3_s5kow")
+gabarit = 3
+alignement = 3
+force = 16
+dexterite = 13
+constitution = 13
+intelligence = 7
+sagesse = 11
+chance = 8
+classe_armure = 13
+vigueur = 3
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "4d10+4"
+pv_actuels = 26
+pv_max = 26
+degats = "2d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_y687l")]([SubResource("Resource_tx6ae"), SubResource("Resource_c25o3")])
+goldvalue = "0"
+xp_donnee = 100

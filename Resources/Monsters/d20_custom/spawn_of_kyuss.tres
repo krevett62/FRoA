@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r41vv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ar167"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6eudv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_10576"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2un4v"]
+
+[sub_resource type="Resource" id="Resource_iqybf"]
+script = ExtResource("2_ar167")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_or1th"]
+script = ExtResource("1_r41vv")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) slashing damage plus 7 (2d6) necrotic damage.
+(bonus d'attaque +6, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ar167")]([SubResource("Resource_iqybf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ajcp3"]
+script = ExtResource("2_ar167")
+type_degats = 1
+formule = "2d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 11
+sauvegarde_par_tour = true
+
+[sub_resource type="Resource" id="Resource_dtfeg"]
+script = ExtResource("1_r41vv")
+nom = "Burrowing Worm"
+description = "A worm launches from the spawn of Kyuss at one humanoid that the spawn can see within 10 feet of it. The worm latches onto the target's skin unless the target succeeds on a DC 11 Dexterity saving throw. The worm is a Tiny undead with AC 6, 1 hit point, a 2 (-4) in every ability score, and a speed of 1 foot. While on the target's skin, the worm can be killed by normal means or scraped off using an action (the spawn can use this action to launch a scraped-off worm at a humanoid it can see within 10 feet of the worm). Otherwise, the worm burrows under the target's skin at the end of the target's next turn, dealing l piercing damage to it. At the end of each of its turns thereafter, the target takes 7 (2d6) necrotic damage per worm infesting it (maximum of 10d6). A worm-infested target dies if it drops to 0 hit points, then rises 10 minutes later as a spawn of Kyuss. If a worm-infested creature is targeted by an effect that cures disease or removes a curse, all the worms infesting it wither away.
+(jet de sauvegarde de Dextérité DD 11, 2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ar167")]([SubResource("Resource_ajcp3")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_qmxlp"]
+script = ExtResource("1_r41vv")
+nom = "Regeneration"
+description = "The spawn of Kyuss regains 10 hit points at the start of its turn if it has at least 1 hit point and isn't in sunlight or a body of running water. If the spawn takes acid, fire, or radiant damage, this trait doesn't function at the start of the spawn's next turn. The spawn is destroyed only if it starts its turn with 0 hit points and doesn't regenerate.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_avn5s"]
+script = ExtResource("1_r41vv")
+nom = "Worms"
+description = "If the spawn of Kyuss is targeted by an effect that cures disease or removes a curse, all the worms infesting it wither away, and it loses its Burrowing Worm action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o24p2"]
+script = ExtResource("1_r41vv")
+nom = "Multiattack"
+description = "The spawn of Kyuss makes two attacks with its claws and uses Burrowing Worm.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v1e24"]
+script = ExtResource("1_r41vv")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_2un4v")
+nom = "Spawn of Kyuss"
+icon = ExtResource("3_6eudv")
+sprite = ExtResource("3_6eudv")
+alignement = 3
+force = 16
+dexterite = 11
+constitution = 18
+intelligence = 5
+sagesse = 7
+chance = 3
+vigueur = 4
+volonte = -2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "9d8+36"
+pv_actuels = 76
+pv_max = 76
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d6+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_r41vv")]([SubResource("Resource_or1th"), SubResource("Resource_dtfeg"), SubResource("Resource_qmxlp"), SubResource("Resource_avn5s"), SubResource("Resource_o24p2"), SubResource("Resource_v1e24")])
+goldvalue = "0"
+xp_donnee = 1800

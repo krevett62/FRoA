@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6t65k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cqmrd"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kyqtb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_pk5dj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_41j5s"]
+
+[sub_resource type="Resource" id="Resource_3ym3v"]
+script = ExtResource("2_cqmrd")
+type_degats = 1
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f6mfg"]
+script = ExtResource("1_6t65k")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) piercing damage. If the target is a humanoid, it must succeed on a DC 13 Constitution saving throw or be cursed with weretiger lycanthropy.
+(bonus d'attaque +5, 1d10+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cqmrd")]([SubResource("Resource_3ym3v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qi6so"]
+script = ExtResource("2_cqmrd")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2ri5e"]
+script = ExtResource("1_6t65k")
+nom = "Claw"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage.
+(bonus d'attaque +5, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cqmrd")]([SubResource("Resource_qi6so")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7uyq4"]
+script = ExtResource("2_cqmrd")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_l3iqe"]
+script = ExtResource("1_6t65k")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cqmrd")]([SubResource("Resource_7uyq4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rvcxo"]
+script = ExtResource("2_cqmrd")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_l5pn7"]
+script = ExtResource("1_6t65k")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cqmrd")]([SubResource("Resource_rvcxo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yplb8"]
+script = ExtResource("1_6t65k")
+nom = "Shapechanger"
+description = "The weretiger can use its action to polymorph into a tiger-humanoid hybrid or into a tiger, or back into its true form, which is humanoid. Its statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gl8uv"]
+script = ExtResource("1_6t65k")
+nom = "Keen Hearing and Smell"
+description = "The weretiger has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l6nfw"]
+script = ExtResource("1_6t65k")
+nom = "Pounce (Tiger or Hybrid Form Only)"
+description = "If the weretiger moves at least 15 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the weretiger can make one bite attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3id5m"]
+script = ExtResource("1_6t65k")
+nom = "Multiattack (Humanoid or Hybrid Form Only)"
+description = "In humanoid form, the weretiger makes two scimitar attacks or two longbow attacks. In hybrid form, it can attack like a humanoid or make two claw attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_41j5s")
+nom = "Weretiger"
+icon = ExtResource("3_kyqtb")
+sprite = ExtResource("3_kyqtb")
+force = 17
+dexterite = 15
+constitution = 16
+sagesse = 13
+chance = 11
+classe_armure = 12
+vigueur = 3
+reflexe = 2
+volonte = 1
+resistances = {
+0: 100,
+1: 100,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "16d8+48"
+pv_actuels = 120
+pv_max = 120
+degats = "1d10+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_6t65k")]([SubResource("Resource_f6mfg"), SubResource("Resource_2ri5e"), SubResource("Resource_l3iqe"), SubResource("Resource_l5pn7"), SubResource("Resource_yplb8"), SubResource("Resource_gl8uv"), SubResource("Resource_l6nfw"), SubResource("Resource_3id5m")])
+goldvalue = "0"
+xp_donnee = 1100

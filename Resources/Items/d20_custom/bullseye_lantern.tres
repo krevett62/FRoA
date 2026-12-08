@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6sw8g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_y85ut"]
+
+[resource]
+script = ExtResource("2_y85ut")
+id = "bullseye_lantern"
+nom = "Bullseye Lantern"
+description = "A bullseye lantern casts bright light in a 60-foot cone and dim light for an additional 60 feet. Once lit, it burns for 6 hours on a flask (1 pint) of oil."
+type = 6
+poids = 0.91
+effet_value = "0"

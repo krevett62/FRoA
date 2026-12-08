@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ibdns"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_fj0cu"]
+
+[resource]
+script = ExtResource("2_fj0cu")
+id = "potion_of_cold_resistance"
+nom = "Potion of Cold Resistance"
+description = "When you drink this potion, you gain resistance to cold damage for 1 hour."
+type = 4
+valeur_or = 500
+poids = 0.23
+effet_value = "0"

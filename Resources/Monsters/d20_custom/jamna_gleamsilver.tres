@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_08t1o"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_iati6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_5lhmm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="4_lex8p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="5_imcjq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="6_hvsg6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="7_ew6rm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/color_spray.tres" id="8_0o5ca"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="9_2nkv1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/longstrider.tres" id="10_wyvih"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_cqp36"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_ixt8r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_kngfm"]
+
+[sub_resource type="Resource" id="Resource_sygbr"]
+script = ExtResource("2_iati6")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_48twm"]
+script = ExtResource("1_08t1o")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage, or 9 (1d6 + 3) plus (1d6) piercing damage if the target is Medium or larger.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iati6")]([SubResource("Resource_sygbr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uf7d4"]
+script = ExtResource("2_iati6")
+type_degats = 1
+formule = "1d6+3+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6yw42"]
+script = ExtResource("1_08t1o")
+nom = "Shortsword vs medium or larger"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage, or 9 (1d6 + 3) plus (1d6) piercing damage if the target is Medium or larger.
+(bonus d'attaque +5, 1d6+3+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iati6")]([SubResource("Resource_uf7d4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ckmck"]
+script = ExtResource("1_08t1o")
+nom = "Cunning Action"
+description = "Jamna can take a bonus action to take the Dash, Disengage, or Hide action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2s662"]
+script = ExtResource("1_08t1o")
+nom = "Gnome Cunning"
+description = "Jamna has advantage on Intelligence, Wisdom and Charisma saving throws against magic.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0g2ue"]
+script = ExtResource("1_08t1o")
+nom = "Spellcasting"
+description = "Jamna is a 4th-level spellcaster that uses Intelligence as her spellcasting ability (spell save DC 12, +4 to hit with spell attacks). Jamna has the following spells prepared from the wizard spell list.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eymyk"]
+script = ExtResource("1_08t1o")
+nom = "Multiattack"
+description = "Jamna attacks twice with her shortswords.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_kngfm")
+nom = "Jamna Gleamsilver"
+icon = ExtResource("11_cqp36")
+sprite = ExtResource("11_cqp36")
+gabarit = 1
+force = 8
+dexterite = 17
+constitution = 14
+intelligence = 15
+chance = 12
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d6+8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 4
+sauvegardes_maitrisees = Array[String](["reflexe"])
+degats = "1d6+3"
+type_effet = 1
+spell_slots_max = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_08t1o")]([SubResource("Resource_48twm"), SubResource("Resource_6yw42"), ExtResource("3_5lhmm"), ExtResource("4_lex8p"), ExtResource("5_imcjq"), ExtResource("6_hvsg6"), ExtResource("7_ew6rm"), ExtResource("8_0o5ca"), ExtResource("9_2nkv1"), ExtResource("10_wyvih"), SubResource("Resource_ckmck"), SubResource("Resource_2s662"), SubResource("Resource_0g2ue"), SubResource("Resource_eymyk")])
+goldvalue = "0"
+xp_donnee = 200

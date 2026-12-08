@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a748t"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_kr8ul"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_oglmd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_te61e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r1akw"]
+
+[sub_resource type="Resource" id="Resource_5kmfl"]
+script = ExtResource("2_kr8ul")
+type_degats = 2
+formule = "2d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_knrgq"]
+script = ExtResource("1_a748t")
+nom = "Ram"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) bludgeoning damage.
+(bonus d'attaque +3, 2d4+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kr8ul")]([SubResource("Resource_5kmfl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jmgoy"]
+script = ExtResource("2_kr8ul")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fb7pq"]
+script = ExtResource("1_a748t")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1 d6 + 3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kr8ul")]([SubResource("Resource_jmgoy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i8bcr"]
+script = ExtResource("2_kr8ul")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4okjw"]
+script = ExtResource("1_a748t")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +5 to hit, range 80/320 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kr8ul")]([SubResource("Resource_i8bcr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5w237"]
+script = ExtResource("1_a748t")
+nom = "Magic Resistance"
+description = "The satyr has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_23p4r"]
+script = ExtResource("1_a748t")
+nom = "Variant: Panpipes"
+description = "Gentle Lullaby. The creature falls asleep and is unconscious for 1 minute. The effect ends if the creature takes damage or if someone takes an action to shake the creature awake.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_r1akw")
+nom = "Satyr"
+icon = ExtResource("3_oglmd")
+sprite = ExtResource("3_oglmd")
+force = 12
+dexterite = 16
+constitution = 11
+intelligence = 12
+chance = 14
+classe_armure = 14
+vigueur = 1
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "7d8"
+pv_actuels = 31
+pv_max = 31
+degats = "2d4+1"
+"capacites_innées" = Array[ExtResource("1_a748t")]([SubResource("Resource_knrgq"), SubResource("Resource_fb7pq"), SubResource("Resource_4okjw"), SubResource("Resource_5w237"), SubResource("Resource_23p4r")])
+goldvalue = "0"
+xp_donnee = 100

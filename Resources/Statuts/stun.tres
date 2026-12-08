@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_r74tq"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_csqqy"]
+
+[sub_resource type="Resource" id="Resource_3mmfs"]
+script = ExtResource("1_r74tq")
+type = 3
+cible_stat = 5
+type_degats = 2
+formule = "2"
+
+[resource]
+script = ExtResource("2_csqqy")
+id = "stun"
+nom = "Étourdissement"
+sigle = "ETO"
+description = "Le coup a sonné : on vacille sans pouvoir réagir, et ça passe au tour suivant."
+duree_tours = 1
+etat = 7
+temporaire = true
+bloque_action = true
+effets = Array[ExtResource("1_r74tq")]([SubResource("Resource_3mmfs")])

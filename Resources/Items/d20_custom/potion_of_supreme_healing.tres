@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_obv06"]
+[ext_resource type="Resource" path="res://Resources/Powers/d20_custom/potion_of_supreme_healing.tres" id="2_fuvoc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_2xlal"]
+
+[resource]
+script = ExtResource("3_2xlal")
+id = "potion_of_supreme_healing"
+nom = "Potion of Supreme Healing"
+description = "You regain 10d4 + 20 hit points when you drink this potion.  The potion's red liquid glimmers when agitated."
+type = 4
+valeur_or = 50000
+poids = 0.23
+effet_value = "10d4+20"
+capacite_utilisation = Array[ExtResource("1_obv06")]([ExtResource("2_fuvoc")])

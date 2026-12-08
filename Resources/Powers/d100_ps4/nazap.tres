@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_e111p"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_wn7cl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_0nogs"]
+
+[sub_resource type="Resource" id="Resource_gqogi"]
+script = ExtResource("2_wn7cl")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "154"
+stat_defense_degats = "mdf"
+element = 6
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69665
+
+[resource]
+script = ExtResource("3_0nogs")
+id = "nazap"
+nom = "Nazap"
+description = "Electricity"
+cost = 1
+systeme = 1
+cout_mana = 12
+cible = 2
+poids_ia = 5
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_gqogi")

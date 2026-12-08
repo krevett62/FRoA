@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_pkaec"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3rkut"]
+
+[sub_resource type="Resource" id="Resource_1itgg"]
+script = ExtResource("1_pkaec")
+type_degats = 3
+formule = "1d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 100
+
+[sub_resource type="Resource" id="Resource_vvdah"]
+script = ExtResource("1_pkaec")
+type_degats = 3
+formule = "2d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 100
+
+[sub_resource type="Resource" id="Resource_ebgt4"]
+script = ExtResource("1_pkaec")
+type_degats = 3
+formule = "3d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 100
+
+[sub_resource type="Resource" id="Resource_ogn8u"]
+script = ExtResource("1_pkaec")
+type_degats = 3
+formule = "4d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 100
+
+[resource]
+script = ExtResource("2_3rkut")
+id = "produce_flame"
+nom = "Produce Flame"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : Self   —   Durée : 10 minutes   —   Composantes : V, S
+
+A flickering flame appears in your hand. The flame remains there for the duration and harms neither you nor your equipment. The flame sheds bright light in a 10-foot radius and dim light for an additional 10 feet. The spell ends if you dismiss it as an action or if you cast it again.
+
+You can also attack with the flame, although doing so ends the spell. When you cast this spell, or as an action on a later turn, you can hurl the flame at a creature within 30 feet of you. Make a ranged spell attack. On a hit, the target takes 1d8 fire damage.
+
+This spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_pkaec")]([SubResource("Resource_1itgg"), SubResource("Resource_vvdah"), SubResource("Resource_ebgt4"), SubResource("Resource_ogn8u")])
+statuts_immunises = PackedStringArray()

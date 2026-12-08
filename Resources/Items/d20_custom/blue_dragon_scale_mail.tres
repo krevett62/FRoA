@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_n78l0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_mhlh6"]
+
+[resource]
+script = ExtResource("2_mhlh6")
+id = "blue_dragon_scale_mail"
+nom = "Blue Dragon Scale Mail"
+description = "Requires Attunement
+
+Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to lightning damage.
+
+Additionally, you can focus your senses as an action to magically discern the distance and direction to the closest blue dragon within 30 miles of you. This special action can't be used again until the next dawn."
+type = 1
+valeur_or = 50000
+poids = 20.45
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 5

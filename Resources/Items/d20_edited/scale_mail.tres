@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://dhorga61kfsyj"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ojyes"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_hj4jn"]
+
+[resource]
+script = ExtResource("2_hj4jn")
+id = "scale_mail"
+nom = "Scale Mail"
+description = "This armor consists of a coat and leggings (and perhaps a separate skirt) of leather covered with overlapping pieces of metal, much like the scales of a fish. The suit includes gauntlets."
+type = 1
+valeur_or = 50
+poids = 20.45
+emplacement = 4
+restriction_groupe = 8
+effet_value = "0"
+bonus_classe_armure = 4

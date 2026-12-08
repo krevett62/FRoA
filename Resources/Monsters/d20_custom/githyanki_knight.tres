@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8mxaq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_52onu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_sbxnl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/jump.tres" id="4_p5q1h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="5_nrkbb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/nondetection.tres" id="6_yhub6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="7_iqnp2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="8_rxc7u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="9_pk38l"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_1lre2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_1t00q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_oupov"]
+
+[sub_resource type="Resource" id="Resource_er1bj"]
+script = ExtResource("2_52onu")
+type_degats = 0
+formule = "2d6+6+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8ntis"]
+script = ExtResource("1_8mxaq")
+nom = "Silver Greatsword"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 13 (2d6 + 6) slashing damage plus 10 (3d6) psychic damage. This is a magic weapon attack. On a critical hit against a target in an astral body (as with the astral projection spell), the githyanki can cut the silvery cord that tethers the target to its material body, instead of dealing damage.
+(bonus d'attaque +9, 2d6+6+3d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_52onu")]([SubResource("Resource_er1bj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5ox7u"]
+script = ExtResource("1_8mxaq")
+nom = "Innate Spellcasting"
+description = "The githyanki's innate spellcasting ability is Intelligence (spell save DC 13, +5 to hit with spell attacks). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3k6cp"]
+script = ExtResource("1_8mxaq")
+nom = "Multiattack"
+description = "The githyanki makes two silver greatsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("12_oupov")
+nom = "Githyanki Knight"
+icon = ExtResource("10_1lre2")
+sprite = ExtResource("10_1lre2")
+alignement = 3
+force = 16
+dexterite = 14
+constitution = 15
+intelligence = 14
+sagesse = 14
+chance = 15
+classe_armure = 18
+vigueur = 2
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "14d8+28"
+pv_actuels = 91
+pv_max = 91
+bonus_attaque = 3
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d6+6+3d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_8mxaq")]([SubResource("Resource_8ntis"), ExtResource("3_sbxnl"), ExtResource("4_p5q1h"), ExtResource("5_nrkbb"), ExtResource("6_yhub6"), ExtResource("7_iqnp2"), ExtResource("8_rxc7u"), ExtResource("9_pk38l"), SubResource("Resource_5ox7u"), SubResource("Resource_3k6cp")])
+usages_max_capacites = {
+"jump": 3,
+"misty_step": 3,
+"nondetection": 3,
+"plane_shift": 1,
+"telekinesis": 1,
+"tongues": 3
+}
+cout_capacites = {
+"jump": 6,
+"mage_hand": 4,
+"misty_step": 6,
+"nondetection": 6,
+"plane_shift": 6,
+"telekinesis": 6,
+"tongues": 6
+}
+goldvalue = "0"
+xp_donnee = 3900

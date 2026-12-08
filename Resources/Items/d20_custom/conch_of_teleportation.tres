@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sc4no"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qgaxb"]
+
+[resource]
+script = ExtResource("2_qgaxb")
+id = "conch_of_teleportation"
+nom = "Conch of Teleportation"
+description = "This item requires attunement
+
+This item is an ordinary, albeit rather large, conch shell that has been inscribed with the uvar rune. The conch measures 2 1/2 feet long and weighs 20 pounds.
+
+As an action, you can cast the teleport spell by blowing into the shell. The destination is ﬁxed, and there is no chance of either a mishap or the spell being off target. Anyone teleported by the conch appears in a speciﬁc location designated by the item's creator at the time the uvar rune is inscribed on the conch. It doesn't allow teleportation to any other destination. Once its spell is cast, the conch can't be used again until the next dawn."
+type = 3
+valeur_or = 50000
+poids = 0.0
+effet_value = "0"

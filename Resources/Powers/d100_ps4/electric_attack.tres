@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_p58oy"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_8b3oh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_lp5ye"]
+
+[sub_resource type="Resource" id="Resource_cs1ac"]
+script = ExtResource("2_8b3oh")
+stat_attaque = "dexterite"
+modificateur_touche = "0"
+stat_defense = "agilite"
+element_touche = 25
+modificateur_degats = "0"
+stat_defense_degats = "defense"
+element = 6
+modificateur_effet = "0"
+bits_options = 545
+
+[resource]
+script = ExtResource("3_lp5ye")
+id = "electric_attack"
+nom = "Electric attack"
+description = ""
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 2
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_cs1ac")

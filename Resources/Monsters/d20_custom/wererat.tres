@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tkns0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_62avb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ldi0d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_k71xt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_duv0k"]
+
+[sub_resource type="Resource" id="Resource_6npme"]
+script = ExtResource("2_62avb")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_a5mjw"]
+script = ExtResource("1_tkns0")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage. If the target is a humanoid, it must succeed on a DC 11 Constitution saving throw or be cursed with wererat lycanthropy.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_62avb")]([SubResource("Resource_6npme")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6m4e5"]
+script = ExtResource("2_62avb")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qn1un"]
+script = ExtResource("1_tkns0")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_62avb")]([SubResource("Resource_6m4e5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ur7kp"]
+script = ExtResource("2_62avb")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dx2n4"]
+script = ExtResource("1_tkns0")
+nom = "Hand Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_62avb")]([SubResource("Resource_ur7kp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_em20i"]
+script = ExtResource("1_tkns0")
+nom = "Shapechanger"
+description = "The wererat can use its action to polymorph into a rat-humanoid hybrid or into a giant rat, or back into its true form, which is humanoid. Its statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x80f4"]
+script = ExtResource("1_tkns0")
+nom = "Keen Smell"
+description = "The wererat has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qhfm5"]
+script = ExtResource("1_tkns0")
+nom = "Multiattack (Humanoid or Hybrid Form Only)"
+description = "The wererat makes two attacks, only one of which can be a bite.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_duv0k")
+nom = "Wererat"
+icon = ExtResource("3_ldi0d")
+sprite = ExtResource("3_ldi0d")
+alignement = 3
+dexterite = 15
+constitution = 12
+intelligence = 11
+chance = 8
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+resistances = {
+0: 100,
+1: 100,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+bonus_attaque = 2
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_tkns0")]([SubResource("Resource_a5mjw"), SubResource("Resource_qn1un"), SubResource("Resource_dx2n4"), SubResource("Resource_em20i"), SubResource("Resource_x80f4"), SubResource("Resource_qhfm5")])
+goldvalue = "0"
+xp_donnee = 450

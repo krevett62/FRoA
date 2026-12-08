@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4wyk8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_wv4dx"]
+
+[resource]
+script = ExtResource("2_wv4dx")
+id = "defender_scimitar"
+nom = "Defender Scimitar"
+description = "Requires Attunement
+
+You gain a +3 bonus to attack and damage rolls made with this magic weapon.
+
+The first time you attack with the sword on each of your turns, you can transfer some or all of the sword's bonus to your Armor Class, instead of using the bonus on any attacks that turn. For example, you could reduce the bonus to your attack and damage rolls to +1 and gain a +2 bonus to AC. The adjusted bonuses remain in effect until the start of your next turn, although you must hold the sword to gain a bonus to AC from it.
+
+Finesse: When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 500000
+poids = 1.36
+emplacement = 1
+effet_value = "1d6+3"
+proprietes = Array[int]([1, 2])
+bonus_attaque = 3

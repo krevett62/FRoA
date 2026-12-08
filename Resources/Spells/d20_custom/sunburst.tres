@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_6ajvn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_exadn"]
+
+[sub_resource type="Resource" id="Resource_fb7wj"]
+script = ExtResource("1_6ajvn")
+type_degats = 9
+formule = "12d6"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_exadn")
+id = "sunburst"
+nom = "Sunburst"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (fire and a piece of sunstone)
+
+Brilliant sunlight flashes in a 60-foot radius centered on a point you choose within range. Each creature in that light must make a Constitution saving throw. On a failed save, a creature takes 12d6 radiant damage and is blinded for 1 minute. On a successful save, it takes half as much damage and isn't blinded by this spell. Undead and oozes have disadvantage on this saving throw.
+
+A creature blinded by this spell makes another Constitution saving throw at the end of each of its turns. On a successful save, it is no longer blinded.
+
+This spell dispels any darkness in its area that was created by a spell."
+niveau_slot = 8
+effets = Array[ExtResource("1_6ajvn")]([SubResource("Resource_fb7wj")])
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3qwq7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bu2h8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_u4ytb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_y17d1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_c6kvw"]
+
+[sub_resource type="Resource" id="Resource_sbruq"]
+script = ExtResource("2_bu2h8")
+type_degats = 2
+formule = "2d6+3+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vrpjh"]
+script = ExtResource("1_3qwq7")
+nom = "Rotting Fist"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) bludgeoning damage plus 10 (3d6) necrotic damage. If the target is a creature, it must succeed on a DC 12 Constitution saving throw or be cursed with mummy rot. The cursed target can't regain hit points, and its hit point maximum decreases by 10 (3d6) for every 24 hours that elapse. If the curse reduces the target's hit point maximum to 0, the target dies, and its body turns to dust. The curse lasts until removed by the remove curse spell or other magic.
+(bonus d'attaque +5, 2d6+3+3d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bu2h8")]([SubResource("Resource_sbruq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_38h5f"]
+script = ExtResource("2_bu2h8")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 11
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_5eq7f"]
+script = ExtResource("1_3qwq7")
+nom = "Dreadful Glare"
+description = "The mummy targets one creature it can see within 60 ft. of it. If the target can see the mummy, it must succeed on a DC 11 Wisdom saving throw against this magic or become frightened until the end of the mummy's next turn. If the target fails the saving throw by 5 or more, it is also paralyzed for the same duration. A target that succeeds on the saving throw is immune to the Dreadful Glare of all mummies (but not mummy lords) for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 11, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_bu2h8")]([SubResource("Resource_38h5f")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_ssraq"]
+script = ExtResource("1_3qwq7")
+nom = "Multiattack"
+description = "The mummy can use its Dreadful Glare and makes one attack with its rotting fist.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e8cxj"]
+script = ExtResource("1_3qwq7")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_c6kvw")
+nom = "Mummy"
+icon = ExtResource("3_u4ytb")
+sprite = ExtResource("3_u4ytb")
+alignement = 3
+force = 16
+dexterite = 8
+constitution = 15
+intelligence = 6
+chance = 12
+classe_armure = 11
+vigueur = 3
+reflexe = -1
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: -25
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "9d8+18"
+pv_actuels = 58
+pv_max = 58
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "2d6+3+3d6"
+"capacites_innées" = Array[ExtResource("1_3qwq7")]([SubResource("Resource_vrpjh"), SubResource("Resource_5eq7f"), SubResource("Resource_ssraq"), SubResource("Resource_e8cxj")])
+goldvalue = "0"
+xp_donnee = 700

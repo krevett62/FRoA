@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://cn1w38r6d0yfd"]
+
+[ext_resource type="Texture2D" path="res://Assets/Backgrounds/Menu/ecran_titre.png" id="1_gmcsc"]
+[ext_resource type="Script" uid="uid://c5m0kt0xawqa1" path="res://Scenes/Menu/menu_principal.gd" id="1_ul6ys"]
+[ext_resource type="FontFile" uid="uid://boh8rw38co2en" path="res://Assets/Polices/DalelandsUncial.ttf" id="3_ns3he"]
+[ext_resource type="Theme" path="res://Assets/Themes/theme_osr.tres" id="4_theme"]
+
+[node name="MenuPrincipal" type="Control" unique_id=773169828]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_theme")
+script = ExtResource("1_ul6ys")
+
+[node name="ArrierePlan" type="TextureRect" parent="." unique_id=395177732]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture_filter = 2
+texture = ExtResource("1_gmcsc")
+
+[node name="Label" type="Label" parent="." unique_id=1331731324]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, 120)
+offset_transform_scale = Vector2(3, 3)
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3_ns3he")
+theme_override_font_sizes/font_size = 30
+text = "
+Forgotten Realms of Ashes: 
+ Scourge of the Greylands"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1915869292]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -103.0
+offset_top = -106.5
+offset_right = 103.0
+offset_bottom = 106.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, 100)
+offset_transform_scale = Vector2(1.5, 1.5)
+offset_transform_visual_only = false
+theme_override_constants/separation = 15
+
+[node name="NewGame" type="Button" parent="VBoxContainer" unique_id=1379888360]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Nouvelle Partie"
+
+[node name="LoadGame" type="Button" parent="VBoxContainer" unique_id=1453954087]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Charger Partie"
+
+[node name="Options" type="Button" parent="VBoxContainer" unique_id=1148775868]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Options"
+
+[node name="Quitter" type="Button" parent="VBoxContainer" unique_id=2062137255]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Quitter"
+
+[connection signal="pressed" from="VBoxContainer/NewGame" to="." method="_on_bouton_NewGame_pressed"]
+[connection signal="pressed" from="VBoxContainer/LoadGame" to="." method="_on_bouton_LoadGame_pressed"]
+[connection signal="pressed" from="VBoxContainer/Options" to="." method="_on_bouton_Options_pressed"]
+[connection signal="pressed" from="VBoxContainer/Quitter" to="." method="_on_bouton_Quitter_pressed"]

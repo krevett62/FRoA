@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_885om"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xeh2k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="3_3xlpl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="4_we5ao"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_86sk5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="6_ikw4p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="7_gfe1o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="8_qm746"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="9_mh85u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="10_m0xxm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="11_allrk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_person.tres" id="12_pff34"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="13_p7sa0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="14_5r2ql"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/true_seeing.tres" id="15_v1ib2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="16_xitrd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="17_r7dcb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="18_76ww1"]
+
+[sub_resource type="Resource" id="Resource_o20ue"]
+script = ExtResource("2_xeh2k")
+type_degats = 0
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u1r2f"]
+script = ExtResource("1_885om")
+nom = "Claw"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) slashing damage, and the target is cursed if it is a creature. The magical curse takes effect whenever the target takes a short or long rest, filling the target's thoughts with horrible images and dreams. The cursed target gains no benefit from finishing a short or long rest. The curse lasts until it is lifted by a remove curse spell or similar magic.
+(bonus d'attaque +7, 2d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xeh2k")]([SubResource("Resource_o20ue")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_d8fj1"]
+script = ExtResource("1_885om")
+nom = "Limited Magic Immunity"
+description = "The rakshasa can't be affected or detected by spells of 6th level or lower unless it wishes to be. It has advantage on saving throws against all other spells and magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oo8o3"]
+script = ExtResource("1_885om")
+nom = "Innate Spellcasting"
+description = "The rakshasa's innate spellcasting ability is Charisma (spell save DC 18, +10 to hit with spell attacks). The rakshasa can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eby88"]
+script = ExtResource("1_885om")
+nom = "Multiattack"
+description = "The rakshasa makes two claw attacks
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("18_76ww1")
+nom = "Rakshasa"
+icon = ExtResource("16_xitrd")
+sprite = ExtResource("16_xitrd")
+alignement = 3
+force = 14
+dexterite = 17
+constitution = 18
+intelligence = 13
+sagesse = 16
+chance = 20
+classe_armure = 16
+vigueur = 4
+reflexe = 3
+volonte = 5
+resistances = {
+0: 100,
+1: -25,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+level = 13
+hd = "13d8+52"
+pv_actuels = 110
+pv_max = 110
+nb_attaques = 2
+degats = "2d6+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_885om")]([SubResource("Resource_u1r2f"), ExtResource("3_3xlpl"), ExtResource("4_we5ao"), ExtResource("5_86sk5"), ExtResource("6_ikw4p"), ExtResource("7_gfe1o"), ExtResource("8_qm746"), ExtResource("9_mh85u"), ExtResource("10_m0xxm"), ExtResource("11_allrk"), ExtResource("12_pff34"), ExtResource("13_p7sa0"), ExtResource("14_5r2ql"), ExtResource("15_v1ib2"), SubResource("Resource_d8fj1"), SubResource("Resource_oo8o3"), SubResource("Resource_eby88")])
+usages_max_capacites = {
+"charm_person": 3,
+"detect_magic": 3,
+"dominate_person": 1,
+"fly": 1,
+"invisibility": 3,
+"major_image": 3,
+"plane_shift": 1,
+"suggestion": 3,
+"true_seeing": 1
+}
+cout_capacites = {
+"charm_person": 6,
+"detect_magic": 6,
+"detect_thoughts": 4,
+"disguise_self": 4,
+"dominate_person": 6,
+"fly": 6,
+"invisibility": 6,
+"mage_hand": 4,
+"major_image": 6,
+"minor_illusion": 4,
+"plane_shift": 6,
+"suggestion": 6,
+"true_seeing": 6
+}
+goldvalue = "0"
+xp_donnee = 10000

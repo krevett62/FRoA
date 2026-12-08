@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pl7ek"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_xnwro"]
+
+[resource]
+script = ExtResource("2_xnwro")
+id = "plasma_launcher_2h"
+nom = "Plasma launcher (2H)"
+description = "A large particle gun"
+valeur_or = 9200
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_type = 14
+effet_value = "0"
+portee = 3
+bonus_attaque = 105

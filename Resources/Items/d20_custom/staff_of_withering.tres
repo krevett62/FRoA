@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d0q3y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ccep4"]
+
+[resource]
+script = ExtResource("2_ccep4")
+id = "staff_of_withering"
+nom = "Staff of Withering"
+description = "Requires Attunement by a Cleric, Druid, or Warlock
+
+This staff has 3 charges and regains 1d3 expended charges daily at dawn.
+
+The staff can be wielded as a magic quarterstaff. On a hit, it deals damage as a normal quarterstaff, and you can expend 1 charge to deal an extra 2d10 necrotic damage to the target. In addition, the target must succeed on a DC 15 Constitution saving throw or have disadvantage for 1 hour on any ability check or saving throw that uses Strength or Constitution."
+valeur_or = 5000
+poids = 1.82
+emplacement = 1
+effet_value = "1d4"

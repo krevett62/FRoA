@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_kyngd"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_r7e5o"]
+
+[resource]
+script = ExtResource("2_r7e5o")
+id = "blind"
+nom = "Aveuglement"
+sigle = "AVE"
+description = "On frappe à l'aveugle : l'attaquant lance son dé avec DÉSAVANTAGE."
+etat = 12

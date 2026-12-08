@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_salfs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_vaxtj"]
+
+[resource]
+script = ExtResource("2_vaxtj")
+id = "vicious_greatclub"
+nom = "Vicious Greatclub"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 bludgeoning damage.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 5000
+poids = 4.55
+emplacement = 3
+effet_type = 2
+effet_value = "1d8"

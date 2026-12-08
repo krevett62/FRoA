@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_78i8a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_nde7q"]
+
+[resource]
+script = ExtResource("2_nde7q")
+id = "dwarven_plate"
+nom = "Dwarven Plate"
+description = "While wearing this armor, you gain a +2 bonus to AC. In addition, if an effect moves you against your will along the ground, you can use your reaction to reduce the distance you are moved by up to 10 feet."
+type = 1
+valeur_or = 50000
+poids = 29.55
+emplacement = 4
+stats_requirements = Array[int]([15, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 10

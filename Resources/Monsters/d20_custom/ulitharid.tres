@@ -1,0 +1,184 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yptsq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pnln6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="3_f70bh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="4_kaiif"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="5_2x4pj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_monster.tres" id="6_5xrnu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eyebite.tres" id="7_ntclf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feeblemind.tres" id="8_vsmnu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_suggestion.tres" id="9_cxibw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="10_rito5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/project_image.tres" id="11_scs82"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="12_oygdo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="13_qn7b0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="14_k2pei"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="15_djtvd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="16_v8svp"]
+
+[sub_resource type="Resource" id="Resource_3usuk"]
+script = ExtResource("2_pnln6")
+type_degats = 20
+formule = "4d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4ksts"]
+script = ExtResource("2_pnln6")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_wv2tn"]
+script = ExtResource("1_yptsq")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one creature. Hit: 27 (4d10+5) psychic damage. If the target is Large or smaller, it is grappled (escape DC 14) and must succeed on a DC 17 Intelligence saving throw or be stunned until this grapple ends.
+(bonus d'attaque +9, 4d10+5, Psychique ; sauvegarde de Intelligence DD 14 : inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pnln6")]([SubResource("Resource_3usuk"), SubResource("Resource_4ksts")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vscdq"]
+script = ExtResource("2_pnln6")
+type_degats = 1
+formule = "10d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xst4h"]
+script = ExtResource("1_yptsq")
+nom = "Extract Brain"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one incapacitated humanoid grappled by the ulitharid. Hit: 55 (10d10) piercing damage. If this damage reduces the target to 0 hit points, the ulitharid kills the target by extracting and devouring its brain.
+(bonus d'attaque +9, 10d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pnln6")]([SubResource("Resource_vscdq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g6eyw"]
+script = ExtResource("2_pnln6")
+type_degats = 20
+formule = "4d12+5"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_na4ec"]
+script = ExtResource("1_yptsq")
+nom = "Mind Blast"
+description = "The ulitharid magically emits psychic energy in a 60-foot cone. Each creature in that area must succeed on a DC 17 Intelligence saving throw or take 31 (4d12+5) psychic damage and be stunned for 1 minute. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Intelligence DD 17, 4d12+5, Psychique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_pnln6")]([SubResource("Resource_g6eyw")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_t05y2"]
+script = ExtResource("1_yptsq")
+nom = "Creature Sense"
+description = "The ulitharid is aware of the presence of creatures within 2 miles of it that have an Intelligence score of 4 or higher. It knows the distance and direction to each creature, as well as each creature's intelligence score, but can't sense anything else about it. A creature protected by a mind blank spell, a nondetection spell, or similar magic can't be perceived in this manner.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0ujsr"]
+script = ExtResource("1_yptsq")
+nom = "Magic Resistance"
+description = "The ulitharid has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_man14"]
+script = ExtResource("1_yptsq")
+nom = "Psionic Hub"
+description = "If an elder brain establishes a psychic link with the ulitharid, the elder brain can form a psychic link with any other creature the ulitharid can detect using its Creature Sense. Any such link ends if the creature falls outside the telepathy ranges of both the ulitharid and the elder brain. The ulitharid can maintain its psychic link with the elder brain regardless of the distance between them, so long as they are both on the same plane of existence. lithe ulitharid is more than 5 miles away from the elder brain, it can end the psychic link at any time (no action required).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ups2q"]
+script = ExtResource("1_yptsq")
+nom = "Innate Spellcasting"
+description = "The ulitharid's innate spellcasting ability is Intelligence (spell save DC 17). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_v8svp")
+nom = "Ulitharid"
+icon = ExtResource("14_k2pei")
+sprite = ExtResource("14_k2pei")
+gabarit = 3
+alignement = 3
+force = 15
+dexterite = 12
+constitution = 15
+intelligence = 21
+sagesse = 19
+chance = 21
+classe_armure = 15
+vigueur = 2
+reflexe = 5
+volonte = 5
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "17d10+14"
+pv_actuels = 127
+pv_max = 127
+bonus_attaque = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "4d10+5"
+type_effet = 20
+"capacites_innées" = Array[ExtResource("1_yptsq")]([SubResource("Resource_wv2tn"), SubResource("Resource_xst4h"), SubResource("Resource_na4ec"), ExtResource("3_f70bh"), ExtResource("4_kaiif"), ExtResource("5_2x4pj"), ExtResource("6_5xrnu"), ExtResource("7_ntclf"), ExtResource("8_vsmnu"), ExtResource("9_cxibw"), ExtResource("10_rito5"), ExtResource("11_scs82"), ExtResource("12_oygdo"), ExtResource("13_qn7b0"), SubResource("Resource_t05y2"), SubResource("Resource_0ujsr"), SubResource("Resource_man14"), SubResource("Resource_ups2q")])
+usages_max_capacites = {
+"confusion": 1,
+"dominate_monster": 1,
+"eyebite": 1,
+"feeblemind": 1,
+"mass_suggestion": 1,
+"plane_shift": 1,
+"project_image": 1,
+"scrying": 1,
+"telekinesis": 1
+}
+cout_capacites = {
+"confusion": 6,
+"detect_thoughts": 4,
+"dominate_monster": 6,
+"eyebite": 6,
+"feeblemind": 6,
+"levitate": 4,
+"mass_suggestion": 6,
+"plane_shift": 6,
+"project_image": 6,
+"scrying": 6,
+"telekinesis": 6
+}
+goldvalue = "0"
+xp_donnee = 5000

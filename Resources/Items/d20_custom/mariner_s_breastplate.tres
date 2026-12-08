@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5pabc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_n6y42"]
+
+[resource]
+script = ExtResource("2_n6y42")
+id = "mariner_s_breastplate"
+nom = "Mariner's Breastplate"
+description = "While wearing this armor, you have a swimming speed equal to your walking speed. In addition, whenever you start your turn underwater with 0 hit points, the armor causes you to rise 60 feet toward the surface. The armor is decorated with fish and shell motifs."
+type = 1
+valeur_or = 500
+poids = 9.09
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 4

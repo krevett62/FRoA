@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://d5g8uf6ruywb"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_woota"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_eq72p"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_kkvvk"]
+
+[sub_resource type="Resource" id="Resource_gugkw"]
+script = ExtResource("2_eq72p")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "128"
+stat_defense_degats = "mdf"
+element = 10
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4232
+
+[resource]
+script = ExtResource("3_kkvvk")
+id = "anothergate"
+nom = "Anothergate"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+poids_ia = 4
+parametres_d100 = SubResource("Resource_gugkw")

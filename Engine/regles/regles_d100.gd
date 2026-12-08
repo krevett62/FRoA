@@ -1,0 +1,626 @@
+class_name ReglesD100
+extends ReglesCombat
+
+## Système d100 (« J-RPG »), porté du moteur VBA d'origine (res://Docs/VBA) : les mêmes
+## formules, sans les cellules Excel. C'est le pendant de ReglesD20, et il ne partage
+## avec lui que ResultatAttaque.
+##
+## JET DE TOUCHE (VBA : DoAttack, SpecificFunctions.bas:322)
+##   facteur    = (1 − résistance de la cible à l'élément) × facteur_touche   [0 = intouchable]
+##   val        = Fix((attaque + modificateur − défense + 1d100) × facteur)
+##   seuil      = seuil_touche de la capacité      crit = max(seuil_critique, seuil)
+##   échec_auto = Fix(crit / 10)
+##   → dé = 100, ou val ≥ crit       : critique   (×1,5)
+##   → val ≥ seuil                   : touché     (×1)
+##   → val ≤ échec_auto ou dé = 1    : raté       (dé = 1 : échec critique)
+##   → sinon                         : effleuré   (×0,5, qui ne compte que si la capacité l'accepte)
+## Sans l'option autorise_critique, le VBA ramène 1,5 à 1 et 0 à 0,5 (ApplyPower, L.504-506).
+##
+## DÉGÂTS (VBA : DoDamage, L.341) : deux bornes sont calculées selon `mode_degats`
+## (l'équivalent de DAMAGE_CALCULATION), écartées de ± variance %, puis tirées au hasard
+## entre les deux (bornes incluses). Le résultat est ensuite multiplié par l'issue et tronqué.
+##
+## Le reste du système : jet_de_sauvegarde(), jet_initiative(), jet_surprise().
+
+## Formule de dégâts — l'équivalent de la constante DAMAGE_CALCULATION du VBA (qui valait 1)
+enum ModeDegats {
+	LINEAIRE,        ## 1 : att × facteur − déf
+	RATIO,           ## 2 : (att × att × facteur) / (att + déf)
+	RATIO_NIVEAUX,   ## 3 : la 2, multipliée par (1 + nv² / (nv + nv cible))
+	NIVEAUX_RATIO,   ## 4 : (nv × att × att × facteur) / (nv + att + nv cible + déf)
+}
+
+## Niveau de surprise d'un engagement, tel que le VBA le lit dans GetAgiDiff
+enum Surprise { AUCUNE, GROUPE_SURPRIS, MONSTRES_SURPRIS }
+
+const DICE_BASE: int = 100
+const CRITICAL_FAILURE: int = 1
+const CRITICAL_SUCCESS: int = 100
+const CRITICAL_VALUE: float = 1.5
+const DEFENSE_FACTOR: float = 0.75
+const SEUIL_SAUVEGARDE_DEFAUT: int = 70
+const BASE_SURPRISE: int = 50
+## En dessous, la fuite échoue et l'ennemi joue
+const SEUIL_FUITE: int = 35
+const SURPRISE_GROUPE: int = 10
+const SURPRISE_MONSTRES: int = 90
+## L'Agilité du VBA : c'est elle qui touche, esquive et alimente les compétences. Le moteur
+## porte désormais la vraie caractéristique (voir GameConstants.CARACTERISTIQUES).
+const STAT_AGILITE: String = "agilite"
+
+## Formule de dégâts utilisée (DAMAGE_CALCULATION valait 1 dans le VBA)
+var mode_degats: ModeDegats = ModeDegats.LINEAIRE
+## Le VBA calcule le seuil d'échec critique sur le seuil de CRITIQUE (Fix(crit / 10)).
+## À faux, il est calculé sur le seuil de TOUCHE : la correction, en option.
+var seuil_echec_sur_critique: bool = true
+
+
+func nom_du_systeme() -> String:
+	return "d100 (J-RPG)"
+
+
+## ⭐ L'IA DU CLASSEUR LIT LES COLONNES « Type » ET « Target », PAS DES EFFETS : ses pouvoirs n'en
+## portent aucun (voir ParametresD100). C'est cette lecture qu'on refait ici, mot pour mot
+## (GameScripts.bas:737-778) :
+##   « Damage » + HP          → des dégâts sur les PV        → est_offensive
+##   « Damage » + statistique → un affaiblissement           → est_offensive
+##   « Boost »  + HP          → un soin                      → est_soin
+##   « Boost »  + statistique → un renfort                   → est_renfort
+##
+## Un pouvoir SANS VALEUR (« Effect », « Death », « Dispel », « Check ») n'est ni l'un ni l'autre :
+## le classeur le traite à part, et l'IA du moteur fait comme lui. Le socle (les effets écrits à la
+## main) reste lu en dernier, pour ne rien perdre.
+func est_offensive(cap: FicheCapacite) -> bool:
+	return _selon_le_classeur(cap, GameConstants.Effect.DAMAGE) \
+		or _selon_le_classeur(cap, GameConstants.Effect.CURSE) \
+		or super(cap)
+
+
+func est_soin(cap: FicheCapacite) -> bool:
+	return _selon_le_classeur(cap, GameConstants.Effect.HEAL) or super(cap)
+
+
+func est_renfort(cap: FicheCapacite) -> bool:
+	return _selon_le_classeur(cap, GameConstants.Effect.BOOST) or super(cap)
+
+
+## Le pouvoir du classeur FAIT-IL ce genre de chose ? Sa colonne « Type », traduite avec sa colonne
+## « Target » (voir ParametresD100.type_effet), vaut alors exactement ce que le moteur appelle un
+## effet — DAMAGE, CURSE (« Damage » sur une statistique), HEAL (« Boost » sur les PV) ou BOOST.
+##
+## ⚠️ `porte_une_valeur` compte : un pouvoir qui ne porte aucune valeur ne fait rien qu'une valeur
+## puisse dire, et c'est ainsi que la mort subite ou une délivrance ne passent pas pour des dégâts.
+func _selon_le_classeur(cap: FicheCapacite, type_recherche: GameConstants.Effect) -> bool:
+	if cap == null or cap.parametres_d100 == null:
+		return false
+	var params: ParametresD100 = cap.parametres_d100
+	return params.porte_une_valeur and params.type_effet == type_recherche
+
+
+## Les paramètres d'une capacité ; sans capacité (attaque de base), ceux du système.
+func parametres_de(capacite: FicheCapacite) -> ParametresD100:
+	if capacite != null and capacite.parametres_d100 != null:
+		return capacite.parametres_d100
+	return ParametresD100.normaux()
+
+
+## ⭐ LES EFFETS D'UN POUVOIR DU CLASSEUR, HORS COMBAT : le d100 n'écrit pas ses effets dans sa
+## capacité, il les fait de la VALEUR de ses colonnes et de son TYPE (voir
+## ParametresD100.effet_du_classeur — c'est le même geste qu'en combat, voir Combat).
+##
+## ⚠️ Hors combat il n'y a pas de jet de TOUCHE — il n'y a personne à manquer, et le classeur donne
+## d'ailleurs `touche_toujours` à ses objets — mais la valeur se calcule comme en combat : mêmes
+## colonnes, même variance, même élément. Sans cette méthode, un Monomate proposé au camp ne rendait
+## AUCUN point de vie : sa capacité ne porte aucun effet, et le camp ne lisait qu'eux.
+func effets_hors_combat(lanceur: FicheEntite, cible: FicheEntite, cap: FicheCapacite) -> Array[EffetCapacite]:
+	if cap == null:
+		return [] as Array[EffetCapacite]
+	if cap.parametres_d100 == null:
+		return cap.effets
+	var params: ParametresD100 = cap.parametres_d100
+	if not params.agit_autrement_que_des_degats():
+		return cap.effets
+	var effets: Array[EffetCapacite] = []
+	var resolution := resoudre_capacite(lanceur, cible, cap)
+	if resolution != null and resolution.valide and resolution.degats > 0:
+		effets.append(params.effet_du_classeur(resolution.degats, element_effectif(lanceur, cap)))
+	return effets
+
+
+## Cette résolution est-elle une ATTAQUE, au sens de la dissimulation ? L'attaque de BASE l'est
+## toujours — elle arrive ici sans capacité, mais le classeur l'écrit comme un pouvoir « Attack ».
+## Un pouvoir l'est quand le classeur dit qu'il FRAPPE (dégâts, ou affaiblissement d'une
+## statistique : voir est_offensive). Un soin, un renfort, une délivrance ou un simple jet ne le
+## sont pas : la dissimulation d'un allié ne doit pas empêcher qu'on le soigne.
+func _est_une_attaque(capacite: FicheCapacite) -> bool:
+	return capacite == null or est_offensive(capacite)
+
+
+func bonus_attaque(attaquant: FicheEntite) -> int:
+	if attaquant == null:
+		return 0
+	return attaquant.get_stat_totale(parametres_de(null).stat_attaque)
+
+
+func valeur_defense(defenseur: FicheEntite) -> int:
+	if defenseur == null:
+		return 0
+	return defenseur.get_stat_totale(parametres_de(null).stat_defense)
+
+
+## ⚠️ En d100, il n'y a AUCUN bonus à détailler : la formule est
+## `Fix((attaque − défense + 1d100) × facteur)` comparée à un seuil, donc la caractéristique est
+## DÉJÀ comprise dans la valeur d'attaque. Écrire « +2 » comme en d20 ferait croire que le
+## modificateur ne pèse que +2, alors qu'il porte tout le jet — c'est le genre de journal qui fait
+## douter des règles. On écrit donc la VALEUR d'attaque, telle quelle : c'est elle qu'on compare à
+## la Défense.
+func texte_attaque(attaquant: FicheEntite) -> String:
+	if attaquant == null:
+		return "0"
+	return str(bonus_attaque(attaquant))
+
+
+## Attaque de base (l'interface commune) : une capacité sans seuils propres, résolue avec
+## les données de l'arme. En VBA, l'attaque de base est elle aussi un pouvoir (« Attack »).
+##
+## ⚠️ `_main_secondaire` n'est JAMAIS lu ici : le d100 ne connaît pas d'attaque de la main gauche
+## (deux armes y ajoutent à l'ATTAQUE, donc aux dégâts, mais ne donnent pas un coup de plus — voir
+## FicheEntite.get_attaques_de_la_main_secondaire). Le paramètre existe pour que l'interface des
+## règles soit la même dans les deux systèmes.
+func resoudre_attaque(attaquant: FicheEntite, defenseur: FicheEntite, _main_secondaire: bool = false) -> ResultatAttaque:
+	return resoudre_capacite(attaquant, defenseur, null)
+
+
+## Résout une capacité (ou l'attaque de base si `capacite` est vide) contre une cible.
+## Aucun effet de bord : les dégâts sont renvoyés, jamais appliqués.
+##
+## `defense_active` force la posture défensive quand l'appelant la connaît ; sans lui, c'est l'état
+## « defense » DE LA CIBLE qui décide (voir plus bas), comme le classeur le lit.
+func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null, defense_active: bool = false) -> ResultatAttaque:
+	var resultat := ResultatAttaque.new()
+	if attaquant == null or cible == null:
+		resultat.valide = false
+		return resultat
+
+	var params: ParametresD100 = parametres_de(capacite)
+	# Une cible morte annule l'action, sauf capacité prévue pour (P_DEAD) — le drapeau est remonté
+	# sur la FICHE (`cible_les_morts`) pour que le d20 en profite aussi ; celui des paramètres d100
+	# reste lu en second, les pouvoirs déjà importés le portent.
+	#
+	# ⚠️ `capacite` peut être VIDE (l'attaque de base, voir resoudre_attaque) : le test doit donc
+	# survivre à un null, sans quoi l'attaque d'une arme sur une cible DÉJÀ morte lèverait une
+	# erreur au lieu de rendre « action annulée ».
+	if not cible.est_vivant() \
+			and not (capacite != null and capacite.cible_les_morts) \
+			and not params.affecte_les_morts:
+		resultat.valide = false
+		return resultat
+
+	# ⭐ LA DISSIMULATION, AVANT LE DÉ (voir ReglesCombat.dissimule) : elle ne vaut que pour une
+	# ATTAQUE, et c'est le SYSTÈME qui répond à cette question — l'attaque de base en est une, un
+	# pouvoir l'est quand le classeur dit qu'il frappe (voir _est_une_attaque). Un soin ou un renfort
+	# sur un allié dissimulé n'a aucune raison de rater.
+	if _est_une_attaque(capacite) and dissimule(cible):
+		resultat.dissimule = true
+		return resultat
+
+	# ⭐ LA POSTURE DÉFENSIVE : le classeur la lit SUR LA CIBLE au moment des dégâts (« If
+	# GetStatus(j, DEFENSE) Then defstate = DEFENSE_FACTOR »), et il ne la fait porter qu'aux
+	# DÉGÂTS DE PV : « Check target defense status (only apply to hp damage!) ». Un soin, un
+	# renfort ou un affaiblissement n'en subit donc rien.
+	var se_defend := defense_active
+	if params.type_effet == GameConstants.Effect.DAMAGE \
+			and params.cible_effet == GameConstants.EffectTarget.HP:
+		se_defend = se_defend or cible.a_le_statut("defense")
+	else:
+		se_defend = false
+
+	# Deux éléments distincts, comme dans le VBA : celui du JET DE TOUCHE (« HitElem »,
+	# presque toujours sans résistance) et celui des DÉGÂTS (« DamElem »)
+	var element := element_effectif(attaquant, capacite)
+	var facteur := facteur_touche(cible, element_touche(attaquant, capacite), capacite)
+
+	resultat.attaque = attaquant.get_stat_totale(params.stat_attaque) + DiceUtils.get_value(params.modificateur_touche)
+	resultat.defense = cible.get_stat_totale(params.stat_defense)
+	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
+	# Fix() du VBA : la troncature, pas l'arrondi
+	var val := int(float(resultat.attaque - resultat.defense + resultat.jet) * facteur)
+
+	var issue := _issue_de_touche(val, facteur, resultat.jet, params, Discretion.malus_de_seuil_d100(attaquant))
+	resultat.issue = issue.issue
+
+	if resultat.issue == ResultatAttaque.Issue.RATE or resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
+		return resultat
+
+	var degats := valeurs_degats(attaquant, cible, capacite)
+	var facteur_degats := facteur_des_degats(cible, element, capacite, se_defend)
+	var bornes := bornes_degats(degats.valeur, degats.defense, facteur_degats, params.variance_degats, attaquant.level, cible.level)
+	var tirage := DiceUtils.random_int(bornes.x, bornes.y)
+	# Le multiplicateur de l'issue (0,5 / 1 / 1,5) est appliqué APRÈS le tirage, comme en VBA
+	resultat.degats = int(float(tirage) * issue.multiplicateur)
+
+	# Une résistance AU-DELÀ de 100 % : la cible SE NOURRIT de l'élément. Le facteur de
+	# résistance (_facteur) ramène les dégâts à zéro dans ce cas, donc les PV rendus se
+	# comptent sur un second jeu de bornes calculé SANS ce facteur : c'est le « brut » de
+	# ReglesCombat.mitiger, celui que l'ancienne absorption se partageait. Un seul tirage a
+	# lieu, puisque ce chemin rend la main avant de toucher aux dégâts.
+	var resistance := cible.get_resistance_totale(element)
+	if resistance > 100:
+		var facteur_brut := params.facteur_degats
+		if se_defend:
+			facteur_brut *= DEFENSE_FACTOR
+		var bornes_brutes := bornes_degats(
+			degats.valeur, degats.defense, facteur_brut, params.variance_degats,
+			attaquant.level, cible.level
+		)
+		var brut := DiceUtils.random_int(bornes_brutes.x, bornes_brutes.y)
+		resultat.degats = 0
+		resultat.soins = floori(
+			float(brut) * issue.multiplicateur * float(resistance - 100) / 100.0
+		)
+		return resultat
+	return resultat
+
+
+## ⭐ LE SECOND JET DU CLASSEUR — `DoEffect` (voir Docs/VBA/GameScripts.bas) : « l'EFFET de cette
+## action s'applique-t-il ? ». C'est un jet à part entière, indépendant de celui de la touche : une
+## attaque empoisonneuse peut donc porter sans empoisonner, et une mort subite ne dépend pas d'un
+## coup réussi. Ses colonnes sont « EffAtt », « EffBon », « EffDef », « EffFactor », « Eff TV » et
+## « SecElem » (l'élément dont la résistance module ce jet, à ne pas confondre avec celui des dégâts).
+##
+## Il n'existe que si le masque du classeur porte le bit P_SECONDARY (`secondaire`), et `P_ALWAYS` le
+## force au succès — le VBA l'écrit en toutes lettres : « if action always success, secondary too ».
+##
+## ⚠️ Deux détails qui viennent du classeur : il ARRONDIT (Round) là où DoAttack tronque (Fix), et il
+## n'a que deux issues — réussi ou raté. Pas de critique, pas d'effleurement, et un seuil de 0
+## (« Eff TV ») veut dire « réussit toujours ».
+func resoudre_effet_secondaire(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null) -> bool:
+	var params: ParametresD100 = parametres_de(capacite)
+	if attaquant == null or cible == null or not params.secondaire:
+		return false
+	# « If action always success, secondary effect too »
+	if params.touche_toujours:
+		return true
+
+	var facteur := _facteur(cible, params.element_effet, params.facteur_effet)
+	var jet := DiceUtils.random_int(1, DICE_BASE)
+	var val := roundi(float(
+		attaquant.get_stat_totale(params.stat_attaque_effet)
+		+ DiceUtils.get_value(params.modificateur_effet)
+		- cible.get_stat_totale(params.stat_defense_effet)
+		+ jet
+	) * facteur)
+	var seuil := DiceUtils.get_value(params.seuil_effet)
+	return facteur != 0.0 and jet > CRITICAL_FAILURE \
+		and (val >= seuil or jet >= CRITICAL_SUCCESS)
+
+
+## Élément des dégâts, en suivant le mot-clé « Weapon » du VBA quand il est demandé
+func element_effectif(attaquant: FicheEntite, capacite: FicheCapacite = null) -> GameConstants.TypeDegats:
+	if capacite == null:
+		return attaquant.attaquer_avec_arme().type
+	var params: ParametresD100 = capacite.parametres_d100
+	if params == null:
+		return ParametresD100.normaux().element
+	if params.element_de_l_arme:
+		return attaquant.attaquer_avec_arme().type
+	return params.element
+
+
+## Élément qui module le jet de touche (colonne « HitElem » du VBA). C'est un élément à part
+## de celui des dégâts : dans les données d'origine il vaut « None » presque partout, donc
+## aucune résistance ne s'applique à la touche.
+func element_touche(_attaquant: FicheEntite, capacite: FicheCapacite = null) -> GameConstants.TypeDegats:
+	return parametres_de(capacite).element_touche
+
+
+## Valeur de base des dégâts, élément et statistique de défense visée.
+##
+## ⚠️ Le socle est TOUJOURS la statistique déclarée (`stat_degats`, la colonne « DamAtt » du
+## classeur) augmentée des dés de la CAPACITÉ (`modificateur_degats`, sa colonne « DamVal ») :
+## c'est exactement ce que le VBA passe à DoDamage — la colonne de caractéristique, puis
+## `GetValue(power(1, k + 8))` (GameScripts.bas:509 et :530). AUCUN dé d'arme n'entre dans cette
+## formule : de l'arme, le VBA ne prend que son ÉLÉMENT (`GetItemSpecificData(weapon, "Element")`,
+## ligne 516) et son effet de bord. Une arme du classeur ne pèse donc sur les dégâts que par son
+## « E-Att », qui est déjà compté dans la statistique d'attaque.
+##
+## ⚠️ C'est essentiel, parce que le classeur ne donne AUCUN dé à ses armes (`effet_value = "0"`) :
+## `attaquer_avec_arme()` rend alors `max(1, 0)` = 1. Prendre ce 1 pour socle faisait partir toute
+## attaque d'un seul point, la Défense était retirée (1 − 13 = −12) et le plancher du VBA ramenait
+## le tout à 1 dégât — sur un critique aussi, puisque le multiplicateur s'applique APRÈS le tirage
+## (`int(1 × 1,5)` = 1). Les dégâts du classeur valent Att − Déf, et c'est ce qui rend un monstre
+## dangereux à son niveau. Un objet qui devrait ajouter des dés À PART devra le déclarer par un
+## champ, jamais par ses dégâts.
+func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null) -> Dictionary:
+	var params: ParametresD100 = parametres_de(capacite)
+	var nom_defense := params.stat_defense_degats if not params.stat_defense_degats.is_empty() else params.stat_defense
+	return {
+		"valeur": attaquant.get_stat_totale(params.stat_degats) + DiceUtils.get_value(params.modificateur_degats),
+		"element": element_effectif(attaquant, capacite),
+		"defense": cible.get_stat_totale(nom_defense)
+	}
+
+
+## Facteur du jet de touche : la résistance de la cible (multiplicative) × celui de la capacité.
+## Une résistance de 100 % rend la cible intouchable ; au-delà, le facteur est ramené à 0.
+func facteur_touche(cible: FicheEntite, element: GameConstants.TypeDegats, capacite: FicheCapacite = null) -> float:
+	return _facteur(cible, element, parametres_de(capacite).facteur_touche)
+
+
+## Facteur des dégâts : idem, avec le facteur de la capacité, et la réduction de 25 % quand
+## la cible se défendait (le VBA n'applique cette réduction QU'aux dégâts de PV).
+func facteur_des_degats(cible: FicheEntite, element: GameConstants.TypeDegats, capacite: FicheCapacite = null, defense_active: bool = false) -> float:
+	var facteur := _facteur(cible, element, parametres_de(capacite).facteur_degats)
+	if defense_active:
+		facteur *= DEFENSE_FACTOR
+	return facteur
+
+
+## Deux bornes de dégâts selon le mode de calcul et la variance, avant le tirage.
+## Une borne du mauvais côté du signe du facteur est ramenée au signe : avec un facteur
+## positif, on inflige donc toujours au moins 1 point (jamais de dégâts négatifs).
+func bornes_degats(off: int, def: int, facteur: float, variance: float = 0.0, niveau_attaquant: int = 1, niveau_cible: int = 1) -> Vector2i:
+	var signe := signf(facteur)
+	var base := 0.0
+	match mode_degats:
+		ModeDegats.RATIO:
+			base = _division(float(off) * float(off) * facteur, float(off + def)) * signe
+		ModeDegats.RATIO_NIVEAUX:
+			var ratio := _division(float(off) * float(off) * facteur, float(off + def)) * signe
+			base = ratio * (1.0 + _division(float(niveau_attaquant) * float(niveau_attaquant), float(niveau_attaquant + niveau_cible)))
+		ModeDegats.NIVEAUX_RATIO:
+			base = _division(float(niveau_attaquant) * float(off) * float(off) * facteur, float(niveau_attaquant + off + niveau_cible + def)) * signe
+		_:
+			base = float(off) * facteur - float(def) * signe
+
+	var bas := int(base * (100.0 - float(variance)) / 100.0)
+	var haut := int(base * (100.0 + float(variance)) / 100.0)
+	if float(bas) * signe <= 0.0:
+		bas = int(signe)
+	if float(haut) * signe <= 0.0:
+		haut = int(signe)
+	return Vector2i(mini(bas, haut), maxi(bas, haut))
+
+
+## Dégâts tirés au hasard entre les deux bornes (bornes incluses, comme RandomInt en VBA)
+func calculer_degats(off: int, def: int, facteur: float, variance: float = 0.0, niveau_attaquant: int = 1, niveau_cible: int = 1) -> int:
+	var bornes := bornes_degats(off, def, facteur, variance, niveau_attaquant, niveau_cible)
+	return DiceUtils.random_int(bornes.x, bornes.y)
+
+
+## Jet de sauvegarde du système d100 : 1d100 + Fix(statistique / 4) ≥ seuil (70 par défaut).
+## Rien à voir avec celui du d20 (qui compare à un degré de difficulté) : chacun vit dans
+## son système. Le VBA l'appelle avec la Constitution (paralysie, 80) ou le Mental (sommeil, 70).
+func jet_de_sauvegarde(valeur_statistique: int, seuil: int = SEUIL_SAUVEGARDE_DEFAUT) -> bool:
+	var jet := DiceUtils.random_int(1, DICE_BASE)
+	return jet + int(float(valeur_statistique) / 4.0) >= seuil
+
+
+## La sauvegarde d'un effet, version d100 : `1d100 + Fix(caractéristique / 4)` contre le seuil de
+## l'effet. La caractéristique est celle que l'effet déclare (`stat_dd`), comme pour la difficulté
+## du d20 : un poison se défend par la Constitution, un sommeil par le Mental — c'est ce que fait
+## le VBA, qui ne connaît ni la vigueur ni les réflexes.
+func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int) -> bool:
+	if cible == null or effet == null:
+		return false
+	# ⚠️ `NONE` (le défaut) veut dire « aucune caractéristique n'aide la cible » : on ne demande
+	# SURTOUT pas son total sous un nom vide, qui retomberait sur la valeur neutre du moteur (les
+	# points de vie !) et ferait sauvegarder contre sa propre réserve.
+	var nom := FicheEntite.nom_stat_pour_ability(effet.stat_dd)
+	if nom.is_empty():
+		return jet_de_sauvegarde(0, difficulte)
+	return jet_de_sauvegarde(cible.get_stat_totale(nom), difficulte)
+
+
+## ⭐ LA MARGE DE SÉCURITÉ du désamorçage : les MÊMES cinq points qu'en d20, traduits dans l'échelle du
+## d100. `VALEUR_D_UN_POINT` (5 %) dit ce que vaut un point, donc cinq points valent 25.
+## ⚠️ En d100 un test raté n'a pas de « marge » au sens du d20 : ce qui se mesure, c'est de COMBIEN le
+## dé a DÉPASSÉ le seuil (`jet - total`), et c'est cela qui compte. Voir `ReglesCombat.a_echoue_de_loin`.
+const MARGE_DE_SECURITE: int = 25
+
+
+func a_echoue_de_loin(resultat: ResultatCompetence) -> bool:
+	if resultat == null or not resultat.valide:
+		return false
+	return not resultat.reussi and (resultat.jet - resultat.total) > MARGE_DE_SECURITE
+
+
+## Initiative d'un combattant : Agilité + RandomInt(1, Agilité maximale du combat / 2).
+## L'agilité maximale est arrondie à la banquière (le VBA divise des entiers) et la marge
+## vaut au moins 1, sinon RandomInt(1, 0) figerait les ex æquo.
+##
+## ⚠️ Le d100 ne connaît AUCUN « bonus d'initiative » : c'est l'Agilité qui décide, et c'est
+## elle qu'un don doit viser pour peser sur l'ordre du tour. Le total « initiative » de la fiche
+## (`EffectTarget.INITIATIVE`) n'entre donc PAS ici — il appartient au d20, qui jette un dé.
+##
+## `agilite_maximale` est la plus haute Agilité EN PRÉSENCE (les deux camps) : c'est la marge du
+## VBA, et l'appelant la calcule une fois pour tout le combat.
+func jet_initiative(cible: FicheEntite, agilite_maximale: int = 0) -> int:
+	return cible.get_stat_totale(STAT_AGILITE) + DiceUtils.random_int(1, marge_initiative(agilite_maximale))
+
+
+## La marge du d100, exposée à part : les tests et les sondes la vérifient sans lancer de dé.
+func marge_initiative(agilite_maximale: int) -> int:
+	return maxi(1, DiceUtils.arrondi_banquier(float(agilite_maximale) / 2.0))
+
+
+## Moyenne d'Agilité d'un camp (les morts ne comptent pas), pour le jet de surprise
+func moyenne_agilite(entites: Array) -> int:
+	var total := 0
+	var nombre := 0
+	for entite in entites:
+		if entite != null and entite.est_vivant():
+			total += entite.get_stat_totale(STAT_AGILITE)
+			nombre += 1
+	if nombre == 0:
+		return 0
+	return DiceUtils.arrondi_banquier(float(total) / float(nombre))
+
+
+## Jet de surprise et de fuite (VBA : GetAgiDiff) : 1d100 + (Agilité d'un camp − de l'autre).
+## Le VBA ne compare que le PREMIER membre vivant du groupe aux ennemis : c'est à l'appelant de
+## choisir la valeur qu'il passe.
+##
+## ⚠️ Le « 50 » du VBA n'est PAS à ajouter ici : les bandes de degre_surprise() sont à 10 et 90,
+## c'est-à-dire 50 ± 40 — le 50 est leur CENTRE (BASE_SURPRISE), pas une composante du jet. Un
+## jet toujours supérieur à 50 rendait « le groupe est pris de court » IMPOSSIBLE, et le seuil de
+## fuite de 35 inatteignable dans l'autre sens. Mesuré, corrigé : le jet va de 1 − écart à
+## 100 + écart, et un camp très agile surprend (ou fuit) toujours, un camp très lent jamais.
+func jet_surprise(agilite_groupe: int, agilite_ennemis: int) -> int:
+	return (agilite_groupe - agilite_ennemis) + DiceUtils.random_int(1, DICE_BASE)
+
+
+func degre_surprise(jet: int) -> Surprise:
+	if jet > SURPRISE_MONSTRES:
+		return Surprise.MONSTRES_SURPRIS
+	if jet < SURPRISE_GROUPE:
+		return Surprise.GROUPE_SURPRIS
+	return Surprise.AUCUNE
+
+
+## --- L'interface que l'écran de combat appelle (la même dans les deux systèmes) ---
+
+## Le jet de surprise de la rencontre : `1d100 + (Agilité moyenne du groupe − des ennemis)`.
+## Ce sont les MOYENNES des vivants qui comptent ici (voir moyenne_agilite), pas le premier
+## membre : le jet_surprise() brut reste disponible pour une sonde ou une règle plus fine.
+func jet_de_surprise(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEntite]) -> int:
+	return jet_surprise(moyenne_agilite(camp_groupe), moyenne_agilite(camp_ennemis))
+
+
+func le_groupe_est_surpris(jet: int) -> bool:
+	return degre_surprise(jet) == Surprise.GROUPE_SURPRIS
+
+
+func les_ennemis_sont_surpris(jet: int) -> bool:
+	return degre_surprise(jet) == Surprise.MONSTRES_SURPRIS
+
+
+## La fuite du d100 : LE MÊME JET que la surprise (c'est GetAgiDiff du VBA), comparé à
+## SEUIL_FUITE. 35 sur 100, soit 65 % à égalité d'Agilité — le pendant exact du seuil de 8 sur
+## 1d20 de la fuite du d20. Un camp lourd fuit mal, un camp agile fuit bien.
+func fuite_reussie(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEntite]) -> bool:
+	return jet_de_surprise(camp_groupe, camp_ennemis) >= SEUIL_FUITE
+
+
+## Issue et multiplicateur d'un jet de touche. C'est LE cœur du système : quatre degrés de
+## réussite, et des options qui les recadrent.
+func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100, malus_seuil: int = 0) -> Dictionary:
+	# ⭐⭐⭐ LE SEUIL, AVANT TOUT (voir Discretion) : un attaquant qui sort de l'ombre le fait BAISSER, et
+	# c'est ainsi que le d100 connaît l'« avantage » — il touche quand `val >= seuil`, donc un seuil plus
+	# bas est un coup plus facile. La valeur vient de GameConstants, l'appelant dit seulement combien.
+	var seuil := DiceUtils.get_value(params.seuil_touche) - malus_seuil
+	var crit := maxi(DiceUtils.get_value(params.seuil_critique), seuil)
+	var seuil_echec := int(float(crit if seuil_echec_sur_critique else seuil) / 10.0)
+
+	var multiplicateur := 0.0
+	if facteur != 0.0 and (jet >= CRITICAL_SUCCESS or (val >= crit and jet > CRITICAL_FAILURE)):
+		multiplicateur = CRITICAL_VALUE
+	elif facteur != 0.0 and val >= seuil and jet > CRITICAL_FAILURE:
+		multiplicateur = 1.0
+	elif val <= seuil_echec or jet <= CRITICAL_FAILURE:
+		multiplicateur = 0.0
+	else:
+		multiplicateur = 0.5
+
+	# Les options recadrent le résultat, comme ApplyPower le fait après DoAttack
+	if params.touche_toujours and multiplicateur < 1.0:
+		multiplicateur = 1.0
+	if not params.autorise_critique:
+		if multiplicateur > 1.0:
+			multiplicateur = 1.0
+		elif multiplicateur < 0.5:
+			multiplicateur = 0.5
+
+	var issue := ResultatAttaque.Issue.RATE
+	if multiplicateur == CRITICAL_VALUE:
+		issue = ResultatAttaque.Issue.CRITIQUE
+	elif multiplicateur == 1.0:
+		issue = ResultatAttaque.Issue.TOUCHE
+	elif multiplicateur == 0.5:
+		# Un effleurement ne blesse que si la capacité le prévoit (P_HALVED en VBA)
+		if params.demi_degats_si_effleure:
+			issue = ResultatAttaque.Issue.EFFLEURE
+		else:
+			issue = ResultatAttaque.Issue.RATE
+			multiplicateur = 0.0
+	elif jet <= CRITICAL_FAILURE:
+		# Le dé le plus bas : le VBA parle d'un simple « Miss », on garde l'échec critique
+		issue = ResultatAttaque.Issue.ECHEC_CRITIQUE
+
+	return { "issue": issue, "multiplicateur": multiplicateur }
+
+
+func _facteur(cible: FicheEntite, element: GameConstants.TypeDegats, facteur: float) -> float:
+	var resistance := cible.get_resistance_totale(element)
+	# La résistance du moteur est un pourcentage ; le VBA la multiplie. 100 % ⇒ intouchable,
+	# une valeur négative (faiblesse) augmente les dégâts, comme un facteur > 1.
+	return maxf(0.0, (1.0 - float(resistance) / 100.0) * facteur)
+
+
+## Division protégée : les modes 2 à 4 divisent par des sommes qui peuvent être nulles
+## (VBA aurait planté sur ces cas, qui n'arrivent pas avec des données réelles).
+func _division(numerateur: float, denominateur: float) -> float:
+	if is_zero_approx(denominateur):
+		return 0.0
+	return numerateur / denominateur
+
+
+## ==============================================================================
+## TEST DE COMPÉTENCE (fouille, perception, crochetage) — modèle d100
+## ==============================================================================
+## C'est ICI que le pourcentage a sa place, et nulle part ailleurs : la fiche porte des BONUS
+## de compétence (comme dans un jeu d20), et ce système les convertit en seuil de pourcentage.
+##
+## Conversion : un point de bonus (ou de difficulté) vaut 5 %, la passerelle classique entre
+## un d20 et un d100. Un personnage moyen face à une difficulté égale à ses bonus joue donc à
+## 50 %, et le seuil est borné pour qu'un jet reste toujours possible.
+##
+## La caractéristique liée à la compétence est celle du VBA : l'Agilité (voir STAT_AGILITE).
+
+## Ce que vaut un point de bonus ou de difficulté, en pourcentage.
+const VALEUR_D_UN_POINT: int = 5
+const SEUIL_COMPETENCE_MIN: int = 5
+const SEUIL_COMPETENCE_MAX: int = 95
+## Le seuil du « check passif » : sans dé, on réussit si les chances sont au moins d'une sur deux.
+const SEUIL_PASSIF_NEUTRE: int = 50
+
+
+## Seuil de réussite d'un test de compétence, en pourcentage.
+func seuil_competence(entite: FicheEntite, competence: String, difficulte: int) -> int:
+	if entite == null:
+		return SEUIL_COMPETENCE_MIN
+	var apport := entite.get_bonus_competence(competence) + entite.get_modificateur(STAT_AGILITE)
+	return clampi(
+		SEUIL_PASSIF_NEUTRE + VALEUR_D_UN_POINT * (apport - difficulte),
+		SEUIL_COMPETENCE_MIN,
+		SEUIL_COMPETENCE_MAX
+	)
+
+
+## Le test de compétence du d100 : on réussit en passant SOUS le seuil (1d100 ≤ seuil), comme
+## pour un jet de sauvegarde. Le check passif ne lance rien : il réussit quand le seuil atteint
+## la barre des 50 %, c'est-à-dire quand le personnage est au moins à égalité avec la difficulté.
+func resoudre_competence(entite: FicheEntite, competence: String, difficulte: int, passif: bool = false) -> ResultatCompetence:
+	var resultat := ResultatCompetence.new()
+	resultat.competence = competence
+	resultat.actif = not passif
+	if entite == null:
+		resultat.valide = false
+		return resultat
+
+	resultat.bonus = entite.get_bonus_competence(competence)
+	resultat.modificateur = entite.get_modificateur(STAT_AGILITE)
+	var seuil := seuil_competence(entite, competence, difficulte)
+	# `total` porte le seuil joué et `difficulte` la barre des 50 % : la marge dit donc si le
+	# personnage était au-dessus ou en dessous de l'égalité, ce qui est la seule chose qui
+	# compte pour un passif sans dé.
+	resultat.total = seuil
+	resultat.difficulte = SEUIL_PASSIF_NEUTRE
+	if passif:
+		resultat.reussi = seuil >= SEUIL_PASSIF_NEUTRE
+		resultat.detail = "score passif %d %% contre %d %%" % [seuil, difficulte]
+	else:
+		resultat.jet = DiceUtils.random_int(1, DICE_BASE)
+		resultat.reussi = resultat.jet <= seuil
+		resultat.detail = "1d100 %d sous %d %% (difficulté %d)" % [resultat.jet, seuil, difficulte]
+	return resultat

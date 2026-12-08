@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_f2tdm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_e0kbc"]
+
+[sub_resource type="Resource" id="Resource_w4fgm"]
+script = ExtResource("1_f2tdm")
+type_degats = 6
+formule = "3d10"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d10"
+duree_type = 1
+duree_tours = 100
+
+[resource]
+script = ExtResource("2_e0kbc")
+id = "call_lightning"
+nom = "Call Lightning"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
+
+A storm cloud appears in the shape of a cylinder that is 10 feet tall with a 60-foot radius, centered on a point you can see 100 feet directly above you. The spell fails if you can't see a point in the air where the storm cloud could appear (for example, if you are in a room that can't accommodate the cloud).
+
+When you cast the spell, choose a point you can see within range. A bolt of lightning flashes down from the cloud to that point. Each creature within 5 feet of that point must make a Dexterity saving throw. A creature takes 3d10 lightning damage on a failed save, or half as much damage on a successful one. On each of your turns until the spell ends, you can use your action to call down lightning in this way again, targeting the same point or a different one.
+
+If you are outdoors in stormy conditions when you cast this spell, the spell gives you control over the existing storm instead of creating a new one. Under such conditions, the spell's damage increases by 1d10.
+
+At Higher Levels: When you cast this spell using a spell slot of 4th level or higher level, the damage increases by 1d10 for each slot level above 3rd."
+niveau_slot = 3
+effets = Array[ExtResource("1_f2tdm")]([SubResource("Resource_w4fgm")])
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_obyq1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8mj2c"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vw47o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jp30x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_h64gn"]
+
+[sub_resource type="Resource" id="Resource_55ory"]
+script = ExtResource("2_8mj2c")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h6gck"]
+script = ExtResource("1_obyq1")
+nom = "Hooves"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+(bonus d'attaque +6, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8mj2c")]([SubResource("Resource_55ory")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ryfrb"]
+script = ExtResource("1_obyq1")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_h64gn")
+nom = "Warhorse Skeleton"
+icon = ExtResource("3_vw47o")
+sprite = ExtResource("3_vw47o")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 12
+constitution = 15
+intelligence = 2
+sagesse = 8
+chance = 5
+classe_armure = 13
+vigueur = 4
+reflexe = 1
+volonte = -1
+resistances = {
+2: -25,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "3d10+6"
+pv_actuels = 22
+pv_max = 22
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_obyq1")]([SubResource("Resource_h6gck"), SubResource("Resource_ryfrb")])
+goldvalue = "0"
+xp_donnee = 100

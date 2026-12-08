@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_5udwj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_5gq66"]
+
+[resource]
+script = ExtResource("2_5gq66")
+id = "resistance"
+nom = "Resistance"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M
+
+You touch one willing creature. Once before the spell ends, the target can roll a d4 and add the number rolled to one saving throw of its choice. It can roll the die before or after the saving throw. The spell then ends."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()
+no_attack = true

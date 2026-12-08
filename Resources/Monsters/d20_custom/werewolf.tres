@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0qkqp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_30030"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_865jw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_epwrw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_f0yab"]
+
+[sub_resource type="Resource" id="Resource_ytaqa"]
+script = ExtResource("2_30030")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4g1sm"]
+script = ExtResource("1_0qkqp")
+nom = "Bite (Wolf or Hybrid Form Only)"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage. If the target is a humanoid, it must succeed on a DC 12 Constitution saving throw or be cursed with werewolf lycanthropy.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_30030")]([SubResource("Resource_ytaqa")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_y3l1o"]
+script = ExtResource("2_30030")
+type_degats = 0
+formule = "2d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6ufmy"]
+script = ExtResource("1_0qkqp")
+nom = "Claws (Hybrid Form Only)"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 7 (2d4 + 2) slashing damage.
+(bonus d'attaque +4, 2d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_30030")]([SubResource("Resource_y3l1o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lukpv"]
+script = ExtResource("2_30030")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jrui4"]
+script = ExtResource("1_0qkqp")
+nom = "One-Handed"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one creature. Hit: 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_30030")]([SubResource("Resource_lukpv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wfkbe"]
+script = ExtResource("2_30030")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r41tq"]
+script = ExtResource("1_0qkqp")
+nom = "Two-Handed"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one creature. Hit: 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_30030")]([SubResource("Resource_wfkbe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vl6tx"]
+script = ExtResource("1_0qkqp")
+nom = "Shapechanger"
+description = "The werewolf can use its action to polymorph into a wolf-humanoid hybrid or into a wolf, or back into its true form, which is humanoid. Its statistics, other than its AC, are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3cslj"]
+script = ExtResource("1_0qkqp")
+nom = "Keen Hearing and Smell"
+description = "The werewolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6motl"]
+script = ExtResource("1_0qkqp")
+nom = "Multiattack (Humanoid or Hybrid Form Only)"
+description = "The werewolf makes two attacks: one with its bite and one with its claws or spear.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_f0yab")
+nom = "Werewolf"
+icon = ExtResource("3_865jw")
+sprite = ExtResource("3_865jw")
+alignement = 3
+force = 15
+dexterite = 13
+constitution = 14
+sagesse = 11
+classe_armure = 11
+vigueur = 2
+reflexe = 1
+resistances = {
+0: 100,
+1: 100,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "9d8+18"
+pv_actuels = 58
+pv_max = 58
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_0qkqp")]([SubResource("Resource_4g1sm"), SubResource("Resource_6ufmy"), SubResource("Resource_jrui4"), SubResource("Resource_r41tq"), SubResource("Resource_vl6tx"), SubResource("Resource_3cslj"), SubResource("Resource_6motl")])
+goldvalue = "0"
+xp_donnee = 700

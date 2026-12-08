@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rpj41"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wwjnn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_rb7r0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_e1ils"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gyc40"]
+
+[sub_resource type="Resource" id="Resource_ixkuj"]
+script = ExtResource("2_wwjnn")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2vtpv"]
+script = ExtResource("1_rpj41")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wwjnn")]([SubResource("Resource_ixkuj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_m4mfj"]
+script = ExtResource("1_rpj41")
+nom = "Dragon Fanatic"
+description = "The dragonclaw has advantage on saving throws against being charmed or frightened. While the dragonclaw can see a dragon or higher-ranking Cult of the Dragon cultist friendly to it, the dragonclaw ignores the effects of being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ydimv"]
+script = ExtResource("1_rpj41")
+nom = "Fanatic Advantage"
+description = "Once per turn, if the dragonclaw makes a weapon attack with advantage on the attack roll and hits, it deals an extra 7 (2d6) damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7x43a"]
+script = ExtResource("1_rpj41")
+nom = "Pack Tactics"
+description = "The dragonclaw has advantage on an attack roll against a creature if at least one of the dragonclaw's allies is within 5 feet of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3o1wy"]
+script = ExtResource("1_rpj41")
+nom = "Multiattack"
+description = "The dragonclaw attacks twice with its scimitar.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_gyc40")
+nom = "Dragonclaw"
+icon = ExtResource("3_rb7r0")
+sprite = ExtResource("3_rb7r0")
+alignement = 3
+force = 9
+dexterite = 16
+constitution = 13
+intelligence = 11
+chance = 12
+classe_armure = 14
+vigueur = 1
+reflexe = 3
+statuts_immunises = PackedStringArray()
+hd = "3d8+3"
+pv_actuels = 16
+pv_max = 16
+bonus_attaque = 4
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d6+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_rpj41")]([SubResource("Resource_2vtpv"), SubResource("Resource_m4mfj"), SubResource("Resource_ydimv"), SubResource("Resource_7x43a"), SubResource("Resource_3o1wy")])
+goldvalue = "0"
+xp_donnee = 200

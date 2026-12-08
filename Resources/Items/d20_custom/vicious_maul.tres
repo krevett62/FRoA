@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jnsp4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_splb8"]
+
+[resource]
+script = ExtResource("2_splb8")
+id = "vicious_maul"
+nom = "Vicious Maul"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 bludgeoning damage.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Two-Handed: This weapon requires two hands to use.
+
+À deux mains : 2d6."
+valeur_or = 5000
+poids = 4.55
+emplacement = 3
+effet_type = 2
+effet_value = "2d6"

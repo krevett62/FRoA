@@ -1,0 +1,209 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yvjtb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ijnyp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="3_2rmip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="4_t6tvg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cone_of_cold.tres" id="5_u2uxh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_storm.tres" id="6_rp5ug"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_ice.tres" id="7_oubx8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_weather.tres" id="8_tdxvt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/identify.tres" id="9_mf7mi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="10_yhxxh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/locate_object.tres" id="11_gs21o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="12_jk3p4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="13_p47ow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="14_2q3s6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_killer.tres" id="15_ocrk6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/polymorph.tres" id="16_k3pnq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/contact_other_plane.tres" id="17_e1mwh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="18_3rvgs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eyebite.tres" id="19_0bb7j"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="20_yeyj1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="21_hkohq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="22_ibiwg"]
+
+[sub_resource type="Resource" id="Resource_3ul1u"]
+script = ExtResource("2_ijnyp")
+type_degats = 2
+formule = "2d8+1+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pm6v3"]
+script = ExtResource("1_yvjtb")
+nom = "Slam"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit:10 (2d8+1) bludgeoning damage plus 3 (1d6) cold damage.
+(bonus d'attaque +4, 2d8+1+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ijnyp")]([SubResource("Resource_3ul1u")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_scqkm"]
+script = ExtResource("2_ijnyp")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 15
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_xyhg8"]
+script = ExtResource("1_yvjtb")
+nom = "Maddening Feast"
+description = "The hag feasts on the corpse of one enemy within 5 feet of her that died within the past minute. Each creature of the hag's choice that is within 60 feet of her and able to see her must succeed on a DC 15 Wisdom saving throw or be frightened of her for 1 minute. While frightened in this way, a creature is incapacitated, can't understand what others say, can't read, and speaks only in gibberish; the DM controls the creature's movement, which is erratic. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the hag's Maddening Feast for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 15, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ijnyp")]([SubResource("Resource_scqkm")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_asohw"]
+script = ExtResource("1_yvjtb")
+nom = "Graystaff Magic"
+description = "The hag carries a graystaff, a length of gray wood that is a focus for her inner power. She can ride the staff as if it were a broom of flying. While holding the staff, she can cast additional spells with her Innate Spellcasting trait (these spells are marked with an asterisk). If the staff is lost or destroyed, the hag must craft another, which takes a year and a day. Only a bheur hag can use a graystaff.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h5vvq"]
+script = ExtResource("1_yvjtb")
+nom = "Ice Walk"
+description = "The hag can move across and climb icy surfaces without needing to make an ability check. Additionally, difficult terrain composed of ice or snow doesn't cost her extra moment.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bm3s6"]
+script = ExtResource("1_yvjtb")
+nom = "Innate Spellcasting"
+description = "The hag's innate spellcasting ability is Charisma (spell save DC 14, +6 to hit with spell attacks). She can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v7aaj"]
+script = ExtResource("1_yvjtb")
+nom = "Hag Coven"
+description = "When hags must work together, they form covens, in spite of their selfish natures. A coven is made up of hags of any type, all of whom are equals within the group. However, each of the hags continues to desire more personal power.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_205mi"]
+script = ExtResource("1_yvjtb")
+nom = "Shared Spellcasting (Coven Only)"
+description = "While all three members of a hag coven are within 30 feet of one another, they can each cast the following spells from the wizard's spell list but must share the spell slots among themselves:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_krb03"]
+script = ExtResource("1_yvjtb")
+nom = "Hag Eye (Coven Only)"
+description = "A hag coven can craft a magic item called a hag eye, which is made from a real eye coated in varnish and often fitted to a pendant or other wearable item. The hag eye is usually entrusted to a minion for safekeeping and transport. A hag in the coven can take an action to see what the hag eye sees if the hag eye is on the same plane of existence. A hag eye has AC 10, 1 hit point, and darkvision with a radius of 60 feet. If it is destroyed, each coven member takes 3d10 psychic damage and is blinded for 24 hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_inumu"]
+script = ExtResource("1_yvjtb")
+nom = "Variant: Death Coven"
+description = "For a death coven, replace the spell list of the hags' Shared Spellcasting trait with the folllowing spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x71u3"]
+script = ExtResource("1_yvjtb")
+nom = "Variant: Nature Coven"
+description = "For a nature coven, replace the spell list of the hags' Shared Spellcasting trait with the folllowing spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vgtcw"]
+script = ExtResource("1_yvjtb")
+nom = "Variant: Prophecy Coven"
+description = "For a prophecy coven, replace the spell list of the hags' Shared Spellcasting trait with the folllowing spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("22_ibiwg")
+nom = "Bheur Hag"
+icon = ExtResource("20_yeyj1")
+sprite = ExtResource("20_yeyj1")
+alignement = 3
+force = 13
+dexterite = 16
+constitution = 14
+intelligence = 12
+sagesse = 13
+chance = 16
+classe_armure = 17
+vigueur = 2
+reflexe = 3
+volonte = 1
+resistances = {
+4: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "14d8+28"
+pv_actuels = 91
+pv_max = 91
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "2d8+1+1d6"
+"capacites_innées" = Array[ExtResource("1_yvjtb")]([SubResource("Resource_pm6v3"), SubResource("Resource_xyhg8"), ExtResource("3_2rmip"), ExtResource("4_t6tvg"), ExtResource("5_u2uxh"), ExtResource("6_rp5ug"), ExtResource("7_oubx8"), ExtResource("8_tdxvt"), ExtResource("9_mf7mi"), ExtResource("10_yhxxh"), ExtResource("11_gs21o"), ExtResource("12_jk3p4"), ExtResource("13_p47ow"), ExtResource("14_2q3s6"), ExtResource("15_ocrk6"), ExtResource("16_k3pnq"), ExtResource("17_e1mwh"), ExtResource("18_3rvgs"), ExtResource("19_0bb7j"), SubResource("Resource_asohw"), SubResource("Resource_h5vvq"), SubResource("Resource_bm3s6"), SubResource("Resource_v7aaj"), SubResource("Resource_205mi"), SubResource("Resource_krb03"), SubResource("Resource_inumu"), SubResource("Resource_x71u3"), SubResource("Resource_vgtcw")])
+usages_max_capacites = {
+"cone_of_cold": 3,
+"control_weather": 1,
+"ice_storm": 3,
+"wall_of_ice": 3
+}
+cout_capacites = {
+"cone_of_cold": 6,
+"control_weather": 6,
+"hold_person": 4,
+"ice_storm": 6,
+"ray_of_frost": 4,
+"wall_of_ice": 6
+}
+goldvalue = "0"
+xp_donnee = 2900

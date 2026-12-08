@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d7uea"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ygc71"]
+
+[resource]
+script = ExtResource("2_ygc71")
+id = "brazier_of_commanding_fire_elementals"
+nom = "Brazier of Commanding Fire Elementals"
+description = "While a fire burns in this brass brazier, you can use an action to speak the brazier's command word and summon a fire elemental, as if you had cast the conjure elemental spell. The brazier can't be used this way again until the next dawn.
+
+The brazier weighs 5 pounds."
+type = 3
+valeur_or = 5000
+poids = 2.27
+effet_value = "0"

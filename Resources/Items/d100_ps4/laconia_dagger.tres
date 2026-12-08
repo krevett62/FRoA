@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2ub78"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5txoo"]
+
+[resource]
+script = ExtResource("2_5txoo")
+id = "laconia_dagger"
+nom = "Laconia dagger"
+description = "A dagger made of high grade Laconia"
+valeur_or = 9400
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 19, 22])
+effet_type = 14
+effet_value = "0"
+bonus_attaque = 39

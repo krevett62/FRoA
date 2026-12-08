@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nx234"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_siu1f"]
+
+[resource]
+script = ExtResource("2_siu1f")
+id = "rod_of_the_pact_keeper_2"
+nom = "Rod of the Pact Keeper, +2"
+description = "Requires Attunement by a Warlock
+
+While holding this rod, you gain a +2 bonus to spell attack rolls and to the saving throw DCs of your warlock spells.
+
+In addition, you can regain one warlock spell slot as an action while holding the rod. You can't use this property again until you finish a long rest."
+type = 3
+valeur_or = 5000
+poids = 0.91
+emplacement = 2
+effet_value = "0"

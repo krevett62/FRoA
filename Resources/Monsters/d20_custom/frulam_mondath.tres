@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_3scr6"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_bctpv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="3_xcso6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="4_ls17f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_jwo3p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="6_xtsht"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="7_vq6kb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/healing_word.tres" id="8_x24wt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="9_kjhya"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/calm_emotions.tres" id="10_nemr0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="11_4c4ei"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="12_or5a4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_healing_word.tres" id="13_j07nw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spirit_guardians.tres" id="14_e0vqa"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="15_ulgm8"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="16_wkkpv"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="17_ablhx"]
+
+[sub_resource type="Resource" id="Resource_mes88"]
+script = ExtResource("2_bctpv")
+type_degats = 2
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_g4bf0"]
+script = ExtResource("1_3scr6")
+nom = "Halberd"
+description = "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 7 (1d10 + 2) bludgeoning damage.
+(bonus d'attaque +5, 1d10+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bctpv")]([SubResource("Resource_mes88")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yjiyb"]
+script = ExtResource("1_3scr6")
+nom = "Spellcasting"
+description = "Frulam is a 5th-level spellcaster that uses Wisdom as her spellcasting ability (spell save DC 14, +6 to hit with spell attacks). Frulam has the following spells prepared from the cleric spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_28in2"]
+script = ExtResource("1_3scr6")
+nom = "Multiattack"
+description = "Frulam attacks twice with her halberd.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("17_ablhx")
+nom = "Frulam Mondath"
+icon = ExtResource("15_ulgm8")
+sprite = ExtResource("15_ulgm8")
+alignement = 3
+force = 14
+constitution = 13
+intelligence = 11
+sagesse = 18
+chance = 15
+classe_armure = 16
+vigueur = 2
+volonte = 4
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8+8"
+pv_actuels = 44
+pv_max = 44
+bonus_attaque = 1
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d10+2"
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_3scr6")]([SubResource("Resource_g4bf0"), ExtResource("3_xcso6"), ExtResource("4_ls17f"), ExtResource("5_jwo3p"), ExtResource("6_xtsht"), ExtResource("7_vq6kb"), ExtResource("8_x24wt"), ExtResource("9_kjhya"), ExtResource("10_nemr0"), ExtResource("11_4c4ei"), ExtResource("12_or5a4"), ExtResource("13_j07nw"), ExtResource("14_e0vqa"), SubResource("Resource_yjiyb"), SubResource("Resource_28in2")])
+goldvalue = "0"
+xp_donnee = 450

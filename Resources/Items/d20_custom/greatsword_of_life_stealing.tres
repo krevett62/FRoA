@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_n755r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_14xv3"]
+
+[resource]
+script = ExtResource("2_14xv3")
+id = "greatsword_of_life_stealing"
+nom = "Greatsword of Life Stealing"
+description = "Requires Attunement
+
+When you attack a creature with this magic weapon and roll a 20 on the attack roll, that target takes an extra 10 necrotic damage if it isn't a construct or an undead. You also gain 10 temporary hit points.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 5000
+poids = 2.73
+emplacement = 3
+effet_value = "2d6"

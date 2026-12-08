@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5o8ga"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tygr8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_yq8oi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1es1n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cf424"]
+
+[sub_resource type="Resource" id="Resource_nk7jc"]
+script = ExtResource("2_tygr8")
+type_degats = 0
+formule = "2d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dwj1i"]
+script = ExtResource("1_5o8ga")
+nom = "Longsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 12 (2d8+3) slashing damage, or 14 (2d10+3) slashing damage when used with two hands.
+(bonus d'attaque +5, 2d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tygr8")]([SubResource("Resource_nk7jc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rfexd"]
+script = ExtResource("2_tygr8")
+type_degats = 0
+formule = "2d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_oifmh"]
+script = ExtResource("1_5o8ga")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 12 (2d8+3) slashing damage, or 14 (2d10+3) slashing damage when used with two hands.
+(bonus d'attaque +5, 2d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tygr8")]([SubResource("Resource_rfexd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qq2kb"]
+script = ExtResource("2_tygr8")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_eghs8"]
+script = ExtResource("1_5o8ga")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 6 (1d6+3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tygr8")]([SubResource("Resource_qq2kb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gsj5g"]
+script = ExtResource("1_5o8ga")
+nom = "Aggressive"
+description = "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oan2o"]
+script = ExtResource("1_5o8ga")
+nom = "Foe Smiter of Ilneval"
+description = "The orc deals an extra die of damage when it hits with a longsword attack (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lwk8t"]
+script = ExtResource("1_5o8ga")
+nom = "Multiattack"
+description = "The orc makes two melee attacks with its longsword or two ranged attacks with its javelins. If Ilneval's Command is available to use, the orc can use it after these attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_37leh"]
+script = ExtResource("1_5o8ga")
+nom = "Ilneval's Command (Recharges 4-6)"
+description = "Up to three allied orcs within 120 feet of this orc that can hear it can use their reactions to each make one weapon attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_cf424")
+nom = "Orc Blade of Ilneval"
+icon = ExtResource("3_yq8oi")
+sprite = ExtResource("3_yq8oi")
+alignement = 3
+force = 17
+dexterite = 11
+constitution = 17
+sagesse = 12
+chance = 14
+classe_armure = 18
+vigueur = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "8d8+24"
+pv_actuels = 60
+pv_max = 60
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "2d8+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_5o8ga")]([SubResource("Resource_dwj1i"), SubResource("Resource_oifmh"), SubResource("Resource_eghs8"), SubResource("Resource_gsj5g"), SubResource("Resource_oan2o"), SubResource("Resource_lwk8t"), SubResource("Resource_37leh")])
+goldvalue = "0"
+xp_donnee = 1100

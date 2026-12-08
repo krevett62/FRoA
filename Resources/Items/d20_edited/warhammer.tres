@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://igau07txsock"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_hg32t"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_1c0h4"]
+
+[resource]
+script = ExtResource("2_1c0h4")
+id = "warhammer"
+nom = "Warhammer"
+description = "Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 15
+poids = 0.91
+emplacement = 1
+restriction_groupe = 11
+effet_type = 2
+effet_value = "1d8"
+proprietes = Array[int]([0])

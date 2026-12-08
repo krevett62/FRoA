@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_l24sg"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_mi5j1"]
+
+[sub_resource type="Resource" id="Resource_r6m8c"]
+script = ExtResource("1_l24sg")
+type = 3
+cible_stat = 26
+type_degats = 2
+formule = "99"
+
+[resource]
+script = ExtResource("2_mi5j1")
+id = "sealed"
+nom = "Sceau"
+sigle = "SCE"
+description = "La magie ne passe plus : les capacités qui coûtent du mana refusent de partir. Retiré à la fin du combat."
+etat = 13
+temporaire = true
+bloque_magie = true
+effets = Array[ExtResource("1_l24sg")]([SubResource("Resource_r6m8c")])

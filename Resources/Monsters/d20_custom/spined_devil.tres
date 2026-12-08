@@ -1,0 +1,160 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xgba6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_hof0b"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0n0qr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_hhidr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gpsiq"]
+
+[sub_resource type="Resource" id="Resource_irhoi"]
+script = ExtResource("2_hof0b")
+type_degats = 0
+formule = "2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dhuxe"]
+script = ExtResource("1_xgba6")
+nom = "Bite"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 5 (2d4) slashing damage.
+(bonus d'attaque +2, 2d4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hof0b")]([SubResource("Resource_irhoi")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ikwjr"]
+script = ExtResource("2_hof0b")
+type_degats = 1
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_37nq4"]
+script = ExtResource("1_xgba6")
+nom = "Fork"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 3 (1d6) piercing damage.
+(bonus d'attaque +2, 1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hof0b")]([SubResource("Resource_ikwjr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lam1y"]
+script = ExtResource("2_hof0b")
+type_degats = 1
+formule = "1d4+2+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qlvag"]
+script = ExtResource("1_xgba6")
+nom = "Tail Spine"
+description = "Ranged Weapon Attack: +4 to hit, range 20/80 ft ., one target. Hit: 4 (1d4 + 2) piercing damage plus 3 (1d6) fire damage.
+(bonus d'attaque +4, 1d4+2+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hof0b")]([SubResource("Resource_lam1y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vmq4i"]
+script = ExtResource("1_xgba6")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the devil's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2d6f8"]
+script = ExtResource("1_xgba6")
+nom = "Flyby"
+description = "The devil doesn't provoke an opportunity attack when it flies out of an enemy's reach.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6ltj8"]
+script = ExtResource("1_xgba6")
+nom = "Limited Spines"
+description = "The devil has twelve tail spines. Used spines regrow by the time the devil finishes a long rest.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_top8u"]
+script = ExtResource("1_xgba6")
+nom = "Magic Resistance"
+description = "The devil has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dmkyo"]
+script = ExtResource("1_xgba6")
+nom = "Multiattack"
+description = "The devil makes two attacks: one with its bite and one with its fork or two with its tail spines.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eotc2"]
+script = ExtResource("1_xgba6")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_gpsiq")
+nom = "Spined Devil"
+icon = ExtResource("3_0n0qr")
+sprite = ExtResource("3_0n0qr")
+gabarit = 1
+alignement = 3
+dexterite = 15
+constitution = 12
+intelligence = 11
+sagesse = 14
+chance = 8
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d6+5"
+pv_actuels = 22
+pv_max = 22
+nb_attaques = 2
+degats = "2d4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_xgba6")]([SubResource("Resource_dhuxe"), SubResource("Resource_37nq4"), SubResource("Resource_qlvag"), SubResource("Resource_vmq4i"), SubResource("Resource_2d6f8"), SubResource("Resource_6ltj8"), SubResource("Resource_top8u"), SubResource("Resource_dmkyo"), SubResource("Resource_eotc2")])
+goldvalue = "0"
+xp_donnee = 450

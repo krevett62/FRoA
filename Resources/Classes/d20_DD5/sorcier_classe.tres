@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_classe.gd" id="1_obtb4"]
+
+[resource]
+script = ExtResource("1_obtb4")
+id = 13
+nom = "Sorcier"
+de_vie = "1d6"
+attaque = Array[int]([])
+attaques = Array[int]([1])
+mana = Array[int]([6, 12, 18, 24, 30, 36, 42, 48, 54, 60])
+emplacements = [Array[int]([1, 0, 0, 0, 0, 0, 0, 0, 0]), Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0]), Array[int]([2, 1, 0, 0, 0, 0, 0, 0, 0]), Array[int]([3, 2, 0, 0, 0, 0, 0, 0, 0]), Array[int]([4, 2, 1, 0, 0, 0, 0, 0, 0]), Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0]), Array[int]([4, 4, 2, 1, 0, 0, 0, 0, 0]), Array[int]([5, 4, 3, 1, 0, 0, 0, 0, 0]), Array[int]([5, 4, 3, 2, 0, 0, 0, 0, 0]), Array[int]([5, 5, 3, 2, 0, 0, 0, 0, 0])]
+competences = {
+"perception": 1
+}
+competences_de_classe = Array[String](["connaissances", "investigation", "perception", "personnalite"])
+points_competences_par_niveau = 2
+competences_maitrisables = 3
+sauvegardes_maitrisees = Array[String](["volonte"])
+exigences = {
+"constitution": 12,
+"intelligence": 12
+}
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

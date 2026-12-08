@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_460u4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_djtda"]
+
+[sub_resource type="Resource" id="Resource_g2kag"]
+script = ExtResource("1_460u4")
+type_degats = 4
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xgk5y"]
+script = ExtResource("1_460u4")
+type_degats = 4
+formule = "2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_d6c0p"]
+script = ExtResource("1_460u4")
+type_degats = 4
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_03qo4"]
+script = ExtResource("1_460u4")
+type_degats = 4
+formule = "4d6"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_djtda")
+id = "frostbite"
+nom = "Frostbite"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+You cause numbing frost to form on one creature that you can see within range. The target must make a Constitution saving throw. On a failed save, the target takes 1d6 cold damage, and it has disadvantage on the next weapon attack roll it makes before the end of its next turn.
+
+The spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6).
+
+This spell can be found in the Elemental Evil Player's Companion"
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_460u4")]([SubResource("Resource_g2kag"), SubResource("Resource_xgk5y"), SubResource("Resource_d6c0p"), SubResource("Resource_03qo4")])
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wb65t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bx01w"]
+
+[resource]
+script = ExtResource("2_bx01w")
+id = "lamp"
+nom = "Lamp"
+description = "A lamp casts bright light in a 15-foot radius and dim light for an additional 30 feet. Once lit, it burns for 6 hours on a flask (1 pint) of oil."
+type = 6
+valeur_or = 1
+poids = 0.45
+effet_value = "0"

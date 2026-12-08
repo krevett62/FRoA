@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6kwgm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_j2nhy"]
+
+[resource]
+script = ExtResource("2_j2nhy")
+id = "5000_gp_diamond"
+nom = "5000 GP - Diamond"
+description = "A transparent blue-white, canary, pink, brown, or blue gemstone worth 5000 gp."
+type = 7
+valeur_or = 5000
+poids = 0.0
+effet_value = "0"

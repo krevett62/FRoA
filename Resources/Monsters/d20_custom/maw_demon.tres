@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_h6jeo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_fgf10"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cnpik"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_dnb52"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_uwg17"]
+
+[sub_resource type="Resource" id="Resource_e7xyy"]
+script = ExtResource("2_fgf10")
+type_degats = 1
+formule = "2d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3bl77"]
+script = ExtResource("1_h6jeo")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 11 (2d8+2) piercing damage.
+(bonus d'attaque +4, 2d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fgf10")]([SubResource("Resource_e7xyy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lfbyf"]
+script = ExtResource("1_h6jeo")
+nom = "Rampage"
+description = "When it reduces a creature to 0 hit points with a melee attack on its turn, the maw demon can take a bonus action to move up to half its speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yrrp3"]
+script = ExtResource("1_h6jeo")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("5_uwg17")
+nom = "Maw Demon"
+icon = ExtResource("3_cnpik")
+sprite = ExtResource("3_cnpik")
+alignement = 3
+force = 14
+dexterite = 8
+constitution = 13
+intelligence = 5
+sagesse = 8
+chance = 5
+classe_armure = 13
+vigueur = 2
+reflexe = -1
+volonte = -1
+resistances = {
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+degats = "2d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_h6jeo")]([SubResource("Resource_3bl77"), SubResource("Resource_lfbyf"), SubResource("Resource_yrrp3")])
+goldvalue = "0"
+xp_donnee = 200

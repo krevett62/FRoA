@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_thvot"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xvfwr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0x65n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_s3y0d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xjl0l"]
+
+[sub_resource type="Resource" id="Resource_h2bpr"]
+script = ExtResource("2_xvfwr")
+type_degats = 0
+formule = "2d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6froi"]
+script = ExtResource("1_thvot")
+nom = "Claws"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) slashing damage.
+(bonus d'attaque +3, 2d4+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xvfwr")]([SubResource("Resource_h2bpr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hturj"]
+script = ExtResource("2_xvfwr")
+type_degats = 2
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tos16"]
+script = ExtResource("1_thvot")
+nom = "Club"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning damage.
+(bonus d'attaque +3, 1d4+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xvfwr")]([SubResource("Resource_hturj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4mmp1"]
+script = ExtResource("2_xvfwr")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 11
+
+[sub_resource type="Resource" id="Resource_dwn7x"]
+script = ExtResource("1_thvot")
+nom = "Luring Song"
+description = "The harpy sings a magical melody. Every humanoid and giant within 300 ft. of the harpy that can hear the song must succeed on a DC 11 Wisdom saving throw or be charmed until the song ends. The harpy must take a bonus action on its subsequent turns to continue singing. It can stop singing at any time. The song ends if the harpy is incapacitated.
+(jet de sauvegarde de Sagesse DD 11, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_xvfwr")]([SubResource("Resource_4mmp1")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_o8i6w"]
+script = ExtResource("1_thvot")
+nom = "Multiattack"
+description = "The harpy makes two attacks: one with its claws and one with its club.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_xjl0l")
+nom = "Harpy"
+icon = ExtResource("3_0x65n")
+sprite = ExtResource("3_0x65n")
+alignement = 3
+force = 12
+dexterite = 13
+constitution = 12
+intelligence = 7
+chance = 13
+classe_armure = 11
+vigueur = 1
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "7d8+7"
+pv_actuels = 38
+pv_max = 38
+nb_attaques = 2
+degats = "2d4+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_thvot")]([SubResource("Resource_6froi"), SubResource("Resource_tos16"), SubResource("Resource_dwn7x"), SubResource("Resource_o8i6w")])
+goldvalue = "0"
+xp_donnee = 200

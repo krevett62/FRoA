@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ovapt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_yrbuv"]
+
+[resource]
+script = ExtResource("2_yrbuv")
+id = "carrion_crawler_mucus_contact"
+nom = "Carrion Crawler Mucus (Contact)"
+description = "This poison must be harvested from a dead or incapacitated carrion crawler. A creature subjected to this poison must succeed on a DC 13 Constitution saving throw or be poisoned for 1 minute. The poisoned creature is paralyzed. The creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+type = 6
+valeur_or = 200
+poids = 0.0
+effet_value = "0"

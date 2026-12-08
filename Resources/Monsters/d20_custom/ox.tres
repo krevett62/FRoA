@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i1bk0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7a266"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_d8xm3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_yaoa8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_y15j7"]
+
+[sub_resource type="Resource" id="Resource_o6fo0"]
+script = ExtResource("2_7a266")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_g07su"]
+script = ExtResource("1_i1bk0")
+nom = "Gore"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d6+4) piercing damage.
+(bonus d'attaque +6, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7a266")]([SubResource("Resource_o6fo0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0rouc"]
+script = ExtResource("1_i1bk0")
+nom = "Charge"
+description = "If the ox moves at least 20 feet straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 7 (2d6) piercing damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j6vms"]
+script = ExtResource("1_i1bk0")
+nom = "Beast of Burden"
+description = "The oxen is considered to be a Huge animal for the purposes of determining its carrying capacity.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_y15j7")
+nom = "Ox"
+icon = ExtResource("3_d8xm3")
+sprite = ExtResource("3_d8xm3")
+gabarit = 3
+alignement = 0
+force = 18
+constitution = 14
+intelligence = 2
+chance = 4
+vigueur = 4
+statuts_immunises = PackedStringArray()
+hd = "2d10+4"
+pv_actuels = 15
+pv_max = 15
+degats = "1d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_i1bk0")]([SubResource("Resource_g07su"), SubResource("Resource_0rouc"), SubResource("Resource_j6vms")])
+goldvalue = "0"
+xp_donnee = 50

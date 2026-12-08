@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dg3t1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_nuyfy"]
+
+[resource]
+script = ExtResource("2_nuyfy")
+id = "plate_armor_of_etherealness"
+nom = "Plate Armor of Etherealness"
+description = "Requires Attunement
+
+While you're wearing this armor, you can speak its command word as an action to gain the effect of the etherealness spell, which last for 10 minutes or until you remove the armor or use an action to speak the command word again. This property of the armor can't be used again until the next dawn."
+type = 1
+valeur_or = 500000
+poids = 29.55
+emplacement = 4
+stats_requirements = Array[int]([15, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 8

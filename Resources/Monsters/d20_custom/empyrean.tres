@@ -1,0 +1,192 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oib8h"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dyap5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_restoration.tres" id="3_ids8t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/pass_without_trace.tres" id="4_dvyw4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_breathing.tres" id="5_303nx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_walk.tres" id="6_dp8yv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/commune.tres" id="7_b5xl2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_evil_and_good.tres" id="8_jnaq0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/earthquake.tres" id="9_ywmd1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fire_storm.tres" id="10_o5bsq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="11_rj64g"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_7a2eh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_kgm12"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_sat0m"]
+
+[sub_resource type="Resource" id="Resource_fejkv"]
+script = ExtResource("2_dyap5")
+type_degats = 2
+formule = "6d6+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1viir"]
+script = ExtResource("2_dyap5")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 15
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_u7uaq"]
+script = ExtResource("1_oib8h")
+nom = "Maul"
+description = "Melee Weapon Attack: +17 to hit, reach 10 ft., one target. Hit: 31 (6d6 + 10) bludgeoning damage. If the target is a creature, it must succeed on a DC 15 Constitution saving throw or be stunned until the end of the empyrean's next turn.
+(bonus d'attaque +17, 6d6+10, Contondant ; sauvegarde de Constitution DD 15 : inflige Étourdissement pendant 1 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dyap5")]([SubResource("Resource_fejkv"), SubResource("Resource_1viir")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4q5tw"]
+script = ExtResource("2_dyap5")
+type_degats = 2
+formule = "7d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dcjr5"]
+script = ExtResource("1_oib8h")
+nom = "Bolt"
+description = "Ranged Spell Attack: +15 to hit, range 600 ft., one target. Hit: 24 (7d6) damage of one of the following types (empyrean's choice): acid, cold, fire, force, lightning, radiant, or thunder.
+(bonus d'attaque +15, 7d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dyap5")]([SubResource("Resource_4q5tw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gfin1"]
+script = ExtResource("1_oib8h")
+nom = "Innate Spellcasting"
+description = "The empyrean's innate spellcasting ability is Charisma (spell save DC 23, +15 to hit with spell attacks). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ymcdh"]
+script = ExtResource("1_oib8h")
+nom = "Legendary Resistance (3/Day)"
+description = "If the empyrean fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ww1ys"]
+script = ExtResource("1_oib8h")
+nom = "Magic Resistance"
+description = "The empyrean has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_btydg"]
+script = ExtResource("1_oib8h")
+nom = "Magic Weapons"
+description = "The empyrean's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yjfu6"]
+script = ExtResource("1_oib8h")
+nom = "Attack"
+description = "The empyrean makes one attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4p8l8"]
+script = ExtResource("1_oib8h")
+nom = "Bolster"
+description = "The empyrean bolsters all nonhostile creatures within 120 feet of it until the end of its next turn. Bolstered creatures can't be charmed or frightened, and they gain advantage on ability checks and saving throws until the end of the empyrean's next turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q8bac"]
+script = ExtResource("1_oib8h")
+nom = "Trembling Strike (Costs 2 Actions)"
+description = "The empyrean strikes the ground with its maul, triggering an earth tremor. All other creatures on the ground within 60 feet of the empyrean must succeed on a DC 25 Strength saving throw or be knocked prone.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_sat0m")
+nom = "Empyrean"
+icon = ExtResource("12_7a2eh")
+sprite = ExtResource("12_7a2eh")
+gabarit = 4
+alignement = 0
+force = 30
+dexterite = 21
+constitution = 30
+intelligence = 21
+sagesse = 22
+chance = 27
+classe_armure = 22
+vigueur = 10
+reflexe = 5
+volonte = 8
+resistances = {
+0: 100,
+1: 100,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+level = 23
+hd = "19d12+190"
+pv_actuels = 313
+pv_max = 313
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "6d6+10"
+"capacites_innées" = Array[ExtResource("1_oib8h")]([SubResource("Resource_u7uaq"), SubResource("Resource_dcjr5"), ExtResource("3_ids8t"), ExtResource("4_dvyw4"), ExtResource("5_303nx"), ExtResource("6_dp8yv"), ExtResource("7_b5xl2"), ExtResource("8_jnaq0"), ExtResource("9_ywmd1"), ExtResource("10_o5bsq"), ExtResource("11_rj64g"), SubResource("Resource_gfin1"), SubResource("Resource_ymcdh"), SubResource("Resource_ww1ys"), SubResource("Resource_btydg"), SubResource("Resource_yjfu6"), SubResource("Resource_4p8l8"), SubResource("Resource_q8bac")])
+usages_max_capacites = {
+"commune": 1,
+"dispel_evil_and_good": 1,
+"earthquake": 1,
+"fire_storm": 1,
+"plane_shift": 1
+}
+cout_capacites = {
+"commune": 6,
+"dispel_evil_and_good": 6,
+"earthquake": 6,
+"fire_storm": 6,
+"greater_restoration": 4,
+"pass_without_trace": 4,
+"plane_shift": 6,
+"water_breathing": 4,
+"water_walk": 4
+}
+goldvalue = "0"
+xp_donnee = 50000

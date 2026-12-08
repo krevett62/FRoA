@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sj1pg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_u4nsp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/nondetection.tres" id="3_t1evh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blindness_deafness.tres" id="4_0ac5v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="5_g16ic"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="6_4kgwi"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_t3tvm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_ncg0q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_kmd1v"]
+
+[sub_resource type="Resource" id="Resource_u3sox"]
+script = ExtResource("2_u4nsp")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tvpbp"]
+script = ExtResource("1_sj1pg")
+nom = "War Pick"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u4nsp")]([SubResource("Resource_u3sox")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cufyv"]
+script = ExtResource("2_u4nsp")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_i76tt"]
+script = ExtResource("2_u4nsp")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_j0d72"]
+script = ExtResource("1_sj1pg")
+nom = "Poisoned Dart"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one creature. Hit: 4 (1d4 + 2) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or be poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success
+(bonus d'attaque +4, 1d4+2, Perforant ; sauvegarde de Constitution DD 12 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u4nsp")]([SubResource("Resource_cufyv"), SubResource("Resource_i76tt")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_26g74"]
+script = ExtResource("1_sj1pg")
+nom = "Stone Camouflage"
+description = "The gnome has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kbv7j"]
+script = ExtResource("1_sj1pg")
+nom = "Gnome Cunning"
+description = "The gnome has advantage on Intelligence, Wisdom, and Charisma saving throws against magic.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_poct7"]
+script = ExtResource("1_sj1pg")
+nom = "Innate Spellcasting"
+description = "The gnome's innate spellcasting ability is Intelligence (spell save DC 11). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_kmd1v")
+nom = "Deep Gnome (Svirfneblin)"
+icon = ExtResource("7_t3tvm")
+sprite = ExtResource("7_t3tvm")
+gabarit = 1
+alignement = 1
+force = 15
+dexterite = 14
+constitution = 14
+intelligence = 12
+chance = 9
+classe_armure = 15
+vigueur = 2
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "3d6+6"
+pv_actuels = 16
+pv_max = 16
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_sj1pg")]([SubResource("Resource_tvpbp"), SubResource("Resource_j0d72"), ExtResource("3_t1evh"), ExtResource("4_0ac5v"), ExtResource("5_g16ic"), ExtResource("6_4kgwi"), SubResource("Resource_26g74"), SubResource("Resource_kbv7j"), SubResource("Resource_poct7")])
+usages_max_capacites = {
+"blindness_deafness": 1,
+"blur": 1,
+"disguise_self": 1
+}
+cout_capacites = {
+"blindness_deafness": 6,
+"blur": 6,
+"disguise_self": 6,
+"nondetection": 4
+}
+goldvalue = "0"
+xp_donnee = 100

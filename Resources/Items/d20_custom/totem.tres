@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_c7445"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ty4bb"]
+
+[resource]
+script = ExtResource("2_ty4bb")
+id = "totem"
+nom = "Totem"
+description = "A druid can use such a druidic focus as a spellcasting focus, using it in place of any material component that does not have a cost."
+type = 6
+valeur_or = 1
+poids = 0.0
+effet_value = "0"

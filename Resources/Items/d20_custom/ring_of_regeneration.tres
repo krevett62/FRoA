@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rbov8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_v36m6"]
+
+[resource]
+script = ExtResource("2_v36m6")
+id = "ring_of_regeneration"
+nom = "Ring of Regeneration"
+description = "Requires Attunement
+
+While wearing this ring, you regain 1d6 hit points every 10 minutes, provided that you have at least 1 hit point. If you lose a body part, the ring causes the missing part to regrow and return to full functionality after 1d6 + 1 days if you have at least 1 hit point the whole time."
+type = 3
+valeur_or = 50000
+poids = 0.0
+emplacement = 12

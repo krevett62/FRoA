@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mbaiw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_t1iog"]
+
+[resource]
+script = ExtResource("2_t1iog")
+id = "robe_of_scintillating_colors"
+nom = "Robe of Scintillating Colors"
+description = "Requires Attunement
+
+This robe has 3 charges, and it regains 1d3 expended charges daily at dawn. While you wear it, you can use an action and expend 1 charge to cause the garment to display a shifting pattern of dazzling hues until the end of your next turn. During this time, the robe sheds bright light in a 30-foot radius and dim light for an additional 30 feet. Creatures that can see you have disadvantage on attack rolls against you. In addition, any creature in the bright light that can see you when the robe's power is activated must succeed on a DC 15 Wisdom saving throw or become stunned until the effect ends."
+type = 3
+valeur_or = 50000
+poids = 0.0
+emplacement = 4
+effet_value = "1d3"

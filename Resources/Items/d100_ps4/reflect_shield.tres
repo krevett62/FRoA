@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_io4o1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rb64v"]
+
+[resource]
+script = ExtResource("2_rb64v")
+id = "reflect_shield"
+nom = "Reflect shield"
+description = "A shield with hi-resist to techniques and magic"
+type = 2
+valeur_or = 8400
+emplacement = 2
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19, 22, 23])
+effet_value = "0"
+bonus_classe_armure = 27
+bonus_mdf = 16

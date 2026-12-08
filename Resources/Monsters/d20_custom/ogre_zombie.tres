@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ioip0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_aewnr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jq3qx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_wiy3t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_inkbq"]
+
+[sub_resource type="Resource" id="Resource_1wbki"]
+script = ExtResource("2_aewnr")
+type_degats = 2
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kdurc"]
+script = ExtResource("1_ioip0")
+nom = "Morningstar"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage.
+(bonus d'attaque +6, 2d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_aewnr")]([SubResource("Resource_1wbki")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lcj5u"]
+script = ExtResource("1_ioip0")
+nom = "Undead Fortitude"
+description = "If damage reduces the zombie to 0 hit points, it must make a Constitution saving throw with a DC of 5+the damage taken, unless the damage is radiant or from a critical hit. On a success, the zombie drops to 1 hit point instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_swa3y"]
+script = ExtResource("1_ioip0")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_inkbq")
+nom = "Ogre Zombie"
+icon = ExtResource("3_jq3qx")
+sprite = ExtResource("3_jq3qx")
+gabarit = 3
+alignement = 3
+force = 19
+dexterite = 6
+constitution = 18
+intelligence = 3
+sagesse = 6
+chance = 5
+classe_armure = 8
+vigueur = 4
+reflexe = -2
+volonte = -2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "9d10+36"
+pv_actuels = 85
+pv_max = 85
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "2d8+4"
+"capacites_innées" = Array[ExtResource("1_ioip0")]([SubResource("Resource_kdurc"), SubResource("Resource_lcj5u"), SubResource("Resource_swa3y")])
+goldvalue = "0"
+xp_donnee = 450

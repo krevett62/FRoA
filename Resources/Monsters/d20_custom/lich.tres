@@ -1,0 +1,214 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_tkhjk"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_4t1al"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_5dbkt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="4_rrlsd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="5_h7uno"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="6_7cej6"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="7_b0sq2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="8_37sqn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="9_51gti"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="10_pa8ed"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="11_sptl6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/melf_s_acid_arrow.tres" id="12_ae4gm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="13_pxy7j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="14_m25qx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="15_utd6j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="16_vppqr"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="17_gqt12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="18_0q3xl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="19_68rik"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="20_34q5q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="21_21p0s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disintegrate.tres" id="22_brnv1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/globe_of_invulnerability.tres" id="23_bkhyi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="24_e3oe5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="25_p6glq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_monster.tres" id="26_3arcw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/power_word_stun.tres" id="27_ywr5w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/power_word_kill.tres" id="28_fo7ef"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="29_uypnh"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="30_sgbbt"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="31_lrirr"]
+
+[sub_resource type="Resource" id="Resource_b6ckc"]
+script = ExtResource("2_4t1al")
+type_degats = 4
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qyy8h"]
+script = ExtResource("2_4t1al")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 18
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_argl3"]
+script = ExtResource("1_tkhjk")
+nom = "Paralyzing Touch"
+description = "Melee Spell Attack: +12 to hit, reach 5 ft., one creature. Hit: 10 (3d6) cold damage. The target must succeed on a DC 18 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +12, 3d6, Froid ; sauvegarde de Constitution DD 18 : inflige Paralysie pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4t1al")]([SubResource("Resource_b6ckc"), SubResource("Resource_qyy8h")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sj5tc"]
+script = ExtResource("2_4t1al")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 18
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_7e0s6"]
+script = ExtResource("1_tkhjk")
+nom = "Frightening Gaze (Costs 2 Actions)"
+description = "The lich fixes its gaze on one creature it can see within 10 feet of it. The target must succeed on a DC 18 Wisdom saving throw against this magic or become frightened for 1 minute. The frightened target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a target's saving throw is successful or the effect ends for it, the target is immune to the lich's gaze for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 18, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_4t1al")]([SubResource("Resource_sj5tc")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_bqo4o"]
+script = ExtResource("1_tkhjk")
+nom = "Legendary Resistance (3/Day)"
+description = "If the lich fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ruxdf"]
+script = ExtResource("1_tkhjk")
+nom = "Rejuvenation"
+description = "If it has a phylactery, a destroyed lich gains a new body in 1d10 days, regaining all its hit points and becoming active again. The new body appears within 5 feet of the phylactery.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qdqm3"]
+script = ExtResource("1_tkhjk")
+nom = "Spellcasting"
+description = "The lich is an 18th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 20, +12 to hit with spell attacks). The lich has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x4chl"]
+script = ExtResource("1_tkhjk")
+nom = "Turn Resistance"
+description = "The lich has advantage on saving throws against any effect that turns undead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wyjod"]
+script = ExtResource("1_tkhjk")
+nom = "Cantrip"
+description = "The lich casts a cantrip.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kw7s6"]
+script = ExtResource("1_tkhjk")
+nom = "Paralyzing Touch (Costs 2 Actions)"
+description = "The lich uses its Paralyzing Touch.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_77w0n"]
+script = ExtResource("1_tkhjk")
+nom = "Disrupt Life (Costs 3 Actions)"
+description = "Each non-undead creature within 20 feet of the lich must make a DC 18 Constitution saving throw against this magic, taking 21 (6d6) necrotic damage on a failed save, or half as much damage on a successful one.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mpnpj"]
+script = ExtResource("1_tkhjk")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("31_lrirr")
+nom = "Lich"
+icon = ExtResource("29_uypnh")
+sprite = ExtResource("29_uypnh")
+alignement = 0
+force = 11
+dexterite = 16
+constitution = 16
+intelligence = 20
+sagesse = 14
+chance = 16
+classe_armure = 17
+vigueur = 3
+reflexe = 5
+volonte = 2
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+4: 50,
+6: 50,
+10: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 21
+hd = "18d8+54"
+pv_actuels = 135
+pv_max = 135
+bonus_attaque = 5
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d6"
+type_effet = 4
+spell_slots_max = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+"capacites_innées" = Array[ExtResource("1_tkhjk")]([SubResource("Resource_argl3"), SubResource("Resource_7e0s6"), ExtResource("3_5dbkt"), ExtResource("4_rrlsd"), ExtResource("5_h7uno"), ExtResource("6_7cej6"), ExtResource("7_b0sq2"), ExtResource("8_37sqn"), ExtResource("9_51gti"), ExtResource("10_pa8ed"), ExtResource("11_sptl6"), ExtResource("12_ae4gm"), ExtResource("13_pxy7j"), ExtResource("14_m25qx"), ExtResource("15_utd6j"), ExtResource("16_vppqr"), ExtResource("17_gqt12"), ExtResource("18_0q3xl"), ExtResource("19_68rik"), ExtResource("20_34q5q"), ExtResource("21_21p0s"), ExtResource("22_brnv1"), ExtResource("23_bkhyi"), ExtResource("24_e3oe5"), ExtResource("25_p6glq"), ExtResource("26_3arcw"), ExtResource("27_ywr5w"), ExtResource("28_fo7ef"), SubResource("Resource_bqo4o"), SubResource("Resource_ruxdf"), SubResource("Resource_qdqm3"), SubResource("Resource_x4chl"), SubResource("Resource_wyjod"), SubResource("Resource_kw7s6"), SubResource("Resource_77w0n"), SubResource("Resource_mpnpj")])
+goldvalue = "0"
+xp_donnee = 33000

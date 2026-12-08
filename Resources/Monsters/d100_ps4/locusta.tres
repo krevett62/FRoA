@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dj327"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_gqein"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_8xfao"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_s3o4w"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Locusta.png" id="5_7amvg"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/monomate.tres" id="6_kghnr"]
+
+[resource]
+script = ExtResource("4_s3o4w")
+nom = "Locusta"
+sprite = ExtResource("5_7amvg")
+gabarit = 3
+force = 25
+constitution = 7
+intelligence = 4
+agilite = 12
+mental = 6
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: -25,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 10,
+14: 0,
+15: -25,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 68
+pv_max = 68
+bonus_attaque = 1
+bonus_classe_armure = 5
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_dj327")]([ExtResource("2_gqein")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 95
+goldvalue = "21"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("6_kghnr"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 0

@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_iliud"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_w88kh"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hrdae"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qyrg2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_e87dj"]
+
+[sub_resource type="Resource" id="Resource_ggf1c"]
+script = ExtResource("2_w88kh")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kq5rt"]
+script = ExtResource("1_iliud")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_w88kh")]([SubResource("Resource_ggf1c")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0lu46"]
+script = ExtResource("2_w88kh")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_icgxm"]
+script = ExtResource("1_iliud")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +5 to hit, range 80/320 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_w88kh")]([SubResource("Resource_0lu46")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pnlsy"]
+script = ExtResource("1_iliud")
+nom = "Ambusher"
+description = "In the first round of a combat, the kenku has advantage on attack rolls against any creature it surprised
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bijr0"]
+script = ExtResource("1_iliud")
+nom = "Mimicry"
+description = "The kenku can mimic any sounds it has heard, including voices. A creature that hears the sounds can tell they are imitations with a successful DC 14 Wisdom (Insight) check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_e87dj")
+nom = "Kenku"
+icon = ExtResource("3_hrdae")
+sprite = ExtResource("3_hrdae")
+dexterite = 16
+intelligence = 11
+classe_armure = 13
+reflexe = 3
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 3
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_iliud")]([SubResource("Resource_kq5rt"), SubResource("Resource_icgxm"), SubResource("Resource_pnlsy"), SubResource("Resource_bijr0")])
+goldvalue = "0"
+xp_donnee = 50

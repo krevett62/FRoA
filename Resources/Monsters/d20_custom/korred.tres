@@ -1,0 +1,181 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5jyk2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gew61"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/commune_with_nature.tres" id="3_pwgu1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/meld_into_stone.tres" id="4_rccwr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stone_shape.tres" id="5_l5i1b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_elemental.tres" id="6_0r1ql"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/otto_s_irresistible_dance.tres" id="7_wje5p"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_qda5u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_o622x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_lorle"]
+
+[sub_resource type="Resource" id="Resource_0s2b3"]
+script = ExtResource("2_gew61")
+type_degats = 2
+formule = "1d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8b3i0"]
+script = ExtResource("1_5jyk2")
+nom = "Greatclub"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 10 (1d8+6) bludgeoning damage, or 19 (3d8+6) bludgeoning damage if the korred is on the ground.
+(bonus d'attaque +9, 1d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gew61")]([SubResource("Resource_0s2b3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2c7xt"]
+script = ExtResource("2_gew61")
+type_degats = 2
+formule = "3d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_32kdo"]
+script = ExtResource("1_5jyk2")
+nom = "On Ground"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 10 (1d8+6) bludgeoning damage, or 19 (3d8+6) bludgeoning damage if the korred is on the ground.
+(bonus d'attaque +9, 3d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gew61")]([SubResource("Resource_2c7xt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j8vqw"]
+script = ExtResource("2_gew61")
+type_degats = 2
+formule = "2d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ti368"]
+script = ExtResource("1_5jyk2")
+nom = "Rock"
+description = "Ranged Weapon Attack: +9 to hit, range 60/120 ft., one target. Hit: 15 (2d8+6) bludgeoning damage, or 24 (4d8+6) bludgeoning damage if the korred is on the ground.
+(bonus d'attaque +9, 2d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gew61")]([SubResource("Resource_j8vqw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_16gwl"]
+script = ExtResource("2_gew61")
+type_degats = 2
+formule = "4d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_de5mf"]
+script = ExtResource("1_5jyk2")
+nom = "On Ground"
+description = "Ranged Weapon Attack: +9 to hit, range 60/120 ft., one target. Hit: 15 (2d8+6) bludgeoning damage, or 24 (4d8+6) bludgeoning damage if the korred is on the ground.
+(bonus d'attaque +9, 4d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gew61")]([SubResource("Resource_16gwl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1bihq"]
+script = ExtResource("1_5jyk2")
+nom = "Command Hair"
+description = "The korred has at least one 50-foot-long rope woven out of its hair. As a bonus action, the korred commands one such rope within 30 feet of it to move up to 20 feet and entangle a Large or smaller creature that the korred can see. The target must succeed on a DC 13 Dexterity saving throw or become grappled by the rope (escape DC 13). Until this grapple ends. the target is restrained. The korred can use a bonus action to release the target, which is also freed if the korred dies or becomes incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bnkhy"]
+script = ExtResource("1_5jyk2")
+nom = "Innate Spellcasting"
+description = "The korred's innate spellcasting ability is Wisdom (save DC 13). It can innately cast the following spells, requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k53wd"]
+script = ExtResource("1_5jyk2")
+nom = "Stone Camouflage"
+description = "The korred has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xuuxa"]
+script = ExtResource("1_5jyk2")
+nom = "Stone's Strength"
+description = "While on the ground, the korred deals 2 extra dice of damage with any weapon attack (included in its attacks).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tld4a"]
+script = ExtResource("1_5jyk2")
+nom = "Multiattack"
+description = "The korred makes two attacks with its greatclub or hurls two rocks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("10_lorle")
+nom = "Korred"
+icon = ExtResource("8_qda5u")
+sprite = ExtResource("8_qda5u")
+gabarit = 1
+force = 23
+dexterite = 14
+constitution = 20
+sagesse = 15
+chance = 9
+classe_armure = 17
+vigueur = 6
+reflexe = 2
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "12d6+60"
+pv_actuels = 102
+pv_max = 102
+nb_attaques = 2
+degats = "1d8+6"
+"capacites_innées" = Array[ExtResource("1_5jyk2")]([SubResource("Resource_8b3i0"), SubResource("Resource_32kdo"), SubResource("Resource_ti368"), SubResource("Resource_de5mf"), ExtResource("3_pwgu1"), ExtResource("4_rccwr"), ExtResource("5_l5i1b"), ExtResource("6_0r1ql"), ExtResource("7_wje5p"), SubResource("Resource_1bihq"), SubResource("Resource_bnkhy"), SubResource("Resource_k53wd"), SubResource("Resource_xuuxa"), SubResource("Resource_tld4a")])
+usages_max_capacites = {
+"conjure_elemental": 1,
+"otto_s_irresistible_dance": 1
+}
+cout_capacites = {
+"commune_with_nature": 4,
+"conjure_elemental": 6,
+"meld_into_stone": 4,
+"otto_s_irresistible_dance": 6,
+"stone_shape": 4
+}
+goldvalue = "0"
+xp_donnee = 2900

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_xl8fs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_bprc7"]
+
+[sub_resource type="Resource" id="Resource_jfwym"]
+script = ExtResource("1_xl8fs")
+type_degats = 0
+formule = "6d10"
+stat_effet = 5
+duree_type = 1
+duree_tours = 100
+
+[resource]
+script = ExtResource("2_bprc7")
+id = "blade_barrier"
+nom = "Blade Barrier"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
+
+You create a vertical wall of whirling, razor-sharp blades made of magical energy. The wall appears within range and lasts for the duration. You can make a straight wall up to 100 feet long, 20 feet high, and 5 feet thick, or a ringed wall up to 60 feet in diameter, 20 feet high, and 5 feet thick. The wall provides three-quarters cover to creatures behind it, and its space is difficult terrain.
+
+When a creature enters the wall's area for the first time on a turn or starts its turn there, the creature must make a Dexterity saving throw. On a failed save, the creature takes 6d10 slashing damage. On a successful save, the creature takes half as much damage."
+niveau_slot = 6
+effets = Array[ExtResource("1_xl8fs")]([SubResource("Resource_jfwym")])
+statuts_immunises = PackedStringArray()
+no_attack = true

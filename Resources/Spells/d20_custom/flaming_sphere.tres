@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_m1pxw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_a7obm"]
+
+[sub_resource type="Resource" id="Resource_oo1oc"]
+script = ExtResource("1_m1pxw")
+type_degats = 3
+formule = "2d6"
+stat_effet = 5
+slot_scaling = 1
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_a7obm")
+id = "flaming_sphere"
+nom = "Flaming Sphere"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a bit of tallow, a pinch of brimstone, and a dusting of powdered iron)
+
+A 5-foot-diameter sphere of fire appears in an unoccupied space of your choice within range and lasts for the duration. Any creature that ends its turn within 5 feet of the sphere must make a Dexterity saving throw. The creature takes 2d6 fire damage on a failed save, or half as much damage on a successful one.
+
+As a bonus action, you can move the sphere up to 30 feet. If you ram the sphere into a creature, that creature must make the saving throw against the sphere's damage, and the sphere stops moving this turn.
+
+When you move the sphere, you can direct it over barriers up to 5 feet tall and jump it across pits up to 10 feet wide. The sphere ignites flammable objects not being worn or carried, and it sheds bright light in a 20-foot radius and dim light for an additional 20 feet.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d6 for each slot level above 2nd."
+niveau_slot = 2
+effets = Array[ExtResource("1_m1pxw")]([SubResource("Resource_oo1oc")])
+statuts_immunises = PackedStringArray()
+no_attack = true

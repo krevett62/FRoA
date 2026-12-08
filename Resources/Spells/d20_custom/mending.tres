@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_y3o27"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_fc4d0"]
+
+[resource]
+script = ExtResource("2_fc4d0")
+id = "mending"
+nom = "Mending"
+description = "École : Transmutation   —   Incantation : 1 minute   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S, M (two lodestones)
+
+This spell repairs a single break or tear in an object you touch, such as broken chain link, two halves of a broken key, a torn clack, or a leaking wineskin. As long as the break or tear is no larger than 1 foot in any dimension, you mend it, leaving no trace of the former damage.
+
+This spell can physically repair a magic item or construct, but the spell can't restore magic to such an object."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()

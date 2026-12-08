@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gc5d0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_fmnpr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4dkmd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_livs7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5a203"]
+
+[sub_resource type="Resource" id="Resource_inruu"]
+script = ExtResource("2_fmnpr")
+type_degats = 1
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2ntgx"]
+script = ExtResource("1_gc5d0")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6+3) piercing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone.
+(bonus d'attaque +5, 2d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fmnpr")]([SubResource("Resource_inruu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_egsgk"]
+script = ExtResource("1_gc5d0")
+nom = "Ethereal Awareness"
+description = "The shadow mastiff can see ethereal creatures and objects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ep1va"]
+script = ExtResource("1_gc5d0")
+nom = "Keen Hearing and Smell"
+description = "The shadow mastiff has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xlpot"]
+script = ExtResource("1_gc5d0")
+nom = "Shadow Blend"
+description = "While in dim light or darkness, the shadow mastiff can use a bonus action to become invisible, along with anything it is wearing or carrying. The invisibility lasts until the shadow mastiff uses a bonus action to end it or until the shadow mastiff attacks, is in bright light, or is incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ata6j"]
+script = ExtResource("1_gc5d0")
+nom = "Sunlight Weakness"
+description = "While in bright light created by sunlight, the shadow mastiff has disadvantage on attack rolls, ability checks, and saving throws.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_5a203")
+nom = "Shadow Mastiff"
+icon = ExtResource("3_4dkmd")
+sprite = ExtResource("3_4dkmd")
+alignement = 3
+force = 16
+dexterite = 14
+constitution = 13
+intelligence = 5
+sagesse = 12
+chance = 5
+classe_armure = 12
+vigueur = 3
+reflexe = 2
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+degats = "2d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_gc5d0")]([SubResource("Resource_2ntgx"), SubResource("Resource_egsgk"), SubResource("Resource_ep1va"), SubResource("Resource_xlpot"), SubResource("Resource_ata6j")])
+goldvalue = "0"
+xp_donnee = 450

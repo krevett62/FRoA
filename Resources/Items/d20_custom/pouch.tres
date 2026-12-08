@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_p17vr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ubo7u"]
+
+[resource]
+script = ExtResource("2_ubo7u")
+id = "pouch"
+nom = "Pouch"
+description = "A cloth or leather pouch can hold up to 20 sling bullets or 50 blowgun needles, among other things. A compartmentalized pouch for holding spell components is called a component pouch. A pouch can hold up to 1/5 cubic foot or 6 pounds of gear."
+type = 6
+valeur_or = 1
+poids = 0.45
+effet_value = "0"

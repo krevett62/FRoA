@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ijcfu"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_7dsuu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_cw2ha"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_ic8g1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Centaur.png" id="5_exrbv"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/dimate.tres" id="6_wp7mx"]
+
+[resource]
+script = ExtResource("4_ic8g1")
+nom = "Centaur"
+sprite = ExtResource("5_exrbv")
+gabarit = 3
+force = 33
+dexterite = 24
+constitution = 19
+intelligence = 25
+agilite = 23
+mental = 25
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 10,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 190
+pv_max = 190
+bonus_attaque = 85
+bonus_classe_armure = 10
+bonus_mdf = 19
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_ijcfu")]([ExtResource("2_7dsuu")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 784
+goldvalue = "78"
+chance_de_tresor = 5
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("6_wp7mx"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 0

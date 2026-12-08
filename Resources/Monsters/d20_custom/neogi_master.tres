@@ -1,0 +1,170 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_abhxy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_5uu6u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eldritch_blast.tres" id="3_psf8s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="4_hxpe5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_0j85i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="6_m2f4a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="7_0sbku"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vicious_mockery.tres" id="8_3w8yo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/arms_of_hadar.tres" id="9_7k8dv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="10_ttqoi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="11_d348q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="12_2m2ay"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="13_0hguk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hunger_of_hadar.tres" id="14_bjl2i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="15_xerys"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/unseen_servant.tres" id="16_2jrlp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="17_lqr51"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="18_1u13x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="19_4qxin"]
+
+[sub_resource type="Resource" id="Resource_d2bjm"]
+script = ExtResource("2_5uu6u")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f8ocv"]
+script = ExtResource("2_5uu6u")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_oyi4y"]
+script = ExtResource("1_abhxy")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 it, one target. Hit: 6 (1d6+3) piercing damage plus 14 (4d6) poison damage, and the target must succeed on a DC 12 Constitution saving throw or become poisoned for 1 minute. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +5, 1d6+3, Perforant ; sauvegarde de Constitution DD 12 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5uu6u")]([SubResource("Resource_d2bjm"), SubResource("Resource_f8ocv")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vlgcp"]
+script = ExtResource("2_5uu6u")
+type_degats = 0
+formule = "2d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u7gx3"]
+script = ExtResource("1_abhxy")
+nom = "Claws"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4+3) slashing damage.
+(bonus d'attaque +5, 2d4+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5uu6u")]([SubResource("Resource_vlgcp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qugjb"]
+script = ExtResource("2_5uu6u")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 14
+sauvegarde_par_tour = true
+duree_tours = 14400
+
+[sub_resource type="Resource" id="Resource_c7fde"]
+script = ExtResource("1_abhxy")
+nom = "Enslave (Recharges after a Short or Long Rest)"
+description = "The neogi targets one creature it can see within 30 feet of it. The target must succeed on a DC 14 Wisdom saving throw or be magically  charmed by the neogi for 1 day, or until the neogi dies or is more than 1 mile from the target. The charmed target obeys the neogi's commands and can't take reactions, and the neogi and the target can communicate telepathically with each other at a distance of up to 1 mile. Whenever the charmed target takes damage, it can repeat the saving throw, ending the effect on itself on a success.
+(jet de sauvegarde de Sagesse DD 14, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_5uu6u")]([SubResource("Resource_qugjb")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_2swec"]
+script = ExtResource("1_abhxy")
+nom = "Mental Fortitude"
+description = "The neogi has advantage on saving throws against being charmed or frightened, and magic can't put the neogi to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dfjwy"]
+script = ExtResource("1_abhxy")
+nom = "Spellcasting"
+description = "The neogi is a 7th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 14, +6 to hit with spell attacks). It regains its expended spell slots when it finishes a short or long rest. It knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pccix"]
+script = ExtResource("1_abhxy")
+nom = "Spider Climb"
+description = "The neogi can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_803y7"]
+script = ExtResource("1_abhxy")
+nom = "Multiattack"
+description = "The neogi makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("19_4qxin")
+nom = "Neogi Master"
+icon = ExtResource("17_lqr51")
+sprite = ExtResource("17_lqr51")
+alignement = 3
+force = 6
+dexterite = 16
+constitution = 14
+intelligence = 16
+sagesse = 12
+chance = 18
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "13d6+26"
+pv_actuels = 71
+pv_max = 71
+bonus_attaque = 5
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d6+3"
+type_effet = 1
+spell_slots_max = Array[int]([0, 0, 0, 4, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([0, 0, 0, 4, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_abhxy")]([SubResource("Resource_oyi4y"), SubResource("Resource_u7gx3"), SubResource("Resource_c7fde"), ExtResource("3_psf8s"), ExtResource("4_hxpe5"), ExtResource("5_0j85i"), ExtResource("6_m2f4a"), ExtResource("7_0sbku"), ExtResource("8_3w8yo"), ExtResource("9_7k8dv"), ExtResource("10_ttqoi"), ExtResource("11_d348q"), ExtResource("12_2m2ay"), ExtResource("13_0hguk"), ExtResource("14_bjl2i"), ExtResource("15_xerys"), ExtResource("16_2jrlp"), SubResource("Resource_2swec"), SubResource("Resource_dfjwy"), SubResource("Resource_pccix"), SubResource("Resource_803y7")])
+goldvalue = "0"
+xp_donnee = 1100

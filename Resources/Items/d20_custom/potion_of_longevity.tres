@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fiper"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rfnjm"]
+
+[resource]
+script = ExtResource("2_rfnjm")
+id = "potion_of_longevity"
+nom = "Potion of Longevity"
+description = "When you drink this potion, your physical age is reduced by 1d6 + 6 years, to a minimum of 13 years. Each time you subsequently drink a potion of longevity, there is 10 percent cumulative chance that you instead age by 1d6 + 6 years. Suspended in this amber liquid are a scorpion's tail, an adder's fang, a dead spider, and a tiny heart that, against all reason, is still beating. These ingredients vanish when the potion is opened."
+type = 4
+valeur_or = 50000
+poids = 0.23
+effet_value = "1d6+6"

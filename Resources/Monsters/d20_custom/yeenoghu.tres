@@ -1,0 +1,209 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5pgm8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mwsb8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_ttapf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="4_2glo5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="5_v5g1t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="6_kkh6l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="7_3d2dt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/teleport.tres" id="8_twexx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_q80n1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_af4g6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_or365"]
+
+[sub_resource type="Resource" id="Resource_0602c"]
+script = ExtResource("2_mwsb8")
+type_degats = 2
+formule = "2d12+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vacme"]
+script = ExtResource("1_5pgm8")
+nom = "Flail"
+description = "Melee Weapon Attack: +16 to hit, reach 15 ft., one target. Hit: 22 (2d12 + 9) bludgeoning damage.
+(bonus d'attaque +16, 2d12+9, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mwsb8")]([SubResource("Resource_0602c")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vbm3i"]
+script = ExtResource("2_mwsb8")
+type_degats = 1
+formule = "4d10+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_byrlv"]
+script = ExtResource("1_5pgm8")
+nom = "Bite"
+description = "Melee Weapon Attack: +16 to hit, reach 10 ft., one target. Hit: 31 (4d10 + 9) piercing damage.
+(bonus d'attaque +16, 4d10+9, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mwsb8")]([SubResource("Resource_vbm3i")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bm1tj"]
+script = ExtResource("1_5pgm8")
+nom = "Innate Spellcasting"
+description = "Yeenoghu's spellcasting ability is Charisma (spell save DC 17, +9 to hit with spell attacks). He can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xrxhw"]
+script = ExtResource("1_5pgm8")
+nom = "Legendary Resistance (3/Day)"
+description = "If Yeenoghu fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_30i1c"]
+script = ExtResource("1_5pgm8")
+nom = "Magic Resistance"
+description = "Yeenoghu has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tkyyf"]
+script = ExtResource("1_5pgm8")
+nom = "Magic Weapon"
+description = "Yeenoghu's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o1u4v"]
+script = ExtResource("1_5pgm8")
+nom = "Rampage"
+description = "When Yeenoghu reduces a creature to 0 hit points with a melee attack on his turn, Yeenoghu can take a bonus action to move up to half his speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2mtnx"]
+script = ExtResource("1_5pgm8")
+nom = "Charge"
+description = "Yeenoghu moves up to his speed.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i055o"]
+script = ExtResource("1_5pgm8")
+nom = "Swat Away"
+description = "Yeenoghu makes a flail attack. If the attack hits, the target must succeed on a DC 24 Strength saving throw or be pushed 15 feet in a straight line away from Yeenoghu. If the saving throw fails by 5 or more, the target falls prone.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6tgew"]
+script = ExtResource("1_5pgm8")
+nom = "Savage (Costs 2 Actions)"
+description = "Yeenoghu makes a bite attack against each creature within 10 feet of him.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0f1lh"]
+script = ExtResource("1_5pgm8")
+nom = "Multiattack"
+description = "Yeenoghu makes three flail attacks. If an attack hits, he can cause it to create an additional effect of his choice or at random (each effect can be used only once per Multi attack):
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_inbah"]
+script = ExtResource("1_5pgm8")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("11_or365")
+nom = "Yeenoghu"
+icon = ExtResource("9_q80n1")
+sprite = ExtResource("9_q80n1")
+gabarit = 4
+alignement = 3
+force = 29
+dexterite = 16
+constitution = 23
+intelligence = 15
+sagesse = 24
+chance = 15
+classe_armure = 22
+vigueur = 8
+reflexe = 3
+volonte = 7
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 24
+hd = "24d12+192"
+pv_actuels = 348
+pv_max = 348
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d12+9"
+"capacites_innées" = Array[ExtResource("1_5pgm8")]([SubResource("Resource_vacme"), SubResource("Resource_byrlv"), ExtResource("3_ttapf"), ExtResource("4_2glo5"), ExtResource("5_v5g1t"), ExtResource("6_kkh6l"), ExtResource("7_3d2dt"), ExtResource("8_twexx"), SubResource("Resource_bm1tj"), SubResource("Resource_xrxhw"), SubResource("Resource_30i1c"), SubResource("Resource_tkyyf"), SubResource("Resource_o1u4v"), SubResource("Resource_2mtnx"), SubResource("Resource_i055o"), SubResource("Resource_6tgew"), SubResource("Resource_0f1lh"), SubResource("Resource_inbah")])
+usages_max_capacites = {
+"dispel_magic": 3,
+"fear": 3,
+"invisibility": 3,
+"teleport": 1
+}
+cout_capacites = {
+"detect_magic": 4,
+"dispel_magic": 6,
+"fear": 6,
+"invisibility": 6,
+"spiritual_weapon": 4,
+"teleport": 6
+}
+goldvalue = "0"
+xp_donnee = 62000

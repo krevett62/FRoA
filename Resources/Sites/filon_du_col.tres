@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheSite" format=3 uid="uid://dbdkvuc08f0i"]
+
+[ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="1_gkmvp"]
+[ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="1_site"]
+[ext_resource type="Texture2D" uid="uid://cqfnukm7hcyku" path="res://Assets/Icons/Worldmap/grotte.png" id="2_aln0q"]
+[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="3_p0ayo"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="4_rlmdh"]
+
+[resource]
+script = ExtResource("1_site")
+id = "filon_du_col"
+nom = "Un filon affleurant"
+nom_affiche = "Un filon affleurant"
+description = "La roche est fendue là où la veine affleure sous la neige. Le col en a vécu des années : on y détache du matériel, et la montagne se referme lentement sur ce qu'on lui prend."
+type = 2
+icone = ExtResource("2_aln0q")
+position_carte = Vector2(300, 250)
+verbe = "Extraire"
+texte_action = "Le filon affleure, à portée de pioche. Y travailler ?"
+gain = Array[Dictionary]([{
+"formule": "1d4",
+"ressource": "bricolage"
+}])
+usage_delai_minutes = 4320.0
+voisins = Array[String](["le_haut_col"])

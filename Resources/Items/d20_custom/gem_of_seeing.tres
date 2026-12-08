@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a67fu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_l1xib"]
+
+[resource]
+script = ExtResource("2_l1xib")
+id = "gem_of_seeing"
+nom = "Gem of Seeing"
+description = "Requires Attunement
+
+This gem has 3 charges. As an action, you can speak the gem's command word and expend 1 charge. For the next 10 minutes, you have truesight out to 120 feet when you peer through the gem.
+
+The gem regains 1d3 expended charges daily at dawn."
+type = 3
+valeur_or = 5000
+poids = 0.45
+effet_value = "1d3"

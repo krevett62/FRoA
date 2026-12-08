@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ia3ox"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gh50y"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_osrl8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1kmox"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_lfi05"]
+
+[sub_resource type="Resource" id="Resource_vr5h0"]
+script = ExtResource("2_gh50y")
+type_degats = 2
+formule = "3d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_i3vg8"]
+script = ExtResource("1_ia3ox")
+nom = "Fist"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 22 (3d10 + 6) bludgeoning damage.
+(bonus d'attaque +9, 3d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gh50y")]([SubResource("Resource_vr5h0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g66ol"]
+script = ExtResource("2_gh50y")
+type_degats = 2
+formule = "7d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pbkkh"]
+script = ExtResource("1_ia3ox")
+nom = "Rock"
+description = "Ranged Weapon Attack: +9 to hit, range 50/100 ft., one target. Hit: 30 (7d6 + 6) bludgeoning damage.
+(bonus d'attaque +9, 7d6+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gh50y")]([SubResource("Resource_g66ol")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rg50u"]
+script = ExtResource("1_ia3ox")
+nom = "Multiattack"
+description = "The ape makes two fist attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_lfi05")
+nom = "Giant Ape"
+icon = ExtResource("3_osrl8")
+sprite = ExtResource("3_osrl8")
+gabarit = 4
+alignement = 0
+force = 23
+dexterite = 14
+constitution = 18
+intelligence = 7
+sagesse = 12
+chance = 7
+classe_armure = 12
+vigueur = 6
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "15d12+60"
+pv_actuels = 157
+pv_max = 157
+nb_attaques = 2
+degats = "3d10+6"
+"capacites_innées" = Array[ExtResource("1_ia3ox")]([SubResource("Resource_i3vg8"), SubResource("Resource_pbkkh"), SubResource("Resource_rg50u")])
+goldvalue = "0"
+xp_donnee = 2900

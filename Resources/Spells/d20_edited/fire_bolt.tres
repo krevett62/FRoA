@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://clqwdqr31cqi7"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_vllo4"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_k4oyr"]
+
+[sub_resource type="Resource" id="Resource_cf43m"]
+script = ExtResource("1_vllo4")
+type_degats = 3
+formule = "1d10"
+level_scaling = 6
+scaling_strength = "1d10"
+level_scaling_offset = 4
+categories_dispel = null
+
+[resource]
+script = ExtResource("2_k4oyr")
+id = "fire_bolt"
+nom = "Fire Bolt"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+You hurl a mote of fire at a creature or object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 fire damage. A flammable object hit by this spell ignites if it isn't being worn or carried.
+
+This spell's damage increases by 1d10 when you reach 5th level (2d10), 11th level (3d10), and 17th level (4d10)."
+cost = 4
+niveau_slot = 0
+cible = 2
+poids_ia = 3
+effets = Array[ExtResource("1_vllo4")]([SubResource("Resource_cf43m")])
+rm_enabled = true
+is_spell_attack = true
+basic_attack = true

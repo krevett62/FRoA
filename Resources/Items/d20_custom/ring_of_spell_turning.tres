@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mn13r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bjc8r"]
+
+[resource]
+script = ExtResource("2_bjc8r")
+id = "ring_of_spell_turning"
+nom = "Ring of Spell Turning"
+description = "Requires Attunement
+
+While wearing this ring, you have advantage on saving throws against any spell that targets only you (not in an area of effect). In addition, if you roll a 20 for the save and the spell is 7th level or lower, the spell has no effect on you and instead targets the caster, using the slot level, spell save DC, attack bonus, and spellcasting ability of the caster."
+type = 3
+valeur_or = 500000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

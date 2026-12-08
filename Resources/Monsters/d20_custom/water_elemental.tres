@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6kci2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8gclb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_322l0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_yoqu0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1yejp"]
+
+[sub_resource type="Resource" id="Resource_r8bn2"]
+script = ExtResource("2_8gclb")
+type_degats = 2
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2bax8"]
+script = ExtResource("1_6kci2")
+nom = "Slam"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage.
+(bonus d'attaque +7, 2d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8gclb")]([SubResource("Resource_r8bn2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_r4p10"]
+script = ExtResource("2_8gclb")
+type_degats = 2
+formule = "2d8 + 4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 0
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_xfe6e"]
+script = ExtResource("1_6kci2")
+nom = "Whelm"
+description = "Each creature in the elemental's space must make a DC 15 Strength saving throw. On a failure, a target takes 13 (2d8 + 4) bludgeoning damage. If it is Large or smaller, it is also grappled (escape DC 14). Until this grapple ends, the target is restrained and unable to breathe unless it can breathe water. If the saving throw is successful, the target is pushed out of the elemental's space.
+(jet de sauvegarde de Force DD 15, 2d8 + 4, Contondant)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 50
+cible = 2
+effets = Array[ExtResource("2_8gclb")]([SubResource("Resource_r4p10")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_wr4bj"]
+script = ExtResource("1_6kci2")
+nom = "Water Form"
+description = "The elemental can enter a hostile creature's space and stop there. It can move through a space as narrow as 1 inch wide without squeezing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0wmwt"]
+script = ExtResource("1_6kci2")
+nom = "Freeze"
+description = "If the elemental takes cold damage, it partially freezes; its speed is reduced by 20 ft. until the end of its next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e361o"]
+script = ExtResource("1_6kci2")
+nom = "Multiattack"
+description = "The elemental makes two slam attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ohgd2"]
+script = ExtResource("1_6kci2")
+nom = "Whelm (Recharge 4-6)"
+description = "Each creature in the elemental's space must make a DC 15 Strength saving throw. On a failure, a target takes 13 (2d8 + 4) bludgeoning damage. If it is Large or smaller, it is also grappled (escape DC 14). Until this grapple ends, the target is restrained and unable to breathe unless it can breathe water. If the saving throw is successful, the target is pushed out of the elemental's space.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m4lw7"]
+script = ExtResource("1_6kci2")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_1yejp")
+nom = "Water Elemental"
+icon = ExtResource("3_322l0")
+sprite = ExtResource("3_322l0")
+gabarit = 3
+force = 18
+dexterite = 14
+constitution = 18
+intelligence = 5
+chance = 8
+classe_armure = 14
+vigueur = 4
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+5: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d10+48"
+pv_actuels = 114
+pv_max = 114
+nb_attaques = 2
+degats = "2d8+4"
+"capacites_innées" = Array[ExtResource("1_6kci2")]([SubResource("Resource_2bax8"), SubResource("Resource_xfe6e"), SubResource("Resource_wr4bj"), SubResource("Resource_0wmwt"), SubResource("Resource_e361o"), SubResource("Resource_ohgd2"), SubResource("Resource_m4lw7")])
+goldvalue = "0"
+xp_donnee = 1800

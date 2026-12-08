@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://dkwu0y3a5hpeu"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_eeb61"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_m2rif"]
+[ext_resource type="Resource" uid="uid://beha1k30boc71" path="res://Resources/Items/d20_edited/longsword.tres" id="2_5qdtp"]
+[ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="3_5ben5"]
+
+[sub_resource type="Resource" id="Resource_1qsot"]
+script = ExtResource("1_eeb61")
+stats = {
+"chance": [15, 5],
+"constitution": [10, 0],
+"dexterite": [20, 5],
+"force": [5, 0],
+"intelligence": [10, 0],
+"sagesse": [5, 0]
+}
+metadata/_custom_type_script = "uid://cs37vt6kbb87h"
+
+[resource]
+script = ExtResource("1_m2rif")
+id = 0
+nom = "Guerrier"
+de_vie = "1d10"
+attaque = []
+attaques = [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4]
+competences_de_classe = Array[String](["athletisme", "acrobaties", "perception", "survie", "personnalite"])
+competences_maitrisables = 2
+sauvegardes_maitrisees = Array[String](["vigueur"])
+exigences = {
+"force": 13
+}
+equipement_de_depart = Array[Dictionary]([{
+"item": ExtResource("2_5qdtp"),
+"quantite": 1
+}, {
+"item": ExtResource("3_5ben5"),
+"quantite": 1
+}])
+pv_bonus_constitution = true
+croissance = SubResource("Resource_1qsot")
+metadata/_custom_type_script = "uid://7gvmj4cl6wsq"

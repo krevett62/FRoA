@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ulpdg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_b4ej7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_pc2r6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qyh2o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mbta4"]
+
+[sub_resource type="Resource" id="Resource_r71xi"]
+script = ExtResource("2_b4ej7")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_uijiy"]
+script = ExtResource("1_ulpdg")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_b4ej7")]([SubResource("Resource_r71xi")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pvtid"]
+script = ExtResource("2_b4ej7")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nspx7"]
+script = ExtResource("1_ulpdg")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_b4ej7")]([SubResource("Resource_pvtid")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ofyy8"]
+script = ExtResource("1_ulpdg")
+nom = "Shapechanger"
+description = "The jackalwere can use its action to polymorph into a specific Medium human or a jackal-humanoid hybrid, or back into its true form (that of a Small jackal). Other than its size, its statistics are the same in each form. Any equipment it is wearing or carrying isn 't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6lx0f"]
+script = ExtResource("1_ulpdg")
+nom = "Keen Hearing and Smell"
+description = "The jackalwere has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jpahd"]
+script = ExtResource("1_ulpdg")
+nom = "Pack Tactics"
+description = "The jackalwere has advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hfucb"]
+script = ExtResource("1_ulpdg")
+nom = "Sleep Gaze"
+description = "The jackalwere gazes at one creature it can see within 30 feet of it. The target must make a DC 10 Wisdom saving throw. On a failed save, the target succumbs to a magical slumber, falling unconscious for 10 minutes or until someone uses an action to shake the target awake. A creature that successfully saves against the effect is immune to this jackalwere's gaze for the next 24 hours. Undead and creatures immune to being charmed aren't affected by it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mbta4")
+nom = "Jackalwere"
+icon = ExtResource("3_pc2r6")
+sprite = ExtResource("3_pc2r6")
+alignement = 3
+force = 11
+dexterite = 15
+constitution = 11
+intelligence = 13
+sagesse = 11
+classe_armure = 12
+reflexe = 2
+resistances = {
+0: 100,
+1: 100,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "4d8"
+pv_actuels = 18
+pv_max = 18
+bonus_attaque = 2
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ulpdg")]([SubResource("Resource_uijiy"), SubResource("Resource_nspx7"), SubResource("Resource_ofyy8"), SubResource("Resource_6lx0f"), SubResource("Resource_jpahd"), SubResource("Resource_hfucb")])
+goldvalue = "0"
+xp_donnee = 100

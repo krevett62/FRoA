@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dpjeysnclvs6b"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_effet"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+
+[sub_resource type="Resource" id="effet_pointes"]
+script = ExtResource("1_effet")
+type_degats = 1
+formule = "1d3"
+
+[resource]
+script = ExtResource("2_cap")
+id = "riposte_de_pointes"
+nom = "Riposte de pointes"
+description = "Les pointes de l'armure répondent d'elles-mêmes : 1d3 dégâts perforants à celui qui vient de toucher le porteur. Ne part que sur une ATTAQUE qui porte, jamais sur une capacité, et jamais en réponse à une autre riposte."
+cost = 4
+cible = 2
+portee = 1
+effets = Array[ExtResource("1_effet")]([SubResource("effet_pointes")])

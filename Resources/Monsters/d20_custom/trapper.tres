@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_s0t5h"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ejmxb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ew6xv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2h8rf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_pnv2y"]
+
+[sub_resource type="Resource" id="Resource_tmdyu"]
+script = ExtResource("2_ejmxb")
+type_degats = 2
+formule = "4d6+3+1d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_ajlv4"]
+script = ExtResource("1_s0t5h")
+nom = "Smother"
+description = "One Large or smaller creature within 5 feet of the trapper must succeed on a DC 14 Dexterity saving throw or be grappled (escape DC 14). Until the grapple ends, the target takes 17 (4d6+3) bludgeoning damage plus 3 (1d6) acid damage at the start of each of its turns. While grappled in this way, the target is restrained, blinded, and at risk of suffocating. The trapper can smother only one creature at a time.
+(jet de sauvegarde de Dextérité DD 14, 4d6+3+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ejmxb")]([SubResource("Resource_tmdyu")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_81n3h"]
+script = ExtResource("1_s0t5h")
+nom = "Fake Appearance"
+description = "While the trapper is attached to a ceiling, floor, or wall and remains motionless, it is almost indistinguishable from an ordinary section of ceiling, floor, or wall. A creature that can see it and succeeds on a DC 20 Intelligence (investigation) or Intelligence (Nature) check can discern its presence.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fsuka"]
+script = ExtResource("1_s0t5h")
+nom = "Spider Climb"
+description = "The trapper can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_pnv2y")
+nom = "Trapper"
+icon = ExtResource("3_ew6xv")
+sprite = ExtResource("3_ew6xv")
+gabarit = 3
+alignement = 0
+force = 17
+constitution = 17
+intelligence = 2
+sagesse = 13
+chance = 4
+classe_armure = 13
+vigueur = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "10d10+30"
+pv_actuels = 85
+pv_max = 85
+bonus_attaque = -5
+degats = "4d6+3+1d6"
+"capacites_innées" = Array[ExtResource("1_s0t5h")]([SubResource("Resource_ajlv4"), SubResource("Resource_81n3h"), SubResource("Resource_fsuka")])
+goldvalue = "0"
+xp_donnee = 700

@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0fh62"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bkyeh"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_e2s6i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_hr2wx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_w3ii2"]
+
+[sub_resource type="Resource" id="Resource_e118r"]
+script = ExtResource("2_bkyeh")
+type_degats = 1
+formule = "6d10+7+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0luq1"]
+script = ExtResource("1_0fh62")
+nom = "Bite"
+description = "Melee Weapon Attack: +11 to hit, reach 10 ft., one target. Hit: 40 (6d10 + 7) piercing damage plus 10 (3d6) fire damage. If the target is a creature, it is grappled (escape DC 17). Until this grapple ends, the target is restrained, and the remorhaz can't bite another target.
+(bonus d'attaque +11, 6d10+7+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bkyeh")]([SubResource("Resource_e118r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xev8m"]
+script = ExtResource("1_0fh62")
+nom = "Heated Body"
+description = "A creature that touches the remorhaz or hits it with a melee attack while within 5 feet of it takes 10 (3d6) fire damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yvcbn"]
+script = ExtResource("1_0fh62")
+nom = "Swallow"
+description = "The remorhaz makes one bite attack against a Medium or smaller creature it is grappling. If the attack hits, that creature takes the bite's damage and is swallowed, and the grapple ends. While swallowed, the creature is blinded and restrained, it has total cover against attacks and other effects outside the remorhaz, and it takes 21 (6d6) acid damage at the start of each of the remorhaz's turns.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_w3ii2")
+nom = "Remorhaz"
+icon = ExtResource("3_e2s6i")
+sprite = ExtResource("3_e2s6i")
+gabarit = 4
+alignement = 0
+force = 24
+dexterite = 13
+constitution = 21
+intelligence = 4
+chance = 5
+classe_armure = 17
+vigueur = 7
+reflexe = 1
+resistances = {
+3: 100,
+4: 100
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "17d12+85"
+pv_actuels = 195
+pv_max = 195
+degats = "6d10+7+3d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_0fh62")]([SubResource("Resource_0luq1"), SubResource("Resource_xev8m"), SubResource("Resource_yvcbn")])
+goldvalue = "0"
+xp_donnee = 7200

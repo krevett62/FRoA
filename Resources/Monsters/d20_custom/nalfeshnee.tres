@@ -1,0 +1,170 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_u3kid"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_o2l5n"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0ymqy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1wgi4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wtjmf"]
+
+[sub_resource type="Resource" id="Resource_1cn4t"]
+script = ExtResource("2_o2l5n")
+type_degats = 1
+formule = "5d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_en1et"]
+script = ExtResource("1_u3kid")
+nom = "Bite"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 32 (5d10 + 5) piercing damage.
+(bonus d'attaque +10, 5d10+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o2l5n")]([SubResource("Resource_1cn4t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8amqu"]
+script = ExtResource("2_o2l5n")
+type_degats = 0
+formule = "3d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0n5t1"]
+script = ExtResource("1_u3kid")
+nom = "Claw"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 15 (3d6 + 5) slashing damage.
+(bonus d'attaque +10, 3d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o2l5n")]([SubResource("Resource_8amqu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_03rfd"]
+script = ExtResource("2_o2l5n")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 15
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_i0jh6"]
+script = ExtResource("1_u3kid")
+nom = "Horror Nimbus"
+description = "The nalfeshnee magically emits scintillating, multicolored light. Each creature within 15 feet of the nalfeshnee that can see the light must succeed on a DC 15 Wisdom saving throw or be frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the nalfeshnee's Horror Nimbus for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 15, inflige Peur)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_o2l5n")]([SubResource("Resource_03rfd")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_yf6vc"]
+script = ExtResource("1_u3kid")
+nom = "Magic Resistance"
+description = "The nalfeshnee has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lnsb5"]
+script = ExtResource("1_u3kid")
+nom = "Multiattack"
+description = "The nalfeshnee uses Horror Nimbus if it can.  It then makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0tu5n"]
+script = ExtResource("1_u3kid")
+nom = "Horror Nimbus (Recharge 5-6)"
+description = "The nalfeshnee magically emits scintillating, multicolored light. Each creature within 15 feet of the nalfeshnee that can see the light must succeed on a DC 15 Wisdom saving throw or be frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the nalfeshnee's Horror Nimbus for the next 24 hours.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_werws"]
+script = ExtResource("1_u3kid")
+nom = "Teleport"
+description = "The nalfeshnee magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yayyt"]
+script = ExtResource("1_u3kid")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f5yuv"]
+script = ExtResource("1_u3kid")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_wtjmf")
+nom = "Nalfeshnee"
+icon = ExtResource("3_0ymqy")
+sprite = ExtResource("3_0ymqy")
+gabarit = 3
+alignement = 3
+force = 21
+constitution = 22
+intelligence = 19
+sagesse = 12
+chance = 15
+classe_armure = 18
+vigueur = 6
+reflexe = 4
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 13
+hd = "16d10+96"
+pv_actuels = 184
+pv_max = 184
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "5d10+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_u3kid")]([SubResource("Resource_en1et"), SubResource("Resource_0n5t1"), SubResource("Resource_i0jh6"), SubResource("Resource_yf6vc"), SubResource("Resource_lnsb5"), SubResource("Resource_0tu5n"), SubResource("Resource_werws"), SubResource("Resource_yayyt"), SubResource("Resource_f5yuv")])
+goldvalue = "0"
+xp_donnee = 10000

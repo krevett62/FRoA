@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_7dm35"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_21rq3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_jkrtf"]
+
+[sub_resource type="Resource" id="Resource_8n2cg"]
+script = ExtResource("2_21rq3")
+stat_attaque = "force"
+modificateur_touche = "0"
+stat_defense = "constitution"
+seuil_touche = "35"
+seuil_critique = "100"
+element_touche = 20
+stat_degats = ""
+modificateur_degats = "0"
+element = 20
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 65665
+
+[resource]
+script = ExtResource("3_jkrtf")
+id = "stasisbeam"
+nom = "StasisBeam"
+description = "Paralyze an enemy"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 2
+poids_ia = 3
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_8n2cg")

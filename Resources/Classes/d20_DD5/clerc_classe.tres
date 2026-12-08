@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://bwwl58tqni3xl"]
+
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_i0tl2"]
+
+[resource]
+script = ExtResource("1_i0tl2")
+id = 3
+nom = "Clerc"
+style_magie = 1
+attaque = Array[int]([])
+attaques = Array[int]([1])
+mana = Array[int]([5, 10, 15, 20, 25, 30, 35, 40, 45, 50])
+emplacements = [Array[int]([1, 0, 0, 0, 0, 0, 0, 0, 0]), Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0]), Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0]), Array[int]([3, 1, 0, 0, 0, 0, 0, 0, 0]), Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0]), Array[int]([5, 2, 0, 0, 0, 0, 0, 0, 0]), Array[int]([5, 3, 1, 0, 0, 0, 0, 0, 0]), Array[int]([6, 3, 2, 0, 0, 0, 0, 0, 0]), Array[int]([6, 4, 2, 0, 0, 0, 0, 0, 0]), Array[int]([6, 4, 3, 0, 0, 0, 0, 0, 0])]
+competences = {
+"perception": 2
+}
+competences_de_classe = Array[String](["connaissances", "medecine", "perception", "personnalite", "survie"])
+points_competences_par_niveau = 2
+competences_maitrisables = 4
+sauvegardes_maitrisees = Array[String](["volonte"])
+exigences = {
+"sagesse": 13
+}
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wev3h"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_xpani"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_g3dua"]
+
+[sub_resource type="Resource" id="Resource_mbxwx"]
+script = ExtResource("2_xpani")
+stat_attaque = ""
+modificateur_touche = "24"
+stat_defense = "constitution"
+seuil_touche = "50"
+seuil_critique = "100"
+element_touche = 20
+stat_degats = ""
+modificateur_degats = "0"
+element = 20
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 33
+
+[resource]
+script = ExtResource("3_g3dua")
+id = "stunshotgun_hit"
+nom = "StunShotgun (hit)"
+description = "Paralyze enemies"
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 2
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_mbxwx")

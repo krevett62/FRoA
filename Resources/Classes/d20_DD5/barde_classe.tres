@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_classe.gd" id="1_nkram"]
+
+[resource]
+script = ExtResource("1_nkram")
+id = 7
+nom = "Barde"
+de_vie = "1d6"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 1, 2, 2, 2, 2, 2])
+sp = Array[int]([5, 7, 9, 11, 13, 15, 17, 19, 21, 23])
+competences = {
+"crochetage": 3,
+"desamorcage": 3,
+"perception": 3
+}
+competences_de_classe = Array[String](["acrobaties", "crochetage", "discretion", "investigation", "perception", "personnalite"])
+points_competences_par_niveau = 6
+competences_maitrisables = 5
+demi_maitrise = true
+sauvegardes_maitrisees = Array[String](["reflexe"])
+exigences = {
+"dexterite": 12,
+"intelligence": 12
+}
+pv_bonus_constitution = true
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

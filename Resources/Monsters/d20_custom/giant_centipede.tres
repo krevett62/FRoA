@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_84cxu"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jict8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6ceso"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7pjq2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5md86"]
+
+[sub_resource type="Resource" id="Resource_s7lvu"]
+script = ExtResource("2_jict8")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gky0r"]
+script = ExtResource("2_jict8")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+duree_tours = 600
+
+[sub_resource type="Resource" id="Resource_lepcp"]
+script = ExtResource("1_84cxu")
+nom = "Bite"
+description = "Bite. Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage, and the target must succeed on a DC 11 Constitution saving throw or take 10 (3d6) poison damage. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way.
+(bonus d'attaque +4, 1d4+2, Perforant ; sauvegarde de Constitution DD 11 : inflige Paralysie pendant 600 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jict8")]([SubResource("Resource_s7lvu"), SubResource("Resource_gky0r")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_5md86")
+nom = "Giant Centipede"
+icon = ExtResource("3_6ceso")
+sprite = ExtResource("3_6ceso")
+gabarit = 1
+alignement = 0
+force = 5
+dexterite = 14
+constitution = 12
+intelligence = 1
+sagesse = 7
+chance = 3
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = -2
+statuts_immunises = PackedStringArray()
+hd = "1d6+1"
+pv_actuels = 4
+pv_max = 4
+bonus_attaque = 5
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_84cxu")]([SubResource("Resource_lepcp")])
+goldvalue = "0"
+xp_donnee = 50

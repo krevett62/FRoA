@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_44k6c"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_p3yfj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wxg2q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6i4rq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5u5hd"]
+
+[sub_resource type="Resource" id="Resource_n3365"]
+script = ExtResource("2_p3yfj")
+type_degats = 0
+formule = "2d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bskj6"]
+script = ExtResource("2_p3yfj")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 11
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_ovk0c"]
+script = ExtResource("1_44k6c")
+nom = "Claw"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) slashing damage. If the target is a creature, it must succeed on a DC 11 Wisdom saving throw or be frightened until the end of the scarecrow's next turn.
+(bonus d'attaque +3, 2d4+1, Tranchant ; sauvegarde de Sagesse DD 11 : inflige Peur pendant 1 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_p3yfj")]([SubResource("Resource_n3365"), SubResource("Resource_bskj6")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3fln1"]
+script = ExtResource("2_p3yfj")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 11
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_mo24v"]
+script = ExtResource("1_44k6c")
+nom = "Terrifying Glare"
+description = "The scarecrow targets one creature it can see within 30 feet of it. If the target can see the scarecrow, the target must succeed on a DC 11 Wisdom saving throw or be magically frightened until the end of the scarecrow's next turn. The frightened target is paralyzed.
+(jet de sauvegarde de Sagesse DD 11, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_p3yfj")]([SubResource("Resource_3fln1")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_5veiu"]
+script = ExtResource("1_44k6c")
+nom = "False Appearance"
+description = "While the scarecrow remains motionless, it is indistinguishable from an ordinary, inanimate scarecrow.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q1gtx"]
+script = ExtResource("1_44k6c")
+nom = "Multiattack"
+description = "The scarecrow makes two claw attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wxira"]
+script = ExtResource("1_44k6c")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("5_5u5hd")
+nom = "Scarecrow"
+icon = ExtResource("3_wxg2q")
+sprite = ExtResource("3_wxg2q")
+alignement = 3
+force = 11
+dexterite = 13
+constitution = 11
+chance = 13
+classe_armure = 11
+reflexe = 1
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: -25,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "8d8"
+pv_actuels = 36
+pv_max = 36
+bonus_attaque = 1
+nb_attaques = 2
+degats = "2d4+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_44k6c")]([SubResource("Resource_ovk0c"), SubResource("Resource_mo24v"), SubResource("Resource_5veiu"), SubResource("Resource_q1gtx"), SubResource("Resource_wxira")])
+goldvalue = "0"
+xp_donnee = 200

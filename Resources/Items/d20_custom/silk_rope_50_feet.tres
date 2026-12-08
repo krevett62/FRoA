@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7q0rm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_se8ab"]
+
+[resource]
+script = ExtResource("2_se8ab")
+id = "silk_rope_50_feet"
+nom = "Silk Rope (50 feet)"
+description = "Rope, whether made of hemp or silk, has 2 hit points and can be burst with a DC 17 Strength check."
+type = 6
+poids = 2.27
+effet_value = "0"

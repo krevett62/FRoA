@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lji7c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_6tsf8"]
+
+[resource]
+script = ExtResource("2_6tsf8")
+id = "rod_of_resurrection"
+nom = "Rod of Resurrection"
+description = "Requires Attunement by a Cleric, Druid, or Paladin
+
+The rod has 5 charges. While you hold it, you can use an action to cast one of the following spells from it: heal (expends 1 charge) or resurrection (expends 5 charges).
+
+The rod regains 1 expended charge daily at dawn. If the rod is reduced to 0 charges, roll a d20. On a 1, the rod disappears in a burst of radiance."
+type = 3
+valeur_or = 500000
+poids = 0.91
+emplacement = 2
+effet_value = "0"

@@ -1,0 +1,254 @@
+extends Node
+
+## DEUX RÈGLES DEMANDÉES LE MÊME JOUR, ET ELLES N'ONT RIEN À VOIR ENSEMBLE — sinon qu'elles décident toutes
+## les deux de la place d'un membre dans son équipe :
+##
+##  1. ON NE RENVOIE PERSONNE À LA GUILDE DEPUIS UN DONJON (auteur : « En exploration on ne doit pas pouvoir
+##     retirer un membre de l'équipe sinon ce serait une faciliter pour le renvoyer en ville en étant en
+##     plein donjon... on doit pouvoir faire ça uniquement à la taverne ») ;
+##  2. UN MORT PASSE EN DERNIÈRE LIGNE (auteur : « quand une équipe se retrouve avec un mort, il doit se
+##     retrouver immédiatement en dernière position dans l'équipe pour la gestion de l'IA (vu que la
+##     position influence les chances d'attaque...) »).
+##
+## Ce que ce fichier mesure, pour chacune : la RÈGLE du moteur, ce que le menu en montre, et l'effet réel —
+## c'est-à-dire, pour la première, où le geste passe ou ne passe pas, et pour la seconde, l'ordre du tableau
+## que le combat utilise vraiment.
+##
+## ⚠️ GameState bien ISOLÉ (user://sauvegardes_test) : les écrans sauvegardent, un test ne doit pas écraser
+## une partie.
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(nom_test: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % nom_test)
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	if valeur != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
+
+
+func _fin(nom_test: String) -> void:
+	if echecs.is_empty():
+		print("OK : ", nom_test)
+		return
+	for message in echecs:
+		push_error("%s -> %s" % [nom_test, message])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom_test, echecs.size()])
+
+
+func _isoler() -> void:
+	GameState.reinitialiser_partie()
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
+	GameState.nom_sauvegarde_actuelle = "Test morts et retrait"
+	GameState.site_actuel = DefinitionsSites.get_site("cendregarde")
+	GameState.region = DefinitionsRegions.get_region_par_defaut().duplicate()
+	GameState.region.chance_evenement_par_heure = 0
+
+
+## Une équipe de `combien` membres, montée ici : les tests n'écrivent JAMAIS dans les fiches du projet.
+func _une_equipe(combien: int = 2) -> PartyData:
+	var equipe := GameState.creer_equipe("Les Éclaireurs")
+	var modele: FicheEntite = load("res://Resources/Characters/Roster_d20/fighter1.tres")
+	for i in range(combien):
+		var fiche: FicheEntite = modele.duplicate()
+		fiche.nom = "Héros %d" % (i + 1)
+		GameState.guilde_personnages.append(fiche)
+		GameState.ajouter_membre(equipe, fiche)
+	GameState.definir_equipe_active(equipe)
+	return equipe
+
+
+## Le rang de l'article qui porte ce geste — le menu range tout dans ses métadonnées, voir
+## GestionEquipe.remplir_menu. Rend -1 s'il n'y est pas.
+func _rang_du_geste(menu: PopupMenu, geste: String) -> int:
+	for index in range(menu.item_count):
+		var donnees: Variant = menu.get_item_metadata(index)
+		if donnees is Dictionary and str((donnees as Dictionary).get("geste", "")) == geste:
+			return index
+	return -1
+
+
+## ==============================================================================
+## 1. LE RETRAIT : SEULEMENT À LA TAVERNE
+## ==============================================================================
+
+func test_le_retrait_seulement_a_la_taverne() -> void:
+	_debut("On ne renvoie personne à la guilde depuis un donjon")
+	_isoler()
+
+	var equipe := _une_equipe(2)
+	var perso: FicheEntite = equipe.membres[0]
+
+	# --- 1. EN VILLE (donc à l'auberge) : le geste est permis. ---
+	GameState.definir_site_equipe(equipe, DefinitionsSites.get_site("cendregarde"))
+	_verifier(GameState.equipe_est_a_l_auberge(equipe), "En ville, l'équipe est à l'auberge")
+	_verifier(
+		GameState.raison_de_ne_pas_retirer(perso, equipe).is_empty(),
+		"…donc on peut renvoyer un membre à la guilde"
+	)
+
+	# --- 2. DANS UN DONJON : refusé — et le MENU le dit, avec la raison au survol. ---
+	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
+	GameState.teleporter_equipe(equipe, donjon)
+	_verifier(equipe.dans_donjon, "L'équipe est bien descendue")
+	var refus := GameState.raison_de_ne_pas_retirer(perso, equipe)
+	_verifier(not refus.is_empty(), "Sous terre, c'est refusé : « %s »" % refus)
+
+	var menu := PopupMenu.new()
+	add_child(menu)
+	GestionEquipe.remplir_menu(menu, equipe, perso)
+	var rang := _rang_du_geste(menu, GestionEquipe.GESTE_RETIRER)
+	_verifier(rang >= 0, "Le menu propose bien un article « Retirer »")
+	if rang >= 0:
+		_verifier(menu.is_item_disabled(rang), "…grisé : on ne renvoie personne depuis un donjon")
+		_verifier(
+			menu.get_item_text(rang).contains("taverne"),
+			"…et il dit où c'est possible : « %s »" % menu.get_item_text(rang)
+		)
+		_verifier(
+			menu.get_item_tooltip(rang).contains("taverne"),
+			"…avec la phrase entière au survol : « %s »" % menu.get_item_tooltip(rang)
+		)
+
+	# ⭐⭐ ET LE GESTE LUI-MÊME EST REFUSÉ, appelé directement : c'est la règle du MOTEUR, pas celle du menu.
+	# Avant, seul l'écran la portait — un appel sans passer par lui ne se voyait rien refuser.
+	var phrase := GestionEquipe.appliquer({"geste": GestionEquipe.GESTE_RETIRER}, equipe, perso)
+	_verifier(
+		not phrase.is_empty() and phrase.contains("taverne"),
+		"Le geste direct est refusé aussi : « %s »" % phrase
+	)
+	_verifier(perso in equipe.membres, "…et le membre n'a pas quitté l'équipe")
+
+	# --- 3. GARÉE SUR LE TERRAIN : pareil — une équipe d'exploration n'est pas à l'auberge. ---
+	GameState.parker_equipe(equipe)
+	_verifier(
+		not GameState.raison_de_ne_pas_retirer(perso, equipe).is_empty(),
+		"Garée sur le terrain, c'est refusé aussi"
+	)
+	menu.queue_free()
+
+	# --- 4. ET RENTRÉE EN VILLE, LE GESTE PASSE VRAIMENT. ---
+	GameState.reprendre_equipe(equipe)
+	GameState.teleporter_equipe(equipe, DefinitionsSites.get_site("cendregarde"))
+	var phrase_ok := GestionEquipe.appliquer({"geste": GestionEquipe.GESTE_RETIRER}, equipe, perso)
+	_verifier(
+		phrase_ok.contains("retourne à la guilde"),
+		"Rentré en ville, le renvoi se fait : « %s »" % phrase_ok
+	)
+	_verifier(not (perso in equipe.membres), "…et le membre a quitté l'équipe")
+	_verifier(GameState.personnage_est_a_l_auberge(perso), "…il est à la guilde, comme il se doit")
+
+	_fin("On ne renvoie personne à la guilde depuis un donjon")
+
+
+## ==============================================================================
+## 2. UN MORT PASSE EN DERNIÈRE LIGNE
+## ==============================================================================
+
+## ⭐⭐⭐ La règle n'est pas appelée par le test : elle part TOUTE SEULE de la mort. `subir_degats` mène à
+## `FicheEntite.tomber_si_mort`, le seul endroit où la mort s'inscrit dans une fiche — donc tout ce qui tue
+## (un coup, un piège, un poison, une caractéristique à zéro) la déclenche, et c'est cela qu'on mesure.
+func test_un_mort_passe_en_derniere_ligne() -> void:
+	_debut("Un mort descend en dernière ligne, et les vivants gardent leur ordre")
+	_isoler()
+
+	var equipe := _une_equipe(4)
+	var premier: FicheEntite = equipe.membres[0]
+	var second: FicheEntite = equipe.membres[1]
+	var troisieme: FicheEntite = equipe.membres[2]
+	var quatrieme: FicheEntite = equipe.membres[3]
+
+	_verifier(
+		not GameState.mettre_les_morts_en_dernier(equipe),
+		"Tout le monde debout : il n'y a rien à ranger"
+	)
+
+	# --- LE PREMIER TOMBE : il part en queue, et les trois autres remontent d'un cran. ---
+	premier.subir_degats(premier.pv_actuels)
+	_verifier(not premier.est_vivant(), "Le premier héros est tombé")
+	_egal(equipe.membres.size(), 4, "Le mort RESTE dans l'équipe (on ne le supprime pas)")
+	_egal(equipe.membres[3], premier, "…mais il est passé en dernière ligne, tout de suite")
+	_egal(equipe.membres[0], second, "…et le second a pris la tête")
+	_egal(equipe.membres[1], troisieme, "…le troisième monte d'un cran")
+	_egal(equipe.membres[2], quatrieme, "…et le quatrième aussi")
+
+	# --- UN SECOND MORT : LA SEULE CHOSE QUI COMPTE EST QUE TOUS LES VIVANTS RESTENT DEVANT TOUS LES MORTS. ---
+	# ⚠️ L'ordre ENTRE les morts n'est pas une promesse, et il n'a aucun effet : un mort ne pèse rien dans le
+	# ciblage. C'est le rang des VIVANTS qui décide de qui attire les coups — donc c'est lui qu'on vérifie.
+	quatrieme.subir_degats(quatrieme.pv_actuels)
+	_verifier(not quatrieme.est_vivant() and not premier.est_vivant(), "Les deux héros sont tombés")
+	_egal(equipe.membres[0], second, "Le premier vivant reste en tête")
+	_egal(equipe.membres[1], troisieme, "…et le second vivant suit, sans avoir bougé")
+	_verifier(
+		not equipe.membres[2].est_vivant() and not equipe.membres[3].est_vivant(),
+		"…et les deux dernières places sont celles des morts"
+	)
+
+	_verifier(
+		not GameState.mettre_les_morts_en_dernier(equipe),
+		"Rappeler la règle ne bouge plus rien : elle est stable"
+	)
+
+	# ⭐⭐ CE QUE ÇA CHANGE, MESURÉ LÀ OÙ ÇA COMPTE : le poids d'un vivant est `MAX_EQUIPES - son index`. Avec
+	# les morts rangés à la queue, le premier vivant est pesé comme un PREMIER — sans quoi un corps en tête
+	# lui aurait volé son rang (c'est exactement ce que l'auteur a vu).
+	var poids_de_tete: int = GameConstants.MAX_EQUIPES - equipe.membres.find(second)
+	_verifier(
+		equipe.membres.find(second) == 0 and poids_de_tete == GameConstants.MAX_EQUIPES,
+		"Le premier vivant porte bien le poids de la tête (%d)" % poids_de_tete
+	)
+
+	# ⭐ ET UN MONSTRE QUI TOMBE NE DÉCLENCHE RIEN DU TOUT : il n'appartient à aucune équipe, et c'est le cas
+	# de très loin le plus fréquent — chaque créature tuée passe par le même `tomber_si_mort`.
+	var monstre := FicheEntite.new()
+	monstre.nom = "Une créature"
+	monstre.pv_actuels = 3
+	monstre.subir_degats(5)
+	_verifier(not monstre.est_vivant(), "Le monstre tombe sans rien casser")
+
+	_fin("Un mort descend en dernière ligne, et les vivants gardent leur ordre")
+
+
+## ==============================================================================
+## 3. L'ORDRE EST CELUI DU TABLEAU, PAS UNE COPIE
+## ==============================================================================
+
+## ⭐⭐ Pourquoi la règle écrit DANS le tableau de l'équipe plutôt que d'en construire un neuf :
+## `Combat.initialiser_combat` reçoit `GameState.equipe_active.membres` PAR RÉFÉRENCE et le cible ensuite
+## (`choisir_cible_equipe_ponderee`). Un tableau neuf laisserait le combat sur l'ancien ordre — le mort
+## continuerait de voler le rang du premier vivant pour le reste de la rencontre.
+func test_le_combat_voit_le_nouvel_ordre() -> void:
+	_debut("Le tableau réordonné est celui-là même que le combat tient")
+	_isoler()
+
+	var equipe := _une_equipe(3)
+	var pris_par_le_combat: Array[FicheEntite] = equipe.membres
+	var premier: FicheEntite = equipe.membres[0]
+	premier.subir_degats(premier.pv_actuels)
+
+	_egal(
+		pris_par_le_combat[2],
+		premier,
+		"Le tableau que le combat avait pris par référence voit le mort en queue"
+	)
+	_egal(pris_par_le_combat.size(), 3, "…et garde tout le monde : un mort ne se retire pas d'une rencontre")
+	_egal(
+		equipe.membres.find(premier),
+		pris_par_le_combat.find(premier),
+		"Les deux références désignent bien le même tableau, à la même place"
+	)
+
+	_fin("Le tableau réordonné est celui-là même que le combat tient")

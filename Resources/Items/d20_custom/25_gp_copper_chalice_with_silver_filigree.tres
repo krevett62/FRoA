@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wv1ef"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_lgywy"]
+
+[resource]
+script = ExtResource("2_lgywy")
+id = "25_gp_copper_chalice_with_silver_filigree"
+nom = "25 GP - Copper chalice with silver filigree"
+description = "This art object is worth 25 gp."
+type = 7
+valeur_or = 25
+poids = 0.0
+effet_value = "0"

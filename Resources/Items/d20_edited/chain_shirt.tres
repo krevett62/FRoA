@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://chwifeuooqpis"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ydqti"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_pn5pp"]
+
+[resource]
+script = ExtResource("2_pn5pp")
+id = "chain_shirt"
+nom = "Chain Shirt"
+description = "Made of interlocking metal rings, a chain shirt is worn between layers of clothing or leather. This armor offers modest protection to the wearer's upper body and allows the sound of the rings rubbing against one another to be muffled by outer layers."
+type = 1
+valeur_or = 50
+poids = 9.09
+emplacement = 4
+restriction_groupe = 7
+effet_value = "0"
+bonus_classe_armure = 3

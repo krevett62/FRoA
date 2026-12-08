@@ -1,0 +1,135 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xa2de"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ardie"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="3_0jjmp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_ybrdh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_3ly0n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_ic2gl"]
+
+[sub_resource type="Resource" id="Resource_b3syr"]
+script = ExtResource("2_ardie")
+type_degats = 0
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bttv6"]
+script = ExtResource("1_xa2de")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) slashing damage.
+(bonus d'attaque +4, 1d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ardie")]([SubResource("Resource_b3syr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lx2pv"]
+script = ExtResource("2_ardie")
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 10
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_kh7uj"]
+script = ExtResource("1_xa2de")
+nom = "Blinding Breath"
+description = "The mephit exhales a 15-foot cone of blinding dust. Each creature in that area must succeed on a DC 10 Dexterity saving throw or be blinded for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Dextérité DD 10, inflige Aveuglement)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_ardie")]([SubResource("Resource_lx2pv")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_3m6vv"]
+script = ExtResource("1_xa2de")
+nom = "Death Burst"
+description = "When the mephit dies, it explodes in a burst of dust. Each creature within 5 ft. of it must then succeed on a DC 10 Constitution saving throw or be blinded for 1 minute. A blinded creature can repeat the saving throw on each of its turns, ending the effect on itself on a success.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w6aqa"]
+script = ExtResource("1_xa2de")
+nom = "Innate Spellcasting"
+description = "The mephit spellcasting ability is Charisma (spell save DC 10). The mephit can innately cast sleep, requiring no material components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_juo0k"]
+script = ExtResource("1_xa2de")
+nom = "Blinding Breath (Recharge 6)"
+description = "The mephit exhales a 15-foot cone of blinding dust. Each creature in that area must succeed on a DC 10 Dexterity saving throw or be blinded for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fnvr7"]
+script = ExtResource("1_xa2de")
+nom = "Variant: Summon Mephits (1/Day)"
+description = "The mephit has a 25 percent chance of summoning 1d4 mephits of its kind. A summoned mephit appears in an unoccupied space within 60 feet of its summoner, acts as an ally of its summoner, and can't summon other mephits. It remains for 1 minute, until it or its summoner dies, or until its summoner dismisses it as an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3l8p5"]
+script = ExtResource("1_xa2de")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("6_ic2gl")
+nom = "Dust Mephit"
+icon = ExtResource("4_ybrdh")
+sprite = ExtResource("4_ybrdh")
+gabarit = 1
+alignement = 3
+force = 5
+dexterite = 14
+intelligence = 9
+sagesse = 11
+classe_armure = 12
+reflexe = 2
+resistances = {
+3: -25,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "5d6"
+pv_actuels = 17
+pv_max = 17
+bonus_attaque = 5
+degats = "1d4+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_xa2de")]([SubResource("Resource_bttv6"), SubResource("Resource_kh7uj"), ExtResource("3_0jjmp"), SubResource("Resource_3m6vv"), SubResource("Resource_w6aqa"), SubResource("Resource_juo0k"), SubResource("Resource_fnvr7"), SubResource("Resource_3l8p5")])
+cout_capacites = {
+"sleep": 4
+}
+goldvalue = "0"
+xp_donnee = 100

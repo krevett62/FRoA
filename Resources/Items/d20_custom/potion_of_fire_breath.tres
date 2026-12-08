@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bqsnp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_00jt3"]
+
+[resource]
+script = ExtResource("2_00jt3")
+id = "potion_of_fire_breath"
+nom = "Potion of Fire Breath"
+description = "After drinking this potion, you can use a bonus action to exhale fire at a target within 30 feet of you. The target must make a DC 13 Dexterity saving throw, taking 4d6 fire damage on a failed save, or half as much damage on a successful one. The effect ends after you exhale the fire three times or when 1 hour has passed. This potion's orange liquid flickers, and smoke fills the top of the container and wafts out whenever it is opened."
+type = 4
+valeur_or = 500
+poids = 0.23
+effet_value = "4d6"

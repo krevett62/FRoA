@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4fh4w"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_jgakj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="3_g3we6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="4_fktfm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_0ojm8"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="6_gnorq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guiding_bolt.tres" id="7_gx152"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="8_yb1qh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lesser_restoration.tres" id="9_4e3ge"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="10_85r8o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="11_ofghe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spirit_guardians.tres" id="12_ydv18"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="13_a7078"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="14_u2lgx"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="15_4cml0"]
+
+[sub_resource type="Resource" id="Resource_khhhx"]
+script = ExtResource("2_jgakj")
+type_degats = 2
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_x06fs"]
+script = ExtResource("1_4fh4w")
+nom = "Mace"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 3 (1d6) bludgeoning damage.
+(bonus d'attaque +2, 1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jgakj")]([SubResource("Resource_khhhx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3kldc"]
+script = ExtResource("1_4fh4w")
+nom = "Divine Eminence"
+description = "As a bonus action, the priest can expend a spell slot to cause its melee weapon attacks to magically deal an extra 10 (3d6) radiant damage to a target on a hit. This benefit lasts until the end of the turn. If the priest expends a spell slot of 2nd level or higher, the extra damage increases by 1d6 for each level above 1st.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hhhgf"]
+script = ExtResource("1_4fh4w")
+nom = "Spellcasting"
+description = "The priest is a 5th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 13, +5 to hit with spell attacks). The priest has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("15_4cml0")
+nom = "Priest"
+icon = ExtResource("13_a7078")
+sprite = ExtResource("13_a7078")
+alignement = 0
+constitution = 12
+intelligence = 13
+sagesse = 16
+chance = 13
+classe_armure = 13
+vigueur = 1
+reflexe = 1
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8+5"
+pv_actuels = 27
+pv_max = 27
+degats = "1d6"
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_4fh4w")]([SubResource("Resource_x06fs"), ExtResource("3_g3we6"), ExtResource("4_fktfm"), ExtResource("5_0ojm8"), ExtResource("6_gnorq"), ExtResource("7_gx152"), ExtResource("8_yb1qh"), ExtResource("9_4e3ge"), ExtResource("10_85r8o"), ExtResource("11_ofghe"), ExtResource("12_ydv18"), SubResource("Resource_3kldc"), SubResource("Resource_hhhgf")])
+goldvalue = "0"
+xp_donnee = 450

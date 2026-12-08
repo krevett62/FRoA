@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ijv87"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_7l0wk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_8phmg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/jump.tres" id="4_h0vu0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="5_itpx8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="6_mj7s6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/speak_with_dead.tres" id="7_gbqw5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/arcane_gate.tres" id="8_3qgka"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/true_seeing.tres" id="9_mhoh1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="10_l8573"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eldritch_blast.tres" id="11_lx8dy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="12_h0i2t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="13_ykg3w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="14_be5ys"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="15_rxbut"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="16_tgkag"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/armor_of_agathys.tres" id="17_olxvl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/arms_of_hadar.tres" id="18_nlunw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crown_of_madness.tres" id="19_f5h58"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/clairvoyance.tres" id="20_0g6r5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/contact_other_plane.tres" id="21_4rdv7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="22_3wc04"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="23_w2vmk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dissonant_whispers.tres" id="24_h0vh0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_beast.tres" id="25_l4m04"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="26_tjeee"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vampiric_touch.tres" id="27_g3hhb"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="28_mteod"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="29_nhuy3"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="30_y5ndg"]
+
+[sub_resource type="Resource" id="Resource_b6mus"]
+script = ExtResource("2_7l0wk")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lqffb"]
+script = ExtResource("1_ijv87")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +5, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7l0wk")]([SubResource("Resource_b6mus")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ngxv6"]
+script = ExtResource("1_ijv87")
+nom = "Innate Spellcasting"
+description = "The warlock's innate spellcasting ability is Charisma (spell save DC 15). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1mway"]
+script = ExtResource("1_ijv87")
+nom = "Spellcasting"
+description = "The warlock is a 14th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 15, +7 to hit with spell attacks). It regains its expended spell slots when it finishes a short or long rest. It knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rn6a7"]
+script = ExtResource("1_ijv87")
+nom = "Whispering Aura"
+description = "At the start of each of the warlock's turns, each creature of its choice within 5 feet of it must succeed on a DC 15 Wisdom saving throw or take 10 (3d6) psychic damage, provided that the warlock isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("30_y5ndg")
+nom = "Warlock of the Great Old One"
+icon = ExtResource("28_mteod")
+sprite = ExtResource("28_mteod")
+alignement = 0
+force = 9
+dexterite = 14
+constitution = 15
+intelligence = 12
+sagesse = 12
+chance = 18
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+volonte = 4
+resistances = {
+20: 50
+}
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "14d8+28"
+pv_actuels = 91
+pv_max = 91
+bonus_attaque = 3
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([0, 0, 0, 0, 3, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([0, 0, 0, 0, 3, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_ijv87")]([SubResource("Resource_lqffb"), ExtResource("3_8phmg"), ExtResource("4_h0vu0"), ExtResource("5_itpx8"), ExtResource("6_mj7s6"), ExtResource("7_gbqw5"), ExtResource("8_3qgka"), ExtResource("9_mhoh1"), ExtResource("10_l8573"), ExtResource("11_lx8dy"), ExtResource("12_h0i2t"), ExtResource("13_ykg3w"), ExtResource("14_be5ys"), ExtResource("15_rxbut"), ExtResource("16_tgkag"), ExtResource("17_olxvl"), ExtResource("18_nlunw"), ExtResource("19_f5h58"), ExtResource("20_0g6r5"), ExtResource("21_4rdv7"), ExtResource("22_3wc04"), ExtResource("23_w2vmk"), ExtResource("24_h0vh0"), ExtResource("25_l4m04"), ExtResource("26_tjeee"), ExtResource("27_g3hhb"), SubResource("Resource_ngxv6"), SubResource("Resource_1mway"), SubResource("Resource_rn6a7")])
+usages_max_capacites = {
+"arcane_gate": 1,
+"true_seeing": 1
+}
+cout_capacites = {
+"arcane_gate": 6,
+"detect_magic": 4,
+"jump": 4,
+"levitate": 4,
+"mage_armor": 4,
+"speak_with_dead": 4,
+"true_seeing": 6
+}
+goldvalue = "0"
+xp_donnee = 2300

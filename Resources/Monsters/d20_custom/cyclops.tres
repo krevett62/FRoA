@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3wiee"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mm3xf"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lo20m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_imtlx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gt2qm"]
+
+[sub_resource type="Resource" id="Resource_ghox7"]
+script = ExtResource("2_mm3xf")
+type_degats = 2
+formule = "3d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wnq5w"]
+script = ExtResource("1_3wiee")
+nom = "Greatclub"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 19 (3d8 + 6) bludgeoning damage.
+(bonus d'attaque +9, 3d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mm3xf")]([SubResource("Resource_ghox7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6rhtk"]
+script = ExtResource("2_mm3xf")
+type_degats = 2
+formule = "4d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_t7okq"]
+script = ExtResource("1_3wiee")
+nom = "Rock"
+description = "Ranged Weapon Attack: +9 to hit, range 30/120 ft., one target. Hit: 28 (4d10 + 6) bludgeoning damage.
+(bonus d'attaque +9, 4d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mm3xf")]([SubResource("Resource_6rhtk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hoysb"]
+script = ExtResource("1_3wiee")
+nom = "Poor Depth Perception"
+description = "The cyclops has disadvantage on any attack roll against a target more than 30 ft. away.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cwegi"]
+script = ExtResource("1_3wiee")
+nom = "Multiattack"
+description = "The cyclops makes two greatclub attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_gt2qm")
+nom = "Cyclops"
+icon = ExtResource("3_lo20m")
+sprite = ExtResource("3_lo20m")
+gabarit = 4
+force = 22
+dexterite = 11
+constitution = 20
+intelligence = 8
+sagesse = 6
+classe_armure = 14
+vigueur = 6
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "12d12+60"
+pv_actuels = 138
+pv_max = 138
+nb_attaques = 2
+degats = "3d8+6"
+"capacites_innées" = Array[ExtResource("1_3wiee")]([SubResource("Resource_wnq5w"), SubResource("Resource_t7okq"), SubResource("Resource_hoysb"), SubResource("Resource_cwegi")])
+goldvalue = "0"
+xp_donnee = 2300

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_fw8h6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_j68wt"]
+
+[sub_resource type="Resource" id="Resource_uw8vv"]
+script = ExtResource("1_fw8h6")
+type_degats = 7
+formule = "5d10"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_j68wt")
+id = "banishing_smite"
+nom = "Banishing Smite"
+description = "École : Abjuration   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+The next time you hit a creature with a weapon attack before this spell ends, your weapon crackles with force, and the attack deals an extra 5d10 force damage to the target. Additionally, if this attack reduces the target to 50 hit points of fewer, you banish it. If the target is native to a different plane of existence than the one you're on, the target disappears, returning to its home plane. If the target is native to the plane you're on, the creature vanishes into a harmless demiplane. While there, the target is incapacitated. It remains there until the spell ends, at which point the tart reappears in the space it left or in the nearest unoccupied space if that space is occupied."
+niveau_slot = 5
+effets = Array[ExtResource("1_fw8h6")]([SubResource("Resource_uw8vv")])
+statuts_immunises = PackedStringArray()

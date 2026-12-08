@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dergoboedxkmq"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_6oice"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_omvoq"]
+
+[sub_resource type="Resource" id="Resource_v2eeq"]
+script = ExtResource("1_6oice")
+type_degats = 3
+formule = "5d8"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d8"
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_omvoq")
+id = "wall_of_fire"
+nom = "Wall of Fire"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a small piece of phosphorus)
+
+You create a wall of fire on a solid surface within range. You can make the wall up to 60 feet long, 20 feet high, and 1 foot think, or a ringed wall up to 20 feet in diameter, 20 feet high, and 1 foot think. The wall is opaque and lasts for the duration.
+
+When the wall appears, each creature within its area must make a Dexterity saving throw. On a failed save, a creature takes 5d8 fire damage, or half as much damage on a successful save.
+
+One side of the wall, selected by you when you cast this spell, deals 5d8 fire damage to each creature that ends its turn within 10 feet of that side or inside the wall. A creature takes the same damage when it enters the wall for the first time on a turn or ends its turn there. The other side of the wall deals no damage.
+
+At Higher Levels: When you cast this spell using a spell slot of 5th level or higher, the damage increases by 1d8 for each slot level above 4th."
+niveau_slot = 4
+effets = Array[ExtResource("1_6oice")]([SubResource("Resource_v2eeq")])
+no_attack = true

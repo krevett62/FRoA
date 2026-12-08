@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_qrqx6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_kru42"]
+
+[sub_resource type="Resource" id="Resource_u7j7v"]
+script = ExtResource("1_qrqx6")
+type_degats = 5
+formule = "4d4"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d4"
+
+[sub_resource type="Resource" id="Resource_5wmlm"]
+script = ExtResource("1_qrqx6")
+type_degats = 5
+formule = "2d4"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d4"
+
+[resource]
+script = ExtResource("2_kru42")
+id = "melf_s_acid_arrow"
+nom = "Melf's Acid Arrow"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (powdered rhubarb leaf and an adder's stomach)
+
+A shimmering green arrow streaks toward a target within range and bursts in a spray of acid. Make a ranged spell attack against the target. On a hit, the target takes 4d4 acid damage immediately and 2d4 acid damage at the end of its next turn. On a miss, the arrow splashes the target with acid for half as much of the initial damage and no damage at the end of its next turn.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage (both initial and later) increases by 1d4 for each slot level above 2nd."
+niveau_slot = 2
+effets = Array[ExtResource("1_qrqx6")]([SubResource("Resource_u7j7v"), SubResource("Resource_5wmlm")])
+statuts_immunises = PackedStringArray()

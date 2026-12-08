@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fx5ul"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_86y6v"]
+
+[resource]
+script = ExtResource("2_86y6v")
+id = "manacles"
+nom = "Manacles"
+description = "These metal restraints can bind a Small or Medium creature. Escaping the manacles requires a successful DC 20 Dexterity check. Breaking them requires a successful DC 20 Strength check. Each set of manacles comes with one key. Without the key, a creature proficient with thieves' tools can pick the manacles' lock with a successful DC 15 Dexterity check. Manacles have 15 hit points."
+type = 6
+valeur_or = 2
+poids = 2.73
+effet_value = "0"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_44jr2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_j374r"]
+
+[resource]
+script = ExtResource("2_j374r")
+id = "circle_of_power"
+nom = "Circle of Power"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self (30-foot radius)   —   Durée : Concentration, up to 10 minutes   —   Composantes : V
+
+Divine energy radiates from you, distorting and diffusing magical energy within 30 feet of you. Until the spell ends, the sphere moves with you, centered on you. For the duration, each friendly creature in the area (including you) has advantage on saving throws against spells and other magical effects. Additionally, when an affected creature succeeds on a saving throw made against a spell or magical effect that allows it to make a saving throw to take only half damage, it instead takes no damage if it succeeds on the saving throw."
+unused_placeholder = true
+niveau_slot = 5
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uku77"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k4iuu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_w4sk7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6fwmm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3s8j8"]
+
+[sub_resource type="Resource" id="Resource_asgkm"]
+script = ExtResource("2_k4iuu")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_picbh"]
+script = ExtResource("1_uku77")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage.
+(bonus d'attaque +4, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k4iuu")]([SubResource("Resource_asgkm")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1oyxj"]
+script = ExtResource("1_uku77")
+nom = "Pack Tactics"
+description = "The drake has advantage on an attack roll against a creature if at least one of the drake's allies is within 5 feet of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b1k1f"]
+script = ExtResource("1_uku77")
+nom = "Surprise Attack"
+description = "If the drake surprises a creature and hits it with an attack during the first round of combat, the target takes an extra 7 (2d6) damage from the attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_3s8j8")
+nom = "Ambush Drake"
+icon = ExtResource("3_w4sk7")
+sprite = ExtResource("3_w4sk7")
+alignement = 0
+force = 13
+dexterite = 15
+constitution = 14
+intelligence = 4
+sagesse = 11
+chance = 6
+classe_armure = 13
+vigueur = 2
+reflexe = 2
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "4d6+8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 1
+degats = "1d6+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_uku77")]([SubResource("Resource_picbh"), SubResource("Resource_1oyxj"), SubResource("Resource_b1k1f")])
+goldvalue = "0"
+xp_donnee = 100

@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_180qv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0nei7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_e7llc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_snm3c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tjna1"]
+
+[sub_resource type="Resource" id="Resource_5c8uh"]
+script = ExtResource("2_0nei7")
+type_degats = 2
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6ysts"]
+script = ExtResource("1_180qv")
+nom = "Bear Hug"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 5 (1d4+3) bludgeoning damage, and the target grappled (escape DC 13) and takes 5 (1d4 + 3) bludgeoning damage at the start of each of Miros's turns until the grapple ends. Miros cannot make attacks while grappling a creature.
+(bonus d'attaque +5, 1d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0nei7")]([SubResource("Resource_5c8uh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_a7ur2"]
+script = ExtResource("2_0nei7")
+type_degats = 2
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_psopg"]
+script = ExtResource("1_180qv")
+nom = "Club"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d4+1) bludgeoning damage
+(bonus d'attaque +5, 1d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0nei7")]([SubResource("Resource_a7ur2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ls1t4"]
+script = ExtResource("2_0nei7")
+type_degats = 1
+formule = "1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sxl1b"]
+script = ExtResource("1_180qv")
+nom = "Heavy Crossbow"
+description = "Ranged Weapon Attack: +2 to hit, range 100/400 ft., one target. Hit: 5 (1d10) piercing damage. Miros carries ten crossbow bolts.
+(bonus d'attaque +2, 1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0nei7")]([SubResource("Resource_ls1t4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gsc28"]
+script = ExtResource("1_180qv")
+nom = "Roleplaying Information"
+description = "Innkeeper Miros is a retired carnival attraction, dubbed \"the Yeti\" because of his barrel-shaped body and the thick, white hair covering his arms, chest, back, and head. When Goldenfields suffers, so does his business, so he takes strides to protect the compound.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_tjna1")
+nom = "Miros Xelbrin"
+icon = ExtResource("3_e7llc")
+sprite = ExtResource("3_e7llc")
+alignement = 1
+force = 16
+constitution = 15
+intelligence = 11
+sagesse = 12
+chance = 14
+vigueur = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 22
+pv_max = 22
+degats = "1d4+3"
+"capacites_innées" = Array[ExtResource("1_180qv")]([SubResource("Resource_6ysts"), SubResource("Resource_psopg"), SubResource("Resource_sxl1b"), SubResource("Resource_gsc28")])
+goldvalue = "0"
+xp_donnee = 10

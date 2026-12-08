@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6451n"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_krhag"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3ldgp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_55ao1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_flcly"]
+
+[sub_resource type="Resource" id="Resource_wbq8c"]
+script = ExtResource("2_krhag")
+type_degats = 0
+formule = "2d12+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qal1w"]
+script = ExtResource("1_6451n")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 17 (2d12 + 4) slashing damage.
+(bonus d'attaque +6, 2d12+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_krhag")]([SubResource("Resource_wbq8c")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mrhdn"]
+script = ExtResource("2_krhag")
+type_degats = 1
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_blusv"]
+script = ExtResource("1_6451n")
+nom = "Gore"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) piercing damage.
+(bonus d'attaque +6, 2d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_krhag")]([SubResource("Resource_mrhdn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oa75u"]
+script = ExtResource("1_6451n")
+nom = "Charge"
+description = "If the minotaur moves at least 10 ft. straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 9 (2d8) piercing damage. If the target is a creature, it must succeed on a DC 14 Strength saving throw or be pushed up to 10 ft. away and knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kxhob"]
+script = ExtResource("1_6451n")
+nom = "Labyrinthine Recall"
+description = "The minotaur can perfectly recall any path it has traveled.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bnsn8"]
+script = ExtResource("1_6451n")
+nom = "Reckless"
+description = "At the start of its turn, the minotaur can gain advantage on all melee weapon attack rolls it makes during that turn, but attack rolls against it have advantage until the start of its next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_flcly")
+nom = "Minotaur"
+icon = ExtResource("3_3ldgp")
+sprite = ExtResource("3_3ldgp")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 11
+constitution = 16
+intelligence = 6
+sagesse = 16
+chance = 9
+classe_armure = 14
+vigueur = 4
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "9d10+27"
+pv_actuels = 76
+pv_max = 76
+degats = "2d12+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_6451n")]([SubResource("Resource_qal1w"), SubResource("Resource_blusv"), SubResource("Resource_oa75u"), SubResource("Resource_kxhob"), SubResource("Resource_bnsn8")])
+goldvalue = "0"
+xp_donnee = 700

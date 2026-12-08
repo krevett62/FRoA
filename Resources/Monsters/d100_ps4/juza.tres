@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nmu2d"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/foi.tres" id="2_pvumr"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/wat.tres" id="3_vrpgk"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/zan.tres" id="4_jo18a"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/rimit.tres" id="5_w4elp"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/forceflash.tres" id="6_mcgj8"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="7_2wora"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_mxglj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_uvkf1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Juza.png" id="10_3hsln"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/dimate.tres" id="11_ay06i"]
+
+[resource]
+script = ExtResource("9_uvkf1")
+nom = "Juza"
+sprite = ExtResource("10_3hsln")
+force = 28
+dexterite = 22
+constitution = 18
+intelligence = 30
+agilite = 22
+mental = 28
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 10,
+4: 10,
+5: 0,
+6: 0,
+8: 50,
+9: -50,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 1523
+pv_max = 1523
+mp_actuels = 180
+mp_max = 180
+bonus_attaque = 64
+bonus_classe_armure = 15
+bonus_mdf = 12
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_nmu2d")]([ExtResource("2_pvumr"), ExtResource("3_vrpgk"), ExtResource("4_jo18a"), ExtResource("5_w4elp"), ExtResource("6_mcgj8"), ExtResource("7_2wora")])
+usages_max_capacites = {
+"forceflash": 5
+}
+cout_capacites = {
+"energy_attack": 4,
+"forceflash": 6
+}
+attaque_de_base_capacites = {
+"energy_attack": true
+}
+xp_donnee = 5150
+goldvalue = "800"
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("11_ay06i"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 100
+script_ia = "SC_Juza"

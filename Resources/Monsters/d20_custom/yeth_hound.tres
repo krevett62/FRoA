@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_w1ub8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1a3ay"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1owx8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_n3yki"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_beigw"]
+
+[sub_resource type="Resource" id="Resource_quduc"]
+script = ExtResource("2_1a3ay")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mfgtv"]
+script = ExtResource("1_w1ub8")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6+4) piercing damage, plus 14 (4d6) psychic damage if the target is frightened.
+(bonus d'attaque +6, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1a3ay")]([SubResource("Resource_quduc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hiyhc"]
+script = ExtResource("2_1a3ay")
+type_degats = 1
+formule = "2d6+4+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qiigg"]
+script = ExtResource("1_w1ub8")
+nom = "Frightened Target"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6+4) piercing damage, plus 14 (4d6) psychic damage if the target is frightened.
+(bonus d'attaque +6, 2d6+4+4d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1a3ay")]([SubResource("Resource_hiyhc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_75v47"]
+script = ExtResource("2_1a3ay")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 13
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_1757e"]
+script = ExtResource("1_w1ub8")
+nom = "Baleful Baying"
+description = "The yeth hound bays magically. Every enemy within 300 feet of the hound that can hear it must succeed on a DC 13 Wisdom saving throw or be frightened until the end of the hound's next turn or until the hound is incapacitated. A frightened target that starts its turn within 30 feet of the hound must use all its movement on that turn to get as far from the hound as possible, must finish the move before taking an action, and must take the most direct route, even if hazards lie that way. A target that successfully saves is immune to the baying of all yeth hounds for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 13, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_1a3ay")]([SubResource("Resource_75v47")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_abok7"]
+script = ExtResource("1_w1ub8")
+nom = "Keen Hearing and Smell"
+description = "The yeth hound has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vk532"]
+script = ExtResource("1_w1ub8")
+nom = "Sunlight Banishment"
+description = "If the yeth hound starts its turn in sunlight, it is transported to the Ethereal Plane. While sunlight shines on the spot from which it vanished, the hound must remain in the Deep Ethereal. After sunset, it returns to the Border Ethereal at the same spot, whereupon it typically sets out to find its pack or its master. The hound is visible on the Material Plane while it is in the Border Ethereal, and vice versa, but it can't affect or be affected by anything on the other plane. Once it is adjacent to its master or a pack mate that is on the Material Plane, a yeth hound in the Border Ethereal can return to the Material Plane as an action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f4n6c"]
+script = ExtResource("1_w1ub8")
+nom = "Telepathic Bond"
+description = "While the yeth hound is on the same plane of existence as its master, it can magically convey what it senses to its master, and the two can communicate telepathically with each other.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_it1ok"]
+script = ExtResource("1_w1ub8")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear")
+
+[resource]
+script = ExtResource("5_beigw")
+nom = "Yeth Hound"
+icon = ExtResource("3_1owx8")
+sprite = ExtResource("3_1owx8")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 17
+constitution = 16
+intelligence = 5
+sagesse = 12
+chance = 7
+classe_armure = 14
+vigueur = 4
+reflexe = 3
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "6d10+18"
+pv_actuels = 51
+pv_max = 51
+degats = "2d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_w1ub8")]([SubResource("Resource_mfgtv"), SubResource("Resource_qiigg"), SubResource("Resource_1757e"), SubResource("Resource_abok7"), SubResource("Resource_vk532"), SubResource("Resource_f4n6c"), SubResource("Resource_it1ok")])
+goldvalue = "0"
+xp_donnee = 1100

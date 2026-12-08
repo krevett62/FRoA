@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_t6q0w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_bvng2"]
+
+[resource]
+script = ExtResource("2_bvng2")
+id = "spare_the_dying"
+nom = "Spare the Dying"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
+
+You touch a living creature that has 0 hit points. The creature becomes stable. This spell has no effect on undead or constructs."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()

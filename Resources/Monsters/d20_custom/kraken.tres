@@ -1,0 +1,231 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_btlqf"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xsb33"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mulms"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lp8vf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r7hd2"]
+
+[sub_resource type="Resource" id="Resource_to4gn"]
+script = ExtResource("2_xsb33")
+type_degats = 1
+formule = "3d8+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_k780r"]
+script = ExtResource("2_xsb33")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 25
+
+[sub_resource type="Resource" id="Resource_i8i6q"]
+script = ExtResource("1_btlqf")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 23 (3d8 + 10) piercing damage. If the target is a Large or smaller creature grappled by the kraken, that creature is swallowed, and the grapple ends. While swallowed, the creature is blinded and restrained, it has total cover against attacks and other effects outside the kraken, and it takes 42 (12d6) acid damage at the start of each of the kraken's turns. If the kraken takes 50 damage or more on a single turn from a creature inside it, the kraken must succeed on a DC 25 Constitution saving throw at the end of that turn or regurgitate all swallowed creatures, which fall prone in a space within 10 feet of the kraken. If the kraken dies, a swallowed creature is no longer restrained by it and can escape from the corpse using 15 feet of movement, exiting prone.
+(bonus d'attaque +7, 3d8+10, Perforant ; sauvegarde de Constitution DD 25 : inflige Aveuglement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xsb33")]([SubResource("Resource_to4gn"), SubResource("Resource_k780r")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_r8o2x"]
+script = ExtResource("2_xsb33")
+type_degats = 2
+formule = "3d6+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vi0d3"]
+script = ExtResource("1_btlqf")
+nom = "Tentacle"
+description = "Melee Weapon Attack: +7 to hit, reach 30 ft., one target. Hit: 20 (3d6 + 10) bludgeoning damage, and the target is grappled (escape DC 18). Until this grapple ends, the target is restrained. The kraken has ten tentacles, each of which can grapple one target.
+(bonus d'attaque +7, 3d6+10, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xsb33")]([SubResource("Resource_r8o2x")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_whldf"]
+script = ExtResource("2_xsb33")
+type_degats = 6
+formule = "4d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 23
+
+[sub_resource type="Resource" id="Resource_ykjqt"]
+script = ExtResource("1_btlqf")
+nom = "Lightning Storm"
+description = "The kraken magically creates three bolts of lightning, each of which can strike a target the kraken can see within 120 feet of it. A target must make a DC 23 Dexterity saving throw, taking 22 (4d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 23, 4d10, Électricité)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_xsb33")]([SubResource("Resource_whldf")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_b3xyc"]
+script = ExtResource("2_xsb33")
+type_degats = 2
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_1tib4"]
+script = ExtResource("1_btlqf")
+nom = "Fling"
+description = "One Large or smaller object held or creature grappled by the kraken is thrown up to 60 feet in a random direction and knocked prone. If a thrown target strikes a solid surface, the target takes 3 (1d6) bludgeoning damage for every 10 feet it was thrown. If the target is thrown at another creature, that creature must succeed on a DC 18 Dexterity saving throw or take the same damage and be knocked prone.
+(jet de sauvegarde de Dextérité DD 18, 1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_xsb33")]([SubResource("Resource_b3xyc")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_ouk5o"]
+script = ExtResource("2_xsb33")
+type_degats = 12
+formule = "3d10"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 23
+
+[sub_resource type="Resource" id="Resource_wtb1q"]
+script = ExtResource("1_btlqf")
+nom = "Ink Cloud (Costs 3 Actions)"
+description = "While underwater, the kraken expels an ink cloud in a 60-foot radius. The cloud spreads around corners, and that area is heavily obscured to creatures other than the kraken. Each creature other than the kraken that ends its turn there must succeed on a DC 23 Constitution saving throw, taking 16 (3d10) poison damage on a failed save, or half as much damage on a successful one. A strong current disperses the cloud, which otherwise disappears at the end of the kraken's next turn.
+(jet de sauvegarde de Constitution DD 23, 3d10, Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_xsb33")]([SubResource("Resource_ouk5o")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_uanw2"]
+script = ExtResource("1_btlqf")
+nom = "Amphibious"
+description = "The kraken can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w0tmh"]
+script = ExtResource("1_btlqf")
+nom = "Freedom of Movement"
+description = "The kraken ignores difficult terrain, and magical effects can't reduce its speed or cause it to be restrained. It can spend 5 feet of movement to escape from nonmagical restraints or being grappled.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_svi71"]
+script = ExtResource("1_btlqf")
+nom = "Siege Monster"
+description = "The kraken deals double damage to objects and structures.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dmt8s"]
+script = ExtResource("1_btlqf")
+nom = "Tentacle Attack or Fling"
+description = "The kraken makes one tentacle attack or uses its Fling.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_du5iy"]
+script = ExtResource("1_btlqf")
+nom = "Lightning Storm (Costs 2 Actions)"
+description = "The kraken uses Lightning Storm.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ew2gm"]
+script = ExtResource("1_btlqf")
+nom = "Multiattack"
+description = "The kraken makes three tentacle attacks, each of which it can replace with one use of Fling.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tldhc"]
+script = ExtResource("1_btlqf")
+nom = "Immunités"
+description = "Insensible à ces états : Peur, Paralysie."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("fear", "paralysis")
+
+[resource]
+script = ExtResource("5_r7hd2")
+nom = "Kraken"
+icon = ExtResource("3_mulms")
+sprite = ExtResource("3_mulms")
+gabarit = 5
+alignement = 3
+force = 30
+dexterite = 11
+constitution = 25
+intelligence = 22
+sagesse = 18
+chance = 20
+classe_armure = 18
+vigueur = 10
+reflexe = 6
+volonte = 4
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 23
+hd = "27d20+189"
+pv_actuels = 472
+pv_max = 472
+bonus_attaque = -10
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d8+10"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_btlqf")]([SubResource("Resource_i8i6q"), SubResource("Resource_vi0d3"), SubResource("Resource_ykjqt"), SubResource("Resource_1tib4"), SubResource("Resource_wtb1q"), SubResource("Resource_uanw2"), SubResource("Resource_w0tmh"), SubResource("Resource_svi71"), SubResource("Resource_dmt8s"), SubResource("Resource_du5iy"), SubResource("Resource_ew2gm"), SubResource("Resource_tldhc")])
+goldvalue = "0"
+xp_donnee = 50000

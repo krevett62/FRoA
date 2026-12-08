@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vk884"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xlv62"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="3_tnik7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="4_xu3uj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_62i82"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="6_fjc26"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="7_hw6kq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/calm_emotions.tres" id="8_tyw84"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="9_14wo8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="10_tjctk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_v4xpp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_ya8ea"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_vjxl6"]
+
+[sub_resource type="Resource" id="Resource_w4uyq"]
+script = ExtResource("2_xlv62")
+type_degats = 1
+formule = "2d6+3+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_64w8f"]
+script = ExtResource("1_vk884")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 10 ft., one creature. Hit: 10 (2d6 + 3) piercing damage plus 10 (3d6) poison damage.
+(bonus d'attaque +5, 2d6+3+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xlv62")]([SubResource("Resource_w4uyq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_82jbk"]
+script = ExtResource("1_vk884")
+nom = "Spellcasting"
+description = "The naga is a 5th-level spellcaster (spell save DC 12, +4 to hit with spell attacks) that needs only verbal components to cast its spells. Its spellcasting ability is Wisdom, and it has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n3x4o"]
+script = ExtResource("1_vk884")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "paralysis", "poison")
+
+[resource]
+script = ExtResource("13_vjxl6")
+nom = "Bone Naga (Guardian)"
+icon = ExtResource("11_v4xpp")
+sprite = ExtResource("11_v4xpp")
+gabarit = 3
+alignement = 3
+force = 15
+dexterite = 16
+constitution = 12
+intelligence = 15
+sagesse = 15
+chance = 16
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+volonte = 3
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "9d10+9"
+pv_actuels = 58
+pv_max = 58
+bonus_attaque = 1
+degats = "2d6+3+3d6"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_vk884")]([SubResource("Resource_64w8f"), ExtResource("3_tnik7"), ExtResource("4_xu3uj"), ExtResource("5_62i82"), ExtResource("6_fjc26"), ExtResource("7_hw6kq"), ExtResource("8_tyw84"), ExtResource("9_14wo8"), ExtResource("10_tjctk"), SubResource("Resource_82jbk"), SubResource("Resource_n3x4o")])
+goldvalue = "0"
+xp_donnee = 1100

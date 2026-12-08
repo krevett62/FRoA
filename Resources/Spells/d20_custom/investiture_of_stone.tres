@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_yku1p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cn8hg"]
+
+[resource]
+script = ExtResource("2_cn8hg")
+id = "investiture_of_stone"
+nom = "Investiture of Stone"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
+
+Until the spell ends, bits of rock spread across your body, and you gain the following benefits.
+
+• You have resistance to bludgeoning, piercing, and slashing damage from nonmagical weapons.
+
+• You can use your action to create a small earthquake on the ground in a 15-foot radius centered on you. Other creatures on that ground must succeed on a Dexterity saving throw or be knocked prone.
+
+• You can move across difficult terrain made of earth or stone without spending extra movement. You can move through solid earth or stone as if it was air and without destabilizing it, but you can't end your movement there. If you do so, you are ejected to the nearest unoccupied space, this spell ends, and you are stunned until the end of your next turn.
+
+This spell can be found in the Elemental Evil Player's Companion"
+unused_placeholder = true
+niveau_slot = 6
+statuts_immunises = PackedStringArray()
+no_attack = true

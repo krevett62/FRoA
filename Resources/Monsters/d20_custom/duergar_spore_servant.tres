@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vwyp6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_m3mhc"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jc1yt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_t8cju"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0bplr"]
+
+[sub_resource type="Resource" id="Resource_wi6jk"]
+script = ExtResource("2_m3mhc")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0wfaf"]
+script = ExtResource("1_vwyp6")
+nom = "War Pick"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_m3mhc")]([SubResource("Resource_wi6jk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ue6n7"]
+script = ExtResource("1_vwyp6")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis")
+
+[resource]
+script = ExtResource("5_0bplr")
+nom = "Duergar Spore Servant"
+icon = ExtResource("3_jc1yt")
+sprite = ExtResource("3_jc1yt")
+alignement = 0
+force = 14
+dexterite = 11
+constitution = 14
+intelligence = 2
+sagesse = 6
+chance = 1
+classe_armure = 16
+vigueur = 2
+volonte = -2
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "4d8+8"
+pv_actuels = 26
+pv_max = 26
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_vwyp6")]([SubResource("Resource_0wfaf"), SubResource("Resource_ue6n7")])
+goldvalue = "0"
+xp_donnee = 100

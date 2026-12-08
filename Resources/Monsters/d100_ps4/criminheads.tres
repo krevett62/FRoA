@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xgx1a"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/ray_breath.tres" id="2_4dhhs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_e2gth"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_vbh44"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Criminheads.png" id="5_4sjow"]
+
+[resource]
+script = ExtResource("4_vbh44")
+nom = "Criminheads"
+sprite = ExtResource("5_4sjow")
+gabarit = 3
+force = 56
+dexterite = 50
+constitution = 27
+intelligence = 38
+agilite = 56
+mental = 38
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 50,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 268
+pv_max = 268
+bonus_attaque = 147
+bonus_classe_armure = 10
+bonus_mdf = 6
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_xgx1a")]([ExtResource("2_4dhhs")])
+usages_max_capacites = {
+"ray_breath": 3
+}
+cout_capacites = {
+"ray_breath": 6
+}
+xp_donnee = 3585
+goldvalue = "310"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

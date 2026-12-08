@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nfbvr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cglyo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_efbte"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_venf3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cjml8"]
+
+[sub_resource type="Resource" id="Resource_tac43"]
+script = ExtResource("2_cglyo")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_amqvj"]
+script = ExtResource("1_nfbvr")
+nom = "Hook"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) piercing damage.
+(bonus d'attaque +6, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cglyo")]([SubResource("Resource_tac43")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nqyy4"]
+script = ExtResource("1_nfbvr")
+nom = "Echolocation"
+description = "The hook horror can't use its blindsight while deafened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rjfi2"]
+script = ExtResource("1_nfbvr")
+nom = "Keen Hearing"
+description = "The hook horror has advantage on Wisdom (Perception) checks that rely on hearing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e0fuq"]
+script = ExtResource("1_nfbvr")
+nom = "Multiattack"
+description = "The hook horror makes two hook attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_cjml8")
+nom = "Hook Horror"
+icon = ExtResource("3_efbte")
+sprite = ExtResource("3_efbte")
+gabarit = 3
+force = 18
+constitution = 15
+intelligence = 6
+sagesse = 12
+chance = 7
+classe_armure = 15
+vigueur = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "10d10+20"
+pv_actuels = 75
+pv_max = 75
+nb_attaques = 2
+degats = "2d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_nfbvr")]([SubResource("Resource_amqvj"), SubResource("Resource_nqyy4"), SubResource("Resource_rjfi2"), SubResource("Resource_e0fuq")])
+goldvalue = "0"
+xp_donnee = 700

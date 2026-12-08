@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lahv7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_j8omh"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_e2sgk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7p5cu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_h184t"]
+
+[sub_resource type="Resource" id="Resource_vsdrh"]
+script = ExtResource("2_j8omh")
+type_degats = 2
+formule = "1d6+3+4d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_w0nqi"]
+script = ExtResource("1_lahv7")
+nom = "Pseudopod"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) bludgeoning damage plus 18 (4d8) acid damage. In addition, nonmagical armor worn by the target is partly dissolved and takes a permanent and cumulative -1 penalty to the AC it offers. The armor is destroyed if the penalty reduces its AC to 10.
+(bonus d'attaque +5, 1d6+3+4d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j8omh")]([SubResource("Resource_vsdrh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_alidt"]
+script = ExtResource("1_lahv7")
+nom = "Amorphous"
+description = "The pudding can move through a space as narrow as 1 inch wide without squeezing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xahbp"]
+script = ExtResource("1_lahv7")
+nom = "Corrosive Form"
+description = "A creature that touches the pudding or hits it with a melee attack while within 5 feet of it takes 4 (1d8) acid damage. Any nonmagical weapon made of metal or wood that hits the pudding corrodes. After dealing damage, the weapon takes a permanent and cumulative -1 penalty to damage rolls. If its penalty drops to -5, the weapon is destroyed. Nonmagical ammunition made of metal or wood that hits the pudding is destroyed after dealing damage. The pudding can eat through 2-inch-thick, nonmagical wood or metal in 1 round.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o7im4"]
+script = ExtResource("1_lahv7")
+nom = "Spider Climb"
+description = "The pudding can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0d76o"]
+script = ExtResource("1_lahv7")
+nom = "Split"
+description = "When a pudding that is Medium or larger is subjected to lightning or slashing damage, it splits into two new puddings if it has at least 10 hit points. Each new pudding has hit points equal to half the original pudding's, rounded down. New puddings are one size smaller than the original pudding.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t1grn"]
+script = ExtResource("1_lahv7")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear")
+
+[resource]
+script = ExtResource("5_h184t")
+nom = "Black Pudding"
+icon = ExtResource("3_e2sgk")
+sprite = ExtResource("3_e2sgk")
+gabarit = 3
+alignement = 0
+force = 16
+dexterite = 5
+constitution = 16
+intelligence = 1
+sagesse = 6
+chance = 1
+classe_armure = 7
+vigueur = 3
+reflexe = -3
+volonte = -2
+resistances = {
+0: 100,
+4: 100,
+5: 100,
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "10d10+30"
+pv_actuels = 85
+pv_max = 85
+degats = "1d6+3+4d8"
+"capacites_innées" = Array[ExtResource("1_lahv7")]([SubResource("Resource_w0nqi"), SubResource("Resource_alidt"), SubResource("Resource_xahbp"), SubResource("Resource_o7im4"), SubResource("Resource_0d76o"), SubResource("Resource_t1grn")])
+goldvalue = "0"
+xp_donnee = 1100

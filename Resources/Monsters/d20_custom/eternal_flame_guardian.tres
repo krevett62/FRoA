@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gftub"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bxjvr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_s4fvy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3gjuv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5cxjg"]
+
+[sub_resource type="Resource" id="Resource_gte2b"]
+script = ExtResource("2_bxjvr")
+type_degats = 0
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_600oj"]
+script = ExtResource("1_gftub")
+nom = "One Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage.
+(bonus d'attaque +4, 1d8+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bxjvr")]([SubResource("Resource_gte2b")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ki8dj"]
+script = ExtResource("2_bxjvr")
+type_degats = 0
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e0q65"]
+script = ExtResource("1_gftub")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage.
+(bonus d'attaque +4, 1d10+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bxjvr")]([SubResource("Resource_ki8dj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pvhkx"]
+script = ExtResource("2_bxjvr")
+type_degats = 1
+formule = "1d10+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wyhld"]
+script = ExtResource("1_gftub")
+nom = "Heavy Crossbow"
+description = "Ranged Weapon Attack: +3 to hit, range 100/400 ft., one target. Hit: 6 (1d10 + 1) piercing damage.
+(bonus d'attaque +3, 1d10+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bxjvr")]([SubResource("Resource_pvhkx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0irng"]
+script = ExtResource("1_gftub")
+nom = "Flaming Weapon (Recharges after a Short or Long Rest)"
+description = "As a bonus action, the guard can wreath one melee weapon it is wielding in flame. The guard is unharmed by this fire, which lasts until the end of the guard's next turn. While wreathed in flame, the weapon deals an extra 3 (1d6) fire damage on a hit.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oit65"]
+script = ExtResource("1_gftub")
+nom = "Multiattack"
+description = "The guard makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_5cxjg")
+nom = "Eternal Flame Guardian"
+icon = ExtResource("3_s4fvy")
+sprite = ExtResource("3_s4fvy")
+alignement = 3
+force = 15
+dexterite = 13
+constitution = 14
+intelligence = 8
+sagesse = 11
+chance = 13
+classe_armure = 17
+vigueur = 2
+reflexe = 1
+volonte = 1
+resistances = {
+3: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d8+14"
+pv_actuels = 45
+pv_max = 45
+nb_attaques = 2
+degats = "1d8+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_gftub")]([SubResource("Resource_600oj"), SubResource("Resource_e0q65"), SubResource("Resource_wyhld"), SubResource("Resource_0irng"), SubResource("Resource_oit65")])
+goldvalue = "0"
+xp_donnee = 450

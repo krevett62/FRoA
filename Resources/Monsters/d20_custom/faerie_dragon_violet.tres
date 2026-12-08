@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g4unx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_exj6b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/color_spray.tres" id="3_xyoix"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="4_pj8d6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hallucinatory_terrain.tres" id="5_6m54p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="6_p8lck"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="7_jamf7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="8_gubv7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="9_q8vll"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/polymorph.tres" id="10_hgar0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="11_5m8pb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_lqacg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_plb2c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_r646k"]
+
+[sub_resource type="Resource" id="Resource_g4dpm"]
+script = ExtResource("2_exj6b")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pp234"]
+script = ExtResource("1_g4unx")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one creature. Hit: 1 piercing damage.
+(bonus d'attaque +7, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_exj6b")]([SubResource("Resource_g4dpm")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jv3ub"]
+script = ExtResource("1_g4unx")
+nom = "The Colors of Age"
+description = "A faerie dragon's scales change hue as it ages, moving through all the colors of the rainbow. All faerie dragons have innate spellcasting ability, gaining new spells as they mature.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1jjyh"]
+script = ExtResource("1_g4unx")
+nom = "Superior Invisibility"
+description = "As a bonus action, the dragon can magically turn invisible until its concentration ends (as if concentrating on a spell). Any equipment the dragon wears or carries is invisible with it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_katru"]
+script = ExtResource("1_g4unx")
+nom = "Limited Telepathy"
+description = "Using telepathy, the dragon can magically communicate with any other faerie dragon within 60 feet of it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dbxls"]
+script = ExtResource("1_g4unx")
+nom = "Magic Resistance"
+description = "The faerie dragon has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uwu6d"]
+script = ExtResource("1_g4unx")
+nom = "Innate Spellcasting"
+description = "The dragon's innate spellcasting ability is Charisma (spell save DC 13). It can innately cast a number of spells, requiring no material components. As the dragon ages and changes color, it gains additional spells as shown below.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v0p0o"]
+script = ExtResource("1_g4unx")
+nom = "Euphoria Breath (Recharge 5-6)"
+description = "The dragon exhales a puff of euphoria gas at one creature within 5 feet of it. The target must succeed on a DC 11 Wisdom saving throw, or for 1 minute, the target can't take reactions and must roll a d6 at the start of each of its turns to determine its behavior during the turn:
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_r646k")
+nom = "Faerie Dragon (Violet)"
+icon = ExtResource("12_lqacg")
+sprite = ExtResource("12_lqacg")
+gabarit = 0
+alignement = 1
+force = 3
+dexterite = 20
+constitution = 13
+intelligence = 14
+sagesse = 12
+chance = 16
+classe_armure = 15
+vigueur = 1
+reflexe = 5
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "4d4+4"
+pv_actuels = 14
+pv_max = 14
+bonus_attaque = 9
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_g4unx")]([SubResource("Resource_pp234"), ExtResource("3_xyoix"), ExtResource("4_pj8d6"), ExtResource("5_6m54p"), ExtResource("6_p8lck"), ExtResource("7_jamf7"), ExtResource("8_gubv7"), ExtResource("9_q8vll"), ExtResource("10_hgar0"), ExtResource("11_5m8pb"), SubResource("Resource_jv3ub"), SubResource("Resource_1jjyh"), SubResource("Resource_katru"), SubResource("Resource_dbxls"), SubResource("Resource_uwu6d"), SubResource("Resource_v0p0o")])
+usages_max_capacites = {
+"color_spray": 1,
+"dancing_lights": 1,
+"hallucinatory_terrain": 1,
+"mage_hand": 1,
+"major_image": 1,
+"minor_illusion": 1,
+"mirror_image": 1,
+"polymorph": 1,
+"suggestion": 1
+}
+cout_capacites = {
+"color_spray": 6,
+"dancing_lights": 6,
+"hallucinatory_terrain": 6,
+"mage_hand": 6,
+"major_image": 6,
+"minor_illusion": 6,
+"mirror_image": 6,
+"polymorph": 6,
+"suggestion": 6
+}
+goldvalue = "0"
+xp_donnee = 450

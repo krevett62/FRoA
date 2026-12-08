@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pwfwy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_p6mn7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1lg55"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_57q5s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0odwf"]
+
+[sub_resource type="Resource" id="Resource_40cgt"]
+script = ExtResource("2_p6mn7")
+type_degats = 1
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1soag"]
+script = ExtResource("1_pwfwy")
+nom = "Bite"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 3 (1d6) piercing damage.
+(bonus d'attaque +2, 1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_p6mn7")]([SubResource("Resource_40cgt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vx7qb"]
+script = ExtResource("2_p6mn7")
+type_degats = 0
+formule = "2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_i65mn"]
+script = ExtResource("1_pwfwy")
+nom = "Claws"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 5 (2d4) slashing damage.
+(bonus d'attaque +2, 2d4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_p6mn7")]([SubResource("Resource_vx7qb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bsrhf"]
+script = ExtResource("2_p6mn7")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_lk4ju"]
+script = ExtResource("1_pwfwy")
+nom = "Fetid Cloud (1/Day)"
+description = "A 10-foot radius of disgusting green gas extends out from the dretch. The gas spreads around corners, and its area is lightly obscured. It lasts for 1 minute or until a strong wind disperses it. Any creature that starts its turn in that area must succeed on a DC 11 Constitution saving throw or be poisoned until the start of its next turn. While poisoned in this way, the target can take either an action or a bonus action on its turn, not both, and can't take reactions.
+(jet de sauvegarde de Constitution DD 11, inflige Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_p6mn7")]([SubResource("Resource_bsrhf")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_a6mx7"]
+script = ExtResource("1_pwfwy")
+nom = "Multiattack"
+description = "The dretch makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vhe1l"]
+script = ExtResource("1_pwfwy")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_0odwf")
+nom = "Dretch"
+icon = ExtResource("3_1lg55")
+sprite = ExtResource("3_1lg55")
+gabarit = 1
+alignement = 3
+force = 11
+dexterite = 11
+constitution = 12
+intelligence = 5
+sagesse = 8
+chance = 3
+classe_armure = 11
+vigueur = 1
+volonte = -1
+resistances = {
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "4d6+4"
+pv_actuels = 18
+pv_max = 18
+nb_attaques = 2
+degats = "1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_pwfwy")]([SubResource("Resource_1soag"), SubResource("Resource_i65mn"), SubResource("Resource_lk4ju"), SubResource("Resource_a6mx7"), SubResource("Resource_vhe1l")])
+goldvalue = "0"
+xp_donnee = 50

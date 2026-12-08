@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wie1n"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bvhsl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="3_0aucv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_ward.tres" id="4_nkric"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="5_8mx2q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="6_6vj04"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mold_earth.tres" id="7_7rhug"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/earth_tremor.tres" id="8_k14bn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="9_viuuc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="10_uef06"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shatter.tres" id="11_klgas"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spider_climb.tres" id="12_xbich"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/slow.tres" id="13_61krr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="14_gl2s5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="15_tdqwv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="16_2ygva"]
+
+[sub_resource type="Resource" id="Resource_hwswy"]
+script = ExtResource("2_bvhsl")
+type_degats = 0
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jymrp"]
+script = ExtResource("1_wie1n")
+nom = "Glaive"
+description = "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 7 (1d10 + 2) slashing damage.
+(bonus d'attaque +4, 1d10+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bvhsl")]([SubResource("Resource_hwswy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_suhl8"]
+script = ExtResource("1_wie1n")
+nom = "Spellcasting"
+description = "The priest is a 5th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jfo7p"]
+script = ExtResource("1_wie1n")
+nom = "Unyielding"
+description = "When the priest is subjected to an effect that would move it, knock it prone, or both, it can use its reaction to be neither moved nor knocked prone.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w4yem"]
+script = ExtResource("1_wie1n")
+nom = "Multiattack"
+description = "The priest makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_2ygva")
+nom = "Black Earth Priest"
+icon = ExtResource("14_gl2s5")
+sprite = ExtResource("14_gl2s5")
+alignement = 3
+force = 15
+dexterite = 11
+constitution = 14
+intelligence = 12
+chance = 16
+classe_armure = 17
+vigueur = 2
+reflexe = 1
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "7d8+14"
+pv_actuels = 45
+pv_max = 45
+nb_attaques = 2
+degats = "1d10+2"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_wie1n")]([SubResource("Resource_jymrp"), ExtResource("3_0aucv"), ExtResource("4_nkric"), ExtResource("5_8mx2q"), ExtResource("6_6vj04"), ExtResource("7_7rhug"), ExtResource("8_k14bn"), ExtResource("9_viuuc"), ExtResource("10_uef06"), ExtResource("11_klgas"), ExtResource("12_xbich"), ExtResource("13_61krr"), SubResource("Resource_suhl8"), SubResource("Resource_jfo7p"), SubResource("Resource_w4yem")])
+goldvalue = "0"
+xp_donnee = 700

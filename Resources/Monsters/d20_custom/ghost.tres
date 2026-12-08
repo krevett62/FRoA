@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0r3f7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_g8ci3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tv71e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_eakhu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_pd6w3"]
+
+[sub_resource type="Resource" id="Resource_hgx52"]
+script = ExtResource("2_g8ci3")
+type_degats = 10
+formule = "4d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1hm00"]
+script = ExtResource("1_0r3f7")
+nom = "Withering Touch"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 17 (4d6 + 3) necrotic damage.
+(bonus d'attaque +5, 4d6+3, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g8ci3")]([SubResource("Resource_hgx52")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i6j7w"]
+script = ExtResource("2_g8ci3")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 13
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_u36be"]
+script = ExtResource("1_0r3f7")
+nom = "Horrifying Visage"
+description = "Each non-undead creature within 60 ft. of the ghost that can see it must succeed on a DC 13 Wisdom saving throw or be frightened for 1 minute. If the save fails by 5 or more, the target also ages 1d4 _ 10 years. A frightened target can repeat the saving throw at the end of each of its turns, ending the frightened condition on itself on a success. If a target's saving throw is successful or the effect ends for it, the target is immune to this ghost's Horrifying Visage for the next 24 hours. The aging effect can be reversed with a greater restoration spell, but only within 24 hours of it occurring.
+(jet de sauvegarde de Sagesse DD 13, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_g8ci3")]([SubResource("Resource_i6j7w")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_h5e0m"]
+script = ExtResource("1_0r3f7")
+nom = "Ethereal Sight"
+description = "The ghost can see 60 ft. into the Ethereal Plane when it is on the Material Plane, and vice versa.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x1lnp"]
+script = ExtResource("1_0r3f7")
+nom = "Incorporeal Movement"
+description = "The ghost can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jpd5a"]
+script = ExtResource("1_0r3f7")
+nom = "Etherealness"
+description = "The ghost enters the Ethereal Plane from the Material Plane, or vice versa. It is visible on the Material Plane while it is in the Border Ethereal, and vice versa, yet it can't affect or be affected by anything on the other plane.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6yoel"]
+script = ExtResource("1_0r3f7")
+nom = "Possession (Recharge 6)"
+description = "One humanoid that the ghost can see within 5 ft. of it must succeed on a DC 13 Charisma saving throw or be possessed by the ghost; the ghost then disappears, and the target is incapacitated and loses control of its body. The ghost now controls the body but doesn't deprive the target of awareness. The ghost can't be targeted by any attack, spell, or other effect, except ones that turn undead, and it retains its alignment, Intelligence, Wisdom, Charisma, and immunity to being charmed and frightened. It otherwise uses the possessed target's statistics, but doesn't gain access to the target's knowledge, class features, or proficiencies.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c12ip"]
+script = ExtResource("1_0r3f7")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_pd6w3")
+nom = "Ghost"
+icon = ExtResource("3_tv71e")
+sprite = ExtResource("3_tv71e")
+alignement = 0
+force = 7
+dexterite = 13
+sagesse = 12
+chance = 17
+classe_armure = 11
+reflexe = 1
+volonte = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 100,
+5: 50,
+6: 50,
+10: 100,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "10d8"
+pv_actuels = 45
+pv_max = 45
+bonus_attaque = 5
+degats = "4d6+3"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_0r3f7")]([SubResource("Resource_1hm00"), SubResource("Resource_u36be"), SubResource("Resource_h5e0m"), SubResource("Resource_x1lnp"), SubResource("Resource_jpd5a"), SubResource("Resource_6yoel"), SubResource("Resource_c12ip")])
+goldvalue = "0"
+xp_donnee = 1100

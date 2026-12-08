@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lw6i6"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/monomate.tres" id="2_tmdmy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_f4xil"]
+
+[resource]
+script = ExtResource("3_f4xil")
+id = "monomate"
+nom = "Monomate"
+description = "A weak medicine that restore HP"
+type = 4
+valeur_or = 40
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_lw6i6")]([ExtResource("2_tmdmy")])

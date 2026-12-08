@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jcmqt"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4nbvf"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_rwdfh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_shu5u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_8fq73"]
+
+[sub_resource type="Resource" id="Resource_gwvli"]
+script = ExtResource("2_4nbvf")
+type_degats = 2
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_snhd8"]
+script = ExtResource("1_jcmqt")
+nom = "Flail"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) bludgeoning damage.
+(bonus d'attaque +7, 1d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4nbvf")]([SubResource("Resource_gwvli")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i3k6i"]
+script = ExtResource("2_4nbvf")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6htut"]
+script = ExtResource("1_jcmqt")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or ranged 20 ft./60 ft., one target. Hit: 7 (1d6 + 4) piercing damage.
+(bonus d'attaque +7, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4nbvf")]([SubResource("Resource_i3k6i")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xyj5f"]
+script = ExtResource("2_4nbvf")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_coxb5"]
+script = ExtResource("1_jcmqt")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +7 to hit, reach 5 ft. or ranged 20 ft./60 ft., one target. Hit: 7 (1d6 + 4) piercing damage.
+(bonus d'attaque +7, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4nbvf")]([SubResource("Resource_xyj5f")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1adf6"]
+script = ExtResource("1_jcmqt")
+nom = "Action Surge (Recharges on a Short or Long Rest)"
+description = "On his turn, Othelstan can take one additional action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fcf34"]
+script = ExtResource("1_jcmqt")
+nom = "Tiamat's Blessing of Retribution"
+description = "When Othelstan takes damage that reduces him to 0 hit points, he immediately regains 20 hit points. If he has 20 hit points or fewer at the end of his next turn, he dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_g0cq2"]
+script = ExtResource("1_jcmqt")
+nom = "Multiattack"
+description = "Othelstan attacks twice with his flail or spear, or makes two ranged attacks with his spears.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_8fq73")
+nom = "Captain Othelstan"
+icon = ExtResource("3_rwdfh")
+sprite = ExtResource("3_rwdfh")
+alignement = 3
+force = 19
+constitution = 16
+intelligence = 13
+sagesse = 14
+chance = 12
+classe_armure = 19
+vigueur = 4
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "11d10+33"
+pv_actuels = 93
+pv_max = 93
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "1d8+4"
+"capacites_innées" = Array[ExtResource("1_jcmqt")]([SubResource("Resource_snhd8"), SubResource("Resource_6htut"), SubResource("Resource_coxb5"), SubResource("Resource_1adf6"), SubResource("Resource_fcf34"), SubResource("Resource_g0cq2")])
+goldvalue = "0"
+xp_donnee = 1800

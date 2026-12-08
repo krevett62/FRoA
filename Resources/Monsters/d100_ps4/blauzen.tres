@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_83px6"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/stasisbeam.tres" id="2_47v8j"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="3_vitlm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1ic1n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_538ho"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Blauzen.png" id="6_fs8n1"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/laser_claw.tres" id="7_2qppn"]
+
+[resource]
+script = ExtResource("5_538ho")
+nom = "Blauzen"
+sprite = ExtResource("6_fs8n1")
+gabarit = 3
+force = 37
+dexterite = 27
+constitution = 23
+intelligence = 0
+agilite = 31
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 50,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: 0,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 230
+pv_max = 230
+bonus_attaque = 75
+bonus_classe_armure = 20
+bonus_mdf = 12
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_83px6")]([ExtResource("2_47v8j"), ExtResource("3_vitlm")])
+usages_max_capacites = {
+"stasisbeam": 2
+}
+cout_capacites = {
+"attack": 4,
+"stasisbeam": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 1074
+goldvalue = "350"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("7_2qppn"),
+"poids": 1,
+"qte": "1"
+}])

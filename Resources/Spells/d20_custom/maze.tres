@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_jjn0n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_6srlr"]
+
+[resource]
+script = ExtResource("2_6srlr")
+id = "maze"
+nom = "Maze"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
+
+You banish a creature that you can see within range into a labyrinthine demiplane. The target remains there for the duration or until it escapes the maze.
+
+The target can use its action to attempt to escape. When it does so, it makes a DC 20 Intelligence check. If it succeeds, it escapes, and the spell ends (a minotaur or goristro demon automatically succeeds).
+
+When the spell ends, the target reappears in the space it left or, if that space is occupied, in the nearest unoccupied space."
+unused_placeholder = true
+niveau_slot = 8
+statuts_immunises = PackedStringArray()

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_31ymx"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_x06f6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_2ksef"]
+
+[sub_resource type="Resource" id="Resource_1yhda"]
+script = ExtResource("1_31ymx")
+type = 6
+
+[sub_resource type="Resource" id="Resource_jeo04"]
+script = ExtResource("2_x06f6")
+stat_attaque = ""
+modificateur_touche = "24"
+stat_defense = "constitution"
+seuil_touche = "50"
+seuil_critique = "100"
+element_touche = 21
+stat_degats = ""
+modificateur_degats = "0"
+element = 21
+type_effet = 6
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 33
+
+[resource]
+script = ExtResource("3_2ksef")
+id = "shadowblade_hit"
+nom = "ShadowBlade (hit)"
+description = "Kills enemies"
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 2
+effets = Array[ExtResource("1_31ymx")]([SubResource("Resource_1yhda")])
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_jeo04")

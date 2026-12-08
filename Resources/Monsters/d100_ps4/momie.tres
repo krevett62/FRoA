@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jvhsw"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/paralysis_attack.tres" id="2_r88cf"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="3_u35ny"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4xban"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_u5psy"]
+
+[resource]
+script = ExtResource("5_u5psy")
+nom = "Momie"
+force = 12
+dexterite = 9
+constitution = 5
+intelligence = 0
+agilite = 7
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -50,
+4: 100,
+5: 0,
+6: 0,
+8: 0,
+9: -50,
+10: 200,
+11: 200,
+12: 100,
+13: 25,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 0,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 30
+pv_max = 30
+bonus_attaque = 15
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_jvhsw")]([ExtResource("2_r88cf"), ExtResource("3_u35ny")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 48
+goldvalue = "12"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 0

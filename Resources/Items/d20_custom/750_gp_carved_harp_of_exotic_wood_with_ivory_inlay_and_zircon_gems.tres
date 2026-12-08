@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_55pur"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hpa0g"]
+
+[resource]
+script = ExtResource("2_hpa0g")
+id = "750_gp_carved_harp_of_exotic_wood_with_ivory_inlay_and_zircon_gems"
+nom = "750 GP - Carved harp of exotic wood with ivory inlay and zircon gems"
+description = "This art object is worth 750 gp."
+type = 7
+valeur_or = 750
+poids = 0.0
+effet_value = "0"

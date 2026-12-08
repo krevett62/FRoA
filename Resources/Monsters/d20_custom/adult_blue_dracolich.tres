@@ -1,0 +1,229 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m5qfb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_spgs2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_f5b6r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_tfh1g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_y0bq7"]
+
+[sub_resource type="Resource" id="Resource_hvgi6"]
+script = ExtResource("2_spgs2")
+type_degats = 1
+formule = "2d10+7+1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_msim4"]
+script = ExtResource("1_m5qfb")
+nom = "Bite"
+description = "Melee Weapon Attack: +12 to hit, reach 10 ft., one target. Hit: 18 (2d10 + 7) piercing damage plus 5 (1d10) lightning damage.
+(bonus d'attaque +12, 2d10+7+1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_spgs2")]([SubResource("Resource_hvgi6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2v18a"]
+script = ExtResource("2_spgs2")
+type_degats = 0
+formule = "2d6+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mk0op"]
+script = ExtResource("1_m5qfb")
+nom = "Claw"
+description = "Melee Weapon Attack: +12 to hit, reach 5 ft., one target. Hit: 14 (2d6 + 7) slashing damage.
+(bonus d'attaque +12, 2d6+7, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_spgs2")]([SubResource("Resource_2v18a")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fg55v"]
+script = ExtResource("2_spgs2")
+type_degats = 2
+formule = "2d8+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xtuvg"]
+script = ExtResource("1_m5qfb")
+nom = "Tail"
+description = "Melee Weapon Attack: +12 to hit, reach 15 ft., one target. Hit: 16 (2d8 + 7) bludgeoning damage.
+(bonus d'attaque +12, 2d8+7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_spgs2")]([SubResource("Resource_fg55v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1v5ju"]
+script = ExtResource("2_spgs2")
+type_degats = 6
+formule = "12d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 20
+
+[sub_resource type="Resource" id="Resource_64rb6"]
+script = ExtResource("1_m5qfb")
+nom = "Lightning Breath"
+description = "The dracolich exhales lightning in a 90-foot line that is 5 feet wide. Each creature in that line must make a DC 20 Dexterity saving throw, taking 66 (12d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 20, 12d10, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_spgs2")]([SubResource("Resource_1v5ju")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_qnh2k"]
+script = ExtResource("2_spgs2")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 18
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_c0ohf"]
+script = ExtResource("1_m5qfb")
+nom = "Frightful Presence"
+description = "Each creature of the dracolich's choice that is within 120 feet of the dracolich and aware of it must succeed on a DC 18 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the dracolich's Frightful Presence for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 18, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_spgs2")]([SubResource("Resource_qnh2k")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_pgiwa"]
+script = ExtResource("2_spgs2")
+type_degats = 2
+formule = "2d6 + 7"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 21
+
+[sub_resource type="Resource" id="Resource_c0ye6"]
+script = ExtResource("1_m5qfb")
+nom = "Wing Attack (Costs 2 Actions)"
+description = "The dracolich beats its tattered wings. Each creature within 10 ft. of the dracolich must succeed on a DC 21 Dexterity saving throw or take 14 (2d6 + 7) bludgeoning damage and be knocked prone. After beating its wings this way, the dracolich can fly up to half its flying speed.
+(jet de sauvegarde de Dextérité DD 21, 2d6 + 7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_spgs2")]([SubResource("Resource_pgiwa")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_jbcnq"]
+script = ExtResource("1_m5qfb")
+nom = "Legendary Resistance (3/Day)"
+description = "If the dracolich fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_owb10"]
+script = ExtResource("1_m5qfb")
+nom = "Magic Resistance"
+description = "The dracolich has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_alq00"]
+script = ExtResource("1_m5qfb")
+nom = "Detect"
+description = "The dracolich makes a Wisdom (Perception) check.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l4654"]
+script = ExtResource("1_m5qfb")
+nom = "Tail Attack"
+description = "The dracolich makes a tail attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wbjnr"]
+script = ExtResource("1_m5qfb")
+nom = "Multiattack"
+description = "The dracolich can use its Frightful Presence. It then makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ewc6m"]
+script = ExtResource("1_m5qfb")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("5_y0bq7")
+nom = "Adult Blue Dracolich"
+icon = ExtResource("3_f5b6r")
+sprite = ExtResource("3_f5b6r")
+gabarit = 4
+alignement = 3
+force = 25
+constitution = 23
+intelligence = 16
+sagesse = 15
+chance = 19
+classe_armure = 19
+vigueur = 5
+reflexe = -1
+volonte = 3
+resistances = {
+6: 100,
+10: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 17
+hd = "18d12+108"
+pv_actuels = 225
+pv_max = 225
+bonus_attaque = -1
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+7+1d10"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_m5qfb")]([SubResource("Resource_msim4"), SubResource("Resource_mk0op"), SubResource("Resource_xtuvg"), SubResource("Resource_64rb6"), SubResource("Resource_c0ohf"), SubResource("Resource_c0ye6"), SubResource("Resource_jbcnq"), SubResource("Resource_owb10"), SubResource("Resource_alq00"), SubResource("Resource_l4654"), SubResource("Resource_wbjnr"), SubResource("Resource_ewc6m")])
+goldvalue = "0"
+xp_donnee = 18000

@@ -1,0 +1,191 @@
+class_name ParametresD100
+extends Resource
+
+## Paramètres d'une capacité dans le système d100 (« J-RPG »), dont le moteur VBA
+## d'origine est la référence (voir Docs/VBA). Le système d20 les IGNORE : une capacité
+## peut donc porter les deux jeux de valeurs et servir aux deux systèmes.
+##
+## En VBA, ces valeurs vivent dans la feuille « Power data », une colonne par paramètre
+## (les offsets sont décrits dans GameScripts.bas:487-522). Ici, la capacité les porte
+## elle-même. Aucun fichier de donnée n'en a encore : ce sont les valeurs par défaut.
+##
+## RAPPEL DES FORMULES (voir ReglesD100 pour l'ensemble) :
+##   facteur = (1 − résistance de la cible à l'élément) × facteur_touche   [0 = intouchable]
+##   val     = Fix((stat_attaque + modificateur_touche − défense de la cible + 1d100) × facteur)
+##   val ≥ seuil_critique : critique (×1,5)      val ≥ seuil_touche : touché
+##   val ≤ Fix(seuil_critique / 10) ou dé = 1 : raté
+##   sinon : effleuré (0,5), qui ne compte que si demi_degats_si_effleure
+
+@export_group("Jet de touche")
+## Statistique qui attaque (« attaque », « force », « dexterite »…)
+@export var stat_attaque: String = "attaque"
+## Expression de dés ajoutée à la statistique d'attaque (« 1d6 », « 2 », vide pour rien)
+@export var modificateur_touche: String = ""
+## Statistique qui défend, sur la cible. En d100 c'est la DÉFENSE (Constitution + équipement) :
+## il n'y a pas de classe d'armure dans ce système. Une capacité peut en désigner une autre
+## (« agilite », « mdf »…) : c'est le choix que le classeur fait colonne par colonne.
+@export var stat_defense: String = "defense"
+## Seuil de réussite, expression acceptée (« 50 », « 2d6+30 »…). Plus il est bas, plus on touche.
+##
+## ⚠️ Le classeur appelle cette valeur « Hit TV » (Target Value) et la porte POUVOIR PAR POUVOIR.
+## Pour l'attaque de base — celle qui n'est justement aucun pouvoir — le VBA n'a rien d'autre que
+## le pouvoir « Melee attack » : c'est lui qui donne 30 (et la ligne « Attack », marquée « Game
+## only », donne 20). Chaque point d'attaque ou de défense pèse donc 1 % de chances, puisque le dé
+## est un 1d100.
+@export var seuil_touche: String = "30"
+## Seuil de critique, expression acceptée. C'est de lui que découle le seuil d'échec critique
+## (`Fix(crit / 10)` dans `DoAttack`, soit 9 ici). « Melee attack » donne 95 : un critique reste
+## rare, et `CRITICAL_SUCCESS = 100` en ajoute un sur un jet parfait.
+@export var seuil_critique: String = "95"
+## Élément qui module le JET DE TOUCHE (la colonne « HitElem » du VBA). C'est un élément à
+## part : dans le classeur d'origine il vaut « None » pour la quasi-totalité des capacités,
+## c'est-à-dire une résistance nulle pour tout le monde — une créature immunisée au feu reste
+## donc touchable par un sort de feu, et ne subit simplement aucun dégât. Mettre ici
+## l'élément des dégâts pour qu'une résistance rende vraiment la cible difficile à toucher.
+@export var element_touche: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+## Facteur du jet de touche, en plus de la résistance de la cible
+@export var facteur_touche: float = 1.0
+
+@export_group("Dégâts")
+## Statistique de dégâts (le plus souvent la même que l'attaque)
+@export var stat_degats: String = "attaque"
+## Dés de dégâts : ceux de l'arme s'écrivent ici (« 1d8+2 »)
+@export var modificateur_degats: String = ""
+## Statistique qui défend contre les dégâts. Vide = la même que stat_defense.
+@export var stat_defense_degats: String = ""
+## Facteur des dégâts, en plus de la résistance de la cible
+@export var facteur_degats: float = 1.0
+## Variance des dégâts en pourcentage : 12,5 = ± 12,5 % (tirage uniforme entre les deux
+## bornes). Les données d'origine utilisent des décimales : ne pas arrondir.
+##
+## ⚠️ Le classeur la porte POUVOIR PAR POUVOIR (`Variance`), et « Melee attack » dit 12,5. Un
+## pouvoir dont la case est vide hérite donc de ces 12,5 % — c'est la valeur normale du système,
+## et c'est ce que le VBA appliquait à toute attaque. 0 en ferait des dégâts sans aucun grain,
+## identiques à chaque coup.
+@export var variance_degats: float = 12.5
+## Élément des dégâts (le modèle de résistance : 100 % = immunité, valeur négative = faiblesse)
+@export var element: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+## Prendre l'élément de l'arme équipée (le mot-clé « Weapon » du VBA)
+@export var element_de_l_arme: bool = false
+
+@export_group("Ce que la valeur FAIT (les colonnes « Type » et « Target »)")
+## ⭐ LE CLASSEUR DONNE UNE VALEUR À TOUT CE QU'UN POUVOIR FAIT, et c'est la MÊME FORMULE pour
+## tous : `(statistique associée + DamVal) × DamFactor − défense visée`, écartée de ± Variance %.
+## C'est celle des dégâts (voir ReglesD100.bornes_degats, mode linéaire) : un soin, un renfort et
+## un affaiblissement se calculent donc exactement comme une attaque. Ce qui change, c'est ce qu'on
+## en FAIT — et c'est ce que disent ces trois champs.
+##
+## `type_effet` est la colonne « Type » du classeur, traduite dans le vocabulaire du moteur :
+##   « Damage » + une réserve       → des dégâts
+##   « Damage » + une statistique   → un affaiblissement
+##   « Boost »  + une réserve       → un soin
+##   « Boost »  + une statistique   → un renfort  (« All stats » comprise : les six d'un coup)
+##   « Drain »                      → des dégâts, sur la réserve que « Target » nomme
+##   « Dispel »                     → une délivrance, qui ne se calcule pas
+@export var type_effet: GameConstants.Effect = GameConstants.Effect.DAMAGE
+## Ce que la colonne « Type » vise : la colonne « Target » du classeur.
+@export var cible_effet: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
+## VRAI si le classeur a donné une VALEUR à ce pouvoir. Il ne l'écrit que par ses colonnes « DamAtt »
+## et « DamVal », et seulement pour les Types « Damage », « Boost » et « Drain ». Les autres
+## travaillent autrement — un état infligé (« Effect » + Paralysis), la mort subite (« Death »), une
+## délivrance (« Dispel »), un simple jet (« Check ») — et leur appliquer la formule des dégâts
+## afficherait un « 1 dégât » que le classeur n'a jamais écrit.
+@export var porte_une_valeur: bool = true
+
+@export_group("Effet secondaire (les colonnes « Eff* » du classeur)")
+## ⭐ UN POUVOIR DU CLASSEUR A DEUX JETS, PAS UN SEUL. Le premier (les colonnes « Hit* ») dit si
+## l'action PORTE ; le second — `DoEffect` du classeur — dit si son EFFET s'applique. Une attaque
+## empoisonneuse peut donc toucher sans empoisonner, et c'est ce second jet que ces colonnes
+## décrivent. Il n'existe que si le masque porte le bit `P_SECONDARY` (champ `secondaire` ci-dessus),
+## et il est forcé au succès par `P_ALWAYS` — « if action always success, secondary effect too ».
+##
+## ⚠️ Deux différences avec le jet de touche, et elles sont du classeur : il ARRONDIT (Round) là où
+## DoAttack tronque (Fix), et il n'a que deux issues — réussi ou raté, sans critique ni effleurement.
+##
+## L'effet secondaire lui-même est la colonne `EffType` (Poison, Sleep, Death, Cure status…) : c'est
+## `FicheCapacite.statut_inflige` / `statut_soigne`, ou un effet marqué `EffetCapacite.secondaire`.
+## Statistique qui attaque pour l'effet (« EffAtt » ; « Nul » ⇒ la chaîne vide, aucun apport)
+@export var stat_attaque_effet: String = ""
+## Expression de dés ajoutée à cette statistique (« EffBon »)
+@export var modificateur_effet: String = ""
+## Statistique qui défend contre l'effet (« EffDef »)
+@export var stat_defense_effet: String = ""
+## Facteur de ce jet (« EffFactor »), en plus de la résistance à `element_effet`
+@export var facteur_effet: float = 1.0
+## Le seuil à atteindre (« Eff TV », la valeur que le classeur appelle Target) : 0 veut dire
+## « réussit toujours », et c'est le cas de tous les pouvoirs sauf deux (50 et 30).
+@export var seuil_effet: String = "0"
+## L'élément dont la résistance module ce jet (« SecElem » — l'élément du SECOND effet, à ne pas
+## confondre avec `element` ni avec `element_touche`).
+@export var element_effet: GameConstants.TypeDegats = GameConstants.TypeDegats.AUCUN
+
+@export_group("Options (les bits P_* du VBA)")
+## Sans cette option, la capacité ne fait jamais de critique et ne rate jamais tout à fait :
+## le VBA ramène alors 1,5 à 1 et 0 à 0,5 (c'est le cas des sorts de soin).
+@export var autorise_critique: bool = true
+## Un effleurement inflige la moitié des dégâts au lieu de rien
+@export var demi_degats_si_effleure: bool = false
+## Réussit quelle que soit la défense (au moins « touché »)
+@export var touche_toujours: bool = false
+## Peut viser une cible déjà morte (soins, résurrections…)
+@export var affecte_les_morts: bool = false
+## Le stock est LIMITÉ : c'est le pouvoir d'un OBJET (une potion de soin du classeur,
+## « Monomate »), consommé par l'inventaire plutôt que compté par le moteur.
+@export var usages_limites: bool = false
+## Le classeur marque ce pouvoir comme SECONDAIRE (le bit P_SECONDARY) : on garde l'information
+## telle quelle, le moteur ne sait pas encore ce qu'elle change.
+@export var secondaire: bool = false
+## Le pouvoir S'APPLIQUE EN TOUCHANT (le bit P_ONHIT) : c'est ainsi que le classeur décrit une
+## attaque d'arme et les effets qu'une arme ajoute à son coup.
+@export var sur_touche: bool = false
+
+## Le masque d'options BRUT du classeur (sa colonne « OptBit »), recopié tel quel : les drapeaux
+## ci-dessus en sont la partie décodée, et ce champ garde le reste. Les 18 bits, nommés comme le
+## VBA les nommait (l'auteur du moteur d'origine les a donnés) :
+##
+##   CIBLAGE     1 P_SINGLE (une cible)      2 P_SELF (soi-même)      4 P_PARTY (le groupe)
+##               8 P_ENEMY (le camp d'en face)   16 P_FRIENDLY (un allié)
+##   ORIGINE    32 P_KNOWN (pouvoir appris)   32768 P_INNATE (aptitude innée)
+##   USAGE      64 P_ENCOUNTER   128 P_DAILY   256 P_LIMITED (stock limité)
+##            4096 P_ALWAYS (touche toujours)   65536 P_BATTLE   131072 P_CAMP
+##   EFFET     512 P_CRITICAL   1024 P_HALVED (demi-dégâts si effleuré)
+##            2048 P_DEAD (peut viser un mort)   8192 P_SECONDARY   16384 P_ONHIT
+@export var bits_options: int = 0
+
+
+## Un jeu de paramètres « normaux », pour une attaque qui n'en déclare aucun
+static func normaux() -> ParametresD100:
+	return ParametresD100.new()
+
+
+## Le pouvoir fait-il autre chose qu'un simple coup sur les points de vie ? Si oui, sa valeur est
+## un SOIN, un RENFORT, un AFFAIBLISSEMENT ou un drainage : elle vient toujours des mêmes colonnes,
+## mais elle ne se pose pas sur les PV de la cible (voir combat.gd).
+func agit_autrement_que_des_degats() -> bool:
+	if not porte_une_valeur:
+		return false
+	return type_effet != GameConstants.Effect.DAMAGE \
+		or cible_effet != GameConstants.EffectTarget.HP
+
+
+## L'EFFET QUE LE CLASSEUR DÉCRIT, à partir de la valeur qu'il vient de calculer : un pouvoir du
+## d100 n'écrit pas ses effets dans sa fiche, donc on en fait un ici — et il passera par le MÊME
+## chemin que les effets de toutes les autres capacités (voir combat.gd, la boucle des effets).
+##
+## ⚠️ LA VALEUR EST TOUJOURS POSITIVE, même pour un affaiblissement : c'est le TYPE de l'effet qui
+## donne le signe (voir FicheEntite._modificateurs), et le classeur ne donne jamais que la grandeur
+## — c'est le « Damage » sur une statistique qui dit qu'elle descend.
+##
+## ⚠️ LE CLASSEUR NE DONNE AUCUNE DURÉE À UN RENFORT : il l'écrit sur la « Battle sheet » (les
+## colonnes « M-<stat> », à côté des statistiques) et ne l'efface qu'à un Dispel ou à la fin du
+## combat. PERMANENT est la seule durée que `traiter_debut_tour()` ne décompte jamais : c'est donc
+## elle qui tient tout le combat (voir FicheEntite.ajouter_etat).
+func effet_du_classeur(valeur: int, type_d_element: GameConstants.TypeDegats) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = type_effet
+	effet.cible_stat = cible_effet
+	effet.type_degats = type_d_element
+	effet.formule = str(valeur)
+	if type_effet == GameConstants.Effect.BOOST or type_effet == GameConstants.Effect.CURSE:
+		effet.duree_type = GameConstants.EffectDuration.PERMANENT
+	return effet

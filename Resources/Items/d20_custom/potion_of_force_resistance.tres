@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4d7b0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_r3qud"]
+
+[resource]
+script = ExtResource("2_r3qud")
+id = "potion_of_force_resistance"
+nom = "Potion of Force Resistance"
+description = "When you drink this potion, you gain resistance to force damage for 1 hour."
+type = 4
+valeur_or = 500
+poids = 0.23
+effet_value = "0"

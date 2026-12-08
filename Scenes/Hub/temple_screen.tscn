@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/Hub/temple_screen.gd" id="1_temple"]
+[ext_resource type="Texture2D" path="res://Assets/Backgrounds/Hub/temple_fond.png" id="2_fond"]
+[ext_resource type="FontFile" uid="uid://boh8rw38co2en" path="res://Assets/Polices/DalelandsUncial.ttf" id="3_titre"]
+
+[node name="TempleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_temple")
+
+[node name="ArrierePlan" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture_filter = 2
+texture = ExtResource("2_fond")
+
+[node name="Voile" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 22
+
+[node name="Racine" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LabelTitre" type="Label" parent="Margin/Racine"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.82, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_titre")
+theme_override_font_sizes/font_size = 42
+text = "Temple"
+horizontal_alignment = 1
+
+[node name="LabelOr" type="Label" parent="Margin/Racine"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 26
+text = "Or : 0 po"
+horizontal_alignment = 1
+
+[node name="Corps" type="HBoxContainer" parent="Margin/Racine"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="ColFidele" type="PanelContainer" parent="Margin/Racine/Corps"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
+
+[node name="VBoxFidele" type="VBoxContainer" parent="Margin/Racine/Corps/ColFidele"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LabelIntro" type="Label" parent="Margin/Racine/Corps/ColFidele/VBoxFidele"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Les fidèles"
+autowrap_mode = 3
+
+[node name="OptionFidele" type="OptionButton" parent="Margin/Racine/Corps/ColFidele/VBoxFidele"]
+layout_mode = 2
+
+[node name="LabelEtat" type="Label" parent="Margin/Racine/Corps/ColFidele/VBoxFidele"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+text = "Aucun fidèle"
+autowrap_mode = 3
+
+[node name="LabelMessage" type="Label" parent="Margin/Racine/Corps/ColFidele/VBoxFidele"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = ""
+autowrap_mode = 3
+
+[node name="ColServices" type="PanelContainer" parent="Margin/Racine/Corps"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.2
+
+[node name="VBoxServices" type="VBoxContainer" parent="Margin/Racine/Corps/ColServices"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LabelSacrements" type="Label" parent="Margin/Racine/Corps/ColServices/VBoxServices"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Les sacrements du temple"
+
+[node name="ScrollServices" type="ScrollContainer" parent="Margin/Racine/Corps/ColServices/VBoxServices"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ListeServices" type="VBoxContainer" parent="Margin/Racine/Corps/ColServices/VBoxServices/ScrollServices"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="LabelCout" type="Label" parent="Margin/Racine/Corps/ColServices/VBoxServices"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "—"
+autowrap_mode = 3
+
+[node name="BtnPayer" type="Button" parent="Margin/Racine/Corps/ColServices/VBoxServices"]
+layout_mode = 2
+text = "Payer"
+
+[node name="BtnRetour" type="Button" parent="Margin/Racine"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Retour"

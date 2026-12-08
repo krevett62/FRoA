@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_itqri"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_7bkit"]
+
+[resource]
+script = ExtResource("2_7bkit")
+id = "dead"
+nom = "Mort"
+sigle = "MOR"
+description = "Tombé au combat : seules les capacités qui visent un mort peuvent encore le choisir."
+duree_tours = 1
+etat = 10
+duree = 3
+reserve_aux_morts = true

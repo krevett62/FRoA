@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_evsve"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_h8hk0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="3_4d7ak"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="4_1drcr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vicious_mockery.tres" id="5_ax46e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="6_ci5y6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dissonant_whispers.tres" id="7_bc4ju"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="8_quqam"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="9_f3v2i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shatter.tres" id="10_6h58t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silence.tres" id="11_20xym"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/nondetection.tres" id="12_8cabh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sending.tres" id="13_8xf6n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="14_qrje7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="15_yib16"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="16_wuxj7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="17_w846n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="18_hed4q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="19_cwylb"]
+
+[sub_resource type="Resource" id="Resource_5ggiw"]
+script = ExtResource("2_h8hk0")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1rpx6"]
+script = ExtResource("1_evsve")
+nom = "Rapier"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 7 (1d8 + 3) piercing damage.
+(bonus d'attaque +5, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_h8hk0")]([SubResource("Resource_5ggiw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rfjo3"]
+script = ExtResource("1_evsve")
+nom = "Fey Ancestry"
+description = "Windharrow has advantage on saving throws against being charmed, and magic can't put him to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4dnbv"]
+script = ExtResource("1_evsve")
+nom = "Spellcasting"
+description = "Windharrow is an 8th-level spellcaster. His spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). Windharrow knows the following bard spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_moe38"]
+script = ExtResource("1_evsve")
+nom = "Multiattack"
+description = "Windharrow makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("19_cwylb")
+nom = "Windharrow"
+icon = ExtResource("17_w846n")
+sprite = ExtResource("17_w846n")
+alignement = 3
+dexterite = 16
+constitution = 12
+intelligence = 14
+chance = 17
+classe_armure = 15
+vigueur = 1
+reflexe = 3
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "10d8+10"
+pv_actuels = 55
+pv_max = 55
+bonus_attaque = 3
+nb_attaques = 2
+degats = "1d8+3"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 2, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 2, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_evsve")]([SubResource("Resource_1rpx6"), ExtResource("3_4d7ak"), ExtResource("4_1drcr"), ExtResource("5_ax46e"), ExtResource("6_ci5y6"), ExtResource("7_bc4ju"), ExtResource("8_quqam"), ExtResource("9_f3v2i"), ExtResource("10_6h58t"), ExtResource("11_20xym"), ExtResource("12_8cabh"), ExtResource("13_8xf6n"), ExtResource("14_qrje7"), ExtResource("15_yib16"), ExtResource("16_wuxj7"), SubResource("Resource_rfjo3"), SubResource("Resource_4dnbv"), SubResource("Resource_moe38")])
+goldvalue = "0"
+xp_donnee = 700

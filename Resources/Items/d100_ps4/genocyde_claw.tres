@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ip6sn"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/genocyclaw_hit.tres" id="2_dmj8e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_iytsu"]
+
+[resource]
+script = ExtResource("3_iytsu")
+id = "genocyde_claw"
+nom = "Genocyde claw"
+description = "A claw that has the power of 'Diem' magic"
+valeur_or = 13800
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([18])
+effet_type = 13
+effet_value = "0"
+bonus_attaque = 53
+capacites_sur_touche = Array[ExtResource("1_ip6sn")]([ExtResource("2_dmj8e")])

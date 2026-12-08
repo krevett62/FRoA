@@ -1,0 +1,168 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g05ph"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8guwj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_a2tr0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_v6brm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_w3icj"]
+
+[sub_resource type="Resource" id="Resource_gump0"]
+script = ExtResource("2_8guwj")
+type_degats = 0
+formule = "3d8+8+3d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xpx46"]
+script = ExtResource("1_g05ph")
+nom = "Longsword"
+description = "Melee Weapon Attack: +14 to hit, reach 10 ft., one target. Hit: 21 (3d8 + 8) slashing damage plus 13 (3d8) lightning damage. If the balor scores a critical hit, it rolls damage dice three times, instead of twice.
+(bonus d'attaque +14, 3d8+8+3d8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8guwj")]([SubResource("Resource_gump0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ytcl4"]
+script = ExtResource("2_8guwj")
+type_degats = 0
+formule = "2d6+8+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0on5r"]
+script = ExtResource("1_g05ph")
+nom = "Whip"
+description = "Melee Weapon Attack: +14 to hit, reach 30 ft., one target. Hit: 15 (2d6 + 8) slashing damage plus 10 (3d6) fire damage, and the target must succeed on a DC 20 Strength saving throw or be pulled up to 25 feet toward the balor.
+(bonus d'attaque +14, 2d6+8+3d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8guwj")]([SubResource("Resource_ytcl4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gvrp3"]
+script = ExtResource("1_g05ph")
+nom = "Death Throes"
+description = "When the balor dies, it explodes, and each creature within 30 feet of it must make a DC 20 Dexterity saving throw, taking 70 (20d6) fire damage on a failed save, or half as much damage on a successful one. The explosion ignites flammable objects in that area that aren't being worn or carried, and it destroys the balor's weapons.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6l68e"]
+script = ExtResource("1_g05ph")
+nom = "Fire Aura"
+description = "At the start of each of the balor's turns, each creature within 5 feet of it takes 10 (3d6) fire damage, and flammable objects in the aura that aren't being worn or carried ignite. A creature that touches the balor or hits it with a melee attack while within 5 feet of it takes 10 (3d6) fire damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2haq6"]
+script = ExtResource("1_g05ph")
+nom = "Magic Resistance"
+description = "The balor has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qt2vk"]
+script = ExtResource("1_g05ph")
+nom = "Magic Weapons"
+description = "The balor's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6cxfc"]
+script = ExtResource("1_g05ph")
+nom = "Multiattack"
+description = "The balor makes two attacks: one with its longsword and one with its whip.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xg8w0"]
+script = ExtResource("1_g05ph")
+nom = "Teleport"
+description = "The balor magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wovam"]
+script = ExtResource("1_g05ph")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5o36g"]
+script = ExtResource("1_g05ph")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_w3icj")
+nom = "Balor"
+icon = ExtResource("3_a2tr0")
+sprite = ExtResource("3_a2tr0")
+gabarit = 4
+alignement = 3
+force = 26
+dexterite = 15
+constitution = 22
+intelligence = 20
+sagesse = 16
+chance = 22
+classe_armure = 19
+vigueur = 8
+reflexe = 5
+volonte = 6
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 19
+hd = "21d12+126"
+pv_actuels = 262
+pv_max = 262
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "3d8+8+3d8"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_g05ph")]([SubResource("Resource_xpx46"), SubResource("Resource_0on5r"), SubResource("Resource_gvrp3"), SubResource("Resource_6l68e"), SubResource("Resource_2haq6"), SubResource("Resource_qt2vk"), SubResource("Resource_6cxfc"), SubResource("Resource_xg8w0"), SubResource("Resource_wovam"), SubResource("Resource_5o36g")])
+goldvalue = "0"
+xp_donnee = 22000

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_35qkf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_8b451"]
+
+[resource]
+script = ExtResource("2_8b451")
+id = "boots_of_levitation"
+nom = "Boots of Levitation"
+description = "Requires Attunement
+
+While you wear these boots, you can use an action to cast the levitate spell on yourself at will."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 11
+effet_value = "0"

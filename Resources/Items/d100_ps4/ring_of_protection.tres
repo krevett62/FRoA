@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rdsve"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_upy6r"]
+
+[resource]
+script = ExtResource("2_upy6r")
+id = "ring_of_protection"
+nom = "Ring of protection"
+description = "A ring that increase its wearer defenses"
+type = 3
+valeur_or = 20000
+emplacement = 12
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+bonus_classe_armure = 5
+bonus_mdf = 5
+bonus_resistances = {
+13: 5
+}

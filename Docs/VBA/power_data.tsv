@@ -1,0 +1,195 @@
+Power	Niv	HitAtt	HitBon	HitDef	HitFactor	Hit TV	Hit CV	TP Cost	DamAtt	DamVal	DamDef	DamFactor	Variance	Type	Target	EffAtt	EffBon	EffDef	EffFactor	Eff TV	EffType	DamElem	SecElem	HitElem	OptBit	RandomVal	Script	Notes	Tooltip
+Melee attack	1	For	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	49665	1			
+Ranged attack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	49665	1			
+Ranged multiattack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	49672	1			
+Ability check	1	For	0	Nul	1	80	100	0	Nul	0	Nul	1	0	Check	Nul	Nul	0	Nul	1	0	None	None	None	None	32770	1		Select ability and set difficulty	Select ability and set difficulty
+Save vs Effect	1	Con	0	Nul	1	50	100	0	Nul	0	Nul	1	0	Check	Paralysis	Nul	0	Nul	1	0	None	None	None	None	32770	1		Select ability and effect to save against	Select ability and effect to save against
+Attack	1	Dex	0	Agi	1	20	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	16897	1		Game only!!	Game only!!
+Multi attack	1	Dex	0	Agi	1	20	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	16904	1		Game only!!	Game only!!
+Defense	1	Nul	0	Nul	1	30	95	0	Nul	0	Nul	1	0	Effect	Nul	Nul	0	Nul	1	0	None	None	None	None	4098	1		Game only!!	Game only!!
+Hinas	1	Nul	0	Nul	1	30	95	8	Nul	0	Nul	1	0	Effect	Nul	Nul	0	Nul	1	0	None	None	None	None	135202	1	SC_Hinas	Game only!!	Game only!!
+Ryuka	1	Nul	0	Nul	1	30	95	8	Nul	0	Nul	1	0	Effect	Nul	Nul	0	Nul	1	0	None	None	None	None	135202	1	SC_Ryuka	Game only!!	Game only!!
+Critical attack	1	Nul	0	Nul	1	0	0	0	Att	0	Def	1,5	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4129	1			
+Poison attack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	For	0	Con	1	50	Poison	Physical	Bio	None	8737	1		Melee+Poison	Melee+Poison
+Paralysis attack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	For	0	Con	1	50	Paralysis	Physical	Bio	None	8737	1		Melee+Paralysis	Melee+Paralysis
+Energy attack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	545	1			
+Light attack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Light	None	None	545	1			
+Fire attack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	545	1			
+Cold attack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Ice	None	None	545	1			
+Electric attack	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	545	1			
+Breath attack	1	Con	0	Agi	1	30	95	0	Att	64	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	1057	1		Deals half damage on failure	Deals half damage on failure
+Poison damage	1	Nul	0	Nul	1	0	0	0	Nul	1	Nul	1	0	Damage	HP	Nul	0	Nul	1	0	None	Poison	None	None	36866	1		Enter damage to apply	Enter damage to apply
+Foi	1	Nul	0	Nul	1	0	0	3	Mag	24	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	69665	3		Fire	Fire
+Gifoi	1	Nul	0	Nul	1	0	0	6	Mag	72	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	69665	4		Fire	Fire
+Nafoi	1	Nul	0	Nul	1	0	0	9	Mag	136	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	69665	5		Fire	Fire
+Wat	1	Nul	0	Nul	1	0	0	4	Mag	32	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Ice	None	None	69665	3		Ice	Ice
+Giwat	1	Nul	0	Nul	1	0	0	7	Mag	80	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Ice	None	None	69665	4		Ice	Ice
+Nawat	1	Nul	0	Nul	1	0	0	10	Mag	144	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Ice	None	None	69665	5		Ice	Ice
+Zap	1	Nul	0	Nul	1	0	0	4	Mag	32	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	69665	3		Electricity	Electricity
+Gizap	1	Nul	0	Nul	1	0	0	8	Mag	84	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	69665	4		Electricity	Electricity
+Nazap	1	Nul	0	Nul	1	0	0	12	Mag	154	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	69665	5		Electricity	Electricity
+Tsu	1	Nul	0	Nul	1	0	0	6	Mag	48	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Light	None	None	69665	3		Light	Light
+Githu	1	Nul	0	Nul	1	0	0	11	Mag	96	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Light	None	None	69665	4		Light	Light
+Nathu	1	Nul	0	Nul	1	0	0	15	Mag	160	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Light	None	None	69665	5		Light	Light
+Zan	1	Nul	0	Nul	1	0	0	8	Mag	16	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	69672	3		Physical/Air	Physical/Air
+Gizan	1	Nul	0	Nul	1	0	0	12	Mag	64	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	69672	4		Physical/Air	Physical/Air
+Nazan	1	Nul	0	Nul	1	0	0	16	Mag	128	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	69672	5		Physical/Air	Physical/Air
+Gra	1	Nul	0	Nul	1	0	0	10	Mag	32	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Gravity	None	None	69672	3		Gravity	Gravity
+Gigra	1	Nul	0	Nul	1	0	0	15	Mag	80	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Gravity	None	None	69672	4		Gravity	Gravity
+Nagra	1	Nul	0	Nul	1	0	0	19	Mag	144	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Gravity	None	None	69672	5		Gravity	Gravity
+Megid	1	Nul	0	Nul	1	0	0	30	Mag	255	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Light	None	None	69672	6		Megid	Megid
+Res	1	Nul	0	Nul	1	0	0	3	Mag	16	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200737	2		Healing	Healing
+Gires	1	Nul	0	Nul	1	0	0	6	Mag	80	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200737	3		Healing	Healing
+Nares	1	Nul	0	Nul	1	0	0	9	Mag	240	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200737	4		Healing	Healing
+Sar	1	Nul	0	Nul	1	0	0	12	Mag	0	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200740	2		Healing	Healing
+Gisar	1	Nul	0	Nul	1	0	0	24	Mag	64	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200740	3		Healing	Healing
+Nasar	1	Nul	0	Nul	1	0	0	36	Mag	160	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200740	4		Healing	Healing
+Anti	1	Nul	0	Nul	1	0	0	2	Nul	0	Nul	1	0	Dispel	Poison	Nul	0	Nul	1	0	None	Healing	None	None	200737	1		Cure poison status	Cure poison status
+Rimpa	1	Nul	0	Nul	1	0	0	5	Nul	0	Nul	1	0	Dispel	Paralysis	Nul	0	Nul	1	0	None	Healing	None	None	200737	1		Cure paralysis	Cure paralysis
+Arows	1	Nul	0	Nul	1	0	0	5	Nul	0	Nul	1	0	Dispel	Sleep	Nul	0	Nul	1	0	None	Healing	None	None	69668	1		Cure sleep	Cure sleep
+Vol	1	Int	0	Men	1	50	100	8	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Bio	None	Bio	65569	3		Death	Death
+Savol	1	Int	0	Men	1	45	100	16	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Bio	None	Bio	65576	3		Death	Death
+Brose	1	Int	0	Con	0,5	40	100	16	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Destroy	None	Destroy	65576	1		Destroy	Destroy
+Shift	1	Nul	0	Nul	1	0	0	7	Mag	0	Nul	1	0	Boost	Att	Nul	0	Nul	1	0	None	None	None	None	69665	3		Boost att	Boost att
+Saner	1	Nul	0	Nul	1	0	0	6	Mag	0	Nul	1	0	Boost	Agi	Nul	0	Nul	1	0	None	None	None	None	69668	3		Boost agi	Boost agi
+Deban	1	Nul	0	Nul	1	0	0	5	Mag	0	Nul	1	0	Boost	Def	Nul	0	Nul	1	0	None	None	None	None	69668	3		Boost def	Boost def
+Doran	1	Int	0	Men	1	30	100	4	Mag	0	Nul	1	0	Damage	Agi	Nul	0	Nul	1	0	None	None	None	Psychic	65576	2		Reduce agi	Reduce agi
+Gelun	1	Int	0	Men	1	30	100	5	Mag	0	Nul	1	0	Damage	Att	Nul	0	Nul	1	0	None	None	None	Psychic	65576	2		Reduce att	Reduce att
+Rimit	1	Int	0	Men	1	40	100	10	Nul	0	Nul	1	0	Effect	Sleep	Nul	0	Nul	1	0	None	Psychic	None	Psychic	65576	2		Put enemies to sleep	Put enemies to sleep
+Seals	1	Int	0	Men	1	40	100	8	Nul	0	Nul	1	0	Effect	Seals	Nul	0	Nul	1	0	None	Psychic	None	Psychic	65576	2		Seals tech	Seals tech
+Rever	1	Nul	0	Nul	1	0	0	12	Nul	24	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	202785	1		Ressurect	Ressurect
+Regen	1	Nul	0	Nul	1	0	0	36	Nul	9999	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	Cure status	Healing	Healing	None	210977	1		Ressurect and cure all status	Ressurect and cure all status
+Earth	1	For	0	Con	1	40	95	0	Nul	0	Nul	1	0	Effect	Paralysis	Nul	0	Nul	1	0	None	Bio	None	Bio	65665	1			
+Crosscut	1	Nul	0	Nul	1	0	0	0	Att	80	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	69761	1			
+Airslash	1	Nul	0	Nul	1	0	0	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	69768	1		Close blast 5	Close blast 5
+Rayblade	1	Nul	0	Nul	1	0	0	0	Int	192	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Light	None	None	69761	1			
+Explode	1	For	0	Con	1	40	100	0	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Destroy	None	Destroy	65665	1		Destroy	Destroy
+Illusion	1	Agi	0	Men	1	30	100	0	Agi	0	Nul	1	0	Damage	Agi	Nul	0	Nul	1	0	None	None	None	Psychic	65672	1		Reduce agi	Reduce agi
+DoubleSlash	1	Nul	0	Nul	1	0	0	0	Att	64	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	69761	1			
+Eliminat	1	Dex	0	Agi	1	40	100	0	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Bio	None	Bio	65665	1		Death	Death
+Disrupt	1	Nul	0	Nul	1	0	0	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	69768	1		Close blast 5	Close blast 5
+Crash	1	For	0	Con	1	35	100	0	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Destroy	None	Destroy	65665	1		Death	Death
+WarCry	1	Nul	0	Nul	1	0	0	0	For	0	Nul	1	0	Boost	Att	Nul	0	Nul	1	0	None	None	None	None	69762	1			
+Sweeping	1	Nul	0	Nul	1	0	0	0	Att	15	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Weapon	None	None	69768	1		Close blast 5	Close blast 5
+Vortex	1	Nul	0	Nul	1	0	0	0	Att	64	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Air	None	None	69761	1			
+MoonShad	1	Dex	0	Men	1	35	100	0	Nul	0	Nul	1	12,5	Effect	Sleep	Nul	0	Nul	1	0	None	Psychic	None	Psychic	65672	1		Put enemies to sleep	Put enemies to sleep
+DeathSlash	1	Dex	0	Agi	1	40	100	0	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Bio	None	Bio	65665	1		Death	Death
+Vision	1	Nul	0	Nul	1	0	0	0	Mag	0	Nul	1	0	Boost	Dex	Nul	0	Nul	1	0	None	None	None	None	69764	1		Boost dex	Boost dex
+Astral	1	Nul	0	Nul	1	0	0	0	Men	168	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	69761	1			
+Flaeli	1	Nul	0	Nul	1	0	0	0	Mag	48	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	69761	3		Fire	Fire
+Hewn	1	Nul	0	Nul	1	0	0	0	Mag	48	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	69768	3		Physical/Air	Physical/Air
+Diem	1	Int	0	Men	1	40	100	0	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Bio	None	Bio	65665	1		Death	Death
+Efess	1	Nul	0	Nul	1	0	0	0	Mag	160	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Holy	None	None	69768	1			
+Tandle	1	Nul	0	Nul	1	0	0	0	Mag	176	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	69768	4			
+Negatis	1	Int	0	Men	1	35	100	0	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Destroy	None	Destroy	65672	1		Destroy	Destroy
+Legeon	1	Nul	0	Nul	1	0	0	0	Mag	224	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	69768	5			
+Blessing	1	Nul	0	Nul	1	0	0	0	Mag	0	Nul	1	0	Boost	Def	Nul	0	Nul	1	0	None	None	None	None	69764	1		Boost def	Boost def
+Miracle	1	Nul	0	Nul	1	0	0	0	Mag	80	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	None	None	None	200836	1		Healing on everyone	Healing on everyone
+Ataraxia	1	Nul	0	Nul	1	0	0	0	Mag	0	Nul	1	12,5	Boost	TP	Nul	0	Nul	1	0	None	Bio	None	None	69764	1		Restore TP	Restore TP
+Holyword	1	Int	0	Men	1	30	100	0	Nul	0	Nul	1	0	Damage	HP	Nul	0	Nul	1	0	Death	Holy	Destroy	Holy	73857	1		Death	Death
+SaintFire	1	Nul	0	Nul	1	0	0	0	Mag	144	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Holy	None	None	69768	1			
+Medice	1	Nul	0	Nul	1	0	0	0	Mag	128	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	None	None	None	200833	1		Healing	Healing
+Telele	1	Int	0	Men	1	30	100	0	Mag	0	Nul	1	0	Damage	Att	Nul	0	Nul	1	0	None	None	None	Psychic	65672	1		Reduce att	Reduce att
+Bindwa	1	Int	0	Men	1	40	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	65672	1		Paralyze enemies	Paralyze enemies
+Warla	1	Nul	0	Nul	1	0	0	0	Mag	0	Nul	1,25	0	Boost	Def	Nul	0	Nul	1	0	None	None	None	None	69764	1		Boost def	Boost def
+Recover	1	Nul	0	Nul	1	0	0	0	For	240	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Mech	None	None	200834	1		Cyborg healing	Cyborg healing
+Flare	1	Nul	0	Nul	1	0	0	0	For	128	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	69761	3		Energy damage	Energy damage
+StasisBeam	1	For	0	Con	1	35	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	65665	3		Paralyze an enemy	Paralyze an enemy
+Spark	1	For	0	Con	1	35	100	0	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Mech	None	Mech	65665	3		Death	Death
+Barrier	1	Nul	0	Nul	1	0	0	0	For	0	Nul	1	0	Boost	Mdf	Nul	0	Nul	1	0	None	None	None	None	69764	3		Boost mdf	Boost mdf
+Hijammer	1	For	0	Con	1	30	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Mech	None	Mech	65672	1		Disable mechs	Disable mechs
+MedicPower	1	Nul	0	Nul	1	0	0	0	For	0	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	202884	1		Healing	Healing
+Phonon	1	Nul	0	Nul	1	0	0	0	For	176	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	69768	3			
+Burstroc	1	Nul	0	Nul	1	0	0	0	For	144	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	69768	3			
+Posibolt	1	Nul	0	Nul	1	0	0	0	For	240	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	69768	1		Energy damage	Energy damage
+Acid breath	1	Nul	0	Nul	1	0	0	0	Att	24	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Acid	None	None	4225	2			
+Fire breath	1	Nul	0	Nul	1	0	0	0	Att	32	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	4225	2			
+Lightning breath	1	Nul	0	Nul	1	0	0	0	Att	64	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	4225	2			
+Ray breath	1	Nul	0	Nul	1	0	0	0	Att	72	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4225	2			
+Shadow breath	1	Nul	0	Nul	1	0	0	0	Att	128	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4225	3			
+Flood breath	1	Nul	0	Nul	1	0	0	0	Att	20	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Water	None	None	4225	1			
+Needle	1	Nul	0	Nul	1	30	95	0	Att	8	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	Poison	Physical	Bio	None	4225	1			
+Flame bolt	1	Nul	0	Nul	1	0	0	0	For	80	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	4225	2			
+Lightning	1	Nul	0	Nul	1	0	0	0	For	40	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	4225	1			
+Flame launcher	1	Nul	0	Nul	1	0	0	0	For	64	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	4225	2			
+SpiralBlade	1	Dex	0	Agi	1	30	95	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4744	1			
+DisruptArm	1	Dex	0	Agi	1	30	95	0	For	160	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4744	1			
+RaySpear	1	Nul	0	Nul	1	0	0	0	Att	16	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4225	1			
+DestrocRay	1	Nul	0	Nul	1	0	0	0	Att	64	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4225	1			
+ThrowLancer	1	Nul	0	Nul	1	0	0	0	For	136	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4232	1			
+Haken bolt	1	Nul	0	Nul	1	0	0	0	Att	32	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4225	1			
+Bladeshine	1	Nul	0	Nul	1	0	0	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	1			
+LaserBlast	1	Nul	0	Nul	1	0	0	0	For	32	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4225	3		Energy damage	Energy damage
+FlareShot	1	Nul	0	Nul	1	0	0	0	For	64	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4225	3		Energy damage	Energy damage
+LaserCanon	1	Nul	0	Nul	1	0	0	0	Att	12	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4225	3		Energy damage	Energy damage
+RailGun	1	Nul	0	Nul	1	0	0	0	Att	6	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4225	1			
+MotorCanon	1	Nul	0	Nul	1	0	0	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	1			
+ChargeCanon	1	Nul	0	Nul	1	0	0	0	For	48	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4232	1			
+MicroMissiles	1	Nul	0	Nul	1	0	0	0	For	48	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	3			
+Explosion	1	Nul	0	Nul	1	0	0	0	Att	32	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4225	2			
+Detonation	1	Nul	0	Nul	1	0	0	0	Att	24	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	2			
+Cyanicbomb	1	Nul	0	Nul	1	0	0	0	Att	64	Mdf	1	12,5	Damage	HP	For	0	Con	1	30	Death	Physical	Destroy	None	12417	2			
+Earthquake	1	Nul	0	Nul	1	0	0	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	1			
+Maelstrom	1	Nul	0	Nul	1	0	0	0	Att	32	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	1			
+Sand storm	1	Nul	0	Nul	1	0	0	0	Att	48	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	1			
+Wind storm	1	Nul	0	Nul	1	0	0	0	Att	32	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	1			
+Supersonic	1	Nul	0	Nul	1	0	0	0	For	150	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	4232	1			
+StarDust	1	Nul	0	Nul	1	0	0	0	Mag	72	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4232	1			
+Forceflash	1	Nul	0	Nul	1	0	0	0	Mag	36	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4232	3			
+Corrosion	1	Nul	0	Nul	1	0	0	0	Mag	48	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Acid	None	None	4232	3			
+Anothergate	1	Nul	0	Nul	1	0	0	0	Mag	128	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Dark	None	None	4232	4			
+Lightning shower	1	Nul	0	Nul	1	0	0	0	Mag	128	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	4232	3			
+Distortion	1	Nul	0	Nul	1	0	0	0	Mag	144	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Gravity	None	None	4232	3			
+Thunder halbert	1	Nul	0	Nul	1	0	0	0	Att	64	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4136	3			
+Thunderblast	1	Nul	0	Nul	1	0	0	0	Mag	96	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Energy	None	None	4136	1			
+Black wave	1	Nul	0	Nul	1	0	0	0	Mag	128	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Dark	None	None	4225	3			
+Black wave (powered)	1	Nul	0	Nul	1	0	0	0	Nul	9999	Nul	1	0	Damage	HP	Nul	9999	Nul	1	0	Death	Dark	Destroy	None	12417	1			
+Reinforce	1	Nul	0	Nul	1	0	0	0	Nul	20	Nul	1	0	Boost	All stats	Nul	0	Nul	1	0	None	None	None	None	4226	1			
+Nightmare	1	Nul	0	Nul	1	0	0	0	Nul	5	Nul	1	0	Damage	All stats	Nul	0	Nul	1	0	None	None	None	None	4232	1			
+Magic barrier	1	Nul	0	Nul	1	0	0	0	Nul	255	Nul	1	0	Boost	All stats	Nul	0	Nul	1	0	None	None	None	None	4226	1			
+Canceling	1	Nul	0	Nul	1	0	0	0	Nul	0	Nul	1	0	Dispel	All stats	Nul	0	Nul	1	0	None	None	None	None	4232	2		Dispel effects	Dispel effects
+DeathSpell	1	Int	0	Men	1	45	100	0	Nul	0	Nul	1	0	Death	Nul	Nul	0	Nul	1	0	None	Bio	None	Bio	129	3		Death	Death
+Possession	1	Int	0	Men	1	40	100	0	Nul	0	Nul	1	12,5	Effect	Sleep	Nul	0	Nul	1	0	None	Psychic	None	Psychic	129	2		Puts target to sleep	Puts target to sleep
+EvilEye	1	Int	0	Men	1	30	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	129	2		Paralyze enemies	Paralyze enemies
+Mindblast	1	Int	0	Men	1	40	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	136	2		Paralyze enemies	Paralyze enemies
+Shadowbind	1	Int	0	Men	1	30	100	0	Mag	0	Nul	1	0	Damage	Agi	Nul	0	Nul	1	0	None	None	None	Psychic	136	2		Reduce agi	Reduce agi
+Flash	1	For	0	Men	1	30	100	0	For	0	Nul	1	12,5	Damage	Dex	Nul	0	Nul	1	0	None	None	None	Psychic	136	1			
+Thread	1	For	0	Agi	1	35	100	0	For	0	Nul	1	0	Damage	Agi	Nul	0	Nul	1	0	None	None	None	Physical	129	1		Reduce agi	Reduce agi
+Poison mist	1	For	0	Con	1	35	100	0	Nul	0	Nul	1	0	Effect	Poison	Nul	0	Nul	1	0	None	None	None	Poison	129	1		Poison target	Poison target
+Bad smell	1	For	0	Con	1	50	100	0	Nul	0	Nul	1	0	Effect	Poison	Nul	0	Nul	1	0	Sleep	None	None	Bio	8324	1		Poison and puts party to sleep	Poison target
+Sleeping gas	1	For	0	Men	1	40	100	0	Nul	0	Nul	1	0	Effect	Sleep	Nul	0	Nul	1	0	None	None	None	Poison	136	1		Puts party to sleep	Puts party to sleep
+Voice	1	For	0	Men	1	30	100	0	Nul	0	Nul	1	12,5	Effect	Sleep	Nul	0	Nul	1	0	None	None	None	Psychic	136	1			
+Mechanical Trap	1	Dex	0	Agi	1	40	100	0	Att	0	Def	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	545	1			
+Magical Trap	1	Int	0	Men	1	40	100	0	Mag	0	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Magic	None	None	1569	1			
+Fireball Trap	1	Int	0	Men	1	40	100	0	Mag	0	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	1569	1			
+Monomate	1	Nul	0	Nul	1	0	0	0	Nul	48	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200961	1		Healing item	Healing item
+Dimate	1	Nul	0	Nul	1	0	0	0	Nul	96	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200961	1		Healing item	Healing item
+Trimate	1	Nul	0	Nul	1	0	0	0	Nul	320	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200961	1		Healing item	Healing item
+RepairKit	1	Nul	0	Nul	1	0	0	0	Nul	280	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Mech	None	None	203009	1		Healing item	Healing item
+Antidote	1	Nul	0	Nul	1	0	0	0	Nul	0	Nul	1	12,5	Dispel	Poison	Nul	0	Nul	1	0	None	Healing	None	None	200961	1		Cure poison status	Cure poison status
+CurePara	1	Nul	0	Nul	1	0	0	0	Nul	0	Nul	1	12,5	Dispel	Paralysis	Nul	0	Nul	1	0	None	Healing	None	None	200961	1		Cure paralysis	Cure paralysis
+MoonDew	1	Nul	0	Nul	1	0	0	0	Nul	40	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	Cure status	Healing	None	None	211201	1		Healing item	Healing item
+StarDew	1	Nul	0	Nul	1	0	0	0	Nul	128	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	200964	1		Healing item	Healing item
+SolDew	1	Nul	0	Nul	1	0	0	0	Nul	9999	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	Cure status	Healing	None	None	211201	1		Healing item	Healing item
+Dynamite	1	Nul	0	Nul	1	0	0	0	Nul	128	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	69889	1		Item use	Item use
+WoodCane	1	Nul	0	Nul	1	0	0	0	Nul	32	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	69665	1		Item use power	Item use power
+DreamRod	1	Nul	48	Men	1	40	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	65576	1		Paralyze enemies	Paralyze enemies
+LacoRod	1	Nul	0	Nul	1	0	0	0	Nul	48	Nul	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Holy	None	None	69672	1			
+GuardRod	1	Nul	0	Nul	1	0	0	0	Nul	64	Nul	1	12,5	Boost	HP	Nul	0	Nul	1	0	None	Healing	None	None	69668	1		Item use power	Item use power
+PsychoWand	1	Nul	0	Nul	1	0	0	0	Nul	0	Nul	1	12,5	Dispel	All stats	Nul	0	Nul	1	0	None	None	None	None	69665	1		Item use power	Item use power
+TornadoDagger	1	Nul	0	Nul	1	0	0	0	Nul	48	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Physical	None	None	69665	1		Air	Air
+FlameSword	1	Nul	0	Nul	1	0	0	0	Nul	48	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Fire	None	None	69665	1		Fire	Fire
+ThunderClaw	1	Nul	0	Nul	1	0	0	0	Nul	64	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	69665	1		Lightning	Lightning
+ThunderAxe	1	Nul	0	Nul	1	0	0	0	Nul	64	Mdf	1	12,5	Damage	HP	Nul	0	Nul	1	0	None	Electricity	None	None	69665	1		Lightning	Lightning
+MoonSlasher	1	Nul	64	Men	1	40	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	65569	1		Paralyze enemies	Paralyze enemies
+PowerShield	1	Nul	0	Nul	1	0	0	0	Nul	32	Nul	1	0	Boost	Att	Nul	0	Nul	1	0	None	None	None	None	69665	1		Boost att	Boost att
+SwiftHelm	1	Nul	0	Nul	1	0	0	0	Nul	24	Nul	1	0	Boost	Agi	Nul	0	Nul	1	0	None	None	None	None	69665	1		Boost agi	Boost agi
+StunShotgun (hit)	1	Nul	24	Con	1	50	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	33	1		Paralyze enemies	Paralyze enemies
+GenocyClaw (hit)	1	Nul	32	Con	1	50	100	0	Nul	0	Nul	1	12,5	Death	Nul	Nul	0	Nul	1	0	None	Bio	None	Bio	33	1		Kills enemies	Kills enemies
+DefeatAxe (hit)	1	Nul	32	Con	1	50	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	33	1		Paralyze enemies	Paralyze enemies
+DreamRod (hit)	1	Nul	32	Con	1	50	100	0	Nul	0	Nul	1	12,5	Effect	Paralysis	Nul	0	Nul	1	0	None	Psychic	None	Psychic	33	1		Paralyze enemies	Paralyze enemies
+ShadowBlade (hit)	1	Nul	24	Con	1	50	100	0	Nul	0	Nul	1	12,5	Death	Nul	Nul	0	Nul	1	0	None	Bio	None	Bio	33	1		Kills enemies	Kills enemies
+Elsydeon (hit)	1	Nul	48	Men	1	50	100	0	Nul	0	Nul	1	0	Damage	HP	Nul	0	Nul	1	0	Death	Holy	Destroy	Holy	8225	1		Kills enemies	Kills enemies
+																													
+																													
+Blank	1	Nul	0	Nul	1	0	0	0	Nul	0	Nul	1	0	Damage	HP	Nul	0	Nul	1	0	None	None	None	None	0	1			

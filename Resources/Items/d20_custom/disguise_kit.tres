@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mpxts"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qb60w"]
+
+[resource]
+script = ExtResource("2_qb60w")
+id = "disguise_kit"
+nom = "Disguise Kit"
+description = "This pouch of cosmetics, hair dye, and small props lets you create disguises that change your physical appearance. Proficiency with this kit lets you add your proficiency bonus to any ability checks you make to create a visual disguise."
+type = 6
+valeur_or = 25
+poids = 1.36
+effet_value = "0"

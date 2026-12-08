@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_aapuf"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ftnhg"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8fyue"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_dpwvx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_606uy"]
+
+[sub_resource type="Resource" id="Resource_vp5q0"]
+script = ExtResource("2_ftnhg")
+type_degats = 1
+formule = "1d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8lwsv"]
+script = ExtResource("1_aapuf")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 9 (1d8 + 5) piercing damage.
+(bonus d'attaque +7, 1d8+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ftnhg")]([SubResource("Resource_vp5q0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_l4q2w"]
+script = ExtResource("2_ftnhg")
+type_degats = 0
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6k51n"]
+script = ExtResource("1_aapuf")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.
+(bonus d'attaque +7, 2d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ftnhg")]([SubResource("Resource_l4q2w")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dap81"]
+script = ExtResource("1_aapuf")
+nom = "Keen Smell"
+description = "The bear has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tijky"]
+script = ExtResource("1_aapuf")
+nom = "Multiattack"
+description = "The bear makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_606uy")
+nom = "Cave Bear"
+icon = ExtResource("3_8fyue")
+sprite = ExtResource("3_8fyue")
+gabarit = 3
+alignement = 0
+force = 20
+constitution = 16
+intelligence = 2
+sagesse = 13
+chance = 7
+classe_armure = 12
+vigueur = 5
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d10+15"
+pv_actuels = 42
+pv_max = 42
+nb_attaques = 2
+degats = "1d8+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_aapuf")]([SubResource("Resource_8lwsv"), SubResource("Resource_6k51n"), SubResource("Resource_dap81"), SubResource("Resource_tijky")])
+goldvalue = "0"
+xp_donnee = 450

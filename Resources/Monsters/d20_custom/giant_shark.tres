@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4x7m0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cq65n"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gblje"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qbrk6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_vassr"]
+
+[sub_resource type="Resource" id="Resource_r240p"]
+script = ExtResource("2_cq65n")
+type_degats = 1
+formule = "3d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bj115"]
+script = ExtResource("1_4x7m0")
+nom = "Bite"
+description = "Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 22 (3d10 + 6) piercing damage.
+(bonus d'attaque +9, 3d10+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cq65n")]([SubResource("Resource_r240p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ko52u"]
+script = ExtResource("1_4x7m0")
+nom = "Blood Frenzy"
+description = "The shark has advantage on melee attack rolls against any creature that doesn't have all its hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ht68e"]
+script = ExtResource("1_4x7m0")
+nom = "Water Breathing"
+description = "The shark can breathe only underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_vassr")
+nom = "Giant Shark"
+icon = ExtResource("3_gblje")
+sprite = ExtResource("3_gblje")
+gabarit = 4
+alignement = 0
+force = 23
+dexterite = 11
+constitution = 21
+intelligence = 1
+chance = 5
+classe_armure = 13
+vigueur = 6
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "11d12+55"
+pv_actuels = 126
+pv_max = 126
+degats = "3d10+6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_4x7m0")]([SubResource("Resource_bj115"), SubResource("Resource_ko52u"), SubResource("Resource_ht68e")])
+goldvalue = "0"
+xp_donnee = 1800

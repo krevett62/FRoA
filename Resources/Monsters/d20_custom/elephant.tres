@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rhtqg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_388cs"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_la7t3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rn20m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_os4bt"]
+
+[sub_resource type="Resource" id="Resource_rpik8"]
+script = ExtResource("2_388cs")
+type_degats = 1
+formule = "3d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xbs62"]
+script = ExtResource("1_rhtqg")
+nom = "Gore"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 19 (3d8 + 6) piercing damage.
+(bonus d'attaque +8, 3d8+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_388cs")]([SubResource("Resource_rpik8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wvrfv"]
+script = ExtResource("2_388cs")
+type_degats = 2
+formule = "3d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8d2wx"]
+script = ExtResource("1_rhtqg")
+nom = "Stomp"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one prone creature. Hit: 22 (3d10 + 6) bludgeoning damage.
+(bonus d'attaque +8, 3d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_388cs")]([SubResource("Resource_wvrfv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2mcvl"]
+script = ExtResource("1_rhtqg")
+nom = "Trampling Charge"
+description = "If the elephant moves at least 20 ft. straight toward a creature and then hits it with a gore attack on the same turn, that target must succeed on a DC 12 Strength saving throw or be knocked prone. If the target is prone, the elephant can make one stomp attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_os4bt")
+nom = "Elephant"
+icon = ExtResource("3_la7t3")
+sprite = ExtResource("3_la7t3")
+gabarit = 4
+alignement = 0
+force = 22
+dexterite = 9
+constitution = 17
+intelligence = 3
+sagesse = 11
+chance = 6
+classe_armure = 12
+vigueur = 6
+reflexe = -1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "8d12+24"
+pv_actuels = 76
+pv_max = 76
+degats = "3d8+6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_rhtqg")]([SubResource("Resource_xbs62"), SubResource("Resource_8d2wx"), SubResource("Resource_2mcvl")])
+goldvalue = "0"
+xp_donnee = 1100

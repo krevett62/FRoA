@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qdda7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rsqcd"]
+
+[resource]
+script = ExtResource("2_rsqcd")
+id = "ring_of_jumping"
+nom = "Ring of Jumping"
+description = "Requires Attunement
+
+While wearing this ring, you can cast the jump spell from it as a bonus action at will, but can target only yourself when you do so."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 12
+effet_value = "0"

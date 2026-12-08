@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0mgyv"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/giwat.tres" id="2_lgjyj"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deban.tres" id="3_20j61"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/airslash.tres" id="4_rccmr"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="5_uaf2f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_ssdhp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_v3rm5"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Frostsaber.png" id="8_211fg"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/trimate.tres" id="9_m1ffv"]
+
+[resource]
+script = ExtResource("7_v3rm5")
+nom = "Frostsaber"
+sprite = ExtResource("8_211fg")
+force = 70
+dexterite = 42
+constitution = 33
+intelligence = 45
+agilite = 41
+mental = 45
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -25,
+4: 0,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 211
+pv_max = 211
+mp_actuels = 80
+mp_max = 80
+bonus_attaque = 105
+bonus_classe_armure = 27
+bonus_mdf = 18
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_0mgyv")]([ExtResource("2_lgjyj"), ExtResource("3_20j61"), ExtResource("4_rccmr"), ExtResource("5_uaf2f")])
+usages_max_capacites = {
+"airslash": 3
+}
+cout_capacites = {
+"airslash": 6,
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 2175
+goldvalue = "153"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("9_m1ffv"),
+"poids": 1,
+"qte": "1"
+}])

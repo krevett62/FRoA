@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0vrhu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_c8eoc"]
+
+[resource]
+script = ExtResource("2_c8eoc")
+id = "wand_of_lightning_bolts"
+nom = "Wand of Lightning Bolts"
+description = "Requires Attunement by a Spellcaster
+
+This wand has 7 charges. While holding it, you can use an action to expend 1 or more of its charges to cast the lightning bolt spell (save DC 15) from it. For 1 charge, you cast the 3rd-level version of the spell. You can increase the spell slot level by one for each additional charge you expend.
+
+The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll a d20. On a 1, the wand crumbles into ashes and is destroyed."
+type = 3
+valeur_or = 5000
+poids = 0.45
+emplacement = 2
+effet_value = "1d6+1"

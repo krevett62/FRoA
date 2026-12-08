@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://ch7n1h0froh5m"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_42cgk"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_qaf37"]
+
+[resource]
+script = ExtResource("2_qaf37")
+id = "hammer"
+nom = "Hammer"
+type = 6
+valeur_or = 1
+poids = 1.36
+effet_value = "0"

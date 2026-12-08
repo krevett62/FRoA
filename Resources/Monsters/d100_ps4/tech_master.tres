@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_c25hc"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/foi.tres" id="2_xrx5w"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/wat.tres" id="3_o18di"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/zan.tres" id="4_5uepv"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gires.tres" id="5_ypfob"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/sar.tres" id="6_33t3w"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="7_731q5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_trrg0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_781b7"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Tech Master.png" id="10_jfkiq"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/force_cane_2h.tres" id="11_4y54u"]
+
+[resource]
+script = ExtResource("9_781b7")
+nom = "Tech Master"
+sprite = ExtResource("10_jfkiq")
+force = 21
+dexterite = 22
+constitution = 12
+intelligence = 38
+agilite = 25
+mental = 26
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 20,
+4: 20,
+5: 0,
+6: 0,
+8: 20,
+9: 50,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 120
+pv_max = 120
+mp_actuels = 120
+mp_max = 120
+bonus_attaque = 64
+bonus_classe_armure = 5
+bonus_mdf = 25
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_c25hc")]([ExtResource("2_xrx5w"), ExtResource("3_o18di"), ExtResource("4_5uepv"), ExtResource("5_ypfob"), ExtResource("6_33t3w"), ExtResource("7_731q5")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 745
+goldvalue = "278"
+chance_de_tresor = 3
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("11_4y54u"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 100

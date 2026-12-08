@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xuj6r"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_snd5w"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_g4s5l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_j42i4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2sxpr"]
+
+[sub_resource type="Resource" id="Resource_s24br"]
+script = ExtResource("2_snd5w")
+type_degats = 1
+formule = "1d6+3+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ijfjy"]
+script = ExtResource("1_xuj6r")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one willing creature, or a creature that is grappled by the vampire, incapacitated, or restrained. Hit: 6 (1d6 + 3) piercing damage plus 7 (2d6) necrotic damage. The target's hit point maximum is reduced by an amount equal to the necrotic damage taken, and the vampire regains hit points equal to that amount. The reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0.
+(bonus d'attaque +6, 1d6+3+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_snd5w")]([SubResource("Resource_s24br")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_etxmq"]
+script = ExtResource("2_snd5w")
+type_degats = 0
+formule = "2d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sc2ew"]
+script = ExtResource("1_xuj6r")
+nom = "Claws"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 8 (2d4 + 3) slashing damage. Instead of dealing damage, the vampire can grapple the target (escape DC 13).
+(bonus d'attaque +6, 2d4+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_snd5w")]([SubResource("Resource_etxmq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jhqe4"]
+script = ExtResource("1_xuj6r")
+nom = "Regeneration"
+description = "The vampire regains 10 hit points at the start of its turn if it has at least 1 hit point and isn't in sunlight or running water. If the vampire takes radiant damage or damage from holy water, this trait doesn't function at the start of the vampire's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nitea"]
+script = ExtResource("1_xuj6r")
+nom = "Spider Climb"
+description = "The vampire can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hls1v"]
+script = ExtResource("1_xuj6r")
+nom = "Vampire Weaknesses"
+description = "The vampire has the following flaws:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_56qsb"]
+script = ExtResource("1_xuj6r")
+nom = "Multiattack"
+description = "The vampire makes two attacks, only one of which can be a bite attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_2sxpr")
+nom = "Vampire Spawn"
+icon = ExtResource("3_g4s5l")
+sprite = ExtResource("3_g4s5l")
+alignement = 3
+force = 16
+dexterite = 16
+constitution = 16
+intelligence = 11
+chance = 12
+classe_armure = 15
+vigueur = 3
+reflexe = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+10: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "11d8+33"
+pv_actuels = 82
+pv_max = 82
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6+3+2d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_xuj6r")]([SubResource("Resource_ijfjy"), SubResource("Resource_sc2ew"), SubResource("Resource_jhqe4"), SubResource("Resource_nitea"), SubResource("Resource_hls1v"), SubResource("Resource_56qsb")])
+goldvalue = "0"
+xp_donnee = 1800

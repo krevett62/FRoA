@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gisp1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_s1mfh"]
+
+[resource]
+script = ExtResource("2_s1mfh")
+id = "scimitar_1"
+nom = "Scimitar +1"
+description = "You have a +1 bonus to attack and damage rolls made with this weapon.
+
+Finesse: When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 500
+poids = 1.36
+emplacement = 1
+effet_value = "1d6+1"
+proprietes = Array[int]([1, 2])
+bonus_attaque = 1

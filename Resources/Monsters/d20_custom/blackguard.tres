@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rgdd0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mbcq8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="3_c1mfa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_evil_and_good.tres" id="4_gwhis"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderous_smite.tres" id="5_838b6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/branding_smite.tres" id="6_2q3f8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/find_steed.tres" id="7_uipyb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blinding_smite.tres" id="8_xk66y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="9_6cjlo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_gjowa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_7hpmi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_5kkpn"]
+
+[sub_resource type="Resource" id="Resource_vffio"]
+script = ExtResource("2_mbcq8")
+type_degats = 0
+formule = "1d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_j0ckq"]
+script = ExtResource("1_rgdd0")
+nom = "Glaive"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 9 (1d10+4) slashing damage.
+(bonus d'attaque +7, 1d10+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mbcq8")]([SubResource("Resource_vffio")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rcv6j"]
+script = ExtResource("2_mbcq8")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4s1rd"]
+script = ExtResource("1_rgdd0")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +3 to hit, range 80/320 ft., one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +3, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mbcq8")]([SubResource("Resource_rcv6j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0qg8l"]
+script = ExtResource("2_mbcq8")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 13
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_cwjf4"]
+script = ExtResource("1_rgdd0")
+nom = "Dreadful Aspect (Recharges after a Short or Long Rest)"
+description = "The blackguard exudes magical menace. Each enemy within 30 feet of the blackguard must succeed on a DC 13 Wisdom saving throw or be frightened for 1 minute. If a frightened target ends its turn more than 30 feet away from the blackguard, the tar get can repeat the saving throw, ending the effect on itself on a success.
+(jet de sauvegarde de Sagesse DD 13, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_mbcq8")]([SubResource("Resource_0qg8l")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_hoe7r"]
+script = ExtResource("1_rgdd0")
+nom = "Spellcasting"
+description = "The blackguard is a 10th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It has the following paladin spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hh7mw"]
+script = ExtResource("1_rgdd0")
+nom = "Multiattack"
+description = "The blackguard makes three attacks with its glaive or its shortbow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("12_5kkpn")
+nom = "Blackguard"
+icon = ExtResource("10_gjowa")
+sprite = ExtResource("10_gjowa")
+alignement = 0
+force = 18
+dexterite = 11
+constitution = 18
+intelligence = 11
+sagesse = 14
+chance = 15
+classe_armure = 18
+vigueur = 4
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "18d8+72"
+pv_actuels = 153
+pv_max = 153
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d10+4"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_rgdd0")]([SubResource("Resource_j0ckq"), SubResource("Resource_4s1rd"), SubResource("Resource_cwjf4"), ExtResource("3_c1mfa"), ExtResource("4_gwhis"), ExtResource("5_838b6"), ExtResource("6_2q3f8"), ExtResource("7_uipyb"), ExtResource("8_xk66y"), ExtResource("9_6cjlo"), SubResource("Resource_hoe7r"), SubResource("Resource_hh7mw")])
+goldvalue = "0"
+xp_donnee = 3900

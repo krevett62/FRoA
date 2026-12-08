@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_k4mm2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_y0n57"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3rw06"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7mu3w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jts4u"]
+
+[sub_resource type="Resource" id="Resource_3qeyk"]
+script = ExtResource("2_y0n57")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qrxu3"]
+script = ExtResource("1_k4mm2")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_y0n57")]([SubResource("Resource_3qeyk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ov05g"]
+script = ExtResource("1_k4mm2")
+nom = "Barbed Tail"
+description = "When a creature provokes an opportunity attack from the ixitxachitl, the ixitxachitl can make the following attack instead of using its bite.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jts4u")
+nom = "Ixitxachitl"
+icon = ExtResource("3_3rw06")
+sprite = ExtResource("3_3rw06")
+gabarit = 1
+alignement = 3
+force = 12
+dexterite = 16
+constitution = 13
+intelligence = 12
+sagesse = 13
+chance = 7
+classe_armure = 15
+vigueur = 1
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d6+4"
+pv_actuels = 18
+pv_max = 18
+degats = "1d6+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_k4mm2")]([SubResource("Resource_qrxu3"), SubResource("Resource_ov05g")])
+goldvalue = "0"
+xp_donnee = 50

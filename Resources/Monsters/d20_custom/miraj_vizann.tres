@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_lvi8u"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_27vuh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/pass_without_trace.tres" id="3_spl4q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="4_cv7bj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_ward.tres" id="5_hoiy1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="6_7bymk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="7_b6xv4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="8_r2k0y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mold_earth.tres" id="9_my47b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chromatic_orb.tres" id="10_q1vm3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="11_n15gb"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="12_v11kd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/maximilian_s_earthen_grasp.tres" id="13_x3kiv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shatter.tres" id="14_mygv6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="15_qw8h6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="16_jf141"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/erupting_earth.tres" id="17_tyjox"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/polymorph.tres" id="18_r3aje"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="19_8a3vy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_stone.tres" id="20_54g0r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/move_earth.tres" id="21_iyo0k"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="22_ir4u7"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="23_w5ym3"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="24_1w5ie"]
+
+[sub_resource type="Resource" id="Resource_ykt6w"]
+script = ExtResource("2_27vuh")
+type_degats = 2
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6n8lw"]
+script = ExtResource("1_lvi8u")
+nom = "One Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage, or 5 (1d8 + 1) bludgeoning damage when used with two hands.
+(bonus d'attaque +4, 1d6+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_27vuh")]([SubResource("Resource_ykt6w")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ryvu8"]
+script = ExtResource("2_27vuh")
+type_degats = 2
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e43sh"]
+script = ExtResource("1_lvi8u")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage, or 5 (1d8 + 1) bludgeoning damage when used with two hands.
+(bonus d'attaque +4, 1d8+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_27vuh")]([SubResource("Resource_ryvu8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gbquw"]
+script = ExtResource("1_lvi8u")
+nom = "Earth Walk"
+description = "Moving through difficult terrain made of earth or stone costs Miraj no extra movement.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1g5f1"]
+script = ExtResource("1_lvi8u")
+nom = "Innate Spellcasting"
+description = "Miraj's innate spellcasting ability is Constitution (spell save DC 14). He can innately cast the following spell, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a7omu"]
+script = ExtResource("1_lvi8u")
+nom = "Spellcasting"
+description = "Miraj is an 11th-level spellcaster. His spellcasting ability is Charisma (spell save DC 15, +7 to hit with spell attacks). He knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("24_1w5ie")
+nom = "Miraj Vizann"
+icon = ExtResource("22_ir4u7")
+sprite = ExtResource("22_ir4u7")
+alignement = 3
+force = 12
+constitution = 17
+intelligence = 13
+sagesse = 11
+chance = 18
+vigueur = 3
+reflexe = 1
+volonte = 4
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "11d8+33"
+pv_actuels = 82
+pv_max = 82
+degats = "1d6+1"
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_lvi8u")]([SubResource("Resource_6n8lw"), SubResource("Resource_e43sh"), ExtResource("3_spl4q"), ExtResource("4_cv7bj"), ExtResource("5_hoiy1"), ExtResource("6_7bymk"), ExtResource("7_b6xv4"), ExtResource("8_r2k0y"), ExtResource("9_my47b"), ExtResource("10_q1vm3"), ExtResource("11_n15gb"), ExtResource("12_v11kd"), ExtResource("13_x3kiv"), ExtResource("14_mygv6"), ExtResource("15_qw8h6"), ExtResource("16_jf141"), ExtResource("17_tyjox"), ExtResource("18_r3aje"), ExtResource("19_8a3vy"), ExtResource("20_54g0r"), ExtResource("21_iyo0k"), SubResource("Resource_gbquw"), SubResource("Resource_1g5f1"), SubResource("Resource_a7omu")])
+usages_max_capacites = {
+"pass_without_trace": 1
+}
+cout_capacites = {
+"pass_without_trace": 6
+}
+goldvalue = "0"
+xp_donnee = 2300

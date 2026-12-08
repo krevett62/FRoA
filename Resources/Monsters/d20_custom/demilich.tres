@@ -1,0 +1,206 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bw72a"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_b4gsi"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sd4dq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2n7fx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4s0ey"]
+
+[sub_resource type="Resource" id="Resource_bmdej"]
+script = ExtResource("2_b4gsi")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 15
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_6omrh"]
+script = ExtResource("1_bw72a")
+nom = "Howl"
+description = "The demilich emits a bloodcurdling howl. Each creature within 30 feet of the demilich that can hear the howl must succeed on a DC 15 Constitution saving throw or drop to 0 hit points. On a successful save, the creature is frightened until the end of its next turn.
+(jet de sauvegarde de Constitution DD 15, inflige Peur)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_b4gsi")]([SubResource("Resource_bmdej")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_2bfmw"]
+script = ExtResource("2_b4gsi")
+type_degats = 10
+formule = "6d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 19
+
+[sub_resource type="Resource" id="Resource_nowim"]
+script = ExtResource("1_bw72a")
+nom = "Life Drain"
+description = "The demilich targets up to three creatures that it can see within 10 feet of it. Each target must succeed on a DC 19 Constitution saving throw or take 21 (6d6) necrotic damage, and the demilich regains hit points equal to the total damage dealt to all targets.
+(jet de sauvegarde de Constitution DD 19, 6d6, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_b4gsi")]([SubResource("Resource_2bfmw")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_ebve1"]
+script = ExtResource("2_b4gsi")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 15
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_cvosp"]
+script = ExtResource("1_bw72a")
+nom = "Cloud of Dust"
+description = "The demilich magically swirls its dusty remains. Each creature within 10 feet of the demilich, including around a corner, must succeed on a DC 15 Constitution saving throw or be blinded until the end of the demilich's next turn. A creature that succeeds on the saving throw is immune to this effect until the end of the demilich's next turn.
+(jet de sauvegarde de Constitution DD 15, inflige Aveuglement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_b4gsi")]([SubResource("Resource_ebve1")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_ggywj"]
+script = ExtResource("2_b4gsi")
+type_degats = 2
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_4l6wl"]
+script = ExtResource("1_bw72a")
+nom = "Energy Drain (Costs 2 Actions)"
+description = "Each creature with in 30 feet of the demilich must make a DC 15 Constitution saving throw. On a failed save, the creature's hit point maximum is magically reduced by 10 (3d6). If a creature's hit point maximum is reduced to 0 by this effect, the creature dies. A creature's hit point maximum can be restored with the greater restoration spell or similar magic.
+(jet de sauvegarde de Constitution DD 15, 3d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_b4gsi")]([SubResource("Resource_ggywj")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_wfalx"]
+script = ExtResource("1_bw72a")
+nom = "Avoidance"
+description = "If the demilich is subjected to an effect that allows it to make a saving throw to take only half damage, it instead takes no damage if it succeeds on the saving throw, and only half damage if it fails.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_44esw"]
+script = ExtResource("1_bw72a")
+nom = "Legendary Resistance (3/Day)"
+description = "If the demilich fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dw5ua"]
+script = ExtResource("1_bw72a")
+nom = "Turn Immunity"
+description = "The demilich is immune to effects that turn undead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f0enu"]
+script = ExtResource("1_bw72a")
+nom = "Flight"
+description = "The demilich flies up to half its flying speed.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n88ky"]
+script = ExtResource("1_bw72a")
+nom = "Vile Curse (Costs 3 Actions)"
+description = "The demilich targets one creature it can see within 30 feet of it. The target must succeed on a DC 15 Wisdom saving throw or be magically cursed. Until the curse ends, the target has disadvantage on attack rolls and saving throws. The target can repeat the saving throw at the end of each of its turns, ending the curse on a success.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sbgvw"]
+script = ExtResource("1_bw72a")
+nom = "Howl (Recharge 5-6)"
+description = "The demilich emits a bloodcurdling howl. Each creature within 30 feet of the demilich that can hear the howl must succeed on a DC 15 Constitution saving throw or drop to 0 hit points. On a successful save, the creature is frightened until the end of its next turn.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pa7ao"]
+script = ExtResource("1_bw72a")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison", "stun")
+
+[resource]
+script = ExtResource("5_4s0ey")
+nom = "Demilich"
+icon = ExtResource("3_sd4dq")
+sprite = ExtResource("3_sd4dq")
+gabarit = 0
+alignement = 3
+force = 1
+dexterite = 20
+intelligence = 20
+sagesse = 17
+chance = 20
+classe_armure = 20
+reflexe = 5
+volonte = 5
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+10: 100,
+12: 100,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+level = 18
+hd = "20d4"
+pv_actuels = 80
+pv_max = 80
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+"capacites_innées" = Array[ExtResource("1_bw72a")]([SubResource("Resource_6omrh"), SubResource("Resource_nowim"), SubResource("Resource_cvosp"), SubResource("Resource_4l6wl"), SubResource("Resource_wfalx"), SubResource("Resource_44esw"), SubResource("Resource_dw5ua"), SubResource("Resource_f0enu"), SubResource("Resource_n88ky"), SubResource("Resource_sbgvw"), SubResource("Resource_pa7ao")])
+goldvalue = "0"
+xp_donnee = 20000

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_g7hey"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_c2kl5"]
+
+[sub_resource type="Resource" id="Resource_cm3te"]
+script = ExtResource("1_g7hey")
+type_degats = 3
+formule = "2d6"
+stat_effet = 5
+duree_type = 1
+duree_tours = 100
+
+[resource]
+script = ExtResource("2_c2kl5")
+id = "melf_s_minute_meteors"
+nom = "Melf's Minute Meteors"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (niter, sulfur, and pine tar formed into a bead)
+
+You create six tiny meteors in your space. They float in the air and orbit you for the spell's duration. When you cast the spell-and as a bonus action on each of your turns thereafter-you can expend one or two of the meteors, sending them streaking toward a point or points you choose within 120 feet of you. Once a meteor reaches its destination or impacts against a solid surface, the meteor explodes. Each creature within 5 feet of the point where the meteor explodes must make a Dexterity saving throw. A creature takes 2d6 fire damage on a failed save, or half as much damage on a successful one.
+
+At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the number of meteors created increases by two for each slot level above 3rd.
+
+This spell can be found in the Elemental Evil Player's Companion"
+niveau_slot = 3
+effets = Array[ExtResource("1_g7hey")]([SubResource("Resource_cm3te")])
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4yw54"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bclme"]
+
+[resource]
+script = ExtResource("2_bclme")
+id = "leather_helm"
+nom = "Leather helm"
+description = "A hat made of sand worm skin boiled in wax"
+type = 1
+valeur_or = 30
+emplacement = 5
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19])
+effet_value = "0"
+bonus_classe_armure = 1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3agvu"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/moondew.tres" id="2_3p3kx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_aam3t"]
+
+[resource]
+script = ExtResource("3_aam3t")
+id = "moondew"
+nom = "MoonDew"
+description = "A mysterious yellow perfume"
+type = 4
+valeur_or = 5000
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_3agvu")]([ExtResource("2_3p3kx")])

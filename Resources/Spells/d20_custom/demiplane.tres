@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_r1qra"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_6p5yg"]
+
+[resource]
+script = ExtResource("2_6p5yg")
+id = "demiplane"
+nom = "Demiplane"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : 1 hour   —   Composantes : S
+
+You create a shadowy door on a flat solid surface that you can see within range. The door is large enough to allow Medium creatures to pass through unhindered. When opened, the door leads to a demiplane that appears to be an empty room 30 feet in each dimension, made of wood or stone. When the spell ends, the door disappears, and any creatures or objects inside the demiplane remain trapped there, as the door also disappears from the other side.
+
+Each time you cast this spell, you can create a new demiplane, or have the shadowy door connect to a demiplane you created with a previous casting of this spell. Additionally, if you know the nature and contents of a demiplane created by a casting of this spell by another creature, you can have the shadowy door connect to its demiplane instead."
+unused_placeholder = true
+niveau_slot = 8
+statuts_immunises = PackedStringArray()

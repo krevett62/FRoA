@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lo4vj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_agjvt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_uuvs0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_e66xl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cp0yd"]
+
+[sub_resource type="Resource" id="Resource_cygww"]
+script = ExtResource("2_agjvt")
+type_degats = 0
+formule = "1d12+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bi46f"]
+script = ExtResource("1_lo4vj")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 9 (1d12 + 3) slashing damage.
+(bonus d'attaque +5, 1d12+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_agjvt")]([SubResource("Resource_cygww")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ac0vn"]
+script = ExtResource("1_lo4vj")
+nom = "Reckless"
+description = "At the start of its turn, the berserker can gain advantage on all melee weapon attack rolls during that turn, but attack rolls against it have advantage until the start of its next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_cp0yd")
+nom = "Berserker"
+icon = ExtResource("3_uuvs0")
+sprite = ExtResource("3_uuvs0")
+alignement = 0
+force = 16
+dexterite = 12
+constitution = 17
+intelligence = 9
+sagesse = 11
+chance = 9
+classe_armure = 13
+vigueur = 3
+reflexe = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "9d8+27"
+pv_actuels = 67
+pv_max = 67
+degats = "1d12+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_lo4vj")]([SubResource("Resource_bi46f"), SubResource("Resource_ac0vn")])
+goldvalue = "0"
+xp_donnee = 450

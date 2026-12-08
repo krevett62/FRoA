@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_u8fcb"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_8s0kg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_4yfwn"]
+
+[sub_resource type="Resource" id="Resource_x6o1m"]
+script = ExtResource("2_8s0kg")
+stat_attaque = "force"
+modificateur_touche = "0"
+stat_defense = "constitution"
+seuil_touche = "50"
+seuil_critique = "100"
+element_touche = 21
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+secondaire = true
+bits_options = 8324
+
+[resource]
+script = ExtResource("3_4yfwn")
+id = "bad_smell"
+nom = "Bad smell"
+description = "Poison target"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 5
+statut_inflige = "sleep"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_x6o1m")

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://cuar3teg4rlwn"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_nu7cb"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_ml73u"]
+
+[sub_resource type="Resource" id="Resource_nu7cb"]
+script = ExtResource("1_nu7cb")
+stats = {
+"agilite": Array[int]([60, 0]),
+"constitution": Array[int]([60, 0]),
+"dexterite": Array[int]([75, 0]),
+"force": Array[int]([70, 0]),
+"intelligence": Array[int]([85, 15]),
+"mental": Array[int]([90, 10])
+}
+
+[resource]
+script = ExtResource("2_ml73u")
+id = 22
+nom = "Hahn (savant)"
+de_vie = "1d6+2"
+attaque = Array[int]([])
+attaques = Array[int]([1])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"vigueur": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3]),
+"volonte": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+}
+competences = {
+"perception": 1
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": -2,
+"constitution": -3,
+"dexterite": -1,
+"force": -1,
+"intelligence": 2,
+"mental": 2
+}
+capacites = {
+1: ["res", "gelun", "vision"],
+3: ["wat"],
+7: ["rimit"],
+9: ["zan"],
+10: ["vol"],
+11: ["gires"],
+15: ["giwat"],
+18: ["eliminat"],
+19: ["savol"],
+23: ["nares"],
+25: ["nawat"],
+27: ["nazan"],
+28: ["astral"]
+}
+usages_depart = {
+"vision": 3
+}
+croissance_usages = {
+"astral": 55,
+"eliminat": 60,
+"vision": 75
+}
+pv_depart = 21
+tp_depart = 25
+de_mp = "1d8+2"
+croissance = SubResource("Resource_nu7cb")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 23
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

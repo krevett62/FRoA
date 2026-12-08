@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fmot6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_gipmm"]
+
+[resource]
+script = ExtResource("2_gipmm")
+id = "thieves_tools"
+nom = "Thieves' Tools"
+description = "This set of tools includes a small file, a set of lock picks, a small mirror mounted on a metal handle, a set of narrow-bladed scissors, and a pair of pliers. Proficiency with these tools lets you add your proficiency bonus to any ability checks you make to disarm traps or open locks."
+type = 6
+valeur_or = 25
+poids = 0.45
+effet_value = "0"

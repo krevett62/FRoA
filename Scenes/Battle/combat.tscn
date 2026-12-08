@@ -1,0 +1,299 @@
+[gd_scene format=3 uid="uid://xuvsaqxlo1t1"]
+
+[ext_resource type="Script" uid="uid://1tb2ixnqxtgo" path="res://Scenes/Battle/combat.gd" id="1_raif2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Maelific.png" id="2_4n2j7"]
+[ext_resource type="PackedScene" uid="uid://cmqwqlr1074e0" path="res://Scenes/Hub/herobattlecard.tscn" id="2_amgod"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Gicefalgue.png" id="2_aq7qq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Chaosbringer.png" id="2_oq3lk"]
+[ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="3_ueds0"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Flattrplnt.png" id="5_hhkqg"]
+[ext_resource type="Script" path="res://Scenes/Dungeon/vue_couloir.gd" id="6_vuecouloir"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_log"]
+bg_color = Color(0.05, 0.05, 0.08, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.34, 0.44, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+
+[node name="Combat" type="Control" unique_id=1894262118]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_raif2")
+
+[node name="VueCouloirDecor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 2
+script = ExtResource("6_vuecouloir")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1277349227]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ZoneMonstres" type="Control" parent="." unique_id=1834751782]
+custom_minimum_size = Vector2(1200, 500)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SlotMonstre2" type="VBoxContainer" parent="ZoneMonstres" unique_id=592720681]
+layout_mode = 0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 0
+
+[node name="LabelInfo" type="Label" parent="ZoneMonstres/SlotMonstre2" unique_id=1555038266]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "MEDIUM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpriteMonstre" type="TextureRect" parent="ZoneMonstres/SlotMonstre2" unique_id=1195127074]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("2_aq7qq")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotMonstre0" type="VBoxContainer" parent="ZoneMonstres" unique_id=1154746714]
+layout_mode = 0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 0
+
+[node name="LabelInfo" type="Label" parent="ZoneMonstres/SlotMonstre0" unique_id=1242603861]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "CLOSE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpriteMonstre" type="TextureRect" parent="ZoneMonstres/SlotMonstre0" unique_id=296852436]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("2_oq3lk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotMonstre4" type="VBoxContainer" parent="ZoneMonstres" unique_id=1916921582]
+layout_mode = 0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 0
+
+[node name="LabelInfo" type="Label" parent="ZoneMonstres/SlotMonstre4" unique_id=1456917848]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "LONG"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpriteMonstre" type="TextureRect" parent="ZoneMonstres/SlotMonstre4" unique_id=1171594701]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("2_4n2j7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotMonstre1" type="VBoxContainer" parent="ZoneMonstres" unique_id=1107719816]
+layout_mode = 0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 0
+
+[node name="LabelInfo" type="Label" parent="ZoneMonstres/SlotMonstre1" unique_id=421035131]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "CLOSE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpriteMonstre" type="TextureRect" parent="ZoneMonstres/SlotMonstre1" unique_id=177579576]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("2_oq3lk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotMonstre3" type="VBoxContainer" parent="ZoneMonstres" unique_id=1001059049]
+layout_mode = 0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 0
+
+[node name="LabelInfo" type="Label" parent="ZoneMonstres/SlotMonstre3" unique_id=138821480]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "MEDIUM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpriteMonstre" type="TextureRect" parent="ZoneMonstres/SlotMonstre3" unique_id=195468945]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("5_hhkqg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ZoneEquipe" type="HBoxContainer" parent="." unique_id=1009439890]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -612.5
+offset_top = -220.0
+offset_right = 612.5
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="Hero4" parent="ZoneEquipe" unique_id=1245589036 instance=ExtResource("2_amgod")]
+layout_mode = 2
+
+[node name="Hero2" parent="ZoneEquipe" unique_id=197560916 instance=ExtResource("2_amgod")]
+layout_mode = 2
+
+[node name="Hero0" parent="ZoneEquipe" unique_id=837941934 instance=ExtResource("2_amgod")]
+layout_mode = 2
+
+[node name="Hero1" parent="ZoneEquipe" unique_id=567372589 instance=ExtResource("2_amgod")]
+layout_mode = 2
+
+[node name="Hero3" parent="ZoneEquipe" unique_id=323144472 instance=ExtResource("2_amgod")]
+layout_mode = 2
+
+[node name="Hero5" parent="ZoneEquipe" unique_id=2092025116 instance=ExtResource("2_amgod")]
+layout_mode = 2
+
+[node name="InterfaceActions" type="PanelContainer" parent="." unique_id=492004346]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -361.0
+offset_top = -120.0
+offset_bottom = 420.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="InterfaceActions" unique_id=1760313462]
+custom_maximum_size = Vector2(357, -1)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="MenuCommandes" type="VBoxContainer" parent="InterfaceActions/VBoxContainer" unique_id=969451443]
+custom_minimum_size = Vector2(165, 0)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="BtnAttaquer" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=427027433]
+layout_mode = 2
+text = "Attaquer"
+
+[node name="BtnMagie" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=1735656184]
+layout_mode = 2
+text = "Sorts et Capacités"
+
+[node name="BtnObjet" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=934443320]
+layout_mode = 2
+text = "Objets"
+
+[node name="BtnEquiper" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
+layout_mode = 2
+text = "Équiper"
+
+[node name="BtnDefense" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=574309835]
+layout_mode = 2
+text = "Défense"
+
+[node name="BtnCacher" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
+layout_mode = 2
+text = "Se cacher"
+
+[node name="BtnRetour" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=640726674]
+layout_mode = 2
+text = "Retour"
+
+[node name="BtnFuir" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=1681356470]
+layout_mode = 2
+text = "Fuite"
+
+[node name="ListeSorts" type="ScrollContainer" parent="InterfaceActions/VBoxContainer" unique_id=1971520422]
+visible = false
+custom_minimum_size = Vector2(420, 60)
+custom_maximum_size = Vector2(420, 140)
+layout_mode = 2
+vertical_scroll_mode = 5
+
+[node name="VBoxSorts" type="VBoxContainer" parent="InterfaceActions/VBoxContainer/ListeSorts" unique_id=321347184]
+custom_minimum_size = Vector2(165, 50)
+layout_mode = 2
+
+[node name="ZoneLog" type="PanelContainer" parent="InterfaceActions/VBoxContainer" unique_id=1015944463]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_log")
+
+[node name="VBoxLog" type="VBoxContainer" parent="InterfaceActions/VBoxContainer/ZoneLog" unique_id=1122334455]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RichLog" type="RichTextLabel" parent="InterfaceActions/VBoxContainer/ZoneLog/VBoxLog" unique_id=1122334456]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+scroll_active = true
+scroll_following = true
+autowrap_mode = 3
+
+[node name="IndicateurAttente" type="Label" parent="InterfaceActions/VBoxContainer/ZoneLog/VBoxLog" unique_id=1122334457]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "▼ clic pour continuer"
+horizontal_alignment = 1
+
+[node name="PopupFichePerso" parent="." unique_id=990898027 instance=ExtResource("3_ueds0")]
+layout_mode = 1

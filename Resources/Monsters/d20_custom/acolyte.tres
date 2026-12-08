@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_rprab"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_abqix"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="3_8c5wp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="4_1li8v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_if3v4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bless.tres" id="6_8vtdb"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="7_nr6sw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="8_hw3l2"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="9_l513q"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="10_2v00k"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="11_rewa0"]
+
+[sub_resource type="Resource" id="Resource_x5nhh"]
+script = ExtResource("2_abqix")
+type_degats = 2
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1amjs"]
+script = ExtResource("1_rprab")
+nom = "Club"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage.
+(bonus d'attaque +2, 1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_abqix")]([SubResource("Resource_x5nhh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_s3imq"]
+script = ExtResource("1_rprab")
+nom = "Spellcasting"
+description = "The acolyte is a 1st-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). The acolyte has following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("11_rewa0")
+nom = "Acolyte"
+icon = ExtResource("9_l513q")
+sprite = ExtResource("9_l513q")
+alignement = 0
+sagesse = 14
+chance = 11
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "2d8"
+pv_actuels = 9
+pv_max = 9
+degats = "1d4"
+spell_slots_max = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_rprab")]([SubResource("Resource_1amjs"), ExtResource("3_8c5wp"), ExtResource("4_1li8v"), ExtResource("5_if3v4"), ExtResource("6_8vtdb"), ExtResource("7_nr6sw"), ExtResource("8_hw3l2"), SubResource("Resource_s3imq")])
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_343tv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_80bxd"]
+
+[resource]
+script = ExtResource("2_80bxd")
+id = "crystal_ball"
+nom = "Crystal Ball"
+description = "Requires Attunement
+
+This crystal ball is about 6 inches in diameter. While touching it, you can cast the scrying spell (save DC 17) with it."
+type = 3
+valeur_or = 50000
+poids = 1.36
+effet_value = "0"

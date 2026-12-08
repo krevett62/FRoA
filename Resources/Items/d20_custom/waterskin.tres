@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_po8va"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bwkd4"]
+
+[resource]
+script = ExtResource("2_bwkd4")
+id = "waterskin"
+nom = "Waterskin"
+description = "A waterskin can hold up to 4 pints of liquid."
+type = 6
+valeur_or = 1
+poids = 2.27
+effet_value = "0"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nkw8x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_yvtv2"]
+
+[resource]
+script = ExtResource("2_yvtv2")
+id = "holy_symbol_reliquary"
+nom = "Holy Symbol (Reliquary)"
+description = "A holy symbol is a representation of a god or pantheon
+
+A cleric or paladin can use a holy symbol as a spellcasting focus, using it in place of any material components which do not list a cost. To use the symbol in this way, the caster must hold it in hand, wear it visibly, or bear it on a shield."
+type = 6
+valeur_or = 5
+poids = 0.91
+effet_value = "0"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0m4vy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_71p4f"]
+
+[resource]
+script = ExtResource("2_71p4f")
+id = "fine_clothes"
+nom = "Fine Clothes"
+type = 6
+valeur_or = 15
+poids = 2.73
+effet_value = "0"

@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1v7sp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_25cxr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cqd24"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6jmoa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3rh5v"]
+
+[sub_resource type="Resource" id="Resource_26r40"]
+script = ExtResource("2_25cxr")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_17j1l"]
+script = ExtResource("2_25cxr")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 10
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_4eayp"]
+script = ExtResource("1_1v7sp")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 1 piercing damage, and the target must succeed on a DC 10 Constitution saving throw or be poisoned for 1 minute. If the saving throw fails by 5 or more, the target is instead poisoned for 5 (1d10) minutes and unconscious while poisoned in this way.
+(bonus d'attaque +4, 1, Perforant ; sauvegarde de Constitution DD 10 : inflige Poison pendant 10 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_25cxr")]([SubResource("Resource_26r40"), SubResource("Resource_17j1l")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3qi6h"]
+script = ExtResource("1_1v7sp")
+nom = "Telepathic Bond"
+description = "While the homunculus is on the same plane of existence as its master, it can magically convey what it senses to its master, and the two can communicate telepathically.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ap1xq"]
+script = ExtResource("1_1v7sp")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "poison")
+
+[resource]
+script = ExtResource("5_3rh5v")
+nom = "Homunculus"
+icon = ExtResource("3_cqd24")
+sprite = ExtResource("3_cqd24")
+gabarit = 0
+force = 4
+dexterite = 15
+constitution = 11
+chance = 7
+classe_armure = 13
+reflexe = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "2d4"
+pv_actuels = 5
+pv_max = 5
+bonus_attaque = 5
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_1v7sp")]([SubResource("Resource_4eayp"), SubResource("Resource_3qi6h"), SubResource("Resource_ap1xq")])
+goldvalue = "0"
+xp_donnee = 10

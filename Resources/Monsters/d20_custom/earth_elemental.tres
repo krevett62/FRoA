@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_e8uj7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nlq5v"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_pm50b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1gymg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6f18g"]
+
+[sub_resource type="Resource" id="Resource_wu1bw"]
+script = ExtResource("2_nlq5v")
+type_degats = 2
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3fdav"]
+script = ExtResource("1_e8uj7")
+nom = "Slam"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 14 (2d8 + 5) bludgeoning damage.
+(bonus d'attaque +8, 2d8+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nlq5v")]([SubResource("Resource_wu1bw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6vmdc"]
+script = ExtResource("1_e8uj7")
+nom = "Earth Glide"
+description = "The elemental can burrow through nonmagical, unworked earth and stone. While doing so, the elemental doesn't disturb the material it moves through.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gpo1w"]
+script = ExtResource("1_e8uj7")
+nom = "Siege Monster"
+description = "The elemental deals double damage to objects and structures.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x2n0g"]
+script = ExtResource("1_e8uj7")
+nom = "Multiattack"
+description = "The elemental makes two slam attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v08eb"]
+script = ExtResource("1_e8uj7")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_6f18g")
+nom = "Earth Elemental"
+icon = ExtResource("3_pm50b")
+sprite = ExtResource("3_pm50b")
+gabarit = 3
+force = 20
+dexterite = 8
+constitution = 20
+intelligence = 5
+chance = 5
+classe_armure = 17
+vigueur = 5
+reflexe = -1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+12: 100,
+27: -25
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d10+60"
+pv_actuels = 126
+pv_max = 126
+nb_attaques = 2
+degats = "2d8+5"
+"capacites_innées" = Array[ExtResource("1_e8uj7")]([SubResource("Resource_3fdav"), SubResource("Resource_6vmdc"), SubResource("Resource_gpo1w"), SubResource("Resource_x2n0g"), SubResource("Resource_v08eb")])
+goldvalue = "0"
+xp_donnee = 1800

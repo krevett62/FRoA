@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://bqxt6cwbl83n8"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_eao6j"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_n2jlk"]
+
+[sub_resource type="Resource" id="Resource_eao6j"]
+script = ExtResource("1_eao6j")
+stats = {
+"agilite": Array[int]([55, 0]),
+"constitution": Array[int]([55, 0]),
+"dexterite": Array[int]([70, 0]),
+"force": Array[int]([50, 0]),
+"intelligence": Array[int]([75, 25]),
+"mental": Array[int]([80, 20])
+}
+
+[resource]
+script = ExtResource("2_n2jlk")
+id = 20
+nom = "Rune (mage)"
+de_vie = "1d6+1"
+attaque = Array[int]([])
+attaques = Array[int]([1])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"vigueur": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3]),
+"volonte": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+}
+competences = {
+"perception": 1
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": -2,
+"constitution": -3,
+"dexterite": -1,
+"force": -3,
+"intelligence": 4,
+"mental": 3
+}
+capacites = {
+1: ["foi", "wat", "flaeli"],
+6: ["gra"],
+7: ["ryuka"],
+8: ["anti"],
+9: ["arows"],
+10: ["hewn"],
+14: ["gifoi"],
+15: ["giwat"],
+20: ["seals"],
+21: ["rever"],
+23: ["gigra"],
+24: ["diem"],
+25: ["nafoi"],
+26: ["nawat"],
+27: ["tandle"],
+28: ["efess"],
+30: ["nagra"],
+32: ["negatis"],
+35: ["legeon"]
+}
+usages_depart = {
+"flaeli": 3
+}
+croissance_usages = {
+"diem": 65,
+"efess": 55,
+"flaeli": 85,
+"hewn": 70,
+"legeon": 45,
+"negatis": 50,
+"tandle": 60
+}
+pv_depart = 18
+tp_depart = 32
+de_mp = "1d10+3"
+croissance = SubResource("Resource_eao6j")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 29
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

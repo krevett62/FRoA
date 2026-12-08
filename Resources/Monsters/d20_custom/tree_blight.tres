@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lsl0w"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6b8yi"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4sckq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_f2v28"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xcwhw"]
+
+[sub_resource type="Resource" id="Resource_y0hef"]
+script = ExtResource("2_6b8yi")
+type_degats = 1
+formule = "3d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2mwol"]
+script = ExtResource("1_lsl0w")
+nom = "Bite"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 19 (3d8+6) piercing damage.
+(bonus d'attaque +9, 3d8+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6b8yi")]([SubResource("Resource_y0hef")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2lop8"]
+script = ExtResource("2_6b8yi")
+type_degats = 2
+formule = "3d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2rjpr"]
+script = ExtResource("1_lsl0w")
+nom = "Branch"
+description = "Melee Weapon Attack: +9 to hit, reach 15 ft., one target. Hit (3d6+6) bludgeoning damage.
+(bonus d'attaque +9, 3d6+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6b8yi")]([SubResource("Resource_2lop8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_v8e63"]
+script = ExtResource("2_6b8yi")
+type_degats = 2
+formule = "1d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_oryd3"]
+script = ExtResource("1_lsl0w")
+nom = "Grasping Root"
+description = "Melee Weapon Attack: +9 to hit, reach 15 ft., one creature not grappled by the blight. Hit: the target is grappled (escape DC 15). Until the grapple ends, the target takes 9 (1d6+6) bludgeoning damage at the start of each of its turns. The root has AC 15 and can be severed by dealing 6 slashing damage or more to it at once. Cutting the root doesn't hurt the blight but ends the grapple.
+(bonus d'attaque +9, 1d6+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6b8yi")]([SubResource("Resource_v8e63")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1bhpn"]
+script = ExtResource("1_lsl0w")
+nom = "False Appearance"
+description = "While the blight remains motionless, it is indistinguishable from a dead tree.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bvfkv"]
+script = ExtResource("1_lsl0w")
+nom = "Siege Monster"
+description = "The blight deals double damage to objects and structures.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l3lrv"]
+script = ExtResource("1_lsl0w")
+nom = "Multiattack"
+description = "The blight makes four attacks: two with its branches and two with its grasping roots, If it has a target grappled, the blight can also make a bite attack against the target as a bonus action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_usw04"]
+script = ExtResource("1_lsl0w")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind")
+
+[resource]
+script = ExtResource("5_xcwhw")
+nom = "Tree Blight"
+icon = ExtResource("3_4sckq")
+sprite = ExtResource("3_4sckq")
+gabarit = 4
+alignement = 3
+force = 23
+constitution = 20
+intelligence = 6
+chance = 3
+classe_armure = 15
+vigueur = 6
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "13d12+65"
+pv_actuels = 149
+pv_max = 149
+nb_attaques = 4
+degats = "3d8+6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_lsl0w")]([SubResource("Resource_2mwol"), SubResource("Resource_2rjpr"), SubResource("Resource_oryd3"), SubResource("Resource_1bhpn"), SubResource("Resource_bvfkv"), SubResource("Resource_l3lrv"), SubResource("Resource_usw04")])
+goldvalue = "0"
+xp_donnee = 2900

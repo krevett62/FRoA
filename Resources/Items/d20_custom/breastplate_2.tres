@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dpsxh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_u36ba"]
+
+[resource]
+script = ExtResource("2_u36ba")
+id = "breastplate_2"
+nom = "Breastplate +2"
+description = "You have a +2 bonus to AC while wearing this armor."
+type = 1
+valeur_or = 50000
+poids = 9.09
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 6

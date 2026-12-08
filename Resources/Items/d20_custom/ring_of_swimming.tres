@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qj6dh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_fl5ft"]
+
+[resource]
+script = ExtResource("2_fl5ft")
+id = "ring_of_swimming"
+nom = "Ring of Swimming"
+description = "You have a swimming speed of 40 feet while wearing this ring."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 12
+effet_value = "0"

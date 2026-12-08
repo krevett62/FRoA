@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lsbnw"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nqgbc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="3_lr7ei"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="4_xcoqy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_imgbx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="6_ouvuj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/inflict_wounds.tres" id="7_ty3ip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="8_jn7sc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="9_qvkpl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="10_pvwiy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_3ei0e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_7yrv4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_gb5ng"]
+
+[sub_resource type="Resource" id="Resource_y00c2"]
+script = ExtResource("2_nqgbc")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4xmhv"]
+script = ExtResource("1_lsbnw")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one creature. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nqgbc")]([SubResource("Resource_y00c2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_80jbw"]
+script = ExtResource("1_lsbnw")
+nom = "Dark Devotion"
+description = "The fanatic has advantage on saving throws against being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tbh4w"]
+script = ExtResource("1_lsbnw")
+nom = "Spellcasting"
+description = "The fanatic is a 4th-level spellcaster. Its spell casting ability is Wisdom (spell save DC 11, +3 to hit with spell attacks). The fanatic has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xg7ci"]
+script = ExtResource("1_lsbnw")
+nom = "Multiattack"
+description = "The fanatic makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_gb5ng")
+nom = "Cult Fanatic"
+icon = ExtResource("11_3ei0e")
+sprite = ExtResource("11_3ei0e")
+alignement = 0
+force = 11
+dexterite = 14
+constitution = 12
+sagesse = 13
+chance = 14
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+6"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 2
+nb_attaques = 2
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_lsbnw")]([SubResource("Resource_4xmhv"), ExtResource("3_lr7ei"), ExtResource("4_xcoqy"), ExtResource("5_imgbx"), ExtResource("6_ouvuj"), ExtResource("7_ty3ip"), ExtResource("8_jn7sc"), ExtResource("9_qvkpl"), ExtResource("10_pvwiy"), SubResource("Resource_80jbw"), SubResource("Resource_tbh4w"), SubResource("Resource_xg7ci")])
+goldvalue = "0"
+xp_donnee = 450

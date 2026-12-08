@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6lyeb"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/foi.tres" id="2_4yvxy"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/wat.tres" id="3_b10ki"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="4_2gami"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="5_stvo8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_roon0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_8bfnk"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Tech User.png" id="8_bgxyc"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/wood_cane_2h.tres" id="9_85lwi"]
+
+[resource]
+script = ExtResource("7_8bfnk")
+nom = "Tech User"
+sprite = ExtResource("8_bgxyc")
+dexterite = 13
+constitution = 8
+intelligence = 25
+agilite = 20
+mental = 18
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 20,
+4: 20,
+5: 0,
+6: 0,
+8: 20,
+9: 50,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 80
+pv_max = 80
+mp_actuels = 70
+mp_max = 70
+bonus_attaque = 32
+bonus_classe_armure = 5
+bonus_mdf = 25
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_6lyeb")]([ExtResource("2_4yvxy"), ExtResource("3_b10ki"), ExtResource("4_2gami"), ExtResource("5_stvo8")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 391
+goldvalue = "85"
+chance_de_tresor = 3
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("9_85lwi"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 100

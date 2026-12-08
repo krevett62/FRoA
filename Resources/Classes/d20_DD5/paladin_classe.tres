@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_classe.gd" id="1_cnxpg"]
+
+[resource]
+script = ExtResource("1_cnxpg")
+id = 5
+nom = "Paladin"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 1, 1, 2, 2, 2, 2])
+mana = Array[int]([3, 7, 11, 15, 19, 23, 27, 31, 35, 39])
+sp = Array[int]([3, 5, 7, 9, 11, 13, 15, 17, 19, 21])
+emplacements = [Array[int]([1, 0, 0, 0, 0, 0, 0, 0, 0]), Array[int]([1, 0, 0, 0, 0, 0, 0, 0, 0]), Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0]), Array[int]([2, 1, 0, 0, 0, 0, 0, 0, 0]), Array[int]([2, 1, 0, 0, 0, 0, 0, 0, 0]), Array[int]([3, 2, 0, 0, 0, 0, 0, 0, 0]), Array[int]([3, 2, 1, 0, 0, 0, 0, 0, 0]), Array[int]([3, 3, 1, 0, 0, 0, 0, 0, 0]), Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0]), Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0])]
+competences = {
+"crochetage": 1,
+"perception": 2
+}
+competences_de_classe = Array[String](["acrobaties", "athletisme", "connaissances", "perception", "personnalite", "survie"])
+points_competences_par_niveau = 4
+competences_maitrisables = 4
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+exigences = {
+"chance": 12,
+"force": 12,
+"sagesse": 12
+}
+pv_bonus_constitution = true
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

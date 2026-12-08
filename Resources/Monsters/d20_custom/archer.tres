@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_167fu"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lnpwa"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_c4x3l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_esba8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_lr2j0"]
+
+[sub_resource type="Resource" id="Resource_rb1kw"]
+script = ExtResource("2_lnpwa")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pnikw"]
+script = ExtResource("1_167fu")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft. one target. Hit: 7 (1d6+4) piercing damage.
+(bonus d'attaque +6, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lnpwa")]([SubResource("Resource_rb1kw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4pyax"]
+script = ExtResource("2_lnpwa")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0iyr8"]
+script = ExtResource("1_167fu")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +6 to hit, range 150/600 ft, one target. Hit: 8 (1d8+4) piercing damage.
+(bonus d'attaque +6, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lnpwa")]([SubResource("Resource_4pyax")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oowjx"]
+script = ExtResource("1_167fu")
+nom = "Archer's Eye"
+description = "As a bonus action, the archer can add 1d10 to its next attack or damage roll with a longbow or shortbow.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sn7jd"]
+script = ExtResource("1_167fu")
+nom = "Multiattack"
+description = "The archer makes two attacks with its longbow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_lr2j0")
+nom = "Archer"
+icon = ExtResource("3_c4x3l")
+sprite = ExtResource("3_c4x3l")
+alignement = 0
+force = 11
+dexterite = 18
+constitution = 16
+intelligence = 11
+sagesse = 13
+classe_armure = 16
+vigueur = 3
+reflexe = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "10d8+30"
+pv_actuels = 75
+pv_max = 75
+bonus_attaque = 4
+nb_attaques = 2
+degats = "1d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_167fu")]([SubResource("Resource_pnikw"), SubResource("Resource_0iyr8"), SubResource("Resource_oowjx"), SubResource("Resource_sn7jd")])
+goldvalue = "0"
+xp_donnee = 700

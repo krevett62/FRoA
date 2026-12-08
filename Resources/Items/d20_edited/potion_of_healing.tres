@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://b82licj3q1qcw"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_jdwmt"]
+[ext_resource type="Resource" uid="uid://ivauh1s0sbjo" path="res://Resources/Powers/d20_custom/potion_of_healing.tres" id="2_3y6ci"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_vnkai"]
+
+[resource]
+script = ExtResource("3_vnkai")
+id = "potion_of_healing"
+nom = "Potion of Healing"
+description = "You regain 2d4 + 2 hit points when you drink this potion.  The potion's red liquid glimmers when agitated."
+type = 4
+valeur_or = 100
+poids = 0.23
+effet_value = "2d4+2"
+capacite_utilisation = Array[ExtResource("1_jdwmt")]([ExtResource("2_3y6ci")])

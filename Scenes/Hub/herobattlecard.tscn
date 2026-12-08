@@ -1,0 +1,138 @@
+[gd_scene format=3 uid="uid://cmqwqlr1074e0"]
+
+[ext_resource type="Script" uid="uid://dym5b5xhbcamk" path="res://Scenes/Hub/hero_battle_card.gd" id="1_jj6pm"]
+[ext_resource type="Texture2D" uid="uid://b8nv6vjmpnmlx" path="res://Assets/Textures/Bars/empty.png" id="2_1mwqc"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="2_gjx2q"]
+[ext_resource type="Texture2D" uid="uid://eydilmaqxosf" path="res://Assets/Textures/Bars/health.png" id="3_6pqyy"]
+[ext_resource type="Texture2D" uid="uid://ccl8yhrrq17ig" path="res://Assets/Textures/Bars/magic.png" id="4_cr0qj"]
+
+[node name="HeroBattleCard" type="Button" unique_id=1008080594]
+custom_minimum_size = Vector2(200, 200)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_jj6pm")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=2038532082]
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 0
+offset_right = 225.0
+offset_bottom = 225.0
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Portrait" type="TextureRect" parent="MarginContainer" unique_id=840763990]
+custom_minimum_size = Vector2(200, 200)
+propagate_maximum_size = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("2_gjx2q")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OverlayInfos" type="VBoxContainer" parent="MarginContainer/Portrait" unique_id=1060130717]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 5
+
+[node name="Header" type="HBoxContainer" parent="MarginContainer/Portrait/OverlayInfos" unique_id=1854959929]
+z_index = 5
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="LabelNom" type="Label" parent="MarginContainer/Portrait/OverlayInfos/Header" unique_id=654095660]
+custom_minimum_size = Vector2(150, 25)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Nom"
+horizontal_alignment = 1
+
+[node name="LabelPos" type="Label" parent="MarginContainer/Portrait/OverlayInfos/Header" unique_id=1054517067]
+custom_minimum_size = Vector2(25, 25)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "#1"
+
+[node name="Spacer" type="Control" parent="MarginContainer/Portrait/OverlayInfos" unique_id=2045279942]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BarPV" type="TextureProgressBar" parent="MarginContainer/Portrait/OverlayInfos" unique_id=1747085726]
+z_index = 5
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+value = 100.0
+nine_patch_stretch = true
+texture_under = ExtResource("2_1mwqc")
+texture_progress = ExtResource("3_6pqyy")
+
+[node name="ValeurPV" type="Label" parent="MarginContainer/Portrait/OverlayInfos/BarPV" unique_id=1048724902]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "25/25"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BarMP" type="TextureProgressBar" parent="MarginContainer/Portrait/OverlayInfos" unique_id=1958225620]
+z_index = 5
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+value = 100.0
+nine_patch_stretch = true
+texture_under = ExtResource("2_1mwqc")
+texture_progress = ExtResource("4_cr0qj")
+
+[node name="ValeurMP" type="Label" parent="MarginContainer/Portrait/OverlayInfos/BarMP" unique_id=1750234002]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "25/25"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxEffets" type="HBoxContainer" parent="MarginContainer/Portrait" unique_id=1988923708]
+z_index = 6
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -74.0
+offset_right = 100.0
+offset_bottom = -52.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1

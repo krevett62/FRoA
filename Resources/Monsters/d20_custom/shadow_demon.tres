@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3gttq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_laqa5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_etk62"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ev3v1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0tcs3"]
+
+[sub_resource type="Resource" id="Resource_iwkla"]
+script = ExtResource("2_laqa5")
+type_degats = 20
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ufbd2"]
+script = ExtResource("1_3gttq")
+nom = "Claws"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 10 (2d6 + 3) psychic damage or, if the demon had advantage on the attack roll, 17 (4d6 + 3) psychic damage.
+(bonus d'attaque +5, 2d6+3, Psychique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_laqa5")]([SubResource("Resource_iwkla")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dobui"]
+script = ExtResource("2_laqa5")
+type_degats = 20
+formule = "4d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_47j0x"]
+script = ExtResource("1_3gttq")
+nom = "with Advantage"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 10 (2d6 + 3) psychic damage or, if the demon had advantage on the attack roll, 17 (4d6 + 3) psychic damage.
+(bonus d'attaque +5, 4d6+3, Psychique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_laqa5")]([SubResource("Resource_dobui")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jt7vk"]
+script = ExtResource("1_3gttq")
+nom = "Incorporeal Movement"
+description = "The demon can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wee3u"]
+script = ExtResource("1_3gttq")
+nom = "Light Sensitivity"
+description = "While in bright light, the demon has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_45srf"]
+script = ExtResource("1_3gttq")
+nom = "Shadow Stealth"
+description = "While in dim light or darkness, the demon can take the Hide action as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_laaoj"]
+script = ExtResource("1_3gttq")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_0tcs3")
+nom = "Shadow Demon"
+icon = ExtResource("3_etk62")
+sprite = ExtResource("3_etk62")
+alignement = 3
+force = 1
+dexterite = 17
+constitution = 12
+intelligence = 14
+sagesse = 13
+chance = 14
+classe_armure = 13
+vigueur = 1
+reflexe = 3
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 100,
+5: 50,
+6: 100,
+9: -25,
+10: 50,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "12d8+12"
+pv_actuels = 66
+pv_max = 66
+bonus_attaque = 8
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d6+3"
+type_effet = 20
+"capacites_innées" = Array[ExtResource("1_3gttq")]([SubResource("Resource_ufbd2"), SubResource("Resource_47j0x"), SubResource("Resource_jt7vk"), SubResource("Resource_wee3u"), SubResource("Resource_45srf"), SubResource("Resource_laaoj")])
+goldvalue = "0"
+xp_donnee = 1100

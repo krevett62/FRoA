@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_avj73"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rvk3k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_pq5e1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Spector.png" id="4_0acmw"]
+
+[resource]
+script = ExtResource("3_pq5e1")
+nom = "Spector"
+sprite = ExtResource("4_0acmw")
+force = 0
+dexterite = 43
+constitution = 17
+intelligence = 35
+agilite = 44
+mental = 35
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 100,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 100,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 100,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 180
+pv_max = 180
+bonus_attaque = 152
+systeme = 1
+xp_donnee = 1963
+goldvalue = "271"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ymxya"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ay2dk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_advq4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ew1sq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4m8t0"]
+
+[sub_resource type="Resource" id="Resource_tmtsp"]
+script = ExtResource("2_ay2dk")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_witwa"]
+script = ExtResource("1_ymxya")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ay2dk")]([SubResource("Resource_tmtsp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_giydr"]
+script = ExtResource("2_ay2dk")
+type_degats = 1
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lrqcu"]
+script = ExtResource("1_ymxya")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +3, 1d8+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ay2dk")]([SubResource("Resource_giydr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7mtbp"]
+script = ExtResource("1_ymxya")
+nom = "Pack Tactics"
+description = "The warrior has advantage on an attack roll against a creature if at least one of the warrior's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_4m8t0")
+nom = "Tribal Warrior"
+icon = ExtResource("3_advq4")
+sprite = ExtResource("3_advq4")
+alignement = 0
+force = 13
+dexterite = 11
+constitution = 12
+intelligence = 8
+sagesse = 11
+chance = 8
+classe_armure = 12
+vigueur = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+degats = "1d6+1"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_ymxya")]([SubResource("Resource_witwa"), SubResource("Resource_lrqcu"), SubResource("Resource_7mtbp")])
+goldvalue = "0"

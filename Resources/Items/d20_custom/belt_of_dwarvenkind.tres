@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tdbha"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_8h03s"]
+
+[resource]
+script = ExtResource("2_8h03s")
+id = "belt_of_dwarvenkind"
+nom = "Belt of Dwarvenkind"
+description = "Requires Attunement
+
+While wearing this belt, you gain the following benefits:
+
+• Your Constitution score increases by 2, to a maximum of 20.
+
+• You have advantage on Charisma (Persuasion) checks made to interact with dwarves.
+
+In addition, while attuned to the belt, you have a 50 percent chance each day at dawn of growing a full beard if you're capable of growing one, or a visibly thicker beard if you already have one.
+
+If you aren't a dwarf, you gain the following additional benefits while wearing the belt:
+
+• You have advantage on saving throws against poison, and you have resistance against poison damage.
+
+• You have darkvision out to a range of 60 feet.
+
+• You can speak, read, and write Dwarvish."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 9
+effet_value = "0"
+bonus_constitution = 2

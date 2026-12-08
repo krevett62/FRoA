@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ege65"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_gdq15"]
+
+[resource]
+script = ExtResource("2_gdq15")
+id = "backpack"
+nom = "Backpack"
+description = "A backpack can hold one cubic foot or 30 pounds of gear. You can also strap items, such as a bedroll or a coil of rope, to the outside of a backpack."
+type = 6
+valeur_or = 2
+poids = 2.27
+effet_value = "0"

@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cv6im3gf6rocd" path="res://Scenes/Menu/save_slots.gd" id="1_slots"]
+[ext_resource type="Texture2D" path="res://Assets/Backgrounds/Menu/ecran_titre.png" id="2_fond"]
+[ext_resource type="FontFile" uid="uid://boh8rw38co2en" path="res://Assets/Polices/DalelandsUncial.ttf" id="3_titre"]
+[ext_resource type="Theme" path="res://Assets/Themes/theme_osr.tres" id="5_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panneau"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.05, 0.05, 0.08, 0.93)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.5, 0.24, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="SaveSlots" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("5_theme")
+script = ExtResource("1_slots")
+
+[node name="ArrierePlan" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+modulate = Color(0.55, 0.54, 0.58, 1)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture_filter = 2
+texture = ExtResource("2_fond")
+
+[node name="Panneau" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -780.0
+offset_top = -360.0
+offset_right = 780.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
+
+[node name="VBox" type="VBoxContainer" parent="Panneau"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LabelTitre" type="Label" parent="Panneau/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3_titre")
+theme_override_font_sizes/font_size = 42
+text = "Charger une partie"
+horizontal_alignment = 1
+
+[node name="LabelAide" type="Label" parent="Panneau/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.79, 0.72, 1)
+theme_override_font_sizes/font_size = 17
+text = "Clique sur un slot pour reprendre la partie."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ListeSlots" type="VBoxContainer" parent="Panneau/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="BoutonRetour" type="Button" parent="Panneau/VBox"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Retour"
+
+[connection signal="pressed" from="Panneau/VBox/BoutonRetour" to="." method="_on_retour_pressed"]

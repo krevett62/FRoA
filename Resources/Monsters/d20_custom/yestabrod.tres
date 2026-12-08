@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0ydw1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_p2ecr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_51afp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_v0h0x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nfvsf"]
+
+[sub_resource type="Resource" id="Resource_f83h5"]
+script = ExtResource("2_p2ecr")
+type_degats = 2
+formule = "3d4+1+3d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lt6pd"]
+script = ExtResource("1_0ydw1")
+nom = "Slam"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 8 (3d4 + 1) bludgeoning damage plus 7 (3d4) poison damage.
+(bonus d'attaque +3, 3d4+1+3d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_p2ecr")]([SubResource("Resource_f83h5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6aegl"]
+script = ExtResource("1_0ydw1")
+nom = "Legendary Resistance (1/Day)"
+description = "If Yestabrod fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ipb7d"]
+script = ExtResource("1_0ydw1")
+nom = "Corpse Burst"
+description = "Gore, offal, and acid erupt from a corpse within 20 feet of Yestabrod. Creatures within 10 feet of the corpse must succeed on a DC 12 Dexterity saving throw or take 7 (2d6) acid damage.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_obuj6"]
+script = ExtResource("1_0ydw1")
+nom = "Foul Absorption"
+description = "Yestabrod absorbs putrescence from a corpse within 5 feet of it, regaining 1d8 + 2 hit points
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gcxj3"]
+script = ExtResource("1_0ydw1")
+nom = "Caustic Spores (1/Day)"
+description = "Yestabrod releases spores in a 30-foot cone. Each creature in that area must succeed on a DC 12 Dexterity saving throw ortake 1d6 acid damage at the start of each of Yestbrod's turns. A creature can repeat the saving throw at the end of each of its turn, ending the effect on itself on a success.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qm5dn"]
+script = ExtResource("1_0ydw1")
+nom = "Infestation Spores (1/Day)"
+description = "Yestabrod releases spores that burst out in a cloud that fills a 10-foot-radius sphere centered on it, and the cloud lingers for 1 minute. Any flesh-and-blood creature in the cloud when it appears, or that enters it later, must make a DC 12 Constitution saving throw. On a successful save, the creature can't be infected by these spores for 24 hours. On a failed save, the creature is infected with a disease called the spores of Zuggtmoy and also gains a random form of indefinite madness (determined by rolling on the Madness of Zuggtmoy table in appendix D) that lasts until the creature is cured of the disease or dies. While infected in this way, the creature can't be reinfecte, and it must be repeat the saving throw at the end of every 24 hours, ending the infection on a success. On a failure, the infected creature's body is slowly taken over by fungal growth, and after three such failed saves, the creature dies and is reanimated as a spore servant if it's a type of creature that can be (see the \"Myconids\" entry in the Monster Manual).
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mu8x8"]
+script = ExtResource("1_0ydw1")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_nfvsf")
+nom = "Yestabrod"
+icon = ExtResource("3_51afp")
+sprite = ExtResource("3_51afp")
+gabarit = 3
+alignement = 3
+force = 12
+constitution = 14
+intelligence = 13
+sagesse = 15
+classe_armure = 15
+vigueur = 2
+reflexe = 1
+volonte = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "10d10+20"
+pv_actuels = 75
+pv_max = 75
+degats = "3d4+1+3d4"
+"capacites_innées" = Array[ExtResource("1_0ydw1")]([SubResource("Resource_lt6pd"), SubResource("Resource_6aegl"), SubResource("Resource_ipb7d"), SubResource("Resource_obuj6"), SubResource("Resource_gcxj3"), SubResource("Resource_qm5dn"), SubResource("Resource_mu8x8")])
+goldvalue = "0"
+xp_donnee = 1100

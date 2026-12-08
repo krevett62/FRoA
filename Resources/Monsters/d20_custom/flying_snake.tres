@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_p8dr3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s4c4l"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_q8h1f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vlwbs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_b11pq"]
+
+[sub_resource type="Resource" id="Resource_cneuq"]
+script = ExtResource("2_s4c4l")
+type_degats = 1
+formule = "1+3d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_22r4u"]
+script = ExtResource("1_p8dr3")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 1 piercing damage plus 7 (3d4) poison damage.
+(bonus d'attaque +6, 1+3d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s4c4l")]([SubResource("Resource_cneuq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gemax"]
+script = ExtResource("1_p8dr3")
+nom = "Flyby"
+description = "The snake doesn't provoke opportunity attacks when it flies out of an enemy's reach.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_b11pq")
+nom = "Flying Snake"
+icon = ExtResource("3_q8h1f")
+sprite = ExtResource("3_q8h1f")
+gabarit = 0
+alignement = 0
+force = 4
+dexterite = 18
+constitution = 11
+intelligence = 2
+sagesse = 12
+chance = 5
+classe_armure = 14
+reflexe = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "2d4"
+pv_actuels = 5
+pv_max = 5
+bonus_attaque = 7
+degats = "1+3d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_p8dr3")]([SubResource("Resource_22r4u"), SubResource("Resource_gemax")])
+goldvalue = "0"

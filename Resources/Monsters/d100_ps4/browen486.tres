@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4lda3"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/flareshot.tres" id="2_ep6um"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/barrier.tres" id="3_l4jwq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7dlgt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wtp2r"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Browen486.png" id="6_bl3of"]
+
+[resource]
+script = ExtResource("5_wtp2r")
+nom = "Browen486"
+sprite = ExtResource("6_bl3of")
+force = 75
+dexterite = 52
+constitution = 28
+intelligence = 0
+agilite = 58
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: 0,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 190
+pv_max = 190
+bonus_attaque = 119
+bonus_classe_armure = 14
+bonus_mdf = 3
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_4lda3")]([ExtResource("2_ep6um"), ExtResource("3_l4jwq")])
+usages_max_capacites = {
+"barrier": 1,
+"flareshot": 3
+}
+cout_capacites = {
+"barrier": 6,
+"flareshot": 6
+}
+xp_donnee = 3854
+goldvalue = "750"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

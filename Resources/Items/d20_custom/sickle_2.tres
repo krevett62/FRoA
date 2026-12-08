@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tqwro"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_o3ml2"]
+
+[resource]
+script = ExtResource("2_o3ml2")
+id = "sickle_2"
+nom = "Sickle +2"
+description = "You have a +2 bonus to attack and damage rolls made with this weapon.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 5000
+poids = 0.91
+emplacement = 1
+effet_value = "1d4+2"
+proprietes = Array[int]([2])
+bonus_attaque = 2

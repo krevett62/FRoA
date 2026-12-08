@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bh4u3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_541i6"]
+
+[resource]
+script = ExtResource("2_541i6")
+id = "boots_of_striding_and_springing"
+nom = "Boots of Striding and Springing"
+description = "Requires Attunement
+
+While you wear these boots, your walking speed becomes 30 feet, unless your walking speed is higher, and your speed isn't reduced if you are encumbered or wearing heavy armor. In addition, you can jump three times the normal distance, though you can't jump farther than your remaining movement would allow."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 11
+effet_value = "0"

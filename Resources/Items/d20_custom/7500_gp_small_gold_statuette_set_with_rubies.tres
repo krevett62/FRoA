@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rcul8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bjmb7"]
+
+[resource]
+script = ExtResource("2_bjmb7")
+id = "7500_gp_small_gold_statuette_set_with_rubies"
+nom = "7500 GP - Small gold statuette set with rubies"
+description = "This art object is worth 7500 gp."
+type = 7
+valeur_or = 7500
+poids = 0.0
+effet_value = "0"

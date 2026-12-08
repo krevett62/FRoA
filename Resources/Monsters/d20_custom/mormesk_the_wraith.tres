@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mw7v3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_us8wn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_38k8i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mu08m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1mbcn"]
+
+[sub_resource type="Resource" id="Resource_lsmea"]
+script = ExtResource("2_us8wn")
+type_degats = 10
+formule = "3d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rlan1"]
+script = ExtResource("1_mw7v3")
+nom = "Life Drain"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 16 (3d8 + 3) necrotic damage, and the target must succeed on a DC 13 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken. If this attack reduces the target's hit point maximum to 0, the target dies. This reduction to the target's hit point maximum lasts until the target finishes a long rest.
+(bonus d'attaque +5, 3d8+3, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_us8wn")]([SubResource("Resource_lsmea")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_auuda"]
+script = ExtResource("1_mw7v3")
+nom = "Incorporeal Movement"
+description = "The wraith can move through an object or another creature, but can't stop there.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7t8l8"]
+script = ExtResource("1_mw7v3")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the wraith has disadvantage on attack rolls and on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xa24t"]
+script = ExtResource("1_mw7v3")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_1mbcn")
+nom = "Mormesk the Wraith"
+icon = ExtResource("3_38k8i")
+sprite = ExtResource("3_38k8i")
+alignement = 3
+force = 6
+dexterite = 16
+constitution = 16
+intelligence = 12
+sagesse = 14
+chance = 15
+classe_armure = 13
+vigueur = 3
+reflexe = 3
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 50,
+6: 50,
+10: 100,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "6d8+18"
+pv_actuels = 45
+pv_max = 45
+bonus_attaque = 5
+degats = "3d8+3"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_mw7v3")]([SubResource("Resource_rlan1"), SubResource("Resource_auuda"), SubResource("Resource_7t8l8"), SubResource("Resource_xa24t")])
+goldvalue = "0"
+xp_donnee = 700

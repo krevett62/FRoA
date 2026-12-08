@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tddp5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deban.tres" id="2_lf610"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/airslash.tres" id="3_ymk2n"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="4_fpxbk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_erq6x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_yqwyv"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Shadowsabr.png" id="7_xo4fo"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/shadow_blade_2h.tres" id="8_heh4s"]
+
+[resource]
+script = ExtResource("6_yqwyv")
+nom = "Shadowsaber"
+sprite = ExtResource("7_xo4fo")
+force = 20
+dexterite = 21
+constitution = 14
+intelligence = 18
+agilite = 20
+mental = 18
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 110
+pv_max = 110
+mp_actuels = 30
+mp_max = 30
+bonus_attaque = 65
+bonus_classe_armure = 8
+bonus_mdf = 9
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_tddp5")]([ExtResource("2_lf610"), ExtResource("3_ymk2n"), ExtResource("4_fpxbk")])
+usages_max_capacites = {
+"airslash": 3
+}
+cout_capacites = {
+"airslash": 6,
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 525
+goldvalue = "61"
+chance_de_tresor = 5
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("8_heh4s"),
+"poids": 1,
+"qte": "1"
+}])

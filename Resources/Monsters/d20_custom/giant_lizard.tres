@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7r02m"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ij3fa"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_grpad"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_uojj0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_epxn5"]
+
+[sub_resource type="Resource" id="Resource_5ykxr"]
+script = ExtResource("2_ij3fa")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yixhe"]
+script = ExtResource("1_7r02m")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ij3fa")]([SubResource("Resource_5ykxr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_14b7w"]
+script = ExtResource("1_7r02m")
+nom = "Variant: Hold Breath"
+description = "The lizard can hold its breath for 15 minutes. (A lizard that has this trait also has a swimming speed of 30 feet.)
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qbc5j"]
+script = ExtResource("1_7r02m")
+nom = "Variant: Spider Climb"
+description = "The lizard can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_epxn5")
+nom = "Giant Lizard"
+icon = ExtResource("3_grpad")
+sprite = ExtResource("3_grpad")
+gabarit = 3
+alignement = 0
+force = 15
+dexterite = 12
+constitution = 13
+intelligence = 2
+chance = 5
+classe_armure = 12
+vigueur = 2
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "3d10+3"
+pv_actuels = 19
+pv_max = 19
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_7r02m")]([SubResource("Resource_yixhe"), SubResource("Resource_14b7w"), SubResource("Resource_qbc5j")])
+goldvalue = "0"
+xp_donnee = 50

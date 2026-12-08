@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_akjgs"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_462vx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_c62so"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="4_iqfqs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_xstfg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="6_sctvm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="7_prper"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="8_587lt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="9_6w31f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="10_kfqlw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spirit_guardians.tres" id="11_i428g"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="12_xiidg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="13_l7nlj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/divination.tres" id="14_jaktq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mass_cure_wounds.tres" id="15_8twcc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="16_vx325"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="17_blyad"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="18_n1lt2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="19_asm83"]
+
+[sub_resource type="Resource" id="Resource_fgmx7"]
+script = ExtResource("2_462vx")
+type_degats = 2
+formule = "1d6+3+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vyn03"]
+script = ExtResource("1_akjgs")
+nom = "Scepter"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) bludgeoning damage plus 14 (4d6) lightning damage.
+(bonus d'attaque +6, 1d6+3+4d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_462vx")]([SubResource("Resource_fgmx7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dsyht"]
+script = ExtResource("2_462vx")
+type_degats = 2
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ku6fk"]
+script = ExtResource("1_akjgs")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 5 (1d4 + 3) bludgeoning damage.
+(bonus d'attaque +6, 1d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_462vx")]([SubResource("Resource_dsyht")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hhoxk"]
+script = ExtResource("1_akjgs")
+nom = "Amphibious"
+description = "The kuo-toa can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fromk"]
+script = ExtResource("1_akjgs")
+nom = "Otherwordly Perception"
+description = "The kuo-toa can sense the presence of any creature within 30 feet of it that is invisible or on the Ethereal Plane. It can pinpoint such a creature that is moving.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qigw2"]
+script = ExtResource("1_akjgs")
+nom = "Slippery"
+description = "The kuo-toa has advantage on ability checks and saving throws made to escape a grapple.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u7jai"]
+script = ExtResource("1_akjgs")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the kuo-toa has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dxno0"]
+script = ExtResource("1_akjgs")
+nom = "Spellcasting"
+description = "The kuo-toa is a 10th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 14, +6 to hit with spell attacks). The kuo-toa has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dgyhb"]
+script = ExtResource("1_akjgs")
+nom = "Multiattack"
+description = "The kuo-toa makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("19_asm83")
+nom = "Kuo-Toa Archpriest"
+icon = ExtResource("17_blyad")
+sprite = ExtResource("17_blyad")
+alignement = 3
+force = 16
+dexterite = 14
+constitution = 16
+intelligence = 13
+sagesse = 16
+chance = 14
+classe_armure = 13
+vigueur = 3
+reflexe = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "13d8+39"
+pv_actuels = 97
+pv_max = 97
+nb_attaques = 2
+degats = "1d6+3+4d6"
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_akjgs")]([SubResource("Resource_vyn03"), SubResource("Resource_ku6fk"), ExtResource("3_c62so"), ExtResource("4_iqfqs"), ExtResource("5_xstfg"), ExtResource("6_sctvm"), ExtResource("7_prper"), ExtResource("8_587lt"), ExtResource("9_6w31f"), ExtResource("10_kfqlw"), ExtResource("11_i428g"), ExtResource("12_xiidg"), ExtResource("13_l7nlj"), ExtResource("14_jaktq"), ExtResource("15_8twcc"), ExtResource("16_vx325"), SubResource("Resource_hhoxk"), SubResource("Resource_fromk"), SubResource("Resource_qigw2"), SubResource("Resource_u7jai"), SubResource("Resource_dxno0"), SubResource("Resource_dgyhb")])
+goldvalue = "0"
+xp_donnee = 2300

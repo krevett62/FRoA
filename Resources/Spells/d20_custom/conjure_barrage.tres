@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_y50c5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_4cwp7"]
+
+[resource]
+script = ExtResource("2_4cwp7")
+id = "conjure_barrage"
+nom = "Conjure Barrage"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : Self (60-foot cone)   —   Durée : Instantaneous   —   Composantes : V, S, M (one piece of ammunition or a thrown weapon)
+
+You throw a nonmagical weapon or fire a piece of nonmagical ammunition into the air to create a cone of identical weapons that shoot forward and then disappear. Each creature in a 60-foot cone must succeed on a Dexterity saving throw. A creature takes 3d8 damage on a failed save, or half as much damage on a successful one. The damage type is the same as that of the weapon or ammunition used as a component."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()
+no_attack = true

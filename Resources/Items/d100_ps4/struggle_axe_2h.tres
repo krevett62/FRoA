@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0kkel"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_oi2ep"]
+
+[resource]
+script = ExtResource("2_oi2ep")
+id = "struggle_axe_2h"
+nom = "Struggle axe (2H)"
+description = "A large and heavy axe made for use in battles"
+valeur_or = 4200
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([19])
+effet_type = 13
+effet_value = "0"
+bonus_classe_armure = 8
+bonus_attaque = 46

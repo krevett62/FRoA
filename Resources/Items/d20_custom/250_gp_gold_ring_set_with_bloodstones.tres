@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3d0ui"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3fa03"]
+
+[resource]
+script = ExtResource("2_3fa03")
+id = "250_gp_gold_ring_set_with_bloodstones"
+nom = "250 GP - Gold ring set with bloodstones"
+description = "This art object is worth 250 gp."
+type = 7
+valeur_or = 250
+poids = 0.0
+effet_value = "0"

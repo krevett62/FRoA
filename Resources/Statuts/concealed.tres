@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_6mp8a"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_7fexj"]
+
+[sub_resource type="Resource" id="Resource_vcqd6"]
+script = ExtResource("1_6mp8a")
+type = 2
+cible_stat = 47
+type_degats = 2
+formule = "50"
+
+[resource]
+script = ExtResource("2_7fexj")
+id = "concealed"
+nom = "Dissimulation"
+sigle = "DIS"
+description = "On ne distingue plus qu'une ombre : une attaque sur deux passe à côté sans être jetée."
+positif = true
+etat = 32
+effets = Array[ExtResource("1_6mp8a")]([SubResource("Resource_vcqd6")])

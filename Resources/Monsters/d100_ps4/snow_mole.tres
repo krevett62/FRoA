@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bi4vr"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/doubleslash.tres" id="2_itvu0"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="3_5hjyv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xjoql"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_koer2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Snow Mole.png" id="6_j6hb3"]
+
+[resource]
+script = ExtResource("5_koer2")
+nom = "Snow Mole"
+sprite = ExtResource("6_j6hb3")
+gabarit = 1
+force = 40
+dexterite = 47
+constitution = 18
+intelligence = 12
+agilite = 29
+mental = 16
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -50,
+4: 50,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 80
+pv_max = 80
+bonus_attaque = 75
+bonus_classe_armure = 8
+bonus_mdf = 2
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_bi4vr")]([ExtResource("2_itvu0"), ExtResource("3_5hjyv")])
+usages_max_capacites = {
+"doubleslash": 3
+}
+cout_capacites = {
+"attack": 4,
+"doubleslash": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 1059
+goldvalue = "321"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 60

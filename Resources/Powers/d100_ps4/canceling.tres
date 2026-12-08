@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_lxvww"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_62sb1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_ww0cv"]
+
+[sub_resource type="Resource" id="Resource_evp6n"]
+script = ExtResource("1_lxvww")
+type = 4
+
+[sub_resource type="Resource" id="Resource_dmjva"]
+script = ExtResource("2_62sb1")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+type_effet = 4
+cible_effet = 17
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4232
+
+[resource]
+script = ExtResource("3_ww0cv")
+id = "canceling"
+nom = "Canceling"
+description = "Dispel effects"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+poids_ia = 2
+effets = Array[ExtResource("1_lxvww")]([SubResource("Resource_evp6n")])
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_dmjva")

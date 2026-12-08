@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_aii3v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_kkqsm"]
+
+[resource]
+script = ExtResource("2_kkqsm")
+id = "warding_wind"
+nom = "Warding Wind"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V
+
+A strong wind (20 miles per hour) blows around you in a 10-foot radius and moves with you, remaining centered on you. The wind lasts for the spell's duration.
+
+The wind has the following effects.
+
+• It deafens you and other creatures in its area.
+
+• It extinguishes unprotected flames in its area that are torch-sized or smaller.
+
+• The area is difficult terrain for creatures other than you.
+
+• The attack rolls of ranged weapon attacks have disadvantage if they pass in or out of the wind.
+
+• It hedges out vapor, gas, and fog that can be dispersed by strong wind.
+
+This spell can be found in the Elemental Evil Player's Companion"
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

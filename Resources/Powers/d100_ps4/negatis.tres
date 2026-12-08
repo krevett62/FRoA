@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_xi2sr"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_jfenc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_t2vq5"]
+
+[sub_resource type="Resource" id="Resource_hs1gf"]
+script = ExtResource("1_xi2sr")
+type = 6
+
+[sub_resource type="Resource" id="Resource_isrvs"]
+script = ExtResource("2_jfenc")
+stat_attaque = "intelligence"
+modificateur_touche = "0"
+stat_defense = "mental"
+seuil_touche = "35"
+seuil_critique = "100"
+element_touche = 24
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 24
+type_effet = 6
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 65672
+
+[resource]
+script = ExtResource("3_t2vq5")
+id = "negatis"
+nom = "Negatis"
+description = "Destroy"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+effets = Array[ExtResource("1_xi2sr")]([SubResource("Resource_hs1gf")])
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_isrvs")

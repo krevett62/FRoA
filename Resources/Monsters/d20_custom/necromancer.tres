@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_hmr1f"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_gb5u6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="3_mnwat"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="4_8lwk0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_h3mll"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="6_lhso5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/false_life.tres" id="7_cwnae"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="8_ib66l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="9_qns6e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blindness_deafness.tres" id="10_6v452"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_enfeeblement.tres" id="11_h1xki"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/web.tres" id="12_751fx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="13_uctw1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="14_sq5u5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vampiric_touch.tres" id="15_fpmbs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="16_as5na"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="17_mngjp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="18_cgk7d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="19_rgbnj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="20_cqdpx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/circle_of_death.tres" id="21_05cmu"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="22_44dxg"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="23_rk1e5"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="24_dku7g"]
+
+[sub_resource type="Resource" id="Resource_2xaw5"]
+script = ExtResource("2_gb5u6")
+type_degats = 10
+formule = "2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tfbwv"]
+script = ExtResource("1_hmr1f")
+nom = "Withering Touch"
+description = "Melee Spell Attack: +7 to hit, reach 5 ft., one creature. Hit: 5 (2d4) necrotic damage.
+(bonus d'attaque +7, 2d4, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gb5u6")]([SubResource("Resource_2xaw5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_procp"]
+script = ExtResource("1_hmr1f")
+nom = "Spellcasting"
+description = "The necromancer is a 12th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 15, +7 to hit with spell attacks). The necromancer has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_86qjy"]
+script = ExtResource("1_hmr1f")
+nom = "Grim Harvest (1/Turn)"
+description = "When necromancer kills a creature that is neither a construct nor undead with a spell of 1st level or higher, the necromancer regains hit points equal to twice the spell's level, or three times if it is a necromancy spell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("24_dku7g")
+nom = "Necromancer"
+icon = ExtResource("22_44dxg")
+sprite = ExtResource("22_44dxg")
+alignement = 0
+force = 9
+dexterite = 14
+constitution = 12
+intelligence = 17
+sagesse = 12
+chance = 11
+classe_armure = 12
+vigueur = 1
+reflexe = 3
+volonte = 1
+resistances = {
+10: 50
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "12d8+12"
+pv_actuels = 66
+pv_max = 66
+bonus_attaque = 4
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d4"
+type_effet = 10
+spell_slots_max = Array[int]([4, 3, 3, 3, 3, 2, 1, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 3, 2, 1, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_hmr1f")]([SubResource("Resource_tfbwv"), ExtResource("3_mnwat"), ExtResource("4_8lwk0"), ExtResource("5_h3mll"), ExtResource("6_lhso5"), ExtResource("7_cwnae"), ExtResource("8_ib66l"), ExtResource("9_qns6e"), ExtResource("10_6v452"), ExtResource("11_h1xki"), ExtResource("12_751fx"), ExtResource("13_uctw1"), ExtResource("14_sq5u5"), ExtResource("15_fpmbs"), ExtResource("16_as5na"), ExtResource("17_mngjp"), ExtResource("18_cgk7d"), ExtResource("19_rgbnj"), ExtResource("20_cqdpx"), ExtResource("21_05cmu"), SubResource("Resource_procp"), SubResource("Resource_86qjy")])
+goldvalue = "0"
+xp_donnee = 5000

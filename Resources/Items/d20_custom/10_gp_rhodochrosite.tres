@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0hhn3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_a2gc4"]
+
+[resource]
+script = ExtResource("2_a2gc4")
+id = "10_gp_rhodochrosite"
+nom = "10 GP - Rhodochrosite"
+description = "An opaque light pink gemstone worth 10 gp."
+type = 7
+poids = 0.0
+effet_value = "0"

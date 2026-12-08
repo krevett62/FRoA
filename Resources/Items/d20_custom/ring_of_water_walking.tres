@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_w6tmn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_s4p53"]
+
+[resource]
+script = ExtResource("2_s4p53")
+id = "ring_of_water_walking"
+nom = "Ring of Water Walking"
+description = "While wearing this ring, you can stand on and move across any liquid surface as if it were solid ground."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 12
+effet_value = "0"

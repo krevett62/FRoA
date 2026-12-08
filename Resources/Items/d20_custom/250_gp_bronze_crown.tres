@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_h3orx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hevwk"]
+
+[resource]
+script = ExtResource("2_hevwk")
+id = "250_gp_bronze_crown"
+nom = "250 GP - Bronze crown"
+description = "This art object is worth 250 gp."
+type = 7
+valeur_or = 250
+poids = 0.0
+effet_value = "0"

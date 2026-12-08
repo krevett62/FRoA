@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1hr2y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ak1gd"]
+
+[resource]
+script = ExtResource("2_ak1gd")
+id = "burglar_s_pack"
+nom = "Burglar's Pack"
+description = "Includes:
+
+• a backpack
+
+• a bag of 1,000 ball bearings
+
+• 10 feet of string
+
+• a bell
+
+• 5 candles
+
+• a crowbar
+
+• a hammer
+
+• 10 pitons
+
+• a hooded lantern
+
+• 2 flasks of oil
+
+• 5 days rations
+
+• a tinderbox
+
+• a waterskin
+
+• 50 feet of hempen rope"
+type = 6
+valeur_or = 16
+poids = 20.23
+effet_value = "0"

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_1lhpy"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_7ehx1"]
+
+[sub_resource type="Resource" id="Resource_pugbk"]
+script = ExtResource("1_1lhpy")
+type = 3
+cible_stat = 17
+type_degats = 2
+formule = "2"
+
+[resource]
+script = ExtResource("2_7ehx1")
+id = "weaken"
+nom = "Affaiblissement"
+sigle = "AFF"
+description = "Les forces quittent les muscles."
+duree_tours = 6
+etat = 28
+effets = Array[ExtResource("1_1lhpy")]([SubResource("Resource_pugbk")])

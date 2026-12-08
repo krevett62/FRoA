@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0447x"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_d1jk7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7sxve"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0t70h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_p0bgp"]
+
+[sub_resource type="Resource" id="Resource_1iu3c"]
+script = ExtResource("2_d1jk7")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_j3se2"]
+script = ExtResource("1_0447x")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d1jk7")]([SubResource("Resource_1iu3c")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ry2g8"]
+script = ExtResource("2_d1jk7")
+type_degats = 0
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dd7ci"]
+script = ExtResource("1_0447x")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) slashing damage.
+(bonus d'attaque +4, 1d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d1jk7")]([SubResource("Resource_ry2g8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tg4lm"]
+script = ExtResource("1_0447x")
+nom = "Pack Tactics"
+description = "The velociraptor has advantage on an attack roll against a creature if at least one of the velociraptor's allies is within 5 feet of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5uh4k"]
+script = ExtResource("1_0447x")
+nom = "Multiattack"
+description = "The velociraptor makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_p0bgp")
+nom = "Velociraptor"
+icon = ExtResource("3_7sxve")
+sprite = ExtResource("3_7sxve")
+gabarit = 0
+alignement = 0
+force = 6
+dexterite = 14
+constitution = 13
+intelligence = 4
+sagesse = 12
+chance = 6
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d4+3"
+bonus_attaque = 4
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_0447x")]([SubResource("Resource_j3se2"), SubResource("Resource_dd7ci"), SubResource("Resource_tg4lm"), SubResource("Resource_5uh4k")])
+goldvalue = "0"
+xp_donnee = 50

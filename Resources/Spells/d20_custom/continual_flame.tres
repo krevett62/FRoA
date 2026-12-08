@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_4qpjy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_xmbwh"]
+
+[resource]
+script = ExtResource("2_xmbwh")
+id = "continual_flame"
+nom = "Continual Flame"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Until dispelled   —   Composantes : V, S, M (ruby dust worth 50 gp, which the spell consumes)
+
+A flame, equivalent in brightness to a torch, springs forth from an object that you touch. The effect looks like a regular flame, but it creates no heat and doesn't use oxygen. A continual flame can be covered or hidden but not smothered or quenched."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

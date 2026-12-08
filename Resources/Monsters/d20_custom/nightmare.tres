@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6y85o"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vr3y2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ufju6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_wytn5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0o1i3"]
+
+[sub_resource type="Resource" id="Resource_yoa8n"]
+script = ExtResource("2_vr3y2")
+type_degats = 2
+formule = "2d8+4+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_x5cij"]
+script = ExtResource("1_6y85o")
+nom = "Hooves"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage plus 7 (2d6) fire damage.
+(bonus d'attaque +6, 2d8+4+2d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vr3y2")]([SubResource("Resource_yoa8n")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pma3h"]
+script = ExtResource("1_6y85o")
+nom = "Confer Fire Resistance"
+description = "The nightmare can grant resistance to fire damage to anyone riding it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wabdl"]
+script = ExtResource("1_6y85o")
+nom = "Illumination"
+description = "The nightmare sheds bright light in a 10-foot radius and dim light for an additional 10 feet.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2t6np"]
+script = ExtResource("1_6y85o")
+nom = "Ethereal Stride"
+description = "The nightmare and up to three willing creatures within 5 feet of it magically enter the Ethereal Plane from the Material Plane, or vice versa.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_0o1i3")
+nom = "Nightmare"
+icon = ExtResource("3_ufju6")
+sprite = ExtResource("3_ufju6")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 15
+constitution = 16
+sagesse = 13
+chance = 15
+classe_armure = 13
+vigueur = 4
+reflexe = 2
+volonte = 2
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d10+24"
+pv_actuels = 68
+pv_max = 68
+degats = "2d8+4+2d6"
+"capacites_innées" = Array[ExtResource("1_6y85o")]([SubResource("Resource_x5cij"), SubResource("Resource_pma3h"), SubResource("Resource_wabdl"), SubResource("Resource_2t6np")])
+goldvalue = "0"
+xp_donnee = 700

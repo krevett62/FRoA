@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qenia"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_eegkd"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tg8fo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vey0w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mw1ap"]
+
+[sub_resource type="Resource" id="Resource_igeew"]
+script = ExtResource("2_eegkd")
+type_degats = 1
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mdonn"]
+script = ExtResource("1_qenia")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +2 to hit, reach 5 ft. or range 20/60ft., one target. Hit: 2 (1d4) piercing damage. Duvessa carries only one dagger.
+(bonus d'attaque +2, 1d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_eegkd")]([SubResource("Resource_igeew")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_km5lr"]
+script = ExtResource("1_qenia")
+nom = "Roleplaying Information"
+description = "The daughter of a Waterdhavian trader and a tavern server, Duvessa has her mother's talent for negotiation and her father's charm. As the first woman to serve as Town Speaker of BRyn Shander, and a young one at that, she has much to prove.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4uwhv"]
+script = ExtResource("1_qenia")
+nom = "Parry"
+description = "Duvessa adds 2 to her AC against on melee attack that would hit him. To do so, Duvessa must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mw1ap")
+nom = "Duvessa Shane"
+icon = ExtResource("3_tg8fo")
+sprite = ExtResource("3_tg8fo")
+alignement = 1
+dexterite = 11
+intelligence = 16
+sagesse = 14
+chance = 16
+reflexe = 3
+volonte = 3
+statuts_immunises = PackedStringArray()
+hd = "2d8"
+pv_actuels = 9
+pv_max = 9
+degats = "1d4"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_qenia")]([SubResource("Resource_mdonn"), SubResource("Resource_km5lr"), SubResource("Resource_4uwhv")])
+goldvalue = "0"
+xp_donnee = 10

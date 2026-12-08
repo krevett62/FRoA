@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dacxk"]
+[ext_resource type="Resource" path="res://Resources/Powers/d20_custom/potion_of_heroism.tres" id="2_2dtr6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_bqe8r"]
+
+[resource]
+script = ExtResource("3_bqe8r")
+id = "potion_of_heroism"
+nom = "Potion of Heroism"
+description = "For 1 hour after drinking it, you gain 10 temporary hit points that last for 1 hour. For the same duration, you are under the effect of the bless spell (no concentration required). This blue potion bubbles and steams as if boiling."
+type = 4
+valeur_or = 5000
+poids = 0.23
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_dacxk")]([ExtResource("2_2dtr6")])

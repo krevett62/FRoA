@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jvjl7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_xcyhf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_koedx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/King saber.png" id="4_l7ujr"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/genocyde_claw.tres" id="5_8pq8b"]
+
+[resource]
+script = ExtResource("3_koedx")
+nom = "King Saber"
+sprite = ExtResource("4_l7ujr")
+gabarit = 3
+force = 71
+dexterite = 53
+constitution = 43
+intelligence = 39
+agilite = 51
+mental = 39
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 10,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 216
+pv_max = 216
+bonus_attaque = 117
+bonus_classe_armure = 44
+bonus_mdf = 33
+systeme = 1
+xp_donnee = 3015
+goldvalue = "245"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("5_8pq8b"),
+"poids": 1,
+"qte": "1"
+}])

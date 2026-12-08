@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gurlq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qdvjw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_llom4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mfusk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_po1ds"]
+
+[sub_resource type="Resource" id="Resource_g5jd0"]
+script = ExtResource("2_qdvjw")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xn7wd"]
+script = ExtResource("1_gurlq")
+nom = "Trident"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) piercing damage.
+(bonus d'attaque +7, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qdvjw")]([SubResource("Resource_g5jd0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2f0qr"]
+script = ExtResource("2_qdvjw")
+type_degats = 4
+formule = "1d6+4+1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4a7ni"]
+script = ExtResource("1_gurlq")
+nom = "Freezing Strikes"
+description = "The myrmidon uses Multiattack. Each attack that hits deals an extra 5 (1d10) cold damage, and the target's speed is reduced by 10 feet until the end of the myrmidon's next turn.
+(bonus d'attaque +7, 1d6+4+1d10, Froid)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets_hit = Array[ExtResource("2_qdvjw")]([SubResource("Resource_2f0qr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1mqf3"]
+script = ExtResource("1_gurlq")
+nom = "Magic Weapons"
+description = "The myrmidon's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y2nto"]
+script = ExtResource("1_gurlq")
+nom = "Multiattack"
+description = "The myrmidon makes three trident attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_28we7"]
+script = ExtResource("1_gurlq")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_po1ds")
+nom = "Water Elemental Myrmidon"
+icon = ExtResource("3_llom4")
+sprite = ExtResource("3_llom4")
+force = 18
+dexterite = 14
+constitution = 15
+intelligence = 8
+classe_armure = 18
+vigueur = 4
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+5: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "17d8+51"
+pv_actuels = 127
+pv_max = 127
+nb_attaques = 3
+degats = "1d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_gurlq")]([SubResource("Resource_xn7wd"), SubResource("Resource_4a7ni"), SubResource("Resource_1mqf3"), SubResource("Resource_y2nto"), SubResource("Resource_28we7")])
+goldvalue = "0"
+xp_donnee = 2900

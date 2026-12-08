@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tunu5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4vwuo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="3_ij0r6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="4_lq2dn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/true_strike.tres" id="5_g8g6v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="6_e0tx7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="7_112qd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="8_gfm7a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silent_image.tres" id="9_xmcmv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_76xxx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_0l171"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_s30h7"]
+
+[sub_resource type="Resource" id="Resource_sn3p8"]
+script = ExtResource("2_4vwuo")
+type_degats = 2
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_65pv1"]
+script = ExtResource("1_tunu5")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +5 to hit, reach 5 it, one target. Hit: 5 (1d4+3) bludgeoning damage.
+(bonus d'attaque +5, 1d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4vwuo")]([SubResource("Resource_sn3p8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_iahh0"]
+script = ExtResource("2_4vwuo")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kg8m0"]
+script = ExtResource("1_tunu5")
+nom = "Dart"
+description = "Ranged Weapon Attack: +5 to hit, range 20/60 it, one target. Hit: 5 (1d4+3) piercing damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4vwuo")]([SubResource("Resource_iahh0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t8gxq"]
+script = ExtResource("1_tunu5")
+nom = "Spellcasting"
+description = "The hobgoblin is a 2nd-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 12, +4 to hit with spell attacks). It has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iiyi5"]
+script = ExtResource("1_tunu5")
+nom = "Unarmored Defense"
+description = "While the hobgoblin is wearing no armor and wielding no shield, its AC includes its Wisdom modifier.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_r83ho"]
+script = ExtResource("1_tunu5")
+nom = "Multiattack"
+description = "The hobgoblin makes four attacks, each of which can be an unarmed strike or a dart attack. It can also use Shadow Jaunt once, either before or after one of the attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_liim2"]
+script = ExtResource("1_tunu5")
+nom = "Shadow Jaunt"
+description = "The hobgoblin magically teleports, along with any equipment it is wearing or carrying, up to 30 feet to an unoccupied space it can see. Both the space it is leaving and its destination must be in dim light or darkness.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("12_s30h7")
+nom = "Hobgoblin Iron Shadow"
+icon = ExtResource("10_76xxx")
+sprite = ExtResource("10_76xxx")
+alignement = 3
+force = 14
+dexterite = 16
+constitution = 15
+intelligence = 14
+sagesse = 15
+chance = 11
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8+10"
+pv_actuels = 32
+pv_max = 32
+bonus_attaque = 1
+nb_attaques = 4
+degats = "1d4+3"
+spell_slots_max = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_tunu5")]([SubResource("Resource_65pv1"), SubResource("Resource_kg8m0"), ExtResource("3_ij0r6"), ExtResource("4_lq2dn"), ExtResource("5_g8g6v"), ExtResource("6_e0tx7"), ExtResource("7_112qd"), ExtResource("8_gfm7a"), ExtResource("9_xmcmv"), SubResource("Resource_t8gxq"), SubResource("Resource_iiyi5"), SubResource("Resource_r83ho"), SubResource("Resource_liim2")])
+goldvalue = "0"
+xp_donnee = 450

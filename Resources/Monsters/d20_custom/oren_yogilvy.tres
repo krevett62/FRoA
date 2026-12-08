@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_amtu4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_v8b25"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_swwgt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4llv5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nyw6a"]
+
+[sub_resource type="Resource" id="Resource_vmyib"]
+script = ExtResource("2_v8b25")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_p3nl4"]
+script = ExtResource("1_amtu4")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60ft., one target. Hit: 3 (1d4+1) piercing damage. Duvessa carries only one dagger.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_v8b25")]([SubResource("Resource_vmyib")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dwih6"]
+script = ExtResource("1_amtu4")
+nom = "Halfling Nimbleness"
+description = "Oren can move through the space of any creature that is of a size large than his.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sbqfx"]
+script = ExtResource("1_amtu4")
+nom = "Lucky"
+description = "When Oren rolls a 1 on an attack roll, ability check, or saving throw, he can reroll the die and must use the new roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6ia4h"]
+script = ExtResource("1_amtu4")
+nom = "Stout Resilience"
+description = "Oren has advantage on saving throws against poison
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4tt0q"]
+script = ExtResource("1_amtu4")
+nom = "Roleplaying Information"
+description = "Oren came to Nurthfurrow's End looking for easy work and found it. He sings for his supper, drinks like a fish, and wanders the fields at night dreaming up new lyrics to entertain the inn's other guests. Oren likes to stir up trouble from time to time, but he doesn't  have a mean bone in his body.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_nyw6a")
+nom = "Oren Yogilvy"
+icon = ExtResource("3_swwgt")
+sprite = ExtResource("3_swwgt")
+gabarit = 1
+alignement = 1
+force = 8
+dexterite = 13
+constitution = 12
+intelligence = 11
+chance = 16
+classe_armure = 11
+vigueur = 1
+reflexe = 1
+volonte = 3
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "2d6+2"
+pv_actuels = 9
+pv_max = 9
+bonus_attaque = 2
+degats = "1d4+1"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_amtu4")]([SubResource("Resource_p3nl4"), SubResource("Resource_dwih6"), SubResource("Resource_sbqfx"), SubResource("Resource_6ia4h"), SubResource("Resource_4tt0q")])
+goldvalue = "0"
+xp_donnee = 10

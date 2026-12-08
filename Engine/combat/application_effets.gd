@@ -1,0 +1,225 @@
+class_name ApplicationEffets
+
+## ⭐ APPLIQUER UN EFFET À QUELQU'UN : la règle écrite UNE FOIS, pour tout ce qui n'est pas un pouvoir.
+##
+## Un `EffetCapacite` décrit ce qu'une chose FAIT (des dégâts, des soins, une exécution) ; c'est le
+## vocabulaire des POUVOIRS, et trois sources s'en servent déjà :
+##   • un pouvoir lancé en combat (voir `Scenes/Battle/combat.gd`) ;
+##   • le PIÈGE d'une case — sa `FichePiege` (`Piege.appliquer_les_effets`) ;
+##   • l'USAGE d'un placeable — un autel qui bénit, une statue qui maudit (`Usage.utiliser`).
+## Les deux derniers appliquent donc leurs effets ICI, et non chacun dans son coin : la sauvegarde,
+## la mitigation et la façon de poser un état ne se recopient pas.
+##
+## ⚠️ LA SAUVEGARDE APPARTIENT AU SYSTÈME : c'est `ReglesCombat.jet_de_sauvegarde_d_effet` qui juge,
+## et chacun des deux systèmes a la sienne (le d20 lit `effet.sauvegarde`, le d100 `effet.stat_dd`).
+## Ce module ne connaît donc aucune formule — comme partout ailleurs dans `Engine/`.
+
+
+## QUI l'effet prend, dans la troupe : `ALL` = tout le monde (c'est la valeur des pièges de case),
+## sinon UN membre vivant au hasard. Même logique que `Voyage.get_cibles()`, sans dépendre du module
+## des voyages.
+static func get_cibles(cible: GameConstants.Target, membres: Array[FicheEntite]) -> Array[FicheEntite]:
+	var vivants: Array[FicheEntite] = []
+	for membre in membres:
+		if membre != null and membre.est_vivant():
+			vivants.append(membre)
+	if vivants.is_empty():
+		return vivants
+	if cible == GameConstants.Target.ALL:
+		return vivants
+	# ⭐⭐⭐ UN CACHÉ N'EST PAS CHOISI (voir Discretion) : ni par une attaque, ni par une capacité à
+	# cible UNIQUE — il est IGNORÉ dans le choix, et non « raté ». ⚠️ La capacité de MASSE, sortie
+	# juste au-dessus, ne filtre rien : elle ne choisit personne, donc elle le touche.
+	var candidats := Discretion.filtrer_les_ciblables(vivants)
+	if candidats.is_empty():
+		return [] as Array[FicheEntite]
+	var choisis: Array[FicheEntite] = []
+	choisis.append(candidats[DiceUtils.get_value("1d%d" % candidats.size()) - 1])
+	return choisis
+
+
+## Applique une liste d'effets à des cibles DÉJÀ désignées, puis l'état éventuel de la source.
+## Renvoie les phrases du journal, dans l'ordre où les choses se sont produites.
+##
+## `autorise_sauvegarde` et `dd_sauvegarde` viennent de la SOURCE (le piège, le placeable) — une
+## source qui n'autorise pas de jet en fait jouer aucun. `statut` est l'état qu'elle inflige, et
+## `nom_source` le nom qu'on lit dans le journal (« Dards empoisonnés »). `type_d20` / `ability_d100`
+## ne servent qu'à IMPOSER un type de sauvegarde : `AUCUNE` / `NONE` veut dire « je ne dis rien »,
+## et c'est alors l'effet qui décide — c'est la convention de tout le projet.
+static func appliquer(
+		effets: Array[EffetCapacite],
+		cibles: Array[FicheEntite],
+		regles: ReglesCombat,
+		autorise_sauvegarde: bool = false,
+		dd_sauvegarde: int = 0,
+		statut: String = "",
+		nom_source: String = "",
+		type_d20: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE,
+		ability_d100: GameConstants.Abilities = GameConstants.Abilities.NONE,
+		niveau_effet: int = 0
+	) -> Array[String]:
+	var logs: Array[String] = []
+	# ⚠️⚠️ RIEN À FAIRE SEULEMENT quand il n'y a NI effet NI ÉTAT. L'ancienne garde s'arrêtait sur les
+	# seuls effets vides, et un piège dont le SEUL effet est l'état qu'il inflige (une dalle
+	# endormeuse, des dards paralysants) ne posait donc rien — alors que `Usage.utiliser` laisse
+	# passer ce cas depuis toujours (« rien à faire » y vaut `effets.is_empty() ET statut vide »).
+	if (effets.is_empty() and statut.strip_edges().is_empty()) or cibles.is_empty():
+		return logs
+	for membre in cibles:
+		for effet in effets:
+			for phrase in _appliquer_un_effet(
+					effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20, ability_d100,
+					nom_source, niveau_effet):
+				logs.append(phrase)
+	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
+	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
+	for membre in cibles:
+		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet):
+			logs.append(phrase)
+	return logs
+
+
+## Un effet, sur une victime : sa sauvegarde d'abord, puis ce qu'il fait.
+static func _appliquer_un_effet(
+		effet: EffetCapacite,
+		membre: FicheEntite,
+		regles: ReglesCombat,
+		autorise_sauvegarde: bool,
+		dd_sauvegarde: int,
+		type_d20: GameConstants.TypeSauvegarde,
+		ability_d100: GameConstants.Abilities,
+		nom_source: String,
+		niveau_de_l_effet: int
+	) -> Array[String]:
+	var logs: Array[String] = []
+	if effet == null or membre == null or not membre.est_vivant():
+		return logs
+
+	# 1. LA SAUVEGARDE. Elle est jouée à la difficulté de la source, avec le type que l'effet déclare
+	#    — ou celui que la source lui impose. `si_reussite` dit ce qu'un succès change.
+	var demi := false
+	if autorise_sauvegarde and regles != null:
+		var pour_le_jet := _effet_pour_la_sauvegarde(effet, type_d20, ability_d100)
+		if regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd_sauvegarde):
+			match effet.si_reussite:
+				GameConstants.EffetSauvegarde.ANNULE:
+					logs.append("  %s se jette de côté : l'effet ne le touche pas." % membre.nom)
+					return logs
+				GameConstants.EffetSauvegarde.DEMI_DEGATS:
+					demi = true
+				_:
+					pass
+
+	# 2. CE QU'IL FAIT. ⚠️ BOOST, CURSE et DISPEL se posent COMME DES ÉTATS (voir plus bas) : c'est ce
+	#    que fait le combat, et c'est ce qu'un autel ou une statue doivent faire. SEUL WEAPON_DAMAGE
+	#    reste dehors, et pour une bonne raison : il frappe à un pourcentage des dégâts d'une ARME, et
+	#    une dalle n'en a pas.
+	var formule := effet.formule_effective(0, 0, niveau_de_l_effet)
+	var valeur := maxi(0, DiceUtils.get_value(formule))
+	match effet.type:
+		GameConstants.Effect.DAMAGE:
+			var brute := int(float(valeur) / 2.0) if demi else valeur
+			var defenses := ReglesCombat.mitiger(brute, effet.type_degats, membre)
+			if defenses.degats > 0:
+				membre.subir_degats(defenses.degats)
+				logs.append("  %s subit %d dégâts (%s%s)" % [
+					membre.nom, defenses.degats, formule, ", amortis par sa sauvegarde" if demi else ""])
+			else:
+				logs.append("  %s ne subit aucun dégât (%s)" % [membre.nom, formule])
+			if defenses.soins > 0:
+				membre.rendre_pv(defenses.soins)
+				logs.append("  %s absorbe %d PV" % [membre.nom, defenses.soins])
+
+		GameConstants.Effect.HEAL:
+			var rendus := membre.rendre_pv(valeur)
+			if rendus > 0:
+				logs.append("  %s récupère %d PV" % [membre.nom, rendus])
+
+		GameConstants.Effect.EXECUTION:
+			# La mort subite du classeur : la cible tombe à 0 PV, sans résistance ni absorption.
+			membre.subir_degats(membre.pv_actuels)
+			logs.append("  %s succombe d'un coup !" % membre.nom)
+
+		GameConstants.Effect.BOOST:
+			# ⭐⭐ UN RENFORT SE POSE COMME UN ÉTAT — demande de l'auteur : « on peut très bien être
+			# béni par une statue » (c'est même écrit en tête de ce fichier : « un autel qui bénit »).
+			# Exactement ce que fait le combat (voir combat.gd, Effect.BOOST) : sans durée il n'y a pas
+			# d'état à poser, donc rien à annoncer — un don passif, lui, compte déjà dans le total.
+			if effet.duree_tours > 0 or effet.duree_type == GameConstants.EffectDuration.PERMANENT:
+				var permanent := effet.duree_type == GameConstants.EffectDuration.PERMANENT
+				var nom_pose := nom_source if not nom_source.is_empty() else "Renfort"
+				membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_de_l_effet)
+				logs.append("  %s bénéficie de %s (%s)" % [
+					membre.nom, nom_pose, GameConstants.formater_modificateur(valeur)])
+
+		GameConstants.Effect.CURSE:
+			# ⭐⭐ ET UNE MALÉDICTION AUSSI (une statue, un autel, une dalle maudite). La valeur s'écrit
+			# NÉGATIVE dans le journal : le catalogue la donne en positif, et c'est bien ce qu'elle
+			# RETIRE — l'écrire telle quelle ferait croire à un don (même règle que le combat).
+			if effet.duree_tours > 0 or effet.duree_type == GameConstants.EffectDuration.PERMANENT:
+				var permanent := effet.duree_type == GameConstants.EffectDuration.PERMANENT
+				var nom_pose := nom_source if not nom_source.is_empty() else "Malédiction"
+				var mort := membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_de_l_effet)
+				logs.append("  %s subit %s (%s)" % [
+					membre.nom, nom_pose, GameConstants.formater_modificateur(-absi(valeur))])
+				if not mort.is_empty():
+					logs.append("  " + mort)
+
+		GameConstants.Effect.DISPEL:
+			# ⭐⭐ UNE LEVÉE DE PLACEABLE (un autel qui purifie) suit la MÊME règle que partout : c'est
+			# l'EFFET qui annonce ce qu'il sait prendre (voir FicheEntite.dissiper_les_etats).
+			var levees := membre.dissiper_les_etats(effet.categories_dispel)
+			if levees > 0:
+				logs.append("  %s est délivré (%d état(s) levé(s))" % [membre.nom, levees])
+
+	return logs
+
+
+## L'état que la source inflige, si elle en déclare un. Sa SOURCE (au sens de « ce qui le fait
+## durer ») est le PREMIER effet : c'est lui qui porte la durée, la sauvegarde et la force de ce que
+## l'état fait à chaque tour.
+##
+## ⭐ `niveau` est le NIVEAU D'EFFET demandé par la source (voir EffetCapacite.formule_effective) : il
+## part avec l'état et multiplie ses effets de base — un piège à dards « niveau 3 » empoisonne trois
+## fois plus fort, avec le même « poison » du catalogue.
+static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[EffetCapacite],
+		membre: FicheEntite, niveau: int = 0) -> Array[String]:
+	var logs: Array[String] = []
+	if membre == null or not membre.est_vivant():
+		return logs
+	var identifiant := statut.strip_edges()
+	if identifiant.is_empty():
+		return logs
+	if not Statuts.existe(identifiant):
+		logs.append("  État inconnu sur %s : %s" % [nom_source, identifiant])
+		return logs
+	var source: EffetCapacite = null
+	for effet in effets:
+		if effet != null:
+			source = effet
+			break
+	for phrase in membre.appliquer_statut(identifiant, -1, nom_source, source, false, niveau):
+		logs.append("  " + phrase)
+	return logs
+
+
+## La sauvegarde d'un effet comme la SOURCE l'entend : l'effet déclare la sienne, et une source qui
+## en impose une l'emporte. On travaille alors sur une COPIE — la fiche partagée n'est jamais
+## modifiée, et rien ne descend sur le disque.
+static func _effet_pour_la_sauvegarde(
+		effet: EffetCapacite,
+		type_d20: GameConstants.TypeSauvegarde,
+		ability_d100: GameConstants.Abilities
+	) -> EffetCapacite:
+	if effet == null:
+		return null
+	var impose_type := type_d20 != GameConstants.TypeSauvegarde.AUCUNE
+	var impose_abilite := ability_d100 != GameConstants.Abilities.NONE
+	if not impose_type and not impose_abilite:
+		return effet
+	var copie: EffetCapacite = effet.duplicate()
+	if impose_type:
+		copie.sauvegarde = type_d20
+	if impose_abilite:
+		copie.stat_dd = ability_d100
+	return copie

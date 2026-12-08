@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g4not"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/lightning_breath.tres" id="2_l302i"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/tandle.tres" id="3_lxcmf"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/phonon.tres" id="4_iurvb"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="5_1uj5r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_xguax"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_l3oll"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Lw-Admer.png" id="8_8dcud"]
+
+[resource]
+script = ExtResource("7_l3oll")
+nom = "Lw-Admer"
+sprite = ExtResource("8_8dcud")
+gabarit = 3
+force = 129
+dexterite = 61
+constitution = 53
+intelligence = 31
+agilite = 56
+mental = 31
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 50,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 1320
+pv_max = 1320
+bonus_attaque = 198
+bonus_classe_armure = 36
+bonus_mdf = 19
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_g4not")]([ExtResource("2_l302i"), ExtResource("3_lxcmf"), ExtResource("4_iurvb"), ExtResource("5_1uj5r")])
+usages_max_capacites = {
+"phonon": 3,
+"tandle": 3
+}
+cout_capacites = {
+"attack": 4,
+"phonon": 6,
+"tandle": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 12147
+goldvalue = "1542"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

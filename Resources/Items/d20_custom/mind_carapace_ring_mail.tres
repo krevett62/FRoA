@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xm7pu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_6pifu"]
+
+[resource]
+script = ExtResource("2_6pifu")
+id = "mind_carapace_ring_mail"
+nom = "Mind Carapace Ring Mail"
+description = "Requires Attunement by a specific individual
+
+Any nonmagical suit of heavy armor can be turned by mind flayers into mind carapace armor. Only one creature can attune to it: either a specific mind flayer or one of its thralls. While worn by any other creature, the mind carapace armor functions as normal armor of its kind. To its intended wearer, the armor grants advantage on Intelligence, Wisdom, and Charisma saving throws and makes its wearer immune to the frightened condition."
+type = 1
+valeur_or = 0
+poids = 18.18
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 5

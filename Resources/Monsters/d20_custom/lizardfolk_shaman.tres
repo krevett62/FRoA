@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_u3kud"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cgy12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/druidcraft.tres" id="3_bjnkg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/produce_flame.tres" id="4_b38vl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thorn_whip.tres" id="5_5dcqo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="6_4f55k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="7_fu3q7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heat_metal.tres" id="8_wf3it"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spike_growth.tres" id="9_hfh0p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_animals.tres" id="10_uerai"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plant_growth.tres" id="11_qnvw7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_4cmwe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_xbldi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_bqees"]
+
+[sub_resource type="Resource" id="Resource_x3jds"]
+script = ExtResource("2_cgy12")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_l5hra"]
+script = ExtResource("1_u3kud")
+nom = "Lizard Form"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 7 (1d10 + 2) piercing damage in crocodile form. If the lizardfolk is in crocodile form and the target is a Large or smaller creature, the target is grappled (escape DC 12). Until this grapple ends, the target is restrained, and the lizardfolk can't bite another target. If the lizardfolk reverts to its true form, the grapple ends.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cgy12")]([SubResource("Resource_x3jds")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_iev88"]
+script = ExtResource("2_cgy12")
+type_degats = 1
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7vxta"]
+script = ExtResource("1_u3kud")
+nom = "Crocodile Form"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 7 (1d10 + 2) piercing damage in crocodile form. If the lizardfolk is in crocodile form and the target is a Large or smaller creature, the target is grappled (escape DC 12). Until this grapple ends, the target is restrained, and the lizardfolk can't bite another target. If the lizardfolk reverts to its true form, the grapple ends.
+(bonus d'attaque +4, 1d10+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cgy12")]([SubResource("Resource_iev88")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1e6pk"]
+script = ExtResource("2_cgy12")
+type_degats = 0
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sshs5"]
+script = ExtResource("1_u3kud")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) slashing damage.
+(bonus d'attaque +4, 1d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cgy12")]([SubResource("Resource_1e6pk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_44rjq"]
+script = ExtResource("1_u3kud")
+nom = "Hold Breath"
+description = "The lizardfolk can hold its breath for 15 minutes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5on3c"]
+script = ExtResource("1_u3kud")
+nom = "Spellcasting"
+description = "The lizardfolk is a 5th-level spellcaster while in lizardfolk form. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). The lizardfolk has the following druid spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kackd"]
+script = ExtResource("1_u3kud")
+nom = "Multiattack (Lizardfolk Form Only)"
+description = "The lizardfolk makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pq2u4"]
+script = ExtResource("1_u3kud")
+nom = "Change Shape (Recharges after a Short or Long Rest)"
+description = "The lizardfolk magically polymorphs into a crocodile, remaining in that form for up to 1 hour. It can revert to its true form as a bonus action. Its statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_bqees")
+nom = "Lizardfolk Shaman"
+icon = ExtResource("12_4cmwe")
+sprite = ExtResource("12_4cmwe")
+force = 15
+constitution = 13
+sagesse = 15
+chance = 8
+classe_armure = 13
+vigueur = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8+5"
+pv_actuels = 27
+pv_max = 27
+degats = "1d6+2"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_u3kud")]([SubResource("Resource_l5hra"), SubResource("Resource_7vxta"), SubResource("Resource_sshs5"), ExtResource("3_bjnkg"), ExtResource("4_b38vl"), ExtResource("5_5dcqo"), ExtResource("6_4f55k"), ExtResource("7_fu3q7"), ExtResource("8_wf3it"), ExtResource("9_hfh0p"), ExtResource("10_uerai"), ExtResource("11_qnvw7"), SubResource("Resource_44rjq"), SubResource("Resource_5on3c"), SubResource("Resource_kackd"), SubResource("Resource_pq2u4")])
+goldvalue = "0"
+xp_donnee = 450

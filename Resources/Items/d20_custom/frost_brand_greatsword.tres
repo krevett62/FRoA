@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bfrup"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_wk5dr"]
+
+[resource]
+script = ExtResource("2_wk5dr")
+id = "frost_brand_greatsword"
+nom = "Frost Brand Greatsword"
+description = "Requires Attunement
+
+When you hit with an attack using this magic sword, the target takes an extra 1d6 cold damage. In addition, while you hold the sword, you have resistance to fire damage.
+
+In freezing temperatures, the blade sheds bright light in a 10-foot radius and dim light for an additional 10 feet.
+
+When you draw this weapon, you can extinguish all nonmagical flames within 30 feet of you. This property can be used no more than once per hour.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 50000
+poids = 2.73
+emplacement = 3
+effet_value = "2d6"

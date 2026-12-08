@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sq248"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_t74g4"]
+
+[resource]
+script = ExtResource("2_t74g4")
+id = "adamantine_splint_armor"
+nom = "Adamantine Splint Armor"
+description = "This suit of armor is reinforced with adamantine, one of the hardest substances in existence. While you're wearing it, any critical hit against you becomes a normal hit."
+type = 1
+valeur_or = 500
+poids = 27.27
+emplacement = 4
+stats_requirements = Array[int]([15, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 7

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6h2jc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_uw2oo"]
+
+[resource]
+script = ExtResource("2_uw2oo")
+id = "guardian_robe"
+nom = "Guardian robe"
+description = "A mysterious robe"
+type = 1
+valeur_or = 28200
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 23])
+effet_value = "0"
+bonus_classe_armure = 72
+bonus_mdf = 4

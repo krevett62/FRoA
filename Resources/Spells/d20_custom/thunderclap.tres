@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_sni0s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8wufi"]
+
+[sub_resource type="Resource" id="Resource_mts10"]
+script = ExtResource("1_sni0s")
+type_degats = 27
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hph2p"]
+script = ExtResource("1_sni0s")
+type_degats = 27
+formule = "2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3jj28"]
+script = ExtResource("1_sni0s")
+type_degats = 27
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_amvle"]
+script = ExtResource("1_sni0s")
+type_degats = 27
+formule = "4d6"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_8wufi")
+id = "thunderclap"
+nom = "Thunderclap"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (5-foot radius)   —   Durée : Instantaneous   —   Composantes : S
+
+You create a burst of thunderous sound, which can be heard 100 feet away. Each creature other than you within 5 feet of you must make a Constitution saving throw. On a failed save, the creature takes 1d6 thunder damage.
+
+The spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6).
+
+This spell can be found in the Elemental Evil Player's Companion"
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_sni0s")]([SubResource("Resource_mts10"), SubResource("Resource_hph2p"), SubResource("Resource_3jj28"), SubResource("Resource_amvle")])
+statuts_immunises = PackedStringArray()
+no_attack = true

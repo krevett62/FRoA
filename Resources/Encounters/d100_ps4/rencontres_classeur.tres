@@ -1,0 +1,1174 @@
+[gd_resource type="Resource" script_class="TableDonjon" format=3]
+
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/xanafalgue.tres" id="1_gieeq"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/zoran_bult.tres" id="2_kpeej"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/crawler.tres" id="3_4lo5o"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/monsterfly.tres" id="4_pdgc1"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/mini_worm.tres" id="5_2bgtf"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/flatterplant.tres" id="6_81xjh"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/sand_newt.tres" id="7_7sv5d"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/locusta.tres" id="8_6qkia"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/carrion_crawler.tres" id="9_a6bbm"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/blob.tres" id="10_tveke"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/abe_frog.tres" id="11_8raue"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/toadstool.tres" id="12_xobp5"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/gicefalgue.tres" id="13_urx8l"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/ismounos.tres" id="14_dv57s"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/sensor_bit.tres" id="15_82spb"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/neowhistle.tres" id="16_na80v"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/arm_drone.tres" id="17_daand"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/warren286.tres" id="18_8f4wr"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/tracer.tres" id="19_cwv46"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/whistle.tres" id="20_j7euo"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/scorpirus.tres" id="21_u2vgq"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/speard.tres" id="22_6tw75"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/tech_user.tres" id="23_ri3p1"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/zol_slug.tres" id="24_hobp0"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/shadowsaber.tres" id="25_iukss"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/ripper.tres" id="26_vertv"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/gunner_bit.tres" id="27_w6sue"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/worker_pod.tres" id="28_0lm2s"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/seeker.tres" id="29_182r4"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/slave.tres" id="30_8ruqi"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/infant_worm.tres" id="31_f0wuq"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/caterpillar.tres" id="32_psabm"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/fanbite.tres" id="33_ekd7n"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/depcen.tres" id="34_vdvat"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/centaur.tres" id="35_mi1m0"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/haunt.tres" id="36_1c2ke"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/flyscreamer.tres" id="37_sj3n7"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/zios_guard.tres" id="38_a7sn3"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/tech_master.tres" id="39_j0vtj"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/greneris.tres" id="40_a8xnl"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/tarantella.tres" id="41_ewei1"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/blauzen.tres" id="42_0ahfb"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/balduel.tres" id="43_16h6e"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/floatmine.tres" id="44_4sxij"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/tower.tres" id="45_c1gt7"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/gi_le_farg.tres" id="46_05j3c"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/chaosbringer.tres" id="47_khu0o"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/outerbeast.tres" id="48_3vqek"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/imagiomage.tres" id="49_m7a37"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/prophallus.tres" id="50_bcp2i"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/igglanova.tres" id="51_d15m5"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/giantlocusta.tres" id="52_rupkj"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/gilguenova.tres" id="53_ewa5k"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/droid_guard.tres" id="54_d4gm2"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/juza.tres" id="55_vwc23"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/loader.tres" id="56_xydvl"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/gy_laguiah.tres" id="57_j3f08"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/zio.tres" id="58_lh0kq"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/chaossorcerer.tres" id="59_ib2s7"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/dark_force_i.tres" id="60_d6d2k"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/fract_ooze.tres" id="61_yd0yn"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/lifedeleter.tres" id="62_ttw4j"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/xe_a_thoul.tres" id="63_4pvsk"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/lashiec.tres" id="64_xmntd"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/dark_force_ii.tres" id="65_2ipsd"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/dominator.tres" id="66_pbfty"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/vorpalsphere.tres" id="67_1ow1t"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/dark_force_iii.tres" id="68_0143p"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/sa_lews.tres" id="69_rx3xv"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/de_vars.tres" id="70_3uugl"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/profound_darkness_i.tres" id="71_eylyf"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/meta_slug.tres" id="72_tf12n"]
+[ext_resource type="Script" path="res://Engine/region/table_donjon.gd" id="73_vylib" uid="uid://dgu0ejll6ex7n"]
+
+[resource]
+script = ExtResource("73_vylib")
+rencontres_possibles = Array[Dictionary]([{
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("1_gieeq"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 1,
+"minlvl": 1,
+"niveau": 1,
+"nom": "Basement-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("1_gieeq"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 1,
+"minlvl": 1,
+"niveau": 1,
+"nom": "Basement-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("2_kpeej"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("1_gieeq"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 1,
+"minlvl": 1,
+"niveau": 1,
+"nom": "Basement-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("2_kpeej"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 1,
+"minlvl": 1,
+"niveau": 1,
+"nom": "Basement-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("3_4lo5o"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("4_pdgc1"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 2,
+"minlvl": 2,
+"niveau": 1,
+"nom": "Piata-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("4_pdgc1"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 2,
+"minlvl": 2,
+"niveau": 1,
+"nom": "Piata-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("3_4lo5o"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 2,
+"minlvl": 2,
+"niveau": 1,
+"nom": "Piata-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("5_2bgtf"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 2,
+"minlvl": 2,
+"niveau": 1,
+"nom": "Piata-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("6_81xjh"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 2,
+"minlvl": 2,
+"niveau": 1,
+"nom": "Cave-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("7_7sv5d"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("3_4lo5o"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 3,
+"minlvl": 3,
+"niveau": 1,
+"nom": "Krup-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("8_6qkia"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("3_4lo5o"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 3,
+"minlvl": 3,
+"niveau": 1,
+"nom": "Krup-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("7_7sv5d"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 3,
+"minlvl": 3,
+"niveau": 1,
+"nom": "Krup-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("8_6qkia"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 3,
+"minlvl": 3,
+"niveau": 1,
+"nom": "Krup-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("9_a6bbm"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "Passageway-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("10_tveke"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "Passageway-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("9_a6bbm"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("10_tveke"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "Passageway-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("11_8raue"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "Tonoe-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("12_xobp5"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "Tonoe-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("13_urx8l"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "Bioplant-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("14_dv57s"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "Bioplant-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("15_82spb"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "Bioplant-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("16_na80v"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "Bioplant-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("17_daand"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "Bioplant-5",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("18_8f4wr"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "Wreckage-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("19_cwv46"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("20_j7euo"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "Wreckage-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("20_j7euo"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "Wreckage-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("21_u2vgq"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 6,
+"minlvl": 6,
+"niveau": 1,
+"nom": "Aiedo-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("22_6tw75"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 6,
+"minlvl": 6,
+"niveau": 1,
+"nom": "Aiedo-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("23_ri3p1"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 6,
+"minlvl": 6,
+"niveau": 1,
+"nom": "Aiedo-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("24_hobp0"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 6,
+"minlvl": 6,
+"niveau": 1,
+"nom": "Aiedo-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("22_6tw75"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("23_ri3p1"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 6,
+"minlvl": 6,
+"niveau": 1,
+"nom": "Kadary-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("25_iukss"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 6,
+"minlvl": 6,
+"niveau": 1,
+"nom": "Kadary-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("26_vertv"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 6,
+"minlvl": 6,
+"niveau": 1,
+"nom": "Kadary-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("27_w6sue"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 7,
+"minlvl": 7,
+"niveau": 1,
+"nom": "Platecenter-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("28_0lm2s"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 7,
+"minlvl": 7,
+"niveau": 1,
+"nom": "Platecenter-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("29_182r4"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 7,
+"minlvl": 7,
+"niveau": 1,
+"nom": "Platecenter-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("30_8ruqi"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 7,
+"minlvl": 7,
+"niveau": 1,
+"nom": "Platecenter-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("31_f0wuq"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 100,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Termi-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("32_psabm"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Termi-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("33_ekd7n"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("32_psabm"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Termi-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("34_vdvat"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Termi-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("35_mi1m0"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Tower-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("26_vertv"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Tower-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("36_1c2ke"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Tower-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("37_sj3n7"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Tower-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("38_a7sn3"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 9,
+"minlvl": 9,
+"niveau": 1,
+"nom": "Nurvus-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("39_j0vtj"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 9,
+"minlvl": 9,
+"niveau": 1,
+"nom": "Nurvus-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("40_a8xnl"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 9,
+"minlvl": 9,
+"niveau": 1,
+"nom": "Nurvus-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("41_ewei1"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 9,
+"minlvl": 9,
+"niveau": 1,
+"nom": "Nurvus-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("42_0ahfb"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("43_16h6e"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 9,
+"minlvl": 9,
+"niveau": 1,
+"nom": "Nurvus-5",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("44_4sxij"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 9,
+"minlvl": 9,
+"niveau": 1,
+"nom": "Nurvus-6",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("45_c1gt7"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 9,
+"minlvl": 9,
+"niveau": 1,
+"nom": "Nurvus-7",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("46_05j3c"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 100,
+"minlvl": 20,
+"niveau": 1,
+"nom": "Edge-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("47_khu0o"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 100,
+"minlvl": 20,
+"niveau": 1,
+"nom": "Edge-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("48_3vqek"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 100,
+"minlvl": 20,
+"niveau": 1,
+"nom": "Edge-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("49_m7a37"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 100,
+"minlvl": 20,
+"niveau": 1,
+"nom": "Edge-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("50_bcp2i"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 100,
+"minlvl": 20,
+"niveau": 1,
+"nom": "Edge-5",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("51_d15m5"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("1_gieeq"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 1,
+"minlvl": 1,
+"niveau": 1,
+"nom": "Boss-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("52_rupkj"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("6_81xjh"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 2,
+"minlvl": 2,
+"niveau": 1,
+"nom": "Boss-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("53_ewa5k"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("13_urx8l"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 3,
+"minlvl": 3,
+"niveau": 1,
+"nom": "Boss-3",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("54_d4gm2"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "Boss-4",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("55_vwc23"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "Boss-5",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("56_xydvl"),
+"max": 3,
+"min": 3
+}, {
+"distance": 1,
+"fiche": ExtResource("27_w6sue"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 6,
+"minlvl": 6,
+"niveau": 1,
+"nom": "Boss-6",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("57_j3f08"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 7,
+"minlvl": 7,
+"niveau": 1,
+"nom": "Boss-7",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("58_lh0kq"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "Boss-8",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("59_ib2s7"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("39_j0vtj"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("36_1c2ke"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 9,
+"minlvl": 9,
+"niveau": 1,
+"nom": "Boss-9",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("60_d6d2k"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 10,
+"minlvl": 10,
+"niveau": 1,
+"nom": "Boss-10",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("61_yd0yn"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 11,
+"minlvl": 11,
+"niveau": 1,
+"nom": "Boss-11",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("62_ttw4j"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 12,
+"minlvl": 12,
+"niveau": 1,
+"nom": "Boss-12",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("63_4pvsk"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 13,
+"minlvl": 13,
+"niveau": 1,
+"nom": "Boss-13",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("64_xmntd"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 14,
+"minlvl": 14,
+"niveau": 1,
+"nom": "Boss-14",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("65_2ipsd"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 15,
+"minlvl": 15,
+"niveau": 1,
+"nom": "Boss-15",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("66_pbfty"),
+"max": 3,
+"min": 3
+}, {
+"distance": 1,
+"fiche": ExtResource("67_1ow1t"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 16,
+"minlvl": 16,
+"niveau": 1,
+"nom": "Boss-16",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("68_0143p"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 17,
+"minlvl": 17,
+"niveau": 1,
+"nom": "Boss-17",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("69_rx3xv"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("70_3uugl"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 18,
+"minlvl": 18,
+"niveau": 1,
+"nom": "Boss-18",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("50_bcp2i"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 100,
+"minlvl": 19,
+"niveau": 1,
+"nom": "Boss-19",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("71_eylyf"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 100,
+"minlvl": 20,
+"niveau": 1,
+"nom": "Boss-20",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("18_8f4wr"),
+"max": 3,
+"min": 3
+}, {
+"distance": 1,
+"fiche": ExtResource("16_na80v"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "MiniBoss-4-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("19_cwv46"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("20_j7euo"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("15_82spb"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 4,
+"minlvl": 4,
+"niveau": 1,
+"nom": "MiniBoss-4-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("72_tf12n"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "MiniBoss-5-1",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("25_iukss"),
+"max": 3,
+"min": 3
+}, {
+"distance": 1,
+"fiche": ExtResource("23_ri3p1"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 5,
+"minlvl": 5,
+"niveau": 1,
+"nom": "MiniBoss-5-2",
+"poids": 1
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("38_a7sn3"),
+"max": 3,
+"min": 3
+}, {
+"distance": 1,
+"fiche": ExtResource("40_a8xnl"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 8,
+"minlvl": 8,
+"niveau": 1,
+"nom": "MiniBoss-8-1",
+"poids": 1
+}])
+groupes_monstres = "1d1"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r0o4i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ycr2i"]
+
+[resource]
+script = ExtResource("2_ycr2i")
+id = "pearl_of_power"
+nom = "Pearl of Power"
+description = "Requires Attunement by a Spellcaster
+
+While this pearl is on your person, you can use an action to speak its command word and regain one expended spell slot. If the expended slot of of 4th level or higher, the new slot is 3rd level. Once you have used the pearl, it can't be used again until the next dawn."
+type = 3
+valeur_or = 500
+poids = 0.0
+effet_value = "0"

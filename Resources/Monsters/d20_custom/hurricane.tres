@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_77ifb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7p673"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_ward.tres" id="3_nvaju"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust.tres" id="4_t1xq3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="5_257qm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_dq780"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="7_q02ei"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/jump.tres" id="8_5fxf4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="9_da0dp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="10_khu03"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_lu2km"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_aa8k5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_mw1n2"]
+
+[sub_resource type="Resource" id="Resource_w8cqw"]
+script = ExtResource("2_7p673")
+type_degats = 2
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_syyab"]
+script = ExtResource("1_77ifb")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) bludgeoning damage.
+(bonus d'attaque +5, 1d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7p673")]([SubResource("Resource_w8cqw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5rwa0"]
+script = ExtResource("1_77ifb")
+nom = "Spellcasting"
+description = "The hurricane is a 3rd-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 11, +3 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wmkdf"]
+script = ExtResource("1_77ifb")
+nom = "Unarmored Defense"
+description = "While the hurricane is wearing no armor and wielding no shield, its AC includes its Wisdom modifier.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hwhet"]
+script = ExtResource("1_77ifb")
+nom = "Unarmored Movement"
+description = "While the hurricane is wearing no armor and wielding no shield, its walking speed increases by 15 feet (included in its speed).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qtav6"]
+script = ExtResource("1_77ifb")
+nom = "Deflect Missiles"
+description = "When the hurricane is hit by a ranged weapon attack, it reduces the damage from the attack by 1d10 + 9. If the damage is reduced to 0, the hurricane can catch the missile if it is small enough to hold in one hand and the hurricane has at least one hand free.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a1rs5"]
+script = ExtResource("1_77ifb")
+nom = "Multiattack"
+description = "The hurricane makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_mw1n2")
+nom = "Hurricane"
+icon = ExtResource("11_lu2km")
+sprite = ExtResource("11_lu2km")
+alignement = 3
+force = 12
+dexterite = 16
+constitution = 13
+sagesse = 12
+classe_armure = 14
+vigueur = 1
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+bonus_attaque = 2
+nb_attaques = 2
+degats = "1d6+3"
+spell_slots_max = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_77ifb")]([SubResource("Resource_syyab"), ExtResource("3_nvaju"), ExtResource("4_t1xq3"), ExtResource("5_257qm"), ExtResource("6_dq780"), ExtResource("7_q02ei"), ExtResource("8_5fxf4"), ExtResource("9_da0dp"), ExtResource("10_khu03"), SubResource("Resource_5rwa0"), SubResource("Resource_wmkdf"), SubResource("Resource_hwhet"), SubResource("Resource_qtav6"), SubResource("Resource_a1rs5")])
+goldvalue = "0"
+xp_donnee = 450

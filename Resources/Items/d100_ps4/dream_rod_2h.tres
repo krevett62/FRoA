@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qyoo1"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/dreamrod.tres" id="2_4a8qj"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/dreamrod_hit.tres" id="3_eienv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_5sa1k"]
+
+[resource]
+script = ExtResource("4_5sa1k")
+id = "dream_rod_2h"
+nom = "Dream rod (2H)"
+description = "A rod that has the power of 'Bindwa' magic"
+valeur_or = 6400
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21])
+effet_type = 13
+effet_value = "0"
+bonus_classe_armure = 4
+bonus_attaque = 20
+bonus_intelligence = 2
+bonus_mental = 2
+capacites_octroyees = Array[ExtResource("1_qyoo1")]([ExtResource("2_4a8qj")])
+capacites_sur_touche = Array[ExtResource("1_qyoo1")]([ExtResource("3_eienv")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

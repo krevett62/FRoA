@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://rvuq7famf4e7"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_hh6q4"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_x0xbd"]
+[ext_resource type="Resource" path="res://Resources/Powers/d20_custom/riposte_de_pointes.tres" id="3_riposte"]
+
+[resource]
+script = ExtResource("2_x0xbd")
+id = "spiked_armor"
+nom = "Spiked Armor"
+description = "Spiked armor is a rare type of medium armor made by dwarves. It consists of a leather coat and leggings covered with spikes that are usually made of metal.
+
+Cost: 75 gp"
+type = 1
+valeur_or = 75
+poids = 20.45
+emplacement = 4
+restriction_groupe = 9
+effet_value = "0"
+bonus_classe_armure = 6
+capacites_quand_touche = Array[ExtResource("1_hh6q4")]([ExtResource("3_riposte")])

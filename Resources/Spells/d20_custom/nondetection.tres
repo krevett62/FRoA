@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_15pg8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_f5oyb"]
+
+[resource]
+script = ExtResource("2_f5oyb")
+id = "nondetection"
+nom = "Nondetection"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S, M (a pinch of diamond dust worth 25 gp sprinkled over the target, which the spell consumes)
+
+For the duration, you hide a target that you touch from divination magic. The target can be a willing creature or a place or an object no larger than 10 feet in any dimension. The target can't be targeted by any divination magic or perceived through magical scrying sensors."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()

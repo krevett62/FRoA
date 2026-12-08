@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_iuku5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_n7nth"]
+
+[resource]
+script = ExtResource("2_n7nth")
+id = "vicious_mace"
+nom = "Vicious Mace"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 bludgeoning damage."
+valeur_or = 5000
+poids = 1.82
+emplacement = 1
+effet_type = 2

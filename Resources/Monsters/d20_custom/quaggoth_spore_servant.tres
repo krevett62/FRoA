@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_iohwm"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3r7ft"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_35sul"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mgjvj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_npbra"]
+
+[sub_resource type="Resource" id="Resource_7dbmb"]
+script = ExtResource("2_3r7ft")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_muwip"]
+script = ExtResource("1_iohwm")
+nom = "Claw"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3r7ft")]([SubResource("Resource_7dbmb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oot6l"]
+script = ExtResource("1_iohwm")
+nom = "Multiattack"
+description = "The spore servant makes two claw attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mq7s3"]
+script = ExtResource("1_iohwm")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("5_npbra")
+nom = "Quaggoth Spore Servant"
+icon = ExtResource("3_35sul")
+sprite = ExtResource("3_35sul")
+alignement = 0
+force = 17
+dexterite = 12
+constitution = 16
+intelligence = 2
+sagesse = 6
+chance = 1
+classe_armure = 13
+vigueur = 3
+reflexe = 1
+volonte = -2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "6d8+18"
+pv_actuels = 45
+pv_max = 45
+nb_attaques = 2
+degats = "1d6+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_iohwm")]([SubResource("Resource_muwip"), SubResource("Resource_oot6l"), SubResource("Resource_mq7s3")])
+goldvalue = "0"
+xp_donnee = 200

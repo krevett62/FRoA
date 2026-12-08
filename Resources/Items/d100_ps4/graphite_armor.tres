@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tj453"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_x37j1"]
+
+[resource]
+script = ExtResource("2_x37j1")
+id = "graphite_armor"
+nom = "Graphite armor"
+description = "A body armor for androids made of special graphite fibers"
+type = 1
+valeur_or = 1200
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_value = "0"
+bonus_classe_armure = 24
+bonus_mdf = 2

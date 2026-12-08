@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_phhvo"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_k51fr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_vqvii"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_no4nq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="5_3qwro"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="6_q62i5"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="7_mvkeh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="8_j5fs2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_evil_and_good.tres" id="9_h1tdv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="10_xcy65"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/augury.tres" id="11_dqfpf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lesser_restoration.tres" id="12_8tn1y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_poison.tres" id="13_86f4q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_circle.tres" id="14_e2p2p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/remove_curse.tres" id="15_7afup"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/speak_with_dead.tres" id="16_dethc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/death_ward.tres" id="17_7kmbu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/freedom_of_movement.tres" id="18_u7wda"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_evil_and_good.tres" id="19_jqt5k"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="20_lnlku"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="21_5206p"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="22_vrdv2"]
+
+[sub_resource type="Resource" id="Resource_n0ylc"]
+script = ExtResource("2_k51fr")
+type_degats = 2
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gnilr"]
+script = ExtResource("1_phhvo")
+nom = "Sword Cane"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) bludgeoning damage (wooden cane) or piercing damage (silvered sword).
+(bonus d'attaque +4, 1d6+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k51fr")]([SubResource("Resource_n0ylc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2gwx7"]
+script = ExtResource("1_phhvo")
+nom = "Special Equipment"
+description = "In addition to his sword cane, Rictavio wears a hat of disguise and a ring of mind shielding, and he carries a spell scroll of raise dead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xkdsl"]
+script = ExtResource("1_phhvo")
+nom = "Spellcasting"
+description = "Rictavio is a 9th-level spellcaster. His spellcasting ability is Wisdom (spell save DC 15, +7 to hit with spell attacks). Rictavio has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4a7lp"]
+script = ExtResource("1_phhvo")
+nom = "Undead Slayer"
+description = "When Rictavio hits an undead with a weapon attack, the undead takes an extra 10 (3d6) damage of the weapon's type.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jfhbx"]
+script = ExtResource("1_phhvo")
+nom = "Multiattack"
+description = "Rictavio makes two attacks with his sword cane.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("22_vrdv2")
+nom = "Rictavio"
+icon = ExtResource("20_lnlku")
+sprite = ExtResource("20_lnlku")
+alignement = 1
+force = 9
+dexterite = 12
+constitution = 13
+intelligence = 16
+sagesse = 18
+chance = 16
+classe_armure = 12
+vigueur = 1
+reflexe = 3
+volonte = 4
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "14d8+14"
+pv_actuels = 77
+pv_max = 77
+bonus_attaque = 2
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d6+1"
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_phhvo")]([SubResource("Resource_gnilr"), ExtResource("3_vqvii"), ExtResource("4_no4nq"), ExtResource("5_3qwro"), ExtResource("6_q62i5"), ExtResource("7_mvkeh"), ExtResource("8_j5fs2"), ExtResource("9_h1tdv"), ExtResource("10_xcy65"), ExtResource("11_dqfpf"), ExtResource("12_8tn1y"), ExtResource("13_86f4q"), ExtResource("14_e2p2p"), ExtResource("15_7afup"), ExtResource("16_dethc"), ExtResource("17_7kmbu"), ExtResource("18_u7wda"), ExtResource("19_jqt5k"), SubResource("Resource_2gwx7"), SubResource("Resource_xkdsl"), SubResource("Resource_4a7lp"), SubResource("Resource_jfhbx")])
+goldvalue = "0"
+xp_donnee = 1800

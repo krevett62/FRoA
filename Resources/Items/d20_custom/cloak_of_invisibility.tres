@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_no8ku"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_6kcsa"]
+
+[resource]
+script = ExtResource("2_6kcsa")
+id = "cloak_of_invisibility"
+nom = "Cloak of Invisibility"
+description = "Requires Attunement
+
+While wearing this cloak, you can pull its hood over your head to cause yourself to become invisible. While you are invisible, anything you are carrying or wearing is invisible with you. You become visible when you cease wearing the hood. Pulling the hood up or down requires an action."
+type = 3
+valeur_or = 500000
+poids = 0.0
+emplacement = 6
+effet_value = "0"

@@ -1,0 +1,93 @@
+class_name EvenementVoyage
+extends Resource
+
+## Ce qui peut arriver sur la route : une rencontre heureuse, une mauvaise surprise, un
+## combat, un objet trouvé. C'est une **donnée pure** — le moteur des voyages (Voyage)
+## sait seule l'appliquer.
+##
+## Modularité : les EFFETS réutilisent `EffetCapacite`, déjà appliqué hors combat par
+## `FicheEntite.appliquer_effet_hors_combat` (soins, dégâts, bénédictions, délivrance...).
+## Un nouvel effet utilisable en combat devient donc utilisable en voyage, sans rien coder.
+## Le reste (l'or, les objets, le combat) est déclaré ici, en quelques champs.
+##
+## La fréquence se règle par `poids`, exactement comme les tables de rencontres du donjon.
+
+@export_group("Identité")
+@export var id: String = ""
+@export var nom: String = "Marchands ambulants"
+## Ce que le joueur lit quand l'événement survient
+@export_multiline var texte: String = ""
+## Fréquence relative dans la table de la région : 10 est deux fois plus fréquent que 5.
+## Poids 0 = l'événement ne sort jamais (pratique pour le désactiver sans le supprimer).
+@export_range(0, 100) var poids: int = 10
+
+@export_group("Effets sur la troupe")
+## Qui est touché : ALL = toute la troupe, ALLY/ENEMY = un seul membre au hasard.
+@export var cible: GameConstants.Target = GameConstants.Target.ALL
+## Effets appliqués aux cibles (dégâts, soins, bénédictions...). Même ressource qu'en
+## combat : un effet créé pour une capacité marche ici sans rien coder de plus.
+@export var effets: Array[EffetCapacite] = []
+## État infligé aux cibles (identifiant du catalogue Statuts) : des guêpes empoisonnent,
+## une chute fait saigner. Même vocabulaire que FicheItem.statut_inflige et
+## FicheCapacite.statut_inflige.
+@export var statut_inflige: String = ""
+## ⭐⭐ LE NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : une nuée de guêpes plus
+## nombreuse empoisonne plus fort, avec le même état du catalogue. 0 = aucun niveau.
+@export var niveau_effet: int = 0
+
+@export_group("Or")
+## Expression de dés gagnée, ex. "2d6". Vide : rien.
+@export var or_gain: String = ""
+## Expression de dés perdue, ex. "1d10". Vide : rien.
+@export var or_perte: String = ""
+
+@export_group("Objets")
+## Objets trouvés en chemin (une COPIE est remise, comme chez le marchand)
+@export var objet_gagne: Array[FicheItem] = []
+## Un objet est perdu : il est tiré dans le SAC d'un personnage du groupe qui subit l'événement — jamais
+## dans la bourse de la guilde (qui est le stockage en ville), jamais un objet qu'un membre porte, jamais
+## un objet de quête (`droppable = false`). Voir Voyage.tirer_objet_a_perdre.
+@export var perte_objet: bool = false
+
+@export_group("Combat")
+## Table de rencontres du donjon : l'écran de carte tire dedans pour lancer le combat
+@export var rencontre: TableDonjon = null
+
+
+## Résumé lisible pour l'écran de carte : « 2d6 po », « combat », « 1 objet »...
+func get_resume() -> String:
+	var morceaux := PackedStringArray()
+	if not or_gain.is_empty():
+		morceaux.append("+%s po" % or_gain)
+	if not or_perte.is_empty():
+		morceaux.append("-%s po" % or_perte)
+	if not objet_gagne.is_empty():
+		morceaux.append("objet trouvé")
+	if perte_objet:
+		morceaux.append("objet perdu")
+	if rencontre != null:
+		morceaux.append("combat")
+	for effet in effets:
+		if effet != null:
+			morceaux.append(_nom_effet(effet.type))
+	if not statut_inflige.is_empty():
+		var nom_etat := Statuts.get_nom(statut_inflige) if Statuts.existe(statut_inflige) else statut_inflige
+		morceaux.append("état : %s" % nom_etat)
+	if morceaux.is_empty():
+		return "sans effet"
+	return ", ".join(morceaux)
+
+
+## Libellé français d'un effet, pour le résumé et l'inspecteur
+static func _nom_effet(type: GameConstants.Effect) -> String:
+	match type:
+		GameConstants.Effect.DAMAGE: return "blessure"
+		GameConstants.Effect.HEAL: return "soins"
+		GameConstants.Effect.BOOST: return "bénédiction"
+		GameConstants.Effect.CURSE: return "malédiction"
+		_: return "dissipation"
+
+
+## Un événement qui ne fait rien est sans intérêt : on peut le repérer dans l'inspecteur
+func est_actif() -> bool:
+	return poids > 0

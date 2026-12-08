@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2jb8i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_6bcfn"]
+
+[resource]
+script = ExtResource("2_6bcfn")
+id = "steel_sword_2h"
+nom = "Steel sword (2H)"
+description = "A sword made of steel"
+valeur_or = 280
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16])
+effet_type = 13
+effet_value = "0"
+bonus_classe_armure = 2
+bonus_attaque = 14

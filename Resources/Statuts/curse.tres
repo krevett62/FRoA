@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_5d5c2"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_oout0"]
+
+[sub_resource type="Resource" id="Resource_o0vkb"]
+script = ExtResource("1_5d5c2")
+type = 3
+cible_stat = 17
+type_degats = 2
+formule = "1"
+
+[sub_resource type="Resource" id="Resource_i3sxm"]
+script = ExtResource("1_5d5c2")
+type = 3
+cible_stat = 18
+type_degats = 2
+formule = "1"
+
+[resource]
+script = ExtResource("2_oout0")
+id = "curse"
+nom = "Malédiction"
+sigle = "MAL"
+description = "Un mauvais sort qui pèse sur tout."
+duree_tours = 8
+etat = 30
+effets = Array[ExtResource("1_5d5c2")]([SubResource("Resource_o0vkb"), SubResource("Resource_i3sxm")])

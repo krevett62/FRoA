@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_eyq2v"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_88s3h"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ykd2n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_r8p0s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a845o"]
+
+[sub_resource type="Resource" id="Resource_hkqp4"]
+script = ExtResource("2_88s3h")
+type_degats = 2
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_en21w"]
+script = ExtResource("1_eyq2v")
+nom = "Smother"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one Medium or smaller creature. Hit: The creature is grappled (escape DC 13). Until this grapple ends, the target is restrained, blinded, and at risk of suffocating, and the rug can't smother another target. In addition, at the start of each of the target's turns, the target takes 10 (2d6 + 3) bludgeoning damage.
+(bonus d'attaque +5, 2d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_88s3h")]([SubResource("Resource_hkqp4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lonoe"]
+script = ExtResource("1_eyq2v")
+nom = "Antimagic Susceptibility"
+description = "The rug is incapacitated while in the area of an antimagic field. If targeted by dispel magic, the rug must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sbmtb"]
+script = ExtResource("1_eyq2v")
+nom = "Damage Transfer"
+description = "While it is grappling a creature, the rug takes only half the damage dealt to it, and the creature grappled by the rug takes the other half.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8srv0"]
+script = ExtResource("1_eyq2v")
+nom = "False Appearance"
+description = "While the rug remains motionless, it is indistinguishable from a normal rug.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sutf0"]
+script = ExtResource("1_eyq2v")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_a845o")
+nom = "Rug of Smothering"
+icon = ExtResource("3_ykd2n")
+sprite = ExtResource("3_ykd2n")
+gabarit = 3
+alignement = 0
+force = 17
+dexterite = 14
+intelligence = 1
+sagesse = 3
+chance = 1
+classe_armure = 12
+vigueur = 3
+reflexe = 2
+volonte = -4
+resistances = {
+12: 100,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d10"
+pv_actuels = 33
+pv_max = 33
+degats = "2d6+3"
+"capacites_innées" = Array[ExtResource("1_eyq2v")]([SubResource("Resource_en21w"), SubResource("Resource_lonoe"), SubResource("Resource_sbmtb"), SubResource("Resource_8srv0"), SubResource("Resource_sutf0")])
+goldvalue = "0"
+xp_donnee = 450

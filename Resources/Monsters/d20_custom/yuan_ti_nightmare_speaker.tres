@@ -1,0 +1,213 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_57j2l"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vomr8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="3_5wg46"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="4_7sglu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="5_7l08l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eldritch_blast.tres" id="6_0qvke"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="7_xl161"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="8_l7ucw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="9_p3eno"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="10_uyi7l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/arms_of_hadar.tres" id="11_qyjct"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="12_vg5pb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="13_o130h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hex.tres" id="14_gmpme"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="15_fjfuh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hunger_of_hadar.tres" id="16_cnn2e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/witch_bolt.tres" id="17_sho0q"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="18_7kma5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="19_l56cm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="20_qj304"]
+
+[sub_resource type="Resource" id="Resource_27m2d"]
+script = ExtResource("2_vomr8")
+type_degats = 2
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2tbku"]
+script = ExtResource("1_57j2l")
+nom = "Constrict"
+description = "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 10 (2d6+3) bludgeoning damage, and the target is grappled (escape DC 14) if it is a Large or smaller creature. Until this grapple ends, the target is restrained, and the yuan-ti can't constrict another target.
+(bonus d'attaque +5, 2d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vomr8")]([SubResource("Resource_27m2d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_o4xl8"]
+script = ExtResource("2_vomr8")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ykiip"]
+script = ExtResource("1_57j2l")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vomr8")]([SubResource("Resource_o4xl8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_h6d1r"]
+script = ExtResource("2_vomr8")
+type_degats = 20
+formule = "2d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_45wgw"]
+script = ExtResource("1_57j2l")
+nom = "Nightmare"
+description = "The yuan-ti taps into the nightmares of a creature it can see within 60 feet of it and creates an illusory, immobile manifestation of the creature's deepest fears, visible only to that creature. The target must make a DC 13 Intelligence saving throw. On a failed save, the target takes 11 (2d10) psychic damage and is frightened of the manifestation, believing it to be real. The yuan-ti must concentrate to maintain the illusion (as if concentrating on a spell), which lasts for up to 1 minute and can't be harmed. The target can repeat the saving throw at the end of each of its turns, ending the illusion on a success, or taking 11 (2d10) psychic damage on a failure.
+(jet de sauvegarde de Intelligence DD 13, 2d10, Psychique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_vomr8")]([SubResource("Resource_h6d1r")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_b3xww"]
+script = ExtResource("1_57j2l")
+nom = "Shapechanger"
+description = "The yuan-ti can use its action to polymorph into a Medium snake or back into its true form. Its statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed. If it dies, it stays in its current form.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tx517"]
+script = ExtResource("1_57j2l")
+nom = "Death Fangs (2/Day)"
+description = "The first time the yuan-ti hits with a melee attack on its turn, it can deal an extra 16 (3d10) necrotic damage to the target.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_720ib"]
+script = ExtResource("1_57j2l")
+nom = "Innate Spellcasting"
+description = "The yuan-ti's innate spellcasting ability is Charisma (spell save DC 13). The yuan-ti can innately cast the following spells while in true form, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vlppj"]
+script = ExtResource("1_57j2l")
+nom = "Magic Resistance"
+description = "The yuan-ti has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gr66t"]
+script = ExtResource("1_57j2l")
+nom = "Spellcasting"
+description = "The yuan-ti is a 6th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It regains its expended spell slots when it finishes a short or long rest. It knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3jaf3"]
+script = ExtResource("1_57j2l")
+nom = "Variant: Chameleon Skin"
+description = "The yuan-ti has advantage on Dexterity (Stealth) checks made to hide.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iik8x"]
+script = ExtResource("1_57j2l")
+nom = "Variant: Shed Skin (1/Day)"
+description = "The yuan-ti can shed its skin as a bonus action to free itself from a grapple, shackles, or other restraints. If the yuan-ti spends 1 minute eating its shed skin, it regains hit points equal to half its hit point maximum.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ic17c"]
+script = ExtResource("1_57j2l")
+nom = "Multiattack (Yuan-ti Form Only)"
+description = "The yuan-ti makes one constrict attack and one scimitar attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_anm2p"]
+script = ExtResource("1_57j2l")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("20_qj304")
+nom = "Yuan-ti Nightmare Speaker"
+icon = ExtResource("18_7kma5")
+sprite = ExtResource("18_7kma5")
+alignement = 3
+force = 16
+dexterite = 14
+constitution = 13
+intelligence = 14
+sagesse = 12
+chance = 16
+classe_armure = 14
+vigueur = 3
+reflexe = 2
+volonte = 3
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "13d8+13"
+pv_actuels = 71
+pv_max = 71
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "2d6+3"
+"capacites_innées" = Array[ExtResource("1_57j2l")]([SubResource("Resource_2tbku"), SubResource("Resource_ykiip"), SubResource("Resource_45wgw"), ExtResource("3_5wg46"), ExtResource("4_7sglu"), ExtResource("5_7l08l"), ExtResource("6_0qvke"), ExtResource("7_xl161"), ExtResource("8_l7ucw"), ExtResource("9_p3eno"), ExtResource("10_uyi7l"), ExtResource("11_qyjct"), ExtResource("12_vg5pb"), ExtResource("13_o130h"), ExtResource("14_gmpme"), ExtResource("15_fjfuh"), ExtResource("16_cnn2e"), ExtResource("17_sho0q"), SubResource("Resource_b3xww"), SubResource("Resource_tx517"), SubResource("Resource_720ib"), SubResource("Resource_vlppj"), SubResource("Resource_gr66t"), SubResource("Resource_3jaf3"), SubResource("Resource_iik8x"), SubResource("Resource_ic17c"), SubResource("Resource_anm2p")])
+usages_max_capacites = {
+"suggestion": 3
+}
+cout_capacites = {
+"animal_friendship": 4,
+"suggestion": 6
+}
+goldvalue = "0"
+xp_donnee = 1100

@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://d0svpv8tb03wf" path="res://Scenes/World/worldmap.gd" id="1_carte"]
+[ext_resource type="Texture2D" uid="uid://cgj32ax5hhpwr" path="res://Assets/Backgrounds/Regions/royaume_oublie.png" id="2_fond"]
+[ext_resource type="PackedScene" path="res://Scenes/Dungeon/menu_camp.tscn" id="3_camp"]
+[ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="4_fiche"]
+
+[node name="WorldMap" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_carte")
+
+[node name="Fond" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0705882, 0.0588235, 0.0470588, 1)
+
+[node name="ZoneCarte" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -404.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Carte" type="TextureRect" parent="ZoneCarte"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_fond")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Marqueurs" type="Control" parent="ZoneCarte"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Panneau" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -396.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Marge" type="MarginContainer" parent="Panneau"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="Colonne" type="VBoxContainer" parent="Panneau/Marge"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LabelTitre" type="Label" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Carte du monde"
+
+[node name="LabelLieu" type="Label" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Vous êtes ici."
+autowrap_mode = 3
+
+[node name="LabelTemps" type="Label" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Jour 1 — 8 h (matin)"
+
+[node name="Separateur" type="HSeparator" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+
+[node name="LabelSelection" type="Label" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Cliquez un lieu sur la carte (ou tapez son numéro), puis « Voyager » (V) — « Camper » (C), retour (Échap)."
+autowrap_mode = 3
+
+[node name="LabelTrajet" type="Label" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="BtnVoyager" type="Button" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+disabled = true
+text = "Voyager"
+
+[node name="BtnEntrer" type="Button" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+disabled = true
+text = "Entrer dans le donjon"
+
+[node name="BtnCamper" type="Button" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+disabled = true
+text = "Camper (C)"
+
+[node name="TitreJournal" type="Label" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Journal de la route"
+
+[node name="Defilement" type="ScrollContainer" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="JournalVoyage" type="Label" parent="Panneau/Marge/Colonne/Defilement"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Rien à signaler pour l'instant."
+autowrap_mode = 3
+
+[node name="BtnRetour" type="Button" parent="Panneau/Marge/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Retour au hub"
+
+[node name="MenuCamp" parent="." instance=ExtResource("3_camp")]
+visible = false
+
+[node name="PopupFichePerso" parent="." instance=ExtResource("4_fiche")]
+visible = false

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o6g0d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_dg8k8"]
+
+[resource]
+script = ExtResource("2_dg8k8")
+id = "iron_pot"
+nom = "Iron Pot"
+description = "An iron pot holds 1 gallon of liquid."
+type = 6
+valeur_or = 2
+poids = 4.55
+effet_value = "0"

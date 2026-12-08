@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://in7ecxk0p0bt"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_b8ftl"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_37ini"]
+
+[resource]
+script = ExtResource("2_37ini")
+id = "mace"
+nom = "Mace"
+valeur_or = 5
+poids = 1.82
+emplacement = 1
+restriction_groupe = 18
+effet_type = 2

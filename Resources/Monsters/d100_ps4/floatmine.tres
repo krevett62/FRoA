@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7cvg2"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_sb2r3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_snv8i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_18bkk"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Floatmine.png" id="5_8llsr"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/dynamite.tres" id="6_6noqy"]
+
+[resource]
+script = ExtResource("4_18bkk")
+nom = "Floatmine"
+sprite = ExtResource("5_8llsr")
+gabarit = 1
+force = 26
+dexterite = 22
+constitution = 16
+intelligence = 0
+agilite = 12
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 50,
+5: 0,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 50,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 50,
+19: 0,
+20: 100,
+21: 100,
+22: 0,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 150
+pv_max = 150
+bonus_attaque = 110
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_7cvg2")]([ExtResource("2_sb2r3")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 600
+goldvalue = "60"
+chance_de_tresor = 5
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("6_6noqy"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 0
+script_ia = "SC_Floatmine"

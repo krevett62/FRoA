@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://vqyr7i3k7b5n"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_vyw33"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_uj0bs"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_1abfq"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_j7cwn"]
+[ext_resource type="Texture2D" uid="uid://b5060g6yol17f" path="res://Assets/Sprites/Monsters/DnD/Ghoul.png" id="5_vyw33"]
+
+[sub_resource type="Resource" id="Resource_3npi4"]
+script = ExtResource("2_uj0bs")
+type_degats = 1
+formule = "2d6+2"
+
+[sub_resource type="Resource" id="Resource_3k5n0"]
+script = ExtResource("1_vyw33")
+nom = "Bite"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one creature. Hit: 9 (2d6 + 2) piercing damage.
+(bonus d'attaque +2, 2d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uj0bs")]([SubResource("Resource_3npi4")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fdmli"]
+script = ExtResource("2_uj0bs")
+type_degats = 0
+formule = "2d4+2"
+
+[sub_resource type="Resource" id="Resource_dpy76"]
+script = ExtResource("2_uj0bs")
+type_degats = 2
+formule = "0"
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 10
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_fgqy2"]
+script = ExtResource("1_vyw33")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage. If the target is a creature other than an elf or undead, it must succeed on a DC 10 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +4, 2d4+2, Tranchant ; sauvegarde de Constitution DD 10 : inflige Paralysie pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uj0bs")]([SubResource("Resource_fdmli"), SubResource("Resource_dpy76")])
+statut_inflige = "paralysis"
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wom5n"]
+script = ExtResource("1_vyw33")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+
+[resource]
+script = ExtResource("5_j7cwn")
+nom = "Ghoul"
+sprite = ExtResource("5_vyw33")
+alignement = 3
+force = 13
+dexterite = 15
+intelligence = 7
+chance = 6
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = -1
+degats = "2d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_vyw33")]([SubResource("Resource_3k5n0"), SubResource("Resource_fgqy2"), SubResource("Resource_wom5n")])
+xp_donnee = 200
+goldvalue = "0"

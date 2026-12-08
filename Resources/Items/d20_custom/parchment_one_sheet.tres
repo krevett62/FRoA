@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1fg31"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_den5y"]
+
+[resource]
+script = ExtResource("2_den5y")
+id = "parchment_one_sheet"
+nom = "Parchment (one sheet)"
+type = 6
+valeur_or = 1
+poids = 0.0
+effet_value = "0"

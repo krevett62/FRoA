@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r7hvk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ux67g"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ycinl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fe616"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_j4n4v"]
+
+[sub_resource type="Resource" id="Resource_utfae"]
+script = ExtResource("2_ux67g")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lxefo"]
+script = ExtResource("1_r7hvk")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ux67g")]([SubResource("Resource_utfae")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pef6h"]
+script = ExtResource("1_r7hvk")
+nom = "Fey Ancestry"
+description = "The chitine has advantage on saving throws against being charmed, and magic can't put the chitine to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cgwbq"]
+script = ExtResource("1_r7hvk")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the chitine has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qx2y2"]
+script = ExtResource("1_r7hvk")
+nom = "Web Sense"
+description = "While in contact with a web, the chitine knows the exact location of any other creature in contact with the same web.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_01x67"]
+script = ExtResource("1_r7hvk")
+nom = "Web Walker"
+description = "The chitine ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7mlgb"]
+script = ExtResource("1_r7hvk")
+nom = "Multiattack"
+description = "The chitine makes three attacks with its daggers.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_j4n4v")
+nom = "Chitine"
+icon = ExtResource("3_ycinl")
+sprite = ExtResource("3_ycinl")
+gabarit = 1
+alignement = 3
+dexterite = 14
+constitution = 12
+chance = 7
+classe_armure = 14
+vigueur = 1
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "4d6+4"
+pv_actuels = 18
+pv_max = 18
+bonus_attaque = 2
+nb_attaques = 3
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_r7hvk")]([SubResource("Resource_lxefo"), SubResource("Resource_pef6h"), SubResource("Resource_cgwbq"), SubResource("Resource_qx2y2"), SubResource("Resource_01x67"), SubResource("Resource_7mlgb")])
+goldvalue = "0"
+xp_donnee = 100

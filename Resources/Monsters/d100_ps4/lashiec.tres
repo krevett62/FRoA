@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ldcgl"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/anothergate.tres" id="2_hel1m"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/possession.tres" id="3_j82ai"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deathspell.tres" id="4_qk2os"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/legeon.tres" id="5_dvo34"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/thunder_halbert.tres" id="6_f87ig"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_24jn3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_u34e6"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Lashiec.png" id="9_pnamu"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/reflect_robe.tres" id="10_f8qoj"]
+
+[resource]
+script = ExtResource("8_u34e6")
+nom = "Lashiec"
+sprite = ExtResource("9_pnamu")
+gabarit = 4
+force = 35
+dexterite = 46
+constitution = 37
+intelligence = 91
+agilite = 34
+mental = 91
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -25,
+4: 50,
+5: 0,
+6: 0,
+8: 0,
+9: -50,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 6383
+pv_max = 6383
+mp_actuels = 280
+mp_max = 280
+bonus_attaque = 193
+bonus_classe_armure = 25
+bonus_mdf = 25
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_ldcgl")]([ExtResource("2_hel1m"), ExtResource("3_j82ai"), ExtResource("4_qk2os"), ExtResource("5_dvo34"), ExtResource("6_f87ig")])
+usages_max_capacites = {
+"deathspell": 2,
+"legeon": 1
+}
+cout_capacites = {
+"deathspell": 6,
+"legeon": 6,
+"thunder_halbert": 4
+}
+attaque_de_base_capacites = {
+"thunder_halbert": true
+}
+xp_donnee = 29999
+goldvalue = "4257"
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("10_f8qoj"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 30
+script_ia = "SC_Lashiec"

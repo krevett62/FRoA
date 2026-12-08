@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_t10pi"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wmgpn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_aljxs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_cf55q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_8xb1h"]
+
+[sub_resource type="Resource" id="Resource_tav2j"]
+script = ExtResource("2_wmgpn")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_srp0y"]
+script = ExtResource("1_t10pi")
+nom = "Slam"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 14 (3d6+4) bludgeoning damage.
+(bonus d'attaque +6, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wmgpn")]([SubResource("Resource_tav2j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8mgdp"]
+script = ExtResource("1_t10pi")
+nom = "False Appearance"
+description = "While Lifferlas remains motionless, it is indistinguishable from a normal tree.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_epis0"]
+script = ExtResource("1_t10pi")
+nom = "Roleplaying Information"
+description = "A druid of the Emerald Enclave awakened the tree Lifferlas with a spell. Goldenfields is his home, its people his friends. Children like to carve their name and initials into his body and hang from his boughs, and he's happy with that.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hlfbp"]
+script = ExtResource("1_t10pi")
+nom = "Multiattack"
+description = "Lifferlas makes two slam attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_8xb1h")
+nom = "Lifferlas"
+icon = ExtResource("3_aljxs")
+sprite = ExtResource("3_aljxs")
+gabarit = 4
+alignement = 0
+force = 19
+dexterite = 6
+constitution = 15
+chance = 7
+classe_armure = 13
+vigueur = 4
+resistances = {
+1: 50,
+3: -25
+}
+statuts_immunises = PackedStringArray()
+hd = "7d12+14"
+pv_actuels = 59
+pv_max = 59
+nb_attaques = 2
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_t10pi")]([SubResource("Resource_srp0y"), SubResource("Resource_8mgdp"), SubResource("Resource_epis0"), SubResource("Resource_hlfbp")])
+goldvalue = "0"
+xp_donnee = 10

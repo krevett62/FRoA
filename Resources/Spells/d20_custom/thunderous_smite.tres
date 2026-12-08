@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_qp2gx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_b8ivr"]
+
+[sub_resource type="Resource" id="Resource_i5pyd"]
+script = ExtResource("1_qp2gx")
+type_degats = 27
+formule = "2d6"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_b8ivr")
+id = "thunderous_smite"
+nom = "Thunderous Smite"
+description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+The first time you hit with a melee weapon attack during this spell's duration, your weapon rings with thunder that is audible within 300 feet of you, and the attack deals an extra 2d6 thunder damage to the target. Additionally, if the target is a creature, it must succeed on a Strength saving throw or be pushed 10 feet away from you and knocked prone."
+effets = Array[ExtResource("1_qp2gx")]([SubResource("Resource_i5pyd")])
+statuts_immunises = PackedStringArray()
+no_attack = true

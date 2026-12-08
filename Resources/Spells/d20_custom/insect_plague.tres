@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_4ypgj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_q7nhm"]
+
+[sub_resource type="Resource" id="Resource_8k4hp"]
+script = ExtResource("1_4ypgj")
+type_degats = 1
+formule = "4d10"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d10"
+duree_type = 1
+duree_tours = 100
+
+[resource]
+script = ExtResource("2_q7nhm")
+id = "insect_plague"
+nom = "Insect Plague"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 300 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a few grains of sugar, some kernels of grain, and a smear of fat)
+
+Swarming, biting locusts fill a 20-foot-radius sphere centered on a point you choose within range. The sphere spreads around corners. The sphere remains for the duration, and its area is lightly obscured. The sphere's area is difficult terrain.
+
+When the area appears, each creature in it must make a Constitution saving throw. A creature takes 4d10 piercing damage on a failed save, or half as much damage on a successful one. A creature must also make this saving throw when it enters the spell's area for the first time on a turn or ends its turn there.
+
+At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d10 for each slot level above 5th."
+niveau_slot = 5
+effets = Array[ExtResource("1_4ypgj")]([SubResource("Resource_8k4hp")])
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_15j2a"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/paralysis_attack.tres" id="2_2hchx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ovdok"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_tji3p"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Gilguenova.png" id="5_cre7f"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/dimate.tres" id="6_nmmso"]
+
+[resource]
+script = ExtResource("4_tji3p")
+nom = "Gilguenova"
+sprite = ExtResource("5_cre7f")
+gabarit = 3
+force = 23
+dexterite = 13
+constitution = 11
+intelligence = 12
+agilite = 5
+mental = 12
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -25,
+4: 50,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 25,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 50,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 437
+pv_max = 437
+bonus_attaque = 35
+bonus_classe_armure = 7
+bonus_mdf = 10
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_15j2a")]([ExtResource("2_2hchx")])
+cout_capacites = {
+"paralysis_attack": 4
+}
+attaque_de_base_capacites = {
+"paralysis_attack": true
+}
+xp_donnee = 264
+goldvalue = "300"
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("6_nmmso"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 0
+script_ia = "SC_Gilguenova"

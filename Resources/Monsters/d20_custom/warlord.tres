@@ -1,0 +1,161 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_aexqm"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0j665"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4v0wm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_61riu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3jimw"]
+
+[sub_resource type="Resource" id="Resource_pmrm4"]
+script = ExtResource("2_0j665")
+type_degats = 0
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gl0s7"]
+script = ExtResource("1_aexqm")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 12 (2d6+5) slashing damage.
+(bonus d'attaque +9, 2d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0j665")]([SubResource("Resource_pmrm4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_e6mw2"]
+script = ExtResource("2_0j665")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0toeg"]
+script = ExtResource("1_aexqm")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +7 to hit, range 80/320 it, one target. Hit: 6 (1d6+3) piercing damage.
+(bonus d'attaque +7, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0j665")]([SubResource("Resource_e6mw2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6uhkd"]
+script = ExtResource("2_0j665")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 16
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_vbgr8"]
+script = ExtResource("1_aexqm")
+nom = "Frighten Foe (Costs 2 Actions)"
+description = "The warlord targets one enemy it can see within 30 feet of it. If the target can see and hear it, the target must succeed on a DC 16 Wisdom saving throw or be frightened until the end of warlord's next turn.
+(jet de sauvegarde de Sagesse DD 16, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_0j665")]([SubResource("Resource_6uhkd")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_66b01"]
+script = ExtResource("1_aexqm")
+nom = "Indomitable (3/Day)"
+description = "The warlord can reroll a saving throw it fails. It must use the new roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1qr02"]
+script = ExtResource("1_aexqm")
+nom = "Survivor"
+description = "The warlord regains 10 hit points at the start of its turn if it has at least 1 hit point but fewer hit points than half its hit point maximum.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vpugn"]
+script = ExtResource("1_aexqm")
+nom = "Legendary Actions (3/Turn)"
+description = "The warlord can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The warlord regains spent legendary actions at the start of its turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_14roo"]
+script = ExtResource("1_aexqm")
+nom = "Weapon Attack"
+description = "The warlord makes a weapon attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jopie"]
+script = ExtResource("1_aexqm")
+nom = "Command Ally"
+description = "The warlord targets one ally it can see within 30 feet of it. if the target can see and hear the warlord, the target can make one weapon attack as a reaction and gains advantage on the attack roll.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5fa7g"]
+script = ExtResource("1_aexqm")
+nom = "Multiattack"
+description = "The warlord makes two weapon attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_3jimw")
+nom = "Warlord"
+icon = ExtResource("3_4v0wm")
+sprite = ExtResource("3_4v0wm")
+alignement = 0
+force = 20
+dexterite = 16
+constitution = 18
+intelligence = 12
+sagesse = 12
+chance = 18
+classe_armure = 18
+vigueur = 5
+reflexe = 3
+volonte = 4
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "27d8+108"
+pv_actuels = 229
+pv_max = 229
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe"])
+degats = "2d6+5"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_aexqm")]([SubResource("Resource_gl0s7"), SubResource("Resource_0toeg"), SubResource("Resource_vbgr8"), SubResource("Resource_66b01"), SubResource("Resource_1qr02"), SubResource("Resource_vpugn"), SubResource("Resource_14roo"), SubResource("Resource_jopie"), SubResource("Resource_5fa7g")])
+goldvalue = "0"
+xp_donnee = 8400

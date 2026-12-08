@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pj10j"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/lightning_shower.tres" id="2_h1cns"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/anothergate.tres" id="3_vepm1"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/distortion.tres" id="4_pvtdn"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/electric_attack.tres" id="5_orhwi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_n4bio"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_vvmvg"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Profound Darkness II.png" id="8_ivkdg"]
+
+[resource]
+script = ExtResource("7_vvmvg")
+nom = "Profound Darkness II"
+sprite = ExtResource("8_ivkdg")
+gabarit = 5
+force = 149
+dexterite = 254
+constitution = 37
+intelligence = 152
+agilite = 45
+mental = 92
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -50,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 9240
+pv_max = 9240
+mp_actuels = 450
+mp_max = 450
+bonus_attaque = 203
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_pj10j")]([ExtResource("2_h1cns"), ExtResource("3_vepm1"), ExtResource("4_pvtdn"), ExtResource("5_orhwi")])
+cout_capacites = {
+"electric_attack": 4
+}
+attaque_de_base_capacites = {
+"electric_attack": true
+}
+xp_donnee = 0
+goldvalue = "1"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 80
+script_ia = "SC_PDarknessII"

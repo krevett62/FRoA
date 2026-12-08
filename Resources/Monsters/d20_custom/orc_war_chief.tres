@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jg57v"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_j4xuq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_rpkqt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_r1as3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_twrkp"]
+
+[sub_resource type="Resource" id="Resource_42e26"]
+script = ExtResource("2_j4xuq")
+type_degats = 0
+formule = "1d12+4+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lq81v"]
+script = ExtResource("1_jg57v")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 15 (1d12 + 4 plus 1d8) slashing damage.
+(bonus d'attaque +6, 1d12+4+1d8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j4xuq")]([SubResource("Resource_42e26")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_b4tqu"]
+script = ExtResource("2_j4xuq")
+type_degats = 1
+formule = "1d6+4+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2ygdn"]
+script = ExtResource("1_jg57v")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 12 (1d6 + 4 plus 1d8) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +6, 1d6+4+1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j4xuq")]([SubResource("Resource_b4tqu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_m4bc3"]
+script = ExtResource("2_j4xuq")
+type_degats = 1
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_utabg"]
+script = ExtResource("1_jg57v")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 12 (1d6 + 4 plus 1d8) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +6, 2d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j4xuq")]([SubResource("Resource_m4bc3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_imjbv"]
+script = ExtResource("1_jg57v")
+nom = "Aggressive"
+description = "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bqcrc"]
+script = ExtResource("1_jg57v")
+nom = "Gruumsh's Fury"
+description = "The orc deals an extra 4 (1d8) damage when it hits with a weapon attack (included in the attacks).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_g8p2m"]
+script = ExtResource("1_jg57v")
+nom = "Multiattack"
+description = "The orc makes two attacks with its greataxe or its spear.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8gffp"]
+script = ExtResource("1_jg57v")
+nom = "Battle Cry (1/Day)"
+description = "Each creature of the war chief's choice that is within 30 feet of it, can hear it, and not already affected by Battle Cry gain advantage on attack rolls until the start of the war chief's next turn. The war chief can then make one attack as a bonus action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_twrkp")
+nom = "Orc War Chief"
+icon = ExtResource("3_rpkqt")
+sprite = ExtResource("3_rpkqt")
+alignement = 3
+force = 18
+dexterite = 12
+constitution = 18
+intelligence = 11
+sagesse = 11
+chance = 16
+classe_armure = 16
+vigueur = 4
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "11d8+44"
+pv_actuels = 93
+pv_max = 93
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d12+4+1d8"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_jg57v")]([SubResource("Resource_lq81v"), SubResource("Resource_2ygdn"), SubResource("Resource_utabg"), SubResource("Resource_imjbv"), SubResource("Resource_bqcrc"), SubResource("Resource_g8p2m"), SubResource("Resource_8gffp")])
+goldvalue = "0"
+xp_donnee = 1100

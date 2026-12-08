@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_muma8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_53ec4"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tkkmc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_elkbq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_c2hx2"]
+
+[sub_resource type="Resource" id="Resource_l53mq"]
+script = ExtResource("2_53ec4")
+type_degats = 1
+formule = "4d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2q5be"]
+script = ExtResource("1_muma8")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 16 (4d6+2) piercing damage.
+(bonus d'attaque +5, 4d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_53ec4")]([SubResource("Resource_l53mq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8lwmv"]
+script = ExtResource("2_53ec4")
+type_degats = 20
+formule = "4d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_loasc"]
+script = ExtResource("2_53ec4")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_itpk7"]
+script = ExtResource("1_muma8")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +5 to hit, reach 5 it, one creature. Hit: 20 (4d8+2) psychic damage. if the target is Large or smaller, it is grappled (escape DC 13) and must succeed on a DC 13 Intelligence saving throw or be stunned until this grapple ends.
+(bonus d'attaque +5, 4d8+2, Psychique ; sauvegarde de Intelligence DD 13 : inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_53ec4")]([SubResource("Resource_8lwmv"), SubResource("Resource_loasc")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6gkhv"]
+script = ExtResource("2_53ec4")
+type_degats = 2
+formule = "6d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_j6q13"]
+script = ExtResource("1_muma8")
+nom = "Psychic Ray"
+description = "Eye Rays. The mindwitness shoots three of the following magical eye rays at random (reroll duplicates), choosing one to three targets it can see within 120 feet of it:
+(bonus d'attaque +0, 6d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_53ec4")]([SubResource("Resource_6gkhv")])
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sc1im"]
+script = ExtResource("1_muma8")
+nom = "Telepathic Hub"
+description = "When the mindwitness receives a telepathic message, it can telepathically share that message with up to seven other creatures within 600 feet of it that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ey0hk"]
+script = ExtResource("1_muma8")
+nom = "Multiattack"
+description = "The mindwitness makes two attacks: one with its tentacles and one with its bite.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_c2hx2")
+nom = "Mindwitness"
+icon = ExtResource("3_tkkmc")
+sprite = ExtResource("3_tkkmc")
+gabarit = 3
+alignement = 3
+dexterite = 14
+constitution = 14
+intelligence = 15
+sagesse = 15
+classe_armure = 15
+vigueur = 2
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "10d10+20"
+pv_actuels = 75
+pv_max = 75
+bonus_attaque = 2
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "4d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_muma8")]([SubResource("Resource_2q5be"), SubResource("Resource_itpk7"), SubResource("Resource_j6q13"), SubResource("Resource_sc1im"), SubResource("Resource_ey0hk")])
+goldvalue = "0"
+xp_donnee = 1800

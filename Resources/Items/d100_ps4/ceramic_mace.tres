@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_14ott"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_y652t"]
+
+[resource]
+script = ExtResource("2_y652t")
+id = "ceramic_mace"
+nom = "Ceramic mace"
+description = "A blunt weapon made of ceramic"
+valeur_or = 1260
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([19])
+effet_type = 13
+effet_value = "0"
+bonus_classe_armure = 1
+bonus_attaque = 18

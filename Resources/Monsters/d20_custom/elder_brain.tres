@@ -1,0 +1,230 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f0oky"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0byxo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="3_fmoyq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="4_r0abi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_monster.tres" id="5_pp2sa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="6_1jawo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_0ioy6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_bjct5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_3rbss"]
+
+[sub_resource type="Resource" id="Resource_axkv7"]
+script = ExtResource("2_0byxo")
+type_degats = 2
+formule = "4d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_x3abl"]
+script = ExtResource("1_f0oky")
+nom = "Tentacle"
+description = "Melee Weapon Attack: +7 to hit, reach 30 ft., one target. Hit: 20 (4d8+2) bludgeoning damage. If the target is a Huge or smaller creature, it is grappled (escape DC 15) and takes 9 (1d8+5) psychic damage at the start of each of its turns until the grapple ends. The elder brain can have up to four targets grappled at a time.
+(bonus d'attaque +7, 4d8+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0byxo")]([SubResource("Resource_axkv7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2gopc"]
+script = ExtResource("2_0byxo")
+type_degats = 20
+formule = "5d10+5"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_elvtc"]
+script = ExtResource("1_f0oky")
+nom = "Mind Blast"
+description = "The elder brain magically emits psychic energy. Creatures of the elder brain's choice within 60 feet of it must succeed on a DC 18 Intelligence saving throw or take 32 (5d10+5) psychic damage and be stunned for 1 minute. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Intelligence DD 18, 5d10+5, Psychique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_0byxo")]([SubResource("Resource_2gopc")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_vo1hn"]
+script = ExtResource("2_0byxo")
+type_degats = 20
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 7
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_334pe"]
+script = ExtResource("1_f0oky")
+nom = "Psychic Link"
+description = "The elder brain targets one incapacitated creature it can perceive with its Creature Sense trait and establishes a psychic link with that creature. Until the psychic link ends, the elder brain can perceive everything the target senses. The target becomes aware that something is linked to its mind once it is no longer incapacitated, and the elder brain can terminate the link at any time (no action required). The target can use an action on its turn to attempt to break the psychic link, doing so with a successful DC 18 Charisma saving throw. On a successful save, the target takes 10 (3d6) psychic damage. The psychic link also ends if the target and the elder brain are more than 5 miles apart, with no consequences to the target. The elder brain can form psychic links with up to ten creatures at a time.
+(jet de sauvegarde de Charisme DD 18, 3d6, Psychique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_0byxo")]([SubResource("Resource_vo1hn")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_g7hrn"]
+script = ExtResource("1_f0oky")
+nom = "Creature Sense"
+description = "The elder brain is aware of the presence of creatures within 5 miles of it that have an Intelligence score of 4 or higher. It knows the distance and direction to each creature. as well as each one's intelligence score, but can't sense anything else about it. A creature protected by a mind blank spell. a nondetection spell, or similar magic can't be perceived in this manner.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f8ex8"]
+script = ExtResource("1_f0oky")
+nom = "Innate Spellcasting"
+description = "The elder brain's innate spellcasting ability is Intelligence (spell save DC 18). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hp1q8"]
+script = ExtResource("1_f0oky")
+nom = "Legendary Resistance (3/Day)"
+description = "If the elder brain fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_21f7e"]
+script = ExtResource("1_f0oky")
+nom = "Magic Resistance"
+description = "The elder brain has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1iscu"]
+script = ExtResource("1_f0oky")
+nom = "Telepathic Hub"
+description = "The elder brain can use its telepathy to initiate and maintain telepathic conversations with up to ten creatures at a time. The elder brain can let those creatures telepathically hear each other while connected in this way.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rhstt"]
+script = ExtResource("1_f0oky")
+nom = "Legendary Actions (3/Turn)"
+description = "The elder brain can take 3 legendary actions, choosing from the options below. It can take only one legendary action at a time and only at the end of another creature's turn. The elder brain regains spent legendary actions at the start of its turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ps2j8"]
+script = ExtResource("1_f0oky")
+nom = "Tentacle"
+description = "The elder brain makes a tentacle attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i86er"]
+script = ExtResource("1_f0oky")
+nom = "Break Concentration"
+description = "The elder brain targets a creature within 120 feet of it with which it has a psychic link. The elder brain breaks the creature's concentration on a spell it has cast. The creature also takes 1d4 psychic damage per level of the spell.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xgrkd"]
+script = ExtResource("1_f0oky")
+nom = "Psychic Pulse"
+description = "The elder brain targets a creature within 120 feet of it with which it has a psychic link. Enemies of the elder brain within 10 feet of that creature take 10 (3d6) psychic damage.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_scy6k"]
+script = ExtResource("1_f0oky")
+nom = "Sever Psychic Link"
+description = "The elder brain targets a creature within 120 feet of it with which it has a psychic link. The elder brain ends the link, causing the creature to have disadvantage on all ability checks, attack rolls, and saving throws until the end of the creature's next turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ran57"]
+script = ExtResource("1_f0oky")
+nom = "Sense Thoughts"
+description = "The elder brain targets a creature with which it has a psychic link. The elder brain gains insight into the target's reasoning, its emotional state, and thoughts that loom large in its mind (including things the target worries about, loves, or hates). The elder brain can also make a Charisma (Deception) check with advantage to deceive the target's mind into thinking it believes one idea or feels a particular emotion. The target contests this attempt with a Wisdom (Insight) check. If the elder brain succeeds, the mind believes the deception for 1 hour or until evidence of the lie is presented to the target.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_3rbss")
+nom = "Elder Brain"
+icon = ExtResource("7_0ioy6")
+sprite = ExtResource("7_0ioy6")
+gabarit = 3
+alignement = 3
+force = 15
+constitution = 20
+intelligence = 21
+sagesse = 19
+chance = 24
+vigueur = 5
+reflexe = 5
+volonte = 7
+statuts_immunises = PackedStringArray()
+level = 14
+hd = "20d10+100"
+pv_actuels = 210
+pv_max = 210
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "4d8+2"
+"capacites_innées" = Array[ExtResource("1_f0oky")]([SubResource("Resource_x3abl"), SubResource("Resource_elvtc"), SubResource("Resource_334pe"), ExtResource("3_fmoyq"), ExtResource("4_r0abi"), ExtResource("5_pp2sa"), ExtResource("6_1jawo"), SubResource("Resource_g7hrn"), SubResource("Resource_f8ex8"), SubResource("Resource_hp1q8"), SubResource("Resource_21f7e"), SubResource("Resource_1iscu"), SubResource("Resource_rhstt"), SubResource("Resource_ps2j8"), SubResource("Resource_i86er"), SubResource("Resource_xgrkd"), SubResource("Resource_scy6k"), SubResource("Resource_ran57")])
+usages_max_capacites = {
+"dominate_monster": 1,
+"plane_shift": 1
+}
+cout_capacites = {
+"detect_thoughts": 4,
+"dominate_monster": 6,
+"levitate": 4,
+"plane_shift": 6
+}
+goldvalue = "0"
+xp_donnee = 11500

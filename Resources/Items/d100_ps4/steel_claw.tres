@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pn85i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7re1o"]
+
+[resource]
+script = ExtResource("2_7re1o")
+id = "steel_claw"
+nom = "Steel claw"
+description = "A claw-weapon, made of steel"
+valeur_or = 840
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([18])
+effet_type = 13
+effet_value = "0"
+bonus_attaque = 10

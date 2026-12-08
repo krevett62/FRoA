@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gqffp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_b802p"]
+
+[resource]
+script = ExtResource("2_b802p")
+id = "defender_longsword"
+nom = "Defender Longsword"
+description = "Requires Attunement
+
+You gain a +3 bonus to attack and damage rolls made with this magic weapon.
+
+The first time you attack with the sword on each of your turns, you can transfer some or all of the sword's bonus to your Armor Class, instead of using the bonus on any attacks that turn. For example, you could reduce the bonus to your attack and damage rolls to +1 and gain a +2 bonus to AC. The adjusted bonuses remain in effect until the start of your next turn, although you must hold the sword to gain a bonus to AC from it.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 500000
+poids = 1.36
+emplacement = 1
+effet_value = "1d8+3"
+proprietes = Array[int]([0])
+bonus_attaque = 3

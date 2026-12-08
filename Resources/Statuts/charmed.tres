@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_5yw2i"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_vwvp2"]
+
+[resource]
+script = ExtResource("2_vwvp2")
+id = "charmed"
+nom = "Charme"
+sigle = "CHA"
+description = "Le combattant passe du côté de l'ennemi : c'est l'adversaire qui choisit ses actions."
+etat = 9

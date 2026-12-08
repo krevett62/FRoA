@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lv6e7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_llnjx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_b452e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0reyb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_l0vlg"]
+
+[sub_resource type="Resource" id="Resource_f4raf"]
+script = ExtResource("2_llnjx")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vehgq"]
+script = ExtResource("2_llnjx")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_krnas"]
+script = ExtResource("1_lv6e7")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 5) piercing damage. If the target is a Small or smaller creature, it must succeed on a DC 13 Dexterity saving throw or be swallowed by the worm. A swallowed creature is blinded and restrained, it has total cover against attacks and other effects outside the wormling, and it takes 3 (1d6) acid damage at the start of each of the wormling's turns.
+(bonus d'attaque +5, 1d8+3, Perforant ; sauvegarde de Dextérité DD 13 : inflige Aveuglement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_llnjx")]([SubResource("Resource_f4raf"), SubResource("Resource_vehgq")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cg10m"]
+script = ExtResource("2_llnjx")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tg3g7"]
+script = ExtResource("2_llnjx")
+type_degats = 12
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_aq61w"]
+script = ExtResource("1_lv6e7")
+nom = "Tail Stinger"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 5 (1d4 + 3) piercing damage, and the target must make a DC 13 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +5, 1d4+3, Perforant ; sauvegarde de Constitution DD 13 : 3d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_llnjx")]([SubResource("Resource_cg10m"), SubResource("Resource_tg3g7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2pqn2"]
+script = ExtResource("1_lv6e7")
+nom = "Multiattack"
+description = "The wormling makes two attacks: one with its bite and one with its stinger.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_l0vlg")
+nom = "Purple Wormling"
+icon = ExtResource("3_b452e")
+sprite = ExtResource("3_b452e")
+gabarit = 3
+alignement = 0
+force = 16
+dexterite = 7
+constitution = 16
+intelligence = 1
+sagesse = 6
+chance = 2
+classe_armure = 12
+vigueur = 3
+reflexe = -2
+volonte = -2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d10+15"
+pv_actuels = 42
+pv_max = 42
+nb_attaques = 2
+degats = "1d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_lv6e7")]([SubResource("Resource_krnas"), SubResource("Resource_aq61w"), SubResource("Resource_2pqn2")])
+goldvalue = "0"
+xp_donnee = 450

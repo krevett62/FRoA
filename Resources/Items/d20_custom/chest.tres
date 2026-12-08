@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i0gya"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hv1av"]
+
+[resource]
+script = ExtResource("2_hv1av")
+id = "chest"
+nom = "Chest"
+description = "A chest holds 12 cubic feet or 300 pounds of gear."
+type = 6
+valeur_or = 5
+poids = 11.36
+effet_value = "0"

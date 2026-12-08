@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kjavo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dxcmn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="3_om8y1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_l6ad4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_0n8b2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="6_lolmm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="7_s4twt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="8_vynmd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chromatic_orb.tres" id="9_5jt2g"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="10_yq6gu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="11_hrrvp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spider_climb.tres" id="12_m5r34"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blink.tres" id="13_ofir1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="14_80pri"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="15_kjpdi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="16_gcl47"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="17_7m6mb"]
+
+[sub_resource type="Resource" id="Resource_b5ek8"]
+script = ExtResource("2_dxcmn")
+type_degats = 1
+formule = "1d4-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lq70o"]
+script = ExtResource("1_kjavo")
+nom = "Hooked Shortspear"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 1 (1d4-1) piercing damage. If the target is a creature, the derro can choose to deal no damage and try to trip the target instead, in which case the target must succeed on a DC 9 Strength saving throw or fall prone.
+(bonus d'attaque +2, 1d4-1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dxcmn")]([SubResource("Resource_b5ek8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qmaui"]
+script = ExtResource("2_dxcmn")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0xx18"]
+script = ExtResource("1_kjavo")
+nom = "Light Repeating Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 40/160 ft., one target. Hit: 6 (1d8+2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dxcmn")]([SubResource("Resource_qmaui")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0wn21"]
+script = ExtResource("1_kjavo")
+nom = "Insanity"
+description = "The derro has advantage on saving throws against being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cj2l2"]
+script = ExtResource("1_kjavo")
+nom = "Magic Resistance"
+description = "The derro has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_srtco"]
+script = ExtResource("1_kjavo")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the derro has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_65kcq"]
+script = ExtResource("1_kjavo")
+nom = "Spellcasting"
+description = "The derro is a 5th-level spellcaster. It's spellcasting ability is Charisma (save DC 12, +4 to hit with spell attacks). The derro knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("17_7m6mb")
+nom = "Derro Savant"
+icon = ExtResource("15_kjpdi")
+sprite = ExtResource("15_kjpdi")
+gabarit = 1
+alignement = 3
+force = 9
+dexterite = 14
+constitution = 12
+intelligence = 11
+sagesse = 5
+chance = 14
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "11d6+11"
+pv_actuels = 49
+pv_max = 49
+bonus_attaque = 1
+degats = "1d4-1"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_kjavo")]([SubResource("Resource_lq70o"), SubResource("Resource_0xx18"), ExtResource("3_om8y1"), ExtResource("4_l6ad4"), ExtResource("5_0n8b2"), ExtResource("6_lolmm"), ExtResource("7_s4twt"), ExtResource("8_vynmd"), ExtResource("9_5jt2g"), ExtResource("10_yq6gu"), ExtResource("11_hrrvp"), ExtResource("12_m5r34"), ExtResource("13_ofir1"), ExtResource("14_80pri"), SubResource("Resource_0wn21"), SubResource("Resource_cj2l2"), SubResource("Resource_srtco"), SubResource("Resource_65kcq")])
+goldvalue = "0"
+xp_donnee = 700

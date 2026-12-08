@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cvbgi"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_kkr8y"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tiggj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_by2c1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3ioe6"]
+
+[sub_resource type="Resource" id="Resource_1c55p"]
+script = ExtResource("2_kkr8y")
+type_degats = 0
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_321ci"]
+script = ExtResource("1_cvbgi")
+nom = "Longsword"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage, or 6 (1d10 + 1) slashing damage if used with two hands.
+(bonus d'attaque +3, 1d8+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kkr8y")]([SubResource("Resource_1c55p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hihqy"]
+script = ExtResource("2_kkr8y")
+type_degats = 1
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2pu2q"]
+script = ExtResource("1_cvbgi")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +3 to hit, range 150/600 ft., one target. Hit: 5 (1d8 + 1) piercing damage.
+(bonus d'attaque +3, 1d8+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kkr8y")]([SubResource("Resource_hihqy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5oskr"]
+script = ExtResource("1_cvbgi")
+nom = "Martial Advantage"
+description = "Once per turn, the hobgoblin can deal an extra 7 (2d6) damage to a creature it hits with a weapon attack if that creature is within 5 ft. of an ally of the hobgoblin that isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_3ioe6")
+nom = "Hobgoblin"
+icon = ExtResource("3_tiggj")
+sprite = ExtResource("3_tiggj")
+alignement = 3
+force = 13
+dexterite = 12
+constitution = 12
+chance = 9
+classe_armure = 18
+vigueur = 1
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+degats = "1d8+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_cvbgi")]([SubResource("Resource_321ci"), SubResource("Resource_2pu2q"), SubResource("Resource_5oskr")])
+goldvalue = "0"
+xp_donnee = 100

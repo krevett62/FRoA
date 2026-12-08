@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://cdpn18gnlyer7"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_squtb"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_2dp1s"]
+
+[resource]
+script = ExtResource("2_2dp1s")
+id = "lance"
+nom = "Lance"
+description = "Reach: This weapon adds 5 feet to your reach when you attack with it.
+
+Special: You have disadvantage when you use a lance to attack a target within 5 feet of you. Also, a lance requires two hands to wield when you aren't mounted."
+poids = 2.73
+emplacement = 1
+restriction_groupe = 6
+effet_type = 1
+effet_value = "1d12"
+portee = 2

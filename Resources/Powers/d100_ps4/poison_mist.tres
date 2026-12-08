@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_opcah"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_npi54"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_2iw8s"]
+
+[sub_resource type="Resource" id="Resource_qk4nh"]
+script = ExtResource("2_npi54")
+stat_attaque = "force"
+modificateur_touche = "0"
+stat_defense = "constitution"
+seuil_touche = "35"
+seuil_critique = "100"
+element_touche = 12
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 129
+
+[resource]
+script = ExtResource("3_2iw8s")
+id = "poison_mist"
+nom = "Poison mist"
+description = "Poison target"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 2
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_qk4nh")

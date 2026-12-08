@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_pv3ln"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3qdme"]
+
+[resource]
+script = ExtResource("2_3qdme")
+id = "blade_ward"
+nom = "Blade Ward"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self   —   Durée : 1 round   —   Composantes : V, S
+
+You extend your hand and trace a sigil of warding in the air. Until the end of your next turn, you have resistance against bludgeoning, piercing, and slashing damage dealt by weapon attacks."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()

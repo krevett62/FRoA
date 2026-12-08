@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ok5ci"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8lhia"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="3_djp7i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="4_6tguo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="5_iqw43"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cone_of_cold.tres" id="6_yr0nd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="7_lq4pr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="8_bqb7k"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_joph7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_njnpj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_sdygw"]
+
+[sub_resource type="Resource" id="Resource_2qpsr"]
+script = ExtResource("2_8lhia")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2xgfp"]
+script = ExtResource("1_ok5ci")
+nom = "Claw"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) slashing damage.
+(bonus d'attaque +7, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8lhia")]([SubResource("Resource_2qpsr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ba24t"]
+script = ExtResource("2_8lhia")
+type_degats = 0
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wnb50"]
+script = ExtResource("1_ok5ci")
+nom = "Large Form"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 15 (2d10 + 4) slashing damage, or 9 (1d10 + 4) slashing damage in Small or Medium form.
+(bonus d'attaque +7, 2d10+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8lhia")]([SubResource("Resource_ba24t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_exrjb"]
+script = ExtResource("2_8lhia")
+type_degats = 0
+formule = "1d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e3qfc"]
+script = ExtResource("1_ok5ci")
+nom = "Small or Medium Form"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 15 (2d10 + 4) slashing damage, or 9 (1d10 + 4) slashing damage in Small or Medium form.
+(bonus d'attaque +7, 1d10+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8lhia")]([SubResource("Resource_exrjb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8js81"]
+script = ExtResource("1_ok5ci")
+nom = "Innate Spellcasting"
+description = "The oni's innate spellcasting ability is Charisma (spell save DC 13). The oni can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ytn6m"]
+script = ExtResource("1_ok5ci")
+nom = "Magic Weapons"
+description = "The oni's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_trvns"]
+script = ExtResource("1_ok5ci")
+nom = "Regeneration"
+description = "The oni regains 10 hit points at the start of its turn if it has at least 1 hit point.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8h8u8"]
+script = ExtResource("1_ok5ci")
+nom = "Multiattack"
+description = "The oni makes two attacks, either with its claws or its glaive.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kavio"]
+script = ExtResource("1_ok5ci")
+nom = "Change Shape"
+description = "The oni magically polymorphs into a Small or Medium humanoid, into a Large giant, or back into its true form. Other than its size, its statistics are the same in each form. The only equipment that is transformed is its glaive, which shrinks so that it can be wielded in humanoid form. If the oni dies, it reverts to its true form, and its glaive reverts to its normal size.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("11_sdygw")
+nom = "Oni"
+icon = ExtResource("9_joph7")
+sprite = ExtResource("9_joph7")
+gabarit = 3
+alignement = 3
+force = 19
+dexterite = 11
+constitution = 16
+intelligence = 14
+sagesse = 12
+chance = 15
+classe_armure = 16
+vigueur = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "13d10+39"
+pv_actuels = 110
+pv_max = 110
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d8+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_ok5ci")]([SubResource("Resource_2xgfp"), SubResource("Resource_wnb50"), SubResource("Resource_e3qfc"), ExtResource("3_djp7i"), ExtResource("4_6tguo"), ExtResource("5_iqw43"), ExtResource("6_yr0nd"), ExtResource("7_lq4pr"), ExtResource("8_bqb7k"), SubResource("Resource_8js81"), SubResource("Resource_ytn6m"), SubResource("Resource_trvns"), SubResource("Resource_8h8u8"), SubResource("Resource_kavio")])
+usages_max_capacites = {
+"charm_person": 1,
+"cone_of_cold": 1,
+"gaseous_form": 1,
+"sleep": 1
+}
+cout_capacites = {
+"charm_person": 6,
+"cone_of_cold": 6,
+"darkness": 4,
+"gaseous_form": 6,
+"invisibility": 4,
+"sleep": 6
+}
+goldvalue = "0"
+xp_donnee = 2900

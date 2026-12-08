@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3 uid="uid://dwmhc0fbmmems"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_y6ebo"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_hf2rj"]
+[ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="3_b2ngq"]
+
+[resource]
+script = ExtResource("3_b2ngq")
+id = "bourse_derobee"
+nom = "Bourse dérobée"
+texte = "Dans la bousculade d'un marché de passage, des doigts agiles ont fait leur œuvre : votre bourse est plus légère et un paquet a disparu."
+poids = 8
+or_perte = "2d10"
+perte_objet = true

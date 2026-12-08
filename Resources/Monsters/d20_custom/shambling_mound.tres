@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_si4hg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wdrg0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0qqau"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bn3xw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7ksqa"]
+
+[sub_resource type="Resource" id="Resource_gudd2"]
+script = ExtResource("2_wdrg0")
+type_degats = 2
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_v37hq"]
+script = ExtResource("1_si4hg")
+nom = "Slam"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage.
+(bonus d'attaque +7, 2d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wdrg0")]([SubResource("Resource_gudd2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cqdmn"]
+script = ExtResource("2_wdrg0")
+type_degats = 2
+formule = "2d8 + 4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_spwgm"]
+script = ExtResource("1_si4hg")
+nom = "Engulf"
+description = "The shambling mound engulfs a Medium or smaller creature grappled by it. The engulfed target is blinded, restrained, and unable to breathe, and it must succeed on a DC 14 Constitution saving throw at the start of each of the mound's turns or take 13 (2d8 + 4) bludgeoning damage. If the mound moves, the engulfed target moves with it. The mound can have only one creature engulfed at a time.
+(jet de sauvegarde de Constitution DD 14, 2d8 + 4, Contondant, inflige Aveuglement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_wdrg0")]([SubResource("Resource_cqdmn")])
+statut_inflige = "blind"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_6n6jo"]
+script = ExtResource("1_si4hg")
+nom = "Lightning Absorption"
+description = "Whenever the shambling mound is subjected to lightning damage, it takes no damage and regains a number of hit points equal to the lightning damage dealt.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dpr7w"]
+script = ExtResource("1_si4hg")
+nom = "Multiattack"
+description = "The shambling mound makes two slam attacks. If both attacks hit a Medium or smaller target, the target is grappled (escape DC 14), and the shambling mound uses its Engulf on it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2u5km"]
+script = ExtResource("1_si4hg")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind")
+
+[resource]
+script = ExtResource("5_7ksqa")
+nom = "Shambling Mound"
+icon = ExtResource("3_0qqau")
+sprite = ExtResource("3_0qqau")
+gabarit = 3
+alignement = 0
+force = 18
+dexterite = 8
+constitution = 16
+intelligence = 5
+chance = 5
+classe_armure = 15
+vigueur = 4
+reflexe = -1
+resistances = {
+3: 50,
+4: 50,
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "16d10+48"
+pv_actuels = 136
+pv_max = 136
+nb_attaques = 2
+degats = "2d8+4"
+"capacites_innées" = Array[ExtResource("1_si4hg")]([SubResource("Resource_v37hq"), SubResource("Resource_spwgm"), SubResource("Resource_6n6jo"), SubResource("Resource_dpr7w"), SubResource("Resource_2u5km")])
+goldvalue = "0"
+xp_donnee = 1800

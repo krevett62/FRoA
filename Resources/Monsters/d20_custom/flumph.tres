@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mlu6f"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_20y86"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cfeb0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xw07a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7nmh7"]
+
+[sub_resource type="Resource" id="Resource_p36k6"]
+script = ExtResource("2_20y86")
+type_degats = 1
+formule = "1d4+2+1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wqkc6"]
+script = ExtResource("2_20y86")
+type_degats = 5
+formule = "1d4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 10
+sauvegarde_par_tour = true
+
+[sub_resource type="Resource" id="Resource_wfdkf"]
+script = ExtResource("1_mlu6f")
+nom = "Tendrils"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage plus 2 (1d4) acid damage. At the end of each of its turns, the target must make a DC 10 Constitution saving throw, taking 2 (1d4) acid damage on a failure or ending the recurring acid damage on a success. A lesser restoration spell cast on the target also ends the recurring acid damage.
+(bonus d'attaque +4, 1d4+2+1d4, Perforant ; sauvegarde de Constitution DD 10 : 1d4 Acide en plus, à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_20y86")]([SubResource("Resource_p36k6"), SubResource("Resource_wqkc6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sf8pf"]
+script = ExtResource("2_20y86")
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 10
+
+[sub_resource type="Resource" id="Resource_sr7bu"]
+script = ExtResource("1_mlu6f")
+nom = "Stench Spray (1/Day)"
+description = "Each creature in a 15-foot cone originating from the flumph must succeed on a DC 10 Dexterity saving throw or be coated in a foul-smelling liquid. A coated creature exudes a horrible stench for 1d4 hours. The coated creature is poisoned as long as the stench lasts, and other creatures are poisoned while with in 5 feet of the coated creature. A creature can remove the stench on itself by using a short rest to bathe in water, alcohol, or vinegar.
+(jet de sauvegarde de Dextérité DD 10, inflige Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_20y86")]([SubResource("Resource_sf8pf")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_abc4b"]
+script = ExtResource("1_mlu6f")
+nom = "Advanced Telepathy"
+description = "The flumph can perceive the content of any telepathic communication used within 60 feet of it, and it can't be surprised by creatures with any form of telepathy.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8g5br"]
+script = ExtResource("1_mlu6f")
+nom = "Prone Deficiency"
+description = "If the flumph is knocked prone, roll a die. On an odd result, the flumph lands upside-down and is incapacitated. At the end of each of its turns, the flumph can make a DC 10 Dexterity saving throw, righting itself and ending the incapacitated condition if it succeeds.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0vlbv"]
+script = ExtResource("1_mlu6f")
+nom = "Telepathic Shroud"
+description = "The flumph is immune to any effect that would sense its emotions or read its thoughts, as well as all divination spells.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_7nmh7")
+nom = "Flumph"
+icon = ExtResource("3_cfeb0")
+sprite = ExtResource("3_cfeb0")
+gabarit = 1
+alignement = 1
+force = 6
+dexterite = 15
+intelligence = 14
+sagesse = 14
+chance = 11
+classe_armure = 12
+reflexe = 2
+volonte = 2
+resistances = {
+20: -25
+}
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 4
+degats = "1d4+2+1d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_mlu6f")]([SubResource("Resource_wfdkf"), SubResource("Resource_sr7bu"), SubResource("Resource_abc4b"), SubResource("Resource_8g5br"), SubResource("Resource_0vlbv")])
+goldvalue = "0"

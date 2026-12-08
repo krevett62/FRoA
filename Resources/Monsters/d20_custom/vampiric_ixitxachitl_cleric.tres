@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_frpqu"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mxhte"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_3t5sa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="4_s8dor"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="5_57asc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_or_destroy_water.tres" id="6_a7bye"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="7_k2aiu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silence.tres" id="8_b0bgm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="9_4g0a7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="10_ohdth"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_7q55b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_kaujs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_ty2rg"]
+
+[sub_resource type="Resource" id="Resource_l1c0r"]
+script = ExtResource("2_mxhte")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gb51d"]
+script = ExtResource("1_frpqu")
+nom = "Vampiric Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage. The target must succeed on a DC 11 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken, and the ixitxachitl regains hit points equal to that amount. The reduction lasts until the target finishes a long rest. The target dies if its hit point maximum is reduced to 0.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mxhte")]([SubResource("Resource_l1c0r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7wupc"]
+script = ExtResource("1_frpqu")
+nom = "Spellcasting"
+description = "The ixtachitl is a 5th-level spellcaster that uses Wisdom as its spellcasting ability (Spell save DC 11, +3 to hit with spell attacks). The ixitxachil has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1aoio"]
+script = ExtResource("1_frpqu")
+nom = "Barbed Tail"
+description = "When a creature provokes an opportunity attack from the ixitxachitl, the ixitxachitl can make the following attack instead of using its bite.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_ty2rg")
+nom = "Vampiric Ixitxachitl Cleric"
+icon = ExtResource("11_7q55b")
+sprite = ExtResource("11_7q55b")
+alignement = 3
+force = 14
+dexterite = 18
+constitution = 13
+intelligence = 12
+sagesse = 13
+chance = 7
+classe_armure = 16
+vigueur = 2
+reflexe = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8+8"
+pv_actuels = 44
+pv_max = 44
+degats = "1d8+2"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_frpqu")]([SubResource("Resource_gb51d"), ExtResource("3_3t5sa"), ExtResource("4_s8dor"), ExtResource("5_57asc"), ExtResource("6_a7bye"), ExtResource("7_k2aiu"), ExtResource("8_b0bgm"), ExtResource("9_4g0a7"), ExtResource("10_ohdth"), SubResource("Resource_7wupc"), SubResource("Resource_1aoio")])
+goldvalue = "0"
+xp_donnee = 450

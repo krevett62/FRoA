@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rewmk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_505ml"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1qt48"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jefii"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jsfby"]
+
+[sub_resource type="Resource" id="Resource_af2nh"]
+script = ExtResource("2_505ml")
+type_degats = 0
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_iqrey"]
+script = ExtResource("1_rewmk")
+nom = "One Handed"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8+4) slashing damage, or 15 (2d10+4) when used with two hands.
+(bonus d'attaque +7, 2d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_505ml")]([SubResource("Resource_af2nh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dkga5"]
+script = ExtResource("2_505ml")
+type_degats = 0
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8bpi3"]
+script = ExtResource("1_rewmk")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8+4) slashing damage, or 15 (2d10+4) when used with two hands.
+(bonus d'attaque +7, 2d10+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_505ml")]([SubResource("Resource_dkga5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lnq5i"]
+script = ExtResource("2_505ml")
+type_degats = 3
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6b87e"]
+script = ExtResource("1_rewmk")
+nom = "Flame"
+description = "Ranged Spell Attack: +5 to hit, range 60 ft., one target. Hit: 10 (3d6) fire damage. If the target is a flammable object that isn't being worn or carried, it catches fire.
+(bonus d'attaque +5, 3d6, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_505ml")]([SubResource("Resource_lnq5i")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_77llk"]
+script = ExtResource("1_rewmk")
+nom = "Brute"
+description = "A melee weapon deals one extra die of its damage when Izek hits with it (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q0q2k"]
+script = ExtResource("1_rewmk")
+nom = "Multiattack"
+description = "Izek makes two attacks with his battleaxe.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jsfby")
+nom = "Izek Strazni"
+icon = ExtResource("3_1qt48")
+sprite = ExtResource("3_1qt48")
+alignement = 3
+force = 18
+dexterite = 15
+constitution = 16
+sagesse = 9
+chance = 15
+classe_armure = 14
+vigueur = 4
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "15d8+45"
+pv_actuels = 112
+pv_max = 112
+nb_attaques = 2
+degats = "2d8+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_rewmk")]([SubResource("Resource_iqrey"), SubResource("Resource_8bpi3"), SubResource("Resource_6b87e"), SubResource("Resource_77llk"), SubResource("Resource_q0q2k")])
+goldvalue = "0"
+xp_donnee = 1800

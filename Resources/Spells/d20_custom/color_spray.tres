@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_st3mn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_q6whc"]
+
+[sub_resource type="Resource" id="Resource_wvu62"]
+script = ExtResource("1_st3mn")
+type = 1
+formule = "6d10"
+stat_effet = 5
+duree_type = 1
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_q6whc")
+id = "color_spray"
+nom = "Color Spray"
+description = "École : Illusion   —   Incantation : 1 action   —   Portée : Self (15-foot cone)   —   Durée : 1 round   —   Composantes : V, S, M (a pinch of powder or sand that is colored red, yellow, and blue)
+
+A dazzling array of flashing, colored light springs from your hand. Roll 6d10, the total is how many hit points of creatures this spell can effect. Creatures in a 15-foot cone originating from you are affected in ascending order of their current hit points (ignoring unconscious creatures and creatures that can't see).
+
+Starting with the creature that has the lowest current hit points, each creature affected by this spell is blinded until the spell ends. Subtract each creature's hit points from the total before moving on to the creature with the next lowest hit points. A creature's hit points must be equal to or less than the remaining total for the creature to be affected.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, roll an additional 2d10 for each slot level above 1st."
+cible = 1
+effets = Array[ExtResource("1_st3mn")]([SubResource("Resource_wvu62")])
+statuts_immunises = PackedStringArray()
+sort_de_camp = true

@@ -1,0 +1,184 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1bfoe"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rngr6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="3_acb7s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_iv1vp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stone_shape.tres" id="5_o8l6q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/passwall.tres" id="6_e74am"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/move_earth.tres" id="7_e1m5b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="8_1rtsw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_elemental.tres" id="9_55w8t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="10_c4wj3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="11_2bec8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_killer.tres" id="12_qplxn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="13_76jvi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_stone.tres" id="14_o0nag"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="15_uxlon"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="16_gbg8p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="17_s64pi"]
+
+[sub_resource type="Resource" id="Resource_ms4cp"]
+script = ExtResource("2_rngr6")
+type_degats = 2
+formule = "2d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ybm2y"]
+script = ExtResource("1_1bfoe")
+nom = "Fist"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 15 (2d8 + 6) bludgeoning damage.
+(bonus d'attaque +10, 2d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rngr6")]([SubResource("Resource_ms4cp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_38wxv"]
+script = ExtResource("2_rngr6")
+type_degats = 2
+formule = "4d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nefdw"]
+script = ExtResource("1_1bfoe")
+nom = "Maul"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 20 (4d6 + 6) bludgeoning damage. If the target is a Huge or smaller creature, it must succeed on a DC 18 Strength check or be knocked prone.
+(bonus d'attaque +10, 4d6+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rngr6")]([SubResource("Resource_38wxv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_88qjr"]
+script = ExtResource("1_1bfoe")
+nom = "Earth Glide"
+description = "The dao can burrow through nonmagical, unworked earth and stone. While doing so, the dao doesn't disturb the material it moves through.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xm2iv"]
+script = ExtResource("1_1bfoe")
+nom = "Elemental Demise"
+description = "If the dao dies, its body disintegrates into crystalline powder, leaving behind only equipment the dao was wearing or carrying.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_10b6y"]
+script = ExtResource("1_1bfoe")
+nom = "Innate Spellcasting"
+description = "The dao's innate spellcasting ability is Charisma (spell save DC 14, +6 to hit with spell attacks). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xim11"]
+script = ExtResource("1_1bfoe")
+nom = "Sure-Footed"
+description = "The dao has advantage on Strength and Dexterity saving throws made against effects that would knock it prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_g6rs1"]
+script = ExtResource("1_1bfoe")
+nom = "Variant: Genie Powers"
+description = "Genies have a variety of magical capabilities, including spells. A few have even greater powers that allow them to alter their appearance or the nature of reality.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oqtne"]
+script = ExtResource("1_1bfoe")
+nom = "Multiattack"
+description = "The Dao makes two fist attacks or two maul attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tqbrs"]
+script = ExtResource("1_1bfoe")
+nom = "Immunités"
+description = "Insensible à ces états : Pétrifié."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("petrified")
+
+[resource]
+script = ExtResource("17_s64pi")
+nom = "Dao"
+icon = ExtResource("15_uxlon")
+sprite = ExtResource("15_uxlon")
+gabarit = 3
+alignement = 3
+force = 23
+dexterite = 12
+constitution = 24
+intelligence = 12
+sagesse = 13
+chance = 14
+classe_armure = 18
+vigueur = 7
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "15d10+105"
+pv_actuels = 187
+pv_max = 187
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d8+6"
+"capacites_innées" = Array[ExtResource("1_1bfoe")]([SubResource("Resource_ybm2y"), SubResource("Resource_nefdw"), ExtResource("3_acb7s"), ExtResource("4_iv1vp"), ExtResource("5_o8l6q"), ExtResource("6_e74am"), ExtResource("7_e1m5b"), ExtResource("8_1rtsw"), ExtResource("9_55w8t"), ExtResource("10_c4wj3"), ExtResource("11_2bec8"), ExtResource("12_qplxn"), ExtResource("13_76jvi"), ExtResource("14_o0nag"), SubResource("Resource_88qjr"), SubResource("Resource_xm2iv"), SubResource("Resource_10b6y"), SubResource("Resource_xim11"), SubResource("Resource_g6rs1"), SubResource("Resource_oqtne"), SubResource("Resource_tqbrs")])
+usages_max_capacites = {
+"conjure_elemental": 1,
+"gaseous_form": 1,
+"invisibility": 1,
+"move_earth": 3,
+"passwall": 3,
+"phantasmal_killer": 1,
+"plane_shift": 1,
+"tongues": 3,
+"wall_of_stone": 1
+}
+cout_capacites = {
+"conjure_elemental": 6,
+"detect_evil_and_good": 4,
+"detect_magic": 4,
+"gaseous_form": 6,
+"invisibility": 6,
+"move_earth": 6,
+"passwall": 6,
+"phantasmal_killer": 6,
+"plane_shift": 6,
+"stone_shape": 4,
+"tongues": 6,
+"wall_of_stone": 6
+}
+goldvalue = "0"
+xp_donnee = 7200

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uvvft"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tb3ub"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8yja5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_eu5c0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1wo6u"]
+
+[sub_resource type="Resource" id="Resource_x24ka"]
+script = ExtResource("2_tb3ub")
+type_degats = 0
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_s61xs"]
+script = ExtResource("1_uvvft")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) slashing damage.
+(bonus d'attaque +3, 1d6+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tb3ub")]([SubResource("Resource_x24ka")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xtsyd"]
+script = ExtResource("2_tb3ub")
+type_degats = 1
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3fx2y"]
+script = ExtResource("1_uvvft")
+nom = "Light Crossbow"
+description = "Ranged Weapon Attack: +3 to hit, range 80 ft./320 ft., one target. Hit: 5 (1d8 + 1) piercing damage.
+(bonus d'attaque +3, 1d8+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tb3ub")]([SubResource("Resource_xtsyd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_1wo6u")
+nom = "Bandit"
+icon = ExtResource("3_8yja5")
+sprite = ExtResource("3_8yja5")
+alignement = 0
+force = 11
+dexterite = 12
+constitution = 12
+classe_armure = 12
+vigueur = 1
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+bonus_attaque = 1
+degats = "1d6+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_uvvft")]([SubResource("Resource_s61xs"), SubResource("Resource_3fx2y")])
+goldvalue = "0"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_v5ihr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_aa2bw"]
+
+[resource]
+script = ExtResource("2_aa2bw")
+id = "counterspell"
+nom = "Counterspell"
+description = "École : Abjuration   —   Incantation : 1 reaction   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : S
+
+You attempt to interrupt a creature in the process of casting a spell. If the creature is casting a spell of 3rd level or lower, its spell fails and has no effect. If it is casting a spell of 4th level or higher, make an ability check using your spellcasting ability. The DC equals 10 + the spell's level. On a success, the creature's spell fails and has no effect.
+
+At Higher Level. When you cast this spell using a spell slot of 4th level or higher, the interrupted spell has no effect if its level is less than or equal to the level of the spell slot you used."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()

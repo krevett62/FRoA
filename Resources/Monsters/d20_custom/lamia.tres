@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_csvhi"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vxg3n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="3_70on0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="4_a1at7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="5_bla55"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="6_a3gaw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="7_6cb2f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="8_wgm6b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/geas.tres" id="9_gd468"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_llcn1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_nqxh3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_01v2s"]
+
+[sub_resource type="Resource" id="Resource_bh4dd"]
+script = ExtResource("2_vxg3n")
+type_degats = 0
+formule = "2d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tegtv"]
+script = ExtResource("1_csvhi")
+nom = "Claws"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 14 (2d10 + 3) slashing damage.
+(bonus d'attaque +5, 2d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vxg3n")]([SubResource("Resource_bh4dd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t7eh6"]
+script = ExtResource("2_vxg3n")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_eb513"]
+script = ExtResource("1_csvhi")
+nom = "Dagger"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d4 + 3) piercing damage.
+(bonus d'attaque +5, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vxg3n")]([SubResource("Resource_t7eh6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_586fb"]
+script = ExtResource("1_csvhi")
+nom = "Innate Spellcasting"
+description = "The lamia's innate spellcasting ability is Charisma (spell save DC 13). It can innately cast the following spells, requiring no material components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gybej"]
+script = ExtResource("1_csvhi")
+nom = "Multiattack"
+description = "The lamia makes two attacks: one with its claws and one with its dagger or Intoxicating Touch.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hwod0"]
+script = ExtResource("1_csvhi")
+nom = "Intoxicating Touch"
+description = "Melee Spell Attack: +5 to hit, reach 5 ft., one creature. Hit: The target is magically cursed for 1 hour. Until the curse ends, the target has disadvantage on Wisdom saving throws and all ability checks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("12_01v2s")
+nom = "Lamia"
+icon = ExtResource("10_llcn1")
+sprite = ExtResource("10_llcn1")
+gabarit = 3
+alignement = 3
+force = 16
+dexterite = 13
+constitution = 15
+intelligence = 14
+sagesse = 15
+chance = 16
+classe_armure = 13
+vigueur = 3
+reflexe = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "13d10+26"
+pv_actuels = 97
+pv_max = 97
+nb_attaques = 2
+degats = "2d10+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_csvhi")]([SubResource("Resource_tegtv"), SubResource("Resource_eb513"), ExtResource("3_70on0"), ExtResource("4_a1at7"), ExtResource("5_bla55"), ExtResource("6_a3gaw"), ExtResource("7_6cb2f"), ExtResource("8_wgm6b"), ExtResource("9_gd468"), SubResource("Resource_586fb"), SubResource("Resource_gybej"), SubResource("Resource_hwod0")])
+usages_max_capacites = {
+"charm_person": 3,
+"geas": 1,
+"mirror_image": 3,
+"scrying": 3,
+"suggestion": 3
+}
+cout_capacites = {
+"charm_person": 6,
+"disguise_self": 4,
+"geas": 6,
+"major_image": 4,
+"mirror_image": 6,
+"scrying": 6,
+"suggestion": 6
+}
+goldvalue = "0"
+xp_donnee = 1100

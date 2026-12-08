@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ivw5c"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_kbfy2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hmjow"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_b2gwb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_q2axj"]
+
+[sub_resource type="Resource" id="Resource_vd7kq"]
+script = ExtResource("2_kbfy2")
+type_degats = 5
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u6gso"]
+script = ExtResource("1_ivw5c")
+nom = "Pseudopod"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 10 (3d6) acid damage.
+(bonus d'attaque +4, 3d6, Acide)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kbfy2")]([SubResource("Resource_vd7kq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oma2b"]
+script = ExtResource("1_ivw5c")
+nom = "Ooze Cube"
+description = "The cube takes up its entire space. Other creatures can enter the space, but a creature that does so is subjected to the cube's Engulf and has disadvantage on the saving throw.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ay8yi"]
+script = ExtResource("1_ivw5c")
+nom = "Transparent"
+description = "Even when the cube is in plain sight, it takes a successful DC 15 Wisdom (Perception) check to spot a cube that has neither moved nor attacked. A creature that tries to enter the cube's space while unaware of the cube is surprised by the cube.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jygkw"]
+script = ExtResource("1_ivw5c")
+nom = "Engulf"
+description = "The cube moves up to its speed. While doing so, it can enter Large or smaller creatures' spaces. Whenever the cube enters a creature's space, the creature must make a DC 12 Dexterity saving throw.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2cucu"]
+script = ExtResource("1_ivw5c")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear")
+
+[resource]
+script = ExtResource("5_q2axj")
+nom = "Gelatinous Cube"
+icon = ExtResource("3_hmjow")
+sprite = ExtResource("3_hmjow")
+gabarit = 3
+alignement = 0
+force = 14
+dexterite = 3
+constitution = 20
+intelligence = 1
+sagesse = 6
+chance = 1
+classe_armure = 6
+vigueur = 5
+reflexe = -4
+volonte = -2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d10+40"
+pv_actuels = 84
+pv_max = 84
+degats = "3d6"
+type_effet = 5
+"capacites_innées" = Array[ExtResource("1_ivw5c")]([SubResource("Resource_u6gso"), SubResource("Resource_oma2b"), SubResource("Resource_ay8yi"), SubResource("Resource_jygkw"), SubResource("Resource_2cucu")])
+goldvalue = "0"
+xp_donnee = 450

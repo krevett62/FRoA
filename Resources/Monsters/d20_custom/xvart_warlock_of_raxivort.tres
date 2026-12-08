@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4bojx"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_sm6bv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_aao1p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="4_wfvfv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="5_3rbo1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="6_54ele"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="7_qrp0o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="8_vcwk8"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="9_o6wjd"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="10_d22ts"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="11_chinq"]
+
+[sub_resource type="Resource" id="Resource_cbiii"]
+script = ExtResource("2_sm6bv")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_apjf0"]
+script = ExtResource("1_4bojx")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) slashing damage.
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sm6bv")]([SubResource("Resource_cbiii")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t8p2r"]
+script = ExtResource("1_4bojx")
+nom = "Innate Spellcasting"
+description = "The xvart's innate spellcasting ability is Charisma. it can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c36wt"]
+script = ExtResource("1_4bojx")
+nom = "Spellcasting"
+description = "The xvart is a 3rd-level spellcaster. Its spellcasting ability is Charisma (spell save DC 11, +3 to hit with spell attacks). It regains its expended spell slots when it finishes a short or long rest. It knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1o5bl"]
+script = ExtResource("1_4bojx")
+nom = "Low Cunning"
+description = "The xvart can take the Disengage action as a bonus action on each of its turns.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yu6n0"]
+script = ExtResource("1_4bojx")
+nom = "Overbearing Pack"
+description = "The xvart has advantage on Strength (Athletics) checks to shove a creature if at least one of the xvart's allies is within 5 feet of the target and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tuv30"]
+script = ExtResource("1_4bojx")
+nom = "Raxivort's Tongue"
+description = "The xvart can communicate with ordinary bats and rats, as well as giant bats and giant rats.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("11_chinq")
+nom = "Xvart Warlock of Raxivort"
+icon = ExtResource("9_o6wjd")
+sprite = ExtResource("9_o6wjd")
+gabarit = 1
+alignement = 3
+force = 8
+dexterite = 14
+constitution = 12
+intelligence = 8
+sagesse = 11
+chance = 12
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "5d6+5"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 3
+degats = "1d6+2"
+type_effet = 0
+spell_slots_max = Array[int]([0, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([0, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_4bojx")]([SubResource("Resource_apjf0"), ExtResource("3_aao1p"), ExtResource("4_wfvfv"), ExtResource("5_3rbo1"), ExtResource("6_54ele"), ExtResource("7_qrp0o"), ExtResource("8_vcwk8"), SubResource("Resource_t8p2r"), SubResource("Resource_c36wt"), SubResource("Resource_1o5bl"), SubResource("Resource_yu6n0"), SubResource("Resource_tuv30")])
+cout_capacites = {
+"detect_magic": 4,
+"mage_armor": 4
+}
+goldvalue = "0"
+xp_donnee = 200

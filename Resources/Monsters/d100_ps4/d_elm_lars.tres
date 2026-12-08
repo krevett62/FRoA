@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sbmix"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gifoi.tres" id="2_q64vr"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/giwat.tres" id="3_7qutc"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gizan.tres" id="4_bu6b5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gelun.tres" id="5_8xpjm"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gizap.tres" id="6_kgdv5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/electric_attack.tres" id="7_4o5sx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_urcoo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_2wx6t"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/D-Elm-Lars.png" id="10_c15ye"]
+
+[resource]
+script = ExtResource("9_2wx6t")
+nom = "D-Elm-Lars"
+sprite = ExtResource("10_c15ye")
+gabarit = 3
+force = 50
+dexterite = 41
+constitution = 40
+intelligence = 45
+agilite = 36
+mental = 45
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 100,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 777
+pv_max = 777
+mp_actuels = 150
+mp_max = 150
+bonus_attaque = 135
+bonus_classe_armure = 40
+bonus_mdf = 16
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_sbmix")]([ExtResource("2_q64vr"), ExtResource("3_7qutc"), ExtResource("4_bu6b5"), ExtResource("5_8xpjm"), ExtResource("6_kgdv5"), ExtResource("7_4o5sx")])
+cout_capacites = {
+"electric_attack": 4
+}
+attaque_de_base_capacites = {
+"electric_attack": true
+}
+xp_donnee = 3919
+goldvalue = "500"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 90

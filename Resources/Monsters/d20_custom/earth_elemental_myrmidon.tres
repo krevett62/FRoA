@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_go7ra"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_01blv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_h0cf4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_hx7k5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xbmre"]
+
+[sub_resource type="Resource" id="Resource_6f8bx"]
+script = ExtResource("2_01blv")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_otqoj"]
+script = ExtResource("1_go7ra")
+nom = "Maul"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+(bonus d'attaque +7, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_01blv")]([SubResource("Resource_6f8bx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hbra4"]
+script = ExtResource("2_01blv")
+type_degats = 27
+formule = "2d6+4+3d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jw6je"]
+script = ExtResource("1_go7ra")
+nom = "Thunderous Strike"
+description = "The myrmidon makes one maul attack. If the attack hits, it deals an extra 16 (3d10) thunder damage, and the target must succeed on a DC 14 Strength saving throw or be knocked prone.
+(bonus d'attaque +7, 2d6+4+3d10, Sonique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets_hit = Array[ExtResource("2_01blv")]([SubResource("Resource_hbra4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mcc6m"]
+script = ExtResource("1_go7ra")
+nom = "Magic Weapons"
+description = "The myrmidon's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eub3f"]
+script = ExtResource("1_go7ra")
+nom = "Multiattack"
+description = "The myrmidon makes two maul attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5gabp"]
+script = ExtResource("1_go7ra")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_xbmre")
+nom = "Earth Elemental Myrmidon"
+icon = ExtResource("3_h0cf4")
+sprite = ExtResource("3_h0cf4")
+force = 18
+constitution = 17
+intelligence = 8
+classe_armure = 18
+vigueur = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "17d8+51"
+pv_actuels = 127
+pv_max = 127
+nb_attaques = 2
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_go7ra")]([SubResource("Resource_otqoj"), SubResource("Resource_jw6je"), SubResource("Resource_mcc6m"), SubResource("Resource_eub3f"), SubResource("Resource_5gabp")])
+goldvalue = "0"
+xp_donnee = 2900

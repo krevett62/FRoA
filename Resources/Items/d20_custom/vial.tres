@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_141qx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_uyx66"]
+
+[resource]
+script = ExtResource("2_uyx66")
+id = "vial"
+nom = "Vial"
+description = "A vial can hold up to 4 ounces of liquid."
+type = 6
+valeur_or = 1
+poids = 0.0
+effet_value = "0"

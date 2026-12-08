@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2jwjl"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_sy68s"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_o7omn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_defnn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_x1257"]
+
+[sub_resource type="Resource" id="Resource_8hhow"]
+script = ExtResource("2_sy68s")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cm8vb"]
+script = ExtResource("1_2jwjl")
+nom = "Gore"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d6+4) piercing damage.
+(bonus d'attaque +6, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sy68s")]([SubResource("Resource_8hhow")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ls1vo"]
+script = ExtResource("1_2jwjl")
+nom = "Charge"
+description = "If the cow moves at least 20 feet straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 7 (2d6) piercing damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_x1257")
+nom = "Cow"
+icon = ExtResource("3_o7omn")
+sprite = ExtResource("3_o7omn")
+gabarit = 3
+alignement = 0
+force = 18
+constitution = 14
+intelligence = 2
+chance = 4
+vigueur = 4
+statuts_immunises = PackedStringArray()
+hd = "2d10+4"
+pv_actuels = 15
+pv_max = 15
+degats = "1d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_2jwjl")]([SubResource("Resource_cm8vb"), SubResource("Resource_ls1vo")])
+goldvalue = "0"
+xp_donnee = 50

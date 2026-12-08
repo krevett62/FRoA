@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2qabp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_d15g3"]
+
+[resource]
+script = ExtResource("2_d15g3")
+id = "gauntlets_of_ogre_power"
+nom = "Gauntlets of Ogre Power"
+description = "Requires Attunement
+
+Your Strength score is 19 while you wear these gauntlets. They have no effect on you if your Strength is already 19 or higher without them."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 8
+effet_value = "0"

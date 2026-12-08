@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_5yn4y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_4pnwf"]
+
+[resource]
+script = ExtResource("2_4pnwf")
+id = "true_strike"
+nom = "True Strike"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 round   —   Composantes : S
+
+You extend your hand and point a finger at a target in range. Your magic grants you a brief insight into the target's defenses. On your next turn, you gain advantage on your first attack roll against the target, provided that this spell hasn't ended."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()

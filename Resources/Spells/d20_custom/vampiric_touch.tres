@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_geun2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_qacv5"]
+
+[sub_resource type="Resource" id="Resource_av4de"]
+script = ExtResource("1_geun2")
+type_degats = 10
+formule = "3d6"
+stat_effet = 5
+slot_scaling = 1
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_qacv5")
+id = "vampiric_touch"
+nom = "Vampiric Touch"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+The touch of your shadow-wreathed hand can siphon force from others to heal your wounds. Make a melee spell attack against a creature within your reach. On a hit, the target takes 3d6 necrotic damage, and you regain hit points equal to half the amount of necrotic damage dealt. Until the spell ends, you can make the attack again on each of your turns as an action.
+
+At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
+niveau_slot = 3
+effets = Array[ExtResource("1_geun2")]([SubResource("Resource_av4de")])
+statuts_immunises = PackedStringArray()

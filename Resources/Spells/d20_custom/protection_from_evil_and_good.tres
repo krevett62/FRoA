@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_d55yp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8pqmb"]
+
+[resource]
+script = ExtResource("2_8pqmb")
+id = "protection_from_evil_and_good"
+nom = "Protection from Evil and Good"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (holy water or powdered silver and iron, which the spell consumes)
+
+Until the spell ends, one willing creature you touch is protected against certain types of creatures - aberrations, celestials, elementals, fey, fiends, and undead.
+
+The protection grants several benefits. Creatures of those types have disadvantage on attack rolls against the target. The target also can't be charmed, frightened, or possessed by them. If the target is already charmed, frightened, or possessed by such a creature, the target has advantage on any new saving throw against the relevant effect."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0jb8u"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ds5va"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mk72y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bic8g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_sanye"]
+
+[sub_resource type="Resource" id="Resource_vldff"]
+script = ExtResource("2_ds5va")
+type_degats = 0
+formule = "2d12+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vo0qi"]
+script = ExtResource("1_0jb8u")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 17 (2d12 + 4) slashing damage.
+(bonus d'attaque +7, 2d12+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ds5va")]([SubResource("Resource_vldff")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_d7pai"]
+script = ExtResource("1_0jb8u")
+nom = "Action Surge (Recharges after a Short or Long Rest)"
+description = "Drannin takes an additional action on his turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_g4bgy"]
+script = ExtResource("1_0jb8u")
+nom = "Brute"
+description = "A melee weapon deals one extra die of its damage when Drannin hits with it (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ttb11"]
+script = ExtResource("1_0jb8u")
+nom = "Dwarven Resilience"
+description = "Drannin has advantage on saving throws against poison.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dmhbr"]
+script = ExtResource("1_0jb8u")
+nom = "Indomitable (Recharges after a Short or Long Rest)"
+description = "Drannin can reroll a saving throw that he fails. He must use the new roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gew0c"]
+script = ExtResource("1_0jb8u")
+nom = "Second  Wind (Recharges after a Short or Long Rest)"
+description = "Drannin can use a bonus action to regain 16 (1d10 + 11) hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xa4aa"]
+script = ExtResource("1_0jb8u")
+nom = "Special Equipment"
+description = "Drannin wears a control amulet for his shield guardian (see the Monster Manual) and a ring of cold resistance. He also carries a potion of frost giant strength.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_woito"]
+script = ExtResource("1_0jb8u")
+nom = "Multiattack"
+description = "Drannin makes three attacks with his greataxe.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_sanye")
+nom = "Drannin Splithelm"
+icon = ExtResource("3_mk72y")
+sprite = ExtResource("3_mk72y")
+alignement = 3
+force = 19
+constitution = 18
+intelligence = 11
+sagesse = 8
+chance = 12
+classe_armure = 18
+vigueur = 4
+volonte = 1
+resistances = {
+4: 50,
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "11d8+44"
+pv_actuels = 93
+pv_max = 93
+nb_attaques = 3
+degats = "2d12+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_0jb8u")]([SubResource("Resource_vo0qi"), SubResource("Resource_d7pai"), SubResource("Resource_g4bgy"), SubResource("Resource_ttb11"), SubResource("Resource_dmhbr"), SubResource("Resource_gew0c"), SubResource("Resource_xa4aa"), SubResource("Resource_woito")])
+goldvalue = "0"
+xp_donnee = 2900

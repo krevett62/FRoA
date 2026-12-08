@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hpt50"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_d10ob"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_d6trg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_5n0ts"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_y70f7"]
+
+[sub_resource type="Resource" id="Resource_kciwa"]
+script = ExtResource("2_d10ob")
+type_degats = 1
+formule = "2d10+4+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_et62o"]
+script = ExtResource("1_hpt50")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 15 (2d10 + 4) piercing damage plus 7 (2d6) poison damage.
+(bonus d'attaque +7, 2d10+4+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d10ob")]([SubResource("Resource_kciwa")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hylax"]
+script = ExtResource("2_d10ob")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cu04b"]
+script = ExtResource("1_hpt50")
+nom = "Claw"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +7, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d10ob")]([SubResource("Resource_hylax")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wiysa"]
+script = ExtResource("2_d10ob")
+type_degats = 12
+formule = "12d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_qxydt"]
+script = ExtResource("1_hpt50")
+nom = "Poison Breath"
+description = "The dragon exhales poisonous gas in a 30-foot cone. Each creature in that area must make a DC 14 Constitution saving throw, taking 42 (12d6) poison damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Constitution DD 14, 12d6, Poison)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_d10ob")]([SubResource("Resource_wiysa")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_j65oo"]
+script = ExtResource("1_hpt50")
+nom = "Amphibious"
+description = "The dragon can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wkal1"]
+script = ExtResource("1_hpt50")
+nom = "Multiattack"
+description = "The dragon makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7ynju"]
+script = ExtResource("1_hpt50")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_y70f7")
+nom = "Young Green Dragon"
+icon = ExtResource("3_d6trg")
+sprite = ExtResource("3_d6trg")
+gabarit = 3
+alignement = 3
+force = 19
+dexterite = 12
+constitution = 17
+intelligence = 16
+sagesse = 13
+chance = 15
+classe_armure = 18
+vigueur = 3
+reflexe = 1
+volonte = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "16d10+48"
+pv_actuels = 136
+pv_max = 136
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+4+2d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_hpt50")]([SubResource("Resource_et62o"), SubResource("Resource_cu04b"), SubResource("Resource_qxydt"), SubResource("Resource_j65oo"), SubResource("Resource_wkal1"), SubResource("Resource_7ynju")])
+goldvalue = "0"
+xp_donnee = 3900

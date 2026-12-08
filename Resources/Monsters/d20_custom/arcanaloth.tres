@@ -1,0 +1,184 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_2ppj5"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_7bjut"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="3_kfgv0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_4fjqp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heat_metal.tres" id="5_wabdv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="6_0rnp2"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="7_lgdl8"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="8_7asr2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="9_26inw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="10_w0464"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="11_1m5se"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="12_s12y8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/identify.tres" id="13_g4aer"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="14_wjqtd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tenser_s_floating_disk.tres" id="15_jvy38"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="16_cbyyn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="17_fax0f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_force.tres" id="18_uyhbc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="19_ksrp3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="20_tgpxe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="21_yi5ba"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="22_mubar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="23_hweco"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="24_dp4hl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/contact_other_plane.tres" id="25_rqj7y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_monster.tres" id="26_vebg4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chain_lightning.tres" id="27_io2i6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="28_b3vfn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mind_blank.tres" id="29_cmscl"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="30_bnic6"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="31_xnybp"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="32_rdjaa"]
+
+[sub_resource type="Resource" id="Resource_jugdw"]
+script = ExtResource("2_7bjut")
+type_degats = 0
+formule = "2d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h3mau"]
+script = ExtResource("2_7bjut")
+type_degats = 12
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_oeed6"]
+script = ExtResource("1_2ppj5")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 8 (2d4 + 3) slashing damage. The target must make a DC 14 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +7, 2d4+3, Tranchant ; sauvegarde de Constitution DD 14 : 3d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7bjut")]([SubResource("Resource_jugdw"), SubResource("Resource_h3mau")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_07hyj"]
+script = ExtResource("1_2ppj5")
+nom = "Innate Spellcasting"
+description = "The arcanaloth's innate spellcasting ability is Charisma (spell save DC 15). The arcanaloth can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qopea"]
+script = ExtResource("1_2ppj5")
+nom = "Magic Resistance"
+description = "The arcanaloth has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_srupi"]
+script = ExtResource("1_2ppj5")
+nom = "Magic Weapons"
+description = "The arcanaloth's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sk356"]
+script = ExtResource("1_2ppj5")
+nom = "Spellcasting"
+description = "The arcanaloth is a 16th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 17, +9 to hit with spell attacks). The arcanaloth has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ovcqh"]
+script = ExtResource("1_2ppj5")
+nom = "Teleport"
+description = "The arcanaloth magically teleports, along with any equipment it is wearing or carrying, up to 60 feet to an unoccupied space it can see.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4m1y7"]
+script = ExtResource("1_2ppj5")
+nom = "Variant: Summon Yugoloth (1/Day)"
+description = "The yugoloth attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_we13u"]
+script = ExtResource("1_2ppj5")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "poison")
+
+[resource]
+script = ExtResource("32_rdjaa")
+nom = "Arcanaloth"
+icon = ExtResource("30_bnic6")
+sprite = ExtResource("30_bnic6")
+alignement = 3
+force = 17
+dexterite = 12
+constitution = 14
+intelligence = 20
+sagesse = 16
+chance = 17
+classe_armure = 17
+vigueur = 3
+reflexe = 5
+volonte = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 100,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "16d8+32"
+pv_actuels = 104
+pv_max = 104
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d4+3"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 1, 1, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 1, 1, 0, 0])
+"capacites_innées" = Array[ExtResource("1_2ppj5")]([SubResource("Resource_oeed6"), ExtResource("3_kfgv0"), ExtResource("4_4fjqp"), ExtResource("5_wabdv"), ExtResource("6_0rnp2"), ExtResource("7_lgdl8"), ExtResource("8_7asr2"), ExtResource("9_26inw"), ExtResource("10_w0464"), ExtResource("11_1m5se"), ExtResource("12_s12y8"), ExtResource("13_g4aer"), ExtResource("14_wjqtd"), ExtResource("15_jvy38"), ExtResource("16_cbyyn"), ExtResource("17_fax0f"), ExtResource("18_uyhbc"), ExtResource("19_ksrp3"), ExtResource("20_tgpxe"), ExtResource("21_yi5ba"), ExtResource("22_mubar"), ExtResource("23_hweco"), ExtResource("24_dp4hl"), ExtResource("25_rqj7y"), ExtResource("26_vebg4"), ExtResource("27_io2i6"), ExtResource("28_b3vfn"), ExtResource("29_cmscl"), SubResource("Resource_07hyj"), SubResource("Resource_qopea"), SubResource("Resource_srupi"), SubResource("Resource_sk356"), SubResource("Resource_ovcqh"), SubResource("Resource_4m1y7"), SubResource("Resource_we13u")])
+cout_capacites = {
+"alter_self": 4,
+"darkness": 4,
+"heat_metal": 4,
+"invisibility": 4,
+"magic_missile": 4
+}
+goldvalue = "0"
+xp_donnee = 8400

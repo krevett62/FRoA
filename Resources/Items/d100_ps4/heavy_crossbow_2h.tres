@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m7ct6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_lay5d"]
+
+[resource]
+script = ExtResource("2_lay5d")
+id = "heavy_crossbow_2h"
+nom = "Heavy crossbow (2H)"
+description = "A large heavy crossbow"
+valeur_or = 320
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_type = 13
+effet_value = "0"
+portee = 3
+bonus_attaque = 14

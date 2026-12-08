@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_be22p"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_u1nik"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_y2bsp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fmkex"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_qixv3"]
+
+[sub_resource type="Resource" id="Resource_xab5r"]
+script = ExtResource("2_u1nik")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jeij3"]
+script = ExtResource("1_be22p")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u1nik")]([SubResource("Resource_xab5r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_twyxe"]
+script = ExtResource("2_u1nik")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e104i"]
+script = ExtResource("1_be22p")
+nom = "Heavy Club"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage.
+(bonus d'attaque +4, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u1nik")]([SubResource("Resource_twyxe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xsrqj"]
+script = ExtResource("2_u1nik")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3i8u3"]
+script = ExtResource("1_be22p")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u1nik")]([SubResource("Resource_xsrqj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jhbji"]
+script = ExtResource("2_u1nik")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yugbd"]
+script = ExtResource("1_be22p")
+nom = "Spiked Shield"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u1nik")]([SubResource("Resource_jhbji")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lmy8o"]
+script = ExtResource("1_be22p")
+nom = "Hold Breath"
+description = "The lizardfolk can hold its breath for 15 minutes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jdajg"]
+script = ExtResource("1_be22p")
+nom = "Multiattack"
+description = "The lizardfolk makes two melee attacks, each one with a different weapon.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_qixv3")
+nom = "Lizardfolk"
+icon = ExtResource("3_y2bsp")
+sprite = ExtResource("3_y2bsp")
+force = 15
+constitution = 13
+intelligence = 7
+sagesse = 12
+chance = 7
+classe_armure = 15
+vigueur = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 22
+pv_max = 22
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_be22p")]([SubResource("Resource_jeij3"), SubResource("Resource_e104i"), SubResource("Resource_3i8u3"), SubResource("Resource_yugbd"), SubResource("Resource_lmy8o"), SubResource("Resource_jdajg")])
+goldvalue = "0"
+xp_donnee = 100

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_63e4x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_nhmws"]
+
+[resource]
+script = ExtResource("2_nhmws")
+id = "halberd_2"
+nom = "Halberd +2"
+description = "You have a +2 bonus to attack and damage rolls made with this weapon.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 5000
+poids = 2.73
+emplacement = 3
+effet_value = "1d10+2"
+bonus_attaque = 2

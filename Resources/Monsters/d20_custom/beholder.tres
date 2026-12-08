@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bw224"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ybbuq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vnev5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lvgaw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tqxh7"]
+
+[sub_resource type="Resource" id="Resource_6dx5m"]
+script = ExtResource("2_ybbuq")
+type_degats = 1
+formule = "4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kat3i"]
+script = ExtResource("1_bw224")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 14 (4d6) piercing damage.
+(bonus d'attaque +5, 4d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ybbuq")]([SubResource("Resource_6dx5m")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mgk1w"]
+script = ExtResource("1_bw224")
+nom = "Antimagic Cone"
+description = "The beholder's central eye creates an area of antimagic, as in the antimagic field spell, in a 150-foot cone. At the start of each of its turns, the beholder decides which way the cone faces and whether the cone is active. The area works against the beholder's own eye rays.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mi0ap"]
+script = ExtResource("1_bw224")
+nom = "Eye Ray"
+description = "The beholder uses one random eye ray.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qsbuo"]
+script = ExtResource("1_bw224")
+nom = "Eye Rays"
+description = "The beholder shoots three of the following magical eye rays at random (reroll duplicates), choosing one to three targets it can see within 120 ft. of it:
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_tqxh7")
+nom = "Beholder"
+icon = ExtResource("3_vnev5")
+sprite = ExtResource("3_vnev5")
+gabarit = 3
+alignement = 3
+dexterite = 14
+constitution = 18
+intelligence = 17
+sagesse = 15
+chance = 17
+classe_armure = 18
+vigueur = 4
+reflexe = 3
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 13
+hd = "19d10+76"
+pv_actuels = 189
+pv_max = 189
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "4d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_bw224")]([SubResource("Resource_kat3i"), SubResource("Resource_mgk1w"), SubResource("Resource_mi0ap"), SubResource("Resource_qsbuo")])
+goldvalue = "0"
+xp_donnee = 10000

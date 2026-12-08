@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_c2h1g"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_obwt8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_xsido"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lmmba"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_oixd3"]
+
+[sub_resource type="Resource" id="Resource_s7vvy"]
+script = ExtResource("2_obwt8")
+type_degats = 2
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dtcqr"]
+script = ExtResource("1_c2h1g")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) bludgeoning damage.
+(bonus d'attaque +4, 1d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_obwt8")]([SubResource("Resource_s7vvy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xl5hg"]
+script = ExtResource("2_obwt8")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_m5n55"]
+script = ExtResource("1_c2h1g")
+nom = "Bite"
+description = "Bite. Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +5, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_obwt8")]([SubResource("Resource_xl5hg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1s37f"]
+script = ExtResource("2_obwt8")
+type_degats = 12
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_473xt"]
+script = ExtResource("2_obwt8")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_ar2ek"]
+script = ExtResource("1_c2h1g")
+nom = "Poison Quills"
+description = "Poison Quills. Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 3 (1d6) poison damage, and the target must succeed on a DC 12 Constitution saving throw or be poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +5, 1d6, Poison ; sauvegarde de Constitution DD 12 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_obwt8")]([SubResource("Resource_1s37f"), SubResource("Resource_473xt")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sip35"]
+script = ExtResource("2_obwt8")
+type_degats = 2
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3xswi"]
+script = ExtResource("1_c2h1g")
+nom = "Tentacle"
+description = "Tentacle. Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 5 (1d6+2) bludgeoning damage, and the target is grappled (escape DC 12) if it is a Medium or smaller creature. Until this grapple ends, the sea spawn can't use this tentacle on another target.
+(bonus d'attaque +5, 1d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_obwt8")]([SubResource("Resource_sip35")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gh4i1"]
+script = ExtResource("1_c2h1g")
+nom = "Limited Amphibiousness"
+description = "The sea spawn can breathe air and water, but needs to be submerged in the sea at least once a day for 1 minute to avoid suffocating.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_81vbo"]
+script = ExtResource("1_c2h1g")
+nom = "Multiattack"
+description = "The sea spawn makes three attacks: two unarmed strikes and one with its Piscine Anatomy.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_oixd3")
+nom = "Sea Spawn"
+icon = ExtResource("3_xsido")
+sprite = ExtResource("3_xsido")
+alignement = 3
+force = 15
+dexterite = 8
+constitution = 15
+intelligence = 6
+chance = 8
+classe_armure = 11
+vigueur = 2
+reflexe = -1
+statuts_immunises = PackedStringArray()
+hd = "5d8+10"
+pv_actuels = 32
+pv_max = 32
+nb_attaques = 3
+degats = "1d4+2"
+"capacites_innées" = Array[ExtResource("1_c2h1g")]([SubResource("Resource_dtcqr"), SubResource("Resource_m5n55"), SubResource("Resource_ar2ek"), SubResource("Resource_3xswi"), SubResource("Resource_gh4i1"), SubResource("Resource_81vbo")])
+goldvalue = "0"
+xp_donnee = 200

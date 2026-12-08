@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_dd0yg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_x67it"]
+
+[sub_resource type="Resource" id="Resource_3kvfv"]
+script = ExtResource("1_dd0yg")
+type_degats = 7
+formule = "3d10"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_x67it")
+id = "mordenkainen_s_sword"
+nom = "Mordenkainen's Sword"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a miniature platinum sword with a grip and pommel of copper and zinc, worth 250 gp)
+
+You create a sword-shaped plane of force that hovers within range. It lasts for the duration.
+
+When the sword appears, you make a melee spell attack against a target of your choice within 5 feet of the sword. On a hit. the target takes 3d10 force damage. Until the spell ends, you can use a bonus action on each of your turns to move the sword up to 20 feet to a spot you can see and repeat this attack against the same target or a different one."
+niveau_slot = 7
+effets = Array[ExtResource("1_dd0yg")]([SubResource("Resource_3kvfv")])
+statuts_immunises = PackedStringArray()

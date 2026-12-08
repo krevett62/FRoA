@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_56bbf"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lvtda"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_bo0jm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resistance.tres" id="4_vk5dr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_vq258"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bless.tres" id="6_rherf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="7_8hdib"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/augury.tres" id="8_rp5jx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="9_8bcgr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_q0fr0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_t41aj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_0p6gx"]
+
+[sub_resource type="Resource" id="Resource_18l3r"]
+script = ExtResource("2_lvtda")
+type_degats = 1
+formule = "1d6+3+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_s42j1"]
+script = ExtResource("1_56bbf")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 11 (1d6 + 3 plus 1d8) piercing damage, or 12 (2d8 + 3) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +5, 1d6+3+1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lvtda")]([SubResource("Resource_18l3r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xh5fg"]
+script = ExtResource("2_lvtda")
+type_degats = 1
+formule = "2d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3qhvc"]
+script = ExtResource("1_56bbf")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 11 (1d6 + 3 plus 1d8) piercing damage, or 12 (2d8 + 3) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +5, 2d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lvtda")]([SubResource("Resource_xh5fg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qeglj"]
+script = ExtResource("1_56bbf")
+nom = "Aggressive"
+description = "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2kaj3"]
+script = ExtResource("1_56bbf")
+nom = "Gruumsh's Fury"
+description = "The orc deals an extra 4 (1d8) damage when it hits with a weapon attack (included in the attacks).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cot8l"]
+script = ExtResource("1_56bbf")
+nom = "Spellcasting"
+description = "The orc is a 3rd-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 11, +3 to hit with spell attacks). The orc has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("12_0p6gx")
+nom = "Orc Eye of Gruumsh"
+icon = ExtResource("10_q0fr0")
+sprite = ExtResource("10_q0fr0")
+alignement = 3
+force = 16
+dexterite = 12
+constitution = 17
+intelligence = 9
+sagesse = 13
+chance = 12
+classe_armure = 16
+vigueur = 3
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+18"
+pv_actuels = 45
+pv_max = 45
+degats = "1d6+3+1d8"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_56bbf")]([SubResource("Resource_s42j1"), SubResource("Resource_3qhvc"), ExtResource("3_bo0jm"), ExtResource("4_vk5dr"), ExtResource("5_vq258"), ExtResource("6_rherf"), ExtResource("7_8hdib"), ExtResource("8_rp5jx"), ExtResource("9_8bcgr"), SubResource("Resource_qeglj"), SubResource("Resource_2kaj3"), SubResource("Resource_cot8l")])
+goldvalue = "0"
+xp_donnee = 450

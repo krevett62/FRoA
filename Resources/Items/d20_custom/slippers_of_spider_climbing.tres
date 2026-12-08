@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0sx6i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_xyqot"]
+
+[resource]
+script = ExtResource("2_xyqot")
+id = "slippers_of_spider_climbing"
+nom = "Slippers of Spider Climbing"
+description = "Requires Attunement
+
+While you wear these light shoes, you can move up, down, and across vertical surfaces and upside down along ceilings, while leaving your hands free. You have a climbing speed equal to your walking speed. However, the slippers don't allow you to move this way on a slippery surface, such as one covered by ice or oil."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 11
+effet_value = "0"

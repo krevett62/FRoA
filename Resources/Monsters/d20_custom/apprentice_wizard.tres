@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_dubyn"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_3v0su"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_b4tk7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="4_2d86f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="5_xtl60"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="6_bww76"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="7_ki3nl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="8_8frmw"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="9_1gpcg"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="10_spnvo"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="11_uwls3"]
+
+[sub_resource type="Resource" id="Resource_x08yp"]
+script = ExtResource("2_3v0su")
+type_degats = 1
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6be6v"]
+script = ExtResource("1_dubyn")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +2 to hit, reach 5 ft. or range 20/60 ft, one target. Hit: 2 (1d4) piercing damage.
+(bonus d'attaque +2, 1d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3v0su")]([SubResource("Resource_x08yp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_76sex"]
+script = ExtResource("1_dubyn")
+nom = "Spellcasting"
+description = "The apprentice is a 1st-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 12, +4 to hit with spell attacks). It has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("11_uwls3")
+nom = "Apprentice Wizard"
+icon = ExtResource("9_1gpcg")
+sprite = ExtResource("9_1gpcg")
+alignement = 0
+intelligence = 14
+chance = 11
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "2d8"
+pv_actuels = 9
+pv_max = 9
+degats = "1d4"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_dubyn")]([SubResource("Resource_6be6v"), ExtResource("3_b4tk7"), ExtResource("4_2d86f"), ExtResource("5_xtl60"), ExtResource("6_bww76"), ExtResource("7_ki3nl"), ExtResource("8_8frmw"), SubResource("Resource_76sex")])
+goldvalue = "0"
+xp_donnee = 50

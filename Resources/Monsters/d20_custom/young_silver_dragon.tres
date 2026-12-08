@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_t01py"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vk0yb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2owko"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_adjns"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_h7j0v"]
+
+[sub_resource type="Resource" id="Resource_r5qyk"]
+script = ExtResource("2_vk0yb")
+type_degats = 1
+formule = "2d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_70tdk"]
+script = ExtResource("1_t01py")
+nom = "Bite"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 17 (2d10 + 6) piercing damage.
+(bonus d'attaque +10, 2d10+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vk0yb")]([SubResource("Resource_r5qyk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_y6o3w"]
+script = ExtResource("2_vk0yb")
+type_degats = 0
+formule = "2d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u27yp"]
+script = ExtResource("1_t01py")
+nom = "Claw"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 13 (2d6 + 6) slashing damage.
+(bonus d'attaque +10, 2d6+6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vk0yb")]([SubResource("Resource_y6o3w")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cencw"]
+script = ExtResource("2_vk0yb")
+type_degats = 4
+formule = "12d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_s3u5k"]
+script = ExtResource("1_t01py")
+nom = "Cold Breath"
+description = "Cold Breath. The dragon exhales an icy blast in a 30-foot cone. Each creature in that area must make a DC 17 Constitution saving throw, taking 54 (12d8) cold damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Constitution DD 17, 12d8, Froid)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_vk0yb")]([SubResource("Resource_cencw")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_0amkv"]
+script = ExtResource("1_t01py")
+nom = "Multiattack"
+description = "The dragon makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_h7j0v")
+nom = "Young Silver Dragon"
+icon = ExtResource("3_2owko")
+sprite = ExtResource("3_2owko")
+gabarit = 3
+alignement = 1
+force = 23
+constitution = 21
+intelligence = 14
+sagesse = 11
+chance = 19
+classe_armure = 18
+vigueur = 5
+volonte = 4
+resistances = {
+4: 100
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "16d10+80"
+pv_actuels = 168
+pv_max = 168
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_t01py")]([SubResource("Resource_70tdk"), SubResource("Resource_u27yp"), SubResource("Resource_s3u5k"), SubResource("Resource_0amkv")])
+goldvalue = "0"
+xp_donnee = 5000

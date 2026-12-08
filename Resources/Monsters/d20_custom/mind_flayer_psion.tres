@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_quwwy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_r0sql"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_t5myg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_ec8pb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vicious_mockery.tres" id="5_dsv3s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/true_strike.tres" id="6_siwxg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="7_r06tx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="8_c18q0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/comprehend_languages.tres" id="9_o7s22"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="10_xowq1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crown_of_madness.tres" id="11_41lb8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_force.tres" id="12_lt8wb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/see_invisibility.tres" id="13_5o45w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/clairvoyance.tres" id="14_nvs7x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="15_1tplp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/meld_into_stone.tres" id="16_p20yp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="17_spyvh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stone_shape.tres" id="18_o8nw8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="19_flf4w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="20_n215k"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="21_c0k2h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="22_r561u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="23_ww638"]
+
+[sub_resource type="Resource" id="Resource_3n7rr"]
+script = ExtResource("2_r0sql")
+type_degats = 20
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ssd1m"]
+script = ExtResource("2_r0sql")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_eh5y8"]
+script = ExtResource("1_quwwy")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one creature. Hit: 15 (2d10+4) psychic damage. If the target is Medium or smaller, it is grappled (escape DC 15) and must succeed on a DC 15 Intelligence saving throw or be stunned until this grapple ends.
+(bonus d'attaque +7, 2d10+4, Psychique ; sauvegarde de Intelligence DD 15 : inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_r0sql")]([SubResource("Resource_3n7rr"), SubResource("Resource_ssd1m")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pyodx"]
+script = ExtResource("2_r0sql")
+type_degats = 1
+formule = "10d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_syyv7"]
+script = ExtResource("1_quwwy")
+nom = "Extract Brain"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one incapacitated humanoid grappled by the mind flayer. Hit: The target takes 55 (10d10) piercing damage. If this damage reduces the target to 0 hit points, the mind flayer kills the target by extracting and devouring its brain.
+(bonus d'attaque +7, 10d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_r0sql")]([SubResource("Resource_pyodx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_odc53"]
+script = ExtResource("2_r0sql")
+type_degats = 20
+formule = "4d8+4"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_b5eog"]
+script = ExtResource("1_quwwy")
+nom = "Mind Blast"
+description = "The mind flayer magically emits psychic energy in a 60-foot cone. Each creature in that area must succeed on a DC 15 Intelligence saving throw or take 22 (4d8+4) psychic damage and be stunned for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Intelligence DD 15, 4d8+4, Psychique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_r0sql")]([SubResource("Resource_odc53")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_3eqdb"]
+script = ExtResource("1_quwwy")
+nom = "Magic Resistance"
+description = "The mind flayer has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_r5jk5"]
+script = ExtResource("1_quwwy")
+nom = "Spellcasting"
+description = "The mind flayer is a 10th-level spellcaster. Its innate spellcasting ability is Intelligence (spell save DC 15, +7 to hit with spell attacks). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("23_ww638")
+nom = "Mind Flayer Psion"
+icon = ExtResource("21_c0k2h")
+sprite = ExtResource("21_c0k2h")
+alignement = 3
+force = 11
+dexterite = 12
+constitution = 12
+intelligence = 19
+sagesse = 17
+chance = 17
+classe_armure = 15
+vigueur = 1
+reflexe = 4
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "13d8+13"
+pv_actuels = 71
+pv_max = 71
+bonus_attaque = 4
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d10+4"
+type_effet = 20
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_quwwy")]([SubResource("Resource_eh5y8"), SubResource("Resource_syyv7"), SubResource("Resource_b5eog"), ExtResource("3_t5myg"), ExtResource("4_ec8pb"), ExtResource("5_dsv3s"), ExtResource("6_siwxg"), ExtResource("7_r06tx"), ExtResource("8_c18q0"), ExtResource("9_o7s22"), ExtResource("10_xowq1"), ExtResource("11_41lb8"), ExtResource("12_lt8wb"), ExtResource("13_5o45w"), ExtResource("14_nvs7x"), ExtResource("15_1tplp"), ExtResource("16_p20yp"), ExtResource("17_spyvh"), ExtResource("18_o8nw8"), ExtResource("19_flf4w"), ExtResource("20_n215k"), SubResource("Resource_3eqdb"), SubResource("Resource_r5jk5")])
+goldvalue = "0"
+xp_donnee = 3900

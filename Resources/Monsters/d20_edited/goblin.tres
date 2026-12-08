@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dyk0qh14w3oad"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_5x8j2"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_jv8y1"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_66qvm"]
+[ext_resource type="Texture2D" uid="uid://qu8nkuhmvhwl" path="res://Assets/Sprites/Monsters/DnD/Goblin.png" id="5_5x8j2"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_bontf"]
+
+[sub_resource type="Resource" id="Resource_n7gf0"]
+script = ExtResource("2_jv8y1")
+type_degats = 0
+formule = "1d6+2"
+
+[sub_resource type="Resource" id="Resource_dpr4g"]
+script = ExtResource("1_5x8j2")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jv8y1")]([SubResource("Resource_n7gf0")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kqsga"]
+script = ExtResource("2_jv8y1")
+type_degats = 1
+formule = "1d6+2"
+
+[sub_resource type="Resource" id="Resource_jpt0n"]
+script = ExtResource("1_5x8j2")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jv8y1")]([SubResource("Resource_kqsga")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dq4ov"]
+script = ExtResource("1_5x8j2")
+nom = "Nimble Escape"
+description = "The goblin can take the Disengage or Hide action as a bonus action on each of its turns.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[resource]
+script = ExtResource("5_bontf")
+nom = "Goblin"
+sprite = ExtResource("5_5x8j2")
+gabarit = 1
+alignement = 3
+force = 8
+dexterite = 14
+sagesse = 8
+chance = 8
+classe_armure = 15
+reflexe = 2
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 3
+degats = "1d6+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_5x8j2")]([SubResource("Resource_dpr4g"), SubResource("Resource_jpt0n"), SubResource("Resource_dq4ov")])
+xp_donnee = 50
+goldvalue = "0"

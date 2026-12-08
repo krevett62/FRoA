@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2t2oq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_eoykb"]
+
+[resource]
+script = ExtResource("2_eoykb")
+id = "shield_1"
+nom = "Shield +1"
+description = "While holding this shield, you have a +1 bonus to AC. This bonus is in addition to the shield's normal bonus to AC."
+type = 2
+valeur_or = 500
+poids = 2.73
+emplacement = 2
+effet_value = "0"
+bonus_classe_armure = 3

@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jf1vg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6vbjo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8se4h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_yva1t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fxx2i"]
+
+[sub_resource type="Resource" id="Resource_cc8xy"]
+script = ExtResource("2_6vbjo")
+type_degats = 7
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8toao"]
+script = ExtResource("1_jf1vg")
+nom = "Slam"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft. one creature. Hit: 10 (3d6) force damage.
+(bonus d'attaque +4, 3d6, Force)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6vbjo")]([SubResource("Resource_cc8xy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_h5pw5"]
+script = ExtResource("1_jf1vg")
+nom = "Incorporeal Movement"
+description = "The poltergeist can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nobro"]
+script = ExtResource("1_jf1vg")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the poltergeist has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f2y83"]
+script = ExtResource("1_jf1vg")
+nom = "Invisibility"
+description = "The poltergeist is invisible.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ys10n"]
+script = ExtResource("1_jf1vg")
+nom = "Telekinetic Thrust"
+description = "The poltergeist targets a creature or unattended object within 30 feet of it. A creature must be Medium or smaller to be affected by this magic, and an object can weigh up to 150 pounds.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fhmjq"]
+script = ExtResource("1_jf1vg")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_fxx2i")
+nom = "Poltergeist"
+icon = ExtResource("3_8se4h")
+sprite = ExtResource("3_8se4h")
+alignement = 3
+force = 1
+dexterite = 14
+constitution = 11
+chance = 11
+classe_armure = 12
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 50,
+6: 50,
+10: 100,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 7
+degats = "3d6"
+type_effet = 7
+"capacites_innées" = Array[ExtResource("1_jf1vg")]([SubResource("Resource_8toao"), SubResource("Resource_h5pw5"), SubResource("Resource_nobro"), SubResource("Resource_f2y83"), SubResource("Resource_ys10n"), SubResource("Resource_fhmjq")])
+goldvalue = "0"
+xp_donnee = 450

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_q7gc1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_35m8q"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tufl2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6fk71"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bss7y"]
+
+[sub_resource type="Resource" id="Resource_aiycr"]
+script = ExtResource("2_35m8q")
+type_degats = 1
+formule = "1d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0foxo"]
+script = ExtResource("2_35m8q")
+type_degats = 12
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 11
+
+[sub_resource type="Resource" id="Resource_5s0bl"]
+script = ExtResource("1_q7gc1")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 6 (1d4 + 4) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +6, 1d4+4, Perforant ; sauvegarde de Constitution DD 11 : 3d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_35m8q")]([SubResource("Resource_aiycr"), SubResource("Resource_0foxo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_bss7y")
+nom = "Giant Poisonous Snake"
+icon = ExtResource("3_tufl2")
+sprite = ExtResource("3_tufl2")
+alignement = 0
+dexterite = 18
+constitution = 13
+intelligence = 2
+chance = 3
+classe_armure = 14
+vigueur = 1
+reflexe = 4
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+bonus_attaque = 4
+degats = "1d4+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_q7gc1")]([SubResource("Resource_5s0bl")])
+goldvalue = "0"
+xp_donnee = 50

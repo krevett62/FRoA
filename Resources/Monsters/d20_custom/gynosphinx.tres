@@ -1,0 +1,163 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3oswe"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_hsyu3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_brbd5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="4_44fci"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="5_elc4a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="6_qmol3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/identify.tres" id="7_gp60x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="8_mrdfb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="9_1474y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/locate_object.tres" id="10_vwkim"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="11_amssa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="12_hql21"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/remove_curse.tres" id="13_wfgjy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="14_db1ay"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="15_tv2jx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_invisibility.tres" id="16_cn5ls"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/legend_lore.tres" id="17_6rmwt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="18_1j7dj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="19_e5ijm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="20_daggs"]
+
+[sub_resource type="Resource" id="Resource_bkrbr"]
+script = ExtResource("2_hsyu3")
+type_degats = 0
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ug5pj"]
+script = ExtResource("1_3oswe")
+nom = "Claw"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage.
+(bonus d'attaque +9, 2d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_hsyu3")]([SubResource("Resource_bkrbr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_s03n4"]
+script = ExtResource("1_3oswe")
+nom = "Inscrutable"
+description = "The sphinx is immune to any effect that would sense its emotions or read its thoughts, as well as any divination spell that it refuses. Wisdom (Insight) checks made to ascertain the sphinx's intentions or sincerity have disadvantage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hkns7"]
+script = ExtResource("1_3oswe")
+nom = "Magic Weapons"
+description = "The sphinx's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h2ojt"]
+script = ExtResource("1_3oswe")
+nom = "Spellcasting"
+description = "The sphinx is a 9th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 16, +8 to hit with spell attacks). It requires no material components to cast its spells. The sphinx has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3vcvx"]
+script = ExtResource("1_3oswe")
+nom = "Claw Attack"
+description = "The sphinx makes one claw attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oy4ye"]
+script = ExtResource("1_3oswe")
+nom = "Teleport (Costs 2 Actions)"
+description = "The sphinx magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4ddkj"]
+script = ExtResource("1_3oswe")
+nom = "Cast a Spell (Costs 3 Actions)"
+description = "The sphinx casts a spell from its list of prepared spells, using a spell slot as normal.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j5tt3"]
+script = ExtResource("1_3oswe")
+nom = "Multiattack"
+description = "The sphinx makes two claw attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mymui"]
+script = ExtResource("1_3oswe")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear")
+
+[resource]
+script = ExtResource("20_daggs")
+nom = "Gynosphinx"
+icon = ExtResource("18_1j7dj")
+sprite = ExtResource("18_1j7dj")
+gabarit = 3
+force = 18
+dexterite = 15
+constitution = 16
+intelligence = 18
+sagesse = 18
+chance = 18
+classe_armure = 17
+vigueur = 4
+reflexe = 4
+volonte = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "16d10+48"
+pv_actuels = 136
+pv_max = 136
+bonus_attaque = 1
+nb_attaques = 2
+degats = "2d8+4"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_3oswe")]([SubResource("Resource_ug5pj"), ExtResource("3_brbd5"), ExtResource("4_44fci"), ExtResource("5_elc4a"), ExtResource("6_qmol3"), ExtResource("7_gp60x"), ExtResource("8_mrdfb"), ExtResource("9_1474y"), ExtResource("10_vwkim"), ExtResource("11_amssa"), ExtResource("12_hql21"), ExtResource("13_wfgjy"), ExtResource("14_db1ay"), ExtResource("15_tv2jx"), ExtResource("16_cn5ls"), ExtResource("17_6rmwt"), SubResource("Resource_s03n4"), SubResource("Resource_hkns7"), SubResource("Resource_h2ojt"), SubResource("Resource_3vcvx"), SubResource("Resource_oy4ye"), SubResource("Resource_4ddkj"), SubResource("Resource_j5tt3"), SubResource("Resource_mymui")])
+goldvalue = "0"
+xp_donnee = 7200

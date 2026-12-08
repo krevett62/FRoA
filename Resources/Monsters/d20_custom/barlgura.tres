@@ -1,0 +1,159 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1yiq5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mf5n6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="3_tdn7b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_force.tres" id="4_epwdv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="5_yy8pv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="6_m4mla"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_vfbp1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_acmau"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_8rke5"]
+
+[sub_resource type="Resource" id="Resource_64tib"]
+script = ExtResource("2_mf5n6")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_godv4"]
+script = ExtResource("1_1yiq5")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) piercing damage.
+(bonus d'attaque +7, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mf5n6")]([SubResource("Resource_64tib")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ddr22"]
+script = ExtResource("2_mf5n6")
+type_degats = 2
+formule = "1d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_072xu"]
+script = ExtResource("1_1yiq5")
+nom = "Fist"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 9 (1d10 + 4) bludgeoning damage.
+(bonus d'attaque +7, 1d10+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mf5n6")]([SubResource("Resource_ddr22")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_p6hor"]
+script = ExtResource("1_1yiq5")
+nom = "Innate Spellcasting"
+description = "The barlgura's spellcasting ability is Wisdom (spell save DC 13). The barlgura can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uk5xu"]
+script = ExtResource("1_1yiq5")
+nom = "Reckless"
+description = "At the start of its turn, the barlgura can gain advantage on all melee weapon attack rolls it makes during that turn, but attack rolls against it have advantage until the start of its next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y0uq2"]
+script = ExtResource("1_1yiq5")
+nom = "Running Leap"
+description = "The barlgura's long jump is up to 40 feet and its high jump is up to 20 feet when it has a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b3uco"]
+script = ExtResource("1_1yiq5")
+nom = "Multiattack"
+description = "The barlgura makes three attacks: one with its bite and two with its fists.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xl2h2"]
+script = ExtResource("1_1yiq5")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o58t0"]
+script = ExtResource("1_1yiq5")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("9_8rke5")
+nom = "Barlgura"
+icon = ExtResource("7_vfbp1")
+sprite = ExtResource("7_vfbp1")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 15
+constitution = 16
+intelligence = 7
+sagesse = 14
+chance = 9
+classe_armure = 15
+vigueur = 3
+reflexe = 2
+volonte = 2
+resistances = {
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "8d10+24"
+pv_actuels = 68
+pv_max = 68
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe"])
+degats = "2d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_1yiq5")]([SubResource("Resource_godv4"), SubResource("Resource_072xu"), ExtResource("3_tdn7b"), ExtResource("4_epwdv"), ExtResource("5_yy8pv"), ExtResource("6_m4mla"), SubResource("Resource_p6hor"), SubResource("Resource_uk5xu"), SubResource("Resource_y0uq2"), SubResource("Resource_b3uco"), SubResource("Resource_xl2h2"), SubResource("Resource_o58t0")])
+usages_max_capacites = {
+"disguise_self": 2,
+"entangle": 1,
+"invisibility": 2,
+"phantasmal_force": 1
+}
+cout_capacites = {
+"disguise_self": 6,
+"entangle": 6,
+"invisibility": 6,
+"phantasmal_force": 6
+}
+goldvalue = "0"
+xp_donnee = 1800

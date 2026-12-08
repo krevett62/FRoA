@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_380jw"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gifoi.tres" id="2_iscbm"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/giwat.tres" id="3_4n20t"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gizan.tres" id="4_82r1v"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/tandle.tres" id="5_jgepo"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/diem.tres" id="6_pf6y2"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/flaeli.tres" id="7_6yuh5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/electric_attack.tres" id="8_3edfo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_15qcc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_bcy4q"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Gi-Le-Farg.png" id="11_dae8f"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/moondew.tres" id="12_gtg2e"]
+
+[resource]
+script = ExtResource("10_bcy4q")
+nom = "Gi-Le-Farg"
+sprite = ExtResource("11_dae8f")
+gabarit = 3
+force = 91
+dexterite = 61
+constitution = 30
+intelligence = 73
+agilite = 56
+mental = 73
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 0,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 999
+pv_max = 999
+bonus_attaque = 193
+bonus_mdf = 30
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_380jw")]([ExtResource("2_iscbm"), ExtResource("3_4n20t"), ExtResource("4_82r1v"), ExtResource("5_jgepo"), ExtResource("6_pf6y2"), ExtResource("7_6yuh5"), ExtResource("8_3edfo")])
+usages_max_capacites = {
+"diem": 5,
+"flaeli": 5,
+"tandle": 5
+}
+cout_capacites = {
+"diem": 6,
+"electric_attack": 4,
+"flaeli": 6,
+"tandle": 6
+}
+attaque_de_base_capacites = {
+"electric_attack": true
+}
+xp_donnee = 9999
+goldvalue = "1800"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("12_gtg2e"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 90

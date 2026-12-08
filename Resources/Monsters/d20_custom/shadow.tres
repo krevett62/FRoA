@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_33nl1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pi8dm"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nwlxf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4fcq3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2f0sv"]
+
+[sub_resource type="Resource" id="Resource_r3hgn"]
+script = ExtResource("2_pi8dm")
+type_degats = 10
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mrqd1"]
+script = ExtResource("1_33nl1")
+nom = "Strength Drain"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 9 (2d6 + 2) necrotic damage, and the target's Strength score is reduced by 1d4. The target dies if this reduces its Strength to 0. Otherwise, the reduction lasts until the target finishes a short or long rest.
+(bonus d'attaque +4, 2d6+2, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pi8dm")]([SubResource("Resource_r3hgn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0q4sr"]
+script = ExtResource("1_33nl1")
+nom = "Amorphous"
+description = "The shadow can move through a space as narrow as 1 inch wide without squeezing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4vg6k"]
+script = ExtResource("1_33nl1")
+nom = "Shadow Stealth"
+description = "While in dim light or darkness, the shadow can take the Hide action as a bonus action. Its stealth bonus is also improved to +6.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jor8f"]
+script = ExtResource("1_33nl1")
+nom = "Sunlight Weakness"
+description = "While in sunlight, the shadow has disadvantage on attack rolls, ability checks, and saving throws.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4gfbt"]
+script = ExtResource("1_33nl1")
+nom = "Immunités"
+description = "Insensible à ces états : Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_2f0sv")
+nom = "Shadow"
+icon = ExtResource("3_nwlxf")
+sprite = ExtResource("3_nwlxf")
+alignement = 3
+force = 6
+dexterite = 14
+constitution = 13
+intelligence = 6
+chance = 8
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 50,
+6: 50,
+9: -25,
+10: 100,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "3d8+3"
+pv_actuels = 16
+pv_max = 16
+bonus_attaque = 4
+degats = "2d6+2"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_33nl1")]([SubResource("Resource_mrqd1"), SubResource("Resource_0q4sr"), SubResource("Resource_4vg6k"), SubResource("Resource_jor8f"), SubResource("Resource_4gfbt")])
+goldvalue = "0"
+xp_donnee = 100

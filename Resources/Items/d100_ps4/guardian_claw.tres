@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0io50"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_cv3ft"]
+
+[resource]
+script = ExtResource("2_cv3ft")
+id = "guardian_claw"
+nom = "Guardian claw"
+description = "A mysterious claw"
+valeur_or = 16400
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([18])
+effet_type = 14
+effet_value = "0"
+bonus_classe_armure = 3
+bonus_attaque = 60

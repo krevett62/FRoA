@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jo1it"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/poison_attack.tres" id="2_h40js"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_25frl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_uaoxk"]
+
+[resource]
+script = ExtResource("4_uaoxk")
+nom = "Monstrous spider"
+force = 12
+dexterite = 11
+constitution = 4
+intelligence = 3
+agilite = 15
+mental = 1
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 35
+pv_max = 35
+bonus_attaque = 11
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_jo1it")]([ExtResource("2_h40js")])
+cout_capacites = {
+"poison_attack": 4
+}
+attaque_de_base_capacites = {
+"poison_attack": true
+}
+xp_donnee = 43
+goldvalue = "1d9+6"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 0

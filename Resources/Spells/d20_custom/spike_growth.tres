@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_hvnvq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_5fvn0"]
+
+[sub_resource type="Resource" id="Resource_23d1i"]
+script = ExtResource("1_hvnvq")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+duree_type = 1
+duree_tours = 100
+
+[resource]
+script = ExtResource("2_5fvn0")
+id = "spike_growth"
+nom = "Spike Growth"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (seven sharp thorns or seven small twigs, each sharpened to a point)
+
+The ground in a 20-foot radius centered on a point within range twists and sprouts hard spikes and thorns. The area becomes difficult terrain for the duration. When a creature moves into or within the area, it takes 2d4 piercing damage for every 5 feet it travels.
+
+The transformation of the ground is camouflaged to look natural. Any creature that can't see the area at the time the spell is case must make a Wisdom (Perception) check against your spell save DC to recognize the terrain as hazardous before entering it."
+niveau_slot = 2
+effets = Array[ExtResource("1_hvnvq")]([SubResource("Resource_23d1i")])
+statuts_immunises = PackedStringArray()

@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://dkhdyqkgqq2pw"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_kxvm6"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_3c21f"]
+
+[sub_resource type="Resource" id="Resource_kxvm6"]
+script = ExtResource("1_kxvm6")
+stats = {
+"agilite": Array[int]([70, 0]),
+"constitution": Array[int]([75, 25]),
+"dexterite": Array[int]([85, 0]),
+"force": Array[int]([80, 20]),
+"intelligence": Array[int]([0, 0]),
+"mental": Array[int]([0, 0])
+}
+
+[resource]
+script = ExtResource("2_3c21f")
+id = 24
+nom = "Wren (machine de combat)"
+de_vie = "1d12+4"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 2, 2, 2, 2, 3, 3])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
+"vigueur": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+"volonte": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3])
+}
+competences = {
+"perception": 1
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": -2,
+"constitution": 2,
+"dexterite": 0,
+"force": 3,
+"intelligence": -7,
+"mental": -7
+}
+capacites = {
+1: ["recover"],
+6: ["flare"],
+8: ["spark"],
+12: ["hijammer"],
+15: ["barrier"],
+20: ["burstroc"],
+28: ["posibolt"]
+}
+usages_depart = {
+"recover": 3
+}
+croissance_usages = {
+"barrier": 55,
+"burstroc": 50,
+"flare": 70,
+"hijammer": 60,
+"posibolt": 40,
+"recover": 80,
+"spark": 65
+}
+pv_depart = 42
+croissance = SubResource("Resource_kxvm6")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 26
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

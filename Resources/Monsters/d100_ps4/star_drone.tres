@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gv0ig"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_286ih"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_hdhj3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/StarDrone.png" id="4_v6n4g"]
+
+[resource]
+script = ExtResource("3_hdhj3")
+nom = "Star Drone"
+sprite = ExtResource("4_v6n4g")
+gabarit = 1
+force = 46
+dexterite = 42
+constitution = 31
+intelligence = 0
+agilite = 45
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: 0,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 110
+pv_max = 110
+bonus_attaque = 112
+bonus_classe_armure = 26
+bonus_mdf = 13
+systeme = 1
+xp_donnee = 2323
+goldvalue = "274"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kufoa"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qok4u"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mbem1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_uca85"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nnpej"]
+
+[sub_resource type="Resource" id="Resource_nb0fq"]
+script = ExtResource("2_qok4u")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jupuo"]
+script = ExtResource("1_kufoa")
+nom = "Bite"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 1 piercing damage.
+(bonus d'attaque +2, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qok4u")]([SubResource("Resource_nb0fq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_r14h5"]
+script = ExtResource("1_kufoa")
+nom = "Keen Smell"
+description = "The badger has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_nnpej")
+nom = "Badger"
+icon = ExtResource("3_mbem1")
+sprite = ExtResource("3_mbem1")
+gabarit = 0
+alignement = 0
+force = 4
+dexterite = 11
+constitution = 12
+intelligence = 2
+sagesse = 12
+chance = 5
+vigueur = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "1d4+1"
+pv_actuels = 3
+pv_max = 3
+bonus_attaque = 3
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_kufoa")]([SubResource("Resource_jupuo"), SubResource("Resource_r14h5")])
+goldvalue = "0"
+xp_donnee = 10

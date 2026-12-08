@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_af153"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_654mf"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0awbg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_s63ev"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_b5gud"]
+
+[sub_resource type="Resource" id="Resource_wiiug"]
+script = ExtResource("2_654mf")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qfm4o"]
+script = ExtResource("1_af153")
+nom = "Gore"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage.
+(bonus d'attaque +5, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_654mf")]([SubResource("Resource_wiiug")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ejdcl"]
+script = ExtResource("2_654mf")
+type_degats = 1
+formule = "2d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_uujcp"]
+script = ExtResource("1_af153")
+nom = "Talons"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4 + 3) piercing damage.
+(bonus d'attaque +5, 2d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_654mf")]([SubResource("Resource_ejdcl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3ov84"]
+script = ExtResource("1_af153")
+nom = "Dive Attack"
+description = "If the peryton is flying and dives at least 30 ft. straight toward a target and then hits it with a melee weapon attack, the attack deals an extra 9 (2d8) damage to the target.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e6xf2"]
+script = ExtResource("1_af153")
+nom = "Flyby"
+description = "The peryton doesn't provoke an opportunity attack when it flies out of an enemy's reach.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qhex8"]
+script = ExtResource("1_af153")
+nom = "Keen Sight and Smell"
+description = "The peryton has advantage on Wisdom (Perception) checks that rely on sight or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v4uf4"]
+script = ExtResource("1_af153")
+nom = "Multiattack"
+description = "The peryton makes one gore attack and one talon attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_b5gud")
+nom = "Peryton"
+icon = ExtResource("3_0awbg")
+sprite = ExtResource("3_0awbg")
+alignement = 3
+force = 16
+dexterite = 12
+constitution = 13
+intelligence = 9
+sagesse = 12
+classe_armure = 13
+vigueur = 3
+reflexe = 1
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+degats = "1d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_af153")]([SubResource("Resource_qfm4o"), SubResource("Resource_uujcp"), SubResource("Resource_3ov84"), SubResource("Resource_e6xf2"), SubResource("Resource_qhex8"), SubResource("Resource_v4uf4")])
+goldvalue = "0"
+xp_donnee = 450

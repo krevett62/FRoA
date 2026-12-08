@@ -1,0 +1,747 @@
+class_name DefinitionClasse
+extends Resource
+
+## Définition d'une classe, côté MOTEUR : dé de vie, progressions (attaque, sauvegardes,
+## mana, SP, emplacements de sorts), capacités apprises et règles de montée de niveau.
+##
+## ⭐ C'EST ELLE QUI DÉCIDE DE CE QU'ELLE FAIT : son style de magie (mana, emplacements, mixte), sa
+## mémorisation, ses réserves et son plafond de niveau. Les tables sont construites EN CODE
+## (Engine/definitions_personnage.gd) comme DÉFAUT, et un fichier de `Resources/Classes` REMPLACE
+## cette construction pour le même identifiant : c'est donc le .tres qui fait foi dès qu'il existe.
+##
+## Convention des tables : index 0 = niveau 1 du personnage. Les tableaux courts sont
+## tolérés (clampés), donc une classe peut ne définir que ses premiers niveaux.
+
+const NIVEAUX_MAX: int = 10
+const NIVEAUX_SORTS: int = 9
+
+
+## --- Identité ---
+@export var id: GameConstants.Classes = GameConstants.Classes.ALL
+@export var nom: String = "Aventurier"
+## ⭐ L'ABRÉVIATION DU NOM (trois lettres), pour les tableaux d'écran où la place est comptée :
+## « Gue N1 » plutôt que « Guerrier · niveau 1 ». VIDE = c'est le code qui décide (voir
+## GameConstants.get_abrege_classe) : une classe qui ne dit rien s'affiche quand même, donc les
+## classes déjà écrites n'ont rien à changer.
+@export var abrege: String = ""
+@export var de_vie: String = "1d8"
+## 0 = pas de plafond. ⚠️ C'est CE champ qui décide : une race peut écrire le sien
+## (DefinitionRace.niveau_max), et quand les deux existent c'est le plus bas qui s'applique — mais
+## aucun réglage de partie n'en impose.
+@export var niveau_max: int = 0
+
+## --- Magie ---
+## Comment cette classe paie ses capacités (voir GameConstants.StyleMagie).
+@export var style_magie: GameConstants.StyleMagie = GameConstants.StyleMagie.MANA
+## Doit-elle préparer ses sorts (voir FicheEntite.memoriser) ?
+@export var memorisation_requise: bool = false
+
+## --- L'attaque sournoise (voir Discretion) ---
+## ⭐⭐⭐ CE QU'UNE CLASSE AJOUTE AUX DÉGÂTS D'UN COUP PORTÉ DEPUIS LA CACHETTE (décision de l'auteur,
+## 8 déc. 2026 : « la classe en base, et la classe doit pouvoir la faire progresser »). C'est une
+## FORMULE — « utiliser une String pour Get_value et non un int » — et le mot `niveau` y est remplacé
+## par le niveau du personnage avant évaluation, donc elle PROGRESSE : « 1d6 », « 2+niveau »,
+## « niveau/2 » (voir Discretion.get_attaque_sournoise).
+## ⚠️ VIDE = cette classe n'en a pas ; la fiche du personnage peut toujours ajouter la sienne
+## (`FicheEntite.attaque_sournoise`), et les deux s'additionnent.
+@export var attaque_sournoise: String = ""
+
+## --- Progressions (index 0 = niveau 1) ---
+## ⭐⭐⭐ UNE PROGRESSION PEUT S'ÉCRIRE DE DEUX FAÇONS (demande de l'auteur, 8 déc. 2026 : « les tables
+## de progression peuvent être remplacées par des formules avec le niveau … si on les lit dans les tables
+## c'est top ») : la TABLE habituelle, ou une FORMULE qui cite `niveau` — « 2+niveau/4 », « niveau*2 »,
+## « 1d6+niveau ». Les deux passent par le MÊME lecteur (`_valeur`, via
+## `Formules.valeur_de_progression`), donc une classe existante ne change RIEN à ses tableaux : elle peut
+## en convertir une seule, quand elle veut, et garder les autres.
+## C'est ce qui permet une courbe impossible à tabuler proprement : non linéaire sur les premiers
+## niveaux, linéaire ensuite.
+## ⚠️ Un DÉ dans une formule se relance à CHAQUE lecture : parfait pour ce qui se GAGNE (« +1d4 par
+## niveau », voir get_gain_mp), faux pour un TOTAL qu'on relit dix fois dans le même écran.
+## ⚠️ Les quatre progressions d'un coup : `attaque`, `attaques`, `mana`, `sp` — plus chaque valeur de
+## `sauvegardes` et chaque niveau d'`emplacements_formule`.
+@export var attaque: Variant = [2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,6,6]
+## Combien de coups porte une action « attaquer avec une arme », index 0 = niveau 1.
+## Un combattant en gagne une deuxième en cours de carrière, un lanceur jamais : voir
+## combat.gd (executer_et_annoncer_salve) et FicheEntite.get_nb_attaques().
+@export var attaques: Variant = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+## Jets de sauvegarde : { "vigueur": [...], "reflexe": [...], "volonte": [...] }
+##
+## ⭐ FORME : `{ String: Array|String }`
+##    • CLÉ — le nom de la sauvegarde : « vigueur », « reflexe » ou « volonte » (le vocabulaire de
+##      `GameConstants.TypeSauvegarde`, en minuscules).
+##    • VALEUR — la SUITE des valeurs de cette sauvegarde : un `Array` dont l'index 0 est le
+##      NIVEAU 1 (même convention que `attaque` et `attaques` ci-dessus) — ou une FORMULE citant
+##      `niveau` (« 2+niveau/4 »). Les deux voisinent sans problème : une sauvegarde peut passer en
+##      formule et ses deux voisines rester des tables.
+##    • Exemple : `{ "vigueur": [2, 3, 4], "reflexe": "niveau/4", "volonte": [0, 0, 0] }`
+@export var sauvegardes: Dictionary = {}
+## Réserves utilisées quand les capacités coûtent MP / SP : `mana` porte la MAGIE (les MP) et `sp`
+## l'ENDURANCE (les SP, que les écrans appellent « stamina »).
+##
+## ⚠️ Le SP s'appelait `vigueur` — le même mot que la SAUVEGARDE de Vigueur, qui vit dans
+## `sauvegardes["vigueur"]` et vaut mieux que Constitution (voir FicheEntite.vigueur) : deux choses
+## différentes sous un seul nom, d'où le changement. Ailleurs dans le moteur, le SP s'appelle déjà
+## ainsi (`sp_depart`, `de_sp`, `FicheEntite.sp_max`, `EffectTarget.SP`).
+##
+## ⭐ FORME : `Array|String`
+##    • la SUITE des valeurs par niveau de personnage (index 0 = NIVEAU 1), comme `attaque` :
+##      `[0, 4, 9, 15]`. ⚠️ C'est la VALEUR TOTALE de la réserve à ce niveau, pas ce qu'elle gagne :
+##      c'est `get_gain_mp` / `get_gain_sp` qui font l'écart entre deux niveaux ;
+##    • ou une FORMULE citant `niveau` (« 4+niveau*2 »), lue par le même lecteur que les progressions ;
+##    • VIDE (le défaut) = pas de table : la réserve ne monte alors que par son DÉ (`de_mp` / `de_sp`)
+##      et par la croissance, et elle n'existe pas au niveau 1.
+##    • Exemple : `[0, 4, 9, 15]` ou `"niveau*niveau+3"`
+@export var mana: Variant = []
+@export var sp: Variant = []
+## Emplacements de sorts. DEUX FORMES s'écrivent dans ce même champ, et c'est la PREMIÈRE ENTRÉE qui
+## les sépare (voir get_emplacements) :
+##
+## ⭐ FORME A — une LIGNE par NIVEAU DE PERSONNAGE, chaque ligne portant les neuf nombres :
+##    `[ [0,0,0,0,0,0,0,0,0], [2,0,0,0,0,0,0,0,0], … ]` (index 0 = niveau 1 du personnage).
+##    • Exemple : `[ [2,0,0], [3,0,0], [3,2,0] ]` = « niveau 1 : deux sorts de niveau 1 ;
+##      niveau 3 : trois de niveau 1 et deux de niveau 2 ».
+##
+## ⭐ FORME B (8 déc. 2026, celle du mage et du clerc) — une ENTRÉE par NIVEAU DE SORT, chacune une
+## RÈGLE lue au niveau du PERSONNAGE : un ENTIER, un MOTIF `{debut, depart, tous_les, max}`, ou une
+## FORMULE citant `niveau` (voir _motif_du_niveau). C'est de loin la plus courte à écrire :
+##    • Exemple : `[ "min(5, max(0, 2+niveau))", "min(5, max(0, (niveau-1)/2))" ]` = « les
+##      emplacements de niveau 1 suivent 2+niveau, plafonnés à 5 ; ceux de niveau 2 arrivent un
+##      niveau plus tard, à un tous les deux niveaux, plafonnés à 5 ».
+##    ⚠️ C'est le MÊME vocabulaire que `emplacements_formule`, qui reste le repli quand ce champ est
+##    vide — les deux ne doivent donc pas être remplis en même temps.
+##
+## ⚠️ La division TRONQUE VERS ZÉRO (comme le `Fix()` du classeur) : `(5-5)/2` vaut 0, et
+## `(4-5)/2` vaut 0 lui aussi — d'où les décalages des formules ci-dessus.
+@export var emplacements: Array = []
+## LA FORMULE DES EMPLACEMENTS, pour ne pas écrire vingt lignes de neuf nombres. Un réglage par
+## NIVEAU DE SORT (n1 en tête, n9 à la fin), chacun tenant dans quatre nombres :
+##
+##   { "debut": 5, "depart": 1, "tous_les": 2, "max": 3 }
+##   = « les emplacements du niveau 3 arrivent au niveau 5, on en a 1 tout de suite, puis un de
+##      plus tous les deux niveaux, sans jamais dépasser 3 ».
+##
+## Elle sert quand `emplacements` est VIDE — la table écrite gagne toujours (même règle que la
+## courbe d'XP : on écrit ce qu'on veut verrouiller, on formule le reste).
+##
+## ⭐⭐⭐ UN RÉGLAGE PEUT PRENDRE TROIS FORMES (8 déc. 2026) : le MOTIF ci-dessus, un simple ENTIER
+## (autant à tous les niveaux), ou une FORMULE citant `niveau` — le moteur de formules sait
+## maintenant le PLANCHER et le PLAFOND, donc le motif s'écrit aussi en formule :
+##   `"min(3, max(0, (niveau-3)/2))"` = « 1 au niveau 5, +1 tous les deux niveaux, jamais plus de 3 ».
+## ⚠️ La division TRONQUE VERS ZÉRO (`(4-5)/2` vaut 0) : le décalage de 3 en tient compte.
+@export var emplacements_formule: Array = []
+
+## --- Compétences et système de règles ---
+## Bonus de compétence que la classe apporte : { "perception": 1, "crochetage": 3, ... }.
+## Ce sont les bonus lus par FicheEntite.get_bonus_competence() — le moteur ne connaît pas
+## les champs, il demande le bonus. Un bonus peut être négatif.
+##
+## ⭐ FORME : `{ String: int|String }`
+##    • CLÉ — l'identifiant de la compétence (`GameConstants.COMPETENCES` : « perception »,
+##      « crochetage », « athletisme »…).
+##    • VALEUR — le bonus : un int (peut être négatif), ou une FORMULE citant `niveau`.
+##    • Exemple : `{ "perception": 1, "crochetage": "2+niveau/3" }`
+##
+## ⭐⭐ DEPUIS LE 8 DÉCEMBRE 2026, UNE FORMULE PROGRESSE POUR DE VRAI : la fiche relit ce champ À
+## CHAQUE MONTÉE (voir FicheEntite.appliquer_competences_de_naissance, qui travaille par écart et se
+## rejoue sans rien doubler). Un bonus écrit en nombre ne bouge donc jamais — l'écart est nul — et un
+## bonus en formule suit le niveau, exactement comme les progressions.
+@export var competences: Dictionary = {}
+## ⭐ LA LISTE DES COMPÉTENCES DE LA CLASSE, par leur identifiant (voir GameConstants.COMPETENCES).
+## C'est dedans que le joueur CHOISIT (4e et 5e) et c'est ce que la classe a le droit de monter
+## (3e). Vide = la classe n'enseigne rien : elle ne touche alors qu'aux compétences que son
+## archétype lui donne en bonus fixes.
+@export var competences_de_classe: Array[String] = []
+## ⭐ 3e ÉDITION : les POINTS de compétence que la classe reçoit à CHAQUE niveau (le premier
+## niveau en donne quatre fois plus, comme le livre — voir FicheEntite.MULTIPLICATEUR_PREMIER_NIVEAU).
+## 0 = la classe ne distribue rien, quel que soit son niveau.
+@export var points_competences_par_niveau: int = 0
+## ⭐ 4e ET 5e ÉDITIONS : le nombre de compétences que le joueur CHOISIT dans la liste
+## ci-dessus, une fois pour toutes à la création. La 4e donne un « entraînement » (+5 fixe), la
+## 5e un degré de maîtrise (la maîtrise de l'édition, ou son double en expertise) — c'est le même
+## choix, seul le prix change. 0 = aucun choix.
+@export var competences_maitrisables: int = 0
+## ⭐ LA DEMI-MAÎTRISE : un TRAIT de classe, qui ne se choisit JAMAIS. Le barde connaît la moitié
+## de la maîtrise sur tout ce qu'il ne maîtrise pas (les livres l'appellent « touche-à-tout »),
+## dans sa liste de classe comme en dehors — voir FicheEntite.get_degre_competence, qui la lit ici.
+@export var demi_maitrise: bool = false
+## ⭐ LES EXPERTISES : combien la classe en laisse choisir, PAR NIVEAU — { 1: 1, 6: 1 } pour le
+## voleur (une à la création, une seconde au niveau 6). Une expertise se choisit PARMI les
+## compétences DÉJÀ maîtrisées et double la maîtrise (voir FicheEntite.get_terme_edition).
+## Vide pour une classe qui n'en accorde aucune : la fiche n'offre alors aucune case d'expertise.
+##
+## ⭐ FORME : `{ int: int }`
+##    • CLÉ — un NIVEAU de personnage (int).
+##    • VALEUR — combien d'expertises ce niveau accorde (int).
+##    • Exemple : `{ 1: 1, 6: 1 }` (le voleur : une à la création, une seconde au niveau 6)
+@export var expertises: Dictionary = {}
+## Le système de règles avec lequel cette classe se joue : c'est celui du JEU
+## (GameConstants.SYSTEME_DE_REGLES), et une définition d'un autre système ne doit pas être
+## utilisée. Le champ est là pour que la ressource dise d'elle-même à quel jeu elle appartient.
+@export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
+## ⭐ L'ÉDITION du d20 avec laquelle cette classe se joue (voir GameConstants.EditionD20). Elle
+## décide de ce que le NIVEAU ajoute aux nombres — la 3e ne reçoit rien par niveau (sa table
+## d'attaque porte tout), la 4e ajoute la moitié du niveau partout, la 5e n'ajoute le bonus de
+## maîtrise qu'à l'attaque et à ce qui est maîtrisé.
+## ⚠️ Elle est RECOPIÉE sur la fiche à la création : c'est la fiche qui fait foi en jeu, pour
+## qu'un personnage de 3e et un de 5e puissent se battre dans le même combat.
+@export var edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_5
+## ⭐ Les sauvegardes MAÎTRISÉES de la classe : deux sauvegardes en 5e édition, et c'est le seul
+## endroit d'où vient ce maître-mot. Les autres éditions ont la table `sauvegardes` qui porte tout.
+@export var sauvegardes_maitrisees: Array[String] = []
+
+## --- Création ---
+## Statistiques minimum pour embrasser la classe : { "force": 9, ... }
+##
+## ⭐ FORME : `{ String: int }`
+##    • CLÉ — le nom d'une caractéristique (`GameConstants.CARACTERISTIQUES` : « force »,
+##      « intelligence »…).
+##    • VALEUR — le MINIMUM exigé, un int.
+##    • Exemple : `{ "force": 9, "constitution": 8 }`
+@export var exigences: Dictionary = {}
+
+
+## ⭐ LA DOTATION DE LA CLASSE : ce qu'elle remet à l'aventurier qui l'embrasse — l'épée du
+## guerrier, le grimoire du mage — en plus de son or.
+##
+## ⭐ FORME (une entrée par marchandise, la même que le rayon d'une boutique) :
+##    • « item » — la ressource `FicheItem` (obligatoire : une ligne sans objet est ignorée) ;
+##    • « quantite » — un int : les exemplaires remis (0 ou absent = 1).
+##    • Exemple : `{ "item": <FicheItem>, "quantite": 1 }`
+##
+## ⚠️⚠️ CES PIÈCES SONT REMISES **NON VENDABLES** (`sellable = false`, posé sur la COPIE et non sur
+## la ressource : voir CreationPersonnage.donner_l_equipement_de_depart). Sans cela, créer un
+## personnage et revendre sa dotation donnerait de l'or INFINI — le loop que l'auteur a signalé.
+## Elles restent JETABLES : c'est par là qu'on s'en débarrasse (voir FicheItem.peut_etre_jete).
+@export var equipement_de_depart: Array[Dictionary] = []
+
+
+## Le PROFIL DE DÉPART que la classe impose : { "force": 2, "mental": -1, ... }. Même genre que
+## les modificateurs d'une race, mais c'est la classe qui dessine les forces et les faiblesses
+## du personnage — avec la création « aucune répartition » du d100 (GameConstants
+## .MethodeCaracteristiques.AUCUNE), la fiche part de la base (10) et c'est cette table qui
+## fait tout. Vide pour une classe d20, où la répartition de points fait le travail.
+##
+## ⭐ FORME : `{ String: int|String }`
+##    • CLÉ — le nom d'une caractéristique (« force », « mental »…).
+##    • VALEUR — le modificateur appliqué, un int (peut être négatif), sur la même échelle que les
+##      modificateurs d'une race — ou une FORMULE citant `niveau`.
+##    • Exemple : `{ "force": 2, "mental": -1 }` ou `{ "force": "2+niveau/3" }`
+##
+## ⭐⭐ DEPUIS LE 8 DÉCEMBRE 2026, UNE FORMULE PROGRESSE POUR DE VRAI : la fiche relit ce champ À
+## CHAQUE MONTÉE, par ÉCART entre les deux niveaux (voir FicheEntite._appliquer_profil_de_classe) —
+## rien n'est jamais écrasé, et un profil écrit en nombres ne bouge pas du tout (l'écart est nul).
+@export var modificateurs_stats: Dictionary = {}
+## Capacités gagnées par niveau : { 2: ["id_capacite", ...], ... } (résolues par le data)
+##
+## ⭐ FORME : `{ int: Array[String] }`
+##    • CLÉ — un NIVEAU de personnage (int).
+##    • VALEUR — la LISTE des identifiants de capacités gagnées à ce niveau (`Array[String]`, les
+##      identifiants du catalogue de pouvoirs).
+##    • Exemple : `{ 2: ["sneak_attack"], 5: ["second_wind", "action_surge"] }`
+@export var capacites: Dictionary = {}
+## LES USAGES JOURNALIERS DE NAISSANCE : { "id_capacite": nombre, ... }. Le pouvoir-SIGNATURE d'une
+## classe du classeur (le « Earth » de Chaz, le « Recover » des androïdes) est connu dès le niveau 1
+## avec ce nombre d'utilisations — les colonnes « Daily » / « DailyMax » de party_data.tsv. Un
+## pouvoir journalier appris EN COURS DE PARTIE démarre, lui, à une seule utilisation.
+##
+## ⭐ FORME : `{ String: int }`
+##    • CLÉ — l'identifiant de la capacité (celui du catalogue).
+##    • VALEUR — le nombre d'utilisations par jour à la NAISSANCE, un int.
+##    • Exemple : `{ "earth": 3, "recover": 1 }`
+@export var usages_depart: Dictionary = {}
+## CROISSANCE DES USAGES JOURNALIERS (« DailyGrowth » de la feuille) : { "id_capacite": pourcentage }.
+## À chaque niveau SUIVANT celui où le pouvoir a été appris, il a ce pourcentage de chances de
+## gagner une utilisation journalière de plus. Chaz apprend Crosscut au niveau 6 avec une seule
+## utilisation, puis a 65 % par niveau d'en monter la réserve.
+##
+## ⚠️ C'est une donnée de CLASSE, jamais de capacité : le même Spark vaut 65 % pour Wren et 60 %
+## pour Demi. Ne pas confondre avec `FicheCapacite.usages_max`, qui n'est que la valeur de repli
+## quand la fiche ne dit rien (voir FicheEntite.usages_max_capacites).
+##
+## ⭐ FORME : `{ String: int }`
+##    • CLÉ — l'identifiant de la capacité.
+##    • VALEUR — la CHANCE, en pour cent, de gagner une utilisation de plus à chaque niveau suivant
+##      l'apprentissage (un int de 0 à 100).
+##    • Exemple : `{ "crosscut": 65 }`
+@export var croissance_usages: Dictionary = {}
+## Le modificateur de Constitution s'ajoute-t-il aux PV gagnés à la montée ?
+@export var pv_bonus_constitution: bool = false
+
+## --- Les choix d'un niveau ---
+## Combien de DONS le joueur choisit à ce niveau : { 4: 1, 8: 1, 12: 1 }. La fiche ouvre alors un
+## choix « en attente », que l'écran de la fiche fait trancher — la liste est triée à ce
+## moment-là, avec ce que le personnage possède déjà et le niveau requis (voir
+## FicheEntite.get_candidats_choix).
+##
+## ⭐ FORME : `{ int|String: int|String }`
+##    • CLÉ — un NIVEAU de personnage (int), ou le mot `"tous_les"` pour un RYTHME (voir
+##      get_nb_choix_dons : `{ "tous_les": { "debut": 12, "tous_les": 4, "depart": 1 } }`).
+##    • VALEUR — combien de dons le joueur y choisit : un int, ou une FORMULE citant `niveau`.
+##    • Exemple : `{ 4: 1, 8: 1, 12: 1 }`
+@export var choix_dons: Dictionary = {}
+## Combien de SORTS le joueur APPREND à ce niveau : { 1: 2, 3: 2, ... }. C'est le pendant de
+## `choix_dons` pour un lanceur qui puise dans son grimoire, et le complément de `capacites` (les
+## sorts que la classe donne sans rien demander).
+##
+## ⭐ FORME : `{ int|String: int|String }`
+##    • CLÉ — un NIVEAU de personnage (int), ou le mot `"tous_les"` pour un RYTHME (comme
+##      `choix_dons`, et dans le même vocabulaire qu'`emplacements_formule`).
+##    • VALEUR — combien de sorts le joueur y APPREND : un int, ou une FORMULE citant `niveau`.
+##    • Exemple : `{ 1: 2, 3: 2, 5: 1 }`
+@export var choix_sorts: Dictionary = {}
+## Les dons que cette classe propose (identifiants du catalogue). Vide = tout le catalogue des
+## dons du système.
+@export var dons_disponibles: Array[String] = []
+## Les sorts que cette classe propose (identifiants du catalogue). Vide = tout le grimoire du
+## système.
+@export var sorts_disponibles: Array[String] = []
+
+## --- Réserves de départ ---
+## Le classeur du d100 donne les PV et les TP du NIVEAU 1 en clair (Chaz 25 PV / 10 TP, Gryz
+## 36 / 6, Rune 18 / 32) : une valeur fixe ici prend le pas sur les règles normales.
+## 0 = pas de valeur fixe : les PV viennent du dé de vie maximisé (+ Constitution si la classe
+## le prévoit, `pv_bonus_constitution`) et les TP de la table `mana`.
+@export var pv_depart: int = 0
+@export var tp_depart: int = 0
+## Le DÉ d'une réserve, gagné à CHAQUE niveau et écrit comme le dé de vie : « 1d4 » fait gagner
+## 1 à 4 points de magie par montée. Le d100 appelle cette réserve des TP — c'est la même, seul
+## l'affichage change (GameConstants.get_nom_reserve_magie).
+##
+## ⚠️ Il prend le relais de la TABLE `mana` quand celle-ci n'est pas écrite : comme partout
+## ailleurs, ce qui est écrit gagne. Vide (le défaut) = la réserve ne monte que par la table ou
+## par la CROISSANCE, et elle n'existe pas au niveau 1.
+@export var de_mp: String = ""
+## Le dé des SP (la réserve d'endurance), sur le même principe que `de_mp`.
+@export var de_sp: String = ""
+## Les SP de DÉPART : l'équivalent de `pv_depart` et `tp_depart` pour l'endurance — une valeur
+## fixe au niveau 1, qui passe avant la table `sp` et le dé `de_sp`. 0 = rien de fixe.
+@export var sp_depart: int = 0
+
+## --- La montée de niveau ---
+## CE QUI SE LANCE à chaque niveau : les dés de PV, de réserve magique et de SP, et la façon
+## dont les CARACTÉRISTIQUES grandissent. QUATRE variantes — et le TYPE de la ressource EST le
+## choix, il n'y a donc aucun interrupteur à tenir synchronisé avec autre chose :
+##
+##   • CroissanceD100 — les POURCENTAGES du classeur (85 % de +1, 15 % de +2, sinon rien) ;
+##   • CroissanceFixe — des gains FIXES par niveau (« +1 en Force à chaque niveau ») ;
+##   • CroissanceParPoints — des POINTS que le joueur RÉPARTIT, tous les N niveaux : la croissance
+##     n'écrit alors rien elle-même, elle ouvre un choix (voir get_points_de_caracteristiques) ;
+##   • CroissanceParFormule — une FORMULE par caractéristique, lue au NIVEAU ATTEINT (ajout du
+##     8 déc. 2026) : « 1 », « niveau/4 », « min(3, max(0, (niveau-2)/3)) ». C'est le mode qui sait
+##     écrire un gain qui grandit, s'espace, ou n'arrive qu'à partir d'un certain niveau sans table.
+##
+## `null` = AUCUNE croissance : les réserves viennent des tables ci-dessus (mana / sp) et les
+## PV du dé de vie. C'est le d20 « à tables », et c'est ce que portent les classes d'aujourd'hui —
+## rien n'a donc changé pour elles.
+##
+## ⚠️ La marche à suivre à la montée se décide sur le SYSTÈME de la classe, jamais sur la présence
+## d'une croissance : une classe d20 qui déclare une croissance du d100 garde ses tables d'attaque
+## et de sauvegardes, elle ne devient pas une classe du d100 pour autant.
+@export var croissance: Croissance = null
+
+## La caractéristique qui NOURRIT les réserves : son modificateur s'ajoute, à chaque niveau, à la
+## réserve magique et aux SP que la classe possède vraiment. `NONE` (le défaut) = aucun
+## bonus, exactement l'équivalent de `pv_bonus_constitution` pour les points de vie.
+@export var caracteristique_incantation: GameConstants.Abilities = GameConstants.Abilities.NONE
+
+## ⭐⭐ LA CROISSANCE DU DD DES SORTS DE CETTE CLASSE (voir GameConstants.ScalingDD) : la règle
+## GÉNÉRALE de tous ses lanceurs — `AUCUNE` par défaut, comme la 3e édition. C'est elle qui décide si
+## la difficulté des sorts d'un magicien monte avec son niveau, ou reste la même du niveau 1 à 20.
+##
+## ⚠️ C'est le GÉNÉRAL, et le SPÉCIFIQUE l'emporte : une capacité ou un effet qui déclare la sienne la
+## garde (voir EffetCapacite.scaling_dd).
+## ⚠️ `dd_fixe` n'existe PAS ici, et c'est voulu : une difficulté ÉCRITE (« DC 18 ») appartient à une
+## capacité de monstre ou d'objet, jamais à une classe dont les sorts suivent leur lanceur.
+@export var scaling_dd: GameConstants.ScalingDD = GameConstants.ScalingDD.AUCUNE
+
+## --- Disponibilité ---
+## ⚠️ Pour RETIRER une classe du jeu, ne commente JAMAIS son entrée dans l'énuméré : les
+## valeurs sont séquentielles et les sauvegardes stockent l'index (tout ce qui suit se
+## rebrancherait), sans compter que le code qui la nomme ne compilerait plus. Mets-la ici à
+## `false` : elle garde son identifiant et ses tables, mais disparaît des listes proposées.
+@export var disponible: bool = true
+
+## ⭐ LA PROPOSITION AU JOUEUR — à ne pas confondre avec `disponible` juste au-dessus :
+##   • `disponible = false` → la classe QUITTE LE JEU : elle n'existe plus pour personne ;
+##   • `proposable = false`  → la classe EXISTE (les monstres s'en servent, une race peut
+##     l'autoriser, les sauvegardes la portent) mais ne se propose JAMAIS à la création.
+##
+## C'est le cas des créatures : leur dé de vie, leurs tables et leur montée de niveau sont ceux
+## d'une vraie classe — le bestiaire en a besoin — et l'écran de création n'en veut pas. Baisser ce
+## drapeau suffit donc à ajouter un monstre, un second monstre avec un autre dé de vie, ou un
+## archétype réservé, SANS toucher au code : c'est ce que lit CreationPersonnage.get_classes_jouables.
+@export var proposable: bool = true
+
+
+## ==============================================================================
+## LECTURE DES TABLES
+## ==============================================================================
+
+## ⭐ L'ABRÉVIATION À AFFICHER : celle du fichier de la classe si elle est écrite, sinon celle du code
+## (trois lettres, sur son identifiant — voir GameConstants.get_abrege_classe). C'est LE point de
+## passage des écrans : eux ne savent pas d'où elle vient.
+func get_abrege() -> String:
+	if not abrege.is_empty():
+		return abrege
+	return GameConstants.get_abrege_classe(id)
+
+
+## ⭐⭐⭐ LE LECTEUR DES PROGRESSIONS, ET LE SEUL : une TABLE (index 0 = niveau 1, borné à la table), une
+## FORMULE qui cite `niveau` (« 2+niveau/4 »), ou un NOMBRE fixe. Tout ce qui lit une progression de
+## cette classe passe par ici — c'est ce qui fait qu'un champ peut changer d'écriture sans que le
+## moindre appelant s'en aperçoive.
+func _valeur(table: Variant, niveau: int) -> int:
+	return Formules.valeur_de_progression(table, niveau)
+
+
+func get_attaque(niveau: int) -> int:
+	return _valeur(attaque, niveau)
+
+
+## Les attaques portées par une action « attaquer avec une arme » à ce niveau. Jamais moins
+## d'une : on attaque toujours au moins une fois.
+func get_attaques(niveau: int) -> int:
+	return maxi(1, _valeur(attaques, niveau))
+
+
+## Le plus grand nombre d'attaques que cette classe atteindra (pour la présentation : « jusqu'à 2
+## attaques »). ⚠️ Une FORMULE se relit niveau par niveau (jusqu'au plafond de la classe, ou 20 sans
+## plafond) : c'est le seul endroit qui doit parcourir, les autres lisent un niveau précis.
+func get_attaques_maximum() -> int:
+	var maximum := 1
+	if attaques is Array:
+		for valeur in attaques:
+			maximum = maxi(maximum, int(valeur))
+		return maximum
+	if attaques is String:
+		var borne := niveau_max if niveau_max > 0 else 20
+		for n in range(1, borne + 1):
+			maximum = maxi(maximum, get_attaques(n))
+	return maximum
+
+
+## Modificateur de départ de la classe sur une caractéristique ("force", "mental"…).
+## 0 quand elle n'y touche pas.
+##
+## ⭐⭐ UNE VALEUR PEUT ÊTRE UNE FORMULE (8 déc. 2026, demande de l'auteur) : elle passe par le lecteur
+## commun (voir `_valeur`), donc « 2 », « niveau/4 » ou une formule de dés sont également acceptés.
+## ⚠️ ELLE EST LUE AU NIVEAU QU'ON LUI DONNE, et l'appelant habituel est la CRÉATION (niveau 1) : une
+## formule citant `niveau` y vaut donc sa valeur de niveau 1. Un bonus qui doit GRANDIR avec le
+## personnage demanderait que la fiche relise ce champ à chaque montée — ce n'est pas ce qu'elle fait
+## aujourd'hui : c'est donc, en pratique, une écriture pour un bonus FIXE.
+func get_modificateur(nom_stat: String, niveau: int = 1) -> int:
+	return _valeur(modificateurs_stats.get(nom_stat, 0), niveau)
+
+
+## Jets de sauvegarde : "vigueur", "reflexe", "volonte" — chacun une table ou une formule (voir
+## `_valeur`). ⚠️ Le dictionnaire reste le même : c'est SA VALEUR qui peut changer d'écriture, donc une
+## classe qui n'en convertit qu'une garde les deux voisines en table.
+func get_sauvegarde(nom_stat: String, niveau: int) -> int:
+	return _valeur(sauvegardes.get(nom_stat, []), niveau)
+
+
+func get_mana(niveau: int) -> int:
+	return _valeur(mana, niveau)
+
+
+func get_sp(niveau: int) -> int:
+	return _valeur(sp, niveau)
+
+
+## Ce qu'un niveau rapporte à la réserve magique : la TABLE si elle est écrite (l'écart entre les
+## deux niveaux, comme l'attaque et les sauvegardes), sinon le dé `de_mp`. 0 quand la classe n'a
+## ni l'une ni l'autre.
+##
+## ⚠️ C'est le point de passage des DEUX systèmes : une classe du d100 a une réserve magique elle
+## aussi (le classeur l'appelle des TP), et sa réserve ne se lit pas dans une table de vingt
+## lignes — « +1d4 TP par niveau » est ce que la feuille décrit.
+func get_gain_mp(niveau_precedent: int, niveau: int) -> int:
+	if not mana.is_empty():
+		return get_mana(niveau) - get_mana(niveau_precedent)
+	if de_mp.is_empty():
+		return 0
+	return DiceUtils.get_value(de_mp)
+
+
+## La même chose pour les SP : la table `sp` d'abord, le dé `de_sp` ensuite.
+func get_gain_sp(niveau_precedent: int, niveau: int) -> int:
+	if not sp.is_empty():
+		return get_sp(niveau) - get_sp(niveau_precedent)
+	if de_sp.is_empty():
+		return 0
+	return DiceUtils.get_value(de_sp)
+
+
+## Emplacements de sorts à un niveau de personnage : [n1, n2, ... n9].
+##
+## La TABLE écrite gagne toujours ; la FORMULE prend le relais quand il n'y a pas de table (voir
+## emplacements_formule). C'est le même contrat que la courbe d'XP : on écrit ce qu'on veut
+## verrouiller, on formule le reste.
+func get_emplacements(niveau: int) -> Array[int]:
+	var ligne: Array[int] = []
+	for i in range(NIVEAUX_SORTS):
+		ligne.append(0)
+	if emplacements.is_empty():
+		for i in range(mini(emplacements_formule.size(), NIVEAUX_SORTS)):
+			ligne[i] = _motif_du_niveau(emplacements_formule[i], niveau)
+		return ligne
+	# ⭐⭐⭐ DEUX FORMES COHABITENT, ET C'EST LA PREMIÈRE ENTRÉE QUI LES SÉPARE (8 déc. 2026) :
+	#
+	#   • LA VIEILLE FORME — une LIGNE par NIVEAU DE PERSONNAGE, chaque ligne étant les neuf nombres :
+	#       [ [0,0,0,…], [2,0,0,…], … ]   → index 0 = niveau 1 du personnage
+	#   • LA FORME NEUVE — une ENTRÉE par NIVEAU DE SORT, chacune une règle lue au niveau du
+	#     PERSONNAGE (c'est ce que porte déjà la classe du mage, et celle du clerc) :
+	#       [ "min(5, max(0, 2+niveau))", …, "min(1, max(0, (niveau-15)/2))" ]
+	#
+	# ⚠️ AVANT, la seconde forme faisait PLANTER la lecture : la fonction prenait l'entrée pour un
+	# tableau de neuf nombres, lisait un caractère de la formule, et le moteur refusait d'écrire une
+	# chaîne dans un `Array` (« Trying to assign value of type 'String' to a variable of type
+	# 'Array' »). Un mage n'avait donc AUCUN emplacement, partout où l'on demande la ligne.
+	# ⚠️ Les deux formes s'écrivent dans le MÊME champ : on regarde le TYPE de la première entrée.
+	var premiere: Variant = emplacements[0]
+	if premiere is Array:
+		var source: Array = emplacements[clampi(niveau - 1, 0, emplacements.size() - 1)]
+		for i in range(mini(source.size(), NIVEAUX_SORTS)):
+			ligne[i] = int(source[i])
+		return ligne
+	# La forme neuve : chaque entrée est une règle — un entier, un motif, ou une formule (voir
+	# _motif_du_niveau), évaluée au niveau de PERSONNAGE.
+	for i in range(mini(emplacements.size(), NIVEAUX_SORTS)):
+		ligne[i] = _motif_du_niveau(emplacements[i], niveau)
+	return ligne
+
+
+## LE MOTIF D'UN NIVEAU — « combien à ce niveau-là ? », pour un niveau de SORT comme pour un palier de
+## DON. Trois écritures, lues par la même règle :
+##   { "debut": 5, "depart": 1, "tous_les": 2, "max": 3 }
+##   → rien avant le niveau 5, puis 1, 1, 2, 2, 3… sans jamais dépasser 3.
+## ⚠️ Un ENTIER : autant à tous les niveaux (un objet, un monstre qui ne progresse pas). Une FORMULE
+## citant `niveau` : pour les courbes que le motif ne sait pas dire.
+func _motif_du_niveau(reglage: Variant, niveau: int) -> int:
+	if reglage is String:
+		return maxi(0, Formules.valeur(str(reglage), niveau))
+	if not (reglage is Dictionary):
+		return maxi(0, int(reglage))
+	var regle: Dictionary = reglage
+	var debut := maxi(1, int(regle.get("debut", 1)))
+	if niveau < debut:
+		return 0
+	var tous_les := maxi(1, int(regle.get("tous_les", 1)))
+	var depart := maxi(0, int(regle.get("depart", 1)))
+	var gagnes := depart + int(float(niveau - debut) / float(tous_les))
+	var maximum := int(regle.get("max", 0))
+	if maximum > 0:
+		gagnes = mini(gagnes, maximum)
+	return maxi(0, gagnes)
+
+
+## Bonus de cette classe dans une compétence ("perception", "desamorcage", "crochetage").
+## 0 quand elle n'y touche pas.
+##
+## ⭐⭐ UNE VALEUR PEUT ÊTRE UNE FORMULE (8 déc. 2026, demande de l'auteur) : même lecteur que les
+## progressions (voir `_valeur`). ⚠️ Comme `get_modificateur`, elle est lue au niveau qu'on lui donne —
+## et la fiche la lit À LA CRÉATION (niveau 1) : la formule y vaut donc sa valeur de niveau 1.
+func get_competence(nom_competence: String, niveau: int = 1) -> int:
+	return _valeur(competences.get(nom_competence, 0), niveau)
+
+
+## Identifiants des capacités gagnées à ce niveau (le catalogue les résoudra en FicheCapacite)
+func get_ids_capacites(niveau: int) -> Array[String]:
+	var resultat: Array[String] = []
+	var gagnees: Array = capacites.get(niveau, [])
+	for id_cap in gagnees:
+		resultat.append(str(id_cap))
+	return resultat
+
+
+## Combien de DONS le joueur choisit à ce niveau (« 0 = rien à choisir »).
+##
+## ⭐⭐ LES CLÉS PEUVENT ÊTRE CALCULÉES (8 déc. 2026, demande de l'auteur « ajoute aussi des clés
+## calculées »). En plus des paliers exacts, une entrée dont la CLÉ est le mot `tous_les` porte un
+## RYTHME, dans le même vocabulaire que `emplacements_formule` :
+##
+##   { 4: 1, "tous_les": { "debut": 12, "tous_les": 4, "depart": 1 } }
+##     = un don au niveau 4, puis un tous les 4 niveaux à partir du 12.
+##
+## ⚠️ La VALEUR d'un palier exact est un nombre ou une FORMULE citant `niveau` (« 2 », « niveau/4 ») ;
+## celle d'une clé calculée est le motif lui-même.
+func get_nb_choix_dons(niveau: int) -> int:
+	return _choix_du_niveau(choix_dons, niveau)
+
+
+## Combien de SORTS le joueur apprend à ce niveau. Mêmes règles que `get_nb_choix_dons`, clés
+## calculées comprises.
+func get_nb_choix_sorts(niveau: int) -> int:
+	return _choix_du_niveau(choix_sorts, niveau)
+
+
+## Ce qu'un niveau ouvre comme CHOIX : les paliers exacts de la table, plus ses clés calculées.
+## ⚠️ Une clé String n'est pas un niveau, c'est un RYTHME — et c'est le seul moyen d'écrire « un don
+## tous les 4 niveaux » sans dérouler vingt lignes de table. La forme
+## `{ "tous_les": { "debut": 12, "tous_les": 4, "depart": 1 } }` est imposée par GDScript : un
+## Dictionary n'est pas hachable, il ne peut donc pas être une CLÉ — c'est le mot qui l'est, et le motif
+## vient en valeur.
+func _choix_du_niveau(choix: Dictionary, niveau: int) -> int:
+	var total := 0
+	for cle in choix:
+		if cle is String:
+			total += _motif_du_niveau(choix[cle], niveau)
+		elif int(cle) == niveau:
+			total += _valeur(choix[cle], niveau)
+	return maxi(0, total)
+
+
+## Combien de POINTS DE CARACTÉRISTIQUE ce niveau donne au joueur — 0 quand ce n'est pas un palier.
+## C'est la CROISSANCE qui le sait : une classe sans croissance n'en donne jamais, et une classe à
+## pourcentages du d100 non plus (voir CroissanceParPoints).
+func get_points_de_caracteristiques(niveau: int) -> int:
+	if croissance == null:
+		return 0
+	return maxi(0, croissance.points_du_niveau(niveau))
+
+
+## --- Montée de niveau ---
+## XP totale nécessaire pour ÊTRE à ce niveau (index 0 = niveau 1 = 0)
+@export var xp_par_niveau: Array[int] = [0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000]
+## --- La COURBE, quand la table s'arrête avant le plafond ---
+##
+## Les trois « cellules » D2/D3/D4 de la feuille de l'auteur : elles calculent le palier suivant
+## à partir du précédent, exactement comme sa colonne B (qui est récursive) :
+##
+##   niveau 2   : `D2`                                        (le point de départ, XP TOTALE)
+##   niveau 3   : `ARRONDI(B2 × (2 × (3/2)^(3 − D3) − D4))`
+##   niveau ≥ 4 : `ARRONDI(B(n−1) × (2 × (n/(n−1))^(2n/(n−1) − D3) − 1))`
+##
+## Elle sert À PARTIR DE LA FIN de `xp_par_niveau` — et seule si la table est vide. C'est ce qui
+## permet au d20 de continuer après son niveau 20 sans écrire une table de 10 km, et au d100
+## d'avoir une courbe PAR PERSONNAGE au lieu d'une courbe commune.
+##
+## ⚠️ `D2 = 0` (le défaut) veut dire « pas de courbe » : la table est alors la seule vérité et
+## son dernier palier ne bouge plus. Les classes déjà écrites ne changent donc pas de
+## comportement — mais une classe SANS plafond (`niveau_max = 0`) qui s'arrête dans sa table
+## reste bloquée sur son dernier palier : c'est à la courbe de prendre le relais.
+@export var xp_courbe_d2: int = 52
+@export var xp_courbe_d3: float = 0.225
+@export var xp_courbe_d4: float = 0.0
+## Or demandé pour passer du niveau précédent à ce niveau (style entraînement)
+@export var cout_entrainement: Array[int] = []
+
+
+func get_xp_requis(niveau: int) -> int:
+	if niveau <= 1:
+		return 0
+	if niveau <= xp_par_niveau.size():
+		return _valeur(xp_par_niveau, niveau)
+	if not a_une_courbe_xp():
+		return _valeur(xp_par_niveau, niveau)
+	return xp_de_la_courbe(niveau)
+
+
+## La classe déclare-t-elle une COURBE d'XP (voir xp_courbe_d2) ? Sans elle, la table est la
+## seule vérité : un niveau au-delà d'elle garde son dernier palier, et un personnage sans
+## plafond ne progresse plus.
+func a_une_courbe_xp() -> bool:
+	return xp_courbe_d2 > 0
+
+
+## Le palier d'un niveau au-delà de la table, calculé DE PROCHE EN PROCHE depuis le dernier
+## palier CONNU : c'est la récursion de la feuille (chaque ligne part de la précédente). On
+## repart donc de la fin de la table quand il y en a une, et de `D2` quand il n'y en a pas — ce
+## qui donne la CONTINUITÉ : la courbe prolonge les chiffres écrits, elle ne les remplace pas.
+func xp_de_la_courbe(niveau: int) -> int:
+	if not a_une_courbe_xp():
+		return 0
+	var depart := maxi(2, xp_par_niveau.size())
+	var palier := xp_courbe_d2 if depart <= 2 else _valeur(xp_par_niveau, depart)
+	for n in range(depart + 1, niveau + 1):
+		palier = _palier_suivant(palier, n)
+	return palier
+
+
+## Un palier à partir du précédent : la formule du classeur, ligne par ligne.
+##   niveau 3   : `B3 = ARRONDI(B2 × (2 × (3/2)^(3 − D3) − D4))`
+##   niveau ≥ 4 : `Bn = ARRONDI(B(n−1) × (2 × (n/(n−1))^(2n/(n−1) − D3) − 1))`
+##
+## ⚠️ L'`ARRONDI` d'Excel arrondit le DEMI vers le HAUT (101,5 → 102), comme `roundi` — et non
+## comme `DiceUtils.arrondi_banquier` (101,5 → 102 aussi, mais 2,5 → 2), qui reproduit le `Round`
+## du VBA. Ici, c'est la feuille qui parle.
+##
+## Le palier ne redescend JAMAIS : une courbe qui le ferait (coefficients mal réglés) ferait
+## monter de niveau en boucle, ce que le moteur ne doit pas permettre.
+func _palier_suivant(palier: int, niveau: int) -> int:
+	var rapport := float(niveau) / float(niveau - 1)
+	var exposant := 2.0 * rapport - xp_courbe_d3
+	var facteur := 2.0 * pow(rapport, exposant) - (xp_courbe_d4 if niveau == 3 else 1.0)
+	return maxi(palier, roundi(float(palier) * facteur))
+
+
+func get_cout_entrainement(niveau: int) -> int:
+	return _valeur(cout_entrainement, niveau)
+
+
+## ==============================================================================
+## MAGIE
+## ==============================================================================
+
+## Cette classe a-t-elle une réserve magique (sa table `mana` ou son dé `de_mp`) ?
+## Les réserves vivent ICI, sur la classe, et nulle part ailleurs — voir Croissance.
+func a_des_mp() -> bool:
+	return not mana.is_empty() or not de_mp.is_empty()
+
+
+## …et une réserve de SP (sa table `sp` ou son dé `de_sp`) ?
+func a_des_sp() -> bool:
+	return not sp.is_empty() or not de_sp.is_empty()
+
+
+## …et des emplacements de sorts (une table ou une formule) ?
+func a_des_emplacements() -> bool:
+	return not emplacements.is_empty() or not emplacements_formule.is_empty()
+
+
+## Cette classe a-t-elle une réserve de magie (mana ou emplacements) ?
+func est_lanceur() -> bool:
+	return a_des_mp() or a_des_emplacements()
+
+
+## ==============================================================================
+## INTERFACE
+## ==============================================================================
+
+func get_resume() -> String:
+	var morceaux := PackedStringArray()
+	morceaux.append("%s · dé de vie %s" % [nom, de_vie])
+	morceaux.append("attaque %s" % GameConstants.formater_modificateur(get_attaque(1)))
+	if get_attaques_maximum() > 1:
+		morceaux.append("jusqu'à %d attaques" % get_attaques_maximum())
+	if niveau_max > 0:
+		morceaux.append("niveau max %d" % niveau_max)
+	# COMMENT la classe grandit (pourcentages, gains fixes, points à répartir) : c'est la croissance
+	# qui en parle, et elle seule le sait. Une classe sans croissance n'ajoute rien du tout.
+	if croissance != null:
+		var croissance_texte := croissance.get_resume()
+		if not croissance_texte.is_empty():
+			morceaux.append(croissance_texte)
+	match style_magie:
+		GameConstants.StyleMagie.SLOTS:
+			morceaux.append("magie à emplacements" + (" (mémorisation)" if memorisation_requise else ""))
+		GameConstants.StyleMagie.MIXTE:
+			morceaux.append("magie mixte" + (" (mémorisation)" if memorisation_requise else ""))
+		_:
+			morceaux.append("magie à mana" if est_lanceur() else "pas de magie")
+	if not competences.is_empty():
+		var comps := PackedStringArray()
+		for nom_competence in competences:
+			var bonus := int(competences[nom_competence])
+			if bonus != 0:
+				comps.append("%s %s" % [nom_competence, GameConstants.formater_modificateur(bonus)])
+		if not comps.is_empty():
+			morceaux.append("compétences " + ", ".join(comps))
+	if systeme != GameConstants.SystemeRegles.D20:
+		morceaux.append("règles " + GameConstants.get_nom_systeme(systeme))
+	if not exigences.is_empty():
+		var prerequis := PackedStringArray()
+		for stat in exigences:
+			prerequis.append("%s %d" % [stat, int(exigences[stat])])
+		morceaux.append("prérequis " + ", ".join(prerequis))
+	return " · ".join(morceaux)

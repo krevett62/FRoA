@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jxs1q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4hg2e"]
+
+[resource]
+script = ExtResource("2_4hg2e")
+id = "potion_of_gaseous_form"
+nom = "Potion of Gaseous Form"
+description = "When you drink this potion, you gain the effect of the gaseous form spell for 1 hour (no concentration required) or until you end the effect as a bonus action. This potion's container seems to hold fog that moves and pours like water."
+type = 4
+valeur_or = 5000
+poids = 0.23
+effet_value = "0"

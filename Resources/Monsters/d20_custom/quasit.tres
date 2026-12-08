@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0kvcb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ubl3b"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_bb2f3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_x8nto"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tb0k3"]
+
+[sub_resource type="Resource" id="Resource_4kvmh"]
+script = ExtResource("2_ubl3b")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rpef8"]
+script = ExtResource("2_ubl3b")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 10
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_73xw5"]
+script = ExtResource("1_0kvcb")
+nom = "Claw/Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft ., one target. Hit: 5 (1d4 + 3) piercing damage, and the target must succeed on a DC 10 Constitution saving throw or take 5 (2d4) poison damage and become poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +4, 1d4+3, Perforant ; sauvegarde de Constitution DD 10 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ubl3b")]([SubResource("Resource_4kvmh"), SubResource("Resource_rpef8")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wy6ro"]
+script = ExtResource("2_ubl3b")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 10
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_28thr"]
+script = ExtResource("1_0kvcb")
+nom = "Scare (1/day)"
+description = "One creature of the quasit's choice within 20 ft. of it must succeed on a DC 10 Wisdom saving throw or be frightened for 1 minute. The target can repeat the saving throw at the end of each of its turns, with disadvantage if the quasit is within line of sight, ending the effect on itself on a success.
+(jet de sauvegarde de Sagesse DD 10, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ubl3b")]([SubResource("Resource_wy6ro")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_krauf"]
+script = ExtResource("1_0kvcb")
+nom = "Shapechanger"
+description = "The quasit can use its action to polymorph into a beast form that resembles a bat (speed 10 ft. fly 40 ft.), a centipede (40 ft., climb 40 ft.), or a toad (40 ft., swim 40 ft.), or back into its true form . Its statistics are the same in each form, except for the speed changes noted. Any equipment it is wearing or carrying isn't transformed . It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7s2np"]
+script = ExtResource("1_0kvcb")
+nom = "Magic Resistance"
+description = "The quasit has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ukjgc"]
+script = ExtResource("1_0kvcb")
+nom = "Variant: Familiar"
+description = "The quasit can serve another creature as a familiar, forming a telepathic bond with its willing master. While the two are bonded, the master can sense what the quasit senses as long as they are within 1 mile of each other. While the quasit is within 10 feet of its master, the master shares the quasit's Magic Resistance trait. At any time and for any reason, the quasit can end its service as a familiar, ending the telepathic bond.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vm274"]
+script = ExtResource("1_0kvcb")
+nom = "Invisibility"
+description = "The quasit magically turns invisible until it attacks or uses Scare, or until its concentration ends (as if concentrating on a spell). Any equipment the quasit wears or carries is invisible with it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6hvix"]
+script = ExtResource("1_0kvcb")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_tb0k3")
+nom = "Quasit"
+icon = ExtResource("3_bb2f3")
+sprite = ExtResource("3_bb2f3")
+gabarit = 0
+alignement = 3
+force = 5
+dexterite = 17
+intelligence = 7
+classe_armure = 13
+reflexe = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "3d4"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 5
+degats = "1d4+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_0kvcb")]([SubResource("Resource_73xw5"), SubResource("Resource_28thr"), SubResource("Resource_krauf"), SubResource("Resource_7s2np"), SubResource("Resource_ukjgc"), SubResource("Resource_vm274"), SubResource("Resource_6hvix")])
+goldvalue = "0"
+xp_donnee = 200

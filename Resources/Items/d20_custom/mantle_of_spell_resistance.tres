@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ro47h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_g21h2"]
+
+[resource]
+script = ExtResource("2_g21h2")
+id = "mantle_of_spell_resistance"
+nom = "Mantle of Spell Resistance"
+description = "Requires Attunement
+
+You have advantage on saving throws against spells while you wear this cloak."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 6
+effet_value = "0"

@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_h43fa"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_j7fvd"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6faf6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_j64t0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r5hyh"]
+
+[sub_resource type="Resource" id="Resource_lfk7n"]
+script = ExtResource("2_j7fvd")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_04dj1"]
+script = ExtResource("1_h43fa")
+nom = "Longsword"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) slashing damage, or 9 (1d10 + 4) slashing damage if used with two hands.
+(bonus d'attaque +6, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j7fvd")]([SubResource("Resource_lfk7n")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sfiq8"]
+script = ExtResource("1_h43fa")
+nom = "Magic Resistance"
+description = "The helmed horror has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_og7x1"]
+script = ExtResource("1_h43fa")
+nom = "Spell Immunity"
+description = "The helmed horror is immune to three spells chosen by its creator. Typical immunities include fireball, heat metal, and lightning bolt.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d5fj2"]
+script = ExtResource("1_h43fa")
+nom = "Multiattack"
+description = "The helmed horror makes two longsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vmyua"]
+script = ExtResource("1_h43fa")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Pétrifié, Poison, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified", "poison", "stun")
+
+[resource]
+script = ExtResource("5_r5hyh")
+nom = "Helmed Horror"
+icon = ExtResource("3_6faf6")
+sprite = ExtResource("3_6faf6")
+alignement = 0
+force = 18
+dexterite = 13
+constitution = 16
+classe_armure = 20
+vigueur = 4
+reflexe = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+7: 100,
+10: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "8d8+24"
+pv_actuels = 60
+pv_max = 60
+nb_attaques = 2
+degats = "1d8+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_h43fa")]([SubResource("Resource_04dj1"), SubResource("Resource_sfiq8"), SubResource("Resource_og7x1"), SubResource("Resource_d5fj2"), SubResource("Resource_vmyua")])
+goldvalue = "0"
+xp_donnee = 1100

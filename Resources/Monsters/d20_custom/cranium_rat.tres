@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_brmcy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_e8pfl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3164g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kxi4q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kljor"]
+
+[sub_resource type="Resource" id="Resource_mbhvo"]
+script = ExtResource("2_e8pfl")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gc0pi"]
+script = ExtResource("1_brmcy")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 1 piercing damage.
+(bonus d'attaque +4, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e8pfl")]([SubResource("Resource_mbhvo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_y7or6"]
+script = ExtResource("1_brmcy")
+nom = "Illumination"
+description = "As a bonus action, the cranium rat can shed dim light from its brain in a 5-foot radius or extinguish the light.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cof0b"]
+script = ExtResource("1_brmcy")
+nom = "Telepathic Shroud"
+description = "The cranium rat is immune to any effect that would sense its emotions or read its thoughts, as well as i to all divination spells.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_kljor")
+nom = "Cranium Rat"
+icon = ExtResource("3_3164g")
+sprite = ExtResource("3_3164g")
+gabarit = 0
+alignement = 3
+force = 2
+dexterite = 14
+intelligence = 4
+sagesse = 11
+chance = 8
+classe_armure = 12
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "1d4"
+pv_actuels = 2
+pv_max = 2
+bonus_attaque = 6
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_brmcy")]([SubResource("Resource_gc0pi"), SubResource("Resource_y7or6"), SubResource("Resource_cof0b")])
+goldvalue = "0"
+xp_donnee = 10

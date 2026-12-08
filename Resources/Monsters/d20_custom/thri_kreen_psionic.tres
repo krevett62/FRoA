@@ -1,0 +1,188 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lnkac"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_kkeq2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_1rt4f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="4_mnrrb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_weapon.tres" id="5_g5512"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="6_2kp13"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_yej2s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_8qqie"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_5tnjy"]
+
+[sub_resource type="Resource" id="Resource_lyw6b"]
+script = ExtResource("2_kkeq2")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_c7bj1"]
+script = ExtResource("2_kkeq2")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_ougn0"]
+script = ExtResource("1_lnkac")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d6 + 1) piercing damage, and the target must succeed on a DC 11 Constitution saving throw or be poisoned for 1 minute. If the saving throw fails by 5 or more, the target is also paralyzed while poisoned in this way. The poisoned target can repeat the saving throw on each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +3, 1d6+1, Perforant ; sauvegarde de Constitution DD 11 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kkeq2")]([SubResource("Resource_lyw6b"), SubResource("Resource_c7bj1")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_631lw"]
+script = ExtResource("2_kkeq2")
+type_degats = 0
+formule = "2d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cjog5"]
+script = ExtResource("1_lnkac")
+nom = "Claws"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) slashing damage.
+(bonus d'attaque +3, 2d4+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kkeq2")]([SubResource("Resource_631lw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jqj5l"]
+script = ExtResource("2_kkeq2")
+type_degats = 0
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_w4nb7"]
+script = ExtResource("1_lnkac")
+nom = "Gythka"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage.
+(bonus d'attaque +3, 1d8+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kkeq2")]([SubResource("Resource_jqj5l")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rs7qo"]
+script = ExtResource("2_kkeq2")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vwkm6"]
+script = ExtResource("1_lnkac")
+nom = "Chatkcha"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6 + 2) slashing damage.
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kkeq2")]([SubResource("Resource_rs7qo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8267p"]
+script = ExtResource("1_lnkac")
+nom = "Chameleon Carapace"
+description = "The thri-kreen can change the color of its carapace to match the color and texture of its surroundings. As a result, it has advantage on Dexterity (Stealth) checks made to hide.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cy81u"]
+script = ExtResource("1_lnkac")
+nom = "Standing Leap"
+description = "The thri-kreen's long jump is up to 30 feet and its high jump is up to 15 feet, with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_00cug"]
+script = ExtResource("1_lnkac")
+nom = "Innate Spellcasting"
+description = "The thri-kreen's innate spellcasting ability is Wisdom. The thri-kreen can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0i5a3"]
+script = ExtResource("1_lnkac")
+nom = "Multiattack"
+description = "The thri-kreen makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_30bua"]
+script = ExtResource("1_lnkac")
+nom = "Variant: Weapons Multiattack"
+description = "The thri-kreen makes two gythka attacks or two chatkcha attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_5tnjy")
+nom = "Thri-kreen (Psionic)"
+icon = ExtResource("7_yej2s")
+sprite = ExtResource("7_yej2s")
+force = 12
+dexterite = 15
+constitution = 13
+intelligence = 8
+sagesse = 12
+chance = 7
+classe_armure = 15
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+nb_attaques = 2
+degats = "1d6+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_lnkac")]([SubResource("Resource_ougn0"), SubResource("Resource_cjog5"), SubResource("Resource_w4nb7"), SubResource("Resource_vwkm6"), ExtResource("3_1rt4f"), ExtResource("4_mnrrb"), ExtResource("5_g5512"), ExtResource("6_2kp13"), SubResource("Resource_8267p"), SubResource("Resource_cy81u"), SubResource("Resource_00cug"), SubResource("Resource_0i5a3"), SubResource("Resource_30bua")])
+usages_max_capacites = {
+"blur": 2,
+"invisibility": 1,
+"magic_weapon": 2
+}
+cout_capacites = {
+"blur": 6,
+"invisibility": 6,
+"mage_hand": 4,
+"magic_weapon": 6
+}
+goldvalue = "0"
+xp_donnee = 200

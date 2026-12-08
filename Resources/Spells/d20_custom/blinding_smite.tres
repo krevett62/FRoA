@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_luocm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_71rt4"]
+
+[sub_resource type="Resource" id="Resource_wxsmb"]
+script = ExtResource("1_luocm")
+type_degats = 9
+formule = "3d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_71rt4")
+id = "blinding_smite"
+nom = "Blinding Smite"
+description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+The next time you hit a creature with a melee weapon attack during this spell's duration, you weapon flares with a bright light, and the attack deals an extra 3d8 radiant damage to the target. Additionally, the target must succeed on a Constitution saving throw or be blinded until the spell ends.
+
+A creature blinded by this spell makes another Constitution saving throw at the end of each of its turns. On a successful save, it is no longer blinded."
+niveau_slot = 3
+effets = Array[ExtResource("1_luocm")]([SubResource("Resource_wxsmb")])
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0hn86"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bh72o"]
+
+[resource]
+script = ExtResource("2_bh72o")
+id = "lyre"
+nom = "Lyre"
+description = "If you have proficiency with a given musical instrument, you can add your proficiency bonus to any ability checks you make to play music with the instrument.
+
+A bard can use a musical instrument as a spellcasting focus, substituting it for any material component that does not list a cost.
+
+Each type of musical instrument requires a separate proficiency."
+type = 6
+valeur_or = 30
+poids = 0.91
+effet_value = "0"

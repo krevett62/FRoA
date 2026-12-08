@@ -1,0 +1,150 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1vovh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_j0u3e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_rbr7p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/enlarge_reduce.tres" id="4_tx2f5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="5_3g7u1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_elemental.tres" id="6_561ij"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="7_o25gp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="8_xc5xl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="9_fkfui"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="10_qgeqs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="11_6nr8d"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_wg1w1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_5d7ic"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_v3y7t"]
+
+[sub_resource type="Resource" id="Resource_3fm43"]
+script = ExtResource("2_j0u3e")
+type_degats = 0
+formule = "2d6+6+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_etiqo"]
+script = ExtResource("1_1vovh")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 13 (2d6 + 6) slashing damage plus 7 (2d6) fire damage.
+(bonus d'attaque +10, 2d6+6+2d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j0u3e")]([SubResource("Resource_3fm43")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_58si2"]
+script = ExtResource("2_j0u3e")
+type_degats = 3
+formule = "5d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h48kr"]
+script = ExtResource("1_1vovh")
+nom = "Flame"
+description = "Ranged Spell Attack: +7 to hit, range 120 ft., one target. Hit: 17 (5d6) fire damage.
+(bonus d'attaque +7, 5d6, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_j0u3e")]([SubResource("Resource_58si2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7t7gh"]
+script = ExtResource("1_1vovh")
+nom = "Elemental Demise"
+description = "If the efreeti dies, its body disintegrates in a flash of fire and puff of smoke, leaving behind only equipment the djinni was wearing or carrying.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iqup5"]
+script = ExtResource("1_1vovh")
+nom = "Innate Spellcasting"
+description = "The efreeti's innate spell casting ability is Charisma (spell save DC 15, +7 to hit with spell attacks). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_45bnq"]
+script = ExtResource("1_1vovh")
+nom = "Variant: Genie Powers"
+description = "Genies have a variety of magical capabilities, including spells. A few have even greater powers that allow them to alter their appearance or the nature of reality.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nwuwv"]
+script = ExtResource("1_1vovh")
+nom = "Multiattack"
+description = "The efreeti makes two scimitar attacks or uses its Hurl Flame twice.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_v3y7t")
+nom = "Efreeti"
+icon = ExtResource("12_wg1w1")
+sprite = ExtResource("12_wg1w1")
+gabarit = 3
+alignement = 3
+force = 22
+dexterite = 12
+constitution = 24
+intelligence = 16
+sagesse = 15
+chance = 16
+classe_armure = 17
+vigueur = 7
+reflexe = 3
+volonte = 3
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "16d10+112"
+pv_actuels = 200
+pv_max = 200
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d6+6+2d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_1vovh")]([SubResource("Resource_etiqo"), SubResource("Resource_h48kr"), ExtResource("3_rbr7p"), ExtResource("4_tx2f5"), ExtResource("5_3g7u1"), ExtResource("6_561ij"), ExtResource("7_o25gp"), ExtResource("8_xc5xl"), ExtResource("9_fkfui"), ExtResource("10_qgeqs"), ExtResource("11_6nr8d"), SubResource("Resource_7t7gh"), SubResource("Resource_iqup5"), SubResource("Resource_45bnq"), SubResource("Resource_nwuwv")])
+usages_max_capacites = {
+"conjure_elemental": 1,
+"enlarge_reduce": 3,
+"gaseous_form": 1,
+"invisibility": 1,
+"major_image": 1,
+"plane_shift": 1,
+"tongues": 3,
+"wall_of_fire": 1
+}
+cout_capacites = {
+"conjure_elemental": 6,
+"detect_magic": 4,
+"enlarge_reduce": 6,
+"gaseous_form": 6,
+"invisibility": 6,
+"major_image": 6,
+"plane_shift": 6,
+"tongues": 6,
+"wall_of_fire": 6
+}
+goldvalue = "0"
+xp_donnee = 7200

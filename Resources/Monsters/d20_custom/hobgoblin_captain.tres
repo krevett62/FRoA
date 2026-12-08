@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hg47i"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_t0sie"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ji7ij"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_s7lli"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_u32ox"]
+
+[sub_resource type="Resource" id="Resource_pqegx"]
+script = ExtResource("2_t0sie")
+type_degats = 1
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vycii"]
+script = ExtResource("1_hg47i")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) piercing damage.
+(bonus d'attaque +4, 2d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t0sie")]([SubResource("Resource_pqegx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lf1we"]
+script = ExtResource("2_t0sie")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kfbfv"]
+script = ExtResource("1_hg47i")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t0sie")]([SubResource("Resource_lf1we")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1fjlq"]
+script = ExtResource("1_hg47i")
+nom = "Martial Advantage"
+description = "Once per turn, the hobgoblin can deal an extra 10 (3d6) damage to a creature it hits with a weapon attack if that creature is within 5 ft. of an ally of the hobgoblin that isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_57ika"]
+script = ExtResource("1_hg47i")
+nom = "Multiattack"
+description = "The hobgoblin makes two greatsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2m4sb"]
+script = ExtResource("1_hg47i")
+nom = "Leadership (Recharges after a Short or Long Rest)"
+description = "For 1 minute, the hobgoblin can utter a special command or warning whenever a nonhostile creature that it can see within 30 ft. of it makes an attack roll or a saving throw. The creature can add a d4 to its roll provided it can hear and understand the hobgoblin. A creature can benefit from only one Leadership die at a time. This effect ends if the hobgoblin is incapacitated.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_u32ox")
+nom = "Hobgoblin Captain"
+icon = ExtResource("3_ji7ij")
+sprite = ExtResource("3_ji7ij")
+alignement = 3
+force = 15
+dexterite = 14
+constitution = 14
+intelligence = 12
+chance = 13
+classe_armure = 17
+vigueur = 2
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "6d8+12"
+pv_actuels = 39
+pv_max = 39
+nb_attaques = 2
+degats = "2d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_hg47i")]([SubResource("Resource_vycii"), SubResource("Resource_kfbfv"), SubResource("Resource_1fjlq"), SubResource("Resource_57ika"), SubResource("Resource_2m4sb")])
+goldvalue = "0"
+xp_donnee = 700

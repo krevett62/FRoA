@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qkm4e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_txlei"]
+
+[resource]
+script = ExtResource("2_txlei")
+id = "herbalism_kit"
+nom = "Herbalism Kit"
+description = "This kit contains a variety of instruments such as clippers, mortar and pestle, and pouches and vials used by herbalists to create remedies and potions. Proficiency with this kit lets you add your proficiency bonus to any ability checks you make to identify or apply herbs. Also, proficiency with this kit is required to create antitoxin and potions of healing."
+type = 6
+valeur_or = 5
+poids = 1.36
+effet_value = "0"

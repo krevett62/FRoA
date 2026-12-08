@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_olnl6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_j6hpy"]
+
+[resource]
+script = ExtResource("2_j6hpy")
+id = "horn_of_valhalla_iron"
+nom = "Horn of Valhalla, Iron"
+description = "You can use an action to blow this horn. In response, warrior spirits from the plane of Ysgard appear within 60 feet of you. These spirits use the berserker statistics from the Monster Manual. They return to Ysgard after 1 hour or when they drop to 0 hit points. Once you use the horn, it can't be used again until 7 days have passed.
+
+The iron horn summons 5d4 + 5 berserkers.  To use the iron horn, you must be proficient with all martial weapons.
+
+If you blow the horn without meeting its requirement, the summoned berserkers attack you. If you meet the requirement, they are friendly to you and your companions and follow your commands."
+type = 3
+valeur_or = 500000
+poids = 0.91
+effet_value = "5d4+5"

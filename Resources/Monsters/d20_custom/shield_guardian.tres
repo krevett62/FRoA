@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7c34q"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3nbwc"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_qold4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ouka3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jy8wd"]
+
+[sub_resource type="Resource" id="Resource_034mk"]
+script = ExtResource("2_3nbwc")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_j1w05"]
+script = ExtResource("1_7c34q")
+nom = "Fist"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+(bonus d'attaque +7, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3nbwc")]([SubResource("Resource_034mk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_m1ehb"]
+script = ExtResource("1_7c34q")
+nom = "Bound"
+description = "The shield guardian is magically bound to an amulet. As long as the guardian and its amulet are on the same plane of existence, the amulet's wearer can telepathically call the guardian to travel to it, and the guardian knows the distance and direction to the amulet. If the guardian is within 60 feet of the amulet's wearer, half of any damage the wearer takes (rounded up) is transferred to the guardian.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bkbpj"]
+script = ExtResource("1_7c34q")
+nom = "Regeneration"
+description = "The shield guardian regains 10 hit points at the start of its turn if it has at least 1 hit. point.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_snjef"]
+script = ExtResource("1_7c34q")
+nom = "Spell Storing"
+description = "A spellcaster who wears the shield guardian's amulet can cause the guardian to store one spell of 4th level or lower. To do so, the wearer must cast the spell on the guardian. The spell has no effect but is stored within the guardian. When commanded to do so by the wearer or when a situation arises that was predefined by the spellcaster, the guardian casts the stored spell with any parameters set by the original caster, requiring no components. When the spell is cast or a new spell is stored, any previously stored spell is lost.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n52wy"]
+script = ExtResource("1_7c34q")
+nom = "Shield"
+description = "When a creature makes an attack against the wearer of the guardian's amulet, the guardian grants a +2 bonus to the wearer's AC if the guardian is within 5 feet of the wearer.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_36ccs"]
+script = ExtResource("1_7c34q")
+nom = "Multiattack"
+description = "The guardian makes two fist attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0sof5"]
+script = ExtResource("1_7c34q")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("5_jy8wd")
+nom = "Shield Guardian"
+icon = ExtResource("3_qold4")
+sprite = ExtResource("3_qold4")
+gabarit = 3
+alignement = 0
+force = 18
+dexterite = 8
+constitution = 18
+intelligence = 7
+chance = 3
+classe_armure = 17
+vigueur = 4
+reflexe = -1
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "15d10+60"
+pv_actuels = 142
+pv_max = 142
+nb_attaques = 2
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_7c34q")]([SubResource("Resource_j1w05"), SubResource("Resource_m1ehb"), SubResource("Resource_bkbpj"), SubResource("Resource_snjef"), SubResource("Resource_n52wy"), SubResource("Resource_36ccs"), SubResource("Resource_0sof5")])
+goldvalue = "0"
+xp_donnee = 2900

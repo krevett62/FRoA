@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8y0rv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_orsf5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tbhsb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0qioe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_g0aiu"]
+
+[sub_resource type="Resource" id="Resource_h4tmy"]
+script = ExtResource("2_orsf5")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_w6vxv"]
+script = ExtResource("1_8y0rv")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_orsf5")]([SubResource("Resource_h4tmy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_l5sw5"]
+script = ExtResource("2_orsf5")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_raieb"]
+script = ExtResource("1_8y0rv")
+nom = "Hand Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_orsf5")]([SubResource("Resource_l5sw5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_htpq8"]
+script = ExtResource("1_8y0rv")
+nom = "Cunning Action"
+description = "On each of its turns, the spy can use a bonus action to take the Dash, Disengage, or Hide action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_31voc"]
+script = ExtResource("1_8y0rv")
+nom = "Sneak Attack (1/Turn)"
+description = "The spy deals an extra 7 (2d6) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 ft. of an ally of the spy that isn't incapacitated and the spy doesn't have disadvantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u5lls"]
+script = ExtResource("1_8y0rv")
+nom = "Multiattack"
+description = "The spy makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_g0aiu")
+nom = "Spy"
+icon = ExtResource("3_tbhsb")
+sprite = ExtResource("3_tbhsb")
+alignement = 0
+dexterite = 15
+intelligence = 12
+sagesse = 14
+chance = 16
+classe_armure = 12
+reflexe = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+hd = "6d8"
+pv_actuels = 27
+pv_max = 27
+bonus_attaque = 2
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_8y0rv")]([SubResource("Resource_w6vxv"), SubResource("Resource_raieb"), SubResource("Resource_htpq8"), SubResource("Resource_31voc"), SubResource("Resource_u5lls")])
+goldvalue = "0"
+xp_donnee = 200

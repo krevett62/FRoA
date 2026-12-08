@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jnsat"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tjghp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="3_uc1pt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_cfoan"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_nb65q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_walxp"]
+
+[sub_resource type="Resource" id="Resource_84ajp"]
+script = ExtResource("2_tjghp")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_db1u4"]
+script = ExtResource("1_jnsat")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 fit, one target. Hit: 6 (1d6+3) piercing damage. If the darkling elder had advantage on the attack roll, the attack deals as: extra 10 (3d6) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tjghp")]([SubResource("Resource_84ajp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xfqkc"]
+script = ExtResource("2_tjghp")
+type_degats = 1
+formule = "1d6+3+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_i2hxj"]
+script = ExtResource("1_jnsat")
+nom = "With Advantage"
+description = "Melee Weapon Attack: +5 to hit, reach 5 fit, one target. Hit: 6 (1d6+3) piercing damage. If the darkling elder had advantage on the attack roll, the attack deals as: extra 10 (3d6) piercing damage.
+(bonus d'attaque +5, 1d6+3+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tjghp")]([SubResource("Resource_xfqkc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fpcw7"]
+script = ExtResource("1_jnsat")
+nom = "Death Burn"
+description = "When the darkling elder dies, magical light flashes out from it in a 10-foot radius as its body and possessions, other than metal or magic objects, burn to ash. Any creature in that area must make a DC 11 Constitution saving throw. On a failure, the creature takes 7 (2d6) radiant damage and, if the creature can see the light, is blinded until the end of its next turn. If the saving throw is successful, the creature takes half the damage and isn't blinded.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dhr48"]
+script = ExtResource("1_jnsat")
+nom = "Multiattack"
+description = "The darkling elder makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_af6uc"]
+script = ExtResource("1_jnsat")
+nom = "Darkness (Recharges after a Short or Long Rest)"
+description = "The darkling elder casts darkness without any components. Wisdom is its spellcasting ability.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("6_walxp")
+nom = "Darkling Elder"
+icon = ExtResource("4_cfoan")
+sprite = ExtResource("4_cfoan")
+force = 13
+dexterite = 17
+constitution = 12
+sagesse = 14
+chance = 13
+classe_armure = 15
+vigueur = 1
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8+5"
+pv_actuels = 27
+pv_max = 27
+bonus_attaque = 2
+nb_attaques = 2
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_jnsat")]([SubResource("Resource_db1u4"), SubResource("Resource_i2hxj"), ExtResource("3_uc1pt"), SubResource("Resource_fpcw7"), SubResource("Resource_dhr48"), SubResource("Resource_af6uc")])
+goldvalue = "0"
+xp_donnee = 450

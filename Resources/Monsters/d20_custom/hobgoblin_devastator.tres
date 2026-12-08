@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_qpnr7"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_5x8le"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="3_sjrkx"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="4_wmih6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="5_obe2m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="6_4scua"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="7_dxuh4"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="8_scmdq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="9_yrrc0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="10_l8lgs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/melf_s_acid_arrow.tres" id="11_6o0ie"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="12_dtcu1"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="13_0a6hk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="14_xhlb1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="15_6dnsp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_storm.tres" id="16_5c82f"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="17_kirl8"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="18_84ap8"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="19_6x6ce"]
+
+[sub_resource type="Resource" id="Resource_yuhc5"]
+script = ExtResource("2_5x8le")
+type_degats = 2
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ubvkc"]
+script = ExtResource("1_qpnr7")
+nom = "Quarterstaff"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft, one target. Hit: 4 (1d6+1) bludgeoning damage, or 5 (1d8+1) bludgeoning damage if used with two hands.
+(bonus d'attaque +3, 1d6+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5x8le")]([SubResource("Resource_yuhc5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_n7gm2"]
+script = ExtResource("2_5x8le")
+type_degats = 2
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tnkwt"]
+script = ExtResource("1_qpnr7")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft, one target. Hit: 4 (1d6+1) bludgeoning damage, or 5 (1d8+1) bludgeoning damage if used with two hands.
+(bonus d'attaque +3, 1d8+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5x8le")]([SubResource("Resource_n7gm2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2hkdw"]
+script = ExtResource("1_qpnr7")
+nom = "Source"
+description = "Volo's Guide to Monsters, p. 161
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fipsi"]
+script = ExtResource("1_qpnr7")
+nom = "Arcane Advantage"
+description = "Once per turn, the hobgoblin can deal an extra 7 (2d6) damage to a creature it hits with a damaging spell attack if that target is within 5 feet of an ally of the hobgoblin and that ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5gq14"]
+script = ExtResource("1_qpnr7")
+nom = "Army Arcane"
+description = "When the hobgoblin casts a spell that causes damage or that forces other creatures to make a saving throw, it can choose itself and any number of allies to be immune to the damage caused by the spell and to succeed on the required saving throw.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m2kaw"]
+script = ExtResource("1_qpnr7")
+nom = "Spellcasting"
+description = "The hobgoblin is a 7th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 13, +5 to hit with spell attacks). It has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("19_6x6ce")
+nom = "Hobgoblin Devastator"
+icon = ExtResource("17_kirl8")
+sprite = ExtResource("17_kirl8")
+alignement = 3
+force = 13
+dexterite = 12
+constitution = 14
+intelligence = 16
+sagesse = 13
+chance = 11
+classe_armure = 13
+vigueur = 2
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "7d8+14"
+pv_actuels = 45
+pv_max = 45
+degats = "1d6+1"
+spell_slots_max = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_qpnr7")]([SubResource("Resource_ubvkc"), SubResource("Resource_tnkwt"), ExtResource("3_sjrkx"), ExtResource("4_wmih6"), ExtResource("5_obe2m"), ExtResource("6_4scua"), ExtResource("7_dxuh4"), ExtResource("8_scmdq"), ExtResource("9_yrrc0"), ExtResource("10_l8lgs"), ExtResource("11_6o0ie"), ExtResource("12_dtcu1"), ExtResource("13_0a6hk"), ExtResource("14_xhlb1"), ExtResource("15_6dnsp"), ExtResource("16_5c82f"), SubResource("Resource_2hkdw"), SubResource("Resource_fipsi"), SubResource("Resource_5gq14"), SubResource("Resource_m2kaw")])
+goldvalue = "0"
+xp_donnee = 1100

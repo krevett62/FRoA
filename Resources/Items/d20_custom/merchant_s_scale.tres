@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xr38g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_f3qw0"]
+
+[resource]
+script = ExtResource("2_f3qw0")
+id = "merchant_s_scale"
+nom = "Merchant's Scale"
+description = "A scale includes a small balance, pans, and a suitable assortment of weights up to 2 pounds. With it, you can measure the exact weight of small objects, such as raw precious metals or trade goods, to help determine their worth."
+type = 6
+valeur_or = 5
+poids = 1.36
+effet_value = "0"

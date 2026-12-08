@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jkbhr"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/vol.tres" id="2_1etg8"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deban.tres" id="3_b4u8m"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/shift.tres" id="4_i4lhe"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="5_6qu17"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_2ujl3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_pwqqv"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Bloodsaber.png" id="8_f5qta"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/guardian_sword_2h.tres" id="9_l1j4t"]
+
+[resource]
+script = ExtResource("7_pwqqv")
+nom = "Bloodsaber"
+sprite = ExtResource("8_f5qta")
+force = 76
+dexterite = 56
+constitution = 36
+intelligence = 54
+agilite = 58
+mental = 54
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 232
+pv_max = 232
+mp_actuels = 100
+mp_max = 100
+bonus_attaque = 150
+bonus_classe_armure = 22
+bonus_mdf = 11
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_jkbhr")]([ExtResource("2_1etg8"), ExtResource("3_b4u8m"), ExtResource("4_i4lhe"), ExtResource("5_6qu17")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 4380
+goldvalue = "210"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("9_l1j4t"),
+"poids": 1,
+"qte": "1"
+}])

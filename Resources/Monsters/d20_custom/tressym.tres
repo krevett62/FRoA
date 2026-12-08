@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nmqau"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_c0hms"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_55yji"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_h28v1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_dmyi4"]
+
+[sub_resource type="Resource" id="Resource_jpk8m"]
+script = ExtResource("2_c0hms")
+type_degats = 0
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f1cys"]
+script = ExtResource("1_nmqau")
+nom = "Claws"
+description = "Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 slashing damage.
+(bonus d'attaque +0, 1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_c0hms")]([SubResource("Resource_jpk8m")])
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s4svt"]
+script = ExtResource("1_nmqau")
+nom = "Detect Invisibility"
+description = "Within 50 feet of the tressym, magical invisibility fails to conceal anything from the tressym's sight
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_41ybe"]
+script = ExtResource("1_nmqau")
+nom = "Keen Smell"
+description = "The tressym has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3ohge"]
+script = ExtResource("1_nmqau")
+nom = "Poison Sense"
+description = "The tressym can detect whether a substance is poisonous by taste, touch, or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w1kg7"]
+script = ExtResource("1_nmqau")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_dmyi4")
+nom = "Tressym"
+icon = ExtResource("3_55yji")
+sprite = ExtResource("3_55yji")
+gabarit = 0
+force = 3
+dexterite = 15
+intelligence = 11
+sagesse = 12
+chance = 12
+classe_armure = 12
+reflexe = 2
+volonte = 1
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "2d4"
+pv_actuels = 5
+pv_max = 5
+bonus_attaque = 2
+degats = "1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_nmqau")]([SubResource("Resource_f1cys"), SubResource("Resource_s4svt"), SubResource("Resource_41ybe"), SubResource("Resource_3ohge"), SubResource("Resource_w1kg7")])
+goldvalue = "0"
+xp_donnee = 10

@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fjvf8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_x7jbj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3dit3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1g06v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cqnjj"]
+
+[sub_resource type="Resource" id="Resource_0cr0v"]
+script = ExtResource("2_x7jbj")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ypoqp"]
+script = ExtResource("1_fjvf8")
+nom = "Longsword."
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8+3) slashing damage, or 8 (1d10+3) slashing damage if used with two hands.
+(bonus d'attaque +6, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_x7jbj")]([SubResource("Resource_0cr0v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jb84p"]
+script = ExtResource("2_x7jbj")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_va0wc"]
+script = ExtResource("1_fjvf8")
+nom = "Spiked Chain"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 6 (1d6+3) piercing damage, and the target is grappled (escape DC 11) if it is a Large or smaller creature. Until this grapple ends, the target is restrained, and the tlincalli can't use the spiked chain against another target.
+(bonus d'attaque +6, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_x7jbj")]([SubResource("Resource_jb84p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qe4in"]
+script = ExtResource("2_x7jbj")
+type_degats = 1
+formule = "1d6+3+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sd3gf"]
+script = ExtResource("2_x7jbj")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_6y11r"]
+script = ExtResource("1_fjvf8")
+nom = "Sting"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 6 (1d6+3) piercing damage plus 14 (4d6) poison damage, and the target must succeed on a DC 14 Constitution saving throw or be poisoned for 1 minute. If it fails the saving throw by 5 or more, the target is also paralyzed while poisoned. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +6, 1d6+3+4d6, Perforant ; sauvegarde de Constitution DD 14 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_x7jbj")]([SubResource("Resource_qe4in"), SubResource("Resource_sd3gf")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_d02u2"]
+script = ExtResource("1_fjvf8")
+nom = "Multiattack"
+description = "The tlincalli makes two attacks: one with its longsword or spiked chain, and one with its sting.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_cqnjj")
+nom = "Tlincalli"
+icon = ExtResource("3_3dit3")
+sprite = ExtResource("3_3dit3")
+gabarit = 3
+alignement = 3
+force = 16
+dexterite = 13
+constitution = 16
+intelligence = 8
+sagesse = 12
+chance = 8
+classe_armure = 15
+vigueur = 3
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "10d10+30"
+pv_actuels = 85
+pv_max = 85
+nb_attaques = 2
+degats = "1d8+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_fjvf8")]([SubResource("Resource_ypoqp"), SubResource("Resource_va0wc"), SubResource("Resource_6y11r"), SubResource("Resource_d02u2")])
+goldvalue = "0"
+xp_donnee = 1800

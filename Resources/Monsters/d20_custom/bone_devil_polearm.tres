@@ -1,0 +1,154 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sn3wh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_28xjj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_56xs2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_li6uw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hlnel"]
+
+[sub_resource type="Resource" id="Resource_005pt"]
+script = ExtResource("2_28xjj")
+type_degats = 1
+formule = "2d12+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_m8py6"]
+script = ExtResource("1_sn3wh")
+nom = "Hooked Polearm"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 17 (2d12 + 4) piercing damage. If the target is a huge or smaller creature, it is grappled (escape DC 14). Until the grapple ends, the devil can't use its polearm on another target.
+(bonus d'attaque +8, 2d12+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_28xjj")]([SubResource("Resource_005pt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jyvv7"]
+script = ExtResource("2_28xjj")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_04r3a"]
+script = ExtResource("1_sn3wh")
+nom = "Claw"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 8 (1d8 + 4) slashing damage.
+(bonus d'attaque +8, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_28xjj")]([SubResource("Resource_jyvv7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pobps"]
+script = ExtResource("2_28xjj")
+type_degats = 1
+formule = "2d8+4+5d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pat2h"]
+script = ExtResource("2_28xjj")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_ck403"]
+script = ExtResource("1_sn3wh")
+nom = "Sting"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 13 (2d8 + 4) piercing damage plus 17 (5d6) poison damage, and the target must succeed on a DC 14 Constitution saving throw or become poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success .
+(bonus d'attaque +8, 2d8+4+5d6, Perforant ; sauvegarde de Constitution DD 14 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_28xjj")]([SubResource("Resource_pobps"), SubResource("Resource_pat2h")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vskta"]
+script = ExtResource("1_sn3wh")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the devil's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tcfna"]
+script = ExtResource("1_sn3wh")
+nom = "Magic Resistance"
+description = "The devil has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4cua2"]
+script = ExtResource("1_sn3wh")
+nom = "Multiattack"
+description = "The devil makes three attacks: two with its hooked polearm and one with its sting.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8qypp"]
+script = ExtResource("1_sn3wh")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_hlnel")
+nom = "Bone Devil Polearm"
+icon = ExtResource("3_56xs2")
+sprite = ExtResource("3_56xs2")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 16
+constitution = 18
+intelligence = 13
+sagesse = 14
+chance = 16
+classe_armure = 19
+vigueur = 4
+reflexe = 1
+volonte = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "15d10+60"
+pv_actuels = 142
+pv_max = 142
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d12+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_sn3wh")]([SubResource("Resource_m8py6"), SubResource("Resource_04r3a"), SubResource("Resource_ck403"), SubResource("Resource_vskta"), SubResource("Resource_tcfna"), SubResource("Resource_4cua2"), SubResource("Resource_8qypp")])
+goldvalue = "0"
+xp_donnee = 8400

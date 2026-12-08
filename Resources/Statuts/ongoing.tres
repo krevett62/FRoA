@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wck2h"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_fm7gl"]
+
+[sub_resource type="Resource" id="Resource_8wmhn"]
+script = ExtResource("1_wck2h")
+type_degats = 2
+formule = "1d3"
+declencher_chaque_tour = true
+
+[resource]
+script = ExtResource("2_fm7gl")
+id = "ongoing"
+nom = "Dégâts continus"
+sigle = "DGC"
+description = "Ça continue de faire mal : à chaque tour, des dégâts de l'élément de la source (une morsure glaciale, un saignement…)."
+etat = 18
+effets = Array[ExtResource("1_wck2h")]([SubResource("Resource_8wmhn")])

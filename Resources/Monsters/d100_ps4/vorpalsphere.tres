@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ihkol"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qloov"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_circ0"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Vorpalsphere.png" id="4_lvl44"]
+
+[resource]
+script = ExtResource("3_circ0")
+nom = "Vorpalsphere"
+sprite = ExtResource("4_lvl44")
+gabarit = 1
+force = 80
+dexterite = 22
+constitution = 14
+intelligence = 0
+agilite = 58
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: 0,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 195
+pv_max = 195
+bonus_attaque = -80
+bonus_classe_armure = 24
+systeme = 1
+xp_donnee = 3583
+goldvalue = "490"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+script_ia = "SC_Vorpalsphere"

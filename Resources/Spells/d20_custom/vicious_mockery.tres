@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_yhpma"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_rnu7y"]
+
+[sub_resource type="Resource" id="Resource_ut3jo"]
+script = ExtResource("1_yhpma")
+type_degats = 20
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_87w28"]
+script = ExtResource("1_yhpma")
+type_degats = 20
+formule = "2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mr7vj"]
+script = ExtResource("1_yhpma")
+type_degats = 20
+formule = "3d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dvkfv"]
+script = ExtResource("1_yhpma")
+type_degats = 20
+formule = "4d4"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_rnu7y")
+id = "vicious_mockery"
+nom = "Vicious Mockery"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V
+
+You unleash a string of insults laced with subtle enchantments at a creature you can see within range. If the target can hear you (thought it need not understand you), it must succeed on a Wisdom saving throw or take 1d4 psychic damage and have disadvantage on the next attack roll it makes before the end of its next turn.
+
+This spell's damage increases by 1d4 when you reach 5th level (2d4), 11th level (3d4) and 17th level (4d4)."
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_yhpma")]([SubResource("Resource_ut3jo"), SubResource("Resource_87w28"), SubResource("Resource_mr7vj"), SubResource("Resource_dvkfv")])
+statuts_immunises = PackedStringArray()
+no_attack = true

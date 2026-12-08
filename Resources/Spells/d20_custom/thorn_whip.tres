@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_sicbx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cihfi"]
+
+[sub_resource type="Resource" id="Resource_b1gh4"]
+script = ExtResource("1_sicbx")
+type_degats = 1
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sv3kv"]
+script = ExtResource("1_sicbx")
+type_degats = 1
+formule = "2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fhp05"]
+script = ExtResource("1_sicbx")
+type_degats = 1
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6v5gk"]
+script = ExtResource("1_sicbx")
+type_degats = 1
+formule = "4d6"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_cihfi")
+id = "thorn_whip"
+nom = "Thorn Whip"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S, M
+
+You create a long, vine-like whip covered in thorns that lashes out at your command toward a creature in range. Make a melee spell attack against the target. If the attack hits, the creature takes 1d6 piercing damage, and if the creature is Large or smaller, you pull the creature up to 10 feet closer to you.
+
+This spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6)."
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_sicbx")]([SubResource("Resource_b1gh4"), SubResource("Resource_sv3kv"), SubResource("Resource_fhp05"), SubResource("Resource_6v5gk")])
+statuts_immunises = PackedStringArray()

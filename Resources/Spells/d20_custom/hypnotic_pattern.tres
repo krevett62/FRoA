@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ni5j2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_2g2oc"]
+
+[resource]
+script = ExtResource("2_2g2oc")
+id = "hypnotic_pattern"
+nom = "Hypnotic Pattern"
+description = "École : Illusion   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : S, M (a glowing stick of incense or a crystal vial filled with phosphorescent material)
+
+You create a twisting pattern of colors that weaves through the air inside a 30-foot cube within range. The pattern appears for a moment and vanishes. Each creature in the area who sees the pattern must make a Wisdom saving throw. On a failed save, the creature becomes charmed for the duration. While charmed by this spell, the creature is incapacitated and has a speed of 0.
+
+The spell ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Statut" format=3 uid="uid://dn2hpnllyoqmc"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_6h5rt"]
+[ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="2_78uhy"]
+
+[sub_resource type="Resource" id="Resource_bd2y3"]
+script = ExtResource("1_6h5rt")
+type = 2
+cible_stat = 5
+type_degats = 2
+formule = "1"
+
+[sub_resource type="Resource" id="Resource_2k666"]
+script = ExtResource("1_6h5rt")
+type = 2
+cible_stat = 25
+type_degats = 2
+formule = "1"
+
+[sub_resource type="Resource" id="Resource_yl4wj"]
+script = ExtResource("1_6h5rt")
+type = 2
+cible_stat = 50
+type_degats = 2
+formule = "1"
+metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
+
+[resource]
+script = ExtResource("2_78uhy")
+id = "blessing"
+nom = "Bénédiction"
+sigle = "BEN"
+description = "Une faveur divine : on encaisse et on frappe mieux."
+positif = true
+duree_tours = 10
+etat = 22
+effets = Array[ExtResource("1_6h5rt")]([SubResource("Resource_bd2y3"), SubResource("Resource_2k666"), SubResource("Resource_yl4wj")])

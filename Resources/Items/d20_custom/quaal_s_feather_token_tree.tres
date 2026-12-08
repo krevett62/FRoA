@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2ovop"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_m5aav"]
+
+[resource]
+script = ExtResource("2_m5aav")
+id = "quaal_s_feather_token_tree"
+nom = "Quaal's Feather Token, Tree"
+description = "This tiny object looks like a feather.
+
+Tree: You must be outdoors to use this token. You can use an action to touch it to an unoccupied space on the ground. The token disappears, and in its place a nonmagical oak tree springs into existence. The tree is 60 feet tall and has a 5-foot-diameter trunk, and its branches at the top spread out in a 20-foot radius."
+type = 3
+valeur_or = 5000
+poids = 0.0
+effet_value = "0"

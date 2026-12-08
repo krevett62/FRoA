@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3rn0j"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_igdwn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vvpvt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jvgbi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3xsg2"]
+
+[sub_resource type="Resource" id="Resource_g5njc"]
+script = ExtResource("2_igdwn")
+type_degats = 1
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_im62e"]
+script = ExtResource("1_3rn0j")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) piercing damage.
+(bonus d'attaque +5, 2d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_igdwn")]([SubResource("Resource_g5njc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hki5y"]
+script = ExtResource("1_3rn0j")
+nom = "Rampage"
+description = "When the hyena reduces a creature to 0 hit points with a melee attack on its turn, the hyena can take a bonus action to move up to half its speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_3xsg2")
+nom = "Giant Hyena"
+icon = ExtResource("3_vvpvt")
+sprite = ExtResource("3_vvpvt")
+gabarit = 3
+alignement = 0
+force = 16
+dexterite = 14
+constitution = 14
+intelligence = 2
+sagesse = 12
+chance = 7
+classe_armure = 12
+vigueur = 3
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "6d10+12"
+pv_actuels = 45
+pv_max = 45
+degats = "2d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_3rn0j")]([SubResource("Resource_im62e"), SubResource("Resource_hki5y")])
+goldvalue = "0"
+xp_donnee = 200

@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0lxc1"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/poison_attack.tres" id="2_275my"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ivqx0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_vkulr"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Monsterfly.png" id="5_g7uso"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/antidote.tres" id="6_r0q5y"]
+
+[resource]
+script = ExtResource("4_vkulr")
+nom = "Monsterfly"
+sprite = ExtResource("5_g7uso")
+force = 4
+dexterite = 8
+constitution = 2
+intelligence = 1
+agilite = 12
+mental = 1
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: -25,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: -25,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 20
+pv_max = 20
+bonus_attaque = 10
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_0lxc1")]([ExtResource("2_275my")])
+cout_capacites = {
+"poison_attack": 4
+}
+attaque_de_base_capacites = {
+"poison_attack": true
+}
+xp_donnee = 27
+goldvalue = "8"
+chance_de_tresor = 3
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("6_r0q5y"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 0

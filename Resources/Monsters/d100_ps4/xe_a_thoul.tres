@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_caxtb"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gifoi.tres" id="2_hwdkd"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/giwat.tres" id="3_cfcre"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gizan.tres" id="4_ssjyl"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deban.tres" id="5_n8t8n"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/rimit.tres" id="6_4bwpi"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/electric_attack.tres" id="7_gnpdb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_fkpym"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_0omxy"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Xe-A-Thoul.png" id="10_w53ep"]
+
+[resource]
+script = ExtResource("9_0omxy")
+nom = "Xe-A-Thoul"
+sprite = ExtResource("10_w53ep")
+gabarit = 3
+force = 40
+dexterite = 234
+constitution = 18
+intelligence = 118
+agilite = 35
+mental = 64
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 1520
+pv_max = 1520
+mp_actuels = 300
+mp_max = 300
+bonus_attaque = 122
+bonus_mdf = 30
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_caxtb")]([ExtResource("2_hwdkd"), ExtResource("3_cfcre"), ExtResource("4_ssjyl"), ExtResource("5_n8t8n"), ExtResource("6_4bwpi"), ExtResource("7_gnpdb")])
+cout_capacites = {
+"electric_attack": 4
+}
+attaque_de_base_capacites = {
+"electric_attack": true
+}
+xp_donnee = 7374
+goldvalue = "1000"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 70
+script_ia = "SC_Xeathoul"

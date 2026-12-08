@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mcu2g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_xjc45"]
+
+[resource]
+script = ExtResource("2_xjc45")
+id = "laser_barrier"
+nom = "Laser barrier"
+description = "A shield constructed of laser rays"
+type = 2
+valeur_or = 2700
+emplacement = 2
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19, 20, 21, 22, 23])
+effet_value = "0"
+bonus_classe_armure = 18
+bonus_mdf = 12
+bonus_resistances = {
+8: 25,
+14: 25
+}

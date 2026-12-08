@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1ar35"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/earthquake.tres" id="2_k5ssb"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="3_m6k26"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4fsce"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_uhbxx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Sand Worm.png" id="6_nwwpl"]
+
+[resource]
+script = ExtResource("5_uhbxx")
+nom = "Sand Worm"
+sprite = ExtResource("6_nwwpl")
+force = 95
+dexterite = 68
+constitution = 44
+intelligence = 20
+agilite = 18
+mental = 20
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: -50,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 10,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 1440
+pv_max = 1440
+bonus_attaque = 184
+bonus_classe_armure = 28
+bonus_mdf = 19
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_1ar35")]([ExtResource("2_k5ssb"), ExtResource("3_m6k26")])
+usages_max_capacites = {
+"earthquake": 2
+}
+cout_capacites = {
+"attack": 4,
+"earthquake": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 19136
+goldvalue = "1"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 30

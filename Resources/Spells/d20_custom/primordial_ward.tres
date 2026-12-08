@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_6je5o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wwq2s"]
+
+[resource]
+script = ExtResource("2_wwq2s")
+id = "primordial_ward"
+nom = "Primordial Ward"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+You have resistance to acid, cold, fire, lightning, and thunder damage for the spell's duration.
+
+When you take damage of one of those types, you can use your reaction to gain immunity to that type of damage, including against the triggering damage. If you do so, the resistances end, and you have the immunity until the end of your next turn, at which time the spell ends.
+
+This spell can be found in the Elemental Evil Player's Companion"
+unused_placeholder = true
+niveau_slot = 6
+statuts_immunises = PackedStringArray()

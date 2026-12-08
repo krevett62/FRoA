@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_m7q7a"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_s17id"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_u6s2c"]
+
+[sub_resource type="Resource" id="Resource_0u5k1"]
+script = ExtResource("1_m7q7a")
+type = 4
+secondaire = true
+
+[sub_resource type="Resource" id="Resource_h6f4f"]
+script = ExtResource("2_s17id")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "9999"
+element = 11
+type_effet = 1
+modificateur_effet = "0"
+element_effet = 11
+autorise_critique = false
+touche_toujours = true
+affecte_les_morts = true
+secondaire = true
+bits_options = 210977
+
+[resource]
+script = ExtResource("3_u6s2c")
+id = "regen"
+nom = "Regen"
+description = "Ressurect and cure all status"
+cost = 1
+systeme = 1
+cout_mana = 36
+cible = 1
+effets = Array[ExtResource("1_m7q7a")]([SubResource("Resource_0u5k1")])
+cible_les_morts = true
+statuts_immunises = PackedStringArray()
+sort_de_camp = true
+parametres_d100 = SubResource("Resource_h6f4f")

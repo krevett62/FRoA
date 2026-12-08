@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ecvsy"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_3ytql"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust.tres" id="3_p6yvm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_kax0g"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="5_sigsw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_lsorc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="7_to4ka"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="8_2anjp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="9_vy75p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="10_bxv4o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="11_eg4tn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="12_cccn0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dust_devil.tres" id="13_5udwh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="14_6ko4i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="15_56fuf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="16_epkli"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="17_kuot0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="18_8ntok"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_storm.tres" id="19_00dg0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/storm_sphere.tres" id="20_ivhas"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="21_lw7pf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/seeming.tres" id="22_88hsf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chain_lightning.tres" id="23_p8jpv"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="24_e14bp"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="25_v07ls"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="26_lsapw"]
+
+[sub_resource type="Resource" id="Resource_4y6q3"]
+script = ExtResource("2_3ytql")
+type_degats = 1
+formule = "1d6+6+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_koslj"]
+script = ExtResource("1_ecvsy")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +9 to hit, reach 5 ft. or range 20 ft./60 ft., one target. Hit: 9 (1d6 + 6) piercing damage, or 10 (1d8 + 6) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) lightning damage.
+(bonus d'attaque +9, 1d6+6+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3ytql")]([SubResource("Resource_4y6q3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5j8gj"]
+script = ExtResource("2_3ytql")
+type_degats = 1
+formule = "1d8+6+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_slk6q"]
+script = ExtResource("1_ecvsy")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +9 to hit, reach 5 ft. or range 20 ft./60 ft., one target. Hit: 9 (1d6 + 6) piercing damage, or 10 (1d8 + 6) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) lightning damage.
+(bonus d'attaque +9, 1d8+6+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3ytql")]([SubResource("Resource_5j8gj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8af0d"]
+script = ExtResource("1_ecvsy")
+nom = "Fey Ancestry"
+description = "Aerisi has advantage on saving throws against being charmed, and magic can't put her to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nub5a"]
+script = ExtResource("1_ecvsy")
+nom = "Howling Defeat"
+description = "When Aerisi drops to 0 hit points, her body disappears in a howling whirlwind that disperses quickly and harmlessly. Anything she is wearing or carrying is left behind.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_phgdg"]
+script = ExtResource("1_ecvsy")
+nom = "Legendary Resistance (2/Day)"
+description = "If Aerisi fails a saving throw, she can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5cwg3"]
+script = ExtResource("1_ecvsy")
+nom = "Spellcasting"
+description = "Aerisi is a 12th-level spellcaster. Her spellcasting ability is Intelligence (spell save DC 14, +6 to hit with spell attacks). Aerisi has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("26_lsapw")
+nom = "Aerisi Kalinoth"
+icon = ExtResource("24_e14bp")
+sprite = ExtResource("24_e14bp")
+alignement = 3
+force = 8
+dexterite = 16
+constitution = 12
+intelligence = 17
+chance = 16
+classe_armure = 13
+vigueur = 1
+reflexe = 3
+volonte = 3
+resistances = {
+6: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "12d8+12"
+pv_actuels = 66
+pv_max = 66
+bonus_attaque = 7
+degats = "1d6+6+1d6"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_ecvsy")]([SubResource("Resource_koslj"), SubResource("Resource_slk6q"), ExtResource("3_p6yvm"), ExtResource("4_kax0g"), ExtResource("5_sigsw"), ExtResource("6_lsorc"), ExtResource("7_to4ka"), ExtResource("8_2anjp"), ExtResource("9_vy75p"), ExtResource("10_bxv4o"), ExtResource("11_eg4tn"), ExtResource("12_cccn0"), ExtResource("13_5udwh"), ExtResource("14_6ko4i"), ExtResource("15_56fuf"), ExtResource("16_epkli"), ExtResource("17_kuot0"), ExtResource("18_8ntok"), ExtResource("19_00dg0"), ExtResource("20_ivhas"), ExtResource("21_lw7pf"), ExtResource("22_88hsf"), ExtResource("23_p8jpv"), SubResource("Resource_8af0d"), SubResource("Resource_nub5a"), SubResource("Resource_phgdg"), SubResource("Resource_5cwg3")])
+goldvalue = "0"
+xp_donnee = 2900

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g56ym"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/guardrod.tres" id="2_gtr6m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ht3io"]
+
+[resource]
+script = ExtResource("3_ht3io")
+id = "guard_rod_2h"
+nom = "Guard rod (2H)"
+description = "A mysterious rod"
+valeur_or = 14800
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21])
+effet_type = 14
+effet_value = "0"
+bonus_attaque = 30
+bonus_intelligence = 3
+bonus_mdf = 12
+capacites_octroyees = Array[ExtResource("1_g56ym")]([ExtResource("2_gtr6m")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

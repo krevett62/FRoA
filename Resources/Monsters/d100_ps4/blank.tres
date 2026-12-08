@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0tajv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_oi3tf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_5mk60"]
+
+[resource]
+script = ExtResource("3_5mk60")
+nom = "Blank"
+force = 0
+dexterite = 0
+constitution = 0
+intelligence = 0
+agilite = 0
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: 0,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 0,
+23: 0,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 1
+pv_max = 1
+systeme = 1
+xp_donnee = 0
+goldvalue = "0"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 0

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wdneb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_kqvkf"]
+
+[resource]
+script = ExtResource("2_kqvkf")
+id = "50_gp_star_rose_quartz"
+nom = "50 GP - Star rose quartz"
+description = "A translucent rosy stone with white star-shaped center gemstone worth 50 gp."
+type = 7
+valeur_or = 50
+poids = 0.0
+effet_value = "0"

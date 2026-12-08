@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tmf7p"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_p6u4x"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_s7nmg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qtwi5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_aq0vh"]
+
+[sub_resource type="Resource" id="Resource_ehind"]
+script = ExtResource("1_tmf7p")
+nom = "Amphibious"
+description = "The frog can breathe air and water
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_igyka"]
+script = ExtResource("1_tmf7p")
+nom = "Standing Leap"
+description = "The frog's long jump is up to 10 ft. and its high jump is up to 5 ft., with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_aq0vh")
+nom = "Frog"
+icon = ExtResource("3_s7nmg")
+sprite = ExtResource("3_s7nmg")
+gabarit = 0
+alignement = 0
+force = 1
+dexterite = 13
+constitution = 8
+intelligence = 1
+sagesse = 8
+chance = 3
+classe_armure = 11
+vigueur = -1
+reflexe = 1
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "1d4-1"
+pv_actuels = 1
+pv_max = 1
+"capacites_innées" = Array[ExtResource("1_tmf7p")]([SubResource("Resource_ehind"), SubResource("Resource_igyka")])
+goldvalue = "0"
+xp_donnee = 10

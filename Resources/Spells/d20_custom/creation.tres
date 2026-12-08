@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_7sot2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_aft2q"]
+
+[resource]
+script = ExtResource("2_aft2q")
+id = "creation"
+nom = "Creation"
+description = "École : Illusion   —   Incantation : 1 minute   —   Portée : 30 feet   —   Durée : Special   —   Composantes : V, S, M (a tiny piece of matter of the same type of the item you plan to create)
+
+You pull wisps of shadow material from the Shadowfell to create a nonliving object of vegetable matter within range - soft goods, rope, wood, or something similar. You can also use this spell to create mineral objects such as stone, crystal, or metal. The object created must be no larger than a 5-foot cube, and the object must be of a form and material that you have seen before.
+
+The duration depends on the object's material. If the object is composed of multiple materials, use the shortest duration.
+
+Material - Duration:
+
+Vegetable matter - 1 day
+
+Stone/crystal - 12 hours
+
+Precious metals - 1 hour
+
+Gems - 10 minutes
+
+Adamantine/Mithral - 1 minute
+
+Using any material created by this spell as another spell's material component causes that spell to fail.
+
+At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the cube increases by 5 feet for each slot level above 5th."
+unused_placeholder = true
+niveau_slot = 5
+statuts_immunises = PackedStringArray()

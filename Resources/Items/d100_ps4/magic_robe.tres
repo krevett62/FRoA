@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wcnv2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_kwf27"]
+
+[resource]
+script = ExtResource("2_kwf27")
+id = "magic_robe"
+nom = "Magic robe"
+description = "A magician's robe with great powers"
+type = 1
+valeur_or = 2400
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 23])
+effet_value = "0"
+bonus_classe_armure = 21
+bonus_intelligence = 1
+bonus_mdf = 4

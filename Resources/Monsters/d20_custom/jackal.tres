@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_808i5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ji52p"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_e6u5t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_71ks4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_00snt"]
+
+[sub_resource type="Resource" id="Resource_qcpmc"]
+script = ExtResource("2_ji52p")
+type_degats = 1
+formule = "1d4-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_opa1m"]
+script = ExtResource("1_808i5")
+nom = "Bite"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4 - 1) piercing damage.
+(bonus d'attaque +1, 1d4-1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ji52p")]([SubResource("Resource_qcpmc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xqoqj"]
+script = ExtResource("1_808i5")
+nom = "Keen Hearing and Smell"
+description = "The jackal has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gkgwo"]
+script = ExtResource("1_808i5")
+nom = "Pack Tactics"
+description = "The jackal has advantage on an attack roll against a creature if at least one of the jackal's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_00snt")
+nom = "Jackal"
+icon = ExtResource("3_e6u5t")
+sprite = ExtResource("3_e6u5t")
+gabarit = 1
+alignement = 0
+force = 8
+dexterite = 15
+constitution = 11
+intelligence = 3
+sagesse = 12
+chance = 6
+classe_armure = 12
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "1d6"
+pv_actuels = 3
+pv_max = 3
+degats = "1d4-1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_808i5")]([SubResource("Resource_opa1m"), SubResource("Resource_xqoqj"), SubResource("Resource_gkgwo")])
+goldvalue = "0"
+xp_donnee = 10

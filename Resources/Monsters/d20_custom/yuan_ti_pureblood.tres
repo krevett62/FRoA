@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7mjdb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8eikg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="3_migvp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="4_ap5dm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="5_k05hu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_6kmc6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_q4fsm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_iahno"]
+
+[sub_resource type="Resource" id="Resource_8g7xl"]
+script = ExtResource("2_8eikg")
+type_degats = 0
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rcbi2"]
+script = ExtResource("1_7mjdb")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) slashing damage.
+(bonus d'attaque +3, 1d6+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8eikg")]([SubResource("Resource_8g7xl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rs80p"]
+script = ExtResource("2_8eikg")
+type_degats = 1
+formule = "1d6+1+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ilp6q"]
+script = ExtResource("1_7mjdb")
+nom = "Shortbow"
+description = "Ranged Weapon Attack: +3 to hit, range 80/320 ft., one target. Hit: 4 (1d6 + 1) piercing damage plus 7 (2d6) poison damage.
+(bonus d'attaque +3, 1d6+1+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8eikg")]([SubResource("Resource_rs80p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1d5b7"]
+script = ExtResource("1_7mjdb")
+nom = "Innate Spellcasting"
+description = "The yuan-ti's spellcasting ability is Charisma (spell save DC 12). The yuan-ti can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vt007"]
+script = ExtResource("1_7mjdb")
+nom = "Magic Resistance"
+description = "The yuan-ti has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0c7sw"]
+script = ExtResource("1_7mjdb")
+nom = "Multiattack"
+description = "The yuan-ti makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1hota"]
+script = ExtResource("1_7mjdb")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("8_iahno")
+nom = "Yuan-ti Pureblood"
+icon = ExtResource("6_6kmc6")
+sprite = ExtResource("6_6kmc6")
+alignement = 3
+force = 11
+dexterite = 12
+constitution = 11
+intelligence = 13
+sagesse = 12
+chance = 14
+classe_armure = 11
+reflexe = 1
+volonte = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "9d8"
+pv_actuels = 40
+pv_max = 40
+bonus_attaque = 1
+nb_attaques = 2
+degats = "1d6+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_7mjdb")]([SubResource("Resource_rcbi2"), SubResource("Resource_ilp6q"), ExtResource("3_migvp"), ExtResource("4_ap5dm"), ExtResource("5_k05hu"), SubResource("Resource_1d5b7"), SubResource("Resource_vt007"), SubResource("Resource_0c7sw"), SubResource("Resource_1hota")])
+usages_max_capacites = {
+"poison_spray": 3,
+"suggestion": 3
+}
+cout_capacites = {
+"animal_friendship": 4,
+"poison_spray": 6,
+"suggestion": 6
+}
+goldvalue = "0"
+xp_donnee = 200

@@ -1,0 +1,225 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5g2mn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_kusf3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="3_oe1io"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_elfb3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="5_bjiw3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="6_vwwld"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dream.tres" id="7_dw6tm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mislead.tres" id="8_e2s7y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/programmed_illusion.tres" id="9_tjq8u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/seeming.tres" id="10_pmr4p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirage_arcane.tres" id="11_qnnd8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/modify_memory.tres" id="12_0bdta"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/project_image.tres" id="13_ththr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="14_h277o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="15_d1cci"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="16_mofk2"]
+
+[sub_resource type="Resource" id="Resource_66yny"]
+script = ExtResource("2_kusf3")
+type_degats = 1
+formule = "4d6+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_40nm6"]
+script = ExtResource("1_5g2mn")
+nom = "Bite"
+description = "Melee Weapon Attack: +16 to hit, reach 10 ft., one target. Hit: 23 (4d6 + 9) piercing damage.
+(bonus d'attaque +16, 4d6+9, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kusf3")]([SubResource("Resource_66yny")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bsmmf"]
+script = ExtResource("2_kusf3")
+type_degats = 2
+formule = "4d8+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r2b1n"]
+script = ExtResource("1_5g2mn")
+nom = "Fist"
+description = "Melee Weapon Attack: +16 to hit, reach 10 ft., one target. Hit: 27 (4d8 + 9) bludgeoning damage.
+(bonus d'attaque +16, 4d8+9, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kusf3")]([SubResource("Resource_bsmmf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hrvow"]
+script = ExtResource("1_5g2mn")
+nom = "Innate Spellcasting"
+description = "Fraz-Urb'luu's spellcasting ability is Charisma (spell save DC 23). Fraz-Urb'luu can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2xqja"]
+script = ExtResource("1_5g2mn")
+nom = "Legendary Resistance (3/Day)"
+description = "If Fraz-Urb'luu fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_seqyi"]
+script = ExtResource("1_5g2mn")
+nom = "Magic Resistance"
+description = "Fraz-Urb'luu has advantage on saving throws against spell and other magic effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ch1ip"]
+script = ExtResource("1_5g2mn")
+nom = "Magic Weapon"
+description = "Fraz-Urb'luu's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qm0p7"]
+script = ExtResource("1_5g2mn")
+nom = "Undetectable"
+description = "Fraz-Urb'luu can't be targeted by divination magic, perceived through magical scrying sensors, or detected by abilities that sense demons or fiends.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jn0os"]
+script = ExtResource("1_5g2mn")
+nom = "Tail"
+description = "Melee Weapon Attack: +16 to hit, reach 15 ft., one target. Hit: 31 (4d10 + 9) bludgeoning damage. If the target is a Large or smaller creature, it is also grappled (escape DC 24). The grappled target is also restrained. Fraz-Urb'luu can grapple only one creature with his tail at a time.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sboes"]
+script = ExtResource("1_5g2mn")
+nom = "Phantasmal Killer (Costs 2 Actions)"
+description = "Fraz-Urb'luu casts phantasmal killer, no concentration required.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yml2s"]
+script = ExtResource("1_5g2mn")
+nom = "Multiattack"
+description = "Fraz-Urb'luu makes three attacks: one with his bite and two with his fists.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0jbo7"]
+script = ExtResource("1_5g2mn")
+nom = "Sorts hors catalogue"
+description = "phantasamal force
+phantasamal force
+(spells de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1bey4"]
+script = ExtResource("1_5g2mn")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("16_mofk2")
+nom = "Fraz-Urb'luu"
+icon = ExtResource("14_h277o")
+sprite = ExtResource("14_h277o")
+gabarit = 3
+alignement = 3
+force = 29
+dexterite = 12
+constitution = 25
+intelligence = 26
+sagesse = 24
+chance = 26
+classe_armure = 18
+vigueur = 8
+reflexe = 8
+volonte = 7
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 23
+hd = "28d10+196"
+pv_actuels = 350
+pv_max = 350
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d6+9"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_5g2mn")]([SubResource("Resource_40nm6"), SubResource("Resource_r2b1n"), ExtResource("3_oe1io"), ExtResource("4_elfb3"), ExtResource("5_bjiw3"), ExtResource("6_vwwld"), ExtResource("7_dw6tm"), ExtResource("8_e2s7y"), ExtResource("9_tjq8u"), ExtResource("10_pmr4p"), ExtResource("11_qnnd8"), ExtResource("12_0bdta"), ExtResource("13_ththr"), SubResource("Resource_hrvow"), SubResource("Resource_2xqja"), SubResource("Resource_seqyi"), SubResource("Resource_ch1ip"), SubResource("Resource_qm0p7"), SubResource("Resource_jn0os"), SubResource("Resource_sboes"), SubResource("Resource_yml2s"), SubResource("Resource_0jbo7"), SubResource("Resource_1bey4")])
+usages_max_capacites = {
+"confusion": 3,
+"dream": 3,
+"mirage_arcane": 1,
+"mislead": 3,
+"modify_memory": 1,
+"programmed_illusion": 3,
+"project_image": 1,
+"seeming": 3
+}
+cout_capacites = {
+"alter_self": 4,
+"confusion": 6,
+"detect_magic": 4,
+"dispel_magic": 4,
+"dream": 6,
+"mirage_arcane": 6,
+"mislead": 6,
+"modify_memory": 6,
+"programmed_illusion": 6,
+"project_image": 6,
+"seeming": 6
+}
+goldvalue = "0"
+xp_donnee = 50000

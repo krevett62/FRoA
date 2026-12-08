@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v6dj4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ewo3o"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_l1qvf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xsdkt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_asls6"]
+
+[sub_resource type="Resource" id="Resource_v3s4e"]
+script = ExtResource("2_ewo3o")
+type_degats = 1
+formule = "4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0cfvc"]
+script = ExtResource("1_v6dj4")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 14 (4d6) piercing damage.
+(bonus d'attaque +5, 4d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ewo3o")]([SubResource("Resource_v3s4e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_seqo8"]
+script = ExtResource("1_v6dj4")
+nom = "Negative Energy Cone"
+description = "The death tyrant's central eye emits an invisible, magical 150-foot cone of negative energy. At the start of each of its turns, the tyrant decides which way the cone faces and whether the cone is active.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cirnj"]
+script = ExtResource("1_v6dj4")
+nom = "Eye Ray"
+description = "The death tyrant uses one random eye ray.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_65hdu"]
+script = ExtResource("1_v6dj4")
+nom = "Eye Rays"
+description = "The death tyrant shoots three of the following magical eye rays at random (reroll duplicates), choosing one to three targets it can see within 120 ft. of it:
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q8xx0"]
+script = ExtResource("1_v6dj4")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_asls6")
+nom = "Death Tyrant"
+icon = ExtResource("3_l1qvf")
+sprite = ExtResource("3_l1qvf")
+gabarit = 3
+alignement = 3
+dexterite = 14
+constitution = 14
+intelligence = 19
+sagesse = 15
+chance = 19
+classe_armure = 19
+vigueur = 2
+reflexe = 4
+volonte = 4
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 14
+hd = "25d10+50"
+pv_actuels = 187
+pv_max = 187
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_v6dj4")]([SubResource("Resource_0cfvc"), SubResource("Resource_seqo8"), SubResource("Resource_cirnj"), SubResource("Resource_65hdu"), SubResource("Resource_q8xx0")])
+goldvalue = "0"
+xp_donnee = 11500

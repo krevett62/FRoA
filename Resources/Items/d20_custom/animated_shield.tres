@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_svcwd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rgw3n"]
+
+[resource]
+script = ExtResource("2_rgw3n")
+id = "animated_shield"
+nom = "Animated Shield"
+description = "Requires Attunement
+
+While holding this shield, you can speak its command word as a bonus action to cause it to animate. The shield leaps into the air and hovers in your space to protect you as if you were wielding it, leaving your hands free. The shield remains animated for 1 minute, until you use a bonus action to end this effect, or until you are incapacitated or die, at which point the shield falls to the ground or into your hand if you have one free."
+type = 2
+valeur_or = 50000
+poids = 2.73
+emplacement = 2
+effet_value = "0"
+bonus_classe_armure = 2

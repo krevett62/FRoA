@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bmmfs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3n1tw"]
+
+[resource]
+script = ExtResource("2_3n1tw")
+id = "boots_of_speed"
+nom = "Boots of Speed"
+description = "Requires Attunement
+
+While you wear these boots, you can use a bonus action and click the boots' heels together. If you do, the boots double your walking speed, and any creature that makes an opportunity attack against you has disadvantage on the attack roll. If you click your heels together again, you end the effect.
+
+When the boots' property has been used for a total of 10 minutes, the magic ceases to function until you finish a long rest."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 11
+effet_value = "0"

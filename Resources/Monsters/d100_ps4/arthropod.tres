@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d85v1"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_ul7sa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_8ad3j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_cabgd"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Arthropod.png" id="5_flv1f"]
+
+[resource]
+script = ExtResource("4_cabgd")
+nom = "Arthropod"
+sprite = ExtResource("5_flv1f")
+gabarit = 1
+force = 35
+dexterite = 36
+constitution = 28
+intelligence = 0
+agilite = 40
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 100,
+22: 0,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 120
+pv_max = 120
+bonus_attaque = 108
+bonus_classe_armure = 24
+bonus_mdf = 13
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_d85v1")]([ExtResource("2_ul7sa")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 2436
+goldvalue = "154"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 0
+script_ia = "SC_Arthropod"

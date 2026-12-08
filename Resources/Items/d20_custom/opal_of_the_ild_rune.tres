@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2u060"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_uk6eb"]
+
+[resource]
+script = ExtResource("2_uk6eb")
+id = "opal_of_the_ild_rune"
+nom = "Opal of the Ild Rune"
+description = "This item requires attunement
+
+This triangular ﬁre opal measures about three inches on each side and is half an inch thick. The ild (ﬁre) rune shimmers within its core, causing it to be slightly warm to the touch. The opal has the following properties, which work only while it's on your person.
+
+Ignite: As an action, you can ignite an object within 10 feet of you. The object must be ﬂammable, and the ﬁre starts in a circle no larger than 1 foot in diameter.
+
+Fires Friend: You have resistance to cold damage.
+
+Fire Tamer: As an action, you can extinguish any open ﬂame within 10 feet of you. You choose how much fire to extinguish in that radius.
+
+Gift of Flame: You can transfer the opal's magic to a nonmagical item—a weapon or a suit of armor—by tracing the ild rune there with your ﬁnger. The transfertakes 8 hours of work that requires the two items to be within 5 feet of each other. At the end, the opal is destroyed, and the rune appears in red on the chosen item, which gains a beneﬁt based on its form:
+
+Weapon: The weapon is now an uncommon magic weapon. It deals an extra 1d6 ﬁre damage to any target it hits.
+
+Armor: The armor is now a rare magic item that requires attunement. You have resistance to cold damage while wearing the armor."
+type = 3
+valeur_or = 5000
+poids = 0.0
+effet_value = "0"

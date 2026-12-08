@@ -1,0 +1,135 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tiuc6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_r8kf8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6iv8m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xwux6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r4uqa"]
+
+[sub_resource type="Resource" id="Resource_0viu0"]
+script = ExtResource("2_r8kf8")
+type_degats = 1
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_l3gc0"]
+script = ExtResource("1_tiuc6")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 15 (2d10 + 4) piercing damage.
+(bonus d'attaque +7, 2d10+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_r8kf8")]([SubResource("Resource_0viu0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2ivhu"]
+script = ExtResource("2_r8kf8")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5e51h"]
+script = ExtResource("1_tiuc6")
+nom = "Claw"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +7, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_r8kf8")]([SubResource("Resource_2ivhu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_drte6"]
+script = ExtResource("1_tiuc6")
+nom = "Magic Resistance"
+description = "The hezrou has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ork3h"]
+script = ExtResource("1_tiuc6")
+nom = "Stench"
+description = "Any creature that starts its turn within 10 feet of the hezrou must succeed on a DC 14 Constitution saving throw or be poisoned until the start of its next turn. On a successful saving throw, the creature is immune to the hezrou's stench for 24 hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mjdm4"]
+script = ExtResource("1_tiuc6")
+nom = "Multiattack"
+description = "The hezrou makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gur4l"]
+script = ExtResource("1_tiuc6")
+nom = "Variant: Summon Demon (1/Day)"
+description = "The demon chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3h0tn"]
+script = ExtResource("1_tiuc6")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_r4uqa")
+nom = "Hezrou"
+icon = ExtResource("3_6iv8m")
+sprite = ExtResource("3_6iv8m")
+gabarit = 3
+alignement = 3
+force = 19
+dexterite = 17
+constitution = 20
+intelligence = 5
+sagesse = 12
+chance = 13
+classe_armure = 16
+vigueur = 5
+reflexe = 3
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "13d10+65"
+pv_actuels = 136
+pv_max = 136
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "2d10+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_tiuc6")]([SubResource("Resource_l3gc0"), SubResource("Resource_5e51h"), SubResource("Resource_drte6"), SubResource("Resource_ork3h"), SubResource("Resource_mjdm4"), SubResource("Resource_gur4l"), SubResource("Resource_3h0tn")])
+goldvalue = "0"
+xp_donnee = 3900

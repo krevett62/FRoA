@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_f6d7k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ijnyv"]
+
+[sub_resource type="Resource" id="Resource_4g643"]
+script = ExtResource("1_f6d7k")
+type_degats = 10
+formule = "3d10"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d10"
+
+[resource]
+script = ExtResource("2_ijnyv")
+id = "inflict_wounds"
+nom = "Inflict Wounds"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
+
+Make a melee spell attack against a creature you can reach. On a hit, the target takes 3d10 necrotic damage.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d10 for each slot level above 1st."
+effets = Array[ExtResource("1_f6d7k")]([SubResource("Resource_4g643")])
+statuts_immunises = PackedStringArray()

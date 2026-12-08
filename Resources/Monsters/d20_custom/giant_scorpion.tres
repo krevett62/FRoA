@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xreme"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qjg6l"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ccir8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_o62ss"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_43n0m"]
+
+[sub_resource type="Resource" id="Resource_kevjl"]
+script = ExtResource("2_qjg6l")
+type_degats = 2
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gnth1"]
+script = ExtResource("1_xreme")
+nom = "Claw"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage, and the target is grappled (escape DC 12). The scorpion has two claws, each of which can grapple only one target.
+(bonus d'attaque +4, 1d8+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qjg6l")]([SubResource("Resource_kevjl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_f6fck"]
+script = ExtResource("2_qjg6l")
+type_degats = 1
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7y0jy"]
+script = ExtResource("2_qjg6l")
+type_degats = 12
+formule = "4d10"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_yper2"]
+script = ExtResource("1_xreme")
+nom = "Sting"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 7 (1d10 + 2) piercing damage, and the target must make a DC 12 Constitution saving throw, taking 22 (4d10) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +4, 1d10+2, Perforant ; sauvegarde de Constitution DD 12 : 4d10 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qjg6l")]([SubResource("Resource_f6fck"), SubResource("Resource_7y0jy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4fipx"]
+script = ExtResource("1_xreme")
+nom = "Multiattack"
+description = "The scorpion makes three attacks: two with its claws and one with its sting.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_43n0m")
+nom = "Giant Scorpion"
+icon = ExtResource("3_ccir8")
+sprite = ExtResource("3_ccir8")
+gabarit = 3
+alignement = 0
+force = 15
+dexterite = 13
+constitution = 15
+intelligence = 1
+sagesse = 9
+chance = 3
+classe_armure = 15
+vigueur = 2
+reflexe = 1
+volonte = -1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "7d10+14"
+pv_actuels = 52
+pv_max = 52
+nb_attaques = 3
+degats = "1d8+2"
+"capacites_innées" = Array[ExtResource("1_xreme")]([SubResource("Resource_gnth1"), SubResource("Resource_yper2"), SubResource("Resource_4fipx")])
+goldvalue = "0"
+xp_donnee = 700

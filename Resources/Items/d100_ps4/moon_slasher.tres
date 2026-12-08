@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_q0cle"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/moonslasher.tres" id="2_56i24"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_3f6x7"]
+
+[resource]
+script = ExtResource("3_3f6x7")
+id = "moon_slasher"
+nom = "Moon slasher"
+description = "A slasher that contains light from the moon"
+valeur_or = 21600
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([17, 23])
+effet_type = 14
+effet_value = "0"
+portee = 3
+attaque_le_groupe = true
+bonus_attaque = 42
+capacites_octroyees = Array[ExtResource("1_q0cle")]([ExtResource("2_56i24")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

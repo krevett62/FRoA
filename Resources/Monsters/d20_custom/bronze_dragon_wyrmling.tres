@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_h12cl"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wtrrh"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_fdovu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_a4c3o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bid0u"]
+
+[sub_resource type="Resource" id="Resource_w4lcw"]
+script = ExtResource("2_wtrrh")
+type_degats = 1
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4ka4n"]
+script = ExtResource("1_h12cl")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) piercing damage.
+(bonus d'attaque +5, 1d10+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wtrrh")]([SubResource("Resource_w4lcw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g71oi"]
+script = ExtResource("2_wtrrh")
+type_degats = 6
+formule = "3d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_73kl6"]
+script = ExtResource("1_h12cl")
+nom = "Lightning Breath"
+description = "Lightning Breath. The dragon exhales lightning in a 40-foot line that is 5 feet wide. Each creature in that line must make a DC 12 Dexterity saving throw, taking 16 (3d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 12, 3d10, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_wtrrh")]([SubResource("Resource_g71oi")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_xsk6w"]
+script = ExtResource("1_h12cl")
+nom = "Amphibious"
+description = "The dragon can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bid0u")
+nom = "Bronze Dragon Wyrmling"
+icon = ExtResource("3_fdovu")
+sprite = ExtResource("3_fdovu")
+alignement = 1
+force = 17
+constitution = 15
+intelligence = 12
+sagesse = 11
+chance = 15
+classe_armure = 17
+vigueur = 2
+volonte = 2
+resistances = {
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8+10"
+pv_actuels = 32
+pv_max = 32
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "1d10+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_h12cl")]([SubResource("Resource_4ka4n"), SubResource("Resource_73kl6"), SubResource("Resource_xsk6w")])
+goldvalue = "0"
+xp_donnee = 450

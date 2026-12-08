@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jbxhh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lohc0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ajaok"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4tmcr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mdr3x"]
+
+[sub_resource type="Resource" id="Resource_usvxe"]
+script = ExtResource("2_lohc0")
+type_degats = 1
+formule = "3d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7asoe"]
+script = ExtResource("1_jbxhh")
+nom = "Bite"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 22 (3d10 + 6) piercing damage.
+(bonus d'attaque +10, 3d10+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lohc0")]([SubResource("Resource_usvxe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_di2q4"]
+script = ExtResource("2_lohc0")
+type_degats = 2
+formule = "2d10+6+2d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sisat"]
+script = ExtResource("1_jbxhh")
+nom = "Constrict"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one Large or smaller creature. Hit: 17 (2d10 + 6) bludgeoning damage plus 17 (2d10 + 6) slashing damage. The target is grappled (escape DC 16) if the behir isn't already constricting a creature, and the target is restrained until this grapple ends.
+(bonus d'attaque +10, 2d10+6+2d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lohc0")]([SubResource("Resource_di2q4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_la8sp"]
+script = ExtResource("2_lohc0")
+type_degats = 6
+formule = "12d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 16
+
+[sub_resource type="Resource" id="Resource_ggedq"]
+script = ExtResource("1_jbxhh")
+nom = "Lightning Breath"
+description = "The behir exhales a line of lightning that is 20 ft. long and 5 ft. wide. Each creature in that line must make a DC 16 Dexterity saving throw, taking 66 (12d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 16, 12d10, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_lohc0")]([SubResource("Resource_la8sp")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_kbkwn"]
+script = ExtResource("2_lohc0")
+type_degats = 5
+formule = "6d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_wv02a"]
+script = ExtResource("1_jbxhh")
+nom = "Acid Damage"
+description = "The behir makes one bite attack against a Medium or smaller target it is grappling. If the attack hits, the target is also swallowed, and the grapple ends. While swallowed, the target is blinded and restrained, it has total cover against attacks and other effects outside the behir, and it takes 21 (6d6) acid damage at the start of each of the behir's turns. A behir can have only one creature swallowed at a time.
+(bonus d'attaque +0, 6d6, Acide)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lohc0")]([SubResource("Resource_kbkwn")])
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4d5ra"]
+script = ExtResource("1_jbxhh")
+nom = "Multiattack"
+description = "The behir makes two attacks: one with its bite and one to constrict.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mdr3x")
+nom = "Behir"
+icon = ExtResource("3_ajaok")
+sprite = ExtResource("3_ajaok")
+gabarit = 4
+alignement = 3
+force = 23
+dexterite = 16
+constitution = 18
+intelligence = 7
+sagesse = 14
+chance = 12
+classe_armure = 17
+vigueur = 6
+reflexe = 3
+volonte = 2
+resistances = {
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "16d12+64"
+pv_actuels = 168
+pv_max = 168
+nb_attaques = 2
+degats = "3d10+6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_jbxhh")]([SubResource("Resource_7asoe"), SubResource("Resource_sisat"), SubResource("Resource_ggedq"), SubResource("Resource_wv02a"), SubResource("Resource_4d5ra")])
+goldvalue = "0"
+xp_donnee = 7200

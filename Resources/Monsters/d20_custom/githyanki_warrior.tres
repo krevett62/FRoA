@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_huiam"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wul0p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_nma4i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/jump.tres" id="4_clg13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="5_uqjgx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/nondetection.tres" id="6_rtgxa"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_k086v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_17qn1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_t8gex"]
+
+[sub_resource type="Resource" id="Resource_mbyj5"]
+script = ExtResource("2_wul0p")
+type_degats = 0
+formule = "2d6+2+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rdm6f"]
+script = ExtResource("1_huiam")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) slashing damage plus 7 (2d6) psychic damage.
+(bonus d'attaque +4, 2d6+2+2d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wul0p")]([SubResource("Resource_mbyj5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_m1u0h"]
+script = ExtResource("1_huiam")
+nom = "Innate Spellcasting"
+description = "The githyanki's innate spellcasting ability is Intelligence (spell save DC 11). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i63xl"]
+script = ExtResource("1_huiam")
+nom = "Multiattack"
+description = "The githyanki makes two greatsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_t8gex")
+nom = "Githyanki Warrior"
+icon = ExtResource("7_k086v")
+sprite = ExtResource("7_k086v")
+alignement = 3
+force = 15
+dexterite = 14
+constitution = 12
+intelligence = 13
+sagesse = 13
+classe_armure = 17
+vigueur = 1
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "9d8+9"
+pv_actuels = 49
+pv_max = 49
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d6+2+2d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_huiam")]([SubResource("Resource_rdm6f"), ExtResource("3_nma4i"), ExtResource("4_clg13"), ExtResource("5_uqjgx"), ExtResource("6_rtgxa"), SubResource("Resource_m1u0h"), SubResource("Resource_i63xl")])
+usages_max_capacites = {
+"jump": 3,
+"misty_step": 3,
+"nondetection": 3
+}
+cout_capacites = {
+"jump": 6,
+"mage_hand": 4,
+"misty_step": 6,
+"nondetection": 6
+}
+goldvalue = "0"
+xp_donnee = 700

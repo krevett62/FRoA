@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oe3vt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_474cy"]
+
+[resource]
+script = ExtResource("2_474cy")
+id = "cloak_of_protection"
+nom = "Cloak of Protection"
+description = "Requires Attunement
+
+You gain a +1 bonus to AC and saving throws while you wear this cloak."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 6
+effet_value = "0"
+bonus_classe_armure = 1

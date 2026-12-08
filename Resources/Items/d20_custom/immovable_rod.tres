@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fx4vk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_w4jhp"]
+
+[resource]
+script = ExtResource("2_w4jhp")
+id = "immovable_rod"
+nom = "Immovable Rod"
+description = "This flat iron rod has a button on one end. You can use an action to press the button, which causes the rod to become magically fixed in place. Until you or another creature uses an action to push the button again, the rod doesn't move, even if it is defying gravity. The rod can hold up to 8,000 pounds of weight. More weight causes the rod to deactivate and fall. A creature can use an action to make a DC 30 Strength check, moving the fixed rod up to 10 feet on a success"
+type = 3
+valeur_or = 500
+poids = 0.91
+emplacement = 2
+effet_value = "0"

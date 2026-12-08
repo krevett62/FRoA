@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v66pm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_d6066"]
+
+[resource]
+script = ExtResource("2_d6066")
+id = "psychic_robe"
+nom = "Psychic robe"
+description = "A magician's robe imbued with defensive magic"
+type = 1
+valeur_or = 3200
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 23])
+effet_value = "0"
+bonus_classe_armure = 33
+bonus_intelligence = 2
+bonus_mdf = 6
+bonus_resistances = {
+20: 25
+}

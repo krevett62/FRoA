@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1ccul"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_vkdqn"]
+
+[resource]
+script = ExtResource("2_vkdqn")
+id = "10_gp_turquoise"
+nom = "10 GP - Turquoise"
+description = "An opaque light blue-green gemstone worth 10 gp."
+type = 7
+poids = 0.0
+effet_value = "0"

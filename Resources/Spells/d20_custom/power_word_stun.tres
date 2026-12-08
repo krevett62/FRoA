@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_p8dei"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_nerm3"]
+
+[resource]
+script = ExtResource("2_nerm3")
+id = "power_word_stun"
+nom = "Power Word Stun"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V
+
+You speak a word of power that can overwhelm the mind of one creature you can see within range, leaving it dumbfounded. If the target has 150 hit points or fewer, it is stunned. Otherwise, the spell has no effect.
+
+The stunned target must make a Constitution saving throw at the end of each of its turns. On a successful save, this stunning effect ends."
+unused_placeholder = true
+niveau_slot = 8
+statuts_immunises = PackedStringArray()
+no_attack = true

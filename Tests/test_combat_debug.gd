@@ -1,0 +1,360 @@
+extends Node
+## L'écran de mise au point des combats (Scenes/Debug/combat_debug.tscn) : il doit proposer les
+## deux systèmes, les ressources jouables, les rencontres du classeur, et savoir préparer un essai
+## sans jamais toucher à la partie en cours (ni au slot de sauvegarde).
+
+const CHEMIN := "res://Scenes/Debug/combat_debug.tscn"
+
+
+func test_l_ecran_se_construit() -> void:
+	_debut("L'écran propose les règles, les personnages, les monstres et les rencontres")
+	var ecran := _ecran()
+
+	_verifier(ecran._choix_systeme.item_count >= 2, "Les deux systèmes de règles sont proposés")
+	_egal(ecran._choix_joueur.size(), 6, "Six emplacements d'équipe")
+	_egal(ecran._choix_monstre.size(), 5, "Cinq emplacements de monstres")
+
+	var joueurs := 0
+	for liste in ecran._choix_joueur:
+		joueurs = maxi(joueurs, liste.item_count - 1)
+	_verifier(joueurs > 0, "Au moins un personnage jouable est proposé")
+	_verifier(
+		ecran._choix_monstre[0].item_count > 1,
+		"Des monstres sont proposés pour le système de la partie"
+	)
+	_verifier(ecran._choix_table.item_count > 1, "Les tables de rencontres sont proposées")
+	_verifier(ecran._choix_entree.item_count > 1, "Les rencontres de la table choisie sont listées")
+
+	ecran.queue_free()
+	_fin("L'écran se construit et se garnit tout seul")
+
+
+func test_une_rencontre_garnit_les_emplacements() -> void:
+	_debut("Choisir une rencontre du classeur garnit les cinq emplacements et suit son système")
+	var ecran := _ecran()
+
+	var index := -1
+	for i in range(ecran._choix_table.item_count):
+		if ecran._choix_table.get_item_text(i).contains("rencontres_classeur"):
+			index = i
+	_verifier(index >= 0, "La table de rencontres du classeur est proposée")
+
+	ecran._choix_table.selected = index
+	ecran._remplir_entrees()
+	_verifier(ecran._choix_entree.item_count > 2, "Ses rencontres sont listées")
+
+	ecran._sur_entree_choisie(1) # la première rencontre de la table
+	var garnis := 0
+	for liste in ecran._choix_monstre:
+		if not str(liste.get_item_metadata(liste.selected)).is_empty():
+			garnis += 1
+	_verifier(garnis > 0, "Au moins un emplacement est garni (chaque groupe a sa quantité)")
+	_egal(
+		int(ecran._choix_systeme.get_item_metadata(ecran._choix_systeme.selected)),
+		GameConstants.SystemeRegles.D100,
+		"Charger une rencontre du classeur bascule sur le d100"
+	)
+	_verifier(ecran._message.text.contains("Rencontre chargée"), "L'écran le dit")
+
+	ecran.queue_free()
+	_fin("Une rencontre garnit les emplacements, avec son système")
+
+
+func test_l_arene_se_rappelle_ses_choix() -> void:
+	_debut("L'arène se rappelle ses choix quand on revient d'un essai")
+	var arene: GDScript = load("res://Scenes/Debug/combat_debug.gd")
+	# On part d'une ardoise vierge : la mémoire est PARTAGÉE et survit aux scènes — c'est tout son
+	# intérêt — mais les autres essais de ce fichier l'ont remplie.
+	arene.oublier_les_choix()
+
+	var premier := _ecran()
+	premier._choix_joueur[0].selected = 1
+	premier._niveaux_joueur[0].value = 5
+	premier._choix_monstre[0].selected = 1
+	premier._quantites[0].value = 4
+	premier._niveaux_monstre[0].value = 7
+	var chemin_joueur: String = str(premier._choix_joueur[0].get_item_metadata(1))
+	var chemin_monstre: String = str(premier._choix_monstre[0].get_item_metadata(1))
+	_verifier(
+		not chemin_joueur.is_empty() and not chemin_monstre.is_empty(),
+		"Les deux fiches choisies ont bien un chemin"
+	)
+
+	# On range en quittant l'écran : c'est exactement ce que fait l'arène pour lancer un essai.
+	premier.memoriser_les_choix()
+	remove_child(premier)
+	premier.free()
+
+	# Un écran tout neuf, c'est ce qui se passe au retour du combat.
+	var second := _ecran()
+	var joueur_repris := ""
+	if second._choix_joueur[0].selected >= 0:
+		joueur_repris = str(second._choix_joueur[0].get_item_metadata(second._choix_joueur[0].selected))
+	var monstre_repris := ""
+	if second._choix_monstre[0].selected >= 0:
+		monstre_repris = str(second._choix_monstre[0].get_item_metadata(second._choix_monstre[0].selected))
+	_egal(joueur_repris, chemin_joueur, "Le héros du premier emplacement est repris")
+	_egal(int(second._niveaux_joueur[0].value), 5, "Son niveau aussi")
+	_egal(monstre_repris, chemin_monstre, "Le monstre du premier emplacement est repris")
+	_egal(int(second._quantites[0].value), 4, "Sa quantité aussi")
+	_egal(int(second._niveaux_monstre[0].value), 7, "Et son niveau")
+
+	arene.oublier_les_choix()
+	remove_child(second)
+	second.free()
+	_fin("L'arène garde ses choix d'un passage à l'autre")
+
+
+func test_l_essai_ne_touche_pas_a_la_partie() -> void:
+	_debut("Préparer un essai donne une équipe et une rencontre, sans toucher à la partie")
+	var ecran := _ecran()
+
+	var systeme_du_projet: int = GameState.systeme_de_regles
+	var slot_du_projet: int = GameState.slot_actuel
+	GameState.slot_actuel = 3 # une partie « en cours » à ne pas abîmer
+
+	# Un personnage, un monstre.
+	ecran._choix_joueur[0].selected = 1
+	ecran._choix_monstre[0].selected = 1
+	ecran._quantites[0].value = 3
+
+	_verifier(ecran.preparer_l_essai(), "L'essai se prépare")
+	_egal(GameState.slot_actuel, GameState.SLOT_AUCUN, "L'essai ne vise aucun slot de sauvegarde")
+	_egal(GameState.equipe_active.membres.size(), 1, "L'équipe d'essai a son personnage")
+	_egal(GameState.rencontre_en_cours.size(), 1, "La rencontre d'essai a son groupe")
+	_egal(
+		int(GameState.rencontre_en_cours[0]["quantite"]), 3,
+		"La quantité choisie est conservée"
+	)
+	_verifier(
+		GameState.rencontre_en_cours[0]["fiche"] is FicheEntite,
+		"Le groupe porte bien une fiche de monstre"
+	)
+
+	# Le retour de combat rend à la partie ce que l'essai lui avait emprunté.
+	ecran._restituer()
+	_egal(GameState.slot_actuel, 3, "Le slot de la partie est rendu")
+	GameState.slot_actuel = slot_du_projet
+	GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
+
+	ecran.queue_free()
+	_fin("L'essai se prépare et se range")
+
+
+func test_un_essai_ne_laisse_pas_son_systeme_a_la_partie() -> void:
+	_debut("Le système de règles de la partie survit à un essai fait dans l'autre système")
+	var depart: int = GameState.systeme_de_regles
+	var autre: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D100
+	if depart == autre:
+		autre = GameConstants.SystemeRegles.D20
+
+	# 1. Le sélecteur ÉCRIT le système de la partie : c'est ainsi que la fiche d'entité, les
+	#    monstres proposés et les règles basculent d'un coup.
+	var ecran := _ecran()
+	var index := -1
+	for i in range(ecran._choix_systeme.item_count):
+		if int(ecran._choix_systeme.get_item_metadata(i)) == autre:
+			index = i
+	_verifier(index >= 0, "L'autre système est proposé par le sélecteur")
+	ecran._sur_systeme_change(index)
+	_egal(GameState.systeme_de_regles, autre, "Le sélecteur change bien le système de la partie")
+
+	# 2. On quitte l'arène pour de bon (retour au hub) : la partie retrouve le sien, même sans
+	#    avoir lancé d'essai — sinon le prochain enregistrement le figerait dans la sauvegarde.
+	remove_child(ecran)
+	ecran.free()
+	_egal(GameState.systeme_de_regles, depart, "En quittant l'arène, la partie a retrouvé son système")
+
+	# 3. Le chemin normal : le sélecteur a changé le système, on lance l'essai, et le retour de
+	#    combat rend à la partie ce que l'essai lui avait emprunté.
+	var retour := _ecran()
+	# Comme le fait le widget : il met `selected` à jour AVANT d'émettre son signal, et
+	# preparer_l_essai relit la valeur de l'option sélectionnée.
+	retour._choix_systeme.selected = index
+	retour._sur_systeme_change(index)
+	GameState.slot_actuel = 3 # une partie « en cours » à ne pas abîmer
+	retour._choix_joueur[0].selected = 1
+	retour._choix_monstre[0].selected = 1
+	_verifier(retour.preparer_l_essai(), "L'essai se prépare dans l'autre système")
+	_egal(GameState.systeme_de_regles, autre, "L'essai tourne bien dans l'autre système")
+	retour._restituer()
+	_egal(GameState.systeme_de_regles, depart, "Le retour d'essai rend son système à la partie")
+	_egal(GameState.slot_actuel, 3, "Et le slot de la partie aussi")
+	GameState.slot_actuel = GameState.SLOT_AUCUN
+	remove_child(retour)
+	retour.free()
+	_fin("Un essai ne laisse pas son système à la partie")
+
+
+## ⚠️ LE LANCEMENT LUI-MÊME, et pas seulement _restituer : en partant vers le combat, l'arène est
+## libérée, et _exit_tree doit LAISSER le système choisi à la partie. Le témoin est `_essai_en_cours`
+## et non « l'équipe mise de côté n'est pas nulle » : une partie SANS équipe active (on ouvre l'arène
+## depuis le menu, sans avoir chargé de partie) en met une nulle de côté, et le combat s'ouvrait
+## alors en d20 quel que soit le mode choisi — impossible de tester le d100.
+func test_un_essai_part_avec_le_systeme_choisi() -> void:
+	_debut("Lancer un essai garde le système choisi, même sans équipe active")
+	# ⚠️ L'arène peut se rappeler les choix d'un essai précédent (voir
+	# test_l_arene_se_rappelle_ses_choix) : ici on interroge le SYSTÈME DE LA PARTIE, pas la mémoire
+	# de l'outil. On part donc d'une ardoise vierge, sinon le sélecteur reviendrait sur le système
+	# retenu au lieu de celui que la partie vient de retrouver.
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+
+	var depart: int = GameState.systeme_de_regles
+	var equipe_avant: PartyData = GameState.equipe_active
+	var autre: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D100
+	if depart == autre:
+		autre = GameConstants.SystemeRegles.D20
+	GameState.equipe_active = null # la partie n'est pas chargée : c'est le cas qui échouait
+
+	var ecran := _ecran()
+	var index := -1
+	for i in range(ecran._choix_systeme.item_count):
+		if int(ecran._choix_systeme.get_item_metadata(i)) == autre:
+			index = i
+	_verifier(index >= 0, "L'autre système est proposé par le sélecteur")
+	ecran._choix_systeme.selected = index
+	ecran._sur_systeme_change(index)
+	ecran._choix_joueur[0].selected = 1
+	ecran._choix_monstre[0].selected = 1
+	_verifier(ecran.preparer_l_essai(), "L'essai se prépare")
+	_egal(GameState.systeme_de_regles, autre, "Le mode choisi est écrit avant de partir")
+
+	# LE CHANGEMENT DE SCÈNE : l'arène est libérée (son _exit_tree s'exécute), puis l'écran de
+	# combat lit la partie. C'est ici que le système choisi se perdait.
+	remove_child(ecran)
+	ecran.free()
+	_egal(GameState.systeme_de_regles, autre, "Le combat démarre dans le système CHOISI")
+	var combat: Node = (load("res://Scenes/Battle/combat.gd") as GDScript).new()
+	var regles: ReglesCombat = combat.call("_regles_de_la_partie")
+	_verifier(
+		(regles is ReglesD100) == (autre == GameConstants.SystemeRegles.D100),
+		"…et ce sont ses règles qui décideront les jets (%s)" % regles.nom_du_systeme()
+	)
+	combat.free()
+
+	# LE RETOUR DU COMBAT : l'arène relit dans le système de l'essai (c'est elle qui affiche les
+	# fiches — voir _ecrire_le_systeme_de_l_ecran), la PARTIE garde le sien (c'est en SORTANT de
+	# l'arène qu'elle le reprend, vérifié plus bas), et rien de l'essai ne traîne : la partie n'avait
+	# aucune équipe active, elle n'en a toujours pas.
+	var retour := _ecran()
+	_egal(
+		GameState.systeme_de_regles, autre,
+		"L'arène relit dans le système du dernier essai tant qu'elle est ouverte"
+	)
+	_egal(GameState.equipe_active, null, "…et l'équipe d'essai ne reste pas active")
+	_verifier(
+		retour._choix_systeme.item_count >= 2,
+		"L'arène se rebâtit au retour (%d système(s) proposé(s))" % retour._choix_systeme.item_count
+	)
+	# Le SÉLECTEUR, lui, revient sur ce que l'arène avait : c'est sa mémoire d'essai (voir
+	# test_l_arene_se_rappelle_ses_choix), et c'est ce qui évite de tout resélectionner à chaque retour
+	# de combat. Deux choses distinctes : la PARTIE garde son système (vérifié juste au-dessus), et
+	# l'OUTIL se rappelle le sien.
+	_egal(
+		int(retour._choix_systeme.get_item_metadata(retour._choix_systeme.selected)), autre,
+		"Le sélecteur reprend le système du dernier essai, pas celui de la partie"
+	)
+
+	GameState.equipe_active = equipe_avant
+	remove_child(retour)
+	retour.free()
+	# ⭐ C'EST EN SORTANT DE L'ARÈNE que la partie reprend son système (voir _exit_tree) : l'essai ne
+	# lui en laisse aucun.
+	_egal(
+		GameState.systeme_de_regles, depart,
+		"En sortant de l'arène, la partie a retrouvé son système"
+	)
+	# ⚠️ ET LA MÉMOIRE EST EFFACÉE : elle est PARTAGÉE et survit aux scènes, et celle-ci retient un
+	# essai en d100. Un test rend ce qu'il a emprunté — sinon les arènes des fichiers suivants
+	# relisent dans CE système-là (l'arène lit le système qu'elle montre, voir
+	# _ecrire_le_systeme_de_l_ecran).
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+	_fin("Lancer un essai garde le système choisi, même sans équipe active")
+
+
+## ==============================================================================
+
+## L'ARÈNE AMÈNE CHAQUE EMPLACEMENT À SON NIVEAU : c'est ainsi qu'on regarde la variante « niveau
+## 12 » du même monstre ou du même héros. Les classes de monstres (Minion, Élite, Champion, Boss)
+## servent alors de vraies variations de puissance, sans écrire une seconde fiche.
+func test_l_arene_a_des_niveaux() -> void:
+	_debut("L'arène amène chaque emplacement au niveau demandé")
+
+	var systeme_du_projet: int = GameState.systeme_de_regles
+	var ecran := _ecran()
+	_egal(ecran._niveaux_joueur.size(), 6, "Six sélecteurs de niveau côté héros")
+	_egal(ecran._niveaux_monstre.size(), 5, "Cinq côté monstres")
+
+	# Un héros : la fiche d'essai arrive au niveau demandé — et c'est une COPIE, la ressource du
+	# projet ne bouge pas.
+	ecran._choix_joueur[0].selected = 1
+	ecran._niveaux_joueur[0].value = 4
+	var joueurs: Array[FicheEntite] = ecran._joueurs_choisis()
+	_egal(joueurs.size(), 1, "Un héros choisi")
+	if not joueurs.is_empty():
+		_egal(joueurs[0].level, 4, "…amené au niveau demandé")
+
+	# ⚠️ …et c'est bien CE niveau que la FICHE de l'arène montre : le bouton « Fiche » ouvre la
+	# même copie montée, jamais la ressource du roster (qui, elle, reste au niveau 1). Sans ça, le
+	# sélecteur de niveau ne se voyait nulle part dans la fiche.
+	var ressource: FicheEntite = load(str(
+		ecran._choix_joueur[0].get_item_metadata(ecran._choix_joueur[0].selected)
+	)) as FicheEntite
+	ecran._sur_bouton_fiche(ecran._choix_joueur[0])
+	var montree: FicheEntite = ecran.popup_fiche_perso.perso_actuel
+	_verifier(montree != null, "Le bouton « Fiche » ouvre bien une fiche")
+	if montree != null:
+		_egal(montree.level, 4, "La fiche ouverte est au niveau demandé, elle aussi")
+		_verifier(montree != ressource, "…et c'est une COPIE : le fichier du roster n'est pas touché")
+	_egal(ressource.level, 1, "Le fichier du roster, lui, est resté au niveau 1")
+
+	# Un monstre : pareil, sur sa copie.
+	ecran._choix_monstre[0].selected = 1
+	ecran._niveaux_monstre[0].value = 7
+	var rencontre: Array[Dictionary] = ecran._rencontre_choisie()
+	_egal(rencontre.size(), 1, "Un groupe de monstres choisi")
+	if not rencontre.is_empty():
+		var fiche: FicheEntite = rencontre[0].get("fiche")
+		_verifier(fiche != null, "La rencontre porte bien sa fiche")
+		if fiche != null:
+			_egal(fiche.level, 7, "…amenée au niveau demandé")
+
+	ecran._vider_monstres()
+	_egal(int(ecran._niveaux_monstre[0].value), 1, "Vider les emplacements remet les niveaux à 1")
+
+	GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
+	remove_child(ecran)
+	ecran.free()
+	_fin("L'arène amène chaque emplacement au niveau demandé")
+
+
+func _ecran() -> Control:
+	var ecran: Control = (load(CHEMIN) as PackedScene).instantiate()
+	add_child(ecran)
+	return ecran
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		push_error(message)
+		echecs.append(message)
+
+
+func _egal(obtenu: Variant, attendu: Variant, message: String) -> void:
+	if obtenu != attendu:
+		var detail := "%s (obtenu %s, attendu %s)" % [message, str(obtenu), str(attendu)]
+		push_error(detail)
+		echecs.append(detail)
+
+
+func _debut(titre: String) -> void:
+	print("  ", titre)
+
+
+func _fin(titre: String) -> void:
+	if not echecs.is_empty():
+		push_error("%s : %d vérification(s) en échec" % [titre, echecs.size()])
+		echecs.clear()
+
+
+var echecs: Array[String] = []

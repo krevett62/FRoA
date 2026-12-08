@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o272j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_8w8x1"]
+
+[resource]
+script = ExtResource("2_8w8x1")
+id = "500_gp_blue_spinel"
+nom = "500 GP - Blue Spinel"
+description = "A transparent deep blue gemstone worth 500 gp."
+type = 7
+valeur_or = 500
+poids = 0.0
+effet_value = "0"

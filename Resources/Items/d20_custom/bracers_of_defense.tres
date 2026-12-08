@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vmipc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_jiko7"]
+
+[resource]
+script = ExtResource("2_jiko7")
+id = "bracers_of_defense"
+nom = "Bracers of Defense"
+description = "Requires Attunement
+
+While wearing these bracers, you gain a +2 bonus to AC if you are wearing no armor and using no shield."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 7
+effet_value = "0"
+bonus_classe_armure = 2

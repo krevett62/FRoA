@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_w1nqt"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pvw13"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_dtrqw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jguvk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_y54b6"]
+
+[sub_resource type="Resource" id="Resource_ocf3r"]
+script = ExtResource("2_pvw13")
+type_degats = 1
+formule = "3d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pjsct"]
+script = ExtResource("1_w1nqt")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 21 (3d10 + 5) piercing damage, and the target is grappled (escape DC 16). Until this grapple ends, the target is restrained, and the crocodile can't bite another target.
+(bonus d'attaque +8, 3d10+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pvw13")]([SubResource("Resource_ocf3r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wdpng"]
+script = ExtResource("2_pvw13")
+type_degats = 2
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yiwjq"]
+script = ExtResource("1_w1nqt")
+nom = "Tail"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft., one target not grappled by the crocodile. Hit: 14 (2d8 + 5) bludgeoning damage. If the target is a creature, it must succeed on a DC 16 Strength saving throw or be knocked prone.
+(bonus d'attaque +8, 2d8+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pvw13")]([SubResource("Resource_wdpng")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_m0108"]
+script = ExtResource("1_w1nqt")
+nom = "Hold Breath"
+description = "The crocodile can hold its breath for 30 minutes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ii77x"]
+script = ExtResource("1_w1nqt")
+nom = "Multiattack"
+description = "The crocodile makes two attacks: one with its bite and one with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_y54b6")
+nom = "Giant Crocodile"
+icon = ExtResource("3_dtrqw")
+sprite = ExtResource("3_dtrqw")
+gabarit = 4
+alignement = 0
+force = 21
+dexterite = 9
+constitution = 17
+intelligence = 2
+chance = 7
+classe_armure = 14
+vigueur = 5
+reflexe = -1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "9d12+27"
+pv_actuels = 85
+pv_max = 85
+nb_attaques = 2
+degats = "3d10+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_w1nqt")]([SubResource("Resource_pjsct"), SubResource("Resource_yiwjq"), SubResource("Resource_m0108"), SubResource("Resource_ii77x")])
+goldvalue = "0"
+xp_donnee = 1800

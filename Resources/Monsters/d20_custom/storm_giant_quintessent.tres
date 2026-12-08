@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5hoxy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ofvda"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lk5uq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7to3g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ui4gq"]
+
+[sub_resource type="Resource" id="Resource_peq0b"]
+script = ExtResource("2_ofvda")
+type_degats = 6
+formule = "9d6+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ahm7r"]
+script = ExtResource("1_5hoxy")
+nom = "Lightning Sword"
+description = "Melee Weapon Attack: +14 to hit, reach 15 ft., one target. Hit: 40 (9d6+9) lightning damage.
+(bonus d'attaque +14, 9d6+9, Électricité)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ofvda")]([SubResource("Resource_peq0b")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rcqpe"]
+script = ExtResource("2_ofvda")
+type_degats = 1
+formule = "3d6+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2x8oi"]
+script = ExtResource("1_5hoxy")
+nom = "Wind Javelin"
+description = "The giant coalesces wind into a javeIin-like form and hurls it at a creature it can see within 600 feet of it. The javelin is considered a magic weapon and deals 19 (3d6+9) piercing damage to the target, striking unerringly. The javelin disappears after it hits.
+(bonus d'attaque +0, 3d6+9, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ofvda")]([SubResource("Resource_rcqpe")])
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ggup2"]
+script = ExtResource("1_5hoxy")
+nom = "Amphibious"
+description = "The giant can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dvv4g"]
+script = ExtResource("1_5hoxy")
+nom = "Legendary Actions (3/Turn)"
+description = "The giant can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The giant regains spent legendary actions at the start of its turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_28oxv"]
+script = ExtResource("1_5hoxy")
+nom = "Gust"
+description = "The giant targets a creature it can see within 60 feet of it and creates a magical gust of wind around it. The target must succeed on a DC 18 Strength saving throw or be pushed up to 20 feet in any horizontal direction the giant chooses.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mbu6f"]
+script = ExtResource("1_5hoxy")
+nom = "Thunderbolt (2 Actions)"
+description = "The giant hurls a thunderbolt at a creature it can see within 600 feet of it. The target must make a DC 18 Dexterity saving throw, taking 22 (4d10) thunder damage on a failed save, or half as much damage on a successful one.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2k2sa"]
+script = ExtResource("1_5hoxy")
+nom = "One with the Storm (3 Actions)"
+description = "The giant vanishes, dispersing itself into the storm surrounding its lair. The giant can end this effect at the start of any of its turns, becoming a giant once more and appearing in any location it chooses within its lair. While dispersed, the giant can't take any actions other than lair actions, and it can't be targeted by attacks, spells, or other effects. The giant can't use this ability outside its lair, nor can it use this ability if another creature is using a control weather spell or similar magic to quell the storm.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bqd0a"]
+script = ExtResource("1_5hoxy")
+nom = "Multiattack"
+description = "The giant makes two Lightning Sword attacks or uses Wind Javelin twice.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ui4gq")
+nom = "Storm Giant Quintessent"
+icon = ExtResource("3_lk5uq")
+sprite = ExtResource("3_lk5uq")
+gabarit = 4
+alignement = 1
+force = 29
+dexterite = 14
+constitution = 20
+intelligence = 17
+sagesse = 30
+chance = 19
+classe_armure = 12
+vigueur = 9
+reflexe = 3
+volonte = 5
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+4: 50,
+6: 100,
+27: 100
+}
+statuts_immunises = PackedStringArray()
+level = 16
+hd = "20d12+100"
+pv_actuels = 230
+pv_max = 230
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "9d6+9"
+type_effet = 6
+"capacites_innées" = Array[ExtResource("1_5hoxy")]([SubResource("Resource_ahm7r"), SubResource("Resource_2x8oi"), SubResource("Resource_ggup2"), SubResource("Resource_dvv4g"), SubResource("Resource_28oxv"), SubResource("Resource_mbu6f"), SubResource("Resource_2k2sa"), SubResource("Resource_bqd0a")])
+goldvalue = "0"
+xp_donnee = 15000

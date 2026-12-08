@@ -1,0 +1,170 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_iwqle"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_dol0t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/druidcraft.tres" id="3_f1nrv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="4_hwp0v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="5_famxt"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="6_qutyv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="7_eyxuq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/healing_word.tres" id="8_5fy5c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="9_fhp5s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/barkskin.tres" id="10_2lfpn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/beast_sense.tres" id="11_4dupt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spike_growth.tres" id="12_com2d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plant_growth.tres" id="13_5vy4s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/water_walk.tres" id="14_4q85t"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="15_mnvlh"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="16_5251f"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="17_i0ifo"]
+
+[sub_resource type="Resource" id="Resource_dyuko"]
+script = ExtResource("2_dol0t")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fhcqh"]
+script = ExtResource("1_iwqle")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +5, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dol0t")]([SubResource("Resource_dyuko")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1ltxn"]
+script = ExtResource("2_dol0t")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_i5vxp"]
+script = ExtResource("1_iwqle")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +5 to hit. reach 5 ft. or ranged 20 ft./60 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +5, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dol0t")]([SubResource("Resource_1ltxn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t8qa2"]
+script = ExtResource("2_dol0t")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_d2qel"]
+script = ExtResource("1_iwqle")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +5 to hit. reach 5 ft. or ranged 20 ft./60 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +5, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dol0t")]([SubResource("Resource_t8qa2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hwqa4"]
+script = ExtResource("1_iwqle")
+nom = "Amphibious"
+description = "Pharblex can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f6gwu"]
+script = ExtResource("1_iwqle")
+nom = "Poison Strike (3/Day)"
+description = "Once per turn, when Pharblex hits with a melee attack, he can expend a use of this trait to deal an extra 9 (2d8) poison damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3ct1j"]
+script = ExtResource("1_iwqle")
+nom = "Spellcasting"
+description = "Pharblex is a 6th-level spellcaster that uses Wisdom as his spellcasting ability (spell save DC 13, +5 to hit with spell attacks). Pharblex has the following spells prepared from the druid spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ptjgy"]
+script = ExtResource("1_iwqle")
+nom = "Standing Leap"
+description = "As part of his movement and without a running start, Pharblex can long jump up to 20 feet and high jump up to 10 feet.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qwbsn"]
+script = ExtResource("1_iwqle")
+nom = "Swamp Camouflage"
+description = "Pharblex has advantage on Dexterity (Stealth) checks made to hide in swampy terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_radla"]
+script = ExtResource("1_iwqle")
+nom = "Multiattack"
+description = "Pharblex attacks twice. Once with his bite and once with his spear.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("17_i0ifo")
+nom = "Pharblex Spattergoo"
+icon = ExtResource("15_mnvlh")
+sprite = ExtResource("15_mnvlh")
+alignement = 3
+force = 15
+dexterite = 12
+constitution = 18
+intelligence = 11
+sagesse = 16
+chance = 7
+classe_armure = 15
+vigueur = 4
+reflexe = 1
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "7d8+28"
+pv_actuels = 59
+pv_max = 59
+bonus_attaque = 1
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "1d4+2"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_iwqle")]([SubResource("Resource_fhcqh"), SubResource("Resource_i5vxp"), SubResource("Resource_d2qel"), ExtResource("3_f1nrv"), ExtResource("4_hwp0v"), ExtResource("5_famxt"), ExtResource("6_qutyv"), ExtResource("7_eyxuq"), ExtResource("8_5fy5c"), ExtResource("9_fhp5s"), ExtResource("10_2lfpn"), ExtResource("11_4dupt"), ExtResource("12_com2d"), ExtResource("13_5vy4s"), ExtResource("14_4q85t"), SubResource("Resource_hwqa4"), SubResource("Resource_f6gwu"), SubResource("Resource_3ct1j"), SubResource("Resource_ptjgy"), SubResource("Resource_qwbsn"), SubResource("Resource_radla")])
+goldvalue = "0"
+xp_donnee = 700

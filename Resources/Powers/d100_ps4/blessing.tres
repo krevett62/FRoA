@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_h4b37"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_emy1j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_g7fg0"]
+
+[sub_resource type="Resource" id="Resource_hqmo3"]
+script = ExtResource("2_emy1j")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+type_effet = 2
+cible_effet = 27
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69764
+
+[resource]
+script = ExtResource("3_g7fg0")
+id = "blessing"
+nom = "Blessing"
+description = "Boost def"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 4
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_hqmo3")

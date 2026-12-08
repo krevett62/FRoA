@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_71d86"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_w1ebh"]
+
+[resource]
+script = ExtResource("2_w1ebh")
+id = "carbon_armor"
+nom = "Carbon armor"
+description = "A body armor for androids made of special carbon fibers"
+type = 1
+valeur_or = 720
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_value = "0"
+bonus_classe_armure = 16
+bonus_mdf = 2

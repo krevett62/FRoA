@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_co05v"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gi224"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_h8iqq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_k1h1p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5h81u"]
+
+[sub_resource type="Resource" id="Resource_f3d8d"]
+script = ExtResource("2_gi224")
+type_degats = 1
+formule = "1d6+3+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1782t"]
+script = ExtResource("1_co05v")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage plus 7 (2d6) damage of the type to which the dragonfang has resistance.
+(bonus d'attaque +5, 1d6+3+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gi224")]([SubResource("Resource_f3d8d")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bpca4"]
+script = ExtResource("2_gi224")
+type_degats = 2
+formule = "5d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cnbjc"]
+script = ExtResource("1_co05v")
+nom = "Orb of Dragon's Breath"
+description = "Ranged Spell Attack: +5 to hit, range 50 ft., one target. Hit: 22 (5d8) damage of the type to which the dragonfang has damage resistance.
+(bonus d'attaque +5, 5d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gi224")]([SubResource("Resource_bpca4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_v7fll"]
+script = ExtResource("1_co05v")
+nom = "Dragon Fanatic"
+description = "The dragonfang has advantage on saving throws against being charmed or frightened. While the dragonfang can see a dragon or higher-ranking Cult of the Dragon cultist friendly to it, the dragonfang ignores the effects of being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_snib0"]
+script = ExtResource("1_co05v")
+nom = "Fanatic Advantage"
+description = "Once per turn, if the dragonfang makes a weapon attack with advantage on the attack roll and hits, the target takes an extra 10 (3d6) damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rsm1k"]
+script = ExtResource("1_co05v")
+nom = "Limited Flight"
+description = "The dragonfang can use a bonus action to gain a flying speed of 30 feet until the end of its turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6bk8x"]
+script = ExtResource("1_co05v")
+nom = "Multiattack"
+description = "The Dragonfang attacks twice with its shortsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_5h81u")
+nom = "Dragonfang"
+icon = ExtResource("3_h8iqq")
+sprite = ExtResource("3_h8iqq")
+alignement = 3
+force = 11
+dexterite = 16
+constitution = 14
+intelligence = 12
+sagesse = 12
+chance = 14
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+resistances = {
+3: 50,
+4: 50,
+6: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d8+24"
+pv_actuels = 78
+pv_max = 78
+bonus_attaque = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d6+3+2d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_co05v")]([SubResource("Resource_1782t"), SubResource("Resource_cnbjc"), SubResource("Resource_v7fll"), SubResource("Resource_snib0"), SubResource("Resource_rsm1k"), SubResource("Resource_6bk8x")])
+goldvalue = "0"
+xp_donnee = 1800

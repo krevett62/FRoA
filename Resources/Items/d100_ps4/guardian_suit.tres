@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5bv3t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_71rm8"]
+
+[resource]
+script = ExtResource("2_71rm8")
+id = "guardian_suit"
+nom = "Guardian suit"
+description = "A mysterious suit"
+type = 1
+valeur_or = 36000
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19, 22, 23])
+effet_value = "0"
+bonus_classe_armure = 73
+bonus_mdf = 8

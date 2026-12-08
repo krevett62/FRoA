@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rc423"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_g363e"]
+[ext_resource type="Resource" path="res://Resources/Powers/d20_custom/fiole_d_acide.tres" id="3_pouvoir"]
+
+[resource]
+script = ExtResource("2_g363e")
+id = "acid_vial"
+nom = "Acid (vial)"
+description = "Une fiole d'acide qu'on lance sur une créature, jusqu'à 20 pieds. Il faut la TOUCHER : c'est une attaque, comme un coup d'arme. Le coup qui porte inflige 2d6 dégâts d'acide. La fiole se brise à l'impact et disparaît."
+type = 4
+valeur_or = 25
+poids = 0.45
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_rc423")]([ExtResource("3_pouvoir")])

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_sep5s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wicrl"]
+
+[resource]
+script = ExtResource("2_wicrl")
+id = "grease"
+nom = "Grease"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : 1 minute   —   Composantes : V, S, M (a bit of pork rind or butter)
+
+Slick grease covers the ground in a 10-foot square centered on a point within range and turns it into difficult terrain for the duration.
+
+When the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a Dexterity saving throw or fall prone."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+no_attack = true

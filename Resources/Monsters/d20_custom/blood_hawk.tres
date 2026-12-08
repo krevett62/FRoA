@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vd2je"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4n7hk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mkhpy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_t8ou8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mgfiv"]
+
+[sub_resource type="Resource" id="Resource_jjabl"]
+script = ExtResource("2_4n7hk")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_x0kxo"]
+script = ExtResource("1_vd2je")
+nom = "Beak"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4n7hk")]([SubResource("Resource_jjabl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cd02l"]
+script = ExtResource("1_vd2je")
+nom = "Keen Sight"
+description = "The hawk has advantage on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jp6lp"]
+script = ExtResource("1_vd2je")
+nom = "Pack Tactics"
+description = "The hawk has advantage on an attack roll against a creature if at least one of the hawk's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mgfiv")
+nom = "Blood Hawk"
+icon = ExtResource("3_mkhpy")
+sprite = ExtResource("3_mkhpy")
+gabarit = 1
+alignement = 0
+force = 6
+dexterite = 14
+intelligence = 3
+sagesse = 14
+chance = 5
+classe_armure = 12
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_vd2je")]([SubResource("Resource_x0kxo"), SubResource("Resource_cd02l"), SubResource("Resource_jp6lp")])
+goldvalue = "0"

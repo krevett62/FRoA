@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_83pnu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_y8tsr"]
+
+[resource]
+script = ExtResource("2_y8tsr")
+id = "elemental_gem_red_corundum"
+nom = "Elemental Gem, Red Corundum"
+description = "This gem contains a mote of elemental energy. When you use an action to break the gem, a fire elemental is summoned as if you had cast the conjure elemental spell, and the gem's magic is lost."
+type = 3
+valeur_or = 0
+poids = 0.0
+effet_value = "0"

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_542x8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_elama"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_y8acw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_htrvv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jy5sk"]
+
+[sub_resource type="Resource" id="Resource_ascoo"]
+script = ExtResource("2_elama")
+type_degats = 1
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7xtwm"]
+script = ExtResource("1_542x8")
+nom = "Gore"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 14 (2d8+5) piercing damage.
+(bonus d'attaque +7, 2d8+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_elama")]([SubResource("Resource_ascoo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hct2b"]
+script = ExtResource("1_542x8")
+nom = "Charge"
+description = "If the aurochs moves at least 20 feet straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 9 (2d8) piercing damage. If the target is a creature, it must succeed on a DC 15 Strength saving throw or be knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jy5sk")
+nom = "Aurochs"
+icon = ExtResource("3_y8acw")
+sprite = ExtResource("3_y8acw")
+gabarit = 3
+alignement = 0
+force = 20
+constitution = 19
+intelligence = 2
+sagesse = 12
+chance = 5
+classe_armure = 11
+vigueur = 5
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "4d10+16"
+pv_actuels = 38
+pv_max = 38
+degats = "2d8+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_542x8")]([SubResource("Resource_7xtwm"), SubResource("Resource_hct2b")])
+goldvalue = "0"
+xp_donnee = 450

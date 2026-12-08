@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tyl6d"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1uqlt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_bc4k0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ajasq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_q1pi3"]
+
+[sub_resource type="Resource" id="Resource_qn8ai"]
+script = ExtResource("2_1uqlt")
+type_degats = 1
+formule = "1d12+3+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0d5sy"]
+script = ExtResource("1_tyl6d")
+nom = "Fire Lancek"
+description = "Melee Weapon Attack: +5 to hit (with disadvantage if the target is within 5 feet of the duergar), reach 10 ft., one target. Hit: 9 (1d12 + 3) piercing damage plus 3 (1d6) fire damage, or 16 (2d12 + 3) piercing damage plus 3 (1d6) fire damage while enlarged.
+(bonus d'attaque +5, 1d12+3+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1uqlt")]([SubResource("Resource_qn8ai")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ihbaf"]
+script = ExtResource("2_1uqlt")
+type_degats = 1
+formule = "2d12+3+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gxwwf"]
+script = ExtResource("1_tyl6d")
+nom = "Enlarged"
+description = "Melee Weapon Attack: +5 to hit (with disadvantage if the target is within 5 feet of the duergar), reach 10 ft., one target. Hit: 9 (1d12 + 3) piercing damage plus 3 (1d6) fire damage, or 16 (2d12 + 3) piercing damage plus 3 (1d6) fire damage while enlarged.
+(bonus d'attaque +5, 2d12+3+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1uqlt")]([SubResource("Resource_ihbaf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vikdg"]
+script = ExtResource("2_1uqlt")
+type_degats = 3
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_womwp"]
+script = ExtResource("1_tyl6d")
+nom = "Fire Spray"
+description = "From its fire lance, the duergar shoots a 15-foot cone of fire or a line of fire 30 feet long and 5 feet wide. Each creature in that area must make a DC 12 Dexterity saving throw, taking 10 (3d6) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 12, 3d6, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_1uqlt")]([SubResource("Resource_vikdg")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_wfsk7"]
+script = ExtResource("1_tyl6d")
+nom = "Duergar Resilience"
+description = "The duergar has advantage on saving throws against poison, spells, and illusions, as well as to resist being charmed or paralyzed.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_thqu0"]
+script = ExtResource("1_tyl6d")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the duergar has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w4xca"]
+script = ExtResource("1_tyl6d")
+nom = "Enlarge (Recharges after a Short or Long Rest)"
+description = "For 1 minute, the duergar magically increases in size, along with anything it is wearing or carrying. While enlarged, the duergar is Large, doubles its damage dice on Strength-based weapon attacks (included in the attacks), and makes Strength checks and Strength saving throws with advantage. If the duergar lacks the room to become Large, it attains the maximum size possible in the space available.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v3h6j"]
+script = ExtResource("1_tyl6d")
+nom = "Fire Spray (Recharge 5-6)"
+description = "From its fire lance, the duergar shoots a 15-foot cone of fire or a line of fire 30 feet long and 5 feet wide. Each creature in that area must make a DC 12 Dexterity saving throw, taking 10 (3d6) fire damage on a failed save, or half as much damage on a successful one.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t7aim"]
+script = ExtResource("1_tyl6d")
+nom = "Invisibility (Recharges after a Short or Long Rest)"
+description = "The duergar magically turns invisible until it attacks, casts a spell, or uses its Enlarge, or until its concentration is broken, up to 1 hour (as if concentrating on a spell). Any equipment the duergar wears or carries is invisible with it .
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_q1pi3")
+nom = "Duergar Xarron"
+icon = ExtResource("3_bc4k0")
+sprite = ExtResource("3_bc4k0")
+alignement = 3
+force = 16
+dexterite = 11
+constitution = 14
+intelligence = 11
+chance = 9
+classe_armure = 18
+vigueur = 3
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "4d8+8"
+pv_actuels = 26
+pv_max = 26
+degats = "1d12+3+1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_tyl6d")]([SubResource("Resource_0d5sy"), SubResource("Resource_gxwwf"), SubResource("Resource_womwp"), SubResource("Resource_wfsk7"), SubResource("Resource_thqu0"), SubResource("Resource_w4xca"), SubResource("Resource_v3h6j"), SubResource("Resource_t7aim")])
+goldvalue = "0"
+xp_donnee = 450

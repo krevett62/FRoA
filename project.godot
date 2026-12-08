@@ -1,0 +1,61 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="ForgottenRealmsOfAshes"
+run/main_scene="uid://cn1w38r6d0yfd"
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://Assets/Icons/icon.svg"
+
+[autoload]
+
+GameState="*uid://coo1ioo4825qi"
+MenuDebug="*res://Scenes/Debug/menu_debug.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=2
+window/size/initial_position=Vector2i(0, 348)
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="Nouveau projet de jeu"
+
+[file_customization]
+
+folder_colors={
+"res://Assets/": "purple",
+"res://Docs/": "gray",
+"res://Engine/": "red",
+"res://Outils/": "gray",
+"res://Resources/": "orange",
+"res://Scenes/": "green",
+"res://Tests/": "gray",
+"res://addons/": "gray"
+}
+
+[gui]
+
+theme/custom="res://Assets/Themes/theme_osr.tres"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="mobile"

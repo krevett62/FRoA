@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Statut" format=3 uid="uid://dkjm3ahjgjxac"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_ghdov"]
+[ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="2_wlwmw"]
+
+[sub_resource type="Resource" id="Resource_y8cki"]
+script = ExtResource("1_ghdov")
+type = 2
+cible_stat = 5
+type_degats = 2
+formule = "2"
+
+[resource]
+script = ExtResource("2_wlwmw")
+id = "defense"
+nom = "Défense"
+sigle = "DEF"
+description = "On se garde : en d20 +2 aux défenses, et dans les deux systèmes les dégâts subis sont réduits jusqu'au début du prochain tour."
+positif = true
+duree_tours = 1
+etat = 4
+temporaire = true
+effets = Array[ExtResource("1_ghdov")]([SubResource("Resource_y8cki")])

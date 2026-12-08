@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b4488"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_chmf2"]
+
+[resource]
+script = ExtResource("2_chmf2")
+id = "crossbow_bolt_of_slaying"
+nom = "Crossbow Bolt of Slaying"
+description = "A crossbow bolt of slaying is a magic weapon meant to slay a particular kind of creature. Some are more focused than others; for example, there are both bolts of dragon slaying and bolts of blue dragon slaying. If a creature belonging to the type, race, or group associated with a bolt of slaying takes damage from the bolt the creature must make a DC 17 Constitution saving throw, taking an extra 6d10 piercing damage on a failed save, or half as much extra damage on a successful one.
+
+Once a bolt of slaying deals its extra damage to a creature, it becomes a nonmagical crossbow bolt."
+type = 6
+valeur_or = 50000
+poids = 0.03
+effet_value = "6d10"

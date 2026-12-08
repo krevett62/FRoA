@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dax3x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hibtk"]
+
+[resource]
+script = ExtResource("2_hibtk")
+id = "dragon_slayer_greatsword"
+nom = "Dragon Slayer Greatsword"
+description = "You gain a +1 bonus to attack and damage rolls made with this magic weapon.
+
+When you hit a dragon with this weapon, the dragon takes an extra 3d6 damage of the weapon's type. For the purpose of this weapon, \"dragon\" refers to any creature with the dragon type, including dragon turtles and wyverns.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 5000
+poids = 2.73
+emplacement = 3
+effet_value = "2d6+1"
+bonus_attaque = 1

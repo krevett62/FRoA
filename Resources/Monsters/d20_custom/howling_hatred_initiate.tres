@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tf78c"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vj78k"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wwwy1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_hxxax"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2nrgt"]
+
+[sub_resource type="Resource" id="Resource_d6x7q"]
+script = ExtResource("2_vj78k")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pxsyb"]
+script = ExtResource("1_tf78c")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vj78k")]([SubResource("Resource_d6x7q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t4gfe"]
+script = ExtResource("1_tf78c")
+nom = "Guiding Wind (Recharges after a Short or Long Rest)"
+description = "As a bonus action, the initiate gains advantage on the next ranged attack roll it makes before the end of its next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yseyf"]
+script = ExtResource("1_tf78c")
+nom = "Hold Breath"
+description = "The initiate can hold its breath for 30 minutes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_2nrgt")
+nom = "Howling Hatred Initiate"
+icon = ExtResource("3_wwwy1")
+sprite = ExtResource("3_wwwy1")
+alignement = 3
+dexterite = 15
+sagesse = 9
+chance = 11
+classe_armure = 13
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "2d8"
+pv_actuels = 9
+pv_max = 9
+bonus_attaque = 2
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_tf78c")]([SubResource("Resource_pxsyb"), SubResource("Resource_t4gfe"), SubResource("Resource_yseyf")])
+goldvalue = "0"

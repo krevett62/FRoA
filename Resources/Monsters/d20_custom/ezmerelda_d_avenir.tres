@@ -1,0 +1,161 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4fv8i"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_824nq"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_q0pd8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_ojdv6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_vykep"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_3r7d6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_evil_and_good.tres" id="7_2ogn8"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="8_y7n13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="9_hxgtw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkvision.tres" id="10_pfnij"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/knock.tres" id="11_2krmx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="12_q6nlu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/clairvoyance.tres" id="13_ypf4n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="14_cve2g"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_circle.tres" id="15_vioyr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_invisibility.tres" id="16_7bl64"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="17_mhmhy"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="18_ece3r"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="19_rdahi"]
+
+[sub_resource type="Resource" id="Resource_jpn2u"]
+script = ExtResource("2_824nq")
+type_degats = 1
+formule = "1d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3x2bg"]
+script = ExtResource("1_4fv8i")
+nom = "Rapier"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 9 (1d8+5) piercing damage.
+(bonus d'attaque +8, 1d8+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_824nq")]([SubResource("Resource_jpn2u")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ut4e8"]
+script = ExtResource("2_824nq")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nicj5"]
+script = ExtResource("1_4fv8i")
+nom = "Hand Axe"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one creature. Hit: 6 (1d6+3) slashing damage.
+(bonus d'attaque +6, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_824nq")]([SubResource("Resource_ut4e8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xkdfr"]
+script = ExtResource("2_824nq")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2h00l"]
+script = ExtResource("1_4fv8i")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 7 (1d6+4) piercing damage.
+(bonus d'attaque +7, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_824nq")]([SubResource("Resource_xkdfr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_r6dky"]
+script = ExtResource("1_4fv8i")
+nom = "Special Equipment"
+description = "In addition to her magic armor and weapons, Ezmerelda has two potions of greater healing, six vials of holy water, and three wooden stakes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5ev6b"]
+script = ExtResource("1_4fv8i")
+nom = "Spellcasting"
+description = "Ezmerelda is a 7th-level spellcaster. Her spellcasting ability is Intelligence (spell save DC 14, +6 to hit with spell attacks). Ezmerelda has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6k0bg"]
+script = ExtResource("1_4fv8i")
+nom = "Multiattack"
+description = "Ezmerelda makes three attacks: two with her +1 rapier and one with her +1 handaxe or her silvered shortsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oetre"]
+script = ExtResource("1_4fv8i")
+nom = "Curse (Recharges after a Long Rest)"
+description = "Ezmerelda targets one creature that she can see within 30 feet of her. The target must succeed on a DC 14 Wisdom saving throw or be cursed. While cursed, the target has vulnerability to one type of damage of Ezmerelda's choice. The curse lasts until ended with a greater restoration spell, a remove curse spell, or similar magic. When the curse ends, Ezmerelda takes 3d6 psychic damage.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i8y5u"]
+script = ExtResource("1_4fv8i")
+nom = "Evil Eye (Recharges after a Short or Long Rest)"
+description = "Ezmerelda targets one creature that she can see within 10 feet of her and casts one of the following spells on the target (save DC 14), requiring neither somatic nor material components to do so: animal friendship, charm person, or hold person. If the target succeeds on the initial saving throw, Ezmerelda is blinded until the end of her next turn. Once a target succeeds on a saving throw against this effect, it is immune to the Evil Eye power of all Vistani for 24 hours.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("19_rdahi")
+nom = "Ezmerelda d'Avenir"
+icon = ExtResource("17_mhmhy")
+sprite = ExtResource("17_mhmhy")
+alignement = 1
+force = 14
+dexterite = 19
+constitution = 16
+intelligence = 16
+sagesse = 11
+chance = 17
+classe_armure = 17
+vigueur = 3
+reflexe = 4
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "11d8+33"
+pv_actuels = 82
+pv_max = 82
+bonus_attaque = 3
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d8+5"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_4fv8i")]([SubResource("Resource_3x2bg"), SubResource("Resource_nicj5"), SubResource("Resource_2h00l"), ExtResource("3_q0pd8"), ExtResource("4_ojdv6"), ExtResource("5_vykep"), ExtResource("6_3r7d6"), ExtResource("7_2ogn8"), ExtResource("8_y7n13"), ExtResource("9_hxgtw"), ExtResource("10_pfnij"), ExtResource("11_2krmx"), ExtResource("12_q6nlu"), ExtResource("13_ypf4n"), ExtResource("14_cve2g"), ExtResource("15_vioyr"), ExtResource("16_7bl64"), SubResource("Resource_r6dky"), SubResource("Resource_5ev6b"), SubResource("Resource_6k0bg"), SubResource("Resource_oetre"), SubResource("Resource_i8y5u")])
+goldvalue = "0"
+xp_donnee = 3900

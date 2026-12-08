@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_68osi"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_nt2pp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_gnr33"]
+
+[sub_resource type="Resource" id="Resource_av0hd"]
+script = ExtResource("1_68osi")
+type = 4
+
+[sub_resource type="Resource" id="Resource_djf4f"]
+script = ExtResource("2_nt2pp")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "0"
+element = 25
+type_effet = 4
+cible_effet = 17
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69665
+
+[resource]
+script = ExtResource("3_gnr33")
+id = "psychowand"
+nom = "PsychoWand"
+description = "Item use power"
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 1
+effets = Array[ExtResource("1_68osi")]([SubResource("Resource_av0hd")])
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_djf4f")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_q8dhg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_0ornx"]
+
+[resource]
+script = ExtResource("2_0ornx")
+id = "fear"
+nom = "Fear"
+description = "École : Illusion   —   Incantation : 1 action   —   Portée : Self (30-foot cone)   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a white feather or the heart of a hen)
+
+You project a phantasmal image of a creature's worst fears. Each creature in a 30-foot cone must succeed on a Wisdom saving throw or drop whatever it is holding and become frightened for the duration.
+
+While frightened by this spell, a creature must take the Dash action and move away from you by the safest available route on each of its turns, unless there is nowhere to move. If the creature ends its turn in a location where it doesn't have line of sight to you, the creature can make a Wisdom saving throw. On a successful save, the spell ends for that creature."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()
+no_attack = true

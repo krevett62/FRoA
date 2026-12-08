@@ -1,0 +1,140 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0xc07"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wrsi6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="3_qjk1v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="4_cijdq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_monster.tres" id="5_hpdf3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="6_lka7k"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_4be5y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_yyko8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_ojqjb"]
+
+[sub_resource type="Resource" id="Resource_mouwg"]
+script = ExtResource("2_wrsi6")
+type_degats = 20
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fb88i"]
+script = ExtResource("2_wrsi6")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_74t5h"]
+script = ExtResource("1_0xc07")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one creature. Hit: 15 (2d10 + 4) psychic damage. If the target is Medium or smaller, it is grappled (escape DC 15) and must succeed on a DC 15 Intelligence saving throw or be stunned until this grapple ends.
+(bonus d'attaque +7, 2d10+4, Psychique ; sauvegarde de Intelligence DD 15 : inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wrsi6")]([SubResource("Resource_mouwg"), SubResource("Resource_fb88i")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rpk4b"]
+script = ExtResource("2_wrsi6")
+type_degats = 1
+formule = "10d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ta6d7"]
+script = ExtResource("1_0xc07")
+nom = "Extract Brain"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one incapacitated humanoid grappled by the mind flayer. Hit: The target takes 55 (10d10) piercing damage. If this damage reduces the target to 0 hit points, the mind flayer kills the target by extracting and devouring its brain.
+(bonus d'attaque +7, 10d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wrsi6")]([SubResource("Resource_rpk4b")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_y30oc"]
+script = ExtResource("2_wrsi6")
+type_degats = 20
+formule = "4d8+4"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_srxlx"]
+script = ExtResource("1_0xc07")
+nom = "Mind Blast"
+description = "The mind flayer magically emits psychic energy in a 60-foot cone. Each creature in that area must succeed on a DC 15 Intelligence saving throw or take 22 (4d8 + 4) psychic damage and be stunned for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Intelligence DD 15, 4d8+4, Psychique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_wrsi6")]([SubResource("Resource_y30oc")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_jko7q"]
+script = ExtResource("1_0xc07")
+nom = "Magic Resistance"
+description = "The mind flayer has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wjbes"]
+script = ExtResource("1_0xc07")
+nom = "Innate Spellcasting"
+description = "The mind flayer's innate spellcasting ability is Intelligence (spell save DC 15). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_ojqjb")
+nom = "Mind Flayer"
+icon = ExtResource("7_4be5y")
+sprite = ExtResource("7_4be5y")
+alignement = 3
+force = 11
+dexterite = 12
+constitution = 12
+intelligence = 19
+sagesse = 17
+chance = 17
+classe_armure = 15
+vigueur = 1
+reflexe = 4
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "13d8+13"
+pv_actuels = 71
+pv_max = 71
+bonus_attaque = 4
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d10+4"
+type_effet = 20
+"capacites_innées" = Array[ExtResource("1_0xc07")]([SubResource("Resource_74t5h"), SubResource("Resource_ta6d7"), SubResource("Resource_srxlx"), ExtResource("3_qjk1v"), ExtResource("4_cijdq"), ExtResource("5_hpdf3"), ExtResource("6_lka7k"), SubResource("Resource_jko7q"), SubResource("Resource_wjbes")])
+usages_max_capacites = {
+"dominate_monster": 1,
+"plane_shift": 1
+}
+cout_capacites = {
+"detect_thoughts": 4,
+"dominate_monster": 6,
+"levitate": 4,
+"plane_shift": 6
+}
+goldvalue = "0"
+xp_donnee = 2900

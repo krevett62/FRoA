@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5jc1a"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_e6o4y"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jmaje"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_khm0d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_8g36l"]
+
+[sub_resource type="Resource" id="Resource_p5a3g"]
+script = ExtResource("2_e6o4y")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_57o30"]
+script = ExtResource("1_5jc1a")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e6o4y")]([SubResource("Resource_p5a3g")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ashcn"]
+script = ExtResource("2_e6o4y")
+type_degats = 2
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_v3rhv"]
+script = ExtResource("1_5jc1a")
+nom = "Club"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) bludgeoning damage.
+(bonus d'attaque +4, 1d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e6o4y")]([SubResource("Resource_ashcn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uqqe7"]
+script = ExtResource("1_5jc1a")
+nom = "Rampage"
+description = "When the witherling reduces a creature to 0 hit points with a melee attack on its turn, it can take a bonus action to move up to half its speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ix36b"]
+script = ExtResource("1_5jc1a")
+nom = "Vengeful Strike"
+description = "In response to a gnoll being reduced to 0 hit points within 30 feet of the witherling, the witherling makes a melee attack.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6tuof"]
+script = ExtResource("1_5jc1a")
+nom = "Multiattack"
+description = "The witherling makes two attacks: one with its bite and one with its club, or two with its club.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_prn0t"]
+script = ExtResource("1_5jc1a")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_8g36l")
+nom = "Gnoll Witherling"
+icon = ExtResource("3_jmaje")
+sprite = ExtResource("3_jmaje")
+alignement = 3
+force = 14
+dexterite = 8
+constitution = 12
+intelligence = 5
+sagesse = 5
+chance = 5
+classe_armure = 12
+vigueur = 2
+reflexe = -1
+volonte = -3
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+nb_attaques = 2
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_5jc1a")]([SubResource("Resource_57o30"), SubResource("Resource_v3rhv"), SubResource("Resource_uqqe7"), SubResource("Resource_ix36b"), SubResource("Resource_6tuof"), SubResource("Resource_prn0t")])
+goldvalue = "0"
+xp_donnee = 50

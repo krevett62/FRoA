@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://buyegk48v5dit"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_m8ri3"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_yfcoi"]
+
+[resource]
+script = ExtResource("2_yfcoi")
+id = "leather_armor"
+nom = "Leather Armor"
+description = "The breastplate and shoulder protectors of this armor are made of leather that has been stiffened by being boiled in oil. The rest of the armor is made of softer and more flexible materials."
+type = 1
+poids = 4.55
+emplacement = 4
+restriction_groupe = 7
+effet_value = "0"
+bonus_classe_armure = 1

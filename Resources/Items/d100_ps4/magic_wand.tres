@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dx5ws"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ij07o"]
+
+[resource]
+script = ExtResource("2_ij07o")
+id = "magic_wand"
+nom = "Magic Wand"
+description = "A wand that can fire energy bolts"
+valeur_or = 280
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_type = 14
+effet_value = "0"
+bonus_attaque = 12
+bonus_magie = 4
+bonus_mdf = 1

@@ -1,0 +1,201 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ruivc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s1p5l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_yqhb0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="4_n4vtv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="5_oembf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="6_sbl2v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="7_relrq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="8_rrano"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="9_jc5fi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fireball.tres" id="10_jy4ec"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="11_tm6ai"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="12_36mxd"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="13_1hskd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="14_uqxk2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="15_qdgpl"]
+
+[sub_resource type="Resource" id="Resource_4rksi"]
+script = ExtResource("2_s1p5l")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3g3bd"]
+script = ExtResource("1_ruivc")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +7, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s1p5l")]([SubResource("Resource_4rksi")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ufu6n"]
+script = ExtResource("2_s1p5l")
+type_degats = 0
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_74o02"]
+script = ExtResource("1_ruivc")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) slashing damage.
+(bonus d'attaque +7, 1d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s1p5l")]([SubResource("Resource_ufu6n")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5h8tt"]
+script = ExtResource("2_s1p5l")
+type_degats = 0
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3efkd"]
+script = ExtResource("1_ruivc")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage.
+(bonus d'attaque +7, 2d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s1p5l")]([SubResource("Resource_5h8tt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_23rmr"]
+script = ExtResource("1_ruivc")
+nom = "Shapechanger"
+description = "The slaad can use its action to polymorph into a Small or Medium humanoid, or back into its true form. Its statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pokf8"]
+script = ExtResource("1_ruivc")
+nom = "Innate Spellcasting"
+description = "The slaad's innate spellcasting ability is Charisma (spell save DC 14). The slaad can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_krtqw"]
+script = ExtResource("1_ruivc")
+nom = "Magic Resistance"
+description = "The slaad has advantage on saving throws against spells and other magical effects
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5ndkb"]
+script = ExtResource("1_ruivc")
+nom = "Magic Weapons"
+description = "The slaad's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qansc"]
+script = ExtResource("1_ruivc")
+nom = "Regeneration"
+description = "The slaad regains 10 hit points at the start of its turn if it has at least 1 hit point.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_14wud"]
+script = ExtResource("1_ruivc")
+nom = "Variant: Control Gem"
+description = "Implanted in the slaad's brain is a magic control gem. The slaad must obey whoever possesses the gem and is immune to being charmed while so controlled.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2h8mr"]
+script = ExtResource("1_ruivc")
+nom = "Multiattack"
+description = "The slaad makes three attacks: one with its bite and two with its claws or greatsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("15_qdgpl")
+nom = "Gray Slaad"
+icon = ExtResource("13_1hskd")
+sprite = ExtResource("13_1hskd")
+force = 17
+dexterite = 17
+constitution = 16
+intelligence = 13
+sagesse = 8
+chance = 14
+classe_armure = 18
+vigueur = 3
+reflexe = 3
+volonte = 2
+resistances = {
+3: 50,
+4: 50,
+5: 50,
+6: 50,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "17d8+51"
+pv_actuels = 127
+pv_max = 127
+nb_attaques = 3
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ruivc")]([SubResource("Resource_3g3bd"), SubResource("Resource_74o02"), SubResource("Resource_3efkd"), ExtResource("3_yqhb0"), ExtResource("4_n4vtv"), ExtResource("5_oembf"), ExtResource("6_sbl2v"), ExtResource("7_relrq"), ExtResource("8_rrano"), ExtResource("9_jc5fi"), ExtResource("10_jy4ec"), ExtResource("11_tm6ai"), ExtResource("12_36mxd"), SubResource("Resource_23rmr"), SubResource("Resource_pokf8"), SubResource("Resource_krtqw"), SubResource("Resource_5ndkb"), SubResource("Resource_qansc"), SubResource("Resource_14wud"), SubResource("Resource_2h8mr")])
+usages_max_capacites = {
+"fear": 2,
+"fireball": 2,
+"fly": 2,
+"plane_shift": 1,
+"tongues": 2
+}
+cout_capacites = {
+"detect_magic": 4,
+"detect_thoughts": 4,
+"fear": 6,
+"fireball": 6,
+"fly": 6,
+"invisibility": 4,
+"mage_hand": 4,
+"major_image": 4,
+"plane_shift": 6,
+"tongues": 6
+}
+goldvalue = "0"
+xp_donnee = 5000

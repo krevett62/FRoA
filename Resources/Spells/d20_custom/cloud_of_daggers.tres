@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_073um"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_rvdr0"]
+
+[sub_resource type="Resource" id="Resource_sitn3"]
+script = ExtResource("1_073um")
+type_degats = 0
+formule = "4d4"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "2d4"
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_rvdr0")
+id = "cloud_of_daggers"
+nom = "Cloud of Daggers"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a sliver of glass)
+
+You fill the air with spinning daggers in a cube 5 feet on each side, centered on a point you choose within range. A creature takes 4d4 slashing damage when it enters the spell's area for the first time on a turn or starts its turn there.
+
+At Higher Levels: when you cast this spell using a spell slot of 3rd level or higher, the damage increases by 2d4 for each slot level above 2nd."
+niveau_slot = 2
+effets = Array[ExtResource("1_073um")]([SubResource("Resource_sitn3")])
+statuts_immunises = PackedStringArray()

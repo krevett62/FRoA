@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_2bu2a"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_pas7x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_hqxeu"]
+
+[sub_resource type="Resource" id="Resource_muhe4"]
+script = ExtResource("2_pas7x")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+element_touche = 25
+modificateur_degats = "8"
+stat_defense_degats = "defense"
+element = 13
+modificateur_effet = "0"
+element_effet = 21
+autorise_critique = false
+touche_toujours = true
+bits_options = 4225
+
+[resource]
+script = ExtResource("3_hqxeu")
+id = "needle"
+nom = "Needle"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 2
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_muhe4")

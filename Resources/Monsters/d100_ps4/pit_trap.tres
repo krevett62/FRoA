@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pi6r5"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/mechanical_trap.tres" id="2_yfx4p"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="3_al0w7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_5cwfv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_grjti"]
+
+[resource]
+script = ExtResource("5_grjti")
+nom = "Pit trap"
+force = 0
+dexterite = 12
+constitution = 0
+intelligence = 0
+agilite = 0
+mental = 0
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 100,
+4: 100,
+5: 100,
+6: 100,
+8: 100,
+9: 100,
+10: 100,
+11: 100,
+12: 100,
+13: 100,
+14: 100,
+15: 100,
+16: 100,
+17: 100,
+18: 100,
+19: 100,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 1
+pv_max = 1
+bonus_attaque = 20
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_pi6r5")]([ExtResource("2_yfx4p"), ExtResource("3_al0w7")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 6
+goldvalue = "0"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 0

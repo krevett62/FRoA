@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bdnqe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3e3i7"]
+
+[resource]
+script = ExtResource("2_3e3i7")
+id = "demon_armor"
+nom = "Demon Armor"
+description = "Requires Attunement
+
+While wearing this armor, you gain a +1 bonus to AC, and you can understand and speak Abyssal. In addition, the armor's clawed gauntlets turn unarmed strikes with your hands into magic weapons that deal slashing damage, with a +1 bonus to attack rolls and damage rolls and a damage die of 1d8.
+
+Curse: Once you don this cursed armor, you can't doff it unless you are targeted by the remove curse spell or similar magic. While wearing the armor, you have disadvantage on attack rolls against demons and on saving throws against their spells and special abilities."
+type = 1
+valeur_or = 50000
+poids = 29.55
+emplacement = 4
+stats_requirements = Array[int]([15, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 9

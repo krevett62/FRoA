@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_c2id8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1wtdv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wrf3l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_met1e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_psux6"]
+
+[sub_resource type="Resource" id="Resource_53y77"]
+script = ExtResource("2_1wtdv")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_t0leb"]
+script = ExtResource("2_1wtdv")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_3nxvc"]
+script = ExtResource("1_c2id8")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 it, one target. Hit: 6 (1d6+3) piercing damage plus 14 (4d6) poison damage, and the target must succeed on a DC 12 Constitution saving throw or become poisoned for 1 minute. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +5, 1d6+3, Perforant ; sauvegarde de Constitution DD 12 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1wtdv")]([SubResource("Resource_53y77"), SubResource("Resource_t0leb")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_p5av7"]
+script = ExtResource("2_1wtdv")
+type_degats = 0
+formule = "2d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e7bkh"]
+script = ExtResource("1_c2id8")
+nom = "Claws"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4+3) slashing damage.
+(bonus d'attaque +5, 2d4+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1wtdv")]([SubResource("Resource_p5av7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_phxdh"]
+script = ExtResource("2_1wtdv")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 14
+sauvegarde_par_tour = true
+duree_tours = 14400
+
+[sub_resource type="Resource" id="Resource_a0o7h"]
+script = ExtResource("1_c2id8")
+nom = "Enslave (Recharges after a Short or Long Rest)"
+description = "The neogi targets one creature it can see within 30 feet of it. The target must succeed on a DC 14 Wisdom saving throw or be magically  charmed by the neogi for 1 day, or until the neogi dies or is more than 1 mile from the target. The charmed target obeys the neogi's commands and can't take reactions, and the neogi and the target can communicate telepathically with each other at a distance of up to 1 mile. Whenever the charmed target takes damage, it can repeat the saving throw, ending the effect on itself on a success.
+(jet de sauvegarde de Sagesse DD 14, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_1wtdv")]([SubResource("Resource_phxdh")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_i8ttp"]
+script = ExtResource("1_c2id8")
+nom = "Mental Fortitude"
+description = "The neogi has advantage on saving throws against being charmed or frightened. and magic can't put the neogi to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5klks"]
+script = ExtResource("1_c2id8")
+nom = "Spider Climb"
+description = "The neogi can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wodwd"]
+script = ExtResource("1_c2id8")
+nom = "Multiattack"
+description = "The neogi makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_psux6")
+nom = "Neogi"
+icon = ExtResource("3_wrf3l")
+sprite = ExtResource("3_wrf3l")
+gabarit = 1
+alignement = 3
+force = 6
+dexterite = 16
+constitution = 14
+intelligence = 13
+sagesse = 12
+chance = 15
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "6d6+12"
+pv_actuels = 33
+pv_max = 33
+bonus_attaque = 5
+nb_attaques = 2
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_c2id8")]([SubResource("Resource_3nxvc"), SubResource("Resource_e7bkh"), SubResource("Resource_a0o7h"), SubResource("Resource_i8ttp"), SubResource("Resource_5klks"), SubResource("Resource_wodwd")])
+goldvalue = "0"
+xp_donnee = 700

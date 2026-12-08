@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_hy7f6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_nas4q"]
+
+[resource]
+script = ExtResource("2_nas4q")
+id = "speak_with_animals"
+nom = "Speak with Animals"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : Self   —   Durée : 10 minutes   —   Composantes : V, S
+
+You gain the ability to comprehend and verbally communicate with beasts for the duration. The knowledge and awareness of many beasts is limited by their intelligence, but at minimum, beasts can give you information about nearby locations and monsters, including whatever they can perceive or have perceived within the past day. You might be able to persuade a beast to perform a small favor for you, at the DM's discretion."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()

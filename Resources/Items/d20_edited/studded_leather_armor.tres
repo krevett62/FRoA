@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://bf04o7bqqno1p"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_2oyv7"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_vvqjq"]
+
+[resource]
+script = ExtResource("2_vvqjq")
+id = "studded_leather_armor"
+nom = "Studded Leather Armor"
+description = "Made from tough but flexible leather, studded leather is reinforced with close-set rivets or spikes."
+type = 1
+valeur_or = 45
+poids = 5.91
+emplacement = 4
+restriction_groupe = 18
+effet_value = "0"
+bonus_classe_armure = 2

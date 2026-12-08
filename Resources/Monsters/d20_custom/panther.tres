@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5rkex"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ldmk1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7aa7h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6r6tn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_81qaf"]
+
+[sub_resource type="Resource" id="Resource_ekiol"]
+script = ExtResource("2_ldmk1")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_iar62"]
+script = ExtResource("1_5rkex")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ldmk1")]([SubResource("Resource_ekiol")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qooj6"]
+script = ExtResource("2_ldmk1")
+type_degats = 0
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gpq18"]
+script = ExtResource("1_5rkex")
+nom = "Claw"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) slashing damage.
+(bonus d'attaque +4, 1d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ldmk1")]([SubResource("Resource_qooj6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8v0bf"]
+script = ExtResource("1_5rkex")
+nom = "Keen Smell"
+description = "The panther has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mp5tj"]
+script = ExtResource("1_5rkex")
+nom = "Pounce"
+description = "If the panther moves at least 20 ft. straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 12 Strength saving throw or be knocked prone. If the target is prone, the panther can make one bite attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_81qaf")
+nom = "Panther"
+icon = ExtResource("3_7aa7h")
+sprite = ExtResource("3_7aa7h")
+alignement = 0
+force = 14
+dexterite = 15
+intelligence = 3
+sagesse = 14
+chance = 7
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_5rkex")]([SubResource("Resource_iar62"), SubResource("Resource_gpq18"), SubResource("Resource_8v0bf"), SubResource("Resource_mp5tj")])
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gy1le"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_a74xt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nn4nv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6hru6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mj5lh"]
+
+[sub_resource type="Resource" id="Resource_wwl4t"]
+script = ExtResource("2_a74xt")
+type_degats = 2
+formule = "2d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_54b47"]
+script = ExtResource("1_gy1le")
+nom = "Ram"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4 + 3) bludgeoning damage.
+(bonus d'attaque +5, 2d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_a74xt")]([SubResource("Resource_wwl4t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lefuv"]
+script = ExtResource("1_gy1le")
+nom = "Charge"
+description = "If the goat moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 5 (2d4) bludgeoning damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3s352"]
+script = ExtResource("1_gy1le")
+nom = "Sure-Footed"
+description = "The goat has advantage on Strength and Dexterity saving throws made against effects that would knock it prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_mj5lh")
+nom = "Giant Goat"
+icon = ExtResource("3_nn4nv")
+sprite = ExtResource("3_nn4nv")
+gabarit = 3
+alignement = 0
+force = 17
+dexterite = 11
+constitution = 12
+intelligence = 3
+sagesse = 12
+chance = 6
+classe_armure = 11
+vigueur = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d10+3"
+pv_actuels = 19
+pv_max = 19
+degats = "2d4+3"
+"capacites_innées" = Array[ExtResource("1_gy1le")]([SubResource("Resource_54b47"), SubResource("Resource_lefuv"), SubResource("Resource_3s352")])
+goldvalue = "0"
+xp_donnee = 100

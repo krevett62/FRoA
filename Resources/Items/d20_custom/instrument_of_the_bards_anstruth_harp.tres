@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ma2kv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_08yh7"]
+
+[resource]
+script = ExtResource("2_08yh7")
+id = "instrument_of_the_bards_anstruth_harp"
+nom = "Instrument of the Bards, Anstruth Harp"
+description = "Requires Attunement by a Bard
+
+An instrument of the bards is an exquisite example of its kind, superior to an ordinary instrument in every way. Seven types of these instruments exist, each named after a legendary bard college. The following table lists the spells common to all instruments, as well as the spells specific to each one and its rarity. A creature that attempts to play the instrument without being attuned to it must succeed on a DC 15 Wisdom saving throw or take 2d4 psychic damage.
+
+You can use an action to play the instrument and cast one of its spells. Once the instrument has been used to cast a spell, it can't be used to cast that spell again until the next dawn. The spells use your spellcasting ability and spell save DC.
+
+When you use the instrument to cast a spell that causes targets to become charmed on a failed save, the targets have disadvantage on the saving throw. This effect applies whether you are using the instrument as the source of the spell or as a spellcasting focus
+
+All instruments of the bards can be used to cast the following spells: fly, invisibility, levitate, and protection from evil and good.
+
+In addition, the Anstruth harp can be used to cast control weather, cure wounds (5th level), and wall of thorns."
+type = 3
+valeur_or = 50000
+poids = 0.91
+effet_value = "0"

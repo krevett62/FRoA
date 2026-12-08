@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_l77bp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_sfiec"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1lar1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_epcrt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nknsv"]
+
+[sub_resource type="Resource" id="Resource_kew7i"]
+script = ExtResource("2_sfiec")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_41f3a"]
+script = ExtResource("2_sfiec")
+type_degats = 12
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 11
+duree_tours = 600
+
+[sub_resource type="Resource" id="Resource_kgtkf"]
+script = ExtResource("1_l77bp")
+nom = "Sting"
+description = "Sting. Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6 + 2) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way.
+(bonus d'attaque +4, 1d6+2, Perforant ; sauvegarde de Constitution DD 11 : 3d6 Poison en plus et inflige Paralysie pendant 600 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_sfiec")]([SubResource("Resource_kew7i"), SubResource("Resource_41f3a")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_nknsv")
+nom = "Giant Wasp"
+icon = ExtResource("3_1lar1")
+sprite = ExtResource("3_1lar1")
+alignement = 0
+dexterite = 14
+intelligence = 1
+chance = 3
+classe_armure = 12
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_l77bp")]([SubResource("Resource_kgtkf")])
+goldvalue = "0"
+xp_donnee = 100

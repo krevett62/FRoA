@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_61njc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3td74"]
+
+[resource]
+script = ExtResource("2_3td74")
+id = "mason_s_tools"
+nom = "Mason's Tools"
+description = "These special tools include the items needed to pursue a craft or trade. Proficiency with a set of artisan's tools lets you add your proficiency bonus to any ability checks you make using the tools in your craft. Each type of artisan's tools requires a separate proficiency."
+type = 6
+poids = 3.64
+effet_value = "0"

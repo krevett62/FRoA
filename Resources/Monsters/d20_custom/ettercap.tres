@@ -1,0 +1,157 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kd2u0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tsoxd"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_xbhic"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_w0i6p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_pmnsu"]
+
+[sub_resource type="Resource" id="Resource_ga47s"]
+script = ExtResource("2_tsoxd")
+type_degats = 1
+formule = "1d8+2+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lr0os"]
+script = ExtResource("2_tsoxd")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_ds5xi"]
+script = ExtResource("1_kd2u0")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 6 (1d8 + 2) piercing damage plus 4 (1d8) poison damage. The target must succeed on a DC 11 Constitution saving throw or be poisoned for 1 minute. The creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +4, 1d8+2+1d8, Perforant ; sauvegarde de Constitution DD 11 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tsoxd")]([SubResource("Resource_ga47s"), SubResource("Resource_lr0os")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oi610"]
+script = ExtResource("2_tsoxd")
+type_degats = 0
+formule = "2d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1hsuy"]
+script = ExtResource("1_kd2u0")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage.
+(bonus d'attaque +4, 2d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tsoxd")]([SubResource("Resource_oi610")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ffkxx"]
+script = ExtResource("2_tsoxd")
+type_degats = 2
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7nprv"]
+script = ExtResource("1_kd2u0")
+nom = "Garrote"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one Medium or Small creature against which the ettercap has advantage on the attack roll. Hit: 4 (1d4 + 2) bludgeoning damage, and the target is grappled (escape DC 12). Until this grapple ends, the target can't breathe, and the ettercap has advantage on attack rolls against it.
+(bonus d'attaque +4, 1d4+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tsoxd")]([SubResource("Resource_ffkxx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sjsas"]
+script = ExtResource("1_kd2u0")
+nom = "Spider Climb"
+description = "The ettercap can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h4ld2"]
+script = ExtResource("1_kd2u0")
+nom = "Web Sense"
+description = "While in contact with a web, the ettercap knows the exact location of any other creature in contact with the same web.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y5fte"]
+script = ExtResource("1_kd2u0")
+nom = "Web Walker"
+description = "The ettercap ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vj8ky"]
+script = ExtResource("1_kd2u0")
+nom = "Multiattack"
+description = "The ettercap makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0nmuk"]
+script = ExtResource("1_kd2u0")
+nom = "Web (Recharge 5-6)"
+description = "Ranged Weapon Attack: +4 to hit, range 30/60 ft., one Large or smaller creature. Hit: The creature is restrained by webbing. As an action, the restrained creature can make a DC 11 Strength check, escaping from the webbing on a success. The effect ends if the webbing is destroyed. The webbing has AC 10, 5 hit points, is vulnerable to fire damage and immune to bludgeoning damage.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_pmnsu")
+nom = "Ettercap"
+icon = ExtResource("3_xbhic")
+sprite = ExtResource("3_xbhic")
+alignement = 3
+force = 14
+dexterite = 15
+constitution = 13
+intelligence = 7
+sagesse = 12
+chance = 8
+classe_armure = 13
+vigueur = 2
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8+8"
+pv_actuels = 44
+pv_max = 44
+nb_attaques = 2
+degats = "1d8+2+1d8"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_kd2u0")]([SubResource("Resource_ds5xi"), SubResource("Resource_1hsuy"), SubResource("Resource_7nprv"), SubResource("Resource_sjsas"), SubResource("Resource_h4ld2"), SubResource("Resource_y5fte"), SubResource("Resource_vj8ky"), SubResource("Resource_0nmuk")])
+goldvalue = "0"
+xp_donnee = 450

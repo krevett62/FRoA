@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3s4xe"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tqm05"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_faamk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_gk72k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_746r5"]
+
+[sub_resource type="Resource" id="Resource_i23ps"]
+script = ExtResource("2_tqm05")
+type_degats = 0
+formule = "2d6+5+6d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xg4rd"]
+script = ExtResource("1_3s4xe")
+nom = "Claw"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 12 (2d6+5) slashing damage plus 21 (6d6) necrotic damage.
+(bonus d'attaque +10, 2d6+5+6d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tqm05")]([SubResource("Resource_i23ps")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ki2vq"]
+script = ExtResource("2_tqm05")
+type_degats = 10
+formule = "8d10"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_euylp"]
+script = ExtResource("1_3s4xe")
+nom = "Soul Rend"
+description = "The devourer creates a vortex of life-draining energy in a 20-foot radius centered on itself. Each humanoid in that area must make a DC 18 Constitution saving throw, taking 44 (8d10) necrotic damage on a failed save, or half as much damage on a successful one. Increase the damage by 10 for each living humanoid with 0 hit points in that area.
+(jet de sauvegarde de Constitution DD 18, 8d10, Nécrotique)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_tqm05")]([SubResource("Resource_ki2vq")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_h6myc"]
+script = ExtResource("1_3s4xe")
+nom = "Multiattack"
+description = "The devourer makes two claw attacks and can use either Imprison Soul or Soul Rend.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nhyqg"]
+script = ExtResource("1_3s4xe")
+nom = "Imprison Soul"
+description = "The devourer chooses a living humanoid with 0 hit points that it can see within 30 feet of it. That creature is teleported inside the devourer's ribcage and imprisoned there. A creature imprisoned in this manner has disadvantage on death saving throws. If it dies while imprisoned, the devourer regains 25 hit points, immediately recharges Soul Rend, and gains an additional action on its next turn. Additionally, at the start of its next turn, the devourer regurgitates the slain creature as a bonus action, and the creature becomes an undead. If the victim had 2 or fewer Hit Dice, it becomes a zombie. if it had 3 to 5 Hit Dice, it becomes a ghoul. Otherwise, it becomes a wight. A devourer can imprison only one creature at a time.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_njy8w"]
+script = ExtResource("1_3s4xe")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_746r5")
+nom = "Devourer"
+icon = ExtResource("3_faamk")
+sprite = ExtResource("3_faamk")
+gabarit = 3
+alignement = 3
+force = 20
+dexterite = 12
+constitution = 20
+intelligence = 13
+chance = 16
+classe_armure = 16
+vigueur = 5
+reflexe = 1
+volonte = 3
+resistances = {
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 13
+hd = "17d10+85"
+pv_actuels = 178
+pv_max = 178
+nb_attaques = 2
+degats = "2d6+5+6d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_3s4xe")]([SubResource("Resource_xg4rd"), SubResource("Resource_euylp"), SubResource("Resource_h6myc"), SubResource("Resource_nhyqg"), SubResource("Resource_njy8w")])
+goldvalue = "0"
+xp_donnee = 10000

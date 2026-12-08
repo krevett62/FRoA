@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0ra6p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_1yppq"]
+
+[resource]
+script = ExtResource("2_1yppq")
+id = "longsword_of_sharpness"
+nom = "Longsword of Sharpness"
+description = "Requires Attunement
+
+When you attack an object with this magic sword and hit, maximize your weapon damage dice against the target.
+
+When you attack a creature with this weapon and roll a 20 on the attack roll, that target takes an extra 14 slashing damage. Then roll another d20. If you roll a 20, you lop off one of the target's limbs, with the effect of such loss determined by the DM. If the creature has no limb to sever, you lop off a portion of its body instead.
+
+In addition, you can speak the sword's command to cause the blade to shed bright light in a 10-foot radius and dim light for an additional 10 feet. Speaking the command word again or sheathing the sword puts out the light.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 50000
+poids = 1.36
+emplacement = 1
+effet_value = "1d8"
+proprietes = Array[int]([0])

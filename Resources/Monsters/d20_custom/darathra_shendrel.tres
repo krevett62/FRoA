@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_83i2r"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rox1y"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kr2w2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xea4p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6a0j3"]
+
+[sub_resource type="Resource" id="Resource_4la2g"]
+script = ExtResource("2_rox1y")
+type_degats = 0
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_omxqt"]
+script = ExtResource("1_83i2r")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6+3) slashing damage
+(bonus d'attaque +5, 2d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rox1y")]([SubResource("Resource_4la2g")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gjefh"]
+script = ExtResource("2_rox1y")
+type_degats = 1
+formule = "1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hbq0k"]
+script = ExtResource("1_83i2r")
+nom = "Heavy Crossbow"
+description = "Ranged Weapon Attack: +2 to hit, range 100/400 ft., one target. Hit: 5 (1d10) piercing damage. Darathra carries twenty crossbow bolts.
+(bonus d'attaque +2, 1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rox1y")]([SubResource("Resource_gjefh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ppwy2"]
+script = ExtResource("1_83i2r")
+nom = "Brave"
+description = "Darathra has advantage on saving throws against being frightened
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pybdh"]
+script = ExtResource("1_83i2r")
+nom = "Roleplaying Information"
+description = "As the Lord Protector of Triboar and a secret agent of the Harpers, Darathra has sworn an oath to defend the town. She takes her duty very seriously. In addition to her gear, Darathra has an unarmored warhorse named Buster.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ail25"]
+script = ExtResource("1_83i2r")
+nom = "Multiattack"
+description = "Darthra makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_6a0j3")
+nom = "Darathra Shendrel"
+icon = ExtResource("3_kr2w2")
+sprite = ExtResource("3_kr2w2")
+alignement = 0
+force = 16
+dexterite = 11
+constitution = 14
+intelligence = 11
+sagesse = 11
+chance = 15
+classe_armure = 14
+vigueur = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+nb_attaques = 2
+degats = "2d6+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_83i2r")]([SubResource("Resource_omxqt"), SubResource("Resource_hbq0k"), SubResource("Resource_ppwy2"), SubResource("Resource_pybdh"), SubResource("Resource_ail25")])
+goldvalue = "0"
+xp_donnee = 10

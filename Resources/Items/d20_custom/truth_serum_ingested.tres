@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wvlu3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_mmpfo"]
+
+[resource]
+script = ExtResource("2_mmpfo")
+id = "truth_serum_ingested"
+nom = "Truth Serum (Ingested)"
+description = "A creature subjected to thi poison must succeed on a DC 11 Constitution saving throw or become poisoned for 1 hour. The poisoned creature can't knowingly speak a lie, as if under the effect of a zone of truth spell."
+type = 6
+valeur_or = 150
+poids = 0.0
+effet_value = "0"

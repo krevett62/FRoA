@@ -1,0 +1,163 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o4gg4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_t0j7r"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7d7l6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0akwc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_as5hx"]
+
+[sub_resource type="Resource" id="Resource_e7tj1"]
+script = ExtResource("2_t0j7r")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_laf2i"]
+script = ExtResource("1_o4gg4")
+nom = "One Handed"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8+4) slashing damage, or 9 (1d10+4) slashing damage if used with two hands.
+(bonus d'attaque +6, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t0j7r")]([SubResource("Resource_e7tj1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j3gak"]
+script = ExtResource("2_t0j7r")
+type_degats = 0
+formule = "1d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0my1a"]
+script = ExtResource("1_o4gg4")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8+4) slashing damage, or 9 (1d10+4) slashing damage if used with two hands.
+(bonus d'attaque +6, 1d10+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t0j7r")]([SubResource("Resource_j3gak")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qeuvx"]
+script = ExtResource("2_t0j7r")
+type_degats = 1
+formule = "1d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ojpg1"]
+script = ExtResource("1_o4gg4")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft, one creature. Hit: 6 (1d4+4) piercing damage.
+(bonus d'attaque +6, 1d4+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t0j7r")]([SubResource("Resource_qeuvx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6ieqk"]
+script = ExtResource("2_t0j7r")
+type_degats = 0
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rises"]
+script = ExtResource("1_o4gg4")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft, one target. Hit: 7 (1d6+4) slashing damage.
+(bonus d'attaque +6, 1d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t0j7r")]([SubResource("Resource_6ieqk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_brwb1"]
+script = ExtResource("2_t0j7r")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 13
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_nmupb"]
+script = ExtResource("1_o4gg4")
+nom = "Psychic Screech (Hybrid Form Only; Recharges after a Short or Long Rest)"
+description = "The deep scion emits a terrible scream audible within 300 feet. Creatures within 30 feet of the deep scion must succeed on a DC 13 Wisdom saving throw or be stunned until the end of the deep scion's next turn. In water, the psychic screech also telepathically transmits the deep scion's memories of the last 24 hours to its master, regardless of distance, so long as it and its master are in the same body of water.
+(jet de sauvegarde de Sagesse DD 13, inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_t0j7r")]([SubResource("Resource_brwb1")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_8a6df"]
+script = ExtResource("1_o4gg4")
+nom = "Shapechanger"
+description = "The deep scion can use its action to polymorph into a humanoid-piscine hybrid form, or back into its true form. Its statistics, other than its speed, are the same in each form. Any equipment it is wearing or carrying isn't transformed. The deep scion reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gshr4"]
+script = ExtResource("1_o4gg4")
+nom = "Amphibious (Hybrid Form Only)"
+description = "The deep scion can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7o6av"]
+script = ExtResource("1_o4gg4")
+nom = "Multiattack"
+description = "In humanoid form, the deep scion makes two melee attacks. In hybrid form, the deep scion makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_as5hx")
+nom = "Deep Scion"
+icon = ExtResource("3_7d7l6")
+sprite = ExtResource("3_7d7l6")
+alignement = 3
+force = 18
+dexterite = 13
+constitution = 16
+sagesse = 12
+chance = 14
+classe_armure = 11
+vigueur = 4
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "9d8+27"
+pv_actuels = 67
+pv_max = 67
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d8+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_o4gg4")]([SubResource("Resource_laf2i"), SubResource("Resource_0my1a"), SubResource("Resource_ojpg1"), SubResource("Resource_rises"), SubResource("Resource_nmupb"), SubResource("Resource_8a6df"), SubResource("Resource_gshr4"), SubResource("Resource_7o6av")])
+goldvalue = "0"
+xp_donnee = 700

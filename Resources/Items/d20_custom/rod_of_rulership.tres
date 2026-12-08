@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_md6hq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_p2ox8"]
+
+[resource]
+script = ExtResource("2_p2ox8")
+id = "rod_of_rulership"
+nom = "Rod of Rulership"
+description = "Requires Attunement
+
+You can use an action to present the rod and command obedience from each creature of your choice that you can see within 120 feet of you. Each target must succeed on a DC 15 Wisdom saving throw or be charmed by you for 8 hours. While charmed in this way, the creature regards you as its trusted leader. If harmed by you or your companions, or commanded to do something contrary to its nature, a target ceases to be charmed in this way. The rod can't be used again until the next dawn."
+type = 3
+valeur_or = 5000
+poids = 0.91
+emplacement = 2
+effet_value = "0"

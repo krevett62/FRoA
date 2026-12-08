@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xg5e8"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_84d1c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_26fiv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_r6slo"]
+
+[resource]
+script = ExtResource("4_r6slo")
+nom = "Squelette"
+force = 9
+dexterite = 8
+constitution = 4
+intelligence = 0
+agilite = 6
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 50,
+5: 0,
+6: 0,
+8: 0,
+9: -50,
+10: 200,
+11: 200,
+12: 100,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 0,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 30
+pv_max = 30
+bonus_attaque = 10
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_xg5e8")]([ExtResource("2_84d1c")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 30
+goldvalue = "8"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 0

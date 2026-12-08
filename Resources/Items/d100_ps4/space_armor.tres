@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uimof"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_s36wj"]
+
+[resource]
+script = ExtResource("2_s36wj")
+id = "space_armor"
+nom = "Space armor"
+description = "Double-plated armor for androids"
+type = 1
+valeur_or = 8600
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_value = "0"
+bonus_classe_armure = 53
+bonus_mdf = 12

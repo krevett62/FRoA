@@ -1,0 +1,164 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jvmvv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xdxhl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/levitate.tres" id="3_1f7m6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="4_qjo7e"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/pass_without_trace.tres" id="5_68dpi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="6_8sytk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="7_6b14y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="8_gqqe5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_68clp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_32qrw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_yofs6"]
+
+[sub_resource type="Resource" id="Resource_5fpfq"]
+script = ExtResource("2_xdxhl")
+type_degats = 1
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4jtxx"]
+script = ExtResource("1_jvmvv")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 13 (2d8+4) piercing damage.
+(bonus d'attaque +6, 2d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xdxhl")]([SubResource("Resource_5fpfq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4cqc7"]
+script = ExtResource("2_xdxhl")
+type_degats = 0
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_btbik"]
+script = ExtResource("1_jvmvv")
+nom = "Claws"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8+4) slashing damage.
+(bonus d'attaque +6, 1d8+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xdxhl")]([SubResource("Resource_4cqc7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4n651"]
+script = ExtResource("1_jvmvv")
+nom = "Shapechanger"
+description = "The barghest can use its action to polymorph into a Small goblin or back into its true form. Other than its size and speed, its statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed. The barghest reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gsj18"]
+script = ExtResource("1_jvmvv")
+nom = "Fire Banishment"
+description = "When the barghest starts its turn engulfed in flames that are at least 10 feet high or wide, it must succeed on a DC 15 Charisma saving throw or be instantly banished to Gehenna. Instantaneous bursts of flame (such as a red dragon's breath or a fireball spell) don't have this effect on the barghest.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ywb3x"]
+script = ExtResource("1_jvmvv")
+nom = "Keen Smell"
+description = "The barghest has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mfc2a"]
+script = ExtResource("1_jvmvv")
+nom = "Innate Spellcasting"
+description = "The barghest's innate spellcasting ability is Charisma (spell save DC 12). It can innately cast the following spells, requiring no material components::
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_askvn"]
+script = ExtResource("1_jvmvv")
+nom = "Soul Feeding"
+description = "A barghest can feed on the corpse of a humanoid that it killed that has been dead for less than 10 minutes, devouring both flesh and soul in doing so. This feeding takes at least 1 minute, and it destroys the victim's body. The victim's soul is trapped in the barghest for 24 hours, after which time it is digested. If the barghest dies before the soul is digested, the soul is released.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mmwi7"]
+script = ExtResource("1_jvmvv")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("11_yofs6")
+nom = "Barghest"
+icon = ExtResource("9_68clp")
+sprite = ExtResource("9_68clp")
+gabarit = 3
+alignement = 3
+force = 19
+dexterite = 15
+constitution = 14
+intelligence = 13
+sagesse = 12
+chance = 14
+classe_armure = 17
+vigueur = 4
+reflexe = 2
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 100,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "12d10+24"
+pv_actuels = 90
+pv_max = 90
+degats = "2d8+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_jvmvv")]([SubResource("Resource_4jtxx"), SubResource("Resource_btbik"), ExtResource("3_1f7m6"), ExtResource("4_qjo7e"), ExtResource("5_68dpi"), ExtResource("6_8sytk"), ExtResource("7_6b14y"), ExtResource("8_gqqe5"), SubResource("Resource_4n651"), SubResource("Resource_gsj18"), SubResource("Resource_ywb3x"), SubResource("Resource_mfc2a"), SubResource("Resource_askvn"), SubResource("Resource_mmwi7")])
+usages_max_capacites = {
+"charm_person": 1,
+"dimension_door": 1,
+"suggestion": 1
+}
+cout_capacites = {
+"charm_person": 6,
+"dimension_door": 6,
+"levitate": 4,
+"minor_illusion": 4,
+"pass_without_trace": 4,
+"suggestion": 6
+}
+goldvalue = "0"
+xp_donnee = 1100

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://rmg5chfp87of"]
+
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_1b8yt"]
+
+[resource]
+script = ExtResource("1_1b8yt")
+id = 14
+nom = "Monstre"
+attaque = Array[int]([])
+attaques = Array[int]([1])
+pv_bonus_constitution = true
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cb46d"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xk43c"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_53uyi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fa3xn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1m23k"]
+
+[sub_resource type="Resource" id="Resource_q65bd"]
+script = ExtResource("2_xk43c")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fimed"]
+script = ExtResource("1_cb46d")
+nom = "Bite"
+description = "Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 piercing damage.
+(bonus d'attaque +0, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xk43c")]([SubResource("Resource_q65bd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_1m23k")
+nom = "Lizard"
+icon = ExtResource("3_53uyi")
+sprite = ExtResource("3_53uyi")
+gabarit = 0
+alignement = 0
+force = 2
+dexterite = 11
+intelligence = 1
+sagesse = 8
+chance = 3
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "1d4"
+pv_actuels = 2
+pv_max = 2
+bonus_attaque = 2
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_cb46d")]([SubResource("Resource_fimed")])
+goldvalue = "0"
+xp_donnee = 10

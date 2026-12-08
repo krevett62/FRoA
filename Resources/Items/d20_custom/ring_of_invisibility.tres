@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6p07t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_fwtbd"]
+
+[resource]
+script = ExtResource("2_fwtbd")
+id = "ring_of_invisibility"
+nom = "Ring of Invisibility"
+description = "Requires Attunement
+
+While wearing this ring, you can turn invisible as an action. Anything you are wearing or carrying is invisible with you. You remain invisible until the ring is removed, until you attack or cast a spell, or until you use a bonus action to become visible again."
+type = 3
+valeur_or = 500000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

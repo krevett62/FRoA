@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_terkr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_2s4gy"]
+
+[resource]
+script = ExtResource("2_2s4gy")
+id = "750_gp_gold_dragon_comb_set_with_red_garnets_as_eyes"
+nom = "750 GP - Gold dragon comb set with red garnets as eyes"
+description = "This art object is worth 750 gp."
+type = 7
+valeur_or = 750
+poids = 0.0
+effet_value = "0"

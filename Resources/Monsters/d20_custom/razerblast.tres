@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_aju02"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ojxr8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ubqbb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6o4rn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_b83bi"]
+
+[sub_resource type="Resource" id="Resource_we2na"]
+script = ExtResource("2_ojxr8")
+type_degats = 1
+formule = "1d6+3+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dmu6j"]
+script = ExtResource("1_aju02")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 6 (1d6 + 3) piercing damage, or 7 (1d8 + 3) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage.
+(bonus d'attaque +6, 1d6+3+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ojxr8")]([SubResource("Resource_we2na")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_itmmq"]
+script = ExtResource("2_ojxr8")
+type_degats = 1
+formule = "1d8+3+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rwc00"]
+script = ExtResource("1_aju02")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 6 (1d6 + 3) piercing damage, or 7 (1d8 + 3) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage.
+(bonus d'attaque +6, 1d8+3+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ojxr8")]([SubResource("Resource_itmmq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qlqc5"]
+script = ExtResource("1_aju02")
+nom = "Searing Armor"
+description = "The razerblast's armor is hot. Any creature grappling the razerblast or grappled by it takes 5 (1d10) fire damage at the end of that creature's turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nwkfr"]
+script = ExtResource("1_aju02")
+nom = "Shrapnel Explosion"
+description = "When the razerblast drops to 0 hit points, a flaming orb in its chest explodes, destroying the razerblast's body and scattering its armor as shrapnel. Creatures within 10 feet of the razerblast when it explodes must succeed on a DC 12 Dexterity saving throw, taking 21 (6d6) piercing damage on a failed save, or half as much damage on a successful one.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uxgqn"]
+script = ExtResource("1_aju02")
+nom = "Multiattack"
+description = "The razerblast makes three melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_b83bi")
+nom = "Razerblast"
+icon = ExtResource("3_ubqbb")
+sprite = ExtResource("3_ubqbb")
+alignement = 3
+force = 16
+dexterite = 11
+constitution = 16
+intelligence = 9
+chance = 13
+classe_armure = 17
+vigueur = 3
+volonte = 1
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "15d8+75"
+pv_actuels = 112
+pv_max = 112
+nb_attaques = 3
+degats = "1d6+3+1d6"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_aju02")]([SubResource("Resource_dmu6j"), SubResource("Resource_rwc00"), SubResource("Resource_qlqc5"), SubResource("Resource_nwkfr"), SubResource("Resource_uxgqn")])
+goldvalue = "0"
+xp_donnee = 1800

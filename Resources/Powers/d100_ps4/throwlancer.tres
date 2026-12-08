@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_h6aje"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_t132y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_kn8dc"]
+
+[sub_resource type="Resource" id="Resource_pka87"]
+script = ExtResource("2_t132y")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "force"
+modificateur_degats = "136"
+stat_defense_degats = "defense"
+element = 14
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4232
+
+[resource]
+script = ExtResource("3_kn8dc")
+id = "throwlancer"
+nom = "ThrowLancer"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_pka87")

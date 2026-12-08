@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_k8k7j"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_stj3b"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_chq1r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_57e6q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bkjth"]
+
+[sub_resource type="Resource" id="Resource_0f7at"]
+script = ExtResource("2_stj3b")
+type_degats = 2
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yvcal"]
+script = ExtResource("1_k8k7j")
+nom = "Pseudopod"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage. If the mimic is in object form, the target is subjected to its Adhesive trait.
+(bonus d'attaque +5, 1d8+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_stj3b")]([SubResource("Resource_0f7at")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_um15h"]
+script = ExtResource("2_stj3b")
+type_degats = 1
+formule = "1d8+3+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ke50k"]
+script = ExtResource("1_k8k7j")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage plus 4 (1d8) acid damage.
+(bonus d'attaque +5, 1d8+3+1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_stj3b")]([SubResource("Resource_um15h")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dlnl8"]
+script = ExtResource("1_k8k7j")
+nom = "Shapechanger"
+description = "The mimic can use its action to polymorph into an object or back into its true, amorphous form. Its statistics are the same in each form. Any equipment it is wearing or carrying isn 't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_32oas"]
+script = ExtResource("1_k8k7j")
+nom = "Adhesive (Object Form Only)"
+description = "The mimic adheres to anything that touches it. A Huge or smaller creature adhered to the mimic is also grappled by it (escape DC 13). Ability checks made to escape this grapple have disadvantage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ipoge"]
+script = ExtResource("1_k8k7j")
+nom = "False Appearance (Object Form Only)"
+description = "While the mimic remains motionless, it is indistinguishable from an ordinary object.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a2s1t"]
+script = ExtResource("1_k8k7j")
+nom = "Grappler"
+description = "The mimic has advantage on attack rolls against any creature grappled by it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bkjth")
+nom = "Mimic"
+icon = ExtResource("3_chq1r")
+sprite = ExtResource("3_chq1r")
+force = 17
+dexterite = 12
+constitution = 15
+intelligence = 5
+sagesse = 13
+chance = 8
+classe_armure = 12
+vigueur = 3
+reflexe = 1
+volonte = 1
+resistances = {
+5: 100
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "9d8+18"
+pv_actuels = 58
+pv_max = 58
+degats = "1d8+3"
+"capacites_innées" = Array[ExtResource("1_k8k7j")]([SubResource("Resource_yvcal"), SubResource("Resource_ke50k"), SubResource("Resource_dlnl8"), SubResource("Resource_32oas"), SubResource("Resource_ipoge"), SubResource("Resource_a2s1t")])
+goldvalue = "0"
+xp_donnee = 450

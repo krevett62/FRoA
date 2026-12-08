@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_iwymk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5cbo4"]
+
+[resource]
+script = ExtResource("2_5cbo4")
+id = "dragon_slayer_longsword"
+nom = "Dragon Slayer Longsword"
+description = "You gain a +1 bonus to attack and damage rolls made with this magic weapon.
+
+When you hit a dragon with this weapon, the dragon takes an extra 3d6 damage of the weapon's type. For the purpose of this weapon, \"dragon\" refers to any creature with the dragon type, including dragon turtles and wyverns.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 5000
+poids = 1.36
+emplacement = 1
+effet_value = "1d8+1"
+proprietes = Array[int]([0])
+bonus_attaque = 1

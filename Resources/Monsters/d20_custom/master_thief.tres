@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2r5hj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vh8k0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_xnvqu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xwarx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_dhrti"]
+
+[sub_resource type="Resource" id="Resource_io17n"]
+script = ExtResource("2_vh8k0")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8ed8u"]
+script = ExtResource("1_2r5hj")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +7 to hit, reach 5ft., one target. Hit: 7 (1d6+4) piercing damage.
+(bonus d'attaque +7, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vh8k0")]([SubResource("Resource_io17n")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wtg4p"]
+script = ExtResource("2_vh8k0")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3kqbk"]
+script = ExtResource("1_2r5hj")
+nom = "Light Crossbow"
+description = "Ranged Weapon Attack: +7 to hit, range 80/320 ft., one target. Hit: 8 (1d8+4) piercing damage.
+(bonus d'attaque +7, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vh8k0")]([SubResource("Resource_wtg4p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qcqh8"]
+script = ExtResource("1_2r5hj")
+nom = "Cunning Action"
+description = "On each of its turns, the thief can use a bonus action to take the Dash, Disengage, or Hide action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rl72u"]
+script = ExtResource("1_2r5hj")
+nom = "Evasion"
+description = "If the thief is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the thief instead takes no damage if it succeeds on the saving throw, and only half damage if it fails.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t1r4t"]
+script = ExtResource("1_2r5hj")
+nom = "Sneak Attack (1/Turn)"
+description = "The thief deals an extra 14 (4d6) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of the thief that isn't incapacitated and the thief doesn't have disadvantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3jlq0"]
+script = ExtResource("1_2r5hj")
+nom = "Uncanny Dodge"
+description = "The thief halves the damage that it takes from an attack that hits it. The thief must be able to see the attacker.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ngxj5"]
+script = ExtResource("1_2r5hj")
+nom = "Multiattack"
+description = "The thief makes three attacks with its shortsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_dhrti")
+nom = "Master Thief"
+icon = ExtResource("3_xnvqu")
+sprite = ExtResource("3_xnvqu")
+alignement = 0
+force = 11
+dexterite = 18
+constitution = 14
+intelligence = 11
+sagesse = 11
+chance = 12
+classe_armure = 16
+vigueur = 2
+reflexe = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "13d8+26"
+pv_actuels = 83
+pv_max = 83
+bonus_attaque = 4
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["reflexe"])
+degats = "1d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_2r5hj")]([SubResource("Resource_8ed8u"), SubResource("Resource_3kqbk"), SubResource("Resource_qcqh8"), SubResource("Resource_rl72u"), SubResource("Resource_t1r4t"), SubResource("Resource_3jlq0"), SubResource("Resource_ngxj5")])
+goldvalue = "0"
+xp_donnee = 1800

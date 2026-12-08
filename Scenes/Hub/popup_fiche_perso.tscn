@@ -1,0 +1,232 @@
+[gd_scene load_steps=3 format=3 uid="uid://0rf40pko87mp"]
+
+[ext_resource type="Script" uid="uid://dro48v343utb3" path="res://Scenes/Hub/popup_fiche_perso.gd" id="1_3t0r5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fiche"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.05, 0.05, 0.08, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.5, 0.24, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PopupFichePerso" type="PanelContainer" unique_id=990898027]
+custom_minimum_size = Vector2(1120, 560)
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fiche")
+script = ExtResource("1_3t0r5")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1455159058]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HBoxNom" type="HBoxContainer" parent="VBoxContainer" unique_id=1511970000]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnPortrait" type="Button" parent="VBoxContainer/HBoxNom"]
+custom_minimum_size = Vector2(128, 128)
+tooltip_text = "Cliquer pour choisir le portrait de ce personnage (les images des dossiers Portraits du jeu et de vos données)."
+expand_icon = true
+[node name="LabelNom" type="Label" parent="VBoxContainer/HBoxNom"]
+size_flags_vertical = 4
+layout_mode = 2
+text = "Nom :"
+
+[node name="InputNomPerso" type="LineEdit" parent="VBoxContainer/HBoxNom" unique_id=1432482791]
+size_flags_vertical = 4
+layout_mode = 2
+size_flags_horizontal = 3
+expand_to_text_length = true
+
+[node name="BtnRenommerPerso" type="Button" parent="VBoxContainer/HBoxNom" unique_id=1245348457]
+size_flags_vertical = 4
+layout_mode = 2
+text = "Renommer"
+
+[node name="BtnRenvoyerPerso" type="Button" parent="VBoxContainer/HBoxNom" unique_id=71758795]
+modulate = Color(1, 0.6651851, 0.6651851, 1)
+size_flags_vertical = 4
+layout_mode = 2
+text = "Renvoyer"
+
+[node name="HBoxContenu" type="HBoxContainer" parent="VBoxContainer" unique_id=1133936554]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="VBoxStats" type="VBoxContainer" parent="VBoxContainer/HBoxContenu"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HBoxOngletsStats" type="HBoxContainer" parent="VBoxContainer/HBoxContenu/VBoxStats"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnOngletFiche" type="Button" parent="VBoxContainer/HBoxContenu/VBoxStats/HBoxOngletsStats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+tooltip_text = "Le personnage : PV, réserve, défenses et caractéristiques"
+text = "Caractéristiques"
+
+[node name="BtnOngletDefenses" type="Button" parent="VBoxContainer/HBoxContenu/VBoxStats/HBoxOngletsStats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+tooltip_text = "États en cours, résistances par type, réductions, dons et compétences"
+text = "Status"
+
+[node name="BtnOngletEtats" type="Button" parent="VBoxContainer/HBoxContenu/VBoxStats/HBoxOngletsStats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+tooltip_text = "Toutes les capacités actives et le coût de chacune"
+text = "Sorts & Pouvoirs"
+
+[node name="ScrollStats" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxStats"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="LabelStats" type="RichTextLabel" parent="VBoxContainer/HBoxContenu/VBoxStats/ScrollStats" unique_id=1026868028]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="LabelStatsSecondaires" type="RichTextLabel" parent="VBoxContainer/HBoxContenu/VBoxStats/ScrollStats"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="LabelStatsEtats" type="RichTextLabel" parent="VBoxContainer/HBoxContenu/VBoxStats/ScrollStats"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="VBoxCentre" type="VBoxContainer" parent="VBoxContainer/HBoxContenu"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="LabelTitreEquip" type="Label" parent="VBoxContainer/HBoxContenu/VBoxCentre"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.83, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "ÉQUIPEMENT"
+
+[node name="ScrollEquip" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxCentre" unique_id=1159831631]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ListeEquipement" type="VBoxContainer" parent="VBoxContainer/HBoxContenu/VBoxCentre/ScrollEquip" unique_id=2053669287]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="LabelTitreInv" type="Label" parent="VBoxContainer/HBoxContenu/VBoxCentre"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.83, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "INVENTAIRE"
+
+[node name="ScrollInv" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxCentre" unique_id=1867852386]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ListeInventaire" type="VBoxContainer" parent="VBoxContainer/HBoxContenu/VBoxCentre/ScrollInv" unique_id=2056583567]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="VBoxDroite" type="VBoxContainer" parent="VBoxContainer/HBoxContenu"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="LabelTitreDetail" type="Label" parent="VBoxContainer/HBoxContenu/VBoxDroite"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.83, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "DÉTAIL DE L'OBJET"
+
+[node name="ScrollDetail" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxDroite"]
+custom_minimum_size = Vector2(0, 330)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="LabelDetail" type="RichTextLabel" parent="VBoxContainer/HBoxContenu/VBoxDroite/ScrollDetail"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="LabelTitreCamp" type="Label" parent="VBoxContainer/HBoxContenu/VBoxDroite"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.83, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "SORTS DE CAMP"
+
+[node name="ScrollSorts" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxDroite"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ListeSortsHorsCombat" type="VBoxContainer" parent="VBoxContainer/HBoxContenu/VBoxDroite/ScrollSorts" unique_id=1602635770]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="LabelMessageEquip" type="Label" parent="VBoxContainer" unique_id=742738968]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.43529412, 0, 1)
+autowrap_mode = 3
+
+[node name="HBoxBas" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+alignment = 2
+
+[node name="BtnFermerFiche" type="Button" parent="VBoxContainer/HBoxBas" unique_id=1532731542]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Fermer"
+
+[node name="ConfirmRenvoyer" type="ConfirmationDialog" parent="." unique_id=1248633393]

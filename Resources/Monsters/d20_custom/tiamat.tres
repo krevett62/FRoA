@@ -1,0 +1,275 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nbewx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pkju4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/divine_word.tres" id="3_qcx0k"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_0gatd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_6isfb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_gefp1"]
+
+[sub_resource type="Resource" id="Resource_hf286"]
+script = ExtResource("2_pkju4")
+type_degats = 0
+formule = "4d6+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7pbqe"]
+script = ExtResource("1_nbewx")
+nom = "Claw"
+description = "Melee Weapon Attack: +19 to hit, reach 15 ft., one target. Hit: 24 (4d6 + 10) slashing damage.
+(bonus d'attaque +19, 4d6+10, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pkju4")]([SubResource("Resource_hf286")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0yf3j"]
+script = ExtResource("2_pkju4")
+type_degats = 1
+formule = "4d8+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ytt8b"]
+script = ExtResource("1_nbewx")
+nom = "Tail"
+description = "Melee Weapon Attack: +19 to hit, reach 25 ft., one target. Hit: 28 (4d8 + 10) piercing damage.
+(bonus d'attaque +19, 4d8+10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pkju4")]([SubResource("Resource_0yf3j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_stybf"]
+script = ExtResource("2_pkju4")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 26
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_crsh6"]
+script = ExtResource("1_nbewx")
+nom = "Frightful Presence"
+description = "Each creature of Tiamat's choice that is within 240 feet of Tiamat and aware of her must succeed on a DC 26 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to Tiamat's Frightful Presence for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 26, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_pkju4")]([SubResource("Resource_stybf")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_76dsq"]
+script = ExtResource("1_nbewx")
+nom = "Discorporation"
+description = "When Tiamat drops to 0 hit points or dies, her body is destroyed but her essence travels back to her domain in the Nine Hells, and she is unable to take physical form for a time.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yok5g"]
+script = ExtResource("1_nbewx")
+nom = "Innate Spellcasting"
+description = "Tiamat's innate spellcasting ability is Charisma (spell save DC 26). Tiamat can innately cast divine word.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cmyh1"]
+script = ExtResource("1_nbewx")
+nom = "Legendary Resistance (5/Day)"
+description = "If Tiamat fails a saving throw, she can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u2whf"]
+script = ExtResource("1_nbewx")
+nom = "Limited Magic Immunity"
+description = "Unless she wishes to be affected, Tiamat is immune to spells of 6th level or lower. She has advantage on saving throws against all other spells and magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kh8vp"]
+script = ExtResource("1_nbewx")
+nom = "Magic Weapons"
+description = "Tiamat's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_otfy5"]
+script = ExtResource("1_nbewx")
+nom = "Multiple Heads"
+description = "Tiamat can take one reaction per turn, rather than only one per round. She also has advantage on saving throws against being knocked unconscious. If she fails a saving throw against an effect that would stun a creature, one of her unspent legendary actions is spent.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_38xdk"]
+script = ExtResource("1_nbewx")
+nom = "Regeneration"
+description = "Tiamat regains 30 hit points at the start of her turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nenp7"]
+script = ExtResource("1_nbewx")
+nom = "Bite"
+description = "Tiamat can take 5 legendary actions, choosing from the options listed. Only one legendary action option can be used at a time and only at the end of another creature's turn. Tiamat regains spent legendary actions at the start of her turn.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0x01k"]
+script = ExtResource("1_nbewx")
+nom = "Black Dragon Head: Acid Breath (Costs 2 Actions)"
+description = "Tiamat breathes acid in a 120-foot line that is 10 feet wide. Each creature in that line must make a DC 27 Dexterity saving throw, taking 67 (15d8) acid damage on a failed save, or half as much damage on a successful one.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6j05g"]
+script = ExtResource("1_nbewx")
+nom = "Blue Dragon Head: Lightning Breath (Costs 2 Actions)"
+description = "Tiamat breathes lightning in a 120-foot line that is 10 feet wide. Each creature in that line must make a DC 27 Dexterity saving throw, taking 88 (16d10) lightning damage on a failed save, or half as much damage on a successful one.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_38vkv"]
+script = ExtResource("1_nbewx")
+nom = "Green Dragon Head: Poison Breath (Costs 2 Actions)"
+description = "Tiamat breathes poisonous gas in a 90-foot cone. Each creature in that area must make a DC 27 Constitution saving throw, taking 77 (22d6) poison damage on a failed save, or half as much damage on a successful one.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5g716"]
+script = ExtResource("1_nbewx")
+nom = "Red Dragon Head: Fire Breath (Costs 2 Actions)"
+description = "Tiamat breathes fire in a 90-foot cone. Each creature in that area must make a DC 27 Dexterity saving throw, taking 91 (26d6) fire damage on a failed save, or half as much damage on a successful one.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uftpc"]
+script = ExtResource("1_nbewx")
+nom = "White Dragon Head: Cold Breath (Costs 2 Actions)"
+description = "Tiamat breathes an icy blast in a 90-foot cone. Each creature in that area must make a DC 27 Dexterity saving throw, taking 72 (16d8) cold damage on a failed save, or half as much damage on a successful one.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fg3nh"]
+script = ExtResource("1_nbewx")
+nom = "Multiattack"
+description = "Tiamat can use her Frightful Presence. She then makes three attacks: two with her claws and one with her tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e5q3f"]
+script = ExtResource("1_nbewx")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Poison, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "poison", "stun")
+
+[resource]
+script = ExtResource("6_gefp1")
+nom = "Tiamat"
+icon = ExtResource("4_0gatd")
+sprite = ExtResource("4_0gatd")
+gabarit = 5
+alignement = 3
+force = 30
+constitution = 30
+intelligence = 26
+sagesse = 26
+chance = 28
+classe_armure = 25
+vigueur = 10
+volonte = 8
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 100,
+4: 100,
+5: 100,
+6: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 30
+hd = "30d20+300"
+pv_actuels = 615
+pv_max = 615
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d6+10"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_nbewx")]([SubResource("Resource_7pbqe"), SubResource("Resource_ytt8b"), SubResource("Resource_crsh6"), ExtResource("3_qcx0k"), SubResource("Resource_76dsq"), SubResource("Resource_yok5g"), SubResource("Resource_cmyh1"), SubResource("Resource_u2whf"), SubResource("Resource_kh8vp"), SubResource("Resource_otfy5"), SubResource("Resource_38xdk"), SubResource("Resource_nenp7"), SubResource("Resource_0x01k"), SubResource("Resource_6j05g"), SubResource("Resource_38vkv"), SubResource("Resource_5g716"), SubResource("Resource_uftpc"), SubResource("Resource_fg3nh"), SubResource("Resource_e5q3f")])
+usages_max_capacites = {
+"divine_word": 3
+}
+cout_capacites = {
+"divine_word": 6
+}
+goldvalue = "0"
+xp_donnee = 155000

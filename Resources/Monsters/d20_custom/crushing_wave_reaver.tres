@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ffxre"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_go7fl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8ldye"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q54qm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bhmmk"]
+
+[sub_resource type="Resource" id="Resource_66xi4"]
+script = ExtResource("2_go7fl")
+type_degats = 0
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0gdax"]
+script = ExtResource("1_ffxre")
+nom = "One Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage, or 7 (1d10 + 2) slashing damage if used with two hands. Against a target is wearing no armor, the reaver deals an extra die of damage with this sword.
+(bonus d'attaque +4, 1d8+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_go7fl")]([SubResource("Resource_66xi4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pg6wd"]
+script = ExtResource("2_go7fl")
+type_degats = 0
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dnf03"]
+script = ExtResource("1_ffxre")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage, or 7 (1d10 + 2) slashing damage if used with two hands. Against a target is wearing no armor, the reaver deals an extra die of damage with this sword.
+(bonus d'attaque +4, 1d10+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_go7fl")]([SubResource("Resource_pg6wd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jcsf3"]
+script = ExtResource("2_go7fl")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8u430"]
+script = ExtResource("1_ffxre")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_go7fl")]([SubResource("Resource_jcsf3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_bhmmk")
+nom = "Crushing Wave Reaver"
+icon = ExtResource("3_8ldye")
+sprite = ExtResource("3_8ldye")
+alignement = 3
+force = 15
+dexterite = 14
+constitution = 13
+sagesse = 11
+chance = 8
+classe_armure = 14
+vigueur = 2
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 22
+pv_max = 22
+degats = "1d8+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_ffxre")]([SubResource("Resource_0gdax"), SubResource("Resource_dnf03"), SubResource("Resource_8u430")])
+goldvalue = "0"
+xp_donnee = 100

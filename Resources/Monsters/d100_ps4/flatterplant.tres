@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bm7up"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/acid_breath.tres" id="2_xaefg"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/paralysis_attack.tres" id="3_wgk26"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vhgth"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2mb83"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Flattrplnt.png" id="6_tr6dp"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/curepara.tres" id="7_0hjy2"]
+
+[resource]
+script = ExtResource("5_2mb83")
+nom = "Flatterplant"
+sprite = ExtResource("6_tr6dp")
+dexterite = 8
+constitution = 6
+intelligence = 6
+agilite = 12
+mental = 3
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -50,
+4: 25,
+5: 0,
+6: 0,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 100,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 32
+pv_max = 32
+bonus_attaque = 12
+bonus_classe_armure = 5
+bonus_mdf = 12
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_bm7up")]([ExtResource("2_xaefg"), ExtResource("3_wgk26")])
+usages_max_capacites = {
+"acid_breath": 3
+}
+cout_capacites = {
+"acid_breath": 6,
+"paralysis_attack": 4
+}
+attaque_de_base_capacites = {
+"paralysis_attack": true
+}
+xp_donnee = 59
+goldvalue = "30"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("7_0hjy2"),
+"poids": 1,
+"qte": "1"
+}])

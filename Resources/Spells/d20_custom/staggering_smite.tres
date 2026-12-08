@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_n0fw7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_yxil2"]
+
+[sub_resource type="Resource" id="Resource_0pwl0"]
+script = ExtResource("1_n0fw7")
+type_degats = 20
+formule = "4d6"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_yxil2")
+id = "staggering_smite"
+nom = "Staggering Smite"
+description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+The next time you hit a creature with a melee weapon attack during this spell's duration, your weapon pierces both body and mind, and the attack deals an extra 4d6 psychic damage to the target. The target must make a Wisdom saving throw. On a failed save, it has disadvantage on attack rolls and ability checks, and can't take reactions, until the end of its next turn."
+niveau_slot = 4
+effets = Array[ExtResource("1_n0fw7")]([SubResource("Resource_0pwl0")])
+statuts_immunises = PackedStringArray()
+no_attack = true

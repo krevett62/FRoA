@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a4xan"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/fire_breath.tres" id="2_70sgw"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="3_8hk3e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_covjr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5nwsq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Bladeright.png" id="6_n6uwt"]
+
+[resource]
+script = ExtResource("5_5nwsq")
+nom = "Bladeright"
+sprite = ExtResource("6_n6uwt")
+force = 90
+dexterite = 42
+constitution = 28
+intelligence = 35
+agilite = 49
+mental = 35
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: -25,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 232
+pv_max = 232
+bonus_attaque = 85
+bonus_classe_armure = 16
+bonus_mdf = 15
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_a4xan")]([ExtResource("2_70sgw"), ExtResource("3_8hk3e")])
+usages_max_capacites = {
+"fire_breath": 5
+}
+cout_capacites = {
+"attack": 4,
+"fire_breath": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 2209
+goldvalue = "333"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+script_ia = "SC_Bladeright"

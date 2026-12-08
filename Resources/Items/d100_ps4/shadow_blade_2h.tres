@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7qhp7"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/shadowblade_hit.tres" id="2_c0riu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_4awxc"]
+
+[resource]
+script = ExtResource("3_4awxc")
+id = "shadow_blade_2h"
+nom = "Shadow blade (2H)"
+description = "A sword with dark powers"
+valeur_or = 1
+emplacement = 3
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16])
+effet_type = 13
+effet_value = "0"
+bonus_classe_armure = 8
+bonus_attaque = 52
+bonus_dexterite = -5
+bonus_constitution = -5
+bonus_intelligence = -5
+bonus_mental = -5
+capacites_sur_touche = Array[ExtResource("1_7qhp7")]([ExtResource("2_c0riu")])

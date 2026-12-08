@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheSite" format=3 uid="uid://bfufkhv8peb01"]
+
+[ext_resource type="Texture2D" uid="uid://dj6rmt2rmh2cn" path="res://Assets/Backgrounds/Towns/Cendregarde.jpg" id="1_24xuw"]
+[ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="2_g7r1o"]
+[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="2_pp2k4"]
+[ext_resource type="Resource" uid="uid://wgitfljucrbg" path="res://Resources/Shops/cendregarde_marchand.tres" id="4_2pm0y"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="5_g7r1o"]
+[ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="5_w758l"]
+
+[resource]
+script = ExtResource("5_w758l")
+id = "cendregarde"
+nom = "Cendregarde"
+nom_affiche = "Cendregarde"
+description = "Une bourgade de la frontière, dernier comptoir avant les ruines. On y trouve une auberge, un marchand, un centre d'entraînement et le temple."
+background = ExtResource("1_24xuw")
+position_carte = Vector2(250, 600)
+has_guild = true
+has_inn = true
+has_merchant = true
+has_training = true
+has_temple = true
+boutiques = Array[ExtResource("2_g7r1o")]([ExtResource("4_2pm0y")])
+voisins = Array[String](["cryptes_cendregarde", "tombe_du_royaume"])
+site_de_depart = true

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FicheRegion" format=3 uid="uid://ujavlmkcyw68"]
+
+[ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="1_8trgj"]
+[ext_resource type="Texture2D" uid="uid://insrcjg8ivru" path="res://Assets/Backgrounds/Battle/Worldmap/route_foret.png" id="1_ged70"]
+[ext_resource type="Texture2D" uid="uid://bh86a8aybs3am" path="res://Assets/Backgrounds/Battle/Worldmap/route_ruines.png" id="2_ir8ak"]
+[ext_resource type="Texture2D" uid="uid://cumyt6y8100xs" path="res://Assets/Backgrounds/Battle/Worldmap/route_nuit.png" id="3_rfyr5"]
+[ext_resource type="Texture2D" uid="uid://cgj32ax5hhpwr" path="res://Assets/Backgrounds/Regions/royaume_oublie.png" id="8_pkd5r"]
+[ext_resource type="Script" uid="uid://cpx6c5bwx43b" path="res://Engine/fiches/fiche_region.gd" id="9_rvovx"]
+[ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="10_fsit"]
+[ext_resource type="Resource" uid="uid://bfufkhv8peb01" path="res://Resources/Sites/cendregarde.tres" id="11_site"]
+[ext_resource type="Resource" uid="uid://bf2n04ruwr6yd" path="res://Resources/Sites/cryptes_cendregarde.tres" id="12_site"]
+[ext_resource type="Script" uid="uid://hrxd8qbwj35v" path="res://Engine/fiches/liaison_region.gd" id="13_liais"]
+[ext_resource type="Resource" path="res://Resources/Sites/tombe_du_royaume.tres" id="14_tombe"]
+
+[sub_resource type="Resource" id="PorteNord"]
+script = ExtResource("13_liais")
+id = "route_du_nord"
+nom = "La route du nord"
+depart = Vector2(558, 22)
+region_cible = "hautes_terres"
+site_arrivee = "le_haut_col"
+heures = 6.0
+
+[resource]
+script = ExtResource("9_rvovx")
+id = "terres_oubliees"
+description = "Une côte déchiquetée à l'ouest, des forêts sans fin à l'est, et une route qui s'en va mourir au pied d'un château en ruine."
+fond_carte = ExtResource("8_pkd5r")
+backgrounds_combat = Array[Texture2D]([ExtResource("1_ged70"), ExtResource("2_ir8ak"), ExtResource("3_rfyr5")])
+sites = Array[ExtResource("10_fsit")]([ExtResource("11_site"), ExtResource("12_site"), ExtResource("14_tombe")])
+liaisons = Array[ExtResource("13_liais")]([SubResource("PorteNord")])

@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mttke"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tsxfb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2uay4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0a14n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_781g1"]
+
+[sub_resource type="Resource" id="Resource_l5fu7"]
+script = ExtResource("2_tsxfb")
+type_degats = 0
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fpmyn"]
+script = ExtResource("1_mttke")
+nom = "Talon"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) slashing damage.
+(bonus d'attaque +4, 1d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tsxfb")]([SubResource("Resource_l5fu7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qixpk"]
+script = ExtResource("2_tsxfb")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7nclx"]
+script = ExtResource("1_mttke")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tsxfb")]([SubResource("Resource_qixpk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_spuip"]
+script = ExtResource("1_mttke")
+nom = "Dive Attack"
+description = "If the aarakocra is flying and dives at least 30 ft. straight toward a target and then hits it with a melee weapon attack, the attack deals an extra 3 (1d6) damage to the target.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xnlgj"]
+script = ExtResource("1_mttke")
+nom = "Summon Air Elemental"
+description = "Five aarakocra within 30 feet of each other can magically summon an air elemental. Each of the five must use its action and movement on three consecutive turns to perform an aerial dance and must maintain concentration while doing so (as if concentrating on a spell). When all five have finished their third turn of the dance, the elemental appears in an unoccupied space within 60 feet of them. It is friendly toward them and obeys their spoken commands. It remains for 1 hour, until it or all its summoners die, or until any of its summoners dismisses it as a bonus action. A summoner can't perform the dance again until it finishes a short rest. When the elemental returns to the Elemental Plane of Air, any aarakocra within 5 feet of it can return with it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_781g1")
+nom = "Aarakocra"
+icon = ExtResource("3_2uay4")
+sprite = ExtResource("3_2uay4")
+alignement = 1
+dexterite = 14
+intelligence = 11
+sagesse = 12
+chance = 11
+classe_armure = 12
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 2
+degats = "1d4+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_mttke")]([SubResource("Resource_fpmyn"), SubResource("Resource_7nclx"), SubResource("Resource_spuip"), SubResource("Resource_xnlgj")])
+goldvalue = "0"
+xp_donnee = 50

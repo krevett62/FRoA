@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kcyox"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0awm1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kbob7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_gp8kg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bobr6"]
+
+[sub_resource type="Resource" id="Resource_a4jrb"]
+script = ExtResource("1_kcyox")
+nom = "Water Breathing"
+description = "The sea horse can breathe only underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bobr6")
+nom = "Sea Horse"
+icon = ExtResource("3_kbob7")
+sprite = ExtResource("3_kbob7")
+gabarit = 0
+alignement = 0
+force = 1
+dexterite = 12
+constitution = 8
+intelligence = 1
+chance = 2
+classe_armure = 11
+vigueur = -1
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "1d4-1"
+pv_actuels = 1
+pv_max = 1
+"capacites_innées" = Array[ExtResource("1_kcyox")]([SubResource("Resource_a4jrb")])
+goldvalue = "0"
+xp_donnee = 10

@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ui3fu"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_yqqkc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shape_water.tres" id="3_vav3x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_or_destroy_water.tres" id="4_ko2gk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="5_pnmi2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="6_hcd0l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="7_fdyik"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="8_tg3qo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="9_l5wti"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="10_pp6sp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="11_vwly0"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="12_345g5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="13_ypf70"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="14_ba5s2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tidal_wave.tres" id="15_ei237"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="16_skh00"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="17_14hxb"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="18_xcc70"]
+
+[sub_resource type="Resource" id="Resource_bjvtp"]
+script = ExtResource("2_yqqkc")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6u81i"]
+script = ExtResource("1_ui3fu")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or ranged 20/60 ft., one target. Hit: 3 (1d4 + 1) piercing damage.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yqqkc")]([SubResource("Resource_bjvtp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cyii7"]
+script = ExtResource("1_ui3fu")
+nom = "Amphibious"
+description = "Shoalar can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5lxon"]
+script = ExtResource("1_ui3fu")
+nom = "Innate Spellcasting"
+description = "Shoalar's innate spellcasting ability is Constitution (spell save DC 13, +5 to hit with spell attacks). He can innately cast the following spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7aj4v"]
+script = ExtResource("1_ui3fu")
+nom = "Spellcasting"
+description = "Shoalar is a 5th-level spellcaster. His spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). He knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("18_xcc70")
+nom = "Shoalar Quanderil"
+icon = ExtResource("16_skh00")
+sprite = ExtResource("16_skh00")
+alignement = 3
+force = 11
+dexterite = 12
+constitution = 16
+intelligence = 14
+chance = 17
+vigueur = 3
+reflexe = 2
+volonte = 3
+resistances = {
+5: 50
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "8d8+24"
+pv_actuels = 60
+pv_max = 60
+bonus_attaque = 1
+degats = "1d4+1"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_ui3fu")]([SubResource("Resource_6u81i"), ExtResource("3_vav3x"), ExtResource("4_ko2gk"), ExtResource("5_pnmi2"), ExtResource("6_hcd0l"), ExtResource("7_fdyik"), ExtResource("8_tg3qo"), ExtResource("9_l5wti"), ExtResource("10_pp6sp"), ExtResource("11_vwly0"), ExtResource("12_345g5"), ExtResource("13_ypf70"), ExtResource("14_ba5s2"), ExtResource("15_ei237"), SubResource("Resource_cyii7"), SubResource("Resource_5lxon"), SubResource("Resource_7aj4v")])
+usages_max_capacites = {
+"create_or_destroy_water": 1
+}
+cout_capacites = {
+"create_or_destroy_water": 6,
+"shape_water": 4
+}
+goldvalue = "0"
+xp_donnee = 1100

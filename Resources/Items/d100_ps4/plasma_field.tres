@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_j3cf6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5pyyk"]
+
+[resource]
+script = ExtResource("2_5pyyk")
+id = "plasma_field"
+nom = "Plasma field"
+description = "A shield that is made from plasma"
+type = 2
+valeur_or = 5500
+emplacement = 2
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19, 22, 23])
+effet_value = "0"
+bonus_classe_armure = 22
+bonus_mdf = 11
+bonus_resistances = {
+8: 50,
+14: 50
+}

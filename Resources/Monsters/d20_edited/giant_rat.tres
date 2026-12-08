@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://bdsn8kdxg5hnj"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_dekgv"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_nxa56"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_41woe"]
+[ext_resource type="Texture2D" uid="uid://6lult1ejxu0c" path="res://Assets/Sprites/Monsters/DnD/Giant_Rat.png" id="5_dekgv"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_hk6um"]
+
+[sub_resource type="Resource" id="Resource_3jr5v"]
+script = ExtResource("2_nxa56")
+type_degats = 1
+formule = "1d4+2"
+
+[sub_resource type="Resource" id="Resource_3caqr"]
+script = ExtResource("1_dekgv")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nxa56")]([SubResource("Resource_3jr5v")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_soo7f"]
+script = ExtResource("1_dekgv")
+nom = "Keen Smell"
+description = "The rat has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[sub_resource type="Resource" id="Resource_yr28b"]
+script = ExtResource("1_dekgv")
+nom = "Pack Tactics"
+description = "The rat has advantage on an attack roll against a creature if at least one of the rat's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[resource]
+script = ExtResource("5_hk6um")
+nom = "Giant Rat"
+sprite = ExtResource("5_dekgv")
+gabarit = 1
+alignement = 0
+force = 7
+dexterite = 15
+constitution = 11
+intelligence = 2
+chance = 4
+classe_armure = 12
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_dekgv")]([SubResource("Resource_3caqr"), SubResource("Resource_soo7f"), SubResource("Resource_yr28b")])
+goldvalue = "0"

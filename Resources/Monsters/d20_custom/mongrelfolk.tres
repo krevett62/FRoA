@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qq3t3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qi4ws"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_abopo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vtcea"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_h181x"]
+
+[sub_resource type="Resource" id="Resource_yrv17"]
+script = ExtResource("2_qi4ws")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mc2hy"]
+script = ExtResource("1_qq3t3")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4+1) piercing damage.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qi4ws")]([SubResource("Resource_yrv17")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lmnn4"]
+script = ExtResource("2_qi4ws")
+type_degats = 0
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bqofq"]
+script = ExtResource("1_qq3t3")
+nom = "Claw"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4+1) slashing damage.
+(bonus d'attaque +3, 1d4+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qi4ws")]([SubResource("Resource_lmnn4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tr1gt"]
+script = ExtResource("2_qi4ws")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4ql44"]
+script = ExtResource("1_qq3t3")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 3 (1d4+1) piercing damage.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qi4ws")]([SubResource("Resource_tr1gt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fgnl7"]
+script = ExtResource("1_qq3t3")
+nom = "Extraordinary Feature"
+description = "The mongrelfolk has one of the following extraordinary features, determined randomly by rolling a d20 or chosen by the DM:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8tm0e"]
+script = ExtResource("1_qq3t3")
+nom = "Mimicry"
+description = "The mongrelfolk can mimic any sounds it has beard, including voices. A creature that hears the sounds can tell they are imitations with a successful DC 12 Wisdom (Insight) check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wqycx"]
+script = ExtResource("1_qq3t3")
+nom = "Multiattack"
+description = "The mongrelfolk makes two attacks: one with its bite and one with its claw or dagger.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_h181x")
+nom = "Mongrelfolk"
+icon = ExtResource("3_abopo")
+sprite = ExtResource("3_abopo")
+alignement = 0
+force = 12
+dexterite = 9
+constitution = 15
+intelligence = 9
+chance = 6
+classe_armure = 11
+vigueur = 2
+reflexe = -1
+statuts_immunises = PackedStringArray()
+hd = "4d8+8"
+pv_actuels = 26
+pv_max = 26
+nb_attaques = 2
+degats = "1d4+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_qq3t3")]([SubResource("Resource_mc2hy"), SubResource("Resource_bqofq"), SubResource("Resource_4ql44"), SubResource("Resource_fgnl7"), SubResource("Resource_8tm0e"), SubResource("Resource_wqycx")])
+goldvalue = "0"
+xp_donnee = 50

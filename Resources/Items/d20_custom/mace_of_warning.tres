@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ri5ka"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_jdoo5"]
+
+[resource]
+script = ExtResource("2_jdoo5")
+id = "mace_of_warning"
+nom = "Mace of Warning"
+description = "Requires Attunement
+
+This magic weapon warns you of danger. While the weapon is on your person, you have advantage on initiative rolls. In addition, you and any of your companions within 30 feet of you can't be surprised, except when incapacitated by something other than nonmagical sleep. The weapon magically awakens you and your companions within range if any of you are sleeping naturally when combat begins."
+valeur_or = 500
+poids = 1.82
+emplacement = 1
+effet_type = 2

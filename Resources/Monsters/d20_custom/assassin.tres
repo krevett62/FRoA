@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kjr32"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jwtnf"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kccr6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_gx6p2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2xc4g"]
+
+[sub_resource type="Resource" id="Resource_e4fqd"]
+script = ExtResource("2_jwtnf")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_asdki"]
+script = ExtResource("2_jwtnf")
+type_degats = 12
+formule = "7d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_0rubu"]
+script = ExtResource("1_kjr32")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage, and the target must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +6, 1d6+3, Perforant ; sauvegarde de Constitution DD 15 : 7d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jwtnf")]([SubResource("Resource_e4fqd"), SubResource("Resource_asdki")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_46k81"]
+script = ExtResource("2_jwtnf")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_57o4j"]
+script = ExtResource("2_jwtnf")
+type_degats = 12
+formule = "7d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_7exnt"]
+script = ExtResource("1_kjr32")
+nom = "Light Crossbow"
+description = "Ranged Weapon Attack: +6 to hit, range 80/320 ft., one target. Hit: 7 (1d8 + 3) piercing damage, and the target must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +6, 1d8+3, Perforant ; sauvegarde de Constitution DD 15 : 7d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jwtnf")]([SubResource("Resource_46k81"), SubResource("Resource_57o4j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rmwdj"]
+script = ExtResource("1_kjr32")
+nom = "Assassinate"
+description = "During its first turn, the assassin has advantage on attack rolls against any creature that hasn't taken a turn. Any hit the assassin scores against a surprised creature is a critical hit.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_erubx"]
+script = ExtResource("1_kjr32")
+nom = "Evasion"
+description = "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the saving throw, and only half damage if it fails.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h747n"]
+script = ExtResource("1_kjr32")
+nom = "Sneak Attack (1/Turn)"
+description = "The assassin deals an extra 13 (4d6) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 ft. of an ally of the assassin that isn't incapacitated and the assassin doesn't have disadvantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oab8k"]
+script = ExtResource("1_kjr32")
+nom = "Multiattack"
+description = "The assassin makes two shortsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_2xc4g")
+nom = "Assassin"
+icon = ExtResource("3_kccr6")
+sprite = ExtResource("3_kccr6")
+alignement = 0
+force = 11
+dexterite = 16
+constitution = 14
+intelligence = 13
+sagesse = 11
+classe_armure = 15
+vigueur = 2
+reflexe = 3
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "12d8+24"
+pv_actuels = 78
+pv_max = 78
+bonus_attaque = 3
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["reflexe"])
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_kjr32")]([SubResource("Resource_0rubu"), SubResource("Resource_7exnt"), SubResource("Resource_rmwdj"), SubResource("Resource_erubx"), SubResource("Resource_h747n"), SubResource("Resource_oab8k")])
+goldvalue = "0"
+xp_donnee = 3900

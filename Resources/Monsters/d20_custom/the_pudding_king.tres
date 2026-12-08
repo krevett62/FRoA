@@ -1,0 +1,177 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_mw7hh"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_dfo0k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="3_3gmep"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_rudnl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_o2jdq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="6_xqiq7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="7_xpp0s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/false_life.tres" id="8_r5115"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="9_b6133"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="10_yoypq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="11_cjtgq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crown_of_madness.tres" id="12_yswc6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="13_ylnoq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="14_j0xfi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stinking_cloud.tres" id="15_45u18"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="16_085f3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="17_l5qff"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="18_6tosr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/nondetection.tres" id="19_iapfp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blindness_deafness.tres" id="20_f6nt6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="21_rbgj2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="22_muhni"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="23_p4eph"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="24_maf5x"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="25_wtdy2"]
+
+[sub_resource type="Resource" id="Resource_1oaos"]
+script = ExtResource("2_dfo0k")
+type_degats = 1
+formule = "1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_s6uel"]
+script = ExtResource("1_mw7hh")
+nom = "War Pick"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit 4 (1d8) piercing damage.
+(bonus d'attaque +3, 1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dfo0k")]([SubResource("Resource_1oaos")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4bt36"]
+script = ExtResource("1_mw7hh")
+nom = "Stone Camouflage"
+description = "The Pudding King has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hqqk2"]
+script = ExtResource("1_mw7hh")
+nom = "Gnome Cunning"
+description = "The Pudding King has advantage on Intelligence, Wisdom, and Charisma saving throws against magic.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3qq1k"]
+script = ExtResource("1_mw7hh")
+nom = "Innate Spellcasting"
+description = "The Pudding King's innate spellcasting ability is Intelligence (spell save DC 12). He can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hhv3y"]
+script = ExtResource("1_mw7hh")
+nom = "Insanity"
+description = "The Pudding King has advantage on saving throws against being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5pj37"]
+script = ExtResource("1_mw7hh")
+nom = "Spellcasting"
+description = "The Pudding King is a 9th-level spellcaster. His spellcasting ability is Charisma (spell save DC 14, +6 to hit with spell attacks). The Pudding King knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eug3h"]
+script = ExtResource("1_mw7hh")
+nom = "Change Shape"
+description = "The Pudding King magically transforms into an ooze, or back into his true form. He reverts to his true form if he dies. Any equipment he is wearing or carrying is absorbed by the new form. In ooze form, the Pudding King retains his alignment, hit points, Hit Dice, and Intelligence, Wisdom, and Charisma scores, as well as this action. His statistics and capabilities are otherwise replaced by those of the new form.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yi0gu"]
+script = ExtResource("1_mw7hh")
+nom = "Create Green Slime (Recharges after a Long Rest)"
+description = "The Pudding King creates a patch of green slime (see \"Dungeon Hazards\" in chapter 5 of the Dungeon Master's Guide). The slime appears on a section of wall, ceiling, or floor within 30 feet of the Pudding King.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_okpgw"]
+script = ExtResource("1_mw7hh")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("25_wtdy2")
+nom = "The Pudding King"
+icon = ExtResource("23_p4eph")
+sprite = ExtResource("23_p4eph")
+gabarit = 1
+alignement = 3
+dexterite = 16
+constitution = 14
+intelligence = 12
+sagesse = 8
+chance = 17
+classe_armure = 13
+vigueur = 3
+reflexe = 3
+volonte = 4
+resistances = {
+5: 50,
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "9d6+18"
+pv_actuels = 49
+pv_max = 49
+bonus_attaque = 1
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d8"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_mw7hh")]([SubResource("Resource_s6uel"), ExtResource("3_3gmep"), ExtResource("4_rudnl"), ExtResource("5_o2jdq"), ExtResource("6_xqiq7"), ExtResource("7_xpp0s"), ExtResource("8_r5115"), ExtResource("9_b6133"), ExtResource("10_yoypq"), ExtResource("11_cjtgq"), ExtResource("12_yswc6"), ExtResource("13_ylnoq"), ExtResource("14_j0xfi"), ExtResource("15_45u18"), ExtResource("16_085f3"), ExtResource("17_l5qff"), ExtResource("18_6tosr"), ExtResource("19_iapfp"), ExtResource("20_f6nt6"), ExtResource("21_rbgj2"), ExtResource("22_muhni"), SubResource("Resource_4bt36"), SubResource("Resource_hqqk2"), SubResource("Resource_3qq1k"), SubResource("Resource_hhv3y"), SubResource("Resource_5pj37"), SubResource("Resource_eug3h"), SubResource("Resource_yi0gu"), SubResource("Resource_okpgw")])
+usages_max_capacites = {
+"blindness_deafness": 1,
+"blur": 1,
+"disguise_self": 1
+}
+cout_capacites = {
+"blindness_deafness": 6,
+"blur": 6,
+"disguise_self": 6,
+"nondetection": 4
+}
+goldvalue = "0"
+xp_donnee = 1100

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lcsd2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5vjw8"]
+
+[resource]
+script = ExtResource("2_5vjw8")
+id = "vicious_club"
+nom = "Vicious Club"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 bludgeoning damage.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 5000
+poids = 0.91
+emplacement = 1
+effet_type = 2
+effet_value = "1d4"
+proprietes = Array[int]([2])

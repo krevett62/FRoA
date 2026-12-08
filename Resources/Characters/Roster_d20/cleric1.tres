@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://cvis8ec0j1gtv"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_1rjy1"]
+[ext_resource type="Resource" uid="uid://in7ecxk0p0bt" path="res://Resources/Items/d20_edited/mace.tres" id="2_lghcv"]
+[ext_resource type="Texture2D" uid="uid://bpwycg7lkw06x" path="res://Assets/Portraits/Characters/cdymcl.bmp" id="3_0t2wm"]
+[ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="3_ri3sc"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="4_3nqw3"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_jgbuw"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_u7m40"]
+
+[resource]
+script = ExtResource("6_u7m40")
+nom = "Cleric1"
+icon = ExtResource("3_0t2wm")
+classe = 3
+race = 0
+alignement = 1
+force = 12
+dexterite = 11
+constitution = 14
+intelligence = 12
+sagesse = 16
+chance = 12
+statuts_immunises = PackedStringArray()
+hd = "1d8"
+pv_actuels = 7
+pv_max = 7
+sauvegardes_maitrisees = Array[String](["volonte"])
+spell_slots_max = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+grimoire_sorts = Array[ExtResource("1_1rjy1")]([ExtResource("4_3nqw3")])
+slot_main_d = ExtResource("2_lghcv")
+slot_torse = ExtResource("3_ri3sc")
+equipement = {
+1: ExtResource("2_lghcv"),
+2: null,
+4: ExtResource("3_ri3sc"),
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

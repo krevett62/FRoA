@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_le074"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_uxlpn"]
+
+[resource]
+script = ExtResource("2_uxlpn")
+id = "spellbook"
+nom = "Spellbook"
+description = "Essential for wizards, a spellbook is a leather-bound tome with 100 blank vellum pages suitable for recording spells."
+type = 6
+valeur_or = 50
+poids = 1.36
+effet_value = "0"

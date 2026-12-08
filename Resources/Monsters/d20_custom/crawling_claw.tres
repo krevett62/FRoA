@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2t8pk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gqiql"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2kpim"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0s6md"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_l380q"]
+
+[sub_resource type="Resource" id="Resource_styc3"]
+script = ExtResource("2_gqiql")
+type_degats = 0
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_owefh"]
+script = ExtResource("1_2t8pk")
+nom = "Claw"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning or slashing damage (claw's choice) .
+(bonus d'attaque +3, 1d4+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gqiql")]([SubResource("Resource_styc3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_we5i3"]
+script = ExtResource("1_2t8pk")
+nom = "Turn Immunity"
+description = "The claw is immune to effects that turn undead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xyrx3"]
+script = ExtResource("1_2t8pk")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_l380q")
+nom = "Crawling Claw"
+icon = ExtResource("3_2kpim")
+sprite = ExtResource("3_2kpim")
+gabarit = 0
+alignement = 3
+force = 13
+dexterite = 14
+constitution = 11
+intelligence = 5
+chance = 4
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "1d4"
+pv_actuels = 2
+pv_max = 2
+degats = "1d4+1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_2t8pk")]([SubResource("Resource_owefh"), SubResource("Resource_we5i3"), SubResource("Resource_xyrx3")])
+goldvalue = "0"
+xp_donnee = 10

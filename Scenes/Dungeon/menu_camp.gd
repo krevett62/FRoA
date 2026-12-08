@@ -1,0 +1,751 @@
+class_name MenuCamp
+extends Control
+
+## Le camp, dans le donjon : s'y reposer, y préparer ses sorts, y consulter ses fiches.
+##
+## Il ne décide de RIEN : le repos vient de `Repos` (QualiteRepos.camp()) et la préparation
+## des sorts de `FicheEntite.memoriser()`. Comme un camp de donjon doit rester risqué,
+## c'est le donjon qui décide d'attaquer — sur le signal `camp_termine`.
+
+signal camp_termine(rencontre: bool)
+signal fiche_demandee(perso: FicheEntite)
+
+const COULEUR_INFO := Color(0.82, 0.79, 0.72)
+const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
+const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
+const COULEUR_TITRE := Color(1, 0.85, 0.35)
+
+## ⭐⭐⭐ LES NŒUDS DU MILIEU DU CAMP — ceux qui DÉFILENT quand la fenêtre est trop courte (voir
+## _tenir_dans_l_ecran). Ce qui n'est pas ici reste en place : l'EN-TÊTE (le titre, où l'on se trouve, ce
+## que le camp rend, « Camper ») et le PIED (le message, « Fermer le camp ») — ce dernier doit toujours
+## être atteignable, sinon on ne sortirait plus du camp sur un petit écran.
+const NOEUDS_DU_MILIEU: Array[String] = [
+	"Separateur", "LabelSortsTitre", "ScrollSorts",
+	"SeparateurObjets", "LabelObjetsTitre", "ScrollObjets",
+	"Separateur2", "LabelOrdreTitre", "ListeOrdre", "HBoxFiches",
+]
+
+@onready var label_contexte: Label = find_child("LabelContexte", true, false)
+@onready var label_repos: Label = find_child("LabelRepos", true, false)
+@onready var btn_camper: Button = find_child("BtnCamper", true, false)
+@onready var liste_sorts: VBoxContainer = find_child("ListeSorts", true, false)
+@onready var liste_objets: VBoxContainer = find_child("ListeObjets", true, false)
+@onready var liste_fiches: HBoxContainer = find_child("ListeFiches", true, false)
+@onready var liste_ordre: VBoxContainer = find_child("ListeOrdre", true, false)
+@onready var label_message: Label = find_child("LabelMessage", true, false)
+@onready var btn_fermer: Button = find_child("BtnFermer", true, false)
+## ⭐⭐⭐ LE BOUTON « SAUVEGARDER » DU CAMP (demande de l'auteur, 7 déc. 2026 : « on peut sauvegarder
+## manuellement soit à la taverne, soit dans le menu de camp en mode manuel »). Il n'est VISIBLE qu'en mode
+## manuel : en hardcore le camp écrit déjà tout seul (voir les appels à GameState.sauvegarder_partie plus
+## bas), et un bouton de plus ne dirait rien de vrai.
+@onready var btn_sauvegarder: Button = find_child("BtnSauvegarder", true, false)
+
+## Le rang du prochain bouton d'objet, remis à zéro à chaque rafraîchissement : c'est ce qui donne
+## aux boutons des noms uniques (Utiliser_0, Utiliser_1...) — l'écran s'y retrouve, et un test aussi.
+var _compteur_objets: int = 0
+
+
+func _ready() -> void:
+	# ⭐ Le camp est un PANNEAU PAR-DESSUS le donjon (ou la carte) : il prend rang au-dessus de l'écran
+	# qu'il recouvre, et laisse la fiche de personnage (z_index 100) devant lui.
+	# ⭐⭐⭐ LE CAMP PASSE DEVANT TOUT CE QUE LA CARTE POSE (défaut signalé par l'auteur, capture à l'appui :
+	# le drapeau de l'équipe et son cerne s'affichaient EN SURIMPRESSION du menu). Les marqueurs de la carte
+	# sont à 50 (le pion) et 40 (le cerne) — voir Worldmap._construire_les_marqueurs : un panneau de menu doit
+	# passer devant, sinon on lit l'ordre de l'équipe à travers une hampe de drapeau.
+	# ⚠️ ET TOUJOURS DERRIÈRE LA FICHE DE PERSONNAGE (z_index 100), qu'on ouvre DEPUIS le camp.
+	z_index = 60
+	if btn_camper != null:
+		btn_camper.pressed.connect(_on_camper_pressed)
+	if btn_fermer != null:
+		btn_fermer.pressed.connect(fermer)
+	# ⭐⭐⭐ LE BOUTON « SAUVEGARDER » : il n'existe qu'en mode manuel, où c'est LE geste qui écrit dans le slot
+	# du joueur (voir GameState.sauvegarder_manuellement et GameConstants.ModeSauvegarde). En hardcore, le
+	# camp écrit déjà tout seul à chaque décision : on le CACHE plutôt que de le griser — un bouton caché ne
+	# demande rien, et c'est la même règle qu'à la taverne.
+	if btn_sauvegarder != null:
+		btn_sauvegarder.visible = GameState.sauvegarde_manuelle()
+		if btn_sauvegarder.visible:
+			btn_sauvegarder.tooltip_text = "Écrire la partie dans son slot (%d)." % GameState.slot_actuel
+			btn_sauvegarder.pressed.connect(_on_sauvegarder_pressed)
+	visible = false
+	# ⭐⭐⭐ LE CAMP TIENT DANS LA FENÊTRE (voir _tenir_dans_l_ecran) : l'auteur l'a vu « déborder un peu en
+	# haut et en bas ».
+	_tenir_dans_l_ecran()
+
+
+## ⭐⭐⭐ SAUVEGARDER DEPUIS LE CAMP — le geste du joueur, en mode manuel seulement (voir btn_sauvegarder).
+##
+## ⚠️⚠️ `sauvegarder_manuellement` ET NON `sauvegarder_partie` : le premier écrit dans le SLOT du joueur,
+## l'autre obéit au mode et n'alimenterait que la sauvegarde automatique — le joueur croirait avoir gardé sa
+## partie alors que son slot n'aurait pas bougé d'un octet.
+func _on_sauvegarder_pressed() -> void:
+	if GameState.sauvegarder_manuellement():
+		_ecrire_message("Partie sauvegardée dans le slot %d." % GameState.slot_actuel, true)
+	else:
+		_ecrire_message("La sauvegarde a échoué.", false)
+
+
+## Ouvre le camp. `contexte` : où l'on se trouve (affiché sous le titre).
+func ouvrir(contexte: String = "") -> void:
+	if label_contexte != null:
+		label_contexte.text = contexte
+	_ecrire_message("", true)
+	# La fenêtre a pu changer de taille entre deux camps : on reprend la place disponible.
+	_tenir_dans_l_ecran()
+	_rafraichir()
+	visible = true
+
+
+## ⭐⭐⭐ LE CAMP DOIT TENIR DANS LA FENÊTRE. L'auteur l'a vu « déborder un peu en haut et en bas », parce que
+## le panneau prend la hauteur de son CONTENU — et un camp complet (les sorts, les objets, quatre lignes
+## d'ordre, un message de plusieurs lignes) dépasse un écran de 1080, centré de surcroît : il débordait donc
+## des DEUX côtés, comme sur sa capture.
+##
+## ⭐ ON NE TOUCHE NI À LA POLICE NI AU TEXTE : la règle de l'auteur est d'AGRANDIR l'écran, jamais de
+## rétrécir ce qu'il dit. Le camp est donc DÉCOUPÉ EN TROIS, comme une boîte de dialogue :
+##   • l'EN-TÊTE reste en haut — le titre, où l'on se trouve, ce que le camp rend, « Camper » ;
+##   • le MILIEU défile — les sorts, les objets, l'ordre de l'équipe, les fiches ;
+##   • le PIED reste en bas — le message et « Fermer le camp », qui doivent TOUJOURS être atteignables.
+##
+## ⚠️ Le découpage ne se pose qu'UNE fois (l'écran n'est pas reconstruit) : on le reconnaît à la présence du
+## défilement. Le reste — la hauteur disponible, et la part que se partagent les deux listes — se repose à
+## chaque ouverture, puisqu'une fenêtre peut changer de taille entre deux camps.
+func _tenir_dans_l_ecran() -> void:
+	var panneau := find_child("Panneau", true, false) as PanelContainer
+	if panneau == null:
+		return
+	var colonne := panneau.get_child(0) as VBoxContainer
+	if colonne == null:
+		return
+
+	if colonne.get_node_or_null("DefilementCamp") == null:
+		var place := colonne.get_child_count()
+		var contenu := VBoxContainer.new()
+		contenu.name = "ContenuCamp"
+		contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		contenu.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		contenu.add_theme_constant_override("separation", 8)
+		var defilement := ScrollContainer.new()
+		defilement.name = "DefilementCamp"
+		defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		defilement.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		defilement.add_child(contenu)
+		for nom_noeud in NOEUDS_DU_MILIEU:
+			var enfant := colonne.get_node_or_null(nom_noeud)
+			if enfant == null:
+				continue
+			# Le défilement se glissera à la place du PREMIER nœud du milieu : l'en-tête reste devant lui, le
+			# pied derrière.
+			if place == colonne.get_child_count():
+				place = enfant.get_index()
+			colonne.remove_child(enfant)
+			contenu.add_child(enfant)
+		colonne.add_child(defilement)
+		colonne.move_child(defilement, place)
+
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonne.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# ⭐ LES DEUX LISTES SE PARTAGENT LA PLACE LIBRE, et leur minimum est PETIT : c'est ce qui garantit qu'un
+	# camp trop chargé fait défiler son milieu au lieu de déborder — le panneau ne peut plus être forcé à
+	# grandir par son contenu.
+	for nom_liste in ["ScrollSorts", "ScrollObjets"]:
+		var liste := find_child(nom_liste, true, false) as ScrollContainer
+		if liste != null:
+			liste.custom_minimum_size = Vector2(liste.custom_minimum_size.x, 60.0)
+			liste.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	# La place disponible, moins de quoi respirer : le panneau est CENTRÉ, donc il ne touche aucun bord.
+	var place_libre := get_viewport_rect().size.y - 48.0
+	panneau.custom_minimum_size = Vector2(
+		panneau.custom_minimum_size.x, maxf(panneau.custom_minimum_size.y, place_libre)
+	)
+
+
+func fermer() -> void:
+	visible = false
+
+
+## ==============================================================================
+## RAFRAÎCHISSEMENT
+## ==============================================================================
+
+func _rafraichir() -> void:
+	_rafraichir_repos()
+	_rafraichir_sorts()
+	_rafraichir_objets()
+	_rafraichir_ordre()
+	_rafraichir_fiches()
+	_rafraichir_fabrication()
+
+
+## ==============================================================================
+## LA FABRICATION (l'artisanat)
+## ==============================================================================
+## ⭐⭐⭐ L'OPTION APPARAÎT QUAND ELLE SERT (demande de l'auteur, 8 déc. 2026 : « débloquer un crafting
+## doit ouvrir une option dans le menu camp ») : tant que personne de l'équipe n'atteint le total de
+## compétence qu'une recette demande, il n'y a RIEN — pas un bouton grisé, rien à expliquer. La section
+## naît le jour où un personnage débloque sa première recette (voir Artisanat.get_recettes_possibles).
+##
+## ⚠️ ELLE SE CONSTRUIT EN CODE et vient JUSTE APRÈS le bloc des objets (l'ordre d'ajout des enfants EST
+## l'ordre visuel) : le camp reste un écran de code, il n'y a pas de scène à retoucher pour l'enrichir.
+var _section_fabrication: VBoxContainer = null
+var _liste_fabrication: VBoxContainer = null
+
+
+func _rafraichir_fabrication() -> void:
+	var membres := _get_membres()
+	var possibles := Artisanat.get_recettes_possibles(membres)
+	if possibles.is_empty():
+		if _section_fabrication != null:
+			_section_fabrication.visible = false
+		return
+	if _section_fabrication == null and not _construire_la_section_fabrication():
+		return
+	_section_fabrication.visible = true
+	for enfant in _liste_fabrication.get_children():
+		_liste_fabrication.remove_child(enfant)
+		enfant.queue_free()
+	for recette in possibles:
+		_ajouter_ligne_de_fabrication(recette, membres)
+
+
+## LA SECTION, posée une seule fois : un titre, un mot d'explication, et la colonne des recettes.
+func _construire_la_section_fabrication() -> bool:
+	if liste_objets == null or liste_objets.get_parent() == null:
+		return false
+	var colonne := liste_objets.get_parent()
+	_section_fabrication = VBoxContainer.new()
+	_section_fabrication.name = "SectionFabrication"
+	colonne.add_child(_section_fabrication)
+
+	var titre := Label.new()
+	titre.text = "FABRICATION"
+	titre.modulate = COULEUR_TITRE
+	_section_fabrication.add_child(titre)
+
+	var explication := Label.new()
+	explication.text = "Un jet de compétence, et le matériel est consommé — réussi ou non."
+	explication.modulate = COULEUR_INFO
+	explication.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_section_fabrication.add_child(explication)
+
+	_liste_fabrication = VBoxContainer.new()
+	_section_fabrication.add_child(_liste_fabrication)
+
+	# ⚠️ L'ORDRE VISUEL : on se glisse juste après le bloc des objets, donc avant « Separateur2 ».
+	var suivant := colonne.find_child("Separateur2", true, false)
+	if suivant != null:
+		colonne.move_child(_section_fabrication, suivant.get_index())
+	return true
+
+
+## UNE RECETTE À L'ÉCRAN : ce qu'elle coûte, sa compétence, sa difficulté, son temps — et le bouton qui
+## la tente, qui dit POURQUOI il est grisé (la maison le fait toujours ainsi, voir le bouton « Camper »).
+func _ajouter_ligne_de_fabrication(recette: Dictionary, membres: Array) -> void:
+	var fabricant := Artisanat.get_fabricant(recette, membres)
+	var nom := Label.new()
+	nom.text = "%s — %s ; %s, DD %s (%.0f h)" % [
+		str(recette.get("nom", "")),
+		Artisanat.get_texte_couts(recette),
+		GameConstants.get_nom_competence(Artisanat.get_competence(recette)),
+		str(recette.get("dd", 0)),
+		float(recette.get("heures", 0.0)),
+	]
+	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_liste_fabrication.add_child(nom)
+
+	var bouton := Button.new()
+	bouton.text = "Fabriquer (%s)" % (fabricant.nom if fabricant != null else "personne")
+	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.name = "Fabriquer_%s" % str(recette.get("id", ""))
+	var payable := fabricant != null and Artisanat.peut_payer(recette, membres)
+	bouton.disabled = not payable
+	if fabricant == null:
+		bouton.tooltip_text = "Personne n'a le niveau pour cette recette."
+	elif not payable:
+		bouton.tooltip_text = "Il manque de quoi payer : %s." % Artisanat.get_texte_couts(recette)
+	else:
+		bouton.tooltip_text = (
+			"Tenter « %s » : le matériel sera consommé MÊME en cas d'échec." % str(recette.get("nom", ""))
+		)
+	bouton.pressed.connect(_on_fabriquer.bind(str(recette.get("id", ""))))
+	_liste_fabrication.add_child(bouton)
+
+
+func _on_fabriquer(id_recette: String) -> void:
+	var recette := Artisanat.get_recette(id_recette)
+	var membres := _get_membres()
+	var fabricant := Artisanat.get_fabricant(recette, membres)
+	if recette.is_empty() or fabricant == null:
+		return
+	var fabrication := Artisanat.tenter(fabricant, recette, membres)
+	if label_message != null:
+		label_message.text = str(fabrication["texte"])
+	# ⭐⭐⭐ ON ENREGISTRE APRÈS AVOIR FABRIQUÉ (règle de l'auteur, 8 déc. 2026 : « si on est en hardcore
+	# oui il faut sauvegarder »). ⚠️ `sauvegarder_partie` OBÉIT AU MODE : en hardcore elle écrit, en
+	# manuel elle ne fait rien — c'est exactement le comportement des autres écritures du camp, et il
+	# n'y a donc aucune condition à écrire ici.
+	GameState.sauvegarder_partie()
+	_rafraichir()
+
+
+func _rafraichir_repos() -> void:
+	var membres := _get_membres()
+
+	if label_repos != null:
+		label_repos.text = (
+			"Un camp de fortune rend %s.\n"
+			+ "Il ne soigne ni les états ni la mort : pour les blessures, il y a l'auberge ; pour"
+			+ " le reste, un temple.\n"
+			+ "Il faut %d ressource(s) de camp — une par membre vivant — et il y en a %d en réserve.\n"
+			+ "Dormir dehors attire parfois les monstres : %d %% de risque.%s"
+		) % [
+			Repos.get_texte_services(QualiteRepos.camp()),
+			Repos.cout_en_ressources(membres),
+			GameState.get_ressource(GameConstants.RESSOURCE_CAMP),
+			get_chance_rencontre(),
+			"\nLa nuit, le danger redouble." if GameState.get_facteur_risque_nuit() > 1.0 else "",
+		]
+
+	if btn_camper != null:
+		# ⭐⭐⭐ LE CAMP COÛTE DES RESSOURCES (demande de l'auteur) : le bouton le dit AVANT le clic, plutôt
+		# que de laisser le joueur découvrir le refus après coup.
+		var besoin := Repos.cout_en_ressources(membres)
+		var en_reserve := GameState.get_ressource(GameConstants.RESSOURCE_CAMP)
+		var pret := not membres.is_empty() and en_reserve >= besoin
+		btn_camper.disabled = not pret
+		if membres.is_empty():
+			btn_camper.tooltip_text = "Aucune équipe active."
+		elif pret:
+			btn_camper.tooltip_text = "Coûte %d ressource(s) de camp (%d en réserve)." % [besoin, en_reserve]
+		else:
+			btn_camper.tooltip_text = "Il manque %d ressource(s) de camp : %d vivant(s) à coucher, %d en réserve." % [
+				besoin - en_reserve, besoin, en_reserve
+			]
+
+
+## La chance d'être surpris pendant le camp : celle du camp (Repos), multipliée la nuit
+## (FicheRegion.multiplicateur_nuit). C'est la règle, ici, et non dans l'écran.
+func get_chance_rencontre() -> int:
+	return mini(100, roundi(float(Repos.CHANCE_RENCONTRE_CAMP) * GameState.get_facteur_risque_nuit()))
+
+
+## Les sorts préparés de chaque lanceur qui doit les préparer (FicheEntite.memoriser)
+func _rafraichir_sorts() -> void:
+	if liste_sorts == null:
+		return
+
+	for enfant in liste_sorts.get_children():
+		liste_sorts.remove_child(enfant)
+		enfant.queue_free()
+
+	var lanceurs := 0
+	for perso in _get_membres():
+		if perso.memorisation_requise:
+			lanceurs += 1
+			_ajouter_sorts_du_lanceur(perso)
+
+	if lanceurs == 0:
+		var vide := Label.new()
+		vide.text = "Personne n'a de sorts à préparer (aucun lanceur qui doive les mémoriser)."
+		vide.modulate = COULEUR_INFO
+		vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		liste_sorts.add_child(vide)
+
+
+func _ajouter_sorts_du_lanceur(perso: FicheEntite) -> void:
+	var titre := Label.new()
+	titre.text = "%s — %s" % [perso.nom, _texte_emplacements(perso)]
+	titre.modulate = COULEUR_TITRE
+	liste_sorts.add_child(titre)
+
+	for niveau in range(1, perso.spell_slots_max.size() + 1):
+		if perso.get_slots_max(niveau) <= 0:
+			continue
+
+		# Ce qui est déjà préparé pour la sortie en cours
+		for sort in perso.get_sorts_memorises(niveau):
+			var ligne := HBoxContainer.new()
+
+			var nom_sort := Label.new()
+			nom_sort.text = "     %s (niv. %d)" % [sort.nom, niveau]
+			nom_sort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ligne.add_child(nom_sort)
+
+			var retirer := Button.new()
+			retirer.name = "Retirer_%s" % sort.get_identifiant()
+			retirer.text = "Retirer"
+			retirer.focus_mode = Control.FOCUS_NONE
+			retirer.pressed.connect(_on_retirer.bind(perso, sort))
+			ligne.add_child(retirer)
+
+			liste_sorts.add_child(ligne)
+
+		# Ce qu'il reste à préparer. La règle est exactement celle du moteur
+		# (FicheEntite.memoriser) : on peut préparer autant de sorts que d'emplacements du
+		# niveau, et un sort déjà préparé ne compte plus. Les emplacements encore DISPONIBLES
+		# (spell_slots_actuels) ne doivent PAS servir ici : ce sont les incantations qui
+		# restent pour la sortie en cours, pas la place de préparation.
+		var libres := perso.get_slots_max(niveau) - perso.get_sorts_memorises(niveau).size()
+		var a_preparer := _sorts_preparables(perso, niveau)
+		if a_preparer.is_empty():
+			continue
+
+		var rangee := HBoxContainer.new()
+		var etiquette := Label.new()
+		etiquette.text = "     à préparer (niv. %d, %d place(s)) :" % [niveau, libres]
+		etiquette.modulate = COULEUR_INFO
+		rangee.add_child(etiquette)
+
+		for sort in a_preparer:
+			var preparer := Button.new()
+			preparer.name = "Preparer_%s" % sort.get_identifiant()
+			preparer.text = sort.nom
+			preparer.focus_mode = Control.FOCUS_NONE
+			preparer.disabled = (libres <= 0 or perso.est_memorise(sort))
+			if libres <= 0:
+				preparer.tooltip_text = "Niveau %d déjà plein : retire d'abord un sort." % niveau
+			elif perso.est_memorise(sort):
+				preparer.tooltip_text = "Déjà préparé."
+			preparer.pressed.connect(_on_preparer.bind(perso, sort))
+			rangee.add_child(preparer)
+
+		liste_sorts.add_child(rangee)
+
+
+func _rafraichir_fiches() -> void:
+	if liste_fiches == null:
+		return
+
+	for enfant in liste_fiches.get_children():
+		liste_fiches.remove_child(enfant)
+		enfant.queue_free()
+
+	for perso in _get_membres():
+		var btn := Button.new()
+		btn.text = perso.nom
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.pressed.connect(func(): fiche_demandee.emit(perso))
+		liste_fiches.add_child(btn)
+
+
+## ⭐ L'ORDRE DE L'ÉQUIPE : une ligne par membre, avec de quoi le monter ou le descendre d'un cran.
+##
+## L'ordre vient de `GameState.equipe_active.membres`, et c'est LUI qui décide de la place de chacun
+## dans la disposition du combat — comme les monstres visent d'abord les premières lignes
+## (`Combat.choisir_cible_equipe_ponderee` les pèse `MAX_EQUIPES - i`), se mettre en tête est un choix.
+## Le déplacement lui-même appartient à `GameState.deplacer_membre` : l'écran ne réordonne rien.
+func _rafraichir_ordre() -> void:
+	if liste_ordre == null:
+		return
+
+	for enfant in liste_ordre.get_children():
+		liste_ordre.remove_child(enfant)
+		enfant.queue_free()
+
+	var membres := _get_membres()
+	for i in range(membres.size()):
+		var perso := membres[i]
+		var ligne := HBoxContainer.new()
+
+		var etiquette := Label.new()
+		etiquette.text = "%s %s" % [_rang(i), perso.nom]
+		etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ligne.add_child(etiquette)
+
+		var monter := Button.new()
+		monter.name = "Monter_%d" % i
+		monter.text = "Monter"
+		monter.focus_mode = Control.FOCUS_NONE
+		monter.disabled = (i == 0)
+		if monter.disabled:
+			monter.tooltip_text = "Déjà en tête de l'équipe."
+		monter.pressed.connect(_on_deplacer.bind(perso, -1))
+		ligne.add_child(monter)
+
+		var descendre := Button.new()
+		descendre.name = "Descendre_%d" % i
+		descendre.text = "Descendre"
+		descendre.focus_mode = Control.FOCUS_NONE
+		descendre.disabled = (i == membres.size() - 1)
+		if descendre.disabled:
+			descendre.tooltip_text = "Déjà en dernière ligne."
+		descendre.pressed.connect(_on_deplacer.bind(perso, 1))
+		ligne.add_child(descendre)
+
+		liste_ordre.add_child(ligne)
+
+
+## ⭐ LES OBJETS QU'ON PEUT UTILISER AU CAMP : une potion, un remède, un parchemin de soin.
+##
+## La liste vient du SAC (`FicheEntite.get_utilisations_du_sac(true)`) et non des sorts connus : un
+## consommable ne s'équipe pas, donc son pouvoir n'apparaît nulle part ailleurs — pas même dans la
+## fiche, qui ne regarde que les objets portés. C'est le pendant, au camp, du bouton « Objets » du
+## combat.
+##
+## ⚠️ Une potion de combat ne figure PAS ici (et un remède de camp ne figure pas au combat) : les deux
+## listes sont le même filtre, lu dans l'autre sens. Les cibles, elles, sont celles de
+## LancementsDeCamp — les mêmes que la fiche de personnage.
+func _rafraichir_objets() -> void:
+	if liste_objets == null:
+		return
+
+	for enfant in liste_objets.get_children():
+		liste_objets.remove_child(enfant)
+		enfant.queue_free()
+
+	_compteur_objets = 0
+	var proposes := 0
+	for perso in _get_membres():
+		proposes += _ajouter_objets_du_membre(perso)
+
+	if proposes == 0:
+		var vide := Label.new()
+		vide.text = "Rien à utiliser au camp : le sac ne porte aucun pouvoir qui se lance ici."
+		vide.modulate = COULEUR_INFO
+		vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		liste_objets.add_child(vide)
+
+
+## Les objets d'UN membre : une ligne par couple (objet, pouvoir), avec un bouton par cible possible.
+## Rend le nombre de pouvoirs proposés (0 : ce membre n'a rien à utiliser au camp).
+func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
+	var utilisations := perso.get_utilisations_du_sac(true)
+	if utilisations.is_empty():
+		return 0
+
+	var titre := Label.new()
+	titre.text = perso.nom
+	titre.modulate = COULEUR_TITRE
+	liste_objets.add_child(titre)
+
+	# ⭐⭐⭐ LES MÊMES CIBLES QU'À LA FICHE DE PERSONNAGE (voir LancementsDeCamp.cibles_pour, règle de
+	# l'auteur : « il ne peut cibler que les membres de son équipe ou lui-même […] s'il ne fait partie
+	# d'aucune équipe, il ne cible que lui-même »). On demande la règle au lieu de la refaire.
+	var membres := LancementsDeCamp.cibles_pour(perso)
+	for utilisation in utilisations:
+		var objet: FicheItem = utilisation["objet"]
+		var cap: FicheCapacite = utilisation["capacite"]
+
+		var ligne := HBoxContainer.new()
+		var etiquette := Label.new()
+		etiquette.text = "     %s — %s" % [_libelle_objet(perso, objet), cap.nom]
+		etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ligne.add_child(etiquette)
+
+		var lancements := LancementsDeCamp.cibles_possibles(cap, perso, membres)
+		if lancements.is_empty():
+			var aucune := Label.new()
+			aucune.text = "aucune cible hors combat"
+			aucune.modulate = COULEUR_INFO
+			ligne.add_child(aucune)
+
+		for lancement in lancements:
+			var bouton := Button.new()
+			bouton.name = "Utiliser_%d" % _compteur_objets
+			_compteur_objets += 1
+			bouton.text = lancement["libelle"]
+			bouton.focus_mode = Control.FOCUS_NONE
+			# Le bouton reste visible même si la réserve manque : au camp, on peut camper et le
+			# reprendre. C'est la même main que la fiche de personnage (voir _ajouter_lignes_sort_de_camp).
+			bouton.disabled = not perso.peut_lancer(cap)
+			bouton.tooltip_text = "Utiliser %s (porté par %s)" % [objet.nom, perso.nom]
+			# ⭐⭐⭐ UN OBJET QUI TOUCHE TOUT LE MONDE PASSE PAR UNE CONFIRMATION (demande de l'auteur :
+			# « tu peux le faire aussi pour les objets, c'est important qu'il y ait une confirmation pour
+			# éviter une erreur de clic ! »). Un objet à cible simple part au clic : on vient d'en nommer
+			# le porteur soigné, il n'y a rien de plus à confirmer. ⭐ C'est la règle des sorts de camp de
+			# la fiche (voir _confirmer_sort_de_camp), appliquée aux objets du sac.
+			if int(cap.cible) == int(GameConstants.Target.ALL_ALLY):
+				bouton.pressed.connect(_confirmer_puis_utiliser.bind(perso, cap, objet, lancement["cibles"]))
+			else:
+				bouton.pressed.connect(_on_utiliser_objet.bind(perso, cap, objet, lancement["cibles"]))
+			ligne.add_child(bouton)
+
+		liste_objets.add_child(ligne)
+
+	return utilisations.size()
+
+
+## Le nom d'un objet, suivi de sa pile quand il y en a plusieurs (« Potion de soin ×3 ») : c'est la
+## MÊME règle que le combat (voir Combat._libelle_objet), car une pile ne se lit pas autrement.
+func _libelle_objet(perso: FicheEntite, objet: FicheItem) -> String:
+	var exemplaires := perso.get_exemplaires_de(objet)
+	if exemplaires > 1:
+		return "%s ×%d" % [objet.nom, exemplaires]
+	return objet.nom
+
+
+## Un rang écrit comme on le dit : « 1er », « 2e », « 3e »...
+func _rang(index: int) -> String:
+	return "1er" if index == 0 else "%de" % (index + 1)
+
+
+func _texte_emplacements(perso: FicheEntite) -> String:
+	var morceaux := PackedStringArray()
+	for niveau in range(1, perso.spell_slots_max.size() + 1):
+		var maximum := perso.get_slots_max(niveau)
+		if maximum > 0:
+			morceaux.append("niv. %d : %d/%d préparé(s)" % [
+				niveau, perso.get_sorts_memorises(niveau).size(), maximum
+			])
+	if morceaux.is_empty():
+		return "aucun emplacement de sort"
+	return " · ".join(morceaux)
+
+
+## Sorts connus de ce niveau, à emplacement (les sorts à mana ou à volonté n'ont pas
+## besoin d'être préparés)
+func _sorts_preparables(perso: FicheEntite, niveau: int) -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	for cap in perso.get_capacites_connues():
+		if cap != null and perso.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT and cap.niveau_slot == niveau:
+			liste.append(cap)
+	return liste
+
+
+func _get_membres() -> Array[FicheEntite]:
+	var liste: Array[FicheEntite] = []
+	if GameState.equipe_active == null:
+		return liste
+	for perso in GameState.equipe_active.membres:
+		if perso != null:
+			liste.append(perso)
+	return liste
+
+
+## ==============================================================================
+## ACTIONS
+## ==============================================================================
+
+func _on_preparer(perso: FicheEntite, sort: FicheCapacite) -> void:
+	if perso.memoriser(sort):
+		_ecrire_message("%s prépare %s." % [perso.nom, sort.nom], true)
+	else:
+		_ecrire_message("%s ne peut pas préparer %s." % [perso.nom, sort.nom], false)
+	_rafraichir_sorts()
+
+
+func _on_retirer(perso: FicheEntite, sort: FicheCapacite) -> void:
+	perso.oublier(sort)
+	_ecrire_message("%s oublie %s." % [perso.nom, sort.nom], true)
+	_rafraichir_sorts()
+
+
+## Monter ou descendre un membre d'un cran. La règle est celle de `GameState.deplacer_membre` ;
+## ici, on ne fait que la raconter et rafraîchir l'écran. L'équipe est sauvegardée aussitôt : c'est
+## un choix de joueur, et le camp est justement l'endroit où l'on prend ce genre de décision.
+func _on_deplacer(perso: FicheEntite, delta: int) -> void:
+	var equipe := GameState.equipe_active
+	if not GameState.deplacer_membre(equipe, perso, delta):
+		_ecrire_message("%s ne peut pas aller plus loin." % perso.nom, false)
+		return
+
+	var rang: int = equipe.membres.find(perso)
+	if rang == 0:
+		_ecrire_message("%s passe en tête de l'équipe." % perso.nom, true)
+	else:
+		_ecrire_message("%s passe en %de position." % [perso.nom, rang + 1], true)
+	GameState.sauvegarder_partie()
+	_rafraichir()
+
+
+## ⭐ UTILISER UN OBJET AU CAMP : la règle est celle de LancementsDeCamp — exactement celle que la
+## fiche de personnage suit pour ses sorts de camp. Un CONSOMMABLE quitte le sac en servant
+## (FicheItem.est_consommable) ; un objet qui ne se consomme pas reste là et resservira.
+##
+## ⭐⭐⭐ LA QUESTION AVANT UN OBJET QUI TOUCHE TOUT LE MONDE (demande de l'auteur : « il est important qu'il
+## y ait une confirmation pour éviter une erreur de clic ! »). Elle NOMME les personnes concernées — une
+## potion de groupe ne se boit pas à l'aveugle, et c'est le dernier moment où l'on voit qui va recevoir
+## quoi. C'est la même main que la fiche de personnage (voir PopupFichePerso._confirmer_sort_de_camp).
+##
+## ⚠️ Le dialogue est bâti À CHAQUE FOIS puis libéré : la liste des cibles change d'un objet à l'autre et
+## d'un porteur à l'autre — une fenêtre gardée finirait par mentir. `exclusive = false` pour qu'elle
+## n'emporte pas le camp qu'elle recouvre.
+func _confirmer_puis_utiliser(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem, cibles: Array) -> void:
+	if perso == null or objet == null:
+		return
+	var noms := PackedStringArray()
+	for cible in cibles:
+		if cible is FicheEntite:
+			noms.append(cible.nom)
+	var sur := "toute l'équipe"
+	if noms.size() == 1:
+		sur = noms[0]
+	elif noms.size() > 1:
+		sur = "toute l'équipe (%s)" % ", ".join(noms)
+
+	var dialogue := ConfirmationDialog.new()
+	dialogue.title = "Utiliser un objet"
+	dialogue.dialog_text = "Utiliser %s sur %s ?" % [objet.get_nom_affiche(), sur]
+	dialogue.ok_button_text = "Utiliser"
+	dialogue.cancel_button_text = "Renoncer"
+	dialogue.exclusive = false
+	dialogue.confirmed.connect(_on_utiliser_objet.bind(perso, cap, objet, cibles))
+	dialogue.confirmed.connect(dialogue.queue_free)
+	dialogue.canceled.connect(dialogue.queue_free)
+	add_child(dialogue)
+	dialogue.popup_centered()
+
+
+## L'équipe est sauvegardée aussitôt : ce qui vient d'être bu est un choix de joueur, et le camp est
+## justement l'endroit où l'on prend ce genre de décision.
+func _on_utiliser_objet(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem, cibles: Array) -> void:
+	var rapport := LancementsDeCamp.lancer(perso, cap, cibles, objet, GameState.get_regles())
+	if not rapport["succes"]:
+		_ecrire_message("%s ne peut pas utiliser %s." % [perso.nom, objet.nom], false)
+		return
+
+	var texte := "%s utilise %s (%s) !" % [perso.nom, objet.nom, cap.nom]
+	var phrases: PackedStringArray = rapport["phrases"]
+	if not phrases.is_empty():
+		texte += " " + "  ".join(phrases)
+	if rapport["consomme"]:
+		texte += "\n%s est consommé : il quitte le sac." % objet.nom
+	_ecrire_message(texte, true)
+
+	GameState.sauvegarder_partie()
+	# Seule la section des objets a bougé (un exemplaire en moins, ou l'objet épuisé).
+	_rafraichir_objets()
+
+
+func _on_camper_pressed() -> void:
+	var resultat := Repos.camper(
+		_get_membres(), get_chance_rencontre(), GameState.get_ressource(GameConstants.RESSOURCE_CAMP)
+	)
+	if not resultat.succes:
+		_ecrire_message(str(resultat.message), false)
+		_rafraichir()
+		return
+
+	# ⭐⭐⭐ LES RESSOURCES DE CAMP SONT CONSOMMÉES ICI (la règle les a comptées, l'écran les retire — comme
+	# l'or d'une auberge) : une par membre vivant, et seulement si le camp a bien eu lieu.
+	var consommees := int(resultat.get("cout_ressources", 0))
+	GameState.ajouter_ressource(GameConstants.RESSOURCE_CAMP, -consommees)
+
+	# Une nuit passe : le camp s'achève à l'aube, et les capacités du jour reviennent
+	GameState.dormir_une_nuit()
+	GameState.sauvegarder_partie()
+
+	var logs: Array = resultat.logs
+	var texte := "Le camp s'installe pour la nuit."
+	if consommees > 0:
+		texte += "\n%d ressource(s) de camp consommée(s) — il en reste %d." % [
+			consommees, GameState.get_ressource(GameConstants.RESSOURCE_CAMP)
+		]
+	if not logs.is_empty():
+		texte += "\n" + "\n".join(logs)
+	texte += "\nLe jour se lève : %s." % GameState.temps.get_texte()
+	var rencontre := bool(resultat.get("rencontre", false))
+	if rencontre:
+		texte += "\n\nDes pas lourds se rapprochent du feu..."
+	_ecrire_message(texte, not rencontre)
+
+	_rafraichir()
+	camp_termine.emit(rencontre)
+
+
+func _ecrire_message(texte: String, succes: bool) -> void:
+	if label_message == null:
+		return
+	label_message.text = texte
+	label_message.modulate = COULEUR_SUCCES if succes else COULEUR_ECHEC

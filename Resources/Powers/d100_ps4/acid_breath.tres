@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dtpxu4t1ltj2y"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_f6txy"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_wiwlv"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_0s4j0"]
+
+[sub_resource type="Resource" id="Resource_jfqyp"]
+script = ExtResource("2_wiwlv")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+modificateur_degats = "24"
+stat_defense_degats = "defense"
+element = 5
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4225
+
+[resource]
+script = ExtResource("3_0s4j0")
+id = "acid_breath"
+nom = "Acid breath"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 2
+poids_ia = 2
+parametres_d100 = SubResource("Resource_jfqyp")

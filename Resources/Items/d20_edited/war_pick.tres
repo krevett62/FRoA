@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://lk5duull4rjt"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_6iqf3"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_6ao6s"]
+
+[resource]
+script = ExtResource("2_6ao6s")
+id = "war_pick"
+nom = "War Pick"
+valeur_or = 5
+poids = 0.91
+emplacement = 1
+restriction_groupe = 6
+effet_type = 1
+effet_value = "1d8"

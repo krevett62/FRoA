@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ua285"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_sf8sv"]
+
+[sub_resource type="Resource" id="Resource_anij3"]
+script = ExtResource("1_ua285")
+type_degats = 10
+formule = "14d6"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_sf8sv")
+id = "harm"
+nom = "Harm"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+You unleash a virulent disease on a creature that you can see within range. The target must make a Constitution saving throw. On a failed save, it takes 14d6 necrotic damage, or half as much damage on a successful save. The damage can't reduce the target's hit points below 1. If the target fails the saving throw, its hit point maximum is reduced for 1 hour by an amount equal to the necrotic damage it took. Any effect that removes a disease allows a creature's hit point maximum to return to normal before that time passes."
+niveau_slot = 6
+effets = Array[ExtResource("1_ua285")]([SubResource("Resource_anij3")])
+statuts_immunises = PackedStringArray()
+no_attack = true

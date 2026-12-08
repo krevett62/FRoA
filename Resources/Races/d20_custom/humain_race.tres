@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DefinitionRace" format=3 uid="uid://hnsstexo51d4"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_6pnh1"]
+[ext_resource type="Script" uid="uid://dj2jol5rph6lg" path="res://Engine/fiches/definition_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = 0
+nom = "Humain"
+modificateurs = {
+"chance": 1
+}
+competences = {
+"perception": 1,
+"survie": 1
+}

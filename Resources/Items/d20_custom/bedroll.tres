@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b5uqw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_at2j1"]
+
+[resource]
+script = ExtResource("2_at2j1")
+id = "bedroll"
+nom = "Bedroll"
+type = 6
+valeur_or = 1
+poids = 3.18
+effet_value = "0"

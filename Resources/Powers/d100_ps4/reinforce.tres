@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_gnjxy"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_xhoar"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_mau48"]
+
+[sub_resource type="Resource" id="Resource_1p73y"]
+script = ExtResource("2_xhoar")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "20"
+variance_degats = 0.0
+element = 25
+type_effet = 2
+cible_effet = 17
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4226
+
+[resource]
+script = ExtResource("3_mau48")
+id = "reinforce"
+nom = "Reinforce"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 6
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_1p73y")

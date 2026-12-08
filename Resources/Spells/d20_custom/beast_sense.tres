@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_cl40x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_qiq16"]
+
+[resource]
+script = ExtResource("2_qiq16")
+id = "beast_sense"
+nom = "Beast Sense"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : S
+
+You touch a willing beast. For the duration of the spell, you can use your action to see through the beast's eyes and hear what it hears, and continue to do so until you use your action to return to your normal senses."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

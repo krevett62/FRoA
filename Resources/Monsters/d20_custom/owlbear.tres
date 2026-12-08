@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f4cqk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_m002n"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2y1c7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_b7vhj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2f4ae"]
+
+[sub_resource type="Resource" id="Resource_13mtk"]
+script = ExtResource("2_m002n")
+type_degats = 1
+formule = "1d10+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_78eqe"]
+script = ExtResource("1_f4cqk")
+nom = "Beak"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one creature. Hit: 10 (1d10 + 5) piercing damage.
+(bonus d'attaque +7, 1d10+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_m002n")]([SubResource("Resource_13mtk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_88xdp"]
+script = ExtResource("2_m002n")
+type_degats = 0
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_me435"]
+script = ExtResource("1_f4cqk")
+nom = "Claws"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 14 (2d8 + 5) slashing damage.
+(bonus d'attaque +7, 2d8+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_m002n")]([SubResource("Resource_88xdp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7ojry"]
+script = ExtResource("1_f4cqk")
+nom = "Keen Sight and Smell"
+description = "The owlbear has advantage on Wisdom (Perception) checks that rely on sight or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n0k6c"]
+script = ExtResource("1_f4cqk")
+nom = "Multiattack"
+description = "The owlbear makes two attacks: one with its beak and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_2f4ae")
+nom = "Owlbear"
+icon = ExtResource("3_2y1c7")
+sprite = ExtResource("3_2y1c7")
+gabarit = 3
+alignement = 0
+force = 20
+dexterite = 12
+constitution = 17
+intelligence = 3
+sagesse = 12
+chance = 7
+classe_armure = 13
+vigueur = 5
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "7d10+21"
+pv_actuels = 59
+pv_max = 59
+nb_attaques = 2
+degats = "1d10+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_f4cqk")]([SubResource("Resource_78eqe"), SubResource("Resource_me435"), SubResource("Resource_7ojry"), SubResource("Resource_n0k6c")])
+goldvalue = "0"
+xp_donnee = 700

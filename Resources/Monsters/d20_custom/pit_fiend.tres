@@ -1,0 +1,199 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dlouxpu022f4y"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_yrytt"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_cfp5v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_q4lwj"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="4_gu12o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_monster.tres" id="5_vp5bq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="6_wptyq"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_7j2ec"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_pc8xo"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_87xnf"]
+
+[sub_resource type="Resource" id="Resource_bqqho"]
+script = ExtResource("2_cfp5v")
+type_degats = 1
+formule = "4d6+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0bex8"]
+script = ExtResource("2_cfp5v")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 21
+sauvegarde_par_tour = true
+
+[sub_resource type="Resource" id="Resource_07yjq"]
+script = ExtResource("1_yrytt")
+nom = "Bite"
+description = "Melee Weapon Attack: +14 to hit, reach 5 ft., one target. Hit: 22 (4d6 + 8) piercing damage. The target must succeed on a DC 21 Constitution saving throw or become poisoned. While poisoned in this way, the target can't regain hit points, and it takes 21 (6d6) poison damage at the start of each of its turns. The poisoned target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +14, 4d6+8, Perforant ; sauvegarde de Constitution DD 21 : inflige Poison, à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cfp5v")]([SubResource("Resource_bqqho"), SubResource("Resource_0bex8")])
+statut_inflige = "poison"
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ecssm"]
+script = ExtResource("2_cfp5v")
+type_degats = 0
+formule = "2d8+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dfn3p"]
+script = ExtResource("1_yrytt")
+nom = "Claw"
+description = "Melee Weapon Attack: +14 to hit, reach 10 ft. , one target. Hit: 17 (2d8 + 8) slashing damage.
+(bonus d'attaque +14, 2d8+8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cfp5v")]([SubResource("Resource_ecssm")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fnf4j"]
+script = ExtResource("2_cfp5v")
+type_degats = 2
+formule = "2d6+8+6d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_a4am8"]
+script = ExtResource("1_yrytt")
+nom = "Mace"
+description = "Melee Weapon Attack: +14 to hit, reach 10ft., one target. Hit: 15 (2d6 + 8) bludgeoning damage plus 21 (6d6) fire damage.
+(bonus d'attaque +14, 2d6+8+6d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cfp5v")]([SubResource("Resource_fnf4j")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ven2l"]
+script = ExtResource("2_cfp5v")
+type_degats = 2
+formule = "3d10+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qwq35"]
+script = ExtResource("1_yrytt")
+nom = "Tail"
+description = "Melee Weapon Attack: +14 to hit, reach 10ft., one target. Hit: 24 (3d10 + 8) bludgeoning damage.
+(bonus d'attaque +14, 3d10+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cfp5v")]([SubResource("Resource_ven2l")])
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fgp5j"]
+script = ExtResource("1_yrytt")
+nom = "Fear Aura"
+description = "Any creature hostile to the pit fiend that starts its turn within 20 feet of the pit fiend must make a DC 21 Wisdom saving throw, unless the pit fiend is incapacitated. On a failed save, the creature is frightened until the start of its next turn. If a creature's saving throw is successful, the creature is immune to the pit fiend's Fear Aura for the next 24 hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[sub_resource type="Resource" id="Resource_oovh2"]
+script = ExtResource("1_yrytt")
+nom = "Magic Resistance"
+description = "The pit fiend has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[sub_resource type="Resource" id="Resource_jbheg"]
+script = ExtResource("1_yrytt")
+nom = "Magic Weapons"
+description = "The pit fiend's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[sub_resource type="Resource" id="Resource_v86qb"]
+script = ExtResource("1_yrytt")
+nom = "Innate Spellcasting"
+description = "The pit fiend's spellcasting ability is Charisma (spell save DC 21). The pit fiend can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[sub_resource type="Resource" id="Resource_fwgqi"]
+script = ExtResource("1_yrytt")
+nom = "Multiattack"
+description = "The pit fiend makes four attacks: one with its bite, one with its claw, one with its mace, and one with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+
+[sub_resource type="Resource" id="Resource_57q61"]
+script = ExtResource("1_yrytt")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+
+[resource]
+script = ExtResource("9_87xnf")
+nom = "Pit Fiend"
+icon = ExtResource("7_7j2ec")
+sprite = ExtResource("7_7j2ec")
+gabarit = 3
+alignement = 3
+force = 26
+dexterite = 14
+constitution = 24
+intelligence = 22
+sagesse = 18
+chance = 24
+classe_armure = 19
+vigueur = 7
+reflexe = 2
+volonte = 4
+dissimulation = null
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 20
+hd = "24d10+168"
+pv_actuels = 300
+pv_max = 300
+nb_attaques = 4
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d6+8"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_yrytt")]([SubResource("Resource_07yjq"), SubResource("Resource_dfn3p"), SubResource("Resource_a4am8"), SubResource("Resource_qwq35"), ExtResource("3_q4lwj"), ExtResource("4_gu12o"), ExtResource("5_vp5bq"), ExtResource("6_wptyq"), SubResource("Resource_fgp5j"), SubResource("Resource_oovh2"), SubResource("Resource_jbheg"), SubResource("Resource_v86qb"), SubResource("Resource_fwgqi"), SubResource("Resource_57q61")])
+usages_max_capacites = {
+"hold_monster": 3,
+"wall_of_fire": 3
+}
+cout_capacites = {
+"detect_magic": 4,
+"fireball": 4,
+"hold_monster": 6,
+"wall_of_fire": 6
+}
+goldvalue = "0"
+pv_temporaires = null
+xp_donnee = 25000

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qnlr5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_vdvnm"]
+
+[resource]
+script = ExtResource("2_vdvnm")
+id = "arrow_catching_shield"
+nom = "Arrow-Catching Shield"
+description = "Requires Attunement
+
+You gain a +2 bonus to AC against ranged attacks while you wield this shield. This bonus is in addition to the shield's normal bonus to AC. In addition, whenever an attacker makes a ranged attack against a target within 5 feet of you, you can use your reaction to become the target of the attack instead."
+type = 2
+valeur_or = 5000
+poids = 2.73
+emplacement = 2
+effet_value = "0"
+bonus_classe_armure = 2

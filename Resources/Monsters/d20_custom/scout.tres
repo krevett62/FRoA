@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hwt1o"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7l56c"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_u6v74"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_48ffd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_acke8"]
+
+[sub_resource type="Resource" id="Resource_6akeg"]
+script = ExtResource("2_7l56c")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ghfgq"]
+script = ExtResource("1_hwt1o")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7l56c")]([SubResource("Resource_6akeg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_o7cej"]
+script = ExtResource("2_7l56c")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_030w1"]
+script = ExtResource("1_hwt1o")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +4 to hit, ranged 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7l56c")]([SubResource("Resource_o7cej")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8gk7j"]
+script = ExtResource("1_hwt1o")
+nom = "Keen Hearing and Sight"
+description = "The scout has advantage on Wisdom (Perception) checks that rely on hearing or sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s8fxt"]
+script = ExtResource("1_hwt1o")
+nom = "Multiattack"
+description = "The scout makes two melee attacks or two ranged attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_acke8")
+nom = "Scout"
+icon = ExtResource("3_u6v74")
+sprite = ExtResource("3_u6v74")
+alignement = 0
+force = 11
+dexterite = 14
+constitution = 12
+intelligence = 11
+sagesse = 13
+chance = 11
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "3d8+3"
+pv_actuels = 16
+pv_max = 16
+bonus_attaque = 2
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_hwt1o")]([SubResource("Resource_ghfgq"), SubResource("Resource_030w1"), SubResource("Resource_8gk7j"), SubResource("Resource_s8fxt")])
+goldvalue = "0"
+xp_donnee = 100

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_u4xuj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="2_sxw5r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_re2sx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_h10wa"]
+
+[resource]
+script = ExtResource("4_h10wa")
+nom = "Xvart Speaker"
+icon = ExtResource("2_sxw5r")
+sprite = ExtResource("2_sxw5r")
+gabarit = 1
+alignement = 3
+force = 8
+dexterite = 14
+intelligence = 11
+sagesse = 7
+chance = 7
+classe_armure = 13
+reflexe = 2
+volonte = -2
+statuts_immunises = PackedStringArray()
+hd = "2d6"
+pv_actuels = 7
+pv_max = 7
+goldvalue = "0"

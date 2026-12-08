@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_nghya"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_n27ra"]
+
+[sub_resource type="Resource" id="Resource_gtm7p"]
+script = ExtResource("1_nghya")
+type = 1
+formule = "1d4+4"
+stat_effet = 5
+duree_type = 2
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_n27ra")
+id = "false_life"
+nom = "False Life"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Self   —   Durée : 1 hour   —   Composantes : V, S, M (a small amount of alcohol or distilled spirits)
+
+Bolstering yourself with a necromantic facsimile of life, you gain 1d4+4 temporary hit points for the duration.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, you gain 5 additional temporary hit points for each slot level above 1st."
+cible = 1
+effets = Array[ExtResource("1_nghya")]([SubResource("Resource_gtm7p")])
+statuts_immunises = PackedStringArray()
+sort_de_camp = true

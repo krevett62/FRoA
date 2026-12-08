@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://bjut3ejte5prk"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4g773"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_wwer5"]
+
+[resource]
+script = ExtResource("2_wwer5")
+id = "chain_mail"
+nom = "Chain Mail"
+description = "Made of interlocking metal rings, chain mail includes a layer of quilted fabric worn underneath the mail to prevent chafing and to cushion the impact of blows. The suit includes gauntlets."
+type = 1
+valeur_or = 75
+poids = 25.0
+emplacement = 4
+stats_requirements = Array[int]([13, 0, 0, 0, 0, 0, 0])
+restriction_groupe = 8
+effet_value = "0"
+bonus_classe_armure = 6

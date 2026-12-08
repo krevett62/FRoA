@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hissb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_lfpf3"]
+
+[resource]
+script = ExtResource("2_lfpf3")
+id = "1000_gp_emerald"
+nom = "1000 GP - Emerald"
+description = "A transparent deep bright green gemstone worth 1000 gp."
+type = 7
+valeur_or = 1000
+poids = 0.0
+effet_value = "0"

@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g7p7e"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_a1g5f"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_pvqq2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ccqfr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1xc40"]
+
+[sub_resource type="Resource" id="Resource_67fk8"]
+script = ExtResource("2_a1g5f")
+type_degats = 1
+formule = "1d4+1+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qq3nx"]
+script = ExtResource("1_g7p7e")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) piercing damage plus 3 (1d6) fire damage.
+(bonus d'attaque +3, 1d4+1+1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_a1g5f")]([SubResource("Resource_67fk8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_by57m"]
+script = ExtResource("2_a1g5f")
+type_degats = 2
+formule = "1d4+1+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vmslo"]
+script = ExtResource("1_g7p7e")
+nom = "Tail"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning damage plus 3 (1d6) fire damage.
+(bonus d'attaque +3, 1d4+1+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_a1g5f")]([SubResource("Resource_by57m")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_up75a"]
+script = ExtResource("1_g7p7e")
+nom = "Heated Body"
+description = "A creature that touches the snake or hits it with a melee attack while within 5 ft. of it takes 3 (1d6) fire damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nljoq"]
+script = ExtResource("1_g7p7e")
+nom = "Multiattack"
+description = "The snake makes two attacks: one with its bite and one with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_1xc40")
+nom = "Fire Snake"
+icon = ExtResource("3_pvqq2")
+sprite = ExtResource("3_pvqq2")
+alignement = 3
+force = 12
+dexterite = 14
+constitution = 11
+intelligence = 7
+chance = 8
+classe_armure = 14
+vigueur = 1
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: -25
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+nb_attaques = 2
+degats = "1d4+1+1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_g7p7e")]([SubResource("Resource_qq3nx"), SubResource("Resource_vmslo"), SubResource("Resource_up75a"), SubResource("Resource_nljoq")])
+goldvalue = "0"
+xp_donnee = 200

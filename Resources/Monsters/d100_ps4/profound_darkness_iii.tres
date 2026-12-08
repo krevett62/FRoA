@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wwu7x"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/megid.tres" id="2_8hxjn"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/canceling.tres" id="3_o208f"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/evileye.tres" id="4_alk0q"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="5_5n0e2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_agy13"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_32e6l"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Profound Darkness III.png" id="8_tuu5q"]
+
+[resource]
+script = ExtResource("7_32e6l")
+nom = "Profound Darkness III"
+sprite = ExtResource("8_tuu5q")
+gabarit = 5
+force = 99
+dexterite = 251
+constitution = 37
+intelligence = 199
+agilite = 45
+mental = 115
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -50,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 100
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 12999
+pv_max = 12999
+mp_actuels = 900
+mp_max = 900
+bonus_attaque = 255
+bonus_classe_armure = 13
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_wwu7x")]([ExtResource("2_8hxjn"), ExtResource("3_o208f"), ExtResource("4_alk0q"), ExtResource("5_5n0e2")])
+usages_max_capacites = {
+"canceling": 5,
+"evileye": 5
+}
+cout_capacites = {
+"canceling": 6,
+"energy_attack": 4,
+"evileye": 6
+}
+attaque_de_base_capacites = {
+"energy_attack": true
+}
+xp_donnee = 125000
+goldvalue = "2"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 80

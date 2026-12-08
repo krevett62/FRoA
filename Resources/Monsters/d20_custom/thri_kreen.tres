@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hqfc5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dirbf"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ilw3m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6ywd0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_57jxy"]
+
+[sub_resource type="Resource" id="Resource_s20b5"]
+script = ExtResource("2_dirbf")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pllnv"]
+script = ExtResource("2_dirbf")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_m6ua3"]
+script = ExtResource("1_hqfc5")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d6 + 1) piercing damage, and the target must succeed on a DC 11 Constitution saving throw or be poisoned for 1 minute. If the saving throw fails by 5 or more, the target is also paralyzed while poisoned in this way. The poisoned target can repeat the saving throw on each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +3, 1d6+1, Perforant ; sauvegarde de Constitution DD 11 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dirbf")]([SubResource("Resource_s20b5"), SubResource("Resource_pllnv")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6ftpr"]
+script = ExtResource("2_dirbf")
+type_degats = 0
+formule = "2d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dq3is"]
+script = ExtResource("1_hqfc5")
+nom = "Claws"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) slashing damage.
+(bonus d'attaque +3, 2d4+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dirbf")]([SubResource("Resource_6ftpr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2u48m"]
+script = ExtResource("2_dirbf")
+type_degats = 0
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e6qil"]
+script = ExtResource("1_hqfc5")
+nom = "Gythka"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage.
+(bonus d'attaque +3, 1d8+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dirbf")]([SubResource("Resource_2u48m")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jou1j"]
+script = ExtResource("2_dirbf")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r58y7"]
+script = ExtResource("1_hqfc5")
+nom = "Chatkcha"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6 + 2) slashing damage.
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dirbf")]([SubResource("Resource_jou1j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qybho"]
+script = ExtResource("1_hqfc5")
+nom = "Chameleon Carapace"
+description = "The thri-kreen can change the color of its carapace to match the color and texture of its surroundings. As a result, it has advantage on Dexterity (Stealth) checks made to hide.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_py2ad"]
+script = ExtResource("1_hqfc5")
+nom = "Standing Leap"
+description = "The thri-kreen's long jump is up to 30 feet and its high jump is up to 15 feet, with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lch83"]
+script = ExtResource("1_hqfc5")
+nom = "Multiattack"
+description = "The thri-kreen makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o4an0"]
+script = ExtResource("1_hqfc5")
+nom = "Variant: Weapons Multiattack"
+description = "The thri-kreen makes two gythka attacks or two chatkcha attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_57jxy")
+nom = "Thri-kreen"
+icon = ExtResource("3_ilw3m")
+sprite = ExtResource("3_ilw3m")
+force = 12
+dexterite = 15
+constitution = 13
+intelligence = 8
+sagesse = 12
+chance = 7
+classe_armure = 15
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+nb_attaques = 2
+degats = "1d6+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_hqfc5")]([SubResource("Resource_m6ua3"), SubResource("Resource_dq3is"), SubResource("Resource_e6qil"), SubResource("Resource_r58y7"), SubResource("Resource_qybho"), SubResource("Resource_py2ad"), SubResource("Resource_lch83"), SubResource("Resource_o4an0")])
+goldvalue = "0"
+xp_donnee = 200

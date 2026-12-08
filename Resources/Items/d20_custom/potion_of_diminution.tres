@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7ujaj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qemak"]
+
+[resource]
+script = ExtResource("2_qemak")
+id = "potion_of_diminution"
+nom = "Potion of Diminution"
+description = "When you drink this potion, you gain the \"reduce\" effect of the enlarge/reduce spell for 1d4 hours (no concentration required). The red in the potion's liquid continuously contracts to a tiny bead and then expands to color the clear liquid around it. Shaking the bottle fails to interrupt this process."
+type = 4
+valeur_or = 5000
+poids = 0.23
+effet_value = "1d4"

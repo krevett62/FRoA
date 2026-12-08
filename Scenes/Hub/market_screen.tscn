@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cj7xbb74o45u5" path="res://Scenes/Hub/market_screen.gd" id="1_marche"]
+[ext_resource type="Texture2D" uid="uid://dprmndp6l4xpt" path="res://Assets/Backgrounds/Hub/marche_fond.png" id="2_fond"]
+[ext_resource type="FontFile" uid="uid://c0hqmeav8ljfy" path="res://Assets/Polices/Vecna.otf" id="3_police"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panneau"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.05, 0.04, 0.06, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.5, 0.24, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MarketScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_marche")
+
+[node name="ArrierePlan" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_fond")
+expand_mode = 1
+stretch_mode = 6
+texture_filter = 2
+
+[node name="Voile" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="Racine" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LabelTitre" type="Label" parent="Margin/Racine"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_police")
+theme_override_font_sizes/font_size = 40
+text = "Marchand"
+
+[node name="LabelOr" type="Label" parent="Margin/Racine"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_police")
+theme_override_font_sizes/font_size = 24
+text = "Or : 0 po"
+
+[node name="Corps" type="HBoxContainer" parent="Margin/Racine"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="ColBoutique" type="PanelContainer" parent="Margin/Racine/Corps"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
+
+[node name="VBoxBoutique" type="VBoxContainer" parent="Margin/Racine/Corps/ColBoutique"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LabelBoutique" type="Label" parent="Margin/Racine/Corps/ColBoutique/VBoxBoutique"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = "Marchandises"
+
+[node name="ScrollBoutique" type="ScrollContainer" parent="Margin/Racine/Corps/ColBoutique/VBoxBoutique"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ListeBoutique" type="VBoxContainer" parent="Margin/Racine/Corps/ColBoutique/VBoxBoutique/ScrollBoutique"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ColBourse" type="PanelContainer" parent="Margin/Racine/Corps"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
+
+[node name="VBoxBourse" type="VBoxContainer" parent="Margin/Racine/Corps/ColBourse"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LabelBourse" type="Label" parent="Margin/Racine/Corps/ColBourse/VBoxBourse"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = "Votre bourse"
+
+[node name="ScrollBourse" type="ScrollContainer" parent="Margin/Racine/Corps/ColBourse/VBoxBourse"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ListeBourse" type="VBoxContainer" parent="Margin/Racine/Corps/ColBourse/VBoxBourse/ScrollBourse"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ColDetail" type="PanelContainer" parent="Margin/Racine/Corps"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
+
+[node name="VBoxDetail" type="VBoxContainer" parent="Margin/Racine/Corps/ColDetail"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LabelDetailTitre" type="Label" parent="Margin/Racine/Corps/ColDetail/VBoxDetail"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = "Détail de l'objet"
+
+[node name="ScrollDetail" type="ScrollContainer" parent="Margin/Racine/Corps/ColDetail/VBoxDetail"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="LabelDetail" type="RichTextLabel" parent="Margin/Racine/Corps/ColDetail/VBoxDetail/ScrollDetail"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+bbcode_enabled = true
+fit_content = true
+
+[node name="LabelMessage" type="Label" parent="Margin/Racine"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.79, 0.72, 1)
+autowrap_mode = 3
+
+[node name="BtnRetour" type="Button" parent="Margin/Racine"]
+layout_mode = 2
+text = "Retour au hub"

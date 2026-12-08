@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5sgff"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/stardust.tres" id="2_mvyg0"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/mindblast.tres" id="3_62gov"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deathspell.tres" id="4_dnuog"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="5_qk35q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_oiu7l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_00j0t"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Mirage.png" id="8_oudug"]
+
+[resource]
+script = ExtResource("7_00j0t")
+nom = "Mirage"
+sprite = ExtResource("8_oudug")
+force = 54
+dexterite = 58
+constitution = 28
+intelligence = 76
+agilite = 62
+mental = 76
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 50,
+14: 50,
+15: 0,
+16: 0,
+17: 0,
+18: 50,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 245
+pv_max = 245
+bonus_attaque = 210
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_5sgff")]([ExtResource("2_mvyg0"), ExtResource("3_62gov"), ExtResource("4_dnuog"), ExtResource("5_qk35q")])
+usages_max_capacites = {
+"deathspell": 3,
+"mindblast": 3
+}
+cout_capacites = {
+"deathspell": 6,
+"energy_attack": 4,
+"mindblast": 6
+}
+attaque_de_base_capacites = {
+"energy_attack": true
+}
+xp_donnee = 4540
+goldvalue = "423"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 70

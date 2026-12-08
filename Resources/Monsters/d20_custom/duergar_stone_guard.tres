@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f0xi1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_05bfn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lftp4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_l1t3p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7kakj"]
+
+[sub_resource type="Resource" id="Resource_3m1q4"]
+script = ExtResource("2_05bfn")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ee38l"]
+script = ExtResource("1_f0xi1")
+nom = "War Pick"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage, or 11 (2d8 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_05bfn")]([SubResource("Resource_3m1q4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uru18"]
+script = ExtResource("2_05bfn")
+type_degats = 1
+formule = "2d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yo1h3"]
+script = ExtResource("1_f0xi1")
+nom = "Enlarged"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage, or 11 (2d8 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 2d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_05bfn")]([SubResource("Resource_uru18")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_l3q7g"]
+script = ExtResource("2_05bfn")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xwhft"]
+script = ExtResource("1_f0xi1")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_05bfn")]([SubResource("Resource_l3q7g")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hl4nf"]
+script = ExtResource("2_05bfn")
+type_degats = 1
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7acck"]
+script = ExtResource("1_f0xi1")
+nom = "Enlarged"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 2d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_05bfn")]([SubResource("Resource_hl4nf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dpued"]
+script = ExtResource("1_f0xi1")
+nom = "Duergar Resilience"
+description = "The duergar has advantage on saving throws against poison, spells, and illusions, as well as to resist being charmed or paralyzed.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0w3we"]
+script = ExtResource("1_f0xi1")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the duergar has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eo2xj"]
+script = ExtResource("1_f0xi1")
+nom = "Enlarge (Recharges after a Short or Long Rest)"
+description = "For 1 minute, the duergar magically increases in size, along with anything it is wearing or carrying. While enlarged, the duergar is Large, doubles its damage dice on Strength-based weapon attacks (included in the attacks), and makes Strength checks and Strength saving throws with advantage. If the duergar lacks the room to become Large, it attains the maximum size possible in the space available.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_llp32"]
+script = ExtResource("1_f0xi1")
+nom = "Invisibility (Recharges after a Short or Long Rest)"
+description = "The duergar magically turns invisible until it attacks, casts a spell, or uses its Enlarge, or until its concentration is broken, up to 1 hour (as if concentrating on a spell). Any equipment the duergar wears or carries is invisible with it .
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_7kakj")
+nom = "Duergar Stone Guard"
+icon = ExtResource("3_lftp4")
+sprite = ExtResource("3_lftp4")
+alignement = 3
+force = 18
+dexterite = 11
+constitution = 14
+intelligence = 11
+chance = 9
+classe_armure = 18
+vigueur = 4
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+12"
+pv_actuels = 39
+pv_max = 39
+bonus_attaque = -2
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_f0xi1")]([SubResource("Resource_ee38l"), SubResource("Resource_yo1h3"), SubResource("Resource_xwhft"), SubResource("Resource_7acck"), SubResource("Resource_dpued"), SubResource("Resource_0w3we"), SubResource("Resource_eo2xj"), SubResource("Resource_llp32")])
+goldvalue = "0"
+xp_donnee = 450

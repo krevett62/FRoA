@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/Dungeon/menu_camp.gd" id="1_camp"]
+[ext_resource type="FontFile" path="res://Assets/Polices/Vecna.otf" id="2_police"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panneau"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.04, 0.03, 0.05, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.5, 0.24, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MenuCamp" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_camp")
+
+[node name="Fond" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.72)
+
+[node name="Centre" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panneau" type="PanelContainer" parent="Centre"]
+custom_minimum_size = Vector2(940, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
+
+[node name="VBox" type="VBoxContainer" parent="Centre/Panneau"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LabelTitre" type="Label" parent="Centre/Panneau/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_police")
+theme_override_font_sizes/font_size = 36
+text = "Camp"
+
+[node name="LabelContexte" type="Label" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = ""
+
+[node name="LabelRepos" type="Label" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.79, 0.72, 1)
+text = "Un camp de fortune rend les réserves, pas les blessures."
+autowrap_mode = 3
+
+[node name="BtnCamper" type="Button" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+text = "Camper (repos de fortune)"
+
+[node name="Separateur" type="HSeparator" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+
+[node name="LabelSortsTitre" type="Label" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = "Sorts à préparer pour la sortie"
+
+[node name="ScrollSorts" type="ScrollContainer" parent="Centre/Panneau/VBox"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ListeSorts" type="VBoxContainer" parent="Centre/Panneau/VBox/ScrollSorts"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="SeparateurObjets" type="HSeparator" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+
+[node name="LabelObjetsTitre" type="Label" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = "Objets utilisables au camp"
+
+[node name="ScrollObjets" type="ScrollContainer" parent="Centre/Panneau/VBox"]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ListeObjets" type="VBoxContainer" parent="Centre/Panneau/VBox/ScrollObjets"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Separateur2" type="HSeparator" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+
+[node name="LabelOrdreTitre" type="Label" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = "Ordre de l'équipe (la première ligne attire les coups)"
+
+[node name="ListeOrdre" type="VBoxContainer" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="HBoxFiches" type="HBoxContainer" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+
+[node name="LabelFiches" type="Label" parent="Centre/Panneau/VBox/HBoxFiches"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = "Fiches :"
+
+[node name="ListeFiches" type="HBoxContainer" parent="Centre/Panneau/VBox/HBoxFiches"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="BtnSauvegarder" type="Button" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+text = "Sauvegarder"
+
+[node name="LabelMessage" type="Label" parent="Centre/Panneau/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.79, 0.72, 1)
+autowrap_mode = 3
+
+[node name="BtnFermer" type="Button" parent="Centre/Panneau/VBox"]
+layout_mode = 2
+text = "Fermer le camp"

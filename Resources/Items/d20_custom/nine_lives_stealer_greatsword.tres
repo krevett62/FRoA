@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_suvw4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_kdg0h"]
+
+[resource]
+script = ExtResource("2_kdg0h")
+id = "nine_lives_stealer_greatsword"
+nom = "Nine Lives Stealer Greatsword"
+description = "Requires Attunement
+
+You gain a +2 bonus to attack and damage rolls made with this magic weapon.
+
+The sword has 1d8 + 1 charges. If you score a critical hit against a creature that has fewer than 100 hit points, it must succeed on a DC 15 Constitution saving throw or be slain instantly as the sword tears its life force from its body (a construct or an undead is immune). The sword loses 1 charge if the creature is slain. When the sword has no charges remaining, it loses this property.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 50000
+poids = 2.73
+emplacement = 3
+effet_value = "2d6+2"
+bonus_attaque = 2

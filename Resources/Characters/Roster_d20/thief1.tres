@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://do4n0cpkoni4v"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_3f08l"]
+[ext_resource type="Resource" uid="uid://bajkbtdp31j6h" path="res://Resources/Items/d20_edited/shortbow.tres" id="2_3f08l"]
+[ext_resource type="Resource" uid="uid://buyegk48v5dit" path="res://Resources/Items/d20_edited/leather_armor.tres" id="3_3wt44"]
+[ext_resource type="Texture2D" uid="uid://bua0odslptwma" path="res://Assets/Portraits/Characters/cdyft2l.bmp" id="4_xa6fb"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_dnyjt"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_415e7"]
+
+[resource]
+script = ExtResource("6_415e7")
+nom = "Thief1"
+icon = ExtResource("4_xa6fb")
+classe = 1
+race = 3
+dexterite = 16
+constitution = 13
+sagesse = 12
+chance = 15
+statuts_immunises = PackedStringArray()
+hd = "1d8"
+pv_actuels = 6
+pv_max = 6
+sauvegardes_maitrisees = Array[String](["reflexe"])
+slot_main_d = ExtResource("2_3f08l")
+slot_torse = ExtResource("3_3wt44")
+equipement = {
+1: ExtResource("2_3f08l"),
+2: null,
+4: ExtResource("3_3wt44"),
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

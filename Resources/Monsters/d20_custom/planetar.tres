@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tpon5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rt88h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="3_vikow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="4_vv70b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="5_rfdwp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_evil_and_good.tres" id="6_h7wk6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/flame_strike.tres" id="7_7ma83"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/raise_dead.tres" id="8_u4jgd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/commune.tres" id="9_a77dc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_weather.tres" id="10_5wha5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/insect_plague.tres" id="11_c0t3y"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_s5uw0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_2tju4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_83l10"]
+
+[sub_resource type="Resource" id="Resource_ayeti"]
+script = ExtResource("2_rt88h")
+type_degats = 0
+formule = "4d6+7+5d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cayvb"]
+script = ExtResource("1_tpon5")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +12 to hit, reach 5 ft., one target. Hit: 21 (4d6 + 7) slashing damage plus 22 (5d8) radiant damage.
+(bonus d'attaque +12, 4d6+7+5d8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rt88h")]([SubResource("Resource_ayeti")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xyl6b"]
+script = ExtResource("1_tpon5")
+nom = "Angelic Weapons"
+description = "The planetar's weapon attacks are magical. When the planetar hits with any weapon, the weapon deals an extra 5d8 radiant damage (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w80kg"]
+script = ExtResource("1_tpon5")
+nom = "Divine Awareness"
+description = "The planetar knows if it hears a lie.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_is6of"]
+script = ExtResource("1_tpon5")
+nom = "Innate Spellcasting"
+description = "The planetar's spellcasting ability is Charisma (spell save DC 20). The planetar can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hrxx8"]
+script = ExtResource("1_tpon5")
+nom = "Magic Resistance"
+description = "The planetar has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0yikx"]
+script = ExtResource("1_tpon5")
+nom = "Multiattack"
+description = "The planetar makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mcb8d"]
+script = ExtResource("1_tpon5")
+nom = "Healing Touch (4/Day)"
+description = "The planetar touches another creature. The target magically regains 30 (6d8 + 3) hit points and is freed from any curse, disease, poison, blindness, or deafness.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cldi3"]
+script = ExtResource("1_tpon5")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear")
+
+[resource]
+script = ExtResource("14_83l10")
+nom = "Planetar"
+icon = ExtResource("12_s5uw0")
+sprite = ExtResource("12_s5uw0")
+gabarit = 3
+alignement = 1
+force = 24
+dexterite = 20
+constitution = 24
+intelligence = 19
+sagesse = 22
+chance = 25
+classe_armure = 19
+vigueur = 7
+reflexe = 5
+volonte = 7
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+9: 50
+}
+statuts_immunises = PackedStringArray()
+level = 16
+hd = "16d10+112"
+pv_actuels = 200
+pv_max = 200
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "4d6+7+5d8"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_tpon5")]([SubResource("Resource_cayvb"), ExtResource("3_vikow"), ExtResource("4_vv70b"), ExtResource("5_rfdwp"), ExtResource("6_h7wk6"), ExtResource("7_7ma83"), ExtResource("8_u4jgd"), ExtResource("9_a77dc"), ExtResource("10_5wha5"), ExtResource("11_c0t3y"), SubResource("Resource_xyl6b"), SubResource("Resource_w80kg"), SubResource("Resource_is6of"), SubResource("Resource_hrxx8"), SubResource("Resource_0yikx"), SubResource("Resource_mcb8d"), SubResource("Resource_cldi3")])
+usages_max_capacites = {
+"blade_barrier": 3,
+"commune": 1,
+"control_weather": 1,
+"dispel_evil_and_good": 3,
+"flame_strike": 3,
+"insect_plague": 1,
+"raise_dead": 3
+}
+cout_capacites = {
+"blade_barrier": 6,
+"commune": 6,
+"control_weather": 6,
+"detect_evil_and_good": 4,
+"dispel_evil_and_good": 6,
+"flame_strike": 6,
+"insect_plague": 6,
+"invisibility": 4,
+"raise_dead": 6
+}
+goldvalue = "0"
+xp_donnee = 15000

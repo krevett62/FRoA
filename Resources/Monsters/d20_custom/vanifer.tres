@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_iuica"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_kr5o8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="3_osl6r"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="4_wm5tf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="5_ge80c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="6_jsylo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="7_moblm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/produce_flame.tres" id="8_e6xce"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="9_sovuf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="10_ull3q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chromatic_orb.tres" id="11_4myl8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hellish_rebuke.tres" id="12_8806c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="13_ebp6j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="14_03o63"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="15_6g3si"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="16_ehy27"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="17_4hwb2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="18_6mgvd"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="19_7hqgo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hypnotic_pattern.tres" id="20_fve8t"]
+[ext_resource type="Resource" uid="uid://dergoboedxkmq" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="21_lri0u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_person.tres" id="22_qmml0"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="23_83l7y"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="24_d0fc8"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="25_gqo1q"]
+
+[sub_resource type="Resource" id="Resource_drwc3"]
+script = ExtResource("2_kr5o8")
+type_degats = 1
+formule = "1d4+5+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_g0kbl"]
+script = ExtResource("1_iuica")
+nom = "Tinderstrike"
+description = "Melee or Ranged Weapon Attack: +9 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 7 (1d4 + 5) piercing damage plus 7 (2d6) fire damage.
+(bonus d'attaque +9, 1d4+5+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kr5o8")]([SubResource("Resource_drwc3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qrqpg"]
+script = ExtResource("1_iuica")
+nom = "Funeral Pyre"
+description = "When Vanifer drops to 0 hit points, her body is consumed in a flash of fire and smoke. Anything she was wearing or carrying is left behind among ashes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sulmb"]
+script = ExtResource("1_iuica")
+nom = "Legendary Resistance (2/Day)"
+description = "If Vanifer fails a saving throw, she can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ubqva"]
+script = ExtResource("1_iuica")
+nom = "Spellcasting"
+description = "Vanifer is a 10th-level spellcaster. Her spellcasting ability is Charisma (spell save DC 16, +8 to hit with spell attacks). Vanifer knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6ikx3"]
+script = ExtResource("1_iuica")
+nom = "Multiattack"
+description = "Vanifer makes two attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("25_gqo1q")
+nom = "Vanifer"
+icon = ExtResource("23_83l7y")
+sprite = ExtResource("23_83l7y")
+alignement = 3
+force = 11
+dexterite = 16
+constitution = 17
+intelligence = 12
+sagesse = 13
+chance = 19
+classe_armure = 15
+vigueur = 3
+reflexe = 3
+volonte = 4
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "15d8+45"
+pv_actuels = 112
+pv_max = 112
+bonus_attaque = 5
+nb_attaques = 2
+degats = "1d4+5+2d6"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_iuica")]([SubResource("Resource_g0kbl"), ExtResource("3_osl6r"), ExtResource("4_wm5tf"), ExtResource("5_ge80c"), ExtResource("6_jsylo"), ExtResource("7_moblm"), ExtResource("8_e6xce"), ExtResource("9_sovuf"), ExtResource("10_ull3q"), ExtResource("11_4myl8"), ExtResource("12_8806c"), ExtResource("13_ebp6j"), ExtResource("14_03o63"), ExtResource("15_6g3si"), ExtResource("16_ehy27"), ExtResource("17_4hwb2"), ExtResource("18_6mgvd"), ExtResource("19_7hqgo"), ExtResource("20_fve8t"), ExtResource("21_lri0u"), ExtResource("22_qmml0"), SubResource("Resource_qrqpg"), SubResource("Resource_sulmb"), SubResource("Resource_ubqva"), SubResource("Resource_6ikx3")])
+goldvalue = "0"
+xp_donnee = 5000

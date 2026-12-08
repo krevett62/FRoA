@@ -1,0 +1,247 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_s3xv3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_n548n"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8iyjr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_43hf6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tw6hl"]
+
+[sub_resource type="Resource" id="Resource_p6hxb"]
+script = ExtResource("2_n548n")
+type_degats = 1
+formule = "4d12+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_86kcj"]
+script = ExtResource("1_s3xv3")
+nom = "Bite"
+description = "Melee Weapon Attack: +19 to hit, reach 10 ft., one target. Hit: 36 (4d12 + 10) piercing damage. If the target is a creature, it is grappled (escape DC 20). Until this grapple ends, the target is restrained, and the tarrasque can't bite another target.
+(bonus d'attaque +19, 4d12+10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_n548n")]([SubResource("Resource_p6hxb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_reogk"]
+script = ExtResource("2_n548n")
+type_degats = 0
+formule = "4d8+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6pad6"]
+script = ExtResource("1_s3xv3")
+nom = "Claw"
+description = "Melee Weapon Attack: +19 to hit, reach 15 ft., one target. Hit: 28 (4d8 + 10) slashing damage.
+(bonus d'attaque +19, 4d8+10, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_n548n")]([SubResource("Resource_reogk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hafrw"]
+script = ExtResource("2_n548n")
+type_degats = 1
+formule = "4d10+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jueba"]
+script = ExtResource("1_s3xv3")
+nom = "Horns"
+description = "Melee Weapon Attack: +19 to hit, reach 10 ft., one target. Hit: 32 (4d10 + 10) piercing damage.
+(bonus d'attaque +19, 4d10+10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_n548n")]([SubResource("Resource_hafrw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_koojb"]
+script = ExtResource("2_n548n")
+type_degats = 2
+formule = "4d6+10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bd4vq"]
+script = ExtResource("1_s3xv3")
+nom = "Tail"
+description = "Melee Weapon Attack: +19 to hit, reach 20 ft., one target. Hit: 24 (4d6 + 10) bludgeoning damage. If the target is a creature, it must succeed on a DC 20 Strength saving throw or be knocked prone.
+(bonus d'attaque +19, 4d6+10, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_n548n")]([SubResource("Resource_koojb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_k51hc"]
+script = ExtResource("2_n548n")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 17
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_770y3"]
+script = ExtResource("1_s3xv3")
+nom = "Frightful Presence"
+description = "Each creature of the tarrasque's choice within 120 feet of it and aware of it must succeed on a DC 17 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the tarrasque is within line of sight, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the tarrasque's Frightful Presence for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 17, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_n548n")]([SubResource("Resource_k51hc")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_s3i1o"]
+script = ExtResource("1_s3xv3")
+nom = "Legendary Resistance (3/Day)"
+description = "If the tarrasque fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a0vah"]
+script = ExtResource("1_s3xv3")
+nom = "Magic Resistance"
+description = "The tarrasque has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wxo6n"]
+script = ExtResource("1_s3xv3")
+nom = "Reflective Carapace"
+description = "Any time the tarrasque is targeted by a magic missile spell, a line spell, or a spell that requires a ranged attack roll, roll a d6. On a 1 to 5, the tarrasque is unaffected. On a 6, the tarrasque is unaffected, and the effect is reflected back at the caster as though it originated from the tarrasque, turning the caster into the target.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vtsrr"]
+script = ExtResource("1_s3xv3")
+nom = "Siege Monster"
+description = "The tarrasque deals double damage to objects and structures.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ecgfl"]
+script = ExtResource("1_s3xv3")
+nom = "Attack"
+description = "The tarrasque makes one claw attack or tail attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4qnt7"]
+script = ExtResource("1_s3xv3")
+nom = "Move"
+description = "The tarrasque moves up to half its speed.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pqbrv"]
+script = ExtResource("1_s3xv3")
+nom = "Chomp (Costs 2 Actions)"
+description = "The tarrasque makes one bite attack or uses its Swallow.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vk0wt"]
+script = ExtResource("1_s3xv3")
+nom = "Multiattack"
+description = "The tarrasque can use its Frightful Presence. It then makes five attacks: one with its bite, two with its claws, one with its horns, and one with its tai l. It can use its Swallow instead of its bite.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_waauy"]
+script = ExtResource("1_s3xv3")
+nom = "Swallow"
+description = "The tarrasque makes one bite attack against a Large or smaller creature it is grappling. If the attack hits, the target takes the bite's damage, the target is swallowed, and the grapple ends. While swallowed, the creature is blinded and restrained, it has total cover against attacks and other effects outside the tarrasque, and it takes 56 (16d6) acid damage at the start of each of the tarrasque's turns.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0iw44"]
+script = ExtResource("1_s3xv3")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("5_tw6hl")
+nom = "Tarrasque"
+icon = ExtResource("3_8iyjr")
+sprite = ExtResource("3_8iyjr")
+gabarit = 5
+alignement = 0
+force = 30
+dexterite = 11
+constitution = 30
+intelligence = 3
+sagesse = 11
+chance = 11
+classe_armure = 25
+vigueur = 10
+reflexe = -4
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 30
+hd = "33d20+330"
+pv_actuels = 676
+pv_max = 676
+nb_attaques = 5
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "4d12+10"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_s3xv3")]([SubResource("Resource_86kcj"), SubResource("Resource_6pad6"), SubResource("Resource_jueba"), SubResource("Resource_bd4vq"), SubResource("Resource_770y3"), SubResource("Resource_s3i1o"), SubResource("Resource_a0vah"), SubResource("Resource_wxo6n"), SubResource("Resource_vtsrr"), SubResource("Resource_ecgfl"), SubResource("Resource_4qnt7"), SubResource("Resource_pqbrv"), SubResource("Resource_vk0wt"), SubResource("Resource_waauy"), SubResource("Resource_0iw44")])
+goldvalue = "0"
+xp_donnee = 155000

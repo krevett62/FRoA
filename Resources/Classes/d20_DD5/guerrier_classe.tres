@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://dlnprbbt61kpe"]
+
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_nn6is"]
+
+[resource]
+script = ExtResource("1_nn6is")
+id = 0
+nom = "Guerrier"
+de_vie = "1d10"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4])
+competences_de_classe = Array[String](["athletisme", "acrobaties", "perception", "survie", "personnalite"])
+competences_maitrisables = 2
+sauvegardes_maitrisees = Array[String](["vigueur"])
+exigences = {
+"force": 13
+}
+pv_bonus_constitution = true
+metadata/_custom_type_script = "uid://7gvmj4cl6wsq"

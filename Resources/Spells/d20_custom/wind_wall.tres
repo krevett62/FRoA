@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_d8ceo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_bq58j"]
+
+[sub_resource type="Resource" id="Resource_dgmal"]
+script = ExtResource("1_d8ceo")
+type_degats = 2
+formule = "3d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_bq58j")
+id = "wind_wall"
+nom = "Wind Wall"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a tiny fan and a feather of exotic origin)
+
+A wall of strong wind rises from the ground at a point you choose within range. You can make the wall up to 50 feet long, 15 feet high, and 1 foot thick. You can shape the wall in any way you choose so long as it makes one continuous path along the ground. The wall lasts for the duration.
+
+When the wall appears, each creature within its area must make a Strength saving throw. A creature takes 3d8 bludgeoning damage on a failed save, or half as much damage on a successful one.
+
+The strong wind keeps fog, smoke, and other gases at bay. Small or smaller flying creatures or objects can't pass through the wall. Loose, lightweight materials brought into the wall fly upward. Arrows, bolts, and other ordinary projectiles launched at targets behind the wall are deflected upward and automatically miss. (Boulders hurled by giants or siege engines, and similar projectiles, are unaffected.) Creatures in gaseous form can't pass through it."
+niveau_slot = 3
+effets = Array[ExtResource("1_d8ceo")]([SubResource("Resource_dgmal")])
+statuts_immunises = PackedStringArray()
+no_attack = true

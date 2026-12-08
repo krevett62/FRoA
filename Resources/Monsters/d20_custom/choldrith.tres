@@ -1,0 +1,150 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0msgh"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_huyk7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_o1fne"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="4_nfeuk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resistance.tres" id="5_eledp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="6_w3wtx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bane.tres" id="7_gb5f2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/healing_word.tres" id="8_jsnb5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="9_npjf7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="10_herwq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="11_gi8ml"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="12_1hfjs"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="13_5jjlw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="14_76dx3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="15_opn17"]
+
+[sub_resource type="Resource" id="Resource_7cqk5"]
+script = ExtResource("2_huyk7")
+type_degats = 1
+formule = "1d4+3+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7wexm"]
+script = ExtResource("1_0msgh")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4+3) piercing damage plus 10 (3d6) poison damage.
+(bonus d'attaque +5, 1d4+3+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_huyk7")]([SubResource("Resource_7cqk5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xru4p"]
+script = ExtResource("2_huyk7")
+type_degats = 3
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5ubyl"]
+script = ExtResource("1_0msgh")
+nom = "Web"
+description = "Ranged Weapon Attack: +5 to hit, range 30/60 ft., one Large or smaller creature. Hit: The target is restrained by webbing. As an action, the restrained target can make a DC 11 Strength check, bursting the webbing on a success. The webbing can also be attacked and destroyed (AC 10; 5 hit points; vulnerability to fire damage; immunity to bludgeoning, poison, and psychic damage).
+(bonus d'attaque +5, 1, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets_hit = Array[ExtResource("2_huyk7")]([SubResource("Resource_xru4p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i4obt"]
+script = ExtResource("1_0msgh")
+nom = "Fey Ancestry"
+description = "The choldrith has advantage on saving throws against being charmed, and magic can't put the choldrith to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6l3rv"]
+script = ExtResource("1_0msgh")
+nom = "Spellcasting"
+description = "The choldrith is a 4th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). The choldrith has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qukfi"]
+script = ExtResource("1_0msgh")
+nom = "Spider Climb"
+description = "The choldrith can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_g6bbk"]
+script = ExtResource("1_0msgh")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the choldrith has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sdngd"]
+script = ExtResource("1_0msgh")
+nom = "Web Sense"
+description = "While in contact with a web, the choldrith knows the exact location of any other creature in contact with the same web.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8reke"]
+script = ExtResource("1_0msgh")
+nom = "Web Walker"
+description = "The choldrith ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("15_opn17")
+nom = "Choldrith"
+icon = ExtResource("13_5jjlw")
+sprite = ExtResource("13_5jjlw")
+alignement = 3
+force = 12
+dexterite = 16
+constitution = 12
+intelligence = 11
+sagesse = 14
+classe_armure = 15
+vigueur = 1
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "12d8+12"
+pv_actuels = 15
+pv_max = 15
+bonus_attaque = 2
+degats = "1d4+3+3d6"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_0msgh")]([SubResource("Resource_7wexm"), SubResource("Resource_5ubyl"), ExtResource("3_o1fne"), ExtResource("4_nfeuk"), ExtResource("5_eledp"), ExtResource("6_w3wtx"), ExtResource("7_gb5f2"), ExtResource("8_jsnb5"), ExtResource("9_npjf7"), ExtResource("10_herwq"), ExtResource("11_gi8ml"), ExtResource("12_1hfjs"), SubResource("Resource_i4obt"), SubResource("Resource_6l3rv"), SubResource("Resource_qukfi"), SubResource("Resource_g6bbk"), SubResource("Resource_sdngd"), SubResource("Resource_8reke")])
+goldvalue = "0"
+xp_donnee = 700

@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_w250k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7je6g"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_v0jxj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ripof"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xtm1v"]
+
+[sub_resource type="Resource" id="Resource_7rjt3"]
+script = ExtResource("2_7je6g")
+type_degats = 2
+formule = "1d6-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h6ee2"]
+script = ExtResource("1_w250k")
+nom = "Pummel"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage.
+(bonus d'attaque +1, 1d6-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7je6g")]([SubResource("Resource_7rjt3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uapy1"]
+script = ExtResource("1_w250k")
+nom = "Boggle Oil"
+description = "The boggle excretes nonflammable oil from its pores. The boggle chooses whether the oil is slippery or sticky and can change the oil on its skin from one consistency to another as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uewop"]
+script = ExtResource("1_w250k")
+nom = "Dimensional Rift"
+description = "As a bonus action, the boggle can create an invisible and immobile rift within an opening or frame it can see within 5 feet of it, provided that the space is no bigger than 10 feet on any side. The dimensional rift bridges the distance between that space and any point within 30 feet of it that the boggle can see or specify by distance and direction (such as “30 feet straight up”). While next to the rift, the boggle can see through it and is considered to be next to the destination as well, and anything the boggle puts through the rift (including a portion of its body) emerges at the destination. Only the boggle can use the rift, and it lasts until the end of the boggle's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gwjk7"]
+script = ExtResource("1_w250k")
+nom = "Uncanny Smell"
+description = "The boggle has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wtbcv"]
+script = ExtResource("1_w250k")
+nom = "Oil Puddle"
+description = "The boggle creates a puddle of oil that is either slippery or sticky (boggle's choice). The puddle is 1 inch deep and covers the ground in the boggle's space. The puddle is difficult terrain For all creatures except boggles and lasts for 1 hour.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_xtm1v")
+nom = "Boggle"
+icon = ExtResource("3_v0jxj")
+sprite = ExtResource("3_v0jxj")
+gabarit = 1
+force = 8
+dexterite = 18
+constitution = 13
+intelligence = 6
+sagesse = 12
+chance = 7
+classe_armure = 14
+vigueur = 1
+reflexe = 4
+volonte = 1
+resistances = {
+3: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "4d6+4"
+pv_actuels = 18
+pv_max = 18
+degats = "1d6-1"
+"capacites_innées" = Array[ExtResource("1_w250k")]([SubResource("Resource_h6ee2"), SubResource("Resource_uapy1"), SubResource("Resource_uewop"), SubResource("Resource_gwjk7"), SubResource("Resource_wtbcv")])
+goldvalue = "0"

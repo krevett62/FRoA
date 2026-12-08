@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uor66"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mf0pb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8cxw7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_075jo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cx58s"]
+
+[sub_resource type="Resource" id="Resource_ekyu7"]
+script = ExtResource("2_mf0pb")
+type_degats = 7
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_uvhyo"]
+script = ExtResource("1_uor66")
+nom = "Spectral Longsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8+3) force damage.
+(bonus d'attaque +5, 1d8+3, Force)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mf0pb")]([SubResource("Resource_ekyu7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dwc1b"]
+script = ExtResource("1_uor66")
+nom = "Ethereal Sight"
+description = "The phantom warrior can see 60 feet into the Ethereal Plane when it is on the Material Plane, and vice versa.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_edctm"]
+script = ExtResource("1_uor66")
+nom = "Incorporeal Movement"
+description = "The phantom warrior can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6smgp"]
+script = ExtResource("1_uor66")
+nom = "Spectral Armor and Shield"
+description = "The phantom warrior's AC accounts for its spectral armor and shield.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3fu72"]
+script = ExtResource("1_uor66")
+nom = "Multiattack"
+description = "The phantom warrior makes two attacks with its spectral longsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d3srg"]
+script = ExtResource("1_uor66")
+nom = "Etherealness"
+description = "The phantom warrior enters the Ethereal Plane from the Material Plane, or vice versa. It is visible on the Material Plane while it is in the Border Ethereal, and vice versa, yet it can't affect or be affected by anything on the other plane.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8d2r5"]
+script = ExtResource("1_uor66")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_cx58s")
+nom = "Phantom Warrior"
+icon = ExtResource("3_8cxw7")
+sprite = ExtResource("3_8cxw7")
+alignement = 0
+force = 16
+dexterite = 11
+constitution = 16
+intelligence = 8
+chance = 15
+classe_armure = 16
+vigueur = 3
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+4: 100,
+10: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "6d8+18"
+pv_actuels = 45
+pv_max = 45
+nb_attaques = 2
+degats = "1d8+3"
+type_effet = 7
+"capacites_innées" = Array[ExtResource("1_uor66")]([SubResource("Resource_uvhyo"), SubResource("Resource_dwc1b"), SubResource("Resource_edctm"), SubResource("Resource_6smgp"), SubResource("Resource_3fu72"), SubResource("Resource_d3srg"), SubResource("Resource_8d2r5")])
+goldvalue = "0"
+xp_donnee = 200

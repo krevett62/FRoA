@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_w40t2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_bl5q0"]
+
+[sub_resource type="Resource" id="Resource_s2owk"]
+script = ExtResource("1_w40t2")
+type = 1
+formule = "2d6"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_bl5q0")
+id = "aura_of_vitality"
+nom = "Aura of Vitality"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (30-foot radius)   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+Healing energy radiates from you in an aura with a 30-foot radius. Until the spell ends, the aura moves with you, centered on you. You can use a bonus action to cause one creature in the aura (including you) to regain 2d6 hit points."
+niveau_slot = 3
+cible = 1
+effets = Array[ExtResource("1_w40t2")]([SubResource("Resource_s2owk")])
+statuts_immunises = PackedStringArray()
+sort_de_camp = true

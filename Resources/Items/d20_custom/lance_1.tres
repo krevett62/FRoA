@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m671d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hqawo"]
+
+[resource]
+script = ExtResource("2_hqawo")
+id = "lance_1"
+nom = "Lance +1"
+description = "You have a +1 bonus to attack and damage rolls made with this weapon.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it."
+valeur_or = 500
+poids = 2.73
+emplacement = 1
+effet_type = 1
+effet_value = "1d12+1"
+bonus_attaque = 1

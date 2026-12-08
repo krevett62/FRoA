@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_7bbho"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_x4pwv"]
+
+[sub_resource type="Resource" id="Resource_nketo"]
+script = ExtResource("1_7bbho")
+type_degats = 1
+stat_effet = 0
+
+[sub_resource type="Resource" id="Resource_y4b3r"]
+script = ExtResource("1_7bbho")
+formule = "0"
+sauvegarde = 1
+si_reussite = 1
+dd_fixe = 16
+
+[resource]
+script = ExtResource("2_x4pwv")
+id = "morsure_putride"
+nom = "Morsure putride"
+description = "Les crocs d'une créature en décomposition. 1d6 de dégâts perforants + le modificateur de Force de l'attaquant, et la cible doit réussir une sauvegarde de Vigueur DD 16 ou contracter une maladie qui ronge sa Constitution (1d2 toutes les 12 heures, pendant trois jours)."
+categorie = "Compétence"
+cost = 4
+cible = 2
+portee = 1
+effets_hit = Array[ExtResource("1_7bbho")]([SubResource("Resource_nketo"), SubResource("Resource_y4b3r")])
+statut_inflige = "disease_con"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://jv5r1xipt2lt"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_fgf8y"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_7nhtp"]
+
+[resource]
+script = ExtResource("2_7nhtp")
+id = "smallshield"
+nom = "Small Shield"
+description = "A shield is made from wood or metal and is carried in one hand. Wielding a small shield increases your Armor Class by 1. You can benefit from only one shield at a time."
+type = 2
+valeur_or = 5
+poids = 0.91
+emplacement = 2
+restriction_groupe = 18
+effet_value = "0"
+bonus_classe_armure = 1

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_c6kkm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_sp5vi"]
+
+[resource]
+script = ExtResource("2_sp5vi")
+id = "ray_of_enfeeblement"
+nom = "Ray of Enfeeblement"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+A black beam of enervating energy springs from your finger toward a creature within range. Make a ranged spell attack against the target. On a hit, the target deals only half damage with weapon attacks that use Strength until the spell ends.
+
+At the end of each of the target's turns, it can make a Constitution saving throw against the spell. On a success, the spell ends."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

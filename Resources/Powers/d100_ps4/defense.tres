@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_a22s4"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_y23xc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_fohkd"]
+
+[sub_resource type="Resource" id="Resource_algss"]
+script = ExtResource("2_y23xc")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+element_touche = 25
+stat_degats = ""
+modificateur_degats = "0"
+variance_degats = 0.0
+element = 25
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4098
+
+[resource]
+script = ExtResource("3_fohkd")
+id = "defense"
+nom = "Defense"
+description = "Game only!!"
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 6
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_algss")

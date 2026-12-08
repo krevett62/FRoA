@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://c4ayib3ajj05"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_vqf3q"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_u88bm"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_2njx1"]
+[ext_resource type="Texture2D" uid="uid://cxdynlbdt77lg" path="res://Assets/Sprites/Monsters/Wizardry/Zombie.png" id="4_ydsyl"]
+[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_custom/10_gp_azurite.tres" id="5_u88bm"]
+
+[resource]
+script = ExtResource("3_2njx1")
+nom = "Zombie"
+sprite = ExtResource("4_ydsyl")
+classe = 36
+alignement = 3
+dexterite = 8
+constitution = 13
+intelligence = 6
+sagesse = 7
+chance = 8
+classe_armure = 9
+vigueur = 2
+statuts_immunises = PackedStringArray()
+hd = "1d8"
+pv_actuels = 9
+pv_max = 9
+degats = "1d3+1"
+chance_de_tresor = 1
+table_de_tresor = Array[Dictionary]([{
+ExtResource("5_u88bm"): 1
+}])
+ai_bit = 0
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

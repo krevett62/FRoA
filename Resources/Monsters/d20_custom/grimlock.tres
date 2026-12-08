@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hhd0e"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ypfcm"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ysbjs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1s0yj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_esfmk"]
+
+[sub_resource type="Resource" id="Resource_db1ek"]
+script = ExtResource("2_ypfcm")
+type_degats = 2
+formule = "1d4+3+1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jyhtq"]
+script = ExtResource("1_hhd0e")
+nom = "Spiked Bone Club"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d4 + 3) bludgeoning damage plus 2 (1d4) piercing damage.
+(bonus d'attaque +5, 1d4+3+1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ypfcm")]([SubResource("Resource_db1ek")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_88m8v"]
+script = ExtResource("1_hhd0e")
+nom = "Blind Senses"
+description = "The grimlock can't use its blindsight while deafened and unable to smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_phygh"]
+script = ExtResource("1_hhd0e")
+nom = "Keen Hearing and Smell"
+description = "The grimlock has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ffpvk"]
+script = ExtResource("1_hhd0e")
+nom = "Stone Camouflage"
+description = "The grimlock has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dqnuy"]
+script = ExtResource("1_hhd0e")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind")
+
+[resource]
+script = ExtResource("5_esfmk")
+nom = "Grimlock"
+icon = ExtResource("3_ysbjs")
+sprite = ExtResource("3_ysbjs")
+alignement = 3
+force = 16
+dexterite = 12
+constitution = 12
+intelligence = 9
+sagesse = 8
+chance = 6
+classe_armure = 11
+vigueur = 3
+reflexe = 1
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+degats = "1d4+3+1d4"
+"capacites_innées" = Array[ExtResource("1_hhd0e")]([SubResource("Resource_jyhtq"), SubResource("Resource_88m8v"), SubResource("Resource_phygh"), SubResource("Resource_ffpvk"), SubResource("Resource_dqnuy")])
+goldvalue = "0"
+xp_donnee = 50

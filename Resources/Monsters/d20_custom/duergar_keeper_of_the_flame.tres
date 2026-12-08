@@ -1,0 +1,193 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vku8w"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_5cilq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="3_u6np7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="4_b67la"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="5_h1rtl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="6_u2x0c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="7_ukjf7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sacred_flame.tres" id="8_wynu7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bane.tres" id="9_bcidk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/inflict_wounds.tres" id="10_46ofx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield_of_faith.tres" id="11_cxg3u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/enhance_ability.tres" id="12_5t7ta"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="13_tmjtr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="14_uvcw5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="15_608wv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="16_axf1b"]
+
+[sub_resource type="Resource" id="Resource_5tadw"]
+script = ExtResource("2_5cilq")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_efj58"]
+script = ExtResource("1_vku8w")
+nom = "War Pick"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage, or 11 (2d8 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5cilq")]([SubResource("Resource_5tadw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j1pof"]
+script = ExtResource("2_5cilq")
+type_degats = 1
+formule = "2d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_t31xq"]
+script = ExtResource("1_vku8w")
+nom = "Enlarged"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage, or 11 (2d8 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 2d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5cilq")]([SubResource("Resource_j1pof")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0chim"]
+script = ExtResource("2_5cilq")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gxod2"]
+script = ExtResource("1_vku8w")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5cilq")]([SubResource("Resource_0chim")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_w2flh"]
+script = ExtResource("2_5cilq")
+type_degats = 1
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ata1i"]
+script = ExtResource("1_vku8w")
+nom = "Enlarged"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged.
+(bonus d'attaque +4, 2d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5cilq")]([SubResource("Resource_w2flh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2x0ol"]
+script = ExtResource("1_vku8w")
+nom = "Innate Spellcasting"
+description = "The Keeper of the Flame's innate spellcasting ability is Wisdom (spell save DC 12). It can innately cast the following spells (psionics), requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h22s2"]
+script = ExtResource("1_vku8w")
+nom = "Spellcasting"
+description = "The Keeper of the Flame is a 3rd-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). The Keeper of the Flame has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h7cjp"]
+script = ExtResource("1_vku8w")
+nom = "Duergar Resilience"
+description = "The duergar has advantage on saving throws against poison, spells, and illusions, as well as to resist being charmed or paralyzed.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_in7xl"]
+script = ExtResource("1_vku8w")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the duergar has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_83e4d"]
+script = ExtResource("1_vku8w")
+nom = "Enlarge (Recharges after a Short or Long Rest)"
+description = "For 1 minute, the duergar magically increases in size, along with anything it is wearing or carrying. While enlarged, the duergar is Large, doubles its damage dice on Strength-based weapon attacks (included in the attacks), and makes Strength checks and Strength saving throws with advantage. If the duergar lacks the room to become Large, it attains the maximum size possible in the space available.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nu2lv"]
+script = ExtResource("1_vku8w")
+nom = "Invisibility (Recharges after a Short or Long Rest)"
+description = "The duergar magically turns invisible until it attacks, casts a spell, or uses its Enlarge, or until its concentration is broken, up to 1 hour (as if concentrating on a spell). Any equipment the duergar wears or carries is invisible with it .
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_axf1b")
+nom = "Duergar Keeper of the Flame"
+icon = ExtResource("14_uvcw5")
+sprite = ExtResource("14_uvcw5")
+alignement = 3
+force = 14
+dexterite = 11
+constitution = 14
+intelligence = 11
+chance = 9
+classe_armure = 16
+vigueur = 2
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "4d8+4"
+pv_actuels = 26
+pv_max = 26
+degats = "1d8+2"
+type_effet = 1
+spell_slots_max = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_vku8w")]([SubResource("Resource_efj58"), SubResource("Resource_t31xq"), SubResource("Resource_gxod2"), SubResource("Resource_ata1i"), ExtResource("3_u6np7"), ExtResource("4_b67la"), ExtResource("5_h1rtl"), ExtResource("6_u2x0c"), ExtResource("7_ukjf7"), ExtResource("8_wynu7"), ExtResource("9_bcidk"), ExtResource("10_46ofx"), ExtResource("11_cxg3u"), ExtResource("12_5t7ta"), ExtResource("13_tmjtr"), SubResource("Resource_2x0ol"), SubResource("Resource_h22s2"), SubResource("Resource_h7cjp"), SubResource("Resource_in7xl"), SubResource("Resource_83e4d"), SubResource("Resource_nu2lv")])
+usages_max_capacites = {
+"command": 1
+}
+cout_capacites = {
+"command": 6,
+"friends": 4,
+"message": 4
+}
+goldvalue = "0"
+xp_donnee = 450

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tyfh8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4yjx2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_x2c6p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_x36fj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_naq41"]
+
+[sub_resource type="Resource" id="Resource_7d68v"]
+script = ExtResource("2_4yjx2")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nb0jo"]
+script = ExtResource("1_tyfh8")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 1 piercing damage, and the target must succeed on a DC 9 Constitution saving throw or take 2 (1d4) poison damage.
+(bonus d'attaque +4, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4yjx2")]([SubResource("Resource_7d68v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2ufat"]
+script = ExtResource("1_tyfh8")
+nom = "Spider Climb"
+description = "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gqh6r"]
+script = ExtResource("1_tyfh8")
+nom = "Web Sense"
+description = "While in contact with a web, the spider knows the exact location of any other creature in contact with the same web.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p2iyi"]
+script = ExtResource("1_tyfh8")
+nom = "Web Walker"
+description = "The spider ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_naq41")
+nom = "Spider"
+icon = ExtResource("3_x2c6p")
+sprite = ExtResource("3_x2c6p")
+gabarit = 0
+alignement = 0
+force = 2
+dexterite = 14
+constitution = 8
+intelligence = 1
+chance = 2
+classe_armure = 12
+vigueur = -1
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "1d4-1"
+pv_actuels = 1
+pv_max = 1
+bonus_attaque = 6
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_tyfh8")]([SubResource("Resource_nb0jo"), SubResource("Resource_2ufat"), SubResource("Resource_gqh6r"), SubResource("Resource_p2iyi")])
+goldvalue = "0"
+xp_donnee = 10

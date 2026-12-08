@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qwiwb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3rhdy"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_idoxy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_tv6e8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_qqh43"]
+
+[sub_resource type="Resource" id="Resource_v6mtn"]
+script = ExtResource("2_3rhdy")
+type_degats = 0
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_b4j1v"]
+script = ExtResource("1_qwiwb")
+nom = "Battleaxe"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 14 (2d8 + 5) slashing damage.
+(bonus d'attaque +7, 2d8+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3rhdy")]([SubResource("Resource_v6mtn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dx5bx"]
+script = ExtResource("2_3rhdy")
+type_degats = 1
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mt7ld"]
+script = ExtResource("1_qwiwb")
+nom = "Morningstar"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 14 (2d8 + 5) piercing damage.
+(bonus d'attaque +7, 2d8+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3rhdy")]([SubResource("Resource_dx5bx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fn4db"]
+script = ExtResource("1_qwiwb")
+nom = "Two Heads"
+description = "The ettin has advantage on Wisdom (Perception) checks and on saving throws against being blinded, charmed, deafened, frightened, stunned, and knocked unconscious.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_orbup"]
+script = ExtResource("1_qwiwb")
+nom = "Wakeful"
+description = "When one of the ettin's heads is asleep, its other head is awake.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qbqj4"]
+script = ExtResource("1_qwiwb")
+nom = "Multiattack"
+description = "The ettin makes two attacks: one with its battleaxe and one with its morningstar.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_qqh43")
+nom = "Ettin"
+icon = ExtResource("3_idoxy")
+sprite = ExtResource("3_idoxy")
+gabarit = 3
+alignement = 3
+force = 21
+dexterite = 8
+constitution = 17
+intelligence = 6
+chance = 8
+classe_armure = 12
+vigueur = 5
+reflexe = -1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "10d10+30"
+pv_actuels = 85
+pv_max = 85
+nb_attaques = 2
+degats = "2d8+5"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_qwiwb")]([SubResource("Resource_b4j1v"), SubResource("Resource_mt7ld"), SubResource("Resource_fn4db"), SubResource("Resource_orbup"), SubResource("Resource_qbqj4")])
+goldvalue = "0"
+xp_donnee = 1100

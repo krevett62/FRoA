@@ -1,0 +1,142 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_24csd"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1ipho"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_txvge"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_liygn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_s5cj7"]
+
+[sub_resource type="Resource" id="Resource_na2ee"]
+script = ExtResource("2_1ipho")
+type_degats = 1
+formule = "1d6+3+3d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cixua"]
+script = ExtResource("1_24csd")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage plus 13 (3d8) poison damage.
+(bonus d'attaque +7, 1d6+3+3d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1ipho")]([SubResource("Resource_na2ee")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_w0n21"]
+script = ExtResource("2_1ipho")
+type_degats = 7
+formule = "2d10+2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kojge"]
+script = ExtResource("1_24csd")
+nom = "Eldritch Arrow"
+description = "Ranged Spell Attack: +7 to hit, range 120 ft., one target. Hit: 11 (2d10) force damage plus 9 (2d8) poison damage.
+(bonus d'attaque +7, 2d10+2d8, Force)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1ipho")]([SubResource("Resource_w0n21")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ee632"]
+script = ExtResource("2_1ipho")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 16
+sauvegarde_par_tour = true
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_aiw6b"]
+script = ExtResource("1_24csd")
+nom = "Poisonous Cloud (2/Day)"
+description = "Poison gas fills a 20-foot-radius sphere centered on a point Neronvain can see within 50 feet of him. The gas spreads around corners and remains until the start of Neronvain's next turn. Each creature that starts its turn in the gas must succeed on a DC 16 Constitution saving throw or be poisoned for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Constitution DD 16, inflige Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_1ipho")]([SubResource("Resource_ee632")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_w0fii"]
+script = ExtResource("1_24csd")
+nom = "Draconic Majesty"
+description = "Neronvain adds his Charisma bonus to his AC (included).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_du11x"]
+script = ExtResource("1_24csd")
+nom = "Fey Ancestry"
+description = "Magic can't put Neronvain to sleep.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eed8x"]
+script = ExtResource("1_24csd")
+nom = "Multiattack"
+description = "Neronvain makes two attacks, either with his shortsword or Eldritch Arrow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_70y5t"]
+script = ExtResource("1_24csd")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("5_s5cj7")
+nom = "Neronvain"
+icon = ExtResource("3_txvge")
+sprite = ExtResource("3_txvge")
+alignement = 3
+force = 8
+dexterite = 17
+constitution = 15
+intelligence = 16
+sagesse = 13
+chance = 18
+classe_armure = 17
+vigueur = 2
+reflexe = 3
+volonte = 1
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "18d8+36"
+pv_actuels = 117
+pv_max = 117
+bonus_attaque = 4
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d6+3+3d8"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_24csd")]([SubResource("Resource_cixua"), SubResource("Resource_kojge"), SubResource("Resource_aiw6b"), SubResource("Resource_w0fii"), SubResource("Resource_du11x"), SubResource("Resource_eed8x"), SubResource("Resource_70y5t")])
+goldvalue = "0"
+xp_donnee = 5000

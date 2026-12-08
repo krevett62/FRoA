@@ -1,0 +1,135 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f1a68"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s210t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust.tres" id="3_k6pbu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_tycof"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="5_gy8ir"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="6_q1xmf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="7_lu2mt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="8_g0s7u"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_6rkul"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_84lvg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_60c7o"]
+
+[sub_resource type="Resource" id="Resource_ecrhg"]
+script = ExtResource("2_s210t")
+type_degats = 0
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bo5tf"]
+script = ExtResource("1_f1a68")
+nom = "One Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage, or 7 (1d10 + 2) slashing damage if used with two hands.
+(bonus d'attaque +4, 1d8+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s210t")]([SubResource("Resource_ecrhg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6woeb"]
+script = ExtResource("2_s210t")
+type_degats = 0
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_huw6x"]
+script = ExtResource("1_f1a68")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage, or 7 (1d10 + 2) slashing damage if used with two hands.
+(bonus d'attaque +4, 1d10+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s210t")]([SubResource("Resource_6woeb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_80oyg"]
+script = ExtResource("2_s210t")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_twnsb"]
+script = ExtResource("1_f1a68")
+nom = "One Handed"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s210t")]([SubResource("Resource_80oyg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0umct"]
+script = ExtResource("2_s210t")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_v2anp"]
+script = ExtResource("1_f1a68")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s210t")]([SubResource("Resource_0umct")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8kmfc"]
+script = ExtResource("1_f1a68")
+nom = "Spellcasting"
+description = "The knight is a 1st-level spellcaster. Its spellcasting ability is Charisma (spell save DC 12, +4 to hit with spell attacks). It knows the following sorcerer spell:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4frb7"]
+script = ExtResource("1_f1a68")
+nom = "Multiattack"
+description = "The knight makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("11_60c7o")
+nom = "Feathergale Knight"
+icon = ExtResource("9_6rkul")
+sprite = ExtResource("9_6rkul")
+alignement = 3
+force = 14
+dexterite = 14
+constitution = 12
+intelligence = 11
+chance = 14
+classe_armure = 16
+vigueur = 2
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+nb_attaques = 2
+degats = "1d8+2"
+type_effet = 0
+spell_slots_max = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_f1a68")]([SubResource("Resource_bo5tf"), SubResource("Resource_huw6x"), SubResource("Resource_twnsb"), SubResource("Resource_v2anp"), ExtResource("3_k6pbu"), ExtResource("4_tycof"), ExtResource("5_gy8ir"), ExtResource("6_q1xmf"), ExtResource("7_lu2mt"), ExtResource("8_g0s7u"), SubResource("Resource_8kmfc"), SubResource("Resource_4frb7")])
+goldvalue = "0"
+xp_donnee = 200

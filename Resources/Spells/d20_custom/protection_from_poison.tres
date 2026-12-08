@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_na15k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_2yym6"]
+
+[resource]
+script = ExtResource("2_2yym6")
+id = "protection_from_poison"
+nom = "Protection from Poison"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S
+
+You touch a creature. If it is poisoned, you neutralize the poison. If more than one poison afflicts the target, you neutralize on poison that you know is present, or you neutralize one at random.
+
+For the duration, the target has advantage on saving throws against being poisoned, and it has resistance to poison damage."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

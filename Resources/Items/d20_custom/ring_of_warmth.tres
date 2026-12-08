@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ubj5t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_mt6xg"]
+
+[resource]
+script = ExtResource("2_mt6xg")
+id = "ring_of_warmth"
+nom = "Ring of Warmth"
+description = "Requires Attunement
+
+While wearing this ring, you have resistance to cold damage. In addition, you and everything you wear and carry are unharmed by temperatures as low as -50 degrees Fahrenheit."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 12
+effet_value = "0"

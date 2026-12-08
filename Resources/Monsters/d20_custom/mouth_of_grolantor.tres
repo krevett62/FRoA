@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0o3fp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ikh6h"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nufwo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ry06d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5qon5"]
+
+[sub_resource type="Resource" id="Resource_oiova"]
+script = ExtResource("2_ikh6h")
+type_degats = 1
+formule = "3d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tscbj"]
+script = ExtResource("1_0o3fp")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one creature. Hit: 15 (3d6+5) piercing damage, and the giant magically regains hit points equal to the damage dealt.
+(bonus d'attaque +8, 3d6+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ikh6h")]([SubResource("Resource_oiova")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uvt6y"]
+script = ExtResource("2_ikh6h")
+type_degats = 2
+formule = "3d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lkmw2"]
+script = ExtResource("1_0o3fp")
+nom = "Fist"
+description = "Melee Weapon Attack: +8 to hit, reach 10 ft, one target. Hit: 18 (3d8+5) bludgeoning damage.
+(bonus d'attaque +8, 3d8+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ikh6h")]([SubResource("Resource_uvt6y")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8l5sc"]
+script = ExtResource("1_0o3fp")
+nom = "Mouth of Madness"
+description = "The giant is immune to confusion spells and similar magic.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f2sjl"]
+script = ExtResource("1_0o3fp")
+nom = "Immunités"
+description = "Insensible à ces états : Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("fear")
+
+[resource]
+script = ExtResource("5_5qon5")
+nom = "Mouth of Grolantor"
+icon = ExtResource("3_nufwo")
+sprite = ExtResource("3_nufwo")
+gabarit = 4
+alignement = 3
+force = 21
+constitution = 18
+intelligence = 5
+sagesse = 7
+chance = 5
+classe_armure = 14
+vigueur = 5
+volonte = -2
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "10d12+40"
+pv_actuels = 105
+pv_max = 105
+degats = "3d6+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_0o3fp")]([SubResource("Resource_tscbj"), SubResource("Resource_lkmw2"), SubResource("Resource_8l5sc"), SubResource("Resource_f2sjl")])
+goldvalue = "0"
+xp_donnee = 2300

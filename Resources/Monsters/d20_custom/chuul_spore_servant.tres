@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qc4iw"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mx6lj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_crv47"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_etxlk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_u017c"]
+
+[sub_resource type="Resource" id="Resource_v881m"]
+script = ExtResource("2_mx6lj")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4b0od"]
+script = ExtResource("1_qc4iw")
+nom = "Pincer"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage. The target is grappled (Escape DC 14) if it is a Large or smaller creature and the spore servant doesn't have two other creatures grappled.
+(bonus d'attaque +6, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mx6lj")]([SubResource("Resource_v881m")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xdqky"]
+script = ExtResource("1_qc4iw")
+nom = "Multiattack"
+description = "The spore servant makes two pincer attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rsnci"]
+script = ExtResource("1_qc4iw")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "poison")
+
+[resource]
+script = ExtResource("5_u017c")
+nom = "Chuul Spore Servant"
+icon = ExtResource("3_crv47")
+sprite = ExtResource("3_crv47")
+gabarit = 3
+alignement = 0
+force = 19
+constitution = 16
+intelligence = 2
+sagesse = 6
+chance = 1
+classe_armure = 16
+vigueur = 4
+volonte = -2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "11d10+33"
+pv_actuels = 93
+pv_max = 93
+nb_attaques = 2
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_qc4iw")]([SubResource("Resource_4b0od"), SubResource("Resource_xdqky"), SubResource("Resource_rsnci")])
+goldvalue = "0"
+xp_donnee = 1100

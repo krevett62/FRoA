@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1466u"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_cmlbg"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_apcjw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_e78ll"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4avow"]
+
+[sub_resource type="Resource" id="Resource_4aupf"]
+script = ExtResource("2_cmlbg")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_khq4l"]
+script = ExtResource("1_1466u")
+nom = "One Handed"
+description = "Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +5, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cmlbg")]([SubResource("Resource_4aupf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tlnlc"]
+script = ExtResource("2_cmlbg")
+type_degats = 0
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4o0m7"]
+script = ExtResource("1_1466u")
+nom = "Two Handed"
+description = "Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +5, 1d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cmlbg")]([SubResource("Resource_tlnlc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_33ev7"]
+script = ExtResource("2_cmlbg")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mjycf"]
+script = ExtResource("1_1466u")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cmlbg")]([SubResource("Resource_33ev7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_g4xd5"]
+script = ExtResource("2_cmlbg")
+type_degats = 1
+formule = "1d10+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xyqno"]
+script = ExtResource("1_1466u")
+nom = "Heavy Crossbow"
+description = "Ranged Weapon Attack: +3 to hit, range 100/400 ft., one target. Hit: 6 (1d10 + 1) piercing damage.
+(bonus d'attaque +3, 1d10+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_cmlbg")]([SubResource("Resource_g4xd5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5kx76"]
+script = ExtResource("2_cmlbg")
+type_degats = 3
+formule = "7d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 15
+
+[sub_resource type="Resource" id="Resource_pqn3w"]
+script = ExtResource("1_1466u")
+nom = "Fire Breath"
+description = "The veteran exhales fire in a 15-foot cone. Each creature in that area must make a DC 15 Dexterity saving throw, taking 24 (7d6) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 15, 7d6, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_cmlbg")]([SubResource("Resource_5kx76")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_jcpu8"]
+script = ExtResource("1_1466u")
+nom = "Multiattack"
+description = "The veteran makes two longsword attacks. If it has a shortsword drawn, it can also make a shortsword attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_4avow")
+nom = "Half-Red Dragon Veteran"
+icon = ExtResource("3_apcjw")
+sprite = ExtResource("3_apcjw")
+alignement = 0
+force = 16
+dexterite = 13
+constitution = 14
+sagesse = 11
+classe_armure = 18
+vigueur = 2
+reflexe = 1
+resistances = {
+3: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "10d8+20"
+pv_actuels = 65
+pv_max = 65
+bonus_attaque = -1
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "1d8+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_1466u")]([SubResource("Resource_khq4l"), SubResource("Resource_4o0m7"), SubResource("Resource_mjycf"), SubResource("Resource_xyqno"), SubResource("Resource_pqn3w"), SubResource("Resource_jcpu8")])
+goldvalue = "0"
+xp_donnee = 1800

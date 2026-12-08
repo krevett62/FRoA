@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b8yeo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k7362"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nr8i3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_u0egb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ll6a5"]
+
+[sub_resource type="Resource" id="Resource_jxa87"]
+script = ExtResource("2_k7362")
+type_degats = 1
+formule = "1d4-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_krgyn"]
+script = ExtResource("1_b8yeo")
+nom = "Hooked Shortspear"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 1 (1d4-1) piercing damage. If the target is a creature, the derro can choose to deal no damage and try to trip the target instead, in which case the target must succeed on a DC 9 Strength saving throw or fall prone.
+(bonus d'attaque +2, 1d4-1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k7362")]([SubResource("Resource_jxa87")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t73be"]
+script = ExtResource("2_k7362")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cce3b"]
+script = ExtResource("1_b8yeo")
+nom = "Light Repeating Crossbow"
+description = "Ranged Weapon Attack: +4 to hit, range 40/160 ft., one target. Hit: 6 (1d8+2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k7362")]([SubResource("Resource_t73be")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_syea1"]
+script = ExtResource("1_b8yeo")
+nom = "Insanity"
+description = "The derro has advantage on saving throws against being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2kejk"]
+script = ExtResource("1_b8yeo")
+nom = "Magic Resistance"
+description = "The derro has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cc3pv"]
+script = ExtResource("1_b8yeo")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the derro has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ll6a5")
+nom = "Derro"
+icon = ExtResource("3_nr8i3")
+sprite = ExtResource("3_nr8i3")
+gabarit = 1
+alignement = 3
+force = 9
+dexterite = 14
+constitution = 12
+intelligence = 11
+sagesse = 5
+chance = 9
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "3d6+3"
+pv_actuels = 13
+pv_max = 13
+bonus_attaque = 1
+degats = "1d4-1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_b8yeo")]([SubResource("Resource_krgyn"), SubResource("Resource_cce3b"), SubResource("Resource_syea1"), SubResource("Resource_2kejk"), SubResource("Resource_cc3pv")])
+goldvalue = "0"
+xp_donnee = 50

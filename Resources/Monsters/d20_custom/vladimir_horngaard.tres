@@ -1,0 +1,164 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xaequ"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jdx8w"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_fnavn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vgvlo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_anm2b"]
+
+[sub_resource type="Resource" id="Resource_caydt"]
+script = ExtResource("2_jdx8w")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_he6x7"]
+script = ExtResource("1_xaequ")
+nom = "Fist"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6+4) bludgeoning damage. If the target is a creature against which Vladimir has sworn vengeance, the target takes an extra 14 (4d6) bludgeoning damage. Instead of dealing damage, Vladimir can grapple the target (escape DC 14) provided the target is Large or smaller.
+(bonus d'attaque +7, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jdx8w")]([SubResource("Resource_caydt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j2f1e"]
+script = ExtResource("2_jdx8w")
+type_degats = 0
+formule = "4d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_medfx"]
+script = ExtResource("1_xaequ")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 20 (4d6+4) slashing damage. Against Strahd, Vladimir deals an extra 14 (4d6) slashing damage with this weapon.
+(bonus d'attaque +9, 4d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jdx8w")]([SubResource("Resource_j2f1e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wpltk"]
+script = ExtResource("2_jdx8w")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 15
+sauvegarde_par_tour = true
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_oxk0b"]
+script = ExtResource("1_xaequ")
+nom = "Vengeful Glare"
+description = "Vladimir targets one creature he can see within 30 feet of him and against which he has sworn vengeance. The target must make a DC 15 Wisdom saving throw. On a failure, the target is paralyzed until Vladimir deals damage to it, or until the end of Vladimir's next turn. When the paralysis ends, the target is frightened of Vladimir for 1 minute. The frightened target can repeat the saving throw at the end of each of its turns, with disadvantage if it can see Vladimir, ending the frightened condition on itself on a success.
+(jet de sauvegarde de Sagesse DD 15, inflige Paralysie)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_jdx8w")]([SubResource("Resource_wpltk")])
+statut_inflige = "paralysis"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_gu0eb"]
+script = ExtResource("1_xaequ")
+nom = "Regeneration"
+description = "Vladimir regains 10 hit points at the start of his turn. If he takes fire or radiant damage, this trait doesn't function at the start of his next turn. Vladimir's body is destroyed only if he starts his turn with 0 hit points and doesn't regenerate.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l713m"]
+script = ExtResource("1_xaequ")
+nom = "Rejuvenation"
+description = "When Vladimir's body is destroyed, his soul lingers. After 24 hours, the soul inhabits and animates another corpse on the same plane of existence and regains all its hit points. While the soul is bodiless, a wish spell can be used to force the soul to go to the afterlife and not return.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6dunk"]
+script = ExtResource("1_xaequ")
+nom = "Turn Immunity"
+description = "Vladimir is immune to effects that turn undead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ojtsd"]
+script = ExtResource("1_xaequ")
+nom = "Vengeful Tracker"
+description = "Vladimir knows the distance to and direction of any creature against which it seeks revenge, even if the creature and Vladimir are on different planes of existence. If the creature being tracked by Vladimir dies, Vladimir knows.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d6n80"]
+script = ExtResource("1_xaequ")
+nom = "Multiattack"
+description = "Vladimir makes two fist attacks or two attacks with his +2 Greatsword.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xni72"]
+script = ExtResource("1_xaequ")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Poison, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison", "stun")
+
+[resource]
+script = ExtResource("5_anm2b")
+nom = "Vladimir Horngaard"
+icon = ExtResource("3_fnavn")
+sprite = ExtResource("3_fnavn")
+alignement = 3
+force = 18
+dexterite = 14
+constitution = 18
+intelligence = 13
+sagesse = 16
+chance = 18
+classe_armure = 17
+vigueur = 4
+reflexe = 2
+volonte = 4
+resistances = {
+10: 50,
+12: 100,
+20: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "16d8+64"
+pv_actuels = 192
+pv_max = 192
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_xaequ")]([SubResource("Resource_he6x7"), SubResource("Resource_medfx"), SubResource("Resource_oxk0b"), SubResource("Resource_gu0eb"), SubResource("Resource_l713m"), SubResource("Resource_6dunk"), SubResource("Resource_ojtsd"), SubResource("Resource_d6n80"), SubResource("Resource_xni72")])
+goldvalue = "0"
+xp_donnee = 2900

@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_6ic68"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_y3vcb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_ward.tres" id="3_5kny1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_grnmx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="5_eo1oo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="6_p5cl0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="7_f1slp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="8_65pwj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="9_e4mm1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/witch_bolt.tres" id="10_h5ihq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="11_5vg2y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="12_fphpq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="13_aomjr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="14_8udjb"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="15_5p2fa"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="16_2qtf4"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="17_j0wfo"]
+
+[sub_resource type="Resource" id="Resource_5ctan"]
+script = ExtResource("2_y3vcb")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8cicm"]
+script = ExtResource("1_6ic68")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 3 (1d4 + 1) piercing damage.
+(bonus d'attaque +4, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_y3vcb")]([SubResource("Resource_5ctan")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tf8km"]
+script = ExtResource("1_6ic68")
+nom = "Spellcasting"
+description = "The Skyweaver is a 6th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("17_j0wfo")
+nom = "Skyweaver"
+icon = ExtResource("15_5p2fa")
+sprite = ExtResource("15_5p2fa")
+alignement = 3
+force = 8
+dexterite = 14
+constitution = 12
+intelligence = 11
+chance = 16
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d8+8"
+pv_actuels = 44
+pv_max = 44
+bonus_attaque = 3
+degats = "1d4+1"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_6ic68")]([SubResource("Resource_8cicm"), ExtResource("3_5kny1"), ExtResource("4_grnmx"), ExtResource("5_eo1oo"), ExtResource("6_p5cl0"), ExtResource("7_f1slp"), ExtResource("8_65pwj"), ExtResource("9_e4mm1"), ExtResource("10_h5ihq"), ExtResource("11_5vg2y"), ExtResource("12_fphpq"), ExtResource("13_aomjr"), ExtResource("14_8udjb"), SubResource("Resource_tf8km")])
+goldvalue = "0"
+xp_donnee = 700

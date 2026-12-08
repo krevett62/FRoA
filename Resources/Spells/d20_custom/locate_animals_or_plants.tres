@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_7dh88"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8oprk"]
+
+[resource]
+script = ExtResource("2_8oprk")
+id = "locate_animals_or_plants"
+nom = "Locate Animals or Plants"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : Self   —   Durée : Instantaneous   —   Composantes : V, S, M (a bit of fur from a bloodhound)
+
+Describe or name a specific kind of beast or plant. Concentrating on the voice of nature in your surroundings, you learn the direction and distance to the closest creature or plant of that kind within 5 miles, if any are present."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

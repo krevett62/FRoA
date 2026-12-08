@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a4sky"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bt164"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1wtg8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4dlww"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_i88b7"]
+
+[sub_resource type="Resource" id="Resource_nojqs"]
+script = ExtResource("2_bt164")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_55jsf"]
+script = ExtResource("1_a4sky")
+nom = "Spear"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 it, one target. Hit: 4 (ld6+l) piercing damage, or 5 (ld8+l) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +3, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bt164")]([SubResource("Resource_nojqs")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7m3jw"]
+script = ExtResource("2_bt164")
+type_degats = 1
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hqhij"]
+script = ExtResource("1_a4sky")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 it, one target. Hit: 4 (ld6+l) piercing damage, or 5 (ld8+l) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +2, 1d8+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bt164")]([SubResource("Resource_7m3jw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_w0cqc"]
+script = ExtResource("1_a4sky")
+nom = "Dragon's Resistance"
+description = "The kobold has resistance to a type of damage based on the color of dragon that invested it with power (choose or roll a d10): 1-2, acid (black); 3-4, cold (white); 5-6, fire (red); 7-8, lightning (blue); 9-10, poison (green).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3yj64"]
+script = ExtResource("1_a4sky")
+nom = "Heart of the Dragon"
+description = "If the kobold is frightened or paralyzed by an effect that allows a saving throw, it can repeat the save at the start of its turn to end the effect on itself and all kobolds within 30 feet of it. Any kobold that benefits from this trait (including the dragonshield) has advantage on its next attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cfyuu"]
+script = ExtResource("1_a4sky")
+nom = "Pack Tactics"
+description = "The kobold has advantage on an attack roll against a creature if at least one of the kobold's allies is within 5 feet of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dou8s"]
+script = ExtResource("1_a4sky")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the kobold has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ytcp8"]
+script = ExtResource("1_a4sky")
+nom = "Multiattack"
+description = "The kobold makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_i88b7")
+nom = "Kobold Dragonshield"
+icon = ExtResource("3_1wtg8")
+sprite = ExtResource("3_1wtg8")
+gabarit = 1
+alignement = 3
+force = 12
+dexterite = 15
+constitution = 14
+intelligence = 8
+sagesse = 9
+classe_armure = 15
+vigueur = 2
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "8d6+16"
+pv_actuels = 44
+pv_max = 44
+nb_attaques = 2
+degats = "1"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_a4sky")]([SubResource("Resource_55jsf"), SubResource("Resource_hqhij"), SubResource("Resource_w0cqc"), SubResource("Resource_3yj64"), SubResource("Resource_cfyuu"), SubResource("Resource_dou8s"), SubResource("Resource_ytcp8")])
+goldvalue = "0"
+xp_donnee = 200

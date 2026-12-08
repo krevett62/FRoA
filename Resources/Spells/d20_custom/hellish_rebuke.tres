@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_g2mgi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_fbefm"]
+
+[sub_resource type="Resource" id="Resource_bfyt8"]
+script = ExtResource("1_g2mgi")
+type_degats = 3
+formule = "2d10"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d10"
+
+[resource]
+script = ExtResource("2_fbefm")
+id = "hellish_rebuke"
+nom = "Hellish Rebuke"
+description = "École : Evocation   —   Incantation : 1 reaction   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
+
+You point your finger, and the creature that damaged you is momentarily surrounded by hellish flames. The creature must make a Dexterity saving throw. It takes 2d10 fire damage on a failed save, or half as much damage on a successful one.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d10 for each slot level above 1st."
+effets = Array[ExtResource("1_g2mgi")]([SubResource("Resource_bfyt8")])
+statuts_immunises = PackedStringArray()
+no_attack = true

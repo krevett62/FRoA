@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yhonr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_m8dxs"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/druidcraft.tres" id="3_pxk70"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="4_3pn50"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="5_mb0k6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/produce_flame.tres" id="6_6am4h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="7_846dh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="8_ucysm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/healing_word.tres" id="9_6qics"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/jump.tres" id="10_l433a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="11_7mqvp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/flame_blade.tres" id="12_upvmc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spike_growth.tres" id="13_ta48a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="14_nws13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stinking_cloud.tres" id="15_7u2du"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="16_rc0s1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="17_uhq4q"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="18_eheew"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="19_w2qcw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="20_pdo71"]
+
+[sub_resource type="Resource" id="Resource_2rfac"]
+script = ExtResource("2_m8dxs")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7vm0q"]
+script = ExtResource("1_yhonr")
+nom = "Dagger +1"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4 + 3) piercing damage.
+(bonus d'attaque +6, 1d4+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_m8dxs")]([SubResource("Resource_2rfac")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dyipc"]
+script = ExtResource("1_yhonr")
+nom = "Spellcasting"
+description = "Elizar is a 7th-level spellcaster. His spellcasting ability is Wisdom (spell save DC 15, +7 to hit with spell attacks). Elizar has the following druid spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cltxj"]
+script = ExtResource("1_yhonr")
+nom = "Summon Mephits (Recharges after a Long Rest)"
+description = "By puffing on his pipe, Elizar can use an action to cast conjure minor elementals. If he does so, he summons four smoke mephits.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("20_pdo71")
+nom = "Elizar Dryflagon"
+icon = ExtResource("18_eheew")
+sprite = ExtResource("18_eheew")
+alignement = 3
+force = 13
+dexterite = 15
+constitution = 14
+intelligence = 11
+sagesse = 18
+classe_armure = 14
+vigueur = 2
+reflexe = 2
+volonte = 4
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "11d8+22"
+pv_actuels = 71
+pv_max = 71
+bonus_attaque = 2
+degats = "1d4+3"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 2, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 2, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_yhonr")]([SubResource("Resource_7vm0q"), ExtResource("3_pxk70"), ExtResource("4_3pn50"), ExtResource("5_mb0k6"), ExtResource("6_6am4h"), ExtResource("7_846dh"), ExtResource("8_ucysm"), ExtResource("9_6qics"), ExtResource("10_l433a"), ExtResource("11_7mqvp"), ExtResource("12_upvmc"), ExtResource("13_ta48a"), ExtResource("14_nws13"), ExtResource("15_7u2du"), ExtResource("16_rc0s1"), ExtResource("17_uhq4q"), SubResource("Resource_dyipc"), SubResource("Resource_cltxj")])
+goldvalue = "0"
+xp_donnee = 1800

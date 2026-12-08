@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://daqy5ffcdhjl8"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_3davh"]
+[ext_resource type="Resource" uid="uid://bqpffvtmm2gj8" path="res://Resources/Items/d20_edited/shortsword.tres" id="1_jd02x"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_ucy55"]
+[ext_resource type="Resource" uid="uid://buyegk48v5dit" path="res://Resources/Items/d20_edited/leather_armor.tres" id="2_3davh"]
+
+[sub_resource type="Resource" id="Resource_1qsot"]
+script = ExtResource("1_3davh")
+stats = {
+"chance": [15, 5],
+"constitution": [10, 0],
+"dexterite": [20, 5],
+"force": [5, 0],
+"intelligence": [10, 0],
+"sagesse": [5, 0]
+}
+metadata/_custom_type_script = "uid://cs37vt6kbb87h"
+
+[resource]
+script = ExtResource("1_ucy55")
+id = 1
+nom = "Voleur"
+attaque_sournoise = "1d6+(niveau-1)*1d6"
+attaque = Array[int]([])
+attaques = Array[int]([1, 1, 1, 1, 1, 1, 1, 2, 2, 2])
+competences = {
+"crochetage": 2,
+"desamorcage": 2,
+"perception": 2
+}
+competences_de_classe = Array[String](["acrobaties", "crochetage", "discretion", "investigation", "perception", "personnalite"])
+competences_maitrisables = 4
+expertises = {
+1: 1,
+6: 1
+}
+sauvegardes_maitrisees = Array[String](["reflexe"])
+exigences = {
+"dexterite": 13
+}
+equipement_de_depart = Array[Dictionary]([{
+"item": ExtResource("1_jd02x"),
+"quantite": 1
+}, {
+"item": ExtResource("2_3davh"),
+"quantite": 1
+}])
+pv_bonus_constitution = true
+croissance = SubResource("Resource_1qsot")

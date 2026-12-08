@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nf283"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8gt7w"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_55gen"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_j3vys"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5y14c"]
+
+[sub_resource type="Resource" id="Resource_rogve"]
+script = ExtResource("2_8gt7w")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hy4hx"]
+script = ExtResource("1_nf283")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft, one target. Hit: 4 (1d4+2) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8gt7w")]([SubResource("Resource_rogve")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_v4f0n"]
+script = ExtResource("2_8gt7w")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_vtbnw"]
+script = ExtResource("1_nf283")
+nom = "Poison"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft, one target. Hit: 4 (1d4+2) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage.
+(jet de sauvegarde de Constitution DD 12, 2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_8gt7w")]([SubResource("Resource_v4f0n")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_d6har"]
+script = ExtResource("1_nf283")
+nom = "Amphibious"
+description = "The grung can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2neq6"]
+script = ExtResource("1_nf283")
+nom = "Poisonous Skin"
+description = "Any creature that grapples the grung or otherwise comes into direct contact with the grung's skin must succeed on a DC 12 Constitution saving throw or become poisoned for 1 minute. A poisoned creature no longer in direct contact with the grung can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aekx2"]
+script = ExtResource("1_nf283")
+nom = "Standing Leap"
+description = "The grung's long jump is up to 25 feet and its high jump is up to 15 feet, with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gyfl3"]
+script = ExtResource("1_nf283")
+nom = "Variant: Grung Poison"
+description = "Grung poison loses its potency 1 minute after being removed from a grung. A similar breakdown occurs if the grung dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q41ks"]
+script = ExtResource("1_nf283")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_5y14c")
+nom = "Grung"
+icon = ExtResource("3_55gen")
+sprite = ExtResource("3_55gen")
+gabarit = 1
+alignement = 3
+force = 7
+dexterite = 14
+constitution = 15
+sagesse = 11
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "2d6+4"
+pv_actuels = 11
+pv_max = 11
+bonus_attaque = 4
+sauvegardes_maitrisees = Array[String](["reflexe"])
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_nf283")]([SubResource("Resource_hy4hx"), SubResource("Resource_vtbnw"), SubResource("Resource_d6har"), SubResource("Resource_2neq6"), SubResource("Resource_aekx2"), SubResource("Resource_gyfl3"), SubResource("Resource_q41ks")])
+goldvalue = "0"
+xp_donnee = 50

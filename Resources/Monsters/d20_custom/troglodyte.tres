@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bmxwk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ssrop"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_llvrd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xqbtt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0dthi"]
+
+[sub_resource type="Resource" id="Resource_i7ab1"]
+script = ExtResource("2_ssrop")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_67k7w"]
+script = ExtResource("1_bmxwk")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ssrop")]([SubResource("Resource_i7ab1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2cblp"]
+script = ExtResource("2_ssrop")
+type_degats = 0
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ivuqi"]
+script = ExtResource("1_bmxwk")
+nom = "Claw"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) slashing damage.
+(bonus d'attaque +4, 1d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ssrop")]([SubResource("Resource_2cblp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_d8pdo"]
+script = ExtResource("1_bmxwk")
+nom = "Chameleon Skin"
+description = "The troglodyte has advantage on Dexterity (Stealth) checks made to hide.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yjcwr"]
+script = ExtResource("1_bmxwk")
+nom = "Stench"
+description = "Any creature other than a troglodyte that starts its turn within 5 ft. of the troglodyte must succeed on a DC 12 Constitution saving throw or be poisoned until the start of the creature's next turn. On a successful saving throw, the creature is immune to the stench of all troglodytes for 1 hour.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ltdux"]
+script = ExtResource("1_bmxwk")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the troglodyte has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c5cnn"]
+script = ExtResource("1_bmxwk")
+nom = "Multiattack"
+description = "The troglodyte makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_0dthi")
+nom = "Troglodyte"
+icon = ExtResource("3_llvrd")
+sprite = ExtResource("3_llvrd")
+alignement = 3
+force = 14
+constitution = 14
+intelligence = 6
+chance = 6
+classe_armure = 11
+vigueur = 2
+statuts_immunises = PackedStringArray()
+hd = "2d8+4"
+pv_actuels = 13
+pv_max = 13
+nb_attaques = 3
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_bmxwk")]([SubResource("Resource_67k7w"), SubResource("Resource_ivuqi"), SubResource("Resource_d8pdo"), SubResource("Resource_yjcwr"), SubResource("Resource_ltdux"), SubResource("Resource_c5cnn")])
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_2uwc0"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_ygwc4"]
+
+[sub_resource type="Resource" id="Resource_v3pav"]
+script = ExtResource("1_2uwc0")
+type = 2
+cible_stat = 8
+type_degats = 2
+formule = "4"
+
+[sub_resource type="Resource" id="Resource_wawqt"]
+script = ExtResource("1_2uwc0")
+type = 3
+cible_stat = 5
+type_degats = 2
+formule = "2"
+
+[resource]
+script = ExtResource("2_ygwc4")
+id = "rage"
+nom = "Rage"
+sigle = "RAG"
+description = "Une fureur qui donne de la force et retire toute prudence."
+positif = true
+etat = 27
+effets = Array[ExtResource("1_2uwc0")]([SubResource("Resource_v3pav"), SubResource("Resource_wawqt")])

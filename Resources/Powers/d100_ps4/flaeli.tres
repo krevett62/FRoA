@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ni3r2"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_ee2x7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_dxcpf"]
+
+[sub_resource type="Resource" id="Resource_ov0mw"]
+script = ExtResource("2_ee2x7")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "48"
+stat_defense_degats = "mdf"
+element = 3
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69761
+
+[resource]
+script = ExtResource("3_dxcpf")
+id = "flaeli"
+nom = "Flaeli"
+description = "Fire"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 2
+poids_ia = 3
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_ov0mw")

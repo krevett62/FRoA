@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_knhpj"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_f3klh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="3_5gtup"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="4_00ymd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/flaming_sphere.tres" id="5_2np5l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hellish_rebuke.tres" id="6_nktjn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="7_ihuru"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="8_86to5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="9_3kcub"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="10_qerc5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="11_1da3j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="12_tdskq"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="13_2bqav"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="14_myfmj"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="15_gjaem"]
+
+[sub_resource type="Resource" id="Resource_esdih"]
+script = ExtResource("2_f3klh")
+type_degats = 1
+formule = "1d8+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_38jq8"]
+script = ExtResource("1_knhpj")
+nom = "Morningstar"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8+1) piercing damage.
+(bonus d'attaque +3, 1d8+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_f3klh")]([SubResource("Resource_esdih")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vkan8"]
+script = ExtResource("1_knhpj")
+nom = "Amphibious"
+description = "The firenewt can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_anltm"]
+script = ExtResource("1_knhpj")
+nom = "Innate Spellcasting"
+description = "The firenewt's innate spellcasting ability is Charisma. It can innately cast mage armor (self only) at will, requiring no material components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vqhdl"]
+script = ExtResource("1_knhpj")
+nom = "Spellcasting"
+description = "The firenewt is a 3rd-level spellcaster. Its spellcasting ability is Charisma (spell save DC 12, +4 to hit with spell attacks). It regains its expended spell slots when it finishes a short or long rest. It knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0b7uc"]
+script = ExtResource("1_knhpj")
+nom = "Imix's Blessing"
+description = "When the firenewt reduces an enemy to 0 hit points, the firenewt gains 5 temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("15_gjaem")
+nom = "Firenewt Warlock of Imix"
+icon = ExtResource("13_2bqav")
+sprite = ExtResource("13_2bqav")
+alignement = 3
+force = 13
+dexterite = 11
+constitution = 12
+intelligence = 9
+sagesse = 11
+chance = 14
+vigueur = 1
+volonte = 2
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "6d8+6"
+pv_actuels = 33
+pv_max = 33
+degats = "1d8+1"
+type_effet = 1
+spell_slots_max = Array[int]([0, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([0, 2, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_knhpj")]([SubResource("Resource_38jq8"), ExtResource("3_5gtup"), ExtResource("4_00ymd"), ExtResource("5_2np5l"), ExtResource("6_nktjn"), ExtResource("7_ihuru"), ExtResource("8_86to5"), ExtResource("9_3kcub"), ExtResource("10_qerc5"), ExtResource("11_1da3j"), ExtResource("12_tdskq"), SubResource("Resource_vkan8"), SubResource("Resource_anltm"), SubResource("Resource_vqhdl"), SubResource("Resource_0b7uc")])
+cout_capacites = {
+"mage_armor": 4
+}
+goldvalue = "0"
+xp_donnee = 200

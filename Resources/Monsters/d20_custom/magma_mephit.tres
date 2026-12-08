@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5ft7k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qqdv5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heat_metal.tres" id="3_dclm8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_ck5pg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_w1w76"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_h31u5"]
+
+[sub_resource type="Resource" id="Resource_q63y8"]
+script = ExtResource("2_qqdv5")
+type_degats = 0
+formule = "1d4+1+1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_x2hsq"]
+script = ExtResource("1_5ft7k")
+nom = "Claws"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft ., one creature. Hit: 3 (1d4 + 1) slashing damage plus 2 (1d4) fire damage.
+(bonus d'attaque +3, 1d4+1+1d4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qqdv5")]([SubResource("Resource_q63y8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sxak7"]
+script = ExtResource("2_qqdv5")
+type_degats = 3
+formule = "2d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 11
+
+[sub_resource type="Resource" id="Resource_6svna"]
+script = ExtResource("1_5ft7k")
+nom = "Fire Breath"
+description = "The mephit exhales a 15-foot cone of fire. Each creature in that area must make a DC 11 Dexterity saving throw, taking 7 (2d6) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 11, 2d6, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_qqdv5")]([SubResource("Resource_sxak7")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_5ouwf"]
+script = ExtResource("1_5ft7k")
+nom = "Death Burst"
+description = "When the mephit dies, it explodes in a burst of lava. Each creature within 5 ft. of it must make a DC 11 Dexterity saving throw, taking 7 (2d6) fire damage on a failed save, or half as much damage on a successful one.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rpp0j"]
+script = ExtResource("1_5ft7k")
+nom = "False Appearance"
+description = "While the mephit remains motionless, it is indistinguishable from an ordinary mound of magma.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_48jw7"]
+script = ExtResource("1_5ft7k")
+nom = "Innate Spellcasting"
+description = "The mephit's innate spellcasting ability is Charisma (spell save DC 10). The mephit can innately cast heat metal, requiring no material components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7ty41"]
+script = ExtResource("1_5ft7k")
+nom = "Fire Breath (Recharge 6)"
+description = "The mephit exhales a 15-foot cone of fire. Each creature in that area must make a DC 11 Dexterity saving throw, taking 7 (2d6) fire damage on a failed save, or half as much damage on a successful one.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dg6q5"]
+script = ExtResource("1_5ft7k")
+nom = "Variant: Summon Mephits (1/Day)"
+description = "The mephit has a 25 percent chance of summoning 1d4 mephits of its kind. A summoned mephit appears in an unoccupied space within 60 feet of its summoner, acts as an ally of its summoner, and can't summon other mephits. It remains for 1 minute, until it or its summoner dies, or until its summoner dismisses it as an action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aavo8"]
+script = ExtResource("1_5ft7k")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("6_h31u5")
+nom = "Magma Mephit"
+icon = ExtResource("4_ck5pg")
+sprite = ExtResource("4_ck5pg")
+gabarit = 1
+alignement = 3
+force = 8
+dexterite = 12
+constitution = 12
+intelligence = 7
+classe_armure = 11
+vigueur = 1
+reflexe = 1
+resistances = {
+3: 100,
+4: -25,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "5d6+5"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 2
+degats = "1d4+1+1d4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_5ft7k")]([SubResource("Resource_x2hsq"), SubResource("Resource_6svna"), ExtResource("3_dclm8"), SubResource("Resource_5ouwf"), SubResource("Resource_rpp0j"), SubResource("Resource_48jw7"), SubResource("Resource_7ty41"), SubResource("Resource_dg6q5"), SubResource("Resource_aavo8")])
+usages_max_capacites = {
+"heat_metal": 1
+}
+cout_capacites = {
+"heat_metal": 6
+}
+goldvalue = "0"
+xp_donnee = 100

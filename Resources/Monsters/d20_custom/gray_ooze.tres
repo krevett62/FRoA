@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ejkm6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ffwov"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lr35x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_adsyn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_okint"]
+
+[sub_resource type="Resource" id="Resource_8hk02"]
+script = ExtResource("2_ffwov")
+type_degats = 2
+formule = "1d6+1+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qsb8g"]
+script = ExtResource("1_ejkm6")
+nom = "Pseudopod"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage plus 7 (2d6) acid damage, and if the target is wearing nonmagical metal armor, its armor is partly corroded and takes a permanent and cumulative -1 penalty to the AC it offers. The armor is destroyed if the penalty reduces its AC to 10.
+(bonus d'attaque +3, 1d6+1+2d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ffwov")]([SubResource("Resource_8hk02")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2i5y3"]
+script = ExtResource("1_ejkm6")
+nom = "Amorphous"
+description = "The ooze can move through a space as narrow as 1 inch wide without squeezing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bj08m"]
+script = ExtResource("1_ejkm6")
+nom = "Corrode Metal"
+description = "Any nonmagical weapon made of metal that hits the ooze corrodes. After dealing damage, the weapon takes a permanent and cumulative -1 penalty to damage rolls. If its penalty drops to -5, the weapon is destroyed. Nonmagical ammunition made of metal that hits the ooze is destroyed after dealing damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m6hbn"]
+script = ExtResource("1_ejkm6")
+nom = "False Appearance"
+description = "While the ooze remains motionless, it is indistinguishable from an oily pool or wet rock.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hbcfj"]
+script = ExtResource("1_ejkm6")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear")
+
+[resource]
+script = ExtResource("5_okint")
+nom = "Gray Ooze"
+icon = ExtResource("3_lr35x")
+sprite = ExtResource("3_lr35x")
+alignement = 0
+force = 12
+dexterite = 6
+constitution = 16
+intelligence = 1
+sagesse = 6
+chance = 2
+classe_armure = 8
+vigueur = 3
+reflexe = -2
+volonte = -2
+resistances = {
+3: 50,
+4: 50,
+5: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "3d8+9"
+pv_actuels = 22
+pv_max = 22
+degats = "1d6+1+2d6"
+"capacites_innées" = Array[ExtResource("1_ejkm6")]([SubResource("Resource_qsb8g"), SubResource("Resource_2i5y3"), SubResource("Resource_bj08m"), SubResource("Resource_m6hbn"), SubResource("Resource_hbcfj")])
+goldvalue = "0"
+xp_donnee = 100

@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_srqqr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nkwtn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_scml2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6go61"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ga8si"]
+
+[sub_resource type="Resource" id="Resource_qxkhi"]
+script = ExtResource("2_nkwtn")
+type_degats = 0
+formule = "6d6+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vnhsl"]
+script = ExtResource("1_srqqr")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +11 to hit, reach 10 ft., one target. Hit: 28 (6d6 + 7) slashing damage.
+(bonus d'attaque +11, 6d6+7, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nkwtn")]([SubResource("Resource_qxkhi")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gx0nw"]
+script = ExtResource("2_nkwtn")
+type_degats = 2
+formule = "4d10+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_y0a36"]
+script = ExtResource("1_srqqr")
+nom = "Rock"
+description = "Ranged Weapon Attack: +11 to hit, range 60/240 ft., one target. Hit: 29 (4d10 + 7) bludgeoning damage.
+(bonus d'attaque +11, 4d10+7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nkwtn")]([SubResource("Resource_gx0nw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_molhc"]
+script = ExtResource("1_srqqr")
+nom = "Multiattack"
+description = "The giant makes two greatsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ga8si")
+nom = "Fire Giant"
+icon = ExtResource("3_scml2")
+sprite = ExtResource("3_scml2")
+gabarit = 4
+alignement = 3
+force = 25
+dexterite = 9
+constitution = 23
+sagesse = 14
+chance = 13
+classe_armure = 18
+vigueur = 6
+reflexe = -1
+volonte = 1
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "13d12+78"
+pv_actuels = 162
+pv_max = 162
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "6d6+7"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_srqqr")]([SubResource("Resource_vnhsl"), SubResource("Resource_y0a36"), SubResource("Resource_molhc")])
+goldvalue = "0"
+xp_donnee = 5000

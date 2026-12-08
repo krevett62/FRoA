@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_mvbcy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3i6kf"]
+
+[resource]
+script = ExtResource("2_3i6kf")
+id = "foresight"
+nom = "Foresight"
+description = "École : Divinition   —   Incantation : 1 minute   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S, M (a hummingbird feather)
+
+You touch a willing creature and bestow a limited ability to see into the immediate future. For the duration, the target can't be surprised and has advantage on attack rolls, ability checks, and saving throws. Additionally, other creatures have disadvantage on attack rolls against the target for the duration.
+
+This spell immediately ends if you cast it again before its duration ends."
+unused_placeholder = true
+niveau_slot = 9
+statuts_immunises = PackedStringArray()
+no_attack = true

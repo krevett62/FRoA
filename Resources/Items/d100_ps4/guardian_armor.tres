@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5inrs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3nmsq"]
+
+[resource]
+script = ExtResource("2_3nmsq")
+id = "guardian_armor"
+nom = "Guardian armor"
+description = "A mysterious armor for androids"
+type = 1
+valeur_or = 64000
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([24, 25])
+effet_value = "0"
+bonus_classe_armure = 108
+bonus_mdf = 36

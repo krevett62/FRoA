@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a8dpb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ynwau"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_y8ewc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_n40au"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3gafn"]
+
+[sub_resource type="Resource" id="Resource_uxnq7"]
+script = ExtResource("2_ynwau")
+type_degats = 1
+formule = "1d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8qq0m"]
+script = ExtResource("1_a8dpb")
+nom = "Pike"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 9 (1d10 + 4) piercing damage.
+(bonus d'attaque +6, 1d10+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ynwau")]([SubResource("Resource_uxnq7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_eba37"]
+script = ExtResource("2_ynwau")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0l44g"]
+script = ExtResource("1_a8dpb")
+nom = "Hooves"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+(bonus d'attaque +6, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ynwau")]([SubResource("Resource_eba37")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qvtfy"]
+script = ExtResource("2_ynwau")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_d7sc7"]
+script = ExtResource("1_a8dpb")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ynwau")]([SubResource("Resource_qvtfy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8d7dh"]
+script = ExtResource("1_a8dpb")
+nom = "Charge"
+description = "If the centaur moves at least 30 ft. straight toward a target and then hits it with a pike attack on the same turn, the target takes an extra 10 (3d6) piercing damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2vnvw"]
+script = ExtResource("1_a8dpb")
+nom = "Multiattack"
+description = "The centaur makes two attacks: one with its pike and one with its hooves or two with its longbow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_3gafn")
+nom = "Centaur"
+icon = ExtResource("3_y8ewc")
+sprite = ExtResource("3_y8ewc")
+gabarit = 3
+alignement = 1
+force = 18
+dexterite = 14
+constitution = 14
+intelligence = 9
+sagesse = 13
+chance = 11
+classe_armure = 12
+vigueur = 4
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d10+12"
+pv_actuels = 45
+pv_max = 45
+nb_attaques = 2
+degats = "1d10+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_a8dpb")]([SubResource("Resource_8qq0m"), SubResource("Resource_0l44g"), SubResource("Resource_d7sc7"), SubResource("Resource_8d7dh"), SubResource("Resource_2vnvw")])
+goldvalue = "0"
+xp_donnee = 450

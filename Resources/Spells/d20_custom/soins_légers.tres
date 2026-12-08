@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://djeredu47plka"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_gn257"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_3nhdk"]
+
+[sub_resource type="Resource" id="EffetCapacite_soin"]
+script = ExtResource("1_gn257")
+type = 1
+formule = "1d8"
+
+[resource]
+script = ExtResource("2_3nhdk")
+nom = "Soins légers"
+description = "Soigne un allié de 1d8pv."
+cible = 1
+effets = Array[ExtResource("1_gn257")]([SubResource("EffetCapacite_soin")])
+sort_de_camp = true
+metadata/_custom_type_script = "uid://bgsdn1bh035xa"

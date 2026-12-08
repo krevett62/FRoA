@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xs27p"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ml12j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_4s52r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="4_c4ws8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="5_vthpc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/feather_fall.tres" id="6_c1p20"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="7_kywan"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="8_3poc7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="9_hfmuo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_weather.tres" id="10_87tv2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="11_i56k5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="12_h31jh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="13_ma1eu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="14_ukdno"]
+
+[sub_resource type="Resource" id="Resource_ioad8"]
+script = ExtResource("2_ml12j")
+type_degats = 1
+formule = "3d8+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xy107"]
+script = ExtResource("1_xs27p")
+nom = "Morningstar"
+description = "Melee Weapon Attack: +12 to hit, reach 10 ft., one target. Hit: 21 (3d8 + 8) piercing damage.
+(bonus d'attaque +12, 3d8+8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ml12j")]([SubResource("Resource_ioad8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_q3koo"]
+script = ExtResource("2_ml12j")
+type_degats = 2
+formule = "4d10+8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_15f77"]
+script = ExtResource("1_xs27p")
+nom = "Rock"
+description = "Ranged Weapon Attack: +12 to hit, range 60/240 ft., one target. Hit: 30 (4d10 + 8) bludgeoning damage.
+(bonus d'attaque +12, 4d10+8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ml12j")]([SubResource("Resource_q3koo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tmsjo"]
+script = ExtResource("1_xs27p")
+nom = "Keen Smell"
+description = "The giant has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_audy1"]
+script = ExtResource("1_xs27p")
+nom = "Innate Spellcasting"
+description = "The giant's innate spellcasting ability is Charisma. It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vj2u6"]
+script = ExtResource("1_xs27p")
+nom = "Fling"
+description = "The giant tries to throw a Small or Medium creature within 10 feet of it. The target must succeed on a DC 20 Dexterity saving throw or be hurled up to 60 feet horizontally in a direction of the giant's choice and land prone, taking 1d8 bludgeoning damage for every 10 feet it was thrown.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_di2w6"]
+script = ExtResource("1_xs27p")
+nom = "Wind Aura"
+description = "A magical aura of wind surrounds the giant. The aura is a 10-foot-radius sphere that lasts as long as the giant maintains concentration on it (as if concentrating on a spell). While the aura is in effect, the giant gains a +2 bonus to its AC against ranged weapon attacks, and all open flames within the aura are extinguished unless they are magical.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yslap"]
+script = ExtResource("1_xs27p")
+nom = "Multiattack"
+description = "The giant makes two morningstar attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("14_ukdno")
+nom = "Cloud Giant"
+icon = ExtResource("12_h31jh")
+sprite = ExtResource("12_h31jh")
+gabarit = 4
+alignement = 0
+force = 27
+constitution = 22
+intelligence = 12
+sagesse = 16
+chance = 16
+classe_armure = 14
+vigueur = 6
+reflexe = 1
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "16d12+96"
+pv_actuels = 200
+pv_max = 200
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "3d8+8"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_xs27p")]([SubResource("Resource_xy107"), SubResource("Resource_15f77"), ExtResource("3_4s52r"), ExtResource("4_c4ws8"), ExtResource("5_vthpc"), ExtResource("6_c1p20"), ExtResource("7_kywan"), ExtResource("8_3poc7"), ExtResource("9_hfmuo"), ExtResource("10_87tv2"), ExtResource("11_i56k5"), SubResource("Resource_tmsjo"), SubResource("Resource_audy1"), SubResource("Resource_vj2u6"), SubResource("Resource_di2w6"), SubResource("Resource_yslap")])
+usages_max_capacites = {
+"control_weather": 1,
+"feather_fall": 3,
+"fly": 3,
+"gaseous_form": 1,
+"misty_step": 3,
+"telekinesis": 3
+}
+cout_capacites = {
+"control_weather": 6,
+"detect_magic": 4,
+"feather_fall": 6,
+"fly": 6,
+"fog_cloud": 4,
+"gaseous_form": 6,
+"light": 4,
+"misty_step": 6,
+"telekinesis": 6
+}
+goldvalue = "0"
+xp_donnee = 5000

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://babpmqr8af285"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_qt6go"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_kwvgy"]
+
+[resource]
+script = ExtResource("2_kwvgy")
+id = "plate_armor"
+nom = "Plate Armor"
+description = "Plate consists of shaped, interlocking metal plates to cover the entire body. A suit of plate includes gauntlets, heavy leather boots, a visored helmet, and thick layers of padding underneath the armor. Buckles and straps distribute the weight over the body."
+type = 1
+valeur_or = 1500
+poids = 29.55
+emplacement = 4
+stats_requirements = Array[int]([15, 0, 0, 0, 0, 0, 0])
+restriction_groupe = 9
+effet_value = "0"
+bonus_classe_armure = 8

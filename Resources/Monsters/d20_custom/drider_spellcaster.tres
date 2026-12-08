@@ -1,0 +1,210 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d0uu1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2qt8l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_is03h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_y3yub"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="5_17mik"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="6_bpogq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="7_umvgl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bane.tres" id="8_8of6f"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="9_o1348"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="10_0b0st"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="11_ax61h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silence.tres" id="12_oos41"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/clairvoyance.tres" id="13_bheum"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="14_esmec"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/divination.tres" id="15_rgay2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/freedom_of_movement.tres" id="16_h8md1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="17_fkxw3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="18_gw06v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="19_pd7l2"]
+
+[sub_resource type="Resource" id="Resource_8oter"]
+script = ExtResource("2_2qt8l")
+type_degats = 1
+formule = "1d4+2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1t4at"]
+script = ExtResource("1_d0uu1")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 2 (1d4) piercing damage plus 9 (2d8) poison damage.
+(bonus d'attaque +6, 1d4+2d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2qt8l")]([SubResource("Resource_8oter")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2o7n8"]
+script = ExtResource("2_2qt8l")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_k1yk0"]
+script = ExtResource("1_d0uu1")
+nom = "One Handed"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +6, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2qt8l")]([SubResource("Resource_2o7n8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_x2ebv"]
+script = ExtResource("2_2qt8l")
+type_degats = 0
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f75h6"]
+script = ExtResource("1_d0uu1")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +6, 1d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2qt8l")]([SubResource("Resource_x2ebv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ojvdq"]
+script = ExtResource("2_2qt8l")
+type_degats = 1
+formule = "1d8+3+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cs3km"]
+script = ExtResource("1_d0uu1")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +6 to hit, range 150/600 ft., one target. Hit: 7 (1d8 + 3) piercing damage plus 4 (1d8) poison damage.
+(bonus d'attaque +6, 1d8+3+1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2qt8l")]([SubResource("Resource_ojvdq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xn7ah"]
+script = ExtResource("1_d0uu1")
+nom = "Fey Ancestry"
+description = "The drider has advantage on saving throws against being charmed, and magic can't put the drider to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ujlui"]
+script = ExtResource("1_d0uu1")
+nom = "Innate Spellcasting"
+description = "The drider's innate spellcasting ability is Wisdom (spell save DC 13). The drider can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ra15c"]
+script = ExtResource("1_d0uu1")
+nom = "Spider Climb"
+description = "The drider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_trquf"]
+script = ExtResource("1_d0uu1")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the drider has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_82wf6"]
+script = ExtResource("1_d0uu1")
+nom = "Web Walker"
+description = "The drider ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rxxa5"]
+script = ExtResource("1_d0uu1")
+nom = "Spellcasting"
+description = "The drider is a 7th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 14, +6 to hit with spell attacks). The drider has the following spells prepared from the cleric spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gcc3k"]
+script = ExtResource("1_d0uu1")
+nom = "Multiattack"
+description = "The drider makes three attacks, either with its longsword or its longbow. It can replace one of those attacks with a bite attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("19_pd7l2")
+nom = "Drider Spellcaster"
+icon = ExtResource("17_fkxw3")
+sprite = ExtResource("17_fkxw3")
+gabarit = 3
+alignement = 3
+force = 16
+dexterite = 16
+constitution = 18
+intelligence = 13
+sagesse = 16
+chance = 12
+classe_armure = 19
+vigueur = 4
+reflexe = 3
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "13d10+52"
+pv_actuels = 123
+pv_max = 123
+nb_attaques = 3
+degats = "1d4+2d8"
+type_effet = 1
+spell_slots_max = Array[int]([4, 3, 3, 2, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 2, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_d0uu1")]([SubResource("Resource_1t4at"), SubResource("Resource_k1yk0"), SubResource("Resource_f75h6"), SubResource("Resource_cs3km"), ExtResource("3_is03h"), ExtResource("4_y3yub"), ExtResource("5_17mik"), ExtResource("6_bpogq"), ExtResource("7_umvgl"), ExtResource("8_8of6f"), ExtResource("9_o1348"), ExtResource("10_0b0st"), ExtResource("11_ax61h"), ExtResource("12_oos41"), ExtResource("13_bheum"), ExtResource("14_esmec"), ExtResource("15_rgay2"), ExtResource("16_h8md1"), SubResource("Resource_xn7ah"), SubResource("Resource_ujlui"), SubResource("Resource_ra15c"), SubResource("Resource_trquf"), SubResource("Resource_82wf6"), SubResource("Resource_rxxa5"), SubResource("Resource_gcc3k")])
+usages_max_capacites = {
+"darkness": 1,
+"faerie_fire": 1
+}
+cout_capacites = {
+"dancing_lights": 4,
+"darkness": 6,
+"faerie_fire": 6
+}
+goldvalue = "0"
+xp_donnee = 2300

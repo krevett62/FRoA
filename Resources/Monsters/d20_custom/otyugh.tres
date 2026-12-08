@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_l1xlj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_oo6b3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_os3iu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xcya8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jlgms"]
+
+[sub_resource type="Resource" id="Resource_uapce"]
+script = ExtResource("2_oo6b3")
+type_degats = 1
+formule = "2d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_u7175"]
+script = ExtResource("2_oo6b3")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 15
+sauvegarde_par_tour = true
+
+[sub_resource type="Resource" id="Resource_36fyj"]
+script = ExtResource("1_l1xlj")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 12 (2d8 + 3) piercing damage. If the target is a creature, it must succeed on a DC 15 Constitution saving throw against disease or become poisoned until the disease is cured. Every 24 hours that elapse, the target must repeat the saving throw, reducing its hit point maximum by 5 (1d10) on a failure. The disease is cured on a success. The target dies if the disease reduces its hit point maximum to 0. This reduction to the target's hit point maximum lasts until the disease is cured.
+(bonus d'attaque +6, 2d8+3, Perforant ; sauvegarde de Constitution DD 15 : inflige Poison, à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_oo6b3")]([SubResource("Resource_uapce"), SubResource("Resource_u7175")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7c44v"]
+script = ExtResource("2_oo6b3")
+type_degats = 2
+formule = "1d8+3+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_l5gfj"]
+script = ExtResource("1_l1xlj")
+nom = "Tentacle"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage plus 4 (1d8) piercing damage. If the target is Medium or smaller, it is grappled (escape DC 13) and restrained until the grapple ends. The otyugh has two tentacles, each of which can grapple one target.
+(bonus d'attaque +6, 1d8+3+1d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_oo6b3")]([SubResource("Resource_7c44v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_o335d"]
+script = ExtResource("2_oo6b3")
+type_degats = 2
+formule = "2d6 + 3"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_841vi"]
+script = ExtResource("1_l1xlj")
+nom = "Tentacle Slam"
+description = "The otyugh slams creatures grappled by it into each other or a solid surface. Each creature must succeed on a DC 14 Constitution saving throw or take 10 (2d6 + 3) bludgeoning damage and be stunned until the end of the otyugh's next turn. On a successful save, the target takes half the bludgeoning damage and isn't stunned.
+(jet de sauvegarde de Constitution DD 14, 2d6 + 3, Contondant, inflige Étourdissement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_oo6b3")]([SubResource("Resource_o335d")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_hoqyl"]
+script = ExtResource("1_l1xlj")
+nom = "Limited Telepathy"
+description = "The otyugh can magically transmit simple messages and images to any creature within 120 ft. of it that can understand a language. This form of telepathy doesn't allow the receiving creature to telepathically respond.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dnxxt"]
+script = ExtResource("1_l1xlj")
+nom = "Multiattack"
+description = "The otyugh makes three attacks: one with its bite and two with its tentacles.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jlgms")
+nom = "Otyugh"
+icon = ExtResource("3_os3iu")
+sprite = ExtResource("3_os3iu")
+gabarit = 3
+force = 16
+dexterite = 11
+constitution = 19
+intelligence = 6
+sagesse = 13
+chance = 6
+classe_armure = 14
+vigueur = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d10+48"
+pv_actuels = 114
+pv_max = 114
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "2d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_l1xlj")]([SubResource("Resource_36fyj"), SubResource("Resource_l5gfj"), SubResource("Resource_841vi"), SubResource("Resource_hoqyl"), SubResource("Resource_dnxxt")])
+goldvalue = "0"
+xp_donnee = 1800

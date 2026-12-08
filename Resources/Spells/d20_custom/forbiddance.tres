@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_dc4ud"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_eyuqn"]
+
+[sub_resource type="Resource" id="Resource_np7yq"]
+script = ExtResource("1_dc4ud")
+type_degats = 10
+formule = "5d10"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_eyuqn")
+id = "forbiddance"
+nom = "Forbiddance"
+description = "École : Abjuration   —   Incantation : 10 minutes   —   Portée : Touch   —   Durée : 1 day   —   Composantes : V, S, M (a sprinkling of holy water, rare incense, and powdered ruby worth at least 1,000 gp)
+
+You create a ward against magical travel that protects up to 40,000 square feet of floor space to a height of 30 feet above the floor. For the duration, creatures can't teleport into the area or use portals, such as those created by the gate spell, to enter the area. The spell proofs the area against planar travel, and therefore prevents creatures from accessing the area by way of the Astral Plane, Ethereal Plane, Feywild, Shadowfell, or the plane shift spell.
+
+In addition, the spell damages types of creatures that you choose when you cast it. Choose one or more of the following - celestials, elementals, fey, fiends, and undead. When a chosen creature enters the spell's area for the first time on a turn or starts its turn there, the creature takes 5d10 radiant or necrotic damage (your choice when you cast this spell).
+
+When you cast this spell, you can designate a password. A creature that speaks the password as it enters the area takes no damage from the spell.
+
+The spell's area can't overlap with the area of another forbiddance spell. If you cast forbiddance every day for 30 days in the same location, the spell lasts until it is dispelled, and the material components are consumed on the last casting."
+niveau_slot = 6
+effets = Array[ExtResource("1_dc4ud")]([SubResource("Resource_np7yq")])
+statuts_immunises = PackedStringArray()

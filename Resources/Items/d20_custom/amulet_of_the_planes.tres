@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_aunnx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_pkk1e"]
+
+[resource]
+script = ExtResource("2_pkk1e")
+id = "amulet_of_the_planes"
+nom = "Amulet of the Planes"
+description = "Requires Attunement
+
+While wearing this amulet, you can use an action to name a location that you are familiar with on another plane of existence. Then make a DC 15 Intelligence check. On a successful check, you cast the plane shift spell. On a failure, you and each creature and object within 15 feet of you travel to a random destination. Roll a d100. On a 1-60, you travel to a random location on the plane you named. On a 61-100, you travel to a randomly determined plane of existence."
+type = 3
+valeur_or = 50000
+poids = 0.45
+emplacement = 14
+effet_value = "0"

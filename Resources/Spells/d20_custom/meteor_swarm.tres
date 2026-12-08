@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_mcc0l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_mxuiw"]
+
+[sub_resource type="Resource" id="Resource_sylcb"]
+script = ExtResource("1_mcc0l")
+type_degats = 3
+formule = "20d6+20d6"
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_mxuiw")
+id = "meteor_swarm"
+nom = "Meteor Swarm"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 1 mile   —   Durée : Instantaneous   —   Composantes : V, S
+
+Blazing orbs of fire plummet to the ground at four different points you can see within range. Each creature in a 40-foot-radius sphere centered on each point you choose must make a Dexterity saving throw. The sphere spreads around corners. A creature takes 20d6 fire damage and 20d6 bludgeoning damage on a failed save, or half as much damage on a successful one. A creature in the area of more than one fiery burst is affected only once.
+
+The spell damages objects in the area and ignites flammable objects that aren't being worn or carried."
+niveau_slot = 9
+effets = Array[ExtResource("1_mcc0l")]([SubResource("Resource_sylcb")])
+statuts_immunises = PackedStringArray()
+no_attack = true

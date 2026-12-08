@@ -1,0 +1,175 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7kajr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ik4nq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="3_gsbdf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="4_npugl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="5_8d3uq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_nvwgl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_pr2ft"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_n53mb"]
+
+[sub_resource type="Resource" id="Resource_mg40t"]
+script = ExtResource("2_ik4nq")
+type_degats = 1
+formule = "1d6+4+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5e6g1"]
+script = ExtResource("1_7kajr")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) piercing damage plus 10 (3d6) poison damage.
+(bonus d'attaque +7, 1d6+4+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ik4nq")]([SubResource("Resource_mg40t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_r4f6t"]
+script = ExtResource("2_ik4nq")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0fiee"]
+script = ExtResource("1_7kajr")
+nom = "Constrict"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage, and the target is grappled (escape DC 14). Until this grapple ends, the target is restrained, and the yuan_ti can't constrict another target.
+(bonus d'attaque +7, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ik4nq")]([SubResource("Resource_r4f6t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_csqfs"]
+script = ExtResource("2_ik4nq")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_o5n32"]
+script = ExtResource("1_7kajr")
+nom = "Scimitar (Abomination Form Only)"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +7, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ik4nq")]([SubResource("Resource_csqfs")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tm87l"]
+script = ExtResource("2_ik4nq")
+type_degats = 1
+formule = "2d8+3+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0nqhr"]
+script = ExtResource("1_7kajr")
+nom = "Longbow (Abomination Form Only)"
+description = "Ranged Weapon Attack: +6 to hit, range 150/600 ft., one target. Hit: 12 (2d8 + 3) piercing damage plus 10 (3d6) poison damage.
+(bonus d'attaque +6, 2d8+3+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ik4nq")]([SubResource("Resource_tm87l")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wk1wf"]
+script = ExtResource("1_7kajr")
+nom = "Shapechanger"
+description = "The yuan-ti can use its action to polymorph into a Large snake, or back into its true form. Its statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed. It doesn't change form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_455ea"]
+script = ExtResource("1_7kajr")
+nom = "Innate Spellcasting"
+description = "The yuan_ti's innate spellcasting ability is Charisma (spell save DC 15). The yuan_ti can innately cast the following spells while in abomination form, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_srdvt"]
+script = ExtResource("1_7kajr")
+nom = "Magic Resistance"
+description = "The yuan-ti has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ijugv"]
+script = ExtResource("1_7kajr")
+nom = "Multiattack (Abomination Form Only)"
+description = "The yuan_ti makes two ranged attacks or three melee attacks, but can use its bite and constrict attacks only once each.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cc50y"]
+script = ExtResource("1_7kajr")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("8_n53mb")
+nom = "Yuan-ti Abomination"
+icon = ExtResource("6_nvwgl")
+sprite = ExtResource("6_nvwgl")
+gabarit = 3
+alignement = 3
+force = 19
+dexterite = 16
+constitution = 17
+intelligence = 17
+sagesse = 15
+chance = 18
+classe_armure = 15
+vigueur = 4
+reflexe = 3
+volonte = 4
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "15d10+45"
+pv_actuels = 127
+pv_max = 127
+degats = "1d6+4+3d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_7kajr")]([SubResource("Resource_5e6g1"), SubResource("Resource_0fiee"), SubResource("Resource_o5n32"), SubResource("Resource_0nqhr"), ExtResource("3_gsbdf"), ExtResource("4_npugl"), ExtResource("5_8d3uq"), SubResource("Resource_wk1wf"), SubResource("Resource_455ea"), SubResource("Resource_srdvt"), SubResource("Resource_ijugv"), SubResource("Resource_cc50y")])
+usages_max_capacites = {
+"fear": 1,
+"suggestion": 3
+}
+cout_capacites = {
+"animal_friendship": 4,
+"fear": 6,
+"suggestion": 6
+}
+goldvalue = "0"
+xp_donnee = 2900

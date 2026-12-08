@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_t5n13"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_luamn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="3_xdg4x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eldritch_blast.tres" id="4_phhro"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_an4yn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/armor_of_agathys.tres" id="6_w25kn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/expeditious_retreat.tres" id="7_cmlsa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hex.tres" id="8_gx75s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="9_cnyk8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vampiric_touch.tres" id="10_oyii1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_j80vh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_084ps"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_oebfg"]
+
+[sub_resource type="Resource" id="Resource_74yld"]
+script = ExtResource("2_luamn")
+type_degats = 2
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tshes"]
+script = ExtResource("1_t5n13")
+nom = "Constrict"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) bludgeoning damage. If the target is Medium or smaller, it is grappled (escape DC 12). Until the grapple ends, the target is restrained, and the fathomer can't constrict another target.
+(bonus d'attaque +4, 2d6+2, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_luamn")]([SubResource("Resource_74yld")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kjyqk"]
+script = ExtResource("2_luamn")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_io8e5"]
+script = ExtResource("1_t5n13")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_luamn")]([SubResource("Resource_kjyqk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ayuwc"]
+script = ExtResource("1_t5n13")
+nom = "Shapechanger (2/day)"
+description = "The fathomer can use its action to polymorph into a Medium serpent composed of water, or back into its true form. Anything the fathomer is wearing or carrying is subsumed into the serpent form during the change, inaccessible until the fathomer returns to its true form. The fathomer reverts to its true form after 4 hours, unless it can expend another use of this trait. If the fathomer is knocked unconscious or dies, it also reverts to its true form.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0spm8"]
+script = ExtResource("1_t5n13")
+nom = "Olhydra's Armor (Human Form Only)"
+description = "The fathomer can cast mage armor at will, without expending material components.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o1dvw"]
+script = ExtResource("1_t5n13")
+nom = "Spellcasting"
+description = "The fathomer is a 5th-level spellcaster while in human form. Its spellcasting ability is Charisma (spell save DC 12, +4 to hit with spell attacks). It has two 3rd-level spell slots, which it regains after finishing a short or long rest, and knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("13_oebfg")
+nom = "Fathomer"
+icon = ExtResource("11_j80vh")
+sprite = ExtResource("11_j80vh")
+alignement = 3
+force = 14
+dexterite = 11
+constitution = 14
+intelligence = 11
+sagesse = 11
+chance = 15
+vigueur = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+degats = "2d6+2"
+"capacites_innées" = Array[ExtResource("1_t5n13")]([SubResource("Resource_tshes"), SubResource("Resource_io8e5"), ExtResource("3_xdg4x"), ExtResource("4_phhro"), ExtResource("5_an4yn"), ExtResource("6_w25kn"), ExtResource("7_cmlsa"), ExtResource("8_gx75s"), ExtResource("9_cnyk8"), ExtResource("10_oyii1"), SubResource("Resource_ayuwc"), SubResource("Resource_0spm8"), SubResource("Resource_o1dvw")])
+goldvalue = "0"
+xp_donnee = 450

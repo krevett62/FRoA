@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_2npep"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_mei25"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="3_mggft"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="4_5fmth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silent_image.tres" id="5_vs6f5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/speak_with_animals.tres" id="6_g1ghp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_fey.tres" id="7_2j5sk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="8_okh46"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eldritch_blast.tres" id="9_dtdcd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="10_1h5dp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="11_20kv0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="12_yyh28"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="13_hqfsh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/vicious_mockery.tres" id="14_uhq7v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blink.tres" id="15_xsed1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="16_5k482"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="17_qj0mi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_beast.tres" id="18_3h4lo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="19_kg00n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="20_ruisa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_monster.tres" id="21_7g2n5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="22_y1ehm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_force.tres" id="23_ilmhf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/seeming.tres" id="24_rdg7n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="25_dgcf2"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="26_1vhyg"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="27_5tqto"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="28_j5u2f"]
+
+[sub_resource type="Resource" id="Resource_3dykd"]
+script = ExtResource("2_mei25")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qo82o"]
+script = ExtResource("1_2npep")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +3, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mei25")]([SubResource("Resource_3dykd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kv81i"]
+script = ExtResource("1_2npep")
+nom = "Innate Spellcasting"
+description = "The warlock's innate spellcasting ability is Charisma (spell save DC 15). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qvgvr"]
+script = ExtResource("1_2npep")
+nom = "Spellcasting"
+description = "The warlock is a 11th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 14, +6 to hit with spell attacks). It regains its expended spell slots when it finishes a short or long rest. It knows the following warlock spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_torcr"]
+script = ExtResource("1_2npep")
+nom = "Misty Escape (Recharges after a Short or Long Rest)"
+description = "In response to taking damage, the warlock turns invisible and teleports up to 60 feet to an unoccupied space it can see. It remains invisible until the start of its next turn or until it attacks, makes a damage roll, or casts a spell.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t16jd"]
+script = ExtResource("1_2npep")
+nom = "Immunités"
+description = "Insensible à ces états : Charme."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed")
+
+[resource]
+script = ExtResource("28_j5u2f")
+nom = "Warlock of the Archfey"
+icon = ExtResource("26_1vhyg")
+sprite = ExtResource("26_1vhyg")
+alignement = 0
+force = 9
+dexterite = 13
+constitution = 11
+intelligence = 11
+sagesse = 12
+chance = 18
+classe_armure = 11
+reflexe = 1
+volonte = 4
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "11d8"
+pv_actuels = 49
+pv_max = 49
+bonus_attaque = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([0, 0, 0, 0, 5, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([0, 0, 0, 0, 5, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_2npep")]([SubResource("Resource_qo82o"), ExtResource("3_mggft"), ExtResource("4_5fmth"), ExtResource("5_vs6f5"), ExtResource("6_g1ghp"), ExtResource("7_2j5sk"), ExtResource("8_okh46"), ExtResource("9_dtdcd"), ExtResource("10_1h5dp"), ExtResource("11_20kv0"), ExtResource("12_yyh28"), ExtResource("13_hqfsh"), ExtResource("14_uhq7v"), ExtResource("15_xsed1"), ExtResource("16_5k482"), ExtResource("17_qj0mi"), ExtResource("18_3h4lo"), ExtResource("19_kg00n"), ExtResource("20_ruisa"), ExtResource("21_7g2n5"), ExtResource("22_y1ehm"), ExtResource("23_ilmhf"), ExtResource("24_rdg7n"), ExtResource("25_dgcf2"), SubResource("Resource_kv81i"), SubResource("Resource_qvgvr"), SubResource("Resource_torcr"), SubResource("Resource_t16jd")])
+usages_max_capacites = {
+"conjure_fey": 1
+}
+cout_capacites = {
+"conjure_fey": 6,
+"disguise_self": 4,
+"mage_armor": 4,
+"silent_image": 4,
+"speak_with_animals": 4
+}
+goldvalue = "0"
+xp_donnee = 1100

@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vlrke"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4ricq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_h07e3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vl1e2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_akyj5"]
+
+[sub_resource type="Resource" id="Resource_fd5h5"]
+script = ExtResource("2_4ricq")
+type_degats = 2
+formule = "2d8+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f64kc"]
+script = ExtResource("1_vlrke")
+nom = "Slam"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 14 (2d8 + 5) bludgeoning damage.
+(bonus d'attaque +8, 2d8+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4ricq")]([SubResource("Resource_fd5h5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pene4"]
+script = ExtResource("2_4ricq")
+type_degats = 2
+formule = "3d8 + 2"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 0
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_ut3mb"]
+script = ExtResource("1_vlrke")
+nom = "Whirlwind"
+description = "Each creature in the elemental's space must make a DC 13 Strength saving throw. On a failure, a target takes 15 (3d8 + 2) bludgeoning damage and is flung up 20 feet away from the elemental in a random direction and knocked prone. If a thrown target strikes an object, such as a wall or floor, the target takes 3 (1d6) bludgeoning damage for every 10 feet it was thrown. If the target is thrown at another creature, that creature must succeed on a DC 13 Dexterity saving throw or take the same damage and be knocked prone.
+(jet de sauvegarde de Force DD 13, 3d8 + 2, Contondant)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 50
+cible = 2
+effets = Array[ExtResource("2_4ricq")]([SubResource("Resource_pene4")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_rbv38"]
+script = ExtResource("1_vlrke")
+nom = "Air Form"
+description = "The elemental can enter a hostile creature's space and stop there. It can move through a space as narrow as 1 inch wide without squeezing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aoirm"]
+script = ExtResource("1_vlrke")
+nom = "Multiattack"
+description = "The elemental makes two slam attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_esqfu"]
+script = ExtResource("1_vlrke")
+nom = "Whirlwind (Recharge 4-6)"
+description = "Each creature in the elemental's space must make a DC 13 Strength saving throw. On a failure, a target takes 15 (3d8 + 2) bludgeoning damage and is flung up 20 feet away from the elemental in a random direction and knocked prone. If a thrown target strikes an object, such as a wall or floor, the target takes 3 (1d6) bludgeoning damage for every 10 feet it was thrown. If the target is thrown at another creature, that creature must succeed on a DC 13 Dexterity saving throw or take the same damage and be knocked prone.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uf0be"]
+script = ExtResource("1_vlrke")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_akyj5")
+nom = "Air Elemental"
+icon = ExtResource("3_h07e3")
+sprite = ExtResource("3_h07e3")
+gabarit = 3
+force = 14
+dexterite = 20
+constitution = 14
+intelligence = 6
+chance = 6
+classe_armure = 15
+vigueur = 2
+reflexe = 5
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+6: 50,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d10+24"
+pv_actuels = 90
+pv_max = 90
+bonus_attaque = 3
+nb_attaques = 2
+degats = "2d8+5"
+"capacites_innées" = Array[ExtResource("1_vlrke")]([SubResource("Resource_f64kc"), SubResource("Resource_ut3mb"), SubResource("Resource_rbv38"), SubResource("Resource_aoirm"), SubResource("Resource_esqfu"), SubResource("Resource_uf0be")])
+goldvalue = "0"
+xp_donnee = 1800

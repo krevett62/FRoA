@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://mwyxmhl5lbor"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_cmeyh"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_g120y"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/flaeli.tres" id="2_h8p2y"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/wood_cane_2h.tres" id="3_juobi"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_surat"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/cotton_robe.tres" id="4_80nci"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/head_band.tres" id="5_18sge"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/foi.tres" id="6_m1qcp"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/wat.tres" id="7_n752y"]
+[ext_resource type="Texture2D" uid="uid://1v6a7fb7u5ar" path="res://Assets/Portraits/PSIV/Rune_mini.png" id="8_juobi"]
+
+[resource]
+script = ExtResource("3_surat")
+nom = "Rune"
+icon = ExtResource("8_juobi")
+classe = 20
+race = 17
+force = 4
+dexterite = 6
+constitution = 4
+intelligence = 11
+agilite = 5
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+pv_actuels = 18
+pv_max = 18
+mp_actuels = 32
+mp_max = 32
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_cmeyh")]([ExtResource("2_h8p2y")])
+grimoire_sorts = Array[ExtResource("1_cmeyh")]([ExtResource("6_m1qcp"), ExtResource("7_n752y")])
+usages_max_capacites = {
+"flaeli": 3
+}
+perception = 3
+bonus_competences_kits = {
+"perception": 3
+}
+slot_main_d = ExtResource("3_juobi")
+slot_torse = ExtResource("4_80nci")
+slot_tete = ExtResource("5_18sge")
+equipement = {
+1: ExtResource("3_juobi"),
+2: null,
+4: ExtResource("4_80nci"),
+5: ExtResource("5_18sge"),
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

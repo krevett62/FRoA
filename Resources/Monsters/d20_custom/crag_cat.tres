@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_w4gp0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_du86i"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mb112"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rjpir"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_c5hjt"]
+
+[sub_resource type="Resource" id="Resource_j4fce"]
+script = ExtResource("2_du86i")
+type_degats = 1
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rj5bh"]
+script = ExtResource("1_w4gp0")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10+3) piercing damage.
+(bonus d'attaque +5, 1d10+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_du86i")]([SubResource("Resource_j4fce")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ytgwg"]
+script = ExtResource("2_du86i")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_63xtt"]
+script = ExtResource("1_w4gp0")
+nom = "Claw"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8+3) slashing damage.
+(bonus d'attaque +5, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_du86i")]([SubResource("Resource_ytgwg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tch6k"]
+script = ExtResource("1_w4gp0")
+nom = "Nondetection"
+description = "The cat cannot be targeted or detected by any divination magic or perceived through magical scrying sensors.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_64y5f"]
+script = ExtResource("1_w4gp0")
+nom = "Pounce"
+description = "If the cat moves at least 20 feet straight toward a creature then hits it with a claw attack on the same turn, that target must succeed on a DC13 Strength saving throw or be knocked prone.  If the target is prone, the cat can make one bite attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_up1qy"]
+script = ExtResource("1_w4gp0")
+nom = "Spell Turning"
+description = "The cat has advantage on saving throws against any spell that tagets only the cat (not an area). If the cat's saving throw succeeds and the spell is of 7th level or lower, the spell has no effect on the cat and instead tagets the caster.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_c5hjt")
+nom = "Crag Cat"
+icon = ExtResource("3_mb112")
+sprite = ExtResource("3_mb112")
+gabarit = 3
+alignement = 0
+force = 16
+dexterite = 17
+constitution = 16
+intelligence = 4
+sagesse = 14
+chance = 8
+classe_armure = 13
+vigueur = 3
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "4d10+12"
+pv_actuels = 34
+pv_max = 34
+degats = "1d10+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_w4gp0")]([SubResource("Resource_rj5bh"), SubResource("Resource_63xtt"), SubResource("Resource_tch6k"), SubResource("Resource_64y5f"), SubResource("Resource_up1qy")])
+goldvalue = "0"
+xp_donnee = 200

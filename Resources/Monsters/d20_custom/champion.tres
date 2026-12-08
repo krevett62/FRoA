@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r0f4w"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_42p8s"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ihm8p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q4kqs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bus61"]
+
+[sub_resource type="Resource" id="Resource_opa5j"]
+script = ExtResource("2_42p8s")
+type_degats = 0
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ftpsg"]
+script = ExtResource("1_r0f4w")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 12 (2d6+5) slashing damage, plus 7 (2d6) slashing damage if the champion has more than half of its total hit points remaining.
+(bonus d'attaque +9, 2d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_42p8s")]([SubResource("Resource_opa5j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_85hhy"]
+script = ExtResource("2_42p8s")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lskud"]
+script = ExtResource("1_r0f4w")
+nom = "Light Crossbow"
+description = "Ranged Weapon Attack: +6 to hit, range 80/320 ft., one target. Hit: 6 (1d8+2) piercing damage, plus 7 (2d6) piercing damage if the champion has more than half of its total hit points remaining.
+(bonus d'attaque +6, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_42p8s")]([SubResource("Resource_85hhy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cqcrs"]
+script = ExtResource("1_r0f4w")
+nom = "Indomitable (2/Day)"
+description = "The champion rerolls a failed saving throw.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sryi0"]
+script = ExtResource("1_r0f4w")
+nom = "Second Wind (Recharges after a Short or Long Rest)"
+description = "As a bonus action, the champion can regain 20 hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aqlq1"]
+script = ExtResource("1_r0f4w")
+nom = "Multiattack"
+description = "The champion makes three attacks with its greatsword or its light crossbow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bus61")
+nom = "Champion"
+icon = ExtResource("3_ihm8p")
+sprite = ExtResource("3_ihm8p")
+alignement = 0
+force = 20
+dexterite = 15
+constitution = 14
+sagesse = 14
+chance = 12
+classe_armure = 18
+vigueur = 5
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "22d8+44"
+pv_actuels = 143
+pv_max = 143
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "2d6+5"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_r0f4w")]([SubResource("Resource_ftpsg"), SubResource("Resource_lskud"), SubResource("Resource_cqcrs"), SubResource("Resource_sryi0"), SubResource("Resource_aqlq1")])
+goldvalue = "0"
+xp_donnee = 5000

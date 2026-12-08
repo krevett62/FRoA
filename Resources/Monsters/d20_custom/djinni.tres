@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uaxxf"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_o7cyg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="3_hm15c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_i3nfq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thunderwave.tres" id="5_h65f5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_food_and_water.tres" id="6_6v56w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="7_32foj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wind_walk.tres" id="8_k1g4o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/conjure_elemental.tres" id="9_igi8y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/creation.tres" id="10_vq8n7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="11_yi0yo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="12_heuk7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="13_ghsdl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="14_17ixe"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="15_ydv4q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="16_2wrwb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="17_dpyru"]
+
+[sub_resource type="Resource" id="Resource_iu71p"]
+script = ExtResource("2_o7cyg")
+type_degats = 0
+formule = "2d6+5+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jg8fh"]
+script = ExtResource("1_uaxxf")
+nom = "Scimitar"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage plus 3 (1d6) lightning or thunder damage (djinni's choice).
+(bonus d'attaque +9, 2d6+5+1d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_o7cyg")]([SubResource("Resource_iu71p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_m7gtn"]
+script = ExtResource("1_uaxxf")
+nom = "Elemental Demise"
+description = "If the djinni dies, its body disintegrates into a warm breeze, leaving behind only equipment the djinni was wearing or carrying.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qoru4"]
+script = ExtResource("1_uaxxf")
+nom = "Innate Spellcasting"
+description = "The djinni's innate spellcasting ability is Charisma (spell save DC 17, +9 to hit with spell attacks). It can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rnnjo"]
+script = ExtResource("1_uaxxf")
+nom = "Variant: Genie Powers"
+description = "Genies have a variety of magical capabilities, including spells. A few have even greater powers that allow them to alter their appearance or the nature of reality.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j2if0"]
+script = ExtResource("1_uaxxf")
+nom = "Multiattack"
+description = "The djinni makes three scimitar attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w7hm2"]
+script = ExtResource("1_uaxxf")
+nom = "Create Whirlwind"
+description = "A 5-foot-radius, 30-foot-tall cylinder of swirling air magically forms on a point the djinni can see within 120 feet of it. The whirlwind lasts as long as the djinni maintains concentration (as if concentrating on a spell). Any creature but the djinni that enters the whirlwind must succeed on a DC 18 Strength saving throw or be restrained by it. The djinni can move the whirlwind up to 60 feet as an action, and creatures restrained by the whirlwind move with it. The whirlwind ends if the djinni loses sight of it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("17_dpyru")
+nom = "Djinni"
+icon = ExtResource("15_ydv4q")
+sprite = ExtResource("15_ydv4q")
+gabarit = 3
+alignement = 1
+force = 21
+dexterite = 15
+constitution = 22
+intelligence = 15
+sagesse = 16
+chance = 20
+classe_armure = 17
+vigueur = 6
+reflexe = 2
+volonte = 5
+resistances = {
+6: 100,
+27: 100
+}
+statuts_immunises = PackedStringArray()
+level = 11
+hd = "14d10+84"
+pv_actuels = 161
+pv_max = 161
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "2d6+5+1d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_uaxxf")]([SubResource("Resource_jg8fh"), ExtResource("3_hm15c"), ExtResource("4_i3nfq"), ExtResource("5_h65f5"), ExtResource("6_6v56w"), ExtResource("7_32foj"), ExtResource("8_k1g4o"), ExtResource("9_igi8y"), ExtResource("10_vq8n7"), ExtResource("11_yi0yo"), ExtResource("12_heuk7"), ExtResource("13_ghsdl"), ExtResource("14_17ixe"), SubResource("Resource_m7gtn"), SubResource("Resource_qoru4"), SubResource("Resource_rnnjo"), SubResource("Resource_j2if0"), SubResource("Resource_w7hm2")])
+usages_max_capacites = {
+"conjure_elemental": 1,
+"create_food_and_water": 3,
+"creation": 1,
+"gaseous_form": 1,
+"invisibility": 1,
+"major_image": 1,
+"plane_shift": 1,
+"tongues": 3,
+"wind_walk": 3
+}
+cout_capacites = {
+"conjure_elemental": 6,
+"create_food_and_water": 6,
+"creation": 6,
+"detect_evil_and_good": 4,
+"detect_magic": 4,
+"gaseous_form": 6,
+"invisibility": 6,
+"major_image": 6,
+"plane_shift": 6,
+"thunderwave": 4,
+"tongues": 6,
+"wind_walk": 6
+}
+goldvalue = "0"
+xp_donnee = 7200

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_smdyw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_s0htf"]
+
+[resource]
+script = ExtResource("2_s0htf")
+id = "potion_of_growth"
+nom = "Potion of Growth"
+description = "When you drink this potion, you gain the \"enlarge\" effect of the enlarge/reduce spell for 1d4 hours (no concentration required). The red in the potion's liquid continuously expands from a tiny bead to color the clear liquid around it and then contracts. Shaking the bottle fails to interrupt this process."
+type = 4
+valeur_or = 500
+poids = 0.23
+effet_value = "1d4"

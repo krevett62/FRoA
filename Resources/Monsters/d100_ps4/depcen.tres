@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_725ni"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/poison_attack.tres" id="2_j747r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_5cscp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_ln35n"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Depcen.png" id="5_hur72"]
+
+[resource]
+script = ExtResource("4_ln35n")
+nom = "Depcen"
+sprite = ExtResource("5_hur72")
+gabarit = 3
+force = 30
+dexterite = 22
+constitution = 14
+intelligence = 19
+agilite = 23
+mental = 19
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -25,
+4: 0,
+5: 0,
+6: -50,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: 0,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 155
+pv_max = 155
+bonus_attaque = 71
+bonus_classe_armure = 5
+bonus_mdf = 4
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_725ni")]([ExtResource("2_j747r")])
+cout_capacites = {
+"poison_attack": 4
+}
+attaque_de_base_capacites = {
+"poison_attack": true
+}
+xp_donnee = 487
+goldvalue = "163"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

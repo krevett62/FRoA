@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ggmjc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_aul8d"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_q1cmy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3dgoc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_811xi"]
+
+[sub_resource type="Resource" id="Resource_2akvo"]
+script = ExtResource("2_aul8d")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3p0ip"]
+script = ExtResource("2_aul8d")
+type_degats = 12
+formule = "2d4"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 10
+
+[sub_resource type="Resource" id="Resource_kriht"]
+script = ExtResource("1_ggmjc")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1 piercing damage, and the target must make a DC 10 Constitution saving throw, taking 5 (2d4) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +5, 1, Perforant ; sauvegarde de Constitution DD 10 : 2d4 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_aul8d")]([SubResource("Resource_2akvo"), SubResource("Resource_3p0ip")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_811xi")
+nom = "Poisonous Snake"
+icon = ExtResource("3_q1cmy")
+sprite = ExtResource("3_q1cmy")
+gabarit = 0
+alignement = 0
+force = 2
+dexterite = 16
+constitution = 11
+intelligence = 1
+chance = 3
+classe_armure = 13
+reflexe = 3
+statuts_immunises = PackedStringArray()
+hd = "1d4"
+pv_actuels = 2
+pv_max = 2
+bonus_attaque = 7
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_ggmjc")]([SubResource("Resource_kriht")])
+goldvalue = "0"

@@ -1,0 +1,214 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5yop2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s8cvb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="3_acfyw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="4_4pl8y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="5_x6k7j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/comprehend_languages.tres" id="6_rxd20"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="7_2cwob"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sleep.tres" id="8_wfqvd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="9_lqh1o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gust_of_wind.tres" id="10_j85om"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="11_gxvwh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="12_wd6ft"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="13_5wvn2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/nondetection.tres" id="14_kxlv7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="15_k3yar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_invisibility.tres" id="16_r2r2i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_person.tres" id="17_rws68"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="18_7j6x7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="19_7n7qb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="20_0fcow"]
+
+[sub_resource type="Resource" id="Resource_11vt1"]
+script = ExtResource("2_s8cvb")
+type_degats = 2
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2dwmt"]
+script = ExtResource("1_5yop2")
+nom = "Unarmed Strike (Vampire Form Only)"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one creature. Hit: 8 (1d8 + 4) bludgeoning damage. Instead of dealing damage, the vampire can grapple the target (escape DC 18).
+(bonus d'attaque +9, 1d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s8cvb")]([SubResource("Resource_11vt1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_o77rm"]
+script = ExtResource("2_s8cvb")
+type_degats = 1
+formule = "1d6+4+3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_18nq3"]
+script = ExtResource("1_5yop2")
+nom = "Bite (Bat or Vampire Form Only)"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one willing creature, or a creature that is grappled by the vampire, incapacitated, or restrained. Hit: 7 (1d6 + 4) piercing damage plus 10 (3d6) necrotic damage. The target's hit point maximum is reduced by an amount equal to the necrotic damage taken, and the vampire regains hit points equal to that amount. The reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0. A humanoid slain in this way and then buried in the ground rises the following night as a vampire spawn under the vampire's control.
+(bonus d'attaque +9, 1d6+4+3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s8cvb")]([SubResource("Resource_o77rm")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4iqyv"]
+script = ExtResource("2_s8cvb")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_7eorn"]
+script = ExtResource("1_5yop2")
+nom = "Charm"
+description = "The vampire targets one humanoid it can see within 30 ft. of it. If the target can see the vampire, the target must succeed on a DC 17 Wisdom saving throw against this magic or be charmed by the vampire. The charmed target regards the vampire as a trusted friend to be heeded and protected. Although the target isn't under the vampire's control, it takes the vampire's requests or actions in the most favorable way it can, and it is a willing target for the vampire's bit attack.
+(jet de sauvegarde de Sagesse DD 17, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_s8cvb")]([SubResource("Resource_4iqyv")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_x7vub"]
+script = ExtResource("1_5yop2")
+nom = "Shapechanger"
+description = "If the vampire isn't in sun light or running water, it can use its action to polymorph into a Tiny bat or a Medium cloud of mist, or back into its true form.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8kmk4"]
+script = ExtResource("1_5yop2")
+nom = "Legendary Resistance (3/Day)"
+description = "If the vampire fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_da1sl"]
+script = ExtResource("1_5yop2")
+nom = "Misty Escape"
+description = "When it drops to 0 hit points outside its resting place, the vampire transforms into a cloud of mist (as in the Shapechanger trait) instead of falling unconscious, provided that it isn't in sunlight or running water. If it can't transform, it is destroyed.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5epqx"]
+script = ExtResource("1_5yop2")
+nom = "Regeneration"
+description = "The vampire regains 20 hit points at the start of its turn if it has at least 1 hit point and isn't in sunlight or running water. If the vampire takes radiant damage or damage from holy water, this trait doesn't function at the start of the vampire's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_td233"]
+script = ExtResource("1_5yop2")
+nom = "Spider Climb"
+description = "The vampire can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xm3u4"]
+script = ExtResource("1_5yop2")
+nom = "Vampire Weaknesses"
+description = "The vampire has the following flaws:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cpktp"]
+script = ExtResource("1_5yop2")
+nom = "Spellcasting"
+description = "The vampire is a 9th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 16, +8 to hit with spell attacks). The vampire has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_712le"]
+script = ExtResource("1_5yop2")
+nom = "Multiattack (Vampire Form Only)"
+description = "The vampire makes two attacks, only one of which can be a bite attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m5moc"]
+script = ExtResource("1_5yop2")
+nom = "Children of the Night (1/Day)"
+description = "The vampire magically calls 2d4 swarms of bats or rats, provided that the sun isn't up. While outdoors, the vampire can call 3d6 wolves instead. The called creatures arrive in 1d4 rounds, acting as allies of the vampire and obeying its spoken commands. The beasts remain for 1 hour, until the vampire dies, or until the vampire dismisses them as a bonus action.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("20_0fcow")
+nom = "Vampire Spellcaster"
+icon = ExtResource("18_7j6x7")
+sprite = ExtResource("18_7j6x7")
+alignement = 3
+force = 18
+dexterite = 18
+constitution = 18
+intelligence = 17
+sagesse = 15
+chance = 18
+classe_armure = 16
+vigueur = 4
+reflexe = 4
+volonte = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+10: 50
+}
+statuts_immunises = PackedStringArray()
+level = 15
+hd = "17d8+68"
+pv_actuels = 144
+pv_max = 144
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d8+4"
+spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_5yop2")]([SubResource("Resource_2dwmt"), SubResource("Resource_18nq3"), SubResource("Resource_7eorn"), ExtResource("3_acfyw"), ExtResource("4_4pl8y"), ExtResource("5_x6k7j"), ExtResource("6_rxd20"), ExtResource("7_2cwob"), ExtResource("8_wfqvd"), ExtResource("9_lqh1o"), ExtResource("10_j85om"), ExtResource("11_gxvwh"), ExtResource("12_wd6ft"), ExtResource("13_5wvn2"), ExtResource("14_kxlv7"), ExtResource("15_k3yar"), ExtResource("16_r2r2i"), ExtResource("17_rws68"), SubResource("Resource_x7vub"), SubResource("Resource_8kmk4"), SubResource("Resource_da1sl"), SubResource("Resource_5epqx"), SubResource("Resource_td233"), SubResource("Resource_xm3u4"), SubResource("Resource_cpktp"), SubResource("Resource_712le"), SubResource("Resource_m5moc")])
+goldvalue = "0"
+xp_donnee = 13000

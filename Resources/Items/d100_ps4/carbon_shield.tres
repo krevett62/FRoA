@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kj5sh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5hy2t"]
+
+[resource]
+script = ExtResource("2_5hy2t")
+id = "carbon_shield"
+nom = "Carbon shield"
+description = "A shield made of carbon fibers on a steel frame"
+type = 2
+valeur_or = 240
+emplacement = 2
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19, 20, 21, 22, 23])
+effet_value = "0"
+bonus_classe_armure = 5

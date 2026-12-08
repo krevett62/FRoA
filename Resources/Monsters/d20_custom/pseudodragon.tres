@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gj247"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nkflk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_dxdlx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_u8y44"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wdcjq"]
+
+[sub_resource type="Resource" id="Resource_2ihx3"]
+script = ExtResource("2_nkflk")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4usuu"]
+script = ExtResource("1_gj247")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nkflk")]([SubResource("Resource_2ihx3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_joo1x"]
+script = ExtResource("2_nkflk")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dgav0"]
+script = ExtResource("2_nkflk")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 11
+duree_tours = 600
+
+[sub_resource type="Resource" id="Resource_0vx7i"]
+script = ExtResource("1_gj247")
+nom = "Sting"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage, and the target must succeed on a DC 11 Constitution saving throw or become poisoned for 1 hour. If the saving throw fails by 5 or more, the target falls unconscious for the same duration, or until it takes damage or another creature uses an action to shake it awake.
+(bonus d'attaque +4, 1d4+2, Perforant ; sauvegarde de Constitution DD 11 : inflige Poison pendant 600 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nkflk")]([SubResource("Resource_joo1x"), SubResource("Resource_dgav0")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cttxe"]
+script = ExtResource("1_gj247")
+nom = "Keen Senses"
+description = "The pseudodragon has advantage on Wisdom (Perception) checks that rely on sight, hearing, or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f46kk"]
+script = ExtResource("1_gj247")
+nom = "Magic Resistance"
+description = "The pseudodragon has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uddqh"]
+script = ExtResource("1_gj247")
+nom = "Limited Telepathy"
+description = "The pseudodragon can magically communicate simple ideas, emotions, and images telepathically with any creature within 100 ft. of it that can understand a language.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hr5pa"]
+script = ExtResource("1_gj247")
+nom = "Variant: Familiar"
+description = "The pseudodragon can serve another creature as a familiar, forming a magic, telepathic bond with that willing companion. While the two are bonded, the companion can sense what the pseudodragon senses as long as they are within 1 mile of each other. While the pseudodragon is within 10 feet of its companion, the companion shares the pseudodragon's Magic Resistance trait. At any time and for any reason, the pseudodragon can end its service as a familiar, ending the telepathic bond.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_wdcjq")
+nom = "Pseudodragon"
+icon = ExtResource("3_dxdlx")
+sprite = ExtResource("3_dxdlx")
+gabarit = 0
+alignement = 1
+force = 6
+dexterite = 15
+constitution = 13
+sagesse = 12
+classe_armure = 13
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "2d4+2"
+pv_actuels = 7
+pv_max = 7
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_gj247")]([SubResource("Resource_4usuu"), SubResource("Resource_0vx7i"), SubResource("Resource_cttxe"), SubResource("Resource_f46kk"), SubResource("Resource_uddqh"), SubResource("Resource_hr5pa")])
+goldvalue = "0"
+xp_donnee = 50

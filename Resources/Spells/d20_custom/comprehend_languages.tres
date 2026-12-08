@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_dbywn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3gv68"]
+
+[resource]
+script = ExtResource("2_3gv68")
+id = "comprehend_languages"
+nom = "Comprehend Languages"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : Self   —   Durée : 1 hour   —   Composantes : V, S, M (a pinch of soot and salt)
+
+For the duration, you understand the literal meaning of any spoken language that you hear. You also understand any spoken language that you hear. You also understand any written language that you see, but you must be touching the surface of which the words are written. It takes about 1 minute to read one page of text.
+
+This spell doesn't decode secret messages in a text or glyph, such as an arcane sigil, that isn't part of a written language."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()

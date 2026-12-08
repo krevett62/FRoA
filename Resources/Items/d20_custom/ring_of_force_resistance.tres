@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wi6yw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ya8v8"]
+
+[resource]
+script = ExtResource("2_ya8v8")
+id = "ring_of_force_resistance"
+nom = "Ring of Force Resistance"
+description = "Requires Attunement
+
+You have resistance to force damage while wearing this ring."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

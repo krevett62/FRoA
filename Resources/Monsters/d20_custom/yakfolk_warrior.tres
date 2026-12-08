@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a78h8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dhb0o"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_c7nba"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_8f2w3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ut5bx"]
+
+[sub_resource type="Resource" id="Resource_bh2kg"]
+script = ExtResource("2_dhb0o")
+type_degats = 0
+formule = "4d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qyuiq"]
+script = ExtResource("1_a78h8")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 18 (4d6 + 4) slashing damage.
+(bonus d'attaque +6, 4d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dhb0o")]([SubResource("Resource_bh2kg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_eell1"]
+script = ExtResource("2_dhb0o")
+type_degats = 1
+formule = "2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ybfyc"]
+script = ExtResource("1_a78h8")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +2 to hit, range 150/600 ft., one target. Hit: 9 (2d8) piercing damage.
+(bonus d'attaque +2, 2d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dhb0o")]([SubResource("Resource_eell1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ge3dh"]
+script = ExtResource("1_a78h8")
+nom = "Possession (Recharges after a rest"
+description = "The yakfolk attempts to magically possess a humanoid or giant. The yakfolk must touch the target throughout a short rest or the attempt fails. At the end of the rest, the target must succeed a DC 12 Con saving throw or be possessed by the yakfolk, which disappears with everything its carrying and wearing. Until the possession ends, the target is incapacitated, loses control of its body, and it unaware of its surroundings. The yakfolk now controls the body and cannot be targeted by any attack, spell, or other effect, and it retains its alignment, its Intelligence, Wisdom, and Charisma scores; and its proficiencies. It otherwise uses the target's statistics, except the target's knowledge, class features, feats, and proficiencies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wtth2"]
+script = ExtResource("1_a78h8")
+nom = "Multiattack"
+description = "The yakfolk makes two attacks, either with it's greatsword or its longbow
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ut5bx")
+nom = "Yakfolk Warrior"
+icon = ExtResource("3_c7nba")
+sprite = ExtResource("3_c7nba")
+gabarit = 3
+alignement = 3
+force = 18
+dexterite = 11
+constitution = 15
+intelligence = 14
+sagesse = 15
+chance = 14
+classe_armure = 11
+vigueur = 4
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d10+16"
+pv_actuels = 60
+pv_max = 60
+nb_attaques = 2
+degats = "4d6+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_a78h8")]([SubResource("Resource_qyuiq"), SubResource("Resource_ybfyc"), SubResource("Resource_ge3dh"), SubResource("Resource_wtth2")])
+goldvalue = "0"
+xp_donnee = 700

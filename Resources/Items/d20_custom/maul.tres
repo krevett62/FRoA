@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rnyyr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_u000y"]
+
+[resource]
+script = ExtResource("2_u000y")
+id = "maul"
+nom = "Maul"
+description = "Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Two-Handed: This weapon requires two hands to use."
+poids = 4.55
+emplacement = 3
+effet_type = 2
+effet_value = "2d6"

@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nw01w"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_420xj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jowoy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3aktv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tlxb2"]
+
+[sub_resource type="Resource" id="Resource_4wlc0"]
+script = ExtResource("2_420xj")
+type_degats = 1
+formule = "1d4+2+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7y4jd"]
+script = ExtResource("1_nw01w")
+nom = "Snake Hair"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage plus 14 (4d6) poison damage.
+(bonus d'attaque +5, 1d4+2+4d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_420xj")]([SubResource("Resource_4wlc0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t8xy3"]
+script = ExtResource("2_420xj")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ia8wj"]
+script = ExtResource("1_nw01w")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +5, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_420xj")]([SubResource("Resource_t8xy3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1xjxv"]
+script = ExtResource("2_420xj")
+type_degats = 1
+formule = "1d8+2+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0q511"]
+script = ExtResource("1_nw01w")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +5 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage plus 7 (2d6) poison damage.
+(bonus d'attaque +5, 1d8+2+2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_420xj")]([SubResource("Resource_1xjxv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rgmsw"]
+script = ExtResource("1_nw01w")
+nom = "Petrifying Gaze"
+description = "When a creature that can see the medusa's eyes starts its turn within 30 ft. of the medusa, the medusa can force it to make a DC 14 Constitution saving throw if the medusa isn't incapacitated and can see the creature. If the saving throw fails by 5 or more, the creature is instantly petrified. Otherwise, a creature that fails the save begins to turn to stone and is restrained. The restrained creature must repeat the saving throw at the end of its next turn, becoming petrified on a failure or ending the effect on a success. The petrification lasts until the creature is freed by the greater restoration spell or other magic.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1nrs6"]
+script = ExtResource("1_nw01w")
+nom = "Multiattack"
+description = "The medusa makes either three melee attacks —  one with its snake hair and two with its shortsword — or two ranged attacks with its longbow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_tlxb2")
+nom = "Medusa"
+icon = ExtResource("3_jowoy")
+sprite = ExtResource("3_jowoy")
+alignement = 3
+dexterite = 15
+constitution = 16
+intelligence = 12
+sagesse = 13
+chance = 15
+classe_armure = 15
+vigueur = 3
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "17d8+51"
+pv_actuels = 127
+pv_max = 127
+bonus_attaque = 2
+nb_attaques = 3
+degats = "1d4+2+4d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_nw01w")]([SubResource("Resource_7y4jd"), SubResource("Resource_ia8wj"), SubResource("Resource_0q511"), SubResource("Resource_rgmsw"), SubResource("Resource_1nrs6")])
+goldvalue = "0"
+xp_donnee = 2300

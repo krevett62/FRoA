@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://biig0pmmabyc7"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_8sd5e"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_m8ce2"]
+
+[resource]
+script = ExtResource("2_m8ce2")
+id = "quarterstaff"
+nom = "Quarterstaff"
+description = "Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d8."
+valeur_or = 1
+poids = 1.82
+emplacement = 1
+effet_type = 2
+portee = 2
+proprietes = Array[int]([0])

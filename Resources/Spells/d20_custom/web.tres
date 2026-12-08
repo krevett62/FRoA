@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_00vgw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8kll4"]
+
+[sub_resource type="Resource" id="Resource_l6fs7"]
+script = ExtResource("1_00vgw")
+type_degats = 3
+formule = "2d4"
+stat_effet = 5
+duree_type = 2
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_8kll4")
+id = "web"
+nom = "Web"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (a bit of spider web)
+
+You conjure a mass of thick, sticky webbing at a point of your choice within range. The webs fill a 20-foot cube from that point for the duration. The webs are difficult terrain and lightly obscure their area.
+
+If the webs aren't anchored between two solid masses (such as walls or trees) or layered across a floor, wall, or ceiling, the conjured web collapses on itself, and the spell ends at the start of your next turn. Webs layered over a flat surface have a depth of 5 feet.
+
+Each creature that starts its turn in the webs or that enters them during its turn must make a Dexterity saving throw. On a failed save, the creature is restrained as long as it remains in the webs or until it breaks free.
+
+A creature restrained by the webs can use its actions to make a Strength check against your spell save DC. If it succeeds, it is no longer restrained.
+
+The webs are flammable. Any 5-foot cube of webs exposed to fire burns away in 1 round, dealing 2d4 fire damage to any creature that starts its turn in the fire."
+niveau_slot = 2
+effets = Array[ExtResource("1_00vgw")]([SubResource("Resource_l6fs7")])
+statuts_immunises = PackedStringArray()
+no_attack = true

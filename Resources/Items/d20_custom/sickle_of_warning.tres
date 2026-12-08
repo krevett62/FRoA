@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mdvq4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7l5qa"]
+
+[resource]
+script = ExtResource("2_7l5qa")
+id = "sickle_of_warning"
+nom = "Sickle of Warning"
+description = "Requires Attunement
+
+This magic weapon warns you of danger. While the weapon is on your person, you have advantage on initiative rolls. In addition, you and any of your companions within 30 feet of you can't be surprised, except when incapacitated by something other than nonmagical sleep. The weapon magically awakens you and your companions within range if any of you are sleeping naturally when combat begins.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 500
+poids = 0.91
+emplacement = 1
+effet_value = "1d4"
+proprietes = Array[int]([2])

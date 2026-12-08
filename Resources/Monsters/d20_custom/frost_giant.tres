@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1iqpg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_m2ncc"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_i80ry"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q2acb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kcao8"]
+
+[sub_resource type="Resource" id="Resource_xgm5e"]
+script = ExtResource("2_m2ncc")
+type_degats = 0
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_w715l"]
+script = ExtResource("1_1iqpg")
+nom = "Weighted Net"
+description = "Ranged Weapon Attack: +5 to hit, ranged 20/60 ft., one Small, Medium, or Large creature. Hit: The target is restrained until it escapes the net. Any creature can use its action to make a DC 17 Strength check to free itself or another creature in the net, ending the effect on a success. Dealing 15 slashing damage to the net (AC 12) destroys the net and frees the target.
+(bonus d'attaque +5, 1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_m2ncc")]([SubResource("Resource_xgm5e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uynp5"]
+script = ExtResource("2_m2ncc")
+type_degats = 0
+formule = "3d12+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nimbn"]
+script = ExtResource("1_1iqpg")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 25 (3d12 + 6) slashing damage.
+(bonus d'attaque +9, 3d12+6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_m2ncc")]([SubResource("Resource_uynp5")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_80aay"]
+script = ExtResource("2_m2ncc")
+type_degats = 2
+formule = "4d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sitvs"]
+script = ExtResource("1_1iqpg")
+nom = "Rock"
+description = "Ranged Weapon Attack: +9 to hit, range 60/240 ft., one target. Hit: 28 (4d10 + 6) bludgeoning damage.
+(bonus d'attaque +9, 4d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_m2ncc")]([SubResource("Resource_80aay")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_neush"]
+script = ExtResource("1_1iqpg")
+nom = "Multiattack"
+description = "The giant makes two greataxe attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_kcao8")
+nom = "Frost Giant"
+icon = ExtResource("3_i80ry")
+sprite = ExtResource("3_i80ry")
+gabarit = 4
+alignement = 3
+force = 23
+dexterite = 9
+constitution = 21
+intelligence = 9
+chance = 12
+classe_armure = 15
+vigueur = 5
+reflexe = -1
+volonte = 1
+resistances = {
+4: 100
+}
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "12d12+60"
+pv_actuels = 138
+pv_max = 138
+bonus_attaque = -4
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1"
+type_effet = 0
+portee = 2
+"capacites_innées" = Array[ExtResource("1_1iqpg")]([SubResource("Resource_w715l"), SubResource("Resource_nimbn"), SubResource("Resource_sitvs"), SubResource("Resource_neush")])
+goldvalue = "0"
+xp_donnee = 3900

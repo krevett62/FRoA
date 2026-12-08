@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8ws8v"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_a2s2q"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sc14g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_34ktc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0hk01"]
+
+[sub_resource type="Resource" id="Resource_y0f5q"]
+script = ExtResource("2_a2s2q")
+type_degats = 0
+formule = "2d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hwo7l"]
+script = ExtResource("1_8ws8v")
+nom = "Tentacles"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) slashing damage.
+(bonus d'attaque +4, 2d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_a2s2q")]([SubResource("Resource_y0f5q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xwtba"]
+script = ExtResource("2_a2s2q")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_syfh2"]
+script = ExtResource("1_8ws8v")
+nom = "Beak"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_a2s2q")]([SubResource("Resource_xwtba")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_prhy0"]
+script = ExtResource("1_8ws8v")
+nom = "Stone Camouflage"
+description = "The grick has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2c2k5"]
+script = ExtResource("1_8ws8v")
+nom = "Multiattack"
+description = "The grick makes one attack with its tentacles. If that attack hits, the grick can make one beak attack against the same target.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_0hk01")
+nom = "Grick"
+icon = ExtResource("3_sc14g")
+sprite = ExtResource("3_sc14g")
+force = 14
+dexterite = 14
+constitution = 11
+intelligence = 3
+sagesse = 14
+chance = 5
+classe_armure = 14
+vigueur = 2
+reflexe = 2
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8"
+pv_actuels = 27
+pv_max = 27
+degats = "2d6+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_8ws8v")]([SubResource("Resource_hwo7l"), SubResource("Resource_syfh2"), SubResource("Resource_prhy0"), SubResource("Resource_2c2k5")])
+goldvalue = "0"
+xp_donnee = 450

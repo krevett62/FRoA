@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_stc1d"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2ek5y"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_fivhh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_8c4dc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_2ruo7"]
+
+[sub_resource type="Resource" id="Resource_4ydfr"]
+script = ExtResource("2_2ek5y")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ckdt7"]
+script = ExtResource("1_stc1d")
+nom = "Maul"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+(bonus d'attaque +6, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2ek5y")]([SubResource("Resource_4ydfr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_usstc"]
+script = ExtResource("2_2ek5y")
+type_degats = 1
+formule = "1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_j3reu"]
+script = ExtResource("1_stc1d")
+nom = "Heavy Crossbow"
+description = "Ranged Weapon Attack: +2 to hit, range 100/400 ft., one target. Hit: 5 (1d10) piercing damage. Baric carries twenty crossbow bolts.
+(bonus d'attaque +2, 1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2ek5y")]([SubResource("Resource_usstc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tg4eo"]
+script = ExtResource("1_stc1d")
+nom = "Brave"
+description = "Baric has advantage on saving throws against being frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dd587"]
+script = ExtResource("1_stc1d")
+nom = "Roleplaying Information"
+description = "As a knight of the Order of the Gauntlet, Sir Baric has sworn oaths to catch evildoers and bring them to justice. His current quarry is a dwarf brigand, Worvil \"the Weezil\" Forkbeard, who is rumored to be hiding in Iceland Dale. In addition to his gear, Sir Baric has an unarmored warhorse, Henry.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_2ruo7")
+nom = "Sir Baric Nylef"
+icon = ExtResource("3_fivhh")
+sprite = ExtResource("3_fivhh")
+alignement = 1
+force = 18
+dexterite = 11
+constitution = 14
+intelligence = 11
+sagesse = 15
+chance = 15
+classe_armure = 18
+vigueur = 4
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_stc1d")]([SubResource("Resource_ckdt7"), SubResource("Resource_j3reu"), SubResource("Resource_tg4eo"), SubResource("Resource_dd587")])
+goldvalue = "0"
+xp_donnee = 10

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a357g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_35e5n"]
+
+[resource]
+script = ExtResource("2_35e5n")
+id = "wand_of_polymorph"
+nom = "Wand of Polymorph"
+description = "Requires Attunement by a Spellcaster
+
+This wand has 7 charges. While holding it, you can use an action to expend 1 of its charges to cast the polymorph spell (save DC 15) from it.
+
+The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll a d20. On a 1, the wand crumbles into ashes and is destroyed."
+type = 3
+valeur_or = 50000
+poids = 0.45
+emplacement = 2
+effet_value = "1d6+1"

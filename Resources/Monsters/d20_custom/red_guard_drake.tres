@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6mlyo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_yiakm"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4i65f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lb0rd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ksqjo"]
+
+[sub_resource type="Resource" id="Resource_pcm72"]
+script = ExtResource("2_yiakm")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5idwl"]
+script = ExtResource("1_6mlyo")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8+3) piercing damage.
+(bonus d'attaque +5, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yiakm")]([SubResource("Resource_pcm72")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7h473"]
+script = ExtResource("2_yiakm")
+type_degats = 2
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_766rg"]
+script = ExtResource("1_6mlyo")
+nom = "Tail"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) bludgeoning damage.
+(bonus d'attaque +5, 1d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yiakm")]([SubResource("Resource_7h473")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wunsb"]
+script = ExtResource("1_6mlyo")
+nom = "Multiattack"
+description = "The drake attacks twice, once with its bite and once with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ksqjo")
+nom = "Red Guard Drake"
+icon = ExtResource("3_4i65f")
+sprite = ExtResource("3_4i65f")
+alignement = 0
+force = 16
+dexterite = 11
+constitution = 16
+intelligence = 4
+chance = 7
+classe_armure = 14
+vigueur = 3
+resistances = {
+3: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d8+21"
+pv_actuels = 52
+pv_max = 52
+degats = "1d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_6mlyo")]([SubResource("Resource_5idwl"), SubResource("Resource_766rg"), SubResource("Resource_wunsb")])
+goldvalue = "0"
+xp_donnee = 450

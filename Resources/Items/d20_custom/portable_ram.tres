@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_chu5u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_lauru"]
+
+[resource]
+script = ExtResource("2_lauru")
+id = "portable_ram"
+nom = "Portable Ram"
+description = "You can use a portable ram to break down doors. When doing so, you gain a +4 bonus on the Strength check. One other character can help you use the ram, giving you advantage on this check."
+type = 6
+valeur_or = 4
+poids = 15.91
+effet_value = "0"

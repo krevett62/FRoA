@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_upitx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_avni3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nkgoc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qokkx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a4bf4"]
+
+[sub_resource type="Resource" id="Resource_c3gor"]
+script = ExtResource("2_avni3")
+type_degats = 1
+formule = "4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dwtxo"]
+script = ExtResource("1_upitx")
+nom = "Full"
+description = "Melee Weapon Attack: +5 to hit, reach 0 ft., one creature in the swarm's space. Hit: 14 (4d6) piercing damage, or 7 (2d6) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +5, 4d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_avni3")]([SubResource("Resource_c3gor")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gghp4"]
+script = ExtResource("2_avni3")
+type_degats = 1
+formule = "2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_35jks"]
+script = ExtResource("1_upitx")
+nom = "Half"
+description = "Melee Weapon Attack: +5 to hit, reach 0 ft., one creature in the swarm's space. Hit: 14 (4d6) piercing damage, or 7 (2d6) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +5, 2d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_avni3")]([SubResource("Resource_gghp4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7hr6p"]
+script = ExtResource("1_upitx")
+nom = "Blood Frenzy"
+description = "The swarm has advantage on melee attack rolls against any creature that doesn't have all its hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5ybxq"]
+script = ExtResource("1_upitx")
+nom = "Swarm"
+description = "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny quipper. The swarm can't regain hit points or gain temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_umpne"]
+script = ExtResource("1_upitx")
+nom = "Water Breathing"
+description = "The swarm can breathe only underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h186i"]
+script = ExtResource("1_upitx")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "stun")
+
+[resource]
+script = ExtResource("5_a4bf4")
+nom = "Swarm of Quippers"
+icon = ExtResource("3_nkgoc")
+sprite = ExtResource("3_nkgoc")
+alignement = 0
+force = 13
+dexterite = 16
+constitution = 9
+intelligence = 1
+sagesse = 7
+chance = 2
+classe_armure = 13
+vigueur = 1
+reflexe = 3
+volonte = -2
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "8d8-8"
+pv_actuels = 28
+pv_max = 28
+bonus_attaque = 2
+degats = "4d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_upitx")]([SubResource("Resource_dwtxo"), SubResource("Resource_35jks"), SubResource("Resource_7hr6p"), SubResource("Resource_5ybxq"), SubResource("Resource_umpne"), SubResource("Resource_h186i")])
+goldvalue = "0"
+xp_donnee = 200

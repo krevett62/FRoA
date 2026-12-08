@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_x84rx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_b4mhd"]
+
+[resource]
+script = ExtResource("2_b4mhd")
+id = "explorer_s_pack"
+nom = "Explorer's Pack"
+description = "Includes:
+
+• a backpack
+
+• a bedroll
+
+• a mess kit
+
+• a tinderbox
+
+• 10 torches
+
+• 10 days of rations
+
+• a waterskin
+
+• 50 feet of hempen rope"
+type = 6
+poids = 26.82
+effet_value = "0"

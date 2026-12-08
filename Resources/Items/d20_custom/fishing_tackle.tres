@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_crbmp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7ayaa"]
+
+[resource]
+script = ExtResource("2_7ayaa")
+id = "fishing_tackle"
+nom = "Fishing Tackle"
+description = "This kit includes a wooden rod, silken line, corkwood bobbers, steel hooks, lead sinkers, velvet lures, and narrow netting."
+type = 6
+valeur_or = 1
+poids = 1.82
+effet_value = "0"

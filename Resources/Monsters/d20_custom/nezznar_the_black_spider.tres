@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_i4x5g"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_xoho7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_1650r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_oan2d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="5_74mvx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="6_deapk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_frost.tres" id="7_kxjku"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="8_8201c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="9_3wkrq"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="10_ck0qy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="11_r5xl1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="12_0e3cg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="13_3e0g3"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="14_8ybkm"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="15_p3iwi"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="16_mwtey"]
+
+[sub_resource type="Resource" id="Resource_ohwt0"]
+script = ExtResource("2_xoho7")
+type_degats = 2
+formule = "1d6-1+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4m0of"]
+script = ExtResource("1_i4x5g")
+nom = "One Handed"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage plus 3 (1d6) poison damage.
+(bonus d'attaque +1, 1d6-1+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xoho7")]([SubResource("Resource_ohwt0")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ooyqw"]
+script = ExtResource("2_xoho7")
+type_degats = 2
+formule = "1d8-1+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lsp52"]
+script = ExtResource("1_i4x5g")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage plus 3 (1d6) poison damage.
+(bonus d'attaque +1, 1d8-1+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xoho7")]([SubResource("Resource_ooyqw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_trlei"]
+script = ExtResource("1_i4x5g")
+nom = "Special Equipment"
+description = "Nezznar has a spider staff.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ksnmi"]
+script = ExtResource("1_i4x5g")
+nom = "Fey Ancestry"
+description = "Nezznar has advantage on saving throws against being charmed, and magic can't put him to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nd0i1"]
+script = ExtResource("1_i4x5g")
+nom = "Sunlight Sensitivity"
+description = "Nezznar has disadvantage on attack rolls when he or his target is in sunlight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ooft6"]
+script = ExtResource("1_i4x5g")
+nom = "Innate Spellcasting"
+description = "Nezznar's innate spellcasting ability is Wisdom (spell save DC 12). It can innately cast the following spells, requiring no components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2ktq3"]
+script = ExtResource("1_i4x5g")
+nom = "Spellcasting"
+description = "Nezznar is a 4th-level spellcaster that uses Intelligence as his spellcasting ability (spell save DC 13, +5 to hit with spell attacks). Nezznar has the following spells prepared from the wizard's spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("16_mwtey")
+nom = "Nezznar the Black Spider"
+icon = ExtResource("14_8ybkm")
+sprite = ExtResource("14_8ybkm")
+alignement = 3
+force = 9
+dexterite = 13
+intelligence = 16
+sagesse = 14
+chance = 13
+classe_armure = 11
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8"
+pv_actuels = 27
+pv_max = 27
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6-1+1d6"
+spell_slots_max = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_i4x5g")]([SubResource("Resource_4m0of"), SubResource("Resource_lsp52"), ExtResource("3_1650r"), ExtResource("4_oan2d"), ExtResource("5_74mvx"), ExtResource("6_deapk"), ExtResource("7_kxjku"), ExtResource("8_8201c"), ExtResource("9_3wkrq"), ExtResource("10_ck0qy"), ExtResource("11_r5xl1"), ExtResource("12_0e3cg"), ExtResource("13_3e0g3"), SubResource("Resource_trlei"), SubResource("Resource_ksnmi"), SubResource("Resource_nd0i1"), SubResource("Resource_ooft6"), SubResource("Resource_2ktq3")])
+usages_max_capacites = {
+"darkness": 1,
+"faerie_fire": 1
+}
+cout_capacites = {
+"dancing_lights": 4,
+"darkness": 6,
+"faerie_fire": 6
+}
+goldvalue = "0"
+xp_donnee = 450

@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wg41g"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_86krm"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vty11"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_f24rg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_o72r4"]
+
+[sub_resource type="Resource" id="Resource_t1dau"]
+script = ExtResource("2_86krm")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kc25q"]
+script = ExtResource("1_wg41g")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_86krm")]([SubResource("Resource_t1dau")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rer4m"]
+script = ExtResource("1_wg41g")
+nom = "Keen Hearing and Smell"
+description = "The mastiff has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_o72r4")
+nom = "Mastiff"
+icon = ExtResource("3_vty11")
+sprite = ExtResource("3_vty11")
+alignement = 0
+force = 13
+dexterite = 14
+constitution = 12
+intelligence = 3
+sagesse = 12
+chance = 7
+classe_armure = 12
+vigueur = 1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "1d8+1"
+pv_actuels = 5
+pv_max = 5
+degats = "1d6+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_wg41g")]([SubResource("Resource_kc25q"), SubResource("Resource_rer4m")])
+goldvalue = "0"

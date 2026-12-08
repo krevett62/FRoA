@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://d3ffjla2sxspp"]
+
+[ext_resource type="Script" uid="uid://d04j06qoiytig" path="res://Scenes/Debug/combat_debug.gd" id="1_debug"]
+
+[node name="CombatDebug" type="Control" unique_id=794841581]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_debug")

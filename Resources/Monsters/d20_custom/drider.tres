@@ -1,0 +1,186 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sq703"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xdini"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="3_44wnv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_oxkca"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/faerie_fire.tres" id="5_4l1au"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_iv6hy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_y3xil"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_myu8q"]
+
+[sub_resource type="Resource" id="Resource_vivbf"]
+script = ExtResource("2_xdini")
+type_degats = 1
+formule = "1d4+2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gi8yc"]
+script = ExtResource("1_sq703")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 2 (1d4) piercing damage plus 9 (2d8) poison damage.
+(bonus d'attaque +6, 1d4+2d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xdini")]([SubResource("Resource_vivbf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jp4u3"]
+script = ExtResource("2_xdini")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4myln"]
+script = ExtResource("1_sq703")
+nom = "One Handed"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +6, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xdini")]([SubResource("Resource_jp4u3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bdjgg"]
+script = ExtResource("2_xdini")
+type_degats = 0
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_gqvxo"]
+script = ExtResource("1_sq703")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.
+(bonus d'attaque +6, 1d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xdini")]([SubResource("Resource_bdjgg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sjrc8"]
+script = ExtResource("2_xdini")
+type_degats = 1
+formule = "1d8+3+1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_44vmt"]
+script = ExtResource("1_sq703")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +6 to hit, range 150/600 ft., one target. Hit: 7 (1d8 + 3) piercing damage plus 4 (1d8) poison damage.
+(bonus d'attaque +6, 1d8+3+1d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xdini")]([SubResource("Resource_sjrc8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ckptd"]
+script = ExtResource("1_sq703")
+nom = "Fey Ancestry"
+description = "The drider has advantage on saving throws against being charmed, and magic can't put the drider to sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rdrrn"]
+script = ExtResource("1_sq703")
+nom = "Innate Spellcasting"
+description = "The drider's innate spellcasting ability is Wisdom (spell save DC 13). The drider can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ll4he"]
+script = ExtResource("1_sq703")
+nom = "Spider Climb"
+description = "The drider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oenr6"]
+script = ExtResource("1_sq703")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the drider has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v6bvh"]
+script = ExtResource("1_sq703")
+nom = "Web Walker"
+description = "The drider ignores movement restrictions caused by webbing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hxrw6"]
+script = ExtResource("1_sq703")
+nom = "Multiattack"
+description = "The drider makes three attacks, either with its longsword or its longbow. It can replace one of those attacks with a bite attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("8_myu8q")
+nom = "Drider"
+icon = ExtResource("6_iv6hy")
+sprite = ExtResource("6_iv6hy")
+gabarit = 3
+alignement = 3
+force = 16
+dexterite = 16
+constitution = 18
+intelligence = 13
+sagesse = 14
+chance = 12
+classe_armure = 19
+vigueur = 4
+reflexe = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "13d10+52"
+pv_actuels = 123
+pv_max = 123
+nb_attaques = 3
+degats = "1d4+2d8"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_sq703")]([SubResource("Resource_gi8yc"), SubResource("Resource_4myln"), SubResource("Resource_gqvxo"), SubResource("Resource_44vmt"), ExtResource("3_44wnv"), ExtResource("4_oxkca"), ExtResource("5_4l1au"), SubResource("Resource_ckptd"), SubResource("Resource_rdrrn"), SubResource("Resource_ll4he"), SubResource("Resource_oenr6"), SubResource("Resource_v6bvh"), SubResource("Resource_hxrw6")])
+usages_max_capacites = {
+"darkness": 1,
+"faerie_fire": 1
+}
+cout_capacites = {
+"dancing_lights": 4,
+"darkness": 6,
+"faerie_fire": 6
+}
+goldvalue = "0"
+xp_donnee = 2300

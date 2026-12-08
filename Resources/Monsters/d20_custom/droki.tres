@@ -1,0 +1,189 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b1hkn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gpabp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="3_bf0f2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_mpd0s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="5_pjio3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shatter.tres" id="6_6doae"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_1qhi0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_3xu05"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_atxx7"]
+
+[sub_resource type="Resource" id="Resource_tfr7k"]
+script = ExtResource("2_gpabp")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_o74dx"]
+script = ExtResource("2_gpabp")
+type_degats = 12
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 11
+
+[sub_resource type="Resource" id="Resource_5shxp"]
+script = ExtResource("1_b1hkn")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit:6 (1d6 + 3) piercing damage. The sword is coated with serpent venom that wears off after the first hit. A target subjected to the venom must make a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +5, 1d6+3, Perforant ; sauvegarde de Constitution DD 11 : 3d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gpabp")]([SubResource("Resource_tfr7k"), SubResource("Resource_o74dx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jo7k2"]
+script = ExtResource("2_gpabp")
+type_degats = 1
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 11
+
+[sub_resource type="Resource" id="Resource_wiuxb"]
+script = ExtResource("1_b1hkn")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit:6 (1d6 + 3) piercing damage. The sword is coated with serpent venom that wears off after the first hit. A target subjected to the venom must make a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Constitution DD 11, 3d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_gpabp")]([SubResource("Resource_jo7k2")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_8bkx8"]
+script = ExtResource("1_b1hkn")
+nom = "Special Equipment"
+description = "Droki wears boots of speed
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_evww2"]
+script = ExtResource("1_b1hkn")
+nom = "Insanity"
+description = "Droki has advantage on saving throws against being charmed or frightened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_85eqy"]
+script = ExtResource("1_b1hkn")
+nom = "Innate Spellcasting"
+description = "Droki's innate spellcasting ability is Charisma (spell save DC 13). He can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i8qs0"]
+script = ExtResource("1_b1hkn")
+nom = "Sneak Attack (1/Turn)"
+description = "Droki deals an extra 7 (2d6) damage when he hits a target with a weapon attack and has advantage ont he attack roll, or when the target is within 5 feet of an ally of Droki that isn't incapacitated and Droki doesn't have disadvantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_80e0k"]
+script = ExtResource("1_b1hkn")
+nom = "Magic Resistance"
+description = "The derro has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1xguv"]
+script = ExtResource("1_b1hkn")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the derro has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wioy5"]
+script = ExtResource("1_b1hkn")
+nom = "Parry"
+description = "Droki adds 3 to his AC against one melee attack that would hit him. To do so, Droki must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_al5kd"]
+script = ExtResource("1_b1hkn")
+nom = "Multiattack"
+description = "Droki makes two attacks with his shortsword
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_atxx7")
+nom = "Droki"
+icon = ExtResource("7_1qhi0")
+sprite = ExtResource("7_1qhi0")
+gabarit = 1
+alignement = 3
+force = 11
+dexterite = 16
+constitution = 13
+sagesse = 5
+chance = 16
+classe_armure = 15
+vigueur = 1
+reflexe = 3
+volonte = 3
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "7d6+7"
+pv_actuels = 31
+pv_max = 31
+bonus_attaque = 3
+nb_attaques = 2
+degats = "1d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_b1hkn")]([SubResource("Resource_5shxp"), SubResource("Resource_wiuxb"), ExtResource("3_bf0f2"), ExtResource("4_mpd0s"), ExtResource("5_pjio3"), ExtResource("6_6doae"), SubResource("Resource_8bkx8"), SubResource("Resource_evww2"), SubResource("Resource_85eqy"), SubResource("Resource_i8qs0"), SubResource("Resource_80e0k"), SubResource("Resource_1xguv"), SubResource("Resource_wioy5"), SubResource("Resource_al5kd")])
+usages_max_capacites = {
+"darkness": 1,
+"fear": 1,
+"shatter": 1
+}
+cout_capacites = {
+"darkness": 6,
+"fear": 6,
+"minor_illusion": 4,
+"shatter": 6
+}
+goldvalue = "0"
+xp_donnee = 450

@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_1fns2"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_n8f5y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_flames.tres" id="3_6v44i"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="4_e5dcx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="5_oe4qc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="6_f4bly"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="7_qwbls"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="8_xw22n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/color_spray.tres" id="9_kkd0y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="10_uuksl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="11_l6nb1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="12_enhxs"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="13_h568w"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hypnotic_pattern.tres" id="14_8vewq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fire_shield.tres" id="15_1ptaq"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="16_h3xm6"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="17_8p2w1"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="18_k3tc7"]
+
+[sub_resource type="Resource" id="Resource_ecuxv"]
+script = ExtResource("2_n8f5y")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_h04sf"]
+script = ExtResource("1_1fns2")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +5, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_n8f5y")]([SubResource("Resource_ecuxv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1wm3v"]
+script = ExtResource("1_1fns2")
+nom = "Spellcasting"
+description = "The flamewrath is a 7th-level spellcaster. Its spellcasting ability is Charisma (spell save DC 14, +6 to hit with spell attacks). It knows the following sorcerer spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d0r3h"]
+script = ExtResource("1_1fns2")
+nom = "Wreathed in Flame"
+description = "For the flamewrath, the warm version of the fire shield spell has a duration of \"until dispelled.\" The fire shield burns for 10 minutes after the flamewrath dies, consuming its body.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("18_k3tc7")
+nom = "Flamewrath"
+icon = ExtResource("16_h3xm6")
+sprite = ExtResource("16_h3xm6")
+alignement = 3
+dexterite = 14
+constitution = 16
+intelligence = 11
+chance = 16
+classe_armure = 12
+vigueur = 3
+reflexe = 2
+volonte = 3
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "14d8+42"
+pv_actuels = 105
+pv_max = 105
+bonus_attaque = 2
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_1fns2")]([SubResource("Resource_h04sf"), ExtResource("3_6v44i"), ExtResource("4_e5dcx"), ExtResource("5_oe4qc"), ExtResource("6_f4bly"), ExtResource("7_qwbls"), ExtResource("8_xw22n"), ExtResource("9_kkd0y"), ExtResource("10_uuksl"), ExtResource("11_l6nb1"), ExtResource("12_enhxs"), ExtResource("13_h568w"), ExtResource("14_8vewq"), ExtResource("15_1ptaq"), SubResource("Resource_1wm3v"), SubResource("Resource_d0r3h")])
+goldvalue = "0"
+xp_donnee = 2300

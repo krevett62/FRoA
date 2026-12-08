@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kosfd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_k6si2"]
+
+[resource]
+script = ExtResource("2_k6si2")
+id = "cloak_of_the_manta_ray"
+nom = "Cloak of the Manta Ray"
+description = "While wearing this cloak with its hood up, you can breathe underwater, and you have a swimming speed of 60 feet. Pulling the hood up or down requires an action."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 6
+effet_value = "0"

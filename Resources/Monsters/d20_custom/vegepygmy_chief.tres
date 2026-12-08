@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1odgs"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_57j4f"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_to5q8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bmyh1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bexct"]
+
+[sub_resource type="Resource" id="Resource_ihg3v"]
+script = ExtResource("2_57j4f")
+type_degats = 0
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_iv1qi"]
+script = ExtResource("1_1odgs")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) slashing damage.
+(bonus d'attaque +4, 1d6+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_57j4f")]([SubResource("Resource_ihg3v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3gaph"]
+script = ExtResource("2_57j4f")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_076jf"]
+script = ExtResource("1_1odgs")
+nom = "Spear"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d6+2) piercing damage, or 6 (id8+2) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_57j4f")]([SubResource("Resource_3gaph")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6u4pl"]
+script = ExtResource("2_57j4f")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jd730"]
+script = ExtResource("1_1odgs")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d6+2) piercing damage, or 6 (id8+2) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_57j4f")]([SubResource("Resource_6u4pl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_akclg"]
+script = ExtResource("2_57j4f")
+type_degats = 12
+formule = "2d8"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+
+[sub_resource type="Resource" id="Resource_mss3p"]
+script = ExtResource("1_1odgs")
+nom = "Spores"
+description = "A 15-foot-radius cloud of toxic spores extends out from the vegepygmy. The spores spread around corners. Each creature in that area that isn't a plant must succeed on a DC 12 Constitution saving throw or be poisoned. While poisoned in this way, a target takes 9 (2d8) poison damage at the start of each of its turns. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Constitution DD 12, 2d8, Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_57j4f")]([SubResource("Resource_akclg")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_yltxb"]
+script = ExtResource("1_1odgs")
+nom = "Multiattack"
+description = "The vegepygmy makes two attacks with its claws or two melee attacks with its spear.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bexct")
+nom = "Vegepygmy Chief"
+icon = ExtResource("3_to5q8")
+sprite = ExtResource("3_to5q8")
+gabarit = 1
+force = 14
+dexterite = 14
+constitution = 14
+intelligence = 7
+sagesse = 12
+chance = 9
+classe_armure = 14
+vigueur = 2
+reflexe = 2
+volonte = 1
+resistances = {
+1: 50,
+6: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d6+12"
+pv_actuels = 33
+pv_max = 33
+nb_attaques = 2
+degats = "1d6+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_1odgs")]([SubResource("Resource_iv1qi"), SubResource("Resource_076jf"), SubResource("Resource_jd730"), SubResource("Resource_mss3p"), SubResource("Resource_yltxb")])
+goldvalue = "0"
+xp_donnee = 450

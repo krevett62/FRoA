@@ -1,0 +1,232 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ayttk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_x2biy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/acid_splash.tres" id="3_sv642"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_8snhq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="5_mc17h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/contagion.tres" id="6_f7ne3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/gaseous_form.tres" id="7_373aq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_pq4hv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_cxyjn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_vfkp1"]
+
+[sub_resource type="Resource" id="Resource_fk6wx"]
+script = ExtResource("2_x2biy")
+type_degats = 5
+formule = "4d6+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jlout"]
+script = ExtResource("1_ayttk")
+nom = "Acid Lash"
+description = "Melee Weapon Attack: +14 to hit, reach 10 ft., one target. Hit: 21 (4d6 + 7) acid damage. Any creature killed by this attack is drawn into Juiblex's body, and the corpse is obliterated after 1 minute.
+(bonus d'attaque +14, 4d6+7, Acide)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_x2biy")]([SubResource("Resource_fk6wx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dbvpf"]
+script = ExtResource("2_x2biy")
+type_degats = 5
+formule = "10d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 21
+
+[sub_resource type="Resource" id="Resource_v03h7"]
+script = ExtResource("1_ayttk")
+nom = "Eject Slime"
+description = "Juiblex spews out a corrosive slime, targeting one creature that it can see within 60 feet of it. The target must make a DC 21 Dexterity saving throw. On a failure, the target takes 55 (10d10) acid damage. Unless the target avoids taking any of this damage, any metal armor worn by the target takes a permanent -1 penalty to the AC it offers, and any metal weapon it is carrying or wearing takes a permanent -1 penalty to damage rolls. The penalty worsens each time a target is subjected to this effect. If the penalty on an object drops to -5, the object is destroyed.
+(jet de sauvegarde de Dextérité DD 21, 10d10, Acide)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_x2biy")]([SubResource("Resource_dbvpf")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_825dk"]
+script = ExtResource("1_ayttk")
+nom = "Foul"
+description = "Any creature, other than an ooze, that starts its turn within 10 feet of Juiblex must succeed on a DC 21 Constitution saving throw or be poisoned until the start of the creature's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xsotk"]
+script = ExtResource("1_ayttk")
+nom = "Innate Spellcasting"
+description = "Juiblex's spellcasting ability is Charisma (spell save DC 18, +10 to hit with spell attacks). Juiblex can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j8uqt"]
+script = ExtResource("1_ayttk")
+nom = "Legendary Resistance (3/Day)"
+description = "If Juiblex fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ccsvj"]
+script = ExtResource("1_ayttk")
+nom = "Magic Resistance"
+description = "Juiblex has advantage on saving throws against spell and other magic effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yf1ul"]
+script = ExtResource("1_ayttk")
+nom = "Magic Weapon"
+description = "Juiblex's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_udbsj"]
+script = ExtResource("1_ayttk")
+nom = "Regeneration"
+description = "Juiblex regains 20 hit points at the start of its turn. If it takes fire or radiant damage, this trait doesn't function at the start of its next turn. Juiblex dies only if it starts its turn with 0 hit points and doesn't regenerate.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rw13b"]
+script = ExtResource("1_ayttk")
+nom = "Spider Climb"
+description = "Juiblex can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qus08"]
+script = ExtResource("1_ayttk")
+nom = "Acid Splash"
+description = "Juiblex casts acid splash.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_so7bu"]
+script = ExtResource("1_ayttk")
+nom = "Attack"
+description = "Juiblex makes one acid lash attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cj38f"]
+script = ExtResource("1_ayttk")
+nom = "Corrupting Touch (Costs 2 Actions)"
+description = "Melee Weapon Attack: +14 to hit, reach 10 ft., one creature. Hit: 21 (4d6+ 7) poison damage, and the target is slimed. Until the slime is scraped off with an action, the target is poisoned, and any creature, other than an ooze, is poisoned while Within 10 of the target.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qjdpm"]
+script = ExtResource("1_ayttk")
+nom = "Multiattack"
+description = "Juiblex makes three acid lash attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i5nsu"]
+script = ExtResource("1_ayttk")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Pétrifié, Poison, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified", "poison", "stun")
+
+[resource]
+script = ExtResource("10_vfkp1")
+nom = "Juiblex"
+icon = ExtResource("8_pq4hv")
+sprite = ExtResource("8_pq4hv")
+gabarit = 4
+alignement = 3
+force = 24
+constitution = 23
+intelligence = 20
+sagesse = 20
+chance = 16
+classe_armure = 18
+vigueur = 6
+volonte = 5
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 23
+hd = "28d12+168"
+pv_actuels = 350
+pv_max = 350
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "4d6+7"
+type_effet = 5
+"capacites_innées" = Array[ExtResource("1_ayttk")]([SubResource("Resource_jlout"), SubResource("Resource_v03h7"), ExtResource("3_sv642"), ExtResource("4_8snhq"), ExtResource("5_mc17h"), ExtResource("6_f7ne3"), ExtResource("7_373aq"), SubResource("Resource_825dk"), SubResource("Resource_xsotk"), SubResource("Resource_j8uqt"), SubResource("Resource_ccsvj"), SubResource("Resource_yf1ul"), SubResource("Resource_udbsj"), SubResource("Resource_rw13b"), SubResource("Resource_qus08"), SubResource("Resource_so7bu"), SubResource("Resource_cj38f"), SubResource("Resource_qjdpm"), SubResource("Resource_i5nsu")])
+usages_max_capacites = {
+"blight": 3,
+"contagion": 3,
+"gaseous_form": 3
+}
+cout_capacites = {
+"acid_splash": 4,
+"blight": 6,
+"contagion": 6,
+"detect_magic": 4,
+"gaseous_form": 6
+}
+goldvalue = "0"
+xp_donnee = 50000

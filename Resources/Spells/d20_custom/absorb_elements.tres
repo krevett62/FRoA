@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_s7n8v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_xtnwd"]
+
+[resource]
+script = ExtResource("2_xtnwd")
+id = "absorb_elements"
+nom = "Absorb Elements"
+description = "École : Abjuration   —   Incantation : 1 reaction, which you take when you take acid, cold, fire, lightning, or thunder damage   —   Portée : Self   —   Durée : 1 round   —   Composantes : S
+
+The spell captures some of the incoming energy, lessening its effect on you and storing it for your next melee attack. You have resistance to the triggering damage type until the start of your next turn. Also, the first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of the triggering type, and the spell ends.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the extra damage increases by 1d6 for each slot level above 1st.
+
+This spell can be found in the Elemental Evil Player's Companion"
+unused_placeholder = true
+statuts_immunises = PackedStringArray()

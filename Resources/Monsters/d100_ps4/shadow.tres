@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m2wxr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_32mu2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_rsuv3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Shadow.png" id="4_if4jl"]
+
+[resource]
+script = ExtResource("3_rsuv3")
+nom = "Shadow"
+sprite = ExtResource("4_if4jl")
+force = 70
+dexterite = 52
+constitution = 25
+intelligence = 65
+agilite = 56
+mental = 65
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 100,
+4: 100,
+5: 0,
+6: 100,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 100,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 100,
+19: -50,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 150
+pv_max = 150
+bonus_attaque = 158
+systeme = 1
+xp_donnee = 1200
+goldvalue = "1"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

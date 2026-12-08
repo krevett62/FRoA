@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_p8g7r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ktfvl"]
+
+[resource]
+script = ExtResource("2_ktfvl")
+id = "mace_of_smiting"
+nom = "Mace of Smiting"
+description = "You gain a +1 bonus to attack and damage rolls made with this magic weapon. The bonus increases to +3 when you use the mace to attack a construct.
+
+When you roll a 20 on an attack roll made with this weapon, the target takes an extra 7 bludgeoning damage, or an extra 14 bludgeoning damage if it's a construct. If a construct has 25 hit points or fewer after taking this damage, it is destroyed."
+valeur_or = 5000
+poids = 1.82
+emplacement = 1
+effet_type = 2
+effet_value = "1d6+1"
+bonus_attaque = 1

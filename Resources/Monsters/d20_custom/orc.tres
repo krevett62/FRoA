@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ep080"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_b8lx6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8jxbx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_tnl8m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_o7t6r"]
+
+[sub_resource type="Resource" id="Resource_y3d8j"]
+script = ExtResource("2_b8lx6")
+type_degats = 0
+formule = "1d12+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cjc35"]
+script = ExtResource("1_ep080")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 9 (1d12 + 3) slashing damage.
+(bonus d'attaque +5, 1d12+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_b8lx6")]([SubResource("Resource_y3d8j")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_i4x31"]
+script = ExtResource("2_b8lx6")
+type_degats = 1
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_45v84"]
+script = ExtResource("1_ep080")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 6 (1d6 + 3) piercing damage.
+(bonus d'attaque +5, 1d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_b8lx6")]([SubResource("Resource_i4x31")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5cn26"]
+script = ExtResource("1_ep080")
+nom = "Aggressive"
+description = "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_o7t6r")
+nom = "Orc"
+icon = ExtResource("3_8jxbx")
+sprite = ExtResource("3_8jxbx")
+alignement = 3
+force = 16
+dexterite = 12
+constitution = 16
+intelligence = 7
+sagesse = 11
+classe_armure = 13
+vigueur = 3
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+6"
+pv_actuels = 15
+pv_max = 15
+degats = "1d12+3"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_ep080")]([SubResource("Resource_cjc35"), SubResource("Resource_45v84"), SubResource("Resource_5cn26")])
+goldvalue = "0"
+xp_donnee = 100

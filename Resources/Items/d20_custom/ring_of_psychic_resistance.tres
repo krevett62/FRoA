@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ugqjf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_prfy4"]
+
+[resource]
+script = ExtResource("2_prfy4")
+id = "ring_of_psychic_resistance"
+nom = "Ring of Psychic Resistance"
+description = "Requires Attunement
+
+You have resistance to psychic damage while wearing this ring."
+type = 3
+valeur_or = 5000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

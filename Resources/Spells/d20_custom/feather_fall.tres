@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_4itoe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_o0q65"]
+
+[resource]
+script = ExtResource("2_o0q65")
+id = "feather_fall"
+nom = "Feather Fall"
+description = "École : Transmutation   —   Incantation : 1 reaction   —   Portée : 60 feet   —   Durée : 1 minute   —   Composantes : V, M (a white feather or the heart of a hen)
+
+Reaction - When you or a creature within 60 feet of you falls Choose up to five falling creatures within range. A falling creature's rate of descent slows to 60 feet per round until the spell ends. If the creature lands before the spell ends, it takes no falling damage and can land on its feet, and the spell ends for that creature."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()

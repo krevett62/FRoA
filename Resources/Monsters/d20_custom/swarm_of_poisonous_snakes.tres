@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bkkar"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ar0wu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_yx1kp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_01ak8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7fyb7"]
+
+[sub_resource type="Resource" id="Resource_x5rsf"]
+script = ExtResource("2_ar0wu")
+type_degats = 1
+formule = "2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1o58n"]
+script = ExtResource("2_ar0wu")
+type_degats = 12
+formule = "4d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 10
+
+[sub_resource type="Resource" id="Resource_mch0f"]
+script = ExtResource("1_bkkar")
+nom = "Full"
+description = "Melee Weapon Attack: +6 to hit, reach 0 ft., one creature in the swarm's space. Hit: 7 (2d6) piercing damage, or 3 (1d6) piercing damage if the swarm has half of its hit points or fewer. The target must make a DC 10 Constitution saving throw, taking 14 (4d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +6, 2d6, Perforant ; sauvegarde de Constitution DD 10 : 4d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ar0wu")]([SubResource("Resource_x5rsf"), SubResource("Resource_1o58n")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gof15"]
+script = ExtResource("2_ar0wu")
+type_degats = 1
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vy7eu"]
+script = ExtResource("2_ar0wu")
+type_degats = 12
+formule = "4d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 10
+
+[sub_resource type="Resource" id="Resource_es3nm"]
+script = ExtResource("1_bkkar")
+nom = "Half"
+description = "Melee Weapon Attack: +6 to hit, reach 0 ft., one creature in the swarm's space. Hit: 7 (2d6) piercing damage, or 3 (1d6) piercing damage if the swarm has half of its hit points or fewer. The target must make a DC 10 Constitution saving throw, taking 14 (4d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +6, 1d6, Perforant ; sauvegarde de Constitution DD 10 : 4d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ar0wu")]([SubResource("Resource_gof15"), SubResource("Resource_vy7eu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sesdd"]
+script = ExtResource("1_bkkar")
+nom = "Swarm"
+description = "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny snake. The swarm can't regain hit points or gain temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k7nj8"]
+script = ExtResource("1_bkkar")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "stun")
+
+[resource]
+script = ExtResource("5_7fyb7")
+nom = "Swarm of Poisonous Snakes"
+icon = ExtResource("3_yx1kp")
+sprite = ExtResource("3_yx1kp")
+alignement = 0
+force = 8
+dexterite = 18
+constitution = 11
+intelligence = 1
+chance = 3
+classe_armure = 14
+reflexe = 4
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8"
+pv_actuels = 36
+pv_max = 36
+bonus_attaque = 5
+degats = "2d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_bkkar")]([SubResource("Resource_mch0f"), SubResource("Resource_es3nm"), SubResource("Resource_sesdd"), SubResource("Resource_k7nj8")])
+goldvalue = "0"
+xp_donnee = 450

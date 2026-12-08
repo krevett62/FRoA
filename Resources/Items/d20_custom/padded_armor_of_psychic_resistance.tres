@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dq6g5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_12wmh"]
+
+[resource]
+script = ExtResource("2_12wmh")
+id = "padded_armor_of_psychic_resistance"
+nom = "Padded Armor of Psychic Resistance"
+description = "Requires Attunement
+
+You have resistance to psychic damage while you wear this armor."
+type = 1
+valeur_or = 5000
+poids = 3.64
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 1

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kowos"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_l4jwx"]
+
+[resource]
+script = ExtResource("2_l4jwx")
+id = "potion_of_flying"
+nom = "Potion of Flying"
+description = "When you drink this potion, you gain a flying speed equal to your walking speed for 1 hour and can hover. If you're in the air when the potion wears off, you fall unless you have some other means of staying aloft. This potion's clear liquid floats at the top of its container and has cloudy white impurities drifting in it."
+type = 4
+valeur_or = 50000
+poids = 0.23
+effet_value = "0"

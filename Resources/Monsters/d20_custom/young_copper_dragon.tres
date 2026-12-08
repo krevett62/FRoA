@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_64cic"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bi3k8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mj67w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bc7w7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_8eoro"]
+
+[sub_resource type="Resource" id="Resource_skh1e"]
+script = ExtResource("2_bi3k8")
+type_degats = 1
+formule = "2d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sehm0"]
+script = ExtResource("1_64cic")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 15 (2d10 + 4) piercing damage.
+(bonus d'attaque +7, 2d10+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bi3k8")]([SubResource("Resource_skh1e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rsjin"]
+script = ExtResource("2_bi3k8")
+type_degats = 0
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r30xl"]
+script = ExtResource("1_64cic")
+nom = "Claw"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.
+(bonus d'attaque +7, 2d6+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bi3k8")]([SubResource("Resource_rsjin")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nd5i8"]
+script = ExtResource("2_bi3k8")
+type_degats = 5
+formule = "9d8"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_1oxm8"]
+script = ExtResource("1_64cic")
+nom = "Acid Breath"
+description = "Acid Breath. The dragon exhales acid in an 40-foot line that is 5 feet wide. Each creature in that line must make a DC 14 Dexterity saving throw, taking 40 (9d8) acid damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 14, 9d8, Acide)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_bi3k8")]([SubResource("Resource_nd5i8")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_o11iy"]
+script = ExtResource("1_64cic")
+nom = "Multiattack"
+description = "The dragon makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_8eoro")
+nom = "Young Copper Dragon"
+icon = ExtResource("3_mj67w")
+sprite = ExtResource("3_mj67w")
+gabarit = 3
+alignement = 1
+force = 19
+dexterite = 12
+constitution = 17
+intelligence = 16
+sagesse = 13
+chance = 15
+classe_armure = 17
+vigueur = 3
+reflexe = 1
+volonte = 2
+resistances = {
+5: 100
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "14d10+42"
+pv_actuels = 119
+pv_max = 119
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_64cic")]([SubResource("Resource_sehm0"), SubResource("Resource_r30xl"), SubResource("Resource_1oxm8"), SubResource("Resource_o11iy")])
+goldvalue = "0"
+xp_donnee = 2900

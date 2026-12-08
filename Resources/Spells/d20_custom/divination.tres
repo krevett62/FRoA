@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_nvkhw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_c1fe5"]
+
+[resource]
+script = ExtResource("2_c1fe5")
+id = "divination"
+nom = "Divination"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : Self   —   Durée : Instantaneous   —   Composantes : V, S, M (incense and a sacrificial offering appropriate to your religion, together worth at least 25 gp, which the spell consumes)
+
+Your magic and an offering put you in contact with a god or a god's servants. You ask a single question concerning a specific goal, event, or activity to occur within 7 days. The DM offers a truthful reply. The reply might be a short phrase, a cryptic rhyme, or an omen.
+
+The spell doesn't take into account any possible circumstances that might change the outcome, such as the casting of additional spells or the loss or gain of a companion.
+
+If you cast this spell two or more times before finishing your next long rest, there is a cumulative 25 percent chance for each casting after the first that you get a random reading. The DM makes this roll in secret."
+unused_placeholder = true
+niveau_slot = 4
+statuts_immunises = PackedStringArray()

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2g8ke"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_j8tfs"]
+
+[resource]
+script = ExtResource("2_j8tfs")
+id = "cotton_robe"
+nom = "Cotton robe"
+description = "A robe with weak magical defenses"
+type = 1
+valeur_or = 80
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 23])
+effet_value = "0"
+bonus_classe_armure = 1
+bonus_mdf = 1

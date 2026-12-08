@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lduq8"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/tornadodagger.tres" id="2_c7xbw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ueyba"]
+
+[resource]
+script = ExtResource("3_ueyba")
+id = "tornado_dagger"
+nom = "Tornado dagger"
+description = "A dagger that has the power of Hewn magic"
+valeur_or = 6400
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 19, 22])
+effet_type = 13
+effet_value = "0"
+bonus_attaque = 34
+bonus_force = 2
+capacites_octroyees = Array[ExtResource("1_lduq8")]([ExtResource("2_c7xbw")])
+power_charges = Array[int]([-1])
+power_daily_recharge = Array[String]([""])
+power_break_chance_on_use = Array[int]([0])

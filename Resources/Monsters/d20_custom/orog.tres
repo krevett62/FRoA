@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ipbuy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_17e11"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_bk077"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_owmqt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_15xj8"]
+
+[sub_resource type="Resource" id="Resource_g1dcc"]
+script = ExtResource("2_17e11")
+type_degats = 0
+formule = "1d12+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_pvggn"]
+script = ExtResource("1_ipbuy")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (1d12 + 4) slashing damage.
+(bonus d'attaque +6, 1d12+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_17e11")]([SubResource("Resource_g1dcc")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xubay"]
+script = ExtResource("2_17e11")
+type_degats = 1
+formule = "1d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kwauh"]
+script = ExtResource("1_ipbuy")
+nom = "Javelin"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 7 (1d6 + 4) piercing damage.
+(bonus d'attaque +6, 1d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_17e11")]([SubResource("Resource_xubay")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wb2ft"]
+script = ExtResource("1_ipbuy")
+nom = "Aggressive"
+description = "As a bonus action, the orog can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ypbqe"]
+script = ExtResource("1_ipbuy")
+nom = "Multiattack"
+description = "The orog makes two greataxe attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_15xj8")
+nom = "Orog"
+icon = ExtResource("3_bk077")
+sprite = ExtResource("3_bk077")
+alignement = 3
+force = 18
+dexterite = 12
+constitution = 18
+intelligence = 12
+sagesse = 11
+chance = 12
+classe_armure = 18
+vigueur = 4
+reflexe = 1
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "5d8+20"
+pv_actuels = 42
+pv_max = 42
+nb_attaques = 2
+degats = "1d12+4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_ipbuy")]([SubResource("Resource_pvggn"), SubResource("Resource_kwauh"), SubResource("Resource_wb2ft"), SubResource("Resource_ypbqe")])
+goldvalue = "0"
+xp_donnee = 450

@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_27ssx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ljcrg"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_vusgo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kfbqr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0tnks"]
+
+[sub_resource type="Resource" id="Resource_rsbpq"]
+script = ExtResource("2_ljcrg")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_parrl"]
+script = ExtResource("1_27ssx")
+nom = "Hook"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) piercing damage.
+(bonus d'attaque +6, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ljcrg")]([SubResource("Resource_rsbpq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_a72nt"]
+script = ExtResource("1_27ssx")
+nom = "Multiattack"
+description = "The spore servant makes two hyook attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ufxmq"]
+script = ExtResource("1_27ssx")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis")
+
+[resource]
+script = ExtResource("5_0tnks")
+nom = "Hook Horror Spore Servant"
+icon = ExtResource("3_vusgo")
+sprite = ExtResource("3_vusgo")
+alignement = 0
+force = 18
+constitution = 15
+intelligence = 2
+sagesse = 6
+chance = 1
+classe_armure = 15
+vigueur = 4
+volonte = -2
+resistances = {
+12: 50
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "10d10+10"
+pv_actuels = 75
+pv_max = 75
+nb_attaques = 2
+degats = "2d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_27ssx")]([SubResource("Resource_parrl"), SubResource("Resource_a72nt"), SubResource("Resource_ufxmq")])
+goldvalue = "0"
+xp_donnee = 700

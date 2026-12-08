@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gqyf5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pdsmk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cj4n1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_wnov8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_61gmd"]
+
+[sub_resource type="Resource" id="Resource_t8lpg"]
+script = ExtResource("2_pdsmk")
+type_degats = 2
+formule = "3d8+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rlhu5"]
+script = ExtResource("1_gqyf5")
+nom = "Greatclub"
+description = "Melee Weapon Attack: +10 to hit, reach 15 ft, one target. Hit: 19 (3d8+6) bludgeoning damage.
+(bonus d'attaque +10, 3d8+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pdsmk")]([SubResource("Resource_t8lpg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wljhx"]
+script = ExtResource("2_pdsmk")
+type_degats = 2
+formule = "4d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6dn0g"]
+script = ExtResource("1_gqyf5")
+nom = "Rock"
+description = "Ranged Weapon Attack: +10 to hit, range 60/240 ft, one target. Hit: 28 (4d10+6) bludgeoning damage. If the target is a creature, it must succeed on a DC 17 Strength saving throw or be knocked prone.
+(bonus d'attaque +10, 4d10+6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pdsmk")]([SubResource("Resource_wljhx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1v1b6"]
+script = ExtResource("2_pdsmk")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_tnfkn"]
+script = ExtResource("1_gqyf5")
+nom = "Petrifying Touch"
+description = "The giant touches one Medium or smaller creature within 10 feet of it that is charmed by it. The target must make a DC 17 Constitution saving throw. On a failed save, the target becomes petrified, and the giant can adhere the target to its stony body. Greater restoration spells and other magic that can undo petrification have no effect on a petrified creature on the giant unless the giant is dead, in which case the magic works normally, freeing the petrified creature as well as ending the petrified condition on it.
+(jet de sauvegarde de Constitution DD 17, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_pdsmk")]([SubResource("Resource_1v1b6")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_n27s4"]
+script = ExtResource("1_gqyf5")
+nom = "Dreamwalker's Charm"
+description = "An enemy that starts its turn within 30 feet of the giant must make a DC 13 Charisma saving throw, provided that the giant isn't incapacitated. On a failed save, the creature is charmed by the giant. A creature charmed in this way can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. Once it succeeds on the saving throw, the creature is immune to this giant's Dreamwalker's Charm for 24 hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2amom"]
+script = ExtResource("1_gqyf5")
+nom = "Multiattack"
+description = "The giant makes two attacks with its greatclub.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n8ocq"]
+script = ExtResource("1_gqyf5")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear")
+
+[resource]
+script = ExtResource("5_61gmd")
+nom = "Stone Giant Dreamwalker"
+icon = ExtResource("3_cj4n1")
+sprite = ExtResource("3_cj4n1")
+gabarit = 4
+force = 23
+dexterite = 14
+constitution = 21
+sagesse = 8
+chance = 12
+classe_armure = 18
+vigueur = 5
+reflexe = 2
+volonte = -1
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "14d12+70"
+pv_actuels = 161
+pv_max = 161
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d8+6"
+"capacites_innées" = Array[ExtResource("1_gqyf5")]([SubResource("Resource_rlhu5"), SubResource("Resource_6dn0g"), SubResource("Resource_tnfkn"), SubResource("Resource_n27s4"), SubResource("Resource_2amom"), SubResource("Resource_n8ocq")])
+goldvalue = "0"
+xp_donnee = 5900

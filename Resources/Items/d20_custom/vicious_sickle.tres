@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_010e0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3k8in"]
+
+[resource]
+script = ExtResource("2_3k8in")
+id = "vicious_sickle"
+nom = "Vicious Sickle"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 slashing damage.
+
+Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 5000
+poids = 0.91
+emplacement = 1
+effet_value = "1d4"
+proprietes = Array[int]([2])

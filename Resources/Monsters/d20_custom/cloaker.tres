@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nl663"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_eocw1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hivty"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xf53g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_rcx2k"]
+
+[sub_resource type="Resource" id="Resource_dxxfu"]
+script = ExtResource("2_eocw1")
+type_degats = 1
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1jdkk"]
+script = ExtResource("1_nl663")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 10 (2d6 + 3) piercing damage, and if the target is Large or smaller, the cloaker attaches to it. If the cloaker has advantage against the target, the cloaker attaches to the target's head, and the target is blinded and unable to breathe while the cloaker is attached. While attached, the cloaker can make this attack only against the target and has advantage on the attack roll. The cloaker can detach itself by spending 5 feet of its movement. A creature, including the target, can take its action to detach the cloaker by succeeding on a DC 16 Strength check.
+(bonus d'attaque +6, 2d6+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_eocw1")]([SubResource("Resource_dxxfu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jc26e"]
+script = ExtResource("2_eocw1")
+type_degats = 0
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_i106r"]
+script = ExtResource("1_nl663")
+nom = "Tail"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one creature. Hit: 7 (1d8 + 3) slashing damage.
+(bonus d'attaque +6, 1d8+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_eocw1")]([SubResource("Resource_jc26e")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ie27x"]
+script = ExtResource("2_eocw1")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 13
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_2suh8"]
+script = ExtResource("1_nl663")
+nom = "Moan"
+description = "Each creature within 60 feet of the cloaker that can hear its moan and that isn't an aberration must succeed on a DC 13 Wisdom saving throw or become frightened until the end of the cloaker's next turn. If a creature's saving throw is successful, the creature is immune to the cloaker's moan for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 13, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_eocw1")]([SubResource("Resource_ie27x")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_y83bb"]
+script = ExtResource("1_nl663")
+nom = "Damage Transfer"
+description = "While attached to a creature, the cloaker takes only half the damage dealt to it (rounded down). and that creature takes the other half.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cnqxi"]
+script = ExtResource("1_nl663")
+nom = "False Appearance"
+description = "While the cloaker remains motionless without its underside exposed, it is indistinguishable from a dark leather cloak.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ie53f"]
+script = ExtResource("1_nl663")
+nom = "Light Sensitivity"
+description = "While in bright light, the cloaker has disadvantage on attack rolls and Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8tfp6"]
+script = ExtResource("1_nl663")
+nom = "Multiattack"
+description = "The cloaker makes two attacks: one with its bite and one with its tail.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xyu0x"]
+script = ExtResource("1_nl663")
+nom = "Phantasms (Recharges after a Short or Long Rest)"
+description = "The cloaker magically creates three illusory duplicates of itself if it isn't in bright light. The duplicates move with it and mimic its actions, shifting position so as to make it impossible to track which cloaker is the real one. If the cloaker is ever in an area of bright light, the duplicates disappear.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_rcx2k")
+nom = "Cloaker"
+icon = ExtResource("3_hivty")
+sprite = ExtResource("3_hivty")
+gabarit = 3
+force = 17
+dexterite = 15
+constitution = 12
+intelligence = 13
+sagesse = 12
+chance = 14
+classe_armure = 14
+vigueur = 3
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 8
+hd = "12d10+12"
+pv_actuels = 78
+pv_max = 78
+nb_attaques = 2
+degats = "2d6+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_nl663")]([SubResource("Resource_1jdkk"), SubResource("Resource_i106r"), SubResource("Resource_2suh8"), SubResource("Resource_y83bb"), SubResource("Resource_cnqxi"), SubResource("Resource_ie53f"), SubResource("Resource_8tfp6"), SubResource("Resource_xyu0x")])
+goldvalue = "0"
+xp_donnee = 3900

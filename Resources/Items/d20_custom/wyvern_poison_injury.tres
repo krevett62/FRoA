@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lsnjv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5q5lv"]
+
+[resource]
+script = ExtResource("2_5q5lv")
+id = "wyvern_poison_injury"
+nom = "Wyvern Poison (Injury)"
+description = "This poison must be harvested from a dead or incapacitated wyvern. A creature subjected to this poison must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one."
+type = 6
+valeur_or = 1200
+poids = 0.0
+effet_value = "7d6"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_aasae"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_xt684"]
+
+[resource]
+script = ExtResource("2_xt684")
+id = "keoghtom_s_ointment"
+nom = "Keoghtom's Ointment"
+description = "This glass jar, 3 inches in diameter, contains 1d4 + 1 doses of a thick mixture that smells faintly of aloe. The jar and its contents weigh 1/2 pound.
+
+As an action, one dose of the ointment can be swallowed or applied to the skin. The creature that receives it regains 2d8 + 2 hit points, ceases to be poisoned, and is cured of any disease."
+type = 3
+valeur_or = 500
+poids = 0.0
+effet_value = "2d8+2"

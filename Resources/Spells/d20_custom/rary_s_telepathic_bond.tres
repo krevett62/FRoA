@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_lu8nq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wm78s"]
+
+[resource]
+script = ExtResource("2_wm78s")
+id = "rary_s_telepathic_bond"
+nom = "Rary's Telepathic Bond"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 1 hour   —   Composantes : V, S, M (pieces of eggshell from two different kinds of creatures)
+
+You forge a telepathic link among up to eight willing creatures of your choice within range, psychically linking each creature to all the others for the duration. Creatures with Intelligence scores of 2 or less aren't affected by this spell.
+
+Until the spell ends, the targets can communicate telepathically through the bond whether or not they have a common language. The communication is possible over any distance, though it can't extend to other planes of existence."
+unused_placeholder = true
+niveau_slot = 5
+statuts_immunises = PackedStringArray()

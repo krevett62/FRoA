@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_gw1j5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_b3x3e"]
+
+[sub_resource type="Resource" id="Resource_5pk0c"]
+script = ExtResource("1_gw1j5")
+type_degats = 4
+formule = "3d6"
+stat_effet = 5
+slot_scaling = 1
+
+[resource]
+script = ExtResource("2_b3x3e")
+id = "snilloc_s_snowball_swarm"
+nom = "Snilloc's Snowball Swarm"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a piece of ice or a small white rock chip)
+
+A flurry of magic snowballs erupts from a point you choose within range. Each creature in a 5-foot-radius sphere centered on that point must make a Dexterity saving throw. A creature takes 3d6 cold damage on a failed save, or half as much damage on a successful one.
+
+At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d6 for each slot level above 2nd.
+
+This spell can be found in the Elemental Evil Player's Companion"
+niveau_slot = 2
+effets = Array[ExtResource("1_gw1j5")]([SubResource("Resource_5pk0c")])
+statuts_immunises = PackedStringArray()
+no_attack = true

@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hj3tq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tmq8b"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_flag4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_l8t4p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_dmpgn"]
+
+[sub_resource type="Resource" id="Resource_ebjmp"]
+script = ExtResource("2_tmq8b")
+type_degats = 10
+formule = "3d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8qpud"]
+script = ExtResource("1_hj3tq")
+nom = "Corrupting Touch"
+description = "Melee Spell Attack: +4 to hit, reach 5 ft., one target. Hit: 12 (3d6 + 2) necrotic damage.
+(bonus d'attaque +4, 3d6+2, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_tmq8b")]([SubResource("Resource_ebjmp")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6ywwe"]
+script = ExtResource("2_tmq8b")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 13
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_oyun6"]
+script = ExtResource("1_hj3tq")
+nom = "Horrifying Visage"
+description = "Each non-undead creature within 60 ft. of the banshee that can see her must succeed on a DC 13 Wisdom saving throw or be frightened for 1 minute. A frightened target can repeat the saving throw at the end of each of its turns, with disadvantage if the banshee is within line of sight, ending the effect on itself on a success. If a target's saving throw is successful or the effect ends for it, the target is immune to the banshee's Horrifying Visage for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 13, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_tmq8b")]([SubResource("Resource_6ywwe")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_mddxi"]
+script = ExtResource("2_tmq8b")
+type_degats = 20
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 13
+
+[sub_resource type="Resource" id="Resource_qo8gj"]
+script = ExtResource("1_hj3tq")
+nom = "Wail (1/Day)"
+description = "The banshee releases a mournful wail, provided that she isn't in sunlight. This wail has no effect on constructs and undead. All other creatures within 30 ft. of her that can hear her must make a DC 13 Constitution saving throw. On a failure, a creature drops to 0 hit points. On a success, a creature takes 10 (3d6) psychic damage.The woeful banshee is a spiteful creature formed from the spirit of a female elf. Its face is wreathed in a wild tangle of hair, its body clad in wispy rags that flutter and stream around it.
+(jet de sauvegarde de Constitution DD 13, 3d6, Psychique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_tmq8b")]([SubResource("Resource_mddxi")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_7hlrq"]
+script = ExtResource("1_hj3tq")
+nom = "Detect Life"
+description = "The banshee can magically sense the presence of living creatures up to 5 miles away that aren't  undead or constructs. She knows the general direction they're in but not their exact locations.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t7hkn"]
+script = ExtResource("1_hj3tq")
+nom = "Incorporeal Movement"
+description = "The banshee can move through other creatures and objects as if they were difficult terrain. She takes 5 (1d10) force damage if she ends her turn inside an object.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4hb1l"]
+script = ExtResource("1_hj3tq")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_dmpgn")
+nom = "Banshee"
+icon = ExtResource("3_flag4")
+sprite = ExtResource("3_flag4")
+alignement = 3
+force = 1
+dexterite = 14
+intelligence = 12
+sagesse = 11
+chance = 17
+classe_armure = 12
+reflexe = 2
+volonte = 3
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 100,
+5: 50,
+6: 50,
+10: 100,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "13d8"
+pv_actuels = 58
+pv_max = 58
+bonus_attaque = 7
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "3d6+2"
+type_effet = 10
+"capacites_innées" = Array[ExtResource("1_hj3tq")]([SubResource("Resource_8qpud"), SubResource("Resource_oyun6"), SubResource("Resource_qo8gj"), SubResource("Resource_7hlrq"), SubResource("Resource_t7hkn"), SubResource("Resource_4hb1l")])
+goldvalue = "0"
+xp_donnee = 1100

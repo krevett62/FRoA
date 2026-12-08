@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_0jibg"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_s0mgs"]
+
+[resource]
+script = ExtResource("2_s0mgs")
+id = "ashes"
+nom = "Cendres"
+sigle = "CEN"
+description = "Il ne reste que des cendres : seule une intervention divine peut le ramener."
+duree_tours = 1
+etat = 11
+duree = 3
+reserve_aux_morts = true

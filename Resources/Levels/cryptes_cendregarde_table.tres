@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="TableDonjon" format=3 uid="uid://dh16e72nhr6ov"]
+
+[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_custom/10_gp_azurite.tres" id="1_o7mif"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/25_gp_pair_of_engraved_bone_dice.tres" id="2_53ki7"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/antitoxin.tres" id="3_pjtf2"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/arrows_20.tres" id="4_mflls"]
+[ext_resource type="Resource" uid="uid://bdsn8kdxg5hnj" path="res://Resources/Monsters/d20_edited/giant_rat.tres" id="5_lca1u"]
+[ext_resource type="Resource" uid="uid://c8h6r2oumhw2b" path="res://Resources/Monsters/d20_edited/skeleton.tres" id="6_xij5y"]
+[ext_resource type="Resource" uid="uid://b265icqy1phsr" path="res://Resources/Monsters/d20_edited/zombie.tres" id="7_4ycmw"]
+[ext_resource type="Resource" uid="uid://vqyr7i3k7b5n" path="res://Resources/Monsters/d20_edited/ghoul.tres" id="8_n55ry"]
+[ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/region/table_donjon.gd" id="9_pn7xq"]
+
+[resource]
+script = ExtResource("9_pn7xq")
+rencontres_possibles = Array[Dictionary]([{
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("5_lca1u"),
+"max": 4,
+"min": 2
+}],
+"poids": 45
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("6_xij5y"),
+"max": 3,
+"min": 1
+}],
+"poids": 30
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("7_4ycmw"),
+"max": 2,
+"min": 1
+}],
+"poids": 15
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("8_n55ry"),
+"max": 1,
+"min": 1
+}],
+"poids": 10
+}])
+groupes_monstres = "1d1"
+or_min = 5
+or_max = 20
+objets_possibles = Array[Dictionary]([{
+"item": ExtResource("1_o7mif"),
+"poids": 40,
+"qte": "1"
+}, {
+"item": ExtResource("2_53ki7"),
+"poids": 25,
+"qte": "1"
+}, {
+"item": ExtResource("3_pjtf2"),
+"poids": 25,
+"qte": "1d2"
+}, {
+"item": ExtResource("4_mflls"),
+"poids": 10,
+"qte": "1"
+}])
+nombre_items = "1d1"

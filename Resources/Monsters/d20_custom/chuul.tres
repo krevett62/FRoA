@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6okfy"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7702j"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_l4dt2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_w8n73"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0vxv1"]
+
+[sub_resource type="Resource" id="Resource_ka3jg"]
+script = ExtResource("2_7702j")
+type_degats = 2
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rhyh3"]
+script = ExtResource("1_6okfy")
+nom = "Pincer"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage. The target is grappled (escape DC 14) if it is a Large or smaller creature and the chuul doesn't have two other creatures grappled.
+(bonus d'attaque +6, 2d6+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7702j")]([SubResource("Resource_ka3jg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_frnwf"]
+script = ExtResource("2_7702j")
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 13
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_1do4o"]
+script = ExtResource("1_6okfy")
+nom = "Tentacles"
+description = "One creature grappled by the chuul must succeed on a DC 13 Constitution saving throw or be poisoned for 1 minute. Until this poison ends, the target is paralyzed. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(jet de sauvegarde de Constitution DD 13, inflige Poison)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_7702j")]([SubResource("Resource_frnwf")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_f4lp0"]
+script = ExtResource("1_6okfy")
+nom = "Amphibious"
+description = "The chuul can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tfw8m"]
+script = ExtResource("1_6okfy")
+nom = "Sense Magic"
+description = "The chuul senses magic within 120 feet of it at will. This trait otherwise works like the detect magic spell but isn't itself magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o3ula"]
+script = ExtResource("1_6okfy")
+nom = "Multiattack"
+description = "The chuul makes two pincer attacks. If the chuul is grappling a creature, the chuul can also use its tentacles once.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e5px0"]
+script = ExtResource("1_6okfy")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_0vxv1")
+nom = "Chuul"
+icon = ExtResource("3_l4dt2")
+sprite = ExtResource("3_l4dt2")
+gabarit = 3
+alignement = 3
+force = 19
+constitution = 16
+intelligence = 5
+sagesse = 11
+chance = 5
+classe_armure = 16
+vigueur = 4
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "11d10+33"
+pv_actuels = 93
+pv_max = 93
+nb_attaques = 2
+degats = "2d6+4"
+"capacites_innées" = Array[ExtResource("1_6okfy")]([SubResource("Resource_rhyh3"), SubResource("Resource_1do4o"), SubResource("Resource_f4lp0"), SubResource("Resource_tfw8m"), SubResource("Resource_o3ula"), SubResource("Resource_e5px0")])
+goldvalue = "0"
+xp_donnee = 1100

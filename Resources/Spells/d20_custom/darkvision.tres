@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_jvypr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_awtll"]
+
+[resource]
+script = ExtResource("2_awtll")
+id = "darkvision"
+nom = "Darkvision"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S, M (either a pinch of dried carrot or an agate)
+
+You touch a willing creature to grant it the ability to see in the dark. For the duration, that creature has darkvision out to a range of 60 feet."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

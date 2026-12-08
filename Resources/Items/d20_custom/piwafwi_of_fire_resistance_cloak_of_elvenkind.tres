@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5p564"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ss2vf"]
+
+[resource]
+script = ExtResource("2_ss2vf")
+id = "piwafwi_of_fire_resistance_cloak_of_elvenkind"
+nom = "Piwafwi of Fire Resistance (Cloak of Elvenkind)"
+description = "Requires Attunement
+
+This dark spider-silk cloak is made by drow. It is a cloak of elvenkind. It also grants resistance to fire damage while you wear it.  It loses its magic if exposed to sunlight for 1 hour without interruption.
+
+While you wear this cloak with its hood up, Wisdom (Perception) checks made to see you have disadvantage. and you have advantage on Dexterity (Stealth) checks made to hide, as the cloak's color shifts to camouflage you. Pulling the hood up or down requires an action."
+type = 3
+valeur_or = 0
+poids = 0.0
+emplacement = 6
+effet_value = "0"

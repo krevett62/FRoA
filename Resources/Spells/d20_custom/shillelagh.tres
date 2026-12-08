@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_kcjym"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_xsj04"]
+
+[resource]
+script = ExtResource("2_xsj04")
+id = "shillelagh"
+nom = "Shillelagh"
+description = "École : Transmutation   —   Incantation : 1 bonus action   —   Portée : Touch   —   Durée : 1 minute   —   Composantes : V, S, M
+
+The wood of a club or quarterstaff you are holding is imbued with nature's power. For the duration, you can use your spellcasting ability instead of Strength for the attack and damage rolls of melee attacks using that weapon, and the weapon's damage die becomes a d8. The weapon also becomes magical, if it isn't already. The spell ends if you cast it again or if you let go of the weapon."
+cost = 4
+unused_placeholder = true
+niveau_slot = 0
+statuts_immunises = PackedStringArray()

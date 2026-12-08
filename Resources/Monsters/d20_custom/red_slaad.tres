@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yy42k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_phpf0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_idntx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ejdq5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jlx3u"]
+
+[sub_resource type="Resource" id="Resource_5wr44"]
+script = ExtResource("2_phpf0")
+type_degats = 2
+formule = "2d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_3k0su"]
+script = ExtResource("1_yy42k")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target.
+(bonus d'attaque +6, 2d4+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_phpf0")]([SubResource("Resource_5wr44")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yave1"]
+script = ExtResource("2_phpf0")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_887bu"]
+script = ExtResource("1_yy42k")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage. If the target is a humanoid, it must succeed on a DC 14 Constitution saving throw or be infected with a disease — a minuscule slaad egg.
+(bonus d'attaque +6, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_phpf0")]([SubResource("Resource_yave1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_60jym"]
+script = ExtResource("1_yy42k")
+nom = "Magic Resistance"
+description = "The slaad has advantage on saving throws against spells and other magical effects
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y70v3"]
+script = ExtResource("1_yy42k")
+nom = "Regeneration"
+description = "The slaad regains 10 hit points at the start of its turn if it has at least 1 hit point.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k4syo"]
+script = ExtResource("1_yy42k")
+nom = "Variant: Control Gem"
+description = "Implanted in the slaad's brain is a magic control gem. The slaad must obey whoever possesses the gem and is immune to being charmed while so controlled.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_im5ew"]
+script = ExtResource("1_yy42k")
+nom = "Multiattack"
+description = "The slaad makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jlx3u")
+nom = "Red Slaad"
+icon = ExtResource("3_idntx")
+sprite = ExtResource("3_idntx")
+gabarit = 3
+force = 16
+dexterite = 12
+constitution = 16
+intelligence = 6
+sagesse = 6
+chance = 7
+classe_armure = 14
+vigueur = 3
+reflexe = 1
+volonte = -2
+resistances = {
+3: 50,
+4: 50,
+5: 50,
+6: 50,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "11d10+33"
+pv_actuels = 93
+pv_max = 93
+nb_attaques = 3
+degats = "2d4+3"
+"capacites_innées" = Array[ExtResource("1_yy42k")]([SubResource("Resource_3k0su"), SubResource("Resource_887bu"), SubResource("Resource_60jym"), SubResource("Resource_y70v3"), SubResource("Resource_k4syo"), SubResource("Resource_im5ew")])
+goldvalue = "0"
+xp_donnee = 1800

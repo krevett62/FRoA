@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ggbls"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rnu5i"]
+
+[resource]
+script = ExtResource("2_rnu5i")
+id = "ceramic_helm"
+nom = "Ceramic helm"
+description = "A helmet made of ceramic"
+type = 1
+valeur_or = 1800
+emplacement = 5
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16, 17, 18, 19])
+effet_value = "0"
+bonus_classe_armure = 12

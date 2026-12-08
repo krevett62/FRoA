@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ns1al"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ybr6p"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ake3t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_8mipx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_os6qv"]
+
+[sub_resource type="Resource" id="Resource_ppbnw"]
+script = ExtResource("2_ybr6p")
+type_degats = 2
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dyb1h"]
+script = ExtResource("1_ns1al")
+nom = "Flail"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) bludgeoning damage.
+(bonus d'attaque +7, 1d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ybr6p")]([SubResource("Resource_ppbnw")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lme3s"]
+script = ExtResource("2_ybr6p")
+type_degats = 6
+formule = "1d8+4+4d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_r65aa"]
+script = ExtResource("2_ybr6p")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 14
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_k8r37"]
+script = ExtResource("1_ns1al")
+nom = "Lightning Strike"
+description = "The myrmidon makes one flail attack. If the attack hits, it deals an extra 18 (4d8) lightning damage, and the target must succeed on a DC 14 Constitution saving throw or be stunned until the end of the myrmidon's next turn.
+(bonus d'attaque +7, 1d8+4+4d8, Électricité ; sauvegarde de Constitution DD 14 : inflige Étourdissement pendant 1 tour(s))"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets_hit = Array[ExtResource("2_ybr6p")]([SubResource("Resource_lme3s"), SubResource("Resource_r65aa")])
+statut_inflige = "stun"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jwar7"]
+script = ExtResource("1_ns1al")
+nom = "Magic Weapons"
+description = "The myrmidon's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vlwyy"]
+script = ExtResource("1_ns1al")
+nom = "Multiattack"
+description = "The myrmidon makes three flail attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2igs7"]
+script = ExtResource("1_ns1al")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_os6qv")
+nom = "Air Elemental Myrmidon"
+icon = ExtResource("3_ake3t")
+sprite = ExtResource("3_ake3t")
+force = 18
+dexterite = 14
+constitution = 14
+intelligence = 9
+classe_armure = 18
+vigueur = 4
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+6: 50,
+12: 100,
+27: 50
+}
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "18d8+36"
+pv_actuels = 117
+pv_max = 117
+nb_attaques = 3
+degats = "1d8+4"
+"capacites_innées" = Array[ExtResource("1_ns1al")]([SubResource("Resource_dyb1h"), SubResource("Resource_k8r37"), SubResource("Resource_jwar7"), SubResource("Resource_vlwyy"), SubResource("Resource_2igs7")])
+goldvalue = "0"
+xp_donnee = 2900

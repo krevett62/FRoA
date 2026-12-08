@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hdct8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vrr50"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nv88p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0g7xa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jvh1c"]
+
+[sub_resource type="Resource" id="Resource_8jpxx"]
+script = ExtResource("2_vrr50")
+type_degats = 0
+formule = "1d4+2+1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nr6wp"]
+script = ExtResource("1_hdct8")
+nom = "Claws"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) slashing damage plus 2 (1d4) necrotic damage.
+(bonus d'attaque +4, 1d4+2+1d4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vrr50")]([SubResource("Resource_8jpxx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dlgqm"]
+script = ExtResource("1_hdct8")
+nom = "Aggressive"
+description = "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_do6u2"]
+script = ExtResource("1_hdct8")
+nom = "Corrupted Carrier"
+description = "When the orc is reduced to 0 hit points, it explodes, and any creature within 10 feet of it must make a DC 13 Constitution saving throw. On a failed save, the creature takes 14 (4d6) poison damage and becomes poisoned. On a success, the creature takes half as much damage and isn‘t poisoned. A creature poisoned by this effect can repeat the save at the end of each of its turn, ending the effect on itself on a success. While poisoned by this effect, a creature can't regain hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5stqc"]
+script = ExtResource("1_hdct8")
+nom = "Nurtured One of Yurtrus"
+description = "The orc has advantage on saving throws against poison and disease.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_17ls5"]
+script = ExtResource("1_hdct8")
+nom = "Corrupted Vengeance"
+description = "The orc reduces itself to 0 hit points, triggering its Corrupted Carrier trait.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jvh1c")
+nom = "Orc Nurtured One of Yurtrus"
+icon = ExtResource("3_nv88p")
+sprite = ExtResource("3_nv88p")
+alignement = 3
+force = 15
+dexterite = 8
+constitution = 16
+intelligence = 7
+sagesse = 11
+chance = 7
+classe_armure = 9
+vigueur = 3
+reflexe = -1
+statuts_immunises = PackedStringArray()
+hd = "4d8+12"
+pv_actuels = 30
+pv_max = 30
+degats = "1d4+2+1d4"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_hdct8")]([SubResource("Resource_nr6wp"), SubResource("Resource_dlgqm"), SubResource("Resource_do6u2"), SubResource("Resource_5stqc"), SubResource("Resource_17ls5")])
+goldvalue = "0"
+xp_donnee = 100

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_hhvll"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_1h7xw"]
+
+[resource]
+script = ExtResource("2_1h7xw")
+id = "true_seeing"
+nom = "True Seeing"
+description = "École : Divinition   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S, M (an ointment for the eyes that costs 25 gp, is made from mushroom powder, saffron, and fat, and is consumed by the spell)
+
+This spell gives the willing creature you touch the ability to see things as they actually are. For the duration, the creature has truesight, notices secret doors hidden by magic, and can see into the Ethereal Plane, all out to a range of 120 feet."
+unused_placeholder = true
+niveau_slot = 6
+statuts_immunises = PackedStringArray()

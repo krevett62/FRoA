@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://b67i6diaix361"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_th6ca"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_lr6ec"]
+
+[sub_resource type="Resource" id="Resource_aylyx"]
+script = ExtResource("1_th6ca")
+type_degats = 3
+formule = "8d6"
+slot_scaling = 1
+
+[resource]
+script = ExtResource("2_lr6ec")
+id = "fireball"
+nom = "Fireball"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a tiny ball of bat guano and sulfur)
+
+A bright streak flashes from your pointing finger to a point you choose within range then blossoms with a low roar into an explosion of flame. Each creature in a 20-foot radius must make a Dexterity saving throw. A target takes 8d6 fire damage on a failed save, or half as much damage on a successful one.
+
+The fire spreads around corners. It ignites flammable objects in the area that aren't being worn or carried.
+
+At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
+niveau_slot = 3
+effets = Array[ExtResource("1_th6ca")]([SubResource("Resource_aylyx")])
+no_attack = true

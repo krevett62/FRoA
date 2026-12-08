@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_q6t8x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_jmydw"]
+
+[sub_resource type="Resource" id="Resource_0g58i"]
+script = ExtResource("1_q6t8x")
+type_degats = 6
+formule = "4d8"
+stat_effet = 5
+slot_scaling = 1
+slot_strength = "1d8"
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_jmydw")
+id = "lightning_arrow"
+nom = "Lightning Arrow"
+description = "École : Transmutation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+The next time you make a ranged weapon attack during the spell's duration, the weapon's ammunition, or the weapon itself if it's a thrown weapon, transforms into a bolt of lightning. Make the attack roll as normal. The target takes 4d8 lightning damage on a hit, or half as much damage on a miss, instead of the weapon's normal damage.
+
+Whether you hit or miss, each creature within 10 feet of the target must make a Dexterity saving throw. Each of these creatures takes 2d8 lightning damage on a failed save, or half as much damage on a successful one.
+
+The piece of ammunition or weapon then returns to its normal form.
+
+At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage for both effects of the spell increases by 1d8 for each slot level above 3rd."
+niveau_slot = 3
+effets = Array[ExtResource("1_q6t8x")]([SubResource("Resource_0g58i")])
+statuts_immunises = PackedStringArray()
+no_attack = true

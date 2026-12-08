@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_y5btr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8ide8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tr38e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_gq4bc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_vxv4x"]
+
+[sub_resource type="Resource" id="Resource_p6vvd"]
+script = ExtResource("2_8ide8")
+type_degats = 2
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vwccp"]
+script = ExtResource("1_y5btr")
+nom = "Maul"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) bludgeoning damage.
+(bonus d'attaque +5, 2d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8ide8")]([SubResource("Resource_p6vvd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_art34"]
+script = ExtResource("2_8ide8")
+type_degats = 0
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vlbet"]
+script = ExtResource("1_y5btr")
+nom = "Tusks"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage. If the target is a humanoid, it must succeed on a DC 12 Constitution saving throw or be cursed with wereboar lycanthropy.
+(bonus d'attaque +5, 2d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8ide8")]([SubResource("Resource_art34")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qnr03"]
+script = ExtResource("1_y5btr")
+nom = "Shapechanger"
+description = "The wereboar can use its action to polymorph into a boar-humanoid hybrid or into a boar, or back into its true form, which is humanoid. Its statistics, other than its AC, are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_667wc"]
+script = ExtResource("1_y5btr")
+nom = "Charge (Boar or Hybrid Form Only)"
+description = "If the wereboar moves at least 15 feet straight toward a target and then hits it with its tusks on the same turn, the target takes an extra 7 (2d6) slashing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nhncu"]
+script = ExtResource("1_y5btr")
+nom = "Relentless (Recharges after a Short or Long Rest)"
+description = "If the wereboar takes 14 damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_573pt"]
+script = ExtResource("1_y5btr")
+nom = "Multiattack (Humanoid or Hybrid Form Only)"
+description = "The wereboar makes two attacks, only one of which can be with its tusks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_vxv4x")
+nom = "Wereboar"
+icon = ExtResource("3_tr38e")
+sprite = ExtResource("3_tr38e")
+alignement = 3
+force = 17
+constitution = 15
+sagesse = 11
+chance = 8
+vigueur = 3
+resistances = {
+0: 100,
+1: 100,
+2: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "12d8+24"
+pv_actuels = 78
+pv_max = 78
+degats = "2d6+3"
+"capacites_innées" = Array[ExtResource("1_y5btr")]([SubResource("Resource_vwccp"), SubResource("Resource_vlbet"), SubResource("Resource_qnr03"), SubResource("Resource_667wc"), SubResource("Resource_nhncu"), SubResource("Resource_573pt")])
+goldvalue = "0"
+xp_donnee = 1100

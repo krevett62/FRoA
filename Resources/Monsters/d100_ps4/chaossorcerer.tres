@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7wgbe"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/hewn.tres" id="2_w48ce"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/tandle.tres" id="3_6tccc"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/flaeli.tres" id="4_x43io"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/shadowbind.tres" id="5_jev5m"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/corrosion.tres" id="6_skblk"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="7_hymrn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_5bbrs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_0uoc7"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Chaossorcr.png" id="10_agy1i"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/moondew.tres" id="11_tocf2"]
+
+[resource]
+script = ExtResource("9_0uoc7")
+nom = "Chaossorcerer"
+sprite = ExtResource("10_agy1i")
+gabarit = 3
+force = 40
+dexterite = 40
+constitution = 21
+intelligence = 49
+agilite = 47
+mental = 38
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 0,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 100,
+21: 50,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 460
+pv_max = 460
+mp_actuels = 165
+mp_max = 165
+bonus_attaque = 147
+bonus_mdf = 15
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_7wgbe")]([ExtResource("2_w48ce"), ExtResource("3_6tccc"), ExtResource("4_x43io"), ExtResource("5_jev5m"), ExtResource("6_skblk"), ExtResource("7_hymrn")])
+usages_max_capacites = {
+"corrosion": 3,
+"flaeli": 10,
+"hewn": 5,
+"shadowbind": 2,
+"tandle": 2
+}
+cout_capacites = {
+"corrosion": 6,
+"energy_attack": 4,
+"flaeli": 6,
+"hewn": 6,
+"shadowbind": 6,
+"tandle": 6
+}
+attaque_de_base_capacites = {
+"energy_attack": true
+}
+xp_donnee = 3403
+goldvalue = "888"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("11_tocf2"),
+"poids": 1,
+"qte": "1"
+}])
+ai_bit = 80

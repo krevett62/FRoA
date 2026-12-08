@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7md08"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ihlpw"]
+
+[resource]
+script = ExtResource("2_ihlpw")
+id = "wonder_of_power"
+nom = "Wonder of power"
+description = "A cheating item!!"
+type = 6
+valeur_or = 0
+droppable = false
+sellable = false
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+bonus_classe_armure = 255
+bonus_attaque = 255
+bonus_force = 100
+bonus_dexterite = 100
+bonus_constitution = 100
+bonus_intelligence = 100
+bonus_agilite = 100
+bonus_mental = 100
+bonus_magie = 255
+bonus_mdf = 255

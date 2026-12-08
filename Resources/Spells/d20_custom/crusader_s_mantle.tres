@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_inhxy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_qa05g"]
+
+[sub_resource type="Resource" id="Resource_07jjo"]
+script = ExtResource("1_inhxy")
+type_degats = 9
+formule = "1d4"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_qa05g")
+id = "crusader_s_mantle"
+nom = "Crusader's Mantle"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+Holy power radiates from you in an aura with a 30-foot radius, awakening boldness in friendly creatures. Until the spell ends, the aura moves with you, centered on you. While in the aura, each non-hostile creature in the aura (including you) deals an extra 1d4 radiant damage when it hits with a weapon attack."
+niveau_slot = 3
+effets = Array[ExtResource("1_inhxy")]([SubResource("Resource_07jjo")])
+statuts_immunises = PackedStringArray()

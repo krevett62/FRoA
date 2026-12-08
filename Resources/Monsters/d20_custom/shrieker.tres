@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hy6h8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_21md2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_djqr5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_e8th4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_iopp8"]
+
+[sub_resource type="Resource" id="Resource_xlims"]
+script = ExtResource("1_hy6h8")
+nom = "False Appearance"
+description = "While the shrieker remains motionless, it is indistinguishable from an ordinary fungus.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tk41v"]
+script = ExtResource("1_hy6h8")
+nom = "Shriek"
+description = "When bright light or a creature is within 30 feet of the shrieker, it emits a shriek audible within 300 feet of it. The shrieker continues to shriek until the disturbance moves out of range and for 1d4 of the shrieker's turns afterward
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vxp75"]
+script = ExtResource("1_hy6h8")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "fear")
+
+[resource]
+script = ExtResource("5_iopp8")
+nom = "Shrieker"
+icon = ExtResource("3_djqr5")
+sprite = ExtResource("3_djqr5")
+alignement = 0
+force = 1
+dexterite = 1
+intelligence = 1
+sagesse = 3
+chance = 1
+classe_armure = 5
+reflexe = -5
+volonte = -4
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+"capacites_innées" = Array[ExtResource("1_hy6h8")]([SubResource("Resource_xlims"), SubResource("Resource_tk41v"), SubResource("Resource_vxp75")])
+goldvalue = "0"
+xp_donnee = 10

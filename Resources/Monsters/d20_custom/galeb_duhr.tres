@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_a8hqc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_af7ou"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gk6cx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_u6141"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gss6k"]
+
+[sub_resource type="Resource" id="Resource_chnbh"]
+script = ExtResource("2_af7ou")
+type_degats = 2
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hwoti"]
+script = ExtResource("1_a8hqc")
+nom = "Slam"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft ., one target. Hit: 12 (2d6 + 5) bludgeoning damage.
+(bonus d'attaque +8, 2d6+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_af7ou")]([SubResource("Resource_chnbh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vt8rj"]
+script = ExtResource("1_a8hqc")
+nom = "False Appearance"
+description = "While the galeb duhr remains motionless, it is indistinguishable from a normal boulder.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2gg62"]
+script = ExtResource("1_a8hqc")
+nom = "Rolling Charge"
+description = "If the galeb duhr rolls at least 20 ft. straight toward a target and then hits it with a slam attack on the same turn, the target takes an extra 7 (2d6) bludgeoning damage. If the target is a creature, it must succeed on a DC 16 Strength saving throw or be knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o3osm"]
+script = ExtResource("1_a8hqc")
+nom = "Animate Boulders (1/Day)"
+description = "The galeb duhr magically animates up to two boulders it can see within 60 ft. of it. A boulder has statistics like those of a galeb duhr, except it has Intelligence 1 and Charisma 1, it can't be charmed or frightened, and it lacks this action option. A boulder remains animated as long as the galeb duhr maintains concentration, up to 1 minute (as if concentrating on a spell) .
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3nult"]
+script = ExtResource("1_a8hqc")
+nom = "Immunités"
+description = "Insensible à ces états : Paralysie, Poison, Pétrifié."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("paralysis", "poison", "petrified")
+
+[resource]
+script = ExtResource("5_gss6k")
+nom = "Galeb Duhr"
+icon = ExtResource("3_gk6cx")
+sprite = ExtResource("3_gk6cx")
+force = 20
+dexterite = 14
+constitution = 20
+intelligence = 11
+sagesse = 12
+chance = 11
+classe_armure = 16
+vigueur = 5
+reflexe = 2
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "9d8+45"
+pv_actuels = 85
+pv_max = 85
+degats = "2d6+5"
+"capacites_innées" = Array[ExtResource("1_a8hqc")]([SubResource("Resource_hwoti"), SubResource("Resource_vt8rj"), SubResource("Resource_2gg62"), SubResource("Resource_o3osm"), SubResource("Resource_3nult")])
+goldvalue = "0"
+xp_donnee = 2300

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_204tg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_eh2py"]
+
+[resource]
+script = ExtResource("2_eh2py")
+id = "wand_of_magic_detection"
+nom = "Wand of Magic Detection"
+description = "This wand has 3 charges. While holding it, you can expend 1 charge as an action to cast the detect magic spell from it. The wand regains 1d3 expended charges daily at dawn."
+type = 3
+valeur_or = 500
+poids = 0.45
+emplacement = 2
+effet_value = "1d3"

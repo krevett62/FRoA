@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xjcgf"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_ru1eh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ciq35"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_p0dd1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Blob.png" id="5_6f62r"]
+
+[resource]
+script = ExtResource("4_p0dd1")
+nom = "Blob"
+sprite = ExtResource("5_6f62r")
+gabarit = 1
+force = 11
+dexterite = 11
+constitution = 6
+intelligence = 1
+mental = 1
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -25,
+4: -25,
+5: 50,
+6: -25,
+8: 0,
+9: 100,
+10: 0,
+11: 0,
+12: 0,
+13: 50,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 50,
+19: 0,
+20: 100,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 19
+pv_max = 19
+bonus_attaque = 26
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_xjcgf")]([ExtResource("2_ru1eh")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 71
+goldvalue = "40"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 0

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_je5it"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_wl61e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_mtphw"]
+
+[sub_resource type="Resource" id="Resource_k7rge"]
+script = ExtResource("2_wl61e")
+stat_attaque = "force"
+modificateur_touche = "0"
+stat_defense = "mental"
+seuil_critique = "100"
+element_touche = 20
+stat_degats = ""
+modificateur_degats = "0"
+element = 25
+porte_une_valeur = false
+modificateur_effet = "0"
+autorise_critique = false
+bits_options = 136
+
+[resource]
+script = ExtResource("3_mtphw")
+id = "voice"
+nom = "Voice"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+statut_inflige = "sleep"
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_k7rge")

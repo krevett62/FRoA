@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://cq28hxux5sca3"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4x26x"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_j8gvf"]
+
+[resource]
+script = ExtResource("2_j8gvf")
+id = "club"
+nom = "Club"
+description = "Light: A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons."
+valeur_or = 1
+poids = 0.91
+emplacement = 1
+effet_type = 2
+effet_value = "1d4"
+proprietes = Array[int]([2])

@@ -1,0 +1,604 @@
+extends Node
+
+## LES ÉTATS : les trois mécaniques qui vivent AUTOUR de la liste.
+##
+##  1. LE JET QUI LIBÈRE — le classeur l'écrit en dur sur l'ÉTAT (`ArenaCombat.frm:467-483` :
+##     Constitution contre 80 pour la paralysie, Mental contre 70 pour le sommeil), au début du
+##     tour de la victime. En d20, seule la 5e édition offre ce jet par tour : la 3e et la 4e ne
+##     connaissent que la durée.
+##  2. LA FIN DU COMBAT — les états temporaires s'effacent (le RemoveTemporaryStatus du classeur),
+##     un poison ou une paralysie survivent et demandent un soin.
+##  3. VISER UN MORT — une capacité le DÉCLARE (`FicheCapacite.cible_les_morts`, le P_DEAD du
+##     classeur) ; sans ce drapeau, les règles refusent la cible morte.
+##  4. TOMBER — la chute EFFACE les états (ce que fait le VBA : « Remove status effects if character
+##     is dead! », ArenaCombat.frm:484-486) et POSE l'état « Mort » (FicheEntite.tomber_si_mort).
+##  5. LE REMÈDE QUI EN LÈVE PLUSIEURS — `FicheCapacite.statuts_soignes` est une LISTE (l'Elixir of
+##     Health de 5e en délivre quatre d'un coup, ou le sentinel), et l'ancienne forme à un seul nom
+##     reste lue.
+##  6. LE SENTINEL DU VIVANT — `all-status_alive` dans la liste lève tout SAUF ce que le catalogue
+##     réserve aux morts (« Mort », « Cendres ») : purifier un corps ne le ranime pas.
+##
+## Les vérifications sont MESURÉES : les jets qui doivent réussir le font par une
+## caractéristique énorme (+100), ceux qui doivent rater par une caractéristique absurde (−100).
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(nom_test: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % nom_test)
+
+
+func _fin(nom_test: String) -> void:
+	if echecs.is_empty():
+		print("OK : ", nom_test)
+		return
+	for message in echecs:
+		push_error("%s -> %s" % [nom_test, message])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom_test, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	if valeur != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
+
+
+func _dit(logs: Array[String], extrait: String) -> bool:
+	for ligne in logs:
+		if ligne.contains(extrait):
+			return true
+	return false
+
+
+## ==============================================================================
+## TOMBER : LA MORT SE NOMME, ET LES ÉTATS S'EFFACENT
+## ==============================================================================
+
+## ⭐ Ce que le VBA fait en une ligne (la colonne d'états d'un personnage tombé remise à zéro,
+## ArenaCombat.frm:484-486) et ce que le moteur y ajoute : l'état « Mort » est POSÉ, sans quoi la
+## chute ne serait nommée nulle part (`est_vivant()` — les PV — reste la vérité du jeu).
+func test_tomber_pose_la_mort() -> void:
+	_debut("Un personnage qui tombe porte « Mort », et ses états se dissipent")
+
+	var perso := _sujet("Tombé", 10, 10)
+	perso.pv_max = 20
+	perso.pv_actuels = 20
+	perso.appliquer_statut("poison", 5, "Araignée")
+	perso.appliquer_statut("paralysis", 5, "Sort")
+	_egal(perso.get_statuts_actifs().size(), 2, "Il part avec deux états")
+
+	# Un coup qui l'achève : il lui restait 20 PV, on en inflige 25.
+	perso.subir_degats(25)
+	_verifier(not perso.est_vivant(), "Le voilà à terre (0 PV)")
+	_egal(perso.pv_actuels, 0, "Ses PV ne descendent jamais sous zéro")
+	_verifier(perso.a_le_statut("dead"), "Il porte « Mort » : la chute est enfin NOMMÉE")
+	_verifier(not perso.a_le_statut("poison"), "Le poison ne survit pas à sa chute")
+	_verifier(not perso.a_le_statut("paralysis"), "La paralysie non plus")
+	_verifier(Statuts.est_permanent("dead"), "…et « Mort » ne se dissipe pas tout seul")
+
+	# Le premier coup a posé la mort : elle ne se repose pas, et rien ne change en frappant un corps.
+	_egal(perso.get_statuts_actifs().size(), 1, "Seul « Mort » demeure")
+	perso.subir_degats(10)
+	_egal(perso.get_statuts_actifs().size(), 1, "Frapper un corps n'ajoute rien")
+
+	# ⭐ LES RENFORTS SUIVENT LEUR PROPRE ÉCHÉANCE : le VBA ne remet à zéro que le masque d'ÉTATS, pas
+	# ses colonnes « M-<stat> » — un renfort à durée tient donc même sur un personnage à terre.
+	var beni := _sujet("Béni", 10, 10)
+	beni.pv_max = 20
+	beni.pv_actuels = 5
+	var force_avant := beni.get_stat_totale("force")
+	var boost := EffetCapacite.new()
+	boost.type = GameConstants.Effect.BOOST
+	boost.cible_stat = GameConstants.EffectTarget.FOR
+	boost.formule = "2"
+	boost.duree_type = GameConstants.EffectDuration.ROUNDS
+	boost.duree_tours = 3
+	beni.ajouter_etat("Bénédiction", boost, 2, 3)
+	_egal(beni.get_stat_totale("force"), force_avant + 2, "Le renfort porte (+2 en Force)")
+
+	beni.subir_degats(10)
+	_verifier(not beni.est_vivant(), "Il tombe à son tour")
+	_verifier(beni.a_le_statut("dead"), "…et porte « Mort »")
+	_egal(
+		beni.get_stat_totale("force"), force_avant + 2,
+		"…sans perdre son renfort : ce n'est pas un ÉTAT (le VBA ne zérait que le masque d'états)"
+	)
+
+	_fin("Un personnage qui tombe porte « Mort », et ses états se dissipent")
+
+
+## ==============================================================================
+## LE REMÈDE QUI EN LÈVE PLUSIEURS
+## ==============================================================================
+
+## Un remède hors combat, GRATUIT (le coût ne doit pas gêner la mesure) et visant un allié.
+func _remede(nom_remede: String, etats: Array) -> FicheCapacite:
+	var cap := FicheCapacite.new()
+	cap.nom = nom_remede
+	cap.type = GameConstants.TypeCapacite.ACTIF
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.cible = GameConstants.Target.ALLY
+	cap.sort_de_camp = true
+	cap.statuts_soignes = PackedStringArray(etats)
+	return cap
+
+
+## ⭐ La capacité SOIGNE une LISTE d'états, pas un seul : un remède qui délivre de tout (l'Elixir of
+## Health de 5e : poison, maladie, paralysie, pétrification) n'a donc pas besoin d'un effet à lui. La
+## forme ancienne (`statut_soigne`, un seul nom) reste LUE — c'est celle des 192 pouvoirs du classeur
+## déjà importés, le « dead » du MoonDew — et les deux se cumulent sans compter deux fois le même.
+func test_un_remede_en_leve_plusieurs() -> void:
+	_debut("Un remède nomme plusieurs états, et l'ancien nom reste lu")
+
+	var malade := _sujet("Malade", 10, 10)
+	malade.pv_max = 30
+	malade.pv_actuels = 30
+	malade.appliquer_statut("poison", 5, "Araignée")
+	malade.appliquer_statut("paralysis", 5, "Sort")
+	malade.appliquer_statut("sleep", 5, "Sort")
+
+	# Le remède nomme trois états, dont un que la cible ne porte pas : celui-là ne se dit pas.
+	var remede := _remede("Élixir de santé", ["poison", "paralysis", "sleep", "petrification"])
+	_egal(remede.get_statuts_soignes().size(), 4, "La fiche lit sa liste")
+
+	var bu := LancementsDeCamp.lancer(malade, remede, [malade])
+	_verifier(bu["succes"], "Le remède se lance")
+	_verifier(not malade.a_le_statut("poison"), "Le poison est levé")
+	_verifier(not malade.a_le_statut("paralysis"), "La paralysie aussi")
+	_verifier(not malade.a_le_statut("sleep"), "Le sommeil aussi")
+	_egal(bu["phrases"].size(), 3, "Trois phrases : une par état réellement levé")
+
+	# ⚠️ LA FORME ANCIENNE EST TOUJOURS LUE : c'est elle que portent les pouvoirs du classeur déjà
+	# importés. Sans cette lecture, il faudrait tout réimporter pour rien.
+	var poisonne := _sujet("Rechuté", 10, 10)
+	poisonne.pv_max = 30
+	poisonne.pv_actuels = 30
+	poisonne.appliquer_statut("poison", 5, "Araignée")
+	var ancien := _remede("Antidote", [])
+	ancien.statut_soigne = "poison"
+	_egal(ancien.get_statuts_soignes().size(), 1, "Un remède à l'ancienne nomme un état")
+	var antidote := LancementsDeCamp.lancer(poisonne, ancien, [poisonne])
+	_verifier(antidote["succes"], "L'antidote se lance")
+	_verifier(not poisonne.a_le_statut("poison"), "…et lève son état")
+
+	# Les deux formes se CUMULENT sur une même fiche, sans doubler un état nommé des deux côtés.
+	var mixte := _remede("Remède mixte", ["poison"])
+	mixte.statut_soigne = "poison"
+	_egal(mixte.get_statuts_soignes().size(), 1, "Un état nommé deux fois ne compte qu'une fois")
+
+	_fin("Un remède nomme plusieurs états, et l'ancien nom reste lu")
+
+
+## ⭐ LE SENTINEL DU VIVANT : `all-status_alive` lève tout SAUF ce qui appartient aux morts. C'est la
+## délivrance complète d'un vivant — un remède qui purifie un corps ne le ranime ni ne le ressuscite.
+## Et QUI est réservé aux morts se lit dans le catalogue (`Statut.reserve_aux_morts`), pas ici en dur.
+func test_le_tout_sauf_les_morts() -> void:
+	_debut("« all-status_alive » lève tout sauf la mort et les cendres")
+
+	# Le catalogue d'abord : c'est lui qui dit quels états n'appartiennent qu'aux morts.
+	var reserves := PackedStringArray()
+	for statut in Statuts.get_reserves_aux_morts():
+		reserves.append(statut.id)
+	# ⚠️ EN ENSEMBLE, PAS EN ORDRE : ce qui compte est QUI est réservé aux morts, jamais la place
+	# qu'il occupe dans le catalogue. Depuis que les états vivent en `.tres`, l'ordre est celui du tri
+	# de `Statuts` (favorables d'abord, puis par famille) : une assertion sur l'ordre y serait fragile
+	# pour rien.
+	reserves.sort()
+	_egal(
+		reserves, PackedStringArray(["ashes", "dead"]),
+		"Seuls la mort et les cendres sont réservés aux morts"
+	)
+
+	# Un corps : mort, en cendres, et empoisonné (l'état qui, lui, se lève).
+	var corps := _sujet("Corps", 10, 10)
+	corps.pv_max = 20
+	corps.pv_actuels = 0
+	corps.appliquer_statut("dead")
+	corps.appliquer_statut("ashes")
+	corps.appliquer_statut("poison", 5, "Araignée")
+
+	var delivrance := _remede("Délivrance", [FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS])
+	delivrance.cible_les_morts = true
+	_egal(
+		delivrance.get_statuts_soignes(), PackedStringArray([FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS]),
+		"Le sentinel s'écrit dans la liste, tel quel"
+	)
+	_egal(
+		delivrance.get_statuts_a_lever(corps.get_statuts_actifs()), PackedStringArray(["poison"]),
+		"La règle ne rend que ce qu'un vivant peut porter"
+	)
+
+	# Un vivant qui tient le remède (lancer sur soi-même depuis un corps marcherait aussi : le coût
+	# est gratuit), et qui ose viser un mort — c'est ce que le drapeau ci-dessus a autorisé.
+	var porteur := _sujet("Porteur", 10, 10)
+	var bu := LancementsDeCamp.lancer(porteur, delivrance, [corps])
+	_verifier(bu["succes"], "La délivrance se lance")
+	_verifier(not corps.a_le_statut("poison"), "Le poison est levé")
+	_verifier(corps.a_le_statut("dead"), "…mais la mort reste")
+	_verifier(corps.a_le_statut("ashes"), "…et les cendres aussi")
+	_egal(bu["phrases"].size(), 1, "Une seule phrase : un seul état levé")
+
+	# Le PENDANT : « * » (ou le drapeau `soigne_tous_les_statuts`) lève TOUT, mort comprise — c'est
+	# ce que fait la SolDew, et c'est elle qui ressuscite.
+	var tout := _remede("Tout", [FicheCapacite.TOUS_LES_STATUTS])
+	_egal(
+		tout.get_statuts_a_lever(corps.get_statuts_actifs()), PackedStringArray(["dead", "ashes"]),
+		"« * » lève tout, dans l'ordre où la cible les porte"
+	)
+
+	_fin("« all-status_alive » lève tout sauf la mort et les cendres")
+
+
+## Un combattant simple dont on règle la Constitution et le Mental : ce sont eux qui décident du
+## jet qui libère, et les régler haut ou très bas rend le jet déterministe.
+## ==============================================================================
+## 7. LE DRAPEAU CUMULABLE, ET LE PLUS FORT QUI RESTE
+## ==============================================================================
+
+## ⭐⭐ Demande de l'auteur (7 déc. 2026) : « plus que le drapeau cumulable sur les statuts » — mais PAS
+## pour les maladies, qui sont déjà un `.tres` CHACUNE, donc un identifiant chacune : elles se cumulent
+## déjà sans ce drapeau. Le drapeau dit donc autre chose : CET état-ci accepte plusieurs exemplaires de
+## LUI-MÊME. Et il va de pair avec la règle du cas opposé, « une seule instance, la plus élevée ».
+##
+## ⚠️ Ce n'est pas `EffetCapacite.cumul`, qui dit si les EFFETS s'additionnent dans un total.
+func test_cumulable_et_le_niveau_le_plus_fort() -> void:
+	_debut("Un état non cumulable garde la plus forte de ses doses ; un cumulable s'empile")
+	var temoin := _un_etat_a_poser()
+	_verifier(temoin != null, "Le catalogue a un état temporaire à poser")
+	if temoin == null:
+		_fin("Un état non cumulable garde la plus forte de ses doses ; un cumulable s'empile")
+		return
+	var drapeau_d_origine := temoin.cumulable
+
+	# --- SANS LE DRAPEAU : UNE SEULE INSTANCE, LA PLUS ÉLEVÉE ---
+	var sujet := _vivante()
+	sujet.appliquer_statut(temoin.id, 5, "", null, false, 2)
+	_egal(sujet.etats_actifs.size(), 1, "Un premier état s'est bien posé (la victime était vivante)")
+	sujet.appliquer_statut(temoin.id, 5, "", null, false, 1)
+	_egal(sujet.etats_actifs.size(), 1, "Réappliquer un état non cumulable ne crée pas de deuxième instance")
+	if not sujet.etats_actifs.is_empty():
+		_egal(int(sujet.etats_actifs[0].get("niveau", -1)), 2, "…et c'est la dose la PLUS FORTE qui reste")
+		# ⭐ Et elle REMORD : une application plus faible relance quand même la durée, sans quoi le
+		# poison serait devenu plus court parce qu'une araignée a remordu.
+		if sujet.etats_actifs[0].has("tours_restants"):
+			_egal(int(sujet.etats_actifs[0].get("tours_restants", 0)), 5, "…avec sa durée relancée")
+
+	# --- AVEC LE DRAPEAU : DEUX EXEMPLAIRES, CHACUN SA FORCE ---
+	temoin.cumulable = true
+	sujet.appliquer_statut(temoin.id, 5, "", null, false, 1)
+	_egal(sujet.etats_actifs.size(), 2, "Un état cumulable s'empile : deux exemplaires vivent côte à côte")
+	if sujet.etats_actifs.size() == 2:
+		_egal(int(sujet.etats_actifs[1].get("niveau", -1)), 1, "…et le second garde SA force")
+		_egal(int(sujet.etats_actifs[0].get("niveau", -1)), 2, "…sans toucher à la force du premier")
+	# ⭐ ON REND LE CATALOGUE TEL QU'ON L'A TROUVÉ : un `.tres` du catalogue est PARTAGÉ, pas une copie.
+	temoin.cumulable = drapeau_d_origine
+
+	_fin("Un état non cumulable garde la plus forte de ses doses ; un cumulable s'empile")
+
+
+## ⭐⭐ L'AFFICHAGE « État (X) » (demande de l'auteur, 7 déc. 2026) : le niveau d'effet se VOIT, mais
+## SEULEMENT quand il a été donné. À 0 — le défaut de tout ce qui existe — le texte est celui d'avant,
+## au caractère près. C'est la promesse du champ : « si il est mis à 0 comme par défaut, on affiche
+## comme maintenant ».
+func test_l_affichage_montre_le_niveau_seulement_s_il_existe() -> void:
+	_debut("L'affichage d'un état montre son niveau, et rien ne change sans niveau")
+	var fiche := _vivante()
+	var boost := EffetCapacite.new()
+	boost.type = GameConstants.Effect.BOOST
+	boost.cible_stat = GameConstants.EffectTarget.ATTAQUE
+	boost.formule = "2"
+
+	fiche.ajouter_etat("Bénédiction", boost, 2, 5, "")
+	_verifier(not fiche.get_effets_actifs().is_empty(), "Un état s'est posé")
+	if not fiche.get_effets_actifs().is_empty():
+		var sans: Dictionary = fiche.get_effets_actifs()[0]
+		_egal(int(sans.get("niveau", -1)), 0, "Sans niveau, l'entrée n'en porte aucun")
+		_egal(str(sans.get("texte", "")), "Bénédiction (5 tours)", "…et l'affichage est celui d'avant")
+
+	fiche.etats_actifs.clear()
+	fiche.ajouter_etat("Bénédiction", boost, 2, 5, "", false, 3)
+	_verifier(not fiche.get_effets_actifs().is_empty(), "Un état de niveau 3 s'est posé")
+	if not fiche.get_effets_actifs().is_empty():
+		var avec: Dictionary = fiche.get_effets_actifs()[0]
+		_egal(int(avec.get("niveau", -1)), 3, "Avec un niveau, l'entrée le porte")
+		var texte := str(avec.get("texte", ""))
+		_verifier(texte.begins_with("Bénédiction (3)"), "…et l'affichage commence par « État (X) »")
+		_verifier(texte.contains("tours"), "…sans perdre la durée, que le joueur veut voir")
+	_fin("L'affichage d'un état montre son niveau, et rien ne change sans niveau")
+
+
+## L'état témoin, trouvé PAR SA PROPRIÉTÉ (jamais par son identifiant, qui peut changer) : le premier
+## du catalogue qui a UN SEUL effet — `appliquer_statut` pose une entrée PAR EFFET, donc un état à
+## plusieurs effets en poserait plusieurs d'un coup et brouillerait le compte des doses — et qui se
+## compte en TOURS (un état qui se compte en heures pose ses propres bornes, ce n'est pas lui qu'on
+## interroge ici).
+func _un_etat_a_poser() -> Statut:
+	for etat in Statuts.get_tous():
+		if etat != null and etat.effets.size() == 1 and etat.duree_heures <= 0.0:
+			return etat
+	return null
+
+
+## Une victime EN VIE : un état ne se pose que sur un vivant (une fiche neuve a 0 PV, et deux de mes
+## sondes s'y sont déjà cassées les dents).
+func _vivante() -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = "Témoin du cumul"
+	fiche.pv_max = 10
+	fiche.pv_actuels = 10
+	return fiche
+
+
+func _sujet(nom: String, constitution: int, mental: int) -> FicheEntite:
+	var perso := FicheEntite.new()
+	perso.nom = nom
+	perso.pv_max = 20
+	perso.pv_actuels = 20
+	perso.constitution = constitution
+	perso.mental = mental
+	return perso
+
+
+## ==============================================================================
+## 1. LE JET QUI LIBÈRE (d100)
+## ==============================================================================
+
+func test_jet_qui_libere_d100() -> void:
+	_debut("Un état se libère au début du tour, quand le jet réussit")
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
+	var regles := ReglesD100.new()
+
+	# Une Constitution énorme : +100 au jet, donc toujours au-dessus du seuil de 80.
+	var fort := _sujet("Ragnar", 400, 10)
+	fort.appliquer_statut("paralysis")
+	_verifier(fort.a_le_statut("paralysis"), "La paralysie est posée")
+	var logs := fort.tenter_sauvegardes_d_etats(regles)
+	_verifier(_dit(logs, "se libère de Paralysie"), "Le journal l'annonce : %s" % str(logs))
+	_verifier(not fort.a_le_statut("paralysis"), "…et l'état est bel et bien levé")
+
+	# Une Constitution impossible : −100 au jet, jamais au-dessus du seuil.
+	var faible := _sujet("Gaston", -400, 10)
+	faible.appliquer_statut("paralysis")
+	logs = faible.tenter_sauvegardes_d_etats(regles)
+	_verifier(_dit(logs, "reste sous l'emprise"), "Un jet raté laisse l'état : %s" % str(logs))
+	_verifier(faible.a_le_statut("paralysis"), "La paralysie tient")
+
+	# Le sommeil a SON couple : Mental contre 70.
+	var reveur := _sujet("Dormeur", 10, 400)
+	reveur.appliquer_statut("sleep")
+	logs = reveur.tenter_sauvegardes_d_etats(regles)
+	_verifier(_dit(logs, "se libère de Sommeil"), "Le sommeil se sauve au Mental : %s" % str(logs))
+
+	# Un état SANS seuil ne se libère jamais tout seul : la mort, les cendres, une pétrification.
+	var pierre := _sujet("Pierre", 400, 400)
+	pierre.appliquer_statut("petrified")
+	_egal(pierre.tenter_sauvegardes_d_etats(regles).size(), 0, "Un état sans seuil ne se sauve pas")
+	_verifier(pierre.a_le_statut("petrified"), "…et il reste de pierre")
+
+	# Le couple vient de l'ÉTAT, pas de l'appelant : c'est mesurable sur le catalogue lui-même.
+	_egal(Statuts.get_statut("paralysis").jet_seuil, 80, "La paralysie demande 80")
+	_egal(Statuts.get_statut("paralysis").jet_stat, "constitution", "…sur la Constitution")
+	_egal(Statuts.get_statut("sleep").jet_seuil, 70, "Le sommeil demande 70")
+	_egal(Statuts.get_statut("sleep").jet_stat, "mental", "…sur le Mental")
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("Un état se libère au début du tour, quand le jet réussit")
+
+
+## ==============================================================================
+## 2. LA FIN DU COMBAT EFFACE LES TEMPORAIRES
+## ==============================================================================
+
+func test_etats_temporaires() -> void:
+	_debut("La fin du combat efface les états temporaires, et rien d'autre")
+
+	var perso := _sujet("Testard", 50, 10)
+	perso.appliquer_statut("sleep")
+	perso.appliquer_statut("poison")
+	perso.appliquer_statut("state_script_1")
+	_verifier(perso.a_le_statut("sleep"), "Le sommeil est posé")
+	_verifier(perso.a_le_statut("poison"), "Le poison est posé")
+	_verifier(Statuts.get_statut("sleep").temporaire, "Le sommeil est un état TEMPORAIRE")
+	_verifier(Statuts.get_statut("poison").temporaire == false, "Le poison ne l'est pas")
+	_verifier(Statuts.get_statut("paralysis").temporaire == false, "La paralysie non plus : le classeur ne la retire jamais")
+
+	var leves := perso.retirer_etats_temporaires()
+	_egal(leves.size(), 2, "Deux états temporaires sont levés : %s" % str(leves))
+	_verifier(leves.has("Sommeil"), "Le sommeil en fait partie : %s" % str(leves))
+	_verifier(not perso.a_le_statut("sleep"), "…et il a disparu de la fiche")
+	_verifier(not perso.a_le_statut("state_script_1"), "L'état de script aussi")
+	_verifier(perso.a_le_statut("poison"), "Le poison, lui, reste après la bataille")
+
+	# Idempotent : le rappeler ne lève rien de plus et ne casse rien.
+	_egal(perso.retirer_etats_temporaires().size(), 0, "Le second passage ne lève plus rien")
+
+	_fin("La fin du combat efface les états temporaires, et rien d'autre")
+
+
+## ==============================================================================
+## 3. VISER UN MORT (d100 ET d20)
+## ==============================================================================
+
+func test_viser_un_mort() -> void:
+	_debut("Une capacité ne touche un mort que si elle le déclare")
+	var systeme_avant := GameState.systeme_de_regles
+
+	var lanceur := _sujet("Prêtre", 20, 20)
+	var corps := _sujet("Le défunt", 20, 20)
+	corps.pv_actuels = 0
+	_verifier(not corps.est_vivant(), "La cible est bien morte (0 PV)")
+
+	var ordinaire := FicheCapacite.new()
+	ordinaire.nom = "Coup d'épée"
+	var releveur := FicheCapacite.new()
+	releveur.nom = "Réveil"
+	releveur.cible_les_morts = true
+
+	# --- d100 ---
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
+	var regles_d100 := ReglesD100.new()
+	_verifier(
+		not regles_d100.resoudre_capacite(lanceur, corps, ordinaire).valide,
+		"En d100, une capacité ordinaire refuse un mort"
+	)
+	_verifier(
+		regles_d100.resoudre_capacite(lanceur, corps, releveur).valide,
+		"Celle qui déclare viser les morts passe"
+	)
+
+	# Le drapeau des DONNÉES d100 reste lu : les pouvoirs déjà importés le portent (P_DEAD).
+	var ancien := FicheCapacite.new()
+	ancien.nom = "Vieux pouvoir"
+	var params := ParametresD100.normaux()
+	params.affecte_les_morts = true
+	ancien.parametres_d100 = params
+	_verifier(
+		regles_d100.resoudre_capacite(lanceur, corps, ancien).valide,
+		"Le P_DEAD des paramètres d100 est toujours honoré"
+	)
+
+	# --- d20 ---
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	var regles_d20 := ReglesD20.new()
+	var sans_jet := FicheCapacite.new()
+	sans_jet.nom = "Boule de feu"
+	sans_jet.no_attack = true
+	_verifier(
+		not regles_d20.resoudre_touche_de_capacite(lanceur, corps, sans_jet).valide,
+		"En d20, une capacité de zone refuse aussi un mort"
+	)
+
+	var rappel := FicheCapacite.new()
+	rappel.nom = "Rappel à la vie"
+	rappel.no_attack = true
+	rappel.cible_les_morts = true
+	var resultat := regles_d20.resoudre_touche_de_capacite(lanceur, corps, rappel)
+	_verifier(resultat.valide, "…sauf si elle le déclare")
+	_egal(resultat.issue, ResultatAttaque.Issue.TOUCHE, "Et alors elle le touche sans lancer le dé")
+
+	# Le chemin qui PASSE par un jet d'attaque (no_attack = false) est couvert aussi : la capacité
+	# qui vise les morts ne lance pas le dé sur un corps.
+	var frappe := FicheCapacite.new()
+	frappe.nom = "Toucher glacial"
+	frappe.cible_les_morts = true
+	_egal(
+		regles_d20.resoudre_touche_de_capacite(lanceur, corps, frappe).issue,
+		ResultatAttaque.Issue.TOUCHE,
+		"Une capacité à jet d'attaque qui vise un mort le touche d'office"
+	)
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("Une capacité ne touche un mort que si elle le déclare")
+
+
+## ==============================================================================
+## 4. LE JET PAR TOUR, CÔTÉ d20 : L'ÉDITION DÉCIDE
+## ==============================================================================
+
+func test_jet_par_tour_en_d20() -> void:
+	_debut("En d20, seule la 5e édition laisse rejouer la sauvegarde")
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	var regles := ReglesD20.new()
+
+	_egal(
+		Statuts.get_statut("paralysis").jet_sauvegarde,
+		GameConstants.TypeSauvegarde.VIGUEUR,
+		"En d20, la paralysie se rejoue sur la Vigueur"
+	)
+
+	var ancien := _sujet("Vétéran", 20, 20)
+	ancien.edition = GameConstants.EditionD20.EDITION_3
+	ancien.appliquer_statut("paralysis")
+	_egal(ancien.tenter_sauvegardes_d_etats(regles).size(), 0, "La 3e édition ne connaît que la durée")
+	_verifier(ancien.a_le_statut("paralysis"), "…et l'état tient son temps")
+
+	var moderne := _sujet("Recrue", 20, 20)
+	moderne.edition = GameConstants.EditionD20.EDITION_5
+	moderne.appliquer_statut("paralysis")
+	var logs := moderne.tenter_sauvegardes_d_etats(regles)
+	_egal(logs.size(), 1, "La 5e édition offre le jet, réussi ou non : %s" % str(logs))
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("En d20, seule la 5e édition laisse rejouer la sauvegarde")
+
+
+## ==============================================================================
+## 5. L'ÉTAT EMPORTE CE QUE LE POUVOIR ANNONCE (durée, difficulté, répétition)
+## ==============================================================================
+
+func test_l_etat_emporte_ce_que_le_pouvoir_annonce() -> void:
+	_debut("Un état posé par un pouvoir emporte sa durée, sa difficulté et sa répétition")
+	var systeme_avant := GameState.systeme_de_regles
+	var regles := ReglesD20.new()
+
+	# Le pouvoir, tel que 5e l'écrit : « DC 14 Wisdom saving throw or become frightened for
+	# 1 minute. A creature can repeat the saving throw at the end of each of its turns. »
+	var pouvoir := EffetCapacite.new()
+	pouvoir.type = GameConstants.Effect.DAMAGE
+	pouvoir.cible_stat = GameConstants.EffectTarget.HP
+	pouvoir.formule = "0"
+	pouvoir.sauvegarde = GameConstants.TypeSauvegarde.VOLONTE
+	pouvoir.stat_dd = GameConstants.Abilities.WISDOM
+	pouvoir.dd_fixe = 14
+	pouvoir.si_reussite = GameConstants.EffetSauvegarde.ANNULE
+	pouvoir.duree_tours = 10
+	pouvoir.sauvegarde_par_tour = true
+
+	var perso := _sujet("Ragnar", 10, 10)
+	perso.edition = GameConstants.EditionD20.EDITION_5
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	perso.appliquer_statut("fear", -1, "Présence terrifiante", pouvoir)
+	_verifier(perso.a_le_statut("fear"), "L'état est posé")
+
+	# ⚠️ L'entrée d'état est L'INSTANTANÉ du pouvoir : la durée qu'il annonce (« for 1 minute » =
+	# dix tours), sa difficulté écrite, son type de sauvegarde et son intention de la rejouer.
+	# Sans cela, un charme d'une minute et un charme permanent se conduiraient pareil.
+	var entree: Dictionary = {}
+	for etat in perso.etats_actifs:
+		if str(etat.get("statut", "")) == "fear":
+			entree = etat
+	_egal(entree.get("tours_restants"), 10, "La durée du pouvoir prend le pas sur celle du catalogue")
+	_egal(entree.get("jet_seuil"), 14, "La difficulté écrite est recopiée")
+	_egal(entree.get("jet_sauvegarde"), GameConstants.TypeSauvegarde.VOLONTE, "…avec son type de sauvegarde")
+	_egal(entree.get("par_tour"), true, "…et l'intention de la rejouer")
+
+	# Le jet se rejoue donc, et avec la sauvegarde DU POUVOIR : une Volonté énorme le libère.
+	# ⚠️ En d20, les trois sauvegardes sont des CHAMPS de la fiche (« volonte », « vigueur »,
+	# « reflexe »), alimentés à la création — pas la caractéristique elle-même : c'est `volonte`
+	# que le jet lit (voir ReglesD20.jet_de_sauvegarde_contre), et c'est donc LUI qu'un test doit
+	# écrire pour être déterministe.
+	perso.volonte = 400
+	var logs := perso.tenter_sauvegardes_d_etats(regles)
+	_verifier(_dit(logs, "se libère de Peur"), "Le jet du pouvoir libère : %s" % str(logs))
+	_verifier(not perso.a_le_statut("fear"), "…et l'état s'en va tout entier")
+
+	# ⭐ SANS « repeat the saving throw », il n'y a AUCUN jet à rejouer : la sauvegarde a eu lieu
+	# une fois, au moment où le pouvoir a touché, et l'état tient ensuite sa durée.
+	pouvoir.sauvegarde_par_tour = false
+	perso.appliquer_statut("fear", -1, "Présence terrifiante", pouvoir)
+	_egal(perso.tenter_sauvegardes_d_etats(regles).size(), 0, "Un pouvoir sans répétition ne fait rejouer aucun jet")
+	_verifier(perso.a_le_statut("fear"), "…et l'état tient ses dix tours")
+
+	# Un état posé SANS pouvoir (une arme, un piège, le catalogue seul) garde le couple de son
+	# catalogue : c'est le cas du classeur, et rien ne change pour lui.
+	var par_le_catalogue := _sujet("Gaston", 400, 10)
+	par_le_catalogue.appliquer_statut("paralysis")
+	var log_catalogue := par_le_catalogue.tenter_sauvegardes_d_etats(regles)
+	_verifier(
+		log_catalogue.is_empty() or log_catalogue[0].contains("Paralysie"),
+		"Sans pouvoir, c'est le couple du catalogue qui décide : %s" % str(log_catalogue)
+	)
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("Un état posé par un pouvoir emporte sa durée, sa difficulté et sa répétition")

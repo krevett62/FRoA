@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://ce3p7bo2mdo7e"]
+
+[ext_resource type="Script" uid="uid://moerlp4xnnv2" path="res://Scenes/Hub/tavern_screen.gd" id="1_43mki"]
+[ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="2_k1bie"]
+[ext_resource type="Texture2D" path="res://Assets/Backgrounds/Hub/taverne_fond.png" id="3_fond"]
+
+[node name="TavernScreen" type="Control" unique_id=2033640405]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_43mki")
+
+[node name="ArrierePlan" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture_filter = 2
+texture = ExtResource("3_fond")
+
+[node name="Voile" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=485574199]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="MainHBox" type="HBoxContainer" parent="MarginContainer" unique_id=1900714041]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="ColEquipes" type="VBoxContainer" parent="MarginContainer/MainHBox" unique_id=1673865044]
+custom_minimum_size = Vector2(420, 0)
+custom_maximum_size = Vector2(420, -1)
+layout_mode = 2
+
+[node name="Equipes" type="Label" parent="MarginContainer/MainHBox/ColEquipes" unique_id=486069307]
+layout_mode = 2
+text = "Equipes"
+
+[node name="HBoxNouvelleEquipe" type="HBoxContainer" parent="MarginContainer/MainHBox/ColEquipes" unique_id=55706947]
+layout_mode = 2
+
+[node name="InputNomEquipe" type="LineEdit" parent="MarginContainer/MainHBox/ColEquipes/HBoxNouvelleEquipe" unique_id=1083321543]
+layout_mode = 2
+placeholder_text = "Nom de l'équipe..."
+expand_to_text_length = true
+
+[node name="BtnCreerEquipe" type="Button" parent="MarginContainer/MainHBox/ColEquipes/HBoxNouvelleEquipe" unique_id=1502860264]
+layout_mode = 2
+text = "+Créer"
+
+[node name="ListeEquipes" type="VBoxContainer" parent="MarginContainer/MainHBox/ColEquipes" unique_id=1934345016]
+layout_mode = 2
+
+[node name="ColMembresEquipe" type="VBoxContainer" parent="MarginContainer/MainHBox" unique_id=1420628010]
+custom_minimum_size = Vector2(1000, 0)
+custom_maximum_size = Vector2(1000, -1)
+layout_mode = 2
+
+[node name="LabelEquipeSelectionnee" type="Label" parent="MarginContainer/MainHBox/ColMembresEquipe" unique_id=1136243127]
+layout_mode = 2
+text = "Sélectionnez une équipe"
+
+[node name="HBoxActionsEquipe" type="HBoxContainer" parent="MarginContainer/MainHBox/ColMembresEquipe" unique_id=937859382]
+layout_mode = 2
+
+[node name="InputRenommerEquipe" type="LineEdit" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=1793761353]
+layout_mode = 2
+placeholder_text = "Renommer équipe..."
+expand_to_text_length = true
+
+[node name="BtnActiverEquipe" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=655482277]
+layout_mode = 2
+text = "Définir Active"
+
+[node name="BtnExplorer" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=1695583124]
+visible = false
+layout_mode = 2
+text = "Explorer"
+
+[node name="BtnRappeler" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=379854523]
+visible = false
+layout_mode = 2
+text = "Rappeler"
+
+[node name="BtnRenommer" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=1762367999]
+layout_mode = 2
+text = "Renommer"
+
+[node name="BtnSupprimer" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=698005719]
+layout_mode = 2
+text = "Supprimer
+"
+
+[node name="ListeMembres" type="VBoxContainer" parent="MarginContainer/MainHBox/ColMembresEquipe" unique_id=2070907828]
+layout_mode = 2
+
+[node name="ColLibres" type="VBoxContainer" parent="MarginContainer/MainHBox" unique_id=1985869693]
+custom_minimum_size = Vector2(400, 0)
+custom_maximum_size = Vector2(460, -1)
+layout_mode = 2
+
+[node name="LabelLibres" type="Label" parent="MarginContainer/MainHBox/ColLibres" unique_id=905706744]
+layout_mode = 2
+text = "Personnages disponibles"
+
+[node name="ListeLibres" type="VBoxContainer" parent="MarginContainer/MainHBox/ColLibres" unique_id=767819555]
+layout_mode = 2
+
+[node name="BtnSauvegarder" type="Button" parent="MarginContainer/MainHBox/ColLibres" unique_id=1492695575]
+layout_mode = 2
+text = "Sauvegarder"
+
+[node name="BtnReinitialiser" type="Button" parent="MarginContainer/MainHBox/ColLibres" unique_id=1472303333]
+layout_mode = 2
+text = "Reinitialiser"
+
+[node name="BtnRetour" type="Button" parent="MarginContainer/MainHBox/ColLibres" unique_id=1057097040]
+layout_mode = 2
+text = "Retour"
+
+[node name="PopupFichePerso" parent="." unique_id=990898027 instance=ExtResource("2_k1bie")]
+layout_mode = 1
+
+[node name="ConfirmReinitialiser" type="ConfirmationDialog" parent="." unique_id=460524277]

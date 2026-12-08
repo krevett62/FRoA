@@ -1,0 +1,325 @@
+extends CanvasLayer
+
+## ⭐⭐ LE MENU DE DEBUG — la touche F10, PAR-DESSUS n'importe quel écran, combat compris.
+##
+## Demande de l'auteur : « un menu "caché" activable avec une constante (DEBUG_ENABLED) qui doit
+## permettre d'éditer les personnages à n'importe quel moment (même en combat) et de téléporter
+## l'équipe active au niveau de n'importe quelle ficheSite ou de la worldmap (si une équipe est
+## active) ».
+##
+## ⭐ IL N'EXISTE QUE SI `GameConstants.DEBUG_ENABLED` EST VRAI. À `false`, l'autoload reste chargé
+## (c'est un autoload, on ne le retire pas d'une partie à l'autre) mais il ne construit RIEN et
+## n'écoute AUCUNE touche : le jeu est exactement celui d'avant. C'est l'interrupteur, et il est dans
+## constants.gd avec les autres réglages.
+##
+## ⭐ IL EST AUTOLOAD, et c'est la seule façon de tenir la demande : « à n'importe quel moment, même en
+## combat » veut dire dans TOUTES les scènes, y compris celles qu'on ne modifie pas pour l'occasion.
+## `layer` le pose au-dessus de tout, et `PROCESS_MODE_ALWAYS` le laisse répondre même quand le jeu
+## est en pause (un menu de camp, une fenêtre ouverte).
+##
+## ⚠️ LE TÉLÉPORT PASSE PAR `GameState.teleporter_equipe` — le MÊME chemin que le bouton « Entrer »
+## et le départ en exploration : un lieu atteint par le debug est un lieu atteint normalement, avec
+## ses conséquences (une ville où l'équipe rentre à l'auberge, un donjon où elle est « dedans »).
+##
+## ⭐⭐ IL PORTE TROIS CHOSES, et il faut savoir laquelle on prend :
+##   • « Fiche de X » — la fiche DU JEU, ouverte en écriture : elle dit ce qu'un personnage EST et
+##     laisse régler ce qu'elle montre (points, équipement, capacités, états) ;
+##   • « Atelier — régler X » — l'ATELIER DU COMBATTANT (`Scenes/Debug/editeur_combattant.gd`) sur la
+##     VRAIE fiche, pour ce qu'aucun écran de jeu ne règle : RM, dissimulation, chance de l'IA, poids de
+##     chaque pouvoir, coût des capacités (demande de l'auteur : « dans le menu debug en jeu (F10) il me
+##     donne les fiches de personnage et pas l'éditeur de combattant, je ne peux donc rien modifier si
+##     nécessaire en test ») ;
+##   • et le TÉLÉPORT de l'équipe active.
+
+const CHEMIN_FICHE := "res://Scenes/Hub/popup_fiche_perso.tscn"
+const CHEMIN_ATELIER := "res://Scenes/Debug/editeur_combattant.tscn"
+const TOUCHE := KEY_F10
+## La largeur du panneau : étroite à dessein, il ne doit pas masquer l'écran qu'on éprouve.
+const LARGEUR := 320
+
+## ⭐⭐⭐ LE LECTEUR DE COORDONNÉES DE LA CARTE — demande de l'auteur (7 déc. 2026 : « je n'ai pas d'outil
+## pour mesurer les coordonnées en pixel », alors qu'il place ses villes et ses portes sur sa carte).
+##
+## ⚠️⚠️ IL EST DÉCLARÉ ICI, HORS DE `_construire`, ET VAUT FAUX : à `GameConstants.DEBUG_ENABLED == false`,
+## ce menu ne construit rien — mais la variable existe quand même, et la carte reste celle d'avant. C'est
+## aussi ce qui la fait SURVIVRE au changement d'écran : on règle une carte, puis on va la voir en jeu.
+var montrer_les_coordonnees: bool = false
+
+var _panneau: PanelContainer = null
+var _colonnes: VBoxContainer = null
+var _fiche_ouverte: PopupFichePerso = null
+var _atelier_ouvert: EditeurCombattant = null
+
+
+func _ready() -> void:
+	layer = 128
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if not GameConstants.DEBUG_ENABLED:
+		set_process_unhandled_key_input(false)
+		return
+	_construire()
+
+
+## ==============================================================================
+## LE PANNEAU
+## ==============================================================================
+
+func _construire() -> void:
+	_panneau = PanelContainer.new()
+	_panneau.name = "PanneauDebug"
+	_panneau.position = Vector2(12, 12)
+	_panneau.custom_minimum_size = Vector2(LARGEUR, 0)
+	_panneau.visible = false
+	add_child(_panneau)
+
+	var defilement := ScrollContainer.new()
+	defilement.custom_minimum_size = Vector2(LARGEUR, 520)
+	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_panneau.add_child(defilement)
+
+	_colonnes = VBoxContainer.new()
+	_colonnes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_colonnes.add_theme_constant_override("separation", 6)
+	defilement.add_child(_colonnes)
+
+
+## Le contenu est rebâti À CHAQUE OUVERTURE : l'équipe active, ses membres et les lieux de la région
+## changent d'une scène à l'autre, et un menu figé mentirait.
+func _rafraichir() -> void:
+	if _colonnes == null:
+		return
+	for enfant in _colonnes.get_children():
+		_colonnes.remove_child(enfant)
+		enfant.queue_free()
+
+	_titre("DEBUG — F10 pour fermer")
+	_texte("Le menu de développement (GameConstants.DEBUG_ENABLED).")
+
+	# ⭐⭐⭐ L'OUTIL DE LA CARTE — EN TÊTE, parce qu'on s'en sert en réglant une carte, et qu'il ne doit pas
+	# falloir faire défiler le panneau pour le trouver (voir worldmap._creer_le_lecteur).
+	_titre("COORDONNÉES DE LA CARTE")
+	var bascule := CheckButton.new()
+	bascule.name = "BasculeCoordonnees"
+	bascule.text = "Afficher sous la souris"
+	bascule.button_pressed = montrer_les_coordonnees
+	bascule.focus_mode = Control.FOCUS_NONE
+	bascule.tooltip_text = (
+		"Affiche les coordonnées de la carte, en pixels, sous la souris. Un clic sur la carte les copie : "
+		+ "c'est le couple à coller dans position_carte (un lieu) ou depart (une porte)."
+	)
+	bascule.toggled.connect(func(actif: bool) -> void: montrer_les_coordonnees = actif)
+	_colonnes.add_child(bascule)
+
+	var equipe := GameState.equipe_active
+	if equipe == null or equipe.membres.is_empty():
+		_texte("Aucune équipe active : rien à éditer ni à téléporter.")
+		_bouton("Fermer", func() -> void: _basculer(false))
+		return
+
+	_texte("Équipe : %s (%d)" % [equipe.nom_equipe, equipe.membres.size()])
+	# ⭐ LES FICHES NE SONT PLUS ICI (demande de l'auteur, 7 déc. 2026 : « dans le menu de debug tu peux
+	# enlever les boutons fiche vu que j'ai déjà accès aux fiches de personnage de façon standard, je n'ai
+	# besoin que de l'accès à l'éditeur et téléportation »). Ce menu ne porte donc plus que ce que le jeu
+	# ne donne pas : l'ATELIER, qui règle ce qu'aucun écran n'expose.
+	_texte("« Atelier » sert à TOUT régler — RM, dissimulation, IA, poids des pouvoirs, coût des "
+		+ "capacités —, ce qu'aucune fiche n'a de commande pour faire.")
+	for membre in equipe.membres:
+		if membre != null:
+			_bouton("Atelier — régler %s" % membre.nom, _ouvrir_l_atelier.bind(membre))
+
+	_titre("TÉLÉPORTER L'ÉQUIPE")
+	_texte("Elle est à %s." % GameState.get_texte_endroit(equipe))
+	for site in DefinitionsSites.get_tous():
+		if site.est_un_donjon():
+			_donjon(site)
+		else:
+			_bouton("%s (%s)" % [site.nom, site.get_type_texte()], _teleporter.bind(site))
+	_bouton("Carte du monde", _aller_sur_la_carte)
+
+	_titre("")
+	_bouton("Fermer", func() -> void: _basculer(false))
+
+
+func _titre(texte: String) -> void:
+	var label := Label.new()
+	label.text = texte
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", Color(0.85, 0.88, 1.0))
+	_colonnes.add_child(label)
+
+
+func _texte(texte: String) -> void:
+	var label := Label.new()
+	label.text = texte
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(LARGEUR - 24, 0)
+	label.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+	_colonnes.add_child(label)
+
+
+func _bouton(texte: String, action: Callable) -> void:
+	var bouton := Button.new()
+	bouton.text = texte
+	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.pressed.connect(action)
+	_colonnes.add_child(bouton)
+
+
+func _etiquette(texte: String) -> Label:
+	var label := Label.new()
+	label.text = texte
+	return label
+
+
+func _nombre(valeur: int, mini_valeur: int, maxi_valeur: int) -> SpinBox:
+	var boite := SpinBox.new()
+	boite.min_value = mini_valeur
+	boite.max_value = maxi_valeur
+	boite.value = valeur
+	boite.custom_minimum_size = Vector2(58, 0)
+	return boite
+
+
+## ⭐⭐ UN DONJON NE S'OUVRE PAS « QUELQUE PART » : on choisit son ÉTAGE et sa CASE (demande de
+## l'auteur : « le top serait même de pouvoir choisir entre "entrée" ou alors des coordonnées (x, y,
+## étage) quand on sélectionne un site et envoi direct de l'équipe sur place avec changement
+## d'écran »). Sans cela, le téléport posait l'équipe devant le lieu et n'ouvrait rien de précis.
+func _donjon(site: FicheSite) -> void:
+	var etages := site.get_etages()
+	_texte("— %s (Donjon, %d étage·s)" % [site.nom, etages.size()])
+	if etages.is_empty():
+		_texte("  ⚠️ Aucun étage déclaré : il n'y a rien à ouvrir.")
+		return
+
+	_bouton("  Entrée — %s" % etages[0].nom_affiche, _aller_dans_le_donjon.bind(site, 0, Vector2i.ZERO))
+
+	# ⚠️ Les bornes sont celles du PREMIER étage : elles seront resserrées sur l'étage vraiment
+	# demandé au moment du clic (les sous-sols n'ont pas tous la même taille).
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 4)
+	ligne.add_child(_etiquette("x"))
+	var x := _nombre(1, 0, maxi(0, etages[0].get_largeur() - 1))
+	ligne.add_child(x)
+	ligne.add_child(_etiquette("y"))
+	var y := _nombre(1, 0, maxi(0, etages[0].get_hauteur() - 1))
+	ligne.add_child(y)
+	ligne.add_child(_etiquette("ét."))
+	var etage := _nombre(1, 1, etages.size())
+	ligne.add_child(etage)
+	_colonnes.add_child(ligne)
+	_bouton("  Aller à (x, y, étage)", _aller_a_ces_coordonnees.bind(site, x, y, etage))
+
+
+## ==============================================================================
+## LA TOUCHE
+## ==============================================================================
+
+## ⚠️ `_unhandled_key_input` plutôt que `_input` : on ne prend la touche que si personne ne l'a
+## voulue (le donjon et la carte lisent déjà V, C, F, D, R, A, E et les chiffres) — et F10 n'est
+## prise par aucun d'eux, c'est vérifié.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not GameConstants.DEBUG_ENABLED:
+		return
+	var touche := event as InputEventKey
+	if touche == null or not touche.pressed or touche.echo:
+		return
+	if touche.keycode == TOUCHE:
+		_basculer(not _panneau.visible)
+		get_viewport().set_input_as_handled()
+	elif touche.keycode == KEY_ESCAPE and _panneau.visible:
+		_basculer(false)
+		get_viewport().set_input_as_handled()
+
+
+func _basculer(ouvert: bool) -> void:
+	if _panneau == null:
+		return
+	_panneau.visible = ouvert
+	if ouvert:
+		_rafraichir()
+
+
+## ==============================================================================
+## LES GESTES
+## ==============================================================================
+
+## ⭐ ÉDITER UNE FICHE, N'IMPORTE OÙ ET N'IMPORTE QUAND : c'est la popup du jeu, ouverte en écriture —
+## tout ce qu'une fiche accepte s'y règle (caractéristiques, équipement, capacités, états, points).
+## Elle est posée PAR-DESSUS l'écran en cours, qui reste dessous, intact.
+func _ouvrir_la_fiche(perso: FicheEntite) -> void:
+	if _fiche_ouverte != null:
+		_fiche_ouverte.queue_free()
+		_fiche_ouverte = null
+	_fiche_ouverte = (load(CHEMIN_FICHE) as PackedScene).instantiate() as PopupFichePerso
+	add_child(_fiche_ouverte)
+	_fiche_ouverte.ouvrir(perso)
+
+
+## ⭐⭐⭐ L'ATELIER DU COMBATTANT, SUR UNE VRAIE FICHE — demande de l'auteur : « dans le menu debug en jeu
+## (F10) il me donne les fiches de personnage et pas l'éditeur de combattant, je ne peux donc rien
+## modifier si nécessaire en test ».
+##
+## La fiche du jeu dit ce qu'un personnage EST, et elle laisse déjà régler ce qu'elle montre (points,
+## équipement, capacités, états). L'ATELIER, lui, règle ce qu'aucun écran de jeu ne règle : la RM, la
+## dissimulation, la chance de l'IA, le poids de chaque pouvoir, le coût des capacités. C'est l'outil de
+## l'arène, et c'est exactement ce qu'on cherche quand on éprouve une mécanique.
+##
+## ⚠️ On lui donne la fiche TELLE QU'ELLE EST DANS LA PARTIE (un membre de l'équipe active) : l'atelier
+## n'écrit aucun fichier `.tres`, mais tout ce qu'on y règle est écrit sur CETTE fiche, tout de suite —
+## le prochain combat part avec le réglage. C'est un geste de développement, et c'est pour cela qu'il
+## reste derrière `GameConstants.DEBUG_ENABLED`.
+##
+## ⚠️ Le panneau se referme en l'ouvrant : l'atelier est large (1420 px) et centré, il recouvrirait le
+## menu. On le rappelle à F10 quand on a fini — l'atelier a son propre bouton « Fermer ».
+func _ouvrir_l_atelier(perso: FicheEntite) -> void:
+	if perso == null:
+		return
+	if _atelier_ouvert != null:
+		_atelier_ouvert.queue_free()
+		_atelier_ouvert = null
+	_atelier_ouvert = (load(CHEMIN_ATELIER) as PackedScene).instantiate() as EditeurCombattant
+	add_child(_atelier_ouvert)
+	# ⭐ Au-dessus de tout, comme la fiche (z_index 100) : en combat, l'atelier doit être devant.
+	_atelier_ouvert.z_index = 100
+	_atelier_ouvert.ouvrir(perso, "Atelier — %s (debug)" % perso.nom)
+	_basculer(false)
+
+
+## ⭐ TÉLÉPORTER L'ÉQUIPE ACTIVE : c'est GameState qui pose l'état et rend l'écran qui le montre
+## (le hub d'une ville, le donjon, la carte) — voir GameState.teleporter_equipe.
+func _teleporter(site: FicheSite) -> void:
+	_changer_pour(GameState.teleporter_equipe(GameState.equipe_active, site))
+
+
+## ⭐⭐ DANS UN DONJON, À L'ÉTAGE ET À LA CASE VOULUS : c'est le seul chemin qui remplit `PartyData.map`
+## (l'étage) — sans lui, le donjon n'a rien à ouvrir et retombe sur son entrée.
+func _aller_dans_le_donjon(site: FicheSite, index_etage: int, position: Vector2i) -> void:
+	var etages := site.get_etages()
+	if index_etage < 0 or index_etage >= etages.size():
+		return
+	var etage := etages[index_etage]
+	var borne := position
+	if borne != Vector2i.ZERO:
+		borne.x = clampi(borne.x, 0, maxi(0, etage.get_largeur() - 1))
+		borne.y = clampi(borne.y, 0, maxi(0, etage.get_hauteur() - 1))
+	_changer_pour(
+		GameState.placer_equipe_dans_le_donjon(GameState.equipe_active, site, etage, borne)
+	)
+
+
+func _aller_a_ces_coordonnees(site: FicheSite, x: SpinBox, y: SpinBox, etage: SpinBox) -> void:
+	_aller_dans_le_donjon(site, int(etage.value) - 1, Vector2i(int(x.value), int(y.value)))
+
+
+## La carte du monde, sans déplacer l'équipe : on regarde où elle en est, et on continue de là.
+func _aller_sur_la_carte() -> void:
+	_changer_pour(GameConstants.WORLDMAP)
+
+
+## ⚠️ Rien ne se change si l'état n'a pas rendu de scène (équipe absente, lieu inconnu) : on reste
+## devant le menu, qui dit déjà ce qu'il en est.
+func _changer_pour(scene: String) -> void:
+	if scene.is_empty():
+		return
+	_basculer(false)
+	get_tree().change_scene_to_file(scene)

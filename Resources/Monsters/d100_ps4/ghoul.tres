@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qtxea"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_i64ep"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_06mn3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Ghoul.png" id="4_n6i18"]
+
+[resource]
+script = ExtResource("3_06mn3")
+nom = "Ghoul"
+sprite = ExtResource("4_n6i18")
+gabarit = 1
+force = 58
+dexterite = 49
+constitution = 19
+intelligence = 0
+agilite = 38
+mental = 0
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: -50,
+4: 50,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 200,
+11: 200,
+12: 0,
+13: 50,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 50,
+19: -25,
+20: 100,
+21: 100,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 124
+pv_max = 124
+bonus_attaque = 116
+systeme = 1
+xp_donnee = 2146
+goldvalue = "341"
+chance_de_tresor = 0
+tirages_de_tresor = "1"

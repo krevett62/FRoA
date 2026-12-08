@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_c5c1j"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2mmkx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_350mo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7tbm6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fyqt2"]
+
+[sub_resource type="Resource" id="Resource_66p72"]
+script = ExtResource("2_2mmkx")
+type_degats = 2
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_q4dc2"]
+script = ExtResource("1_c5c1j")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning damage.
+(bonus d'attaque +3, 1d4+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2mmkx")]([SubResource("Resource_66p72")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3183o"]
+script = ExtResource("2_2mmkx")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_tyknc"]
+script = ExtResource("1_c5c1j")
+nom = "Spear"
+description = "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2mmkx")]([SubResource("Resource_3183o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hcd55"]
+script = ExtResource("1_c5c1j")
+nom = "Amphibious"
+description = "The bullywug can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fuc66"]
+script = ExtResource("1_c5c1j")
+nom = "Speak with Frogs and Toads"
+description = "The bullywug can communicate simple concepts to frogs and toads when it speaks in Bullywug.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kf5tj"]
+script = ExtResource("1_c5c1j")
+nom = "Swamp Camouflage"
+description = "The bullywug has advantage on Dexterity (Stealth) checks made to hide in swampy terrain.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_26sue"]
+script = ExtResource("1_c5c1j")
+nom = "Standing Leap"
+description = "The bullywug's long jump is up to 20 ft. and its high jump is up to 10 ft., with or without a running start.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kykwa"]
+script = ExtResource("1_c5c1j")
+nom = "Multiattack"
+description = "The bullywug makes two melee attacks: one with its bite and one with its spear.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_fyqt2")
+nom = "Bullywug"
+icon = ExtResource("3_350mo")
+sprite = ExtResource("3_350mo")
+alignement = 3
+force = 12
+dexterite = 12
+constitution = 13
+intelligence = 7
+chance = 7
+classe_armure = 15
+vigueur = 1
+reflexe = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+2"
+pv_actuels = 11
+pv_max = 11
+nb_attaques = 2
+degats = "1d4+1"
+"capacites_innées" = Array[ExtResource("1_c5c1j")]([SubResource("Resource_q4dc2"), SubResource("Resource_tyknc"), SubResource("Resource_hcd55"), SubResource("Resource_fuc66"), SubResource("Resource_kf5tj"), SubResource("Resource_26sue"), SubResource("Resource_kykwa")])
+goldvalue = "0"
+xp_donnee = 50

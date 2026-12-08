@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3uk62"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qjip7"]
+
+[resource]
+script = ExtResource("2_qjip7")
+id = "potion_of_vitality"
+nom = "Potion of Vitality"
+description = "When you drink this potion, it removes any exhaustion you are suffering and cures any disease or poison affecting you. For the next 24 hours, you regain the maximum number of hit points for any Hit Die you spend. The potion's crimson liquid regularly pulses with dull light, calling to mind a heartbeat."
+type = 4
+valeur_or = 50000
+poids = 0.23
+effet_value = "0"

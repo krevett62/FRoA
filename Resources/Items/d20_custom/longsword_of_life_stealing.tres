@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0aayh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_h65xa"]
+
+[resource]
+script = ExtResource("2_h65xa")
+id = "longsword_of_life_stealing"
+nom = "Longsword of Life Stealing"
+description = "Requires Attunement
+
+When you attack a creature with this magic weapon and roll a 20 on the attack roll, that target takes an extra 10 necrotic damage if it isn't a construct or an undead. You also gain 10 temporary hit points.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 5000
+poids = 1.36
+emplacement = 1
+effet_value = "1d8"
+proprietes = Array[int]([0])

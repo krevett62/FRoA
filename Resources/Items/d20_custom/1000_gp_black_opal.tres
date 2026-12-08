@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b0nxb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_thekv"]
+
+[resource]
+script = ExtResource("2_thekv")
+id = "1000_gp_black_opal"
+nom = "1000 GP - Black Opal"
+description = "A translucent dark green with black mottling and golden flecks gemstone worth 1000 gp."
+type = 7
+valeur_or = 1000
+poids = 0.0
+effet_value = "0"

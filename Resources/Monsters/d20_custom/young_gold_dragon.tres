@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pw31i"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_285td"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ek5mn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jt7pb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_i7wsa"]
+
+[sub_resource type="Resource" id="Resource_3m0cd"]
+script = ExtResource("2_285td")
+type_degats = 1
+formule = "2d10+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_67b6k"]
+script = ExtResource("1_pw31i")
+nom = "Bite"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 17 (2d10 + 6) piercing damage.
+(bonus d'attaque +10, 2d10+6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_285td")]([SubResource("Resource_3m0cd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mef3w"]
+script = ExtResource("2_285td")
+type_degats = 0
+formule = "2d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_uleit"]
+script = ExtResource("1_pw31i")
+nom = "Claw"
+description = "Melee Weapon Attack: +10 to hit, reach 5 ft., one target. Hit: 13 (2d6 + 6) slashing damage.
+(bonus d'attaque +10, 2d6+6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_285td")]([SubResource("Resource_mef3w")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fj7tj"]
+script = ExtResource("2_285td")
+type_degats = 3
+formule = "10d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 17
+
+[sub_resource type="Resource" id="Resource_1mavo"]
+script = ExtResource("1_pw31i")
+nom = "Fire Breath"
+description = "Fire Breath. The dragon exhales fire in a 30-foot cone. Each creature in that area must make a DC 17 Dexterity saving throw, taking 55 (10d10) fire damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 17, 10d10, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_285td")]([SubResource("Resource_fj7tj")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_q1hun"]
+script = ExtResource("1_pw31i")
+nom = "Amphibious"
+description = "The dragon can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1ojpx"]
+script = ExtResource("1_pw31i")
+nom = "Multiattack"
+description = "The dragon makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_i7wsa")
+nom = "Young Gold Dragon"
+icon = ExtResource("3_ek5mn")
+sprite = ExtResource("3_ek5mn")
+gabarit = 3
+alignement = 1
+force = 23
+dexterite = 14
+constitution = 21
+intelligence = 16
+sagesse = 13
+chance = 20
+classe_armure = 18
+vigueur = 5
+reflexe = 2
+volonte = 5
+resistances = {
+3: 100
+}
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "17d10+85"
+pv_actuels = 178
+pv_max = 178
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_pw31i")]([SubResource("Resource_67b6k"), SubResource("Resource_uleit"), SubResource("Resource_1mavo"), SubResource("Resource_q1hun"), SubResource("Resource_1ojpx")])
+goldvalue = "0"
+xp_donnee = 5900

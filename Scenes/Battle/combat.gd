@@ -1,0 +1,2819 @@
+extends Control
+signal validation_log_recue
+
+enum EtatCombat { PLANIFICATION, EXECUTION, VICTOIRE, DEFAITE }
+enum ModeUI { MENU_PRINCIPAL, CHOIX_SORT, CIBLE_ENNEMI, CIBLE_ALLIE, CHOIX_OBJET }
+
+## Couleurs des textes flottants
+const COULEUR_DEGATS := Color.CRIMSON      # Rouge
+const COULEUR_SOIN   := Color.LIME_GREEN   # Vert
+const COULEUR_DEBUFF := Color.ORANGE       # Orange
+const COULEUR_BUFF   := Color.DODGER_BLUE  # Bleu
+const COULEUR_MISS   := Color.LIGHT_GRAY   # Gris
+## Couleurs des noms cités dans le journal de combat
+const COULEUR_NOM_JOUEUR := Color(0.42, 0.90, 0.45) # Vert      : les héros du groupe
+const COULEUR_NOM_ENNEMI := Color(0.36, 0.78, 1.00) # Bleu/cyan : les monstres
+const COULEUR_NOM_CAPACITE := Color(0.72, 0.68, 1.00) # Violet clair : sorts et capacités
+const COULEUR_SEPARATEUR_LOG := Color(0.62, 0.62, 0.70) # Gris clair des séparateurs de round
+## Nombre maximum de lignes conservées dans l'historique du journal de combat
+const LOG_LIGNES_MAX: int = 200
+## Hauteur réservée à l'étiquette d'un monstre, au-dessus de son sprite (police 25 du thème, plus
+## les quelques pixels de respiration). La disposition la compte dans le rectangle de l'emplacement.
+const HAUTEUR_ETIQUETTE := 34.0
+## Durée du glissement d'un emplacement vers sa nouvelle place. C'est ce qui donne à VOIR les
+## survivants avancer quand une ligne s'éclaircit : sans lui, ils sautent d'un coup.
+const DUREE_GLISSEMENT := 0.35
+## Durée de vie d'une animation de capacité (voir jouer_effet_visuel) : le temps que l'effet se joue
+## et s'efface. Une scène qui gère elle-même sa durée (des images animées, des particules en un
+## seul coup) s'en accommode — mais rien ne doit RESTER à l'écran après une action.
+const DUREE_EFFET_VISUEL := 1.2
+
+## Les fonds possibles d'un combat, tirés au hasard. Ils vivent dans Assets/Backgrounds/Battle
+## (les décors de ville et de carte sont dans Assets/Backgrounds/Hub).
+const BACKGROUNDS: Array[String] = [
+	"res://Assets/Backgrounds/Battle/Academy.png",
+	"res://Assets/Backgrounds/Battle/Beach.png",
+	"res://Assets/Backgrounds/Battle/Bioplant.png",
+	"res://Assets/Backgrounds/Battle/Birthvalley.png",
+	"res://Assets/Backgrounds/Battle/Carnivoroustree.png",
+	"res://Assets/Backgrounds/Battle/Computer.png",
+	"res://Assets/Backgrounds/Battle/Desert.png",
+	"res://Assets/Backgrounds/Battle/Dezolis.png",
+	"res://Assets/Backgrounds/Battle/Edge.png",
+	"res://Assets/Backgrounds/Battle/Entrance.png",
+	"res://Assets/Backgrounds/Battle/Forest.png",
+	"res://Assets/Backgrounds/Battle/Garubektower.png",
+	"res://Assets/Backgrounds/Battle/Guardtower.png",
+	"res://Assets/Backgrounds/Battle/Ladeatower.png",
+	"res://Assets/Backgrounds/Battle/Mountains.png",
+	"res://Assets/Backgrounds/Battle/Passageway.png",
+	"res://Assets/Backgrounds/Battle/Plains.png",
+	"res://Assets/Backgrounds/Battle/Rykros.png",
+	"res://Assets/Backgrounds/Battle/Valleymaze.png",
+	"res://Assets/Backgrounds/Battle/Warehouse.png",
+	"res://Assets/Backgrounds/Battle/Wreckage.png",
+	"res://Assets/Backgrounds/Battle/Ziobattle.png",
+	"res://Assets/Backgrounds/Battle/Ziofort.png",
+	"res://Assets/Backgrounds/Battle/Zombietown.png"
+]
+
+## --- RÉFÉRENCES UI ---
+@onready var background: TextureRect = get_node_or_null("Background")
+@onready var menu_commandes: Control = find_child("MenuCommandes", true, false)
+@onready var btn_attaquer: Button = find_child("BtnAttaquer", true, false)
+@onready var btn_magie: Button = find_child("BtnMagie", true, false)
+@onready var btn_objet: Button = find_child("BtnObjet", true, false)
+@onready var btn_equiper: Button = find_child("BtnEquiper", true, false)
+@onready var btn_defense: Button = find_child("BtnDefense", true, false)
+## ⭐⭐⭐ SE CACHER (voir Discretion) : l'action ajoutée à la liste des commandes du tour.
+@onready var btn_cacher: Button = find_child("BtnCacher", true, false)
+@onready var btn_retour: Button = find_child("BtnRetour", true, false)
+@onready var btn_fuir: Button = find_child("BtnFuir", true, false)
+@onready var liste_sorts: Control = find_child("ListeSorts", true, false)
+@onready var vbox_sorts: VBoxContainer = find_child("VBoxSorts", true, false)
+@onready var rich_log: RichTextLabel = find_child("RichLog", true, false)
+@onready var indicateur_attente: Label = find_child("IndicateurAttente", true, false)
+@onready var popup_fiche_perso: PopupFichePerso = find_child("PopupFichePerso", true, false)
+## Le panneau des actions et son journal : leur rectangle est RÉSERVÉ. Aucune créature ne s'y pose,
+## et un emplacement qui déborderait dessus est décalé vers la gauche.
+@onready var panneau_actions: Control = find_child("InterfaceActions", true, false)
+## Le couloir du donjon, redessiné à la taille de l'écran de combat (voir _preparer_le_decor).
+@onready var decor_couloir: VueCouloir = get_node_or_null("VueCouloirDecor")
+
+var slots_visuels: Array[Control] = []
+## Où poser les monstres : le couloir du donjon, ou un plateau ouvert (voir _preparer_le_decor).
+var zone_pose: ZoneDePoseCombat = null
+## Le glissement en cours (voir _poser_le_slot). Il est interrompu et refait à chaque mise à jour,
+## sinon cent appels empileraient cent animations concurrentes sur le même emplacement.
+var _glissement: Tween = null
+## Faux tant que les emplacements n'ont pas reçu leur première place : la toute première
+## disposition se pose d'un coup, sans glisser depuis les coordonnées d'origine de la scène.
+var _disposition_posee: bool = false
+var portraits_joueurs: Array[Control] = []
+var etat_actuel: EtatCombat = EtatCombat.PLANIFICATION
+var mode_ui_actuel: ModeUI = ModeUI.MENU_PRINCIPAL
+var en_attente_validation: bool = false
+## Vrai pendant qu'un pouvoir « on hit » se résout : c'est le garde qui empêche un tel pouvoir d'en
+## rappeler un autre, donc de boucler.
+var _on_touche_en_cours: bool = false
+## Vrai pendant qu'une RIPOSTE se résout (voir _declencher_ripostes) : c'est ce qui empêche une riposte d'en
+## déclencher une autre, et donc de boucler entre deux objets. Exactement le même motif que ci-dessus, pour
+## la même raison — une réaction répond à une ACTION, jamais à une autre réaction.
+var _riposte_en_cours: bool = false
+var monster_surprised: bool = false
+var player_surprised: bool = false
+var fuite_enabled: bool = GameState.fuite_enabled
+var equipe_joueurs: Array[FicheEntite] = []
+var groupes_ennemis: Array[GroupeEnnemis] = []
+var slot_vers_groupe: Array[GroupeEnnemis] = [null, null, null, null, null]
+
+## Gestion de la phase de planification (Wizardry style)
+var index_joueur_en_saisie: int = 0
+var ordres_joueurs: Dictionary = {}
+var capacite_en_cours_de_ciblage: FicheCapacite = null
+## ⭐ L'OBJET DONT ON CHOISIT LA CIBLE (voir _on_objet_selectionne) : c'est lui qui sera CONSOMMÉ à la
+## résolution de l'ordre, et il voyage donc DANS l'ordre, comme la capacité elle-même. Nul quand
+## c'est un sort qui se prépare.
+var objet_en_cours_d_utilisation: FicheItem = null
+## ⭐ LA PARENTHÈSE « ÉQUIPER » (voir _on_btn_equiper_pressed) : la fiche du personnage actif
+## s'ouvre en mode équipement, et son tour ne se paie QUE si quelque chose a changé. Ces trois
+## mémoires disent où en est cette parenthèse.
+var _equipement_en_cours: bool = false
+var _equipement_modifie: bool = false
+var _equipement_pour: FicheEntite = null
+## L'emplacement choisi pour la capacité en cours de ciblage. Il voyage AVEC L'ORDRE (voir
+## executer_capacite) : c'est ce niveau, et pas celui du sort, qui décide de la puissance réelle.
+var niveau_slot_en_cours: int = 0
+## Le sélecteur d'emplacement de chaque sort affiché (FicheCapacite → OptionButton).
+var niveaux_par_sort: Dictionary = {}
+var compteur_round: int = 0
+static var _regex_bbcode: RegEx # Compilée à la première utilisation (nettoyage des balises BBCode)
+
+
+## ==============================================================================
+## LE FOND DU COMBAT
+## ==============================================================================
+
+## Par ordre de préférence :
+## 1. la capture faite par la scène d'où l'on vient (le couloir du donjon, la carte du monde) :
+##    c'est le vrai décor, celui qu'on avait sous les yeux ;
+## 2. les fonds déclarés par le NIVEAU en cours (FicheNiveau.battle_backgrounds), posés par le
+##    donjon — c'est par eux qu'un étage impose son ambiance ;
+## 3. la réserve générale de Scenes/Battle (Assets/Backgrounds/Battle) : les combats de mise au
+##    point et tout ce qui n'a rien capturé.
+static func choisir_fond() -> Texture2D:
+	if GameState.fond_combat_texture != null:
+		return GameState.fond_combat_texture
+
+	var fonds_du_niveau: Array[Texture2D] = GameState.fonds_combat_niveau
+	if not fonds_du_niveau.is_empty():
+		return fonds_du_niveau.pick_random()
+
+	var chemin: String = BACKGROUNDS.pick_random()
+	var aleatoire: Texture2D = load(chemin)
+	return aleatoire
+
+
+func _ready() -> void:
+	if background != null:
+		background.texture = choisir_fond()
+	_preparer_le_decor()
+		
+	## Récupération sécurisée des slots visuels (évite les crashs si l'UI est en cours de construction)
+	for i in range(5):
+		var slot := get_node_or_null("ZoneMonstres/SlotMonstre%d" % i)
+		if slot != null:
+			slots_visuels.append(slot)
+			slot.gui_input.connect(_on_slot_monstre_input.bind(i))
+			
+	for i in range(6):
+		var portrait := get_node_or_null("ZoneEquipe/Hero%d" % i)
+		if portrait != null:
+			portraits_joueurs.append(portrait)
+			if portrait is BaseButton:
+				portrait.pressed.connect(_on_hero_portrait_pressed.bind(i))
+			#else:
+			portrait.gui_input.connect(_on_hero_portrait_input.bind(i))
+				
+	_connecter_boutons_ui()
+	if indicateur_attente != null:
+		# Le "clic pour continuer" clignote doucement tant qu'on attend la validation du joueur
+		var tween_attente := create_tween().set_loops()
+		tween_attente.tween_property(indicateur_attente, "modulate:a", 0.35, 0.6)
+		tween_attente.tween_property(indicateur_attente, "modulate:a", 1.0, 0.6)
+	#_cacher_toute_ui_commande()
+	#if not mode_overlay_donjon:
+	if GameState.equipe_active != null and not GameState.rencontre_en_cours.is_empty():
+		initialiser_combat(
+			GameState.equipe_active.membres,
+			GameState.rencontre_en_cours,
+			GameState.attaque_surprise_enabled
+		)
+	else:
+		# Sans équipe ni rencontre, il n'y a rien à jouer. C'est l'écran de mise au point
+		# (GameConstants.DEBUG_COMBAT) qui prépare un essai, pas la scène de combat.
+		push_error("Combat lancé sans équipe active ni rencontre : voir Scenes/Debug/combat_debug.tscn")
+
+
+func _connecter_boutons_ui() -> void:
+	if btn_attaquer != null: btn_attaquer.pressed.connect(_on_btn_attaquer_pressed)
+	if btn_magie != null: btn_magie.pressed.connect(_on_btn_magie_pressed)
+	if btn_objet != null: btn_objet.pressed.connect(_on_btn_objet_pressed)
+	if btn_equiper != null: btn_equiper.pressed.connect(_on_btn_equiper_pressed)
+	if btn_defense != null: btn_defense.pressed.connect(_on_btn_defense_pressed)
+	if btn_cacher != null: btn_cacher.pressed.connect(_on_btn_cacher_pressed)
+	if btn_retour != null: btn_retour.pressed.connect(_on_btn_retour_pressed)
+	if btn_fuir != null: btn_fuir.pressed.connect(_on_btn_fuir_pressed)
+
+## ==============================================================================
+## 1. INITIALISATION & ATTAQUE SURPRISE
+## ==============================================================================
+
+func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary], attaque_surprise_enabled: bool = true) -> void:
+	equipe_joueurs = joueurs
+	groupes_ennemis.clear()
+
+	# Les règles de CE combat : celles de la partie. Le d20 ne change rien (c'est le défaut du
+	# moteur) ; le d100 fait basculer d'un coup l'attaque, les sauvegardes, la RM, la mitigation
+	# et l'initiative — c'est le seul endroit qui décide.
+	regles = _regles_de_la_partie()
+
+	# Nouveau combat : les capacités à coût « par rencontre » redeviennent disponibles — pour
+	# TOUT LE MONDE, monstres compris : voir remettre_les_usages_a_neuf.
+	for i in range(mini(rencontre.size(), 5)):
+		var data: Dictionary = rencontre[i]
+		groupes_ennemis.append(GroupeEnnemis.new(i, data.fiche, data.quantite, data.distance))
+
+	remettre_les_usages_a_neuf()
+		
+	_mettre_a_jour_affichage_monstres()
+	_mettre_a_jour_affichage_equipe()
+	
+	# L'EMBUSCADE : un seul jet, jugé par le SYSTÈME (1d100 nu en d20 ; 1d100 + l'écart
+	# d'Agilité en d100, sur les bandes 10/90). L'écran ne connaît ni les dés ni les seuils.
+	var jet_surprise := regles.jet_de_surprise(equipe_joueurs, _get_tous_monstres_vivants())
+	if attaque_surprise_enabled and regles.le_groupe_est_surpris(jet_surprise):
+		etat_actuel = EtatCombat.EXECUTION
+		await _log_et_attendre("EMBUSCADE ! Les ennemis passent à l'attaque !")
+		player_surprised = true
+		ordres_joueurs.clear()
+		executer_tour_complet()
+	elif attaque_surprise_enabled and regles.les_ennemis_sont_surpris(jet_surprise):
+		etat_actuel = EtatCombat.EXECUTION
+		await _log_et_attendre("Attaque surprise ! Vous avez surpris les ennemis !")
+		monster_surprised = true
+		demarrer_phase_planification()
+	else:
+		demarrer_phase_planification()
+
+
+## ==============================================================================
+## 2. PHASE DE PLANIFICATION (Saisie des ordres de l'équipe)
+## ==============================================================================
+
+## ⭐ UN NOUVEAU COMBAT REMET TOUT LE MONDE À NEUF : les capacités à coût « par rencontre » (et donc
+## les souffles à coût RECHARGE, qui partagent ce compteur) redeviennent disponibles.
+##
+## ⚠️ LES MONSTRES ÉTAIENT OUBLIÉS. Seule l'équipe du joueur était remise à neuf, alors que le
+## commentaire d'origine annonçait « un nouveau combat » sans distinguer les camps. Or l'arène de mise
+## au point GARDE ses fiches préparées d'un essai à l'autre (c'est tout son intérêt) : un souffle de
+## dragon lancé une fois y restait donc dépensé pour l'essai suivant, à charge pour le seul tirage de
+## recharge de le rendre. Deux camps, une règle : c'est ici qu'elle se dit.
+##
+## À appeler APRÈS la construction des groupes : les instances des monstres n'existent qu'à ce
+## moment-là (GroupeEnnemis duplique le modèle).
+func remettre_les_usages_a_neuf() -> void:
+	for membre in equipe_joueurs:
+		if membre != null:
+			membre.reinitialiser_usages_rencontre()
+			_oublier_les_patrons(membre)
+	for groupe in groupes_ennemis:
+		for bete in groupe.membres:
+			if bete != null:
+				bete.reinitialiser_usages_rencontre()
+				_oublier_les_patrons(bete)
+
+
+## ⭐ LES DEUX BITS DE MÉMOIRE D'UN PATRON D'IA (`script_1` / `script_2`, les `STATE_SCRIPT_1/2` du
+## classeur — voir Engine/ia_specifiques.gd) repartent à zéro. C'est la même règle que les capacités
+## « par rencontre » juste au-dessus, et le classeur fait pareil dans la routine qui nettoie les état
+## d'un combattant.
+func _oublier_les_patrons(fiche: FicheEntite) -> void:
+	fiche.script_1 = false
+	fiche.script_2 = false
+
+
+## ==============================================================================
+## 1bis. LES PORTES DES IA SPÉCIFIQUES
+## ==============================================================================
+##
+## Ce que les patrons de `Engine/ia_specifiques.gd` ont le droit d'appeler sur le combat : ces trois
+## portes, et rien d'autre. Le classeur leur donnait la feuille de calcul entière ; ici, une surface
+## étroite veut dire que l'écran de combat peut changer sans casser les patrons.
+
+## Une phrase dans le journal, qu'on attend d'avoir lue.
+func dire(texte: String) -> void:
+	await _log_et_attendre(texte)
+
+
+## Les sprites, les PV et les réserves, tout de suite : après une naissance, une métamorphose ou une
+## mort, l'écran ne doit pas attendre la fin du tour.
+##
+## ⚠️ SANS ÉCRAN, il n'y a rien à rafraîchir — et un contrôle hors de l'arbre lève une erreur en
+## demandant sa position. C'est justement le cas de l'IA essayée à froid (une instance détachée, voir
+## Tests/test_ia_specifiques.gd) : on ne fait donc rien plutôt que d'abîmer le calcul.
+func rafraichir_l_affichage() -> void:
+	if not is_inside_tree():
+		return
+	_mettre_a_jour_affichage_monstres()
+	_mettre_a_jour_affichage_equipe()
+
+
+## Lancer une capacité ET l'annoncer : c'est le geste d'un patron, et c'est AUSSI celui de l'IA des
+## monstres (voir _resoudre_action_monstre) — un seul chemin pour « lancer un pouvoir et le raconter ».
+func lancer_et_annoncer(monstre: FicheEntite, cap: FicheCapacite, cibles: Array,
+		verbe: String = "lance") -> Array[String]:
+	if cap == null:
+		return []
+	var bilans: Array[String] = await executer_capacite(monstre, cap, cibles)
+	rafraichir_l_affichage()
+	await dire(_ligne_de_capacite(monstre, cap, bilans, verbe, _cibles_effectives(cap, cibles, null)))
+	return bilans
+
+
+func demarrer_phase_planification() -> void:
+	etat_actuel = EtatCombat.PLANIFICATION
+	ordres_joueurs.clear()
+	index_joueur_en_saisie = 0
+	compteur_round += 1
+	_log("———————— Round %d ————————" % compteur_round, COULEUR_SEPARATEUR_LOG)
+	_passer_au_joueur_suivant_a_planifier()
+
+
+## Vrai si ce personnage a une action à planifier : vivant et capable d'agir. Un héros
+## paralysé ou endormi est sauté — inutile de lui demander un ordre qui serait ignoré — mais
+## son tour existe quand même : c'est à l'exécution que le blocage est annoncé.
+func _peut_planifier(perso: FicheEntite) -> bool:
+	return perso != null and perso.est_vivant() and not perso.est_incapable_d_agir()
+
+
+func _passer_au_joueur_suivant_a_planifier() -> void:
+	_reinitialiser_surbrillance_cibles()
+	capacite_en_cours_de_ciblage = null
+	
+	while index_joueur_en_saisie < equipe_joueurs.size():
+		var perso := equipe_joueurs[index_joueur_en_saisie]
+		if _peut_planifier(perso):
+			_mettre_a_jour_surbrillance_hero_actif(index_joueur_en_saisie)
+			_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
+			_log("Choisir l'action de %s" % _nom_colore(perso))
+			return
+		index_joueur_en_saisie += 1
+	
+	_mettre_a_jour_surbrillance_hero_actif(-1)
+	_cacher_toute_ui_commande()		
+	executer_tour_complet()
+
+
+func _changer_mode_ui(nouveau_mode: ModeUI) -> void:
+	mode_ui_actuel = nouveau_mode
+	if menu_commandes != null:
+		menu_commandes.visible = (nouveau_mode in [ModeUI.MENU_PRINCIPAL, ModeUI.CHOIX_SORT, ModeUI.CHOIX_OBJET])
+	if liste_sorts != null:
+		# ⭐ UNE SEULE LISTE POUR DEUX CHOSES : les sorts et les objets du sac (le contenant est le
+		# même, c'est le bouton qui décide de ce qu'on y met — voir _remplir_liste_sorts et
+		# _remplir_liste_objets). Deux listes ouvertes en même temps n'auraient aucun sens.
+		liste_sorts.visible = (nouveau_mode in [ModeUI.CHOIX_SORT, ModeUI.CHOIX_OBJET])
+	if btn_retour != null:
+		btn_retour.disabled = (index_joueur_en_saisie <= 0 and nouveau_mode == ModeUI.MENU_PRINCIPAL)
+
+func _cacher_toute_ui_commande() -> void:
+	if menu_commandes != null: menu_commandes.visible = false
+	if liste_sorts != null: liste_sorts.visible = false
+
+func enregistrer_ordre_joueur(ordre: Dictionary) -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION:
+		return
+	var perso := equipe_joueurs[index_joueur_en_saisie]
+	ordres_joueurs[perso] = ordre
+	index_joueur_en_saisie += 1
+	_passer_au_joueur_suivant_a_planifier()
+
+func annuler_dernier_ordre() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION or index_joueur_en_saisie <= 0:
+		return
+	index_joueur_en_saisie -= 1
+	while index_joueur_en_saisie > 0 and not _peut_planifier(equipe_joueurs[index_joueur_en_saisie]):
+		index_joueur_en_saisie -= 1
+	ordres_joueurs.erase(equipe_joueurs[index_joueur_en_saisie])
+	_passer_au_joueur_suivant_a_planifier()
+
+## ==============================================================================
+## 3. PHASE D'EXÉCUTION (Résolution complète du tour selon l'initiative)
+## ==============================================================================
+
+func executer_tour_complet() -> void:
+	etat_actuel = EtatCombat.EXECUTION
+	var file_initiative := _generer_ordre_initiative()
+	
+	for combattant in file_initiative:
+		if not combattant.est_vivant():
+			continue
+			
+		# 1. Effets de début de tour (Poison, Régén, expiration de buffs)
+		var logs_etats := combattant.traiter_debut_tour()
+		for msg in logs_etats:
+			_mettre_a_jour_affichage_monstres()
+			_mettre_a_jour_affichage_equipe()
+			# Les messages des effets (poison, régén...) citent le nom : on le colore
+			var msg_effet := msg
+			if not combattant.nom.is_empty():
+				msg_effet = msg.replace(combattant.nom, _nom_colore(combattant))
+			await _log_et_attendre(msg_effet)
+			
+		if not combattant.est_vivant():
+			if _verifier_fin_combat(): return
+			continue
+
+		# 1bis. L'INTENTION DU MONSTRE, D'ABORD : il choisit ce qu'il va faire AVANT que la
+		# recharge ne soit tirée. C'est tout le principe du « minimum un tour sur deux » — un
+		# pouvoir qui se regagne justement ce tour-ci ne peut pas lui servir tout de suite, puisque
+		# le choix est déjà écrit. Une créature paralysée recharge quand même : c'est pourquoi le
+		# choix est fait ici, avant même de savoir si elle pourra agir ; son intention sera
+		# simplement jetée plus bas.
+		var intention: Dictionary = {}
+		if not combattant in equipe_joueurs and not monster_surprised:
+			intention = calculer_action_ia(combattant, _get_distance_monstre(combattant))
+
+		# 1ter. RECHARGE : une capacité de ce type s'use, puis se regagne au fil des tours — c'est
+		# le souffle du dragon, qui ne sort pas deux tours de suite. La fiche ne relance que ce
+		# qu'elle a dépensé.
+		for capacite: FicheCapacite in combattant.tenter_recharges():
+			await _log_et_attendre("%s : %s est de nouveau prêt." % [
+				_nom_colore(combattant), _capacite_coloree(capacite)
+			])
+
+		# 1ter. LE JET QUI LIBÈRE : un état dont le catalogue donne un seuil peut se dissiper au
+		# début du tour de sa victime (« Ragnar se libère de Paralysie ! »). C'est le couple écrit
+		# en dur par le classeur — Constitution contre 80 pour la paralysie, Mental contre 70 pour
+		# le sommeil — et, en d20, le même jet que l'édition 5e offre à chaque tour.
+		for phrase in combattant.tenter_sauvegardes_d_etats(regles):
+			await _log_et_attendre(phrase)
+
+		# 2. Un état qui bloque l'action (Paralysie, Sommeil, Étourdissement) fait perdre le
+		#    tour. Les dégâts par tour et le décompte des états, juste au-dessus, ont déjà eu
+		#    lieu : on est paralysé, pas à l'abri.
+		if combattant.est_incapable_d_agir():
+			var raison := combattant.get_raison_blocage()
+			afficher_texte_flottant(combattant, raison, COULEUR_DEBUFF)
+			_mettre_a_jour_affichage_monstres()
+			_mettre_a_jour_affichage_equipe()
+			await _log_et_attendre("%s ne peut pas agir : %s." % [_nom_colore(combattant), raison])
+			continue
+
+		# 3. Exécution de l'action (le log + attente est géré dedans) : le monstre joue
+		# l'intention qu'il a choisie en 1bis, jamais une autre.
+		if combattant in equipe_joueurs:
+			if not player_surprised:
+				await _resoudre_action_joueur(combattant)
+		else:
+			if not monster_surprised:
+				await _resoudre_action_monstre(combattant, intention)
+			
+		# 3. Mise à jour immédiate des sprites, PV et MP
+		verifier_avancement_lignes()
+		_mettre_a_jour_affichage_monstres()
+		_mettre_a_jour_affichage_equipe()
+		
+		if _verifier_fin_combat():
+			return
+	# Fin du round -> On laisse une frame pour terminer l'événement de clic, puis on repasse en planification
+	player_surprised = false
+	monster_surprised = false
+	await get_tree().process_frame
+	demarrer_phase_planification()
+
+
+func _resoudre_action_joueur(joueur: FicheEntite) -> void:
+	if not ordres_joueurs.has(joueur):
+		return
+		
+	var ordre: Dictionary = ordres_joueurs[joueur]
+	
+	match ordre.type:
+		"ATTAQUE":
+			# ⭐⭐⭐ FRAPPER SORT DE L'OMBRE (voir Discretion) : on note s'il ÉTAIT caché AVANT la salve —
+			# les dégâts doublés se lisent PENDANT (dans attaquer_avec_arme) — et c'est après le coup que
+			# le personnage est découvert.
+			var etait_cache_attaque := Discretion.est_cache(joueur)
+			var groupe: GroupeEnnemis = ordre.groupe_cible
+			if groupe == null or groupe.est_elimine():
+				var valides := get_groupes_ciblables(joueur.attaquer_avec_arme().portee)
+				if valides.is_empty():
+					await _log_et_attendre("%s n'a plus de cible à portée !" % _nom_colore(joueur))
+					return
+				groupe = valides[0]
+				
+			# Une action « attaquer avec une arme » porte TOUS les coups du personnage : les cibles
+			# sont relues à chaque coup, donc un combattant qui enchaîne peut achever un ennemi et
+			# frapper le suivant du même groupe. Chaque coup est RACONTÉ avant que le suivant ne soit
+			# jeté (voir executer_et_annoncer_salve).
+			#
+			# ⭐ UNE ARME MULTITARGET (le boomerang, les « slashers », les « pulse ») tombe sur tout
+			# le groupe au lieu du premier vivant : elle envoie ses coups sur tous ceux qui restent
+			# debout, et c'est le classeur qui l'appelle « Multi attack ».
+			var arme: FicheItem = joueur.get_arme_equipee()
+			var fournir_cibles: Callable
+			if arme != null and arme.attaque_le_groupe:
+				fournir_cibles = func() -> Array[FicheEntite]: return groupe.get_vivants()
+			else:
+				fournir_cibles = func() -> Array[FicheEntite]: return [groupe.get_premier_vivant()]
+			await executer_et_annoncer_salve(joueur, fournir_cibles)
+			if etait_cache_attaque:
+				Discretion.reveler(joueur)
+				await _log_et_attendre("%s sort de l'ombre : il est découvert." % _nom_colore(joueur))
+			
+		"CAPACITE":
+			# ⭐⭐⭐ UNE CAPACITÉ OFFENSIVE DÉCOUVRE, PAS UN SOIN : on note la cachette AVANT que la
+			# capacité ne soit jouée (voir la fin de ce cas).
+			var etait_cache_capacite := Discretion.est_cache(joueur)
+			var cap: FicheCapacite = ordre.capacite
+			# ⭐ Ce que la capacité a RÉELLEMENT produit (voir executer_capacite) : le journal
+			# l'écrit sur LA MÊME LIGNE que l'action, donc pas un clic de plus à donner pour lire
+			# un chiffre. Une capacité sans effet laisse sa seule ligne.
+			var bilans: Array[String] = await executer_capacite(joueur, cap, ordre.get("cibles", []),
+				ordre.get("groupe_cible", null), null, false, ordre.get("niveau_slot", 0))
+			# ⭐ L'OBJET QUI A PAYÉ (voir _on_objet_selectionne) : c'est un CONSOMMABLE, il vient de
+			# partir. On le retire APRÈS la résolution — le pouvoir a eu lieu, l'objet a servi — et
+			# c'est le seul endroit du jeu qui consomme un objet du sac en le faisant servir.
+			var objet_servi: FicheItem = ordre.get("objet", null)
+			if objet_servi != null:
+				joueur.epuiser_objet(objet_servi)
+			_mettre_a_jour_affichage_monstres()
+			_mettre_a_jour_affichage_equipe()
+			await _log_et_attendre(_ligne_de_capacite(
+				joueur,
+				cap,
+				bilans,
+				"utilise",
+				_cibles_effectives(cap, ordre.get("cibles", []), ordre.get("groupe_cible", null) as GroupeEnnemis, true)
+			))
+			# ⭐⭐⭐ UNE CAPACITÉ OFFENSIVE DÉCOUVRE, UN SOIN NON (demande de l'auteur : « soigner ne compte
+			# pas ») : c'est le SYSTÈME qui juge si elle frappe (`ReglesCombat.est_offensive`), comme il
+			# juge déjà si la dissimulation s'y applique. La cachette a été notée AVANT la capacité, tout
+			# en haut de ce cas.
+			if etait_cache_capacite and cap != null and regles.est_offensive(cap):
+				Discretion.reveler(joueur)
+				await _log_et_attendre("%s sort de l'ombre : il est découvert." % _nom_colore(joueur))
+			
+		"DEFENSE":
+			# ⭐ LA POSTURE DÉFENSIVE EST UN ÉTAT : c'est le classeur qui le dit (ApplyStatus(i,
+			# DEFENSE), posé par son pouvoir « Defense »), et c'est cet état que lisent les règles —
+			# × 0,75 sur les dégâts de PV en d100, +2 aux défenses en d20. Il ne durait qu'un tour :
+			# le classeur le retire au début de chaque round (voir Statuts, l'état « defense »).
+			for phrase in joueur.appliquer_statut("defense"):
+				await _log_et_attendre(phrase)
+			afficher_texte_flottant(joueur, "Défense", COULEUR_BUFF)
+			await _log_et_attendre("%s se met en posture défensive." % _nom_colore(joueur))
+
+		"CACHETTE":
+			# ⭐⭐⭐ SE CACHER (demande de l'auteur, 8 déc. 2026) : un JET, contre la perception du
+			# MEILLEUR adversaire (voir Discretion). L'INCIBLABILITÉ N'EST PAS CODÉE ICI : elle est la
+			# DISSIMULATION à 100 % que la cachette pose sur la fiche, et que les règles de combat
+			# interrogent déjà avant tout jet de touche (ReglesCombat.dissimule) — un sort de masse, qui
+			# n'en fait pas, passe donc outre sans qu'on ait rien écrit pour lui.
+			var tentative := Discretion.se_cacher(joueur, _get_tous_monstres_vivants(), regles)
+			await _log_et_attendre(str(tentative["texte"]))
+			if bool(tentative["reussi"]):
+				afficher_texte_flottant(joueur, "Caché", COULEUR_BUFF)
+
+		"EQUIPER":
+			# ⭐ LE TOUR S'ÉQUIPE (voir _on_btn_equiper_pressed) : le changement est DÉJÀ fait — c'est
+			# la fiche qui l'a appliqué au clic — et ce que ce tour paie, c'est le temps perdu. Le
+			# journal le dit à sa place, comme pour n'importe quelle autre action.
+			await _log_et_attendre("%s change d'équipement et perd son tour." % _nom_colore(joueur))
+
+
+func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) -> void:
+	var dist := _get_distance_monstre(monstre)
+
+	# ⭐ L'IA SPÉCIFIQUE D'ABORD (voir Engine/ia_specifiques.gd) : une créature qui porte un patron joue
+	# son tour elle-même. C'est exactement là que le classeur appelle sa fonction `SC_…` — après le
+	# test de paralysie, au moment d'agir. Vrai = le tour est consommé ; faux = l'IA par défaut joue,
+	# comme si de rien n'était (c'est le cas de tous les monstres sans script).
+	if await IaSpecifiques.a_joue(self, monstre):
+		return
+
+	# `intention` est l'action choisie au DÉBUT du tour (voir executer_tour_complet, point 1bis) :
+	# le choix a lieu avant la recharge, pour qu'un pouvoir regagné ce tour-ci ne puisse pas servir
+	# tout de suite. Vide, on recalcule — c'est le cas des appels directs, notamment aux tests.
+	var action: Dictionary = intention if not intention.is_empty() else calculer_action_ia(monstre, dist)
+	
+	match action.type:
+		"ATTAQUE":
+			var cible: FicheEntite = action.cibles[0]
+			if cible != null and cible.est_vivant():
+				# Un monstre aussi peut frapper plusieurs fois : sa fiche le dit (deux
+				# morsures, trois griffes...). La salve s'arrête dès que sa cible tombe, et
+				# chaque coup est raconté avant que le suivant ne soit jeté.
+				#
+				# ⭐ Les coups sont ceux que l'IA a retenus : ses attaques de base une par une (voir
+				# FicheCapacite.basic_attack), et sinon l'attaque par défaut de sa fiche.
+				# ⭐⭐⭐ LE TYPE SE CONVERTIT, IL NE S'ASSIGNE PAS (défaut corrigé le 8 déc. 2026) : lu
+				# directement, `action.get("attaques_de_base", [])` rendait un `Array` NON TYPÉ quand
+				# la clé manquait — et l'assigner à un `Array[FicheCapacite]` lève « Trying to assign an
+				# array of type Array to a variable of type Array[FicheCapacite] ». Un monstre SANS
+				# aucune capacité (mes gobelins de harnais) faisait donc échouer son tour d'IA, alors que
+				# la ligne suivante prévoit exactement ce cas (« sinon l'attaque par défaut de sa fiche »).
+				# `.assign()` convertit, comme partout ailleurs dans ce fichier.
+				var attaques: Array[FicheCapacite] = [] as Array[FicheCapacite]
+				attaques.assign(action.get("attaques_de_base", []))
+				var fournir_cibles := func() -> Array[FicheEntite]: return [cible]
+				await executer_et_annoncer_salve(monstre, fournir_cibles, attaques)
+		"CAPACITE":
+			# ⚠️ Le geste complet (résolution + écran + annonce) vit dans lancer_et_annoncer : les
+			# patrons d'IA lancent leurs pouvoirs par ce même chemin, il ne doit donc y en avoir qu'un.
+			await lancer_et_annoncer(monstre, action.capacite, action.cibles)
+		"ATTENDRE":
+			await _log_et_attendre("%s observe la situation à distance..." % _nom_colore(monstre))
+
+## ==============================================================================
+## 4. RÉSOLVEUR D'ATTAQUES & CAPACITÉS (D&D + Wizardry)
+## ==============================================================================
+
+## Système de règles utilisé par ce combat : celui de la PARTIE (GameState), comme partout
+## ailleurs. C'est le seul point à changer pour faire tourner un autre système (d100) : le reste
+## de l'écran ne connaît que ResultatAttaque. Il est choisi à l'initialisation du combat
+## (voir initialiser_combat) — en d20 c'est exactement celui d'avant.
+var regles: ReglesCombat = ReglesD20.new()
+
+
+## Le système de règles de la PARTIE, celui avec lequel ce combat se joue. L'écran ne décide
+## jamais du système : il le lit dans GameState, comme le donjon, les fiches et les rencontres.
+## Le d20 est le défaut du moteur, donc une partie en d20 ne change rien du tout ; le d100 fait
+## basculer d'un coup l'attaque, les sauvegardes, la RM, la mitigation et l'initiative.
+##
+## C'est une fonction à part pour que ce choix soit vérifiable sans monter de combat (voir
+## Tests/test_regles_combat.gd).
+func _regles_de_la_partie() -> ReglesCombat:
+	return ReglesCombat.pour_systeme(GameState.get_systeme_de_regles())
+
+
+## Interroge les règles (le calcul lui-même vit dans ReglesD20) puis applique le
+## résultat : c'est le seul endroit qui modifie la cible et l'affichage.
+func executer_attaque_arme(attaquant: FicheEntite, defenseur: FicheEntite, main_secondaire: bool = false) -> ResultatAttaque:
+	var resultat := regles.resoudre_attaque(attaquant, defenseur, main_secondaire)
+	if not resultat.valide:
+		return resultat
+
+	if resultat.a_touche():
+		defenseur.subir_degats(resultat.degats)
+		if resultat.degats > 0:
+			var couleur := Color.GOLD if resultat.est_critique() else COULEUR_DEGATS
+			afficher_texte_flottant(defenseur, "-%d" % resultat.degats, couleur)
+		else:
+			afficher_texte_flottant(defenseur, "Aucun dégât", COULEUR_MISS)
+		# Absorption : la cible s'est nourrie de l'élément au lieu de le subir
+		_appliquer_absorption(defenseur, resultat.soins)
+	elif resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
+		afficher_texte_flottant(defenseur, "Échec critique!", COULEUR_MISS)
+	else:
+		afficher_texte_flottant(defenseur, "Raté", COULEUR_MISS)
+
+	return resultat
+
+
+## ⭐ LE COUP D'UN POUVOIR DU CLASSEUR (d100) : la touche ET les dégâts d'un pouvoir d100 vivent
+## dans ses PARAMÈTRES (Att contre Déf, seuils, facteur, variance, élément) et se résolvent donc
+## par les RÈGLES — ses effets ne portent que ce qui vient EN PLUS (un second élément, un état,
+## une mort instantanée). Sans cette résolution, un pouvoir de dégâts du classeur ne faisait RIEN :
+## ni jet, ni dégâts, alors qu'il payait son mana.
+##
+## C'est le pendant de executer_attaque_arme pour un POUVOIR : mêmes conséquences sur la cible
+## (dégâts appliqués, absorption rendue), et rien d'autre — c'est l'appelant qui annonce.
+func frapper_avec_capacite(lanceur: FicheEntite, cap: FicheCapacite, cible: FicheEntite) -> ResultatAttaque:
+	var resultat := regles.resoudre_capacite(lanceur, cible, cap)
+	if not resultat.valide:
+		return resultat
+	if resultat.degats > 0:
+		cible.subir_degats(resultat.degats)
+		afficher_texte_flottant(cible, "-%d" % resultat.degats, COULEUR_DEGATS)
+	_appliquer_absorption(cible, resultat.soins)
+	return resultat
+
+
+## Le pouvoir vise-t-il des ENNEMIS ? Les trois cibles hostiles du classeur, et elles seules : un
+## pouvoir bienveillant (soin, renfort) a sa propre cible, et lui faire subir un coup serait un
+## crime. C'est ce test qui décide si un pouvoir d100 passe par frapper_avec_capacite.
+func _pouvoir_hostile(cap: FicheCapacite) -> bool:
+	return cap != null and cap.cible in [
+		GameConstants.Target.ENEMY, GameConstants.Target.ENEMY_GROUP, GameConstants.Target.ALL_ENEMY,
+	]
+
+
+## Un effet à durée PERMANENTE : rien ne le décompte (voir FicheEntite.ajouter_etat), et c'est la
+## seule forme durable qu'un pouvoir du classeur puisse prendre — il n'annonce JAMAIS de durée, il
+## pose ses renforts sur la « Battle sheet » jusqu'à ce qu'un Dispel ou la fin du combat les efface.
+func _duree_permanente(eff: EffetCapacite) -> bool:
+	return eff != null and eff.duree_type == GameConstants.EffectDuration.PERMANENT
+
+
+## UNE ACTION « ATTAQUER AVEC UNE ARME » PORTE AUTANT DE COUPS QUE L'ATTAQUANT EN A
+## (FicheEntite.get_nb_attaques() : la table de sa classe et le niveau, plus ce que les objets y
+## ajoutent). Chaque coup est RÉSOLU PUIS RACONTÉ, l'un après l'autre.
+##
+## ⚠️ C'est le contrat du journal de ce jeu — le log, on clique, l'action se dessine — et c'est
+## AUSSI ce qui le fait dire VRAI : la marque de mort d'une ligne (_formater_log_attaque) lit l'état
+## de la cible à l'instant où on l'écrit. Or une salve entièrement résolue d'abord fait tomber la
+## cible dès le PREMIER log : le second coup, celui qui la tue vraiment, voyait sa mort attribuée au
+## premier, et les deux lignes portaient « (mort) ».
+##
+## `fournir_cibles` est rappelé À CHAQUE COUP, et rend les cibles de CE coup-là : c'est ce qui permet
+## à un combattant qui enchaîne d'achever un ennemi et de frapper le suivant du même groupe (voir
+## _resoudre_action_joueur), et à une arme multitarget de tomber sur tout le groupe d'un coup (voir
+## FicheItem.attaque_le_groupe). La salve s'arrête dès qu'il n'y a plus rien de vivant à frapper.
+##
+## `attaques_de_base` est la liste des coups dont l'attaquant frappe, dans l'ordre (voir
+## FicheCapacite.basic_attack) : elle vient de l'IA, qui a déjà écarté celles qui ne PORTENT pas
+## jusqu'à sa cible. Vide — un héros, ou un monstre qui n'en déclare aucune — chaque coup part de
+## l'attaque par défaut de la fiche (attaquer_avec_arme : l'arme tenue, sinon ses dégâts naturels).
+func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable,
+		attaques_de_base: Array[FicheCapacite] = []) -> void:
+	var nb_coups := attaquant.get_nb_attaques()
+	# ⭐ LES COUPS DE LA MAIN SECONDAIRE VIENNENT APRÈS LES AUTRES (d20 seulement, voir
+	# FicheEntite.get_attaques_de_la_main_secondaire) : un personnage qui tient une arme dans chaque
+	# main frappe de la gauche une fois de plus, avec la moitié du modificateur de son arme.
+	var nb_secondaires := attaquant.get_attaques_de_la_main_secondaire()
+	var total_coups := nb_coups + nb_secondaires
+	if total_coups > 1:
+		# ⭐ ON DIT D'OÙ VIENNENT LES COUPS : les derniers partent de la main gauche (main secondaire),
+		# et le journal les étiquette un par un (voir _formater_log_attaque) — l'annonce le dit
+		# d'entrée, pour que « 2 attaques » ne surprenne personne.
+		var mention := ""
+		if nb_secondaires > 0:
+			mention = " (dont %d de la %s)" % [
+				nb_secondaires,
+				GameConstants.get_nom_slot(GameConstants.SlotType.MAIN_G).to_lower()
+			]
+		await _log_et_attendre("%s enchaîne %d attaques%s !" % [_nom_colore(attaquant), total_coups, mention])
+	for coup in range(total_coups):
+		var main_secondaire := coup >= nb_coups
+		# Les cibles sont relues ici, donc relues VIVANTES : une arme de groupe ne frappe jamais un
+		# cadavre, et un ennemi tombé au coup précédent laisse la place à ceux qui restent.
+		var sur_ce_coup: Array[FicheEntite] = fournir_cibles.call()
+		var cibles := sur_ce_coup.filter(
+			func(c: FicheEntite) -> bool: return c != null and c.est_vivant()
+		)
+		if cibles.is_empty():
+			break
+		# ⭐ CHAQUE COUP PEUT ÊTRE UNE ATTAQUE DIFFÉRENTE : la créature qui déclare des attaques de
+		# base les prend à tour de rôle — le pit fiend mord, griffe puis frappe à la masse — au lieu
+		# de répéter trois fois l'attaque par défaut de sa fiche.
+		var attaque: FicheCapacite = (
+			attaques_de_base[posmod(coup, attaques_de_base.size())]
+			if not attaques_de_base.is_empty() and not main_secondaire
+			else null
+		)
+		# Une attaque épuisée (recharge tombée) ou impossible à payer à cet instant rend la main à
+		# l'attaque par défaut de la fiche : le coup part quand même.
+		if attaque != null and attaquant.peut_lancer(attaque):
+			for cible in cibles:
+				var bilans: Array[String] = await executer_capacite(attaquant, attaque, [cible])
+				_mettre_a_jour_affichage_monstres()
+				_mettre_a_jour_affichage_equipe()
+				await _log_et_attendre(_ligne_de_capacite(
+										attaquant, attaque, bilans, "attaque avec", _cibles_effectives(attaque, [cible], null, true)
+				))
+			continue
+		for cible in cibles:
+			var resultat := executer_attaque_arme(attaquant, cible, main_secondaire)
+			# L'ÉCRAN AVANT LE TEXTE : les PV, les sprites et le chiffre flottant du coup qu'on va lire.
+			_mettre_a_jour_affichage_monstres()
+			_mettre_a_jour_affichage_equipe()
+			await _log_et_attendre(_formater_log_attaque(attaquant, cible, resultat, main_secondaire))
+			await _annoncer_statut_d_attaque(attaquant, cible, resultat)
+			await _declencher_pouvoirs_sur_touche(attaquant, cible, resultat)
+			# ⭐ ET LA VICTIME RÉPOND : ses objets réactifs partent sur un coup qui PORTE, même sans dégâts
+			# (voir _declencher_ripostes) — mais pas si c'est une riposte qui vient de la frapper.
+			await _annoncer_les_ripostes(cible, attaquant, false)
+
+
+## ⭐ LES POUVOIRS QUE L'ARME DÉCLENCHE QUAND ELLE TOUCHE : le classeur les écrit dans sa colonne
+## « OnHit » et les lance dès que le coup porte (« If Success And Not isEmpty(onhit) Then Call
+## ApplyPower(i, j, onhit, True, weapon) »). Ils ne se LANCENT donc pas : ils partent d'eux-mêmes,
+## et seulement sur un coup qui touche.
+##
+## Chacun est résolu comme une capacité ordinaire — son propre jet, ses dégâts, ses états — donc
+## exactement une fois : `_on_touche_en_cours` empêche qu'un pouvoir, s'il frappait à son tour avec
+## une arme, en rappelle un autre (« pas d'itération infinie »).
+func _declencher_pouvoirs_sur_touche(attaquant: FicheEntite, cible: FicheEntite,
+		resultat: ResultatAttaque) -> void:
+	if _on_touche_en_cours or not resultat.a_touche() or cible == null or not cible.est_vivant():
+		return
+	var arme: FicheItem = attaquant.get_arme_equipee()
+	if arme == null or arme.capacites_sur_touche.is_empty():
+		return
+	_on_touche_en_cours = true
+	for cap in arme.capacites_sur_touche:
+		if cap == null or not cible.est_vivant():
+			continue
+		var bilans: Array[String] = await executer_capacite(attaquant, cap, [cible])
+		await _log_et_attendre(_ligne_de_capacite(
+			attaquant, cap, bilans, "déclenche", _cibles_effectives(cap, [cible], null, true)
+		))
+	_on_touche_en_cours = false
+
+
+## ⭐⭐⭐ LES RIPOSTES D'UN PERSONNAGE ATTEINT (demande de l'auteur, 7 déc. 2026). Le pendant de
+## _declencher_pouvoirs_sur_touche, mais dans l'autre sens : ici, ce sont les OBJETS DE LA VICTIME qui
+## répondent à celui qui l'a atteinte.
+##
+##   • `par_capacite = false` : le défenseur vient d'être TOUCHÉ par une ATTAQUE — auteur : « touché veut
+##     dire touché même avec 0 dégâts » ;
+##   • `par_capacite = true`  : le défenseur vient d'être CIBLÉ par une CAPACITÉ ennemie — auteur : « pour une
+##     capacité ciblé serait le bon terme ».
+##
+## ⭐⭐⭐ TROIS LOIS, toutes de l'auteur :
+##   1. LA SOURCE EST LE PERSONNAGE, PAS SON OBJET (« même si c'est depuis un objet c'est lui la source de la
+##      riposte ») : c'est donc son niveau, sa caractéristique d'incantation et son DD qui s'appliquent, et
+##      le coût se paie sur SES réserves (executer_capacite appelle payer_cout). Il riposte comme s'il
+##      lançait le pouvoir lui-même.
+##   2. SANS AGRESSEUR, RIEN NE PART (« piège, déjà mort ?? ») : un piège, un effet de terrain ou un cadavre
+##      ne ripostent pas — c'est pourquoi agresseur == null rend tout de suite.
+##   3. ON NE RIPOSTE QUE SUR UNE ACTION (« pas sur une autre riposte ! ») : `_riposte_en_cours` est le garde.
+##
+## ⚠️ ON RIPOSTE EN MOURANT : aucun contrôle de vitalité ici, ni sur le défenseur ni sur l'agresseur. C'est
+## ce qui permet un objet « à ma mort, je maudis celui qui m'a tué ». L'appelant, lui, prend soin de passer
+## la liste des cibles TELLE QU'ELLE ÉTAIT avant la résolution, morts compris.
+##
+## Rend les phrases à journaliser — vide s'il n'y a rien à dire. C'est l'appelant qui les place : sur la
+## même ligne que l'action (une capacité) ou sur la leur (une attaque, voir _annoncer_les_ripostes).
+func _declencher_ripostes(defenseur: FicheEntite, agresseur: FicheEntite, par_capacite: bool) -> Array[String]:
+	var phrases: Array[String] = []
+	if _riposte_en_cours or defenseur == null or agresseur == null:
+		return phrases
+	if not _sont_ennemis(defenseur, agresseur):
+		return phrases
+	var capacites: Array[FicheCapacite] = (
+		defenseur.get_capacites_quand_cible() if par_capacite else defenseur.get_capacites_quand_touche()
+	)
+	if capacites.is_empty():
+		return phrases
+	_riposte_en_cours = true
+	for cap in capacites:
+		# ⭐ LE RÉGIME EST CELUI DE LA CAPACITÉ (à volonté / par combat / par jour) : peut_lancer l'interroge,
+		# payer_cout le consomme — le même verrou que pour un pouvoir qu'on choisit de lancer. Une riposte
+		# épuisée ne part pas, et l'objet n'en dit rien : il n'y a rien à dire.
+		if not defenseur.peut_lancer(cap):
+			continue
+		var bilans: Array[String] = await executer_capacite(defenseur, cap, [agresseur])
+		_mettre_a_jour_affichage_monstres()
+		_mettre_a_jour_affichage_equipe()
+		phrases.append(_ligne_de_capacite(defenseur, cap, bilans, "riposte avec", [agresseur]))
+	_riposte_en_cours = false
+	return phrases
+
+
+## Annonce les ripostes d'un défenseur, une ligne chacune. C'est la forme du combat ordinaire : là, une
+## riposte n'a pas de ligne d'action où se poser, elle a donc la sienne.
+func _annoncer_les_ripostes(defenseur: FicheEntite, agresseur: FicheEntite, par_capacite: bool) -> void:
+	var phrases: Array[String] = await _declencher_ripostes(defenseur, agresseur, par_capacite)
+	for phrase in phrases:
+		await _log_et_attendre(phrase)
+
+
+## Deux combattants sont-ils ENNEMIS ? L'un est de l'équipe des joueurs, l'autre non — c'est la seule
+## définition, et elle se comporte bien dans les trois cas : un héros contre un monstre est vrai, deux
+## monstres entre eux est faux, deux héros entre eux est faux. Un pouvoir bienveillant d'un allié ne
+## déclenche donc jamais la riposte de celui qu'il soigne.
+func _sont_ennemis(un: FicheEntite, autre: FicheEntite) -> bool:
+	return equipe_joueurs.has(un) != equipe_joueurs.has(autre)
+
+
+## Applique les PV rendus par une absorption et l'annonce. Ne fait rien s'il n'y en a pas :
+## l'immense majorité des coups ne sont absorbés par personne.
+func _appliquer_absorption(cible: FicheEntite, soins: int) -> int:
+	if cible == null or soins <= 0:
+		return 0
+	var rendu := cible.rendre_pv(soins)
+	if rendu > 0:
+		afficher_texte_flottant(cible, "+%d" % rendu, COULEUR_SOIN)
+	return rendu
+
+
+## Applique à la cible l'état que la capacité inflige (voir FicheCapacite.statut_inflige),
+## et renvoie la phrase de journal — vide s'il n'y a rien à faire. Séparé de la boucle de
+## résolution pour être vérifiable sans la scène, comme _formater_log_attaque().
+func appliquer_statut_de_capacite(cible: FicheEntite, cap: FicheCapacite) -> String:
+	if cap == null:
+		return ""
+	# ⭐ L'ÉTAT EMPORTE CE QUI L'A POSÉ : la durée annoncée par le pouvoir (« for 1 minute »), la
+	# sauvegarde qui le refuse — son type, sa difficulté ÉCRITE, rejouée ou non à chaque tour — et la
+	# FORCE de ce qu'il fait à chaque tour (« Régénération 1d6 »). C'est ce qui permet à un charme
+	# d'une minute et à une paralysie du catalogue de ne pas se conduire pareil, sans que le catalogue
+	# ait à le savoir. Voir FicheCapacite.get_source_de_l_etat.
+	return appliquer_statut_inflige(cible, cap.statut_inflige, cap.nom, cap.get_source_de_l_etat(),
+		cap.niveau_effet)
+
+
+## Applique l'état que l'attaque de l'attaquant inflige quand le coup a porté : celui de son
+## ARME (une épée empoisonnée, les crocs venimeux d'une araignée), ou à défaut celui de sa
+## fiche pour une attaque naturelle (le venin d'un rat malade). Renvoie la phrase de journal.
+##
+## La source de l'état est donc une DONNÉE de la fiche, et il n'y a rien à coder pour une
+## nouvelle arme ou un nouveau monstre — c'est le pendant de appliquer_statut_de_capacite().
+func appliquer_statut_d_attaque(attaquant: FicheEntite, cible: FicheEntite, resultat: ResultatAttaque) -> String:
+	if attaquant == null or cible == null or resultat == null or not resultat.a_touche():
+		return ""
+	var arme := attaquant.get_arme_equipee()
+	if arme != null:
+		return appliquer_statut_inflige(
+			cible, arme.statut_inflige, arme.nom, effet_de_l_etat_de_l_arme(arme), arme.niveau_effet
+		)
+	return appliquer_statut_inflige(
+		cible, attaquant.statut_inflige, attaquant.nom, effet_de_l_etat_naturel(attaquant),
+		attaquant.niveau_effet
+	)
+
+
+## ⭐ CE QUE L'ARME ANNONCE DE L'ÉTAT QU'ELLE INFLIGE : sa formule (la quantité), son élément et sa
+## durée. C'est ce qui rend une « morsure glaciale 1d6 froid » possible sans une ligne de code — la
+## fiche de l'état n'a plus à connaître ses clientes.
+##
+## ⚠️ Rien n'est construit quand l'arme annonce un effet INSTANTANÉ (le défaut) : son `effet_value`
+## est alors la force de son COUP, et une dague empoisonnée doit garder le poison de son catalogue.
+## C'est `duration_type` qui tranche, et c'est exactement ce qu'il veut dire : un effet instantané
+## ne laisse rien derrière lui.
+func effet_de_l_etat_de_l_arme(arme: FicheItem) -> EffetCapacite:
+	if arme == null or arme.duration_type == GameConstants.EffectDuration.INSTANT:
+		return null
+	return _effet_de_la_source(arme.effet_value, arme.effet_type, _duree_de_l_arme(arme))
+
+
+## Idem pour l'ATTAQUE NATURELLE d'une fiche — le venin d'un rat, la morsure glaciale d'un loup :
+## ses `degats` et son `type_effet` décrivent l'état qu'elle pose. Elle n'a pas de durée à déclarer
+## (la fiche n'en porte pas) : c'est celle de l'état qui s'applique.
+func effet_de_l_etat_naturel(attaquant: FicheEntite) -> EffetCapacite:
+	if attaquant == null:
+		return null
+	return _effet_de_la_source(attaquant.degats, attaquant.type_effet, 0)
+
+
+## La durée de l'effet d'une arme, en tours de combat. 0 = « celle de l'état », ce qui est le cas
+## d'un effet PERMANENT (une pétrification reste éternelle) comme d'une valeur illisible.
+func _duree_de_l_arme(arme: FicheItem) -> int:
+	match arme.duration_type:
+		GameConstants.EffectDuration.ROUNDS:
+			return maxi(0, DiceUtils.get_value(arme.duration_value))
+		GameConstants.EffectDuration.HOURS:
+			return FicheEntite.DUREE_LONGUE_HORS_COMBAT
+		_:
+			return 0
+
+
+## Fabrique la source d'un état : un effet qui se DÉCLENCHE CHAQUE TOUR — c'est ce drapeau que lit
+## FicheEntite._effet_par_tour — portant la formule, l'ÉLÉMENT et la durée annoncés par l'attaque.
+func _effet_de_la_source(formule: String, element: GameConstants.TypeDegats, tours: int) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = formule
+	effet.type_degats = element
+	effet.declencher_chaque_tour = true
+	effet.duree_type = (
+		GameConstants.EffectDuration.ROUNDS if tours > 0 else GameConstants.EffectDuration.INSTANT
+	)
+	effet.duree_tours = tours
+	return effet
+
+
+## Le cœur commun aux deux : pose l'état d'un catalogue sur une cible vivante. Renvoie la
+## phrase de journal, vide s'il n'y a rien à faire. Un identifiant absent du catalogue est
+## signalé (c'est une erreur de données) et rien n'est posé.
+func appliquer_statut_inflige(cible: FicheEntite, statut_inflige: String, nom_source: String,
+		source: EffetCapacite = null, niveau: int = 0) -> String:
+	if cible == null or statut_inflige.is_empty() or not cible.est_vivant():
+		return ""
+	if not Statuts.existe(statut_inflige):
+		return "État inconnu sur %s : %s" % [nom_source, statut_inflige]
+	return "  ".join(cible.appliquer_statut(statut_inflige, -1, nom_source, source, false, niveau))
+
+
+## Met en scène l'état infligé par une arme : le mot flottant puis la ligne de journal.
+## Rien à faire dans l'immense majorité des cas (les armes ordinaires n'en infligent aucun).
+func _annoncer_statut_d_attaque(attaquant: FicheEntite, cible: FicheEntite, resultat: ResultatAttaque) -> void:
+	var phrase := appliquer_statut_d_attaque(attaquant, cible, resultat)
+	if phrase.is_empty():
+		return
+	var arme := attaquant.get_arme_equipee()
+	var statut := arme.statut_inflige if arme != null else attaquant.statut_inflige
+	afficher_texte_flottant(cible, Statuts.get_sigle(statut), COULEUR_DEBUFF)
+	await _log_et_attendre("  " + phrase)
+
+
+## CE QUI ATTAQUE (« Attaque +8 », « (2 mains) »…) est fourni par le système de règles :
+## voir ReglesD20.texte_attaque() et ReglesD100.texte_attaque().
+
+
+## Met en forme le message de log d'une attaque à partir du résultat renvoyé par
+## executer_attaque_arme() (un ResultatAttaque : jet, attaque, défense, dégâts, issue).
+## La chaîne renvoyée contient du BBCode (le bilan de l'attaque est coloré) : elle
+## est destinée au RichTextLabel du journal de combat.
+##
+## ⭐ `main_secondaire` dit que le coup part de la MAIN GAUCHE (voir
+## FicheEntite.get_attaques_de_la_main_secondaire) : deux coups qui ne diffèrent que par les dégâts
+## seraient sinon indiscernables dans le journal, et le lecteur ne saurait pas pourquoi son
+## personnage frappe deux fois. Le nom du porteur porte alors l'emplacement (NOMS_SLOTS).
+##
+## La ligne suit le SYSTÈME, jusqu'aux mots : « Jet 16 | Attaque +8 | CA 14 | 7 dégâts » en d20,
+## « Jet 43 | Att 42 | Déf 30 | 8 dégâts » en d100. Les deux étiquettes viennent de GameConstants
+## (get_nom_attaque et get_nom_defense) : le journal parle la langue de la fiche.
+func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resultat: ResultatAttaque,
+		main_secondaire: bool = false) -> String:
+	var nom_attaquant := _nom_colore(attaquant)
+	if main_secondaire:
+		nom_attaquant += " (%s)" % GameConstants.get_nom_slot(GameConstants.SlotType.MAIN_G)
+	if not resultat.valide:
+		return "%s n'a plus de cible valide !" % nom_attaquant
+		
+	var jet: int = resultat.jet        # Dé brut, quelle que soit sa taille (1d20 ou 1d100)
+	var total: int = resultat.attaque  # Ce qui attaque : total d20, ou la valeur d'attaque en d100
+	var defense: int = resultat.defense # Ce qui défend : la CA en d20, la Défense en d100
+	var degats: int = resultat.degats  # Dégâts réellement encaissés après défenses
+	
+	var bilan := ""
+	var couleur_bilan: Color = COULEUR_MISS
+	var mot_degats := "dégât" if degats <= 1 else "dégâts"
+	# Le bilan suit l'issue décidée par les règles, pas une formule relue ici
+	match resultat.issue:
+		ResultatAttaque.Issue.ECHEC_CRITIQUE:
+			bilan = "Échec critique"
+		ResultatAttaque.Issue.CRITIQUE:
+			bilan = "CRITIQUE : %d %s" % [degats, mot_degats]
+			couleur_bilan = Color.GOLD
+		ResultatAttaque.Issue.TOUCHE:
+			# Touché, mais les résistances / réductions de dégâts peuvent tout annuler
+			if degats > 0:
+				bilan = "%d %s" % [degats, mot_degats]
+				couleur_bilan = COULEUR_DEGATS
+			else:
+				bilan = "Touché, mais aucun dégât"
+		ResultatAttaque.Issue.EFFLEURE:
+			bilan = "Effleuré"
+		_:
+			# ⭐ Un raté DISSIMULÉ n'est pas un raté ordinaire : le dé n'a jamais été lancé, la
+			# cible s'est dérobée (voir FicheEntite.dissimulation). Le joueur doit le lire.
+			bilan = "Raté (dissimulé)" if resultat.dissimule else "Raté"
+		
+	# L'absorption raconte le coup mieux que les dégâts : on la dit toujours.
+	if resultat.soins > 0:
+		var mention := "absorbe %d" % resultat.soins
+		bilan = mention if degats <= 0 else "%s · %s" % [bilan, mention]
+		couleur_bilan = COULEUR_SOIN
+
+	# ⭐ LA LIGNE DU JET, dans l'ordre où on la lit : le DÉ brut, ce qui ATTAQUE, ce qui DÉFEND, puis
+	# le bilan. « Jet » est le seul mot commun aux deux systèmes ; les deux étiquettes viennent du
+	# système affiché (GameConstants), et leur NOMBRE vient des règles : le bonus total du d20 — la
+	# seule caractéristique ne dirait pas ce que la maîtrise et l'arme magique y ajoutent —, ou la
+	# valeur d'attaque du d100, qui est déjà un tout.
+	var ce_qui_attaque := regles.texte_attaque(attaquant)
+	if ce_qui_attaque.is_empty():
+		ce_qui_attaque = str(total) # système sans vocabulaire : la valeur brute, telle quelle
+	var ligne_jet := "Jet %d | %s %s" % [jet, GameConstants.get_nom_attaque(), ce_qui_attaque]
+
+	var nom_cible := _nom_colore(defenseur)
+	# ⭐ LE MOT QUI SAUTE AUX YEUX : un coup qui ACHÈVE sa cible le dit, tout de suite après les
+	# dégâts — « … | 12 dégâts (mort) ». Un groupe de cinq monstres identiques montre bien son sprite,
+	# sa pile et son compteur, mais rien n'y crie qu'il en est tombé un.
+	var marque := ""
+	if not defenseur.est_vivant():
+		marque = " [color=#%s](mort)[/color]" % COULEUR_DEGATS.to_html(false)
+	return "%s attaque %s !\n%s | %s %d | [color=#%s]%s[/color]%s" % [
+		nom_attaquant, nom_cible, ligne_jet, GameConstants.get_nom_defense(), defense,
+		couleur_bilan.to_html(false), bilan, marque
+	]
+
+#func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes: Array[FicheEntite], groupe_cible: GroupeEnnemis = null) -> void:
+## `resultat` : le jet de touche, quand la capacité en fait un (le d100 en fait toujours, un
+## sort du d20 jamais). Il décide quels effets partent : les effets de base, tous, plus
+## `effets_hit` si le coup a porté ou `effets_miss` s'il a raté (voir FicheCapacite).
+##
+## L'ORDRE DU PIPELINE, cible par cible : la résistance magique et la résistance aux sorts
+## D'ABORD (une cible qui résiste n'est jamais atteinte, et les autres cibles ne sont pas
+## concernées), puis les effets — chacun d'eux pouvant être résisté pour son propre compte par
+## sa propre sauvegarde.
+##
+## `effets_imbriques` est le garde-fou anti-boucle : un effet ne déclenche JAMAIS de nouvel
+## effet, donc une capacité appelée depuis un effet ne produit rien du tout.
+##
+## RENVOIE CE QUI S'EST RÉELLEMENT PASSÉ, une phrase par chose qui est arrivée : « 35 dégâts de
+## feu », « +2 Dextérité », « +8 PV ». C'est le journal qui les rassemble (voir _ligne_de_capacite)
+## — et une capacité résistée, ratée ou qui ne fait rien rend une liste VIDE : le journal ne doit
+## jamais inventer un chiffre.
+func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes: Array, groupe_cible: GroupeEnnemis = null, resultat: ResultatAttaque = null, effets_imbriques: bool = false, niveau_slot: int = 0) -> Array[String]:
+	if effets_imbriques:
+		return [] as Array[String]
+
+	# L'EMPLACEMENT RÉELLEMENT DÉPENSÉ : celui que le joueur a choisi dans la liste des sorts, ou à
+	# défaut le plus bas possible. C'est ce niveau — et pas celui du sort — qui décide de la
+	# puissance de l'effet plus bas (voir EffetCapacite.formule_effective, croissance `slot_scaling`).
+	var niveau_depense := 0
+	var slots_en_plus := 0
+	if cap != null and lanceur.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT:
+		niveau_depense = niveau_slot if niveau_slot > 0 else lanceur.niveau_d_emplacement_pour(cap)
+		slots_en_plus = maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
+
+	# Coût de la capacité (mana, vigueur, emplacement de sort, usage...) : la règle
+	# vit dans la fiche. Si la réserve manque, rien n'est déduit et rien ne part.
+	if not lanceur.payer_cout(cap, niveau_depense):
+		return [] as Array[String]
+	
+	# Construction de la liste finale des cibles — ⭐ UNE SEULE DÉFINITION, et le journal la RELIT (voir
+	# _sur_qui) : il ne se refait pas une idée de qui le pouvoir a pris.
+	var cibles := _cibles_effectives(cap, cibles_directes, groupe_cible)
+
+	# ⭐ CE QUI SE PASSE, pour le journal : chaque coup, chaque soin, chaque renfort y laisse sa
+	# phrase et la cible qu'il a touchée. Le journal les met en forme à la fin (le nom de la cible
+	# ne s'ajoute que s'il y en a plusieurs : voir _formater_bilans_de_capacite).
+	var bilans: Array[Dictionary] = []
+		
+	for cible in cibles:
+		if not cible.est_vivant():
+			continue
+
+		# ⭐ L'ANIMATION DE LA CAPACITÉ (voir FicheCapacite.effet_visuel), posée sur la cible AVANT
+		# tout le reste : c'est ce qu'on voit du sort lui-même — les flammes d'une boule de feu — donc
+		# une cible qui résiste ou un coup qui rate la méritent aussi : le sort a bel et bien été
+		# lancé sur elle. Sans scène liée, il ne se passe rien du tout.
+		jouer_effet_visuel(cible, cap)
+
+		# LA RÉSISTANCE, AVANT TOUT LE RESTE et cible par cible : une cible qui résiste n'est
+		# même pas attaquée, et les autres cibles de la capacité ne sont pas concernées.
+		if cap.rm_enabled and regles.resister_par_rm(cible, cap.mr_modifier):
+			afficher_texte_flottant(cible, "Résisté !", COULEUR_MISS)
+			await _log_et_attendre("%s résiste à %s." % [_nom_colore(cible), _capacite_coloree(cap)])
+			continue
+		if cap.sr_enabled and regles.resister_par_sr(lanceur, cible, lanceur.get_stat_totale("penetration_sorts")):
+			afficher_texte_flottant(cible, "Résisté !", COULEUR_MISS)
+			await _log_et_attendre("%s résiste à %s." % [_nom_colore(cible), _capacite_coloree(cap)])
+			continue
+
+		# Sans jet de touche, tous les effets de base partent comme avant.
+		# ⭐ `etat_refuse` retient qu'une sauvegarde réussie a déjà jugé l'ÉTAT de la capacité : 5e
+		# l'écrit d'un seul trait — « the target must succeed on a DC 14 Wisdom saving throw or be
+		# magically charmed » — et lancer deux fois les dés pour un même jet donnerait à la cible
+		# deux chances de résister. `juge` est l'effet qui porte cette sauvegarde-là (voir
+		# FicheCapacite.get_effet_de_l_etat) : c'est lui, et lui seul, qui refuse l'état, que sa
+		# propre conséquence soit de tout annuler ou de ne diviser que les dégâts.
+		#
+		# ⭐ LE CLASSEUR PARLE (d100) : ses colonnes de dégâts donnent la valeur de TOUT ce qu'un
+		# pouvoir fait — un coup, mais aussi un soin, un renfort ou un affaiblissement, par la MÊME
+		# formule (voir ReglesD100.resoudre_capacite). Ses effets, eux, ne portent que ce qui vient
+		# EN PLUS : un second élément, un état, une mort instantanée.
+		#
+		#  • un pouvoir SANS valeur (un état infligé, la mort subite, une délivrance, un simple jet)
+		#    ne frappe pas : son travail est son effet, et le classeur ne lui donne aucune colonne ;
+		#  • un pouvoir HOSTILE qui en a une la pose sur les PV de la cible : c'est le coup, avec son
+		#    jet de touche, ses seuils, sa variance et son élément (voir frapper_avec_capacite) ;
+		#  • tout le reste — un soin, un renfort, un affaiblissement, une réserve vidée — devient un
+		#    EFFET, qui passe donc par le même chemin que tous les effets du jeu.
+		var params_du_classeur: ParametresD100 = cap.parametres_d100
+		var du_classeur := regles is ReglesD100 and params_du_classeur != null \
+			and params_du_classeur.porte_une_valeur
+		var resultat_du_coup: ResultatAttaque = resultat
+		var effets_du_classeur: Array[EffetCapacite] = []
+		# ⭐ LE SECOND JET DU CLASSEUR (le bit P_SECONDARY et les colonnes « Eff* »), décidé UNE fois
+		# par cible : c'est lui qui dit si l'effet secondaire du pouvoir tombe (voir
+		# ReglesD100.resoudre_effet_secondaire). Sans lui, une attaque empoisonneuse empoisonnerait à
+		# tous les coups et une mort subite ne dépendrait de rien.
+		var secondaire_reussi := true
+		if du_classeur and params_du_classeur.secondaire:
+			secondaire_reussi = (regles as ReglesD100).resoudre_effet_secondaire(lanceur, cible, cap)
+		if du_classeur and params_du_classeur.agit_autrement_que_des_degats():
+			var resolution := regles.resoudre_capacite(lanceur, cible, cap)
+			if not resolution.valide:
+				continue
+			# ⚠️ Le classeur n'applique son effet que si le coup a VRAIMENT porté (« Success », c'est-
+			# à-dire att > 0,5) : un raté ne pose rien, et un effleurement ne suffit que pour une
+			# capacité qui l'annonce (P_HALVED, `demi_degats_si_effleure`) — sans quoi une malédiction
+			# tomberait sur un coup manqué.
+			var porte := resolution.a_touche() or (
+				resolution.issue == ResultatAttaque.Issue.EFFLEURE
+				and params_du_classeur.demi_degats_si_effleure
+			)
+			if porte and resolution.degats > 0:
+				effets_du_classeur.append(params_du_classeur.effet_du_classeur(
+					resolution.degats, (regles as ReglesD100).element_effectif(lanceur, cap)
+				))
+		elif resultat_du_coup == null and du_classeur and _pouvoir_hostile(cap):
+			resultat_du_coup = frapper_avec_capacite(lanceur, cap, cible)
+			if not resultat_du_coup.valide:
+				continue
+			_noter_bilan(bilans, cible, _phrase_du_coup(
+				resultat_du_coup, (regles as ReglesD100).element_effectif(lanceur, cap)
+			))
+		# ⭐ UN SORT QUI DEMANDE UN JET D'ATTAQUE (d20 uniquement) : c'est la CAPACITÉ qui le déclare
+		# (FicheCapacite.is_spell_attack), et elle vise alors une défense comme une arme — un
+		# « Firebolt » contre la classe d'armure. Sans ce jet, un sort de ce genre touchait toujours :
+		# c'est la seule voie du d20 qui lance un dé de touche pour une capacité, et c'est le MÊME
+		# pipeline que celui d'une arme (1 naturel, 20 naturel, dissimulation).
+		# ⚠️ Les dégâts du sort ne viennent pas d'ici mais de ses EFFETS, plus bas : ce résultat ne
+		# dit que l'issue, et les effets de touche (`effets_hit`) attendent donc un vrai coup porté.
+		elif resultat_du_coup == null and cap.is_spell_attack and regles is ReglesD20:
+			resultat_du_coup = (regles as ReglesD20).resoudre_touche_de_capacite(lanceur, cible, cap)
+			if not resultat_du_coup.valide:
+				continue
+			_noter_bilan(bilans, cible, _phrase_du_coup(resultat_du_coup, GameConstants.TypeDegats.MAGIQUE))
+
+		var etat_refuse := false
+		var juge: EffetCapacite = cap.get_effet_de_l_etat()
+		var effets: Array[EffetCapacite] = cap.get_effets_pour(resultat_du_coup == null or resultat_du_coup.a_touche())
+		effets.append_array(effets_du_classeur)
+		for eff in effets:
+			# ⭐ L'EFFET SECONDAIRE DU CLASSEUR : celui qui dépend de SON propre jet, et non de la
+			# touche (voir resoudre_effet_secondaire). C'est ce qui permet à une attaque
+			# empoisonneuse de porter sans empoisonner.
+			if eff.secondaire and not secondaire_reussi:
+				continue
+			# 1. La sauvegarde de l'EFFET (si applicable) : c'est le système de règles qui la
+			#    résout — le d20 compare 1d20 + la sauvegarde à la difficulté, le d100 ajoute
+			#    Fix(caractéristique / 4) à un 1d100 contre un seuil. Chaque effet a la sienne.
+			var facteur_save: float = 1.0
+			if eff.sauvegarde != GameConstants.TypeSauvegarde.AUCUNE:
+				# ⭐ LA DIFFICULTÉ VIENT DE L'EFFET LUI-MÊME — voir EffetCapacite.get_dd, la seule
+				# formule du jeu : « la base du catalogue + le niveau d'emplacement de la capacité
+				# + le modificateur de la caractéristique du lanceur + les bonus de son DD + sa
+				# croissance de niveau ». Une difficulté ÉCRITE (« DC 18 » du compendium) l'emporte
+				# telle quelle. L'écran ne calcule plus rien.
+				if regles.jet_de_sauvegarde_d_effet(cible, eff, eff.get_dd(lanceur, cap.niveau_slot, cap)):
+					# L'état que porte la MÊME capacité tombe avec cette sauvegarde-là : c'est elle
+					# qui le refuse, et le pas 4 ne rejouera pas les dés.
+					if eff == juge:
+						etat_refuse = true
+					if eff.si_reussite == GameConstants.EffetSauvegarde.ANNULE:
+						afficher_texte_flottant(cible, "Résisté !", COULEUR_MISS)
+						continue
+					elif eff.si_reussite == GameConstants.EffetSauvegarde.DEMI_DEGATS:
+						facteur_save = 0.5
+						
+			# 2. Calcul de la valeur de l'effet
+			# ⭐ LA FORMULE RÉELLE : la base, plus la croissance de NIVEAU du lanceur, plus la
+			# croissance d'EMPLACEMENT (un sort de niveau 3 lancé dans un emplacement de 5 frappe
+			# deux paliers de plus — un sort qui ne monte pas en puissance fait exactement la même
+			# chose au même niveau, `formule_effective` rend alors `eff.formule`). Un seul point de
+			# passage : c'est ce qui garantit que la fiche, le camp et le combat comptent pareil.
+			# ⭐ La caractéristique du lanceur s'y ajoute par `valeur_d_un_effet` (EffetCapacite.
+			# stat_effet) : c'est là que s'écrit « 1d6 + Force ».
+			var valeur_brute := lanceur.valeur_d_un_effet(eff, lanceur.level, slots_en_plus)
+			
+			# 3. Application selon le type d'effet
+			match eff.type:
+				GameConstants.Effect.WEAPON_DAMAGE:
+					# Un coup à N % des dégâts d'ARME (le « coup brutal » à 300 %) : la base est
+					# l'arme de celui qui frappe, le pourcentage vient de l'effet, et la cible
+					# subie vient de viser les PV. La mitigation s'applique comme partout.
+					var arme: Dictionary = lanceur.attaquer_avec_arme()
+					var pourcentage: int = eff.pourcentage_de_degats_d_arme()
+					var degats_arme := floori(float(int(arme.degats)) * float(pourcentage) / 100.0 * facteur_save)
+					# L'ÉLÉMENT SUIT LA SOURCE DES DÉGÂTS : des dégâts pris à l'arme portent
+					# l'élément de l'arme. Tout autre effet porte le sien (voir Effect.DAMAGE).
+					var element_arme: GameConstants.TypeDegats = arme.type as GameConstants.TypeDegats
+					var defenses_arme := regles.resoudre_defenses(degats_arme, element_arme, cible)
+					cible.subir_degats(defenses_arme.degats)
+					if defenses_arme.degats > 0:
+						afficher_texte_flottant(cible, "-%d" % defenses_arme.degats, COULEUR_DEGATS)
+						_noter_bilan(bilans, cible, _phrase_degats(defenses_arme.degats, element_arme))
+					_appliquer_absorption(cible, defenses_arme.soins)
+
+				GameConstants.Effect.DAMAGE:
+					var degats := floori(valeur_brute * facteur_save)
+					# ⭐ LE BONUS AUX DÉGÂTS DU LANCEUR (d20), appliqué par la fiche : le MÊME que
+					# celui de son arme — c'est ce qui rend « quelle que soit la méthode » vrai. Il
+					# ne s'applique qu'aux POINTS DE VIE : vider une réserve de mana n'est pas
+					# blesser.
+					if eff.cible_stat == GameConstants.EffectTarget.HP:
+						degats = lanceur.degats_augmentes(degats)
+					# Les dégâts ne visent pas toujours les PV : c'est l'effet qui déclare sa cible.
+					# Une réserve (MP, SP) se retire telle quelle — une résistance physique n'a pas
+					# à réduire un drainage de mana.
+					if eff.cible_stat == GameConstants.EffectTarget.MP:
+						var pris_mp: int = mini(degats, cible.mp_actuels)
+						cible.mp_actuels -= pris_mp
+						afficher_texte_flottant(cible, "-%d MP" % pris_mp, COULEUR_DEGATS)
+						if pris_mp > 0:
+							_noter_bilan(bilans, cible, _phrase_drain(pris_mp, eff.cible_stat))
+					elif eff.cible_stat == GameConstants.EffectTarget.SP:
+						var pris_sp: int = mini(degats, cible.sp_actuels)
+						cible.sp_actuels -= pris_sp
+						afficher_texte_flottant(cible, "-%d SP" % pris_sp, COULEUR_DEGATS)
+						if pris_sp > 0:
+							_noter_bilan(bilans, cible, _phrase_drain(pris_sp, eff.cible_stat))
+					else:
+						var defenses := regles.resoudre_defenses(degats, eff.type_degats, cible)
+						# ⭐⭐⭐ UN SORT À JET D'ATTAQUE LANCÉ DEPUIS L'OMBRE FRAPPE DOUBLE (décision de
+						# l'auteur : « seulement un sort à jet d'attaque ») — une boule de feu, qui n'a
+						# pas de jet de touche, garde ses dégâts. On réécrit `defenses.degats` : tout ce
+						# qui suit (texte flottant, bilan, absorption) lit la même valeur.
+						defenses.degats = Discretion.degats_d_un_effet(lanceur, cap, defenses.degats)
+						cible.subir_degats(defenses.degats)
+						if defenses.degats > 0:
+							afficher_texte_flottant(cible, "-%d" % defenses.degats, COULEUR_DEGATS)
+							_noter_bilan(bilans, cible, _phrase_degats(defenses.degats, eff.type_degats))
+						_appliquer_absorption(cible, defenses.soins)
+					
+				GameConstants.Effect.HEAL:
+					var soin := maxi(1, valeur_brute)
+					# Un soin vise lui aussi la cible que l'effet déclare : des PV le plus souvent,
+					# mais aussi le mana ou la vigueur.
+					# ⭐ LES PV TEMPORAIRES SONT UN EMPRUNT : ils ne remplissent pas la réserve, ils la
+					# DÉPASSENT — et l'échéance reprendra le montant (voir FicheEntite.
+					# ajouter_pv_temporaires). C'est le seul cas où les PV courants passent au-dessus
+					# du maximum : l'emprunt fond donc avant les PV réels quand on encaisse un coup.
+					if eff.cible_stat == GameConstants.EffectTarget.PV_TEMPORAIRES:
+						afficher_texte_flottant(cible, "+%d temp." % soin, COULEUR_BUFF)
+						_noter_bilan(bilans, cible, cible.ajouter_pv_temporaires(
+							soin, cap.nom, eff.duree_tours
+						))
+					else:
+						if eff.cible_stat == GameConstants.EffectTarget.MP:
+							cible.mp_actuels = mini(cible.get_mp_max_totale(), cible.mp_actuels + soin)
+						elif eff.cible_stat == GameConstants.EffectTarget.SP:
+							cible.sp_actuels = mini(cible.get_sp_max_totale(), cible.sp_actuels + soin)
+						else:
+							# ⚠️ `rendre_pv` et jamais le plafond écrit à la main : au-dessus du
+							# maximum (un emprunt en cours), un soin ne doit rien RETIRER.
+							cible.rendre_pv(soin)
+						afficher_texte_flottant(cible, "+%d" % soin, COULEUR_SOIN)
+						_noter_bilan(bilans, cible, _phrase_soin(soin, eff.cible_stat))
+					
+				GameConstants.Effect.BOOST:
+					# ⚠️ Un renfort ne s'applique que s'il PORTE une durée : sans elle il n'y a pas
+					# d'état à poser, donc rien à annoncer non plus (un don passif, lui, n'est pas
+					# une action : il compte déjà dans le total — voir _modificateurs). Un renfort
+					# PERMANENT en porte une, à sa façon : rien ne le décompte (voir FicheEntite.
+					# ajouter_etat) — c'est ainsi que le classeur pose les siens, et un Dispel est
+					# alors le seul à l'effacer.
+					if eff.duree_tours > 0 or _duree_permanente(eff):
+						cible.ajouter_etat(cap.nom, eff, valeur_brute, -1, "", _duree_permanente(eff))
+						_noter_bilan(bilans, cible, _phrase_modificateur(eff.cible_stat, valeur_brute))
+					afficher_texte_flottant(cible, "+%s" % cap.nom, COULEUR_BUFF)
+					
+				GameConstants.Effect.CURSE:
+					if eff.duree_tours > 0 or _duree_permanente(eff):
+						# ⭐ LA MORT SE DIT ICI : `ajouter_etat` rend la phrase quand la malédiction
+						# vide une caractéristique (une valeur à zéro tue), et le journal la reprend.
+						var mort := cible.ajouter_etat(cap.nom, eff, valeur_brute, -1, "", _duree_permanente(eff))
+						# Une malédiction s'écrit NÉGATIVE : le classeur donne sa valeur en positif,
+						# et c'est bien ce qu'elle RETIRE — l'écrire telle quelle ferait croire à un don.
+						_noter_bilan(bilans, cible, _phrase_modificateur(eff.cible_stat, -absi(valeur_brute)))
+						if not mort.is_empty():
+							_noter_bilan(bilans, cible, mort)
+					afficher_texte_flottant(cible, "-%s" % cap.nom, COULEUR_DEBUFF)
+					
+				GameConstants.Effect.EXECUTION:
+					# LA MORT SUBITE : la cible tombe à 0 PV, quels que soient ses PV. Ce n'est pas
+					# une valeur de dégâts — le classeur retire « tout ce qu'elle a »
+					# (ApplyDamage(defpos, HP, HP, 0)) — donc ni résistance, ni absorption, ni le
+					# plancher de 1 dégât qu'une formule peut rendre.
+					var pv_avant := cible.pv_actuels
+					cible.subir_degats(pv_avant)
+					if pv_avant > 0:
+						afficher_texte_flottant(cible, "Mort !", COULEUR_DEGATS)
+						_noter_bilan(bilans, cible, "mort subite")
+
+				GameConstants.Effect.DISPEL:
+					# ⭐⭐⭐ LA MÊME RÈGLE QU'AILLEURS (FicheEntite.dissiper_les_etats) : la levée du
+					# combat défaisait TOUT — les maladies, et jusqu'aux états que le catalogue
+					# réserve — sans que rien ne le dise. Elle suit désormais ce que l'EFFET annonce,
+					# comme celle de la fiche. ⚠️ Une capacité qui doit tout lever porte une liste
+					# VIDE (`categories_dispel` sans entrée).
+					cible.dissiper_les_etats(eff.categories_dispel)
+					afficher_texte_flottant(cible, "Dissipé", COULEUR_BUFF)
+					_noter_bilan(bilans, cible, "états dissipés")
+
+		# 4. L'état que la capacité inflige (une morsure d'araignée empoisonne). Posé après
+		#    les effets, et seulement si la cible est encore debout : on n'empoisonne pas un mort.
+		#    ⚠️ Et PAS s'il a déjà été refusé par la sauvegarde de ses effets (voir `etat_refuse`) :
+		#    c'est le cas des pouvoirs de 5e sans dégâts, dont la « garde » ne porte que la
+		#    sauvegarde et l'état (Enslave, Présence terrifiante).
+		if cible.est_vivant() and not etat_refuse and secondaire_reussi:
+			var phrase_etat := appliquer_statut_de_capacite(cible, cap)
+			if not phrase_etat.is_empty():
+				afficher_texte_flottant(cible, Statuts.get_sigle(cap.statut_inflige), COULEUR_DEBUFF)
+				await _log_et_attendre(phrase_etat)
+		elif cible.est_vivant() and not cap.statut_inflige.is_empty():
+			await _log_et_attendre("%s résiste à l'état de %s." % [
+				_nom_colore(cible), _capacite_coloree(cap)
+			])
+
+		await get_tree().create_timer(0.25).timeout
+
+	# ⭐⭐⭐ LES RIPOSTES DE CEUX QUE LA CAPACITÉ A CIBLÉS : leurs objets réactifs répondent (voir
+	# FicheItem.capacites_quand_cible et _declencher_ripostes). Elles s'ajoutent aux bilans, donc à LA MÊME
+	# ligne que l'action : on ne fait pas cliquer le joueur pour lire une riposte.
+	# ⚠️ `cibles` est la liste construite AVANT la résolution (voir plus haut) : elle contient donc encore
+	# ceux que la capacité vient de TUER — et c'est voulu, on riposte en mourant.
+	var ripostes: Array[String] = []
+	for cible in cibles:
+		var lignes: Array[String] = await _declencher_ripostes(cible, lanceur, true)
+		ripostes.append_array(lignes)
+
+	# ⭐ ET CE QUE LA FICHE A À DIRE : un pouvoir d'objet qui se brise à cet usage a laissé sa phrase
+	# dans la file de la fiche (voir FicheEntite.messages_a_annoncer). Elle rejoint les bilans, donc
+	# la MÊME ligne de journal que l'action — le joueur ne doit pas croire à un bug.
+	var phrases: Array[String] = _formater_bilans_de_capacite(bilans)
+	phrases.append_array(lanceur.vider_messages())
+	phrases.append_array(ripostes)
+	return phrases
+
+
+## ==============================================================================
+## LE BILAN D'UNE CAPACITÉ : ce que le journal en dit
+## ==============================================================================
+##
+## Les chiffres viennent tous des RÈGLES ou de la fiche : rien n'est recalculé ici. Ces fonctions
+## ne font que METTRE EN MOTS — et elles sont pures, donc vérifiables sans monter de combat (voir
+## Tests/test_regles_combat.gd).
+
+## Note une phrase pour une CIBLE : le journal les rassemble ensuite (voir _ligne_de_capacite).
+## Rien n'est noté pour un texte vide — un effet qui n'a rien produit n'apprend rien au joueur.
+func _noter_bilan(bilans: Array[Dictionary], cible: FicheEntite, texte: String) -> void:
+	if texte.is_empty():
+		return
+	bilans.append({ "cible": cible, "texte": texte })
+
+
+## LA LIGNE DU JOURNAL d'une capacité : « Alys utilise Foi sur Guerrier1 !  →  35 dégâts de feu ». Le VERBE
+## est le seul mot qui change selon qui agit — un héros UTILISE, un monstre LANCE — et une capacité
+## qui n'a rien produit garde sa seule ligne : on ne fait pas cliquer le joueur pour lire un vide.
+## ⭐ `cibles` NOMME LA VICTIME (voir _sur_qui) : c'est ce qui manquait — « le kobold lance Coup de
+## gourdin ! » ne disait pas sur QUI, et le joueur ne pouvait pas relire qui avait pris le coup.
+func _ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: Array[String], verbe: String,
+		cibles: Array[FicheEntite] = [] as Array[FicheEntite]) -> String:
+	var ligne := "%s %s %s%s !" % [
+		_nom_colore(acteur), verbe, _capacite_coloree(cap), _sur_qui(acteur, cibles)
+	]
+	if bilans.is_empty():
+		return ligne
+	return "%s  →  %s" % [ligne, " · ".join(bilans)]
+
+
+## LES CIBLES QU'UNE CAPACITÉ PREND VRAIMENT : celles qu'on lui donne (les vivantes), ou tout le groupe
+## visé quand elle prend un groupe. ⭐ ELLE SERT DEUX FOIS — au calcul (`executer_capacite`) et au journal
+## (`_sur_qui`) — et c'est voulu : le journal ne se refait pas une idée de qui a été pris, il relit la
+## MÊME liste. Une seconde définition pourrait dire « sur le groupe » d'un pouvoir qui n'a touché qu'un
+## monstre, ou l'inverse.
+func _cibles_effectives(cap: FicheCapacite, cibles_directes: Array,
+		groupe_cible: GroupeEnnemis, garder_les_morts: bool = false) -> Array[FicheEntite]:
+	# ⭐⭐ `garder_les_morts` SERT AU JOURNAL, JAMAIS AU CALCUL. Une attaque doit viser des vivants —
+	# c'est le défaut — mais une LIGNE DE JOURNAL doit nommer celui qu'elle vient de TUER : sans cela,
+	# le dernier coup, celui qui compte le plus, ne disait pas sur qui il était tombé (« Giant Rat B
+	# attaque avec Bite ! », sans « sur Thief1 »). Les deux questions se posent ici, avec ce drapeau,
+	# pour qu'il n'existe qu'UNE définition de « qui cette capacité prend ».
+	var cibles: Array[FicheEntite] = []
+	if groupe_cible != null and not groupe_cible.est_elimine():
+		if cap.cible == GameConstants.Target.ENEMY_GROUP:
+			cibles.append_array(groupe_cible.membres if garder_les_morts else groupe_cible.get_vivants())
+		else:
+			cibles.append(groupe_cible.get_premier_vivant())
+	else:
+		cibles.assign(cibles_directes.filter(
+			func(c): return c != null and (garder_les_morts or c.est_vivant())
+		))
+	return cibles
+
+
+## ⭐ SUR QUI LE POUVOIR EST TOMBÉ : demande de l'auteur — « quand un ennemi attaque avec une capacité
+## peux-tu préciser la cible (si elle ne cible qu'un personnage) ou alors préciser « sur le groupe » pour
+## un pouvoir global ? ». Un pouvoir qui ne prend QU'UN personnage le NOMME ; un pouvoir qui en prend
+## plusieurs dit « sur le groupe » (et le bilan, lui, nomme déjà chacun d'eux : voir
+## _formater_bilans_de_capacite). Un pouvoir lancé sur soi se lit « sur lui-même » — « le kobold lance
+## Rage sur le kobold » serait ridicule.
+func _sur_qui(acteur: FicheEntite, cibles: Array[FicheEntite]) -> String:
+	var prises: Array[FicheEntite] = []
+	for cible in cibles:
+		if cible != null and not prises.has(cible):
+			prises.append(cible)
+	if prises.is_empty():
+		return ""
+	if prises.size() > 1:
+		return " sur le groupe"
+	if prises[0] == acteur:
+		return " sur lui-même"
+	return " sur %s" % _nom_colore(prises[0])
+
+
+## Les phrases du bilan, prêtes pour le journal. Le nom de la cible ne s'ajoute que s'il y en a
+## PLUSIEURS : « 12 dégâts de feu » se lit tout seul sur un sort à cible unique, tandis que
+## « Yéti A : 12 dégâts de feu · Yéti B : 8 dégâts de feu » dit qui a pris quoi.
+func _formater_bilans_de_capacite(bilans: Array[Dictionary]) -> Array[String]:
+	var cibles: Array[FicheEntite] = []
+	for bilan in bilans:
+		var cible: FicheEntite = bilan["cible"]
+		if not cibles.has(cible):
+			cibles.append(cible)
+	var plusieurs := cibles.size() > 1
+
+	var phrases: Array[String] = []
+	for bilan in bilans:
+		var cible: FicheEntite = bilan["cible"]
+		var texte: String = bilan["texte"]
+		# ⭐ Le même mot que sur une attaque d'arme : ce bilan a ACHÉVÉ sa cible. On ne le met que
+		# sur un bilan de DÉGÂTS — « Ragnar : +8 PV (mort) » n'aurait aucun sens.
+		if cible != null and not cible.est_vivant() and texte.contains("dégât"):
+			texte += " (mort)"
+		phrases.append("%s : %s" % [cible.nom, texte] if plusieurs else texte)
+	return phrases
+
+
+## LE BILAN D'UN COUP DE POUVOIR : « 35 dégâts de feu », « CRITIQUE : 52 dégâts de feu », « raté »,
+## « absorbe 12 ». Le chiffre est celui que les règles ont décidé, jamais un calcul refait ici.
+func _phrase_du_coup(resultat: ResultatAttaque, element: GameConstants.TypeDegats) -> String:
+	var morceaux := PackedStringArray()
+	if resultat.est_critique():
+		morceaux.append("CRITIQUE")
+	if resultat.degats > 0:
+		morceaux.append(_phrase_degats(resultat.degats, element))
+	elif resultat.soins <= 0:
+		var mot := _phrase_issue(resultat)
+		if not mot.is_empty():
+			morceaux.append(mot)
+	if resultat.soins > 0:
+		morceaux.append("absorbe %d" % resultat.soins)
+	return " · ".join(morceaux)
+
+
+## LE MOT DE L'ISSUE quand le coup n'a rien donné : « raté », « effleuré », « échec critique ».
+## Vide pour une touche normale — là, ce sont les dégâts qui parlent.
+func _phrase_issue(resultat: ResultatAttaque) -> String:
+	match resultat.issue:
+		ResultatAttaque.Issue.RATE:
+			# Le coup perdu AVANT le dé (dissimulation) se dit, sinon le joueur croit à un mauvais
+			# jet de sa part (voir FicheEntite.dissimulation).
+			return "raté (dissimulé)" if resultat.dissimule else "raté"
+		ResultatAttaque.Issue.EFFLEURE:
+			return "effleuré"
+		ResultatAttaque.Issue.ECHEC_CRITIQUE:
+			return "échec critique"
+	return ""
+
+
+## LE BILAN DES DÉGÂTS : « 12 dégâts de feu ». C'est ce que la cible a RÉELLEMENT encaissé — les
+## résistances et les réductions sont déjà passées — donc le même chiffre que le mot flottant.
+func _phrase_degats(degats: int, type_degats: GameConstants.TypeDegats) -> String:
+	var mot := "dégât" if degats <= 1 else "dégâts"
+	var element := ""
+	if type_degats != GameConstants.TypeDegats.AUCUN:
+		element = _avec_de(GameConstants.get_nom_type_degats(type_degats).to_lower())
+	return "%d %s%s" % [degats, mot, element]
+
+
+## LE BILAN D'UN SOIN : « +8 PV », « +8 mana ». La réserve visée est nommée par la table du jeu,
+## jamais par un mot recopié ici — le d100 l'appelle TP là où le moteur dit mana.
+func _phrase_soin(soin: int, cible_stat: GameConstants.EffectTarget) -> String:
+	return "+%d %s" % [soin, GameConstants.get_nom_cible_effet(cible_stat)]
+
+
+## LE BILAN D'UN DRAIN : « 12 mana drainés » (le chiffre est celui qui a été PRIS, pas celui qui
+## était visé : une réserve à sec ne se vide pas deux fois).
+func _phrase_drain(pris: int, cible_stat: GameConstants.EffectTarget) -> String:
+	return "%d %s drainés" % [pris, GameConstants.get_nom_cible_effet(cible_stat)]
+
+
+## LE BILAN D'UN RENFORT OU D'UNE MALÉDICTION : « Dextérité +2 », « Agilité -3 ». C'est l'effet qui
+## nomme sa cible (EffectTarget) et le chiffre vient de sa formule : rien à deviner.
+func _phrase_modificateur(cible_stat: GameConstants.EffectTarget, valeur: int) -> String:
+	return "%s %s" % [
+		GameConstants.get_nom_cible_effet(cible_stat), GameConstants.formater_modificateur(valeur),
+	]
+
+
+## « de feu », « d'acide » : ce qui se colle APRÈS un mot — l'espace compris, et l'élision
+## française devant une voyelle, sans quoi on lirait « dégâtsde feu ». Les noms de types du jeu
+## sont écrits pour une LISTE (« Feu »), pas pour une phrase.
+static func _avec_de(mot: String) -> String:
+	if mot.is_empty():
+		return ""
+	var premiere := mot.substr(0, 1)
+	if premiere in ["a", "e", "i", "o", "u", "é", "è", "ê", "à"]:
+		return " d'" + mot
+	return " de " + mot
+
+
+## La mitigation (résistance > 100 % = absorption, sinon absorption explicite puis réduction puis
+## résistance) est elle aussi fournie par le système de règles : voir ReglesCombat.mitiger().
+
+func _get_modificateur_stat(entite: FicheEntite, ability: GameConstants.Abilities) -> int:
+	return entite.get_modificateur(FicheEntite.nom_stat_pour_ability(ability))
+
+
+## ==============================================================================
+## 5. PORTÉES, LIGNES & AFFICHAGE DES MONSTRES
+## ==============================================================================
+
+func get_groupes_ciblables(portee_attaquant: int) -> Array[GroupeEnnemis]:
+	var cibles_valides: Array[GroupeEnnemis] = []
+	for groupe in groupes_ennemis:
+		if not groupe.est_elimine() and groupe.distance <= portee_attaquant:
+			cibles_valides.append(groupe)
+	return cibles_valides
+
+#func verifier_avancement_lignes2() -> void:
+	#var ligne_close_vide := true
+	#for g in groupes_ennemis:
+		#if not g.est_elimine() and g.distance == GameConstants.Distance.CLOSE:
+			#ligne_close_vide = false
+			#break
+			#
+	#if ligne_close_vide:
+		#for g in groupes_ennemis:
+			#if not g.est_elimine() and g.distance > GameConstants.Distance.CLOSE:
+				#g.distance -= 1
+		#_mettre_a_jour_affichage_monstres()
+
+## Fait avancer les lignes quand le contact se dégarnit : sous deux groupes au corps à corps, les
+## tireurs se rapprochent. Le journal l'annonce, et comme la disposition est recalculée juste après,
+## le glissement des emplacements MONTRE l'avancée au lieu de la laisser deviner.
+func verifier_avancement_lignes() -> void:
+	var avances: Array[String] = []
+	var nb_close := 0
+	for g in groupes_ennemis:
+		if not g.est_elimine() and g.distance == GameConstants.Distance.CLOSE:
+			nb_close += 1
+			
+	# Tant qu'il reste moins de 2 groupes en CLOSE, on fait avancer les groupes de derrière !
+	while nb_close < 2:
+		var a_avance := false
+		for g in groupes_ennemis:
+			if not g.est_elimine() and g.distance == GameConstants.Distance.MEDIUM:
+				g.distance = GameConstants.Distance.CLOSE
+				avances.append(g.nom_groupe)
+				nb_close += 1
+				a_avance = true
+				break
+		if not a_avance:
+			break
+			
+	# Si aucun groupe n'est plus en MEDIUM, on rapproche aussi les LONG vers MEDIUM
+	var nb_medium := 0
+	for g in groupes_ennemis:
+		if not g.est_elimine() and g.distance == GameConstants.Distance.MEDIUM:
+			nb_medium += 1
+			
+	if nb_medium == 0:
+		for g in groupes_ennemis:
+			if not g.est_elimine() and g.distance == GameConstants.Distance.LONG:
+				g.distance = GameConstants.Distance.MEDIUM
+				avances.append(g.nom_groupe)
+
+	if not avances.is_empty():
+		var verbe := "avancent" if avances.size() > 1 else "avance"
+		_log("%s %s — la ligne de front se reforme." % [", ".join(avances), verbe], COULEUR_SEPARATEUR_LOG)
+
+	_mettre_a_jour_affichage_monstres()
+
+
+## Prépare le décor du combat, et la zone de pose qui va avec.
+##
+## Si la scène d'où l'on vient a laissé de quoi redessiner son décor (le donjon transmet son étage,
+## la case et l'orientation de l'équipe), on instancie une VueCouloir à la taille de CET écran : le
+## couloir est redessiné ici, avec les mêmes textures et le même point de vue, mais plus large que
+## le panneau du donjon. Sinon on garde l'image de fond habituelle (la capture d'une autre scène,
+## les fonds du niveau, ou la réserve générale).
+##
+## La zone de pose en découle : étroite entre les murs d'un couloir, large sur un plateau ouvert.
+func _preparer_le_decor() -> void:
+	if decor_couloir != null and GameState.etage_combat != null:
+		decor_couloir.actualiser_vue(GameState.etage_combat, GameState.pos_combat, GameState.dir_combat)
+		decor_couloir.visible = true
+		if background != null:
+			background.visible = false
+		zone_pose = ZoneDePoseCombat.creer_couloir()
+		return
+
+	if decor_couloir != null:
+		decor_couloir.visible = false
+	zone_pose = ZoneDePoseCombat.creer_exterieur()
+
+
+func _mettre_a_jour_affichage_monstres() -> void:
+	slot_vers_groupe = [null, null, null, null, null]
+
+	# Les groupes vivants : les morts ont disparu de la liste, donc les survivants se réorganisent
+	# et avancent d'eux-mêmes à chaque mise à jour.
+	var vivants: Array[GroupeEnnemis] = []
+	for groupe in groupes_ennemis:
+		if not groupe.est_elimine():
+			vivants.append(groupe)
+
+	# La disposition : la distance fait la ligne, la taille du sprite fait la grandeur, et le décor
+	# en cours fait la zone. Elle rend les emplacements déjà triés du plus proche au plus lointain.
+	var places := _calculer_les_places(vivants)
+	for k in range(places.size()):
+		var rang := int(places[k]["index_groupe"])
+		if k < slot_vers_groupe.size() and rang < vivants.size():
+			slot_vers_groupe[k] = vivants[rang]
+
+	if _glissement != null and _glissement.is_valid():
+		_glissement.kill()
+	var glisse: Tween = null
+	# Le glissement n'existe qu'à partir de la DEUXIÈME disposition (la première se pose d'un coup),
+	# et seulement si la scène est dans l'arbre : un Tween ne se crée pas ailleurs (les essais de
+	# l'arène construisent la scène sans l'afficher).
+	if _disposition_posee and is_inside_tree():
+		glisse = create_tween()
+		glisse.set_parallel(true)
+		glisse.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_glissement = glisse
+
+	for i in range(slots_visuels.size()):
+		var slot := slots_visuels[i]
+		var groupe := slot_vers_groupe[i]
+		if groupe != null and not groupe.est_elimine():
+			slot.show()
+			slot.modulate.a = 1.0
+			# Le plus proche passe DEVANT : sans cela, un sorcier de la seconde ligne recouvre le
+			# centaure qui devrait le cacher, et les deux se confondent en une seule masse.
+			slot.z_index = slots_visuels.size() - i
+			if i < places.size():
+				_poser_le_slot(slot, places[i], glisse)
+			var sprite_node := slot.get_node_or_null("SpriteMonstre")
+			if sprite_node != null:
+				sprite_node.texture = groupe.get_premier_vivant().sprite
+			var label_node := slot.get_node_or_null("LabelInfo")
+			if label_node != null:
+				label_node.text = groupe.get_texte_affichage()
+			slot.tooltip_text = groupe.get_texte_distance()
+		else:
+			slot.hide()
+	_disposition_posee = true
+
+
+## La place de chaque groupe vivant, dans l'ordre où ils sont donnés (voir DispositionCombat).
+func _calculer_les_places(vivants: Array[GroupeEnnemis]) -> Array[Dictionary]:
+	var distances: Array[GameConstants.Distance] = []
+	var tailles: Array[Vector2] = []
+	var gabarits: Array[GameConstants.Gabarit] = []
+	for groupe in vivants:
+		var premier := groupe.get_premier_vivant()
+		if premier == null:
+			continue
+		distances.append(groupe.distance)
+		gabarits.append(premier.gabarit)
+		var image: Texture2D = premier.sprite
+		tailles.append(image.get_size() if image != null else Vector2(114, 162))
+
+	if zone_pose == null:
+		zone_pose = ZoneDePoseCombat.creer_exterieur()
+	var reserve := Rect2()
+	if panneau_actions != null:
+		reserve = Rect2(panneau_actions.global_position, panneau_actions.size)
+	return DispositionCombat.calculer(zone_pose, distances, tailles, get_viewport_rect().size,
+		DispositionCombat.ECHELLE_REFERENCE, reserve, HAUTEUR_ETIQUETTE, gabarits)
+
+
+## Donne à un emplacement le rectangle calculé par DispositionCombat : l'emplacement entier (son
+## étiquette en haut) puis le sprite seul, à la taille de son fichier.
+##
+## ⚠️ Les ancres sont remises à zéro à chaque fois : les emplacements de la scène sont pour la
+## plupart ancrés au centre de leur parent, et un emplacement ancré se replace tout seul au milieu.
+##
+## `glisse` non nul : on rejoint la nouvelle place en une fraction de seconde au lieu d'y sauter —
+## c'est ce qui rend visible l'avancée des survivants quand une ligne s'éclaircit.
+func _poser_le_slot(slot: Control, place: Dictionary, glisse: Tween = null) -> void:
+	slot.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var rect: Rect2 = place["rect"]
+	var taille_sprite := (place["rect_sprite"] as Rect2).size
+	var sprite_node := slot.get_node_or_null("SpriteMonstre") as TextureRect
+	if glisse == null:
+		slot.position = rect.position
+		slot.size = rect.size
+	else:
+		glisse.tween_property(slot, "position", rect.position, DUREE_GLISSEMENT)
+		glisse.tween_property(slot, "size", rect.size, DUREE_GLISSEMENT)
+	if sprite_node == null:
+		return
+	configurer_le_sprite(sprite_node, taille_sprite, glisse)
+
+
+## La configuration d'un sprite de monstre, en UN seul endroit : sa taille et ses modes d'affichage.
+## `_poser_le_slot` l'appelle, et le test s'en sert pour vérifier que le sprite compte bien dans sa
+## boîte (voir Tests/test_slots_monstres.gd).
+##
+## ⚠️ Le PLAFOND est reposé à la taille VOULUE — jamais à zéro, jamais oublié. Les deux erreurs se
+## paient : un plafond vestige de la scène (200×200 sur un emplacement) rognait la créature qui
+## tombait dedans, et un plafond NUL ne borne pas le sprite, il le fait DISPARAÎTRE — la VBox cesse
+## alors de lui réserver sa place (mesuré : elle ne demandait plus que la hauteur de l'étiquette, et
+## les cinq monstres s'affichaient sans images).
+static func configurer_le_sprite(sprite: TextureRect, taille: Vector2, glisse: Tween = null) -> void:
+	sprite.custom_maximum_size = taille
+	sprite.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if glisse == null:
+		sprite.custom_minimum_size = taille
+	else:
+		glisse.tween_property(sprite, "custom_minimum_size", taille, DUREE_GLISSEMENT)
+
+
+
+## ==============================================================================
+## 6. IA DES MONSTRES & CIBLAGE PONDÉRÉ
+## ==============================================================================
+
+func choisir_cible_equipe_ponderee(equipe: Array[FicheEntite], type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT) -> FicheEntite:
+	var candidats: Array[FicheEntite] = []
+	var poids: Array[int] = []
+	var total_poids: int = 0
+	
+	for i in range(equipe.size()):
+		var perso := equipe[i]
+		if perso == null or not perso.est_vivant():
+			continue
+		if perso.get_resistance_totale(type_degat) >= 100:
+			continue
+			
+		var p: int = maxi(1, GameConstants.MAX_EQUIPES - i)
+		candidats.append(perso)
+		poids.append(p)
+		total_poids += p
+		
+	if candidats.is_empty():
+		var vivants := equipe.filter(func(e): return e != null and e.est_vivant())
+		return vivants.pick_random() if not vivants.is_empty() else null
+		
+	var rand := DiceUtils.random_int(1, total_poids)
+	var cumul: int = 0
+	for i in range(candidats.size()):
+		cumul += poids[i]
+		if rand <= cumul:
+			return candidats[i]
+			
+	return candidats[0]
+
+## ⭐ LE TIRAGE D'UN POUVOIR PAR SON POIDS : quand une créature connaît plusieurs pouvoirs, c'est ce
+## nombre qui départage les tirages. Un poids de 1 est NEUTRE : trois pouvoirs à 1 se tirent à
+## égalité. Un poids absent, nul ou négatif retombe sur 1 — une donnée muette ne doit ni écraser le
+## tirage ni écarter un pouvoir.
+##
+## ⭐ LE PORTEUR A LE DERNIER MOT quand il est donné : sa table `ai_block` peut surcharger le poids
+## d'un de ses pouvoirs, et un poids de 0 l'EN ÉCARTE (voir FicheEntite.get_poids_ia). Sans porteur —
+## et avec une table vide, ce qui est le cas de toutes les fiches du projet — on lit le poids de la
+## capacité, exactement comme avant : le changement est transparent.
+##
+## ⚠️ CE TIRAGE MANQUAIT : `poids_ia` était déclaré, documenté (« c'est ce nombre qui départage les
+## tirages ») et importé, mais LU PAR PERSONNE. On pouvait donc régler 5 sur le souffle d'un dragon
+## sans que rien ne change — mesuré sur le dragon noir adulte : 137 tirages pour un poids de 5 contre
+## 156 pour un poids de 1, c'est-à-dire un tirage équitable.
+##
+## Rend la capacité tirée, ou null quand rien n'est tirable (liste vide, ou tous les poids à 0).
+func tirer_selon_poids(caps: Array, porteur: FicheEntite = null) -> FicheCapacite:
+	var candidates: Array[FicheCapacite] = []
+	var poids: Array[int] = []
+	var total := 0
+	for c in caps:
+		var cap: FicheCapacite = c
+		if cap == null:
+			continue
+		var poids_du_pouvoir := maxi(1, cap.poids_ia) if porteur == null else porteur.get_poids_ia(cap)
+		if poids_du_pouvoir <= 0:
+			continue
+		candidates.append(cap)
+		poids.append(poids_du_pouvoir)
+		total += poids_du_pouvoir
+	if candidates.is_empty():
+		return null
+
+	var tirage := DiceUtils.random_int(1, total)
+	var cumul := 0
+	for i in range(candidates.size()):
+		cumul += poids[i]
+		if tirage <= cumul:
+			return candidates[i]
+	return candidates[candidates.size() - 1]
+
+
+func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Distance) -> Dictionary:
+	# Ce que le monstre peut réellement lancer maintenant
+	# (réserves, emplacements de sorts, usages par rencontre...)
+	
+	var caps_dispo := monstre.get_capacites_utilisables()
+	
+	# 1. Priorité Soin
+	# ⚠️ Chaque tirage de pouvoir suit le POIDS de la capacité (voir tirer_selon_poids).
+	var sorts_soin := caps_dispo.filter(func(c): return regles.est_soin(c))
+	if not sorts_soin.is_empty():
+		var sort_soin: FicheCapacite = tirer_selon_poids(sorts_soin, monstre)
+		# ⚠️ `sort_soin` peut être null : un poids de 0 dans la table du porteur écarte un pouvoir du
+		# tirage (et un monstre peut les écarter tous). On continue alors sans rien casser.
+		if sort_soin != null \
+				and float(monstre.pv_actuels) / maxi(1, monstre.get_pv_max_totale()) <= 0.45 \
+				and DiceUtils.random_int(1, 100) <= 90:
+			return { "type": "CAPACITE", "capacite": sort_soin, "cibles": [monstre] }
+			
+		var allie_blesse := _trouver_monstre_blesse(0.40)
+		if sort_soin != null and allie_blesse != null and DiceUtils.random_int(1, 100) <= 70:
+			return { "type": "CAPACITE", "capacite": sort_soin, "cibles": [allie_blesse] }
+			
+	# 2. Priorité Buff
+	var sorts_buff := caps_dispo.filter(func(c): return regles.est_renfort(c))
+	if not sorts_buff.is_empty() and DiceUtils.random_int(1, 100) <= 70:
+		var sort_buff: FicheCapacite = tirer_selon_poids(sorts_buff, monstre)
+		if sort_buff != null and not _a_deja_buff(monstre, sort_buff):
+			return { "type": "CAPACITE", "capacite": sort_buff, "cibles": [monstre] }
+			
+	# 3. Capacité offensive / debuff
+	# ⭐ C'EST ICI QUE LE POIDS SE PAIE : un souffle réglé à 5 sort donc bien plus souvent que les
+	# pouvoirs à 1 de la même créature (voir tirer_selon_poids).
+	#
+	# ⭐ ET C'EST ICI QUE SE JOUE LA CHANCE DE LA CRÉATURE : le jet ci-dessous n'est plus un 50 % plat
+	# pour tout le monde, c'est `monstre.ai_bit` — le « AI-bit » du classeur, propre à chaque monstre
+	# (0 = jamais de pouvoir, 100 = dès qu'il y en a un). Le soin et les renforts, juste au-dessus,
+	# ne passent pas par ce nombre : c'est la règle du classeur, un monstre qui ne lance rien peut
+	# quand même sauver un allié mourant.
+	# ⚠️ La capacité doit aussi PORTÉE jusqu'au groupe du joueur : un monstre de la seconde ligne
+	# qui n'a qu'une mêlée ne peut pas frapper le contact — c'est la règle de son attaque de base
+	# (voir plus bas), appliquée à ses pouvoirs.
+	var sorts_offensifs := caps_dispo.filter(func(c): 
+		# ⚠️ Les ATTAQUES DE BASE sont écartées d'ici : ce ne sont pas des pouvoirs, mais les coups
+		# du repli (point 4), que la créature enchaîne TOUS dans une salve. Lancée comme un pouvoir,
+		# la morsure du pit fiend ne porterait qu'un seul coup au lieu de trois.
+		return not monstre.est_attaque_de_base(c) and regles.est_offensive(c) and c.atteint(distance_monstre)
+	)
+	if not sorts_offensifs.is_empty() and DiceUtils.random_int(1, 100) <= monstre.ai_bit:
+		var cap: FicheCapacite = tirer_selon_poids(sorts_offensifs, monstre)
+		if cap != null:
+			var elem := cap.effets[0].type_degats if not cap.effets.is_empty() else GameConstants.TypeDegats.MAGIQUE
+			var cibles := _resoudre_cibles_pour_monstre(cap.cible, monstre, elem)
+			if not cibles.is_empty():
+				return { "type": "CAPACITE", "capacite": cap, "cibles": cibles }
+			
+	# 4. Repli : ses attaques de base, sinon l'attaque par défaut de sa fiche
+	#
+	# ⭐ Une créature qui déclare des ATTAQUES DE BASE (voir FicheCapacite.basic_attack) frappe avec
+	# elles et n'utilise plus l'attaque par défaut de sa fiche — celle qui est là pour les monstres
+	# les plus simples. La salve en prend une par coup, à tour de rôle.
+	#
+	# ⚠️ Deux réserves : l'ARME TENUE l'emporte (un combattant qui a un objet en main s'en sert, ses
+	# attaques naturelles restent alors à sa fiche sans servir), et une attaque de base ne compte que
+	# si elle PORTE jusqu'au groupe du joueur — hors de portée, la créature attend.
+	var arme: FicheItem = monstre.equipement.get(GameConstants.SlotType.MAIN_D)
+	var attaques_de_base: Array[FicheCapacite] = []
+	if arme == null:
+		var qui_portent: Array[FicheCapacite] = monstre.get_attaques_de_base()
+		attaques_de_base = qui_portent.filter(
+			func(c: FicheCapacite) -> bool: return c.atteint(distance_monstre)
+		)
+	if not attaques_de_base.is_empty():
+		# ⭐⭐⭐ L'IA N'ÉLIT PAS UN CACHÉ (voir Discretion) : on filtre AVANT de tirer au sort. Si plus
+		# personne n'est visible (toute l'équipe dans l'ombre), la créature attend — elle ne frappe pas
+		# dans le vide, et elle ne « rate » pas : elle ne le VOIT pas.
+		var visibles := Discretion.filtrer_les_ciblables(equipe_joueurs)
+		if visibles.is_empty():
+			return { "type": "ATTENDRE", "cibles": [] }
+		var cible_choisie := choisir_cible_equipe_ponderee(visibles, monstre.type_effet)
+		return { "type": "ATTAQUE", "cibles": [cible_choisie], "attaques_de_base": attaques_de_base }
+
+	var portee_arme := monstre.portee
+	if arme != null:
+		portee_arme = arme.portee
+
+	if portee_arme >= distance_monstre:
+		# ⭐⭐⭐ MÊME RÈGLE ICI (voir Discretion) : un caché n'est pas choisi, et s'il ne reste personne
+		# à voir, la créature attend.
+		var visibles_a_portee := Discretion.filtrer_les_ciblables(equipe_joueurs)
+		if visibles_a_portee.is_empty():
+			return { "type": "ATTENDRE", "cibles": [] }
+		var cible := choisir_cible_equipe_ponderee(visibles_a_portee, monstre.type_effet)
+		return { "type": "ATTAQUE", "cibles": [cible] }
+	else:
+		return { "type": "ATTENDRE", "cibles": [] }
+
+func _trouver_monstre_blesse(seuil_pct: float) -> FicheEntite:
+	var blesses: Array[FicheEntite] = []
+	for groupe in groupes_ennemis:
+		for monstre in groupe.get_vivants():
+			if monstre.get_pv_max_totale() > 0 and (float(monstre.pv_actuels) / float(monstre.get_pv_max_totale())) <= seuil_pct:
+				blesses.append(monstre)
+	return blesses.pick_random() if not blesses.is_empty() else null
+
+func _a_deja_buff(monstre: FicheEntite, cap: FicheCapacite) -> bool:
+	for eff in cap.effets:
+		if eff.type != GameConstants.Effect.BOOST: continue
+		for etat in monstre.etats_actifs:
+			if etat.nom == cap.nom or (etat.effet.type == GameConstants.Effect.BOOST and etat.effet.cible_stat == eff.cible_stat):
+				return true
+	return false
+
+func _resoudre_cibles_pour_monstre(type_cible: GameConstants.Target, lanceur: FicheEntite = null, type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE) -> Array[FicheEntite]:
+	var cibles: Array[FicheEntite] = []
+	match type_cible:
+		GameConstants.Target.SELF:
+			if lanceur != null and lanceur.est_vivant(): cibles.append(lanceur)
+		GameConstants.Target.ENEMY:
+			var joueur := choisir_cible_equipe_ponderee(equipe_joueurs, type_degat)
+			if joueur != null: cibles.append(joueur)
+		GameConstants.Target.ALL_ENEMY, GameConstants.Target.ENEMY_GROUP:
+			for joueur in equipe_joueurs:
+				if joueur != null and joueur.est_vivant(): cibles.append(joueur)
+		GameConstants.Target.ALLY:
+			var tous_monstres := _get_tous_monstres_vivants()
+			if not tous_monstres.is_empty(): cibles.append(tous_monstres.pick_random())
+		GameConstants.Target.ALL_ALLY:
+			cibles.append_array(_get_tous_monstres_vivants())
+		GameConstants.Target.ALL:
+			for joueur in equipe_joueurs:
+				if joueur != null and joueur.est_vivant(): cibles.append(joueur)
+			cibles.append_array(_get_tous_monstres_vivants())
+	return cibles
+
+func _get_tous_monstres_vivants() -> Array[FicheEntite]:
+	var liste: Array[FicheEntite] = []
+	for groupe in groupes_ennemis:
+		liste.append_array(groupe.get_vivants())
+	return liste
+
+func _get_distance_monstre(monstre: FicheEntite) -> GameConstants.Distance:
+	for groupe in groupes_ennemis:
+		if monstre in groupe.membres:
+			return groupe.distance
+	return GameConstants.Distance.CLOSE
+
+
+## ==============================================================================
+## 7. TEXTES FLOTTANTS, INITIATIVE & FIN DE COMBAT
+## ==============================================================================
+
+func afficher_texte_flottant(cible: FicheEntite, texte: String, couleur: Color) -> void:
+	var support_visuel := _trouver_control_pour_entite(cible)
+	if support_visuel == null:
+		return
+		
+	var lbl := Label.new()
+	lbl.text = texte
+	lbl.add_theme_color_override("font_color", couleur)
+	lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.add_theme_font_size_override("font_size", 30)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.z_index = 100
+	
+	add_child(lbl)
+	
+	var centre := support_visuel.global_position + (support_visuel.size / 2.0)
+	lbl.global_position = centre - Vector2(50, 20)
+	
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(lbl, "global_position:y", lbl.global_position.y - 45.0, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(lbl, "modulate:a", 0.0, 0.9).set_delay(1.0)
+	tween.chain().tween_callback(lbl.queue_free)
+
+## ==============================================================================
+## L'ANIMATION D'UNE CAPACITÉ (voir FicheCapacite.effet_visuel)
+## ==============================================================================
+
+## L'ANIMATION QUE LA CAPACITÉ A LIÉE : la petite scène est posée au centre de la cible, jouée si
+## elle sait se jouer toute seule, puis effacée. Même mécanique que les chiffres flottants : ce que
+## le joueur voit vit le temps de l'action, et rien ne reste ensuite.
+##
+## ⚠️ Le moteur ne connaît AUCUNE animation : il instancie la scène liée, lui dit « joue » quand elle
+## est de ceux qui savent (des images animées, des particules, un lecteur d'animations) et la retire.
+## C'est la scène qui décide de ce qu'on voit — le moteur n'a rien à savoir d'une explosion.
+##
+## Rend le nœud posé (null si la capacité n'a pas d'animation, ou si la cible n'est pas à l'écran) :
+## c'est ce qui rend la fonction vérifiable.
+func jouer_effet_visuel(cible: FicheEntite, cap: FicheCapacite) -> Node:
+	if cible == null or cap == null or cap.effet_visuel == null:
+		return null
+	var support_visuel := _trouver_control_pour_entite(cible)
+	if support_visuel == null:
+		return null
+	var animation: Node = cap.effet_visuel.instantiate()
+	if animation == null:
+		return null
+
+	# Posée sur l'ÉCRAN plutôt que dans le portrait de la cible : une explosion déborde du cadre, et
+	# un portrait qui découpe ses enfants la couperait. Elle passe par-dessus tout le reste.
+	add_child(animation)
+	if animation is CanvasItem:
+		(animation as CanvasItem).z_index = 100
+	var centre := support_visuel.global_position + (support_visuel.size / 2.0)
+	if animation is Node2D:
+		(animation as Node2D).global_position = centre
+	elif animation is Control:
+		(animation as Control).global_position = centre
+
+	# Elle se joue toute seule quand elle sait le faire ; sinon elle s'affiche, c'est tout.
+	if animation is AnimatedSprite2D:
+		# Sans `autoplay`, un AnimatedSprite2D ne démarre pas : on joue sa première animation.
+		var images := animation as AnimatedSprite2D
+		if images.sprite_frames != null:
+			var noms := images.sprite_frames.get_animation_names()
+			if noms.size() > 0:
+				images.play(noms[0])
+	elif animation is CPUParticles2D:
+		(animation as CPUParticles2D).restart()
+	elif animation is GPUParticles2D:
+		(animation as GPUParticles2D).restart()
+	elif animation is AnimationPlayer:
+		var lecteur := animation as AnimationPlayer
+		var animations := lecteur.get_animation_list()
+		if animations.size() > 0 and not lecteur.is_playing():
+			lecteur.play(animations[0])
+
+	# Un effet visuel n'est PAS un état : il ne laisse rien derrière lui.
+	var fin := get_tree().create_timer(DUREE_EFFET_VISUEL)
+	fin.timeout.connect(func() -> void:
+		if is_instance_valid(animation):
+			animation.queue_free()
+	)
+	return animation
+
+func _trouver_control_pour_entite(entite: FicheEntite) -> Control:
+	var idx_joueur := equipe_joueurs.find(entite)
+	if idx_joueur != -1 and idx_joueur < portraits_joueurs.size():
+		return portraits_joueurs[idx_joueur]
+	for i in range(slot_vers_groupe.size()):
+		if slot_vers_groupe[i] != null and entite in slot_vers_groupe[i].membres:
+			return slots_visuels[i]
+	return null
+
+func _generer_ordre_initiative() -> Array[FicheEntite]:
+	var tous: Array[FicheEntite] = []
+	tous.append_array(equipe_joueurs.filter(func(j): return j != null and j.est_vivant()))
+	tous.append_array(_get_tous_monstres_vivants())
+	
+	# L'Agilité MAXIMALE du combat (les deux camps) : le d100 s'en sert pour sa marge, le d20
+	# n'en a pas besoin. On la calcule une fois pour tout le monde.
+	var agilite_maximale := 0
+	for c in tous:
+		agilite_maximale = maxi(agilite_maximale, c.get_stat_totale("agilite"))
+
+	# Le jet lui-même appartient au SYSTÈME (ReglesD20 : 1d20 + Dextérité + initiative ;
+	# ReglesD100 : Agilité + une marge tirée de l'Agilité maximale) : l'écran ne l'écrit plus.
+	var jets: Dictionary = {}
+	for c in tous:
+		jets[c] = regles.jet_initiative(c, agilite_maximale)
+		
+	tous.sort_custom(func(a, b): return jets[a] > jets[b])
+	return tous
+
+func _verifier_fin_combat() -> bool:
+	var joueurs_vivants := equipe_joueurs.filter(func(j): return j != null and j.est_vivant())
+	if joueurs_vivants.is_empty():
+		etat_actuel = EtatCombat.DEFAITE
+		_cacher_toute_ui_commande()
+		_afficher_ecran_fin_combat(false, [])
+		return true
+		
+	var ennemis_vivants := groupes_ennemis.any(func(g): return not g.est_elimine())
+	if not ennemis_vivants:
+		etat_actuel = EtatCombat.VICTOIRE
+		_cacher_toute_ui_commande()
+		_afficher_ecran_fin_combat(true, joueurs_vivants)
+		return true
+		
+	return false
+
+func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], has_fled: bool = false) -> void:
+	# LA FIN DU COMBAT efface les états TEMPORAIRES — le sommeil, un sceau, une défense, les états
+	# de script — comme le RemoveTemporaryStatus du classeur. Un poison, une paralysie ou une
+	# malédiction y survivent et demandent un soin. Le point de passage est unique : les trois fins
+	# (défaite, victoire, fuite) arrivent toutes ici.
+	for membre in equipe_joueurs:
+		if membre != null:
+			membre.retirer_etats_temporaires()
+	var overlay := CenterContainer.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 200
+	add_child(overlay)
+
+	var panneau := PanelContainer.new()
+	panneau.custom_minimum_size = Vector2(480, 300)
+	overlay.add_child(panneau)
+	
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.08, 0.12, 0.96)
+	style.border_color = Color.GOLD
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(6)
+	panneau.add_theme_stylebox_override("panel", style)
+	
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	panneau.add_child(margin)
+	
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(vbox)
+	
+	var titre := Label.new()
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.add_theme_font_size_override("font_size", 24)
+	vbox.add_child(titre)
+	
+	var details := Label.new()
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(details)
+	
+	var btn_continuer := Button.new()
+	btn_continuer.custom_minimum_size = Vector2(0, 40)
+	vbox.add_child(btn_continuer)
+	
+	if victoire:
+		titre.text = "VICTOIRE !"
+		titre.add_theme_color_override("font_color", Color.GOLD)
+		
+		# 1. Calcul de l'XP totale des monstres vaincus
+		var xp_totale := 0
+		for g in groupes_ennemis:
+			for m in g.membres:
+				xp_totale += m.xp_donnee
+				
+		var xp_par_perso := maxi(1, floori(float(xp_totale) / survivants.size()))
+		var texte_bilan := "Expérience gagnée : +%d XP chacun\n\n" % xp_par_perso
+		
+		for perso in survivants:
+			if perso.gagner_xp(xp_par_perso):
+				texte_bilan += "★ %s passe au niveau %d !\n" % [perso.nom, perso.level]
+				
+		# 2. Tirage du butin (si une table de donjon est active)
+		if GameState.table_donjon_active != null:
+			var loot : Dictionary = GameState.table_donjon_active.tirer_butin()
+			GameState.gold += loot.gold
+			texte_bilan += "\nButin : +%d pièces d'or" % loot.gold
+			for item in loot.items:
+				GameState.ajouter_item_guilde(item)
+				texte_bilan += "\n+ Objet trouvé : %s" % item.get_nom_affiche()
+
+		# 3. Les DÉPOUILLES : chaque créature VAINCUE tire son propre trésor (voir
+		# FicheEntite.tirer_butin : sa chance de drop, puis son or et ses objets). C'est la seule
+		# chose que le classeur demandait et que personne ne lisait.
+		# ⚠️ La grande majorité des monstres du classeur ont une chance de 0 : ils ne laissent alors
+		# rien, et le bilan n'en dit pas un mot — on n'annonce que ce qui tombe vraiment.
+		var or_des_depouilles := 0
+		var objets_des_depouilles: Array[FicheItem] = []
+		for g in groupes_ennemis:
+			for m in g.membres:
+				var butin: Dictionary = m.tirer_butin()
+				or_des_depouilles += int(butin.get("gold", 0))
+				for item in butin.get("items", [] as Array[FicheItem]):
+					objets_des_depouilles.append(item)
+		if or_des_depouilles > 0:
+			GameState.gold += or_des_depouilles
+			texte_bilan += "\nDépouilles : +%d pièces d'or" % or_des_depouilles
+		for item in objets_des_depouilles:
+			GameState.ajouter_item_guilde(item)
+			texte_bilan += "\n+ Objet trouvé : %s" % item.get_nom_affiche()
+				
+		details.text = texte_bilan
+		# ⭐⭐⭐ LA VICTOIRE EST LE SEUL RÉSULTAT QUI OUVRE LE BUTIN D'UN POINT D'INTÉRÊT (décision de l'auteur,
+		# 7 déc. 2026 : « je trouve plus logique d'avoir le combat avant le butin »). Fuir et perdre laissent
+		# le drapeau baissé, donc le lieu intact — on peut revenir (voir worldmap._livrer_le_butin_attendu).
+		GameState.dernier_combat_gagne = true
+		btn_continuer.text = "Continuer l'exploration"
+		btn_continuer.pressed.connect(func():
+			GameState.fond_combat_texture = null # Nettoie la capture
+			GameState.sauvegarder_partie()
+			get_tree().change_scene_to_file(GameState.scene_retour_combat)
+		)
+	elif has_fled:
+		titre.text = "L'EQUIPE EST PARVENUE A FUIR !"
+		titre.add_theme_color_override("font_color", Color.DARK_SALMON)
+		details.text = "Peu importe l'honneur, seule la survie compte..."
+		btn_continuer.text = "Continuer l'exploration"
+		btn_continuer.pressed.connect(func():
+			GameState.fond_combat_texture = null # Nettoie la capture
+			GameState.sauvegarder_partie()
+			get_tree().change_scene_to_file(GameState.scene_retour_combat)
+		)
+	else:
+		titre.text = "L'EQUIPE A ETE VAINCUE..."
+		titre.add_theme_color_override("font_color", Color.CRIMSON)
+		details.text = "Votre équipe a été décimée dans les profondeurs du donjon..."
+		# ⭐ UN ESSAI DE L'ARÈNE SE TERMINE AUSSI DANS L'ARÈNE : comme la victoire et la fuite, la
+		# défaite renvoie là d'où le combat a été lancé. Partout ailleurs la règle du jeu ne bouge
+		# pas : une défaite ramène en ville, et l'équipe est rappelée à l'auberge juste en dessous.
+		var retour := _scene_de_retour_apres_defaite()
+		btn_continuer.text = "Retourner à l'arène" if retour == GameConstants.DEBUG_COMBAT \
+			else "Retourner en ville"
+		btn_continuer.pressed.connect(func():
+			# Le rappel à l'auberge n'a de sens que pour une vraie partie : dans un essai, l'équipe
+			# est celle de l'arène, et rien de tout cela ne doit toucher la partie en cours.
+			if retour == GameConstants.TOWN_HUB and GameState.equipe_active != null:
+				GameState.equipe_active.position_donjon = Vector2i.ZERO
+				GameState.rappeler_a_auberge(GameState.equipe_active)
+			GameState.sauvegarder_partie()
+			get_tree().change_scene_to_file(retour)
+		)
+
+
+## OÙ RENVOIE UNE DÉFAITE : là d'où le combat a été lancé quand c'est un ESSAI DE L'ARÈNE (on y
+## relance une manche tout de suite), et en ville autrement.
+##
+## `GameState.scene_retour_combat` est rempli par `GameState.lancer_combat` : le donjon y met sa
+## propre scène, l'arène de mise au point y met `DEBUG_COMBAT`. Une scène lancée directement n'en a
+## pas du tout (le champ part vide) : d'où le repli sur la ville, qui évite aussi de demander le
+## chargement d'une scène au chemin vide.
+func _scene_de_retour_apres_defaite() -> String:
+	if GameState.scene_retour_combat == GameConstants.DEBUG_COMBAT:
+		return GameConstants.DEBUG_COMBAT
+	return GameConstants.TOWN_HUB
+
+
+## Renvoie le nom d'une entité coloré en BBCode pour le journal : vert pour les
+## héros de l'équipe active, bleu/cyan pour les monstres, blanc si on ne sait pas
+## de quel camp il s'agit.
+func _nom_colore(entite: FicheEntite) -> String:
+	if entite == null:
+		return "quelqu'un"
+		
+	var couleur := Color.WHITE
+	if entite in equipe_joueurs:
+		couleur = COULEUR_NOM_JOUEUR
+	elif _est_un_monstre(entite):
+		couleur = COULEUR_NOM_ENNEMI
+		
+	return "[color=#%s]%s[/color]" % [couleur.to_html(false), entite.nom]
+
+func _est_un_monstre(entite: FicheEntite) -> bool:
+	for groupe in groupes_ennemis:
+		if entite in groupe.membres:
+			return true
+	return false
+
+## Renvoie le nom d'une capacité (sort, compétence, don) coloré pour le journal
+func _capacite_coloree(cap: FicheCapacite) -> String:
+	if cap == null or cap.nom.is_empty():
+		return "une capacité inconnue"
+	return "[color=#%s]%s[/color]" % [COULEUR_NOM_CAPACITE.to_html(false), cap.nom]
+
+## Journal de combat : ajoute une ligne à l'historique (RichTextLabel).
+## Le message peut déjà contenir ses propres balises BBCode, on l'enveloppe
+## simplement dans une balise de couleur pour l'afficher.
+func _log(msg: String, couleur: Color = Color.WHITE) -> void:
+	if rich_log != null:
+		# On plafonne l'historique pour ne pas accumuler des milliers de lignes en mémoire
+		while rich_log.get_paragraph_count() > LOG_LIGNES_MAX:
+			rich_log.remove_paragraph(0)
+		rich_log.append_text("[color=#%s]%s[/color]\n" % [couleur.to_html(false), msg])
+	print("[COMBAT] " + _sans_bbcode(msg))
+
+## Retire les balises BBCode : garde les print() de la console lisibles
+func _sans_bbcode(texte: String) -> String:
+	if _regex_bbcode == null:
+		_regex_bbcode = RegEx.new()
+		_regex_bbcode.compile("\\[/?[a-zA-Z][^\\]]*\\]")
+	return _regex_bbcode.sub(texte, "", true)
+
+# --- ÉVÉNEMENTS DES BOUTONS D'ACTION ---
+
+func _on_btn_attaquer_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION: return
+	var perso := equipe_joueurs[index_joueur_en_saisie]
+	var portee: int = perso.attaquer_avec_arme().portee
+	var cibles_valides := get_groupes_ciblables(portee)
+	
+	if cibles_valides.is_empty():
+		_log("Aucune cible à portée de l'arme de %s !" % _nom_colore(perso))
+		return
+
+	# ⭐⭐ UNE SEULE CIBLE POSSIBLE : ELLE EST CHOISIE POUR LE JOUEUR (demande de l'auteur). C'est le cas
+	# le plus fréquent — une mêlée à un seul groupe — et le clic n'y apportait rien qu'une confirmation.
+	#
+	# ⚠️ Cela ne concerne QUE la planification du joueur : cette fonction est celle du tour d'un héros
+	# (l'IA des monstres passe par _resoudre_action_monstre), donc « on contrôle la cible » est vrai par
+	# construction. L'ordre part exactement comme au clic (voir _on_slot_monstre_input), et la portée
+	# est déjà acquise : le groupe vient de get_groupes_ciblables, qui ne rend que le joignable.
+	if cibles_valides.size() == 1:
+		_log("%s attaque la seule cible à portée." % _nom_colore(perso))
+		enregistrer_ordre_joueur({ "type": "ATTAQUE", "groupe_cible": cibles_valides[0] })
+		return
+
+	capacite_en_cours_de_ciblage = null
+	_changer_mode_ui(ModeUI.CIBLE_ENNEMI)
+	_surligner_groupes_ciblables(portee)
+	_log("Choisissez un groupe ennemi à attaquer (Clic droit pour annuler).")
+
+func _on_btn_magie_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION: return
+	if mode_ui_actuel == ModeUI.CHOIX_SORT:
+		_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
+		return
+	_remplir_liste_sorts(equipe_joueurs[index_joueur_en_saisie])
+	_changer_mode_ui(ModeUI.CHOIX_SORT)
+
+
+## ⭐ LES OBJETS DU SAC : ce que le personnage peut SERVIR — la potion, la dynamite, l'antidote
+## (voir FicheEntite.get_utilisations_du_sac). Même liste et même ciblage que les sorts ; seul le
+## paiement change, puisque c'est l'OBJET qui paie, et qu'il disparaît en servant.
+func _on_btn_objet_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION: return
+	if mode_ui_actuel == ModeUI.CHOIX_OBJET:
+		_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
+		return
+	_remplir_liste_objets(equipe_joueurs[index_joueur_en_saisie])
+	_changer_mode_ui(ModeUI.CHOIX_OBJET)
+
+## ⭐ S'ÉQUIPER EN COMBAT, AU PRIX DU TOUR : la fiche du personnage actif s'ouvre en mode
+## ÉQUIPEMENT SEUL (voir PopupFichePerso.ouvrir) — la même fiche qu'à la taverne, mais réduite au
+## matériel : ni montée de niveau, ni don d'objet au milieu d'une mêlée.
+##
+## Le tour se paie SI QUELQUE CHOSE A CHANGÉ : la fiche applique les objets au clic et nous le dit
+## par son signal `fiche_modifiee`. Refermer sans rien toucher ne coûte donc rien — on a seulement
+## regardé son sac. Quand il y a bien eu changement, l'ordre « EQUIPER » est enregistré comme les
+## autres, et c'est l'exécution du round qui le raconte (voir _resoudre_action_joueur).
+func _on_btn_equiper_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION or _equipement_en_cours:
+		return
+	if popup_fiche_perso == null or index_joueur_en_saisie >= equipe_joueurs.size():
+		return
+
+	var perso := equipe_joueurs[index_joueur_en_saisie]
+	if perso == null:
+		return
+
+	_equipement_en_cours = true
+	_equipement_modifie = false
+	_equipement_pour = perso
+	popup_fiche_perso.fiche_modifiee.connect(_sur_equipement_modifie)
+	popup_fiche_perso.visibility_changed.connect(_sur_equipement_ferme)
+	# La fiche recouvre le menu : on le cache le temps qu'elle est ouverte, sinon un clic sur
+	# « Défense » pendant qu'on regarde son sac enregistrerait deux ordres pour deux personnages.
+	_cacher_toute_ui_commande()
+	popup_fiche_perso.ouvrir(perso, false, true)
+	_log("Équipement de %s : chaque objet changé coûtera son tour." % _nom_colore(perso))
+
+
+## La fiche a modifié quelque chose (équiper, retirer…) : c'est ce qui fera payer le tour.
+func _sur_equipement_modifie() -> void:
+	_equipement_modifie = true
+
+
+## La fiche s'est refermée : si l'on y a changé quelque chose, le tour est dépensé. Si le
+## personnage a changé entre-temps (l'ordre a été donné autrement), on ne consomme rien de plus.
+func _sur_equipement_ferme() -> void:
+	if not _equipement_en_cours or popup_fiche_perso.visible:
+		return
+
+	_equipement_en_cours = false
+	popup_fiche_perso.fiche_modifiee.disconnect(_sur_equipement_modifie)
+	popup_fiche_perso.visibility_changed.disconnect(_sur_equipement_ferme)
+
+	var meme_personnage := (
+		etat_actuel == EtatCombat.PLANIFICATION
+		and index_joueur_en_saisie < equipe_joueurs.size()
+		and equipe_joueurs[index_joueur_en_saisie] == _equipement_pour
+	)
+	if _equipement_modifie and meme_personnage:
+		enregistrer_ordre_joueur({ "type": "EQUIPER" })
+		return
+
+	var perso := _equipement_pour
+	_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
+	if perso != null:
+		_log("Rien de changé : %s garde son tour." % _nom_colore(perso))
+
+
+func _on_btn_defense_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION: return
+	enregistrer_ordre_joueur({ "type": "DEFENSE" })
+
+## ⭐⭐⭐ SE CACHER (voir Discretion) : le clic ne fait que COMMANDER le geste ; le jet, lui, se joue à
+## la résolution du tour, comme la fuite et les autres actions. Un personnage déjà dans l'ombre n'a
+## rien à refaire — il perdrait son tour pour rien.
+func _on_btn_cacher_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION: return
+	var perso := equipe_joueurs[index_joueur_en_saisie]
+	if perso == null:
+		return
+	if Discretion.est_cache(perso):
+		_log("%s est déjà dans l'ombre." % _nom_colore(perso))
+		return
+	enregistrer_ordre_joueur({ "type": "CACHETTE" })
+
+func _on_btn_retour_pressed() -> void:
+	if mode_ui_actuel != ModeUI.MENU_PRINCIPAL:
+		_reinitialiser_surbrillance_cibles()
+		# On quitte la saisie : l'objet qu'on allait servir est oublié (le sac, lui, ne bouge pas).
+		objet_en_cours_d_utilisation = null
+		_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
+		_log("Que doit faire %s ?" % _nom_colore(equipe_joueurs[index_joueur_en_saisie]))
+	else:
+		annuler_dernier_ordre()
+
+func _on_btn_fuir_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION:
+		return
+		
+	if not fuite_enabled:
+		_log("Impossible de fuir ce combat !")
+		return
+		
+	# LA FUITE : jugée par le SYSTÈME, et c'est la même règle que la surprise — le d20 jette son
+	# propre dé sur l'écart de Dextérité moyenne (8 sur 1d20), le d100 réutilise son jet de
+	# surprise contre 35 (le GetAgiDiff du VBA). L'écran ne sait plus quelle caractéristique
+	# compte, ni quel dé se jette.
+	if monster_surprised or regles.fuite_reussie(equipe_joueurs, _get_tous_monstres_vivants()):
+		var joueurs_vivants: Array[FicheEntite] = []
+		joueurs_vivants.assign(equipe_joueurs.filter(func(j): return j != null and j.est_vivant()))
+		etat_actuel = EtatCombat.VICTOIRE
+		_cacher_toute_ui_commande()
+		_afficher_ecran_fin_combat(false, joueurs_vivants, true)
+	else:
+		etat_actuel = EtatCombat.EXECUTION
+		_cacher_toute_ui_commande()
+		await _log_et_attendre("L'équipe n'est pas parvenue à fuir !")
+		player_surprised = true
+		ordres_joueurs.clear()
+		executer_tour_complet()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION:
+		return
+		
+	if event is InputEventMouseButton and event.pressed:
+		# Clic droit : annuler l'action en cours
+		if event.button_index == MOUSE_BUTTON_RIGHT and mode_ui_actuel != ModeUI.MENU_PRINCIPAL:
+			_on_btn_retour_pressed()
+			
+		# Clic gauche en mode CIBLE_ALLIE : vérifie directement si la souris est sur un portrait de héros
+		elif event.button_index == MOUSE_BUTTON_LEFT and mode_ui_actuel == ModeUI.CIBLE_ALLIE:
+			var pos_souris := get_global_mouse_position()
+			for i in range(portraits_joueurs.size()):
+				var card := portraits_joueurs[i]
+				if card != null and card.visible and card.get_global_rect().has_point(pos_souris):
+					_on_hero_portrait_pressed(i)
+					get_viewport().set_input_as_handled()
+					return
+
+func _input(event: InputEvent) -> void:
+	if popup_fiche_perso != null and popup_fiche_perso.visible: return
+	if etat_actuel == EtatCombat.EXECUTION and en_attente_validation:
+		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept"):
+			en_attente_validation = false
+			validation_log_recue.emit()
+			return
+
+	if etat_actuel == EtatCombat.PLANIFICATION and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		# Si la souris est sur un portrait de héros -> Ouvre sa fiche !
+		var pos_souris := get_global_mouse_position()
+		for i in range(portraits_joueurs.size()):
+			var card := portraits_joueurs[i]
+			if card != null and card.visible and card.get_global_rect().has_point(pos_souris):
+				_ouvrir_fiche_hero_combat(i)
+				get_viewport().set_input_as_handled()
+				return
+				
+		# Sinon, si on était en sous-menu -> Annule l'action en cours
+		if mode_ui_actuel != ModeUI.MENU_PRINCIPAL:
+			_on_btn_retour_pressed()
+
+# --- GÉNÉRATION DE LA LISTE DES SORTS / COMPÉTENCES ---
+
+func _remplir_liste_sorts(perso: FicheEntite) -> void:
+	if vbox_sorts == null: return
+	for child in vbox_sorts.get_children():
+		child.queue_free()
+	niveaux_par_sort.clear()
+		
+	# Toutes les capacités connues (grimoire, objets portés, talents de classe)
+	var toutes_caps: Array = perso.get_capacites_connues()
+	
+	for cap in toutes_caps:
+		if cap.type != GameConstants.TypeCapacite.ACTIF:
+			continue
+		# ⭐ LES RITUELS n'ont rien à faire dans une liste d'ACTIONS DE COMBAT (voir
+		# FicheCapacite.rituel) : ils restent sur la fiche, qui les propose au camp — ici, ils ne
+		# sont même pas affichés éteints.
+		if not cap.est_utilisable_en_combat():
+			continue
+		var ligne := HBoxContainer.new()
+		var btn := Button.new()
+		var cout := perso.get_cout_texte(cap)
+		btn.text = cap.nom if cout.is_empty() else "%s (%s)" % [cap.nom, cout]
+		btn.tooltip_text = "%s\n%s" % [cap.description, perso.get_reserve_texte(cap)]
+		btn.disabled = not perso.peut_lancer(cap)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.pressed.connect(_on_sort_selectionne.bind(cap))
+		ligne.add_child(btn)
+
+		# ⭐ L'EMPLACEMENT : un sort à emplacement part dans n'importe quel niveau disponible à
+		# partir du sien — pas seulement pour surclasser, mais aussi pour continuer à lancer quand
+		# ceux de son niveau sont épuisés. Le choix se fait donc AVANT la cible, et il est recopié
+		# dans l'ordre (voir _on_sort_selectionne et executer_capacite).
+		var niveaux := perso.get_niveaux_de_slot_possibles(cap)
+		if niveaux.size() > 1:
+			var choix := OptionButton.new()
+			for niveau in niveaux:
+				choix.add_item("n%d" % niveau)
+				choix.set_item_metadata(choix.item_count - 1, niveau)
+			choix.tooltip_text = "Emplacement dépensé pour ce sort"
+			niveaux_par_sort[cap] = choix
+			ligne.add_child(choix)
+		vbox_sorts.add_child(ligne)
+
+
+## ⭐ LA LISTE DES OBJETS SERVABLES : une ligne par couple (objet, pouvoir), et non par objet — un
+## objet peut porter plusieurs pouvoirs, et c'est l'un d'eux qu'on choisit. Le même objet en
+## plusieurs exemplaires (une pile de potions) est annoncé « ×N » : l'usage n'en consomme qu'un.
+func _remplir_liste_objets(perso: FicheEntite) -> void:
+	if vbox_sorts == null: return
+	for child in vbox_sorts.get_children():
+		child.queue_free()
+	niveaux_par_sort.clear()
+
+	for utilisation in perso.get_utilisations_du_sac():
+		var objet: FicheItem = utilisation["objet"]
+		var cap: FicheCapacite = utilisation["capacite"]
+		var ligne := HBoxContainer.new()
+		var btn := Button.new()
+		btn.text = _libelle_objet(perso, objet, cap)
+		btn.tooltip_text = "%s\n%s" % [objet.description, perso.get_reserve_texte(cap)]
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.pressed.connect(_on_objet_selectionne.bind(objet, cap))
+		ligne.add_child(btn)
+		vbox_sorts.add_child(ligne)
+
+
+## « Monomate ×3 » : ce que le SAC dit de cet objet — son nom affiché (un objet non identifié garde le
+## sien), le nombre d'exemplaires identiques, et le nom du pouvoir quand l'objet en porte plusieurs
+## (sans quoi on lirait deux fois le même nom).
+func _libelle_objet(perso: FicheEntite, objet: FicheItem, cap: FicheCapacite) -> String:
+	var texte := objet.get_nom_affiche()
+	var exemplaires := perso.get_exemplaires_de(objet)
+	if exemplaires > 1:
+		texte += " ×%d" % exemplaires
+	if objet.capacite_utilisation.size() > 1 and cap != null and not cap.nom.is_empty():
+		texte += " : %s" % cap.nom
+	return texte
+
+
+## L'emplacement que le joueur a choisi pour un sort (0 = le plus bas possible, décidé par la fiche).
+func _niveau_choisi(cap: FicheCapacite) -> int:
+	var choix: OptionButton = niveaux_par_sort.get(cap, null)
+	if choix == null:
+		return 0
+	var niveau: Variant = choix.get_item_metadata(choix.selected)
+	return int(niveau) if niveau != null else 0
+
+func _on_sort_selectionne(cap: FicheCapacite) -> void:
+	# Un sort n'est pas un objet : l'objet du sac éventuellement en cours de ciblage est oublié.
+	objet_en_cours_d_utilisation = null
+	capacite_en_cours_de_ciblage = cap
+	niveau_slot_en_cours = _niveau_choisi(cap)
+	_ordonner_capacite(cap)
+
+
+## ⭐ L'OBJET CHOISI : c'est SA capacité qui se lance (voir FicheItem.capacite_utilisation), et c'est
+## l'objet qui paiera — il sera consommé à la résolution de l'ordre (voir _resoudre_action_joueur).
+func _on_objet_selectionne(objet: FicheItem, cap: FicheCapacite) -> void:
+	objet_en_cours_d_utilisation = objet
+	capacite_en_cours_de_ciblage = cap
+	niveau_slot_en_cours = 0
+	_ordonner_capacite(cap)
+
+
+## ⭐ L'ORDRE D'UNE CAPACITÉ, selon la CIBLE qu'elle demande : c'est le seul endroit où les sept
+## sortes de cibles se traduisent en ordres, et il sert AUSSI BIEN aux sorts qu'aux objets du sac. La
+## seule différence est la présence de « objet » dans l'ordre, qui fera consommer l'objet.
+func _ordonner_capacite(cap: FicheCapacite) -> void:
+	var perso := equipe_joueurs[index_joueur_en_saisie]
+	match cap.cible:
+		GameConstants.Target.SELF:
+			enregistrer_ordre_joueur(_ordre_capacite(cap, [perso]))
+		GameConstants.Target.ALL_ALLY:
+			var vivants := equipe_joueurs.filter(func(j): return j != null and j.est_vivant())
+			enregistrer_ordre_joueur(_ordre_capacite(cap, vivants))
+		GameConstants.Target.ALL_ENEMY:
+			enregistrer_ordre_joueur(_ordre_capacite(cap, _get_tous_monstres_vivants()))
+		GameConstants.Target.ALL:
+			var tous := equipe_joueurs.filter(func(j): return j != null and j.est_vivant())
+			tous.append_array(_get_tous_monstres_vivants())
+			enregistrer_ordre_joueur(_ordre_capacite(cap, tous))
+		GameConstants.Target.ALLY:
+			_changer_mode_ui(ModeUI.CIBLE_ALLIE)
+			_surligner_allies_ciblables()
+			_log("Choisissez un allié pour %s." % _capacite_coloree(cap))
+		GameConstants.Target.ENEMY, GameConstants.Target.ENEMY_GROUP:
+			_changer_mode_ui(ModeUI.CIBLE_ENNEMI)
+			# La PORTÉE de la capacité, et non plus « tout l'écran » : une mêlée n'atteint que le
+			# contact, une magie porte partout (voir FicheCapacite.portee).
+			_surligner_groupes_ciblables(int(cap.portee))
+			_log("Choisissez un groupe ennemi pour %s." % _capacite_coloree(cap))
+
+
+## Un ordre « lancer une capacité », avec l'objet qui la porte quand il y en a un : les cibles de
+## masse sont fixées tout de suite, les autres par un clic (voir _on_slot_monstre_input et
+## _on_hero_portrait_pressed) — et dans les deux cas l'ordre dit le MÊME objet, celui qui paiera.
+func _ordre_capacite(cap: FicheCapacite, cibles: Array) -> Dictionary:
+	return {
+		"type": "CAPACITE",
+		"capacite": cap,
+		"cibles": cibles,
+		"niveau_slot": niveau_slot_en_cours,
+		"objet": objet_en_cours_d_utilisation,
+	}
+
+# --- CLICS SUR LES CIBLES (MONSTRES & HÉROS) ---
+
+func _on_slot_monstre_input(event: InputEvent, index_slot: int) -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION or mode_ui_actuel != ModeUI.CIBLE_ENNEMI:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var groupe := slot_vers_groupe[index_slot]
+		if groupe == null or groupe.est_elimine():
+			return
+		if capacite_en_cours_de_ciblage == null:
+			var portee: int = equipe_joueurs[index_joueur_en_saisie].attaquer_avec_arme().portee
+			if groupe.distance > portee:
+				_log("Ce groupe est trop éloigné !")
+				return
+			enregistrer_ordre_joueur({ "type": "ATTAQUE", "groupe_cible": groupe })
+		else:
+			if not capacite_en_cours_de_ciblage.atteint(groupe.distance):
+				_log("%s n'atteint pas un groupe à cette distance."
+					% _capacite_coloree(capacite_en_cours_de_ciblage))
+				return
+			enregistrer_ordre_joueur({
+				"type": "CAPACITE",
+				"capacite": capacite_en_cours_de_ciblage,
+				"groupe_cible": groupe,
+				"niveau_slot": niveau_slot_en_cours,
+				"objet": objet_en_cours_d_utilisation,
+			})
+
+
+func _on_hero_portrait_input(event: InputEvent, index_hero: int) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_on_hero_portrait_pressed(index_hero)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_ouvrir_fiche_hero_combat(index_hero)
+
+func _ouvrir_fiche_hero_combat(index_hero: int) -> void:
+	if popup_fiche_perso == null or index_hero >= equipe_joueurs.size():
+		return
+	var perso := equipe_joueurs[index_hero]
+	if perso != null:
+		popup_fiche_perso.ouvrir(perso, true) # true = lecture seule !
+
+func _on_hero_portrait_pressed(index_hero: int) -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION or mode_ui_actuel != ModeUI.CIBLE_ALLIE:
+		return
+	if index_hero >= equipe_joueurs.size() or equipe_joueurs[index_hero] == null:
+		return
+	var cible := equipe_joueurs[index_hero]
+	if not cible.est_vivant():
+		return
+	enregistrer_ordre_joueur({
+		"type": "CAPACITE",
+		"capacite": capacite_en_cours_de_ciblage,
+		"cibles": [cible],
+		"niveau_slot": niveau_slot_en_cours,
+		"objet": objet_en_cours_d_utilisation,
+	})
+
+
+# --- SURBRILLANCE VISUELLE DES CIBLES ---
+
+func _surligner_groupes_ciblables(portee_max: int) -> void:
+	for i in range(slots_visuels.size()):
+		var groupe := slot_vers_groupe[i]
+		if groupe != null and not groupe.est_elimine():
+			var valide := groupe.distance <= portee_max
+			slots_visuels[i].modulate = Color(1.2, 1.2, 1.0) if valide else Color(0.35, 0.35, 0.35)
+
+
+func _surligner_allies_ciblables() -> void:
+	for i in range(portraits_joueurs.size()):
+		if i < equipe_joueurs.size() and equipe_joueurs[i] != null and equipe_joueurs[i].est_vivant():
+			portraits_joueurs[i].modulate = Color(1.0, 1.3, 1.0)
+
+
+func _reinitialiser_surbrillance_cibles() -> void:
+	for slot in slots_visuels:
+		slot.modulate = Color.WHITE
+	# ⭐⭐ ON REND À CHAQUE VIGNETTE SA PROPRE TEINTE, jamais « blanc » en dur : c'est la MÊME propriété
+	# qui porte le gris d'un personnage tombé (voir HeroBattleCard.rappeler_la_teinte). La remettre à
+	# blanc rallumait un mort avec les autres à chaque remise à zéro des cibles — c'est-à-dire à chaque
+	# nouveau héros et à chaque fin de round (demande de l'auteur). L'éclat du héros ACTIF, lui, passe
+	# par `self_modulate` (voir _mettre_a_jour_surbrillance_hero_actif) : les deux ne se gênent plus.
+	for i in range(portraits_joueurs.size()):
+		var portrait := portraits_joueurs[i]
+		var fiche: FicheEntite = equipe_joueurs[i] if i < equipe_joueurs.size() else null
+		if portrait.has_method("rappeler_la_teinte"):
+			portrait.rappeler_la_teinte(fiche)
+		else:
+			portrait.modulate = Color.WHITE
+
+
+func _mettre_a_jour_surbrillance_hero_actif(index_actif: int) -> void:
+	for i in range(portraits_joueurs.size()):
+		portraits_joueurs[i].self_modulate = Color.GOLD if i == index_actif else Color.WHITE
+
+
+func _mettre_a_jour_affichage_equipe() -> void:
+	for i in range(portraits_joueurs.size()):
+		var card := portraits_joueurs[i]
+		if i < equipe_joueurs.size() and equipe_joueurs[i] != null:
+			card.visible = true
+			if card.has_method("actualiser"):
+				card.actualiser(equipe_joueurs[i], i + 1)
+		else:
+			card.visible = false
+
+func _log_et_attendre(msg: String, couleur: Color = Color.WHITE) -> void:
+	_log(msg, couleur)
+	# Petite sécurité d'une frame pour éviter qu'un même clic valide 2 messages d'un coup
+	await get_tree().process_frame
+	en_attente_validation = true
+	if indicateur_attente != null:
+		indicateur_attente.visible = true
+	await validation_log_recue
+	if indicateur_attente != null:
+		indicateur_attente.visible = false

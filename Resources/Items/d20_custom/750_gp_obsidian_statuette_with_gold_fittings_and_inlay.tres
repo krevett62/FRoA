@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5g8sm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_jrln0"]
+
+[resource]
+script = ExtResource("2_jrln0")
+id = "750_gp_obsidian_statuette_with_gold_fittings_and_inlay"
+nom = "750 GP - Obsidian statuette with gold fittings and inlay"
+description = "This art object is worth 750 gp."
+type = 7
+valeur_or = 750
+poids = 0.0
+effet_value = "0"

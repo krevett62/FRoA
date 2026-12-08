@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xp3s7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_u4f8h"]
+
+[resource]
+script = ExtResource("2_u4f8h")
+id = "claws_of_the_umber_hulk"
+nom = "Claws of the Umber Hulk"
+description = "These heavy gauntlets of brown iron are forged in the shape an umber hulk's claws, and they fit the wearer's hands and forearms all the way up to the elbow. While wearing both claws, you gain a burrowing speed of 20 feet, and you can tunnel through solid rock at a rate of 1 foot per round.
+
+You can use a claw as a melee weapon while wearing it. You have proficiency with it, and it deals 1d8 slashing damage on a hit (your Strength modifier applies to the attack and damage rolls, as normal)
+
+While wearing the claws, you can't manipulate objects or cast spells with somatic components"
+type = 3
+valeur_or = 0
+poids = 0.0
+effet_value = "0"

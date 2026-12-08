@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bymfv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hg0re"]
+
+[resource]
+script = ExtResource("2_hg0re")
+id = "padded_armor_of_necrotic_resistance"
+nom = "Padded Armor of Necrotic Resistance"
+description = "Requires Attunement
+
+You have resistance to necrotic damage while you wear this armor."
+type = 1
+valeur_or = 5000
+poids = 3.64
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 1

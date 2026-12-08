@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_oxv4p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_wq4v5"]
+
+[resource]
+script = ExtResource("2_wq4v5")
+id = "entertainer_s_pack"
+nom = "Entertainer's Pack"
+description = "Includes:
+
+• a backpack
+
+• a bedroll
+
+• 2 costumes
+
+• 5 candles
+
+• 5 days of rations
+
+• a waterskin
+
+• a disguise kit."
+type = 6
+valeur_or = 40
+poids = 17.27
+effet_value = "0"

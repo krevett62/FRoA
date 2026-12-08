@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bvkq8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ovveb"]
+
+[resource]
+script = ExtResource("2_ovveb")
+id = "assassin_s_blood_ingested"
+nom = "Assassin's Blood (Ingested)"
+description = "A creature subjected to this poison must make a DC 10 Constitution saving throw. On a failed save, it takes 6 (1d12) poison damage and is poisoned for 24 hours. On a successful save, the creature takes half damage and isn't poisoned."
+type = 6
+valeur_or = 150
+poids = 0.0
+effet_value = "1d12"

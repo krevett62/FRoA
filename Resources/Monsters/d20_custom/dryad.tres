@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_y3shb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ylxrg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/druidcraft.tres" id="3_3wcpf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="4_mquso"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/goodberry.tres" id="5_q1xtl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/barkskin.tres" id="6_1j6qj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/pass_without_trace.tres" id="7_6gegw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shillelagh.tres" id="8_3dlap"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_ol8dy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_efveu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_vgyi2"]
+
+[sub_resource type="Resource" id="Resource_53ob6"]
+script = ExtResource("2_ylxrg")
+type_degats = 2
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_0b01b"]
+script = ExtResource("1_y3shb")
+nom = "Club"
+description = "Melee Weapon Attack: +2 to hit (+6 to hit with shillelagh), reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage, or 8 (1d8 + 4) bludgeoning damage with shillelagh.
+(bonus d'attaque +2, 1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ylxrg")]([SubResource("Resource_53ob6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_bhbs7"]
+script = ExtResource("2_ylxrg")
+type_degats = 2
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_5j8tw"]
+script = ExtResource("1_y3shb")
+nom = "Shillelagh"
+description = "Melee Weapon Attack: +2 to hit (+6 to hit with shillelagh), reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage, or 8 (1d8 + 4) bludgeoning damage with shillelagh.
+(bonus d'attaque +6, 1d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ylxrg")]([SubResource("Resource_bhbs7")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_14qhy"]
+script = ExtResource("2_ylxrg")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_y1fcj"]
+script = ExtResource("1_y3shb")
+nom = "Fey Charm"
+description = "The dryad targets one humanoid or beast that she can see within 30 feet of her. If the target can see the dryad, it must succeed on a DC 14 Wisdom saving throw or be magically charmed. The charmed creature regards the dryad as a trusted friend to be heeded and protected. Although the target isn't under the dryad's control, it takes the dryad's requests or actions in the most favorable way it can.
+(jet de sauvegarde de Sagesse DD 14, inflige Charme)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_ylxrg")]([SubResource("Resource_14qhy")])
+statut_inflige = "charmed"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_dcdjv"]
+script = ExtResource("1_y3shb")
+nom = "Innate Spellcasting"
+description = "The dryad's innate spellcasting ability is Charisma (spell save DC 14). The dryad can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yxa2x"]
+script = ExtResource("1_y3shb")
+nom = "Magic Resistance"
+description = "The dryad has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ufmoa"]
+script = ExtResource("1_y3shb")
+nom = "Speak with Beasts and Plants"
+description = "The dryad can communicate with beasts and plants as if they shared a language.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uefyd"]
+script = ExtResource("1_y3shb")
+nom = "Tree Stride"
+description = "Once on her turn, the dryad can use 10 ft. of her movement to step magically into one living tree within her reach and emerge from a second living tree within 60 ft. of the first tree, appearing in an unoccupied space within 5 ft. of the second tree. Both trees must be large or bigger.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("11_vgyi2")
+nom = "Dryad"
+icon = ExtResource("9_ol8dy")
+sprite = ExtResource("9_ol8dy")
+dexterite = 12
+constitution = 11
+intelligence = 14
+sagesse = 15
+chance = 18
+classe_armure = 11
+reflexe = 2
+volonte = 4
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+degats = "1d4"
+"capacites_innées" = Array[ExtResource("1_y3shb")]([SubResource("Resource_0b01b"), SubResource("Resource_5j8tw"), SubResource("Resource_y1fcj"), ExtResource("3_3wcpf"), ExtResource("4_mquso"), ExtResource("5_q1xtl"), ExtResource("6_1j6qj"), ExtResource("7_6gegw"), ExtResource("8_3dlap"), SubResource("Resource_dcdjv"), SubResource("Resource_yxa2x"), SubResource("Resource_ufmoa"), SubResource("Resource_uefyd")])
+usages_max_capacites = {
+"barkskin": 1,
+"entangle": 3,
+"goodberry": 3,
+"pass_without_trace": 1,
+"shillelagh": 1
+}
+cout_capacites = {
+"barkskin": 6,
+"druidcraft": 4,
+"entangle": 6,
+"goodberry": 6,
+"pass_without_trace": 6,
+"shillelagh": 6
+}
+goldvalue = "0"
+xp_donnee = 200

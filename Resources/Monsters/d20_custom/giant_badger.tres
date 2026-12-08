@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kosdq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_t804c"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_p5wxv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3p3td"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4n3vx"]
+
+[sub_resource type="Resource" id="Resource_b4oho"]
+script = ExtResource("2_t804c")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mxaes"]
+script = ExtResource("1_kosdq")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t804c")]([SubResource("Resource_b4oho")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4ngr2"]
+script = ExtResource("2_t804c")
+type_degats = 0
+formule = "2d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xq778"]
+script = ExtResource("1_kosdq")
+nom = "Claws"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) slashing damage.
+(bonus d'attaque +3, 2d4+1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_t804c")]([SubResource("Resource_4ngr2")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ocdwn"]
+script = ExtResource("1_kosdq")
+nom = "Keen Smell"
+description = "The badger has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xqyr3"]
+script = ExtResource("1_kosdq")
+nom = "Multiattack"
+description = "The badger makes two attacks: one with its bite and one with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_4n3vx")
+nom = "Giant Badger"
+icon = ExtResource("3_p5wxv")
+sprite = ExtResource("3_p5wxv")
+alignement = 0
+force = 13
+constitution = 15
+intelligence = 2
+sagesse = 12
+chance = 5
+vigueur = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "2d8+4"
+pv_actuels = 13
+pv_max = 13
+nb_attaques = 2
+degats = "1d6+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_kosdq")]([SubResource("Resource_mxaes"), SubResource("Resource_xq778"), SubResource("Resource_ocdwn"), SubResource("Resource_xqyr3")])
+goldvalue = "0"
+xp_donnee = 50

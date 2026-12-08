@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0ul3u"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1v1xq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_5e00d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_5uh8l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bkdxb"]
+
+[sub_resource type="Resource" id="Resource_782ut"]
+script = ExtResource("2_1v1xq")
+type_degats = 1
+formule = "5d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lvi5t"]
+script = ExtResource("1_0ul3u")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 21 (5d6 + 4) piercing damage.
+(bonus d'attaque +6, 5d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1v1xq")]([SubResource("Resource_782ut")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lxpbk"]
+script = ExtResource("1_0ul3u")
+nom = "Echolocation"
+description = "The whale can't use its blindsight while deafened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kfpsr"]
+script = ExtResource("1_0ul3u")
+nom = "Hold Breath"
+description = "The whale can hold its breath for 30 minutes
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_34b0p"]
+script = ExtResource("1_0ul3u")
+nom = "Keen Hearing"
+description = "The whale has advantage on Wisdom (Perception) checks that rely on hearing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bkdxb")
+nom = "Killer Whale"
+icon = ExtResource("3_5e00d")
+sprite = ExtResource("3_5e00d")
+gabarit = 4
+alignement = 0
+force = 19
+constitution = 13
+intelligence = 3
+sagesse = 12
+chance = 7
+classe_armure = 12
+vigueur = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "12d12+12"
+pv_actuels = 90
+pv_max = 90
+degats = "5d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_0ul3u")]([SubResource("Resource_lvi5t"), SubResource("Resource_lxpbk"), SubResource("Resource_kfpsr"), SubResource("Resource_34b0p")])
+goldvalue = "0"
+xp_donnee = 700

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hs5iq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_tm68c"]
+
+[resource]
+script = ExtResource("2_tm68c")
+id = "stone_of_good_luck"
+nom = "Stone of Good Luck"
+description = "Requires Attunement
+
+While this polished agate is on your person, you gain a +1 bonus to ability checks and saving throws."
+type = 3
+valeur_or = 500
+poids = 0.0
+effet_value = "0"

@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_emdk1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ncudx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_16pyw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_gbqgx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4n77e"]
+
+[sub_resource type="Resource" id="Resource_5txpr"]
+script = ExtResource("2_ncudx")
+type_degats = 0
+formule = "1d6-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1mj4n"]
+script = ExtResource("1_emdk1")
+nom = "Bite"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 2 (1d6 - 1) slashing damage.
+(bonus d'attaque +1, 1d6-1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ncudx")]([SubResource("Resource_5txpr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4f6fq"]
+script = ExtResource("1_emdk1")
+nom = "Illumination"
+description = "The beetle sheds bright light in a 10-foot radius and dim light for an additional 10 ft..
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_4n77e")
+nom = "Giant Fire Beetle"
+icon = ExtResource("3_16pyw")
+sprite = ExtResource("3_16pyw")
+gabarit = 1
+alignement = 0
+force = 8
+constitution = 12
+intelligence = 1
+sagesse = 7
+chance = 3
+classe_armure = 13
+vigueur = 1
+volonte = -2
+statuts_immunises = PackedStringArray()
+hd = "1d6+1"
+pv_actuels = 4
+pv_max = 4
+degats = "1d6-1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_emdk1")]([SubResource("Resource_1mj4n"), SubResource("Resource_4f6fq")])
+goldvalue = "0"
+xp_donnee = 10

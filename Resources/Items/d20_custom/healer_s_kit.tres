@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tm2q5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_uii3w"]
+
+[resource]
+script = ExtResource("2_uii3w")
+id = "healer_s_kit"
+nom = "Healer's Kit"
+description = "This kit is a leather pouch containing bandages, salves, and splints. The kit has ten uses. As an action, you can expend one use of the kit to stabilize a creature that has 0 hit points, without needing to make a Wisdom (Medicine) check."
+type = 6
+valeur_or = 5
+poids = 1.36
+effet_value = "0"

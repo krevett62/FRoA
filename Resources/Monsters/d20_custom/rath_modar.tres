@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ie4x7"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_5dbjk"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_rf5ib"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="4_dfitd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="5_1dulx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="6_ltias"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chromatic_orb.tres" id="7_cffjk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/color_spray.tres" id="8_7gr73"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="9_gjl00"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="10_2t40l"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="11_4v81i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="12_om6wx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_force.tres" id="13_ou12u"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="14_smyyl"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="15_jg6ow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="16_teaw2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/confusion.tres" id="17_7muyh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_invisibility.tres" id="18_m8np6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mislead.tres" id="19_vgrty"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/seeming.tres" id="20_1rgg5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/globe_of_invulnerability.tres" id="21_na2ue"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="22_edmbg"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="23_tii4w"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="24_20ed4"]
+
+[sub_resource type="Resource" id="Resource_6newt"]
+script = ExtResource("2_5dbjk")
+type_degats = 2
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_o2pfl"]
+script = ExtResource("1_ie4x7")
+nom = "One Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d8) bludgeoning damage.
+(bonus d'attaque +4, 1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5dbjk")]([SubResource("Resource_6newt")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_l75fx"]
+script = ExtResource("2_5dbjk")
+type_degats = 2
+formule = "1d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_aw68a"]
+script = ExtResource("1_ie4x7")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d8) bludgeoning damage.
+(bonus d'attaque +4, 1d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5dbjk")]([SubResource("Resource_l75fx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cyasp"]
+script = ExtResource("1_ie4x7")
+nom = "Special Equipment"
+description = "Rath has a staff of fire, and scrolls of dimension door, feather fall, and fireball.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hmwl2"]
+script = ExtResource("1_ie4x7")
+nom = "Spellcasting"
+description = "Rath is an 11th-level spellcaster who uses Intelligence as his spellcasting ability (spell save DC 15, +7 to hit with spell attacks). Rath has the following spells prepared from the wizard spell list:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4jiu1"]
+script = ExtResource("1_ie4x7")
+nom = "Illusory Self (Recharges on a Short or Long Rest)"
+description = "When a creature Rath can see makes an attack roll against him, he can interpose an illusory duplicate between the attacker and him. The attack automatically misses Rath, then the illusion dissipates.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("24_20ed4")
+nom = "Rath Modar"
+icon = ExtResource("22_edmbg")
+sprite = ExtResource("22_edmbg")
+alignement = 3
+force = 11
+dexterite = 16
+constitution = 14
+intelligence = 18
+sagesse = 14
+classe_armure = 13
+vigueur = 2
+reflexe = 4
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "11d8+22"
+pv_actuels = 71
+pv_max = 71
+bonus_attaque = 1
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6"
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_ie4x7")]([SubResource("Resource_o2pfl"), SubResource("Resource_aw68a"), ExtResource("3_rf5ib"), ExtResource("4_dfitd"), ExtResource("5_1dulx"), ExtResource("6_ltias"), ExtResource("7_cffjk"), ExtResource("8_7gr73"), ExtResource("9_gjl00"), ExtResource("10_2t40l"), ExtResource("11_4v81i"), ExtResource("12_om6wx"), ExtResource("13_ou12u"), ExtResource("14_smyyl"), ExtResource("15_jg6ow"), ExtResource("16_teaw2"), ExtResource("17_7muyh"), ExtResource("18_m8np6"), ExtResource("19_vgrty"), ExtResource("20_1rgg5"), ExtResource("21_na2ue"), SubResource("Resource_cyasp"), SubResource("Resource_hmwl2"), SubResource("Resource_4jiu1")])
+goldvalue = "0"
+xp_donnee = 2300

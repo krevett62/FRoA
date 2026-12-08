@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://ceopgm2cqvuqx"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_cmnv2"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_8d661"]
+
+[resource]
+script = ExtResource("2_8d661")
+id = "battleaxe"
+nom = "Battleaxe"
+description = "Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+poids = 1.82
+emplacement = 1
+restriction_groupe = 6
+effet_value = "1d8"
+proprietes = Array[int]([0])

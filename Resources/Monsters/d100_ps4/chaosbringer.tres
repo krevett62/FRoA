@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6awjb"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/shift.tres" id="2_8eeb6"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/rimit.tres" id="3_e8yjp"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="4_ewv4l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_2fg2y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_8fxuq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Chaosbringer.png" id="7_26lpt"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/defeat_axe_2h.tres" id="8_qrm5j"]
+
+[resource]
+script = ExtResource("6_8fxuq")
+nom = "Chaosbringer"
+sprite = ExtResource("7_26lpt")
+gabarit = 3
+force = 94
+dexterite = 62
+constitution = 51
+intelligence = 56
+agilite = 51
+mental = 56
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 50,
+4: 50,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 649
+pv_max = 649
+mp_actuels = 50
+mp_max = 50
+bonus_attaque = 185
+bonus_classe_armure = 42
+bonus_mdf = 16
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_6awjb")]([ExtResource("2_8eeb6"), ExtResource("3_e8yjp"), ExtResource("4_ewv4l")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 8294
+goldvalue = "496"
+chance_de_tresor = 2
+tirages_de_tresor = "1"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("8_qrm5j"),
+"poids": 1,
+"qte": "1"
+}])

@@ -1,0 +1,168 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b03tb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_i73kb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="3_lo40k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_2sa8n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="5_352i7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="6_a8e15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="7_15672"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_wtjbt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_jufa1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_xddf6"]
+
+[sub_resource type="Resource" id="Resource_06vbh"]
+script = ExtResource("2_i73kb")
+type_degats = 0
+formule = "2d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_72v3y"]
+script = ExtResource("1_b03tb")
+nom = "Claw"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage. If the target is a creature, it must succeed on a DC 16 Constitution saving throw or take 5 (2d4) slashing damage at the start of each of its turns due to a fiendish wound. Each time the nycaloth hits the wounded target with this attack, the damage dealt by the wound increases by 5 (2d4). Any creature can take an action to stanch the wound with a successful DC 13 Wisdom (Medicine) check. The wound also closes if the target receives magical healing.
+(bonus d'attaque +9, 2d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i73kb")]([SubResource("Resource_06vbh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_s3jld"]
+script = ExtResource("2_i73kb")
+type_degats = 0
+formule = "2d12+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_sjr7e"]
+script = ExtResource("1_b03tb")
+nom = "Greataxe"
+description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 18 (2d12 + 5) slashing damage.
+(bonus d'attaque +9, 2d12+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_i73kb")]([SubResource("Resource_s3jld")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_keruu"]
+script = ExtResource("1_b03tb")
+nom = "Innate Spellcasting"
+description = "The nycaloth's innate spellcasting ability is Charisma. The nycaloth can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8rxlu"]
+script = ExtResource("1_b03tb")
+nom = "Magic Resistance"
+description = "The nycaloth has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_funbq"]
+script = ExtResource("1_b03tb")
+nom = "Magic Weapons"
+description = "The nycaloth's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uprmy"]
+script = ExtResource("1_b03tb")
+nom = "Multiattack"
+description = "The nycaloth makes two melee attacks, or it makes one melee attack and teleports before or after the attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_24pj7"]
+script = ExtResource("1_b03tb")
+nom = "Teleport"
+description = "The nycaloth magically teleports, along with any equipment it is wearing or carrying, up to 60 feet to an unoccupied space it can see.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v1epr"]
+script = ExtResource("1_b03tb")
+nom = "Variant: Summon Yugoloth (1/Day)"
+description = "The yugoloth chooses what to summon and attempts a magical summoning.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n65va"]
+script = ExtResource("1_b03tb")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("10_xddf6")
+nom = "Nycaloth"
+icon = ExtResource("8_wtjbt")
+sprite = ExtResource("8_wtjbt")
+gabarit = 3
+alignement = 3
+force = 20
+dexterite = 11
+constitution = 19
+intelligence = 12
+chance = 15
+classe_armure = 18
+vigueur = 5
+reflexe = 1
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+5: 100,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 9
+hd = "13d10+52"
+pv_actuels = 123
+pv_max = 123
+nb_attaques = 2
+degats = "2d6+5"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_b03tb")]([SubResource("Resource_72v3y"), SubResource("Resource_sjr7e"), ExtResource("3_lo40k"), ExtResource("4_2sa8n"), ExtResource("5_352i7"), ExtResource("6_a8e15"), ExtResource("7_15672"), SubResource("Resource_keruu"), SubResource("Resource_8rxlu"), SubResource("Resource_funbq"), SubResource("Resource_uprmy"), SubResource("Resource_24pj7"), SubResource("Resource_v1epr"), SubResource("Resource_n65va")])
+cout_capacites = {
+"darkness": 4,
+"detect_magic": 4,
+"dispel_magic": 4,
+"invisibility": 4,
+"mirror_image": 4
+}
+goldvalue = "0"
+xp_donnee = 5000

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_iragf"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_6p4dv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_kvbmo"]
+
+[sub_resource type="Resource" id="Resource_0dvht"]
+script = ExtResource("2_6p4dv")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "160"
+element = 11
+type_effet = 1
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 200740
+
+[resource]
+script = ExtResource("3_kvbmo")
+id = "nasar"
+nom = "Nasar"
+description = "Healing"
+cost = 1
+systeme = 1
+cout_mana = 36
+cible = 4
+poids_ia = 4
+statuts_immunises = PackedStringArray()
+sort_de_camp = true
+parametres_d100 = SubResource("Resource_0dvht")

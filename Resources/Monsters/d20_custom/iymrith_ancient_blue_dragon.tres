@@ -1,0 +1,235 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5qnaf"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_khsuf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="3_mj1l4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_jy1qf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_storm.tres" id="5_6kgvp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stone_shape.tres" id="6_u2gjm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/teleport.tres" id="7_a71n5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_5ybf0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_fmdhk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_i3xcm"]
+
+[sub_resource type="Resource" id="Resource_fiqgg"]
+script = ExtResource("2_khsuf")
+type_degats = 1
+formule = "2d10+9+2d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2mded"]
+script = ExtResource("1_5qnaf")
+nom = "Bite"
+description = "Melee Weapon Attack: +16 to hit, reach 15 ft., one target. Hit: 20 (2d10 + 9) piercing damage plus 11 (2d10) lightning damage.
+(bonus d'attaque +16, 2d10+9+2d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_khsuf")]([SubResource("Resource_fiqgg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qji6o"]
+script = ExtResource("2_khsuf")
+type_degats = 0
+formule = "2d6+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_huopn"]
+script = ExtResource("1_5qnaf")
+nom = "Claw"
+description = "Melee Weapon Attack: +16 to hit, reach 10 ft., one target. Hit: 16 (2d6 + 9) slashing damage.
+(bonus d'attaque +16, 2d6+9, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_khsuf")]([SubResource("Resource_qji6o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1w86p"]
+script = ExtResource("2_khsuf")
+type_degats = 2
+formule = "2d8+9"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_cxqwh"]
+script = ExtResource("1_5qnaf")
+nom = "Tail"
+description = "Melee Weapon Attack: +16 to hit, reach 20 ft., one target. Hit: 18 (2d8 + 9) bludgeoning damage.
+(bonus d'attaque +16, 2d8+9, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_khsuf")]([SubResource("Resource_1w86p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rsibw"]
+script = ExtResource("2_khsuf")
+type_degats = 6
+formule = "16d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 23
+
+[sub_resource type="Resource" id="Resource_hgbpi"]
+script = ExtResource("1_5qnaf")
+nom = "Lightning Breath"
+description = "The dragon exhales lightning in a 120-foot line that is 10 feet wide. Each creature in that line must make a DC 23 Dexterity saving throw, taking 88 (16d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 23, 16d10, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_khsuf")]([SubResource("Resource_rsibw")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_8vc02"]
+script = ExtResource("2_khsuf")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 20
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_vwqdq"]
+script = ExtResource("1_5qnaf")
+nom = "Frightful Presence"
+description = "Each creature of the dragon's choice that is within 120 feet of the dragon and aware of it must succeed on a DC 20 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the dragon's Frightful Presence for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 20, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_khsuf")]([SubResource("Resource_8vc02")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_s34pm"]
+script = ExtResource("2_khsuf")
+type_degats = 2
+formule = "2d6 + 9"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 24
+
+[sub_resource type="Resource" id="Resource_yoayj"]
+script = ExtResource("1_5qnaf")
+nom = "Wing Attack (Costs 2 Actions)"
+description = "The dragon beats its wings. Each creature within 15 ft. of the dragon must succeed on a DC 24 Dexterity saving throw or take 16 (2d6 + 9) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.
+(jet de sauvegarde de Dextérité DD 24, 2d6 + 9, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_khsuf")]([SubResource("Resource_s34pm")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_egcsi"]
+script = ExtResource("1_5qnaf")
+nom = "Innate Spellcasting"
+description = "Iymrith's innate spellcasting ability is Charisma (spell save DC 20). Iymrith's stone shape can create a living gargoyle instead of altering the stone as described in the spell description. She can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_34xmv"]
+script = ExtResource("1_5qnaf")
+nom = "Detect"
+description = "The dragon makes a Wisdom (Perception) check.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xd4xd"]
+script = ExtResource("1_5qnaf")
+nom = "Tail Attack"
+description = "The dragon makes a tail attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tlbry"]
+script = ExtResource("1_5qnaf")
+nom = "Multiattack"
+description = "The dragon can use its Frightful Presence. It then makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p2x8r"]
+script = ExtResource("1_5qnaf")
+nom = "Change Shape"
+description = "Iymrith magically polymorphs into a female storm giant or back into her true form. She reverts to her true form if she dies. Any equipment she is wearing or carrying is absorbed or borne by the new form (the dragon's choice).
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("10_i3xcm")
+nom = "Iymrith, Ancient Blue Dragon"
+icon = ExtResource("8_5ybf0")
+sprite = ExtResource("8_5ybf0")
+gabarit = 5
+alignement = 3
+force = 29
+constitution = 27
+intelligence = 18
+sagesse = 17
+chance = 21
+classe_armure = 22
+vigueur = 8
+volonte = 5
+resistances = {
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 23
+hd = "26d20+208"
+pv_actuels = 481
+pv_max = 481
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+9+2d10"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_5qnaf")]([SubResource("Resource_2mded"), SubResource("Resource_huopn"), SubResource("Resource_cxqwh"), SubResource("Resource_hgbpi"), SubResource("Resource_vwqdq"), SubResource("Resource_yoayj"), ExtResource("3_mj1l4"), ExtResource("4_jy1qf"), ExtResource("5_6kgvp"), ExtResource("6_u2gjm"), ExtResource("7_a71n5"), SubResource("Resource_egcsi"), SubResource("Resource_34xmv"), SubResource("Resource_xd4xd"), SubResource("Resource_tlbry"), SubResource("Resource_p2x8r")])
+usages_max_capacites = {
+"counterspell": 1,
+"detect_magic": 1,
+"ice_storm": 1,
+"stone_shape": 1,
+"teleport": 1
+}
+cout_capacites = {
+"counterspell": 6,
+"detect_magic": 6,
+"ice_storm": 6,
+"stone_shape": 6,
+"teleport": 6
+}
+goldvalue = "0"
+xp_donnee = 50000

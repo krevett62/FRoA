@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_batyx"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_k8sie"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_rvk0c"]
+
+[sub_resource type="Resource" id="Resource_8tfwy"]
+script = ExtResource("2_k8sie")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+modificateur_degats = "128"
+stat_defense_degats = "mdf"
+element = 13
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 4225
+
+[resource]
+script = ExtResource("3_rvk0c")
+id = "shadow_breath"
+nom = "Shadow breath"
+description = ""
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 2
+poids_ia = 3
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_8tfwy")

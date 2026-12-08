@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_dw324"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_lyq7y"]
+
+[resource]
+script = ExtResource("2_lyq7y")
+id = "earthbind"
+nom = "Earthbind"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 300 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V
+
+Choose one creature you can see within range. Yellow strips of magical energy loop around the creature. The target must succeed on a Strength saving throw or its flying speed (if any) is reduced to 0 feet for the spell's duration. An airborne creature affected by this spell descends at 60 feet per round until it reaches the ground or the spell ends.
+
+This spell can be found in the Elemental Evil Player's Companion"
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()
+no_attack = true

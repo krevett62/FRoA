@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_eenta"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_45ub8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0j38n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_r2vkh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hjdwi"]
+
+[sub_resource type="Resource" id="Resource_quonv"]
+script = ExtResource("2_45ub8")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ohwmd"]
+script = ExtResource("1_eenta")
+nom = "Vampiric Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage. The target must succeed on a DC 11 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken, and the ixitxachitl regains hit points equal to that amount. The reduction lasts until the target finishes a long rest. The target dies if its hit point maximum is reduced to 0.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_45ub8")]([SubResource("Resource_quonv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_7cbft"]
+script = ExtResource("1_eenta")
+nom = "Barbed Tail"
+description = "When a creature provokes an opportunity attack from the ixitxachitl, the ixitxachitl can make the following attack instead of using its bite.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_hjdwi")
+nom = "Vampiric Ixitxachitl"
+icon = ExtResource("3_0j38n")
+sprite = ExtResource("3_0j38n")
+alignement = 3
+force = 14
+dexterite = 18
+constitution = 13
+intelligence = 12
+sagesse = 13
+chance = 7
+classe_armure = 16
+vigueur = 2
+reflexe = 4
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d8+8"
+pv_actuels = 44
+pv_max = 44
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_eenta")]([SubResource("Resource_ohwmd"), SubResource("Resource_7cbft")])
+goldvalue = "0"
+xp_donnee = 450

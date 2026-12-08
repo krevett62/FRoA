@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_eclyq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3tdfb"]
+
+[resource]
+script = ExtResource("2_3tdfb")
+id = "sack"
+nom = "Sack"
+description = "A sack can hold up to 1 cubic foot or 30 pounds of gear."
+type = 6
+valeur_or = 1
+poids = 0.23
+effet_value = "0"

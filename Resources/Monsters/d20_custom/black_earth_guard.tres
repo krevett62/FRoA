@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_710wx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2p5r5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_g7aiq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lp6qh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_evget"]
+
+[sub_resource type="Resource" id="Resource_ui6eo"]
+script = ExtResource("2_2p5r5")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_s70hq"]
+script = ExtResource("1_710wx")
+nom = "Morningstar"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage.
+(bonus d'attaque +5, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2p5r5")]([SubResource("Resource_ui6eo")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3jp16"]
+script = ExtResource("1_710wx")
+nom = "Unyielding"
+description = "When the guard is subjected to an effect that would move it, knock it prone, or both, it can use its reaction to be neither moved nor knocked prone.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f58rb"]
+script = ExtResource("1_710wx")
+nom = "Multiattack"
+description = "The guard makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_evget")
+nom = "Black Earth Guard"
+icon = ExtResource("3_g7aiq")
+sprite = ExtResource("3_g7aiq")
+alignement = 3
+force = 17
+dexterite = 11
+constitution = 14
+chance = 9
+classe_armure = 18
+vigueur = 3
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "6d8+12"
+pv_actuels = 39
+pv_max = 39
+nb_attaques = 2
+degats = "1d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_710wx")]([SubResource("Resource_s70hq"), SubResource("Resource_3jp16"), SubResource("Resource_f58rb")])
+goldvalue = "0"
+xp_donnee = 450

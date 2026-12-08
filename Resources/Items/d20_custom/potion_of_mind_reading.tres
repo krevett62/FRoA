@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_06h3d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_tkrfs"]
+
+[resource]
+script = ExtResource("2_tkrfs")
+id = "potion_of_mind_reading"
+nom = "Potion of Mind Reading"
+description = "When you drink this potion, you gain the effect of the detect thoughts spell (save DC 13). The potion's dense, purple liquid has an ovoid cloud of pink floating in it."
+type = 4
+valeur_or = 5000
+poids = 0.23
+effet_value = "0"

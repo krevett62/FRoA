@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://ciatjwx1ohwjn"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_uly8b"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_ipg2i"]
+
+[sub_resource type="Resource" id="Resource_uly8b"]
+script = ExtResource("1_uly8b")
+stats = {
+"agilite": Array[int]([50, 0]),
+"constitution": Array[int]([50, 0]),
+"dexterite": Array[int]([70, 0]),
+"force": Array[int]([60, 0]),
+"intelligence": Array[int]([80, 20]),
+"mental": Array[int]([75, 25])
+}
+
+[resource]
+script = ExtResource("2_ipg2i")
+id = 21
+nom = "Raja (prêtre)"
+de_vie = "1d6+1"
+attaque = Array[int]([])
+attaques = Array[int]([1])
+sauvegardes = {
+"reflexe": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3]),
+"vigueur": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+"volonte": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+}
+competences = {
+"perception": 2
+}
+systeme = 1
+modificateurs_stats = {
+"agilite": -3,
+"constitution": -3,
+"dexterite": -1,
+"force": -2,
+"intelligence": 3,
+"mental": 4
+}
+capacites = {
+1: ["res", "blessing"],
+3: ["anti"],
+5: ["sar"],
+6: ["arows"],
+7: ["rimpa"],
+8: ["gires", "miracle"],
+11: ["rever"],
+12: ["holyword"],
+15: ["gisar"],
+16: ["ataraxia"],
+20: ["saintfire"],
+21: ["nares"],
+26: ["nasar"],
+30: ["regen"]
+}
+usages_depart = {
+"blessing": 3
+}
+croissance_usages = {
+"ataraxia": 40,
+"blessing": 75,
+"holyword": 60,
+"miracle": 60,
+"saintfire": 40
+}
+pv_depart = 16
+tp_depart = 30
+de_mp = "1d10+2"
+croissance = SubResource("Resource_uly8b")
+xp_par_niveau = Array[int]([])
+xp_courbe_d2 = 28
+xp_courbe_d3 = 0.50258
+xp_courbe_d4 = 0.3
+cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

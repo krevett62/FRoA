@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5itek"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_q5lns"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_xcnjc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="4_47wmy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resistance.tres" id="5_tyh40"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="6_7fec1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bane.tres" id="7_w0do2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="8_45c2d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/inflict_wounds.tres" id="9_kbfra"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_evil_and_good.tres" id="10_hp0di"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blindness_deafness.tres" id="11_vr1h1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/silence.tres" id="12_b3u43"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="13_o77kf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="14_cdia4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="15_t7xhk"]
+
+[sub_resource type="Resource" id="Resource_d2c8t"]
+script = ExtResource("2_q5lns")
+type_degats = 10
+formule = "2d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_o8asm"]
+script = ExtResource("1_5itek")
+nom = "Touch of the White Hand"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 9 (2d8) necrotic damage.
+(bonus d'attaque +3, 2d8, Nécrotique)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_q5lns")]([SubResource("Resource_d2c8t")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_pa5ri"]
+script = ExtResource("1_5itek")
+nom = "Source"
+description = "Volo's Guide to Monsters, p. 184
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_31mcf"]
+script = ExtResource("1_5itek")
+nom = "Aggressive"
+description = "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ygrru"]
+script = ExtResource("1_5itek")
+nom = "Spellcasting"
+description = "The orc is a 4th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). It requires no verbal components to cast its spells. The orc has the following cleric spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("15_t7xhk")
+nom = "Orc Hand of Yurtrus"
+icon = ExtResource("13_o77kf")
+sprite = ExtResource("13_o77kf")
+alignement = 3
+force = 12
+dexterite = 11
+constitution = 16
+intelligence = 11
+sagesse = 14
+chance = 9
+classe_armure = 12
+vigueur = 3
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "4d8+12"
+pv_actuels = 30
+pv_max = 30
+degats = "2d8"
+type_effet = 10
+spell_slots_max = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 0, 0, 0, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_5itek")]([SubResource("Resource_o8asm"), ExtResource("3_xcnjc"), ExtResource("4_47wmy"), ExtResource("5_tyh40"), ExtResource("6_7fec1"), ExtResource("7_w0do2"), ExtResource("8_45c2d"), ExtResource("9_kbfra"), ExtResource("10_hp0di"), ExtResource("11_vr1h1"), ExtResource("12_b3u43"), SubResource("Resource_pa5ri"), SubResource("Resource_31mcf"), SubResource("Resource_ygrru")])
+goldvalue = "0"
+xp_donnee = 450

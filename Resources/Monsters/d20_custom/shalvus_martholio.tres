@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_iq6ln"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pvoob"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_n5w3l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bljrq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_n1tao"]
+
+[sub_resource type="Resource" id="Resource_4wh2v"]
+script = ExtResource("2_pvoob")
+type_degats = 2
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_v523c"]
+script = ExtResource("1_iq6ln")
+nom = "Quarterstaff"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 3 (1d6) bludgeoning damage, or 4 (1d8) bludgeoning damage if used with both hands.
+(bonus d'attaque +2, 1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pvoob")]([SubResource("Resource_4wh2v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5h0xf"]
+script = ExtResource("2_pvoob")
+type_degats = 1
+formule = "1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ajid1"]
+script = ExtResource("1_iq6ln")
+nom = "Hand Crossbow"
+description = "Ranged Weapon Attack: +2 to hit, range 30/120 ft., one target. Hit: 5 (1d6+2) piercing damage. Shalvus carries ten crossbow bolts.
+(bonus d'attaque +2, 1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pvoob")]([SubResource("Resource_5h0xf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_v2j0p"]
+script = ExtResource("1_iq6ln")
+nom = "Sneak Attack (1/turn)"
+description = "Shalvus deals an extra 7 (2d6) damage when he hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of Shalvus that isn't incapacitated and Shalvus doesn't have disadvantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jfsbg"]
+script = ExtResource("1_iq6ln")
+nom = "Roleplaying Information"
+description = "Nalaskur Thaelond of Bargewright Inn has entrusted the shepherd Shalvus with an important assignment: to figure out the best way by which Goldenfields can be brought under the Black Network's control. Shalvus believes that success will ensure his swift rise through the Zhentarim ranks.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_n1tao")
+nom = "Shalvus Martholio"
+icon = ExtResource("3_n5w3l")
+sprite = ExtResource("3_n5w3l")
+dexterite = 15
+intelligence = 12
+sagesse = 14
+chance = 14
+classe_armure = 13
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "6d8"
+pv_actuels = 27
+pv_max = 27
+degats = "1d6"
+"capacites_innées" = Array[ExtResource("1_iq6ln")]([SubResource("Resource_v523c"), SubResource("Resource_ajid1"), SubResource("Resource_v2j0p"), SubResource("Resource_jfsbg")])
+goldvalue = "0"
+xp_donnee = 10

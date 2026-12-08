@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yw1h4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_7jcun"]
+
+[resource]
+script = ExtResource("2_7jcun")
+id = "potion_of_water_breathing"
+nom = "Potion of Water Breathing"
+description = "You can breathe underwater for 1 hour after drinking this potion. Its cloudy green fluid smells of the sea and has a jellyfish-like bubble floating in it."
+type = 4
+valeur_or = 500
+poids = 0.23
+effet_value = "0"

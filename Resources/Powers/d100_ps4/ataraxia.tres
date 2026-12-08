@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wfcuy"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_6d741"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_t4r2g"]
+
+[sub_resource type="Resource" id="Resource_o3vp6"]
+script = ExtResource("2_6d741")
+stat_attaque = ""
+modificateur_touche = "0"
+stat_defense = ""
+seuil_touche = "0"
+seuil_critique = "0"
+element_touche = 25
+stat_degats = "magie"
+modificateur_degats = "0"
+element = 21
+type_effet = 1
+cible_effet = 1
+modificateur_effet = "0"
+autorise_critique = false
+touche_toujours = true
+bits_options = 69764
+
+[resource]
+script = ExtResource("3_t4r2g")
+id = "ataraxia"
+nom = "Ataraxia"
+description = "Restore TP"
+categorie = "Compétence"
+cost = 6
+systeme = 1
+cout_mana = 0
+cible = 4
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_o3vp6")

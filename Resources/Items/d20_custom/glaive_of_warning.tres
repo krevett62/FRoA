@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_q3fbf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_qwfpq"]
+
+[resource]
+script = ExtResource("2_qwfpq")
+id = "glaive_of_warning"
+nom = "Glaive of Warning"
+description = "Requires Attunement
+
+This magic weapon warns you of danger. While the weapon is on your person, you have advantage on initiative rolls. In addition, you and any of your companions within 30 feet of you can't be surprised, except when incapacitated by something other than nonmagical sleep. The weapon magically awakens you and your companions within range if any of you are sleeping naturally when combat begins.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 500
+poids = 2.73
+emplacement = 3
+effet_value = "1d10"

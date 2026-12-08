@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fd01f"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/stardew.tres" id="2_eqyw2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_1ybu1"]
+
+[resource]
+script = ExtResource("3_1ybu1")
+id = "stardew"
+nom = "StarDew"
+description = "A mysterious blue perfume"
+type = 4
+valeur_or = 10000
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_fd01f")]([ExtResource("2_eqyw2")])

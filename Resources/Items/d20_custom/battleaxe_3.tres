@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_eatdk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ip5n6"]
+
+[resource]
+script = ExtResource("2_ip5n6")
+id = "battleaxe_3"
+nom = "Battleaxe +3"
+description = "You have a +3 bonus to attack and damage rolls made with this weapon.
+
+Versatile: This weapon can be used with one or two hands. A damage value in parentheses appears with the property — the damage when the weapon is used with two hands to make a melee attack.
+
+À deux mains : 1d10."
+valeur_or = 50000
+poids = 1.82
+emplacement = 1
+effet_value = "1d8+3"
+proprietes = Array[int]([0])
+bonus_attaque = 3

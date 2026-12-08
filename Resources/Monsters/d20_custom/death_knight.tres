@@ -1,0 +1,184 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fu0ne"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_5igm8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="3_1tmjd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/compelled_duel.tres" id="4_g5ajn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/searing_smite.tres" id="5_x2gbd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="6_y15cb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/magic_weapon.tres" id="7_dd26n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="8_ybwam"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/elemental_weapon.tres" id="9_3ds8h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="10_7f1yl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/staggering_smite.tres" id="11_tdbco"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/destructive_wave.tres" id="12_hrn0r"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="13_sgdaj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="14_vjpo0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="15_8nsxg"]
+
+[sub_resource type="Resource" id="Resource_5mxgb"]
+script = ExtResource("2_5igm8")
+type_degats = 0
+formule = "1d8+5+4d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qbsyd"]
+script = ExtResource("1_fu0ne")
+nom = "One Handed"
+description = "Melee Weapon Attack: +11 to hit, reach 5 ft., one target. Hit: 9 (1d8 + 5) slashing damage, or 10 (1d10 + 5) slashing damage if used with two hands, plus 18 (4d8) necrotic damage.
+(bonus d'attaque +11, 1d8+5+4d8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5igm8")]([SubResource("Resource_5mxgb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_nd6lk"]
+script = ExtResource("2_5igm8")
+type_degats = 0
+formule = "1d10+5+4d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_f1uaf"]
+script = ExtResource("1_fu0ne")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +11 to hit, reach 5 ft., one target. Hit: 9 (1d8 + 5) slashing damage, or 10 (1d10 + 5) slashing damage if used with two hands, plus 18 (4d8) necrotic damage.
+(bonus d'attaque +11, 1d10+5+4d8, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_5igm8")]([SubResource("Resource_nd6lk")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_18sci"]
+script = ExtResource("2_5igm8")
+type_degats = 3
+formule = "10d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_chldp"]
+script = ExtResource("1_fu0ne")
+nom = "Hellfire Orb (1/day)"
+description = "The death knight hurls a magical ball of fire that explodes at a point it can see within 120 feet of it. Each creature in a 20-foot-radius sphere centered on that point must make a DC 18 Dexterity saving throw. The sphere spreads around corners. A creature takes 35 (10d6) fire damage and 35 (10d6) necrotic damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 18, 10d6, Feu)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_5igm8")]([SubResource("Resource_18sci")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_437ri"]
+script = ExtResource("1_fu0ne")
+nom = "Undead Nature"
+description = "A death knight doesn't require air, food, drink, or sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sjt4j"]
+script = ExtResource("1_fu0ne")
+nom = "Magic Resistance"
+description = "The death knight has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n3n7f"]
+script = ExtResource("1_fu0ne")
+nom = "Marshal Undead"
+description = "Unless the death knight is incapacitated, it and undead creatures of its choice within 60 feet of it have advantage on saving throws against features that turn undead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xvxlw"]
+script = ExtResource("1_fu0ne")
+nom = "Spellcasting"
+description = "The death knight is a 19th-level spell caster. Its spellcasting ability is Charisma (spell save DC 18, +10 to hit with spell attacks). It has the following paladin spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2hexv"]
+script = ExtResource("1_fu0ne")
+nom = "Parry"
+description = "The death knight adds 6 to its AC against one melee attack that would hit it. To do so, the death knight must see the attacker and be wielding a melee weapon.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j4ppt"]
+script = ExtResource("1_fu0ne")
+nom = "Multiattack"
+description = "The death knight makes three longsword attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8878y"]
+script = ExtResource("1_fu0ne")
+nom = "Immunités"
+description = "Insensible à ces états : Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("fear", "poison")
+
+[resource]
+script = ExtResource("15_8nsxg")
+nom = "Death Knight"
+icon = ExtResource("13_sgdaj")
+sprite = ExtResource("13_sgdaj")
+alignement = 3
+force = 20
+dexterite = 11
+constitution = 20
+intelligence = 12
+sagesse = 16
+chance = 18
+classe_armure = 20
+vigueur = 5
+volonte = 4
+resistances = {
+10: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 17
+hd = "19d8+95"
+pv_actuels = 180
+pv_max = 180
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d8+5+4d8"
+type_effet = 0
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_fu0ne")]([SubResource("Resource_qbsyd"), SubResource("Resource_f1uaf"), SubResource("Resource_chldp"), ExtResource("3_1tmjd"), ExtResource("4_g5ajn"), ExtResource("5_x2gbd"), ExtResource("6_y15cb"), ExtResource("7_dd26n"), ExtResource("8_ybwam"), ExtResource("9_3ds8h"), ExtResource("10_7f1yl"), ExtResource("11_tdbco"), ExtResource("12_hrn0r"), SubResource("Resource_437ri"), SubResource("Resource_sjt4j"), SubResource("Resource_n3n7f"), SubResource("Resource_xvxlw"), SubResource("Resource_2hexv"), SubResource("Resource_j4ppt"), SubResource("Resource_8878y")])
+goldvalue = "0"
+xp_donnee = 18000

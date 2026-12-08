@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wgiky"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wn1p1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_s8xmh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3v61s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_woxxa"]
+
+[sub_resource type="Resource" id="Resource_lqv2l"]
+script = ExtResource("2_wn1p1")
+type_degats = 1
+formule = "6d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2rmd0"]
+script = ExtResource("1_wgiky")
+nom = "Tail"
+description = "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 26 (6d6+5) piercing damage.
+(bonus d'attaque +7, 6d6+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wn1p1")]([SubResource("Resource_lqv2l")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_woxxa")
+nom = "Stegosaurus"
+icon = ExtResource("3_s8xmh")
+sprite = ExtResource("3_s8xmh")
+gabarit = 4
+alignement = 0
+force = 20
+dexterite = 9
+constitution = 17
+intelligence = 2
+sagesse = 11
+chance = 5
+classe_armure = 13
+vigueur = 5
+reflexe = -1
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "8d12+24"
+pv_actuels = 76
+pv_max = 76
+degats = "6d6+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_wgiky")]([SubResource("Resource_2rmd0")])
+goldvalue = "0"
+xp_donnee = 1100

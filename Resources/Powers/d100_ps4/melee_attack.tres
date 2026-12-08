@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_4doua"]
+[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_jdkkt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_hnadr"]
+
+[sub_resource type="Resource" id="Resource_1cuyl"]
+script = ExtResource("2_jdkkt")
+stat_attaque = "force"
+modificateur_touche = "0"
+stat_defense = "agilite"
+element_touche = 25
+modificateur_degats = "0"
+stat_defense_degats = "defense"
+element = 26
+element_de_l_arme = true
+modificateur_effet = "0"
+sur_touche = true
+bits_options = 49665
+
+[resource]
+script = ExtResource("3_hnadr")
+id = "melee_attack"
+nom = "Melee attack"
+description = ""
+categorie = "Don"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 2
+statuts_immunises = PackedStringArray()
+parametres_d100 = SubResource("Resource_1cuyl")

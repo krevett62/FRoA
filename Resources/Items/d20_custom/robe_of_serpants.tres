@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_btmtf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_egjw5"]
+
+[resource]
+script = ExtResource("2_egjw5")
+id = "robe_of_serpants"
+nom = "Robe of Serpants"
+description = "This item requires attunement
+
+A robe of serpents is a stylish silk garment that is popular among wealthy nobles and retired assassins. The robe is emblazoned with 1d4 + 3 stylized serpents, all brightly colored.
+
+As a bonus action on your turn, you can transform one of the robe's serpents into a giant poisonous snake. The snake instantly falls from the robe, slithers into an unoccupied space next to you, and acts on your initiative count. The snake can tell friendly creatures from hostile ones and attacks the latter. The snake disappears in a harmless puff of smoke after 1 hour, when it drops to 0 hit points, or when you dismiss it (no action required). Once detached, a snake can't return to the robe. When all of the robe's snakes have detached, the robe becomes a nonmagical garment."
+type = 3
+valeur_or = 500
+poids = 0.0
+emplacement = 4
+effet_value = "0"

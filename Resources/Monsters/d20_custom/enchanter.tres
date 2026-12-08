@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ekhca"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_0gsmd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/friends.tres" id="3_14p4r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="4_f3nfd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="5_uh3ry"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="6_yytd1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/charm_person.tres" id="7_10vw1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="8_0fnmb"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="9_04owe"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="10_8gydg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="11_rt6dg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="12_to77b"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="13_25xxv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/haste.tres" id="14_7citw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="15_8ykau"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_beast.tres" id="16_s8yjo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="17_mv5p3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_monster.tres" id="18_cp275"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="19_ndypn"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="20_uelbu"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="21_lrh7o"]
+
+[sub_resource type="Resource" id="Resource_fjv1o"]
+script = ExtResource("2_0gsmd")
+type_degats = 2
+formule = "1d6-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_t8ysm"]
+script = ExtResource("1_ekhca")
+nom = "Quarterstaff"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage, or 3 (1d8-1) bludgeoning damage if used with two hands.
+(bonus d'attaque +2, 1d6-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0gsmd")]([SubResource("Resource_fjv1o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_eo87b"]
+script = ExtResource("2_0gsmd")
+type_degats = 2
+formule = "1d8-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hxu03"]
+script = ExtResource("1_ekhca")
+nom = "Two Handed"
+description = "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d6-1) bludgeoning damage, or 3 (1d8-1) bludgeoning damage if used with two hands.
+(bonus d'attaque +2, 1d8-1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0gsmd")]([SubResource("Resource_eo87b")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rdhoy"]
+script = ExtResource("1_ekhca")
+nom = "Spellcasting"
+description = "The enchanter is a 9th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 14, +6 to hit with spell attacks). The enchanter has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_drcxp"]
+script = ExtResource("1_ekhca")
+nom = "Instinctive Charm (Recharges after the Enchanter Casts an Enchantment Spell of 1st level or Higher)"
+description = "The enchanter tries to magically divert an attack made against it, provided that the attacker is within 30 feet of it and visible to it. The enchanter must decide to do so before the attack hits or misses.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("21_lrh7o")
+nom = "Enchanter"
+icon = ExtResource("19_ndypn")
+sprite = ExtResource("19_ndypn")
+alignement = 0
+force = 9
+dexterite = 14
+constitution = 11
+intelligence = 17
+sagesse = 12
+chance = 11
+classe_armure = 12
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "9d8"
+pv_actuels = 40
+pv_max = 40
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d6-1"
+spell_slots_max = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
+"capacites_innées" = Array[ExtResource("1_ekhca")]([SubResource("Resource_t8ysm"), SubResource("Resource_hxu03"), ExtResource("3_14p4r"), ExtResource("4_f3nfd"), ExtResource("5_uh3ry"), ExtResource("6_yytd1"), ExtResource("7_10vw1"), ExtResource("8_0fnmb"), ExtResource("9_04owe"), ExtResource("10_8gydg"), ExtResource("11_rt6dg"), ExtResource("12_to77b"), ExtResource("13_25xxv"), ExtResource("14_7citw"), ExtResource("15_8ykau"), ExtResource("16_s8yjo"), ExtResource("17_mv5p3"), ExtResource("18_cp275"), SubResource("Resource_rdhoy"), SubResource("Resource_drcxp")])
+goldvalue = "0"
+xp_donnee = 1800

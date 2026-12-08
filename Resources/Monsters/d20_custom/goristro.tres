@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jjsfl"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_c4rf6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_g70wr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_tkehc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_041h0"]
+
+[sub_resource type="Resource" id="Resource_g2weq"]
+script = ExtResource("2_c4rf6")
+type_degats = 2
+formule = "3d8+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_agox3"]
+script = ExtResource("1_jjsfl")
+nom = "Fist"
+description = "Melee Weapon Attack: +13 to hit, reach 10 ft., one target. Hit: 20 (3d8 + 7) bludgeoning damage.
+(bonus d'attaque +13, 3d8+7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_c4rf6")]([SubResource("Resource_g2weq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4bh0r"]
+script = ExtResource("2_c4rf6")
+type_degats = 2
+formule = "3d10+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2w7ct"]
+script = ExtResource("1_jjsfl")
+nom = "Hoof"
+description = "Melee Weapon Attack: +13 to hit, reach 5 ft., one target. Hit: 23 (3d10 + 7) bludgeoning damage. If the target is a creature, it must succeed on a DC 21 Strength saving throw or be knocked prone.
+(bonus d'attaque +13, 3d10+7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_c4rf6")]([SubResource("Resource_4bh0r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1yunh"]
+script = ExtResource("2_c4rf6")
+type_degats = 1
+formule = "7d10+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_unof7"]
+script = ExtResource("1_jjsfl")
+nom = "Gore"
+description = "Melee Weapon Attack: +13 to hit, reach 10 ft., one target. Hit: 45 (7d10 + 7) piercing damage.
+(bonus d'attaque +13, 7d10+7, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_c4rf6")]([SubResource("Resource_1yunh")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2mus5"]
+script = ExtResource("1_jjsfl")
+nom = "Charge"
+description = "If the goristro moves at least 15 feet straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 38 (7d10) piercing damage. If the target is a creature, it must succeed on a DC 21 Strength saving throw or be pushed up to 20 feet away and knocked prone.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_liui2"]
+script = ExtResource("1_jjsfl")
+nom = "Labyrinthine Recall"
+description = "The goristro can perfectly recall any path it has traveled.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0xffw"]
+script = ExtResource("1_jjsfl")
+nom = "Magic Resistance"
+description = "The goristro has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ydj7o"]
+script = ExtResource("1_jjsfl")
+nom = "Siege Monster"
+description = "The goristro deals double damage to objects and structures.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wacpf"]
+script = ExtResource("1_jjsfl")
+nom = "Multiattack"
+description = "The goristro makes three attacks: two with its fists and one with its hoof.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8i5wg"]
+script = ExtResource("1_jjsfl")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_041h0")
+nom = "Goristro"
+icon = ExtResource("3_g70wr")
+sprite = ExtResource("3_g70wr")
+gabarit = 4
+alignement = 3
+force = 25
+dexterite = 11
+constitution = 15
+intelligence = 6
+sagesse = 13
+chance = 14
+classe_armure = 19
+vigueur = 7
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 50,
+4: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 17
+hd = "23d12+161"
+pv_actuels = 310
+pv_max = 310
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d8+7"
+"capacites_innées" = Array[ExtResource("1_jjsfl")]([SubResource("Resource_agox3"), SubResource("Resource_2w7ct"), SubResource("Resource_unof7"), SubResource("Resource_2mus5"), SubResource("Resource_liui2"), SubResource("Resource_0xffw"), SubResource("Resource_ydj7o"), SubResource("Resource_wacpf"), SubResource("Resource_8i5wg")])
+goldvalue = "0"
+xp_donnee = 18000

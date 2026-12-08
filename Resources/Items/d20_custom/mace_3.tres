@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r0a5o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_p8qf8"]
+
+[resource]
+script = ExtResource("2_p8qf8")
+id = "mace_3"
+nom = "Mace +3"
+description = "You have a +3 bonus to attack and damage rolls made with this weapon."
+valeur_or = 50000
+poids = 1.82
+emplacement = 1
+effet_type = 2
+effet_value = "1d6+3"
+bonus_attaque = 3

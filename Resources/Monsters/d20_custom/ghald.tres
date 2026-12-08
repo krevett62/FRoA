@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_j5sn0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_2t7j7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_baddk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6m5ph"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_e3fyj"]
+
+[sub_resource type="Resource" id="Resource_tyokd"]
+script = ExtResource("2_2t7j7")
+type_degats = 1
+formule = "2d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2nu20"]
+script = ExtResource("1_j5sn0")
+nom = "Bite"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one creature. Hit: 9 (2d4 + 4) piercing damage.
+(bonus d'attaque +7, 2d4+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2t7j7")]([SubResource("Resource_tyokd")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wxavu"]
+script = ExtResource("2_2t7j7")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_oa1sh"]
+script = ExtResource("1_j5sn0")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one creature. Hit: 11 (2d6 + 4) piercing damage.
+(bonus d'attaque +7, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2t7j7")]([SubResource("Resource_wxavu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cnhfy"]
+script = ExtResource("2_2t7j7")
+type_degats = 2
+formule = "2d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_himpt"]
+script = ExtResource("1_j5sn0")
+nom = "Garrote"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one Medium or Small creature against which Ghald has advantage on the attack roll. Hit: 9 (2d4 + 4) bludgeoning damage, and the target is grappled (escape DC 15). Until the grapple ends, the target can't breathe, and Ghald has advantage on attack rolls against it.
+(bonus d'attaque +7, 2d4+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_2t7j7")]([SubResource("Resource_cnhfy")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_wvt43"]
+script = ExtResource("1_j5sn0")
+nom = "Assassinate"
+description = "During its first turn, Ghald has advantage on attack rolls against any creature that hasn't taken a turn. Any hit Ghald scores against a surprised creature is a critical hit.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_62kwr"]
+script = ExtResource("1_j5sn0")
+nom = "Limited Amphibiousness"
+description = "Ghald can breathe air and water, but he needs to be submerged at least once every 4 hours to avoid suffocating.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7v6bc"]
+script = ExtResource("1_j5sn0")
+nom = "Shark Telepathy"
+description = "Ghald can magically command any shark within 120 feet of him, using a limited telepathy.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6ooi4"]
+script = ExtResource("1_j5sn0")
+nom = "Sneak Attack"
+description = "Ghald deals an extra 14 (4d6) damage when he hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of Ghald's that isn't incapacitated and Ghald doesn't have disadvantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pwlv8"]
+script = ExtResource("1_j5sn0")
+nom = "Multiattack"
+description = "Ghald makes three attacks, one with his bite and two with his shortswords.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_e3fyj")
+nom = "Ghald"
+icon = ExtResource("3_baddk")
+sprite = ExtResource("3_baddk")
+gabarit = 3
+alignement = 3
+force = 19
+dexterite = 17
+constitution = 16
+intelligence = 14
+sagesse = 13
+chance = 17
+classe_armure = 15
+vigueur = 3
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+level = 7
+hd = "12d10+36"
+pv_actuels = 102
+pv_max = 102
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d4+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_j5sn0")]([SubResource("Resource_2nu20"), SubResource("Resource_oa1sh"), SubResource("Resource_himpt"), SubResource("Resource_wvt43"), SubResource("Resource_62kwr"), SubResource("Resource_7v6bc"), SubResource("Resource_6ooi4"), SubResource("Resource_pwlv8")])
+goldvalue = "0"
+xp_donnee = 2900

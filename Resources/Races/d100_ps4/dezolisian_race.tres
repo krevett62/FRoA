@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DefinitionRace" load_steps=2 format=3]
+
+; Une race du d100 (Phantasy Star IV), sans modificateurs pour l'instant : à écrire à la main ici.
+; La race de Raja.
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_race.gd" id="1_race"]
+
+[resource]
+script = ExtResource("1_race")
+id = 19
+nom = "Dezolisien"
+systeme = 1
+niveau_max = 0
+classes_autorisees = Array[int]([])

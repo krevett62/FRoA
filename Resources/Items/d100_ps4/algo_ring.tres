@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rxh2o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ofsq3"]
+
+[resource]
+script = ExtResource("2_ofsq3")
+id = "algo_ring"
+nom = "Algo ring"
+description = "A legendary helmet that can be worn by the protector of Algo"
+type = 1
+valeur_or = 0
+droppable = false
+sellable = false
+emplacement = 5
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([16])
+effet_value = "0"
+bonus_classe_armure = 30
+bonus_force = 2
+bonus_dexterite = 2
+bonus_constitution = 2
+bonus_intelligence = 2
+bonus_agilite = 2
+bonus_mental = 2
+bonus_mdf = 20
+bonus_resistances = {
+10: 50
+}

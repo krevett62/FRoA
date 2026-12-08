@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_katj6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_oe53k"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0oqo5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_68v63"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_t3u2j"]
+
+[sub_resource type="Resource" id="Resource_qdp5m"]
+script = ExtResource("2_oe53k")
+type_degats = 2
+formule = "1d10+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ogc1i"]
+script = ExtResource("1_katj6")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 9 (1d10 + 4) bludgeoning damage.
+(bonus d'attaque +7, 1d10+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_oe53k")]([SubResource("Resource_qdp5m")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_raet2"]
+script = ExtResource("1_katj6")
+nom = "Evasion"
+description = "If Hellenrae is subjected to an effect that allows her to make a Dexterity saving throw to take only half damage, she instead takes no damage if she succeeds on the saving throw, and only half damage if she fails.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6y0e2"]
+script = ExtResource("1_katj6")
+nom = "Stunning Strike (Recharge 5-6)"
+description = "When Hellenrae hits a target with a melee weapon attack, the target must succeed on a DC 13 Constitution saving throw or be stunned until the end of Hellenrae's next turn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cl6pl"]
+script = ExtResource("1_katj6")
+nom = "Unarmored Defense"
+description = "While Hellenrae is wearing no armor and wielding no shield, her AC includes her Wisdom modifier.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qpdge"]
+script = ExtResource("1_katj6")
+nom = "Unarmored Movement"
+description = "While Hellenrae is wearing no armor and wielding no shield, her speed increases by 20 feet (included in her speed).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l36n3"]
+script = ExtResource("1_katj6")
+nom = "Parry and Counter"
+description = "Hellenrae adds 3 to her AC against one melee or ranged weapon attack that would hit her. To do so, she must be able to sense the attacker with her blindsight. If the attack misses, Hellenrae can make one melee attack against the attacker if it is within her reach.
+(reaction de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gswjd"]
+script = ExtResource("1_katj6")
+nom = "Multiattack"
+description = "Hellenrae makes three melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rthtp"]
+script = ExtResource("1_katj6")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "poison")
+
+[resource]
+script = ExtResource("5_t3u2j")
+nom = "Hellenrae"
+icon = ExtResource("3_0oqo5")
+sprite = ExtResource("3_0oqo5")
+alignement = 3
+force = 13
+dexterite = 18
+constitution = 14
+sagesse = 15
+chance = 13
+classe_armure = 16
+vigueur = 2
+reflexe = 4
+volonte = 2
+resistances = {
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 5
+hd = "12d8+24"
+pv_actuels = 78
+pv_max = 78
+bonus_attaque = 3
+nb_attaques = 3
+degats = "1d10+4"
+"capacites_innées" = Array[ExtResource("1_katj6")]([SubResource("Resource_ogc1i"), SubResource("Resource_raet2"), SubResource("Resource_6y0e2"), SubResource("Resource_cl6pl"), SubResource("Resource_qpdge"), SubResource("Resource_l36n3"), SubResource("Resource_gswjd"), SubResource("Resource_rthtp")])
+goldvalue = "0"
+xp_donnee = 1800

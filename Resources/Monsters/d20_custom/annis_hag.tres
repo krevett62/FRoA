@@ -1,0 +1,224 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3r8pc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0tl8n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disguise_self.tres" id="3_s20fo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fog_cloud.tres" id="4_pfvh3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/identify.tres" id="5_dgcjk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ray_of_sickness.tres" id="6_qx85t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_person.tres" id="7_vjy5t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/locate_object.tres" id="8_oel0p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bestow_curse.tres" id="9_hd0bv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="10_55rut"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="11_my3rm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/phantasmal_killer.tres" id="12_w6u8y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/polymorph.tres" id="13_1v645"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/contact_other_plane.tres" id="14_3vex4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="15_m2bn0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/eyebite.tres" id="16_2jokj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="17_2wdp7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="18_ti7jf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="19_1ejwh"]
+
+[sub_resource type="Resource" id="Resource_l68t6"]
+script = ExtResource("2_0tl8n")
+type_degats = 1
+formule = "3d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_lfc6v"]
+script = ExtResource("1_3r8pc")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 15 (3d6+5) piercing damage.
+(bonus d'attaque +8, 3d6+5, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0tl8n")]([SubResource("Resource_l68t6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gwly1"]
+script = ExtResource("2_0tl8n")
+type_degats = 0
+formule = "3d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_q1grm"]
+script = ExtResource("1_3r8pc")
+nom = "Claw"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 15 (3d6+5) slashing damage.
+(bonus d'attaque +8, 3d6+5, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0tl8n")]([SubResource("Resource_gwly1")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_b56in"]
+script = ExtResource("2_0tl8n")
+type_degats = 2
+formule = "9d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_hhafc"]
+script = ExtResource("1_3r8pc")
+nom = "Crushing Hug"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 36 (9d6+5) bludgeoning damage, and the target is grappled (escape DC 15) if it is a Large or smaller creature. Until the grapple ends, the target takes 36 (9d6+5) bludgeoning damage at the start of each of the hag's turns. The hag can't make attacks while grappling a creature in this way.
+(bonus d'attaque +8, 9d6+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0tl8n")]([SubResource("Resource_b56in")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_348r3"]
+script = ExtResource("2_0tl8n")
+type_degats = 2
+formule = "9d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_forbd"]
+script = ExtResource("1_3r8pc")
+nom = "Per Turn"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 36 (9d6+5) bludgeoning damage, and the target is grappled (escape DC 15) if it is a Large or smaller creature. Until the grapple ends, the target takes 36 (9d6+5) bludgeoning damage at the start of each of the hag's turns. The hag can't make attacks while grappling a creature in this way.
+(bonus d'attaque +0, 9d6+5, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0tl8n")]([SubResource("Resource_348r3")])
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0itxo"]
+script = ExtResource("1_3r8pc")
+nom = "Innate Spellcasting"
+description = "The hag's innate spellcasting ability is Charisma (spell save DC 13). She can innately cast the following spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tmoap"]
+script = ExtResource("1_3r8pc")
+nom = "Hag Coven"
+description = "When hags must work together, they form covens, in spite of their selfish natures. A coven is made up of hags of any type, all of whom are equals within the group. However, each of the hags continues to desire more personal power.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8sasy"]
+script = ExtResource("1_3r8pc")
+nom = "Shared Spellcasting (Coven Only)"
+description = "While all three members of a hag coven are within 30 feet of one another, they can each cast the following spells from the wizard's spell list but must share the spell slots among themselves:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tvey2"]
+script = ExtResource("1_3r8pc")
+nom = "Hag Eye (Coven Only)"
+description = "A hag coven can craft a magic item called a hag eye, which is made from a real eye coated in varnish and often fitted to a pendant or other wearable item. The hag eye is usually entrusted to a minion for safekeeping and transport. A hag in the coven can take an action to see what the hag eye sees if the hag eye is on the same plane of existence. A hag eye has AC 10, 1 hit point, and darkvision with a radius of 60 feet. If it is destroyed, each coven member takes 3d10 psychic damage and is blinded for 24 hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7354l"]
+script = ExtResource("1_3r8pc")
+nom = "Variant: Death Coven"
+description = "For a death coven, replace the spell list of the hags' Shared Spellcasting trait with the folllowing spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kxo61"]
+script = ExtResource("1_3r8pc")
+nom = "Variant: Nature Coven"
+description = "For a nature coven, replace the spell list of the hags' Shared Spellcasting trait with the folllowing spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dfr0r"]
+script = ExtResource("1_3r8pc")
+nom = "Variant: Prophecy Coven"
+description = "For a prophecy coven, replace the spell list of the hags' Shared Spellcasting trait with the folllowing spells:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_20qvy"]
+script = ExtResource("1_3r8pc")
+nom = "Multiattack"
+description = "The annis makes three attacks: one with her bite and two with her claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("19_1ejwh")
+nom = "Annis Hag"
+icon = ExtResource("17_2wdp7")
+sprite = ExtResource("17_2wdp7")
+gabarit = 3
+alignement = 3
+force = 21
+dexterite = 12
+constitution = 14
+intelligence = 13
+sagesse = 14
+chance = 15
+classe_armure = 17
+vigueur = 2
+reflexe = 1
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+4: 50
+}
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "10d10+20"
+pv_actuels = 75
+pv_max = 75
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur"])
+degats = "3d6+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_3r8pc")]([SubResource("Resource_lfc6v"), SubResource("Resource_q1grm"), SubResource("Resource_hhafc"), SubResource("Resource_forbd"), ExtResource("3_s20fo"), ExtResource("4_pfvh3"), ExtResource("5_dgcjk"), ExtResource("6_qx85t"), ExtResource("7_vjy5t"), ExtResource("8_oel0p"), ExtResource("9_hd0bv"), ExtResource("10_55rut"), ExtResource("11_my3rm"), ExtResource("12_w6u8y"), ExtResource("13_1v645"), ExtResource("14_3vex4"), ExtResource("15_m2bn0"), ExtResource("16_2jokj"), SubResource("Resource_0itxo"), SubResource("Resource_tmoap"), SubResource("Resource_8sasy"), SubResource("Resource_tvey2"), SubResource("Resource_7354l"), SubResource("Resource_kxo61"), SubResource("Resource_dfr0r"), SubResource("Resource_20qvy")])
+usages_max_capacites = {
+"disguise_self": 3,
+"fog_cloud": 3
+}
+cout_capacites = {
+"disguise_self": 6,
+"fog_cloud": 6
+}
+goldvalue = "0"
+xp_donnee = 2300

@@ -1,0 +1,156 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v0doo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gk2et"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_klyk0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xl70e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_47hpd"]
+
+[sub_resource type="Resource" id="Resource_cfqlf"]
+script = ExtResource("2_gk2et")
+type_degats = 1
+formule = "1d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_15mmb"]
+script = ExtResource("1_v0doo")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d4 + 4) piercing damage.
+(bonus d'attaque +6, 1d4+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gk2et")]([SubResource("Resource_cfqlf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dhtnf"]
+script = ExtResource("2_gk2et")
+type_degats = 0
+formule = "1d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_g8r8s"]
+script = ExtResource("1_v0doo")
+nom = "Claw"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d4 + 4) slashing damage.
+(bonus d'attaque +6, 1d4+4, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gk2et")]([SubResource("Resource_dhtnf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_p6ty4"]
+script = ExtResource("2_gk2et")
+type_degats = 2
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_mekjo"]
+script = ExtResource("1_v0doo")
+nom = "Greatclub"
+description = "Melee Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) bludgeoning damage.
+(bonus d'attaque +6, 1d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gk2et")]([SubResource("Resource_p6ty4")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oh3mo"]
+script = ExtResource("2_gk2et")
+type_degats = 5
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 14
+
+[sub_resource type="Resource" id="Resource_tias4"]
+script = ExtResource("1_v0doo")
+nom = "Acid Spray"
+description = "The troglodyte spits acid in a line 15 feet long and 5 feet wide. Each creature in that line must make a DC 14 Dexterity saving throw, taking 10 (3d6) acid damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 14, 3d6, Acide)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 17
+cible = 2
+effets = Array[ExtResource("2_gk2et")]([SubResource("Resource_oh3mo")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_7t765"]
+script = ExtResource("1_v0doo")
+nom = "Chameleon Skin"
+description = "The troglodyte has aadvantage on Dexterity (Stealth) checks made to hide.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_766g7"]
+script = ExtResource("1_v0doo")
+nom = "Stench"
+description = "Any creature other than a ttroglodyte that starts its turn within 5 feet of the troglodyte must succeed on a DC 14 Constitution saving throw or be poisoned until the start of the creature's next turn. On a successful saving throw, the creature is immune to the stench of all ttroglodytes for 1 hour.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_86txc"]
+script = ExtResource("1_v0doo")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the troglodyte has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dfqr5"]
+script = ExtResource("1_v0doo")
+nom = "Multiattack"
+description = "The troglodyte makes three attacks: one with its bite and two with either its claws or its greatclub.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_47hpd")
+nom = "Troglodyte Champion of Laogzed"
+icon = ExtResource("3_klyk0")
+sprite = ExtResource("3_klyk0")
+alignement = 3
+force = 18
+dexterite = 12
+constitution = 18
+intelligence = 8
+sagesse = 23
+chance = 12
+classe_armure = 14
+vigueur = 4
+reflexe = 1
+volonte = 6
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "7d8+28"
+pv_actuels = 59
+pv_max = 59
+nb_attaques = 3
+degats = "1d4+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_v0doo")]([SubResource("Resource_15mmb"), SubResource("Resource_g8r8s"), SubResource("Resource_mekjo"), SubResource("Resource_tias4"), SubResource("Resource_7t765"), SubResource("Resource_766g7"), SubResource("Resource_86txc"), SubResource("Resource_dfqr5")])
+goldvalue = "0"
+xp_donnee = 700

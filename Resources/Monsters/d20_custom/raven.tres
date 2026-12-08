@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_281gn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ai7jc"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lqhp5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_60ejr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5kp3e"]
+
+[sub_resource type="Resource" id="Resource_1gtor"]
+script = ExtResource("2_ai7jc")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fryab"]
+script = ExtResource("1_281gn")
+nom = "Beak"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 1 piercing damage.
+(bonus d'attaque +4, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ai7jc")]([SubResource("Resource_1gtor")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ork2k"]
+script = ExtResource("1_281gn")
+nom = "Mimicry"
+description = "The raven can mimic simple sounds it has heard, such as a person whispering, a baby crying, or an animal chittering. A creature that hears the sounds can tell they are imitations with a successful DC 10 Wisdom (Insight) check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_5kp3e")
+nom = "Raven"
+icon = ExtResource("3_lqhp5")
+sprite = ExtResource("3_lqhp5")
+gabarit = 0
+alignement = 0
+force = 2
+dexterite = 14
+constitution = 8
+intelligence = 2
+sagesse = 12
+chance = 6
+classe_armure = 12
+vigueur = -1
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "1d4-1"
+pv_actuels = 1
+pv_max = 1
+bonus_attaque = 6
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_281gn")]([SubResource("Resource_fryab"), SubResource("Resource_ork2k")])
+goldvalue = "0"
+xp_donnee = 10

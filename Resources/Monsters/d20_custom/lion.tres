@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kfhi0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_iy3i5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7qgaq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ule72"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a22i4"]
+
+[sub_resource type="Resource" id="Resource_6exp6"]
+script = ExtResource("2_iy3i5")
+type_degats = 1
+formule = "1d8+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nqtyl"]
+script = ExtResource("1_kfhi0")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage.
+(bonus d'attaque +5, 1d8+3, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iy3i5")]([SubResource("Resource_6exp6")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6blxx"]
+script = ExtResource("2_iy3i5")
+type_degats = 0
+formule = "1d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_80afx"]
+script = ExtResource("1_kfhi0")
+nom = "Claw"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.
+(bonus d'attaque +5, 1d6+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_iy3i5")]([SubResource("Resource_6blxx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_a05rk"]
+script = ExtResource("1_kfhi0")
+nom = "Keen Smell"
+description = "The lion has advantage on Wisdom (Perception) checks that rely on smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pgvhq"]
+script = ExtResource("1_kfhi0")
+nom = "Pack Tactics"
+description = "The lion has advantage on an attack roll against a creature if at least one of the lion's allies is within 5 ft. of the creature and the ally isn't incapacitated.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3ub0g"]
+script = ExtResource("1_kfhi0")
+nom = "Pounce"
+description = "If the lion moves at least 20 ft. straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 13 Strength saving throw or be knocked prone. If the target is prone, the lion can make one bite attack against it as a bonus action.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1skt2"]
+script = ExtResource("1_kfhi0")
+nom = "Running Leap"
+description = "With a 10-foot running start, the lion can long jump up to 25 ft..
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_a22i4")
+nom = "Lion"
+icon = ExtResource("3_7qgaq")
+sprite = ExtResource("3_7qgaq")
+gabarit = 3
+alignement = 0
+force = 17
+dexterite = 15
+constitution = 13
+intelligence = 3
+sagesse = 12
+chance = 8
+classe_armure = 12
+vigueur = 3
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d10+4"
+pv_actuels = 26
+pv_max = 26
+degats = "1d8+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_kfhi0")]([SubResource("Resource_nqtyl"), SubResource("Resource_80afx"), SubResource("Resource_a05rk"), SubResource("Resource_pgvhq"), SubResource("Resource_3ub0g"), SubResource("Resource_1skt2")])
+goldvalue = "0"
+xp_donnee = 200

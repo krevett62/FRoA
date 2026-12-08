@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o2vb0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_mww8g"]
+
+[resource]
+script = ExtResource("2_mww8g")
+id = "studded_leather_armor_1"
+nom = "Studded Leather Armor +1"
+description = "You have a +1 bonus to AC while wearing this armor."
+type = 1
+valeur_or = 5000
+poids = 5.91
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 3

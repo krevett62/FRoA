@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ga3j4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_h7esi"]
+
+[resource]
+script = ExtResource("2_h7esi")
+id = "gentle_repose"
+nom = "Gentle Repose"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 10 days   —   Composantes : V, S, M (a pinch of salt and one copper piece placed on each of the corpse's eyes, which must remain there for the duration)
+
+You touch a corpse or other remains. For the duration, the target is protected from decay and can't become undead.
+
+The spell also effectively extends the time limit on raising the target from the dead, since days spent under the influence of this spell don't count against the time limit of spells such as raise dead."
+unused_placeholder = true
+niveau_slot = 2
+statuts_immunises = PackedStringArray()

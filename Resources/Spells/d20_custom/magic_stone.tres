@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_j5cfp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_x1l31"]
+
+[sub_resource type="Resource" id="Resource_6ketj"]
+script = ExtResource("1_j5cfp")
+type_degats = 2
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_x1l31")
+id = "magic_stone"
+nom = "Magic Stone"
+description = "École : Transmutation   —   Incantation : 1 bonus action   —   Portée : Touch   —   Durée : 1 minute   —   Composantes : V, S
+
+You touch one to three pebbles and imbue them with magic. You or someone else can make a ranged spell attack with one of the pebbles by throwing it or hurling it with a sling. If thrown, it has a range of 60 feet. If someone else attacks with the pebble, that attacker adds your spellcasting ability modifier, not the attacker's, to the attack roll. On a hit, the target takes bludgeoning damage equal to 1d6 + your spellcasting ability modifier. Hit or miss, the spell then ends on the stone.
+
+If you cast this spell again, the spell ends early on any pebbles still affected by it.
+
+This spell can be found in the Elemental Evil Player's Companion"
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_j5cfp")]([SubResource("Resource_6ketj")])
+statuts_immunises = PackedStringArray()

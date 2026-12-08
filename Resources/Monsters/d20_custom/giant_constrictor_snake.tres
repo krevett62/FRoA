@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_p24tn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ragkt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3k7hc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6rbue"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bbhts"]
+
+[sub_resource type="Resource" id="Resource_7c768"]
+script = ExtResource("2_ragkt")
+type_degats = 1
+formule = "2d6+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_omequ"]
+script = ExtResource("1_p24tn")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one creature. Hit: 11 (2d6 + 4) piercing damage.
+(bonus d'attaque +6, 2d6+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ragkt")]([SubResource("Resource_7c768")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uooxe"]
+script = ExtResource("2_ragkt")
+type_degats = 2
+formule = "2d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ts8x0"]
+script = ExtResource("1_p24tn")
+nom = "Constrict"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 13 (2d8 + 4) bludgeoning damage, and the target is grappled (escape DC 16). Until this grapple ends, the creature is restrained, and the snake can't constrict another target.
+(bonus d'attaque +6, 2d8+4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ragkt")]([SubResource("Resource_uooxe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_bbhts")
+nom = "Giant Constrictor Snake"
+icon = ExtResource("3_3k7hc")
+sprite = ExtResource("3_3k7hc")
+gabarit = 4
+alignement = 0
+force = 19
+dexterite = 14
+constitution = 12
+intelligence = 1
+chance = 3
+classe_armure = 12
+vigueur = 4
+reflexe = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "8d12+8"
+pv_actuels = 60
+pv_max = 60
+degats = "2d6+4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_p24tn")]([SubResource("Resource_omequ"), SubResource("Resource_ts8x0")])
+goldvalue = "0"
+xp_donnee = 450

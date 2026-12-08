@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_q8e44"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_78628"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jicjt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ugvt8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_rdrkx"]
+
+[sub_resource type="Resource" id="Resource_63de8"]
+script = ExtResource("2_78628")
+type_degats = 0
+formule = "1d4-1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_6kcjr"]
+script = ExtResource("1_q8e44")
+nom = "Rake"
+description = "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4 - 1) slashing damage.
+(bonus d'attaque +1, 1d4-1, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_78628")]([SubResource("Resource_63de8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ljb2k"]
+script = ExtResource("1_q8e44")
+nom = "False Appearance"
+description = "While the shrub remains motionless, it is indistinguishable from a normal shrub.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_rdrkx")
+nom = "Awakened Shrub"
+icon = ExtResource("3_jicjt")
+sprite = ExtResource("3_jicjt")
+gabarit = 1
+alignement = 0
+force = 3
+dexterite = 8
+constitution = 11
+chance = 6
+classe_armure = 9
+resistances = {
+1: 50,
+3: -25
+}
+statuts_immunises = PackedStringArray()
+hd = "3d6"
+bonus_attaque = 3
+degats = "1d4-1"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_q8e44")]([SubResource("Resource_6kcjr"), SubResource("Resource_ljb2k")])
+goldvalue = "0"
+xp_donnee = 10

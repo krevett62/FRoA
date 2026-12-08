@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_firlv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_twnln"]
+
+[resource]
+script = ExtResource("2_twnln")
+id = "potion_of_clairvoyance"
+nom = "Potion of Clairvoyance"
+description = "When you drink this potion, you gain the effect of the clairvoyance spell. An eyeball bobs in this yellowish liquid but vanishes when the potion is opened."
+type = 4
+valeur_or = 5000
+poids = 0.23
+effet_value = "0"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ah2bn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_gf8cv"]
+
+[resource]
+script = ExtResource("2_gf8cv")
+id = "revivify"
+nom = "Revivify"
+description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S, M (diamonds worth 300 gp, which the spell consumes)
+
+You touch a creature that has died within the last minute. That creature returns to life with 1 hit point. This spell can't return to life a creature that has died of old age, nor can it restore any missing body parts."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()

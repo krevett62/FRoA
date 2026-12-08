@@ -1,0 +1,135 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qmw30"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ikqcb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hpmct"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6wsc6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ubrsy"]
+
+[sub_resource type="Resource" id="Resource_qp058"]
+script = ExtResource("2_ikqcb")
+type_degats = 1
+formule = "3d12+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4668c"]
+script = ExtResource("1_qmw30")
+nom = "Bite"
+description = "Melee Weapon Attack: +13 to hit, reach 15 ft., one target. Hit: 26 (3d12 + 7) piercing damage.
+(bonus d'attaque +13, 3d12+7, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ikqcb")]([SubResource("Resource_qp058")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dyncf"]
+script = ExtResource("2_ikqcb")
+type_degats = 0
+formule = "2d8+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_e5424"]
+script = ExtResource("1_qmw30")
+nom = "Claw"
+description = "Melee Weapon Attack: +13 to hit, reach 10 ft., one target. Hit: 16 (2d8 + 7) slashing damage.
+(bonus d'attaque +13, 2d8+7, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ikqcb")]([SubResource("Resource_dyncf")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cny3c"]
+script = ExtResource("2_ikqcb")
+type_degats = 2
+formule = "3d12+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fgaid"]
+script = ExtResource("1_qmw30")
+nom = "Tail"
+description = "Melee Weapon Attack: +13 to hit, reach 15 ft., one target. Hit: 26 (3d12 + 7) bludgeoning damage. If the target is a creature, it must succeed on a DC 20 Strength saving throw or be pushed up to 10 feet away from the dragon turtle and knocked prone.
+(bonus d'attaque +13, 3d12+7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ikqcb")]([SubResource("Resource_cny3c")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_o0o03"]
+script = ExtResource("2_ikqcb")
+type_degats = 3
+formule = "15d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 18
+
+[sub_resource type="Resource" id="Resource_74c1r"]
+script = ExtResource("1_qmw30")
+nom = "Steam Breath"
+description = "The dragon turtle exhales scalding steam in a 60-foot cone. Each creature in that area must make a DC 18 Constitution saving throw, taking 52 (15d6) fire damage on a failed save, or half as much damage on a successful one. Being underwater doesn't grant resistance against this damage.
+(jet de sauvegarde de Constitution DD 18, 15d6, Feu)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_ikqcb")]([SubResource("Resource_o0o03")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_7in8y"]
+script = ExtResource("1_qmw30")
+nom = "Amphibious"
+description = "The dragon turtle can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_amiek"]
+script = ExtResource("1_qmw30")
+nom = "Multiattack"
+description = "The dragon turtle makes three attacks: one with its bite and two with its claws. It can make one tail attack in place of its two claw attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_ubrsy")
+nom = "Dragon Turtle"
+icon = ExtResource("3_hpmct")
+sprite = ExtResource("3_hpmct")
+gabarit = 5
+force = 25
+constitution = 20
+sagesse = 12
+chance = 12
+classe_armure = 20
+vigueur = 5
+volonte = 1
+resistances = {
+3: 50
+}
+statuts_immunises = PackedStringArray()
+level = 17
+hd = "22d20+10"
+pv_actuels = 341
+pv_max = 341
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d12+7"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_qmw30")]([SubResource("Resource_4668c"), SubResource("Resource_e5424"), SubResource("Resource_fgaid"), SubResource("Resource_74c1r"), SubResource("Resource_7in8y"), SubResource("Resource_amiek")])
+goldvalue = "0"
+xp_donnee = 18000

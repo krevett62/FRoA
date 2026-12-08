@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i356y"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_u44iu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lox1s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1efw1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_yrc7s"]
+
+[sub_resource type="Resource" id="Resource_2oujn"]
+script = ExtResource("2_u44iu")
+type_degats = 1
+formule = "1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_m8tcp"]
+script = ExtResource("1_i356y")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1 piercing damage.
+(bonus d'attaque +5, 1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u44iu")]([SubResource("Resource_2oujn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_04h1y"]
+script = ExtResource("1_i356y")
+nom = "Blood Frenzy"
+description = "The quipper has advantage on melee attack rolls against any creature that doesn't have all its hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kaltb"]
+script = ExtResource("1_i356y")
+nom = "Water Breathing"
+description = "The quipper can breathe only underwater.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_yrc7s")
+nom = "Quipper"
+icon = ExtResource("3_lox1s")
+sprite = ExtResource("3_lox1s")
+gabarit = 0
+alignement = 0
+force = 2
+dexterite = 16
+constitution = 9
+intelligence = 1
+sagesse = 7
+chance = 2
+classe_armure = 13
+vigueur = -1
+reflexe = 3
+volonte = -2
+statuts_immunises = PackedStringArray()
+hd = "1d4-1"
+pv_actuels = 1
+pv_max = 1
+bonus_attaque = 7
+degats = "1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_i356y")]([SubResource("Resource_m8tcp"), SubResource("Resource_04h1y"), SubResource("Resource_kaltb")])
+goldvalue = "0"
+xp_donnee = 10

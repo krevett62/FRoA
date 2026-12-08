@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6i0ya"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_lxgs5"]
+
+[resource]
+script = ExtResource("2_lxgs5")
+id = "greatclub_2"
+nom = "Greatclub +2"
+description = "You have a +2 bonus to attack and damage rolls made with this weapon.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 5000
+poids = 4.55
+emplacement = 3
+effet_type = 2
+effet_value = "1d8+2"
+bonus_attaque = 2

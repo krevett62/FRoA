@@ -1,0 +1,230 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i8muc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8emuj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="3_xcyrh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/darkness.tres" id="4_b4avp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/entangle.tres" id="5_nn638"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="6_l4c1s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/haste.tres" id="7_ti0yo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="8_wm8rk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/polymorph.tres" id="9_6bhi1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/divine_word.tres" id="10_yodnp"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="11_iljg7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="12_65hvg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="13_g4wh4"]
+
+[sub_resource type="Resource" id="Resource_dbhir"]
+script = ExtResource("2_8emuj")
+type_degats = 0
+formule = "2d6+6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8oy0l"]
+script = ExtResource("1_i8muc")
+nom = "Claw"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 13 (2d6+6) slashing damage.
+(bonus d'attaque +10, 2d6+6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8emuj")]([SubResource("Resource_dbhir")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oisnb"]
+script = ExtResource("2_8emuj")
+type_degats = 2
+formule = "3d6+6+2d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4xmy6"]
+script = ExtResource("1_i8muc")
+nom = "Constrict"
+description = "Melee Weapon Attack: +10 to hit, reach 15 ft., one Large or smaller creature. Hit: 16 (3d6+6) bludgeoning damage plus 7 (2d6) acid damage, and the target is grappled (escape DC 16). Until this grapple ends, the target is restrained and takes 16 (3d6+6) bludgeoning damage plus 7 (2d6) acid damage at the start of each of its turns, and the anathema can't constrict another target.
+(bonus d'attaque +10, 3d6+6+2d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8emuj")]([SubResource("Resource_oisnb")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lk88u"]
+script = ExtResource("2_8emuj")
+type_degats = 1
+formule = "6d6+6+4d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_l3b6l"]
+script = ExtResource("1_i8muc")
+nom = "Flurry of Bites"
+description = "Melee Weapon Attack: +10 to hit, reach 10 ft., one creature. Hit: 27 (6d6+6) piercing damage plus 14 (4d6) poison damage.
+(bonus d'attaque +10, 6d6+6+4d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8emuj")]([SubResource("Resource_lk88u")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_n6lwx"]
+script = ExtResource("1_i8muc")
+nom = "Innate Spellcasting"
+description = "The anathema's innate spellcasting ability is Charisma (spell save DC 17). It can innately cast the following spells while in anathema form, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_60aw7"]
+script = ExtResource("1_i8muc")
+nom = "Magic Resistance"
+description = "The anathema has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_agjnv"]
+script = ExtResource("1_i8muc")
+nom = "Ophidiophobia Aura"
+description = "Any creature of the anathema's choice, other than a snake or a yuan-ti, that starts its turn within 30 feet of the anathema and can see or hear it must succeed on a DC 17 Wisdom saving throw or become frightened of snakes and yuan-ti. A frightened target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a target's saving throw is successful or the effect ends for it, the target is immune to this aura for the next 24 hours.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wygct"]
+script = ExtResource("1_i8muc")
+nom = "Shapechanger"
+description = "The anathema can use its action to polymorph into a Huge giant constrictor snake, or back into its true form. its statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_styog"]
+script = ExtResource("1_i8muc")
+nom = "Six Heads"
+description = "The anathema has advantage on Wisdom (Perception) checks and on saving throws against being blinded. charmed, deafened, frightened, stunned, or knocked unconscious.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d6j3i"]
+script = ExtResource("1_i8muc")
+nom = "Variant: Acid Slime"
+description = "As a bonus action, the yuan-ti can coat its body in a slimy acid that lasts for 1 minute. A creature that touches the yuan-ti, hits it with a melee attack while within 5 feet of it, or is hit by its constrict attack takes 5 (1d10) acid damage.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xwdpc"]
+script = ExtResource("1_i8muc")
+nom = "Variant: Chameleon Skin"
+description = "The yuan-ti has advantage on Dexterity (Stealth) checks made to hide.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cuwf0"]
+script = ExtResource("1_i8muc")
+nom = "Variant: Shed Skin (1/Day)"
+description = "The yuan-ti can shed its skin as a bonus action to free itself from a grapple, shackles, or other restraints. If the yuan-ti spends 1 minute eating its shed skin, it regains hit points equal to half its hit point maximum.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wrjy6"]
+script = ExtResource("1_i8muc")
+nom = "Multiattack (Anathema Form Only)"
+description = "The anathema makes two claw attacks, one constrict attack, and one Flurry of Bites attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k8thx"]
+script = ExtResource("1_i8muc")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("13_g4wh4")
+nom = "Yuan-ti Anathema"
+icon = ExtResource("11_iljg7")
+sprite = ExtResource("11_iljg7")
+gabarit = 4
+alignement = 3
+force = 23
+dexterite = 13
+constitution = 19
+intelligence = 19
+sagesse = 17
+chance = 20
+classe_armure = 16
+vigueur = 6
+reflexe = 4
+volonte = 5
+resistances = {
+3: 50,
+5: 50,
+6: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "18d12+72"
+pv_actuels = 189
+pv_max = 189
+degats = "2d6+6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_i8muc")]([SubResource("Resource_8oy0l"), SubResource("Resource_4xmy6"), SubResource("Resource_l3b6l"), ExtResource("3_xcyrh"), ExtResource("4_b4avp"), ExtResource("5_nn638"), ExtResource("6_l4c1s"), ExtResource("7_ti0yo"), ExtResource("8_wm8rk"), ExtResource("9_6bhi1"), ExtResource("10_yodnp"), SubResource("Resource_n6lwx"), SubResource("Resource_60aw7"), SubResource("Resource_agjnv"), SubResource("Resource_wygct"), SubResource("Resource_styog"), SubResource("Resource_d6j3i"), SubResource("Resource_xwdpc"), SubResource("Resource_cuwf0"), SubResource("Resource_wrjy6"), SubResource("Resource_k8thx")])
+usages_max_capacites = {
+"darkness": 3,
+"divine_word": 1,
+"entangle": 3,
+"fear": 3,
+"haste": 3,
+"polymorph": 3,
+"suggestion": 3
+}
+cout_capacites = {
+"animal_friendship": 4,
+"darkness": 6,
+"divine_word": 6,
+"entangle": 6,
+"fear": 6,
+"haste": 6,
+"polymorph": 6,
+"suggestion": 6
+}
+goldvalue = "0"
+xp_donnee = 8400

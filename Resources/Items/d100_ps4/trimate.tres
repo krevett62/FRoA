@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3o74h"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/trimate.tres" id="2_u6dii"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_wc81p"]
+
+[resource]
+script = ExtResource("3_wc81p")
+id = "trimate"
+nom = "Trimate"
+description = "A strong medicine that restore HP"
+type = 4
+valeur_or = 400
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_3o74h")]([ExtResource("2_u6dii")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_om08i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_k5lme"]
+
+[resource]
+script = ExtResource("2_k5lme")
+id = "water_breathing"
+nom = "Water Breathing"
+description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 24 hours   —   Composantes : V, S, M (a short reed or piece of straw)
+
+This spell grants up to ten willing creatures you can see within range the ability to breathe underwater until the spell ends. Affected creatures also retain their normal mode of respiration."
+unused_placeholder = true
+niveau_slot = 3
+statuts_immunises = PackedStringArray()

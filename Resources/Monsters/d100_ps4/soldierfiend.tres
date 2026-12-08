@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ocopn"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/vol.tres" id="2_8untu"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gires.tres" id="3_wby10"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/haken_bolt.tres" id="4_ewned"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/bladeshine.tres" id="5_d130f"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="6_8gr4g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_q8l2y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_pfx60"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Soldierfiend.png" id="9_o2q8n"]
+
+[resource]
+script = ExtResource("8_pfx60")
+nom = "Soldierfiend"
+sprite = ExtResource("9_o2q8n")
+gabarit = 3
+force = 73
+dexterite = 52
+constitution = 27
+intelligence = 63
+agilite = 52
+mental = 63
+resistances = {
+0: 0,
+1: 0,
+2: 0,
+3: 0,
+4: 0,
+5: 0,
+6: 50,
+8: 0,
+9: -25,
+10: 0,
+11: 0,
+12: 0,
+13: 0,
+14: 0,
+15: 0,
+16: 0,
+17: 0,
+18: 0,
+19: -25,
+20: 0,
+21: 0,
+22: 100,
+23: 100,
+24: 0
+}
+statuts_immunises = PackedStringArray()
+pv_actuels = 500
+pv_max = 500
+mp_actuels = 100
+mp_max = 100
+bonus_attaque = 175
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_ocopn")]([ExtResource("2_8untu"), ExtResource("3_wby10"), ExtResource("4_ewned"), ExtResource("5_d130f"), ExtResource("6_8gr4g")])
+usages_max_capacites = {
+"bladeshine": 3,
+"haken_bolt": 5
+}
+cout_capacites = {
+"attack": 4,
+"bladeshine": 6,
+"haken_bolt": 6
+}
+attaque_de_base_capacites = {
+"attack": true
+}
+xp_donnee = 4994
+goldvalue = "1000"
+chance_de_tresor = 0
+tirages_de_tresor = "1"
+ai_bit = 70

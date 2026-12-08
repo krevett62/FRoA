@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qvlau"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_tl1x8"]
+
+[resource]
+script = ExtResource("2_tl1x8")
+id = "ring_of_three_wishes"
+nom = "Ring of Three Wishes"
+description = "While wearing this ring, you can use an action to expend 1 of its 3 charges to cast the wish spell from it. The ring becomes nonmagical when you use the last charge."
+type = 3
+valeur_or = 500000
+poids = 0.0
+emplacement = 12
+effet_value = "0"

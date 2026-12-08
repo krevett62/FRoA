@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_q8yyr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_mkhus"]
+
+[resource]
+script = ExtResource("2_mkhus")
+id = "mariner_s_spiked_armor"
+nom = "Mariner's Spiked Armor"
+description = "While wearing this armor, you have a swimming speed equal to your walking speed. In addition, whenever you start your turn underwater with 0 hit points, the armor causes you to rise 60 feet toward the surface. The armor is decorated with fish and shell motifs."
+type = 1
+valeur_or = 0
+poids = 20.45
+emplacement = 4
+effet_value = "0"
+bonus_classe_armure = 4

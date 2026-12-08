@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5on1a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_n4tn3"]
+
+[resource]
+script = ExtResource("2_n4tn3")
+id = "laser_slasher"
+nom = "Laser slasher"
+description = "A slasher with a built-in laser emitting device"
+valeur_or = 1600
+emplacement = 1
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([17, 23])
+effet_type = 14
+effet_value = "0"
+portee = 3
+attaque_le_groupe = true
+bonus_attaque = 12

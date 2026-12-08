@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5o80a"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_g2jeg"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_olhju"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2qmx8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_x3pra"]
+
+[sub_resource type="Resource" id="Resource_6rxpl"]
+script = ExtResource("2_g2jeg")
+type_degats = 1
+formule = "1d4+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_yl0o7"]
+script = ExtResource("1_5o80a")
+nom = "Claws"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) piercing damage.
+(bonus d'attaque +3, 1d4+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g2jeg")]([SubResource("Resource_6rxpl")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_m3fyu"]
+script = ExtResource("1_5o80a")
+nom = "False Appearance"
+description = "While the blight remains motionless, it is indistinguishable from a dead shrub.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_av02m"]
+script = ExtResource("1_5o80a")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind")
+
+[resource]
+script = ExtResource("5_x3pra")
+nom = "Twig Blight"
+icon = ExtResource("3_olhju")
+sprite = ExtResource("3_olhju")
+gabarit = 1
+alignement = 3
+force = 6
+dexterite = 13
+constitution = 12
+intelligence = 4
+sagesse = 8
+chance = 3
+classe_armure = 13
+vigueur = 1
+reflexe = 1
+volonte = -1
+resistances = {
+3: -25
+}
+statuts_immunises = PackedStringArray()
+hd = "1d6+1"
+pv_actuels = 4
+pv_max = 4
+bonus_attaque = 3
+degats = "1d4+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_5o80a")]([SubResource("Resource_yl0o7"), SubResource("Resource_m3fyu"), SubResource("Resource_av02m")])
+goldvalue = "0"

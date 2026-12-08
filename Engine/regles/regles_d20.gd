@@ -1,0 +1,406 @@
+class_name ReglesD20
+extends ReglesCombat
+
+## Système d20 (D&D / Wizardry), celui du jeu aujourd'hui :
+##   1. jet = 1d20 ; score = jet + bonus d'attaque (caractéristique de l'arme comprise)
+##   2. un 1 naturel échoue toujours, quel que soit le score
+##   3. un 20 naturel touche toujours et majore les dégâts (×1,5)
+##   4. sinon, le score doit atteindre la classe d'armure de la cible
+## Les dégâts viennent de l'arme (ou de l'attaque naturelle de la fiche), puis passent
+## par les résistances et les réductions de la cible.
+
+## Faces du dé de touche
+const DE_TOUCHE: int = 20
+## Le dé le plus bas : échec critique, quoi que dise le total
+const ECHEC_AUTOMATIQUE: int = 1
+## Le « 10 + modificateurs » du test passif : pas de dé, un score stable. C'est ce qui permet
+## au groupe de « remarquer » quelque chose en marchant sans lancer les dés à chaque pas.
+const PRISE_PASSIVE: int = 10
+## ⭐ LES COMPÉTENCES ET LEUR CARACTÉRISTIQUE VIVENT DANS LE CATALOGUE COMMUN
+## (GameConstants.COMPETENCES), pas ici : les trois éditions du d20 partagent les mêmes dix
+## compétences, et une seule liste évite qu'elles divergent. Le catalogue nomme la STATISTIQUE
+## ("force", "sagesse", "chance") — le vocabulaire de FicheEntite.get_modificateur — parce que
+## « Chance », le CHA des livres, n'a pas d'entrée dans l'énuméré `Abilities`.
+##
+## `caracteristique_de_competence()` reste là pour les appelants qui veulent l'énuméré (un
+## affichage, un test), et rend NONE quand la statistique n'y a pas d'équivalent.
+
+
+func nom_du_systeme() -> String:
+	return "d20 (D&D / Wizardry)"
+
+
+## L'initiative du d20 : `1d20 + le modificateur de Dextérité + le total « initiative » de la
+## fiche`. Le total passe par `get_stat_totale("initiative")`, ce qui fait compter le CHAMP de la
+## fiche et ses modificateurs (un don « Réflexes du félin », un objet, un état).
+##
+## `agilite_maximale` n'est pas utilisé : la marge sur l'Agilité maximale du combat est une règle
+## du d100 (voir ReglesD100.jet_initiative), pas du d20.
+## ⭐⭐⭐ LE BONUS D'INITIATIVE, SANS LE DÉ : ce qui s'ajoute au d20 de l'ordre du combat, et ce que la FICHE
+## DU PERSONNAGE affiche (voir popup_fiche_perso, onglet « Caractéristiques »). Demande de l'auteur, 7 déc.
+## 2026 : « sur la feuille de personnage au niveau de l'initiative peux-tu indiquer le bonus total de
+## celle-ci en incluant le modificateur de dextérité (comme elle est calculée en combat) ».
+##
+## ⚠️⚠️ LA FORMULE VIT ICI, ET LE JET L'APPELLE : l'écran qui écrit ce nombre et le combat qui le joue
+## doivent lire la MÊME addition. La fiche affichait `get_stat_totale("initiative")` seul — le champ de la
+## fiche et ses dons, mais pas la part de la Dextérité — si bien qu'un personnage nerveux voyait un bonus que
+## le combat n'appliquait pas : +2 annoncé, +5 joué. C'est le genre d'écart qu'un joueur ne peut ni voir ni
+## comprendre.
+##
+## ⭐ La Dextérité qui compte est la TOTALE (la caractéristique plus ce qui la modifie) et elle n'est PAS
+## plafonnée par l'armure : le plafond de Dextérité d'une armure ne mord que sur la CA (voir FicheEntite),
+## jamais sur l'initiative.
+func bonus_initiative(cible: FicheEntite) -> int:
+	if cible == null:
+		return 0
+	# Le modificateur de Dextérité, écrit comme le jeu l'écrit pour les quatre autres
+	# caractéristiques : « (DEX − 10) / 2 », arrondi vers le bas.
+	var modificateur_de_dexterite := floori((cible.get_stat_totale("dexterite") - 10) / 2.0)
+	return modificateur_de_dexterite + int(cible.get_stat_totale("initiative"))
+
+
+func jet_initiative(cible: FicheEntite, _agilite_maximale: int = 0) -> int:
+	if cible == null:
+		return 0
+	return DiceUtils.random_int(1, 20) + bonus_initiative(cible)
+
+
+## Seuils de surprise du d20 : sous 10 le groupe est pris de court, au-dessus de 90 c'est lui qui
+## surprend. Ce sont les valeurs du jeu depuis le début — elles étaient écrites en clair dans
+## combat.gd, elles vivent maintenant avec les règles.
+const SURPRISE_GROUPE: int = 10
+const SURPRISE_ENNEMIS: int = 90
+## La fuite du d20 : `1d20 + l'écart de Dextérité moyenne` doit ATTEINDRE ce seuil. 8 sur 20,
+## soit 65 % à égalité — le pendant exact du SEUIL_FUITE du d100, qui est une chance sur 100.
+const SEUIL_FUITE: int = 8
+
+
+## Le jet de surprise du d20 : un 1d100 NU. Les deux camps ne sont pas lus — dans ce système la
+## surprise est une affaire de chance, pas de Dextérité. (Les paramètres existent pour que
+## l'écran de combat appelle celui-ci comme celui du d100.)
+func jet_de_surprise(_camp_groupe: Array[FicheEntite], _camp_ennemis: Array[FicheEntite]) -> int:
+	return DiceUtils.random_int(1, 100)
+
+
+func le_groupe_est_surpris(jet: int) -> bool:
+	return jet < SURPRISE_GROUPE
+
+
+func les_ennemis_sont_surpris(jet: int) -> bool:
+	return jet > SURPRISE_ENNEMIS
+
+
+## La moyenne d'une caractéristique sur les VIVANTS d'un camp : les morts ne comptent pas, et un
+## camp vide vaut 0. C'est ce que lit la fuite du d20 (sa Dextérité) — le d100 a le pendant sur
+## l'Agilité (ReglesD100.moyenne_agilite).
+func moyenne_de_caracteristique(camp: Array[FicheEntite], nom_stat: String) -> int:
+	var total := 0
+	var nombre := 0
+	for entite in camp:
+		if entite != null and entite.est_vivant():
+			total += entite.get_stat_totale(nom_stat)
+			nombre += 1
+	if nombre == 0:
+		return 0
+	return floori(float(total) / float(nombre))
+
+
+## La fuite du d20 : `1d20 + (Dextérité moyenne du groupe − des ennemis)` doit atteindre 8.
+## C'est le jet qui vivait dans combat.gd ; il est ici, avec les règles, et l'écran ne calcule
+## plus rien.
+func fuite_reussie(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEntite]) -> bool:
+	var ecart := (
+		moyenne_de_caracteristique(camp_groupe, "dexterite")
+		- moyenne_de_caracteristique(camp_ennemis, "dexterite")
+	)
+	return DiceUtils.random_int(1, 20) + ecart >= SEUIL_FUITE
+
+
+## Bonus total pour toucher : bonus d'attaque (fiche + équipement + états) et
+## caractéristique déclarée par l'arme (Force, Dextérité, ou aucune).
+## ⭐ `main_secondaire` : le jet de l'attaque de la GAUCHE, qui suit la caractéristique de son arme
+## (voir FicheEntite.get_caracteristique_arme).
+func bonus_attaque(attaquant: FicheEntite, main_secondaire: bool = false) -> int:
+	if attaquant == null:
+		return 0
+	return attaquant.get_bonus_attaque_arme(main_secondaire)
+
+
+## ⭐ QUEL BONUS POUR CE JET — l'arme de l'attaquant, ou le SORT qu'il lance. C'est le seul endroit
+## qui tranche, et c'est la capacité qui le dit (voir FicheCapacite.is_spell_attack) : un sort à jet
+## d'attaque se calcule comme une arme, mais avec SA caractéristique et ses propres bonus — jamais
+## avec l'épée qu'on tient dans l'autre main.
+##
+## Une capacité ordinaire (`is_spell_attack` faux) et un coup d'arme passent donc par le même
+## chemin, exactement comme avant : rien ne change pour ce qui existait déjà.
+func _bonus_de_touche(attaquant: FicheEntite, main_secondaire: bool, capacite: FicheCapacite = null) -> int:
+	if capacite != null and capacite.is_spell_attack:
+		return capacite.get_attaque_de_sort(attaquant)
+	return bonus_attaque(attaquant, main_secondaire)
+
+
+func valeur_defense(defenseur: FicheEntite) -> int:
+	if defenseur == null:
+		return 0
+	return defenseur.get_stat_totale("classe_armure")
+
+
+## Base commune des défenses. Les trois défenses de sauvegarde en dérivent : il n'y a PAS de
+## variable « vigueur » à créer, la sauvegarde en est déjà la source unique de vérité.
+const BASE_DEFENSE := 10
+## Les trois sauvegardes, dans l'ordre où elles se déclarent partout ailleurs.
+const DEFENSES_DE_SAUVEGARDE: Array[String] = ["vigueur", "reflexe", "volonte"]
+
+
+## Une défense de sauvegarde vaut 10 + la sauvegarde correspondante (vigueur, réflexe, volonté),
+## bonus d'équipement et d'états compris — `get_stat_totale` les additionne déjà.
+## Une défense inconnue retombe sur la vigueur : c'est la sauvegarde la plus courante.
+func valeur_defense_de_sauvegarde(defenseur: FicheEntite, nom: String = "vigueur") -> int:
+	var sauvegarde := nom if nom in DEFENSES_DE_SAUVEGARDE else "vigueur"
+	if defenseur == null:
+		return BASE_DEFENSE
+	return BASE_DEFENSE + defenseur.get_stat_totale(sauvegarde)
+
+
+## Difficulté d'une attaque que la CIBLE doit sauvegarder pour y échapper (méthode 2) : la base
+## portée par la capacité PLUS le bonus de caractéristique de l'attaquant. Le bonus est fourni
+## par l'appelant : c'est la capacité qui sait quelle caractéristique la porte.
+func difficulte_d_attaque(base: int, bonus_de_caracteristique: int) -> int:
+	return base + bonus_de_caracteristique
+
+
+## Méthode 2, côté cible : le jet de sauvegarde contre la difficulté de l'attaque. On y RÉSISTE en
+## ATTEIGNANT la difficulté (≥), comme pour un test de compétence — un 20 naturel n'accorde rien
+## de particulier, c'est une défense et pas une attaque.
+## Rend true quand la cible ÉCHAPPE à l'attaque.
+func jet_de_sauvegarde_contre(defenseur: FicheEntite, nom: String, difficulte: int) -> bool:
+	var sauvegarde := nom if nom in DEFENSES_DE_SAUVEGARDE else "vigueur"
+	if defenseur == null:
+		return false
+	var jet := DiceUtils.random_int(1, 20)
+	return jet + defenseur.get_stat_totale(sauvegarde) >= difficulte
+
+
+## Résistance aux sorts (d20 SEULEMENT) : l'attaquant oppose son niveau et sa pénétration de sorts
+## à la RM du défenseur. Rend true quand la cible RÉSISTE.
+## Un total STRICTEMENT inférieur à celui de la défense n'a aucun effet — l'égalité passe.
+## La pénétration de sorts de l'attaquant est fournie par l'appelant (aucun champ n'existe
+## encore pour elle : on ne l'invente pas ici).
+func resister_par_sr(attaquant: FicheEntite, defenseur: FicheEntite, penetration_de_sorts: int = 0) -> bool:
+	if defenseur == null:
+		return false
+	var attaque := DiceUtils.random_int(1, 20) + penetration_de_sorts
+	if attaquant != null:
+		attaque += attaquant.level
+	var defense := defenseur.get_stat_totale("mr")
+	return defense > attaque
+
+
+## Étape 3 du pipeline, pour le d20 : selon la capacité, soit un jet d'attaque contre la défense
+## qu'elle vise (méthode 1), soit AUCUN jet d'attaque — une boule de feu, un souffle. Dans ce
+## second cas la capacité atteint simplement sa cible, et ce sont les EFFETS qui se défendent
+## chacun pour soi (`EffetCapacite.sauvegarde`, avec sa propre difficulté), comme dans le VBA :
+## une même capacité peut passer ses dégâts pendant que son effet de statut est résisté.
+##
+## ⚠️ Les dégâts rendus ici sont ceux de l'ARME (voie ordinaire). Une capacité qui tire ses dégâts
+## de ses propres effets les applique à l'étape 4 : ce qui fait foi dans ce résultat, c'est
+## l'ISSUE, et les valeurs jet/attaque/défense pour le journal.
+func resoudre_touche_de_capacite(attaquant: FicheEntite, defenseur: FicheEntite, capacite: FicheCapacite) -> ResultatAttaque:
+	if capacite == null:
+		return resoudre_attaque(attaquant, defenseur)
+	if not capacite.no_attack:
+		# Une cible morte : la voie ordinaire la refuse (un coup sur un cadavre n'a pas de sens),
+		# sauf si la capacité DÉCLARE qu'elle vise les morts — et alors elle ne lance même pas le
+		# dé : elle le touche. C'est le `cible_les_morts` de la fiche, le P_DEAD du classeur.
+		if not defenseur.est_vivant() and capacite.cible_les_morts:
+			var resultat_du_mort := ResultatAttaque.new()
+			resultat_du_mort.issue = ResultatAttaque.Issue.TOUCHE
+			return resultat_du_mort
+		return resoudre_attaque_contre(attaquant, defenseur, capacite.defense_ciblee, false, capacite)
+
+	var resultat := ResultatAttaque.new()
+	if attaquant == null or defenseur == null or (not defenseur.est_vivant() and not capacite.cible_les_morts):
+		resultat.valide = false
+		return resultat
+	# Aucun jet d'attaque : la capacité porte, et c'est chaque effet qui décidera de son sort.
+	resultat.issue = ResultatAttaque.Issue.TOUCHE
+	return resultat
+
+
+## Le nom de sauvegarde que ce système attend, à partir de l'énum de l'effet. Un type inconnu
+## (AUCUNE) retombe sur la vigueur : c'est l'appelant qui décide de ne pas lancer de jet.
+const NOMS_DE_SAUVEGARDE: Dictionary = {
+	GameConstants.TypeSauvegarde.VIGUEUR: "vigueur",
+	GameConstants.TypeSauvegarde.REFLEXE: "reflexe",
+	GameConstants.TypeSauvegarde.VOLONTE: "volonte",
+}
+
+
+## La sauvegarde d'un effet, version d20 : le jet de la cible contre la difficulté de l'effet.
+func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int) -> bool:
+	if effet == null or effet.sauvegarde == GameConstants.TypeSauvegarde.AUCUNE:
+		return false
+	return jet_de_sauvegarde_contre(cible, str(NOMS_DE_SAUVEGARDE.get(effet.sauvegarde, "vigueur")), difficulte)
+
+
+## ⭐ LA MARGE DE SÉCURITÉ du désamorçage, en POINTS de d20 : cinq. Un échec de cinq points ou moins
+## ne déclenche RIEN — c'est l'écart au DD qui se lit, et `get_marge()` le donne (négatif quand le test
+## échoue). Voir `ReglesCombat.a_echoue_de_loin`.
+const MARGE_DE_SECURITE: int = 5
+
+
+func a_echoue_de_loin(resultat: ResultatCompetence) -> bool:
+	if resultat == null or not resultat.valide:
+		return false
+	return not resultat.reussi and resultat.get_marge() < -MARGE_DE_SECURITE
+
+
+func texte_attaque(attaquant: FicheEntite) -> String:
+	# ⭐ LE BONUS TOTAL, et pas la seule caractéristique : `get_bonus_attaque_arme()` réunit le bonus
+	# de la fiche, la maîtrise de classe, l'arme magique et les états, PLUS la caractéristique de
+	# l'arme. C'est ce total que le dé rejoint pour atteindre la CA — écrire « FOR +3 » seul faisait
+	# croire que la maîtrise et l'arme ne comptaient pas. La mention « (2 mains) » reste : c'est elle
+	# qui explique des dégâts plus hauts.
+	if attaquant == null:
+		return ""
+
+	var texte := GameConstants.formater_modificateur(bonus_attaque(attaquant))
+	var arme := attaquant.get_arme_equipee()
+	if arme != null and arme.est_versatile() and attaquant.est_tenue_deux_mains():
+		texte += " (2 mains)"
+	return texte
+
+
+## Le jet d'attaque ordinaire : contre la classe d'armure. Une simple délégation, pour que les
+## appels existants ne changent pas et qu'il n'y ait qu'UNE seule logique d'attaque.
+func resoudre_attaque(attaquant: FicheEntite, defenseur: FicheEntite, main_secondaire: bool = false) -> ResultatAttaque:
+	return resoudre_attaque_contre(attaquant, defenseur, "classe_armure", main_secondaire)
+
+
+## Méthode 1 de résolution d20 : le jet d'attaque contre la défense CHOISIE — la classe d'armure
+## par défaut, ou l'une des trois défenses de sauvegarde (vigueur, réflexe, volonté), à la manière
+## de D&D 4e. Tout le reste (1 naturel, 20 naturel, dégâts, mitigation) est identique.
+##
+## ⭐ `capacite` : la CAPACITÉ qui frappe, quand c'est elle et non une arme — c'est elle qui sait si
+## son attaque est magique (FicheCapacite.is_spell_attack) et quelle caractéristique la porte. Sans
+## elle, c'est l'attaque ordinaire de l'attaquant (son arme). Le reste du pipeline est le même : un
+## sort qui touche passe par le même dé, le même 1 naturel, la même dissimulation.
+func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom_defense: String = "classe_armure", main_secondaire: bool = false, capacite: FicheCapacite = null) -> ResultatAttaque:
+	var resultat := ResultatAttaque.new()
+	if attaquant == null or defenseur == null or not defenseur.est_vivant():
+		resultat.valide = false
+		return resultat
+
+	# ⭐ LA DISSIMULATION, AVANT LE DÉ : une cible cachée fait rater l'attaque sans qu'aucun jet de
+	# touche ait lieu (voir ReglesCombat.dissimule). C'est ICI et pas ailleurs parce que TOUTE
+	# attaque d20 qui a un jet de touche passe par cette fonction — l'attaque ordinaire comme une
+	# capacité qui vise une défense — tandis qu'une capacité `no_attack` n'y vient jamais.
+	if dissimule(defenseur):
+		resultat.dissimule = true
+		resultat.issue = ResultatAttaque.Issue.RATE
+		return resultat
+
+	# ⭐⭐⭐ L'AVANTAGE DE LA CACHETTE (voir Discretion) : un attaquant qui sort de l'ombre lance DEUX dés
+	# et garde le meilleur — c'est exactement ce que fait DiceUtils.random_roll avec son paramètre
+	# `advantage`, et cette ligne est la SEULE du d20 qui décide du jet de touche. Hors cachette, on
+	# garde le jet simple : la question n'a pas de raison d'être posée à chaque coup.
+	var avantage := Discretion.avantage_de_l_attaquant(attaquant)
+	resultat.jet = (
+		DiceUtils.random_roll(1, DE_TOUCHE, 0, avantage) if avantage != 0
+		else DiceUtils.random_int(1, DE_TOUCHE)
+	)
+	resultat.attaque = resultat.jet + _bonus_de_touche(attaquant, main_secondaire, capacite)
+	resultat.defense = valeur_defense_de_sauvegarde(defenseur, nom_defense) if nom_defense in DEFENSES_DE_SAUVEGARDE else valeur_defense(defenseur)
+
+	# Le 1 naturel échoue même si le score dépassait la classe d'armure
+	if resultat.jet == ECHEC_AUTOMATIQUE:
+		resultat.issue = ResultatAttaque.Issue.ECHEC_CRITIQUE
+		return resultat
+
+	if resultat.jet == DE_TOUCHE or resultat.attaque >= resultat.defense:
+		# ⭐ UN SORT À JET D'ATTAQUE N'EMPRUNTE QUE L'ISSUE. Ses dégâts viennent de ses EFFETS (la
+		# quatrième étape du combat), jamais de l'arme de celui qui le lance : publier ici les
+		# dégâts de l'épée qu'il tient ferait annoncer un coup qui n'a pas eu lieu, et deux fois.
+		# Ce résultat dit seulement « il touche » — un 20 naturel reste un critique, mais il ne
+		# double rien ici.
+		if capacite != null and capacite.is_spell_attack:
+			resultat.issue = (
+				ResultatAttaque.Issue.CRITIQUE if resultat.jet == DE_TOUCHE
+				else ResultatAttaque.Issue.TOUCHE
+			)
+			return resultat
+
+		var info_arme: Dictionary = attaquant.attaquer_avec_arme(main_secondaire)
+		var degats_bruts: int = info_arme.degats
+		if resultat.jet == DE_TOUCHE:
+			resultat.issue = ResultatAttaque.Issue.CRITIQUE
+			degats_bruts = floori(degats_bruts * GameConstants.BASE_CRIT_MULTIPLIER)
+		else:
+			resultat.issue = ResultatAttaque.Issue.TOUCHE
+
+		var defenses := resoudre_defenses(degats_bruts, info_arme.type, defenseur)
+		resultat.degats = defenses.degats
+		resultat.soins = defenses.soins
+		return resultat
+
+	resultat.issue = ResultatAttaque.Issue.RATE
+	return resultat
+
+
+## La caractéristique qui porte une compétence (Sagesse pour repérer, Dextérité pour les
+## doigts), lue dans le catalogue commun. Un nom inconnu retombe sur la Sagesse : c'est la
+## compétence d'attention.
+func caracteristique_de_competence(competence: String) -> GameConstants.Abilities:
+	match GameConstants.get_stat_caracteristique_competence(competence):
+		"force": return GameConstants.Abilities.STRENGTH
+		"dexterite": return GameConstants.Abilities.DEXTERITY
+		"constitution": return GameConstants.Abilities.CONSTITUTION
+		"intelligence": return GameConstants.Abilities.INTELLIGENCE
+		"sagesse": return GameConstants.Abilities.WISDOM
+		"agilite": return GameConstants.Abilities.AGILITY
+		"mental": return GameConstants.Abilities.MENTAL
+	return GameConstants.Abilities.NONE
+
+
+## Le test de compétence du d20 : 1d20 + modificateur de caractéristique + bonus de compétence
+## contre la difficulté cible. On réussit en l'ATTEIGNANT (≥), comme un jet de touche contre
+## une classe d'armure — et un 20 naturel n'accorde rien de spécial ici : c'est un test, pas
+## une attaque.
+##
+## Le CHECK PASSIF ne lance pas de dé : le score vaut 10 + modificateur + bonus, ce qui rend
+## l'indice stable (on ne « sent » pas quelque chose une fois sur deux).
+func resoudre_competence(entite: FicheEntite, competence: String, difficulte: int, passif: bool = false) -> ResultatCompetence:
+	var resultat := ResultatCompetence.new()
+	resultat.competence = competence
+	resultat.difficulte = difficulte
+	resultat.actif = not passif
+	if entite == null:
+		resultat.valide = false
+		return resultat
+
+	# ⚠️ On demande la STATISTIQUE au catalogue (et non un `Abilities`) : c'est ce qui permet à
+	# « Personnalité » de se jouer sur « chance », le CHA des livres, qui n'a pas d'entrée dans
+	# l'énuméré.
+	var nom_stat := GameConstants.get_stat_caracteristique_competence(competence)
+	resultat.modificateur = entite.get_modificateur(nom_stat)
+	resultat.bonus = entite.get_bonus_competence(competence)
+	resultat.jet = 0 if passif else DiceUtils.random_int(1, DE_TOUCHE)
+	resultat.total = (PRISE_PASSIVE if passif else resultat.jet) + resultat.modificateur + resultat.bonus
+	resultat.reussi = resultat.total >= difficulte
+	resultat.detail = _detail_competence(resultat, nom_stat)
+	return resultat
+
+
+## « d20 14 + SAG +1 +2 = 17 contre 15 », ou « 10 + SAG +1 = 11 contre 15 » pour un passif.
+## Les libellés sont ceux de ce système : la présentation ne fait que l'afficher.
+func _detail_competence(resultat: ResultatCompetence, nom_stat: String) -> String:
+	var de := "%d (passif)" % PRISE_PASSIVE if not resultat.actif else "d20 %d" % resultat.jet
+	var morceaux := PackedStringArray([de])
+	var abrege := GameConstants.get_abrege_stat(nom_stat)
+	# La caractéristique ne s'affiche que si elle apporte quelque chose : un « SAG +0 » dans
+	# la ligne n'apprend rien au joueur.
+	if not nom_stat.is_empty() and not abrege.is_empty() and resultat.modificateur != 0:
+		morceaux.append("%s %s" % [abrege, GameConstants.formater_modificateur(resultat.modificateur)])
+	if resultat.bonus != 0:
+		morceaux.append(GameConstants.formater_modificateur(resultat.bonus))
+	return "%s = %d contre %d" % [" ".join(morceaux), resultat.total, resultat.difficulte]

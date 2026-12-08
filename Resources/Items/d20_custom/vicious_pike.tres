@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i6fb8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_vit78"]
+
+[resource]
+script = ExtResource("2_vit78")
+id = "vicious_pike"
+nom = "Vicious Pike"
+description = "When you roll a 20 with this magic weapon, the target takes an extra 7 piercing damage.
+
+Heavy: Small creatures have disadvantage on attack rolls with heavy weapons. A heavy weapon's size and bulk make it too large for a Small creature to use effectively.
+
+Reach: This weapon adds 5 feet to your reach when you attack with it.
+
+Two-Handed: This weapon requires two hands to use."
+valeur_or = 5000
+poids = 8.18
+emplacement = 3
+effet_type = 1
+effet_value = "1d10"

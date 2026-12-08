@@ -1,0 +1,219 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vrqv0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4xuut"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="3_oq2ay"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_rpami"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_undead.tres" id="5_ancl2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="6_d33nd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/time_stop.tres" id="7_cg0hj"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_eacl2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_mas4r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_fg7r2"]
+
+[sub_resource type="Resource" id="Resource_7wlkq"]
+script = ExtResource("2_4xuut")
+type_degats = 2
+formule = "3d8+8+2d12"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2hvg7"]
+script = ExtResource("1_vrqv0")
+nom = "Wand of Orcus"
+description = "Melee Weapon Attack: +19 to hit, reach 10 ft., one target. Hit: 21 (3d8 + 8) bludgeoning damage plus 13 (2d12) necrotic damage.
+(bonus d'attaque +19, 3d8+8+2d12, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4xuut")]([SubResource("Resource_7wlkq")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_q1fit"]
+script = ExtResource("2_4xuut")
+type_degats = 1
+formule = "3d8+8+4d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_emenr"]
+script = ExtResource("1_vrqv0")
+nom = "Tail"
+description = "Melee Weapon Attack: +17 to hit, reach 10 ft., one target. Hit: 21 (3d8 + 8) piercing damage plus 18 (4d8) poison damage.
+(bonus d'attaque +17, 3d8+8+4d8, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4xuut")]([SubResource("Resource_q1fit")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_aca3j"]
+script = ExtResource("1_vrqv0")
+nom = "Wand of Orcus"
+description = "The wand has 7 charges, and any of its properties that require a saving throw have a save DC of 18. While holding it, Orcus can use an action to cast animate dead, blight, or speak with dead. Alternatively, he can expend or 1 or more of the wand's charges to cast one of the following spells from it: circle of death (1 charge), finger of death (1 charge), or power word kill (2 charges). The wand regains 1d4 + 3 charges daily at dawn.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kvi02"]
+script = ExtResource("1_vrqv0")
+nom = "Innate Spellcasting"
+description = "Orcus's spellcasting ability is Charisma (spell save DC 23, +15 to hit with spell attacks). He can innately cast the following spells, requiring no material components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0bswt"]
+script = ExtResource("1_vrqv0")
+nom = "Legendary Resistance (3/Day)"
+description = "If Orcus fails a saving throw, he can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c14y3"]
+script = ExtResource("1_vrqv0")
+nom = "Magic Resistance"
+description = "Orcus has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w3ig3"]
+script = ExtResource("1_vrqv0")
+nom = "Magic Weapon"
+description = "Orcus's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wpgs5"]
+script = ExtResource("1_vrqv0")
+nom = "Master of Undeath"
+description = "When Orcus casts animate dead or create undead, he chooses the level at which the spell is cast, and the creatures created by the spells remain under his control indefinitely. Additionally, he can cast create undead even when it isn't night.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vx5tj"]
+script = ExtResource("1_vrqv0")
+nom = "Tail"
+description = "Orcus makes one tail attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q5byn"]
+script = ExtResource("1_vrqv0")
+nom = "A Taste of Undeath"
+description = "Orcus casts chill touch (17th level).
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1gx1s"]
+script = ExtResource("1_vrqv0")
+nom = "Creeping Death (Costs 2 Actions)"
+description = "Orcus chooses a point on the ground that he can see within 100 feet of him. A cylinder of swirling necrotic energy 60 feet tall and with a 10-foot radius rises from that point and lasts until the end of Orcus's next turn. Creatures in that area are vulnerable to necrotic damage.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cg2h8"]
+script = ExtResource("1_vrqv0")
+nom = "Multiattack"
+description = "Orcus makes two Wand of Orcus attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tkatp"]
+script = ExtResource("1_vrqv0")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "poison")
+
+[resource]
+script = ExtResource("10_fg7r2")
+nom = "Orcus"
+icon = ExtResource("8_eacl2")
+sprite = ExtResource("8_eacl2")
+gabarit = 4
+alignement = 3
+force = 27
+dexterite = 14
+constitution = 25
+intelligence = 20
+sagesse = 20
+chance = 25
+classe_armure = 17
+vigueur = 7
+reflexe = 2
+volonte = 5
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+3: 50,
+4: 50,
+6: 50,
+10: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 26
+hd = "30d12+210"
+pv_actuels = 405
+pv_max = 405
+bonus_attaque = 3
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "3d8+8+2d12"
+"capacites_innées" = Array[ExtResource("1_vrqv0")]([SubResource("Resource_2hvg7"), SubResource("Resource_emenr"), ExtResource("3_oq2ay"), ExtResource("4_rpami"), ExtResource("5_ancl2"), ExtResource("6_d33nd"), ExtResource("7_cg0hj"), SubResource("Resource_aca3j"), SubResource("Resource_kvi02"), SubResource("Resource_0bswt"), SubResource("Resource_c14y3"), SubResource("Resource_w3ig3"), SubResource("Resource_wpgs5"), SubResource("Resource_vx5tj"), SubResource("Resource_q5byn"), SubResource("Resource_1gx1s"), SubResource("Resource_cg2h8"), SubResource("Resource_tkatp")])
+usages_max_capacites = {
+"create_undead": 3,
+"dispel_magic": 3,
+"time_stop": 1
+}
+cout_capacites = {
+"chill_touch": 4,
+"create_undead": 6,
+"detect_magic": 4,
+"dispel_magic": 6,
+"time_stop": 6
+}
+goldvalue = "0"
+xp_donnee = 90000

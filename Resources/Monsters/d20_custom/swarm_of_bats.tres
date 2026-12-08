@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jj7vk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s6oms"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_xv2st"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_g4237"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6tt1i"]
+
+[sub_resource type="Resource" id="Resource_6mh6q"]
+script = ExtResource("2_s6oms")
+type_degats = 1
+formule = "2d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_xi7k8"]
+script = ExtResource("1_jj7vk")
+nom = "Full"
+description = "Melee Weapon Attack: +4 to hit, reach 0 ft., one creature in the swarm's space. Hit: 5 (2d4) piercing damage, or 2 (1d4) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +4, 2d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s6oms")]([SubResource("Resource_6mh6q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1v8ly"]
+script = ExtResource("2_s6oms")
+type_degats = 1
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_2mhjx"]
+script = ExtResource("1_jj7vk")
+nom = "Half"
+description = "Melee Weapon Attack: +4 to hit, reach 0 ft., one creature in the swarm's space. Hit: 5 (2d4) piercing damage, or 2 (1d4) piercing damage if the swarm has half of its hit points or fewer.
+(bonus d'attaque +4, 1d4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s6oms")]([SubResource("Resource_1v8ly")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rhg6t"]
+script = ExtResource("1_jj7vk")
+nom = "Echolocation"
+description = "The swarm can't use its blindsight while deafened.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qdiid"]
+script = ExtResource("1_jj7vk")
+nom = "Keen Hearing"
+description = "The swarm has advantage on Wisdom (Perception) checks that rely on hearing.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x1iag"]
+script = ExtResource("1_jj7vk")
+nom = "Swarm"
+description = "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny bat. The swarm can't regain hit points or gain temporary hit points.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_meph0"]
+script = ExtResource("1_jj7vk")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur, Paralysie, Pétrifié, Étourdissement."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "stun")
+
+[resource]
+script = ExtResource("5_6tt1i")
+nom = "Swarm of Bats"
+icon = ExtResource("3_xv2st")
+sprite = ExtResource("3_xv2st")
+alignement = 0
+force = 5
+dexterite = 15
+intelligence = 2
+sagesse = 12
+chance = 4
+classe_armure = 12
+reflexe = 2
+volonte = 1
+resistances = {
+0: 50,
+1: 50,
+2: 50
+}
+statuts_immunises = PackedStringArray()
+hd = "5d8"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 5
+degats = "2d4"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_jj7vk")]([SubResource("Resource_xi7k8"), SubResource("Resource_2mhjx"), SubResource("Resource_rhg6t"), SubResource("Resource_qdiid"), SubResource("Resource_x1iag"), SubResource("Resource_meph0")])
+goldvalue = "0"
+xp_donnee = 50

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m5trl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_hswqu"]
+
+[resource]
+script = ExtResource("2_hswqu")
+id = "robe_of_stars"
+nom = "Robe of Stars"
+description = "Requires Attunement
+
+This black or dark blue robe is embroidered with small white or silver stars. You gain a +1 bonus to saving throws while you wear it.
+
+Six stars, located on the robe's upper front portion, are particularly large. While wearing this robe, you can use an action to pull off one of the stars and use it to cast magic missile as a 5th-level spell. Daily at dusk, 1d6 removed stars reappear on the robe.
+
+While you wear the robe, you can use an action to enter the Astral Plane along with everything you are wearing and carrying. You remain there until you use an action to return to the plane you were on. You reappear in the last space you occupied, or if that space is occupied, the nearest unoccupied space."
+type = 3
+valeur_or = 50000
+poids = 0.0
+emplacement = 4

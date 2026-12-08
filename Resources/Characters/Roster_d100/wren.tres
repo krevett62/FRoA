@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://28q1b40vfccr"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_7up73"]
+[ext_resource type="Resource" uid="uid://haada2nv35f3" path="res://Resources/Powers/d100_ps4/recover.tres" id="2_8lqpi"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_c8nr7"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_0nppa"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/shotgun_2h.tres" id="3_7eswu"]
+[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/body_armor.tres" id="4_h3q8c"]
+[ext_resource type="Texture2D" uid="uid://cbq1amdwdn6wq" path="res://Assets/Portraits/PSIV/Wren_mini.png" id="5_7eswu"]
+
+[resource]
+script = ExtResource("3_0nppa")
+nom = "Wren"
+icon = ExtResource("5_7eswu")
+classe = 24
+race = 20
+dexterite = 7
+constitution = 9
+intelligence = 0
+agilite = 5
+mental = 0
+classe_armure = 0
+statuts_immunises = PackedStringArray()
+pv_actuels = 42
+pv_max = 42
+systeme = 1
+"capacites_innées" = Array[ExtResource("1_7up73")]([ExtResource("2_8lqpi")])
+usages_max_capacites = {
+"recover": 3
+}
+perception = 3
+bonus_competences_kits = {
+"perception": 3
+}
+slot_main_d = ExtResource("3_7eswu")
+slot_torse = ExtResource("4_h3q8c")
+equipement = {
+1: ExtResource("3_7eswu"),
+2: null,
+4: ExtResource("4_h3q8c"),
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}

@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mx248"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0g52t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="3_g42q8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/commune.tres" id="4_e3plj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/raise_dead.tres" id="5_xqnjq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_f1ksc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_xaclu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_ubu71"]
+
+[sub_resource type="Resource" id="Resource_jo32l"]
+script = ExtResource("2_0g52t")
+type_degats = 2
+formule = "1d6+4+4d8"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_uf3eb"]
+script = ExtResource("1_mx248")
+nom = "Mace"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) bludgeoning damage plus 18 (4d8) radiant damage.
+(bonus d'attaque +8, 1d6+4+4d8, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0g52t")]([SubResource("Resource_jo32l")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oaqbs"]
+script = ExtResource("1_mx248")
+nom = "Angelic Weapons"
+description = "The deva's weapon attacks are magical. When the deva hits with any weapon, the weapon deals an extra 4d8 radiant damage (included in the attack).
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bp8jo"]
+script = ExtResource("1_mx248")
+nom = "Innate Spellcasting"
+description = "The deva's spellcasting ability is Charisma (spell save DC 17). The deva can innately cast the following spells, requiring only verbal components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qi8l7"]
+script = ExtResource("1_mx248")
+nom = "Magic Resistance"
+description = "The deva has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cp2gy"]
+script = ExtResource("1_mx248")
+nom = "Multiattack"
+description = "The deva makes two melee attacks.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yxabq"]
+script = ExtResource("1_mx248")
+nom = "Healing Touch (3/Day)"
+description = "The deva touches another creature. The target magically regains 20 (4d8 + 2) hit points and is freed from any curse, disease, poison, blindness, or deafness.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a48eo"]
+script = ExtResource("1_mx248")
+nom = "Change Shape"
+description = "The deva magically polymorphs into a humanoid or beast that has a challenge rating equal to or less than its own, or back into its true form. It reverts to its true form if it dies. Any equipment it is wearing or carrying is absorbed or borne by the new form (the deva's choice).
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ecvee"]
+script = ExtResource("1_mx248")
+nom = "Immunités"
+description = "Insensible à ces états : Charme, Peur."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("charmed", "fear")
+
+[resource]
+script = ExtResource("8_ubu71")
+nom = "Deva"
+icon = ExtResource("6_f1ksc")
+sprite = ExtResource("6_f1ksc")
+alignement = 1
+force = 18
+dexterite = 18
+constitution = 18
+intelligence = 17
+sagesse = 20
+chance = 20
+classe_armure = 17
+vigueur = 4
+reflexe = 4
+volonte = 5
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+9: 50
+}
+statuts_immunises = PackedStringArray()
+level = 10
+hd = "16d8+64"
+pv_actuels = 136
+pv_max = 136
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["volonte"])
+degats = "1d6+4+4d8"
+"capacites_innées" = Array[ExtResource("1_mx248")]([SubResource("Resource_uf3eb"), ExtResource("3_g42q8"), ExtResource("4_e3plj"), ExtResource("5_xqnjq"), SubResource("Resource_oaqbs"), SubResource("Resource_bp8jo"), SubResource("Resource_qi8l7"), SubResource("Resource_cp2gy"), SubResource("Resource_yxabq"), SubResource("Resource_a48eo"), SubResource("Resource_ecvee")])
+usages_max_capacites = {
+"commune": 1,
+"raise_dead": 1
+}
+cout_capacites = {
+"commune": 6,
+"detect_evil_and_good": 4,
+"raise_dead": 6
+}
+goldvalue = "0"
+xp_donnee = 5900

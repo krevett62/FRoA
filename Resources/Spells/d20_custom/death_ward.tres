@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_weeex"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_pqpsw"]
+
+[resource]
+script = ExtResource("2_pqpsw")
+id = "death_ward"
+nom = "Death Ward"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S
+
+You touch a creature and grant it a measure of protection from death. The first time the target would drop to 0 hit points as a result of taking damage, the target instead drops to 1 hit point, and the spell ends. If the spell is still in effect when the target is subjected to an effect that would kill it instantaneously without dealing damage, that effect is instead negated against the target, and the spells ends."
+unused_placeholder = true
+niveau_slot = 4
+statuts_immunises = PackedStringArray()

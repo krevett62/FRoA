@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r458k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_isd65"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6gs05"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ljqyr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bcngy"]
+
+[sub_resource type="Resource" id="Resource_qlqbe"]
+script = ExtResource("2_isd65")
+type_degats = 0
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qgviv"]
+script = ExtResource("1_r458k")
+nom = "Talons"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) slashing damage.
+(bonus d'attaque +4, 1d4+2, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_isd65")]([SubResource("Resource_qlqbe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jt78t"]
+script = ExtResource("1_r458k")
+nom = "Keen Sight"
+description = "The eagle has advantage on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bcngy")
+nom = "Eagle"
+icon = ExtResource("3_6gs05")
+sprite = ExtResource("3_6gs05")
+gabarit = 1
+alignement = 0
+force = 6
+dexterite = 15
+intelligence = 2
+sagesse = 14
+chance = 7
+classe_armure = 12
+reflexe = 2
+volonte = 2
+statuts_immunises = PackedStringArray()
+hd = "1d6"
+pv_actuels = 3
+pv_max = 3
+bonus_attaque = 4
+degats = "1d4+2"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_r458k")]([SubResource("Resource_qgviv"), SubResource("Resource_jt78t")])
+goldvalue = "0"
+xp_donnee = 10

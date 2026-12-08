@@ -1,0 +1,205 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_byhy6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_um6vo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gy1v2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_gqtak"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_g2hbd"]
+
+[sub_resource type="Resource" id="Resource_pn12q"]
+script = ExtResource("2_um6vo")
+type_degats = 1
+formule = "2d10+7+1d10"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nporq"]
+script = ExtResource("1_byhy6")
+nom = "Bite"
+description = "Melee Weapon Attack: +12 to hit, reach 10 ft., one target. Hit: 18 (2d10 + 7) piercing damage plus 5 (1d10) lightning damage.
+(bonus d'attaque +12, 2d10+7+1d10, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_um6vo")]([SubResource("Resource_pn12q")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j34m3"]
+script = ExtResource("2_um6vo")
+type_degats = 0
+formule = "2d6+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7moor"]
+script = ExtResource("1_byhy6")
+nom = "Claw"
+description = "Melee Weapon Attack: +12 to hit, reach 5 ft., one target. Hit: 14 (2d6 + 7) slashing damage.
+(bonus d'attaque +12, 2d6+7, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_um6vo")]([SubResource("Resource_j34m3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3b2wx"]
+script = ExtResource("2_um6vo")
+type_degats = 2
+formule = "2d8+7"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ky020"]
+script = ExtResource("1_byhy6")
+nom = "Tail"
+description = "Melee Weapon Attack: +12 to hit, reach 15 ft., one target. Hit: 16 (2d8 + 7) bludgeoning damage.
+(bonus d'attaque +12, 2d8+7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_um6vo")]([SubResource("Resource_3b2wx")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qi81s"]
+script = ExtResource("2_um6vo")
+type_degats = 6
+formule = "12d10"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 2
+stat_dd = 1
+dd_fixe = 19
+
+[sub_resource type="Resource" id="Resource_extan"]
+script = ExtResource("1_byhy6")
+nom = "Lightning Breath"
+description = "The dragon exhales lightning in a 90-foot line that is 5 ft. wide. Each creature in that line must make a DC 19 Dexterity saving throw, taking 66 (12d10) lightning damage on a failed save, or half as much damage on a successful one.
+(jet de sauvegarde de Dextérité DD 19, 12d10, Électricité)"
+categorie = "Compétence"
+cost = 7
+recharge_rate = 33
+cible = 2
+effets = Array[ExtResource("2_um6vo")]([SubResource("Resource_qi81s")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_phqls"]
+script = ExtResource("2_um6vo")
+formule = "0"
+stat_effet = 5
+sauvegarde = 3
+si_reussite = 1
+stat_dd = 4
+dd_fixe = 17
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_pdy8n"]
+script = ExtResource("1_byhy6")
+nom = "Frightful Presence"
+description = "Each creature of the dragon's choice that is within 120 ft. of the dragon and aware of it must succeed on a DC 17 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the dragon's Frightful Presence for the next 24 hours.
+(jet de sauvegarde de Sagesse DD 17, inflige Peur)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_um6vo")]([SubResource("Resource_phqls")])
+statut_inflige = "fear"
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_gob18"]
+script = ExtResource("2_um6vo")
+type_degats = 2
+formule = "2d6 + 7"
+stat_effet = 5
+sauvegarde = 2
+si_reussite = 1
+stat_dd = 1
+dd_fixe = 20
+
+[sub_resource type="Resource" id="Resource_dxqi0"]
+script = ExtResource("1_byhy6")
+nom = "Wing Attack (Costs 2 Actions)"
+description = "The dragon beats its wings. Each creature within 10 ft. of the dragon must succeed on a DC 20 Dexterity saving throw or take 14 (2d6 + 7) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.
+(jet de sauvegarde de Dextérité DD 20, 2d6 + 7, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("2_um6vo")]([SubResource("Resource_gob18")])
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[sub_resource type="Resource" id="Resource_j4xmo"]
+script = ExtResource("1_byhy6")
+nom = "Legendary Resistance (3/Day)"
+description = "If the dragon fails a saving throw, it can choose to succeed instead.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i47ea"]
+script = ExtResource("1_byhy6")
+nom = "Detect"
+description = "The dragon makes a Wisdom (Perception) check.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lkwi1"]
+script = ExtResource("1_byhy6")
+nom = "Tail Attack"
+description = "The dragon makes a tail attack.
+(legendary de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_345hj"]
+script = ExtResource("1_byhy6")
+nom = "Multiattack"
+description = "The dragon can use its Frightful Presence. It then makes three attacks: one with its bite and two with its claws.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_g2hbd")
+nom = "Adult Blue Dragon"
+icon = ExtResource("3_gy1v2")
+sprite = ExtResource("3_gy1v2")
+gabarit = 4
+alignement = 3
+force = 25
+constitution = 23
+intelligence = 16
+sagesse = 15
+chance = 19
+classe_armure = 19
+vigueur = 6
+volonte = 4
+resistances = {
+6: 100
+}
+statuts_immunises = PackedStringArray()
+level = 16
+hd = "18d12+108"
+pv_actuels = 225
+pv_max = 225
+nb_attaques = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+degats = "2d10+7+1d10"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_byhy6")]([SubResource("Resource_nporq"), SubResource("Resource_7moor"), SubResource("Resource_ky020"), SubResource("Resource_extan"), SubResource("Resource_pdy8n"), SubResource("Resource_dxqi0"), SubResource("Resource_j4xmo"), SubResource("Resource_i47ea"), SubResource("Resource_lkwi1"), SubResource("Resource_345hj")])
+goldvalue = "0"
+xp_donnee = 15000

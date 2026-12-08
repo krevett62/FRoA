@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yflp7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_uxifr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_25gpo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qhooh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_dqold"]
+
+[sub_resource type="Resource" id="Resource_4nvuj"]
+script = ExtResource("2_uxifr")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_fl0wn"]
+script = ExtResource("1_yflp7")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft, one target. Hit: 4 (1d4+2) piercing damage.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uxifr")]([SubResource("Resource_4nvuj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8yiwg"]
+script = ExtResource("2_uxifr")
+type_degats = 1
+formule = "1d6+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jjvku"]
+script = ExtResource("1_yflp7")
+nom = "Spear"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d6+2) piercing damage, or 6 (1d8+2) piercing damage when used with two hands to make a melee attack.
+(bonus d'attaque +4, 1d6+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uxifr")]([SubResource("Resource_8yiwg")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ce3ma"]
+script = ExtResource("2_uxifr")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qmjsv"]
+script = ExtResource("1_yflp7")
+nom = "Two Handed"
+description = "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d6+2) piercing damage, or 6 (1d8+2) piercing damage when used with two hands to make a melee attack.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uxifr")]([SubResource("Resource_ce3ma")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mvm0v"]
+script = ExtResource("2_uxifr")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_1ultl"]
+script = ExtResource("1_yflp7")
+nom = "Longbow"
+description = "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8+2) piercing damage, and the target's speed is reduced by 10 feet until the end of its next turn.
+(bonus d'attaque +4, 1d8+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uxifr")]([SubResource("Resource_mvm0v")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_h1tbs"]
+script = ExtResource("1_yflp7")
+nom = "Rampage"
+description = "When the gnoll reduces a creature to 0 hit points with a melee attack on its turn, the gnoll can take a bonus action to move up to half its speed and make a bite attack.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kohpd"]
+script = ExtResource("1_yflp7")
+nom = "Multiattack"
+description = "The gnoll makes two melee attacks with its spear or two ranged attacks with its longbow.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_dqold")
+nom = "Gnoll Hunter"
+icon = ExtResource("3_25gpo")
+sprite = ExtResource("3_25gpo")
+alignement = 3
+force = 14
+dexterite = 14
+constitution = 12
+intelligence = 8
+sagesse = 12
+chance = 8
+classe_armure = 13
+vigueur = 2
+reflexe = 2
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 22
+pv_max = 22
+nb_attaques = 2
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_yflp7")]([SubResource("Resource_fl0wn"), SubResource("Resource_jjvku"), SubResource("Resource_qmjsv"), SubResource("Resource_1ultl"), SubResource("Resource_h1tbs"), SubResource("Resource_kohpd")])
+goldvalue = "0"
+xp_donnee = 100

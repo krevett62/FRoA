@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6h2rp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_leiah"]
+
+[resource]
+script = ExtResource("2_leiah")
+id = "orb_of_the_stein_rune"
+nom = "Orb of the Stein Rune"
+description = "This item requires attunement
+
+This orb of granite is about the size of an adult human's ﬁst. The stein (stone) rune appears on it in the form ofcrystalline veins that run across the surface. The orb has the following properties, which work only while it's on your person.
+
+Indomitable Stand: As an action, you can channel the orb's magic to hold your ground. For the next minute or until you move any distance, you have advantage on all checks and saving throws to resist effects that force you to move. In addition, any enemy that moves to a space within 10 feet of you must succeed on a DC 12 Strength saving throw or be unable to move any farther this turn.
+
+Stone Soul: You can't be petriﬁed.
+
+Earthen Step: You can cast meld into stone as a bonus action. Once you use this property, you can't use it again until you ﬁnish a short or long rest.
+
+Gift of Stone: You can transfer the orb's magic to a nonmagical item—a shield or a pair of boots—by tracing the stein rune there with your ﬁnger. The transfer takes8 hours of work that requires the two items to be within 5 feet of each other. At the end, the orb is destroyed, and the rune appears in silver on the chosen item, which gains a beneﬁt based on its form:
+
+Shield. The shield is now a rare magic item that requires attunement. While you wield it, you have resis-
+tance to all damage dealt by ranged weapon attacks.
+
+Boots. The pair of boots is now an uncommon magic item that requires attunement. While you wear the boots, you have advantage on Strength saving throws, and you can use your reaction to avoid being knocked prone."
+type = 3
+valeur_or = 5000
+poids = 0.0
+effet_value = "0"

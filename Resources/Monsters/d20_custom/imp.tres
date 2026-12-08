@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7rfda"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1u38q"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_v7x6p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_20ief"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xgg7a"]
+
+[sub_resource type="Resource" id="Resource_np7ce"]
+script = ExtResource("2_1u38q")
+type_degats = 1
+formule = "1d4+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ou16c"]
+script = ExtResource("2_1u38q")
+type_degats = 12
+formule = "3d6"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 2
+stat_dd = 2
+dd_fixe = 11
+
+[sub_resource type="Resource" id="Resource_k8eq7"]
+script = ExtResource("1_7rfda")
+nom = "Sting/Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft ., one target. Hit: 5 (1d4 + 3) piercing damage, and the target must make on a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one.
+(bonus d'attaque +5, 1d4+3, Perforant ; sauvegarde de Constitution DD 11 : 3d6 Poison en plus)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1u38q")]([SubResource("Resource_np7ce"), SubResource("Resource_ou16c")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xalw5"]
+script = ExtResource("1_7rfda")
+nom = "Shapechanger"
+description = "The imp can use its action to polymorph into a beast form that resembles a rat (speed 20 ft.), a raven (20 ft., fly 60 ft.), or a spider (20 ft., climb 20 ft.), or back into its true form. Its statistics are the same in each form, except for the speed changes noted. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1k70n"]
+script = ExtResource("1_7rfda")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the imp's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3eg4l"]
+script = ExtResource("1_7rfda")
+nom = "Magic Resistance"
+description = "The imp has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wyhns"]
+script = ExtResource("1_7rfda")
+nom = "Variant: Familiar"
+description = "The imp can serve another creature as a familiar, forming a telepathic bond with its willing master. While the two are bonded, the master can sense what the quasit senses as long as they are within 1 mile of each other. While the imp is within 10 feet of its master, the master shares the quasit's Magic Resistance trait. At any time and for any reason, the imp can end its service as a familiar, ending the telepathic bond.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_okdgp"]
+script = ExtResource("1_7rfda")
+nom = "Invisibility"
+description = "The imp magically turns invisible until it attacks, or until its concentration ends (as if concentrating on a spell). Any equipment the imp wears or carries is invisible with it.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ly254"]
+script = ExtResource("1_7rfda")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_xgg7a")
+nom = "Imp"
+icon = ExtResource("3_v7x6p")
+sprite = ExtResource("3_v7x6p")
+gabarit = 0
+alignement = 3
+force = 6
+dexterite = 17
+constitution = 13
+intelligence = 11
+sagesse = 12
+chance = 14
+classe_armure = 13
+vigueur = 1
+reflexe = 3
+volonte = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+hd = "3d4+3"
+bonus_attaque = 5
+degats = "1d4+3"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_7rfda")]([SubResource("Resource_k8eq7"), SubResource("Resource_xalw5"), SubResource("Resource_1k70n"), SubResource("Resource_3eg4l"), SubResource("Resource_wyhns"), SubResource("Resource_okdgp"), SubResource("Resource_ly254")])
+goldvalue = "0"
+xp_donnee = 200

@@ -1,0 +1,136 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_87jb1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nlyee"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_40d3m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_nonyr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_id3ta"]
+
+[sub_resource type="Resource" id="Resource_17tk8"]
+script = ExtResource("2_nlyee")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ep8a2"]
+script = ExtResource("1_87jb1")
+nom = "Bite"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +6, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nlyee")]([SubResource("Resource_17tk8")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_opo5r"]
+script = ExtResource("2_nlyee")
+type_degats = 2
+formule = "1d6+2+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_jdiph"]
+script = ExtResource("1_87jb1")
+nom = "Unarmed Strike"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage plus 3 (1d6) lightning damage, and the target can't take reactions until the end of the kuo-toa's next turn.
+(bonus d'attaque +6, 1d6+2+1d6, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nlyee")]([SubResource("Resource_opo5r")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qf15a"]
+script = ExtResource("1_87jb1")
+nom = "Amphibious"
+description = "The kuo-toa can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5pvf3"]
+script = ExtResource("1_87jb1")
+nom = "Otherwordly Perception"
+description = "The kuo-toa can sense the presence of any creature within 30 feet of it that is invisible or on the Ethereal Plane. It can pinpoint such a creature that is moving.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mg5tp"]
+script = ExtResource("1_87jb1")
+nom = "Slippery"
+description = "The kuo-toa has advantage on ability checks and saving throws made to escape a grapple.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yqm8n"]
+script = ExtResource("1_87jb1")
+nom = "Sunlight Sensitivity"
+description = "While in sunlight, the kuo-toa has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oajkl"]
+script = ExtResource("1_87jb1")
+nom = "Unarmored Defense"
+description = "The kuo-toa adds its Wisdom modifier to its armor class.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_axirn"]
+script = ExtResource("1_87jb1")
+nom = "Multiattack"
+description = "The kuo-toa makes one bite attack and two unarmed strikes.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_id3ta")
+nom = "Kuo-Toa Monitor"
+icon = ExtResource("3_40d3m")
+sprite = ExtResource("3_40d3m")
+alignement = 3
+force = 14
+constitution = 14
+intelligence = 12
+sagesse = 14
+chance = 11
+classe_armure = 13
+vigueur = 2
+reflexe = 1
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 2
+hd = "10d8+20"
+pv_actuels = 65
+pv_max = 65
+bonus_attaque = 2
+degats = "1d4+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_87jb1")]([SubResource("Resource_ep8a2"), SubResource("Resource_jdiph"), SubResource("Resource_qf15a"), SubResource("Resource_5pvf3"), SubResource("Resource_mg5tp"), SubResource("Resource_yqm8n"), SubResource("Resource_oajkl"), SubResource("Resource_axirn")])
+goldvalue = "0"
+xp_donnee = 450

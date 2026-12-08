@@ -1,0 +1,175 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_6vskf"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_wj3ds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="3_yk7wx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_472ul"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="5_pkaef"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bless.tres" id="6_uhr7c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_food_and_water.tres" id="7_nlvea"]
+[ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="8_8pln2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lesser_restoration.tres" id="9_a8oaq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/protection_from_poison.tres" id="10_5fx5b"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/sanctuary.tres" id="11_3nvue"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="12_yyhna"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dream.tres" id="13_448yh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/greater_restoration.tres" id="14_yelpy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="15_821gu"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="16_fcu4k"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="17_yxgq0"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="18_qp3hp"]
+
+[sub_resource type="Resource" id="Resource_bfcve"]
+script = ExtResource("2_wj3ds")
+type_degats = 1
+formule = "1d6+5"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_kxgcl"]
+script = ExtResource("2_wj3ds")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 13
+duree_tours = 14400
+
+[sub_resource type="Resource" id="Resource_sbq11"]
+script = ExtResource("1_6vskf")
+nom = "Bite"
+description = "Melee Weapon Attack: +8 to hit, reach 5 ft., one creature. Hit: 8 (1d6 + 5) piercing damage, and the target must succeed on a DC 13 Constitution saving throw or be poisoned for 24 hours. Until this poison ends, the target is unconscious. Another creature can use an action to shake the target awake.
+(bonus d'attaque +8, 1d6+5, Perforant ; sauvegarde de Constitution DD 13 : inflige Poison pendant 14400 tour(s))"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wj3ds")]([SubResource("Resource_bfcve"), SubResource("Resource_kxgcl")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tin8l"]
+script = ExtResource("2_wj3ds")
+type_degats = 2
+formule = "2d6+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_4ms1c"]
+script = ExtResource("1_6vskf")
+nom = "Constrict"
+description = "Melee Weapon Attack: +6 to hit, reach 10 ft., one Medium or smaller creature. Hit: 10 (2d6 + 3) bludgeoning damage, and the target is grappled (escape DC 15). Until this grapple ends, the target is restrained, and the couatl can't constrict another target.
+(bonus d'attaque +6, 2d6+3, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wj3ds")]([SubResource("Resource_tin8l")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_6m667"]
+script = ExtResource("1_6vskf")
+nom = "Innate Spellcasting"
+description = "The couatl's spellcasting ability is Charisma (spell save DC 14). It can innately cast the following spells, requiring only verbal components:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wftrm"]
+script = ExtResource("1_6vskf")
+nom = "Magic Weapons"
+description = "The couatl's weapon attacks are magical.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1slah"]
+script = ExtResource("1_6vskf")
+nom = "Shielded Mind"
+description = "The couatl is immune to scrying and to any effect that would sense its emotions, read its thoughts, or detect its location.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lsrf6"]
+script = ExtResource("1_6vskf")
+nom = "Change Shape"
+description = "The couatl magically polymorphs into a humanoid or beast that has a challenge rating equal to or less than its own, or back into its true form. It reverts to its true form if it dies. Any equipment it is wearing or carrying is absorbed or borne by the new form (the couatl's choice).
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("18_qp3hp")
+nom = "Couatl"
+icon = ExtResource("16_fcu4k")
+sprite = ExtResource("16_fcu4k")
+alignement = 1
+force = 16
+dexterite = 20
+constitution = 17
+intelligence = 18
+sagesse = 20
+chance = 18
+classe_armure = 19
+vigueur = 3
+reflexe = 5
+volonte = 5
+resistances = {
+0: 100,
+1: 100,
+2: 100,
+9: 50,
+20: 100
+}
+statuts_immunises = PackedStringArray()
+level = 4
+hd = "13d8+39"
+pv_actuels = 97
+pv_max = 97
+bonus_attaque = 3
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d6+5"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_6vskf")]([SubResource("Resource_sbq11"), SubResource("Resource_4ms1c"), ExtResource("3_yk7wx"), ExtResource("4_472ul"), ExtResource("5_pkaef"), ExtResource("6_uhr7c"), ExtResource("7_nlvea"), ExtResource("8_8pln2"), ExtResource("9_a8oaq"), ExtResource("10_5fx5b"), ExtResource("11_3nvue"), ExtResource("12_yyhna"), ExtResource("13_448yh"), ExtResource("14_yelpy"), ExtResource("15_821gu"), SubResource("Resource_6m667"), SubResource("Resource_wftrm"), SubResource("Resource_1slah"), SubResource("Resource_lsrf6")])
+usages_max_capacites = {
+"bless": 3,
+"create_food_and_water": 3,
+"cure_wounds": 3,
+"dream": 1,
+"greater_restoration": 1,
+"lesser_restoration": 3,
+"protection_from_poison": 3,
+"sanctuary": 3,
+"scrying": 1,
+"shield": 3
+}
+cout_capacites = {
+"bless": 6,
+"create_food_and_water": 6,
+"cure_wounds": 6,
+"detect_evil_and_good": 4,
+"detect_magic": 4,
+"detect_thoughts": 4,
+"dream": 6,
+"greater_restoration": 6,
+"lesser_restoration": 6,
+"protection_from_poison": 6,
+"sanctuary": 6,
+"scrying": 6,
+"shield": 6
+}
+goldvalue = "0"
+xp_donnee = 1100

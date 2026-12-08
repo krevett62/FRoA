@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_58in6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_v3slw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_gl8fw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ascre"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_dn858"]
+
+[sub_resource type="Resource" id="Resource_sk7vr"]
+script = ExtResource("2_v3slw")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_vwqi4"]
+script = ExtResource("1_58in6")
+nom = "Bite"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage.
+(bonus d'attaque +3, 1d6+1, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_v3slw")]([SubResource("Resource_sk7vr")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_syw72"]
+script = ExtResource("1_58in6")
+nom = "Keen Hearing and Smell"
+description = "The dog has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w6vsv"]
+script = ExtResource("1_58in6")
+nom = "Teleport (Recharge 4-6)"
+description = "The dog magically teleports, along with any equipment it is wearing or carrying, up to 40 ft. to an unoccupied space it can see. Before or after teleporting, the dog can make one bite attack.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_dn858")
+nom = "Blink Dog"
+icon = ExtResource("3_gl8fw")
+sprite = ExtResource("3_gl8fw")
+alignement = 1
+force = 12
+dexterite = 17
+constitution = 12
+sagesse = 13
+chance = 11
+classe_armure = 13
+vigueur = 1
+reflexe = 3
+volonte = 1
+statuts_immunises = PackedStringArray()
+hd = "4d8+4"
+pv_actuels = 22
+pv_max = 22
+degats = "1d6+1"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_58in6")]([SubResource("Resource_vwqi4"), SubResource("Resource_syw72"), SubResource("Resource_w6vsv")])
+goldvalue = "0"
+xp_donnee = 50

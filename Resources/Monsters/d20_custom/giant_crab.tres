@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_n18m4"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0vamg"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lrfri"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_77mt1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jsk0o"]
+
+[sub_resource type="Resource" id="Resource_j57xv"]
+script = ExtResource("2_0vamg")
+type_degats = 2
+formule = "1d6+1"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_8t58h"]
+script = ExtResource("1_n18m4")
+nom = "Claw"
+description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage, and the target is grappled (escape DC 11). The crab has two claws, each of which can grapple only one target.
+(bonus d'attaque +3, 1d6+1, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0vamg")]([SubResource("Resource_j57xv")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3s6m8"]
+script = ExtResource("1_n18m4")
+nom = "Amphibious"
+description = "The crab can breathe air and water.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_jsk0o")
+nom = "Giant Crab"
+icon = ExtResource("3_lrfri")
+sprite = ExtResource("3_lrfri")
+alignement = 0
+force = 13
+dexterite = 15
+constitution = 11
+intelligence = 1
+sagesse = 9
+chance = 3
+classe_armure = 15
+vigueur = 1
+reflexe = 2
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "3d8"
+pv_actuels = 13
+pv_max = 13
+degats = "1d6+1"
+"capacites_innées" = Array[ExtResource("1_n18m4")]([SubResource("Resource_8t58h"), SubResource("Resource_3s6m8")])
+goldvalue = "0"

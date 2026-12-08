@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wq3y0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ttve0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sis76"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_xht87"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tx8cs"]
+
+[sub_resource type="Resource" id="Resource_oabiu"]
+script = ExtResource("2_ttve0")
+type_degats = 0
+formule = "2d6+3+1d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_nr62i"]
+script = ExtResource("1_wq3y0")
+nom = "Greatsword"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (2d6+3) slashing damage plus 3 (1d6) lightning damage.
+(bonus d'attaque +6, 2d6+3+1d6, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ttve0")]([SubResource("Resource_oabiu")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2ou1o"]
+script = ExtResource("2_ttve0")
+type_degats = 6
+formule = "3d6"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_rw4sm"]
+script = ExtResource("1_wq3y0")
+nom = "Shocking Bolt"
+description = "Ranged Spell Attack: +4 to hit (with advantage on the attack roll if the target is wearing armor made of metal), range 60 ft., one target. Hit: 10 (3d6) lightning damage.
+(bonus d'attaque +4, 3d6, Électricité)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ttve0")]([SubResource("Resource_2ou1o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1o57p"]
+script = ExtResource("1_wq3y0")
+nom = "Constructed Nature"
+description = "An animated object doesn't require air, food, drink, or sleep.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w7w0v"]
+script = ExtResource("1_wq3y0")
+nom = "Antimagic Susceptibility"
+description = "The armor is incapacitated while in the area of an antimagic field. If targeted by dispel magic, the armor must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hlhig"]
+script = ExtResource("1_wq3y0")
+nom = "False Appearance"
+description = "While the armor remains motionless, it is indistinguishable from a normal suit of armor.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v08u2"]
+script = ExtResource("1_wq3y0")
+nom = "Multiattack"
+description = "The armor makes two melee attacks or uses Shocking Bolt twice.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jxubt"]
+script = ExtResource("1_wq3y0")
+nom = "Immunités"
+description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, Pétrifié, Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified", "poison")
+
+[resource]
+script = ExtResource("5_tx8cs")
+nom = "Strahd's Animated Armor"
+icon = ExtResource("3_sis76")
+sprite = ExtResource("3_sis76")
+alignement = 3
+force = 17
+dexterite = 13
+constitution = 16
+intelligence = 9
+chance = 9
+classe_armure = 21
+vigueur = 3
+reflexe = 1
+resistances = {
+3: 50,
+4: 50,
+6: 100,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 6
+hd = "15d8+45"
+pv_actuels = 112
+pv_max = 112
+nb_attaques = 2
+degats = "2d6+3+1d6"
+type_effet = 0
+"capacites_innées" = Array[ExtResource("1_wq3y0")]([SubResource("Resource_nr62i"), SubResource("Resource_rw4sm"), SubResource("Resource_1o57p"), SubResource("Resource_w7w0v"), SubResource("Resource_hlhig"), SubResource("Resource_v08u2"), SubResource("Resource_jxubt")])
+goldvalue = "0"
+xp_donnee = 2300

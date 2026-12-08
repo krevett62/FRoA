@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_prqr0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ky4oh"]
+
+[resource]
+script = ExtResource("2_ky4oh")
+id = "splint_armor"
+nom = "Splint Armor"
+description = "This armor is made of narrow vertical strips of metal riveted to a backing of leather that is worn over cloth padding. Flexible chain mail protects the joints."
+type = 1
+valeur_or = 200
+poids = 27.27
+emplacement = 4
+stats_requirements = Array[int]([15, 0, 0, 0, 0, 0, 0])
+effet_value = "0"
+bonus_classe_armure = 7

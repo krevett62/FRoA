@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f6776"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bllp4"]
+
+[resource]
+script = ExtResource("2_bllp4")
+id = "2500_gp_eye_patch_with_a_mock_eye_set_in_blue_sapphire_and_moonstone"
+nom = "2500 GP - Eye patch with a mock eye set in blue sapphire and moonstone"
+description = "This art object is worth 2500 gp."
+type = 7
+valeur_or = 2500
+poids = 0.0
+effet_value = "0"

@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://bfipbg8kwqyjw"]
+
+[ext_resource type="Script" uid="uid://dj14rq52dq65a" path="res://Scenes/Dungeon/dungeon.gd" id="1_2n5io"]
+[ext_resource type="Script" uid="uid://80snh83ksgsb" path="res://Scenes/Dungeon/vue_couloir.gd" id="2_nrnqc"]
+[ext_resource type="PackedScene" uid="uid://cmqwqlr1074e0" path="res://Scenes/Hub/herobattlecard.tscn" id="3_yuksf"]
+[ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="4_h3fct"]
+[ext_resource type="PackedScene" path="res://Scenes/Dungeon/menu_camp.tscn" id="5_camp"]
+[ext_resource type="Resource" path="res://Resources/Levels/cryptes_cendregarde_N1.tres" id="6_niveau"]
+
+[node name="Dungeon" type="Control" unique_id=5240120]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_2n5io")
+etage_par_defaut = ExtResource("6_niveau")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1082454232]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VuePrincipale" type="VBoxContainer" parent="HBoxContainer" unique_id=323059690]
+custom_minimum_size = Vector2(1600, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LabelLieu" type="Label" parent="HBoxContainer/VuePrincipale" unique_id=1185649518]
+layout_mode = 2
+
+[node name="VueCouloir" type="Control" parent="HBoxContainer/VuePrincipale" unique_id=217024662]
+texture_filter = 2
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_nrnqc")
+
+[node name="LabelEvenement" type="Label" parent="HBoxContainer/VuePrincipale" unique_id=316913675]
+layout_mode = 2
+
+[node name="LabelIndice" type="Label" parent="HBoxContainer/VuePrincipale" unique_id=1274043936]
+modulate = Color(1, 0.85, 0.45, 1)
+layout_mode = 2
+
+[node name="ZoneEquipeDonjon" type="HBoxContainer" parent="HBoxContainer/VuePrincipale" unique_id=1770076906]
+propagate_maximum_size = false
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(350, -5)
+offset_transform_visual_only = false
+
+[node name="Hero0" parent="HBoxContainer/VuePrincipale/ZoneEquipeDonjon" unique_id=1008080594 instance=ExtResource("3_yuksf")]
+layout_mode = 2
+
+[node name="Hero1" parent="HBoxContainer/VuePrincipale/ZoneEquipeDonjon" unique_id=1567804527 instance=ExtResource("3_yuksf")]
+layout_mode = 2
+
+[node name="Hero2" parent="HBoxContainer/VuePrincipale/ZoneEquipeDonjon" unique_id=1788646663 instance=ExtResource("3_yuksf")]
+layout_mode = 2
+
+[node name="Hero3" parent="HBoxContainer/VuePrincipale/ZoneEquipeDonjon" unique_id=935226623 instance=ExtResource("3_yuksf")]
+layout_mode = 2
+
+[node name="Hero4" parent="HBoxContainer/VuePrincipale/ZoneEquipeDonjon" unique_id=579773381 instance=ExtResource("3_yuksf")]
+layout_mode = 2
+
+[node name="Hero5" parent="HBoxContainer/VuePrincipale/ZoneEquipeDonjon" unique_id=1043864111 instance=ExtResource("3_yuksf")]
+layout_mode = 2
+
+[node name="PanneauLateral" type="VBoxContainer" parent="HBoxContainer" unique_id=1290141002]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+
+[node name="LabelTemps" type="Label" parent="HBoxContainer/PanneauLateral" unique_id=1165077828]
+layout_mode = 2
+text = "Jour 1 — 8 h (matin)"
+
+[node name="MiniCarte" type="GridContainer" parent="HBoxContainer/PanneauLateral" unique_id=1829670068]
+layout_mode = 2
+
+[node name="Controles" type="GridContainer" parent="HBoxContainer/PanneauLateral" unique_id=1600910248]
+layout_mode = 2
+
+[node name="BtnActiver" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1351263391]
+layout_mode = 2
+text = "Activer / Ouvrir (A)"
+
+[node name="BtnFouiller" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1351263393]
+layout_mode = 2
+text = "Fouiller (F)"
+
+[node name="BtnDesamorcer" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1683425767]
+layout_mode = 2
+text = "Désamorcer (D)"
+
+[node name="BtnCrocheter" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1430187734]
+layout_mode = 2
+text = "Crocheter (R)"
+
+[node name="BtnEnfoncer" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1430187735]
+layout_mode = 2
+text = "Enfoncer (E)"
+
+[node name="BtnCamp" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=316558326]
+layout_mode = 2
+text = "Camp"
+
+[node name="BtnSortir" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=316558325]
+layout_mode = 2
+text = "Retour au Hub"
+
+[node name="MenuCamp" parent="." unique_id=316558327 instance=ExtResource("5_camp")]
+layout_mode = 1
+
+[node name="PopupFichePerso" parent="." unique_id=990898027 instance=ExtResource("4_h3fct")]
+layout_mode = 1

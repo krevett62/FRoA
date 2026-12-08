@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_co8xt"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/dimate.tres" id="2_xmcjv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_lnoy4"]
+
+[resource]
+script = ExtResource("3_lnoy4")
+id = "dimate"
+nom = "Dimate"
+description = "A medicine that restore HP"
+type = 4
+valeur_or = 160
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_co8xt")]([ExtResource("2_xmcjv")])

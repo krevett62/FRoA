@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d7j1m"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_c8ub4"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ag75x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_g3fbc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gyy2i"]
+
+[sub_resource type="Resource" id="Resource_0tgxj"]
+script = ExtResource("2_c8ub4")
+type_degats = 1
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_bcj28"]
+script = ExtResource("1_d7j1m")
+nom = "Drop"
+description = "Melee Weapon Attack: +3 to hit, one creature directly underneath the piercer. Hit: 3 (1d6) piercing damage per 10 feet fallen, up to 21 (6d6). Miss: The piercer takes half the normal falling damage for the distance fallen.
+(bonus d'attaque +3, 1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_c8ub4")]([SubResource("Resource_0tgxj")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_eok73"]
+script = ExtResource("1_d7j1m")
+nom = "False Appearance"
+description = "While the piercer remains motionless on the ceiling, it is indistinguishable from a normal stalactite.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jbbaj"]
+script = ExtResource("1_d7j1m")
+nom = "Spider Climb"
+description = "The piercer can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_gyy2i")
+nom = "Piercer"
+icon = ExtResource("3_ag75x")
+sprite = ExtResource("3_ag75x")
+gabarit = 3
+alignement = 0
+dexterite = 13
+constitution = 16
+intelligence = 1
+sagesse = 7
+chance = 3
+classe_armure = 15
+vigueur = 3
+reflexe = 1
+volonte = -2
+statuts_immunises = PackedStringArray()
+hd = "3d8+9"
+pv_actuels = 22
+pv_max = 22
+bonus_attaque = 1
+degats = "1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_d7j1m")]([SubResource("Resource_bcj28"), SubResource("Resource_eok73"), SubResource("Resource_jbbaj")])
+goldvalue = "0"
+xp_donnee = 100

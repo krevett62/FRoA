@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bvyec"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_cbb5x"]
+
+[resource]
+script = ExtResource("2_cbb5x")
+id = "white_robe"
+nom = "White robe"
+description = "A mantle that is imbued with defensive magic"
+type = 1
+valeur_or = 400
+emplacement = 4
+stats_requirements = Array[int]([0, 0, 0, 0, 0, 0, 1])
+classes_autorisees = Array[int]([20, 21, 23])
+effet_value = "0"
+bonus_classe_armure = 9
+bonus_intelligence = 1
+bonus_mdf = 2

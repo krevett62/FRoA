@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cryud"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_51et1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_pol4n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4q2e6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_haa0q"]
+
+[sub_resource type="Resource" id="Resource_abf2p"]
+script = ExtResource("2_51et1")
+type_degats = 1
+formule = "1d4+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ylg1j"]
+script = ExtResource("1_cryud")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 6 (1d4+4) piercing damage.
+(bonus d'attaque +6, 1d4+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_51et1")]([SubResource("Resource_abf2p")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4fcy3"]
+script = ExtResource("2_51et1")
+type_degats = 1
+formule = "1d8+4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_slr0i"]
+script = ExtResource("1_cryud")
+nom = "Rapier"
+description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8+4) piercing damage.
+(bonus d'attaque +6, 1d8+4, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_51et1")]([SubResource("Resource_4fcy3")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tjx23"]
+script = ExtResource("1_cryud")
+nom = "Lightfooted"
+description = "The swashbuckler can take the Dash or Disengage action as a bonus action on each of its turns.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7aftb"]
+script = ExtResource("1_cryud")
+nom = "Suave Defense"
+description = "While the swashbuckler is wearing light or no armor and wielding no shield, its AC includes its Charisma modifier.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xtetw"]
+script = ExtResource("1_cryud")
+nom = "Multiattack"
+description = "The swashbuckler makes three attacks: one with a dagger and two with its rapier.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_haa0q")
+nom = "Swashbuckler"
+icon = ExtResource("3_pol4n")
+sprite = ExtResource("3_pol4n")
+alignement = 0
+force = 12
+dexterite = 18
+constitution = 12
+intelligence = 14
+sagesse = 11
+chance = 15
+classe_armure = 17
+vigueur = 1
+reflexe = 4
+volonte = 2
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "12d8+12"
+pv_actuels = 66
+pv_max = 66
+bonus_attaque = 3
+nb_attaques = 3
+degats = "1d4+4"
+type_effet = 1
+portee = 2
+"capacites_innées" = Array[ExtResource("1_cryud")]([SubResource("Resource_ylg1j"), SubResource("Resource_slr0i"), SubResource("Resource_tjx23"), SubResource("Resource_7aftb"), SubResource("Resource_xtetw")])
+goldvalue = "0"
+xp_donnee = 700

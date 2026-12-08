@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_yjh8p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_uhk6k"]
+
+[resource]
+script = ExtResource("2_uhk6k")
+id = "expeditious_retreat"
+nom = "Expeditious Retreat"
+description = "École : Transmutation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
+
+This spell allows you to move at an incredible pace. When you cast this spell, and then as a bonus action on each of your turns until the spell ends, you can take the Dash action."
+unused_placeholder = true
+statuts_immunises = PackedStringArray()

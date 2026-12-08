@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_xxm6j"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_0iw3d"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_l6132"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/light.tres" id="4_j6lou"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_e5vnr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/prestidigitation.tres" id="6_nubsj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shocking_grasp.tres" id="7_etrkt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="8_fcy1r"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/identify.tres" id="9_g14tt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="10_hi5sv"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="11_2ca6n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="12_m5jx6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mirror_image.tres" id="13_1lxjo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="14_rhasg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="15_1r3np"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="16_qj1r4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lightning_bolt.tres" id="17_1acgh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="18_l23um"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fire_shield.tres" id="19_wsa0q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/stoneskin.tres" id="20_agr8m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cone_of_cold.tres" id="21_yd0my"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scrying.tres" id="22_40oli"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_force.tres" id="23_sdg0a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/globe_of_invulnerability.tres" id="24_jt3yr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/teleport.tres" id="25_e4abi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mind_blank.tres" id="26_jb7r8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/time_stop.tres" id="27_h8aln"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="28_7yu5o"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="29_8tuc7"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="30_jfnis"]
+
+[sub_resource type="Resource" id="Resource_2g54a"]
+script = ExtResource("2_0iw3d")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_7f2lc"]
+script = ExtResource("1_xxm6j")
+nom = "Dagger"
+description = "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.
+(bonus d'attaque +6, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0iw3d")]([SubResource("Resource_2g54a")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ba3e0"]
+script = ExtResource("1_xxm6j")
+nom = "Magic Resistance"
+description = "The archmage has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c0tf1"]
+script = ExtResource("1_xxm6j")
+nom = "Spellcasting"
+description = "The archmage is an 18th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 17, +9 to hit with spell attacks). The archmage can cast disguise self and invisibility at will and has the following wizard spells prepared:
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("30_jfnis")
+nom = "Archmage"
+icon = ExtResource("28_7yu5o")
+sprite = ExtResource("28_7yu5o")
+alignement = 0
+dexterite = 14
+constitution = 12
+intelligence = 20
+sagesse = 15
+chance = 16
+classe_armure = 12
+vigueur = 1
+reflexe = 5
+volonte = 2
+resistances = {
+0: 50,
+1: 50
+}
+statuts_immunises = PackedStringArray()
+level = 12
+hd = "18d8+18"
+pv_actuels = 99
+pv_max = 99
+bonus_attaque = 2
+sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+degats = "1d4+2"
+type_effet = 1
+portee = 2
+spell_slots_max = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+spell_slots_actuels = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
+"capacites_innées" = Array[ExtResource("1_xxm6j")]([SubResource("Resource_7f2lc"), ExtResource("3_l6132"), ExtResource("4_j6lou"), ExtResource("5_e5vnr"), ExtResource("6_nubsj"), ExtResource("7_etrkt"), ExtResource("8_fcy1r"), ExtResource("9_g14tt"), ExtResource("10_hi5sv"), ExtResource("11_2ca6n"), ExtResource("12_m5jx6"), ExtResource("13_1lxjo"), ExtResource("14_rhasg"), ExtResource("15_1r3np"), ExtResource("16_qj1r4"), ExtResource("17_1acgh"), ExtResource("18_l23um"), ExtResource("19_wsa0q"), ExtResource("20_agr8m"), ExtResource("21_yd0my"), ExtResource("22_40oli"), ExtResource("23_sdg0a"), ExtResource("24_jt3yr"), ExtResource("25_e4abi"), ExtResource("26_jb7r8"), ExtResource("27_h8aln"), SubResource("Resource_ba3e0"), SubResource("Resource_c0tf1")])
+goldvalue = "0"
+xp_donnee = 8400

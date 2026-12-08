@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_u78xj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3mblq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hwr7r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_tyj6l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_qmypd"]
+
+[sub_resource type="Resource" id="Resource_aw4xn"]
+script = ExtResource("2_3mblq")
+type_degats = 1
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_qnqqt"]
+script = ExtResource("1_u78xj")
+nom = "Shortsword"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) piercing damage.
+(bonus d'attaque +2, 1d6, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3mblq")]([SubResource("Resource_aw4xn")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_h5d5o"]
+script = ExtResource("2_3mblq")
+type_degats = 1
+formule = "1d4+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_dsxpc"]
+script = ExtResource("1_u78xj")
+nom = "Sling"
+description = "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 4 (1d4+2) piercing damage. Darz carries twenty sling stones.
+(bonus d'attaque +4, 1d4+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3mblq")]([SubResource("Resource_h5d5o")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5f3l0"]
+script = ExtResource("1_u78xj")
+nom = "Sneak Attack (1/turn)"
+description = "Darz deals an extra 7 (2d6) damage when he hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of Darz that isn't incapacitated and Darz doesn't have disadvantage on the attack roll.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e42op"]
+script = ExtResource("1_u78xj")
+nom = "Roleplaying Information"
+description = "In his youth, Darz was a member of the Xanathar Thieves' Guild in Waterdeep. After serving ten years in prison for his crimes, he cut all ties to the city and moved north to be a campground caretaker.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_qmypd")
+nom = "Darz Helgar"
+icon = ExtResource("3_hwr7r")
+sprite = ExtResource("3_hwr7r")
+force = 15
+dexterite = 15
+constitution = 12
+sagesse = 11
+chance = 11
+classe_armure = 12
+vigueur = 2
+reflexe = 2
+statuts_immunises = PackedStringArray()
+hd = "5d8+5"
+pv_actuels = 27
+pv_max = 27
+bonus_attaque = -2
+degats = "1d6"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_u78xj")]([SubResource("Resource_qnqqt"), SubResource("Resource_dsxpc"), SubResource("Resource_5f3l0"), SubResource("Resource_e42op")])
+goldvalue = "0"
+xp_donnee = 10

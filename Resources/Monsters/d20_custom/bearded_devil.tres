@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r5xtv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nndee"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3xnw8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jlhui"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_x8ol5"]
+
+[sub_resource type="Resource" id="Resource_x83yh"]
+script = ExtResource("2_nndee")
+type_degats = 1
+formule = "1d8+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ssdey"]
+script = ExtResource("2_nndee")
+type_degats = 2
+formule = "0"
+stat_effet = 5
+sauvegarde = 1
+si_reussite = 1
+stat_dd = 2
+dd_fixe = 12
+sauvegarde_par_tour = true
+duree_tours = 10
+
+[sub_resource type="Resource" id="Resource_l3fxo"]
+script = ExtResource("1_r5xtv")
+nom = "Beard"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 6 (1d8 + 2) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or be poisoned for 1 minute. While poisoned in this way, the target can't regain hit points. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+(bonus d'attaque +5, 1d8+2, Perforant ; sauvegarde de Constitution DD 12 : inflige Poison pendant 10 tour(s), à rejouer à chaque tour)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nndee")]([SubResource("Resource_x83yh"), SubResource("Resource_ssdey")])
+statut_inflige = "poison"
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_53rpe"]
+script = ExtResource("2_nndee")
+type_degats = 0
+formule = "1d10+3"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_i08cm"]
+script = ExtResource("1_r5xtv")
+nom = "Glaive"
+description = "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 8 (1d10 + 3) slashing damage. If the target is a creature other than an undead or a construct, it must succeed on a DC 12 Constitution saving throw or lose 5 (1d10) hit points at the start of each of its turns due to an infernal wound. Each time the devil hits the wounded target with this attack, the damage dealt by the wound increases by 5 (1d10). Any creature can take an action to stanch the wound with a successful DC 12 Wisdom (Medicine) check. The wound also closes if the target receives magical healing.
+(bonus d'attaque +5, 1d10+3, Tranchant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nndee")]([SubResource("Resource_53rpe")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4uqrx"]
+script = ExtResource("1_r5xtv")
+nom = "Devil's Sight"
+description = "Magical darkness doesn't impede the devil's darkvision.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kcwwy"]
+script = ExtResource("1_r5xtv")
+nom = "Magic Resistance"
+description = "The devil has advantage on saving throws against spells and other magical effects.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tpg6q"]
+script = ExtResource("1_r5xtv")
+nom = "Steadfast"
+description = "The devil can't be frightened while it can see an allied creature within 30 feet of it.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vrdi1"]
+script = ExtResource("1_r5xtv")
+nom = "Multiattack"
+description = "The devil makes two attacks: one with its beard and one with its glaive.
+(action de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4da27"]
+script = ExtResource("1_r5xtv")
+nom = "Immunités"
+description = "Insensible à ces états : Poison."
+categorie = "Compétence"
+type = 1
+cost = 0
+statuts_immunises = PackedStringArray("poison")
+
+[resource]
+script = ExtResource("5_x8ol5")
+nom = "Bearded Devil"
+icon = ExtResource("3_3xnw8")
+sprite = ExtResource("3_3xnw8")
+alignement = 3
+force = 16
+dexterite = 15
+constitution = 15
+intelligence = 9
+sagesse = 11
+chance = 11
+classe_armure = 13
+vigueur = 3
+reflexe = 2
+resistances = {
+0: 50,
+1: 50,
+2: 50,
+3: 100,
+4: 50,
+12: 100
+}
+statuts_immunises = PackedStringArray()
+level = 3
+hd = "8d8+16"
+pv_actuels = 52
+pv_max = 52
+nb_attaques = 2
+sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
+degats = "1d8+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_r5xtv")]([SubResource("Resource_l3fxo"), SubResource("Resource_i08cm"), SubResource("Resource_4uqrx"), SubResource("Resource_kcwwy"), SubResource("Resource_tpg6q"), SubResource("Resource_vrdi1"), SubResource("Resource_4da27")])
+goldvalue = "0"
+xp_donnee = 700

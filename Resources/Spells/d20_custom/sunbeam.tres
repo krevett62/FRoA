@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_8po1i"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_snw2n"]
+
+[sub_resource type="Resource" id="Resource_hq4uq"]
+script = ExtResource("1_8po1i")
+type_degats = 9
+formule = "6d8"
+stat_effet = 5
+duree_type = 1
+duree_tours = 10
+
+[resource]
+script = ExtResource("2_snw2n")
+id = "sunbeam"
+nom = "Sunbeam"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (60-foot line)   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a magnifying glass)
+
+A beam of brilliant light flashes out from your hand in a 5-foot-wide, 60-foot-line. Each creature in the line must make a Constitution saving throw. On a failed save, a creature takes 6d8 radiant damage and is blinded until your next turn. On a successful save, it takes half as much damage and isn't blinded by this spell. Undead and oozes have disadvantage on this saving throw.
+
+You can create a new line of radiance as your action on any turn until the spell ends.
+
+For the duration, a mote of brilliant radiance shines in your hand. It sheds bright light in a 30-foot radius and dim light for an additional 30 feet. The light is sunlight."
+niveau_slot = 6
+effets = Array[ExtResource("1_8po1i")]([SubResource("Resource_hq4uq")])
+statuts_immunises = PackedStringArray()
+no_attack = true

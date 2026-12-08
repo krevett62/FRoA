@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_23c7f"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bj857"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_q1dju"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_v1hfg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6sdkb"]
+
+[sub_resource type="Resource" id="Resource_8w2df"]
+script = ExtResource("2_bj857")
+type_degats = 1
+formule = "1d10+2"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_q770j"]
+script = ExtResource("1_23c7f")
+nom = "Bite"
+description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 7 (1d10 + 2) piercing damage, and the target is grappled (escape DC 12). Until this grapple ends, the target is restrained, and the crocodile can't bite another target
+(bonus d'attaque +4, 1d10+2, Perforant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bj857")]([SubResource("Resource_8w2df")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_8i5sh"]
+script = ExtResource("1_23c7f")
+nom = "Hold Breath"
+description = "The crocodile can hold its breath for 15 minutes.
+(trait de D&D 5e, hors règles du moteur)"
+categorie = "Compétence"
+type = 1
+cost = 0
+unused_placeholder = true
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_6sdkb")
+nom = "Crocodile"
+icon = ExtResource("3_q1dju")
+sprite = ExtResource("3_q1dju")
+gabarit = 3
+alignement = 0
+force = 15
+constitution = 13
+intelligence = 2
+chance = 5
+classe_armure = 12
+vigueur = 2
+statuts_immunises = PackedStringArray()
+hd = "3d10+3"
+pv_actuels = 19
+pv_max = 19
+degats = "1d10+2"
+type_effet = 1
+"capacites_innées" = Array[ExtResource("1_23c7f")]([SubResource("Resource_q770j"), SubResource("Resource_8i5sh")])
+goldvalue = "0"
+xp_donnee = 100

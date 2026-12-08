@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://b77yd2opjum7o"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4qdaw"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_6h83h"]
+[ext_resource type="Resource" path="res://Resources/Powers/d20_custom/feu_gregeois.tres" id="3_pouvoir"]
+
+[resource]
+script = ExtResource("2_6h83h")
+id = "alchemist_s_fire_flask"
+nom = "Alchemist's Fire (flask)"
+description = "Une fiole de feu grégeois qu'on lance dans un groupe d'ennemis, jusqu'à 20 pieds. Elle s'écrase et explose : 2d6 dégâts de feu sur TOUT le groupe, sans jet d'attaque. Chaque victime tente un jet de Réflexes DD 13, qui n'en laisse que la moitié. La fiole se brise et disparaît."
+type = 4
+valeur_or = 50
+poids = 0.45
+effet_value = "0"
+capacite_utilisation = Array[ExtResource("1_4qdaw")]([ExtResource("3_pouvoir")])

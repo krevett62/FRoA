@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fhcmb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rmtxt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nhwre"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qv2nc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tl87r"]
+
+[sub_resource type="Resource" id="Resource_6jeog"]
+script = ExtResource("2_rmtxt")
+type_degats = 2
+formule = "1d4"
+stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_51a54"]
+script = ExtResource("1_fhcmb")
+nom = "Bite"
+description = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage.
+(bonus d'attaque +5, 1d4, Contondant)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rmtxt")]([SubResource("Resource_6jeog")])
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_tl87r")
+nom = "Camel"
+icon = ExtResource("3_nhwre")
+sprite = ExtResource("3_nhwre")
+gabarit = 3
+alignement = 0
+force = 16
+dexterite = 8
+constitution = 14
+intelligence = 2
+sagesse = 8
+chance = 5
+classe_armure = 9
+vigueur = 3
+reflexe = -1
+volonte = -1
+statuts_immunises = PackedStringArray()
+hd = "2d10+4"
+pv_actuels = 15
+pv_max = 15
+degats = "1d4"
+"capacites_innées" = Array[ExtResource("1_fhcmb")]([SubResource("Resource_51a54")])
+goldvalue = "0"
