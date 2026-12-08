@@ -43,6 +43,19 @@ const NOEUDS_DU_MILIEU: Array[String] = [
 ## Le rang du prochain bouton d'objet, remis à zéro à chaque rafraîchissement : c'est ce qui donne
 ## aux boutons des noms uniques (Utiliser_0, Utiliser_1...) — l'écran s'y retrouve, et un test aussi.
 var _compteur_objets: int = 0
+## ⭐⭐⭐ LE RANG DE LA PROCHAINE LIGNE D'OBJET (Objet_0, Objet_1…) et de sa boîte de cibles (Cibles_0…).
+## Comme `_compteur_objets`, il repart de zéro à chaque rafraîchissement : les noms sont donc stables, et
+## un test peut retrouver la ligne, l'ouvrir et cliquer une cible.
+var _compteur_lignes: int = 0
+## ⭐⭐⭐ LA LIGNE D'OBJET DÉROULÉE (demande de l'auteur, 9 déc. 2026 : « pour les objets utilisables de
+## l'inventaire tu peux reprendre le même principe (un bouton pour l'objet -> clic ouvre la liste des
+## cibles) également ? »). C'est le geste du ciblage des sorts de la fiche de personnage, à la lettre.
+##
+## ⚠️⚠️ LA CLÉ EST UNE CHAÎNE — porteur | objet | pouvoir — ET NON L'OBJET LUI-MÊME : deux potions du même
+## modèle portées par deux personnages partagent leur ressource, donc leur pouvoir (le catalogue est
+## partagé) ; une clé d'objet ouvrirait les deux lignes d'un seul coup. Et une chaîne survit au
+## rafraîchissement, qui rebâtit tout : c'est ce qui permet de boire deux fois de suite.
+var _objet_deroule: String = ""
 
 
 func _ready() -> void:
@@ -104,9 +117,12 @@ func ouvrir(contexte: String = "") -> void:
 	_montrer_le_bloc_de_campement(true)
 	# ⭐⭐⭐ ON S'ASSIED SANS RIEN DE DÉROULÉ (même main que `PopupFichePerso.ouvrir`, qui remet son sort de
 	# camp choisi à zéro) : le camp est un écran qu'on rouvre souvent, et retrouver une liste ouverte d'il y
-	# a dix minutes n'apprendrait rien. ⚠️ C'est la SEULE remise à zéro : après une fabrication, le fabricant
-	# choisi reste déroulé (voir `_rafraichir_fabrication`).
+	# a dix minutes n'apprendrait rien. Les DEUX listes déroulantes de cet écran sont ici — l'objet, et le
+	# fabricant.
+	# ⚠️ C'est la SEULE remise à zéro : après une potion bue ou une fabrication, la ligne choisie reste
+	# ouverte — c'est ce qui permet d'enchaîner deux soins sans recliquer.
 	_fabricant_choisi = null
+	_objet_deroule = ""
 	_rafraichir()
 	visible = true
 
@@ -181,17 +197,20 @@ func _tenir_dans_l_ecran() -> void:
 	for nom_liste in ["ScrollSorts", "ScrollObjets"]:
 		var liste := find_child(nom_liste, true, false) as ScrollContainer
 		if liste != null:
-			# ⭐⭐⭐ ELLES NE SE PARTAGENT PLUS LA PLACE LIBRE (demande de l'auteur, 9 déc. 2026 : « essayer de
-			# resserrer un peu le haut […] car il nous reste peu de place pour le reste »). Avec EXPAND_FILL,
-			# les deux listes AVALAIENT toute la hauteur restante et la répartissaient en deux grands trous
-			# entre les sections — l'auteur les voyait sur sa capture, entre les objets et la fabrication.
-			# ⚠️ LA GARANTIE EST INTACTE : leur minimum reste PETIT (60 px), et c'est LUI qui empêche le
-			# contenu de forcer le panneau à grandir — le partage de la place n'y était pour rien. Le camp
-			# reste donc dans la fenêtre, et c'est son milieu qui défile quand il est trop chargé.
-			# ⭐ Et une liste grandit maintenant AVEC son contenu : une longue liste de sorts se lit d'un
-			# bloc, sans une deuxième barre de défilement dans la première.
-			liste.custom_minimum_size = Vector2(liste.custom_minimum_size.x, 60.0)
-			liste.size_flags_vertical = Control.SIZE_FILL
+			# ⭐⭐⭐ LE CAMP N'A QU'UNE BARRE DE DÉFILEMENT, CELLE DU MILIEU (l'auteur, 9 déc. 2026 : « j'ai
+			# toujours plusieurs défilements (différents ascenseurs) »).
+			# ⚠️⚠️ MA PREMIÈRE CORRECTION ÉTAIT INSUFFISANTE, et pour une raison qui ne se voyait pas dans le
+			# code : dans un conteneur, un enfant qui ne s'étend pas reçoit sa taille MINIMALE, jamais celle de
+			# son contenu. Ces deux zones restaient donc hautes de 60 px, et dès qu'une liste de sorts ou
+			# d'objets dépassait — ce qui arrive tout de suite — SA barre apparaissait dedans. Mesuré par
+			# sonde : deux barres visibles, à 60 px de haut, contenu plus grand.
+			# ⭐ EN DÉSACTIVANT LE DÉFILEMENT VERTICAL, la même règle joue dans l'autre sens : c'est la hauteur
+			# du CONTENU qui devient leur minimum. Elles grandissent donc avec lui, comme toutes les autres
+			# sections de cet écran — et c'est le camp, une seule fois, qui défile.
+			# ⚠️ La place du milieu garde son minimum à ZÉRO (un défilement n'a jamais forcé personne) : c'est
+			# LUI qui garantit qu'un camp trop chargé ne pousse pas le panneau hors de la fenêtre.
+			liste.custom_minimum_size = Vector2(liste.custom_minimum_size.x, 0.0)
+			liste.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
 	# La place disponible, moins de quoi respirer : le panneau est CENTRÉ, donc il ne touche aucun bord.
 	var place_libre := get_viewport_rect().size.y - 48.0
@@ -700,7 +719,10 @@ func _rafraichir_objets() -> void:
 		liste_objets.remove_child(enfant)
 		enfant.queue_free()
 
+	# ⚠️ LES DEUX COMPTEURS REPARTENT DE ZÉRO : les noms des lignes (Objet_0, Cibles_0…) et ceux des boutons
+	# de cible (Utiliser_0…) doivent être les mêmes d'un rafraîchissement à l'autre.
 	_compteur_objets = 0
+	_compteur_lignes = 0
 	var proposes := 0
 	for perso in _get_membres():
 		proposes += _ajouter_objets_du_membre(perso)
@@ -732,19 +754,38 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 	for utilisation in utilisations:
 		var objet: FicheItem = utilisation["objet"]
 		var cap: FicheCapacite = utilisation["capacite"]
+		var cle := _cle_d_objet(perso, objet, cap)
 
-		var ligne := HBoxContainer.new()
-		var etiquette := Label.new()
-		etiquette.text = "     %s — %s" % [_libelle_objet(perso, objet), cap.nom]
-		etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ligne.add_child(etiquette)
+		# ⭐⭐⭐ LE NOM DE L'OBJET EST UN BOUTON, ET SES CIBLES S'OUVRENT DESSOUS (demande de l'auteur,
+		# 9 déc. 2026 : « un bouton pour l'objet -> clic ouvre la liste des cibles »). C'est le geste du
+		# ciblage des sorts de camp de la fiche (`PopupFichePerso._ajouter_lignes_sort_de_camp`), et celui du
+		# fabricant juste en dessous : une seule main pour les trois.
+		# ⚠️ AVANT, les cinq boutons « Lancer sur… » s'étalaient côte à côte sur toute la largeur, tous
+		# ensemble — c'était la ligne la plus encombrée du camp, et elle ne disait pas quel objet on visait.
+		var bouton_objet := Button.new()
+		bouton_objet.name = "Objet_%d" % _compteur_lignes
+		bouton_objet.text = "     %s — %s" % [_libelle_objet(perso, objet), cap.nom]
+		bouton_objet.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bouton_objet.focus_mode = Control.FOCUS_NONE
+		bouton_objet.tooltip_text = "Voir sur qui %s peut être utilisé au camp." % objet.nom
+		bouton_objet.pressed.connect(_choisir_objet.bind(cle))
+		liste_objets.add_child(bouton_objet)
+
+		# ⭐ LA BOÎTE DES CIBLES DE CETTE LIGNE : c'est elle qu'on montre ou qu'on cache, et elle naît cachée
+		# tant que cette ligne n'est pas celle qu'on regarde — la même boîte que les cibles d'un sort.
+		var boite := VBoxContainer.new()
+		boite.name = "Cibles_%d" % _compteur_lignes
+		boite.add_theme_constant_override("separation", 2)
+		boite.visible = cle == _objet_deroule
+		liste_objets.add_child(boite)
+		_compteur_lignes += 1
 
 		var lancements := LancementsDeCamp.cibles_possibles(cap, perso, membres)
 		if lancements.is_empty():
 			var aucune := Label.new()
-			aucune.text = "aucune cible hors combat"
+			aucune.text = "     aucune cible hors combat"
 			aucune.modulate = COULEUR_INFO
-			ligne.add_child(aucune)
+			boite.add_child(aucune)
 
 		for lancement in lancements:
 			var bouton := Button.new()
@@ -765,11 +806,26 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 				bouton.pressed.connect(_confirmer_puis_utiliser.bind(perso, cap, objet, lancement["cibles"]))
 			else:
 				bouton.pressed.connect(_on_utiliser_objet.bind(perso, cap, objet, lancement["cibles"]))
-			ligne.add_child(bouton)
-
-		liste_objets.add_child(ligne)
+			# ⚠️ La cible se range DANS LA BOÎTE de sa ligne, pas dans la ligne elle-même : c'est ce qui la
+			# fait apparaître et disparaître avec elle.
+			boite.add_child(bouton)
 
 	return utilisations.size()
+
+
+## LA CLÉ D'UNE LIGNE D'OBJET : porteur | objet | pouvoir. ⚠️ Les trois, parce que le même modèle porté par
+## deux personnages partage sa ressource — et donc son pouvoir : sans le porteur, ouvrir l'un ouvrirait
+## l'autre.
+func _cle_d_objet(perso: FicheEntite, objet: FicheItem, cap: FicheCapacite) -> String:
+	return "%s|%s|%s" % [perso.nom, str(objet.id), str(cap.id)]
+
+
+## OUVRIR OU REFERMER les cibles d'un objet — un seul à la fois, et son choix survit au rafraîchissement.
+## Même main que `_choisir_fabricant` : on rebâtit la liste plutôt que de garder des nœuds qui viennent
+## d'être libérés.
+func _choisir_objet(cle: String) -> void:
+	_objet_deroule = "" if _objet_deroule == cle else cle
+	_rafraichir_objets()
 
 
 ## Le nom d'un objet, suivi de sa pile quand il y en a plusieurs (« Potion de soin ×3 ») : c'est la

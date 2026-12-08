@@ -223,10 +223,17 @@ func test_ouverture_du_camp() -> void:
 		)
 		for nom_liste in ["ScrollSorts", "ScrollObjets"]:
 			var liste: ScrollContainer = menu.find_child(nom_liste, true, false)
+			# ⭐⭐⭐ LE CAMP N'A QU'UNE BARRE DE DÉFILEMENT (l'auteur : « j'ai toujours plusieurs défilements
+			# (différents ascenseurs) »). ⚠️ Un enfant qui ne s'étend pas reçoit sa taille MINIMALE, pas celle
+			# de son contenu : tant que ces listes pouvaient défiler, elles restaient hautes de 60 px et
+			# affichaient LEUR barre dès que le contenu dépassait (mesuré par sonde : deux barres visibles).
+			# En désactivant le défilement vertical, c'est la hauteur du CONTENU qui devient leur minimum.
 			_verifier(
-				liste != null and liste.size_flags_vertical != Control.SIZE_EXPAND_FILL,
-				"La liste « %s » ne se partage plus la place libre (%s)" % [
-					nom_liste, str(liste.size_flags_vertical) if liste != null else "absente"
+				liste != null
+					and liste.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED
+					and liste.custom_minimum_size.y == 0.0,
+				"La liste « %s » n'a plus sa propre barre : elle grandit avec son contenu (%s)" % [
+					nom_liste, _etat_de_liste(liste)
 				]
 			)
 
@@ -425,6 +432,14 @@ func _creer_objet_utilisable(nom: String, marque: String) -> FicheItem:
 	return objet
 
 
+## Ce qu'on peut dire d'une liste du camp, pour que l'échec se lise : son mode de défilement, et la hauteur
+## minimale qu'elle réclame.
+func _etat_de_liste(liste: ScrollContainer) -> String:
+	if liste == null:
+		return "absente"
+	return "%s / min %.0f" % [str(liste.vertical_scroll_mode), liste.custom_minimum_size.y]
+
+
 ## Tous les textes d'un conteneur, ligne par ligne : c'est ainsi qu'on lit un écran monté en code.
 func _textes_de(conteneur: Node) -> Array[String]:
 	var textes: Array[String] = []
@@ -474,7 +489,7 @@ func test_objets_au_camp() -> void:
 		_nettoyer()
 		return
 
-	# L'écran : chaque objet est rangé sous son porteur, avec sa pile et un bouton par cible possible.
+	# L'écran : chaque objet est rangé sous son porteur, avec sa pile.
 	var textes := _textes_de(liste)
 	_verifier(textes.has(guerrier.nom), "L'objet est rangé sous son porteur : %s" % [textes])
 	_verifier(textes.has(mage.nom), "…et le parchemin sous le mage : %s" % [textes])
@@ -486,11 +501,42 @@ func test_objets_au_camp() -> void:
 		not textes.any(func(t: String) -> bool: return t.contains("Potion de combat de test")),
 		"La potion de COMBAT n'est pas proposée ici : %s" % [textes]
 	)
-	# Le soin (2 cibles) et le parchemin (2 cibles) font quatre boutons. ⚠️ Le cinquième existerait
-	# si la potion de combat du mage était proposée à tort : c'est ce que cette ligne surveille.
+
+	# ⭐⭐⭐ LES CIBLES S'OUVRENT AU CLIC (demande de l'auteur, 9 déc. 2026 : « pour les objets utilisables
+	# de l'inventaire tu peux reprendre le même principe (un bouton pour l'objet -> clic ouvre la liste des
+	# cibles) également ? »). La ligne est un BOUTON, et sa boîte de cibles naît fermée.
+	var ligne_objet: Button = menu.find_child("Objet_0", true, false)
+	_verifier(
+		ligne_objet != null,
+		"Chaque objet a son bouton : %s" % (ligne_objet.text if ligne_objet != null else "absent")
+	)
+	# Le soin (2 cibles) et le parchemin (2 cibles) font quatre boutons. ⚠️ Le cinquième existerait si la
+	# potion de combat du mage était proposée à tort : c'est ce que cette ligne surveille. Ils sont TOUS
+	# bâtis — c'est la boîte de leur ligne qui les cache, et c'est ce que le test vérifie ensuite.
 	var bouton: Button = menu.find_child("Utiliser_0", true, false)
 	_verifier(bouton != null, "Un bouton par cible possible")
 	_egal(menu.find_child("Utiliser_4", true, false), null, "…et rien de plus : l'objet de combat est écarté")
+	_verifier(
+		bouton != null and not bouton.is_visible_in_tree(),
+		"…et les voilà CACHÉS tant qu'on n'a pas cliqué leur objet"
+	)
+	if ligne_objet != null:
+		ligne_objet.pressed.emit()
+	bouton = menu.find_child("Utiliser_0", true, false)
+	_verifier(
+		bouton != null and bouton.is_visible_in_tree(),
+		"Après le clic sur l'objet, ses cibles se déroulent"
+	)
+
+	# ⭐ …et SEULES les siennes : la ligne du porteur suivant (le parchemin du mage) reste fermée.
+	var ligne_mage: Button = menu.find_child("Objet_1", true, false)
+	var cible_mage: Button = menu.find_child("Utiliser_2", true, false)
+	_verifier(ligne_mage != null, "Le parchemin du mage a lui aussi sa ligne : %s" %
+		(ligne_mage.text if ligne_mage != null else "absent"))
+	_verifier(
+		cible_mage != null and not cible_mage.is_visible_in_tree(),
+		"…et la ligne de l'autre porteur reste fermée"
+	)
 
 	# ⭐ Le branchement réel : le premier bouton soigne le PORTEUR (il est la première cible de l'allié).
 	if bouton != null:
@@ -501,6 +547,13 @@ func test_objets_au_camp() -> void:
 	_verifier(
 		not _textes_de(liste).any(func(t: String) -> bool: return t.contains("×2")),
 		"La pile est retombée à un exemplaire : %s" % [_textes_de(liste)]
+	)
+	# ⭐⭐⭐ ET LA LIGNE RESTE DÉROULÉE APRÈS LE SOIN : c'est ce qui permet d'en boire une deuxième sans
+	# recliquer. Le choix survit au rafraîchissement, qui rebâtit pourtant toute la liste.
+	var apres: Button = menu.find_child("Utiliser_0", true, false)
+	_verifier(
+		apres != null and apres.is_visible_in_tree(),
+		"La ligne reste déroulée après le soin"
 	)
 
 	var message: Label = menu.find_child("LabelMessage", true, false)
