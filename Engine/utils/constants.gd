@@ -666,6 +666,15 @@ enum Cumul {
 ## à chaque montée de niveau.
 const PV_MAX_AU_NIVEAU_1: bool = false
 
+## ⭐⭐⭐ PV MAXIMUM À LA MONTÉE DE NIVEAU (demande de l'auteur, 8 déc. 2026 : « je veux aussi rajouter
+## l'option des pv max à la montée de niveau (un nouveau paramètre à ajouter mais vu qu'on a l'option
+## maximize sur le lancer de dés ce ne devrais pas être trop compliqué) »).
+## true = chaque montée donne le MAXIMUM du dé de vie de la classe (au lieu du dé lancé), comme la
+## convention de `PV_MAX_AU_NIVEAU_1` au niveau 1 — les deux vont naturellement ensemble.
+## ⚠️ Comme lui, ce n'est que le DÉPART : c'est le RÉGLAGE du joueur qui tranche (`Options.get_pv_max_a_la_montee`),
+## et cette constante est le défaut d'une installation neuve.
+const PV_MAX_A_LA_MONTEE: bool = false
+
 ## LE SYSTÈME DE RÈGLES D'UNE PARTIE. Le d20 (D&D / Wizardry) et le d100 (le moteur d'origine,
 ## celui de l'Excel) ne se mélangent JAMAIS dans la même partie : c'est une option FIXE, choisie
 ## ici, et tout le jeu s'y conforme — les définitions de classe et de race, les caractéristiques

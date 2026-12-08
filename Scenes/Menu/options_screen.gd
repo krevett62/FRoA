@@ -20,6 +20,11 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 ## case à cocher, pas avec une liste : « Maximum du dé de vie » est coché ou ne l'est pas.
 @onready var choix_pv_niveau_1: CheckButton = find_child("ChoixPvNiveau1", true, false)
 @onready var label_detail_pv: Label = find_child("LabelDetailPv", true, false)
+## ⭐⭐⭐ ET LE MÊME RÉGLAGE POUR LA MONTÉE DE NIVEAU (demande de l'auteur, le même jour). ⚠️ Les deux sont
+## VOISINS MAIS NE SE CONFONDENT PAS : celui-ci vaut pour les montées des parties EN COURS (il est lu à
+## chaque montée), l'autre ne concerne que les personnages créés ensuite.
+@onready var choix_pv_montee: CheckButton = find_child("ChoixPvMontee", true, false)
+@onready var label_detail_pv_montee: Label = find_child("LabelDetailPvMontee", true, false)
 
 
 func _ready() -> void:
@@ -42,6 +47,12 @@ func _ready() -> void:
 		choix_pv_niveau_1.button_pressed = Options.get_pv_max_niveau_1()
 		choix_pv_niveau_1.toggled.connect(_on_pv_niveau_1_toggled)
 		_ecrire_le_detail_pv()
+
+	# ⭐ Et la case de la MONTÉE, sur le même principe exactement (remplir, PUIS brancher).
+	if choix_pv_montee != null:
+		choix_pv_montee.button_pressed = Options.get_pv_max_a_la_montee()
+		choix_pv_montee.toggled.connect(_on_pv_montee_toggled)
+		_ecrire_le_detail_pv_montee()
 
 
 ## Le libellé d'une entrée du choix : ce que le joueur lit d'un coup d'œil.
@@ -102,6 +113,31 @@ func _ecrire_le_detail_pv() -> void:
 			+ "sauvegarde, et ce réglage ne vaut que pour les personnages créés ensuite.")
 	label_detail_pv.text = texte
 	label_detail_pv.add_theme_color_override("font_color", COULEUR_DETAIL)
+
+
+func _on_pv_montee_toggled(actif: bool) -> void:
+	Options.set_pv_max_a_la_montee(actif)
+	_ecrire_le_detail_pv_montee()
+
+
+## ⭐⭐⭐ CE QUE LE SECOND RÉGLAGE CHANGE — et la différence avec le premier, qui est la seule chose qu'un
+## joueur doive comprendre ici : celui-ci est lu à CHAQUE montée, donc il vaut pour sa partie en cours.
+func _ecrire_le_detail_pv_montee() -> void:
+	if label_detail_pv_montee == null:
+		return
+	var texte := ""
+	if Options.get_pv_max_a_la_montee():
+		texte = ("Chaque montée de niveau donne le MAXIMUM du dé de vie de la classe, au lieu du dé lancé. "
+			+ "Un personnage ne peut donc plus « rater » un niveau, ce qui égalise la progression de toute "
+			+ "l'équipe.\n\n"
+			+ "⚠️ Contrairement au réglage du dessus, celui-ci s'applique aux parties DÉJÀ COMMENCÉES : il est "
+			+ "lu au moment de chaque montée. ⚠️ Il ne concerne que les points de vie : les réserves (magie, "
+			+ "vigueur) gagnées à la montée viennent des tables de la classe, pas d'un dé.")
+	else:
+		texte = ("Le dé de vie de la classe est LANCÉ à chaque montée, comme dans les jeux dont celui-ci "
+			+ "s'inspire : une montée peut donc rapporter peu, et le hasard fait partie de la progression.")
+	label_detail_pv_montee.text = texte
+	label_detail_pv_montee.add_theme_color_override("font_color", COULEUR_DETAIL)
 
 
 func _on_retour_pressed() -> void:

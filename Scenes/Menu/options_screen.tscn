@@ -53,9 +53,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -560.0
-offset_top = -240.0
+offset_top = -290.0
 offset_right = 560.0
-offset_bottom = 240.0
+offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
@@ -123,6 +123,30 @@ theme_override_font_sizes/font_size = 18
 text = "Maximum du dé de vie"
 
 [node name="LabelDetailPv" type="Label" parent="Panneau/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="HPvMontee" type="HBoxContainer" parent="Panneau/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LabelPvMontee" type="Label" parent="Panneau/VBox/HPvMontee"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Points de vie à la montée de niveau"
+
+[node name="ChoixPvMontee" type="CheckButton" parent="Panneau/VBox/HPvMontee"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Maximum du dé de vie"
+
+[node name="LabelDetailPvMontee" type="Label" parent="Panneau/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)

@@ -24,6 +24,13 @@ const CLE_MODE: String = "mode_sauvegarde_par_defaut"
 ## ⚠️ Elle vaut pour les parties À VENIR : elle est lue au moment où l'on crée un personnage de niveau 1
 ## (voir FicheEntite), jamais relue après coup.
 const CLE_PV_MAX_NIVEAU_1: String = "pv_max_niveau_1"
+## ⭐⭐⭐ LES PV MAXIMAUX À LA MONTÉE DE NIVEAU (demande de l'auteur, 8 déc. 2026). Même contrat, même
+## défaut de repli : `GameConstants.PV_MAX_A_LA_MONTEE` est la valeur d'une installation neuve, et le
+## joueur peut en décider autrement.
+## ⚠️⚠️ IL SE LIT AU MOMENT DE LA MONTÉE, pas à la création : celui-ci vaut donc pour les parties EN
+## COURS, contrairement à `pv_max_niveau_1` qui ne concerne que les personnages à venir. C'est ce qui
+## distingue les deux réglages, et l'écran d'options le dit au joueur.
+const CLE_PV_MAX_A_LA_MONTEE: String = "pv_max_a_la_montee"
 
 ## Le fichier des options. ⚠️ Modifiable, comme `GameState.dossier_sauvegardes` : c'est ainsi qu'un test
 ## écrit dans SON fichier au lieu de celui du joueur (voir Tests/test_modes_de_sauvegarde.gd).
@@ -76,4 +83,17 @@ static func get_pv_max_niveau_1() -> bool:
 static func set_pv_max_niveau_1(valeur: bool) -> void:
 	var config := _lire()
 	config.set_value(SECTION, CLE_PV_MAX_NIVEAU_1, valeur)
+	_ecrire(config)
+
+
+## ⭐⭐⭐ LES PV MAXIMAUX À LA MONTÉE DE NIVEAU : le dé de vie de la classe au MAXIMUM à chaque montée, ou
+## lancé (voir FicheEntite.augmenter_niveau, qui est le seul lecteur, avec ses jumeaux MP et SP).
+## ⚠️ SANS FICHIER D'OPTIONS, ON RETOMBE SUR LA CONSTANTE, exactement comme pour les PV de niveau 1.
+static func get_pv_max_a_la_montee() -> bool:
+	return bool(_lire().get_value(SECTION, CLE_PV_MAX_A_LA_MONTEE, GameConstants.PV_MAX_A_LA_MONTEE))
+
+
+static func set_pv_max_a_la_montee(valeur: bool) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_PV_MAX_A_LA_MONTEE, valeur)
 	_ecrire(config)

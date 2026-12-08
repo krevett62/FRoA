@@ -5421,7 +5421,15 @@ func augmenter_niveau() -> Array[String]:
 	# ⚠️ Un seul endroit pour les PV, donc : le dé. Le classeur du d100, lui, ne veut PAS du
 	# modificateur en plus — son « +2 » EST l'effet de la Constitution, et c'est
 	# DefinitionsPersonnage qui éteint `pv_bonus_constitution` pour ces classes.
-	var pv_gagnes := maxi(1, DiceUtils.get_value(def_classe.de_vie))
+	#
+	# ⭐⭐⭐ LE DÉ SE LANCE, OU SE PREND AU MAXIMUM (demande de l'auteur, 8 déc. 2026 : « je veux aussi
+	# rajouter l'option des pv max à la montée de niveau »). C'est le RÉGLAGE `Options.get_pv_max_a_la_montee`
+	# qui tranche — le même second argument que les PV de niveau 1, plus haut, et il retombe sur
+	# `GameConstants.PV_MAX_A_LA_MONTEE` tant que le joueur n'a rien choisi.
+	# ⚠️ Le réglage est lu ICI, à chaque montée : il vaut donc pour les parties EN COURS, contrairement à
+	# celui du niveau 1. ⚠️⚠️ ET IL NE GOUVERNE QUE LES PV : les réserves (MP/SP) de la montée viennent des
+	# TABLES de la classe (`get_gain_mp`/`get_gain_sp`, plus bas) et non d'un dé — il n'y a rien à maximiser.
+	var pv_gagnes := maxi(1, DiceUtils.get_value(def_classe.de_vie, Options.get_pv_max_a_la_montee()))
 	if def_classe.pv_bonus_constitution:
 		pv_gagnes = maxi(1, pv_gagnes + get_modificateur("constitution"))
 	pv_max += pv_gagnes

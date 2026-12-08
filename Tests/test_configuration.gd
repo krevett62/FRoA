@@ -119,6 +119,51 @@ func test_pv_de_niveau_1() -> void:
 
 
 ## ==============================================================================
+## 1bis. LES PV GAGNÉS À LA MONTÉE DE NIVEAU
+## ==============================================================================
+
+## ⭐⭐⭐ Le MÊME réglage que ci-dessus, mais pour les montées (demande de l'auteur, 8 déc. 2026 : « je veux
+## aussi rajouter l'option des pv max à la montée de niveau »).
+## ⚠️ LA DIFFÉRENCE EST DANS LE MOMENT DE LA LECTURE : ce réglage est lu à CHAQUE montée (voir
+## FicheEntite.augmenter_niveau), donc il vaut aussi pour une partie en cours — alors que celui des PV de
+## départ ne concerne que les personnages créés ensuite. Le test éprouve les deux valeurs de la même façon.
+func test_pv_a_la_montee_de_niveau() -> void:
+	_debut("Les PV gagnés à la montée suivent le réglage PV_MAX_A_LA_MONTEE")
+
+	# ⚠️⚠️ TOUJOURS LE FICHIER DE TEST, jamais celui du joueur (convention du projet).
+	var chemin_du_joueur := Options.chemin
+	Options.chemin = "user://test_configuration/options_test.cfg"
+
+	for maximum in [false, true]:
+		Options.set_pv_max_a_la_montee(maximum)
+		_egal(Options.get_pv_max_a_la_montee(), maximum,
+			"Le réglage se relit tel qu'on l'a écrit (%s)" % str(maximum))
+
+		# ⚠️ Le personnage est créé DANS la boucle : c'est ce qui garantit que la montée est bien la
+		# première, et que les PV de départ ne viennent pas brouiller la mesure.
+		var perso := _perso(GameConstants.Classes.GUERRIER, GameConstants.Races.HUMAIN, "Montant")
+		var plafond := _pv_attendus(perso)
+		var avant := perso.pv_max
+		perso.augmenter_niveau()
+		var gagnes := perso.pv_max - avant
+
+		if maximum:
+			_egal(gagnes, plafond,
+				"Au maximum : la montée donne les %d PV du dé de vie, plus la Constitution" % plafond)
+		else:
+			_verifier(gagnes >= 1 and gagnes <= plafond,
+				"Le dé est lancé : entre 1 et %d, obtenu %d" % [plafond, gagnes])
+		_egal(perso.level, 2, "Le personnage est bien monté au niveau 2")
+		_verifier(perso.pv_max > avant, "Ses points de vie maximaux ont augmenté")
+
+	# ⚠️⚠️ ON REND TOUT : le fichier d'options du joueur, et la valeur de départ du projet.
+	Options.set_pv_max_a_la_montee(GameConstants.PV_MAX_A_LA_MONTEE)
+	Options.chemin = chemin_du_joueur
+
+	_fin("Les PV gagnés à la montée suivent le réglage PV_MAX_A_LA_MONTEE")
+
+
+## ==============================================================================
 ## 2. LE SYSTÈME DE RÈGLES
 ## ==============================================================================
 
