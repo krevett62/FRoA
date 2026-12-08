@@ -1,0 +1,238 @@
+extends Node
+## LA CHANCE DE L'IA (`FicheEntite.ai_bit`, la colonne « AI-bit » du classeur) : à chaque tour, un
+## d100 ; si le tirage est INFÉRIEUR OU ÉGAL à ce nombre la créature tente un de ses POUVOIRS (lequel
+## se tire ensuite au POIDS de chacun, voir Tests/test_poids_ia.gd), sinon elle enchaîne ses ATTAQUES.
+##
+## ⚠️ Ce que ces tests protègent : ce jet était un 50 % PLAT écrit dans combat.gd, le même pour tous
+## les monstres du jeu. Le « AI-bit » du classeur — 0 pour 50 monstres de la table, 50 pour 73, 100
+## pour 8, et de 30 à 90 pour le reste — n'était lu par PERSONNE, et un souffle de dragon sortait donc
+## au même rythme qu'une morsure de gobelin.
+##
+## ⭐ Le SOIN et les RENFORTS ne passent pas par ce nombre : c'est la règle du classeur
+## (GameScripts.bas:689-719, les deux priorités ont leurs propres seuils : 90 % pour soi sous 45 % de
+## PV, 70 % pour un allié sous 40 %, 70 % pour un renfort). Une créature à 0 % peut donc encore
+## sauver un allié mourant — et c'est voulu.
+##
+## Mesures sur des tours d'IA, sans écran : `calculer_action_ia` est une fonction de calcul.
+
+const CHEMIN_COMBAT := "res://Scenes/Battle/combat.tscn"
+const TOURS := 800
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(titre: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % titre)
+
+
+func _fin(titre: String) -> void:
+	if echecs.is_empty():
+		return
+	var detail := PackedStringArray()
+	for message in echecs:
+		detail.append(message)
+	push_error("%s : %d échec(s) — %s" % [titre, echecs.size(), ", ".join(detail)])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [titre, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(obtenu: Variant, attendu: Variant, message: String) -> void:
+	if obtenu != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(obtenu)])
+
+
+## ==============================================================================
+## LE MATÉRIEL D'ESSAI
+## ==============================================================================
+
+## Un pouvoir de laboratoire : un effet, une cible, un coût libre.
+func _pouvoir(nom: String, type_effet: GameConstants.Effect) -> FicheCapacite:
+	var cap := FicheCapacite.new()
+	cap.id = nom.to_snake_case()
+	cap.nom = nom
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.usages_max = 1
+	cap.cible = GameConstants.Target.ENEMY
+	cap.poids_ia = 1
+	var effet := EffetCapacite.new()
+	effet.type = type_effet
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "10"
+	cap.effets.append(effet)
+	return cap
+
+
+func _heros() -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = "Héros"
+	fiche.pv_max = 30
+	fiche.pv_actuels = 30
+	return fiche
+
+
+## Une bête à un seul pouvoir offensif, sauf indication contraire.
+func _monstre(chance: int, pouvoirs: Array[FicheCapacite] = []) -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = "Bête"
+	fiche.pv_max = 50
+	fiche.pv_actuels = 50
+	fiche.ai_bit = chance
+	if pouvoirs.is_empty():
+		fiche.capacites_innées.append(_pouvoir("Griffe de feu", GameConstants.Effect.DAMAGE))
+	else:
+		for pouvoir in pouvoirs:
+			fiche.capacites_innées.append(pouvoir)
+	return fiche
+
+
+## Ce que l'IA choisit sur `tours` tours, compté par action.
+func _mesurer(monstre: FicheEntite, tours: int = TOURS) -> Dictionary:
+	var combat: Node = (load(CHEMIN_COMBAT) as PackedScene).instantiate()
+	combat.equipe_joueurs = [_heros()] as Array[FicheEntite]
+	var compte := {}
+	for i in range(tours):
+		var action: Dictionary = combat.calculer_action_ia(monstre, GameConstants.Distance.CLOSE)
+		var cle := str(action.get("type", "?"))
+		if cle == "CAPACITE" and action.get("capacite") != null:
+			cle = "capacite:" + str(action["capacite"].nom)
+		compte[cle] = int(compte.get(cle, 0)) + 1
+	combat.free()
+	return compte
+
+
+func _total(compte: Dictionary) -> int:
+	var t := 0
+	for cle in compte.keys():
+		if str(cle).begins_with("capacite:"):
+			t += int(compte[cle])
+	return t
+
+
+## ==============================================================================
+## 1. LE DÉFAUT : 50, C'EST-À-DIRE LE COMPORTEMENT D'AVANT
+## ==============================================================================
+
+func test_le_defaut_est_cinquante() -> void:
+	_debut("Une fiche neuve part à 50 %, comme le moteur d'avant ce champ")
+
+	_egal(FicheEntite.new().ai_bit, 50, "Le défaut de la fiche est de 50 %")
+
+	# Les fichiers de monstres déjà écrits n'ont pas ce champ : ils gardent donc exactement le
+	# comportement d'avant — un pouvoir environ un tour sur deux.
+	var compte := _mesurer(_monstre(50))
+	var part := float(_total(compte)) / float(TOURS) * 100.0
+	print("  à 50 %% sur %d tours : %.1f %% de pouvoirs (%d attaques)" % [
+		TOURS, part, int(compte.get("ATTAQUE", 0))
+	])
+	_verifier(
+		part >= 35.0 and part <= 65.0,
+		"À 50 %%, la créature lance un pouvoir environ un tour sur deux (mesuré %.1f %%)" % part
+	)
+	_fin("Une fiche neuve part à 50 %, comme le moteur d'avant ce champ")
+
+
+## ==============================================================================
+## 2. LES DEUX BOUTS : 0 % ET 100 %
+## ==============================================================================
+
+func test_zero_pourcent_le_rend_muet() -> void:
+	_debut("À 0 %, la créature ne lance jamais ses pouvoirs — elle attaque, toujours")
+
+	var compte := _mesurer(_monstre(0))
+	_egal(_total(compte), 0, "Aucun pouvoir lancé sur %d tours" % TOURS)
+	_egal(int(compte.get("ATTAQUE", 0)), TOURS, "…et elle attaque à chaque tour")
+	_fin("À 0 %, la créature ne lance jamais ses pouvoirs — elle attaque, toujours")
+
+
+func test_cent_pourcent_le_rend_bavard() -> void:
+	_debut("À 100 %, elle lance un pouvoir à chaque tour où c'est possible")
+
+	var compte := _mesurer(_monstre(100))
+	_egal(_total(compte), TOURS, "Un pouvoir à chacun des %d tours" % TOURS)
+	_egal(int(compte.get("ATTAQUE", 0)), 0, "…sans jamais se rabattre sur ses attaques")
+	_fin("À 100 %, elle lance un pouvoir à chaque tour où c'est possible")
+
+
+## ==============================================================================
+## 3. LA DONNÉE IMPORTÉE DU CLASSEUR
+## ==============================================================================
+
+## Le catalogue des monstres du classeur (d100), écrit par `Docs/VBA/monstres_vers_tres.gd`.
+const DOSSIER_D100 := "res://Resources/Monsters/d100_ps4"
+
+func test_les_monstres_du_classeur_portent_leur_chance() -> void:
+	_debut("Les monstres du classeur ont tous reçu leur AI-bit, et Dark Force est corrigé")
+
+	var d := DirAccess.open(DOSSIER_D100)
+	_verifier(d != null, "Le catalogue d100 est là (%s)" % DOSSIER_D100)
+	if d == null:
+		_fin("Les monstres du classeur ont tous reçu leur AI-bit, et Dark Force est corrigé")
+		return
+
+	var total := 0
+	var muets := 0
+	var bavards := 0
+	var hors_bornes := PackedStringArray()
+	for fichier in d.get_files():
+		if not fichier.ends_with(".tres"):
+			continue
+		var fiche: FicheEntite = load("%s/%s" % [DOSSIER_D100, fichier])
+		if fiche == null:
+			continue
+		total += 1
+		if fiche.ai_bit < 0 or fiche.ai_bit > 100:
+			hors_bornes.append("%s (%d)" % [fiche.nom, fiche.ai_bit])
+		if fiche.ai_bit == 0:
+			muets += 1
+		elif fiche.ai_bit == 100:
+			bavards += 1
+	print("  %d monstres : %d muets (0 %%), %d toujours bavards (100 %%)" % [
+		total, muets, bavards
+	])
+
+	_verifier(total >= 150, "Le catalogue porte ses monstres (%d)" % total)
+	_egal(hors_bornes.size(), 0, "Aucune chance hors de 0…100 %s" % ", ".join(hors_bornes))
+	# La feuille en compte 50 à 0 et 8 à 100 : la donnée doit être arrivée telle quelle.
+	_verifier(muets >= 40, "Les monstres muets du classeur sont là (%d attendus, 49 après correction)" % muets)
+	_verifier(bavards >= 6, "…et les bavards aussi (%d sur 8 attendus)" % bavards)
+
+	# ⭐ LA CORRECTION DÉCLARÉE (AI_BIT_CORRIGE, monstres_vers_tres.gd) : la feuille donne 0 à ce
+	# patron et ses trois pouvoirs ne sortiraient donc jamais — c'est une erreur de saisie. Si un jour
+	# la table de corrections est vidée, cette vérification est celle qui le dira.
+	var dark: FicheEntite = load("%s/dark_force_i.tres" % DOSSIER_D100)
+	_verifier(dark != null, "Le patron « Dark Force I » est au catalogue")
+	if dark != null:
+		_egal(dark.ai_bit, 50, "…et il garde les 50 % de la correction, pas le 0 de la feuille")
+	_fin("Les monstres du classeur ont tous reçu leur AI-bit, et Dark Force est corrigé")
+
+
+## ==============================================================================
+## 4. LE SOIN NE PASSE PAS PAR LA CHANCE
+## ==============================================================================
+
+func test_le_soin_ne_passe_pas_par_la_chance() -> void:
+	_debut("À 0 %, elle peut quand même se soigner — c'est la règle du classeur")
+
+	# Un monstre à 20 % de ses PV avec un soin : la priorité « soin » du classeur (90 % sous 45 % de
+	# PV) ne consulte pas le AI-bit. Un pouvoir de soin n'est pas offensif, donc le point 3 de l'IA,
+	# lui, ne peut rien lui proposer : tout ce qui sort d'ici vient de la priorité de soin.
+	var soin := _pouvoir("Second souffle", GameConstants.Effect.HEAL)
+	var bete := _monstre(0, [soin])
+	bete.pv_actuels = 10
+	var compte := _mesurer(bete, 40)
+	var soins := int(compte.get("capacite:Second souffle", 0))
+	print("  à 0 %% et 20 %% de PV, sur 40 tours : %d soin(s)" % soins)
+	_verifier(
+		soins >= 20,
+		"Elle se soigne malgré ses 0 %% de pouvoirs (mesuré %d soins sur 40 tours)" % soins
+	)
+	_fin("À 0 %, elle peut quand même se soigner — c'est la règle du classeur")

@@ -16,6 +16,10 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 
 @onready var choix_mode: OptionButton = find_child("ChoixMode", true, false)
 @onready var label_detail: Label = find_child("LabelDetail", true, false)
+## ⭐⭐⭐ LES PV DE DÉPART AU NIVEAU 1 (demande de l'auteur, 8 déc. 2026). Un booléen se demande avec une
+## case à cocher, pas avec une liste : « Maximum du dé de vie » est coché ou ne l'est pas.
+@onready var choix_pv_niveau_1: CheckButton = find_child("ChoixPvNiveau1", true, false)
+@onready var label_detail_pv: Label = find_child("LabelDetailPv", true, false)
 
 
 func _ready() -> void:
@@ -30,6 +34,14 @@ func _ready() -> void:
 	choix_mode.selected = int(Options.get_mode_par_defaut())
 	choix_mode.item_selected.connect(_on_mode_choisi)
 	_ecrire_le_detail()
+
+	# ⭐⭐⭐ LA CASE DES PV, sur le même principe : on la remplit DEPUIS LE RÉGLAGE, et on ne branche son
+	# signal qu'APRÈS — sinon la poser déclencherait son propre gestionnaire, et le réglage se réécrirait
+	# tout seul à chaque ouverture de l'écran (c'est déjà le geste de `choix_mode` juste au-dessus).
+	if choix_pv_niveau_1 != null:
+		choix_pv_niveau_1.button_pressed = Options.get_pv_max_niveau_1()
+		choix_pv_niveau_1.toggled.connect(_on_pv_niveau_1_toggled)
+		_ecrire_le_detail_pv()
 
 
 ## Le libellé d'une entrée du choix : ce que le joueur lit d'un coup d'œil.
@@ -63,6 +75,33 @@ func _ecrire_le_detail() -> void:
 			+ "fin de combat. Il n'y a rien à faire, et rien à annuler — c'est le mode le plus dur.")
 	label_detail.text = texte
 	label_detail.add_theme_color_override("font_color", COULEUR_DETAIL)
+
+
+func _on_pv_niveau_1_toggled(actif: bool) -> void:
+	Options.set_pv_max_niveau_1(actif)
+	_ecrire_le_detail_pv()
+
+
+## ⭐⭐⭐ CE QUE CE RÉGLAGE CHANGE, ET CE QU'IL NE CHANGE PAS — la même politesse que pour le mode de
+## sauvegarde : un joueur qui ouvre les options au milieu d'une partie doit pouvoir lire d'un coup d'œil
+## si cela touche sa partie. ⚠️ Ici, la réponse est NON : les PV d'un personnage sont décidés à sa CRÉATION
+## et vivent ensuite dans sa sauvegarde (voir FicheEntite).
+func _ecrire_le_detail_pv() -> void:
+	if label_detail_pv == null:
+		return
+	var texte := ""
+	if Options.get_pv_max_niveau_1():
+		texte = ("Chaque personnage de niveau 1 part avec le MAXIMUM de son dé de vie, plus la Constitution "
+			+ "si sa classe la compte. C'est la convention des jeux dont celui-ci s'inspire : un héros qui "
+			+ "commence avec 1 PV n'est pas jouable.\n\n"
+			+ "⚠️ Les montées de niveau, elles, lancent toujours le dé.")
+	else:
+		texte = ("Le dé de vie est LANCÉ à la création, comme il l'est à chaque montée de niveau : deux "
+			+ "personnages de la même classe ne commencent donc pas avec les mêmes points de vie.\n\n"
+			+ "⚠️ Une partie déjà commencée n'est pas concernée : ses points de vie sont écrits dans sa "
+			+ "sauvegarde, et ce réglage ne vaut que pour les personnages créés ensuite.")
+	label_detail_pv.text = texte
+	label_detail_pv.add_theme_color_override("font_color", COULEUR_DETAIL)
 
 
 func _on_retour_pressed() -> void:

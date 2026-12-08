@@ -5066,7 +5066,7 @@ func appliquer_definition_classe() -> Array[String]:
 	elif not def_classe.mana.is_empty():
 		mp_max = def_classe.get_mana(1)
 	elif not def_classe.de_mp.is_empty():
-		mp_max = maxi(1, DiceUtils.get_value(def_classe.de_mp, GameConstants.PV_MAX_AU_NIVEAU_1))
+		mp_max = maxi(1, DiceUtils.get_value(def_classe.de_mp, Options.get_pv_max_niveau_1()))
 	mp_actuels = get_mp_max_totale()
 
 	# La vigueur, sur le même principe : `sp_depart`, puis la table `vigueur`, puis le dé `de_sp`.
@@ -5075,7 +5075,7 @@ func appliquer_definition_classe() -> Array[String]:
 	elif not def_classe.sp.is_empty():
 		sp_max = def_classe.get_sp(1)
 	elif not def_classe.de_sp.is_empty():
-		sp_max = maxi(1, DiceUtils.get_value(def_classe.de_sp, GameConstants.PV_MAX_AU_NIVEAU_1))
+		sp_max = maxi(1, DiceUtils.get_value(def_classe.de_sp, Options.get_pv_max_niveau_1()))
 	sp_actuels = get_sp_max_totale()
 	if def_classe.a_des_emplacements():
 		spell_slots_max = def_classe.get_emplacements(1)
@@ -5088,9 +5088,11 @@ func appliquer_definition_classe() -> Array[String]:
 	memorisation_requise = def_classe.memorisation_requise
 
 	# PV de départ : le maximum du dé de vie de la classe (+ Constitution si elle
-	# le prévoit), ou un jet — c'est GameConstants.PV_MAX_AU_NIVEAU_1 qui tranche. Les montées
-	# de niveau, elles, lancent toujours le dé (voir augmenter_niveau).
-	var pv_depart := maxi(1, DiceUtils.get_value(def_classe.de_vie, GameConstants.PV_MAX_AU_NIVEAU_1))
+	# le prévoit), ou un jet — c'est le RÉGLAGE `Options.get_pv_max_niveau_1()` qui
+	# tranche, et il retombe sur `GameConstants.PV_MAX_AU_NIVEAU_1` tant que le joueur
+	# n'a rien choisi. Les montées de niveau, elles, lancent toujours le dé (voir
+	# augmenter_niveau).
+	var pv_depart := maxi(1, DiceUtils.get_value(def_classe.de_vie, Options.get_pv_max_niveau_1()))
 	if def_classe.pv_bonus_constitution:
 		pv_depart = maxi(1, pv_depart + get_modificateur("constitution"))
 	# Un PV de départ FIXE (le classeur du d100 : 25 pour Chaz) passe avant tout le reste.

@@ -9,12 +9,21 @@ extends RefCounted
 ## départ d'une installation neuve ; un RÉGLAGE se règle en jeu, et le fichier garde le choix du joueur.
 ## C'est la constante qui donne la valeur de DÉPART, lue quand le fichier n'existe pas encore.
 ##
-## ⚠️ Il n'y a qu'un réglage pour le moment (le mode de sauvegarde des nouvelles parties). La base est
-## posée exprès : en ajouter un, c'est une clé et deux fonctions, pas un nouveau système.
+## ⚠️ En ajouter un, c'est une clé et deux fonctions, pas un nouveau système : le mode de sauvegarde en
+## était le premier, les PV de niveau 1 sont le second (8 déc. 2026).
 
 const CHEMIN_DEFAUT: String = "user://options.cfg"
 const SECTION: String = "jeu"
 const CLE_MODE: String = "mode_sauvegarde_par_defaut"
+## ⭐⭐⭐ LES PV DE DÉPART AU NIVEAU 1 (demande de l'auteur, 8 déc. 2026 : « on peut déjà ajouter hp max au
+## niveau 1 (on a déjà la variable pour ça, défaut sur faux) »).
+## ⚠️⚠️ LA CONSTANTE `GameConstants.PV_MAX_AU_NIVEAU_1` NE DISPARAÎT PAS, et c'est exactement le contrat de
+## ce fichier : « c'est la constante qui donne la valeur de DÉPART, lue quand le fichier n'existe pas
+## encore ». Elle devient ici le défaut du RÉGLAGE — l'installation neuve garde le comportement réglé dans
+## le code, et le joueur peut en décider autrement sans qu'on touche à une ligne de code.
+## ⚠️ Elle vaut pour les parties À VENIR : elle est lue au moment où l'on crée un personnage de niveau 1
+## (voir FicheEntite), jamais relue après coup.
+const CLE_PV_MAX_NIVEAU_1: String = "pv_max_niveau_1"
 
 ## Le fichier des options. ⚠️ Modifiable, comme `GameState.dossier_sauvegardes` : c'est ainsi qu'un test
 ## écrit dans SON fichier au lieu de celui du joueur (voir Tests/test_modes_de_sauvegarde.gd).
@@ -29,6 +38,17 @@ static func _lire() -> ConfigFile:
 	return config
 
 
+## ⚠️⚠️ LE DOSSIER PEUT NE PAS EXISTER, ET `ConfigFile.save` NE LE CRÉE PAS : il échoue alors sur
+## ERR_FILE_CANT_OPEN, sans rien dire de plus. C'est le cas d'un dossier d'options redirigé par un test,
+## ou d'un dossier de sauvegardes effacé à la main. On le crée donc, comme le fait déjà l'écriture des
+## sauvegardes (voir GameState._assurer_dossier_sauvegardes).
+static func _ecrire(config: ConfigFile) -> void:
+	DirAccess.make_dir_recursive_absolute(chemin.get_base_dir())
+	var erreur := config.save(chemin)
+	if erreur != OK:
+		push_error("Impossible d'écrire les options (%s) : %s" % [chemin, str(erreur)])
+
+
 ## ⭐⭐⭐ LE MODE DE SAUVEGARDE DES PARTIES À VENIR — celui que recevra la prochaine partie créée (voir
 ## GameState.nouvelle_partie). ⚠️ Il ne change RIEN à une partie déjà commencée : son mode est dans sa
 ## sauvegarde, et c'est elle qui décide (voir SaveData.mode_sauvegarde).
@@ -41,11 +61,19 @@ static func get_mode_par_defaut() -> GameConstants.ModeSauvegarde:
 static func set_mode_par_defaut(mode: GameConstants.ModeSauvegarde) -> void:
 	var config := _lire()
 	config.set_value(SECTION, CLE_MODE, int(mode))
-	# ⚠️⚠️ LE DOSSIER PEUT NE PAS EXISTER, ET `ConfigFile.save` NE LE CRÉE PAS : il échoue alors sur
-	# ERR_FILE_CANT_OPEN, sans rien dire de plus. C'est le cas d'un dossier d'options redirigé par un test,
-	# ou d'un dossier de sauvegardes effacé à la main. On le crée donc, comme le fait déjà l'écriture des
-	# sauvegardes (voir GameState._assurer_dossier_sauvegardes).
-	DirAccess.make_dir_recursive_absolute(chemin.get_base_dir())
-	var erreur := config.save(chemin)
-	if erreur != OK:
-		push_error("Impossible d'écrire les options (%s) : %s" % [chemin, str(erreur)])
+	_ecrire(config)
+
+
+## ⭐⭐⭐ LES PV DE DÉPART AU NIVEAU 1 : au MAXIMUM du dé de vie, ou lancés comme à chaque montée de niveau
+## (voir FicheEntite._preparer_le_niveau_1, qui est le seul lecteur, avec ses jumeaux MP et SP).
+## ⚠️ SANS FICHIER D'OPTIONS, ON RETOMBE SUR LA CONSTANTE : `GameConstants.PV_MAX_AU_NIVEAU_1` est la
+## valeur de départ d'une installation neuve, et c'est elle que lit un projet qui n'a jamais ouvert cet
+## écran. Une partie existante n'est pas concernée — ses PV sont déjà écrits dans sa sauvegarde.
+static func get_pv_max_niveau_1() -> bool:
+	return bool(_lire().get_value(SECTION, CLE_PV_MAX_NIVEAU_1, GameConstants.PV_MAX_AU_NIVEAU_1))
+
+
+static func set_pv_max_niveau_1(valeur: bool) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_PV_MAX_NIVEAU_1, valeur)
+	_ecrire(config)
