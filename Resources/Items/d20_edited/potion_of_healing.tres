@@ -8,9 +8,12 @@
 script = ExtResource("3_vnkai")
 id = "potion_of_healing"
 nom = "Potion of Healing"
+nom_non_identifie = "Potion"
 description = "You regain 2d4 + 2 hit points when you drink this potion.  The potion's red liquid glimmers when agitated."
 type = 4
 valeur_or = 100
 poids = 0.23
+empilable = true
+max_pile = 5
 effet_value = "2d4+2"
 capacite_utilisation = Array[ExtResource("1_jdwmt")]([ExtResource("2_3y6ci")])

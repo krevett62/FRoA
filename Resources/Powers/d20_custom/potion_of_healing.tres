@@ -7,6 +7,7 @@
 script = ExtResource("1_ojrxg")
 type = 1
 formule = "2d4+2"
+categories_dispel = null
 duree_tours = 1
 
 [resource]

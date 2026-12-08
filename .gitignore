@@ -3,7 +3,5 @@
 /android/
 addons/
 docs/
-# ⚠️⚠️ NE JAMAIS REMETTRE DE LIGNE « tests/ » ICI : git est insensible à la casse sous Windows, et
-# cette ligne avalait le dossier « Tests/ » du projet — 135 suites n'étaient donc pas sauvegardées.
-# Vérifié le 8 déc. 2026 : `git check-ignore -v Tests/test_connaissance.gd` renvoyait « .gitignore:6:tests/ ».
-# Les tests font partie du filet de sécurité : ils voyagent avec le dépôt.
+auto-commit.bat
+

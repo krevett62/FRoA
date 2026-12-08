@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cin14eduaaa2b"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_w6h7y"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8tduh"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_w6h7y"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_8tduh"]
 
 [sub_resource type="Resource" id="Resource_jijap"]
 script = ExtResource("1_w6h7y")
 type = 1
 formule = "4d4+4"
+categories_dispel = null
 duree_tours = 1
 
 [resource]
@@ -17,5 +18,4 @@ description = "Pouvoir d'usage de « Potion of Greater Healing » (importé du c
 cost = 4
 cible = 1
 effets = Array[ExtResource("1_w6h7y")]([SubResource("Resource_jijap")])
-statuts_immunises = PackedStringArray()
 sort_de_camp = true

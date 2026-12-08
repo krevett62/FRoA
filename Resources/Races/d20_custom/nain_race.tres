@@ -18,4 +18,4 @@ resistances = {
 competences = {
 "athletisme": 2
 }
-statuts_immunises = ["poison"]
+pv_bonus = "niveau"

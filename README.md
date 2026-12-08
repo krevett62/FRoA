@@ -3,7 +3,9 @@
 > **Un framework de règles avant tout.** Un moteur de jeu de rôle — dés, classes, monstres, objets,
 > combats, donjons, régions — qui *pourrait* un jour porter un jeu jouable, mais qui reste aujourd'hui
 > **un essai et un passe-temps**. Rien n'est promis : ni support, ni dates, ni contenu fini.
-
+ 
+> Construit et résumé par IA un peu partout ne soyez pas surpris par les tournures de certaines phrases ;)
+> Scripts et images par l'IA également ça reste un framework pour le moment et un simple test pour moi.
 ---
 
 ## Ce que c'est
