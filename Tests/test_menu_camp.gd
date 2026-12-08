@@ -622,7 +622,12 @@ func test_ordre_de_l_equipe() -> void:
 	var texte_0 := ""
 	if liste_ordre.get_child_count() > 0:
 		var ligne_0: Node = liste_ordre.get_child(0)
-		var etiquette: Label = ligne_0.get_child(0)
+		# ⭐⭐⭐ LE PREMIER ENFANT DE LA LIGNE EST DEVENU LE NOM CLIQUABLE (demande de l'auteur, 8 déc. 2026 :
+		# « on remplace les noms des personnages par des noms qu'on peut cliquer pour ouvrir la fiche »).
+		# C'était un Label, c'est un Button — le TEXTE, lui, n'a pas changé (« 1er Guerrier1 »), donc tout ce
+		# qui se lit ici se lit encore. ⚠️ Et ce nom ouvre bien la fiche : c'est le signal `fiche_demandee`,
+		# celui que le donjon écoute (voir MenuCamp).
+		var etiquette: Button = ligne_0.get_child(0)
 		texte_0 = etiquette.text
 	_verifier(texte_0.begins_with("1er"), "La première ligne est annoncée comme telle : %s" % texte_0)
 	_verifier(texte_0.contains(guerrier.nom), "La première ligne porte le guerrier : %s" % texte_0)

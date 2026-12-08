@@ -129,6 +129,7 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="HBoxFiches" type="HBoxContainer" parent="Centre/Panneau/VBox"]
+visible = false
 layout_mode = 2
 
 [node name="LabelFiches" type="Label" parent="Centre/Panneau/VBox/HBoxFiches"]

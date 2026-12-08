@@ -448,32 +448,49 @@ func _rafraichir_ordre() -> void:
 		var perso := membres[i]
 		var ligne := HBoxContainer.new()
 
-		var etiquette := Label.new()
-		etiquette.text = "%s %s" % [_rang(i), perso.nom]
-		etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ligne.add_child(etiquette)
+		# ⭐⭐⭐ LE NOM EST UN BOUTON, À PLAT (demande de l'auteur, 8 déc. 2026 : « on remplace les noms des
+		# personnages par des noms qu'on peut cliquer pour ouvrir la fiche »). C'est le geste des AUTRES
+		# écrans : `GestionEquipe._ligne_de_membre` fait exactement ceci, et émet le MÊME signal au même mot
+		# que ce camp (`fiche_demandee`). Le nom garde son rang devant lui — c'est l'information principale
+		# de cette liste — mais il s'ouvre au clic.
+		# ⚠️ Ce bouton REMPLACE la rangée « Fiches : » qui vivait sous cette liste (voir HBoxFiches, caché).
+		var nom := Button.new()
+		nom.name = "Nom_%d" % i
+		nom.text = "%s %s" % [_rang(i), perso.nom]
+		nom.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		nom.focus_mode = Control.FOCUS_NONE
+		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nom.tooltip_text = "Voir la fiche de %s" % perso.nom
+		nom.pressed.connect(func(): fiche_demandee.emit(perso))
+		ligne.add_child(nom)
 
-		var monter := Button.new()
-		monter.name = "Monter_%d" % i
-		monter.text = "Monter"
-		monter.focus_mode = Control.FOCUS_NONE
-		monter.disabled = (i == 0)
-		if monter.disabled:
-			monter.tooltip_text = "Déjà en tête de l'équipe."
-		monter.pressed.connect(_on_deplacer.bind(perso, -1))
-		ligne.add_child(monter)
-
-		var descendre := Button.new()
-		descendre.name = "Descendre_%d" % i
-		descendre.text = "Descendre"
-		descendre.focus_mode = Control.FOCUS_NONE
-		descendre.disabled = (i == membres.size() - 1)
-		if descendre.disabled:
-			descendre.tooltip_text = "Déjà en dernière ligne."
-		descendre.pressed.connect(_on_deplacer.bind(perso, 1))
-		ligne.add_child(descendre)
+		# ⭐⭐⭐ ET LES DEUX FLÈCHES, au lieu des mots « Monter » / « Descendre » (même demande : « les
+		# boutons monter/descendre remplacés par des flèches haut/bas comme sur les autres écrans »).
+		ligne.add_child(_bouton_d_ordre("▲", perso, i, -1, i > 0))
+		ligne.add_child(_bouton_d_ordre("▼", perso, i, 1, i < membres.size() - 1))
 
 		liste_ordre.add_child(ligne)
+
+
+## Un des deux boutons d'ordre de ce camp. ⚠️⚠️ C'EST LE MÊME DESSIN QUE `GestionEquipe._bouton_d_ordre`,
+## À DESSEIN : 34 pixels de large, désactivé aux extrémités plutôt qu'absent (la ligne garde sa forme), et
+## une info-bulle qui dit POURQUOI il n'y a rien à faire de ce côté-là. Le dessin ne se partage pas — mais
+## les gestes, si : ici c'est `_on_deplacer`, le déplacement du camp.
+func _bouton_d_ordre(texte: String, perso: FicheEntite, index: int, pas: int, possible: bool) -> Button:
+	var bouton := Button.new()
+	bouton.name = "%s_%d" % ["Monter" if pas < 0 else "Descendre", index]
+	bouton.text = texte
+	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.custom_minimum_size = Vector2(34, 0)
+	bouton.disabled = not possible
+	if possible:
+		bouton.tooltip_text = "Monter %s d'un rang" % perso.nom if pas < 0 \
+			else "Descendre %s d'un rang" % perso.nom
+	else:
+		bouton.tooltip_text = "%s est déjà en tête de l'équipe" % perso.nom if pas < 0 \
+			else "%s est déjà en dernier" % perso.nom
+	bouton.pressed.connect(_on_deplacer.bind(perso, pas))
+	return bouton
 
 
 ## ⭐ LES OBJETS QU'ON PEUT UTILISER AU CAMP : une potion, un remède, un parchemin de soin.
