@@ -102,8 +102,13 @@ func test_les_paliers_de_charge() -> void:
 	_verifier(not paliers[0].nom.is_empty(), "Le premier palier porte un nom")
 	_egal(paliers[0].effets.size(), 0, "Le premier ne coûte rien")
 	_verifier(not paliers[0].a_un_malus(), "…et il le dit lui-même")
-	_egal(paliers[1].nom, "Encombré", "Le deuxième s'appelle encombré")
-	_egal(paliers[2].nom, "Surchargé", "…et le dernier bloque")
+	# ⚠️⚠️ ON NE DIT PAS COMMENT ILS S'APPELLENT (l'auteur a déjà renommé le premier « Légère » le
+	# 8 déc. 2026, et il a le droit de rebaptiser les autres) : on vérifie qu'ils sont DISTINCTS — sinon
+	# deux paliers se confondraient à l'écran.
+	_verifier(paliers[0].nom != paliers[1].nom
+		and paliers[1].nom != paliers[2].nom
+		and paliers[0].nom != paliers[2].nom,
+		"Les trois paliers ont trois noms différents (%s / %s / %s)" % [paliers[0].nom, paliers[1].nom, paliers[2].nom])
 	_verifier(paliers[2].bloque_le_pas, "…le pas, précisément")
 	_verifier(not paliers[1].bloque_le_pas, "Être encombré ne bloque pas : ça coûte, c'est tout")
 	_verifier(paliers[1].multiplicateur_fatigue > 1.0, "…et la marche use plus vite (%s)" % paliers[1].multiplicateur_fatigue)
@@ -115,18 +120,34 @@ func test_les_paliers_de_charge() -> void:
 		precedent = palier.ratio
 		_verifier(not palier.nom.is_empty(), "Chaque palier a un nom")
 		_verifier(not palier.description.is_empty(), "…et une phrase à montrer")
+	# ⭐⭐⭐ LE TEST NE RECOPIE AUCUN RÉGLAGE (demande de l'auteur, 9 déc. 2026 : « tu peux corriger ton
+	# test pour lire la constante au lieu de la supposer ») : il LIT GameConstants, et il vérifie que la
+	# RÈGLE s'en sert vraiment. C'est le mécanisme qui est protégé, pas le réglage du jour — l'auteur
+	# règle ses constantes entre deux essais, et un test qui les récite tombe pour rien.
+	var reference := _porteur("Référence")
+	_egal(Charge.get_seuil(reference), reference.get_stat_totale("force") * GameConstants.CHARGE_D20_ENCOMBRE,
+		"En d20, le seuil est la Force fois CHARGE_D20_ENCOMBRE")
+	_egal(Charge.get_seuil_surcharge(reference), reference.get_stat_totale("force") * GameConstants.CHARGE_D20_SURCHARGE,
+		"…et la surcharge, le second réglage")
 	_egal(paliers[2].ratio, GameConstants.CHARGE_D20_SURCHARGE / GameConstants.CHARGE_D20_ENCOMBRE,
-		"La surcharge est le second seuil vu du premier (5 / 2,5 = 2.0)")
-	_egal(Charge.get_ratio_surcharge(), 2.0, "…et la règle sait le dire")
-	_egal(GameConstants.CHARGE_D20_ENCOMBRE, 2.5, "Les seuils du d20 sont dans GameConstants")
-	_egal(GameConstants.CHARGE_D20_SURCHARGE, 5.0, "…deux fois plus loin")
-	_egal(GameConstants.CHARGE_D100_ENCOMBRE, 8, "Ceux du d100 aussi (8 objets)")
-	_egal(GameConstants.CHARGE_D100_SURCHARGE, 15, "…jusqu'à 15")
+		"Le dernier palier, vu du premier, vaut le quotient des deux seuils")
+	_egal(Charge.get_ratio_surcharge(), GameConstants.CHARGE_D20_SURCHARGE / GameConstants.CHARGE_D20_ENCOMBRE,
+		"…et la règle sait le dire")
 
-	# ⭐ LE MALUS EST DANS L'ÉCHELLE DU SYSTÈME : 2 en d20, 10 en d100.
-	_egal(paliers[1].effets[0].formule, "2", "En d20, le malus est de 2")
+	# ⭐⭐⭐ LE MALUS SUIT LE SYSTÈME, ET C'EST LE RÉGLAGE QUI LE DONNE — c'est la correction demandée :
+	# l'auteur avait ramené le malus d'encombrement de 2 à 1 en d20 et de 10 à 5 en d100, et ce test
+	# réclamait les anciens chiffres. Un effet s'écrit en formule (« n »), donc on compare au RÉGLAGE mis
+	# en texte — jamais à un nombre écrit ici.
+	_egal(paliers[1].effets[0].formule, str(GameConstants.CHARGE_D20_EFFET_ENCOMBRE),
+		"En d20, le malus est celui du réglage d20")
 	var avant_d100 := _dans_le_systeme(GameConstants.SystemeRegles.D100)
-	_egal(Charge.get_paliers()[1].effets[0].formule, "10", "En d100, il devient 10")
+	_egal(Charge.get_paliers()[1].effets[0].formule, str(GameConstants.CHARGE_D100_EFFET_ENCOMBRE),
+		"En d100, il prend celui du d100")
+	# …et les seuils du d100, eux aussi, se lisent : huit objets et quinze sont les réglages du jour.
+	_egal(Charge.get_seuil(reference), float(GameConstants.CHARGE_D100_ENCOMBRE),
+		"En d100, le seuil est le nombre d'objets du réglage")
+	_egal(Charge.get_seuil_surcharge(reference), float(GameConstants.CHARGE_D100_SURCHARGE),
+		"…et la surcharge, le second")
 	# ⭐ LA DÉFENSE VISÉE EST CELLE DU SYSTÈME : la « Déf » du classeur en d100, la CA en d20 (elle se
 	# calcule sous `classe_armure`, voir FicheEntite.get_stat_totale). Sans ce branchement, un
 	# personnage encombré du d20 gardait toute sa défense.
@@ -169,27 +190,34 @@ func test_la_charge_en_d20() -> void:
 	var avant := _dans_le_systeme(GameConstants.SystemeRegles.D20)
 	var perso := _porteur("Guerrier")
 
-	# 2,5 fois sa Force, en kilos : 16 × 2,5 = 40 kg. Et 5 fois : 80 kg, où l'on ne bouge plus.
-	_egal(Charge.get_seuil(perso), 40.0, "Le seuil se lit sur la Force : 2,5 × 16 = 40 kg")
-	_egal(Charge.get_seuil_surcharge(perso), 80.0, "…et la surcharge à 5 fois la Force : 80 kg")
+	# ⚠️⭐ LE SEUIL SE LIT SUR LA FORCE, ET LE RAPPORT SUR LE RÉGLAGE : « 2,5 fois » et « 5 fois » ne sont
+	# pas écrits ici, ils viennent de GameConstants.
+	_egal(Charge.get_seuil(perso), perso.get_stat_totale("force") * GameConstants.CHARGE_D20_ENCOMBRE,
+		"Le seuil se lit sur la Force, fois le réglage")
+	_egal(Charge.get_seuil_surcharge(perso), perso.get_stat_totale("force") * GameConstants.CHARGE_D20_SURCHARGE,
+		"…et la surcharge, fois le second")
 	_egal(perso.get_stat_totale("force"), 16, "La Force est bien celle posée")
 
 	# ⭐ ET LE SEUIL LIT LA FORCE **TOTALE** (décision de l'auteur) : un renfort de Force — un objet,
 	# une bénédiction — fait porter plus lourd. C'est sans danger, et c'est même la raison pour
 	# laquelle le malus d'encombrement ne doit jamais toucher une caractéristique : il ferait baisser
 	# le seuil qui le déclenche, et le personnage s'enfoncerait tout seul.
+	var seuil_sans_renfort := Charge.get_seuil(perso)
 	var renfort := EffetCapacite.new()
 	renfort.type = GameConstants.Effect.BOOST
 	renfort.cible_stat = GameConstants.EffectTarget.FOR
 	renfort.formule = "4"
 	perso.appliquer_effet_hors_combat(renfort, "Essai")
-	_egal(Charge.get_seuil(perso), 50.0, "Force 16 + 4 : le seuil suit la Force TOTALE (2,5 × 20 = 50 kg)")
+	_egal(Charge.get_seuil(perso), perso.get_stat_totale("force") * GameConstants.CHARGE_D20_ENCOMBRE,
+		"Le renfort fait porter plus lourd : le seuil suit la Force TOTALE")
+	_verifier(Charge.get_seuil(perso) > seuil_sans_renfort, "…et il a bel et bien monté")
 	perso.retirer_etats_de_source("Essai")
-	_egal(Charge.get_seuil(perso), 40.0, "…et il retombe avec elle")
+	_egal(Charge.get_seuil(perso), seuil_sans_renfort, "…et il retombe avec elle")
 
-	# 23 kg — ce que porte vraiment son Guerrier1 : aucune gêne.
-	_charger_a(perso, 23.0)
-	_egal(Charge.get_nom(perso), Charge.get_paliers()[0].nom, "À 23 kg, le palier est celui qui ne coûte rien")
+	# ⭐ ON CHARGE « JUSTE SOUS LE SEUIL », pas « 23 kg » : 23 était ce que porte vraiment son Guerrier1,
+	# mais un seuil réglé plus bas aurait fait tomber le test pour rien.
+	_charger_a(perso, Charge.get_seuil(perso) - 1.0)
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[0].nom, "Sous le seuil, le palier est celui qui ne coûte rien")
 	_verifier(perso.etats_actifs.is_empty(), "…et aucun état posé")
 	_egal(Charge.get_multiplicateur_fatigue(perso), 1.0, "La marche coûte le tarif normal")
 
@@ -203,20 +231,20 @@ func test_la_charge_en_d20() -> void:
 	_egal(perso.inventaire.size(), 0, "…et sort du sac")
 	_egal(Charge.get_charge(perso), 25.0, "…sans disparaître de la charge (elle est portée)")
 
-	# 41 kg : encombré — le malus mord VRAIMENT sur les statistiques.
-	_charger_a(perso, 41.0)
-	_egal(Charge.get_nom(perso), "Encombré", "À 41 kg, il est encombré")
+	# Un kilo au-dessus du seuil : encombré — le malus mord VRAIMENT sur les statistiques.
+	_charger_a(perso, Charge.get_seuil(perso) + 1.0)
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[1].nom, "Un kilo au-dessus du seuil, il est encombré")
 	var attaque_avec := perso.get_bonus_attaque_arme()
-	_charger_a(perso, 41.0)
+	_charger_a(perso, Charge.get_seuil(perso) + 1.0)
 	_egal(perso.get_bonus_attaque_arme(), attaque_avec, "Rafraîchir deux fois ne cumule pas les malus")
 	_charger_a(perso, 0.0)
 	_verifier(perso.get_bonus_attaque_arme() > attaque_avec,
 		"Le malus d'encombrement coûte à l'attaque (%d contre %d)" % [attaque_avec, perso.get_bonus_attaque_arme()])
 	_egal(Charge.get_multiplicateur_fatigue(perso), 1.0, "…et allégé, la marche recoque le tarif normal")
 
-	# 81 kg (au-delà de 5 fois sa Force) : surchargé, plus un pas.
-	_charger_a(perso, 81.0)
-	_egal(Charge.get_nom(perso), "Surchargé", "À 81 kg, plus un pas")
+	# Au-delà du second seuil : surchargé, plus un pas.
+	_charger_a(perso, Charge.get_seuil_surcharge(perso) + 1.0)
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[2].nom, "Au-delà du second seuil, plus un pas")
 	_verifier(not Charge.peut_se_deplacer(perso), "…il ne peut pas avancer")
 	_verifier(Charge.get_message_blocage(perso).contains("jeter"), "…et la phrase dit quoi faire : %s" % Charge.get_message_blocage(perso))
 	_egal(Charge.get_multiplicateur_fatigue(perso), GameConstants.FATIGUE_ENCOMBRE, "La marche use plus vite")
@@ -243,41 +271,45 @@ func test_la_charge_en_d100() -> void:
 	var avant := _dans_le_systeme(GameConstants.SystemeRegles.D100)
 	var perso := _porteur("Aventurier")
 
-	_egal(Charge.get_seuil(perso), 8.0, "Huit objets : le premier seuil (celui de l'auteur)")
-	_egal(Charge.get_seuil_surcharge(perso), 15.0, "…et quinze le second, où l'on ne bouge plus")
-	_egal(Charge.get_ratio_surcharge(), 1.875, "Quinze objets sur huit : 1,875")
+	# ⚠️ LES SEUILS DU d100 SONT DES NOMBRES D'OBJETS, et ils se LISENT : huit et quinze étaient les
+	# réglages du jour où ce test a été écrit, et l'auteur a le droit de les bouger.
+	_egal(Charge.get_seuil(perso), float(GameConstants.CHARGE_D100_ENCOMBRE), "Le premier seuil est le réglage du d100")
+	_egal(Charge.get_seuil_surcharge(perso), float(GameConstants.CHARGE_D100_SURCHARGE), "…et le second, le second réglage")
+	_egal(Charge.get_ratio_surcharge(), GameConstants.CHARGE_D100_SURCHARGE / float(GameConstants.CHARGE_D100_ENCOMBRE),
+		"Le rapport des deux, tel quel")
 	_egal(perso.get_stat_totale("force"), 16, "…quelle que soit sa Force : en d100 on ne pèse pas")
 
-	# Les huit premiers objets sont gratuits — c'est la LIMITE, pas le premier cran.
-	for index in range(8):
+	# Les premiers objets sont gratuits — c'est la LIMITE, pas le premier cran.
+	var limite := GameConstants.CHARGE_D100_ENCOMBRE
+	for index in range(limite):
 		perso.inventaire.append(_objet("Objet %d" % index, 5.0))
 	perso.rafraichir_charge()
-	_egal(Charge.get_charge(perso), 8.0, "Huit objets en sac")
-	_egal(Charge.get_nom(perso), Charge.get_paliers()[0].nom, "Huit objets, c'est le maximum permis — pas un péché")
+	_egal(Charge.get_charge(perso), float(limite), "Les objets du premier seuil, en sac")
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[0].nom, "Pile à la limite, c'est le maximum permis — pas un péché")
 
-	# Le neuvième encombre, le quinzième surcharge. ⚠️ Le MALUS est le même aux deux paliers :
+	# Un objet de plus encombre, le second seuil surcharge. ⚠️ Le MALUS est le même aux deux paliers :
 	# ce qui change, c'est qu'on ne peut plus avancer (et que la marche use plus vite).
 	var attaque_libre := perso.get_stat_totale("attaque")
-	perso.inventaire.append(_objet("Neuvième", 5.0))
+	perso.inventaire.append(_objet("Un de trop", 5.0))
 	perso.rafraichir_charge()
-	_egal(Charge.get_nom(perso), "Encombré", "Le neuvième objet encombre")
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[1].nom, "Un objet de plus encombre")
 	_verifier(perso.get_stat_totale("attaque") < attaque_libre,
 		"…et le malus mord à l'attaque (%d contre %d)" % [perso.get_stat_totale("attaque"), attaque_libre])
 	_verifier(Charge.peut_se_deplacer(perso), "…mais on marche encore")
 
-	# Le quinzième objet est encore la LIMITE — symétrie avec les huit premiers…
-	for index in range(6):
+	# Le second seuil est encore la LIMITE — symétrie avec le premier…
+	for index in range(GameConstants.CHARGE_D100_SURCHARGE - perso.inventaire.size()):
 		perso.inventaire.append(_objet("Objet de trop %d" % index, 5.0))
 	perso.rafraichir_charge()
-	_egal(Charge.get_charge(perso), 15.0, "Quinze objets en sac")
-	_egal(Charge.get_nom(perso), "Encombré", "Quinze objets, c'est encore la limite : encombré, mais debout")
+	_egal(Charge.get_charge(perso), float(GameConstants.CHARGE_D100_SURCHARGE), "Le second seuil atteint, en sac")
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[1].nom, "Pile au second seuil : encombré, mais debout")
 	_verifier(Charge.peut_se_deplacer(perso), "…il marche encore")
 
-	# …et le seizième (deux fois le seuil) surcharge : plus un pas.
-	perso.inventaire.append(_objet("Seizième", 5.0))
+	# …et un objet de plus franchit le second seuil : plus un pas.
+	perso.inventaire.append(_objet("Encore un", 5.0))
 	perso.rafraichir_charge()
-	_egal(Charge.get_charge(perso), 16.0, "Seize objets en sac")
-	_egal(Charge.get_nom(perso), "Surchargé", "Le seizième : plus un pas")
+	_egal(Charge.get_charge(perso), float(GameConstants.CHARGE_D100_SURCHARGE) + 1.0, "Un objet de plus que le second seuil")
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[2].nom, "Un objet de plus, et plus un pas")
 	_verifier(not Charge.peut_se_deplacer(perso), "…il est bloqué")
 	# ⚠️⭐ CHAQUE PALIER A SA VALEUR (demande de l'auteur, 8 déc. 2026) : le surchargé lit donc la
 	# SIENNE, réglable séparément de l'encombré — et lue dans la table de réglage, jamais en clair.
@@ -322,14 +354,14 @@ func test_la_charge_en_d100() -> void:
 	arme.emplacement = GameConstants.SlotType.MAIN_D
 	perso.inventaire.append(arme)
 	perso.rafraichir_charge()
-	_egal(Charge.get_charge(perso), 17.0, "Dix-sept objets en sac")
+	_egal(Charge.get_charge(perso), float(GameConstants.CHARGE_D100_SURCHARGE) + 2.0, "Le dépassement plus l'épée, en sac")
 	_verifier(perso.equiper_item(arme)["succes"], "L'épée s'équipe")
-	_egal(Charge.get_charge(perso), 16.0, "…et le sac retombe à seize : l'équipement ne compte pas")
-	_egal(Charge.get_nom(perso), "Surchargé", "…ce qui ne suffit pas encore à repartir")
+	_egal(Charge.get_charge(perso), float(GameConstants.CHARGE_D100_SURCHARGE) + 1.0, "…et le sac retombe : l'équipement ne compte pas")
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[2].nom, "…ce qui ne suffit pas encore à repartir")
 	perso.inventaire.pop_back()
 	perso.rafraichir_charge()
-	_egal(Charge.get_charge(perso), 15.0, "Quinze objets…")
-	_egal(Charge.get_nom(perso), "Encombré", "…et l'on repasse encombré : on marche, mais chargé")
+	_egal(Charge.get_charge(perso), float(GameConstants.CHARGE_D100_SURCHARGE), "…jusqu'au second seuil")
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[1].nom, "…et l'on repasse encombré : on marche, mais chargé")
 
 	# Se délester, oui : jeter ce qui encombre rend la marche.
 	perso.inventaire.clear()
@@ -359,8 +391,8 @@ func test_la_charge_survit_au_chargement() -> void:
 
 	# Un personnage de la GUILDE, encombré, enregistré tel quel.
 	var perso := _porteur("Portefaix")
-	_charger_a(perso, 45.0)
-	_egal(Charge.get_nom(perso), "Encombré", "Il part encombré")
+	_charger_a(perso, Charge.get_seuil(perso) + 1.0)
+	_egal(Charge.get_nom(perso), Charge.get_paliers()[1].nom, "Il part encombré")
 	GameState.guilde_personnages = [perso] as Array[FicheEntite]
 	_verifier(GameState.sauvegarder_partie(), "La partie se sauvegarde")
 
@@ -371,7 +403,7 @@ func test_la_charge_survit_au_chargement() -> void:
 	_verifier(sauve.etats_actifs.is_empty() or _sans_charge(sauve), "Le malus n'est pas dans la sauvegarde")
 	_verifier(GameState.charger_partie(), "La partie se recharge")
 	var relu: FicheEntite = GameState.guilde_personnages[0]
-	_egal(Charge.get_nom(relu), "Encombré", "…et le chargement repose son palier")
+	_egal(Charge.get_nom(relu), Charge.get_paliers()[1].nom, "…et le chargement repose son palier")
 	_verifier(_a_un_malus_de_charge(relu), "…avec l'état de charge : %s" % Charge.get_texte(relu))
 
 	GameState.dossier_sauvegardes = GameState.DOSSIER_SAUVEGARDES_DEFAUT
@@ -415,7 +447,8 @@ func test_la_charge_use_plus_vite() -> void:
 	var leger := _porteur("Léger")
 	_charger_a(leger, 5.0)
 	var charge := _porteur("Chargé")
-	_charger_a(charge, 45.0)
+	# ⚠️ JUSTE AU-DESSUS DU SEUIL, pas « 45 kg » : être chargé suit le réglage de l'auteur.
+	_charger_a(charge, Charge.get_seuil(charge) + 1.0)
 	_egal(Charge.get_multiplicateur_fatigue(leger), 1.0, "Le léger marche au tarif normal")
 	_egal(Charge.get_multiplicateur_fatigue(charge), GameConstants.FATIGUE_ENCOMBRE, "Le chargé paie plus cher")
 
