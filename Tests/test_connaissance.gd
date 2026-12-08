@@ -284,6 +284,11 @@ func test_on_ne_tente_qu_une_fois_par_24h() -> void:
 	_debut("Un objet ne se tente qu'une fois par 24 h de jeu")
 
 	# ⚠️ Une horloge à nous : la règle ne lit QUE `GameState.temps`, et on la rendra à la fin.
+	# ⚠️⚠️ ON EMPRUNTE L'HORLOGE ET LE REGISTRE DES ESSAIS, DONC ON LES RENDRA (règle du projet : un test
+	# qui prête un état global le rend). Sans ça, ce test laissait une horloge au jour 1 derrière lui, et
+	# les suites suivantes — le repos, la charge, les DDs — mesuraient dans SON temps à lui.
+	var temps_du_joueur := GameState.temps
+	var essais_du_joueur := GameState.tentatives_identification.duplicate()
 	GameState.temps = TempsJeu.new(1, 8.0)
 	GameState.tentatives_identification.clear()
 
@@ -321,6 +326,11 @@ func test_on_ne_tente_qu_une_fois_par_24h() -> void:
 	# ⚠️ Un objet DÉJÀ RECONNU ne demande plus rien : plus de jet, donc plus de délai.
 	objet.est_identifie = true
 	_verifier(not Identification.peut_tenter(objet), "Un objet reconnu ne se retente pas")
+
+	# ⚠️⚠️ ET ON REND TOUT : le registre des essais, et l'horloge de la partie.
+	GameState.tentatives_identification = essais_du_joueur
+	GameState.temps = temps_du_joueur
+
 	_fin("Un objet ne se tente qu'une fois par 24 h de jeu")
 
 

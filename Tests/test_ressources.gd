@@ -148,7 +148,10 @@ func test_le_bandeau_des_ressources() -> void:
 			_depart_de(cle),
 			"La partie commence avec le départ PROPRE À « %s »" % cle
 		)
-	_verifier(texte.contains("Or :"), "Le bandeau porte aussi l'or, comme avant")
+	# ⚠️⚠️ ON NE FIGE PAS LA PHRASE ENTIÈRE : elle a changé le 8 déc. 2026 (l'auteur a voulu « Or de
+	# l'équipe » au lieu d'« Or », pour qu'on ne confonde pas la bourse de la guilde avec celle d'un
+	# marchand). Ce qui compte ici, et qui ne changera pas : le bandeau porte l'or, ET sa valeur.
+	_verifier(texte.contains("Or"), "Le bandeau porte aussi l'or, comme avant")
 	_verifier(texte.contains(str(GameState.gold)), "…et sa valeur")
 
 	# Les TROIS ressources existent, et une clé inconnue ne casse rien (0 plutôt qu'une erreur).

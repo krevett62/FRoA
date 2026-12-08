@@ -63,8 +63,18 @@ func get_texte_ressources() -> String:
 ## pour la partie, un peu comme l'or ») : l'or PUIS les ressources, sur une seule ligne. Tous les écrans
 ## l'appellent — hub, auberge, temple, marché, journal de la route — pour qu'il n'y ait qu'une façon de le
 ## dire (l'or seul reste `gold`, les ressources `get_ressource`).
+## ⭐⭐⭐ « Or de l'équipe » ET NON « Or » (demande de l'auteur, 8 déc. 2026 : « sur les autres écrans peut
+## être le rendre plus lisible en précisant or de l'équipe, surtout chez le marchand vu que celui-ci peut
+## avoir son or également ! »).
+## ⚠️⚠️ CETTE PHRASE EST PARTAGÉE — c'est tout l'intérêt de l'avoir ici : l'écran principal, l'auberge, le
+## temple, le marché et le journal de la route la lisent. La préciser une fois la précise partout, et un
+## écran qui voudra dire autre chose devra le faire exprès.
+## ⭐ L'or est CELUI DE LA PARTIE (`gold`) : les personnages portent bien un `or` à eux (`FicheEntite.or`,
+## hérité de Wizardry), mais il n'est plus affiché ni géré écran par écran — l'auteur a tranché (« c'est
+## fastidieux pour pas grand chose… au final on transfert toujours tout son or sur le même personnage »).
+## ⚠️ Le champ reste sur les fiches : il ne sert plus, mais il n'a pas été retiré.
 func get_texte_bourse() -> String:
-	return "Or : %d po    •    %s" % [gold, get_texte_ressources()]
+	return "Or de l'équipe : %d po    •    %s" % [gold, get_texte_ressources()]
 
 
 ## ---- LES COMPOSANTES DE SORT : le verrou des sorts trop puissants (demande de l'auteur) -------------

@@ -48,6 +48,12 @@ func _ready() -> void:
 	btn_rappeler.pressed.connect(_on_rappeler_equipe_pressed)
 	btn_renommer.pressed.connect(_on_renommer_equipe_pressed)
 	btn_supprimer.pressed.connect(_on_supprimer_equipe_pressed)
+	# ⭐⭐⭐ L'OR DE L'ÉQUIPE, EN TÊTE DE LA TAVERNE (demande de l'auteur, 8 déc. 2026 : « On peut le
+	# mentionner en tête à la taverne »). ⚠️ C'EST LA SEULE DES ÉCRANS DE VILLE QUI NE LE DISAIT PAS : le
+	# hub, l'auberge, le temple et le marché l'ont dans leur en-tête ; la taverne, elle, n'en avait aucun.
+	# ⭐ Elle passe par `GameState.get_texte_bourse()` comme les autres — la phrase est donc la même partout,
+	# et c'est ce qui permet de la préciser (« Or de l'équipe ») en un seul endroit.
+	_placer_l_or_en_tete()
 	# ⭐⭐⭐ LA BOURSE D'ÉQUIPE S'OUVRE ICI, ET NULLE PART AILLEURS (demande de l'auteur, 8 déc. 2026 : « le
 	# bouton bourse d'équipe est accessible même sur la carte. Il ne doit être accessible qu'à la taverne ! »).
 	# ⚠️ C'EST L'ÉCRAN QUI LE DIT, ET LUI SEUL PEUT LE DIRE : la fiche s'ouvre de partout — hub, carte,
@@ -281,6 +287,22 @@ func rafraichir_aventuriers_libres() -> void:
 func vider_conteneur(conteneur: Node) -> void:
 	for enfant in conteneur.get_children():
 		enfant.queue_free()
+
+
+## ⭐⭐⭐ LA LIGNE D'OR DE LA TAVERNE, posée AU-DESSUS de la colonne des équipes — donc en tête de l'écran.
+## ⚠️ Construite en code, comme le reste de cet écran : il n'y a pas de nœud à tenir dans la scène, et la
+## phrase vient de `GameState.get_texte_bourse()` (l'or ET les ressources, la même partout).
+func _placer_l_or_en_tete() -> void:
+	var colonne := find_child("ColEquipes", true, false) as VBoxContainer
+	if colonne == null:
+		return
+	var label := Label.new()
+	label.name = "LabelOr"
+	label.text = GameState.get_texte_bourse()
+	label.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
+	label.add_theme_font_size_override("font_size", 22)
+	colonne.add_child(label)
+	colonne.move_child(label, 0)
 
 
 # --- ACTIONS DES BOUTONS ---

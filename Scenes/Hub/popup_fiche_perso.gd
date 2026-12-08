@@ -786,7 +786,11 @@ func _texte_onglet_caracteristiques() -> String:
 	lignes.append("[hint=\"%s\"]Charge : %s[/hint]" % [
 		Charge.get_detail_des_paliers(p), _charge_en_couleur(p)
 	])
-	lignes.append("Or : %d" % GameState.gold)
+	# ⭐⭐⭐ PLUS D'OR SUR LA FICHE (demande de l'auteur, 8 déc. 2026 : « on peut retirer la mention "Or: 100"
+	# sur les feuilles de personnage »). ⚠️ C'était `GameState.gold` — l'or de la PARTIE, pas celui du
+	# personnage — affiché sur chaque fiche : on croyait lire la bourse de quelqu'un, et c'était celle de
+	# tous. Il est déjà là où il doit l'être (le bandeau de l'écran principal, l'auberge, le temple, le
+	# marché), et la taverne le dit en tête depuis le même jour.
 
 	return "\n".join(lignes)
 
