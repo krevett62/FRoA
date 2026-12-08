@@ -251,16 +251,3 @@ func test_sauvegarde_sans_slot_actif() -> void:
 	_verifier(jeu.sauvegarde_existe(1), "le fichier du slot 1 existe")
 
 	_fin("sauvegarde sans slot actif")
-
-
-func test_migration_sans_ancien_fichier() -> void:
-	_debut("migration (garde-fou)")
-	var jeu := _etat_jeu()
-
-	if FileAccess.file_exists(jeu.ANCIEN_SAVE_PATH):
-		# Une vraie ancienne sauvegarde existe : on ne la consomme pas pendant les tests
-		print("Ancienne sauvegarde réelle détectée : test de migration ignoré.")
-	else:
-		_verifier(not jeu.migrer_ancienne_sauvegarde(), "sans ancien fichier, la migration ne fait rien")
-
-	_fin("migration (garde-fou)")

@@ -156,8 +156,8 @@ func test_les_sauvegardes_d_un_clerc() -> void:
 
 	_verifier(def_classe != null, "Le clerc doit avoir sa définition de classe")
 	if def_classe != null:
-		# ⭐ LA RÈGLE (voir FicheEntite.recalculer_les_sauvegardes_d20) : le CHAMP d'une sauvegarde vaut
-		# la table de la classe PLUS la meilleure de ses deux caractéristiques.
+		# ⭐ LA RÈGLE : le CHAMP d'une sauvegarde vaut la table de la classe PLUS la meilleure de ses
+		# deux caractéristiques.
 		_egal(
 			perso.vigueur,
 			def_classe.get_sauvegarde("vigueur", 1)
@@ -270,47 +270,4 @@ func test_ce_que_le_bouclier_donne() -> void:
 	_fin("Ce que le Bouclier donne (mesuré sur l'état réel)")
 
 
-## ==============================================================================
-## 5. UN ROSTER EST UN MODÈLE : LA RÈGLE S'APPLIQUE EN L'OUVRANT
-## ==============================================================================
 
-## ⚠️⚠️ LE DÉFAUT CORRIGÉ : un `.tres` de roster écrit AVANT une règle garde ses valeurs. Celui-ci
-## (`Roster_d20/cleric1.tres`) porte `sauvegardes_maitrisees = ["volonte"]` sans aucune sauvegarde
-## calculée — le prêtre n'affichait donc que sa maîtrise. Ouvrir un roster doit donc recalculer ce qui
-## DÉCOULE de la classe, comme le fait la relecture d'une sauvegarde.
-## Ce test ÉCHOUE sans ce rappel (les trois champs resteraient à 0) : c'est ce qui le rend utile.
-func test_un_roster_recalcule_ses_sauvegardes() -> void:
-	_debut("Un roster est un modèle : ses sauvegardes suivent la règle du jour")
-	var systeme_avant := GameState.systeme_de_regles
-	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
-
-	GameState.reinitialiser_partie()
-	GameState.dossier_sauvegardes = "user://sauvegardes_test"
-	GameState.charger_guilde_initiale("Roster_d20")
-
-	var clerc: FicheEntite = null
-	for perso in GameState.guilde_personnages:
-		if perso != null and perso.classe == GameConstants.Classes.CLERC:
-			clerc = perso
-	print("personnages chargés : ", GameState.guilde_personnages.size())
-	if clerc != null:
-		var def_classe := clerc.get_definition_classe()
-		print("clerc du roster : niveau ", clerc.level, "  maîtrises ", clerc.sauvegardes_maitrisees,
-			"  champs VIG ", clerc.vigueur, " REF ", clerc.reflexe, " VOL ", clerc.volonte,
-			"  totaux ", clerc.get_stat_totale("vigueur"), "/", clerc.get_stat_totale("reflexe"), "/",
-			clerc.get_stat_totale("volonte"))
-		_verifier(def_classe != null, "Le clerc du roster a sa définition de classe")
-		if def_classe != null:
-			_egal(
-				clerc.volonte,
-				def_classe.get_sauvegarde("volonte", clerc.level) + clerc.get_modificateur("sagesse"),
-				"La Volonté du clerc est CALCULÉE (table de la classe + Sagesse), pas restée à zéro"
-			)
-			_verifier(clerc.vigueur > 0, "Sa Vigueur aussi (%d)" % clerc.vigueur)
-			_verifier(clerc.reflexe > 0, "Ses Réflexes aussi (%d)" % clerc.reflexe)
-	else:
-		_verifier(false, "Le roster d20 doit contenir un clerc")
-
-	GameState.reinitialiser_partie()
-	GameState.systeme_de_regles = systeme_avant
-	_fin("Un roster est un modèle : ses sauvegardes suivent la règle du jour")

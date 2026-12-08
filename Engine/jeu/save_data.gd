@@ -2,20 +2,8 @@ class_name SaveData
 extends Resource
 
 ## Version du format de sauvegarde.
-## À incrémenter si la structure change, pour pouvoir migrer les vieilles sauvegardes.
-##
-## ⭐ 3 : le MODE DE SAUVEGARDE de la partie (voir mode_sauvegarde). Les sauvegardes en version 2 sont
-## HARDCORE — c'est ce qu'elles étaient — et se rechargent sans rien changer.
-## ⭐ 4 : LES PV MAXIMUM. Le champ `pv_max` porte désormais la BASE (la somme des dés de vie), et la
-## Constitution s'ajoute à la lecture (« niveau × modificateur », voir FicheEntite.get_pv_de_constitution).
-## ⚠️ Les parties écrites AVANT portent encore la Constitution cuite dedans, une fois par niveau : elles
-## la retirent UNE fois au chargement (voir FicheEntite.recalculer_les_pv_d20).
-const VERSION_ACTUELLE: int = 4
-
-## ⭐⭐⭐ LA VERSION OÙ LES PV ONT CHANGÉ DE SENS (9 déc. 2026). Le chargement compare avec `<` : une partie
-## de cette version-là, ou d'une plus récente, a déjà la bonne base et ne doit surtout pas être retouchée
-## — recommencer la soustraction à chaque chargement finirait par vider les points de vie.
-const VERSION_SANS_CONSTITUTION_DANS_LES_PV: int = 4
+## À incrémenter si la structure change.
+const VERSION_ACTUELLE: int = 3
 
 # ==============================================================================
 # MÉTADONNÉES (affichées dans la liste des sauvegardes, sans charger la partie)
@@ -45,8 +33,7 @@ const VERSION_SANS_CONSTITUTION_DANS_LES_PV: int = 4
 @export var gold: int = 0
 ## ⭐⭐⭐ LES TROIS RESSOURCES DE LA PARTIE (camp, bricolage, composantes de sort) — demande de l'auteur :
 ## elles se comptent comme l'or et se sauvegardent comme lui. Un dictionnaire clé → quantité, dont les
-## clés sont celles de `GameConstants.RESSOURCES`. Une sauvegarde d'avant ce champ n'en porte aucune :
-## `GameState.charger_partie` lui donne alors celles de départ.
+## clés sont celles de `GameConstants.RESSOURCES` (une clé absente vaut zéro).
 @export var ressources: Dictionary = {}
 ## LE SYSTÈME DE RÈGLES DE CETTE PARTIE (d20 ou d100). Un jeu n'en utilise qu'un, mais deux jeux
 ## différents partagent ce moteur : c'est donc une donnée de PARTIE, et elle se sauvegarde. Une
@@ -128,12 +115,10 @@ const VERSION_SANS_CONSTITUTION_DANS_LES_PV: int = 4
 @export var site_actuel_id: String = ""
 ## ⭐⭐⭐ LA RÉGION (la carte) DE LA PARTIE, par son identifiant (voir FicheRegion et DefinitionsRegions). Deux
 ## zones ont chacune leur carte, leur échelle et leurs événements : c'est donc une donnée de PARTIE, comme
-## le lieu. ⚠️ Une sauvegarde d'avant ce champ n'en porte aucun : elle retombe sur le région par défaut du
-## projet, celui qu'elle utilisait déjà.
+## le lieu.
 @export var region_id: String = ""
 ## La ville de la guilde : là où l'on gère, recrute et dort, même quand toutes les équipes
 ## sont sur le terrain (voir GameState.get_ville_guilde). Vide = le site de départ.
 @export var ville_guilde_id: String = ""
-## L'horloge du jeu (jour et heure). Nulle dans une sauvegarde d'avant l'horloge : le jeu
-## repart alors au premier jour (voir GameState.charger_partie).
+## L'horloge du jeu (jour et heure).
 @export var temps: TempsJeu = null

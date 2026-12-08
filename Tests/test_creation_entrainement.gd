@@ -160,7 +160,9 @@ func test_creation_valide() -> void:
 	_egal(perso.classe, GameConstants.Classes.MAGE, "La classe est appliquée")
 	_egal(perso.race, GameConstants.Races.HUMAIN, "La race est appliquée")
 	_verifier(perso.pv_max > 0, "Des PV de départ sont calculés")
-	_egal(perso.pv_actuels, perso.pv_max, "Le personnage commence au maximum de PV")
+	# ⚠️ LE CHAMP PORTE LA BASE (les dés) : le maximum du héros, lui, s'y ajoute à la lecture —
+	# c'est `get_pv_max_totale()` qui le dit (voir FicheEntite.get_pv_de_constitution).
+	_egal(perso.pv_actuels, perso.get_pv_max_totale(), "Le personnage commence au maximum de PV")
 	var def_mage := DefinitionsPersonnage.get_classe(GameConstants.Classes.MAGE)
 	_verifier(perso.get_slots_max(1) > 0, "Le mage a des emplacements de sorts : sa classe les déclare")
 	_egal(perso.get_slots_libres(1), perso.get_slots_max(1), "… remplis au départ")

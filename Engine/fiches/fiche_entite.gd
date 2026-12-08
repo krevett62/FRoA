@@ -711,61 +711,6 @@ func _appliquer_profil_de_classe(niveau_precedent: int, niveau: int) -> Array[St
 	return logs
 
 
-## Migration : les compétences étaient des POURCENTAGES (0-100) avant de devenir des bonus.
-## Une sauvegarde d'avant porte donc des valeurs comme 30, qui se liraient aujourd'hui comme un
-## bonus énorme. On les ramène à l'échelle des bonus (÷10) — une valeur déjà plausible (≤ 20)
-## est laissée telle quelle, pour ne pas abîmer une partie récente.
-func migrer_competences_pourcentages() -> void:
-	crochetage = _pourcentage_vers_bonus(crochetage)
-	desamorcage = _pourcentage_vers_bonus(desamorcage)
-	perception = _pourcentage_vers_bonus(perception)
-	athletisme = _pourcentage_vers_bonus(athletisme)
-	acrobaties = _pourcentage_vers_bonus(acrobaties)
-	discretion = _pourcentage_vers_bonus(discretion)
-	investigation = _pourcentage_vers_bonus(investigation)
-	connaissances = _pourcentage_vers_bonus(connaissances)
-	medecine = _pourcentage_vers_bonus(medecine)
-	survie = _pourcentage_vers_bonus(survie)
-	personnalite = _pourcentage_vers_bonus(personnalite)
-
-
-## ⭐ LES SAUVEGARDES D'UNE VIEILLE PARTIE : on les RECALCULE.
-##
-## Une fiche GARDE le nombre écrit à sa création (c'est lui que les objets et les états complètent à
-## la lecture), or la règle qui le fabrique a changé : la sauvegarde partait de zéro, puis de la
-## seule Constitution, et c'est maintenant la MEILLEURE de deux caractéristiques (voir
-## get_modificateur_de_sauvegarde). Sans ce recalcul, un héros d'hier garderait pour toujours
-## l'ancien nombre — c'est exactement ce qu'on voyait sur un Guerrier de Force 16 resté à +0.
-##
-## Le calcul est celui de la CRÉATION, rejoué : la table de la classe à SON niveau, plus la
-## caractéristique. La maîtrise (get_terme_edition) et les bonus d'objet s'ajoutent à la LECTURE,
-## donc rien n'est compté deux fois, et la fonction est REJOUABLE sans risque.
-##
-## ⚠️ Sans classe (un monstre) ou hors du d20, il n'y a rien à recalculer : on ne touche à rien.
-## ⚠️ Et on ne l'appelle QUE sur les fiches du JOUEUR (la guilde, les équipes — voir GameState) :
-## un monstre a bien une classe par défaut, mais ses sauvegardes sont ÉCRITES dans sa propre fiche,
-## elles ne se recalculent pas.
-## ⚠️ La MAÎTRISE de la classe manquait aussi sur les fiches d'avant qu'elle soit recopiée : une
-## fiche qui n'en porte AUCUNE reprend celle de sa classe. Jamais l'inverse — une liste déjà écrite
-## est une donnée (un monstre peut avoir la sienne).
-func recalculer_les_sauvegardes_d20() -> void:
-	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
-		return
-	var def_classe := get_definition_classe()
-	if def_classe == null:
-		return
-	vigueur = def_classe.get_sauvegarde("vigueur", level) + get_modificateur_de_sauvegarde("vigueur")
-	reflexe = def_classe.get_sauvegarde("reflexe", level) + get_modificateur_de_sauvegarde("reflexe")
-	volonte = def_classe.get_sauvegarde("volonte", level) + get_modificateur_de_sauvegarde("volonte")
-	if sauvegardes_maitrisees.is_empty():
-		sauvegardes_maitrisees.assign(def_classe.sauvegardes_maitrisees)
-
-
-static func _pourcentage_vers_bonus(valeur: int) -> int:
-	if valeur > 20:
-		return maxi(0, floori(valeur / 10.0))
-	return valeur
-
 @export_group("Divers")
 ## L'or PORTÉ (un personnage, un marchand), distinct du butin d'un monstre (`goldvalue`).
 @export var gold: int = 0
@@ -2064,22 +2009,6 @@ func get_modificateur_dexterite_pour_la_ca() -> int:
 const BASE_DE_LA_CA: int = 10
 
 
-## ⭐ LA CA DES FICHES ÉCRITES AVANT CETTE RÈGLE : leur champ portait « 10 + la Dextérité », figé à la
-## création. Il est maintenant lu comme la BASE — sans cette remise à plat, la Dextérité serait
-## comptée deux fois. On ne touche qu'à la valeur EXACTE que l'ancienne écriture posait : une fiche qui
-## porte autre chose garde la sienne (une CA écrite à la main reste voulue).
-##
-## ⚠️ Comme recalculer_les_sauvegardes_d20, cela ne concerne que les fiches du JOUEUR (voir
-## GameState.charger_partie) : les monstres portent leur CA finale et ne sont jamais touchés.
-func recalculer_la_ca_d20() -> void:
-	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
-		return
-	if classe == GameConstants.Classes.MONSTRE:
-		return
-	if classe_armure == BASE_DE_LA_CA + get_modificateur("dexterite"):
-		classe_armure = BASE_DE_LA_CA
-
-
 ## ⭐ LA PART CARACTÉRISTIQUE D'UNE SAUVEGARDE du d20 : la MEILLEURE de ses deux caractéristiques.
 ## La Vigueur vaut donc la Force OU la Constitution, les Réflexes l'Intelligence OU la Dextérité, la
 ## Volonté la Sagesse OU le Charisme (voir GameConstants.CARACTERISTIQUES_DE_SAUVEGARDE).
@@ -2141,12 +2070,9 @@ func get_stat_totale(nom_stat: String) -> int:
 			# compendium est un monstre —, mais une fiche de héros DOIT porter sa classe (ce que fait
 			# creation_personnage.creer et ce que portent les fiches du roster).
 			#
-			# ⚠️⚠️ Le bug réparé : le champ portait la CA une fois pour toutes, écrite à la création
-			# (« 10 + la Dextérité ») — et les fiches écrites AVANT cette règle, comme les fiches
-			# importées, en étaient restées au défaut du champ (10). Leur CA ignorait donc la
-			# Dextérité et ne montrait que l'équipement, et elle ne suivait plus rien : ni un niveau,
-			# ni un objet, ni une race qui change la Dextérité.
-			# (Voir recalculer_la_ca_d20 pour les fiches déjà écrites.)
+			# ⚠️⚠️ LE CHAMP PORTE LA BASE, et la Dextérité se lit ICI : la CA suit donc toute
+			# Dextérité qui bouge (un niveau, un objet, une race). Autrefois le champ portait la CA
+			# entière (« 10 + la Dextérité »), figée à la création — plus rien ne la faisait suivre.
 			if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
 				total = classe_armure
 			elif classe == GameConstants.Classes.MONSTRE:
@@ -2345,8 +2271,8 @@ func get_pv_max_totale() -> int:
 ## absent du classeur du d100, qui donne ses PV d'un bloc) : c'est la DONNÉE qui tranche, jamais une
 ## condition sur le système de règles.
 ##
-## ⚠️⚠️ UN MONSTRE EST HORS JEU, comme pour la CA (voir recalculer_la_ca_d20) : sa fiche porte ses PV
-## FINAUX, venus du catalogue — y ajouter la Constitution d'un « monstre » qui n'en a pas les gonflerait.
+## ⚠️⚠️ UN MONSTRE EST HORS JEU, comme pour la CA : sa fiche porte ses PV FINAUX, venus du catalogue —
+## y ajouter la Constitution d'un « monstre » qui n'en a pas les gonflerait.
 func get_pv_de_constitution() -> int:
 	return level * get_pv_de_constitution_par_niveau()
 
@@ -2361,27 +2287,6 @@ func get_pv_de_constitution_par_niveau() -> int:
 	if classe == GameConstants.Classes.MONSTRE:
 		return 0
 	return get_modificateur("constitution")
-
-
-## ⭐⭐⭐ LES PV DES FICHES ÉCRITES AVANT CETTE RÈGLE : leur champ portait la Constitution CUITE dedans, une
-## fois par niveau (le bug corrigé le 9 déc. 2026). Leur base est donc fausse par excès de
-## « niveau × modificateur », et il faut la retirer UNE fois — sans quoi ces personnages gagneraient ce
-## montant une deuxième fois, c'est-à-dire exactement le bug qu'on vient d'enlever.
-##
-## ⚠️ C'est une APPROXIMATION ASSUMÉE, et la meilleure possible : le modificateur employé est celui
-## d'AUJOURD'HUI. Elle n'est exacte que si la Constitution n'a pas bougé depuis la création — mais les dés
-## lancés, eux, ne se retrouvent nulle part (c'est un tirage) : le personnage garde donc la somme qu'il
-## avait, plutôt que d'en recevoir une nouvelle.
-##
-## ⚠️ Comme recalculer_la_ca_d20, cela ne concerne que les fiches du JOUEUR, et seulement une sauvegarde
-## ANTÉRIEURE à la règle (voir GameState.charger_partie et SaveData.VERSION_SANS_CONSTITUTION_DANS_LES_PV) :
-## une fiche neuve naît déjà avec la bonne base.
-func recalculer_les_pv_d20() -> void:
-	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
-		return
-	if classe == GameConstants.Classes.MONSTRE:
-		return
-	pv_max = maxi(1, pv_max - get_pv_de_constitution())
 
 
 ## Réserve de MAGIE maximum. Le classeur du d100 l'appelle TP, le d20 MP : c'est le même

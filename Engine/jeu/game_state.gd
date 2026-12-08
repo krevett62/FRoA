@@ -9,9 +9,6 @@ const NB_SLOTS: int = 9
 const SLOT_AUCUN: int = 0
 # Longueur maximale d'un nom de sauvegarde (partagée avec l'interface)
 const LONGUEUR_NOM_MAX: int = 24
-# Ancienne sauvegarde mono-fichier (avant le multi-slots) : reprise automatique dans le slot 1
-const ANCIEN_SAVE_PATH: String = "user://sauvegarde_guilde.tres"
-
 # Tous les personnages recrutés/créés dans la guilde (disponibles ou déjà dans une équipe)
 var guilde_personnages: Array[FicheEntite] = []
 # Toutes les équipes existantes
@@ -228,7 +225,6 @@ var dir_combat: int = 0
 
 func _ready() -> void:
 	_assurer_dossier_sauvegardes()
-	migrer_ancienne_sauvegarde()
 	appliquer_la_configuration_par_defaut()
 
 
@@ -300,14 +296,6 @@ func charger_guilde_initiale(dossier: String = "") -> int:
 		# l'appel ne fait STRICTEMENT rien. Au-delà, la fiche est hissée ici même — au chargement du
 		# ROSTER, jamais sur une sauvegarde rouverte (voir FicheEntite.appliquer_le_niveau_de_depart).
 		perso.appliquer_le_niveau_de_depart()
-		# ⭐⭐⭐ ET CE QUI DÉCOULE DE LA CLASSE SE RECALCULE : un roster est un MODÈLE, et ce qu'il
-		# porte a pu être écrit AVANT une règle. Les trois sauvegardes du d20 sont le cas mesuré
-		# (`Resources/Characters/Roster_d20/cleric1.tres`, écrit le 5 déc., les porte à 0) : le prêtre
-		# n'affichait donc que le bonus de MAÎTRISE de son édition — « j'ai juste le proficiency
-		# bonus » (l'auteur). C'est le MÊME traitement que la relecture d'une sauvegarde (voir
-		# charger_partie, qui appelle ces deux fonctions-là pour la même raison).
-		perso.recalculer_les_sauvegardes_d20()
-		perso.recalculer_la_ca_d20()
 		guilde_personnages.append(perso)
 		charges += 1
 	return charges
@@ -1570,18 +1558,9 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 			perso.rendre_objets_uniques()
 	equipes = save.equipes
 	gold = save.gold
-	# ⭐ Les ressources : une sauvegarde d'AVANT les ressources (ou faite le jour où l'on en ajoute une)
-	# n'en porte aucune — on lui donne alors celles de départ, plutôt que de la laisser les mains vides.
-	if save.ressources.is_empty():
-		reinitialiser_les_ressources()
-	else:
-		ressources = save.ressources.duplicate()
-		# ⭐ Une sauvegarde faite AVANT qu'une ressource existe n'a pas sa clé : elle reçoit le départ de
-		# CETTE ressource-là (chacune a le sien — voir GameConstants.RESSOURCES), pas celui des autres.
-		var depart := GameConstants.get_ressources_depart()
-		for cle in GameConstants.RESSOURCES:
-			if not ressources.has(cle):
-				ressources[cle] = int(depart.get(cle, 0))
+	# ⭐ Les trois ressources de la partie : un dictionnaire clé → quantité, recopié pour que la partie
+	# ne partage pas celui de la sauvegarde qu'on vient de lire.
+	ressources = save.ressources.duplicate()
 	# Le système de la partie, AVANT tout ce qui en dépend (roster, classes proposées...).
 	systeme_de_regles = save.systeme_de_regles
 	# ⭐ Ce que la partie SAIT des créatures rencontrées : une sauvegarde d'avant ce champ n'en porte aucun,
@@ -1615,14 +1594,11 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 	# Le lieu où l'on se trouvait. null si le site n'existe plus (site supprimé depuis) :
 	# l'appelant reprend alors au site de départ.
 	site_actuel = DefinitionsSites.get_site(save.site_actuel_id)
-	# ⭐⭐⭐ LA RÉGION DE LA PARTIE (sa carte), relu comme le lieu : par identifiant. ⚠️ Une sauvegarde d'avant
-	# ce champ n'en porte aucun — elle retombe alors sur le région par défaut, celui qu'elle utilisait déjà.
+	# ⭐⭐⭐ LA RÉGION DE LA PARTIE (sa carte), relue comme le lieu : par identifiant.
 	region = DefinitionsRegions.get_region(save.region_id)
-	if region == null:
-		region = DefinitionsRegions.get_region_par_defaut()
 	ville_guilde_id = save.ville_guilde_id
-	# L'horloge : une sauvegarde d'avant l'horloge repart au premier jour, à 8 h
-	temps = save.temps if save.temps != null else TempsJeu.new()
+	# L'horloge de la partie (jour et heure).
+	temps = save.temps
 	
 	# Les états en cours reviennent de leur miroir sauvegardé (`etats_sauvegardes`) : un
 	# poison interrompu par une sauvegarde reprend avec les tours qui lui restaient.
@@ -1633,26 +1609,6 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 	# recalcule — et le miroir ne contient jamais la fatigue, donc rien n'est compté deux fois.
 	for perso in guilde_personnages:
 		if perso != null:
-			# Les compétences étaient des POURCENTAGES avant de devenir des bonus : on reprend
-			# proprement une vieille sauvegarde (voir FicheEntite.migrer_competences_pourcentages).
-			perso.migrer_competences_pourcentages()
-			# ⭐ ET LES SAUVEGARDES du d20 se recalculent : leur règle a changé depuis (la meilleure
-			# de deux caractéristiques, plus la maîtrise de la classe) et une fiche garde le nombre
-			# écrit à sa création (voir FicheEntite.recalculer_les_sauvegardes_d20).
-			perso.recalculer_les_sauvegardes_d20()
-			# ⭐ ET LA CA DU d20 : son champ portait autrefois la CA figée (« 10 + la Dextérité ») et
-			# les fiches d'avant la règle en étaient restées à 10 — leur CA oubliait la Dextérité.
-			# Elle se lit maintenant comme une BASE, la Dextérité du moment s'y ajoutant à la
-			# lecture (voir FicheEntite.get_stat_totale et recalculer_la_ca_d20).
-			perso.recalculer_la_ca_d20()
-			# ⭐⭐⭐ ET LES PV DES PARTIES ANTÉRIEURES À LA RÈGLE DU 9 DÉC. 2026 : leur champ portait la
-			# Constitution cuite dedans, une fois par niveau, et la base doit donc être remise à plat UNE
-			# fois (voir FicheEntite.recalculer_les_pv_d20).
-			# ⚠️⚠️ SOUS CONDITION DE VERSION, contrairement à ses deux voisines : leurs corrections à elles
-			# savent reconnaître la valeur fautive et peuvent se répéter sans dommage, celle-ci non — elle
-			# retirerait la Constitution à chaque chargement et viderait les points de vie.
-			if save.version < SaveData.VERSION_SANS_CONSTITUTION_DANS_LES_PV:
-				perso.recalculer_les_pv_d20()
 			Fatigue.rafraichir(perso)
 			# ⭐ ET SA CHARGE : ses objets sont gardés, mais son palier d'encombrement, lui, se
 			# recalcule — une donnée dérivée ne se stocke pas (voir Charge).
@@ -1662,11 +1618,6 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 			continue
 		for membre in equipe.membres:
 			if membre != null:
-				membre.migrer_competences_pourcentages()
-				membre.recalculer_les_sauvegardes_d20()
-				membre.recalculer_la_ca_d20()
-				if save.version < SaveData.VERSION_SANS_CONSTITUTION_DANS_LES_PV:
-					membre.recalculer_les_pv_d20()
 				Fatigue.rafraichir(membre)
 				Charge.rafraichir(membre)
 
@@ -1676,25 +1627,11 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 	else:
 		equipe_active = null
 
-	# ⭐⭐⭐ UNE ÉQUIPE VIDE NE SURVIT PAS AU CHARGEMENT : les parties écrites AVANT cette règle en
-	# contiennent (« Équipe 1 — Cryptes de Cendregarde (0 membres) », signalée par l'auteur), et c'est la
-	# seule façon de s'en débarrasser sans mettre les mains dans les fichiers de sauvegarde. On lit, on
-	# constate, et la partie se réécrit normalement au prochain passage.
-	# ⚠️ APRÈS la reconnexion de l'équipe active : c'est elle qui décide, et la retirer remet le slot à
-	# zéro plutôt que de le laisser sur une équipe qui n'existe plus.
-	for equipe in equipes.duplicate():
-		if supprimer_equipe_si_vide(equipe):
-			print("Équipe vide retirée au chargement : « %s »." % equipe.nom_equipe)
-		
-	# ⭐⭐⭐ ET LA SCÈNE D'OÙ LA SAUVEGARDE A ÉTÉ PRISE DIT OÙ ÉTAIT L'ÉQUIPE : une partie sauvée depuis LA CARTE
-	# porte une équipe qui était SUR la carte — c'est une preuve, pas une supposition. C'est aussi la seule
-	# façon de RÉPARER les parties écrites AVANT ce champ (dont celle de l'auteur, 7 déc. 2026 : son équipe
-	# campait DEVANT Le Haut-Col, le jeu la croyait DANS la ville, donc plus aucun bouton ne permettait de la
-	# rejoindre — « l'équipe est dissoute »).
-	# ⚠️ UNIQUEMENT la carte (le hub, lui, ne dit pas si l'équipe est dedans ou devant : c'est justement la
-	# question que cette réparation ne peut pas trancher), et uniquement quand la sauvegarde n'en dit rien —
-	# une partie récente porte le champ, et c'est LUI qui a raison.
-	if equipe_active != null and save.scene_courante.ends_with("worldmap.tscn") and not equipe_active.sur_la_carte:
+	# ⭐⭐⭐ LA SCÈNE D'OÙ LA SAUVEGARDE A ÉTÉ PRISE DIT OÙ EST L'ÉQUIPE : une partie sauvée depuis LA CARTE
+	# porte une équipe qui est sur la carte — c'est une preuve, pas une supposition.
+	# ⚠️ UNIQUEMENT la carte : le hub, lui, ne dit pas si l'équipe est dedans ou devant — c'est justement
+	# la question que ce relevé ne peut pas trancher.
+	if equipe_active != null and save.scene_courante.ends_with("worldmap.tscn"):
 		equipe_active.sur_la_carte = true
 
 	slot_actuel = cible
@@ -1733,7 +1670,9 @@ func reinitialiser_partie() -> void:
 	# « Entrer » proposait des raccourcis jamais trouvés — trouvé par un test, pas à l'œil.
 	entrees_debloquees.clear()
 	site_actuel = null
-	region = null
+	# ⭐⭐⭐ LA RÉGION DE DÉPART : une partie neuve commence sur la carte par défaut du projet. ⚠️ Elle se
+	# POSE ici : plus rien ne la devine au chargement d'une partie.
+	region = DefinitionsRegions.get_region_par_defaut()
 	ville_guilde_id = ""
 	temps = TempsJeu.new()
 	rencontre_en_cours.clear()
@@ -1857,41 +1796,6 @@ func supprimer_sauvegarde(slot: int) -> bool:
 		nom_sauvegarde_actuelle = ""
 		
 	print("Sauvegarde supprimée (slot %d)." % slot)
-	return true
-
-
-## --- MIGRATION DE L'ANCIENNE SAUVEGARDE MONO-FICHIER ---
-
-# Reprend l'unique sauvegarde d'avant le multi-slots dans le slot 1 (une seule fois)
-func migrer_ancienne_sauvegarde() -> bool:
-	if not FileAccess.file_exists(ANCIEN_SAVE_PATH):
-		return false
-	# Le slot 1 est déjà occupé : on ne touche à rien (on ne supprime jamais les données du joueur)
-	if sauvegarde_existe(1):
-		return false
-		
-	var ancienne: SaveData = ResourceLoader.load(ANCIEN_SAVE_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
-	if ancienne == null:
-		push_error("Ancienne sauvegarde illisible : " + ANCIEN_SAVE_PATH)
-		return false
-		
-	if ancienne.nom_sauvegarde.is_empty():
-		ancienne.nom_sauvegarde = "Partie 1"
-	ancienne.version = SaveData.VERSION_ACTUELLE
-	# L'ancienne sauvegarde n'a pas de date propre : on horodate l'import
-	if ancienne.horodatage_ms <= 0 or ancienne.date_texte.is_empty():
-		_horodater(ancienne)
-	_remplir_resume(ancienne)
-		
-	if not _assurer_dossier_sauvegardes():
-		return false
-	var erreur := ResourceSaver.save(ancienne, chemin_slot(1))
-	if erreur != OK:
-		push_error("Impossible de migrer l'ancienne sauvegarde : " + str(erreur))
-		return false
-		
-	DirAccess.remove_absolute(ANCIEN_SAVE_PATH)
-	print("Ancienne sauvegarde migrée vers le slot 1.")
 	return true
 
 

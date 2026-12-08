@@ -141,17 +141,6 @@ func test_horloge_sauvegardee() -> void:
 	_egal(GameState.temps.jour, 4, "Le jour est restauré")
 	_proche(GameState.temps.heure, 19.5, 0.001, "L'heure aussi")
 
-	# Une sauvegarde d'avant l'horloge ne doit pas casser
-	var save: SaveData = ResourceLoader.load(GameState.chemin_slot(8), "", ResourceLoader.CACHE_MODE_IGNORE)
-	_verifier(save != null, "La sauvegarde est lisible")
-	if save != null:
-		save.temps = null
-		ResourceSaver.save(save, GameState.chemin_slot(8))
-		GameState.temps = null
-		_verifier(GameState.charger_partie(), "Une sauvegarde sans horloge se charge quand même")
-		_verifier(GameState.temps != null, "Le jeu s'invente une horloge")
-		_egal(GameState.temps.jour if GameState.temps != null else -1, 1, "…au premier jour")
-
 	_rendre_les_sauvegardes()
 	_fin("L'horloge survit à la sauvegarde")
 

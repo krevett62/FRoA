@@ -592,63 +592,6 @@ func test_les_sauvegardes_partent_de_la_caracteristique() -> void:
 
 
 ## ==============================================================================
-## LE RECALCUL D'UNE FICHE D'AVANT (la règle des sauvegardes a changé depuis)
-## ==============================================================================
-
-## Une fiche GARDE le nombre écrit à sa création : une partie d'avant garde donc l'ancienne règle
-## pour toujours, jusqu'à ce qu'on la recalcule. C'est ce que fait GameState au chargement.
-func test_le_recalcul_d_une_vieille_fiche() -> void:
-	_debut("Une fiche d'avant le recalcul retrouve la règle du jour, sans compter deux fois")
-
-	var avant := GameState.systeme_de_regles
-	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
-
-	var vieux := FicheEntite.new()
-	vieux.nom = "Vétéran"
-	vieux.classe = GameConstants.Classes.GUERRIER
-	vieux.race = GameConstants.Races.HUMAIN
-	vieux.force = 16         # +3 — la meilleure pour la Vigueur
-	vieux.constitution = 10  # +0
-	vieux.dexterite = 14     # +2 — la meilleure pour les Réflexes
-	vieux.intelligence = 8   # −1
-	vieux.sagesse = 12       # +1
-	vieux.chance = 8         # −1
-	vieux.appliquer_definition_classe()
-
-	# On la vieillit : c'est exactement ce qu'une sauvegarde d'avant porte — les champs à zéro, et
-	# aucune maîtrise de classe recopiée.
-	vieux.vigueur = 0
-	vieux.reflexe = 0
-	vieux.volonte = 0
-	vieux.sauvegardes_maitrisees.clear()
-
-	vieux.recalculer_les_sauvegardes_d20()
-	_egal(vieux.vigueur, vieux.get_modificateur_de_sauvegarde("vigueur"), "La Vigueur revient à sa caractéristique")
-	_egal(vieux.reflexe, vieux.get_modificateur_de_sauvegarde("reflexe"), "…et les Réflexes aussi")
-	_egal(vieux.volonte, vieux.get_modificateur_de_sauvegarde("volonte"), "…et la Volonté")
-	var maitrises := vieux.sauvegardes_maitrisees.duplicate()
-	_verifier(not maitrises.is_empty(), "La maîtrise de la classe est revenue (%s)" % [maitrises])
-
-	# Rejoué, il ne change plus rien : c'est ce qui autorise à le refaire à CHAQUE chargement.
-	var attendu := [vieux.vigueur, vieux.reflexe, vieux.volonte]
-	vieux.recalculer_les_sauvegardes_d20()
-	_egal([vieux.vigueur, vieux.reflexe, vieux.volonte], attendu, "Le recalcul est rejouable…")
-	_egal(vieux.sauvegardes_maitrisees, maitrises, "…et il ne touche pas à une maîtrise déjà écrite")
-
-	# ⚠️ Hors du d20, il n'y a RIEN à recalculer : les nombres du classeur ne bougent pas.
-	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
-	var heros := FicheEntite.new()
-	heros.nom = "Chaz"
-	heros.classe = GameConstants.Classes.CHAZ
-	heros.vigueur = 7
-	heros.recalculer_les_sauvegardes_d20()
-	_egal(heros.vigueur, 7, "En d100, la fiche garde ce que sa feuille lui donne")
-
-	GameState.systeme_de_regles = avant
-	_fin("Une fiche d'avant le recalcul retrouve la règle du jour, sans compter deux fois")
-
-
-## ==============================================================================
 ## LA BASE D'UNE RÉPARTITION, LE PLAFOND, ET LA RACE SANS CARACTÉRISTIQUES
 ## ==============================================================================
 

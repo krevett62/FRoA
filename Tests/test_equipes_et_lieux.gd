@@ -471,19 +471,6 @@ func test_une_equipe_vide_disparait() -> void:
 	_verifier(not GameState.equipes.has(b), "…et l'équipe qu'il quitte disparaît")
 	_egal(GameState.equipes.size(), GameConstants.MAX_EQUIPES, "…sans dépasser le maximum")
 
-	# --- 4. ET UNE PARTIE DÉJÀ ÉCRITE S'EN DÉBARRASSE AU CHARGEMENT. C'est le cas de l'auteur : sa
-	# sauvegarde contient « Équipe 1 — Cryptes de Cendregarde (0 membres) », écrite AVANT cette règle. ---
-	var fantome := GameState.creer_equipe("Équipe fantôme")
-	fantome.site_id = donjon.id
-	_verifier(GameState.sauvegarder_partie(), "La partie se sauvegarde avec l'équipe vide")
-	_verifier(GameState.charger_partie(8), "La partie se recharge")
-	_verifier(not GameState.equipes.has(fantome), "L'équipe vide ne survit pas au chargement")
-	for equipe in GameState.equipes:
-		_verifier(
-			not equipe.membres.is_empty(),
-			"Aucune équipe vide ne reste après le chargement : %s" % equipe.nom_equipe
-		)
-
 	_rendre_les_sauvegardes()
 	_fin("Une équipe vidée est supprimée, et celle qui reçoit prend la main")
 

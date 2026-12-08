@@ -170,25 +170,8 @@ func test_la_ca_se_calcule_et_se_repare() -> void:
 	guerrier.equiper_item(mailles)
 	_egal(guerrier.get_stat_totale("classe_armure"), 14, "Avec son armure (+3) : 14, comme attendu")
 
-	# 4. Une fiche écrite AVANT la règle portait « 10 + la Dextérité » : on la ramène à la base au
-	# chargement, sinon la Dextérité serait comptée DEUX FOIS.
-	var vieux := FicheEntite.new()
-	vieux.nom = "Vétéran"
-	vieux.race = GameConstants.Races.HUMAIN
-	vieux.classe = GameConstants.Classes.GUERRIER
-	vieux.dexterite = 16
-	vieux.classe_armure = 13 # l'ancienne écriture : 10 + 3
-	vieux.recalculer_la_ca_d20()
-	_egal(vieux.classe_armure, FicheEntite.BASE_DE_LA_CA, "L'ancienne valeur est ramenée à la base")
-	_egal(vieux.get_stat_totale("classe_armure"), 13, "…et la CA reste 13 (10 + 3), pas 16")
-
-	# ⚠️ Une valeur qui n'est PAS l'ancienne écriture est laissée telle quelle : une CA voulue reste.
-	vieux.classe_armure = 15
-	vieux.recalculer_la_ca_d20()
-	_egal(vieux.classe_armure, 15, "Une CA écrite à la main n'est pas touchée")
-
 	GameState.systeme_de_regles = systeme_avant
-	_fin("La CA du d20 se calcule — et les fiches d'avant la règle se réparent")
+	_fin("La CA du d20 se calcule, la Dextérité comprise")
 
 
 ## ⭐ LES EXCEPTIONS DE CLASSE DU d20 : certaines ajoutent le modificateur d'une caractéristique à un
