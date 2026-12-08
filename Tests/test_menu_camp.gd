@@ -498,7 +498,15 @@ func test_objets_du_catalogue_au_camp() -> void:
 
 	# --- Le d20 : la potion de soins importée de 5e, avec son pouvoir fabriqué par l'import ---
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
-	var potion: FicheItem = load("res://Resources/Items/d20_custom/potion_of_healing.tres")
+	# ⭐⭐⭐ ON CHERCHE L'OBJET PAR SON IDENTIFIANT, JAMAIS PAR SON CHEMIN. L'auteur l'a expliqué le 8 déc.
+	# 2026 : « le fichier a bougé dans d20_edited pour le préserver des imports ». Un test qui écrit
+	# « res://Resources/Items/d20_custom/potion_of_healing.tres » casse le jour où le fichier déménage — ce
+	# qui est arrivé — alors que l'identifiant, lui, ne bouge pas. C'est `CatalogueObjets` qui sait où il est
+	# (et il sait aussi que `d20_edited` est un dossier du système d20, même s'il ne porte pas son nom).
+	# ⚠️ LE CATALOGUE TRANCHE PAR SYSTÈME DE RÈGLES : on le vide donc après en avoir changé, sinon il
+	# répondrait encore avec le tri du système précédent.
+	CatalogueObjets.vider_le_cache()
+	var potion: FicheItem = CatalogueObjets.get_par_id("potion_of_healing")
 	var a_du_pouvoir := potion != null and not potion.capacite_utilisation.is_empty()
 	_verifier(a_du_pouvoir, "La potion importée porte son pouvoir d'usage")
 	if a_du_pouvoir:
@@ -514,7 +522,8 @@ func test_objets_du_catalogue_au_camp() -> void:
 
 	# --- Le d100 : le Monomate du classeur, dont l'effet vient de SES colonnes ---
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
-	var monomate: FicheItem = load("res://Resources/Items/d100_ps4/monomate.tres")
+	CatalogueObjets.vider_le_cache()
+	var monomate: FicheItem = CatalogueObjets.get_par_id("monomate")
 	var exemplaire: FicheItem = monomate.creer_copie()
 	heros.inventaire.append(exemplaire)
 	heros.pv_actuels = 5
@@ -533,7 +542,7 @@ func test_objets_du_catalogue_au_camp() -> void:
 		{ "id": "moondew", "ranime": true, "soigne_tout": false },
 		{ "id": "soldew", "ranime": true, "soigne_tout": true },
 	]:
-		var objet: FicheItem = load("res://Resources/Items/d100_ps4/%s.tres" % cas["id"])
+		var objet: FicheItem = CatalogueObjets.get_par_id(str(cas["id"]))
 		var tombe := FicheEntite.new()
 		tombe.nom = "Tombé"
 		tombe.pv_max = 500
@@ -552,13 +561,13 @@ func test_objets_du_catalogue_au_camp() -> void:
 		)
 
 	# Et la DONNÉE le dit, dans la fiche du pouvoir — c'est elle qui vient d'être corrigée.
-	var lune: FicheCapacite = (load("res://Resources/Items/d100_ps4/moondew.tres") as FicheItem).capacite_utilisation[0]
+	var lune: FicheCapacite = CatalogueObjets.get_par_id("moondew").capacite_utilisation[0]
 	_verifier(lune.cible_les_morts, "Le pouvoir de MoonDew déclare qu'il peut viser un mort")
 	_egal(
 		lune.get_statuts_soignes(), PackedStringArray(["dead"]),
 		"…et qu'il ne lève QUE « mort » (la forme ancienne est encore lue)"
 	)
-	var soleil: FicheCapacite = (load("res://Resources/Items/d100_ps4/soldew.tres") as FicheItem).capacite_utilisation[0]
+	var soleil: FicheCapacite = CatalogueObjets.get_par_id("soldew").capacite_utilisation[0]
 	_verifier(soleil.cible_les_morts, "Celui de SolDew relève aussi")
 	_verifier(soleil.soigne_tous_les_statuts, "…mais lui lève TOUS les états")
 	_egal(soleil.get_statuts_soignes().size(), 0, "…et n'en nomme donc aucun en particulier")
