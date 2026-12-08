@@ -92,8 +92,26 @@ func ouvrir(contexte: String = "") -> void:
 	_ecrire_message("", true)
 	# La fenêtre a pu changer de taille entre deux camps : on reprend la place disponible.
 	_tenir_dans_l_ecran()
+	# ⭐⭐⭐ ON REND SON BLOC AU CAMPEMENT À CHAQUE OUVERTURE (voir `_montrer_le_bloc_de_campement`) : il
+	# s'efface une fois le camp pris, et un camp peut se reprendre ailleurs, plus tard dans la partie.
+	_montrer_le_bloc_de_campement(true)
 	_rafraichir()
 	visible = true
+
+
+## ⭐⭐⭐ LE BLOC QUI INITIE LE CAMPEMENT — le mot d'explication du repos, et le bouton « Camper ».
+##
+## Demande de l'auteur (8 déc. 2026) : « en haut il s'agit juste de l'option pour initier le campement
+## normalement on peut le cacher ça pour que ça prenne moins de place et laisser plus de place aux objets
+## utilisables ». ⇒ Il s'efface dès que le camp est PRIS (voir `_on_camper_pressed`) et revient à chaque
+## ouverture de l'écran : tant qu'on n'a pas campé, c'est par là qu'on campe.
+## ⚠️ LE TITRE ET « OÙ L'ON SE TROUVE » RESTENT : ils disent dans QUEL camp on est, et ce n'est pas une
+## option — l'en-tête du découpage de `_tenir_dans_l_ecran` les garde en haut de l'écran.
+func _montrer_le_bloc_de_campement(montrer: bool) -> void:
+	if btn_camper != null:
+		btn_camper.visible = montrer
+	if label_repos != null:
+		label_repos.visible = montrer
 
 
 ## ⭐⭐⭐ LE CAMP DOIT TENIR DANS LA FENÊTRE. L'auteur l'a vu « déborder un peu en haut et en bas », parce que
@@ -213,7 +231,12 @@ func _rafraichir_fabrication() -> void:
 func _construire_la_section_fabrication() -> bool:
 	if liste_objets == null or liste_objets.get_parent() == null:
 		return false
-	var colonne := liste_objets.get_parent()
+	# ⚠️⚠️ DEUX NIVEAUX AU-DESSUS, PAS UN : `ListeObjets` vit dans un `ScrollObjets`, qui vit dans le
+	# `VBox` du panneau. Prendre `get_parent()` rendait donc le SCROLL — et la section de fabrication se
+	# posait PAR-DESSUS la liste des objets, son titre collé au message « le sac ne porte aucun pouvoir »
+	# (défaut vu sur la capture de l'auteur). ⭐ Et c'est la même faute qui empêchait le déplacement plus
+	# bas de fonctionner : `Separateur2` est un enfant du VBox, on ne le trouvait pas depuis le scroll.
+	var colonne := liste_objets.get_parent().get_parent()
 	_section_fabrication = VBoxContainer.new()
 	_section_fabrication.name = "SectionFabrication"
 	colonne.add_child(_section_fabrication)
@@ -742,6 +765,15 @@ func _on_camper_pressed() -> void:
 	# Une nuit passe : le camp s'achève à l'aube, et les capacités du jour reviennent
 	GameState.dormir_une_nuit()
 	GameState.sauvegarder_partie()
+
+	# ⭐⭐⭐ UNE FOIS CAMPÉ, LE BLOC DU CAMPEMENT S'EFFACE (demande de l'auteur, 8 déc. 2026 : « en haut il
+	# s'agit juste de l'option pour initier le campement normalement on peut le cacher ça pour que ça
+	# prenne moins de place et laisser plus de place aux objets utilisables »).
+	# ⚠️ C'EST LE GESTE QUI LE FAIT DISPARAÎTRE, PAS L'OUVERTURE DE L'ÉCRAN : tant qu'on n'a pas campé, le
+	# bouton ET son mot d'explication sont là — c'est par là qu'on campe. Après, ils n'ont plus rien à dire,
+	# et la place revient à ce qu'on vient y faire : boire, préparer ses sorts, fabriquer.
+	# ⭐ C'est `ouvrir()` qui les remet, en cas de nouveau campement plus tard dans la partie.
+	_montrer_le_bloc_de_campement(false)
 
 	var logs: Array = resultat.logs
 	var texte := "Le camp s'installe pour la nuit."
