@@ -22,6 +22,7 @@ hd = "1d8"
 pv_actuels = 6
 pv_max = 6
 sauvegardes_maitrisees = Array[String](["reflexe"])
+nom_inconnu = null
 slot_main_d = ExtResource("2_3f08l")
 slot_torse = ExtResource("3_3wt44")
 equipement = {

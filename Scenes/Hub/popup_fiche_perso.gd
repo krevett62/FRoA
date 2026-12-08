@@ -116,6 +116,17 @@ var _liste_destinataires: VBoxContainer
 
 ## LA BOURSE D'ÉQUIPE : le bouton (visible là où le lieu offre une auberge), son dialogue et sa
 ## liste. Construits en code comme le dialogue de don : la liste change à chaque geste.
+##
+## ⭐⭐⭐ ET LA BOURSE NE S'OUVRE QU'À LA TAVERNE (demande de l'auteur, 8 déc. 2026 : « le bouton bourse
+## d'équipe est accessible même sur la carte. Il ne doit être accessible qu'à la taverne ! »).
+## ⚠️⚠️ C'EST L'APPELANT QUI LE DIT, PARCE QUE LUI SEUL SAIT OÙ IL EST (`bourse_autorisee`) : la fiche
+## s'ouvre de partout — hub, carte, donjon, camp — et la règle de `GameState` (« le lieu offre une
+## auberge ET l'équipe y est ») ne suffisait pas : SUR LA CARTE, l'équipe qui vient de quitter la ville
+## est encore « en ville », et son site est encore celui de la ville. Le bouton apparaissait donc en
+## pleine route — c'est le défaut signalé.
+## ⚠️ Le TÉMOIN de l'ancienne règle est conservé (il dit pourquoi le donjon ferme la porte, et il
+## servira si l'on rouvre un jour la bourse à l'auberge ou au hub) : les deux conditions se cumulent.
+var bourse_autorisee: bool = false
 var _bouton_bourse: Button
 var _dialogue_bourse: AcceptDialog
 var _liste_bourse: VBoxContainer
@@ -1787,6 +1798,11 @@ func _rafraichir_bourse_d_equipe() -> void:
 ## main libre (ni consultation, ni tour de combat).
 func _a_acces_a_la_bourse() -> bool:
 	if mode_lecture_seule or mode_equipement_seul:
+		return false
+	# ⭐⭐⭐ D'ABORD LA TAVERNE (demande de l'auteur, 8 déc. 2026) : c'est le seul endroit d'où l'on gère
+	# la réserve commune. Sans ce drapeau, la fiche ouverte depuis la CARTE laissait le bouton visible
+	# — l'équipe partie en voyage est encore « en ville » pour les deux conditions ci-dessous.
+	if not bourse_autorisee:
 		return false
 	# ⭐⭐ ET IL FAUT Y ÊTRE, À L'AU BERGE. ⚠️ On interroge LE PERSONNAGE dont on regarde la fiche, pas
 	# l'équipe active : celle d'un personnage au repos n'est pas la même, et l'écran peut très bien

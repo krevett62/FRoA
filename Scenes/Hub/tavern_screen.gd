@@ -48,6 +48,13 @@ func _ready() -> void:
 	btn_rappeler.pressed.connect(_on_rappeler_equipe_pressed)
 	btn_renommer.pressed.connect(_on_renommer_equipe_pressed)
 	btn_supprimer.pressed.connect(_on_supprimer_equipe_pressed)
+	# ⭐⭐⭐ LA BOURSE D'ÉQUIPE S'OUVRE ICI, ET NULLE PART AILLEURS (demande de l'auteur, 8 déc. 2026 : « le
+	# bouton bourse d'équipe est accessible même sur la carte. Il ne doit être accessible qu'à la taverne ! »).
+	# ⚠️ C'EST L'ÉCRAN QUI LE DIT, ET LUI SEUL PEUT LE DIRE : la fiche s'ouvre de partout — hub, carte,
+	# donjon, camp — et la règle de GameState (« le lieu offre une auberge ET l'équipe y est ») ne suffisait
+	# pas, parce que sur la CARTE l'équipe qui vient de quitter la ville y est encore, et son site aussi.
+	# La taverne est le lieu où l'on gère la réserve commune : son popup l'autorise, les autres non.
+	popup_fiche.bourse_autorisee = true
 	btn_sauvegarder.pressed.connect(_on_sauvegarder_pressed)
 	btn_reinitialiser.pressed.connect(_on_reinitialiser_pressed)
 	btn_retour.pressed.connect(_on_retour_pressed)

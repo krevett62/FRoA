@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://ctxf1osqjjkj6"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_uvvft"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tb3ub"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_8yja5"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_eu5c0"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1wo6u"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_uvvft"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_tb3ub"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_8yja5"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_eu5c0"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_1wo6u"]
 
 [sub_resource type="Resource" id="Resource_x24ka"]
 script = ExtResource("2_tb3ub")
 type_degats = 0
 formule = "1d6+1"
-stat_effet = 5
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_s61xs"]
 script = ExtResource("1_uvvft")
@@ -21,14 +21,13 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tb3ub")]([SubResource("Resource_x24ka")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_xtsyd"]
 script = ExtResource("2_tb3ub")
 type_degats = 1
 formule = "1d8+1"
-stat_effet = 5
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_3fx2y"]
 script = ExtResource("1_uvvft")
@@ -39,7 +38,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tb3ub")]([SubResource("Resource_xtsyd")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]
@@ -61,5 +59,6 @@ pv_max = 11
 bonus_attaque = 1
 degats = "1d6+1"
 type_effet = 0
+nom_inconnu = null
 "capacites_innées" = Array[ExtResource("1_uvvft")]([SubResource("Resource_s61xs"), SubResource("Resource_3fx2y")])
 goldvalue = "0"

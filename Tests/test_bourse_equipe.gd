@@ -118,6 +118,11 @@ func test_la_porte_est_celle_du_lieu() -> void:
 	var fiche := _une_fiche()
 	var perso := _un_personnage("Guerrier")
 	var equipe := _une_equipe_en_ville(perso)
+	# ⭐⭐⭐ L'AUTORISATION DE L'ÉCRAN (demande de l'auteur, 8 déc. 2026) : c'est LA TAVERNE qui ouvre la
+	# bourse, et elle le dit à son popup. Sans cette ligne, la fiche reste fermée à la bourse, même à
+	# l'auberge de Cendregarde avec l'équipe en ville — c'est justement le défaut signalé, et il est
+	# éprouvé plus bas (voir « depuis la carte »).
+	fiche.bourse_autorisee = true
 
 	# L'AUBERGE de Cendregarde, avec une équipe qui y est : on y touche.
 	GameState.site_actuel = DefinitionsSites.get_site("cendregarde")
@@ -166,6 +171,70 @@ func test_la_porte_est_celle_du_lieu() -> void:
 	fiche.free()
 	_rendre_les_sauvegardes()
 	_fin("La bourse d'équipe n'existe qu'à l'auberge")
+
+
+## ==============================================================================
+## 1bis. LE DÉFAUT DE LA CARTE
+## ==============================================================================
+
+## ⭐⭐⭐ LE DÉFAUT SIGNALÉ PAR L'AUTEUR (8 déc. 2026 : « le bouton bourse d'équipe est accessible même sur
+## la carte. Il ne doit être accessible qu'à la taverne ! »).
+##
+## ⚠️⚠️ CE TEST EXISTE PARCE QUE LES CONDITIONS DU LIEU NE SUFFISENT PAS, et c'est tout le sujet : sur la
+## carte, l'équipe qui vient de quitter la ville y est ENCORE (elle n'est ni dans un donjon, ni rentrée
+## autre part), et `GameState.site_actuel` est encore celui de la ville. Les deux conditions passaient
+## donc en pleine route, et le bouton s'affichait.
+## ⇒ Ce qui distingue la taverne de la carte, c'est UNIQUEMENT l'écran qui ouvre la fiche : la taverne
+## autorise (`popup_fiche.bourse_autorisee = true`), la carte non.
+##
+## ⚠️ Ce test est SÉPARÉ (et non ajouté à celui du dessus) : il monte son propre état de partie, et il
+## n'a donc rien à emprunter ni à rendre à ses voisins.
+func test_le_defaut_de_la_carte() -> void:
+	_debut("La carte n'ouvre pas la bourse, la taverne si")
+
+	_isoler_sauvegardes()
+
+	var fiche := _une_fiche()
+	var perso := _un_personnage("Guerrier")
+	var equipe := _une_equipe_en_ville(perso)
+
+	# ⚠️ L'ÉTAT EXACT DE LA CARTE : l'équipe est en ville, son site est celui de la ville, elle a une
+	# auberge — tout ce que la règle du LIEU demande. Seule l'autorisation de l'écran manque.
+	GameState.site_actuel = DefinitionsSites.get_site("cendregarde")
+	GameState.definir_site_equipe(equipe, GameState.site_actuel)
+	equipe.dans_donjon = false
+	fiche.ouvrir(perso)
+
+	_verifier(
+		false == fiche.bourse_autorisee,
+		"Une fiche fraîche n'autorise RIEN : c'est à l'écran de le dire"
+	)
+	_verifier(
+		not fiche._a_acces_a_la_bourse(),
+		"Depuis la carte, la bourse reste fermée — même à Cendregarde, même en ville"
+	)
+	_verifier(
+		fiche._bouton_bourse != null and not fiche._bouton_bourse.visible,
+		"…et le bouton bourse d'équipe n'apparaît pas"
+	)
+
+	# ⭐⭐ LA MÊME SITUATION, MAIS AUTORISÉE : c'est la taverne. La porte s'ouvre — la différence ne tient
+	# qu'à l'écran, ce qui est exactement ce que l'auteur a demandé.
+	fiche.bourse_autorisee = true
+	fiche.rafraichir()
+	_verifier(
+		fiche._a_acces_a_la_bourse(),
+		"La taverne, elle, ouvre la bourse dans la même situation"
+	)
+	_verifier(
+		fiche._bouton_bourse != null and fiche._bouton_bourse.visible,
+		"…et son bouton apparaît"
+	)
+
+	remove_child(fiche)
+	fiche.free()
+	_rendre_les_sauvegardes()
+	_fin("La carte n'ouvre pas la bourse, la taverne si")
 
 
 ## ==============================================================================

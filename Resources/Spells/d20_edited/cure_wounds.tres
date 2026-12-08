@@ -10,6 +10,7 @@ formule = "1d8"
 ajoute_l_incantation = true
 slot_scaling = 1
 slot_strength = "1d8"
+categories_dispel = null
 
 [resource]
 script = ExtResource("2_uts0i")

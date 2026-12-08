@@ -5,12 +5,12 @@
 [ext_resource type="Resource" uid="uid://bwosjhq8orfc0" path="res://Resources/Items/d20_edited/greataxe.tres" id="2_bxrjy"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="2_smalo"]
 [ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="3_0doug"]
-[ext_resource type="Texture2D" uid="uid://dvbip6mx8v0h8" path="res://Assets/Portraits/Characters/cdukagal.bmp" id="3_32rvv"]
+[ext_resource type="Texture2D" uid="uid://bi3ldflat732n" path="res://Assets/Portraits/Characters/cdy2dmfl.bmp" id="4_bxrjy"]
 
 [resource]
 script = ExtResource("2_smalo")
 nom = "Guerrier1"
-icon = ExtResource("3_32rvv")
+icon = ExtResource("4_bxrjy")
 classe = 0
 race = 1
 force = 16
