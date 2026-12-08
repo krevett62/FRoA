@@ -110,6 +110,19 @@ func _rafraichir() -> void:
 	bascule.toggled.connect(func(actif: bool) -> void: montrer_les_coordonnees = actif)
 	_colonnes.add_child(bascule)
 
+	# ⭐⭐⭐ LES RESSOURCES DE LA PARTIE (demande de l'auteur, 8 déc. 2026 : « avec le debug tu pourrais faire
+	# en sorte que je puisse régler les "ressources" à ma disposition pour tester le crafting ? »).
+	# ⚠️⚠️ EN TÊTE, AVANT LE RETOUR « aucune équipe » : les ressources appartiennent à la PARTIE, pas à une
+	# équipe — on doit pouvoir les régler sans personne dehors, et c'est justement ce qu'on fait pour
+	# éprouver l'artisanat.
+	# ⭐ ET LA LISTE VIENT DU CATALOGUE (`GameConstants.RESSOURCES`) : ajouter une ressource au jeu la fait
+	# apparaître ici toute seule, sans toucher à ce menu.
+	_titre("RESSOURCES DE LA PARTIE")
+	_texte("Un compteur par ressource : ce que la guilde a en réserve (le camp, l'artisanat, les trousses, "
+		+ "l'alchimie). C'est l'outil pour éprouver le crafting.")
+	for cle in GameConstants.RESSOURCES:
+		_placer_une_ressource(str(cle))
+
 	var equipe := GameState.equipe_active
 	if equipe == null or equipe.membres.is_empty():
 		_texte("Aucune équipe active : rien à éditer ni à téléporter.")
@@ -146,6 +159,50 @@ func _titre(texte: String) -> void:
 	label.add_theme_font_size_override("font_size", 14)
 	label.add_theme_color_override("font_color", Color(0.85, 0.88, 1.0))
 	_colonnes.add_child(label)
+
+
+## ⭐⭐⭐ UNE RESSOURCE, RÉGLABLE. Le nom, et un compteur qui l'écrit.
+##
+## ⚠️ ON ÉCRIT PAR LA MÊME PORTE QUE LE JEU (`GameState.ajouter_ressource`), en donnant l'ÉCART entre ce
+## que le compteur affiche et ce que la partie possède : c'est l'API qui existe, et c'est elle qui tient la
+## règle du zéro. Un outil de debug qui écrirait le dictionnaire à la main pourrait poser un négatif que le
+## jeu n'autorise pas — et l'on éprouverait alors une situation impossible.
+func _placer_une_ressource(cle: String) -> void:
+	var ligne := HBoxContainer.new()
+
+	var etiquette := Label.new()
+	# ⚠️ LE NOM COURT, ET LE LONG EN INFO-BULLE : le panneau de debug est étroit par dessein (« il ne doit
+	# pas masquer l'écran qu'on éprouve »), et « Ressources de camp » y prendrait toute la largeur. Le
+	# catalogue porte les deux formes — c'est `court` qui est fait pour une ligne, `nom` pour une phrase.
+	var fiche := GameConstants.RESSOURCES.get(cle, {}) as Dictionary
+	var nom_long := GameConstants.get_nom_ressource(cle)
+	etiquette.text = str(fiche.get("court", nom_long))
+	etiquette.tooltip_text = nom_long
+	etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etiquette.add_theme_color_override("font_color", Color(0.78, 0.80, 0.86))
+	ligne.add_child(etiquette)
+
+	var compte := SpinBox.new()
+	compte.name = "Ressource_%s" % cle
+	compte.min_value = 0.0
+	compte.max_value = 9999.0
+	compte.step = 1.0
+	compte.custom_arrow_step = 1.0
+	compte.value = float(GameState.get_ressource(cle))
+	compte.tooltip_text = "Ce que la guilde possède en « %s ». L'écart est écrit dans la partie." \
+		% GameConstants.get_nom_ressource(cle)
+	compte.value_changed.connect(_sur_une_ressource.bind(cle))
+	ligne.add_child(compte)
+
+	_colonnes.add_child(ligne)
+
+
+## Le compteur a bougé : on n'écrit que l'ÉCART (voir `_placer_une_ressource`).
+## ⚠️ L'ARGUMENT LIÉ VIENT EN DERNIER : `value_changed` passe la valeur, `bind` ajoute la clé après.
+func _sur_une_ressource(valeur: float, cle: String) -> void:
+	var ecart := int(round(valeur)) - GameState.get_ressource(cle)
+	if ecart != 0:
+		GameState.ajouter_ressource(cle, ecart)
 
 
 func _texte(texte: String) -> void:
