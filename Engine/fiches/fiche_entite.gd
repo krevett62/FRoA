@@ -189,6 +189,15 @@ func get_portrait() -> Texture2D:
 ## pas d'arme : le venin d'un rat malade, une morsure qui saigne. Avec une arme, c'est
 ## FicheItem.statut_inflige qui parle. Même vocabulaire que FicheCapacite.statut_inflige.
 @export var statut_inflige: String = ""
+## ⭐⭐⭐ LE NOM QU'ON LUI DONNE FAUTE DE LE CONNAÎTRE (demande de l'auteur, 8 déc. 2026) : « une variable
+## nom_inconnu qu'on affiche à la place du vrai nom de la créature quand elle n'est pas encore au seuil 1
+## minimum ». Tant que la connaissance n'a pas ouvert l'IDENTITÉ (voir DescriptionAdversaire), c'est LUI
+## qui s'affiche — et ça vaut mieux qu'un « ??? » : une silhouette se décrit (« Forme voûtée, à quatre
+## pattes ») même quand on ignore à quoi on a affaire.
+##
+## ⭐ C'est le pendant de `FicheItem.nom_non_identifie` : là où l'objet cache son nom, la créature cache le
+## sien. ⚠️ Vide, on retombe sur « ??? » — la règle du zéro, comme partout (0/AUCUNE = je ne dis rien).
+@export var nom_inconnu: String = ""
 ## ⭐⭐ LE NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : le venin d'un rat n'est
 ## pas celui d'un serpent, même catalogue d'état. 0 = aucun niveau, comme partout.
 @export var niveau_effet: int = 0

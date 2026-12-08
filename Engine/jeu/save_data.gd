@@ -57,6 +57,21 @@ const VERSION_ACTUELLE: int = 3
 @export var boss_vaincus: Array[String] = []
 @export var cases_explorees: Array[String] = [] # Format "id_etage:x,y"
 @export var pieges_declenches: Array[String] = [] # Même format : un piège ne repique pas
+## ⭐⭐⭐ CE QUE LA PARTIE SAIT DES CRÉATURES (demande de l'auteur, 8 déc. 2026 : « il faudra mémoriser au
+## niveau de la partie »). Un dictionnaire `identifiant de la créature → rang de connaissance atteint`
+## (1 à 4, voir `Identification` et `GameConstants.IDENTIFICATION_SEUILS`).
+##
+## ⚠️ C'EST UNE DONNÉE DE PARTIE, pas de personnage : le savoir reste acquis à l'équipe qui l'a gagné, et
+## il survit à la mort comme au remplacement d'un membre — c'est une connaissance du JOUEUR.
+## Une sauvegarde d'avant ce champ n'en porte aucun : `GameState.charger_partie` lui donne un
+## dictionnaire vide, et tout est à redécouvrir — ce qui est exactement ce que vivait cette partie-là.
+@export var bestiaire: Dictionary = {}
+## ⭐⭐ QUAND ON A TENTÉ D'IDENTIFIER CHAQUE OBJET (demande de l'auteur, 8 déc. 2026 : « on ne peut tenter
+## qu'une identification (sur un même objet) toutes les 24h ») — `clé de l'objet → minutes de jeu de la
+## dernière tentative` (voir `Identification._cle_d_un_objet`).
+## ⚠️ SANS CE CHAMP, LE DÉLAI S'OUBLIAIT AU CHARGEMENT : on rechargeait sa partie et l'on retentait
+## aussitôt — le délai ne valait que pour la session en cours. C'est ce que l'auteur a tranché (« 4 ok »).
+@export var tentatives_identification: Dictionary = {}
 @export var cases_revelees: Array[String] = [] # Choses révélées par une fouille (piège, passage)
 ## Pièges DÉSAMORCÉS (même format) : le mécanisme est mort, la case est sûre pour de bon.
 @export var pieges_desamorces: Array[String] = []

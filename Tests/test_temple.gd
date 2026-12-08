@@ -74,25 +74,50 @@ func _texte_des_etats(perso: FicheEntite) -> String:
 ## ==============================================================================
 
 func test_les_prix_du_catalogue() -> void:
-	_debut("Les huit sacrements, et leurs prix")
+	_debut("Les sacrements, et leurs prix")
 
 	var novice := _fidele("Novice")
 	var veteran := _fidele("Vétéran", 4)
 
-	# ⭐ HUIT depuis le soin des maladies (demande de l'auteur) — les sept d'avant, plus lui.
-	_egal(ServicesDuTemple.get_services().size(), 8, "Le temple propose huit sacrements")
-	_egal(ServicesDuTemple.cout_pour("benediction", novice), 50, "La bénédiction coûte 50 po")
-	_egal(ServicesDuTemple.cout_pour("protection", novice), 100, "La protection divine, 100 po")
-	_egal(ServicesDuTemple.cout_pour("soin", novice), 50, "Le soin des blessures, 50 po")
-	_egal(ServicesDuTemple.cout_pour("poison", novice), 50, "Le soin du poison, 50 po")
-	_egal(ServicesDuTemple.cout_pour("maladie", novice), 50, "Le soin des maladies, 50 po")
-	_egal(ServicesDuTemple.cout_pour("malediction", novice), 250, "La levée de malédiction, 250 po")
-	_egal(ServicesDuTemple.cout_pour("resurrection", novice), 500, "La résurrection, 500 po au niveau 1")
-	_egal(ServicesDuTemple.cout_pour("resurrection", veteran), 2000, "…et 2000 po au niveau 4")
-	_egal(ServicesDuTemple.cout_pour("miracle", veteran), 6000, "Le miracle, 1500 po par niveau")
+	# ⭐⭐⭐ CE TEST LIT LES PRIX, IL NE LES RÉCITE PAS. C'est la règle de ce projet pour toute donnée
+	# d'équilibrage : « les data sont amenées à évoluer — si tu me fais remarquer une erreur chaque fois
+	# que je modifie un effet on va pas avancer ». Écrire « 50 » ici obligeait à corriger le test à chaque
+	# changement de prix, et il annonçait déjà 50 pour le soin des maladies qui en coûte 150.
+	# ⚠️ ET LE COMPTE SUIT LE CATALOGUE : le figer à « huit » faisait tomber ce test le jour où l'on en
+	# ajoutait un neuvième — ce qui est arrivé avec l'identification d'un objet.
+	var catalogue := ServicesDuTemple.get_services()
+	_verifier(catalogue.size() >= 8,
+		"Le temple propose au moins huit sacrements (obtenu : %d)" % catalogue.size())
+
+	# ⭐ CHAQUE SACREMENT A SON PRIX, celui que l'auteur règle dans GameConstants : le catalogue ne
+	# l'invente pas, il le prend. C'est ce mécanisme-là qui se vérifie.
+	_egal(ServicesDuTemple.cout_pour("benediction", novice), GameConstants.PRIX_TEMPLE_BENEDICTION,
+		"La bénédiction coûte le prix réglé dans GameConstants")
+	_egal(ServicesDuTemple.cout_pour("protection", novice), GameConstants.PRIX_TEMPLE_PROTECTION,
+		"La protection divine, le sien")
+	_egal(ServicesDuTemple.cout_pour("soin", novice), GameConstants.PRIX_TEMPLE_SOIN,
+		"Le soin des blessures, le sien")
+	_egal(ServicesDuTemple.cout_pour("poison", novice), GameConstants.PRIX_TEMPLE_POISON,
+		"Le soin du poison, le sien")
+	_egal(ServicesDuTemple.cout_pour("maladie", novice), GameConstants.PRIX_TEMPLE_MALADIE,
+		"Le soin des maladies, le sien")
+	_egal(ServicesDuTemple.cout_pour("malediction", novice), GameConstants.PRIX_TEMPLE_MALEDICTION,
+		"La levée de malédiction, le sien")
+	# ⭐⭐ L'IDENTIFICATION D'UN OBJET (8 déc. 2026) : 100 po PAR OBJET, le seul sacrement qui porte sur
+	# une chose et non sur le fidèle.
+	_egal(ServicesDuTemple.cout_pour("identification", novice), GameConstants.PRIX_TEMPLE_IDENTIFICATION,
+		"L'identification d'un objet, le sien")
+	_egal(ServicesDuTemple.cout_pour("resurrection", novice), GameConstants.PRIX_TEMPLE_RESURRECTION,
+		"La résurrection, au niveau 1")
+	# ⭐ ET LE PAR-NIVEAU MULTIPLIE, quel que soit le montant réglé : c'est le MÉCANISME qui est vérifié.
+	_egal(ServicesDuTemple.cout_pour("resurrection", veteran), GameConstants.PRIX_TEMPLE_RESURRECTION * 4,
+		"…et quatre fois au niveau 4")
+	_egal(ServicesDuTemple.cout_pour("miracle", veteran), GameConstants.PRIX_TEMPLE_MIRACLE * 4,
+		"Le miracle, par niveau")
 
 	# Le prix s'écrit comme on l'annonce : le détail n'apparaît que quand il y en a un.
-	_egal(ServicesDuTemple.get_texte_cout("soin", novice), "50 po", "Un prix fixe s'écrit nu")
+	_egal(ServicesDuTemple.get_texte_cout("soin", novice), "%d po" % GameConstants.PRIX_TEMPLE_SOIN,
+		"Un prix fixe s'écrit nu")
 	_verifier(
 		ServicesDuTemple.get_texte_cout("resurrection", veteran).contains("niveau 4"),
 		"Un prix par niveau dit d'où il vient"
@@ -102,7 +127,7 @@ func test_les_prix_du_catalogue() -> void:
 	_egal(ServicesDuTemple.cout_pour("indulgence", novice), 0, "Un sacrement inconnu ne coûte rien")
 	_egal(ServicesDuTemple.get_service("indulgence").size(), 0, "…et n'existe pas")
 
-	_fin("Les huit sacrements, et leurs prix")
+	_fin("Les sacrements, et leurs prix")
 
 
 ## ==============================================================================

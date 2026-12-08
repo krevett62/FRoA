@@ -1539,6 +1539,21 @@ func _resserrer(bouton: Control) -> void:
 	bouton.add_theme_stylebox_override("normal", serre)
 
 
+## ⭐⭐⭐ LA COULEUR D'UN OBJET QUE LE HÉROS A RECONNU (demande de l'auteur, 8 déc. 2026 : « on mettra le
+## nom surligné d'une couleur? »). Le nom change déjà tout seul — `FicheItem.get_nom_affiche()` rend le
+## vrai nom dès que `est_identifie` est vrai — mais le JOUEUR, lui, ne peut pas le savoir : il ne se
+## souvient pas quel objet était « Épée étrange » il y a dix heures de jeu. La couleur est ce souvenir.
+## ⚠️ C'EST UN RÉGLAGE : change la teinte ici, c'est la seule ligne à toucher. L'or doux dit « reconnu, et
+## ça valait la peine de le savoir » — un objet ordinaire ne se souligne pas (voir `_creer_bouton_objet`).
+const COULEUR_OBJET_IDENTIFIE := Color(0.95, 0.82, 0.42)
+
+## ⭐⭐ ET SEULS LES OBJETS QUI AVAIENT QUELQUE CHOSE À CACHER SE SOULIGNENT : `dd_identification > 0` est
+## la marque de ceux-là (voir FicheItem). Une potion de soin, que tout le monde reconnaît, reste dans la
+## teinte ordinaire — sinon toute la fiche serait dorée et la couleur ne dirait plus rien.
+static func est_un_objet_reconnu(item: FicheItem) -> bool:
+	return item != null and item.est_identifie and item.dd_identification > 0
+
+
 ## Ligne d'objet cliquable : le clic remplit le panneau de détail
 func _creer_bouton_objet(item: FicheItem, nom_slot: String) -> Button:
 	var bouton := Button.new()
@@ -1563,6 +1578,12 @@ func _creer_bouton_objet(item: FicheItem, nom_slot: String) -> Button:
 	if item == objet_selectionne:
 		libelle = "▶ " + libelle
 	bouton.text = libelle
+
+	# ⭐⭐⭐ LE NOM SURLIGNÉ D'UN OBJET RECONNU (voir COULEUR_OBJET_IDENTIFIE) : c'est le même geste que la
+	# ligne « [Vide] » juste au-dessus, et il ne touche ni la police ni le cadre — seulement la teinte du
+	# texte. Un objet ordinaire garde la sienne : si tout était doré, la couleur ne dirait plus rien.
+	if est_un_objet_reconnu(item):
+		bouton.add_theme_color_override("font_color", COULEUR_OBJET_IDENTIFIE)
 
 	# Aperçu rapide des modificateurs directement dans l'info-bulle. ⚠️ Une arme du d100 n'y met
 	# pas de dégâts : son système ne lance pas de dé pour frapper, et get_degats_texte() rend alors
@@ -1593,6 +1614,33 @@ func _selectionner(item: FicheItem) -> void:
 	_rafraichir_equipement()
 	_rafraichir_inventaire()
 	_rafraichir_detail()
+	# ⭐⭐⭐ LE JET D'IDENTIFICATION PART AU CLIC SUR L'OBJET (demande de l'auteur, 8 déc. 2026 : « on lance
+	# le jet quand on clique sur l'item mais on ne peut tenter qu'une identification toutes les 24h »).
+	# ⚠️ `peut_tenter` répond aux DEUX questions d'un coup — l'objet cache-t-il encore quelque chose
+	# (DD > 0, pas encore reconnu) et les 24 h sont-elles écoulées — donc un objet ordinaire ne déclenche
+	# jamais rien, et un objet raté ne se relance pas avant demain.
+	# ⚠️ APRÈS `_rafraichir_detail` ET NON AVANT : le détail se reconstruit entièrement, et le verdict
+	# écrit juste après serait effacé par ce rafraîchissement.
+	if Identification.peut_tenter(item):
+		_tenter_identification(item)
+
+
+## ⭐⭐⭐ CE QUI SE PASSE QUAND ON CLIQUE SUR UN OBJET MYSTÉRIEUX : on jette, on le raconte, et on
+## redessine — parce qu'un succès change le NOM de l'objet (voir FicheItem.get_nom_affiche), donc sa ligne.
+## ⚠️ Le message sort de la règle (`Identification.tenter_d_identifier`) : l'écran ne décide de rien.
+func _tenter_identification(item: FicheItem) -> void:
+	var rapport := Identification.tenter_d_identifier(perso_actuel, item)
+	if rapport.is_empty():
+		return
+	# Le verdict s'écrit SOUS le détail de l'objet : c'est là que le joueur regarde, et une tentative
+	# manquée doit se voir autant qu'une réussie.
+	if label_detail != null and not str(rapport.get("message", "")).is_empty():
+		var teinte := COULEUR_OBJET_IDENTIFIE if bool(rapport.get("reussi", false)) else COULEUR_INFOS
+		label_detail.text += "\n\n[color=#%s]%s[/color]" % [
+			teinte.to_html(false), str(rapport["message"])
+		]
+	_rafraichir_equipement()
+	_rafraichir_inventaire()
 
 
 func _rafraichir_detail() -> void:

@@ -8,6 +8,28 @@ extends Resource
 @export var nom: String = "Nouvel Objet"
 @export var nom_non_identifie: String = "Objet inconnu"
 @export var est_identifie: bool = true
+## ⭐⭐⭐ LE DD POUR RECONNAÎTRE L'OBJET (demande de l'auteur, 8 déc. 2026 : « pour la même raison on aura
+## besoin d'une variable DD d'identification sur les items »). C'est le seuil qu'un jet de compétence —
+## Connaissance — doit atteindre pour que le personnage sache ce que l'objet est vraiment.
+##
+## ⚠️⚠️ 0 VEUT DIRE « JE NE DIS RIEN », comme partout dans ce projet : un objet sans DD n'a rien à cacher,
+## il est identifié d'emblée et le jet est inutile. Les objets communs n'ont donc rien à écrire.
+##
+## ⭐ `est_identifie` reste ce qu'il était : l'état de CET exemplaire (le parchemin qu'on a déchiffré, la
+## potion qu'on a goûtée). Le DD, lui, est une propriété du MODÈLE : deux épées identiques portent le même
+## DD, mais l'une peut avoir été reconnue et l'autre pas — et c'est bien ce qu'on veut pouvoir écrire.
+##
+## ⚠️ CE FICHIER NE LANCE AUCUN DÉ : le jet appartient à la règle, pas à la donnée (voir
+## DescriptionAdversaire pour ce que la connaissance découvre, et nom_non_identifie pour ce qu'on lit en
+## attendant).
+@export var dd_identification: int = 0
+
+
+## Y a-t-il quelque chose à RECONNAÎTRE ? Faux quand l'objet ne demande rien (DD 0 — la règle du « je ne
+## dis rien ») et faux quand il est déjà reconnu : dans les deux cas, aucun jet n'est à faire. C'est le
+## seul endroit qui décide qu'un jet a lieu, et l'appelant n'a donc pas à se souvenir de la convention.
+func doit_etre_identifie() -> bool:
+	return dd_identification > 0 and not est_identifie
 @export_multiline var description: String = ""
 @export var type: GameConstants.TypeItem = GameConstants.TypeItem.ARME
 @export var valeur_or: int = 10

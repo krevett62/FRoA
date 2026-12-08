@@ -106,6 +106,10 @@ var fuite_enabled: bool = GameState.fuite_enabled
 var equipe_joueurs: Array[FicheEntite] = []
 var groupes_ennemis: Array[GroupeEnnemis] = []
 var slot_vers_groupe: Array[GroupeEnnemis] = [null, null, null, null, null]
+## ⭐⭐⭐ LA PETITE FICHE D'UN ADVERSAIRE (voir PopupFicheAdversaire) : bâtie à la première demande, puis
+## réutilisée — c'est la règle de tous les panneaux de ce jeu (voir popup_fiche_perso). Elle prend rang
+## 100, comme la fiche de personnage : les deux restent lisibles par-dessus tout le reste.
+var _fiche_adversaire: PopupFicheAdversaire = null
 
 ## Gestion de la phase de planification (Wizardry style)
 var index_joueur_en_saisie: int = 0
@@ -231,6 +235,14 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 	
 	# L'EMBUSCADE : un seul jet, jugé par le SYSTÈME (1d100 nu en d20 ; 1d100 + l'écart
 	# d'Agilité en d100, sur les bandes 10/90). L'écran ne connaît ni les dés ni les seuils.
+	# ⭐⭐⭐ CE QUE L'ÉQUIPE SAIT DES CRÉATURES EN FACE (voir Identification) : au TOUT DÉBUT du combat, le
+	# meilleur membre de l'équipe tente un jet PAR CRÉATURE (demande de l'auteur : « 1 jet autorisé par
+	# créature »), et la phrase part au journal — « Sylvia identifie Gnoll de la fosse ! ».
+	# ⚠️ Le savoir est mémorisé pour la PARTIE (GameState.bestiaire) : un adversaire déjà reconnu lors d'un
+	# combat précédent ne redescend jamais, et le jet ne lui apprend rien de neuf.
+	var connaissances := Identification.identifier_pour_le_combat(_get_tous_monstres_vivants(), equipe_joueurs)
+	for cle in connaissances:
+		await _log_et_attendre(str(connaissances[cle]["texte"]))
 	var jet_surprise := regles.jet_de_surprise(equipe_joueurs, _get_tous_monstres_vivants())
 	if attaque_surprise_enabled and regles.le_groupe_est_surpris(jet_surprise):
 		etat_actuel = EtatCombat.EXECUTION
@@ -2533,6 +2545,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _input(event: InputEvent) -> void:
 	if popup_fiche_perso != null and popup_fiche_perso.visible: return
+	if _fiche_adversaire != null and _fiche_adversaire.visible: return
 	if etat_actuel == EtatCombat.EXECUTION and en_attente_validation:
 		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept"):
 			en_attente_validation = false
@@ -2548,10 +2561,43 @@ func _input(event: InputEvent) -> void:
 				_ouvrir_fiche_hero_combat(i)
 				get_viewport().set_input_as_handled()
 				return
-				
+
+		# ⭐⭐⭐ LE MÊME GESTE SUR UN ADVERSAIRE OUVRE LA SIENNE (voir PopupFicheAdversaire) : le pendant
+		# exact du clic sur un portrait de héros, à la ligne du dessus. On montre la créature de TÊTE du
+		# groupe — celle qu'on voit à l'écran (voir GroupeEnnemis.get_premier_vivant) —, et c'est la fiche
+		# qui décide quoi en dire : elle lit la mémoire de la partie (Identification.get_rang_connu).
+		for i in range(slots_visuels.size()):
+			var slot := slots_visuels[i]
+			if slot != null and slot.visible and slot.get_global_rect().has_point(pos_souris):
+				var groupe := slot_vers_groupe[i] if i < slot_vers_groupe.size() else null
+				if groupe != null:
+					# ⭐ LE NOM D'ORIGINE (« Acolyte ») et non celui de l'instance (« Acolyte A ») : c'est
+					# `nom_groupe` qui le garde, la lettre n'étant ajoutée que pour distinguer les frères
+					# en combat (voir GroupeEnnemis).
+					_ouvrir_la_fiche_d_un_adversaire(groupe.get_premier_vivant(), groupe.nom_groupe)
+					get_viewport().set_input_as_handled()
+					return
+
+
 		# Sinon, si on était en sous-menu -> Annule l'action en cours
 		if mode_ui_actuel != ModeUI.MENU_PRINCIPAL:
 			_on_btn_retour_pressed()
+
+## ⭐⭐⭐ OUVRIR LA FICHE D'UN ADVERSAIRE (demande de l'auteur, 8 déc. 2026) : le panneau est bâti une
+## seule fois, puis on le rouvre sur la créature voulue. C'est `PopupFicheAdversaire` qui tient la règle de
+## ce qui se montre — ici on ne fait que l'appeler, comme partout ailleurs dans ce projet.
+##
+## ⚠️ Sans créature (un groupe vide, un slot qui vient d'être libéré), il ne se passe RIEN : une fiche
+## vide vaudrait moins qu'aucune fiche.
+func _ouvrir_la_fiche_d_un_adversaire(monstre: FicheEntite, nom_origine: String = "") -> void:
+	if monstre == null:
+		return
+	if _fiche_adversaire == null:
+		_fiche_adversaire = PopupFicheAdversaire.new()
+		_fiche_adversaire.z_index = 100
+		add_child(_fiche_adversaire)
+	_fiche_adversaire.ouvrir(monstre, -1, nom_origine)
+
 
 # --- GÉNÉRATION DE LA LISTE DES SORTS / COMPÉTENCES ---
 

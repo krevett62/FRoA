@@ -27,6 +27,40 @@ const BONUS_DEGATS_DEUX_MAINS: float = 0.5
 ## modificateur de la caractéristique de l'arme légère. Une attaque de la main gauche est moins
 ## appuyée que celle de la main forte.
 const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
+
+# ⭐⭐⭐ LA CONNAISSANCE D'UN ADVERSAIRE : LES QUATRE SEUILS, EN FORMULES (demande de l'auteur, 8 déc. 2026,
+# mot pour mot) :
+#
+#   « Seuil 1: DD = 10 + niveau du monstre (nom + stats affichés): texte du log XXX identifie gobelin
+#     Seuil 2: DD = 14 + niveau du monstre (pv_max uniquement)
+#     Seuil 3: DD = 18 + niveau (pv_actuels, pouvoirs/capacités)
+#     Seuil 4: DD = 22 + niveau (résistances & réductions + RM/DIS) »
+#
+# ⚠️ ÉCRITS EN FORMULES, ET C'EST L'INTÉRÊT : `niveau` est le niveau du MONSTRE, et c'est le moteur de
+# formules (`Formules.valeur`) qui le remplace — le même que pour les progressions de classe. On règle
+# donc un seuil ICI, entre deux essais, sans toucher au code.
+#
+# ⚠️⚠️ L'ORDRE EST CELUI DES SECTIONS de `DescriptionAdversaire` : le premier seuil ouvre la première
+# section, le deuxième la deuxième, et ainsi de suite. Ajouter une section demande donc un seuil ici, et
+# réciproquement.
+const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 + niveau", "22 + niveau"]
+
+## ⭐⭐⭐ TOUT L'ÉQUILIBRAGE DE L'IDENTIFICATION — LES QUATRE RÉGLAGES, ET OÙ ILS SONT.
+## L'auteur veut pouvoir tout régler au même endroit (« c'est plus facile de tout réunir dans des
+## constantes pour l'équilibrage ensuite ») : ce commentaire est cette table des matières, pour qu'aucun
+## ne se perde dans un fichier de deux mille lignes.
+##   • `IDENTIFICATION_SEUILS` (juste au-dessus) : les quatre DD, en formules citant `niveau` ;
+##   • `DELAI_IDENTIFICATION_HEURES` (ci-dessous) : le délai avant de pouvoir retenter sur le même objet ;
+##   • `PRIX_TEMPLE_IDENTIFICATION` (« LE TEMPLE », plus bas) : ce que le prêtre prend par objet ;
+##   • `COULEUR_OBJET_IDENTIFIE` (`Scenes/Hub/popup_fiche_perso.gd`) : la teinte du nom reconnu — la seule
+##     des quatre qui soit de la présentation, donc la seule qui vive dans un écran.
+## ⚠️ LE PRIX EST DANS LA LISTE DU TEMPLE PARCE QUE L'AUTEUR L'A TRANCHÉ AINSI (« ajouter le cout de
+## l'identification à la liste déjà dans constants.gd ») : une liste de prix qui ne dit pas tous les prix
+## est une liste qui ment. Le DÉLAI, lui, n'est pas un tarif — c'est une règle de jeu, et il reste avec
+## les seuils qu'il sert.
+## ⚠️ LE DÉLAI SE COMPTE SUR L'HORLOGE DU JEU (`TempsJeu.get_minutes_totales()`) : le même repère que les
+## autels et les réassorts de boutique — pas une montre réelle.
+const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
 ## ⭐⭐⭐ SE CACHER (demande de l'auteur, 8 déc. 2026) : « une action offensive depuis la cachette donne
@@ -564,6 +598,11 @@ const PRIX_TEMPLE_MALADIE: int = 150
 const PRIX_TEMPLE_MALEDICTION: int = 250
 const PRIX_TEMPLE_RESURRECTION: int = 500
 const PRIX_TEMPLE_MIRACLE: int = 1500
+# ⭐⭐⭐ IDENTIFIER UN OBJET (demande de l'auteur, 8 déc. 2026 : « on peut également ajouter au temple un
+# bouton pour identifier les objets (100po / objet) »). ⚠️ C'EST LE SEUL SACREMENT QUI PORTE SUR UNE CHOSE
+# ET NON SUR UN FIDÈLE : on paie 100 po PAR OBJET, et le prêtre nomme la chose sans aucun jet — c'est
+# exactement ce que le prix achète (voir ServicesDuTemple, service « identification »).
+const PRIX_TEMPLE_IDENTIFICATION: int = 100
 
 ## ⭐⭐ L'ÉCHELLE DE LA RÉGION : les PIXELS de la carte parcourus en une heure de marche. C'est LE réglage
 ## qui donne sa taille à la région — `Voyage.duree_heures` = distance (en pixels) / cette valeur, donc

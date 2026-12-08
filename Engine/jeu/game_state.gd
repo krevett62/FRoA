@@ -95,6 +95,19 @@ var boss_vaincus: Array[String] = []
 var cases_explorees: Array[String] = []
 ## Pièges de case déjà déclenchés (même format) : un piège ne repique pas.
 var pieges_declenches: Array[String] = []
+## ⭐⭐⭐ CE QUE LA PARTIE SAIT DES CRÉATURES (demande de l'auteur, 8 déc. 2026) : `identifiant de la
+## créature → rang de connaissance atteint` (1 à 4). ⚠️ C'est une donnée de PARTIE, et elle part donc dans
+## la sauvegarde — voir `SaveData.bestiaire`, qui la décrit. Elle se lit et s'écrit par `Identification`
+## (`get_rang_connu`, `noter_la_connaissance`) : personne d'autre ne touche à ce dictionnaire.
+var bestiaire: Dictionary = {}
+## ⭐⭐ QUAND ON A TENTÉ D'IDENTIFIER CHAQUE OBJET (demande de l'auteur, 8 déc. 2026 : « on ne peut tenter
+## qu'une identification (sur un même objet) toutes les 24h »). Un dictionnaire
+## `clé de l'objet → minutes totales de la dernière tentative`, les minutes venant de
+## `TempsJeu.get_minutes_totales()` — le même repère que les autels et les réassorts de boutique.
+## ⚠️ La clé est le FICHIER de l'objet (son modèle), pas l'exemplaire : deux potions identiques se
+## reconnaissent ensemble, exactement comme deux gobelins du même `.tres` partagent le savoir de leur
+## espèce (voir Identification).
+var tentatives_identification: Dictionary = {}
 ## Choses cachées déjà RÉVÉLÉES par une inspection (même format) : pièges repérés, passages
 ## secrets trouvés. Un piège révélé ne se déclenche plus (on l'enjambe), un passage révélé se
 ## traverse (voir Fouille et dungeon.gd).
@@ -1472,6 +1485,8 @@ func _ecrire(cible: int, chemin: String, est_le_slot: bool) -> bool:
 	save.systeme_de_regles = systeme_de_regles
 	save.inventaire_guilde = inventaire_guilde
 	save.boutiques = boutiques
+	save.bestiaire = bestiaire
+	save.tentatives_identification = tentatives_identification
 	save.coffres_ouverts = coffres_ouverts
 	save.boss_vaincus = boss_vaincus
 	save.cases_explorees = cases_explorees
@@ -1559,6 +1574,14 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 				ressources[cle] = int(depart.get(cle, 0))
 	# Le système de la partie, AVANT tout ce qui en dépend (roster, classes proposées...).
 	systeme_de_regles = save.systeme_de_regles
+	# ⭐ Ce que la partie SAIT des créatures rencontrées : une sauvegarde d'avant ce champ n'en porte aucun,
+	# et tout est alors à redécouvrir — ce que vivait justement cette partie-là (voir SaveData.bestiaire).
+	bestiaire = save.bestiaire
+	# ⭐⭐ ET LES IDENTIFICATIONS D'OBJETS DÉJÀ TENTÉES, pour la même raison : sans elles, recharger sa
+	# partie redonnait un essai — le délai de 24 h ne tenait plus. Une sauvegarde d'avant ce champ n'en
+	# porte aucun (le Resource garde son défaut, un dictionnaire vide) : on peut alors tout tenter, ce qui
+	# est exactement la situation de cette partie-là.
+	tentatives_identification = save.tentatives_identification
 	# ⭐⭐⭐ LE MODE DE LA PARTIE, relu DANS SA SAUVEGARDE : une partie hardcore le reste pour toujours, et
 	# une sauvegarde d'avant ce champ retombe sur HARDCORE — c'est ce qu'elle était (voir SaveData).
 	mode_sauvegarde = save.mode_sauvegarde

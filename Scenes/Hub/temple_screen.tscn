@@ -130,6 +130,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
+[node name="OptionObjet" type="OptionButton" parent="Margin/Racine/Corps/ColServices/VBoxServices"]
+visible = false
 [node name="LabelCout" type="Label" parent="Margin/Racine/Corps/ColServices/VBoxServices"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19

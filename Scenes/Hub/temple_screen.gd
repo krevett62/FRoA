@@ -16,6 +16,9 @@ const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 
 @onready var label_titre: Label = find_child("LabelTitre", true, false)
 @onready var label_or: Label = find_child("LabelOr", true, false)
+## ⭐⭐⭐ L'OBJET À IDENTIFIER (voir le sacrement « identification » de ServicesDuTemple). C'est le SEUL
+## sacrement qui porte sur une chose et non sur le fidèle : il lui faut donc sa propre liste.
+@onready var option_objet: OptionButton = find_child("OptionObjet", true, false)
 @onready var option_fidele: OptionButton = find_child("OptionFidele", true, false)
 @onready var label_etat: Label = find_child("LabelEtat", true, false)
 @onready var liste_services: VBoxContainer = find_child("ListeServices", true, false)
@@ -25,7 +28,14 @@ const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 @onready var btn_retour: Button = find_child("BtnRetour", true, false)
 
 ## Le fidèle qui reçoit, et le sacrement choisi
+## L'identifiant du sacrement qui porte sur un OBJET : c'est lui qui décide si la liste des objets
+## apparaît (voir ServicesDuTemple.SERVICES).
+const SERVICE_IDENTIFICATION := "identification"
+
 var fidele: FicheEntite = null
+## ⭐⭐ L'OBJET CHOISI dans le sac du fidèle, pour le sacrement d'identification — « 100 po pour un seul
+## objet », comme l'a tranché l'auteur. Nul pour tous les autres sacrements, qui n'en veulent pas.
+var objet_choisi: FicheItem = null
 var service_choisi: String = ""
 
 ## Le groupe des boutons de sacrement (un seul choix à la fois, comme les qualités de l'auberge)
@@ -56,6 +66,8 @@ func _ready() -> void:
 		btn_retour.pressed.connect(_on_retour_pressed)
 	if option_fidele != null:
 		option_fidele.item_selected.connect(_on_fidele_choisi)
+	if option_objet != null:
+		option_objet.item_selected.connect(_on_objet_choisi)
 
 	_rafraichir()
 
@@ -188,7 +200,7 @@ func _rafraichir_services() -> void:
 		var service := ServicesDuTemple.get_service(id)
 		if service.is_empty():
 			continue
-		var faisable := fidele != null and ServicesDuTemple.peut_rendre(id, fidele)
+		var faisable := fidele != null and ServicesDuTemple.peut_rendre(id, fidele, objet_choisi)
 		btn.text = "%s — %s%s" % [
 			str(service.get("nom", id)),
 			_prix_du_sacrement_ecrit(id),
@@ -203,6 +215,11 @@ func _rafraichir_prix() -> void:
 	if label_cout == null or btn_payer == null:
 		return
 
+	# ⭐⭐⭐ LE CHOIX DE L'OBJET SE REMET À JOUR ICI, ET NULLE PART AILLEURS : c'est le dernier geste de tout
+	# ce qui change l'écran — un autre fidèle, un autre sacrement, un objet pris — donc la liste ne peut
+	# pas mentir sur ce qui reste à identifier (le rafraîchissement suit le sacrement qu'on vient de rendre).
+	_rafraichir_objets()
+
 	if fidele == null or service_choisi.is_empty():
 		label_cout.text = "—"
 		btn_payer.disabled = true
@@ -212,7 +229,7 @@ func _rafraichir_prix() -> void:
 	var cout := _prix_du_sacrement(service_choisi)
 	var service := ServicesDuTemple.get_service(service_choisi)
 	var nom := str(service.get("nom", service_choisi))
-	var faisable := ServicesDuTemple.peut_rendre(service_choisi, fidele)
+	var faisable := ServicesDuTemple.peut_rendre(service_choisi, fidele, objet_choisi)
 	var abordable := GameState.gold >= cout
 
 	var texte := "%s : %d po" % [nom, cout]
@@ -245,12 +262,54 @@ func _on_service_choisi(id: String) -> void:
 	_rafraichir_prix()
 
 
+## ⭐⭐⭐ LA LISTE DES OBJETS À IDENTIFIER — ce que le fidèle porte sans le reconnaître, et rien d'autre
+## (voir `Identification.get_objets_a_identifier`).
+## ⚠️ ELLE N'APPARAÎT QUE POUR CE SACREMENT-LÀ : payer une bénédiction n'a aucun objet à choisir, et une
+## liste toujours présente apprendrait au joueur à ne plus la regarder.
+func _rafraichir_objets() -> void:
+	if option_objet == null:
+		return
+
+	if service_choisi != SERVICE_IDENTIFICATION:
+		objet_choisi = null
+		option_objet.visible = false
+		return
+	option_objet.visible = true
+
+	var objets := Identification.get_objets_a_identifier(fidele)
+	option_objet.clear()
+	if objets.is_empty():
+		# Rien à identifier : la liste le DIT au lieu de rester vide, et le prêtre refusera (son `refus`
+		# est écrit pour ce cas). L'écran n'a donc aucune phrase à inventer.
+		objet_choisi = null
+		option_objet.add_item("Aucun objet à identifier")
+		option_objet.disabled = true
+		return
+	option_objet.disabled = false
+	for objet in objets:
+		option_objet.add_item(objet.get_nom_affiche())
+	# ⚠️ ON GARDE L'OBJET CHOISI S'IL EST ENCORE LÀ : l'écran se rafraîchit après chaque sacrement, et
+	# l'objet identifié quitte la liste — le joueur ne doit pas sauter au suivant sans l'avoir voulu.
+	if objet_choisi == null or not objets.has(objet_choisi):
+		objet_choisi = objets[0]
+	option_objet.select(objets.find(objet_choisi))
+
+
+func _on_objet_choisi(index: int) -> void:
+	# ⚠️ On indexe la MÊME liste que celle qui a rempli le bouton : elle est reconstruite à chaque
+	# rafraîchissement, donc l'indice et l'objet se répondent toujours.
+	var objets := Identification.get_objets_a_identifier(fidele)
+	if index >= 0 and index < objets.size():
+		objet_choisi = objets[index]
+		_rafraichir_prix()
+
+
 func _on_payer_pressed() -> void:
 	if fidele == null or service_choisi.is_empty():
 		return
 
 	var rapport := ServicesDuTemple.rendre(
-		service_choisi, fidele, GameState.gold, _majoration_du_temple()
+		service_choisi, fidele, GameState.gold, _majoration_du_temple(), objet_choisi
 	)
 	if not rapport["succes"]:
 		_ecrire_message(str(rapport["message"]), false)

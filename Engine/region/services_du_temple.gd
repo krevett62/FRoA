@@ -97,6 +97,21 @@ const SERVICES := [
 		"refus": "%s ne porte aucune malédiction.",
 	},
 	{
+		# ⭐⭐⭐ L'IDENTIFICATION D'UN OBJET — demandée par l'auteur le 8 déc. 2026 : « on peut également
+		# ajouter au temple un bouton pour identifier les objets (100po / objet) », puis, à ma question :
+		# « Oui 100po pour un seul objet en effet ! ».
+		# ⚠️ C'EST LE SEUL SACREMENT QUI NE PORTE PAS SUR LE FIDÈLE MAIS SUR UN DE SES OBJETS : l'écran
+		# dit lequel (`objet`), et c'est tout — pas de jet, pas de compétence. Le prix achète le savoir.
+		# ⭐ Et il consomme AUSSI la tentative du joueur s'il tente lui-même : le délai des 24 h et le
+		# prêtre sont deux chemins vers la même connaissance (voir Identification).
+		"id": "identification",
+		"nom": "Identification d'un objet",
+		"cout": GameConstants.PRIX_TEMPLE_IDENTIFICATION,
+		"objet": true,
+		"description": "Le prêtre nomme la chose : ce que l'objet cachait est révélé, pour de bon.",
+		"refus": "%s ne porte rien qui demande à être reconnu.",
+	},
+	{
 		"id": "resurrection",
 		"nom": "Résurrection",
 		"cout": GameConstants.PRIX_TEMPLE_RESURRECTION,
@@ -163,12 +178,21 @@ static func get_texte_cout(id: String, perso: FicheEntite, majoration: float = 1
 
 ## Le sacrement a-t-il quelque chose à FAIRE pour lui ? C'est ce qui décide si l'on encaisse :
 ## payer un soin sur un héros intact, ou une résurrection pour un vivant, n'aurait aucun sens.
-static func peut_rendre(id: String, perso: FicheEntite) -> bool:
+##
+## ⭐⭐ `objet` N'EST LÀ QUE POUR L'IDENTIFICATION (voir le service « identification ») : c'est le SEUL
+## sacrement qui porte sur une chose et non sur le fidèle. Les autres appelants ne le passent pas et ne
+## voient aucune différence — le paramètre est optionnel à dessein.
+static func peut_rendre(id: String, perso: FicheEntite, objet: FicheItem = null) -> bool:
 	if perso == null:
 		return false
 	var service := get_service(id)
 	if service.is_empty():
 		return false
+
+	# ⭐ L'IDENTIFICATION : elle ne regarde ni les états du fidèle ni ses PV, mais l'OBJET qu'on lui
+	# présente — et un objet déjà reconnu, ou qui ne cache rien, ne vaut pas 100 po.
+	if bool(service.get("objet", false)):
+		return objet != null and objet.doit_etre_identifie()
 
 	if service.has("statut"):
 		return not perso.a_le_statut(str(service["statut"]))
@@ -214,8 +238,11 @@ static func porte_une_malediction(perso: FicheEntite) -> bool:
 ##   • `cout`    : ce qu'il fallait payer (l'écran le débite lui-même : les règles n'ont pas la
 ##                 bourse) ;
 ##   • `message` : une phrase d'échec, ou le journal du sacrement, prêt à afficher.
+## ⭐⭐ `objet` est ici pour la MÊME raison que dans `peut_rendre` : l'identification porte sur une chose,
+## pas sur le fidèle. Les autres sacrements l'ignorent.
 static func rendre(
-	id: String, perso: FicheEntite, or_disponible: int, majoration: float = 1.0
+	id: String, perso: FicheEntite, or_disponible: int, majoration: float = 1.0,
+	objet: FicheItem = null
 ) -> Dictionary:
 	var rapport := { "succes": false, "cout": 0, "message": "" }
 	var service := get_service(id)
@@ -227,7 +254,7 @@ static func rendre(
 	if or_disponible < cout:
 		rapport["message"] = "Il manque %d po." % (cout - or_disponible)
 		return rapport
-	if not peut_rendre(id, perso):
+	if not peut_rendre(id, perso, objet):
 		rapport["message"] = str(service.get("refus", "Rien à faire pour %s.")) % perso.nom
 		return rapport
 
@@ -261,6 +288,13 @@ static func rendre(
 					% [perso.nom, rendu])
 	elif service.has("soin"):
 		phrases.append(perso.appliquer_effet_hors_combat(_soin(str(service["soin"])), "Temple"))
+	elif bool(service.get("objet", false)):
+		# ⭐⭐⭐ ON PAIE POUR SAVOIR : aucun dé, aucune compétence — c'est ce que les 100 po achètent, et
+		# c'est ce qui distingue le prêtre du joueur qui tente sa chance (voir Identification).
+		# ⚠️ L'ORDRE COMPTE : on marque l'objet AVANT de le nommer, parce que `get_nom_affiche` est
+		# justement la lecture qui change de nom à cet instant-là.
+		objet.est_identifie = true
+		phrases.append("%s nomme la chose : %s !" % [perso.nom, objet.get_nom_affiche()])
 	elif service.has("famille"):
 		# ⭐⭐ LE REMÈDE DE FAMILLE : il lève TOUTES les variantes d'un coup (« disease » comme
 		# « disease_con »), et ce que la maladie avait pris revient avec elle — ses effets partent avec
