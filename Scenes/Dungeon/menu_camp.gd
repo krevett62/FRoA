@@ -56,6 +56,13 @@ func _ready() -> void:
 	z_index = 60
 	if btn_camper != null:
 		btn_camper.pressed.connect(_on_camper_pressed)
+		# ⭐⭐⭐ IL NE PREND PLUS TOUTE LA LARGEUR (demande de l'auteur, 9 déc. 2026 : « le bouton énorme
+		# Camper qui occupe toute la largeur, ça peut être optimisé ») : il se rétrécit à la taille de son
+		# texte et se range à DROITE. Un bouton large comme l'écran pour deux mots ne disait rien de plus,
+		# et le haut du camp respire.
+		# ⚠️ Ce n'est PAS la même chose que le cacher : tant qu'on n'a pas campé, c'est par là qu'on campe
+		# (voir `_montrer_le_bloc_de_campement`, qui le fait disparaître APRÈS le camp).
+		btn_camper.size_flags_horizontal = Control.SIZE_SHRINK_END
 	if btn_fermer != null:
 		btn_fermer.pressed.connect(fermer)
 	# ⭐⭐⭐ LE BOUTON « SAUVEGARDER » : il n'existe qu'en mode manuel, où c'est LE geste qui écrit dans le slot
@@ -174,8 +181,17 @@ func _tenir_dans_l_ecran() -> void:
 	for nom_liste in ["ScrollSorts", "ScrollObjets"]:
 		var liste := find_child(nom_liste, true, false) as ScrollContainer
 		if liste != null:
+			# ⭐⭐⭐ ELLES NE SE PARTAGENT PLUS LA PLACE LIBRE (demande de l'auteur, 9 déc. 2026 : « essayer de
+			# resserrer un peu le haut […] car il nous reste peu de place pour le reste »). Avec EXPAND_FILL,
+			# les deux listes AVALAIENT toute la hauteur restante et la répartissaient en deux grands trous
+			# entre les sections — l'auteur les voyait sur sa capture, entre les objets et la fabrication.
+			# ⚠️ LA GARANTIE EST INTACTE : leur minimum reste PETIT (60 px), et c'est LUI qui empêche le
+			# contenu de forcer le panneau à grandir — le partage de la place n'y était pour rien. Le camp
+			# reste donc dans la fenêtre, et c'est son milieu qui défile quand il est trop chargé.
+			# ⭐ Et une liste grandit maintenant AVEC son contenu : une longue liste de sorts se lit d'un
+			# bloc, sans une deuxième barre de défilement dans la première.
 			liste.custom_minimum_size = Vector2(liste.custom_minimum_size.x, 60.0)
-			liste.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			liste.size_flags_vertical = Control.SIZE_FILL
 
 	# La place disponible, moins de quoi respirer : le panneau est CENTRÉ, donc il ne touche aucun bord.
 	var place_libre := get_viewport_rect().size.y - 48.0
@@ -306,12 +322,22 @@ func _ajouter_fabricant(fabricant: FicheEntite, index: int, membres: Array) -> v
 
 	var titre := Button.new()
 	titre.name = "Fabricant_%d" % index
-	titre.text = "%s — %d recette%s" % [
-		fabricant.nom, recettes.size(), "s" if recettes.size() > 1 else ""
+	# ⭐⭐⭐ SON BONUS EST SUR LE BOUTON (demande de l'auteur, 9 déc. 2026 : « afficher le modificateur de la
+	# compétence associée à côté du bouton du personnage pour la fabrication avec son bonus, comme ça le
+	# joueur voit tout de suite le meilleur disponible ») : plus besoin d'ouvrir chaque liste pour savoir qui
+	# est le plus doué — les chiffres sont côte à côte, sur les boutons.
+	titre.text = "%s — %d recette%s%s" % [
+		fabricant.nom, recettes.size(), "s" if recettes.size() > 1 else "",
+		_texte_des_competences(recettes, fabricant),
 	]
 	titre.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	titre.focus_mode = Control.FOCUS_NONE
-	titre.tooltip_text = "Voir ce que %s sait fabriquer." % fabricant.nom
+	# ⭐ L'INFO-BULLE DIT D'OÙ VIENT LE CHIFFRE, comme la fiche du héros (get_explication_competence) : c'est
+	# le seul endroit où l'on apprend que le modificateur de la caractéristique y est déjà compté. Elle
+	# reste courte quand il n'y a rien à expliquer — le bouton se suffit alors à lui-même.
+	titre.tooltip_text = "Voir ce que %s sait fabriquer.%s" % [
+		fabricant.nom, _origine_des_competences(recettes, fabricant)
+	]
 	titre.pressed.connect(_choisir_fabricant.bind(fabricant))
 	_liste_fabrication.add_child(titre)
 
@@ -369,6 +395,52 @@ func _ajouter_recette(recette: Dictionary, fabricant: FicheEntite, membres: Arra
 	boite.add_child(ligne)
 
 
+## Les compétences que CES recettes emploient, sans doublon, dans l'ordre où le catalogue les emploie.
+func _competences_de(recettes: Array) -> Array[String]:
+	var vues: Array[String] = []
+	for recette in recettes:
+		var competence := Artisanat.get_competence(recette)
+		if not competence.is_empty() and not vues.has(competence):
+			vues.append(competence)
+	return vues
+
+
+## ⭐⭐⭐ LES COMPÉTENCES D'UN FABRICANT ET LEUR BONUS, prêts à écrire (demande de l'auteur, 9 déc. 2026 :
+## « afficher le modificateur de la compétence associée à côté du bouton du personnage pour la fabrication
+## avec son bonus, comme ça le joueur voit tout de suite le meilleur disponible »).
+##
+## ⚠️⚠️ C'EST `get_total_competence` — LE MÊME NOMBRE QUE LA FICHE DU HÉROS, c'est-à-dire celui que le
+## personnage jettera vraiment : la part de la compétence PLUS le modificateur de sa caractéristique (d20),
+## ou le bonus que le classeur donne d'un bloc (d100). L'écrire autrement donnerait deux chiffres pour une
+## seule chose, et le joueur ne saurait plus lequel croire.
+##
+## ⚠️ Un fabricant peut avoir des recettes dans DEUX compétences (un clerc aux potions ET aux parchemins) :
+## on les nomme toutes les deux, séparées par un point médian.
+func _texte_des_competences(recettes: Array, fabricant: FicheEntite) -> String:
+	var textes := PackedStringArray()
+	for competence in _competences_de(recettes):
+		textes.append("%s %s" % [
+			GameConstants.get_nom_competence(competence),
+			GameConstants.formater_modificateur(fabricant.get_total_competence(competence)),
+		])
+	return "" if textes.is_empty() else " · " + " · ".join(textes)
+
+
+## D'OÙ VIENT LE CHIFFRE DU BOUTON (« Médecine : INT +2 »), pour l'info-bulle — la fiche du héros dit
+## exactement la même chose (voir `FicheEntite.get_explication_competence`).
+##
+## ⚠️⚠️ VIDE QUAND LA CARACTÉRISTIQUE N'APPORTE RIEN (modificateur nul, ou système d100 dont le classeur
+## donne le bonus d'un bloc) : sans ça, l'info-bulle RÉPÉTERAIT le bouton au lieu de l'expliquer — et une
+## bulle qui redit ce qu'on lit déjà ne mérite pas d'être ouverte.
+func _origine_des_competences(recettes: Array, fabricant: FicheEntite) -> String:
+	var textes := PackedStringArray()
+	for competence in _competences_de(recettes):
+		var origine := fabricant.get_explication_competence(competence)
+		if not origine.is_empty():
+			textes.append("%s : %s" % [GameConstants.get_nom_competence(competence), origine])
+	return "" if textes.is_empty() else " " + " · ".join(textes)
+
+
 ## OUVRIR OU REFERMER les recettes d'un fabricant — un seul à la fois : c'est la même main que le ciblage
 ## des sorts de camp (`PopupFichePerso._choisir_sort_de_camp`).
 ##
@@ -405,18 +477,23 @@ func _rafraichir_repos() -> void:
 	var membres := _get_membres()
 
 	if label_repos != null:
+		# ⭐⭐⭐ RESSERRÉ (demande de l'auteur, 9 déc. 2026 : « essayer de resserrer un peu le haut. Le texte
+		# sous camp prend 5 lignes avec le bouton énorme Camper qui occupe toute la largeur, ça peut être
+		# optimisé, car il nous reste peu de place pour le reste »). TROIS LIGNES AU LIEU DE CINQ, et rien
+		# n'est perdu : la phrase de la règle reste intacte, et les trois renseignements — les soins refusés,
+		# le coût, le risque — tiennent chacun sur la sienne. Le mot du danger nocturne rejoint la ligne du
+		# risque, qui parle de la même chose.
 		label_repos.text = (
 			"Un camp de fortune rend %s.\n"
-			+ "Il ne soigne ni les états ni la mort : pour les blessures, il y a l'auberge ; pour"
-			+ " le reste, un temple.\n"
-			+ "Il faut %d ressource(s) de camp — une par membre vivant — et il y en a %d en réserve.\n"
-			+ "Dormir dehors attire parfois les monstres : %d %% de risque.%s"
+			+ "Il ne soigne ni les états ni la mort : pour les blessures, l'auberge ; pour le reste, un temple.\n"
+			+ "Coût : %d ressource(s) de camp — une par membre vivant — et il y en a %d en réserve."
+			+ " Risque de rencontre : %d %%.%s"
 		) % [
 			Repos.get_texte_services(QualiteRepos.camp()),
 			Repos.cout_en_ressources(membres),
 			GameState.get_ressource(GameConstants.RESSOURCE_CAMP),
 			get_chance_rencontre(),
-			"\nLa nuit, le danger redouble." if GameState.get_facteur_risque_nuit() > 1.0 else "",
+			" La nuit, le danger redouble." if GameState.get_facteur_risque_nuit() > 1.0 else "",
 		]
 
 	if btn_camper != null:

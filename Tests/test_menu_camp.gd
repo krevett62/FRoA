@@ -204,6 +204,32 @@ func test_ouverture_du_camp() -> void:
 				"…sans jamais la dépasser (%.0f ≤ %.0f)" % [panneau.custom_minimum_size.y, fenetre]
 			)
 
+		# ⭐⭐⭐ RESSERRÉ (demande de l'auteur, 9 déc. 2026 : « essayer de resserrer un peu le haut. Le texte
+		# sous camp prend 5 lignes avec le bouton énorme Camper qui occupe toute la largeur, ça peut être
+		# optimisé, car il nous reste peu de place pour le reste »). Le haut ne prend plus trois étages : le
+		# mot du repos tient en trois lignes, le bouton « Camper » ne s'étale plus, et les deux listes du
+		# milieu ne se partagent plus la place libre — elles la laissaient en deux grands trous entre les
+		# sections, et la fabrication se retrouvait poussée hors de l'écran.
+		var label_repos: Label = menu.find_child("LabelRepos", true, false)
+		var lignes := (label_repos.text.count("\n") + 1) if label_repos != null else 0
+		_verifier(
+			label_repos != null and lignes <= 3,
+			"Le mot du repos tient en trois lignes au plus (%d)" % lignes
+		)
+		var btn_camper: Button = menu.find_child("BtnCamper", true, false)
+		_verifier(
+			btn_camper != null and btn_camper.size_flags_horizontal == Control.SIZE_SHRINK_END,
+			"Le bouton « Camper » ne prend plus toute la largeur"
+		)
+		for nom_liste in ["ScrollSorts", "ScrollObjets"]:
+			var liste: ScrollContainer = menu.find_child(nom_liste, true, false)
+			_verifier(
+				liste != null and liste.size_flags_vertical != Control.SIZE_EXPAND_FILL,
+				"La liste « %s » ne se partage plus la place libre (%s)" % [
+					nom_liste, str(liste.size_flags_vertical) if liste != null else "absente"
+				]
+			)
+
 		# Le raccourci clavier, qui marche sans souris
 		donjon._unhandled_input(_touche(KEY_C))
 		_verifier(menu.visible, "La touche C ouvre le camp")
@@ -763,6 +789,22 @@ func test_la_fabrication_se_deroule() -> void:
 	var bouton_recette: Button = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
 	_verifier(bouton_artisan != null, "Le nom du fabricant est un bouton")
 	_verifier(bouton_recette != null, "Sa recette a son bouton, juste sous lui")
+	# ⭐⭐⭐ SON BONUS EST SUR SON BOUTON (demande de l'auteur, 9 déc. 2026 : « afficher le modificateur de la
+	# compétence associée à côté du bouton du personnage […] comme ça le joueur voit tout de suite le
+	# meilleur disponible ») : plus besoin d'ouvrir une seule liste pour comparer deux fabricants.
+	# ⚠️ On lit le chiffre à la RÈGLE — c'est celui de la fiche du héros (FicheEntite.get_total_competence),
+	# on ne l'écrit donc pas ici.
+	var competence_1 := Artisanat.get_competence(recette_1)
+	_verifier(
+		bouton_artisan != null and bouton_artisan.text.contains(GameConstants.get_nom_competence(competence_1)),
+		"Le bouton du fabricant nomme sa compétence : %s" % (bouton_artisan.text if bouton_artisan != null else "")
+	)
+	_verifier(
+		bouton_artisan != null and bouton_artisan.text.contains(
+			GameConstants.formater_modificateur(artisan.get_total_competence(competence_1))
+		),
+		"…et il porte son bonus, celui de sa fiche : %s" % (bouton_artisan.text if bouton_artisan != null else "")
+	)
 	_verifier(
 		bouton_recette != null and not bouton_recette.is_visible_in_tree(),
 		"…mais elle est CACHÉE tant qu'on n'a pas cliqué son nom"
