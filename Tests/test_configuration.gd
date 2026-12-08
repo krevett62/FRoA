@@ -97,17 +97,17 @@ func test_pv_de_niveau_1() -> void:
 
 			if maximum:
 				_egal(
-					perso.pv_max, plafond,
+					perso.get_pv_max_totale(), plafond,
 					"%s (dé %s) : au niveau 1, on prend le MAXIMUM du dé de vie" % [def.nom, def.de_vie]
 				)
 			else:
 				_verifier(
-					perso.pv_max >= 1 and perso.pv_max <= plafond,
+					perso.get_pv_max_totale() >= 1 and perso.get_pv_max_totale() <= plafond,
 					"%s (dé %s) : au niveau 1, le dé est lancé (entre 1 et %d, obtenu %d)" % [
-						def.nom, def.de_vie, plafond, perso.pv_max
+						def.nom, def.de_vie, plafond, perso.get_pv_max_totale()
 					]
 				)
-			_egal(perso.pv_actuels, perso.pv_max, "%s commence au maximum de ses PV" % def.nom)
+			_egal(perso.pv_actuels, perso.get_pv_max_totale(), "%s commence au maximum de ses PV" % def.nom)
 			_verifier(perso.pv_max >= 1, "%s a au moins 1 PV" % def.nom)
 
 	# ⚠️⚠️ ON REND TOUT : le fichier d'options du joueur, et la valeur de départ du projet. Sans ça, le
@@ -143,9 +143,9 @@ func test_pv_a_la_montee_de_niveau() -> void:
 		# première, et que les PV de départ ne viennent pas brouiller la mesure.
 		var perso := _perso(GameConstants.Classes.GUERRIER, GameConstants.Races.HUMAIN, "Montant")
 		var plafond := _pv_attendus(perso)
-		var avant := perso.pv_max
+		var avant := perso.get_pv_max_totale()
 		perso.augmenter_niveau()
-		var gagnes := perso.pv_max - avant
+		var gagnes := perso.get_pv_max_totale() - avant
 
 		if maximum:
 			_egal(gagnes, plafond,
@@ -154,7 +154,7 @@ func test_pv_a_la_montee_de_niveau() -> void:
 			_verifier(gagnes >= 1 and gagnes <= plafond,
 				"Le dé est lancé : entre 1 et %d, obtenu %d" % [plafond, gagnes])
 		_egal(perso.level, 2, "Le personnage est bien monté au niveau 2")
-		_verifier(perso.pv_max > avant, "Ses points de vie maximaux ont augmenté")
+		_verifier(perso.get_pv_max_totale() > avant, "Ses points de vie maximaux ont augmenté")
 
 	# ⚠️⚠️ ON REND TOUT : le fichier d'options du joueur, et la valeur de départ du projet.
 	Options.set_pv_max_a_la_montee(GameConstants.PV_MAX_A_LA_MONTEE)
@@ -213,3 +213,85 @@ func test_systeme_de_regles() -> void:
 	)
 
 	_fin("Le système de règles de la partie est fixe, et tout le monde le suit")
+
+
+## ==============================================================================
+## 3. LA CONSTITUTION SUIT LES PV, À TOUT NIVEAU
+## ==============================================================================
+
+## ⭐⭐⭐ LE BUG QUE CE TEST FERME (règle de l'auteur, 9 déc. 2026) : « On calcule les pv de la mauvaise
+## façon, à chaque niveau on fait max = max + jet de dés + modificateur de constitution. C'est presque ça
+## sauf qu'il nous faut calculer uniquement le total des dés pour la BASE des pv max. Ensuite viennent
+## s'ajouter niveau * modificateur de constitution — un changement de constitution doit se refléter sur
+## les pv quel que soit le niveau ! »
+##
+## ⚠️⚠️ LE TEST FAIT VARIER LA CONSTITUTION APRÈS COUP, et pas à la création : c'est là que l'ancien calcul
+## se trompait, et c'est la seule façon de le voir — toutes les suites voisines créent des personnages à
+## Constitution 10, donc à modificateur NUL, où le bug est invisible.
+func test_la_constitution_suit_les_pv() -> void:
+	_debut("Un changement de Constitution déplace les PV, quel que soit le niveau")
+
+	var perso := _perso(GameConstants.Classes.GUERRIER, GameConstants.Races.HUMAIN, "Robuste")
+	var def := perso.get_definition_classe()
+	_verifier(
+		def != null and def.pv_bonus_constitution,
+		"Le test a un sujet : %s accorde la Constitution aux PV" % (def.nom if def != null else "?")
+	)
+
+	# ⭐⭐⭐ LA RÈGLE, ÉCRITE COMME L'AUTEUR LA DIT : les dés d'abord (la base), puis « niveau × mod ». La
+	# base et le modificateur se LISENT à la règle — aucun chiffre n'est recopié dans ce test.
+	_egal(
+		perso.get_pv_de_constitution(), perso.level * perso.get_modificateur("constitution"),
+		"La part de Constitution vaut « niveau × modificateur » (%d niveau)" % perso.level
+	)
+	_egal(
+		perso.get_pv_max_totale(),
+		perso.pv_max + perso.get_pv_de_constitution(),
+		"…et le total vaut la base des dés PLUS cette part"
+	)
+
+	# ⭐⭐⭐ ON MONTE DE NIVEAU, PUIS ON CHANGE LA CONSTITUTION : les deux niveaux doivent suivre.
+	while perso.level < 3:
+		perso.augmenter_niveau()
+	_egal(perso.level, 3, "Le personnage est monté au niveau 3")
+
+	var avant := perso.get_pv_max_totale()
+	var mod_avant := perso.get_modificateur("constitution")
+	perso.constitution += 4
+	var gain_module := perso.get_modificateur("constitution") - mod_avant
+	_verifier(gain_module > 0, "La Constitution a bien gagné un modificateur (+%d)" % gain_module)
+
+	_egal(
+		perso.get_pv_max_totale(), avant + perso.level * gain_module,
+		"Changer de Constitution déplace les PV de TOUT le personnage (%d niveaux × %d)" % [
+			perso.level, gain_module
+		]
+	)
+
+	# ⭐ Et dans l'autre sens : une Constitution qui baisse retire exactement ce qu'elle donnait.
+	perso.constitution -= 4
+	_egal(perso.get_pv_max_totale(), avant, "…et la retirer les ramène exactement où ils étaient")
+
+	# ⭐⭐⭐ ET LE CHAMP, LUI, N'A PAS BOUGÉ : c'est la BASE, pas le total. C'est ce qui garantit que la
+	# Constitution ne s'y est pas recuite à chaque niveau — le bug d'origine, très exactement.
+	_egal(
+		perso.pv_max, perso.get_pv_max_totale() - perso.get_pv_de_constitution(),
+		"Le champ `pv_max` ne porte que la base des dés"
+	)
+
+	# ⭐⭐⭐ ET LES CLASSES QUI N'ACCORDENT PAS LA CONSTITUTION N'EN REÇOIVENT RIEN : c'est ainsi que le
+	# « Cela concerne UNIQUEMENT le d20 ! » de l'auteur tient — le classeur du d100 donne ses PV d'un bloc
+	# et ne pose pas ce drapeau. Le test balaie donc le CATALOGUE au lieu de nommer un système.
+	for def_classe in DefinitionsPersonnage.get_toutes_classes():
+		if def_classe.pv_bonus_constitution:
+			continue
+		var sans := _perso(def_classe.id, GameConstants.Races.HUMAIN, "Sans")
+		sans.constitution = 20
+		_egal(
+			sans.get_pv_de_constitution(), 0,
+			"%s (système %s) ne reçoit rien de la Constitution" % [
+				def_classe.nom, GameConstants.get_nom_systeme(def_classe.systeme)
+			]
+		)
+
+	_fin("Un changement de Constitution déplace les PV, quel que soit le niveau")

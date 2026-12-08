@@ -115,6 +115,20 @@ func get_portrait() -> Texture2D:
 @export var initiative: int = 0
 @export var hd: String = "1d10"
 @export var pv_actuels: int = 10
+## ⭐⭐⭐ LES PV MAXIMUM SONT UNE **BASE**, PAS UN TOTAL (règle de l'auteur, 9 déc. 2026 : « il nous faut
+## calculer uniquement le total des dés pour la BASE des pv max. Ensuite viennent s'ajouter
+## niveau * modificateur de constitution »).
+##
+## Le champ ne porte donc QUE la somme des dés de vie gagnés. La Constitution (niveau × modificateur)
+## s'ajoute À LA LECTURE, dans `get_stat_totale` — exactement comme la Dextérité s'ajoute à la CA (voir
+## `BASE_DE_LA_CA`, même correction, même motif).
+##
+## ⚠️ C'est ce qui fait qu'un changement de Constitution déplace les PV de tout le monde, à n'importe quel
+## niveau (« un changement de constitution doit se refléter sur les pv quel que soit le niveau ! ») : un
+## anneau, une bénédiction, une malédiction — et sans qu'aucun écran ait à recalculer quoi que ce soit.
+##
+## ⚠️⚠️ NE JAMAIS LIRE CE CHAMP SEUL : `get_pv_max_totale()` est le point de lecture. Il l'était déjà,
+## il devient le seul juste.
 @export var pv_max: int = 10
 @export var mp_actuels: int = 0
 @export var mp_max: int = 0
@@ -2203,7 +2217,10 @@ func get_stat_totale(nom_stat: String) -> int:
 		"initiative": total = initiative
 		"nb_attaques": total = nb_attaques
 		"attaques_main_secondaire": total = attaques_main_secondaire
-		"pv_max": total = pv_max
+		# ⭐⭐⭐ LES PV : le champ est la BASE (la somme des dés de vie), et la Constitution s'y ajoute À LA
+		# LECTURE — « niveau × modificateur » (voir get_pv_de_constitution). C'est ce qui rend un changement
+		# de Constitution vivant à n'importe quel niveau, au lieu d'être figé à la création.
+		"pv_max": total = pv_max + get_pv_de_constitution()
 		"mp_max": total = mp_max
 		"sp_max": total = sp_max
 		
@@ -2316,6 +2333,55 @@ func get_bonus_de_stat(nom_stat: String) -> int:
 ## PV maximum.
 func get_pv_max_totale() -> int:
 	return maxi(0, get_stat_totale("pv_max"))
+
+
+## ⭐⭐⭐ CE QUE LA CONSTITUTION AJOUTE AUX PV : « niveau × modificateur » (règle de l'auteur, 9 déc. 2026 :
+## « un changement de constitution doit se refléter sur les pv quel que soit le niveau ! »).
+##
+## ⚠️ LE MODIFICATEUR EST LU À CHAQUE FOIS (base + objets + états + dons, voir get_modificateur) : c'est
+## tout l'intérêt. Un anneau de Constitution +2 sur un héros de niveau 5 vaut +10 PV, tout de suite.
+##
+## ⚠️⚠️ ET SEULEMENT SI LA CLASSE LE PRÉVOIT (`pv_bonus_constitution`, vrai pour les classes du d20 ;
+## absent du classeur du d100, qui donne ses PV d'un bloc) : c'est la DONNÉE qui tranche, jamais une
+## condition sur le système de règles.
+##
+## ⚠️⚠️ UN MONSTRE EST HORS JEU, comme pour la CA (voir recalculer_la_ca_d20) : sa fiche porte ses PV
+## FINAUX, venus du catalogue — y ajouter la Constitution d'un « monstre » qui n'en a pas les gonflerait.
+func get_pv_de_constitution() -> int:
+	return level * get_pv_de_constitution_par_niveau()
+
+
+## Le même apport, POUR UN SEUL NIVEAU : c'est ce que la Constitution donne aux PV en montant d'un cran.
+## ⚠️ Il sert aussi à la montée de niveau, qui doit faire monter les PV ACTUELS du même montant — sinon le
+## héros gagnerait une place qu'il ne pourrait remplir qu'en se soignant, et paraîtrait avoir perdu des PV.
+func get_pv_de_constitution_par_niveau() -> int:
+	var def_classe := get_definition_classe()
+	if def_classe == null or not def_classe.pv_bonus_constitution:
+		return 0
+	if classe == GameConstants.Classes.MONSTRE:
+		return 0
+	return get_modificateur("constitution")
+
+
+## ⭐⭐⭐ LES PV DES FICHES ÉCRITES AVANT CETTE RÈGLE : leur champ portait la Constitution CUITE dedans, une
+## fois par niveau (le bug corrigé le 9 déc. 2026). Leur base est donc fausse par excès de
+## « niveau × modificateur », et il faut la retirer UNE fois — sans quoi ces personnages gagneraient ce
+## montant une deuxième fois, c'est-à-dire exactement le bug qu'on vient d'enlever.
+##
+## ⚠️ C'est une APPROXIMATION ASSUMÉE, et la meilleure possible : le modificateur employé est celui
+## d'AUJOURD'HUI. Elle n'est exacte que si la Constitution n'a pas bougé depuis la création — mais les dés
+## lancés, eux, ne se retrouvent nulle part (c'est un tirage) : le personnage garde donc la somme qu'il
+## avait, plutôt que d'en recevoir une nouvelle.
+##
+## ⚠️ Comme recalculer_la_ca_d20, cela ne concerne que les fiches du JOUEUR, et seulement une sauvegarde
+## ANTÉRIEURE à la règle (voir GameState.charger_partie et SaveData.VERSION_SANS_CONSTITUTION_DANS_LES_PV) :
+## une fiche neuve naît déjà avec la bonne base.
+func recalculer_les_pv_d20() -> void:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return
+	if classe == GameConstants.Classes.MONSTRE:
+		return
+	pv_max = maxi(1, pv_max - get_pv_de_constitution())
 
 
 ## Réserve de MAGIE maximum. Le classeur du d100 l'appelle TP, le d20 MP : c'est le même
@@ -5093,8 +5159,10 @@ func appliquer_definition_classe() -> Array[String]:
 	# n'a rien choisi. Les montées de niveau, elles, lancent toujours le dé (voir
 	# augmenter_niveau).
 	var pv_depart := maxi(1, DiceUtils.get_value(def_classe.de_vie, Options.get_pv_max_niveau_1()))
-	if def_classe.pv_bonus_constitution:
-		pv_depart = maxi(1, pv_depart + get_modificateur("constitution"))
+	# ⭐⭐⭐ LA CONSTITUTION NE SE CUIT PLUS ICI (règle de l'auteur, 9 déc. 2026) : le champ ne porte QUE le dé
+	# de vie, et « niveau × modificateur » s'ajoute à la lecture (voir get_pv_de_constitution et
+	# get_stat_totale). ⚠️ Avant, un héros de niveau 5 qui gagnait un anneau de Constitution ne voyait ses
+	# PV bouger que d'un cran, alors qu'il en portait cinq.
 	# Un PV de départ FIXE (le classeur du d100 : 25 pour Chaz) passe avant tout le reste.
 	if def_classe.pv_depart > 0:
 		pv_depart = def_classe.pv_depart
@@ -5430,13 +5498,16 @@ func augmenter_niveau() -> Array[String]:
 	# celui du niveau 1. ⚠️⚠️ ET IL NE GOUVERNE QUE LES PV : les réserves (MP/SP) de la montée viennent des
 	# TABLES de la classe (`get_gain_mp`/`get_gain_sp`, plus bas) et non d'un dé — il n'y a rien à maximiser.
 	var pv_gagnes := maxi(1, DiceUtils.get_value(def_classe.de_vie, Options.get_pv_max_a_la_montee()))
-	if def_classe.pv_bonus_constitution:
-		pv_gagnes = maxi(1, pv_gagnes + get_modificateur("constitution"))
+	# ⭐⭐⭐ LE NIVEAU MONTE, DONC LA PART DE CONSTITUTION MONTE AVEC LUI (règle de l'auteur, 9 déc. 2026) :
+	# « max = max + jet de dés + modificateur de constitution » était presque ça — mais seul le DÉ s'écrit
+	# dans le champ, la Constitution se lisant « niveau × modificateur » (voir get_pv_de_constitution).
 	pv_max += pv_gagnes
+	# ⭐ ET LE HÉROS GAGNE AUSSI LA PART DE CONSTITUTION DU NIVEAU : le maximum monte de « dé + mod », et les
+	# PV actuels suivent le même montant — sinon la place gagnée ne se remplirait qu'au prochain repos.
 	# ⭐ La montée de niveau fait remonter des PV : si le héros était à terre, il se relève de fait —
 	# et l'état « Mort » doit suivre ses PV (voir revenir_si_releve). PV > 0 ⇒ pas d'état « Mort ».
 	var avant_montee := pv_actuels
-	pv_actuels += pv_gagnes
+	pv_actuels += pv_gagnes + get_pv_de_constitution_par_niveau()
 	revenir_si_releve(avant_montee)
 
 	level += 1

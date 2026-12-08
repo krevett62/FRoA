@@ -6,7 +6,16 @@ extends Resource
 ##
 ## ⭐ 3 : le MODE DE SAUVEGARDE de la partie (voir mode_sauvegarde). Les sauvegardes en version 2 sont
 ## HARDCORE — c'est ce qu'elles étaient — et se rechargent sans rien changer.
-const VERSION_ACTUELLE: int = 3
+## ⭐ 4 : LES PV MAXIMUM. Le champ `pv_max` porte désormais la BASE (la somme des dés de vie), et la
+## Constitution s'ajoute à la lecture (« niveau × modificateur », voir FicheEntite.get_pv_de_constitution).
+## ⚠️ Les parties écrites AVANT portent encore la Constitution cuite dedans, une fois par niveau : elles
+## la retirent UNE fois au chargement (voir FicheEntite.recalculer_les_pv_d20).
+const VERSION_ACTUELLE: int = 4
+
+## ⭐⭐⭐ LA VERSION OÙ LES PV ONT CHANGÉ DE SENS (9 déc. 2026). Le chargement compare avec `<` : une partie
+## de cette version-là, ou d'une plus récente, a déjà la bonne base et ne doit surtout pas être retouchée
+## — recommencer la soustraction à chaque chargement finirait par vider les points de vie.
+const VERSION_SANS_CONSTITUTION_DANS_LES_PV: int = 4
 
 # ==============================================================================
 # MÉTADONNÉES (affichées dans la liste des sauvegardes, sans charger la partie)

@@ -153,9 +153,13 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 ## On lit donc le rang de LA SECTION SUIVANTE (les attaques), qui est celui de la découverte des points de
 ## vie restants — même seuil, comme dans la mécanique de l'auteur (« Seuil 3: pv_actuels, pouvoirs »).
 static func _hp(adversaire: FicheEntite, rang: int) -> String:
+	# ⚠️ `get_pv_max_totale()` ET NON LE CHAMP : c'est le point de lecture des PV maximum, et le seul
+	# juste (voir FicheEntite). Pour un ADVERSaire les deux se confondent — sa fiche porte ses PV finaux,
+	# et la Constitution ne s'y ajoute jamais (voir get_pv_de_constitution) — mais un monstre doté d'un
+	# objet ou d'un état qui touche PV_MAX passe par ici, et le montre alors comme il faut.
 	if rang >= int(_section("attaques").get("rang", 0)):
-		return "%d / %d" % [adversaire.pv_actuels, adversaire.pv_max]
-	return "%s / %d" % [INCONNU, adversaire.pv_max]
+		return "%d / %d" % [adversaire.pv_actuels, adversaire.get_pv_max_totale()]
+	return "%s / %d" % [INCONNU, adversaire.get_pv_max_totale()]
 
 
 ## LES ATTAQUES & CAPACITÉS : combien de coups il porte, et ce dont il est capable. ⚠️ Les capacités sont

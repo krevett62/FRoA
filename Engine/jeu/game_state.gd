@@ -1645,6 +1645,14 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 			# Elle se lit maintenant comme une BASE, la Dextérité du moment s'y ajoutant à la
 			# lecture (voir FicheEntite.get_stat_totale et recalculer_la_ca_d20).
 			perso.recalculer_la_ca_d20()
+			# ⭐⭐⭐ ET LES PV DES PARTIES ANTÉRIEURES À LA RÈGLE DU 9 DÉC. 2026 : leur champ portait la
+			# Constitution cuite dedans, une fois par niveau, et la base doit donc être remise à plat UNE
+			# fois (voir FicheEntite.recalculer_les_pv_d20).
+			# ⚠️⚠️ SOUS CONDITION DE VERSION, contrairement à ses deux voisines : leurs corrections à elles
+			# savent reconnaître la valeur fautive et peuvent se répéter sans dommage, celle-ci non — elle
+			# retirerait la Constitution à chaque chargement et viderait les points de vie.
+			if save.version < SaveData.VERSION_SANS_CONSTITUTION_DANS_LES_PV:
+				perso.recalculer_les_pv_d20()
 			Fatigue.rafraichir(perso)
 			# ⭐ ET SA CHARGE : ses objets sont gardés, mais son palier d'encombrement, lui, se
 			# recalcule — une donnée dérivée ne se stocke pas (voir Charge).
@@ -1657,6 +1665,8 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 				membre.migrer_competences_pourcentages()
 				membre.recalculer_les_sauvegardes_d20()
 				membre.recalculer_la_ca_d20()
+				if save.version < SaveData.VERSION_SANS_CONSTITUTION_DANS_LES_PV:
+					membre.recalculer_les_pv_d20()
 				Fatigue.rafraichir(membre)
 				Charge.rafraichir(membre)
 

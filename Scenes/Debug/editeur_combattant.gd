@@ -232,7 +232,11 @@ func _section_points_de_vie() -> void:
 	boite_max.name = "PvMax"
 	boite_max.min_value = 1
 	boite_max.max_value = 9999
-	boite_max.value = _fiche.pv_max
+	# ⭐⭐⭐ CE CONTRÔLE PARLE DU TOTAL, PAS DE LA BASE (règle de l'auteur, 9 déc. 2026 : le champ `pv_max`
+	# porte la somme des dés, et la Constitution s'ajoute à la lecture). On montre donc ce que le JEU
+	# montre (get_pv_max_totale), et on écrit la base correspondante — pour une créature sans classe la
+	# part de Constitution vaut zéro, et rien ne change.
+	boite_max.value = _fiche.get_pv_max_totale()
 	boite_max.custom_minimum_size = Vector2(110, 0)
 	ligne.add_child(boite_max)
 
@@ -242,7 +246,7 @@ func _section_points_de_vie() -> void:
 	var boite := SpinBox.new()
 	boite.name = "Pv"
 	boite.min_value = 0
-	boite.max_value = _fiche.pv_max
+	boite.max_value = _fiche.get_pv_max_totale()
 	boite.value = _fiche.pv_actuels
 	boite.custom_minimum_size = Vector2(110, 0)
 	ligne.add_child(boite)
@@ -253,15 +257,18 @@ func _section_points_de_vie() -> void:
 	_corps.add_child(note)
 
 	boite_max.value_changed.connect(func(valeur: float) -> void:
-		_fiche.pv_max = maxi(1, int(valeur))
+		# ⚠️⚠️ ON ÉCRIT LA BASE, PAS CE QU'ON A TAPÉ : le nombre de la boîte est le TOTAL voulu, et la
+		# Constitution (niveau × modificateur) s'y ajoutera à la lecture — la retirer ici est ce qui fait
+		# que le total affiché juste à côté est bien celui qu'on vient de demander.
+		_fiche.pv_max = maxi(1, int(valeur) - _fiche.get_pv_de_constitution())
 		# ⚠️ LE MAXIMUM BORNE L'ACTUEL : on ne laisse pas une fiche porter plus de PV que son maximum.
-		_fiche.pv_actuels = clampi(_fiche.pv_actuels, 0, _fiche.pv_max)
-		boite.max_value = _fiche.pv_max
+		_fiche.pv_actuels = clampi(_fiche.pv_actuels, 0, _fiche.get_pv_max_totale())
+		boite.max_value = _fiche.get_pv_max_totale()
 		boite.value = _fiche.pv_actuels
 		note.text = _texte_points_de_vie()
 	)
 	boite.value_changed.connect(func(valeur: float) -> void:
-		_fiche.pv_actuels = clampi(int(valeur), 0, _fiche.pv_max)
+		_fiche.pv_actuels = clampi(int(valeur), 0, _fiche.get_pv_max_totale())
 		note.text = _texte_points_de_vie()
 	)
 
@@ -269,7 +276,7 @@ func _section_points_de_vie() -> void:
 func _texte_points_de_vie() -> String:
 	return "PV %d / %d%s" % [
 		_fiche.pv_actuels,
-		_fiche.pv_max,
+		_fiche.get_pv_max_totale(),
 		"   —   À TERRE" if _fiche.pv_actuels <= 0 else "",
 	]
 
