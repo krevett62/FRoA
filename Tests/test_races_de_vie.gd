@@ -319,3 +319,51 @@ func test_un_monstre_ne_compte_pas_les_des_de_la_race() -> void:
 	GameState.systeme_de_regles = systeme_avant
 	_rendre_les_sauvegardes()
 	_fin("Un monstre porte ses PV finaux : ni Constitution, ni dés de race dedans")
+
+
+## ==============================================================================
+## 5. LES DÉS DE LA RACE SUIVENT LE RÉGLAGE DES PV DE NIVEAU 1
+## ==============================================================================
+
+func test_les_des_de_la_race_suivent_le_reglage_du_niveau_1() -> void:
+	_debut("Les dés de la race suivent le réglage des PV de niveau 1, comme ceux de la classe")
+	_isoler_sauvegardes()
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	# ⚠️ Le réglage vit dans le fichier d'options — celui du TEST, redirigé par _isoler_sauvegardes :
+	# on le relit donc à la fin pour le remettre comme on l'a trouvé.
+	var reglage_avant := Options.get_pv_max_niveau_1()
+
+	var id := GameConstants.Races.HUMAIN
+	var ecriture := "4d8"
+	var ancienne := _preter_une_race(id, ecriture, "")
+	var def_classe := DefinitionsPersonnage.get_classe(GameConstants.Classes.GUERRIER)
+	var nombre_de_des := DiceUtils.get_nombre_de_des(ecriture) + DiceUtils.get_nombre_de_des(def_classe.de_vie)
+	var tout_au_max := DiceUtils.get_value(ecriture, true) + DiceUtils.get_value(def_classe.de_vie, true)
+
+	# (1) LE RÉGLAGE DEMANDE LE MAXIMUM : on maximise TOUT — le dé de la classe ET ceux de la race.
+	# La somme est alors exacte, et les deux écritures se lisent sur les définitions.
+	Options.set_pv_max_niveau_1(true)
+	var au_max := _heros(id, 10)
+	_egal(
+		au_max.pv_max, tout_au_max,
+		"Tout est maximisé (%d = %s + %s)" % [tout_au_max, ecriture, def_classe.de_vie]
+	)
+	_egal(au_max.pv_actuels, au_max.get_pv_max_totale(), "…et le héros naît plein")
+
+	# (2) LE RÉGLAGE DEMANDE DE LANCER : on lance tout, et la somme retombe dans ses bornes — un dé
+	# vaut au moins 1, et jamais plus que son maximum.
+	Options.set_pv_max_niveau_1(false)
+	seed(2)
+	var lance := _heros(id, 10)
+	_verifier(
+		lance.pv_max >= nombre_de_des and lance.pv_max <= tout_au_max,
+		"Tout est lancé (%d, entre %d et %d)" % [lance.pv_max, nombre_de_des, tout_au_max]
+	)
+	_egal(lance.pv_actuels, lance.get_pv_max_totale(), "…et il naît plein, lui aussi")
+
+	Options.set_pv_max_niveau_1(reglage_avant)
+	_rendre_la_race(id, ancienne)
+	GameState.systeme_de_regles = systeme_avant
+	_rendre_les_sauvegardes()
+	_fin("Les dés de la race suivent le réglage des PV de niveau 1, comme ceux de la classe")

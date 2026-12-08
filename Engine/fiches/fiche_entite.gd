@@ -2327,13 +2327,20 @@ func get_niveaux_de_race() -> int:
 
 ## ⭐ LES DÉS DE VIE DE LA RACE, LANCÉS : leur somme entre dans la BASE des PV, avec celle du dé de vie
 ## de la classe (voir appliquer_definition_classe). L'écriture est celle du moteur (« 4d8 »,
-## « 2d6+1d8 »), mais ils ne sont PAS maximisés : l'auteur écrit le maximum pour la CLASSE (« 1d10
-## pvmax ») et donne « 4d8 » à la race — c'est donc un tirage.
+## « 2d6+1d8 »).
+##
+## ⭐⭐⭐ ILS SUIVENT LE RÉGLAGE DES PV DE NIVEAU 1, exactement comme le dé de la classe (demande de
+## l'auteur, 9 déc. 2026 : « si on choisit le max au niveau 1 on maximize tout, si on lance les dés, on
+## lance tout comme par défaut ») : au MAXIMUM quand `Options.get_pv_max_niveau_1()` le demande, et
+## lancés sinon. Les deux dés — celui de la classe et ceux de la race — sont donc traités PAREIL : une
+## race « puissante » ne donne pas un total fixe quand tout le reste de la partie se lance.
+## ⚠️ C'EST UNE AFFAIRE DE CRÉATION, comme le dé de la classe : ces dés ne se relancent pas (la montée
+## de niveau ne lance que celui de la classe, voir augmenter_niveau).
 func lancer_les_des_de_vie_de_race() -> int:
 	var def_race := get_definition_race()
 	if def_race == null:
 		return 0
-	return maxi(0, DiceUtils.get_value(def_race.dv_race))
+	return maxi(0, DiceUtils.get_value(def_race.dv_race, Options.get_pv_max_niveau_1()))
 
 
 ## ⭐⭐⭐ LE BONUS DE PV PAR NIVEAU DE LA RACE (DefinitionRace.pv_bonus), relu À CHAQUE FOIS comme la part
