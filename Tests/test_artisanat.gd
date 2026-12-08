@@ -171,6 +171,80 @@ func test_la_recette_s_ouvre_au_niveau_demande() -> void:
 
 
 ## ==============================================================================
+## 2 bis. QUI PEUT FABRIQUER QUOI
+## ==============================================================================
+
+## ⭐⭐⭐ LES DEUX QUESTIONS QUE LE CAMP POSE DEPUIS QUE SA LISTE SE DÉROULE (demande de l'auteur,
+## 9 déc. 2026) : « que sait faire celui-là ? » (get_recettes_de) et « qui a quelque chose à fabriquer ? »
+## (get_fabricants) — la seconde n'étant que l'union des premières, sans doublon.
+##
+## ⚠️ CE TEST LIT LE CATALOGUE : il ne recopie ni recette, ni compétence, ni niveau requis. Il prend la
+## recette la MOINS exigeante, et donne au personnage les points qu'il faut pour l'ouvrir — en les
+## DEMANDANT à la règle, puisque le total passe par la caractéristique et dépend donc du système de règles.
+func test_qui_peut_fabriquer_quoi() -> void:
+	_debut("Un personnage ne montre que ses recettes, et l'équipe que ses fabricants")
+	var toutes := Artisanat.get_toutes()
+	_verifier(not toutes.is_empty(), "Le catalogue porte des recettes")
+	if toutes.is_empty():
+		_fin("Un personnage ne montre que ses recettes, et l'équipe que ses fabricants")
+		return
+
+	var doue := _perso("Doué")
+	var nul := _perso("Nul")
+	var membres: Array[FicheEntite] = [doue, nul]
+
+	# ⚠️ Une recette qui ne demande RIEN s'ouvrirait à tout le monde (l'auteur en ajoutera peut-être une) :
+	# le test lit donc le catalogue au lieu de supposer que toutes exigent quelque chose.
+	var gratuite := false
+	var visee: Dictionary = {}
+	for recette in toutes:
+		if Artisanat.get_niveau_requis(recette) <= 0:
+			gratuite = true
+		if visee.is_empty() or Artisanat.get_niveau_requis(recette) < Artisanat.get_niveau_requis(visee):
+			visee = recette
+
+	_egal(
+		Artisanat.get_recettes_de(nul).is_empty(), not gratuite,
+		"Sans compétence, on ne sait rien faire — sauf ce qui ne demande rien"
+	)
+	_egal(Artisanat.get_recettes_de(null).size(), 0, "Un personnage absent n'a aucune recette")
+
+	# ⭐ LES POINTS QU'IL FAUT POUR OUVRIR LA RECETTE LA MOINS EXIGEANTE : on les cherche, on ne les écrit pas.
+	var competence := Artisanat.get_competence(visee)
+	var points := 0
+	while not Artisanat.est_debloquee(visee, doue) and points < 100:
+		points += 1
+		doue._poser_competence(competence, points)
+	_verifier(
+		Artisanat.est_debloquee(visee, doue),
+		"En donnant des points en « %s », « %s » s'ouvre (%d point(s))" % [
+			competence, str(visee.get("id", "")), points
+		]
+	)
+
+	# CE QU'IL SAIT FAIRE : celle-là — et celui qui n'a rien appris ne l'a que si elle ne demande rien.
+	_verifier(Artisanat.get_recettes_de(doue).has(visee), "Elle est bien à lui")
+	_egal(Artisanat.get_recettes_de(nul).has(visee), gratuite, "…et l'autre ne l'a pas")
+
+	# QUI A QUELQUE CHOSE À FAIRE : lui, et le second seulement s'il peut ouvrir quelque chose.
+	var attendus: Array[FicheEntite] = [doue]
+	if gratuite:
+		attendus.append(nul)
+	_egal(Artisanat.get_fabricants(membres), attendus, "L'équipe n'annonce que ceux qui savent faire")
+
+	# ⭐⭐⭐ UNE SEULE SOURCE DE VÉRITÉ : la question de l'équipe est exactement l'union de celles de ses
+	# fabricants. C'est ce qui garantit que l'option du camp et la liste déroulée ne peuvent pas diverger.
+	var union: Array[Dictionary] = []
+	for fabricant in Artisanat.get_fabricants(membres):
+		for recette in Artisanat.get_recettes_de(fabricant):
+			if not union.has(recette):
+				union.append(recette)
+	_egal(Artisanat.get_recettes_possibles(membres), union, "Les recettes de l'équipe sont l'union des leurs")
+	_verifier(Artisanat.get_recettes_possibles(membres).has(visee), "…et la recette ouverte s'y trouve")
+	_fin("Un personnage ne montre que ses recettes, et l'équipe que ses fabricants")
+
+
+## ==============================================================================
 ## 3. LE GESTE : RÉUSSIR, RATER — ET PAYER DANS LES DEUX CAS
 ## ==============================================================================
 

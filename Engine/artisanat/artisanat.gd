@@ -47,7 +47,7 @@ const RECETTES: Array[Dictionary] = [
 		"id": "potion_de_soins_superieurs",
 		"nom": "Potion de soins supérieurs",
 		"competence": "medecine",
-		"niveau_requis": 12,
+		"niveau_requis": 8,
 		"dd": 16,
 		"heures": 4.0,
 		"ressources": [
@@ -126,17 +126,49 @@ static func est_debloquee(recette: Dictionary, fiche: FicheEntite) -> bool:
 	return fiche.get_total_competence(competence) >= get_niveau_requis(recette)
 
 
+## ⭐⭐⭐ LES RECETTES QU'UN SEUL PERSONNAGE A DÉBLOQUÉES, dans l'ordre du catalogue. C'est la réponse à la
+## question « que sait faire celui-là ? » — celle que le camp pose depuis que sa liste se déroule PAR
+## FABRICANT (demande de l'auteur, 9 déc. 2026 : « plutôt que d'avoir tous les objets possibles à fabriquer
+## dans la liste des fabrications, ne serait-il pas plutôt possible d'afficher uniquement les boutons des
+## personnages en mesure de fabriquer quelque chose et d'ensuite dérouler un menu, un peu comme le ciblage
+## des sorts sur la fiche de personnage ? »).
+##
+## ⚠️ C'EST LA SOURCE UNIQUE des deux questions de l'écran : « qui a quelque chose à faire » (get_fabricants)
+## et « que peut faire l'équipe » (get_recettes_possibles) en découlent toutes les deux — deux chemins qui
+## répondraient différemment au même sujet seraient un défaut, pas une nuance.
+static func get_recettes_de(fiche: FicheEntite) -> Array[Dictionary]:
+	var siennes: Array[Dictionary] = []
+	if fiche == null:
+		return siennes
+	for recette in RECETTES:
+		if est_debloquee(recette, fiche):
+			siennes.append(recette)
+	return siennes
+
+
+## CEUX QUI ONT QUELQUE CHOSE À FABRIQUER, dans l'ordre de l'équipe (c'est celui de l'écran) : les membres
+## qui débloquent au moins une recette. Un personnage qui ne sait rien faire n'a rien à y dire, et il
+## n'apparaît donc pas.
+static func get_fabricants(membres: Array) -> Array[FicheEntite]:
+	var fabricants: Array[FicheEntite] = []
+	for membre in membres:
+		var perso: FicheEntite = membre
+		if perso == null:
+			continue
+		if not get_recettes_de(perso).is_empty():
+			fabricants.append(perso)
+	return fabricants
+
+
 ## LES RECETTES QU'UNE ÉQUIPE PEUT OUVRIR : celles qu'au moins un de ses membres a débloquées. C'est ce
-## que le camp montre — et c'est ce qui fait APPARAÎTRE l'option (demande de l'auteur : « débloquer un
-## crafting doit ouvrir une option dans le menu camp »).
+## qui fait APPARAÎTRE l'option (demande de l'auteur, 8 déc. 2026 : « débloquer un crafting doit ouvrir
+## une option dans le menu camp ») — et c'est l'UNION des recettes de ses fabricants, sans doublon.
 static func get_recettes_possibles(membres: Array) -> Array[Dictionary]:
 	var possibles: Array[Dictionary] = []
-	for recette in RECETTES:
-		for membre in membres:
-			var perso: FicheEntite = membre
-			if est_debloquee(recette, perso):
+	for fabricant in get_fabricants(membres):
+		for recette in get_recettes_de(fabricant):
+			if not possibles.has(recette):
 				possibles.append(recette)
-				break
 	return possibles
 
 

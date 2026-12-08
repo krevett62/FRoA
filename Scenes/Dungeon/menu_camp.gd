@@ -95,6 +95,11 @@ func ouvrir(contexte: String = "") -> void:
 	# ⭐⭐⭐ ON REND SON BLOC AU CAMPEMENT À CHAQUE OUVERTURE (voir `_montrer_le_bloc_de_campement`) : il
 	# s'efface une fois le camp pris, et un camp peut se reprendre ailleurs, plus tard dans la partie.
 	_montrer_le_bloc_de_campement(true)
+	# ⭐⭐⭐ ON S'ASSIED SANS RIEN DE DÉROULÉ (même main que `PopupFichePerso.ouvrir`, qui remet son sort de
+	# camp choisi à zéro) : le camp est un écran qu'on rouvre souvent, et retrouver une liste ouverte d'il y
+	# a dix minutes n'apprendrait rien. ⚠️ C'est la SEULE remise à zéro : après une fabrication, le fabricant
+	# choisi reste déroulé (voir `_rafraichir_fabrication`).
+	_fabricant_choisi = null
 	_rafraichir()
 	visible = true
 
@@ -199,35 +204,58 @@ func _rafraichir() -> void:
 ## ==============================================================================
 ## LA FABRICATION (l'artisanat)
 ## ==============================================================================
-## ⭐⭐⭐ L'OPTION APPARAÎT QUAND ELLE SERT (demande de l'auteur, 8 déc. 2026 : « débloquer un crafting
-## doit ouvrir une option dans le menu camp ») : tant que personne de l'équipe n'atteint le total de
-## compétence qu'une recette demande, il n'y a RIEN — pas un bouton grisé, rien à expliquer. La section
-## naît le jour où un personnage débloque sa première recette (voir Artisanat.get_recettes_possibles).
+## ⭐⭐⭐ LA LISTE SE DÉROULE PAR FABRICANT (demande de l'auteur, 9 déc. 2026 : « plutôt que d'avoir tous les
+## objets possibles à fabriquer dans la liste des fabrications, ne serait-il pas plutôt possible d'afficher
+## uniquement les boutons des personnages en mesure de fabriquer quelque chose et d'ensuite dérouler un menu
+## (un peu comme le ciblage des sorts sur la fiche de personnage) ? »).
+##
+## ⭐ C'EST LE GESTE DU CIBLAGE DES SORTS DE CAMP, à la lettre (voir
+## `PopupFichePerso._ajouter_lignes_sort_de_camp`) : le NOM est un bouton, et sous celui qu'on a choisi
+## s'ouvre SA boîte — ses recettes, et seulement les siennes. Une liste de recettes mélangées ne disait pas
+## QUI allait s'y mettre ; ici, on choisit d'abord l'artisan, et ses recettes apparaissent dessous.
+##
+## ⚠️⚠️ AVANT, C'ÉTAIT LA RÈGLE QUI CHOISISSAIT (Artisanat.get_fabricant, « le meilleur total ») et le
+## bouton disait « Fabriquer (X) ». Le joueur choisit maintenant — c'est ce que la demande décrit, et un
+## personnage moins doué peut donc s'y mettre. La règle, elle, n'a pas bougé : elle vit dans `Artisanat`,
+## le camp ne fait que la montrer.
+##
+## ⭐⭐⭐ L'OPTION APPARAÎT QUAND ELLE SERT (demande de l'auteur, 8 déc. 2026 : « débloquer un crafting doit
+## ouvrir une option dans le menu camp ») : tant que personne de l'équipe n'atteint le total de compétence
+## qu'une recette demande, il n'y a RIEN — pas un bouton grisé, rien à expliquer.
 ##
 ## ⚠️ ELLE SE CONSTRUIT EN CODE et vient JUSTE APRÈS le bloc des objets (l'ordre d'ajout des enfants EST
 ## l'ordre visuel) : le camp reste un écran de code, il n'y a pas de scène à retoucher pour l'enrichir.
 var _section_fabrication: VBoxContainer = null
 var _liste_fabrication: VBoxContainer = null
+## ⭐⭐⭐ LE FABRICANT DÉROULÉ — un seul à la fois, et son choix SURVIT au rafraîchissement : l'écran se
+## rebâtit après chaque fabrication, et refermer la liste à chaque objet fabriqué obligerait à recliquer
+## pour le suivant. C'est la même main que `PopupFichePerso._sort_de_camp_choisi`.
+var _fabricant_choisi: FicheEntite = null
 
 
 func _rafraichir_fabrication() -> void:
 	var membres := _get_membres()
-	var possibles := Artisanat.get_recettes_possibles(membres)
-	if possibles.is_empty():
+	var fabricants := Artisanat.get_fabricants(membres)
+	if fabricants.is_empty():
 		if _section_fabrication != null:
 			_section_fabrication.visible = false
 		return
 	if _section_fabrication == null and not _construire_la_section_fabrication():
 		return
+	# ⚠️ Le fabricant déroulé a pu quitter l'équipe — ou l'équipe a changé : sa boîte ne serait alors jamais
+	# bâtie, et on ne garde donc pas la mémoire d'un personnage absent.
+	if _fabricant_choisi != null and not fabricants.has(_fabricant_choisi):
+		_fabricant_choisi = null
 	_section_fabrication.visible = true
 	for enfant in _liste_fabrication.get_children():
 		_liste_fabrication.remove_child(enfant)
 		enfant.queue_free()
-	for recette in possibles:
-		_ajouter_ligne_de_fabrication(recette, membres)
+	# ⭐ L'ORDRE EST CELUI DE L'ÉQUIPE (c'est celui des lignes d'ordre, plus bas) : l'écran ne retrie pas.
+	for index in range(fabricants.size()):
+		_ajouter_fabricant(fabricants[index], index, membres)
 
 
-## LA SECTION, posée une seule fois : un titre, un mot d'explication, et la colonne des recettes.
+## LA SECTION, posée une seule fois : un titre, un mot d'explication, et la liste des fabricants.
 func _construire_la_section_fabrication() -> bool:
 	if liste_objets == null or liste_objets.get_parent() == null:
 		return false
@@ -247,9 +275,15 @@ func _construire_la_section_fabrication() -> bool:
 	_section_fabrication.add_child(titre)
 
 	var explication := Label.new()
-	explication.text = "Un jet de compétence, et le matériel est consommé — réussi ou non."
+	explication.text = (
+		"Un jet de compétence, et le matériel est consommé — réussi ou non.\n"
+		+ "Choisis qui s'y met : ses recettes se déroulent sous son nom."
+	)
 	explication.modulate = COULEUR_INFO
 	explication.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# ⚠️ UNE ÉTIQUETTE QUI SE PLIE A BESOIN D'UNE LARGEUR MINIMALE (règle du projet) : sans elle, un parent
+	# en ligne lui laisse la place qu'il veut et le texte se plie en un mot par ligne.
+	explication.custom_minimum_size = Vector2(320, 0)
 	_section_fabrication.add_child(explication)
 
 	_liste_fabrication = VBoxContainer.new()
@@ -262,10 +296,43 @@ func _construire_la_section_fabrication() -> bool:
 	return true
 
 
-## UNE RECETTE À L'ÉCRAN : ce qu'elle coûte, sa compétence, sa difficulté, son temps — et le bouton qui
-## la tente, qui dit POURQUOI il est grisé (la maison le fait toujours ainsi, voir le bouton « Camper »).
-func _ajouter_ligne_de_fabrication(recette: Dictionary, membres: Array) -> void:
-	var fabricant := Artisanat.get_fabricant(recette, membres)
+## UN FABRICANT À L'ÉCRAN : son nom en bouton (il s'ouvre au clic), et sa boîte de recettes juste dessous,
+## cachée tant que ce n'est pas lui qu'on regarde.
+##
+## ⚠️ Le nom du nœud est un RANG (`Fabricant_0`, `Fabricant_1`), comme les lignes d'ordre et les boutons
+## d'objet de cet écran : deux personnages pourraient porter le même nom, un rang ne le peut pas.
+func _ajouter_fabricant(fabricant: FicheEntite, index: int, membres: Array) -> void:
+	var recettes := Artisanat.get_recettes_de(fabricant)
+
+	var titre := Button.new()
+	titre.name = "Fabricant_%d" % index
+	titre.text = "%s — %d recette%s" % [
+		fabricant.nom, recettes.size(), "s" if recettes.size() > 1 else ""
+	]
+	titre.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	titre.focus_mode = Control.FOCUS_NONE
+	titre.tooltip_text = "Voir ce que %s sait fabriquer." % fabricant.nom
+	titre.pressed.connect(_choisir_fabricant.bind(fabricant))
+	_liste_fabrication.add_child(titre)
+
+	# ⭐ LA BOÎTE DE CE FABRICANT : c'est elle qu'on montre ou qu'on cache, et elle naît cachée tant que ce
+	# fabricant n'est pas celui qu'on regarde — la même boîte que les cibles d'un sort de camp.
+	var boite := VBoxContainer.new()
+	boite.name = "Recettes_%d" % index
+	boite.add_theme_constant_override("separation", 2)
+	boite.visible = fabricant == _fabricant_choisi
+	_liste_fabrication.add_child(boite)
+
+	for recette in recettes:
+		_ajouter_recette(recette, fabricant, membres, boite)
+
+
+## UNE RECETTE, DANS LA BOÎTE DE SON FABRICANT : ce qu'elle coûte, sa compétence, sa difficulté, son temps
+## — et le bouton qui la tente, qui dit POURQUOI il est grisé (la maison le fait toujours ainsi, voir le
+## bouton « Camper »).
+func _ajouter_recette(recette: Dictionary, fabricant: FicheEntite, membres: Array, boite: VBoxContainer) -> void:
+	var ligne := HBoxContainer.new()
+
 	var nom := Label.new()
 	nom.text = "%s — %s ; %s, DD %s (%.0f h)" % [
 		str(recette.get("nom", "")),
@@ -275,30 +342,50 @@ func _ajouter_ligne_de_fabrication(recette: Dictionary, membres: Array) -> void:
 		float(recette.get("heures", 0.0)),
 	]
 	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_liste_fabrication.add_child(nom)
+	# ⚠️ La largeur minimale : la recette se lit en entier, jamais en un mot par ligne (règle du projet).
+	nom.custom_minimum_size = Vector2(300, 0)
+	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ligne.add_child(nom)
 
+	# ⚠️ Le bouton s'appelle « Fabriquer » ET NON « Fabriquer (X) » : le nom du fabricant est au-dessus, sur
+	# son bouton — c'est justement lui qu'on vient de cliquer.
 	var bouton := Button.new()
-	bouton.text = "Fabriquer (%s)" % (fabricant.nom if fabricant != null else "personne")
+	bouton.text = "Fabriquer"
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.name = "Fabriquer_%s" % str(recette.get("id", ""))
-	var payable := fabricant != null and Artisanat.peut_payer(recette, membres)
+	# ⚠️ Un fabricant qui débloque la recette l'a, par définition (c'est `est_debloquee`) : ce qui peut
+	# manquer, c'est de quoi la PAYER — les ressources du camp et les objets des sacs.
+	var payable := Artisanat.peut_payer(recette, membres)
 	bouton.disabled = not payable
-	if fabricant == null:
-		bouton.tooltip_text = "Personne n'a le niveau pour cette recette."
-	elif not payable:
+	if not payable:
 		bouton.tooltip_text = "Il manque de quoi payer : %s." % Artisanat.get_texte_couts(recette)
 	else:
 		bouton.tooltip_text = (
 			"Tenter « %s » : le matériel sera consommé MÊME en cas d'échec." % str(recette.get("nom", ""))
 		)
-	bouton.pressed.connect(_on_fabriquer.bind(str(recette.get("id", ""))))
-	_liste_fabrication.add_child(bouton)
+	bouton.pressed.connect(_on_fabriquer.bind(str(recette.get("id", "")), fabricant))
+	ligne.add_child(bouton)
+
+	boite.add_child(ligne)
 
 
-func _on_fabriquer(id_recette: String) -> void:
+## OUVRIR OU REFERMER les recettes d'un fabricant — un seul à la fois : c'est la même main que le ciblage
+## des sorts de camp (`PopupFichePerso._choisir_sort_de_camp`).
+##
+## ⚠️ ON REBÂTIT LA LISTE AU LIEU DE TOURNER UN DRAPEAU SUR DES BOÎTES GARDÉES : la section est petite et
+## refaite en entier à chaque rafraîchissement, alors qu'un dictionnaire de boîtes devrait se garder des
+## nœuds déjà libérés (voir la garde `is_instance_valid` côté fiche). Le clic est rare, le rafraîchissement
+## est déjà là.
+func _choisir_fabricant(fabricant: FicheEntite) -> void:
+	_fabricant_choisi = null if _fabricant_choisi == fabricant else fabricant
+	_rafraichir_fabrication()
+
+
+## ⭐⭐⭐ LE CLIC QUI FABRIQUE : c'est LE PERSONNAGE CHOISI qui s'y met (`Artisanat.tenter`), et non plus le
+## meilleur de l'équipe — c'est le sens de la liste déroulée (voir le commentaire de section).
+func _on_fabriquer(id_recette: String, fabricant: FicheEntite) -> void:
 	var recette := Artisanat.get_recette(id_recette)
 	var membres := _get_membres()
-	var fabricant := Artisanat.get_fabricant(recette, membres)
 	if recette.is_empty() or fabricant == null:
 		return
 	var fabrication := Artisanat.tenter(fabricant, recette, membres)
@@ -309,6 +396,8 @@ func _on_fabriquer(id_recette: String) -> void:
 	# manuel elle ne fait rien — c'est exactement le comportement des autres écritures du camp, et il
 	# n'y a donc aucune condition à écrire ici.
 	GameState.sauvegarder_partie()
+	# ⭐ `_rafraichir` et non la seule section : la fabrication a pu vider une réserve, sortir un objet du
+	# sac, et faire avancer l'horloge — les trois se lisent ailleurs sur cet écran.
 	_rafraichir()
 
 

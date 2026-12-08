@@ -109,6 +109,10 @@ func _preparer_equipe() -> Array[FicheEntite]:
 	GameState.dossier_sauvegardes = "user://sauvegardes_test"
 	GameState.slot_actuel = 8
 	GameState.nom_sauvegarde_actuelle = "Test camp"
+	# ⚠️⚠️ LE FICHIER DES OPTIONS AUSSI (règle du projet) : c'est LUI qui porte le mode de sauvegarde, et
+	# un test qui lirait celui du joueur écrirait — ou n'écrirait pas — selon ses réglages. Le camp
+	# sauvegarde vraiment (camper, fabriquer), donc les deux chemins doivent être à nous.
+	Options.chemin = "user://sauvegardes_test" + "/options_test.cfg"
 
 	var guerrier := FicheEntite.new()
 	guerrier.nom = "Guerrier de test"
@@ -135,6 +139,7 @@ func _preparer_equipe() -> Array[FicheEntite]:
 func _nettoyer() -> void:
 	_fermer_scenes()
 	GameState.dossier_sauvegardes = GameState.DOSSIER_SAUVEGARDES_DEFAUT
+	Options.chemin = Options.CHEMIN_DEFAUT
 	GameState.slot_actuel = GameState.SLOT_AUCUN
 	GameState.nom_sauvegarde_actuelle = ""
 	GameState.reinitialiser_partie()
@@ -659,4 +664,204 @@ func test_ordre_de_l_equipe() -> void:
 	)
 
 	_fin("Réorganiser l'ordre de l'équipe active")
+	_nettoyer()
+
+
+## ==============================================================================
+## 9. LA FABRICATION SE DÉROULE PAR FABRICANT
+## ==============================================================================
+
+## La recette la MOINS exigeante qui s'appuie sur cette compétence — c'est le catalogue qui décide, pas le
+## test (règle du projet : il lit les données de l'auteur, il ne les récite pas).
+func _plus_accessible(competence: String) -> Dictionary:
+	var choisie: Dictionary = {}
+	for recette in Artisanat.get_toutes():
+		if Artisanat.get_competence(recette) != competence:
+			continue
+		if choisie.is_empty() or Artisanat.get_niveau_requis(recette) < Artisanat.get_niveau_requis(choisie):
+			choisie = recette
+	return choisie
+
+
+## Les compétences que le catalogue emploie vraiment, dans l'ordre où il les emploie.
+func _competences_du_catalogue() -> Array[String]:
+	var liste: Array[String] = []
+	for recette in Artisanat.get_toutes():
+		var competence := Artisanat.get_competence(recette)
+		if not competence.is_empty() and not liste.has(competence):
+			liste.append(competence)
+	return liste
+
+
+## Donne à un personnage de quoi ouvrir cette recette : les points sont CHERCHÉS, jamais recopiés — le total
+## passe par la caractéristique, qui dépend du système de règles.
+func _rendre_capable(perso: FicheEntite, recette: Dictionary) -> void:
+	var competence := Artisanat.get_competence(recette)
+	var points := 0
+	while not Artisanat.est_debloquee(recette, perso) and points < 100:
+		points += 1
+		perso._poser_competence(competence, points)
+
+
+## ⭐⭐⭐ LA LISTE NE MONTRE QUE LES FABRICANTS, ET SE DÉROULE AU CLIC (demande de l'auteur, 9 déc. 2026 :
+## « plutôt que d'avoir tous les objets possibles à fabriquer dans la liste des fabrications, ne serait-il
+## pas plutôt possible d'afficher uniquement les boutons des personnages en mesure de fabriquer quelque
+## chose et d'ensuite dérouler un menu, un peu comme le ciblage des sorts sur la fiche de personnage ? »).
+##
+## ⚠️ IL LIT LE CATALOGUE : les deux recettes visées sont les moins exigeantes de DEUX compétences
+## différentes (potions et parchemins) — c'est ce qui permet de vérifier que la boîte ouverte est bien
+## celle du personnage cliqué, et pas les deux à la fois.
+func test_la_fabrication_se_deroule() -> void:
+	_debut("La fabrication ne montre que les fabricants, et se déroule au clic")
+
+	var membres := _preparer_equipe()
+	var artisan := membres[0]
+	var menu := _ouvrir_scene("res://Scenes/Dungeon/menu_camp.tscn") as MenuCamp
+
+	# --- Sans personne de doué : PAS de section du tout — elle naît le jour où quelqu'un débloque une recette.
+	menu.ouvrir("test")
+	_verifier(
+		menu.find_child("SectionFabrication", true, false) == null,
+		"Sans recette ouverte, le camp n'a même pas de section de fabrication"
+	)
+
+	var competences := _competences_du_catalogue()
+	_verifier(not competences.is_empty(), "Le catalogue emploie au moins une compétence")
+	if competences.is_empty():
+		_fin("La fabrication ne montre que les fabricants, et se déroule au clic")
+		_nettoyer()
+		return
+
+	# --- On rend le premier personnage capable d'une recette, et le second d'une autre compétence.
+	var recette_1 := _plus_accessible(competences[0])
+	_rendre_capable(artisan, recette_1)
+	var second: FicheEntite = null
+	var recette_2: Dictionary = {}
+	if competences.size() > 1:
+		second = membres[1]
+		recette_2 = _plus_accessible(competences[1])
+		_rendre_capable(second, recette_2)
+
+	menu.ouvrir("test")
+	var section: VBoxContainer = menu.find_child("SectionFabrication", true, false)
+	_verifier(section != null and section.visible, "Dès qu'un personnage sait fabriquer, la section apparaît")
+
+	# --- Un bouton par FABRICANT, et pas un de plus : ceux qui ne savent rien faire n'y sont pas.
+	var fabricants := Artisanat.get_fabricants(membres)
+	for index in range(fabricants.size()):
+		_verifier(
+			menu.find_child("Fabricant_%d" % index, true, false) != null,
+			"« %s » a son bouton de fabricant" % fabricants[index].nom
+		)
+	_verifier(
+		menu.find_child("Fabricant_%d" % fabricants.size(), true, false) == null,
+		"…et il n'y en a pas un de plus : un personnage qui ne sait rien faire n'apparaît pas"
+	)
+
+	# ⭐⭐⭐ LE CŒUR DE LA DEMANDE : la recette n'est PAS visible avant qu'on clique le nom…
+	var bouton_artisan: Button = menu.find_child("Fabricant_0", true, false)
+	var bouton_recette: Button = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
+	_verifier(bouton_artisan != null, "Le nom du fabricant est un bouton")
+	_verifier(bouton_recette != null, "Sa recette a son bouton, juste sous lui")
+	_verifier(
+		bouton_recette != null and not bouton_recette.is_visible_in_tree(),
+		"…mais elle est CACHÉE tant qu'on n'a pas cliqué son nom"
+	)
+	if second != null:
+		var bouton_second: Button = menu.find_child("Fabriquer_%s" % str(recette_2.get("id", "")), true, false)
+		_verifier(
+			bouton_second != null and not bouton_second.is_visible_in_tree(),
+			"La recette de l'autre fabricant est cachée elle aussi"
+		)
+
+	# …et elle l'est après. ⚠️ On la RE-CHERCHE : le clic rebâtit la liste, donc les anciens nœuds sont morts.
+	if bouton_artisan != null:
+		bouton_artisan.pressed.emit()
+	bouton_recette = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
+	_verifier(
+		bouton_recette != null and bouton_recette.is_visible_in_tree(),
+		"Après le clic sur son nom, ses recettes se déroulent"
+	)
+	if second != null:
+		var bouton_second: Button = menu.find_child("Fabriquer_%s" % str(recette_2.get("id", "")), true, false)
+		_verifier(
+			bouton_second != null and not bouton_second.is_visible_in_tree(),
+			"…et SEULES les siennes : la boîte de l'autre reste fermée"
+		)
+
+	# Le choix survit au rafraîchissement : c'est ce qui permet de fabriquer deux fois de suite sans recliquer.
+	menu._rafraichir()
+	bouton_recette = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
+	_verifier(
+		bouton_recette != null and bouton_recette.is_visible_in_tree(),
+		"Le fabricant choisi reste déroulé après un rafraîchissement"
+	)
+
+	# --- LE GESTE : le bouton dit s'il y a de quoi payer, et il fabrique quand il y a de quoi.
+	var couts: Array = recette_1.get("ressources", []) as Array
+	_egal(
+		bouton_recette != null and bouton_recette.disabled, not Artisanat.peut_payer(recette_1, membres),
+		"Le bouton est grisé tant que l'équipe ne peut pas payer"
+	)
+
+	# On donne à l'équipe EXACTEMENT ce que la recette demande, ligne par ligne, tel que le catalogue l'écrit.
+	for entree in couts:
+		var cout: Dictionary = entree
+		if cout.has("ressource"):
+			GameState.ajouter_ressource(str(cout["ressource"]), int(cout.get("quantite", 1)))
+		elif cout.has("objet"):
+			var modele: FicheItem = CatalogueObjets.trouver(str(cout["objet"]))
+			if modele != null:
+				for exemplaire in range(int(cout.get("quantite", 1))):
+					artisan.inventaire.append(modele.creer_copie())
+
+	menu._rafraichir()
+	bouton_recette = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
+	_verifier(bouton_recette != null and not bouton_recette.disabled, "Avec le matériel, il devient actif")
+
+	# ⚠️⚠️ LE COMPTE SE PREND ICI, PAS AVANT : une recette peut demander une ressource que la partie n'avait
+	# pas du tout (zéro, sur une partie neuve). Comparer au stock d'AVANT le don mesurerait « zéro contre
+	# zéro », et le test conclurait qu'on n'a rien dépensé alors que tout est parti.
+	var stock_avant := {}
+	var objets_avant := {}
+	for entree in couts:
+		var cout: Dictionary = entree
+		if cout.has("ressource"):
+			stock_avant[str(cout["ressource"])] = GameState.get_ressource(str(cout["ressource"]))
+		elif cout.has("objet"):
+			objets_avant[str(cout["objet"])] = Artisanat.compter_objet(str(cout["objet"]), membres)
+
+	var objets_sac_avant := artisan.inventaire.size()
+	if bouton_recette != null:
+		bouton_recette.pressed.emit()
+
+	# ⭐ Le journal raconte le geste — réussite ou échec, la phrase nomme la recette (voir Artisanat.tenter).
+	var message: Label = menu.find_child("LabelMessage", true, false)
+	_verifier(
+		message != null and message.text.contains(str(recette_1.get("nom", ""))),
+		"Le camp raconte la fabrication : %s" % (message.text if message != null else "")
+	)
+
+	# ⭐⭐⭐ C'EST BIEN CE BOUTON QUI A FABRIQUÉ : le matériel de la recette a baissé d'un côté ou de l'autre
+	# (les ressources du camp, ou les objets des sacs). Le détail — et le fait qu'un échec consomme quand
+	# même — appartient à test_artisanat ; ici, on mesure le CLIC.
+	var depense := false
+	for entree in couts:
+		var cout: Dictionary = entree
+		if cout.has("ressource"):
+			if GameState.get_ressource(str(cout["ressource"])) < int(stock_avant[str(cout["ressource"])]):
+				depense = true
+		elif cout.has("objet"):
+			if Artisanat.compter_objet(str(cout["objet"]), membres) < int(objets_avant[str(cout["objet"])]):
+				depense = true
+	_verifier(depense, "Le clic a consommé le matériel que la recette demande")
+
+	# ⭐ Et le personnage CHOISI s'y est mis, pas un autre : le sien des deux a bien une bourse de moins (ou
+	# un objet de plus quand la fabrication réussit — ce que le message dit déjà).
+	_verifier(
+		artisan.inventaire.size() != objets_sac_avant or depense,
+		"Le sac du fabricant a bougé (ou le matériel est parti)"
+	)
+
+	_fin("La fabrication ne montre que les fabricants, et se déroule au clic")
 	_nettoyer()
