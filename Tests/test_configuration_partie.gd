@@ -393,3 +393,106 @@ func test_les_rosters_disponibles() -> void:
 	)
 
 	_fin("lister_rosters() donne des chemins complets, tels qu'on les écrit dans une configuration")
+
+
+## ==============================================================================
+## 7. UN PERSONNAGE DE ROSTER ARRIVE NEUF
+## ==============================================================================
+
+const DOSSIER_ROSTER_ESSAI: String = "user://roster_essai"
+
+
+## Prête une classe au catalogue le temps d'un test — une COPIE de la vraie, à qui l'on ne change que
+## `pv_bonus_constitution` : c'est ce champ qui donne au héros une part de Constitution à ajouter À LA
+## LECTURE (voir FicheEntite.get_pv_de_constitution). L'ancienne est RENDUE pour être remise en place.
+## ⚠️ Le test ne dépend donc de rien de ce que l'auteur règle : son héros a une part de Constitution,
+## quelle que soit sa classe.
+func _preter_une_classe_bonus_constitution(id: GameConstants.Classes) -> DefinitionClasse:
+	var ancienne := DefinitionsPersonnage.get_classe(id)
+	var fabriquee: DefinitionClasse = ancienne.duplicate(true)
+	fabriquee.pv_bonus_constitution = true
+	DefinitionsPersonnage._classes[id] = fabriquee
+	return ancienne
+
+
+func _rendre_la_classe(id: GameConstants.Classes, ancienne: DefinitionClasse) -> void:
+	if ancienne != null:
+		DefinitionsPersonnage._classes[id] = ancienne
+
+
+## Un héros monté par les MÊMES appels que la création du jeu.
+func _heros_d_essai(id_classe: GameConstants.Classes) -> FicheEntite:
+	var perso := FicheEntite.new()
+	perso.nom = "Héros d'essai"
+	perso.classe = id_classe
+	perso.race = GameConstants.Races.HUMAIN
+	perso.force = 10
+	perso.dexterite = 10
+	perso.constitution = 16
+	perso.appliquer_race()
+	perso.appliquer_definition_classe()
+	return perso
+
+
+func test_un_personnage_de_roster_arrive_neuf() -> void:
+	_debut("Un personnage chargé d'un roster arrive avec TOUS ses PV, et la montée les lui reporte")
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.reinitialiser_partie()
+	var ancienne := _preter_une_classe_bonus_constitution(GameConstants.Classes.GUERRIER)
+	var modele := _heros_d_essai(GameConstants.Classes.GUERRIER)
+	_verifier(
+		modele.get_modificateur("constitution") > 0,
+		"Le héros d'essai a une Constitution qui compte (%d)" % modele.get_modificateur("constitution")
+	)
+
+	# ⭐⭐ LE TEST FABRIQUE SON PROPRE ROSTER, dans user:// : un .tres écrit tel qu'un outil d'import en
+	# laisse un — ses « actuels » valent ce que le CHAMP porte, et ce qui s'ajoute à la LECTURE (la part
+	# de Constitution, le bonus de PV de la race) n'y est pas.
+	_nettoyer_dossier(DOSSIER_ROSTER_ESSAI)
+	DirAccess.make_dir_recursive_absolute(DOSSIER_ROSTER_ESSAI)
+	modele.pv_actuels = modele.pv_max
+	_egal(
+		ResourceSaver.save(modele, "%s/hero.tres" % DOSSIER_ROSTER_ESSAI), OK,
+		"Le roster d'essai s'écrit"
+	)
+	# Ce que le fichier NE PEUT PAS porter : le héros vaut mieux que son propre champ.
+	_verifier(
+		modele.pv_max < modele.get_pv_max_totale(),
+		"Le .tres ne porte que la base (%d) quand le total vaut %d : c'est ce qui manquait en jeu" % [
+			modele.pv_max, modele.get_pv_max_totale(),
+		]
+	)
+
+	_egal(
+		GameState.charger_guilde_initiale(DOSSIER_ROSTER_ESSAI), 1,
+		"Un roster monté par le test se charge"
+	)
+	var arrive: FicheEntite = GameState.guilde_personnages[0]
+	_egal(
+		arrive.pv_actuels, arrive.get_pv_max_totale(),
+		"Le héros ARRIVE PLEIN : il ne perd pas la part que le .tres ne portait pas"
+	)
+
+	# ⭐ ET LA MONTÉE DE NIVEAU REPORTE DANS LES PV ACTUELS TOUT CE QUE LE MAXIMUM GAGNE (demande de
+	# l'auteur, 9 déc. 2026 : « ce qui est gagné (dé de vie + 1 niveau de modificateur de constitution)
+	# doit se refléter dans les pv actuels pas seulement sur le max »).
+	var total_avant := arrive.get_pv_max_totale()
+	var actuels_avant := arrive.pv_actuels
+	arrive.augmenter_niveau()
+	var gain_total := arrive.get_pv_max_totale() - total_avant
+	var gain_actuels := arrive.pv_actuels - actuels_avant
+	_verifier(gain_total > 0, "Le niveau 2 monte bien le maximum (+%d)" % gain_total)
+	_verifier(
+		gain_actuels >= gain_total,
+		"…et les PV ACTUELS gagnent autant que lui (+%d sur le maximum, +%d sur les actuels)" % [
+			gain_total, gain_actuels,
+		]
+	)
+
+	_nettoyer_dossier(DOSSIER_ROSTER_ESSAI)
+	_rendre_la_classe(GameConstants.Classes.GUERRIER, ancienne)
+	_restituer(systeme_avant)
+	GameState.dossier_sauvegardes = GameState.DOSSIER_SAUVEGARDES_DEFAUT
+	_fin("Un personnage chargé d'un roster arrive avec TOUS ses PV, et la montée les lui reporte")

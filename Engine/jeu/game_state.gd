@@ -264,8 +264,8 @@ const ROSTERS_PAR_SYSTEME := {
 # Charge les personnages de base dans la guilde. `dossier` peut être :
 #   • vide          : le roster de la CONFIGURATION de la partie (voir ConfigurationPartie.
 #                     roster_de_depart), qui retombe sur celui du système (Roster_d20 / Roster_d100) ;
-#   • un CHEMIN     : « res://Resources/Characters/mon_roster », pris tel quel — un jeu range son
-#                     roster où il veut ;
+#   • un CHEMIN     : « res://Resources/Characters/mon_roster » ou « user://essai/roster », pris tel
+#                     quel — un jeu range son roster où il veut, et un test se fabrique le sien ;
 #   • un nom seul   : relatif à Resources/Characters (c'est la convention du moteur, et celle de
 #                     l'arène de debug, qui passe « d20 » et « d100 »).
 # Les fichiers sont lus dans CE dossier seulement — un sous-dossier n'est JAMAIS fouillé, sans
@@ -274,8 +274,11 @@ const ROSTERS_PAR_SYSTEME := {
 func charger_guilde_initiale(dossier: String = "") -> int:
 	if dossier.is_empty():
 		dossier = ConfigurationPartie.get_active().get_roster()
+	# ⚠️ UN CHEMIN COMPLET EST PRIS TEL QUEL — « res:// » comme « user:// » : c'est ainsi qu'un test
+	# se fabrique son propre roster (voir Tests/test_configuration_partie.gd), et un jeu peut ranger
+	# le sien là où il veut. Seul un NOM SEUL est relatif à Resources/Characters.
 	var racine := dossier
-	if not dossier.begins_with("res://"):
+	if not dossier.begins_with("res://") and not dossier.begins_with("user://"):
 		racine = DOSSIER_CHARACTERS if dossier.is_empty() else "%s/%s" % [DOSSIER_CHARACTERS, dossier]
 	if not DirAccess.dir_exists_absolute(racine):
 		push_warning("Roster introuvable : %s (aucun personnage chargé)" % racine)
@@ -296,6 +299,18 @@ func charger_guilde_initiale(dossier: String = "") -> int:
 		# l'appel ne fait STRICTEMENT rien. Au-delà, la fiche est hissée ici même — au chargement du
 		# ROSTER, jamais sur une sauvegarde rouverte (voir FicheEntite.appliquer_le_niveau_de_depart).
 		perso.appliquer_le_niveau_de_depart()
+		# ⭐⭐⭐ ET SES PV SONT REMIS AU MAXIMUM (auteur, 9 déc. 2026 : « il manque toujours des pv aux
+		# personnages au début de la partie ») : UN PERSONNAGE DE ROSTER ARRIVE NEUF.
+		# ⚠️ Le .tres ne peut pas le porter LUI-MÊME : ce qui s'ajoute À LA LECTURE — la part de
+		# Constitution (« niveau × modificateur ») et le bonus de PV de la race — n'y est pas écrit, donc
+		# une fiche enregistrée par un outil d'import porte des « actuels » plus bas que son propre
+		# maximum (12/16, 10/12, 7/9 sur le roster du d20). C'est exactement ce que la CRÉATION pose au
+		# niveau 1 (voir FicheEntite.appliquer_definition_classe, qui écrit `pv_actuels` après le dé de
+		# vie et les dés de la race) : le chargement d'un roster doit faire de même, sinon le héros joue
+		# toute sa vie avec cette avance perdue.
+		# ⚠️ APRÈS la hissée, et c'est voulu : un roster qui part plus haut (NIVEAU_DEPART) doit arriver
+		# plein, lui aussi.
+		perso.pv_actuels = perso.get_pv_max_totale()
 		guilde_personnages.append(perso)
 		charges += 1
 	return charges
