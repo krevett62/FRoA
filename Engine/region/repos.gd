@@ -39,7 +39,7 @@ static func get_type_de_repos() -> GameConstants.RestTypeValues:
 ## aux réserves (REPOS_*_PV_ROLL et REPOS_*_PV_PERCENT — les MÊMES valeurs pour les PV et les MP), le
 ## niveau des emplacements rendus (REPOS_*_SLOTS_MAX) et la part de fatigue effacée (REPOS_RATIO_*).
 ## C'est le SEUL endroit qui relie ces réglages aux qualités : une valeur changée là-bas arrive ici.
-## ⚠️ La VIGUEUR n'a pas de constante : elle garde son ratio, écrit ici.
+## ⚠️ LE SP n'a pas de constante : il garde son ratio, écrit ici.
 static func get_qualites() -> Array[QualiteRepos]:
 	var ecurie := _creer(
 		"ecurie", "Écurie", GameConstants.PRIX_AUBERGE_ECURIE,
@@ -146,27 +146,75 @@ static func get_texte_cout(qualite: QualiteRepos, nb_personnages: int, majoratio
 	]
 
 
-## Ce que la qualité rend, en une ligne : « PV et MP 1d8 + CON, vigueur 50 %, fatigue 50 %,
+## ⭐⭐⭐ AUCUNE DES DEUX RÉSERVES SECONDAIRES NE S'ANNONCE DANS UNE PARTIE EN d20 (demande de l'auteur,
+## 9 déc. 2026 : « pour une partie d20, retire MP et vigueur ») : les sorts du d20 passent par des
+## EMPLACEMENTS, ses réserves sont les PV, les emplacements et les usages, et lui promettre un second
+## réservoir annonce une réserve que le jeu n'emploie pas.
+##
+## ⚠️ C'EST LE SYSTÈME DE LA PARTIE QUI RÉPOND, comme pour le nom des réserves (voir
+## GameConstants.get_nom_reserve_magie), et NON la donnée : une classe du d20 peut porter une table
+## `mana` héritée du classeur sans que le jeu s'en serve (le Clerc en porte une), et une réserve annoncée
+## pour elle serait un mensonge à l'écran.
+##
+## ⚠️ En d100, la question se pose en revanche À LA DONNÉE : ce sont les CLASSES que la partie propose
+## qui répondent — leur table (`mana`, `sp`), leur dé (`de_mp`, `de_sp`) ou leur valeur fixe de départ
+## (`tp_depart`, `sp_depart`), filtrées par le dossier du jeu (voir DefinitionClasse.a_des_mp). Un
+## classeur qui ne déclare rien n'annonce rien.
+static func _annonce_les_reserves_secondaires() -> bool:
+	return GameState.systeme_de_regles != GameConstants.SystemeRegles.D20
+
+
+## La partie annonce-t-elle une réserve magique (« MP » en d20, « TP » en d100) ?
+static func a_une_reserve_magie() -> bool:
+	if not _annonce_les_reserves_secondaires():
+		return false
+	for def_classe in DefinitionsPersonnage.get_classes_du_systeme():
+		if def_classe.a_des_mp() or def_classe.tp_depart > 0:
+			return true
+	return false
+
+
+## …et la SECONDE réserve, le SP (voir GameConstants.get_nom_reserve_sp), sur la même règle.
+static func a_une_reserve_sp() -> bool:
+	if not _annonce_les_reserves_secondaires():
+		return false
+	for def_classe in DefinitionsPersonnage.get_classes_du_systeme():
+		if def_classe.a_des_sp() or def_classe.sp_depart > 0:
+			return true
+	return false
+
+
+## Ce que la qualité rend, en une ligne : « PV et MP 1d8 + CON, SP 50 %, fatigue 50 %,
 ## emplacements jusqu'au niveau 7, usages limités ». C'est ce que lisent l'auberge et le camp —
 ## donc ça doit être VRAI, et l'écrire DANS LE MODE DE LA PARTIE : un jet s'annonce « 1d8 + CON », une
 ## part s'annonce « 50 % » (voir Repos.get_type_de_repos).
 ## ⚠️ Un repos ne soigne ni les états ni la mort : la ligne ne peut donc plus promettre ni la fin des
 ## effets de la sortie, ni un héros relevé — ce sont les affaires du temple.
+## ⚠️⭐ ET ELLE N'ANNONCE QUE LES RÉSERVES DE LA PARTIE : un jeu sans réserve magique ne lit que « PV »,
+## et sans SP la part d'endurance disparaît aussi (voir a_une_reserve_magie / a_une_reserve_sp).
 static func get_texte_services(qualite: QualiteRepos) -> String:
 	if qualite == null:
 		return ""
 
+	# ⭐ LE MOT DES PV, selon ce que la partie PORTE : « PV » seul, ou « PV et MP ». C'est le même mot
+	# pour les trois façons de rendre une réserve (tout, un jet, une part).
+	var mot_pv := "PV"
+	if a_une_reserve_magie():
+		mot_pv = "PV et %s" % GameConstants.get_nom_reserve_magie()
+
 	var parties := PackedStringArray()
 	if qualite.rend_tout:
-		parties.append("PV et MP au maximum")
+		parties.append("%s au maximum" % mot_pv)
 	elif get_type_de_repos() == GameConstants.RestTypeValues.ROLL:
 		# ⚠️ « 0 » veut dire « rien » : un jet nul n'a rien à annoncer.
 		if not qualite.pv_roll.is_empty() and qualite.pv_roll != "0":
-			parties.append("PV et MP %s + CON" % qualite.pv_roll)
+			parties.append("%s %s + CON" % [mot_pv, qualite.pv_roll])
 	elif qualite.pv_percent > 0.0:
-		parties.append("PV et MP %s" % _pourcentage(qualite.pv_percent))
-	if qualite.ratio_sp > 0.0:
-		parties.append("vigueur %s" % _pourcentage(qualite.ratio_sp))
+		parties.append("%s %s" % [mot_pv, _pourcentage(qualite.pv_percent)])
+	if qualite.ratio_sp > 0.0 and a_une_reserve_sp():
+		parties.append("%s %s" % [
+			GameConstants.get_nom_reserve_sp(), _pourcentage(qualite.ratio_sp)
+		])
 	if qualite.slots_max != 0:
 		parties.append(
 			"emplacements de sorts" if qualite.slots_max < 0

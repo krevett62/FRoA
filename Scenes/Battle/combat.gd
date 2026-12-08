@@ -1115,7 +1115,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		niveau_depense = niveau_slot if niveau_slot > 0 else lanceur.niveau_d_emplacement_pour(cap)
 		slots_en_plus = maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
 
-	# Coût de la capacité (mana, vigueur, emplacement de sort, usage...) : la règle
+	# Coût de la capacité (mana, SP, emplacement de sort, usage...) : la règle
 	# vit dans la fiche. Si la réserve manque, rien n'est déduit et rien ne part.
 	if not lanceur.payer_cout(cap, niveau_depense):
 		return [] as Array[String]
@@ -1316,7 +1316,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 				GameConstants.Effect.HEAL:
 					var soin := maxi(1, valeur_brute)
 					# Un soin vise lui aussi la cible que l'effet déclare : des PV le plus souvent,
-					# mais aussi le mana ou la vigueur.
+					# mais aussi le mana ou le SP.
 					# ⭐ LES PV TEMPORAIRES SONT UN EMPRUNT : ils ne remplissent pas la réserve, ils la
 					# DÉPASSENT — et l'échéance reprendra le montant (voir FicheEntite.
 					# ajouter_pv_temporaires). C'est le seul cas où les PV courants passent au-dessus

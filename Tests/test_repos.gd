@@ -62,12 +62,12 @@ func _slots(valeurs: Array) -> Array[int]:
 	return tableau
 
 
-## Un aventurier amoché : PV, MP, vigueur et deux emplacements de sort du niveau 1, tous dépensés.
-## ⭐⭐⭐ LA VIGUEUR RENDUE SE DÉDUIT DE LA QUALITÉ, JAMAIS RECOPIÉE : chaque qualité lit son ratio dans
+## Un aventurier amoché : PV, MP, SP et deux emplacements de sort du niveau 1, tous dépensés.
+## ⭐⭐⭐ LE SP RENDU SE DÉDUIT DE LA QUALITÉ, JAMAIS RECOPIÉ : chaque qualité lit son ratio dans
 ## constants.gd (REPOS_RATIO_CAMP, REPOS_RATIO_DORTOIR… — que l'auteur règle entre deux essais) et la loi du
 ## repos est « la part de ce qui MANQUE » (voir FicheEntite._repos_recuperer). Un « 4 » ou un « 3 » écrit
 ## ici serait faux au premier réglage — c'est exactement ce qui est arrivé avec le camp.
-func _part_vigueur_rendue(actuel: int, maximum: int, qualite: QualiteRepos) -> int:
+func _part_sp_rendue(actuel: int, maximum: int, qualite: QualiteRepos) -> int:
 	var manque := maximum - actuel
 	if qualite.rend_tout:
 		return manque
@@ -204,20 +204,20 @@ func test_repos_par_qualite() -> void:
 
 	# Dortoir commun : la moitié de ce qui manque, dans chaque réserve
 	var perso := _preparer_blesse("Brann")
-	var vigueur_brann := perso.sp_actuels
+	var sp_brann := perso.sp_actuels
 	var resultat := Repos.reposer(Repos.get_qualite("dortoir"), [perso], 1000)
 	_verifier(resultat.succes, "Le repos réussit")
 	_egal(resultat.cout, GameConstants.PRIX_AUBERGE_DORTOIR, "Le coût annoncé est celui du dortoir seul")
 	_egal(perso.pv_actuels, 15, "Dortoir : la moitié des PV manquants (10 + 5)")
 	_egal(perso.mp_actuels, 5, "Dortoir : la moitié des MP manquants (2 + 3)")
-	# ⭐⭐⭐ LA VIGUEUR, ELLE, SE DÉDUIT DE LA QUALITÉ : son ratio vient de constants.gd, que l'auteur règle
+	# ⭐⭐⭐ LE SP, LUI, SE DÉDUIT DE LA QUALITÉ : son ratio vient de constants.gd, que l'auteur règle
 	# entre deux essais. Un « 3 » écrit ici redeviendrait faux au premier réglage.
 	_egal(
 		perso.sp_actuels,
-		vigueur_brann + _part_vigueur_rendue(
-			vigueur_brann, perso.get_sp_max_totale(), Repos.get_qualite("dortoir")
+		sp_brann + _part_sp_rendue(
+			sp_brann, perso.get_sp_max_totale(), Repos.get_qualite("dortoir")
 		),
-		"Dortoir : la part de vigueur manquante annoncée par la qualité"
+		"Dortoir : la part de SP manquante annoncée par la qualité"
 	)
 	_egal(
 		perso.get_slots_libres(1), _slots_du_niveau_1(Repos.get_qualite("dortoir")),
@@ -226,14 +226,14 @@ func test_repos_par_qualite() -> void:
 
 	# La SUITE seigneuriale : tout revient (100 %)
 	var autre := _preparer_blesse("Lyra")
-	var vigueur_lyra := autre.sp_actuels
+	var sp_lyra := autre.sp_actuels
 	Repos.reposer(Repos.get_qualite("suite"), [autre], 1000)
 	_egal(autre.pv_actuels, 20, "Suite : tous les PV")
 	_egal(autre.mp_actuels, 8, "Suite : tous les MP")
 	_egal(
 		autre.sp_actuels,
-		vigueur_lyra + _part_vigueur_rendue(vigueur_lyra, autre.get_sp_max_totale(), Repos.get_qualite("suite")),
-		"Suite : toute la vigueur (la qualité annonce son ratio, il vaut 1.0)"
+		sp_lyra + _part_sp_rendue(sp_lyra, autre.get_sp_max_totale(), Repos.get_qualite("suite")),
+		"Suite : tout le SP (la qualité annonce son ratio, il vaut 1.0)"
 	)
 	_egal(autre.get_slots_libres(1), 2, "Suite : les emplacements aussi")
 
@@ -265,14 +265,14 @@ func test_repos_par_qualite() -> void:
 	# ⭐⭐⭐ ET AUCUNE QUALITÉ NE DISSIPE LES ÉTATS — c'est la RÈGLE, pas un réglage : le dortoir
 	# soigne des ressources, pas des malédictions. Pour ça, il y a le temple (voir test_temple).
 	var beni := _preparer_blesse("Ida")
-	var vigueur_ida := beni.sp_actuels
+	var sp_ida := beni.sp_actuels
 	beni.appliquer_effet_hors_combat(_creer_benediction(), "Bénédiction")
 	Repos.reposer(Repos.get_qualite("dortoir"), [beni], 1000)
 	_egal(beni.etats_actifs.size(), 1, "Dortoir : l'effet de la sortie tient toujours")
 	_egal(
 		beni.sp_actuels,
-		vigueur_ida + _part_vigueur_rendue(vigueur_ida, beni.get_sp_max_totale(), Repos.get_qualite("dortoir")),
-		"…mais la vigueur, elle, revient (la part annoncée par la qualité)"
+		sp_ida + _part_sp_rendue(sp_ida, beni.get_sp_max_totale(), Repos.get_qualite("dortoir")),
+		"…mais le SP, lui, revient (la part annoncée par la qualité)"
 	)
 
 	# Un héros intact n'a rien à raconter
@@ -491,7 +491,7 @@ func test_camp_de_fortune() -> void:
 	var mode_avant := _poser_le_mode(GameConstants.RestTypeValues.PERCENT)
 
 	var perso := _preparer_blesse("Campeur")
-	var vigueur_avant := perso.sp_actuels
+	var sp_avant := perso.sp_actuels
 	var resultat := Repos.camper([perso], 0, Repos.cout_en_ressources([perso]))
 
 	_verifier(resultat.succes, "Le camp réussit")
@@ -506,12 +506,12 @@ func test_camp_de_fortune() -> void:
 		perso.mp_actuels, 2 + roundi(6.0 * GameConstants.REPOS_CAMP_PV_PERCENT),
 		"…et la même part aux MP (une seule paire de constantes sert les deux)"
 	)
-	# ⚠️⚠️ CE TEST DISAIT « 4 » (toute la vigueur) : c'était une valeur FIGÉE, périmée dès que l'auteur a
-	# réglé REPOS_RATIO_CAMP. La part se DÉDUIT de la qualité — voir _vigueur_rendue.
+	# ⚠️⚠️ CE TEST DISAIT « 4 » (tout le SP) : c'était une valeur FIGÉE, périmée dès que l'auteur a
+	# réglé REPOS_RATIO_CAMP. La part se DÉDUIT de la qualité — voir _part_sp_rendue.
 	_egal(
 		perso.sp_actuels,
-		vigueur_avant + _part_vigueur_rendue(vigueur_avant, perso.get_sp_max_totale(), QualiteRepos.camp()),
-		"Le camp rend la part de vigueur que la qualité annonce (%d %%)" % roundi(
+		sp_avant + _part_sp_rendue(sp_avant, perso.get_sp_max_totale(), QualiteRepos.camp()),
+		"Le camp rend la part de SP que la qualité annonce (%d %%)" % roundi(
 			QualiteRepos.camp().ratio_sp * 100.0
 		)
 	)
@@ -618,3 +618,134 @@ func test_aucun_effet_de_bord() -> void:
 
 	_rendre_le_mode(mode_avant)
 	_fin("Cas limites du repos")
+
+
+## ==============================================================================
+## 9. LA LIGNE NE PROMET QUE LES RÉSERVES QUE LA PARTIE PORTE
+## ==============================================================================
+
+const DOSSIER_CLASSES_ESSAI: String = "user://classes_reserves_essai"
+
+
+func _nettoyer_dossier(dossier: String) -> void:
+	if not DirAccess.dir_exists_absolute(dossier):
+		return
+	for fichier in DirAccess.get_files_at(dossier):
+		DirAccess.remove_absolute("%s/%s" % [dossier, fichier])
+	DirAccess.remove_absolute(dossier)
+
+
+## ⭐⭐ LE TEST FABRIQUE SES PROPRES CLASSES, dans `user://` : une COPIE d'une classe du code — à qui
+## l'on donne son IDENTIFIANT, pour que deux classes d'essai coexistent — dont on ne garde que ce qui
+## décide des réserves : sa table (`mana`/`sp`) et son dé (`de_mp`/`de_sp`). Aucune ressource livrée
+## n'est donc interrogée : c'est lui qui pose « ce jeu-ci a une réserve, celui-là non ».
+func _ecrire_classe_d_essai(nom_fichier: String, id: GameConstants.Classes,
+		systeme: GameConstants.SystemeRegles, avec_reserve_magie: bool, avec_sp: bool) -> bool:
+	var source := DefinitionsPersonnage.get_classe_du_code(id)
+	if source == null:
+		return false
+	var def_classe: DefinitionClasse = source.duplicate(true)
+	def_classe.nom = "Classe d'essai"
+	def_classe.id = id
+	def_classe.systeme = systeme
+	def_classe.disponible = true
+	def_classe.tp_depart = 0
+	def_classe.sp_depart = 0
+	def_classe.mana = [10] if avec_reserve_magie else []
+	def_classe.de_mp = "1d4" if avec_reserve_magie else ""
+	def_classe.sp = [4] if avec_sp else []
+	def_classe.de_sp = "1d4" if avec_sp else ""
+	return ResourceSaver.save(def_classe, "%s/%s.tres" % [DOSSIER_CLASSES_ESSAI, nom_fichier]) == OK
+
+
+## ⭐⭐⭐ LA LIGNE QUE LIT LE JOUEUR À L'AUBERGE (et au camp) N'ANNONCE QUE LES RÉSERVES QUI EXISTENT
+## (demande de l'auteur, 9 déc. 2026 : « pour une partie d20, retire MP et vigueur ») — et la seconde
+## réserve s'appelle SP, jamais « vigueur » (le mot de la SAUVEGARDE de Vigueur, qui est une défense).
+## La QUALITÉ est montée ici aussi : ses trois nombres sont donc ceux du test, et la ligne attendue
+## s'écrit EN TOUT avec les noms des réserves, jamais avec un mot recopié.
+func test_la_ligne_ne_promet_que_les_reserves_de_la_partie() -> void:
+	_debut("La ligne des services ne promet que les réserves que la partie porte")
+	var classes_avant := DefinitionsPersonnage.dossier_du_jeu_classes
+	var races_avant := DefinitionsPersonnage.dossier_du_jeu_races
+	var systeme_avant := GameState.systeme_de_regles
+	var mode_avant := _poser_le_mode(GameConstants.RestTypeValues.ROLL)
+	var mot_sp := GameConstants.get_nom_reserve_sp()
+	# Le nom de la réserve magique se relit avec le SYSTÈME de la partie (« TP » en d100, « MP » en d20).
+	var mot_magie := ""
+
+	var qualite := QualiteRepos.new()
+	qualite.id = "essai"
+	qualite.nom = "Qualité d'essai"
+	qualite.pv_roll = "1d8"
+	qualite.ratio_sp = 0.5
+	# Aucune fatigue : la ligne attendue s'écrit alors en TOUT, sans reste.
+	qualite.ratio_fatigue = 0.0
+
+	# 1. LE MOT : la seconde réserve porte le nom de ses variables, et « vigueur » ne désigne plus une
+	# réserve du tout — c'est le mot de la SAUVEGARDE de Vigueur, qui elle est une défense.
+	_egal(mot_sp, "SP", "La seconde réserve s'appelle SP")
+	_verifier(
+		not mot_sp.to_lower().contains("vigueur"),
+		"…et « vigueur » n'est plus le nom d'une réserve (c'est celui de la SAUVEGARDE de Vigueur)"
+	)
+
+	# 2. UNE PARTIE EN d20 : la ligne dit « PV », et rien de plus — MÊME SI une classe porte une table
+	# `mana` ou un dé de réserve (le Clerc du classeur en porte une) : les sorts du d20 passent par des
+	# emplacements, et ses deux réservoirs ne s'annoncent pas.
+	_nettoyer_dossier(DOSSIER_CLASSES_ESSAI)
+	DirAccess.make_dir_recursive_absolute(DOSSIER_CLASSES_ESSAI)
+	_verifier(
+		_ecrire_classe_d_essai(
+			"reserves_en_d20", GameConstants.Classes.CLERC, GameConstants.SystemeRegles.D20, true, true
+		),
+		"Une classe du d20 à réserves s'écrit"
+	)
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_CLASSES_ESSAI, "")
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	var texte := Repos.get_texte_services(qualite)
+	_verifier(not Repos.a_une_reserve_magie(), "Une partie en d20 n'annonce pas de réserve magique")
+	_verifier(not Repos.a_une_reserve_sp(), "…ni de SP")
+	_egal(texte, "PV 1d8 + CON", "La ligne n'annonce que les PV (%s)" % texte)
+
+	# 3. UNE PARTIE EN d100 : là, ce sont les CLASSES qui répondent — celle-ci déclare ses deux réserves,
+	# donc les deux s'annoncent, sous leurs noms (« TP » et « SP »).
+	_verifier(
+		_ecrire_classe_d_essai(
+			"reserves_en_d100", GameConstants.Classes.MAGE, GameConstants.SystemeRegles.D100, true, true
+		),
+		"Une classe du d100 à réserves s'écrit"
+	)
+	# ⚠️ LE DOSSIER EST RELU : un catalogue lu une fois ne voit pas un fichier écrit APRÈS lui, et les
+	# deux classes d'essai portent des identifiants différents — elles coexistent donc.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_CLASSES_ESSAI, "")
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
+	mot_magie = GameConstants.get_nom_reserve_magie()
+	_verifier(Repos.a_une_reserve_magie(), "En d100, c'est la CLASSE qui répond")
+	_verifier(Repos.a_une_reserve_sp(), "…et elle déclare son SP")
+	texte = Repos.get_texte_services(qualite)
+	_egal(
+		texte, "PV et %s 1d8 + CON, %s 50 %%" % [mot_magie, mot_sp],
+		"Les deux réserves s'annoncent : %s" % texte
+	)
+
+	# 4. EN d100 ENCORE, mais sans qu'aucune classe ne déclare de réserve : la ligne revient à « PV ».
+	_nettoyer_dossier(DOSSIER_CLASSES_ESSAI)
+	DirAccess.make_dir_recursive_absolute(DOSSIER_CLASSES_ESSAI)
+	_verifier(
+		_ecrire_classe_d_essai(
+			"sans_reserve", GameConstants.Classes.GUERRIER, GameConstants.SystemeRegles.D100, false, false
+		),
+		"Une classe sans réserve s'écrit"
+	)
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_CLASSES_ESSAI, "")
+	_verifier(not Repos.a_une_reserve_magie(), "Un classeur qui ne déclare rien n'annonce rien")
+	_egal(
+		Repos.get_texte_services(qualite), "PV 1d8 + CON",
+		"…et la ligne ne dit que les PV (%s)" % Repos.get_texte_services(qualite)
+	)
+
+	_nettoyer_dossier(DOSSIER_CLASSES_ESSAI)
+	DefinitionsPersonnage.definir_dossiers_du_jeu(classes_avant, races_avant)
+	GameState.systeme_de_regles = systeme_avant
+	_rendre_le_mode(mode_avant)
+	_fin("La ligne des services ne promet que les réserves que la partie porte")

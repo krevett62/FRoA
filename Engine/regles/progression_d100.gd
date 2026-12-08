@@ -45,7 +45,7 @@ func gain_caracteristique(val1: int, val2: int, niveau: int) -> int:
 	return 0
 
 
-## Gain de points de vie (ou de vigueur) à la montée de niveau : « des » dés à « faces »
+## Gain de points de vie (ou de SP) à la montée de niveau : « des » dés à « faces »
 ## plus un bonus fixe, multiplié par la courbe.
 func gain_pv(des: int, faces: int, bonus: int, niveau: int, est_pv: bool = true) -> int:
 	var tirage := DiceUtils.random_roll(des, faces, bonus)

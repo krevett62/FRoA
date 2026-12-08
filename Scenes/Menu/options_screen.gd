@@ -127,12 +127,13 @@ func _ecrire_le_detail_pv_montee() -> void:
 		return
 	var texte := ""
 	if Options.get_pv_max_a_la_montee():
-		texte = ("Chaque montée de niveau donne le MAXIMUM du dé de vie de la classe, au lieu du dé lancé. "
+		texte = (("Chaque montée de niveau donne le MAXIMUM du dé de vie de la classe, au lieu du dé lancé. "
 			+ "Un personnage ne peut donc plus « rater » un niveau, ce qui égalise la progression de toute "
 			+ "l'équipe.\n\n"
 			+ "⚠️ Contrairement au réglage du dessus, celui-ci s'applique aux parties DÉJÀ COMMENCÉES : il est "
 			+ "lu au moment de chaque montée. ⚠️ Il ne concerne que les points de vie : les réserves (magie, "
-			+ "vigueur) gagnées à la montée viennent des tables de la classe, pas d'un dé.")
+			+ "%s) gagnées à la montée viennent des tables de la classe, pas d'un dé.")
+			% GameConstants.get_nom_reserve_sp())
 	else:
 		texte = ("Le dé de vie de la classe est LANCÉ à chaque montée, comme dans les jeux dont celui-ci "
 			+ "s'inspire : une montée peut donc rapporter peu, et le hasard fait partie de la progression.")

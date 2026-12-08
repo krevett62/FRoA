@@ -137,7 +137,9 @@ static func resume(perso: FicheEntite) -> String:
 	morceaux.append("%s — %s" % [perso.nom, perso.get_classe_et_niveau()])
 	morceaux.append(texte_mesures(perso))
 	if perso.get_sp_max_totale() > 0:
-		morceaux.append("vigueur %d/%d" % [perso.sp_actuels, perso.get_sp_max_totale()])
+		morceaux.append("%s %d/%d" % [
+			GameConstants.get_nom_reserve_sp(), perso.sp_actuels, perso.get_sp_max_totale()
+		])
 	# ⚠️ Rien sur la fatigue en d100 : le système l'ignore (voir Fatigue.est_geree).
 	if Fatigue.est_geree():
 		morceaux.append("fatigue %s" % Fatigue.get_texte(perso.fatigue))

@@ -542,7 +542,7 @@ const HEURES_PAR_ETAPE: float = 4.0
 const MINUTES_FOUILLE: float = 10.0       # une inspection de case
 const MINUTES_GESTE: float = 10.0         # forcer une serrure, désamorcer, enfoncer une porte
 
-## CE QUE LA NUIT EFFACE, PAR QUALITÉ DE REPOS : la part de la fatigue accumulée qui disparaît ainsi que la quantité de vigueur récupérée (sp si utilisés)
+## CE QUE LA NUIT EFFACE, PAR QUALITÉ DE REPOS : la part de la fatigue accumulée qui disparaît ainsi que la quantité de SP récupérée (la seconde réserve, voir get_nom_reserve_sp)
 ## (0,25 = un quart). Ce sont les valeurs des qualités du jeu — voir Repos et QualiteRepos.
 const REPOS_RATIO_CAMP: float = 0.25
 const REPOS_RATIO_ECURIE: float = 0.35
@@ -741,7 +741,7 @@ enum EditionD20 {
 ##   • PERCENT : on rend une PART de ce qui manque (0.5 = la moitié, 1.0 = tout).
 ##
 ## Les deux ne concernent QUE les PV et les MP — les mêmes constantes servent aux deux réserves
-## (REPOS_*_PV_ROLL / REPOS_*_PV_PERCENT, plus bas). La vigueur, la fatigue et les emplacements de
+## (REPOS_*_PV_ROLL / REPOS_*_PV_PERCENT, plus bas). Le SP, la fatigue et les emplacements de
 ## sorts ont leurs propres réglages, qui ne changent pas avec ce choix : voir Repos et QualiteRepos.
 ##
 ## ⚠️ `REPOS_BASE_TYPE` n'est que le POINT DE DÉPART du code : ensuite, c'est la configuration de la
@@ -794,9 +794,25 @@ static func get_nom_systeme(systeme: SystemeRegles) -> String:
 
 ## Le nom AFFICHÉ de la réserve de magie : le d100 l'appelle « TP » (les points de technique
 ## du classeur d'origine), le d20 « MP ». C'est purement de l'affichage — en interne la
-## réserve reste `mp_*`, et `sp_*` est libre si un jeu veut un autre réservoir plus tard.
+## réserve reste `mp_*`, et la SECONDE réserve a son propre nom juste en dessous.
 static func get_nom_reserve_magie() -> String:
 	return "TP" if GameState.systeme_de_regles == SystemeRegles.D100 else "MP"
+
+
+## ⭐⭐⭐ LE NOM AFFICHÉ DE LA SECONDE RÉSERVE (`sp_actuels` / `sp_max`) : « SP », le nom de ses variables,
+## et rien d'autre (demande de l'auteur, 9 déc. 2026 : « ce que tu appelles “vigueur” [...] je souhaite
+## que tu le nommes SP comme sa référence dans les variables »).
+##
+## ⚠️⚠️ NE PAS CONFONDRE AVEC LA VIGUEUR : le mot « Vigueur » appartient au JET DE DÉFENSE du d20 — le
+## champ `FicheEntite.vigueur`, la clé `sauvegardes["vigueur"]`, le bonus d'objet `bonus_vigueur`,
+## l'abrégé « VIG » et l'énuméré `TypeSauvegarde.VIGUEUR` (voir ReglesD20.DEFENSES_DE_SAUVEGARDE) — et à
+## lui SEUL. Cette réserve-ci n'a jamais été une vigueur : c'est un réservoir de plus, et deux choses qui
+## ne veulent pas dire la même chose ne peuvent pas porter le même mot à l'écran.
+##
+## ⚠️ Comme les autres noms de réserves et de modes (voir get_nom_reserve_magie, get_nom_mode), le mot
+## vit ICI et nulle part ailleurs : les écrans et les journaux le LISENT.
+static func get_nom_reserve_sp() -> String:
+	return "SP"
 
 
 ## ==============================================================================
@@ -1349,7 +1365,8 @@ enum EffectTarget {
 	## trois fois, une arme rapide, un don de combattant. Toujours au moins 1.
 	NB_ATTAQUES,
 	## Les trois MAXIMUMS des réserves : les PV, la réserve de MAGIE (le d20 l'appelle MP, le
-	## d100 TP : même chiffre, voir GameConstants.get_nom_reserve_magie) et la VIGUEUR (SP).
+	## d100 TP : même chiffre, voir GameConstants.get_nom_reserve_magie) et le SP (voir
+	## GameConstants.get_nom_reserve_sp).
 	## ⚠️ Jusqu'ici HP/MP/SP ne pouvaient PAS être des buffs : ils infligeaient ou soignaient
 	## des dégâts, mais un « +10 PV » ne relevait aucun maximum. C'est ce que ces trois cibles
 	## viennent faire — et elles ne DONNENT pas les PV, elles en donnent la place (les PV se
@@ -2066,7 +2083,7 @@ static func get_nom_cout(cout: AbilityCost) -> String:
 		AbilityCost.MP:
 			return "Réserve magique"
 		AbilityCost.SP:
-			return "Vigueur (SP)"
+			return get_nom_reserve_sp()
 		AbilityCost.SLOT:
 			return "Emplacement de sort"
 		AbilityCost.ATWILL:

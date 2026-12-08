@@ -2365,7 +2365,8 @@ func get_mp_max_totale() -> int:
 	return maxi(0, get_stat_totale("mp_max"))
 
 
-## Vigueur (SP) maximum.
+## SP maximum (la SECONDE réserve, voir GameConstants.get_nom_reserve_sp).
+## ⚠️ À ne pas confondre avec la SAUVEGARDE de Vigueur (`FicheEntite.vigueur`), qui est une défense.
 func get_sp_max_totale() -> int:
 	return maxi(0, get_stat_totale("sp_max"))
 
@@ -2539,7 +2540,7 @@ func _est_sauvegarde(cible: GameConstants.EffectTarget) -> bool:
 ## ⚠️ JAMAIS une caractéristique : elles disent ce qu'il EST, et l'effort ne les change pas (voir
 ## _est_caracteristique). C'est toute la différence entre gêner les gestes et affaiblir le corps —
 ## et c'est ce qui empêche le rythme de fatigue de s'emballer sur sa propre Constitution.
-## ⚠️ Et jamais une réserve (PV, magie, vigueur), un emplacement de sorts ni une résistance : ce ne
+## ⚠️ Et jamais une réserve (PV, magie, SP), un emplacement de sorts ni une résistance : ce ne
 ## sont pas des jets.
 ##
 ## ⚠️ UN DICTIONNAIRE, PAS UNE LISTE : cette question est posée à CHAQUE lecture de statistique dès
@@ -3668,7 +3669,7 @@ func _tous_les_objets() -> Array:
 
 
 ## Repos selon une QUALITÉ DE SERVICE (voir Repos.get_qualites()) : les PV et les MP (au JET ou au
-## POURCENTAGE, selon le RÉGLAGE DE LA PARTIE — voir Repos.get_type_de_repos), la vigueur, les
+## POURCENTAGE, selon le RÉGLAGE DE LA PARTIE — voir Repos.get_type_de_repos), le SP, les
 ## emplacements de sorts jusqu'au niveau que la qualité annonce, les usages limités et la fatigue
 ## dépendent d'elle. C'est ici, et nulle part ailleurs, que le repos s'écrit.
 ##
@@ -3720,14 +3721,16 @@ func se_reposer_selon(qualite: QualiteRepos) -> Array[String]:
 			])
 
 	if get_sp_max_totale() > 0:
-		# La VIGUEUR n'a que son ratio : ni jet, ni modificateur — les deux modes la traitent pareil.
+		# LE SP n'a que son ratio : ni jet, ni modificateur — les deux modes le traitent pareil.
 		var sp_rendus := (
 			get_sp_max_totale() - sp_actuels if qualite.rend_tout
 			else _repos_recuperer(sp_actuels, get_sp_max_totale(), qualite.ratio_sp)
 		)
 		if sp_rendus > 0:
 			sp_actuels += sp_rendus
-			logs.append("%s récupère %d de vigueur (%d/%d)." % [nom, sp_rendus, sp_actuels, get_sp_max_totale()])
+			logs.append("%s récupère %d %s (%d/%d)." % [
+				nom, sp_rendus, GameConstants.get_nom_reserve_sp(), sp_actuels, get_sp_max_totale(),
+			])
 
 	# ⭐⭐⭐ LES EMPLACEMENTS DE SORTS : on rend ceux dont le NIVEAU ne dépasse pas `slots_max`
 	# (-1 = tous les niveaux sans exception, 0 = aucun). Les sorts MÉMORISÉS ne bougent pas : c'est
@@ -3775,7 +3778,7 @@ func se_reposer_selon(qualite: QualiteRepos) -> Array[String]:
 	return logs
 
 
-## Repos : mana, vigueur, emplacements de sorts et usages quotidiens reviennent au
+## Repos : mana, SP, emplacements de sorts et usages quotidiens reviennent au
 ## maximum, et les effets de longue durée (qui tenaient toute la sortie) se dissipent.
 ## `soigner` est le raccourci historique : vrai = repos complet, faux = camp de fortune.
 ## Pour choisir un vrai service (dortoir, chambre, suite...), voir se_reposer_selon().
@@ -4894,7 +4897,7 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String) -> St
 					return "%s récupère %d %s" % [nom, rendu_mp, GameConstants.get_nom_reserve_magie()]
 				GameConstants.EffectTarget.SP:
 					if sp_actuels >= get_sp_max_totale():
-						return "%s a déjà toute sa vigueur" % nom
+						return "%s a déjà toute sa réserve de %s" % [nom, GameConstants.get_nom_reserve_sp()]
 					var rendu_sp := mini(get_sp_max_totale() - sp_actuels, maxi(1, valeur))
 					sp_actuels += rendu_sp
 					return "%s récupère %d SP" % [nom, rendu_sp]
@@ -5047,7 +5050,7 @@ func get_nb_attaques() -> int:
 
 
 ## Applique les tables de la classe à un personnage de NIVEAU 1 : attaque, sauvegardes,
-## mana / vigueur / emplacements de départ, style de coût des sorts et mémorisation.
+## mana / SP / emplacements de départ, style de coût des sorts et mémorisation.
 ## À appeler à la création du personnage (pas à chaque chargement).
 func appliquer_definition_classe() -> Array[String]:
 	var logs: Array[String] = []
@@ -5110,7 +5113,7 @@ func appliquer_definition_classe() -> Array[String]:
 		mp_max = maxi(1, DiceUtils.get_value(def_classe.de_mp, Options.get_pv_max_niveau_1()))
 	mp_actuels = get_mp_max_totale()
 
-	# La vigueur, sur le même principe : `sp_depart`, puis la table `vigueur`, puis le dé `de_sp`.
+	# Le SP, sur le même principe : `sp_depart`, puis la table `sp`, puis le dé `de_sp`.
 	if def_classe.sp_depart > 0:
 		sp_max = def_classe.sp_depart
 	elif not def_classe.sp.is_empty():
@@ -5444,7 +5447,7 @@ func gagner_xp(montant: int) -> bool:
 ##   • d20 : les TABLES donnent l'attaque, les sauvegardes, les réserves et les emplacements, et
 ##     la croissance — si la classe en déclare une — ajoute les caractéristiques.
 ##
-## Dans les deux cas, les RÉSERVES (PV, réserve magique, vigueur) viennent du DÉ DE LA CLASSE
+## Dans les deux cas, les RÉSERVES (PV, réserve magique, SP) viennent du DÉ DE LA CLASSE
 ## (`de_vie`, `de_mp`, `de_sp`) ou de ses TABLES : jamais de la croissance (voir Croissance).
 func augmenter_niveau() -> Array[String]:
 	var logs: Array[String] = []
@@ -5838,7 +5841,9 @@ func get_progression_texte() -> String:
 			GameConstants.get_nom_reserve_magie(), mp_actuels, get_mp_max_totale(),
 		])
 	if get_sp_max_totale() > 0:
-		morceaux.append("SP %d/%d" % [sp_actuels, get_sp_max_totale()])
+		morceaux.append("%s %d/%d" % [
+			GameConstants.get_nom_reserve_sp(), sp_actuels, get_sp_max_totale(),
+		])
 
 	var emplacements := PackedStringArray()
 	for i in range(DefinitionClasse.NIVEAUX_SORTS):

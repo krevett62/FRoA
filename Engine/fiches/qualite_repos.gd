@@ -10,7 +10,7 @@ extends Resource
 ## ⭐⭐⭐ ELLE PORTE LES DEUX FAÇONS DE RENDRE LES PV ET LES MP, parce que c'est la PARTIE qui choisit
 ## (voir GameConstants.RestTypeValues et ConfigurationPartie.repos_type) : le JET (`pv_roll`, augmenté
 ## du modificateur de Constitution du personnage) et la PART de ce qui manque (`pv_percent`). La même
-## paire sert aux PV ET aux MP (« pour les hp/mp », l'auteur) ; la vigueur garde son propre ratio.
+## paire sert aux PV ET aux MP (« pour les hp/mp », l'auteur) ; le SP garde son propre ratio.
 ##
 ## ⚠️⭐⭐ ET LE REPOS NE SOIGNE PAS LES ÉTATS, NI LA MORT — règle de l'auteur, dite avec insistance. Il
 ## n'y a donc ici ni « dissipe les effets » ni « relève les tombés » : ce qui guérit une maladie, un
@@ -76,7 +76,7 @@ static func camp() -> QualiteRepos:
 	return qualite
 
 
-## Repos complet : TOUT ce qui manque revient — PV, MP, vigueur, emplacements de tous les niveaux —
+## Repos complet : TOUT ce qui manque revient — PV, MP, SP, emplacements de tous les niveaux —
 ## quel que soit le mode de la partie. C'est le comportement historique de `se_reposer(true)` : un
 ## outil du moteur, pas un service d'auberge (voir `rend_tout`).
 ## ⚠️⭐ Il ne soigne toujours PAS les états et ne relève PAS les morts : c'est la règle de tout le repos.

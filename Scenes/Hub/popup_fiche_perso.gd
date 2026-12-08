@@ -705,7 +705,9 @@ func _texte_onglet_caracteristiques() -> String:
 			GameConstants.get_nom_reserve_magie(), p.mp_actuels, p.get_mp_max_totale(),
 		])
 	if p.get_sp_max_totale() > 0:
-		lignes.append("SP : %d / %d" % [p.sp_actuels, p.get_sp_max_totale()])
+		lignes.append("%s : %d / %d" % [
+			GameConstants.get_nom_reserve_sp(), p.sp_actuels, p.get_sp_max_totale()
+		])
 	# Ce qui touche et ce qui encaisse ne se lit pas de la même façon dans les deux systèmes :
 	# le d20 a une classe d'armure et un bonus d'attaque, le d100 quatre valeurs dérivées
 	# (Att/Mag/Def/Mdf) et AUCUNE classe d'armure.

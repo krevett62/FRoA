@@ -50,7 +50,7 @@ extends Resource
 ##   • PERCENT : une PART de ce qui manque (0.5 = la moitié).
 ## Voir GameConstants.RestTypeValues et `Repos.get_type_de_repos()`, qui la lit — et c'est elle qui
 ## décide, pas le défaut de `constants.gd` : les qualités portent les deux façons de faire, la partie
-## tranche. La fatigue, la vigueur et les emplacements de sorts ne changent pas avec ce choix.
+## tranche. La fatigue, le SP et les emplacements de sorts ne changent pas avec ce choix.
 @export var repos_type: GameConstants.RestTypeValues = (
 	GameConstants.REPOS_BASE_TYPE as GameConstants.RestTypeValues
 )
