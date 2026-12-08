@@ -1,0 +1,70 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scenes/Commun/popup_preparation_sort.gd" id="1_prep"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_preparation"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.05, 0.05, 0.08, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.5, 0.24, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PopupPreparationSorts" type="PanelContainer"]
+custom_minimum_size = Vector2(760, 420)
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_preparation")
+script = ExtResource("1_prep")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HBoxTitre" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LabelTitre" type="Label" parent="VBox/HBoxTitre"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sorts à préparer"
+
+[node name="BtnFermer" type="Button" parent="VBox/HBoxTitre"]
+layout_mode = 2
+text = "Fermer"
+
+[node name="LabelIntro" type="Label" parent="VBox"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+autowrap_mode = 3
+text = "Préparez vos sorts pour la sortie."
+
+[node name="Defilement" type="ScrollContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ListePreparation" type="VBoxContainer" parent="VBox/Defilement"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LabelMessage" type="Label" parent="VBox"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+autowrap_mode = 3

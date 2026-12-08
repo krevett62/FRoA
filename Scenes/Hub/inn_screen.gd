@@ -53,7 +53,54 @@ func _ready() -> void:
 		option_equipe.item_selected.connect(_on_equipe_choisie)
 
 	_choisir_equipe_par_defaut()
+	# ⭐⭐⭐ LA PRÉPARATION DES SORTS SE FAIT AUSSI EN VILLE (demande de l'auteur, 9 déc. 2026 : « auberge,
+	# taverne (hub) et camp ») : le camp la montre en clair, et ici — où la place manque — elle s'ouvre
+	# dans une popup. ⚠️ AVANT le premier rafraîchissement, pour que la visibilité du bouton soit déjà
+	# juste (voir _installer_la_preparation).
+	_installer_la_preparation()
 	_rafraichir()
+
+
+## ==============================================================================
+## LA PRÉPARATION DES SORTS (voir ListeDePreparation, partagée avec la taverne et le camp)
+## ==============================================================================
+
+## ⚠️ TOUT EST CONSTRUIT EN CODE : aucune scène de ville n'a besoin de connaître la préparation, et il
+## n'y a donc qu'un endroit où la lire. Le bouton se pose dans la colonne des services, juste avant
+## « Retour », et la popup est celle des trois écrans (Scenes/Commun/popup_preparation_sort.tscn).
+var popup_preparation: PopupPreparationSorts = null
+var btn_preparation: Button = null
+
+
+func _installer_la_preparation() -> void:
+	popup_preparation = preload(
+		"res://Scenes/Commun/popup_preparation_sort.tscn"
+	).instantiate()
+	add_child(popup_preparation)
+
+	if btn_retour == null or btn_retour.get_parent() == null:
+		return
+	var parent := btn_retour.get_parent()
+	btn_preparation = Button.new()
+	btn_preparation.name = "BtnPreparerSorts"
+	btn_preparation.text = "Préparer les sorts…"
+	btn_preparation.tooltip_text = "Préparer les sorts de l'équipe pour la sortie."
+	btn_preparation.focus_mode = Control.FOCUS_NONE
+	btn_preparation.pressed.connect(_on_preparer_les_sorts)
+	parent.add_child(btn_preparation)
+	parent.move_child(btn_preparation, btn_retour.get_index())
+	btn_preparation.visible = ListeDePreparation.a_preparer_quelqu_un(_get_membres())
+
+
+## ⭐ Le bouton ne s'affiche QUE s'il y a quelqu'un à qui proposer la préparation (voir
+## ListeDePreparation.a_preparer_quelqu_un) : un bouton qui ouvre une fenêtre vide fait croire à un
+## défaut du jeu.
+func _on_preparer_les_sorts() -> void:
+	if popup_preparation == null:
+		return
+	var lieu := label_titre.text if label_titre != null else ""
+	if not popup_preparation.ouvrir(_get_membres(), lieu):
+		_ecrire_message("Personne n'a de sorts à préparer dans cette équipe.", false)
 
 
 ## ==============================================================================
@@ -96,6 +143,8 @@ func _rafraichir() -> void:
 	_rafraichir_equipes()
 	_rafraichir_qualites()
 	_rafraichir_membres()
+	if btn_preparation != null:
+		btn_preparation.visible = ListeDePreparation.a_preparer_quelqu_un(_get_membres())
 
 	if label_or != null:
 		label_or.text = GameState.get_texte_bourse()

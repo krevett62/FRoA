@@ -2343,6 +2343,26 @@ func lancer_les_des_de_vie_de_race() -> int:
 	return maxi(0, DiceUtils.get_value(def_race.dv_race, Options.get_pv_max_niveau_1()))
 
 
+## ⭐⭐⭐ CE QU'UN PERSONNAGE DE ROSTER REÇOIT EN ARRIVANT (voir GameState.charger_guilde_initiale) :
+## ses PV pleins, et la règle de préparation de sa CLASSE.
+##
+## ⚠️ UN `.tres` DE ROSTER EST UN INSTANTANÉ : ce qui s'ajoute à la LECTURE — la part de Constitution
+## (« niveau × modificateur »), le bonus de PV de la race — n'y est pas écrit, et ce que la CLASSE dit
+## AUJOURD'HUI (elle exige la préparation des sorts, ou non : voir memorisation_requise) peut avoir
+## changé depuis. Un héros qui arrive doit être jouable tel quel, sinon il traîne toute sa vie une
+## avance perdue (12/16 PV) ou une règle que son catalogue applique partout ailleurs.
+##
+## ⚠️ C'EST LE MÊME GESTE QUE LA CRÉATION (voir appliquer_definition_classe, qui pose les deux), et il
+## vient APRÈS la hissée du niveau de départ, pour qu'un roster qui part plus haut arrive plein lui
+## aussi. Rien d'autre n'est recopié : ce qui est CUMULABLE (un don qui ajoute une sauvegarde, une
+## caractéristique montée) ne se réécrit jamais au chargement.
+func arriver_du_roster() -> void:
+	var def_classe := get_definition_classe()
+	if def_classe != null:
+		memorisation_requise = def_classe.memorisation_requise
+	pv_actuels = get_pv_max_totale()
+
+
 ## ⭐⭐⭐ LE BONUS DE PV PAR NIVEAU DE LA RACE (DefinitionRace.pv_bonus), relu À CHAQUE FOIS comme la part
 ## de Constitution : c'est ce qui fait qu'un niveau gagné, ou une formule retouchée dans le fichier de
 ## la race, se voit aussitôt sur le maximum — même sur un personnage déjà créé.

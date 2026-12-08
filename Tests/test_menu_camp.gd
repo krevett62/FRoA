@@ -55,6 +55,16 @@ func _ouvrir_scene(chemin: String) -> Node:
 	return scene
 
 
+## Presse le bouton d'un nom donné — c'est le BRANCHEMENT réel du signal, jamais le pixel (voir la note
+## en tête de fichier). Rend faux si le bouton n'existe pas, pour que le test le DISE au lieu de planter.
+func _presser(racine: Node, nom: String) -> bool:
+	var bouton := racine.find_child(nom, true, false) as Button
+	if bouton == null:
+		return false
+	bouton.pressed.emit()
+	return true
+
+
 func _fermer_scenes() -> void:
 	for scene in scenes_ouvertes:
 		if is_instance_valid(scene):
@@ -320,44 +330,59 @@ func test_preparation_des_sorts() -> void:
 	menu.ouvrir("test")
 	_verifier(not mage.est_memorise(projectile), "Rien n'est préparé au départ")
 	_verifier(
-		menu._texte_emplacements(mage).contains("0/2"),
-		"Le camp annonce 0/2 préparé : %s" % menu._texte_emplacements(mage)
+		ListeDePreparation.texte_emplacements(mage).contains("0/2"),
+		"Le camp annonce 0/2 préparé : %s" % ListeDePreparation.texte_emplacements(mage)
 	)
-	_egal(menu._sorts_preparables(mage, 1).size(), 3, "Les sorts du grimoire sont proposés")
+	_egal(
+		ListeDePreparation.sorts_preparables(mage, 1).size(), 3,
+		"Les sorts du grimoire sont proposés"
+	)
 
-	menu._on_preparer(mage, projectile)
+	# ⭐ LE GESTE PASSE PAR LE BOUTON de la liste partagée (celle que montrent aussi l'auberge et la
+	# taverne) : c'est le branchement réel du signal, et `FicheEntite.memoriser` reste le seul juge.
+	_verifier(
+		_presser(menu, "Preparer_%s" % projectile.get_identifiant()),
+		"Le camp propose de préparer le premier sort"
+	)
 	_verifier(mage.est_memorise(projectile), "Le sort est préparé")
 	_verifier(
-		menu._texte_emplacements(mage).contains("1/2"),
-		"Le camp compte 1/2 : %s" % menu._texte_emplacements(mage)
+		ListeDePreparation.texte_emplacements(mage).contains("1/2"),
+		"Le camp compte 1/2 : %s" % ListeDePreparation.texte_emplacements(mage)
 	)
 
-	menu._on_preparer(mage, soin)
+	_verifier(
+		_presser(menu, "Preparer_%s" % soin.get_identifiant()), "Le camp propose le second"
+	)
 	_egal(mage.get_sorts_memorises(1).size(), 2, "Deux sorts préparés")
 	_verifier(
-		menu._texte_emplacements(mage).contains("2/2"),
-		"Le camp compte 2/2 : %s" % menu._texte_emplacements(mage)
+		ListeDePreparation.texte_emplacements(mage).contains("2/2"),
+		"Le camp compte 2/2 : %s" % ListeDePreparation.texte_emplacements(mage)
 	)
 
-	# Les deux emplacements du niveau 1 sont pris : le menu cesse de proposer le troisième
+	# Les deux emplacements du niveau 1 sont pris : la liste cesse de proposer le troisième
 	var bouton_eclair: Button = menu.find_child("Preparer_eclair", true, false)
 	_verifier(bouton_eclair != null, "Le sort non préparé est proposé dans la liste")
 	if bouton_eclair != null:
-		_verifier(bouton_eclair.disabled, "Le menu désactive un sort quand le niveau est plein")
+		_verifier(bouton_eclair.disabled, "La liste désactive un sort quand le niveau est plein")
 
-	menu._on_preparer(mage, eclair)
-	_verifier(not mage.est_memorise(eclair), "Le moteur refuse un sort au-delà des emplacements")
+	_verifier(not mage.memoriser(eclair), "Le moteur refuse un sort au-delà des emplacements")
 
-	# Oublier un sort rouvre la place, et le menu le repropose
-	menu._on_retirer(mage, projectile)
+	# Oublier un sort rouvre la place, et la liste le repropose
+	_verifier(
+		_presser(menu, "Retirer_%s" % projectile.get_identifiant()),
+		"Le camp propose de retirer un sort préparé"
+	)
 	_verifier(not mage.est_memorise(projectile), "On peut oublier un sort au camp")
 	_egal(mage.get_sorts_memorises(1).size(), 1, "Il en reste un seul")
-	_egal(mage.get_slots_max(1) - mage.get_sorts_memorises(1).size(), 1, "Une place de préparation est rendue")
+	_egal(
+		mage.get_slots_max(1) - mage.get_sorts_memorises(1).size(), 1,
+		"Une place de préparation est rendue"
+	)
 
 	var bouton_eclair_apres: Button = menu.find_child("Preparer_eclair", true, false)
 	_verifier(
 		bouton_eclair_apres != null and not bouton_eclair_apres.disabled,
-		"Le menu repropose le sort une fois la place rendue"
+		"La liste repropose le sort une fois la place rendue"
 	)
 
 	_fin("Préparer ses sorts au camp")

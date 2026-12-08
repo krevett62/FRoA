@@ -403,14 +403,16 @@ const DOSSIER_ROSTER_ESSAI: String = "user://roster_essai"
 
 
 ## Prête une classe au catalogue le temps d'un test — une COPIE de la vraie, à qui l'on ne change que
-## `pv_bonus_constitution` : c'est ce champ qui donne au héros une part de Constitution à ajouter À LA
-## LECTURE (voir FicheEntite.get_pv_de_constitution). L'ancienne est RENDUE pour être remise en place.
-## ⚠️ Le test ne dépend donc de rien de ce que l'auteur règle : son héros a une part de Constitution,
-## quelle que soit sa classe.
-func _preter_une_classe_bonus_constitution(id: GameConstants.Classes) -> DefinitionClasse:
+## deux RÈGLES DE CLASSE : `pv_bonus_constitution` (elle donne au héros une part de Constitution à
+## ajouter À LA LECTURE, voir FicheEntite.get_pv_de_constitution) et `memorisation_requise` (elle exige
+## qu'il prépare ses sorts, voir ListeDePreparation). L'ancienne est RENDUE pour être remise en place.
+## ⚠️ Le test ne dépend donc de rien de ce que l'auteur règle : son héros a ces deux règles, quelle que
+## soit sa classe.
+func _preter_une_classe_d_essai(id: GameConstants.Classes) -> DefinitionClasse:
 	var ancienne := DefinitionsPersonnage.get_classe(id)
 	var fabriquee: DefinitionClasse = ancienne.duplicate(true)
 	fabriquee.pv_bonus_constitution = true
+	fabriquee.memorisation_requise = true
 	DefinitionsPersonnage._classes[id] = fabriquee
 	return ancienne
 
@@ -440,7 +442,7 @@ func test_un_personnage_de_roster_arrive_neuf() -> void:
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
 	GameState.dossier_sauvegardes = "user://sauvegardes_test"
 	GameState.reinitialiser_partie()
-	var ancienne := _preter_une_classe_bonus_constitution(GameConstants.Classes.GUERRIER)
+	var ancienne := _preter_une_classe_d_essai(GameConstants.Classes.GUERRIER)
 	var modele := _heros_d_essai(GameConstants.Classes.GUERRIER)
 	_verifier(
 		modele.get_modificateur("constitution") > 0,
@@ -453,6 +455,10 @@ func test_un_personnage_de_roster_arrive_neuf() -> void:
 	_nettoyer_dossier(DOSSIER_ROSTER_ESSAI)
 	DirAccess.make_dir_recursive_absolute(DOSSIER_ROSTER_ESSAI)
 	modele.pv_actuels = modele.pv_max
+	# ⚠️ ET LA RÈGLE DE PRÉPARATION DE LA CLASSE N'EST PAS DANS LE FICHIER : c'est un instantané d'import,
+	# et l'écrire ici à `false` est exactement ce que porte le roster de l'auteur (mesuré : ses Cleric1 et
+	# Mage1 l'avaient à `false` alors que leurs classes l'exigent).
+	modele.memorisation_requise = false
 	_egal(
 		ResourceSaver.save(modele, "%s/hero.tres" % DOSSIER_ROSTER_ESSAI), OK,
 		"Le roster d'essai s'écrit"
@@ -473,6 +479,10 @@ func test_un_personnage_de_roster_arrive_neuf() -> void:
 	_egal(
 		arrive.pv_actuels, arrive.get_pv_max_totale(),
 		"Le héros ARRIVE PLEIN : il ne perd pas la part que le .tres ne portait pas"
+	)
+	_verifier(
+		arrive.memorisation_requise,
+		"…et il SUIT SA CLASSE : elle exige la préparation des sorts, il la reçoit en arrivant"
 	)
 
 	# ⭐ ET LA MONTÉE DE NIVEAU REPORTE DANS LES PV ACTUELS TOUT CE QUE LE MAXIMUM GAGNE (demande de

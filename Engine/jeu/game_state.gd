@@ -299,18 +299,15 @@ func charger_guilde_initiale(dossier: String = "") -> int:
 		# l'appel ne fait STRICTEMENT rien. Au-delà, la fiche est hissée ici même — au chargement du
 		# ROSTER, jamais sur une sauvegarde rouverte (voir FicheEntite.appliquer_le_niveau_de_depart).
 		perso.appliquer_le_niveau_de_depart()
-		# ⭐⭐⭐ ET SES PV SONT REMIS AU MAXIMUM (auteur, 9 déc. 2026 : « il manque toujours des pv aux
-		# personnages au début de la partie ») : UN PERSONNAGE DE ROSTER ARRIVE NEUF.
-		# ⚠️ Le .tres ne peut pas le porter LUI-MÊME : ce qui s'ajoute À LA LECTURE — la part de
-		# Constitution (« niveau × modificateur ») et le bonus de PV de la race — n'y est pas écrit, donc
-		# une fiche enregistrée par un outil d'import porte des « actuels » plus bas que son propre
-		# maximum (12/16, 10/12, 7/9 sur le roster du d20). C'est exactement ce que la CRÉATION pose au
-		# niveau 1 (voir FicheEntite.appliquer_definition_classe, qui écrit `pv_actuels` après le dé de
-		# vie et les dés de la race) : le chargement d'un roster doit faire de même, sinon le héros joue
-		# toute sa vie avec cette avance perdue.
+		# ⭐⭐⭐ CE QU'UN PERSONNAGE DE ROSTER REÇOIT EN ARRIVANT (auteur, 9 déc. 2026) : ses PV pleins —
+		# « il manque toujours des pv aux personnages au début de la partie » — ET la règle de
+		# préparation de sa CLASSE. Un `.tres` ne peut pas les porter lui-même : ce qui s'ajoute à la
+		# LECTURE (la part de Constitution, le bonus de PV de la race) n'y est pas écrit, et ce que la
+		# classe dit aujourd'hui peut avoir changé depuis l'instant de l'import (voir
+		# FicheEntite.arriver_du_roster, qui est le SEUL endroit de ce rattrapage).
 		# ⚠️ APRÈS la hissée, et c'est voulu : un roster qui part plus haut (NIVEAU_DEPART) doit arriver
 		# plein, lui aussi.
-		perso.pv_actuels = perso.get_pv_max_totale()
+		perso.arriver_du_roster()
 		guilde_personnages.append(perso)
 		charges += 1
 	return charges

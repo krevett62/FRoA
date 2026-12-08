@@ -538,87 +538,30 @@ func get_chance_rencontre() -> int:
 	return mini(100, roundi(float(Repos.CHANCE_RENCONTRE_CAMP) * GameState.get_facteur_risque_nuit()))
 
 
-## Les sorts préparés de chaque lanceur qui doit les préparer (FicheEntite.memoriser)
+## ⭐⭐⭐ LES SORTS À PRÉPARER POUR LA SORTIE : la liste vient de `ListeDePreparation`, et c'est EXACTEMENT
+## la même que celle de l'auberge et de la taverne (demande de l'auteur, 9 déc. 2026 : « auberge,
+## taverne (hub) et camp »). Ici elle s'affiche EN CLAIR — le camp a la place — et là-bas en popup.
+## ⚠️ Une liste vide le DIT et dit pourquoi : une section vide passerait pour un défaut du jeu, et c'est
+## ce que l'auteur a signalé avant que son roster ne suive la règle de sa classe.
 func _rafraichir_sorts() -> void:
 	if liste_sorts == null:
 		return
 
-	for enfant in liste_sorts.get_children():
-		liste_sorts.remove_child(enfant)
-		enfant.queue_free()
+	if ListeDePreparation.remplir(liste_sorts, _get_membres(), _sur_geste_de_preparation):
+		return
 
-	var lanceurs := 0
-	for perso in _get_membres():
-		if perso.memorisation_requise:
-			lanceurs += 1
-			_ajouter_sorts_du_lanceur(perso)
-
-	if lanceurs == 0:
-		var vide := Label.new()
-		vide.text = "Personne n'a de sorts à préparer (aucun lanceur qui doive les mémoriser)."
-		vide.modulate = COULEUR_INFO
-		vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		liste_sorts.add_child(vide)
+	var vide := Label.new()
+	vide.text = "Personne n'a de sorts à préparer (aucun lanceur qui doive les mémoriser)."
+	vide.modulate = COULEUR_INFO
+	vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	liste_sorts.add_child(vide)
 
 
-func _ajouter_sorts_du_lanceur(perso: FicheEntite) -> void:
-	var titre := Label.new()
-	titre.text = "%s — %s" % [perso.nom, _texte_emplacements(perso)]
-	titre.modulate = COULEUR_TITRE
-	liste_sorts.add_child(titre)
-
-	for niveau in range(1, perso.spell_slots_max.size() + 1):
-		if perso.get_slots_max(niveau) <= 0:
-			continue
-
-		# Ce qui est déjà préparé pour la sortie en cours
-		for sort in perso.get_sorts_memorises(niveau):
-			var ligne := HBoxContainer.new()
-
-			var nom_sort := Label.new()
-			nom_sort.text = "     %s (niv. %d)" % [sort.nom, niveau]
-			nom_sort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			ligne.add_child(nom_sort)
-
-			var retirer := Button.new()
-			retirer.name = "Retirer_%s" % sort.get_identifiant()
-			retirer.text = "Retirer"
-			retirer.focus_mode = Control.FOCUS_NONE
-			retirer.pressed.connect(_on_retirer.bind(perso, sort))
-			ligne.add_child(retirer)
-
-			liste_sorts.add_child(ligne)
-
-		# Ce qu'il reste à préparer. La règle est exactement celle du moteur
-		# (FicheEntite.memoriser) : on peut préparer autant de sorts que d'emplacements du
-		# niveau, et un sort déjà préparé ne compte plus. Les emplacements encore DISPONIBLES
-		# (spell_slots_actuels) ne doivent PAS servir ici : ce sont les incantations qui
-		# restent pour la sortie en cours, pas la place de préparation.
-		var libres := perso.get_slots_max(niveau) - perso.get_sorts_memorises(niveau).size()
-		var a_preparer := _sorts_preparables(perso, niveau)
-		if a_preparer.is_empty():
-			continue
-
-		var rangee := HBoxContainer.new()
-		var etiquette := Label.new()
-		etiquette.text = "     à préparer (niv. %d, %d place(s)) :" % [niveau, libres]
-		etiquette.modulate = COULEUR_INFO
-		rangee.add_child(etiquette)
-
-		for sort in a_preparer:
-			var preparer := Button.new()
-			preparer.name = "Preparer_%s" % sort.get_identifiant()
-			preparer.text = sort.nom
-			preparer.focus_mode = Control.FOCUS_NONE
-			preparer.disabled = (libres <= 0 or perso.est_memorise(sort))
-			if libres <= 0:
-				preparer.tooltip_text = "Niveau %d déjà plein : retire d'abord un sort." % niveau
-			elif perso.est_memorise(sort):
-				preparer.tooltip_text = "Déjà préparé."
-			preparer.pressed.connect(_on_preparer.bind(perso, sort))
-			rangee.add_child(preparer)
-
-		liste_sorts.add_child(rangee)
+## Le geste de préparation raconte ce qu'il a fait (voir ListeDePreparation, qui tient la règle), puis
+## la liste se refait : les boutons d'un sort qui vient de partir ou d'arriver ne sont plus les mêmes.
+func _sur_geste_de_preparation(phrase: String) -> void:
+	_ecrire_message(phrase, true)
+	_rafraichir_sorts()
 
 
 func _rafraichir_fiches() -> void:
@@ -842,29 +785,6 @@ func _rang(index: int) -> String:
 	return "1er" if index == 0 else "%de" % (index + 1)
 
 
-func _texte_emplacements(perso: FicheEntite) -> String:
-	var morceaux := PackedStringArray()
-	for niveau in range(1, perso.spell_slots_max.size() + 1):
-		var maximum := perso.get_slots_max(niveau)
-		if maximum > 0:
-			morceaux.append("niv. %d : %d/%d préparé(s)" % [
-				niveau, perso.get_sorts_memorises(niveau).size(), maximum
-			])
-	if morceaux.is_empty():
-		return "aucun emplacement de sort"
-	return " · ".join(morceaux)
-
-
-## Sorts connus de ce niveau, à emplacement (les sorts à mana ou à volonté n'ont pas
-## besoin d'être préparés)
-func _sorts_preparables(perso: FicheEntite, niveau: int) -> Array[FicheCapacite]:
-	var liste: Array[FicheCapacite] = []
-	for cap in perso.get_capacites_connues():
-		if cap != null and perso.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT and cap.niveau_slot == niveau:
-			liste.append(cap)
-	return liste
-
-
 func _get_membres() -> Array[FicheEntite]:
 	var liste: Array[FicheEntite] = []
 	if GameState.equipe_active == null:
@@ -878,19 +798,6 @@ func _get_membres() -> Array[FicheEntite]:
 ## ==============================================================================
 ## ACTIONS
 ## ==============================================================================
-
-func _on_preparer(perso: FicheEntite, sort: FicheCapacite) -> void:
-	if perso.memoriser(sort):
-		_ecrire_message("%s prépare %s." % [perso.nom, sort.nom], true)
-	else:
-		_ecrire_message("%s ne peut pas préparer %s." % [perso.nom, sort.nom], false)
-	_rafraichir_sorts()
-
-
-func _on_retirer(perso: FicheEntite, sort: FicheCapacite) -> void:
-	perso.oublier(sort)
-	_ecrire_message("%s oublie %s." % [perso.nom, sort.nom], true)
-	_rafraichir_sorts()
 
 
 ## Monter ou descendre un membre d'un cran. La règle est celle de `GameState.deplacer_membre` ;

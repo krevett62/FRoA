@@ -86,7 +86,12 @@ func _ready() -> void:
 		equipe_selectionnee = GameState.equipe_active
 	elif not GameState.equipes.is_empty():
 		equipe_selectionnee = GameState.equipes[0]
-		
+
+	# ⭐⭐⭐ LA PRÉPARATION DES SORTS SE FAIT AUSSI À LA TAVERNE (demande de l'auteur, 9 déc. 2026 :
+	# « auberge, taverne (hub) et camp ») : c'est ici qu'on gère l'équipe, donc ici qu'on prépare celle
+	# qu'on regarde. ⚠️ AVANT le premier rafraîchissement, pour que la visibilité du bouton soit déjà
+	# juste.
+	_installer_la_preparation()
 	rafraichir_interface()
 
 
@@ -96,6 +101,15 @@ func rafraichir_interface() -> void:
 	rafraichir_liste_equipes()
 	rafraichir_detail_equipe()
 	rafraichir_aventuriers_libres()
+	# ⭐ Le bouton de préparation ne s'affiche QUE si l'équipe REGARDÉE a quelqu'un à qui proposer la
+	# préparation (voir ListeDePreparation.a_preparer_quelqu_un).
+	if btn_preparation != null:
+		# ⚠️ Deux temps plutôt qu'un ternaire : un `[] if … else membres` rend un Array NON TYPÉ, que
+		# GDScript refuse de ranger dans un Array[FicheEntite].
+		var membres: Array[FicheEntite] = []
+		if equipe_selectionnee != null:
+			membres = equipe_selectionnee.membres
+		btn_preparation.visible = ListeDePreparation.a_preparer_quelqu_un(membres)
 
 
 func rafraichir_liste_equipes() -> void:
@@ -526,3 +540,41 @@ func _on_retour_pressed() -> void:
 
 func ouvrir_fiche_perso(perso: FicheEntite) -> void:
 	popup_fiche.ouvrir(perso)
+
+
+## ==============================================================================
+## LA PRÉPARATION DES SORTS (voir ListeDePreparation, partagée avec l'auberge et le camp)
+## ==============================================================================
+
+## ⚠️ TOUT EST CONSTRUIT EN CODE : la scène de la taverne n'a pas à connaître la préparation. Le bouton
+## se pose SOUS le tableau des membres (dans la colonne de l'équipe, jamais dans `ListeMembres`, que
+## chaque rafraîchissement vide), et la popup est celle des trois écrans.
+var popup_preparation: PopupPreparationSorts = null
+var btn_preparation: Button = null
+
+
+func _installer_la_preparation() -> void:
+	popup_preparation = preload(
+		"res://Scenes/Commun/popup_preparation_sort.tscn"
+	).instantiate()
+	add_child(popup_preparation)
+
+	if liste_membres == null or liste_membres.get_parent() == null:
+		return
+	var colonne := liste_membres.get_parent()
+	btn_preparation = Button.new()
+	btn_preparation.name = "BtnPreparerSorts"
+	btn_preparation.text = "Préparer les sorts…"
+	btn_preparation.tooltip_text = "Préparer les sorts de cette équipe pour la sortie."
+	btn_preparation.focus_mode = Control.FOCUS_NONE
+	btn_preparation.pressed.connect(_on_preparer_les_sorts)
+	colonne.add_child(btn_preparation)
+	colonne.move_child(btn_preparation, liste_membres.get_index() + 1)
+
+
+func _on_preparer_les_sorts() -> void:
+	if popup_preparation == null or equipe_selectionnee == null:
+		return
+	var membres: Array[FicheEntite] = equipe_selectionnee.membres
+	if not popup_preparation.ouvrir(membres, equipe_selectionnee.nom_equipe):
+		_message("Personne n'a de sorts à préparer dans cette équipe.")
