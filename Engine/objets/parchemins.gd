@@ -101,6 +101,33 @@ static func recopier(perso: FicheEntite, objet: FicheItem, jet_impose: int = -1)
 	return compte_rendu
 
 
+## LE JET QU'EXIGE L'USAGE D'UN PARCHEMIN — celui d'un sort qui n'est ni de la liste du personnage, ni d'un
+## niveau qu'il peut lancer. Rend TROIS choses :
+##   • `jet` FAUX → rien à faire : le sort part sans histoire (voir lancement_sans_jet) ;
+##   • `jet` VRAI et `reussi` → le sort peut partir, et `phrase` le raconte ;
+##   • `jet` VRAI et `reussi` FAUX → LE SORT NE PART PAS, et le parchemin est perdu.
+##
+## ⚠️ Elle ne s'occupe QUE des objets qui sont des parchemins, et seulement quand la capacité lancée est un
+## de leurs sorts à recopier : une potion, un bâton, ou un parchemin dont le porteur maîtrise le sort passent
+## tout droit. C'est le point d'entrée des LANCEMENTS (voir LancementsDeCamp.lancer).
+##
+## ⚠️ `jet_impose` pour les tests, comme partout ici : un test ne dépend jamais du hasard.
+static func tenter_le_lancement(perso: FicheEntite, objet: FicheItem, cap: FicheCapacite,
+		jet_impose: int = -1) -> Dictionary:
+	var verdict := {"jet": false, "reussi": true, "phrase": ""}
+	if perso == null or objet == null or cap == null or not objet.est_parchemin():
+		return verdict
+	if not objet.sorts_recopiables.has(cap):
+		return verdict
+	if lancement_sans_jet(perso, cap):
+		return verdict
+	var rapport := jet_pour_lancer(perso, objet, jet_impose)
+	verdict["jet"] = true
+	verdict["reussi"] = bool(rapport["reussi"])
+	verdict["phrase"] = str(rapport["phrase"])
+	return verdict
+
+
 ## LANCER UN SORT QU'ON NE MAÎTRISE PAS DEPUIS UN PARCHEMIN (niveau trop bas, ou sort d'une autre classe) :
 ## le jet, et son prix. ⚠️ En cas d'échec, LE PARCHEMIN EST PERDU — c'est ici que ça se décide, pour que
 ## l'écran (et le combat) n'aient rien à en savoir.

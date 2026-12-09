@@ -144,6 +144,47 @@ func test_utiliser_un_parchemin() -> void:
 	mage.inventaire.append(facile)
 	_verifier(Parchemins.jet_pour_lancer(mage, facile, 1)["reussi"], "DD 0 = aucune difficulté : même un 1 passe")
 
+	# ⭐⭐⭐ LE POINT D'ENTRÉE DES LANCEMENTS (voir Parchemins.tenter_le_lancement) : c'est ce que
+	# LancementsDeCamp.lancer demande AVANT d'appliquer quoi que ce soit.
+	var a_lancer := _parchemin([de_sa_liste], 12)
+	mage.inventaire.append(a_lancer)
+	var sans_histoire := Parchemins.tenter_le_lancement(mage, a_lancer, de_sa_liste)
+	_verifier(
+		not sans_histoire["jet"], "Un sort de sa liste, avec l'emplacement : le lancement ne jette rien"
+	)
+	_verifier(mage.inventaire.has(a_lancer), "…et le parchemin est toujours là")
+
+	var force := _parchemin([autre_classe], 12)
+	mage.inventaire.append(force)
+	var jet_rate := Parchemins.tenter_le_lancement(mage, force, autre_classe, 5)
+	_verifier(
+		bool(jet_rate["jet"]) and not bool(jet_rate["reussi"]),
+		"Un sort d'une autre classe : le jet est exigé, et raté"
+	)
+	_verifier(not mage.inventaire.has(force), "…et le parchemin est perdu")
+
+	var chanceux := _parchemin([autre_classe], 12)
+	mage.inventaire.append(chanceux)
+	var passe := Parchemins.tenter_le_lancement(mage, chanceux, autre_classe, 15)
+	_verifier(
+		bool(passe["jet"]) and bool(passe["reussi"]), "…et le même jet réussi laisse le sort partir"
+	)
+	_verifier(mage.inventaire.has(chanceux), "…le parchemin ne se perd que sur un échec")
+
+	# ⛔ ET UN OBJET QUI N'EST PAS UN PARCHEMIN PASSE TOUT DROIT : le verrou ne regarde que les parchemins, et
+	# seulement leurs propres sorts.
+	var potion := FicheItem.new()
+	potion.nom = "Potion"
+	_verifier(
+		not Parchemins.tenter_le_lancement(mage, potion, autre_classe, 1)["jet"],
+		"Un objet ordinaire ne demande jamais de jet de parchemin"
+	)
+	var hors_parchemin := _parchemin([de_sa_liste], 12)
+	_verifier(
+		not Parchemins.tenter_le_lancement(mage, hors_parchemin, autre_classe, 1)["jet"],
+		"…ni un parchemin sur un sort qui n'est PAS le sien"
+	)
+
 	DefinitionsPersonnage._classes[GameConstants.Classes.MAGE] = ancienne
 	_fin("Un parchemin se lance sans jet sur sa liste, et perd son objet quand le jet échoue")
 

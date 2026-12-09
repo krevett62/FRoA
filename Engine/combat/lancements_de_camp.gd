@@ -88,6 +88,19 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 	if perso == null or cap == null:
 		return rapport
 
+	# ⭐⭐⭐ UN PARCHEMIN QU'ON NE MAÎTRISE PAS SE FORCE (règle de l'auteur, 9 déc. 2026 : « si le sort est dans
+	# la liste de la classe et que le personnage a le niveau requis pas besoin de jet ; sinon le jet est
+	# nécessaire »). ⚠️ LE JET PASSE AVANT TOUT LE RESTE : un échec PERD le parchemin et ne lance rien, donc
+	# il n'y a ni coût à payer ni effet à appliquer. Le rapport garde les deux choses séparées : `succes` dit
+	# que rien n'est parti, `consomme` que le parchemin y est resté, et `phrases` porte le mot de la règle.
+	var tentative := Parchemins.tenter_le_lancement(perso, objet, cap)
+	if tentative["jet"]:
+		rapport["phrases"].append(str(tentative["phrase"]))
+		if not tentative["reussi"]:
+			rapport["consomme"] = true
+			rapport["rate_par_le_jet"] = true
+			return rapport
+
 	# Le coût est payé par la fiche — et pour un objet, il n'y a rien à payer.
 	if not perso.payer_cout(cap):
 		return rapport

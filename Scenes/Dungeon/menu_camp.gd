@@ -682,7 +682,11 @@ func _rafraichir_objets() -> void:
 ## Rend le nombre de pouvoirs proposés (0 : ce membre n'a rien à utiliser au camp).
 func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 	var utilisations := perso.get_utilisations_du_sac(true)
-	if utilisations.is_empty():
+	# ⭐⭐⭐ LES PARCHEMINS À RECOPIER (voir Parchemins) : ils ne se LANCENT pas, ils s'ÉTUDIENT — la liste des
+	# pouvoirs du sac ne les voit donc pas, et c'est ici qu'ils se montrent. ⚠️ Un membre qui n'a QUE ça doit
+	# quand même avoir sa ligne : le titre et le compte se calculent sur les deux.
+	var parchemins := _parchemins_a_recopier(perso)
+	if utilisations.is_empty() and parchemins.is_empty():
 		return 0
 
 	var titre := Label.new()
@@ -753,7 +757,48 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 			# fait apparaître et disparaître avec elle.
 			boite.add_child(bouton)
 
-	return utilisations.size()
+	# ⭐⭐⭐ ET SES PARCHEMINS : une ligne, un bouton — « on peut soit utiliser, soit recopier un parchemin »
+	# (règle de l'auteur, 9 déc. 2026). ⚠️ Le geste est celui de la RÈGLE (Parchemins.recopier) : l'écran ne
+	# fait que le dire, et il ne propose la ligne QUE si elle a une chance d'aboutir (classe autorisée à
+	# enrichir son grimoire, et un sort encore inconnu — c'est `Parchemins.peut_recopier` qui en décide).
+	# ⚠️ Pas de boîte de cibles ici, contrairement aux pouvoirs : il n'y a qu'une chose à faire d'un
+	# parchemin, et son sort part où il veut.
+	for objet in parchemins:
+		var a_recopier := Parchemins.sort_a_recopier(perso, objet)
+		if a_recopier == null:
+			continue
+		var dd := objet.difficulte_de_parchemin()
+		var bouton_recopie := Button.new()
+		bouton_recopie.name = "Recopier_%d" % _compteur_objets
+		_compteur_objets += 1
+		bouton_recopie.text = "     Recopier %s — %s (%s)" % [
+			_libelle_objet(perso, objet), a_recopier.nom,
+			"sans jet" if dd <= 0 else "DD %d" % dd,
+		]
+		bouton_recopie.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bouton_recopie.focus_mode = Control.FOCUS_NONE
+		bouton_recopie.tooltip_text = ("Faire entrer %s dans le grimoire de %s. ⚠️ Le parchemin est consommé, "
+			+ "que la recopie réussisse ou non.") % [a_recopier.nom, perso.nom]
+		bouton_recopie.pressed.connect(_on_recopier_parchemin.bind(perso, objet))
+		liste_objets.add_child(bouton_recopie)
+
+	return utilisations.size() + parchemins.size()
+
+
+## LES PARCHEMINS QU'UN MEMBRE PEUT RECOPIER : ceux de son sac qui ont un sort à lui apprendre, et
+## seulement s'il en a le droit (voir Parchemins.peut_recopier, qui interroge la CLASSE).
+##
+## ⚠️ UN MODÈLE, UNE LIGNE : deux exemplaires du même parchemin se suivent dans le sac (c'est ainsi que le
+## moteur compte les piles), et ils ne font qu'un choix à l'écran — sinon deux boutons identiques
+## proposeraient le même geste, et le second échouerait sur un objet déjà consommé.
+func _parchemins_a_recopier(perso: FicheEntite) -> Array[FicheItem]:
+	var liste: Array[FicheItem] = []
+	for objet in perso.inventaire:
+		if objet == null or not Parchemins.peut_recopier(perso, objet):
+			continue
+		if not liste.has(objet):
+			liste.append(objet)
+	return liste
 
 
 ## LA CLÉ D'UNE LIGNE D'OBJET : porteur | objet | pouvoir. ⚠️ Les trois, parce que le même modèle porté par
@@ -861,6 +906,16 @@ func _confirmer_puis_utiliser(perso: FicheEntite, cap: FicheCapacite, objet: Fic
 func _on_utiliser_objet(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem, cibles: Array) -> void:
 	var rapport := LancementsDeCamp.lancer(perso, cap, cibles, objet, GameState.get_regles())
 	if not rapport["succes"]:
+		# ⭐⭐ UN PARCHEMIN FORCÉ ET RATÉ (voir Parchemins.tenter_le_lancement) : ce n'est pas « il ne peut
+		# pas » — il a essayé, le sort n'est pas parti, et le parchemin y est resté. C'est la règle qui a
+		# parlé, on ne fait que le dire, et l'objet a bel et bien quitté le sac : on sauvegarde et on
+		# redessine, comme après un usage réussi.
+		if bool(rapport.get("rate_par_le_jet", false)):
+			var phrases_ratees: PackedStringArray = rapport["phrases"]
+			_ecrire_message(" ".join(phrases_ratees), false)
+			GameState.sauvegarder_partie()
+			_rafraichir_objets()
+			return
 		_ecrire_message("%s ne peut pas utiliser %s." % [perso.nom, objet.nom], false)
 		return
 
@@ -874,6 +929,20 @@ func _on_utiliser_objet(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem
 
 	GameState.sauvegarder_partie()
 	# Seule la section des objets a bougé (un exemplaire en moins, ou l'objet épuisé).
+	_rafraichir_objets()
+
+
+## ⭐⭐⭐ RECOPIER UN PARCHEMIN AU CAMP (règle de l'auteur, 9 déc. 2026 : « on peut soit utiliser, soit
+## recopier un parchemin »). ⚠️ L'ÉCRAN NE DÉCIDE RIEN : c'est `Parchemins.recopier` qui jette le dé, qui
+## fait entrer le sort au grimoire, et qui consomme le parchemin — réussi comme raté. Ici, on dit ce qu'elle
+## a répondu, on sauvegarde (le camp est l'endroit des décisions), et on redessine la section : le
+## parchemin a quitté le sac.
+func _on_recopier_parchemin(perso: FicheEntite, objet: FicheItem) -> void:
+	if perso == null or objet == null:
+		return
+	var rapport := Parchemins.recopier(perso, objet)
+	_ecrire_message(str(rapport["phrase"]), bool(rapport["reussi"]))
+	GameState.sauvegarder_partie()
 	_rafraichir_objets()
 
 

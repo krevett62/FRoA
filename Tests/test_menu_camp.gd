@@ -400,6 +400,81 @@ func test_preparation_des_sorts() -> void:
 
 
 ## ==============================================================================
+## 3bis. RECOPIER UN PARCHEMIN AU CAMP
+## ==============================================================================
+
+func test_recopier_un_parchemin() -> void:
+	_debut("Recopier un parchemin au camp")
+
+	var membres := _preparer_equipe()
+	var mage := membres[1]
+
+	# ⭐ LA CLASSE EST EMPRUNTÉE le temps du test (une copie), puis rendue : c'est elle qui dit si le
+	# personnage a le droit d'enrichir son grimoire (voir DefinitionClasse.peut_enrichir_son_grimoire). On
+	# lui donne ce droit, et on le lui reprendra pour vérifier qu'un refus ne propose AUCUNE ligne.
+	var ancienne := DefinitionsPersonnage.get_classe(GameConstants.Classes.MAGE)
+	var fabriquee: DefinitionClasse = ancienne.duplicate(true)
+	fabriquee.caracteristique_incantation = GameConstants.Abilities.INTELLIGENCE
+	fabriquee.peut_enrichir_son_grimoire = false
+	DefinitionsPersonnage._classes[GameConstants.Classes.MAGE] = fabriquee
+	mage.classe = GameConstants.Classes.MAGE
+
+	# Un parchemin d'essai : DD 0, donc AUCUN jet — le test ne dépend pas du hasard (voir Parchemins).
+	var sort := FicheCapacite.new()
+	sort.id = "sort_de_parchemin"
+	sort.nom = "Boule de feu d'essai"
+	sort.cost = GameConstants.AbilityCost.SLOT
+	sort.niveau_slot = 3
+	sort.classe = GameConstants.Classes.MAGE
+	var parchemin := FicheItem.new()
+	parchemin.id = "parchemin_essai"
+	parchemin.nom = "Parchemin d'essai"
+	parchemin.utilisable_en_parchemin = true
+	parchemin.difficulte_parchemin = 0
+	parchemin.sorts_recopiables.append(sort)
+	mage.inventaire.append(parchemin)
+
+	var menu := _ouvrir_scene("res://Scenes/Dungeon/menu_camp.tscn") as MenuCamp
+	menu.ouvrir("test")
+
+	# ⛔ LA CLASSE N'Y EST PAS AUTORISÉE : aucune ligne de recopie, et rien n'est tenté.
+	_verifier(
+		menu.find_child("Recopier_0", true, false) == null,
+		"Sans le droit d'enrichir son grimoire, le camp ne propose aucune recopie"
+	)
+	_verifier(not mage.get_capacites_connues().has(sort), "…et le sort n'est pas entré au grimoire")
+
+	# ⭐ AVEC LE DROIT : la ligne apparaît, et le geste passe par SON BOUTON — c'est le branchement réel.
+	fabriquee.peut_enrichir_son_grimoire = true
+	menu.ouvrir("test")
+	var bouton_recopie: Button = menu.find_child("Recopier_0", true, false)
+	_verifier(bouton_recopie != null, "Le camp propose de recopier le parchemin")
+	if bouton_recopie != null:
+		_verifier(
+			bouton_recopie.text.contains(sort.nom),
+			"…et la ligne nomme le sort : %s" % bouton_recopie.text
+		)
+		bouton_recopie.pressed.emit()
+
+	_verifier(mage.get_capacites_connues().has(sort), "Le sort est entré au grimoire")
+	_verifier(mage.grimoire_sorts.has(sort), "…et c'est bien un SORT du grimoire")
+	_verifier(not mage.inventaire.has(parchemin), "…et le parchemin a quitté le sac")
+	var message: Label = menu.find_child("LabelMessage", true, false)
+	_verifier(
+		message != null and message.text.contains(sort.nom),
+		"Le camp raconte la recopie : %s" % (message.text if message != null else "")
+	)
+	_verifier(
+		menu.find_child("Recopier_0", true, false) == null,
+		"Il n'y a plus rien à recopier : la ligne a disparu"
+	)
+
+	DefinitionsPersonnage._classes[GameConstants.Classes.MAGE] = ancienne
+	_fin("Recopier un parchemin au camp")
+	_nettoyer()
+
+
+## ==============================================================================
 ## 4. SANS ÉQUIPE
 ## ==============================================================================
 
