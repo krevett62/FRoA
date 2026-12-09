@@ -99,6 +99,234 @@ func _bouton_entrer(carte: Node) -> Button:
 
 
 ## ==============================================================================
+## L'ÉPREUVE D'UN LIEU — « Répondre oui à la question testera la capacité ou la compétence réglée »
+## ==============================================================================
+## Demande de l'auteur, 10 déc. 2026 : « pour les sites (points d'intérêt), ajouter un champ caractéristique un
+## champ compétence et un champ difficulté. Répondre oui à la question testera la capacité ou la compétence
+## réglée -> réussite on résoud le site comme prévu / échec -> on insère un évènement d'échec et un bool
+## "désactive le site" », et, sur sa tombe : « échec on subit un peu de fatigue ou de faibles dégâts sur la
+## personne qui a effectué le test (laisser le choix ici plutôt que de tester uniquement le meilleur !) mais
+## cela ne "désactive" pas le site on peut retenter ».
+##
+## ⚠️⚠️ CES TESTS SONT EN d20, ET C'EST OBLIGATOIRE : une difficulté de 1000 échoue toujours et une de 1
+## réussit toujours sur 1d20 + modificateur, alors que le d100 joue un SEUIL de pourcentage (borné entre 5 et
+## 95) où l'on ne peut rien affirmer sans dé. Le hasard n'a donc aucune part ici : c'est le système qui est
+## déterministe par construction, pas les dés.
+
+## Un lieu qui demande une ÉPREUVE de caractéristique, à la difficulté donnée.
+func _lieu_a_epreuve(id: String, difficulte: int) -> FicheSite:
+	var lieu := _site(id, GameConstants.TYPE_SITE.SITE)
+	lieu.texte_action = "Voulez-vous desceller ?"
+	lieu.caracteristique = GameConstants.Abilities.STRENGTH
+	lieu.difficulte = difficulte
+	return lieu
+
+
+## Un personnage présent, avec des PV à perdre.
+func _temoin(nom: String) -> FicheEntite:
+	var perso := FicheEntite.new()
+	perso.nom = nom
+	perso.force = 18
+	perso.pv_max = 30
+	perso.pv_actuels = 30
+	return perso
+
+
+## Un événement d'échec qui fait MAL, et à TOUTE la troupe : c'est exprès — un échec doit malgré tout tomber
+## sur le seul personnage qui a tenté, même contre un événement écrit pour tout le monde (`cible = ALL`).
+## ⚠️ On ne vérifie jamais le MONTANT (il est tiré au dé) : qu'il ait mal, et QUI a mal.
+func _echec_qui_blesse() -> EvenementVoyage:
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.formule = "1d4"
+	var evenement := EvenementVoyage.new()
+	evenement.id = "echec_d_essai"
+	evenement.nom = "Éboulement"
+	evenement.texte = "La pierre cède sous vos doigts."
+	evenement.cible = GameConstants.Target.ALL
+	evenement.effets = [effet] as Array[EffetCapacite]
+	return evenement
+
+
+func test_l_epreuve_se_lit_sur_la_fiche() -> void:
+	_debut("L'épreuve d'un lieu se lit sur sa fiche, et rien ne change pour les autres")
+	_isoler_sauvegardes()
+
+	# Un lieu ordinaire n'a AUCUNE épreuve : c'est le cas de tous les lieux déjà écrits.
+	var ordinaire := _site("ordinaire", GameConstants.TYPE_SITE.SITE)
+	_verifier(not ordinaire.a_un_test(), "Un lieu sans difficulté ne teste rien")
+	_egal(ordinaire.get_nom_du_test(), "", "…et n'a rien à annoncer")
+
+	# ⚠️ UNE DIFFICULTÉ À 0 = PAS D'ÉPREUVE, même si des champs traînent : c'est ce qui protège un lieu
+	# qu'on n'a pas fini de régler.
+	ordinaire.caracteristique = GameConstants.Abilities.STRENGTH
+	_verifier(not ordinaire.a_un_test(), "Une caractéristique réglée mais une difficulté à 0 ne teste rien")
+
+	# La caractéristique seule suffit, elle est nommée par le CATALOGUE (jamais par un mot écrit ici).
+	var epreuve := _lieu_a_epreuve("epreuve", 15)
+	_verifier(epreuve.a_un_test(), "Une difficulté et une caractéristique : le lieu teste")
+	_egal(
+		epreuve.get_nom_du_test(),
+		GameConstants.get_nom_caracteristique(FicheEntite.nom_stat_pour_ability(GameConstants.Abilities.STRENGTH)),
+		"Son nom est celui de la caractéristique"
+	)
+
+	# ⭐ LA COMPÉTENCE PRIME : c'est elle qui est jouée quand les deux sont réglées.
+	var competence := str(GameConstants.COMPETENCES[0].get("id", ""))
+	_verifier(not competence.is_empty(), "Le catalogue des compétences en propose au moins une")
+	epreuve.competence = competence
+	_egal(
+		epreuve.get_nom_du_test(),
+		GameConstants.get_nom_competence(competence),
+		"Compétence réglée : c'est ELLE qui est testée"
+	)
+
+	_rendre_les_sauvegardes()
+	_fin("L'épreuve d'un lieu se lit sur sa fiche, et rien ne change pour les autres")
+
+
+func test_un_echec_tombe_sur_celui_qui_a_tente() -> void:
+	_debut("L'échec tombe sur celui qui a tenté, et sur personne d'autre")
+	_isoler_sauvegardes()
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var lieu := _lieu_a_epreuve("tombe_d_essai", 1000) # 1d20 + modificateur ne peut pas l'atteindre
+	lieu.evenement_echec = _echec_qui_blesse()
+	lieu.echec_desactive_le_site = false
+
+	var temeraire := _temoin("Téméraire")
+	var prudent := _temoin("Prudent")
+	var restee_au_camp := _temoin("Restée au camp")
+	# ⚠️ LA TROUPE EST LÀ, ELLE AUSSI — c'est ce qui donne son mordant à « et personne d'autre » : une
+	# implémentation qui appliquerait l'échec à l'ÉQUIPE (au lieu du seul personnage qui a tenté) se voit ici.
+	var equipe := GameState.creer_equipe("Les Témoins")
+	GameState.ajouter_membre(equipe, temeraire)
+	GameState.ajouter_membre(equipe, prudent)
+	GameState.ajouter_membre(equipe, restee_au_camp)
+	GameState.definir_equipe_active(equipe)
+	var avant_temeraire := temeraire.pv_actuels
+	var avant_prudent := prudent.pv_actuels
+	var avant_absente := restee_au_camp.pv_actuels
+
+	var retour := PointInteret.tester(lieu, temeraire, GameState.get_regles())
+
+	_egal(bool(retour["reussi"]), false, "Une difficulté de 1000 échoue toujours")
+	_verifier(temeraire.pv_actuels < avant_temeraire, "Celui qui a tenté a subi l'échec")
+	_egal(prudent.pv_actuels, avant_prudent, "…et le groupe n'est pas touché pour autant")
+	_egal(restee_au_camp.pv_actuels, avant_absente, "…ni personne d'autre")
+	_verifier(str(retour["logs"]).contains("Téméraire"), "Le journal nomme celui qui a tenté : %s" % str(retour["logs"]))
+	# ⚠️ LE LIEU RESTE OUVERT : la difficulté a échoué, mais la fiche n'a pas dit qu'un échec la ferme.
+	_verifier(PointInteret.est_disponible(lieu), "Un échec ne ferme pas le lieu quand sa fiche ne le demande pas")
+
+	_rendre_les_sauvegardes()
+	_fin("L'échec tombe sur celui qui a tenté, et sur personne d'autre")
+
+
+func test_un_echec_ne_ferme_le_lieu_que_si_la_fiche_le_dit() -> void:
+	_debut("Un échec ne ferme le lieu que si la fiche le dit")
+	_isoler_sauvegardes()
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var lieu := _lieu_a_epreuve("puits_brise", 1000)
+	lieu.echec_desactive_le_site = true
+	var perso := _temoin("Malchanceux")
+
+	var retour := PointInteret.tester(lieu, perso, GameState.get_regles())
+
+	_egal(bool(retour["reussi"]), false, "Le test échoue")
+	_verifier(not PointInteret.est_disponible(lieu), "…et le lieu se ferme, comme sa fiche le demande")
+	_verifier(PointInteret.est_desactive(lieu), "C'est bien l'échec qui l'a fermé")
+	var phrase := PointInteret.get_texte_indisponible(lieu)
+	_verifier(not phrase.strip_edges().is_empty(), "Et la carte sait le dire : « %s »" % phrase)
+
+	_rendre_les_sauvegardes()
+	_fin("Un échec ne ferme le lieu que si la fiche le dit")
+
+
+func test_une_reussite_laisse_le_lieu_intact() -> void:
+	_debut("Une réussite n'applique aucun échec et ne consomme rien")
+	_isoler_sauvegardes()
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var lieu := _lieu_a_epreuve("tombe_ouverte", 1) # 1d20 + modificateur passe toujours
+	lieu.evenement_echec = _echec_qui_blesse()
+	lieu.echec_desactive_le_site = true
+	var perso := _temoin("Chanceux")
+	var avant := perso.pv_actuels
+
+	var retour := PointInteret.tester(lieu, perso, GameState.get_regles())
+
+	_egal(bool(retour["reussi"]), true, "Une difficulté de 1 est toujours atteinte")
+	_egal(perso.pv_actuels, avant, "…et l'événement d'échec n'a pas été appliqué")
+	_verifier(PointInteret.est_disponible(lieu), "Le lieu n'est pas fermé : c'est la RÉSOLUTION qui le consomme")
+	# ⚠️ C'est l'APPELANT qui résout le lieu (geste, gains, combat) : `tester` ne fait que le jet et l'échec.
+
+	_rendre_les_sauvegardes()
+	_fin("Une réussite n'applique aucun échec et ne consomme rien")
+
+
+func test_la_carte_demande_qui_tente() -> void:
+	_debut("La carte demande QUI tente : un bouton par membre vivant")
+	_isoler_sauvegardes()
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var equipe := _equipe()
+	var tombe := _temoin("Tombé")
+	tombe.pv_actuels = 0
+	GameState.ajouter_membre(equipe, tombe)
+
+	var lieu := _lieu_a_epreuve("lieu_a_epreuve", 12)
+	var carte := _carte()
+	carte._agir_sur_le_point_d_interet(lieu)
+	var fenetre := carte.get_node_or_null("DialogueEpreuve") as AcceptDialog
+	_verifier(fenetre != null, "La carte ouvre la fenêtre de l'épreuve")
+	if fenetre != null:
+		var noms := PackedStringArray()
+		for bouton in fenetre.find_children("*", "Button", true, false):
+			if bouton != fenetre.get_ok_button():
+				noms.append((bouton as Button).text)
+		_egal(noms.size(), 1, "Un bouton par membre VIVANT — le mort n'y est pas : %s" % str(noms))
+		_verifier(str(noms).contains("Témoin"), "…et il porte le nom du vivant : %s" % str(noms))
+		_verifier(fenetre.dialog_text.contains("desceller"), "…et la question du lieu est rappelée : %s" % fenetre.dialog_text)
+		_verifier(fenetre.visible, "La fenêtre est montrée")
+		# ⚠️⚠️ ON LA REFERME, ET CE N'EST PAS DE LA COQUETTERIE : une fenêtre d'acceptation est EXCLUSIVE, et
+		# une seule peut l'être à la fois. La laisser ouverte empêcherait la carte du test suivant d'ouvrir sa
+		# propre question (mesuré : « the parent window already has another exclusive child »).
+		fenetre.hide()
+
+	_rendre_les_sauvegardes()
+	_fin("La carte demande QUI tente : un bouton par membre vivant")
+
+
+func test_le_jet_dit_ce_qu_il_a_teste() -> void:
+	_debut("Le jet dit ce qui a été testé : la compétence, ou la caractéristique")
+	_isoler_sauvegardes()
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var perso := _temoin("Témoin")
+	var par_caracteristique := _lieu_a_epreuve("par_la_force", 1)
+	var jet := PointInteret.get_resultat_du_test(par_caracteristique, perso, GameState.get_regles())
+	_verifier(jet != null and jet.valide, "Un test de Force se joue")
+	if jet != null:
+		_egal(
+			jet.competence,
+			FicheEntite.nom_stat_pour_ability(GameConstants.Abilities.STRENGTH),
+			"Le jet nomme la caractéristique jouée"
+		)
+
+	var competence := str(GameConstants.COMPETENCES[0].get("id", ""))
+	var par_competence := _lieu_a_epreuve("par_la_competence", 1)
+	par_competence.competence = competence
+	jet = PointInteret.get_resultat_du_test(par_competence, perso, GameState.get_regles())
+	_verifier(jet != null and jet.valide, "Un test de compétence se joue")
+	if jet != null:
+		_egal(jet.competence, competence, "Le jet nomme la compétence jouée")
+
+	_rendre_les_sauvegardes()
+	_fin("Le jet dit ce qui a été testé : la compétence, ou la caractéristique")
+
+
+## ==============================================================================
 ## 1. LE TYPE, ET SON NOM
 ## ==============================================================================
 

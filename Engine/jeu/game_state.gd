@@ -142,6 +142,11 @@ var usages_placeables: Dictionary = {}
 ## ne se prie qu'une fois. Voir FicheSite.usage_unique / usage_delai_minutes, la règle dans `PointInteret`,
 ## et `get_dernier_usage_du_site` ci-dessous.
 var usages_sites: Dictionary = {}
+## ⭐⭐⭐ LES LIEUX QUE LA PARTIE A ÉTEINTS — les identifiants des points d'intérêt dont l'ÉPREUVE a échoué avec
+## `echec_desactive_le_site` (voir FicheSite, et PointInteret.desactiver). Le DRAPEAU est sur la fiche, l'ÉTAT
+## est ici : une fiche est une donnée, et « on a raté là-bas » est une histoire de partie. Comme les usages, il
+## part avec la sauvegarde (`SaveData.sites_desactives`).
+var sites_desactives: Dictionary = {}
 ## ⭐⭐⭐ LE BUTIN QUI ATTEND SON COMBAT — décision de l'auteur, 7 déc. 2026 : « je trouve plus logique
 ## d'avoir le combat avant le butin ». Quand un point d'intérêt offre À LA FOIS un combat et un gain, le gain
 ## est mis de côté : l'identifiant du lieu est écrit ici, et ce qu'il donne sera versé au RETOUR SUR LA CARTE
@@ -340,6 +345,21 @@ func get_regles() -> ReglesCombat:
 ## est dans `PointInteret` ; l'état, ici, part avec la sauvegarde (`SaveData.usages_sites`).
 func get_dernier_usage_du_site(site_id: String) -> float:
 	return float(usages_sites.get(site_id, Usage.JAMAIS_UTILISE))
+
+
+## ⭐ LE LIEU EST-IL ÉTEINT PAR UN ÉCHEC ? Voir `FicheSite.echec_desactive_le_site` — c'est la fiche qui le
+## décide, et `PointInteret.desactiver` qui l'inscrit ici. Un identifiant inconnu n'est jamais éteint.
+func est_site_desactive(site_id: String) -> bool:
+	return bool(sites_desactives.get(site_id, false))
+
+
+## ÉTEINDRE UN LIEU POUR DE BON : l'épreuve a échoué, et sa fiche a dit que cet échec-là le ferme. Le lieu RESTE
+## sur la carte — « épuisé » ne veut pas dire « effacé » (voir PointInteret.get_texte_indisponible) : il
+## raconte ce qui s'y est passé.
+func desactiver_le_site(site_id: String) -> void:
+	if site_id.strip_edges().is_empty():
+		return
+	sites_desactives[site_id] = true
 
 
 # Sélectionner l'équipe que le joueur va contrôler (bascule l'ancienne à l'auberge)
@@ -1516,6 +1536,7 @@ func _ecrire(cible: int, chemin: String, est_le_slot: bool) -> bool:
 	save.butins_caches_trouves = butins_caches_trouves
 	save.usages_placeables = usages_placeables
 	save.usages_sites = usages_sites
+	save.sites_desactives = sites_desactives
 	save.butin_en_attente = butin_en_attente
 	save.dernier_combat_gagne = dernier_combat_gagne
 	save.entrees_debloquees = entrees_debloquees
@@ -1609,6 +1630,7 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 	butins_caches_trouves = save.butins_caches_trouves
 	usages_placeables = save.usages_placeables
 	usages_sites = save.usages_sites
+	sites_desactives = save.sites_desactives
 	butin_en_attente = save.butin_en_attente
 	dernier_combat_gagne = save.dernier_combat_gagne
 	entrees_debloquees = save.entrees_debloquees
@@ -1684,6 +1706,7 @@ func reinitialiser_partie() -> void:
 	butins_caches_trouves.clear()
 	usages_placeables.clear()
 	usages_sites.clear()
+	sites_desactives.clear()
 	butin_en_attente = ""
 	dernier_combat_gagne = false
 	# ⭐⭐⭐ LES ENTRÉES DE DONJON AUSSI : elles appartiennent à la PARTIE, donc une partie neuve n'en

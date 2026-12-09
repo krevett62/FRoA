@@ -628,3 +628,47 @@ func resoudre_competence(entite: FicheEntite, competence: String, difficulte: in
 		resultat.reussi = resultat.jet <= seuil
 		resultat.detail = "1d100 %d sous %d %% (difficulté %d)" % [resultat.jet, seuil, difficulte]
 	return resultat
+
+
+## ⭐ Seuil de réussite d'une CARACTÉRISTIQUE PURE, en pourcentage — l'échelle de `seuil_competence`
+## (`VALEUR_D_UN_POINT` par point d'écart autour de l'égalité), mais SANS le bonus de compétence : il n'y a
+## pas de compétence, il n'y a rien à ajouter.
+##
+## ⚠️ LA CARACTÉRISTIQUE EST CELLE QU'ON TESTE, et non l'Agilité : le d100 joue ses compétences sur l'Agilité
+## (voir `seuil_competence`), mais une épreuve de FORCE se joue sur la Force. C'est
+## `FicheEntite.nom_stat_pour_ability` qui traduit, exactement comme pour le d20.
+func seuil_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities, difficulte: int) -> int:
+	var nom_stat := FicheEntite.nom_stat_pour_ability(caracteristique)
+	if entite == null or nom_stat.is_empty():
+		return SEUIL_COMPETENCE_MIN
+	var apport := entite.get_modificateur(nom_stat)
+	return clampi(
+		SEUIL_PASSIF_NEUTRE + VALEUR_D_UN_POINT * (apport - difficulte),
+		SEUIL_COMPETENCE_MIN,
+		SEUIL_COMPETENCE_MAX
+	)
+
+
+## ⭐⭐ UNE CARACTÉRISTIQUE PURE CONTRE UNE DIFFICULTÉ, à la manière du d100 : on réussit en passant SOUS le
+## seuil (1d100 ≤ seuil), comme pour une compétence et comme pour un jet de sauvegarde — jamais ≥ comme en d20.
+##
+## Même contrat que le d20 (voir ReglesD20.resoudre_caracteristique) : aucun effet de bord, et
+## `GameConstants.Abilities.NONE` rend un résultat INVALIDE plutôt que de jouer un dé pour rien.
+##
+## ⚠️ `total` porte le SEUIL et `difficulte` la barre des 50 %, comme dans `resoudre_competence` : c'est la
+## convention de ce système (voir ResultatCompetence, qui l'explique).
+func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities, difficulte: int) -> ResultatCompetence:
+	var resultat := ResultatCompetence.new()
+	resultat.competence = FicheEntite.nom_stat_pour_ability(caracteristique)
+	resultat.actif = true
+	resultat.difficulte = SEUIL_PASSIF_NEUTRE
+	if entite == null or resultat.competence.is_empty():
+		resultat.valide = false
+		return resultat
+	resultat.modificateur = entite.get_modificateur(resultat.competence)
+	var seuil := seuil_caracteristique(entite, caracteristique, difficulte)
+	resultat.total = seuil
+	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
+	resultat.reussi = resultat.jet <= seuil
+	resultat.detail = "1d100 %d sous %d %% (difficulté %d)" % [resultat.jet, seuil, difficulte]
+	return resultat

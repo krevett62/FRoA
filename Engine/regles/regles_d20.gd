@@ -433,6 +433,45 @@ func resoudre_competence(entite: FicheEntite, competence: String, difficulte: in
 	return resultat
 
 
+## ⭐⭐ UNE CARACTÉRISTIQUE PURE CONTRE UNE DIFFICULTÉ : 1d20 + SON SEUL modificateur, et rien d'autre.
+##
+## ⚠️ RIEN D'AUTRE, ET C'EST TOUTE LA DIFFÉRENCE AVEC `resoudre_competence` JUSTE AU-DESSUS : pas de bonus de
+## compétence, et pas de caractéristique choisie par le catalogue. Desceller une tombe est une affaire de
+## FORCE — celui qui la force n'a pas besoin d'être doué, il doit être fort. Demande de l'auteur (10 déc. 2026) :
+## « ajouter un champ caractéristique un champ compétence et un champ difficulté. Répondre oui à la question
+## testera la capacité ou la compétence réglée » (voir FicheSite, et PointInteret.tester qui s'en sert).
+##
+## On réussit en ATTEIGNANT la difficulté (≥), comme un test de compétence et comme un jet de touche.
+## ⚠️ `GameConstants.Abilities.NONE` n'a pas de statistique : le résultat est INVALIDE et rien n'est joué —
+## c'est ce que rend un lieu qui ne règle aucune épreuve (voir FicheSite.a_un_test).
+##
+## ⚠️ `ResultatCompetence.competence` porte ici le NOM DE LA STATISTIQUE (« force »), puisque c'est elle qui a
+## été jouée : la fiche et les écrans y lisent ce qu'ils affichent, exactement comme pour une compétence.
+func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities, difficulte: int) -> ResultatCompetence:
+	var resultat := ResultatCompetence.new()
+	resultat.difficulte = difficulte
+	resultat.actif = true
+	var nom_stat := FicheEntite.nom_stat_pour_ability(caracteristique)
+	if entite == null or nom_stat.is_empty():
+		resultat.valide = false
+		return resultat
+	resultat.competence = nom_stat
+	resultat.modificateur = entite.get_modificateur(nom_stat)
+	resultat.jet = DiceUtils.random_int(1, DE_TOUCHE)
+	resultat.total = resultat.jet + resultat.modificateur
+	resultat.reussi = resultat.total >= difficulte
+	# Même écriture que `_detail_competence` : la caractéristique ne s'affiche que si elle apporte quelque
+	# chose — un « FOR +0 » dans la ligne n'apprend rien au joueur.
+	var morceaux := PackedStringArray(["d20 %d" % resultat.jet])
+	if resultat.modificateur != 0:
+		morceaux.append("%s %s" % [
+			GameConstants.get_abrege_caracteristique(caracteristique),
+			GameConstants.formater_modificateur(resultat.modificateur),
+		])
+	resultat.detail = "%s = %d contre %d" % [" ".join(morceaux), resultat.total, difficulte]
+	return resultat
+
+
 ## « d20 14 + SAG +1 +2 = 17 contre 15 », ou « 10 + SAG +1 = 11 contre 15 » pour un passif.
 ## Les libellés sont ceux de ce système : la présentation ne fait que l'afficher.
 func _detail_competence(resultat: ResultatCompetence, nom_stat: String) -> String:

@@ -63,6 +63,9 @@ var dialogue_passage: ConfirmationDialog = null
 var dialogue_point: ConfirmationDialog = null
 ## Le point d'intérêt sur lequel on a posé la question, le temps que le joueur réponde.
 var _point_en_question: FicheSite = null
+## ⭐⭐⭐ LA FENÊTRE DE L'ÉPREUVE — « Qui tente ? », un bouton par membre vivant (voir _demander_qui_tente).
+## Construite en code comme les deux questions au-dessus, et pour la même raison.
+var dialogue_epreuve: AcceptDialog = null
 ## ⭐⭐⭐ LE MENU DES ENTRÉES CONNUES (voir _demander_l_entree) : construit en code, comme le menu des gestes
 ## — il ne s'ouvre que devant un donjon dont on connaît PLUSIEURS entrées.
 var menu_entrees: PopupMenu = null
@@ -1590,20 +1593,119 @@ func _on_point_d_interet_confirme() -> void:
 		_agir_sur_le_point_d_interet(_point_en_question)
 
 
-## LE GESTE, UNE FOIS LA QUESTION RÉPONDUE : on l'applique, on raconte ce qui arrive, et l'on propose la
-## rencontre s'il y en a une — « proposée, jamais imposée », comme un combat de route.
+## ⭐⭐⭐ AGIR SUR UN POINT D'INTÉRÊT — et la PREMIÈRE chose à décider est l'ÉPREUVE, quand il y en a une (voir
+## FicheSite.a_un_test). Demande de l'auteur (10 déc. 2026) : « Répondre oui à la question testera la capacité ou
+## la compétence réglée -> réussite on résoud le site comme prévu / échec -> on insère un évènement d'échec ».
+##
+## ⚠️⚠️ QUI TENTE EST UN CHOIX DU JOUEUR, et jamais une optimisation automatique : « laisser le choix ici plutôt
+## que de tester uniquement le meilleur ! ». On ouvre donc une fenêtre de noms au lieu d'envoyer d'office le
+## meilleur du groupe — et c'est sur celui qu'on a désigné que l'échec retombera.
+func _agir_sur_le_point_d_interet(site: FicheSite) -> void:
+	var equipe := GameState.equipe_active
+	if site == null or equipe == null:
+		return
+	if site.a_un_test():
+		_demander_qui_tente(site)
+		return
+	_resoudre_le_point_d_interet(site)
+
+
+## ⭐⭐⭐ QUI TENTE L'ÉPREUVE ? Une fenêtre, un bouton par membre VIVANT de l'équipe active, et « Renoncer » pour
+## ne rien tenter du tout — un lieu ne prend jamais le joueur au piège, comme la question elle-même, à laquelle
+## on peut répondre non.
+##
+## ⚠️ LES MORTS N'Y FIGURENT PAS : un personnage tombé ne tente rien, de même qu'il ne subit rien (voir
+## Voyage.get_cibles, la même règle). Personne debout = personne à proposer, et l'on renonce.
+func _demander_qui_tente(site: FicheSite) -> void:
+	var equipe := GameState.equipe_active
+	if site == null or equipe == null:
+		return
+	if dialogue_epreuve == null:
+		dialogue_epreuve = AcceptDialog.new()
+		dialogue_epreuve.name = "DialogueEpreuve"
+		add_child(dialogue_epreuve)
+	# Les boutons sont refaits à CHAQUE question : ils portent le nom de ceux qui sont debout MAINTENANT.
+	# ⚠️ `add_button` range les boutons dans un conteneur INTERNE de la fenêtre : `get_children()` ne les voit
+	# pas (et `find_children` ne les trouverait pas non plus, `owned` valant vrai par défaut pour du code) —
+	# d'où les deux drapeaux explicites ci-dessous, sans quoi ils s'accumuleraient à chaque visite.
+	for enfant in dialogue_epreuve.find_children("*", "Button", true, false):
+		if enfant != dialogue_epreuve.get_ok_button():
+			enfant.queue_free()
+	var proposes := 0
+	for membre in equipe.membres:
+		if membre == null or not membre.est_vivant():
+			continue
+		var bouton := dialogue_epreuve.add_button(membre.nom, false, "")
+		bouton.pressed.connect(_on_membre_tente.bind(membre, site))
+		proposes += 1
+	if proposes == 0:
+		return
+	# Le bouton d'acquiescement sert de porte de sortie : il ne tente rien, il referme.
+	dialogue_epreuve.ok_button_text = "Renoncer"
+	dialogue_epreuve.title = site.get_titre()
+	dialogue_epreuve.dialog_text = "%s\n\nQui tente l'épreuve — %s (DD %d) ?" % [
+		site.texte_action.strip_edges(), site.get_nom_du_test(), site.difficulte
+	]
+	dialogue_epreuve.popup_centered()
+
+
+func _on_membre_tente(membre: FicheEntite, site: FicheSite) -> void:
+	if dialogue_epreuve != null:
+		dialogue_epreuve.hide()
+	_resoudre_l_epreuve(site, membre)
+
+
+## ⭐⭐⭐ L'ÉPREUVE, JOUÉE PAR CELUI QU'ON A DÉSIGNÉ. La RÈGLE est dans `PointInteret.tester` — qui sait QUI
+## l'échec touche, et si le lieu se referme — et l'écran ne fait que l'appliquer et la raconter.
+##
+## ⚠️⚠️ UN ÉCHEC ARRÊTE TOUT : le lieu n'est NI vécu NI consommé (aucun usage marqué, aucun butin, aucun combat
+## de lieu) — on pourra revenir, et retenter. C'est la règle de la tombe de l'auteur : « cela ne "désactive" pas
+## le site on peut retenter, seule la réussite + la résolution du combat désactive le site ». La SEULE façon
+## pour un échec de fermer un lieu est le drapeau `echec_desactive_le_site` de sa fiche.
+func _resoudre_l_epreuve(site: FicheSite, membre: FicheEntite) -> void:
+	var equipe := GameState.equipe_active
+	if site == null or equipe == null or membre == null:
+		return
+	var retour := PointInteret.tester(site, membre, GameState.get_regles())
+	var logs: Array[String] = retour["logs"]
+	if not bool(retour["reussi"]):
+		# Ce qu'un échec coûte : l'événement de la fiche, appliqué à celui qui a tenté, et ce qu'il peut
+		# entraîner — de l'or, un objet, un combat même (« proposé, jamais imposé », comme sur la route).
+		var or_du_a_l_echec := _appliquer_un_retour(retour, equipe.membres, logs)
+		if or_du_a_l_echec != 0:
+			GameState.gold = maxi(0, GameState.gold + or_du_a_l_echec)
+			logs.append("Bourse : %d po." % GameState.gold)
+		if retour["rencontre"] != null:
+			_proposer_le_combat(retour["rencontre"], bool(retour["surprise_possible"]))
+		if not logs.is_empty():
+			_afficher_journal(logs)
+		_rafraichir()
+		return
+	if not logs.is_empty():
+		_afficher_journal(logs)
+	_resoudre_le_point_d_interet(site, logs)
+
+
+## LE GESTE, UNE FOIS LA QUESTION RÉPONDUE — et l'épreuve passée, quand il y en avait une : on l'applique, on
+## raconte ce qui arrive, et l'on propose la rencontre s'il y en a une — « proposée, jamais imposée », comme un
+## combat de route.
+## ⚠️ `logs_initiaux` porte ce qui s'est DÉJÀ dit (le jet de l'épreuve) : le journal du lieu le garde en tête au
+## lieu de l'effacer.
 ##
 ## ⭐⭐⭐ LE LIEU EST CONSOMMÉ QUAND IL A ÉTÉ VÉCU, PAS QUAND ON LE TOUCHE (décision de l'auteur, 7 déc. 2026 :
 ## « je pense qu'il faut le consommer à la résolution (exemple une tombe qu'on ne fouille pas de suite par peur
 ## du combat puis sur laquelle on revient) »). Un lieu qui a un geste ou un gain a DONNÉ ce qu'il avait : c'est
 ## fait. Un lieu qui n'a QUE son combat attend que le combat parte vraiment (voir `_lancer_combat`) — on peut
 ## donc renoncer, repartir, et revenir plus tard.
-func _agir_sur_le_point_d_interet(site: FicheSite) -> void:
+func _resoudre_le_point_d_interet(site: FicheSite, logs_initiaux: Array[String] = [] as Array[String]) -> void:
 	var equipe := GameState.equipe_active
 	if site == null or equipe == null:
 		return
 	var retour := PointInteret.agir(site, equipe.membres, GameState.get_regles())
-	var logs: Array[String] = retour["logs"]
+	var logs: Array[String] = logs_initiaux
+	var logs_du_geste: Array[String] = retour["logs"]
+	for ligne in logs_du_geste:
+		logs.append(ligne)
 	# ⭐⭐⭐ LE COMBAT AVANT LE BUTIN (décision de l'auteur, 7 déc. 2026). Un lieu dont la résolution est un
 	# combat ne donne RIEN maintenant et n'est pas consommé : on retient seulement QUEL lieu attend — et cela
 	# va dans la PARTIE, parce que le combat change de scène et que cette carte-ci sera détruite.

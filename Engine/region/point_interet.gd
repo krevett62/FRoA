@@ -25,6 +25,9 @@ static func est_utile(site: FicheSite) -> bool:
 		or site.rencontre != null
 		or not site.gain.is_empty()
 		or site.a_un_gain_aleatoire()
+		# ⭐ UN LIEU QUI NE FAIT QUE DEMANDER UNE ÉPREUVE EST UTILE AUSSI : c'est même tout ce qu'il fait
+		# (voir FicheSite.a_un_test) — sans quoi son bouton ne s'ouvrirait jamais.
+		or site.a_un_test()
 	)
 
 
@@ -34,6 +37,10 @@ static func est_utile(site: FicheSite) -> bool:
 ## placeables et aux points d'intérêt, parce qu'elle est la même — elle n'est pas réécrite ici.
 static func est_disponible(site: FicheSite) -> bool:
 	if site == null:
+		return false
+	# ⭐⭐⭐ UN LIEU ÉTEINT PAR UN ÉCHEC NE L'EST PLUS, quelle que soit sa borne d'usage (voir
+	# FicheSite.echec_desactive_le_site) : c'est cette porte-ci qui décide, et c'est la seule.
+	if est_desactive(site):
 		return false
 	return Usage.est_disponible_avec(
 		site.usage_unique,
@@ -51,6 +58,10 @@ static func est_disponible(site: FicheSite) -> bool:
 static func get_texte_indisponible(site: FicheSite) -> String:
 	if site == null or est_disponible(site):
 		return ""
+	# ⭐ L'ÉPREUVE RATÉE SE DIT AVANT L'USAGE : un lieu éteint par un échec n'a pas été « déjà pris », il a été
+	# manqué — et le joueur doit comprendre que revenir n'y changerait rien.
+	if est_desactive(site):
+		return "Vous avez échoué ici : ce lieu ne donnera plus rien."
 	if site.usage_unique:
 		return "Vous avez déjà pris tout ce qu'il y avait ici."
 	var attente := get_texte_attente(site)
@@ -179,3 +190,108 @@ static func marquer_usage(site: FicheSite) -> void:
 	if site == null or site.id.strip_edges().is_empty():
 		return
 	GameState.usages_sites[site.id] = GameState.get_minutes_de_jeu()
+
+
+## ==============================================================================
+## L'ÉPREUVE DU LIEU
+## ==============================================================================
+
+## ⭐⭐⭐ ÉTEINDRE UN LIEU POUR DE BON — c'est l'ÉCHEC d'une épreuve qui l'a voulu (`FicheSite
+## .echec_desactive_le_site`), et l'état part dans la partie (`GameState.sites_desactives`).
+## ⚠️ Le lieu RESTE sur la carte : « épuisé » ne veut pas dire « effacé » (voir get_texte_indisponible).
+static func desactiver(site: FicheSite) -> void:
+	if site == null:
+		return
+	GameState.desactiver_le_site(site.id)
+
+
+## LE LIEU A-T-IL ÉTÉ ÉTEINT PAR UN ÉCHEC ? C'est cette question que `est_disponible` pose en premier, et le
+## survol de la carte la raconte. Faux pour un lieu inconnu.
+static func est_desactive(site: FicheSite) -> bool:
+	if site == null:
+		return false
+	return GameState.est_site_desactive(site.id)
+
+
+## LE JET DE L'ÉPREUVE, ET RIEN D'AUTRE : la COMPÉTENCE si le lieu en règle une, sinon la CARACTÉRISTIQUE
+## (voir FicheSite.a_un_test, qui est la règle du « laquelle des deux »).
+##
+## ⚠️ LE DÉ EST JETÉ PAR LE SYSTÈME (voir ReglesCombat.resoudre_competence / resoudre_caracteristique) : ici on
+## ne fait que choisir lequel des deux appels, et un lieu qui ne règle aucune épreuve rend null.
+static func get_resultat_du_test(
+	site: FicheSite, perso: FicheEntite, regles: ReglesCombat
+) -> ResultatCompetence:
+	if site == null or perso == null or regles == null or not site.a_un_test():
+		return null
+	if not site.competence.strip_edges().is_empty():
+		return regles.resoudre_competence(perso, site.competence, site.difficulte)
+	return regles.resoudre_caracteristique(perso, site.caracteristique, site.difficulte)
+
+
+## ⭐⭐⭐ L'ÉPREUVE DU LIEU, TENTÉE PAR UN PERSONNAGE CHOISI — la demande de l'auteur (10 déc. 2026) : « Répondre
+## oui à la question testera la capacité ou la compétence réglée -> réussite on résoud le site comme prévu /
+## échec -> on insère un évènement d'échec et un bool "désactive le site" ».
+##
+## Rend le MÊME dictionnaire que `agir` et `donner_le_gain` — `logs`, `ressources`, `or`, `objets` — pour que
+## l'écran l'applique avec sa porte unique (`worldmap._appliquer_un_retour`), plus ce que l'épreuve ajoute :
+##   • "reussi"  : vrai si le test est passé. ⚠️ L'APPELANT NE RÉSOUT LE LIEU QUE DANS CE CAS (geste, gains,
+##                 combat) — c'est lui qui enchaîne, comme il le fait déjà pour un lieu sans épreuve ;
+##   • "jet"     : le `ResultatCompetence` du système, pour que la ligne du journal dise le dé et la marge ;
+##   • "rencontre" / "surprise_possible" / "statut_du_combat" : ce qu'un événement d'ÉCHEC peut déclencher —
+##                 même vocabulaire que la route, même application par l'écran.
+##
+## ⚠️⚠️ L'ÉCHEC TOMBE SUR LE SEUL PERSONNAGE QUI A TENTÉ, et jamais sur la troupe : c'est
+## `Voyage.appliquer_evenement` appelé sur une liste d'un seul membre. L'auteur l'a dit ainsi : « on subit un
+## peu de fatigue ou de faibles dégâts sur la personne qui a effectué le test (laisser le choix ici plutôt que
+## de tester uniquement le meilleur !) ».
+##
+## ⚠️ ET LE LIEU NE SE FERME QUE SI SA FICHE LE DIT : « cela ne "désactive" pas le site on peut retenter, seule
+## la réussite + la résolution du combat désactive le site » (l'auteur, sur sa tombe).
+static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) -> Dictionary:
+	var retour := {
+		"reussi": false,
+		"jet": null,
+		"logs": [] as Array[String],
+		"ressources": {} as Dictionary,
+		"or": 0,
+		"objets": [] as Array[FicheItem],
+		"rencontre": null,
+		"surprise_possible": true,
+		"statut_du_combat": "",
+	}
+	if site == null or perso == null or regles == null or not site.a_un_test():
+		return retour
+
+	var logs: Array[String] = retour["logs"]
+	var jet := get_resultat_du_test(site, perso, regles)
+	retour["jet"] = jet
+	if jet == null or not jet.valide:
+		return retour
+	# La ligne du test : « Ragnar : Force réussie (d20 14 + FOR +1 = 15 contre 12) ».
+	logs.append("%s : %s" % [perso.nom, jet.get_texte(site.get_nom_du_test())])
+	retour["reussi"] = jet.reussi
+	if jet.reussi:
+		return retour
+
+	# --- L'ÉCHEC ---
+	if site.echec_desactive_le_site:
+		desactiver(site)
+		logs.append("Ce lieu ne donnera plus rien : l'épreuve l'a brisé.")
+	if site.evenement_echec == null:
+		return retour
+	# ⚠️ UNE LISTE D'UN SEUL MEMBRE : c'est ainsi que l'événement tombe sur celui qui a tenté, et sur personne
+	# d'autre — même un événement écrit pour toute la troupe (`cible = ALL`) n'atteint que lui.
+	var celui_qui_a_tente: Array[FicheEntite] = [perso]
+	var evenement := Voyage.appliquer_evenement(site.evenement_echec, celui_qui_a_tente)
+	for ligne in evenement["logs"]:
+		logs.append(ligne)
+	# ⚠️ UN ÉVÉNEMENT NE PORTE PAS DE RESSOURCES : « ressources » est le vocabulaire des GAINS (voir
+	# Voyage.appliquer_un_gain) — un événement donne de l'or, des objets, un état, un combat. On ne recopie donc
+	# que ce qu'il a vraiment, et par `.get` : une clé absente ne doit JAMAIS faire échouer une épreuve.
+	retour["or"] = int(retour["or"]) + int(evenement.get("or", 0))
+	for objet in evenement.get("objets", []):
+		retour["objets"].append(objet)
+	retour["rencontre"] = evenement.get("rencontre", null)
+	retour["surprise_possible"] = bool(evenement.get("surprise_possible", true))
+	retour["statut_du_combat"] = str(evenement.get("statut_du_combat", ""))
+	return retour

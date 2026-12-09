@@ -99,6 +99,52 @@ extends Resource
 ## CE QU'IL DIT OU CE QU'IL DEMANDE, avant d'agir : « L'eau est glacée. Y puiser ? ». Non vide, il est posé
 ## en QUESTION (on peut renoncer) ; vide, on agit sans rien demander.
 @export_multiline var texte_action: String = ""
+
+# ⭐⭐⭐ L'ÉPREUVE DU LIEU — demande de l'auteur, 10 déc. 2026 : « pour les sites (points d'intérêt), ajouter un
+# champ caractéristique un champ compétence et un champ difficulté. Répondre oui à la question testera la
+# capacité ou la compétence réglée -> réussite on résoud le site comme prévu / échec -> on insère un évènement
+# d'échec et un bool "désactive le site" ».
+#
+# Le déroulement, tel que l'auteur l'a écrit sur l'exemple de sa tombe : on demande « Voulez-vous desceller ? »,
+# on répond OUI, et là un personnage de la troupe — CELUI QUE LE JOUEUR CHOISIT, jamais d'office le meilleur :
+# « laisser le choix ici plutôt que de tester uniquement le meilleur ! » — tente l'épreuve.
+#   • RÉUSSITE ⇒ le lieu se résout comme avant (son geste, ses gains, son combat) ;
+#   • ÉCHEC    ⇒ `evenement_echec` est appliqué À CE PERSONNAGE-LÀ — « on subit un peu de fatigue ou de faibles
+#                 dégâts sur la personne qui a effectué le test » — et le lieu, lui, ne bouge que si
+#                 `echec_desactive_le_site` le dit.
+#
+# ⚠️⚠️ L'ÉPREUVE EST FACULTATIVE, ET VIDE ELLE NE CHANGE RIEN : sans compétence NI caractéristique, ou avec une
+# difficulté à 0, un lieu se vit exactement comme avant (c'est le cas de tous les lieux déjà écrits).
+#
+# ⭐ SUR LE MODÈLE DE LA TOMBE DE L'AUTEUR : `echec_desactive_le_site` reste à FAUX, et l'on peut retenter —
+# « mais cela ne "désactive" pas le site on peu retenter, seule la réussite + la résolution du combat désactive
+# le site ». C'est la consommation ordinaire, celle de `PointInteret.est_consomme_au_geste`, qui fait ce
+# travail-là ; le drapeau, lui, sert aux lieux qu'un échec gâche POUR DE BON (un mécanisme qui se brise, un
+# gardien qu'on a réveillé).
+#
+## LA COMPÉTENCE TESTÉE (« athletisme », « perception », « crochetage »… : voir
+## GameConstants.get_nom_competence). Renseignée, c'est ELLE qui est jouée — et elle est jouée à la manière du
+## système (le d20 y ajoute le modificateur de sa caractéristique et le bonus de compétence, le d100 son
+## seuil de pourcentage). Vide : c'est `caracteristique` qui décide.
+@export var competence: String = ""
+## LA CARACTÉRISTIQUE TESTÉE, quand le lieu n'appelle pas de compétence : desceller une tombe est une affaire
+## de FORCE, pas d'athlétisme. `NONE` (le défaut) : aucune caractéristique, donc aucune épreuve de ce côté.
+@export var caracteristique: GameConstants.Abilities = GameConstants.Abilities.NONE
+## LA DIFFICULTÉ de l'épreuve (un DD en d20, un seuil en d100). ⚠️ 0 = PAS D'ÉPREUVE : le lieu se vit comme
+## avant, même si une compétence ou une caractéristique traîne dans ses champs.
+@export var difficulte: int = 0
+## ⭐ CE QUI ARRIVE À CELUI QUI ÉCHOUE — un `EvenementVoyage`, exactement le vocabulaire de la route : ses
+## `effets` (des dégâts, un soin, une bénédiction), son `statut_inflige`, son or, ses objets. La fatigue dont
+## parle l'auteur s'écrit donc comme une mésaventure de chemin, sans une règle de plus.
+## ⚠️ IL EST APPLIQUÉ AU SEUL PERSONNAGE QUI A TENTÉ, jamais à la troupe : c'est `Voyage.appliquer_evenement`
+## appelé sur une liste d'un seul membre (voir `PointInteret.tester`). Vide = l'échec ne coûte rien.
+@export var evenement_echec: EvenementVoyage
+## ⭐⭐ L'ÉCHEC FERME-T-IL LE LIEU ? À `false` (le défaut, et le choix de l'auteur sur sa tombe), on peut
+## retenter autant de fois qu'on veut : seul le succès consomme le lieu, à sa manière ordinaire.
+## À `true`, l'échec l'éteint pour de bon — il reste sur la carte, mais il n'a plus rien à donner.
+## ⚠️ C'EST UN DRAPEAU DE LA FICHE ; l'état, lui, vit dans la PARTIE (`GameState.sites_desactives`) : une
+## fiche est une donnée, et le fait qu'on ait raté là ne s'y écrit pas.
+@export var echec_desactive_le_site: bool = false
 ## ⭐⭐ LE GESTE DU LIEU : une `FichePlaceable` (voir res://Resources/Placeables) — le vocabulaire des
 ## placeables, RÉUTILISÉ plutôt que réinventé. Ce sont ses `effets_utilisation` (des `EffetCapacite`), son
 ## `statut_utilisation`, sa `cible_utilisation`, son `message`, et ses deux bornes de répétition.
@@ -335,3 +381,30 @@ func get_gains_tirables() -> Array[Dictionary]:
 ## se pose `PointInteret.est_utile` : un lieu qui n'a qu'une liste aléatoire doit ouvrir son bouton.
 func a_un_gain_aleatoire() -> bool:
 	return not get_gains_tirables().is_empty()
+
+
+## ==============================================================================
+## L'ÉPREUVE DU LIEU
+## ==============================================================================
+
+## ⭐⭐⭐ CE LIEU DEMANDE-T-IL UNE ÉPREUVE ? Deux conditions, et la seconde est celle qui compte :
+## **une DIFFICULTÉ à 0 veut dire AUCUNE ÉPREUVE** — un lieu dont l'épreuve n'est pas réglée se vit donc
+## exactement comme avant, quels que soient les champs qui traînent à côté. La première dit seulement QUOI
+## tester : la compétence si elle est renseignée, sinon la caractéristique.
+func a_un_test() -> bool:
+	if difficulte <= 0:
+		return false
+	return not competence.strip_edges().is_empty() or caracteristique != GameConstants.Abilities.NONE
+
+
+## LE NOM DE CE QU'ON TESTE, tel qu'on le lit à l'écran : « Athlétisme », « Force ». Vide quand il n'y a rien
+## à tester — c'est ce que l'écran écrit dans sa question.
+## ⚠️ LES MOTS VIENNENT DU CATALOGUE (`GameConstants`) : le lieu n'invente pas le nom de sa compétence, et
+## renommer une compétence du catalogue la renomme ici du même coup.
+func get_nom_du_test() -> String:
+	if not competence.strip_edges().is_empty():
+		return GameConstants.get_nom_competence(competence)
+	var nom_stat := FicheEntite.nom_stat_pour_ability(caracteristique)
+	if nom_stat.is_empty():
+		return ""
+	return GameConstants.get_nom_caracteristique(nom_stat)

@@ -171,6 +171,26 @@ func resoudre_competence(_entite: FicheEntite, _competence: String, _difficulte:
 	return resultat
 
 
+## ⭐⭐ UNE CARACTÉRISTIQUE PURE, CONTRE UNE DIFFICULTÉ — le frère de `resoudre_competence`, un cran plus bas.
+##
+## ⚠️ LA DIFFÉRENCE EST TOUT : une compétence AJOUTE son bonus de compétence (`get_bonus_competence`) et se
+## joue sur la caractéristique que le catalogue lui donne ; une caractéristique pure ne prend RIEN d'autre que
+## son modificateur. Desceller une tombe est une affaire de FORCE, pas d'athlétisme : celui qui veut la forcer
+## n'a pas à être doué — il doit être fort.
+##
+## Demande de l'auteur, 10 déc. 2026 : « ajouter un champ caractéristique un champ compétence et un champ
+## difficulté. Répondre oui à la question testera la capacité ou la compétence réglée ». Le lieu qui ne règle
+## qu'une caractéristique passe donc par ici ; le même appel sert les deux, et c'est le système qui sait
+## comment (voir ReglesD20 et ReglesD100).
+##
+## CONTRAT : aucun effet de bord, rien d'écrit dans la partie — l'appelant lit `reussi`.
+## L'interface de base ne sait rien faire : un système doit l'implémenter.
+func resoudre_caracteristique(_entite: FicheEntite, _caracteristique: GameConstants.Abilities, _difficulte: int) -> ResultatCompetence:
+	var resultat := ResultatCompetence.new()
+	resultat.valide = false
+	return resultat
+
+
 ## ==============================================================================
 ## QUI, DANS UN CAMP, PORTE UNE COMPÉTENCE — le meilleur et le moins bon
 ## ==============================================================================

@@ -89,6 +89,10 @@ const VERSION_ACTUELLE: int = 3
 ##    • CLÉ — l'identifiant du site (`FicheSite.id`).
 ##    • VALEUR — l'heure du dernier usage, un float EN MINUTES DE JEU ; une clé ABSENTE = jamais utilisé.
 @export var usages_sites: Dictionary = {}
+## ⭐ LES LIEUX ÉTEINTS PAR UN ÉCHEC (voir FicheSite.echec_desactive_le_site et
+## GameState.sites_desactives) : des identifiants, rien de plus — la fiche dit ce qu'elle ferme, la partie
+## retient ce qui est fermé.
+@export var sites_desactives: Dictionary = {}
 ## ⭐⭐⭐ LE BUTIN QUI ATTEND SON COMBAT (décision de l'auteur : « je trouve plus logique d'avoir le combat
 ## avant le butin ») : l'IDENTIFIANT du point d'intérêt dont le gain n'est pas encore ramassé, et le résultat
 ## du dernier combat. Les deux voyagent ensemble — le second dit si le premier se ramasse (voir
