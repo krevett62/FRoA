@@ -155,6 +155,33 @@ func test_slot_le_plus_recent() -> void:
 	_fin("slot le plus récent")
 
 
+## ⭐⭐⭐ LE GESTE COMMUN AU HUB ET AU TEMPLE quand on les ouvre sans partie chargée (depuis l'éditeur, par
+## exemple) : reprendre la sauvegarde la plus RÉCENTE, et s'il n'y en a aucune, partir de la guilde initiale.
+## Les deux écrans l'écrivaient chacun de son côté, aux mêmes lignes — il vit maintenant dans GameState.
+func test_ouvrir_un_ecran_a_froid_reprend_la_partie() -> void:
+	_debut("un écran ouvert à froid reprend la partie")
+	var jeu := _etat_jeu()
+
+	# Aucune sauvegarde du tout : on repart de la guilde initiale (c'est le cas de l'éditeur, où rien
+	# n'est chargé — la guilde serait vide sans ça).
+	_egal(jeu.trouver_slot_le_plus_recent(), 0, "aucune sauvegarde à reprendre")
+	jeu.guilde_personnages.clear()
+	jeu.slot_actuel = 0
+	jeu.reprendre_ou_creer_la_partie()
+	_verifier(not jeu.guilde_personnages.is_empty(), "sans sauvegarde, on repart de la guilde initiale")
+
+	# Une sauvegarde existe : c'est LA PLUS RÉCENTE qui est reprise, jamais la première venue.
+	jeu.nouvelle_partie(4, "Plus ancien")
+	jeu.nouvelle_partie(2, "Plus récent")
+	jeu.slot_actuel = 0
+	jeu.nom_sauvegarde_actuelle = "perdu"
+	jeu.reprendre_ou_creer_la_partie()
+	_egal(jeu.slot_actuel, 2, "c'est le slot le PLUS RÉCENT qui est repris")
+	_egal(jeu.nom_sauvegarde_actuelle, "Plus récent", "…et c'est bien sa partie, pas l'autre")
+
+	_fin("un écran ouvert à froid reprend la partie")
+
+
 func test_renommer_une_sauvegarde() -> void:
 	_debut("renommer")
 	var jeu := _etat_jeu()

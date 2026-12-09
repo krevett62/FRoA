@@ -5,36 +5,23 @@
 
 ⚠️ **Ce fichier ne contient plus que ce qui est ENCORE ouvert** : les points corrigés et la section « ce qui est propre » en ont été retirés le 10 décembre 2026. Le détail de ce qui a été corrigé, et le test qui garde chaque correction, sont dans l'historique git.
 
-**Comment il a été fait** : un balayage statique des 107 scripts, puis quatre relectures croisées par zone. Les trouvailles des **§ 1 et 5** (incohérences, « à trancher ») ont été **revérifiées par moi, fichier ouvert** — tu peux les traiter les yeux fermés. Celles des **§ 3 et 4** viennent des relectures et portent leur numéro de ligne ; le **§ 6** dit lesquelles je n'ai PAS rouvertes. Il n'y a pas eu de profilage à l'exécution : les « performances » sont des lectures de code, pas des mesures au chronomètre.
+**Comment il a été fait** : un balayage statique des 107 scripts, puis quatre relectures croisées par zone. Les trouvailles du **§ 4** (« à trancher ») ont été **revérifiées par moi, fichier ouvert** — tu peux les traiter les yeux fermés. Celles des **§ 2 et 3** viennent des relectures et portent leur numéro de ligne ; le **§ 5** dit lesquelles je n'ai PAS rouvertes. Il n'y a pas eu de profilage à l'exécution : les « performances » sont des lectures de code, pas des mesures au chronomètre.
 
 ---
 
-## 1. Incohérences (règle en double, ou commentaire qui ment)
-
-- **`Scenes/Hub/temple_screen.gd:49` et `Scenes/Hub/town_hub.gd:37` — le MÊME geste d'ouverture, écrit deux fois.**
-  Quand on lance un de ces écrans à froid (depuis l'éditeur, par exemple), aucune partie n'est chargée : le code reprend alors **la sauvegarde la plus récente, et s'il n'y en a aucune il repart de la guilde initiale**. Ces cinq lignes sont écrites dans le temple ET dans le hub (le commentaire du temple l'avoue : « le même geste, aux mêmes lignes »). Aujourd'hui les deux sont justes — c'est le jour où cette reprise changera de règle qu'il faudra penser aux deux. Le correctif tient en une méthode de `GameState` que les deux appelleraient.
-
-- **`Scenes/Dungeon/menu_camp.gd:927` et `Scenes/Hub/popup_fiche_perso.gd:2260` — le MÊME dialogue « sur qui ? », écrit deux fois.**
-  Avant de boire une potion de groupe au camp, ou de lancer un sort de camp depuis la fiche, le jeu demande confirmation **en nommant les cibles** (« Utiliser Potion de soin sur toute l'équipe (Alys, Ragnar) ? »). Les deux écrans bâtissent ce dialogue mot pour mot : même assemblage des noms, même `ConfirmationDialog` jetable (`exclusive = false`, `queue_free` sur les deux issues) — seuls le titre, le verbe et le bouton changent. Là encore les deux sont justes ; c'est une copie de plus à corriger le jour où la question changera de forme (elle a déjà changé une fois, à ta demande).
-
-- **`Engine/utils/constants.gd:2160`, `Engine/fiches/definitions_personnage.gd:1005` et `Engine/jeu/configuration_partie.gd:162` — le MÊME lister de `.tres`, écrit TROIS fois.**
-  « Tous les `.tres` d'un dossier, sous-dossiers compris » est le geste qui fait qu'un catalogue n'a aucune liste à tenir à jour. Il existe à trois endroits, en trois fonctions identiques : la publique `GameConstants.fichiers_de` (4 appelants) et deux copies privées `_tres_du_dossier` (les définitions de personnage, les configurations de partie — celle-là sans le test « le dossier existe-t-il ? », que son appelant fait juste avant). Aucune n'est fausse : le jour où la règle change (ignorer un `.tres~`, par exemple), c'est trois fois. Correctif : supprimer les deux privées et appeler `GameConstants.fichiers_de`.
-
----
-
-## 2. Typage
+## 1. Typage
 
 Le projet tient remarquablement bien sa convention : **sur 107 scripts, une seule variable locale non typée** et **aucune fonction sans `-> type`**.
 
 - `Engine/fiches/fiche_item.gd:898` — `var total = DiceUtils.get_value(effet_value)` (ni `:` ni `:=`).
 - `Scenes/Maps/map_creator.gd:26-27` — `var export_btn = _on_export_pressed` et `var clear_btn = func(): clear()` : des `Callable` implicites.
 - Paramètres sans type (**56 au total**, tous de la même famille) : les fonctions qui reçoivent un objet de donjon non typé — `Engine/combat/fouille.gd:50`, `Engine/combat/case_donjon.gd:34`, `Engine/combat/piege.gd:19`, `Engine/combat/usage.gd:22`, `Engine/combat/serrure.gd:64` (`static func est_cache(objet) -> bool:`, etc.). Le typage demanderait de nommer la classe commune (`FichePlaceable`).
-- `Scenes/Dungeon/dungeon.gd:24-25` — `@onready var zone_equipe = find_child(…)` et `panneau_lateral` : sans type **et jamais utilisées** (voir § 4).
+- `Scenes/Dungeon/dungeon.gd:24-25` — `@onready var zone_equipe = find_child(…)` et `panneau_lateral` : sans type **et jamais utilisées** (voir § 3).
 - `Engine/utils/constants.gd:5-17` — les constantes de chemin n'ont pas `: String`, contrairement à `DOSSIER_PORTRAITS: String`.
 
 ---
 
-## 3. Performances (lectures de code, non mesurées)
+## 2. Performances (lectures de code, non mesurées)
 
 **Le point le plus lourd — et c'est en partie ma dette** : chaque lecture de statistique reconstruit tout.
 `Engine/fiches/fiche_entite.gd` — `get_stat_totale` (ligne 2166) → `_modificateurs()` (1732) → `get_capacites_passives()` → `get_capacites_connues()` → `get_toutes_capacites().duplicate()` + parcours de l'équipement. Les conséquences en cascade :
@@ -56,7 +43,7 @@ Ailleurs :
 
 ---
 
-## 4. Code mort, affichages, structure
+## 3. Code mort, affichages, structure
 
 **Fonctions jamais appelées** (vérifié par recherche sur tout le projet) :
 - `Scenes/Battle/combat.gd:1667` — `_get_modificateur_stat` (0 appelant).
@@ -78,7 +65,7 @@ Ailleurs :
 
 ---
 
-## 5. À trancher (je ne sais pas si c'est un défaut)
+## 4. À trancher (je ne sais pas si c'est un défaut)
 
 - **`Engine/combat/application_effets.gd:117`** — `effet.formule_effective(0, 0, niveau_de_l_effet)` : le niveau du lanceur vaut **0**. Un effet porté par un piège ou un événement ne profite donc jamais d'une croissance de niveau. À confirmer (il n'y a pas de lanceur, dans un piège).
 - **`Engine/objets/parchemins.gd:37`** — le jet de parchemin tire en dur `DiceUtils.random_int(1, 20)` sans lire `GameState.systeme_de_regles`, alors que `Identification` le fait. En partie d100, la règle joue donc l'échelle d20 (à confirmer : les parchemins existent-ils en d100 ?).
@@ -86,7 +73,7 @@ Ailleurs :
 
 ---
 
-## 6. Signalé par l'audit, NON revérifié par moi
+## 5. Signalé par l'audit, NON revérifié par moi
 
 À confirmer avant d'agir (je ne les ai pas ouverts ligne à ligne) :
 
@@ -99,7 +86,7 @@ Ailleurs :
 
 ---
 
-## 7. Points en suspens connus (rappel, hors audit)
+## 6. Points en suspens connus (rappel, hors audit)
 
 Ces quatre-là viennent de nos échanges précédents et ne sont pas des trouvailles de ce balayage :
 

@@ -150,23 +150,13 @@ static func charger_du_dossier(dossier: String) -> Array[ConfigurationPartie]:
 	var trouvees: Array[ConfigurationPartie] = []
 	if not DirAccess.dir_exists_absolute(dossier):
 		return trouvees
-	for chemin in _tres_du_dossier(dossier):
+	for chemin in GameConstants.fichiers_de(dossier):
 		var ressource := load(chemin)
 		if ressource is ConfigurationPartie:
 			trouvees.append(ressource)
 	# L'ordre des fichiers n'a aucun sens pour un joueur : on trie sur le nom du jeu.
 	trouvees.sort_custom(func(a, b): return a.nom_du_jeu < b.nom_du_jeu)
 	return trouvees
-
-
-static func _tres_du_dossier(dossier: String) -> PackedStringArray:
-	var trouves := PackedStringArray()
-	for fichier in DirAccess.get_files_at(dossier):
-		if fichier.ends_with(".tres"):
-			trouves.append("%s/%s" % [dossier, fichier])
-	for sous_dossier in DirAccess.get_directories_at(dossier):
-		trouves.append_array(_tres_du_dossier("%s/%s" % [dossier, sous_dossier]))
-	return trouves
 
 
 ## LES ROSTERS DISPONIBLES : tous les dossiers de `GameState.DOSSIER_CHARACTERS`, en CHEMIN complet —

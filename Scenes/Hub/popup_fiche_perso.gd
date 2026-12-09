@@ -2254,33 +2254,15 @@ func _membres_de_l_equipe() -> Array[FicheEntite]:
 ## confirmation "lancer X sur l'équipe ?" »). Elle NOMME les personnes concernées : une équipe ne se soigne
 ## pas à l'aveugle, et c'est le dernier moment où l'on voit qui va recevoir quoi.
 ##
-## ⚠️ Le dialogue est bâti À CHAQUE FOIS puis libéré : la liste des cibles change d'un sort à l'autre et
-## d'un personnage à l'autre — une fenêtre gardée finirait par mentir. `exclusive = false` pour qu'elle
-## n'emporte pas la fiche qu'elle recouvre (même précaution que le dialogue de bourse).
+## ⭐⭐ ELLE VIT DANS LancementsDeCamp (nettoyage du 10 déc. 2026) : le camp du donjon posait la même
+## question mot pour mot. Ici on ne dit que SON titre, SON verbe et ce qui suit la confirmation —
+## ⚠️ la fenêtre jetable et `exclusive = false` sont expliqués là-bas.
 func _confirmer_sort_de_camp(cap: FicheCapacite, cibles: Array) -> void:
 	if cap == null:
 		return
-	var noms := PackedStringArray()
-	for cible in cibles:
-		if cible is FicheEntite:
-			noms.append(cible.nom)
-	var sur := "toute l'équipe"
-	if noms.size() == 1:
-		sur = noms[0]
-	elif noms.size() > 1:
-		sur = "toute l'équipe (%s)" % ", ".join(noms)
-
-	var dialogue := ConfirmationDialog.new()
-	dialogue.title = "Sort de camp"
-	dialogue.dialog_text = "Lancer %s sur %s ?" % [cap.nom, sur]
-	dialogue.ok_button_text = "Lancer"
-	dialogue.cancel_button_text = "Renoncer"
-	dialogue.exclusive = false
-	dialogue.confirmed.connect(_lancer_sort_de_camp.bind(cap, cibles))
-	dialogue.confirmed.connect(dialogue.queue_free)
-	dialogue.canceled.connect(dialogue.queue_free)
-	add_child(dialogue)
-	dialogue.popup_centered()
+	LancementsDeCamp.confirmer_sur_les_cibles(
+		self, "Sort de camp", "Lancer", cap.nom, cibles, _lancer_sort_de_camp.bind(cap, cibles)
+	)
 
 
 ## Lance un sort de camp. ⭐ LA RÈGLE EST AILLEURS (LancementsDeCamp) : elle est la même pour les

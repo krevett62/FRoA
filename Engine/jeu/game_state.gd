@@ -1441,6 +1441,20 @@ func trouver_slot_le_plus_recent() -> int:
 	return meilleur
 
 
+## ⭐⭐⭐ OUVRIR UN ÉCRAN À FROID — le geste commun au hub et au temple (nettoyage du 10 déc. 2026) :
+## REPRENDRE la sauvegarde la plus récente, et s'il n'y en a AUCUNE, partir de la guilde initiale. Les deux
+## écrans l'écrivaient chacun de leur côté, aux mêmes lignes, quand on les lance sans partie chargée (depuis
+## l'éditeur, par exemple).
+## ⚠️ Les CONDITIONS d'appel, elles, restent chez les appelants : elles ne sont pas les mêmes (le hub écrit
+## aussi une sauvegarde quand une partie existe déjà), et les confondre changerait le comportement.
+func reprendre_ou_creer_la_partie() -> void:
+	var slot_recent := trouver_slot_le_plus_recent()
+	if slot_recent > 0:
+		charger_partie(slot_recent)
+	else:
+		charger_guilde_initiale()
+
+
 ## --- SAUVEGARDER / CHARGER ---
 
 ## Écrit le miroir de sauvegarde des états sur tout le monde (guilde ET équipes : leurs

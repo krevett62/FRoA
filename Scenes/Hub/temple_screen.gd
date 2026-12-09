@@ -44,14 +44,11 @@ var groupe_services: ButtonGroup = ButtonGroup.new()
 
 func _ready() -> void:
 	# ⚠️ LANCEMENT DIRECT depuis l'éditeur : aucune partie n'est chargée, la guilde serait vide et
-	# le temple n'aurait aucun fidèle à montrer. On reprend alors la sauvegarde la plus récente —
-	# le même geste, aux mêmes lignes, que le hub (voir town_hub.gd).
+	# le temple n'aurait aucun fidèle à montrer. ⭐⭐ Le geste — la sauvegarde la plus récente, sinon la
+	# guilde initiale — vit dans GameState.reprendre_ou_creer_la_partie : le hub l'écrivait aussi, aux
+	# mêmes lignes (nettoyage du 10 déc. 2026). Ici ne reste que la CONDITION d'appel.
 	if GameState.guilde_personnages.is_empty() and GameState.slot_actuel == GameState.SLOT_AUCUN:
-		var slot_recent := GameState.trouver_slot_le_plus_recent()
-		if slot_recent > 0:
-			GameState.charger_partie(slot_recent)
-		else:
-			GameState.charger_guilde_initiale()
+		GameState.reprendre_ou_creer_la_partie()
 
 	if label_titre != null:
 		label_titre.text = "Temple"

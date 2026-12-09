@@ -918,36 +918,18 @@ func _on_deplacer(perso: FicheEntite, delta: int) -> void:
 ##
 ## ⭐⭐⭐ LA QUESTION AVANT UN OBJET QUI TOUCHE TOUT LE MONDE (demande de l'auteur : « il est important qu'il
 ## y ait une confirmation pour éviter une erreur de clic ! »). Elle NOMME les personnes concernées — une
-## potion de groupe ne se boit pas à l'aveugle, et c'est le dernier moment où l'on voit qui va recevoir
-## quoi. C'est la même main que la fiche de personnage (voir PopupFichePerso._confirmer_sort_de_camp).
+## potion de groupe ne se boit pas à l'aveugle, et c'est le dernier moment où l'on voit qui va recevoir quoi.
 ##
-## ⚠️ Le dialogue est bâti À CHAQUE FOIS puis libéré : la liste des cibles change d'un objet à l'autre et
-## d'un porteur à l'autre — une fenêtre gardée finirait par mentir. `exclusive = false` pour qu'elle
-## n'emporte pas le camp qu'elle recouvre.
+## ⭐⭐ ELLE VIT DANS LancementsDeCamp (nettoyage du 10 déc. 2026) : la fiche de personnage posait la même
+## question mot pour mot, et les deux la bâtissaient chacune de son côté. Ici on ne dit que SON titre, SON
+## verbe et ce qui suit la confirmation — ⚠️ la fenêtre jetable et `exclusive = false` sont expliqués là-bas.
 func _confirmer_puis_utiliser(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem, cibles: Array) -> void:
 	if perso == null or objet == null:
 		return
-	var noms := PackedStringArray()
-	for cible in cibles:
-		if cible is FicheEntite:
-			noms.append(cible.nom)
-	var sur := "toute l'équipe"
-	if noms.size() == 1:
-		sur = noms[0]
-	elif noms.size() > 1:
-		sur = "toute l'équipe (%s)" % ", ".join(noms)
-
-	var dialogue := ConfirmationDialog.new()
-	dialogue.title = "Utiliser un objet"
-	dialogue.dialog_text = "Utiliser %s sur %s ?" % [objet.get_nom_affiche(), sur]
-	dialogue.ok_button_text = "Utiliser"
-	dialogue.cancel_button_text = "Renoncer"
-	dialogue.exclusive = false
-	dialogue.confirmed.connect(_on_utiliser_objet.bind(perso, cap, objet, cibles))
-	dialogue.confirmed.connect(dialogue.queue_free)
-	dialogue.canceled.connect(dialogue.queue_free)
-	add_child(dialogue)
-	dialogue.popup_centered()
+	LancementsDeCamp.confirmer_sur_les_cibles(
+		self, "Utiliser un objet", "Utiliser", objet.get_nom_affiche(), cibles,
+		_on_utiliser_objet.bind(perso, cap, objet, cibles)
+	)
 
 
 ## L'équipe est sauvegardée aussitôt : ce qui vient d'être bu est un choix de joueur, et le camp est

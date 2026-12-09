@@ -952,7 +952,7 @@ static func _reappliquer_les_derogations() -> void:
 static func charger_classes_du_dossier(dossier: String) -> Dictionary:
 	var trouvees := {}
 	var chemins := {}
-	for chemin in _tres_du_dossier(dossier):
+	for chemin in GameConstants.fichiers_de(dossier):
 		var charge := load(chemin)
 		if not (charge is DefinitionClasse):
 			push_warning("%s n'est pas une définition de classe : ignoré" % chemin)
@@ -977,7 +977,7 @@ static func charger_classes_du_dossier(dossier: String) -> Dictionary:
 static func charger_races_du_dossier(dossier: String) -> Dictionary:
 	var trouvees := {}
 	var chemins := {}
-	for chemin in _tres_du_dossier(dossier):
+	for chemin in GameConstants.fichiers_de(dossier):
 		var charge := load(chemin)
 		if not (charge is DefinitionRace):
 			push_warning("%s n'est pas une définition de race : ignoré" % chemin)
@@ -997,21 +997,6 @@ static func charger_races_du_dossier(dossier: String) -> Dictionary:
 		trouvees[def_race.id] = def_race
 		chemins[def_race.id] = chemin
 	return trouvees
-
-
-## Tous les .tres d'un dossier, sous-dossiers compris. Aucun chemin n'est figé : le dossier est
-## passé en paramètre, et s'il n'existe pas il ne trouve simplement rien — un dossier de
-## définitions VIDE est un état normal (on écrit les classes au fur et à mesure).
-static func _tres_du_dossier(dossier: String) -> PackedStringArray:
-	var trouves := PackedStringArray()
-	if not DirAccess.dir_exists_absolute(dossier):
-		return trouves
-	for fichier in DirAccess.get_files_at(dossier):
-		if fichier.ends_with(".tres"):
-			trouves.append("%s/%s" % [dossier, fichier])
-	for sous_dossier in DirAccess.get_directories_at(dossier):
-		trouves.append_array(_tres_du_dossier("%s/%s" % [dossier, sous_dossier]))
-	return trouves
 
 
 static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionClasse:

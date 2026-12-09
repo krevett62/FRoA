@@ -36,11 +36,9 @@ func _ready() -> void:
 	## de la scène depuis l'éditeur) : on reprend alors la sauvegarde la plus récente
 	if GameState.guilde_personnages.is_empty():
 		if GameState.slot_actuel == GameState.SLOT_AUCUN:
-			var slot_recent := GameState.trouver_slot_le_plus_recent()
-			if slot_recent > 0:
-				GameState.charger_partie(slot_recent)
-			else:
-				GameState.charger_guilde_initiale()
+			# ⭐⭐ LE GESTE VIT DANS GameState (nettoyage du 10 déc. 2026) : le temple l'écrivait aux mêmes
+			# lignes. La CONDITION, elle, reste ici — c'est la seule qui distingue les deux écrans.
+			GameState.reprendre_ou_creer_la_partie()
 	else:
 		GameState.sauvegarder_partie()
 

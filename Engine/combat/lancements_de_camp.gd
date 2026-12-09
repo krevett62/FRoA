@@ -33,6 +33,51 @@ static func cibles_pour(perso: FicheEntite) -> Array[FicheEntite]:
 	return cibles
 
 
+## Les cibles, dites EN CLAIR : « toute l'équipe », le nom quand il n'y en a qu'une, ou
+## « toute l'équipe (Alys, Ragnar) » — la phrase que la confirmation ci-dessous pose.
+static func cibles_en_clair(cibles: Array) -> String:
+	var noms := PackedStringArray()
+	for cible in cibles:
+		if cible is FicheEntite:
+			noms.append(cible.nom)
+	if noms.size() == 1:
+		return noms[0]
+	if noms.size() > 1:
+		return "toute l'équipe (%s)" % ", ".join(noms)
+	return "toute l'équipe"
+
+
+## ⭐⭐⭐ LA QUESTION AVANT UN GESTE QUI TOUCHE TOUTE L'ÉQUIPE — « Utiliser Potion de soin sur toute l'équipe
+## (Alys, Ragnar) ? ». Elle NOMME les personnes concernées : une équipe ne se soigne pas à l'aveugle, et
+## c'est le dernier moment où l'on voit qui va recevoir quoi.
+##
+## ⚠️⚠️ ELLE VIT ICI PARCE QUE DEUX ÉCRANS LA POSENT : le camp du donjon (`MenuCamp`) et la fiche de
+## personnage (`PopupFichePerso`). Chacun l'avait écrite de son côté, mot pour mot — seule la règle de
+## `cibles_pour` était partagée. Eux seuls connaissent leur TITRE, leur VERBE et ce qui suit la
+## confirmation ; tout le reste est ici.
+##
+## ⚠️ Le dialogue est bâti À CHAQUE FOIS puis libéré : la liste des cibles change d'un sort à l'autre et
+## d'un porteur à l'autre — une fenêtre gardée finirait par mentir. `exclusive = false` pour qu'elle
+## n'emporte pas l'écran qu'elle recouvre.
+##
+## `hote` : l'écran qui reçoit la fenêtre. `suite` : ce qui se passe si l'on confirme.
+static func confirmer_sur_les_cibles(hote: Node, titre: String, verbe: String, sujet: String,
+		cibles: Array, suite: Callable) -> void:
+	if hote == null or not suite.is_valid():
+		return
+	var dialogue := ConfirmationDialog.new()
+	dialogue.title = titre
+	dialogue.dialog_text = "%s %s sur %s ?" % [verbe, sujet, cibles_en_clair(cibles)]
+	dialogue.ok_button_text = verbe
+	dialogue.cancel_button_text = "Renoncer"
+	dialogue.exclusive = false
+	dialogue.confirmed.connect(suite)
+	dialogue.confirmed.connect(dialogue.queue_free)
+	dialogue.canceled.connect(dialogue.queue_free)
+	hote.add_child(dialogue)
+	dialogue.popup_centered()
+
+
 ## Les lancements possibles d'une capacité hors combat : un par cible, ou un seul pour toute
 ## l'équipe. La cible visée est celle que la CAPACITÉ déclare (`FicheCapacite.cible`).
 ##
