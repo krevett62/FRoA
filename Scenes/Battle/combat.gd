@@ -264,6 +264,10 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 	var connaissances := Identification.identifier_pour_le_combat(_get_tous_monstres_vivants(), equipe_joueurs)
 	for cle in connaissances:
 		await _log_et_attendre(str(connaissances[cle]["texte"]))
+	# ⭐⭐ LES ÉTIQUETTES DISENT CE QU'ON VIENT D'APPRENDRE (voir GroupeEnnemis.get_texte_affichage) : elles
+	# ont été posées AVANT le jet (voir _mettre_a_jour_affichage_monstres, plus haut) et resteraient sinon sur
+	# « ??? (2) » pendant toute la première manche, alors que le nom est justement ce que le seuil 1 ouvre.
+	_rafraichir_les_etiquettes()
 	var jet_surprise := regles.jet_de_surprise(equipe_joueurs, _get_tous_monstres_vivants())
 	if attaque_surprise_enabled and regles.le_groupe_est_surpris(jet_surprise):
 		etat_actuel = EtatCombat.EXECUTION
@@ -1797,6 +1801,19 @@ func _mettre_a_jour_affichage_monstres() -> void:
 		else:
 			slot.hide()
 	_disposition_posee = true
+
+
+## LE TEXTE DES ÉTIQUETTES SEUL, sans reposer les emplacements : `_mettre_a_jour_affichage_monstres`
+## recalcule la disposition et fait glisser les créatures — un rafraîchissement qui n'a qu'à changer ce que
+## les étiquettes disent n'a rien à redessiner (c'est le cas juste après l'identification des créatures).
+func _rafraichir_les_etiquettes() -> void:
+	for i in range(mini(slots_visuels.size(), slot_vers_groupe.size())):
+		var groupe := slot_vers_groupe[i]
+		if groupe == null:
+			continue
+		var label_node := slots_visuels[i].get_node_or_null("LabelInfo")
+		if label_node != null:
+			label_node.text = groupe.get_texte_affichage()
 
 
 ## La place de chaque groupe vivant, dans l'ordre où ils sont donnés (voir DispositionCombat).

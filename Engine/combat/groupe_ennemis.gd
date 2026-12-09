@@ -68,11 +68,23 @@ func get_premier_vivant() -> FicheEntite:
 	var vivants := get_vivants()
 	return vivants[0] if not vivants.is_empty() else null
 
+## ⭐⭐⭐ CE QUE L'ÉTIQUETTE DU COMBAT ÉCRIT — ET ELLE SE TAIT TANT QUE L'IDENTITÉ N'EST PAS OUVERTE (défaut
+## signalé par l'auteur, 10 déc. 2026 : elle annonçait « Skeleton A » avant le moindre jet, ce qui vidait de
+## son sens tout le savoir gagné au début du combat). C'est la règle de `DescriptionAdversaire.get_titre`,
+## interrogée avec le RANG connu de la créature : au premier seuil on lit le nom de l'ESPÈCE (`nom_groupe` —
+## le nom d'origine, celui dont la fiche parle ; la lettre qui range les membres du groupe, « Squelette A »,
+## n'a rien à y faire), et avant lui le nom d'attente de la créature (`nom_inconnu`), ou « ??? » à défaut.
+## ⚠️ LE RANG SE LIT AU MOMENT DE L'AFFICHAGE, PAS À LA CONSTRUCTION : l'étiquette est posée avant
+## l'identification (voir combat.gd, qui les rafraîchit après le jet) et le vrai nom monte alors tout seul.
 func get_texte_affichage() -> String:
-	var nb := get_vivants().size()
-	if nb <= 0:
+	var vivants := get_vivants()
+	if vivants.is_empty():
 		return ""
-	return "%s (%d)" % [nom_groupe, nb]
+	var premier: FicheEntite = vivants[0]
+	return "%s (%d)" % [
+		DescriptionAdversaire.get_titre(premier, Identification.get_rang_connu(premier), nom_groupe),
+		vivants.size(),
+	]
 
 
 ## La distance du groupe, pour l'infobulle de son emplacement. Elle occupait autrefois l'étiquette

@@ -435,4 +435,17 @@ func test_la_ligne_du_combat_tait_le_nom_non_identifie() -> void:
 	_verifier(DescriptionAdversaire.get_corps(monstre, 1).contains("cliquette"),
 		"…et elle apparaît une fois l'identité ouverte")
 
+	# ⭐⭐⭐ ET L'ÉTIQUETTE DU COMBAT PARLE DE MÊME : c'est elle qu'on a sous les yeux pendant toute la
+	# bataille, posée sur la créature (voir GroupeEnnemis.get_texte_affichage). Le nom de l'ESPÈCE y suffit
+	# — la lettre qui range les membres d'un groupe (« Squelette A ») n'est pas à montrer.
+	monstre.nom = "Squelette"
+	monstre.nom_inconnu = "Silhouette osseuse"
+	var groupe := GroupeEnnemis.new(0, monstre, 2, GameConstants.Distance.CLOSE)
+	_verifier(groupe.get_texte_affichage().contains("Silhouette osseuse"),
+		"Un groupe inconnu s'annonce « %s »" % groupe.get_texte_affichage())
+	_verifier(not groupe.get_texte_affichage().contains("Squelette"), "…sans dire son nom")
+	Identification.noter_la_connaissance(groupe.membres[0], 1)
+	_egal(groupe.get_texte_affichage(), "Squelette (2)",
+		"Une fois identifiés, l'étiquette dit l'espèce et leur nombre")
+
 	_fin("La ligne d'identification ne nomme pas ce qu'on n'a pas reconnu")
