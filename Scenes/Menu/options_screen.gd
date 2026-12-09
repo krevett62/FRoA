@@ -93,10 +93,14 @@ func _ready() -> void:
 
 
 ## Le libellé d'une entrée du choix : ce que le joueur lit d'un coup d'œil.
+## ⭐⭐⭐ LE MOT VIENT DE GameConstants.get_nom_mode (son propre commentaire dit « le mot vit ICI et nulle
+## part ailleurs ») : le menu de chargement s'en sert déjà (`save_slots.gd`). Ce que ce menu écrit en plus,
+## c'est ce que le mode CHANGE — son explication, pas son nom. Corrigé le 10 déc. 2026 : les deux noms
+## étaient recopiés ici, donc rebaptiser un mode ne l'aurait pas changé là.
 func _libelle_mode(mode: GameConstants.ModeSauvegarde) -> String:
 	if mode == GameConstants.ModeSauvegarde.MANUEL:
-		return "Manuel — on sauvegarde soi-même"
-	return "Hardcore — la partie s'écrit toute seule"
+		return "%s — on sauvegarde soi-même" % GameConstants.get_nom_mode(mode)
+	return "%s — la partie s'écrit toute seule" % GameConstants.get_nom_mode(mode)
 
 
 func _on_mode_choisi(index: int) -> void:

@@ -15,6 +15,8 @@ extends Node
 const DOSSIER_TEST := "user://sauvegardes_test"
 const OPTIONS_TEST := "user://sauvegardes_test/options_test.cfg"
 const SLOT := 8
+## ⚠️ L'écran des options n'a pas de `class_name` (il vit dans une scène du menu) : on charge son script.
+const ECRAN_OPTIONS := preload("res://Scenes/Menu/options_screen.gd")
 
 var etat: Node = null
 var echecs: Array[String] = []
@@ -247,4 +249,21 @@ func test_les_options_vivent_hors_des_sauvegardes() -> void:
 		"…et l'autre mode aussi"
 	)
 	ecran.free()
+
+	# ⭐⭐⭐ ET L'ÉCRAN DES OPTIONS AUSSI (corrigé le 10 déc. 2026) : son menu recopiait les deux noms à la
+	# main (« Manuel », « Hardcore »), donc rebaptiser un mode ne l'aurait pas changé là. Le mot vient
+	# maintenant de la même source ; ce que ce menu écrit EN PLUS, c'est ce que le mode CHANGE.
+	var options: Control = ECRAN_OPTIONS.new()
+	var libelle_manuel: String = options.call("_libelle_mode", GameConstants.ModeSauvegarde.MANUEL)
+	_verifier(
+		libelle_manuel.contains(GameConstants.get_nom_mode(GameConstants.ModeSauvegarde.MANUEL)),
+		"Le menu des options nomme le mode comme le jeu : %s" % libelle_manuel
+	)
+	var libelle_hardcore: String = options.call("_libelle_mode", GameConstants.ModeSauvegarde.HARDCORE)
+	_verifier(
+		libelle_hardcore.contains(GameConstants.get_nom_mode(GameConstants.ModeSauvegarde.HARDCORE)),
+		"…et l'autre mode aussi : %s" % libelle_hardcore
+	)
+	options.free()
+
 	_fin("Les options vivent dans leur fichier, et le mode s'annonce à l'écran")

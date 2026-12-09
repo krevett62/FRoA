@@ -93,9 +93,12 @@ func get_portrait() -> Texture2D:
 ## un souffle) n'en subit rien, et en d100 ni un soin ni un renfort — c'est le SYSTÈME qui répond à
 ## « est-ce une attaque ? » (voir ReglesCombat.dissimule et ses deux appelants).
 ##
-## ⚠️ Les OBJETS et les ÉTATS ne l'alimentent pas encore, contrairement à `mr` qui passe par
-## get_stat_totale : la valeur se pose sur la fiche (ou dans l'arène). Le jour où un sort de Blur
-## devra la donner, ce sera par la mécanique des statistiques, et ce champ restera sa base.
+## ⭐⭐⭐ LES OBJETS ET LES ÉTATS L'ALIMENTENT DÉJÀ, comme la RM (commentaire corrigé le 10 déc. 2026 : il
+## annonçait le contraire, et parlait d'un « jour où un sort de Blur devra la donner » qui est arrivé).
+## `dissimulation` est la BASE de la fiche, et c'est `get_stat_totale("dissimulation")` qui fait le reste :
+## les objets équipés (`FicheItem.bonus_dissimulation`), les états (« Flou », « Dissimulation » — la cible
+## `EffectTarget.DISSIMULATION`) et les dons passifs s'y ajoutent. C'est ce TOTAL que lit
+## `ReglesCombat.dissimule` — jamais ce champ seul.
 @export var dissimulation: int = 0
 @export var sr: int = 0
 @export var dr: int = 0

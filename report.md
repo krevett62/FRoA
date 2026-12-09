@@ -11,20 +11,14 @@
 
 ## 1. Incohérences (règle en double, ou commentaire qui ment)
 
-- **`Engine/fiches/definition_classe.gd:631` contre `:635`** : la doc dit « `D2 = 0` (le défaut) veut dire pas de courbe », le champ vaut `52` par défaut ⇒ `a_une_courbe_xp()` est **vrai par défaut**, et la courbe prend le relais au-delà de la table. Une classe neuve sans courbe voulue doit donc penser à mettre 0.
+- **`Scenes/Hub/temple_screen.gd:49` et `Scenes/Hub/town_hub.gd:37` — le MÊME geste d'ouverture, écrit deux fois.**
+  Quand on lance un de ces écrans à froid (depuis l'éditeur, par exemple), aucune partie n'est chargée : le code reprend alors **la sauvegarde la plus récente, et s'il n'y en a aucune il repart de la guilde initiale**. Ces cinq lignes sont écrites dans le temple ET dans le hub (le commentaire du temple l'avoue : « le même geste, aux mêmes lignes »). Aujourd'hui les deux sont justes — c'est le jour où cette reprise changera de règle qu'il faudra penser aux deux. Le correctif tient en une méthode de `GameState` que les deux appelleraient.
 
-- **`Engine/utils/constants.gd:2394` / `:2423`** : `EffectTarget.AC` **et** `EffectTarget.DEFENSE` rendent tous deux `get_nom_defense()` — en d20, un effet visant « Defense » s'affiche donc « CA ». Défendable (les deux se ressemblent en d20), mais c'est à trancher (§ 5).
+- **`Scenes/Dungeon/menu_camp.gd:927` et `Scenes/Hub/popup_fiche_perso.gd:2260` — le MÊME dialogue « sur qui ? », écrit deux fois.**
+  Avant de boire une potion de groupe au camp, ou de lancer un sort de camp depuis la fiche, le jeu demande confirmation **en nommant les cibles** (« Utiliser Potion de soin sur toute l'équipe (Alys, Ragnar) ? »). Les deux écrans bâtissent ce dialogue mot pour mot : même assemblage des noms, même `ConfirmationDialog` jetable (`exclusive = false`, `queue_free` sur les deux issues) — seuls le titre, le verbe et le bouton changent. Là encore les deux sont justes ; c'est une copie de plus à corriger le jour où la question changera de forme (elle a déjà changé une fois, à ta demande).
 
-- **`Engine/fiches/fiche_entite.gd:92-98` — le commentaire de la `dissimulation` dit le contraire du code.**
-  Il annonce que « les OBJETS et les ÉTATS ne l'alimentent pas encore […] le jour où un sort de Blur devra la donner » — or c'est **déjà fait** : `_bonus_d_un_objet` lit `bonus_dissimulation` (ligne 1853), la statistique se somme (ligne 2230), et la cible `DISSIMULATION` existe pour les états (lignes 2599 et 5508).
-
-- **`Scenes/Menu/options_screen.gd:96-99`** : `_libelle_mode()` réécrit les noms des modes alors que `GameConstants.get_nom_mode` est la source unique (utilisée par `save_slots.gd:264`).
-
-- **`Scenes/Hub/temple_screen.gd:49`** : le bloc « reprendre la sauvegarde la plus récente, sinon la guilde initiale » est copié de `Scenes/Hub/town_hub.gd:37-43` — le commentaire l'avoue (« le même geste, aux mêmes lignes »).
-
-- **`Scenes/Dungeon/menu_camp.gd:927-950` contre `Scenes/Hub/popup_fiche_perso.gd:2260-2283`** : la confirmation « cible ALL_ALLY » (choix des noms, texte, `exclusive = false`) est recopiée mot pour mot.
-
-- **`Engine/utils/constants.gd:2159` contre `Engine/fiches/definitions_personnage.gd:1005`** : le lister récursif des `.tres` d'un dossier est écrit deux fois à l'identique.
+- **`Engine/utils/constants.gd:2160`, `Engine/fiches/definitions_personnage.gd:1005` et `Engine/jeu/configuration_partie.gd:162` — le MÊME lister de `.tres`, écrit TROIS fois.**
+  « Tous les `.tres` d'un dossier, sous-dossiers compris » est le geste qui fait qu'un catalogue n'a aucune liste à tenir à jour. Il existe à trois endroits, en trois fonctions identiques : la publique `GameConstants.fichiers_de` (4 appelants) et deux copies privées `_tres_du_dossier` (les définitions de personnage, les configurations de partie — celle-là sans le test « le dossier existe-t-il ? », que son appelant fait juste avant). Aucune n'est fausse : le jour où la règle change (ignorer un `.tres~`, par exemple), c'est trois fois. Correctif : supprimer les deux privées et appeler `GameConstants.fichiers_de`.
 
 ---
 
@@ -86,7 +80,6 @@ Ailleurs :
 
 ## 5. À trancher (je ne sais pas si c'est un défaut)
 
-- **`Engine/utils/constants.gd:2394/2423`** — `AC` et `DEFENSE` rendent le même mot (`get_nom_defense()`), donc « CA » en d20 pour les deux. À confirmer comme voulu.
 - **`Engine/combat/application_effets.gd:117`** — `effet.formule_effective(0, 0, niveau_de_l_effet)` : le niveau du lanceur vaut **0**. Un effet porté par un piège ou un événement ne profite donc jamais d'une croissance de niveau. À confirmer (il n'y a pas de lanceur, dans un piège).
 - **`Engine/objets/parchemins.gd:37`** — le jet de parchemin tire en dur `DiceUtils.random_int(1, 20)` sans lire `GameState.systeme_de_regles`, alors que `Identification` le fait. En partie d100, la règle joue donc l'échelle d20 (à confirmer : les parchemins existent-ils en d100 ?).
 - **`Engine/fiches/fiche_item.gd:1848`** — `bonus_penetration_sorts` est bien **lu** par `FicheEntite._bonus_d_un_objet` et `get_stat_totale("penetration_sorts")`, mais il n'apparaît pas dans les résumés d'affichage des objets (`get_bonus_texte`) ni dans `EQUIPEMENT_STATS` — un objet qui ne donne que ça n'annonce rien.
