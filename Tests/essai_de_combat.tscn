@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Tests/essai_de_combat.gd" id="1_essai"]
+
+[node name="EssaiDeCombat" type="Node"]
+script = ExtResource("1_essai")
+jouer_tout_seul = false

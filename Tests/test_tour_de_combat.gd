@@ -1,0 +1,386 @@
+extends Node
+
+## ⭐⭐⭐ UNE MANCHE DE COMBAT NE S'OUVRE QU'UNE FOIS, ET TOUT LE MONDE Y AGIT
+## (voir Combat.planification_ouverte, Combat.demarrer_phase_planification et Combat.executer_tour_complet.)
+##
+## Ce que l'auteur a vu, et qui a motivé cette suite : « il y a des moments où les personnages ne
+## réalisent pas d'action, parfois seulement 1 ou 2 agit et le tour se termine ». Le journal montrait la
+## planification complète — chaque héros avait bien reçu son ordre — puis une manche où quelques-uns
+## seulement se manifestaient, et le round était annoncé deux fois.
+##
+## LA CAUSE, et c'est ce que le premier test épingle : un combat NEUF a déjà `etat_actuel = PLANIFICATION`
+## (c'est la valeur 0 de l'énuméré) et son menu est construit d'avance. Pendant que le journal d'entrée
+## défile — l'identification des créatures, qu'on attend ligne à ligne — le joueur pouvait donc DÉJÀ
+## poser ses ordres. Si le dernier tombait avant la fin de ce journal, la manche partait toute seule, et
+## `demarrer_phase_planification()`, arrivant juste après, EFFAÇAIT les ordres en pleine boucle : les
+## combattants pas encore passés ne faisaient plus rien de la manche.
+##
+## ⚠️⚠️ LE JOURNAL D'ENTRÉE EST DONC GELÉ DANS LE PREMIER TEST, et c'est ce qui rend la vérification
+## certaine : on ne valide AUCUNE ligne (le joueur absent ne clique pas), le combat s'arrête sur la
+## première — état PLANIFICATION, menu affiché si rien ne le cache — et on essaie d'y poser un ordre. Un
+## test ne dépend jamais d'une course de trames.
+##
+## ⚠️ ON PASSE PAR LES VRAIS GESTIONNAIRES D'INTERFACE, un par un et dans l'ordre de l'équipe : Combat.
+## _on_btn_attaquer_pressed, _on_btn_magie_pressed + _on_sort_selectionne, _on_btn_objet_pressed +
+## _on_objet_selectionne, puis le clic sur le groupe ennemi (_on_slot_monstre_input) — EXACTEMENT le
+## chemin d'un joueur. Un ordre posé directement dans `ordres_joueurs` ne prouverait rien : c'est la
+## planification qui est en cause (son ouverture, et l'état reporté d'un héros au suivant).
+##
+## L'ARBITRE EST LE JOURNAL, et il compte : un héros qui agit écrit son nom dans une ligne d'action (voir
+## executer_et_annoncer_salve et Combat._ligne_de_capacite), un héros qui ne fait rien n'écrit rien. On
+## compte donc les mentions de chaque nom AVANT la manche (la planification en écrit déjà) et APRÈS.
+##
+## ⚠️ LE HASARD N'Y A AUCUNE PART : aucune attaque surprise, et le témoin a assez de points de vie pour
+## que personne ne meure — un mort serait sauté, et le test prendrait une manche ratée pour une réussite.
+##
+## ⚠️ CE QUI EST PRÊTÉ EST RENDU : les trois chemins d'écriture, l'équipe active, la rencontre et le
+## réglage de l'embuscade. L'horloge de partie (GameState.temps) n'est pas touchée : aucune règle d'ici
+## ne la lit.
+
+const CHEMIN_COMBAT := "res://Scenes/Battle/combat.tscn"
+
+const DOSSIER_SAUVEGARDES_ESSAI := "user://test_tour_combat/sauvegardes"
+const CHEMIN_OPTIONS_ESSAI := "user://test_tour_combat/options_test.cfg"
+const DOSSIER_REGIONS_ESSAI := "user://test_tour_combat/regions"
+
+## Assez de points de vie pour que personne ne meure pendant l'essai.
+const PV_DU_TEMOIN := 400
+
+var echecs: Array[String] = []
+var _valider: bool = false
+
+## Ce que la partie a prêté à l'essai (voir _prete_les_globals / _rendre_les_globals).
+var _prete: Dictionary = {}
+## Le monde monté par _monter_le_combat.
+var _monde: Dictionary = {}
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(nom_test: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % nom_test)
+
+
+func _fin(nom_test: String) -> void:
+	if echecs.is_empty():
+		print("OK : ", nom_test)
+		return
+	for message in echecs:
+		push_error("%s -> %s" % [nom_test, message])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom_test, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	if valeur != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
+
+
+## Le joueur absent est remplacé : chaque ligne du journal se déroule toute seule.
+func _valider_les_journaux(combat: Node) -> void:
+	_valider = true
+	while _valider and is_instance_valid(combat):
+		combat.validation_log_recue.emit()
+		await get_tree().process_frame
+
+
+func _lire_le_journal(combat: Node) -> String:
+	if combat.rich_log == null:
+		return ""
+	return combat.rich_log.get_parsed_text()
+
+
+## ⚠️ Des COMPTES, jamais des rangs : le journal peut être tronqué par le haut quand il se remplit, et
+## une position deviendrait fausse sans prévenir.
+func _mentions(texte: String, motif: String) -> int:
+	return texte.count(motif)
+
+
+## ⚠️⚠️ LES TROIS CHEMINS D'ÉCRITURE SONT DÉTOURNÉS AVANT TOUT LE RESTE, comme dans toutes les suites du
+## projet : cet essai ne doit toucher ni la partie de l'auteur, ni son fichier d'options, ni ses régions.
+func _prete_les_globals() -> void:
+	_prete = {
+		"sauvegardes": GameState.dossier_sauvegardes,
+		"slot": GameState.slot_actuel,
+		"options": Options.chemin,
+		"regions": DefinitionsRegions.dossier_regions,
+		"equipe": GameState.equipe_active,
+		"rencontre": GameState.rencontre_en_cours,
+		"surprise": GameState.attaque_surprise_enabled,
+	}
+	GameState.dossier_sauvegardes = DOSSIER_SAUVEGARDES_ESSAI
+	GameState.slot_actuel = 8
+	Options.chemin = CHEMIN_OPTIONS_ESSAI
+	DefinitionsRegions.dossier_regions = DOSSIER_REGIONS_ESSAI
+	# ⚠️ SANS EMBUSCADE : sinon le combat joue sa première manche tout seul.
+	GameState.attaque_surprise_enabled = false
+
+
+func _rendre_les_globals() -> void:
+	if _prete.is_empty():
+		return
+	GameState.equipe_active = _prete["equipe"]
+	GameState.rencontre_en_cours = _prete["rencontre"]
+	GameState.attaque_surprise_enabled = _prete["surprise"]
+	GameState.dossier_sauvegardes = _prete["sauvegardes"]
+	GameState.slot_actuel = _prete["slot"]
+	Options.chemin = _prete["options"]
+	DefinitionsRegions.dossier_regions = _prete["regions"]
+	_prete = {}
+
+
+func _creature(nom: String, pv: int) -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = nom
+	fiche.pv_max = pv
+	fiche.pv_actuels = pv
+	return fiche
+
+
+## Un pouvoir de combat nu : sans emplacement à payer, un héros de laboratoire peut le lancer tel quel.
+func _sort_offensif(nom: String) -> FicheCapacite:
+	var cap := FicheCapacite.new()
+	cap.id = nom.to_snake_case()
+	cap.nom = nom
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.type = GameConstants.TypeCapacite.ACTIF
+	cap.cible = GameConstants.Target.ENEMY
+	cap.portee = GameConstants.Distance.CLOSE
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "7"
+	cap.effets.append(effet)
+	return cap
+
+
+## Un consommable qui porte un pouvoir, comme une fiole : il ne s'équipe pas, il reste au sac (voir
+## FicheEntite.get_utilisations_du_sac).
+func _consommable(nom: String, sort: FicheCapacite) -> FicheItem:
+	var objet := FicheItem.new()
+	objet.id = nom.to_snake_case()
+	objet.nom = nom
+	objet.type = GameConstants.TypeItem.CONSOMMABLE
+	objet.capacite_utilisation.append(sort)
+	return objet
+
+
+## Un clic gauche sur un groupe ennemi, tel que le Combat le reçoit.
+func _clic_de_souris() -> InputEventMouseButton:
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.pressed = true
+	return clic
+
+
+## Le premier emplacement occupé par un groupe ennemi vivant.
+func _slot_du_groupe(combat: Node) -> int:
+	for i in range(combat.slot_vers_groupe.size()):
+		var groupe: GroupeEnnemis = combat.slot_vers_groupe[i]
+		if groupe != null and not groupe.est_elimine():
+			return i
+	return -1
+
+
+## Monte trois héros — un attaquant, un lanceur, un porteur d'objet, dans cet ordre — contre un seul
+## groupe ennemi. La manche N'EST PAS ouverte par cette fonction : c'est le test qui décide quand, et
+## c'est justement ce qu'il éprouve.
+##
+## ⚠️ Le journal d'entrée n'est PAS validé ici : rien n'appelle _valider_les_journaux. Le combat s'arrête
+## donc sur sa première ligne, et l'écran reste dans l'état exact où le joueur arrive : celui d'avant la
+## manche.
+func _monter_le_combat() -> void:
+	var guerrier := _creature("Guerrier", 40)
+	var mage := _creature("Mage", 30)
+	mage.classe = GameConstants.Classes.MAGE
+	var sort := _sort_offensif("Projectile magique")
+	mage.capacites_innées.append(sort)
+	var alchimiste := _creature("Alchimiste", 30)
+	var fiole := _consommable("Fiole incendiaire", _sort_offensif("Feu grégeois"))
+	alchimiste.inventaire.append(fiole)
+
+	var temoin := _creature("Témoin", PV_DU_TEMOIN)
+	var rencontre: Array[Dictionary] = [{"fiche": temoin, "quantite": 1, "distance": 1}]
+	var equipe := GameState.creer_equipe("Essai de la manche")
+	GameState.ajouter_membre(equipe, guerrier)
+	GameState.ajouter_membre(equipe, mage)
+	GameState.ajouter_membre(equipe, alchimiste)
+	GameState.definir_equipe_active(equipe)
+	GameState.rencontre_en_cours = rencontre
+
+	var combat: Node = (load(CHEMIN_COMBAT) as PackedScene).instantiate()
+	_monde = {
+		"combat": combat,
+		"guerrier": guerrier,
+		"mage": mage,
+		"sort": sort,
+		"alchimiste": alchimiste,
+		"fiole": fiole,
+		"temoin": temoin,
+		"equipe": equipe,
+	}
+
+
+## Les ordres des trois héros, par les VRAIS gestionnaires de l'interface, dans l'ordre de l'équipe.
+## Rend le nombre d'ordres effectivement enregistrés : c'est le juge du test qui appelle.
+func _donner_les_ordres_par_l_interface() -> int:
+	var combat: Node = _monde["combat"]
+	var slot := _slot_du_groupe(combat)
+	if slot < 0:
+		echecs.append("Aucun groupe ennemi à cibler : le combat ne s'est pas monté")
+		return 0
+	# 1. Le guerrier frappe : une seule cible à portée, elle est choisie pour lui.
+	combat._on_btn_attaquer_pressed()
+	# 2. Le mage choisit un sort, puis le groupe ennemi.
+	combat._on_btn_magie_pressed()
+	combat._on_sort_selectionne(_monde["sort"])
+	combat._on_slot_monstre_input(_clic_de_souris(), slot)
+	# 3. L'alchimiste sert sa fiole — le MÊME chemin que la liste d'objets — puis le groupe ennemi.
+	combat._on_btn_objet_pressed()
+	combat._on_objet_selectionne(_monde["fiole"], _monde["fiole"].capacite_utilisation[0])
+	combat._on_slot_monstre_input(_clic_de_souris(), slot)
+	return combat.ordres_joueurs.size()
+
+
+## ==============================================================================
+## 1. AUCUN ORDRE AVANT QUE LA MANCHE NE SOIT OUVERTE
+## ==============================================================================
+
+## ⚠️⚠️ LE JOURNAL D'ENTRÉE EST GELÉ : aucune ligne n'est validée, le combat s'arrête donc sur la
+## première — l'identification de la créature — et c'est LÀ qu'on essaie de jouer, comme un joueur qui
+## clique vite. Avant le branchement, cet ordre était bel et bien accepté : c'est ce qui a produit le
+## tour joué à moitié.
+func test_le_combat_n_accepte_pas_d_ordre_avant_de_commencer() -> void:
+	_debut("Un ordre posé pendant le journal d'entrée est refusé (et le menu est caché)")
+
+	_prete_les_globals()
+	_monter_le_combat()
+	var combat: Node = _monde["combat"]
+
+	# ⚠️ On entre en scène SANS valider : le combat reste sur sa première ligne de journal.
+	add_child(combat)
+	await get_tree().process_frame
+
+	# L'écran tel que le joueur le trouve : rien n'a commencé.
+	_egal(combat.compteur_round, 0, "Aucune manche n'a encore été ouverte")
+	var menu: Control = combat.get("menu_commandes")
+	_verifier(menu != null, "Le menu des commandes existe (sinon le test ne dit rien)")
+	if menu != null:
+		_verifier(not menu.visible, "Le menu des commandes est caché pendant le journal d'entrée")
+
+	# ⭐⭐ LA QUESTION : le combat accepte-t-il un ordre AVANT d'avoir commencé ?
+	var ordres_acceptes := _donner_les_ordres_par_l_interface()
+	_egal(ordres_acceptes, 0, "Aucun des trois ordres n'est accepté avant l'ouverture de la manche")
+
+	# Le journal d'entrée se vide enfin : la manche s'ouvre pour de bon.
+	_valider_les_journaux(combat)
+	for _i in range(600):
+		if _lire_le_journal(combat).contains("Choisir l'action de %s" % _monde["guerrier"].nom):
+			break
+		await get_tree().process_frame
+
+	_verifier(
+		_lire_le_journal(combat).contains("Choisir l'action de %s" % _monde["guerrier"].nom),
+		"Une fois le journal d'entrée lu, la manche s'ouvre et le premier héros est interrogé"
+	)
+
+	_valider = false
+	combat.queue_free()
+	_rendre_les_globals()
+
+	_fin("Un ordre posé pendant le journal d'entrée est refusé (et le menu est caché)")
+
+
+## ==============================================================================
+## 2. LA MANCHE FAIT AGIR TOUT LE MONDE
+## ==============================================================================
+
+## Trois héros, trois façons de donner un ordre, un seul témoin : chacun des trois doit se manifester
+## dans la manche qui suit.
+##
+## ⚠️ Les ordres sont d'abord donnés TROP TÔT — c'est la faute de l'auteur, reproduite ici — puis
+## redonnés quand le combat interroge vraiment. Avant le branchement, les premiers étaient acceptés : la
+## manche partait toute seule, et la planification qui suivait effaçait les ordres en pleine boucle, si
+## bien que le mage et l'alchimiste n'agissaient jamais.
+func test_chaque_heros_agit_a_son_tour() -> void:
+	_debut("Un tour de combat fait agir les trois héros, quel que soit l'ordre choisi")
+
+	_prete_les_globals()
+	_monter_le_combat()
+	var combat: Node = _monde["combat"]
+	var guerrier: FicheEntite = _monde["guerrier"]
+	var mage: FicheEntite = _monde["mage"]
+	var alchimiste: FicheEntite = _monde["alchimiste"]
+
+	add_child(combat)
+	await get_tree().process_frame
+
+	# --- D'ABORD TROP TÔT : ces ordres n'ont pas lieu d'être ---
+	_donner_les_ordres_par_l_interface()
+	_egal(combat.ordres_joueurs.size(), 0, "Les ordres trop tôt sont refusés")
+
+	# --- PUIS QUAND LE COMBAT LE DEMANDE VRAIMENT ---
+	_valider_les_journaux(combat)
+	for _i in range(600):
+		if _lire_le_journal(combat).contains("Choisir l'action de %s" % guerrier.nom):
+			break
+		await get_tree().process_frame
+
+	_egal(
+		_donner_les_ordres_par_l_interface(), 3,
+		"Les trois ordres sont enregistrés quand la manche est ouverte"
+	)
+	# Ce que chaque ordre dit : le test ne vaut rien si les trois se ressemblent.
+	_egal(combat.ordres_joueurs.get(guerrier, {}).get("type", ""), "ATTAQUE",
+		"…le premier est une attaque")
+	_egal(combat.ordres_joueurs.get(mage, {}).get("type", ""), "CAPACITE",
+		"…le deuxième est un sort")
+	_egal(combat.ordres_joueurs.get(alchimiste, {}).get("type", ""), "CAPACITE",
+		"…le troisième est un objet")
+	_egal(
+		combat.ordres_joueurs.get(alchimiste, {}).get("objet", null), _monde["fiole"],
+		"…et l'objet qui paiera est bien la fiole, et non ce qui traînait d'un héros précédent"
+	)
+
+	# --- CE QUE LE JOURNAL DISAIT AVANT LA MANCHE ---
+	var avant := _lire_le_journal(combat)
+	var mentions_avant := {
+		guerrier.nom: _mentions(avant, guerrier.nom),
+		mage.nom: _mentions(avant, mage.nom),
+		alchimiste.nom: _mentions(avant, alchimiste.nom),
+	}
+	var rounds_avant := _mentions(avant, "Round")
+
+	# --- LA MANCHE SE DÉROULE TOUTE SEULE (le joueur absent valide chaque ligne) ---
+	for _i in range(600):
+		if combat.etat_actuel == combat.EtatCombat.PLANIFICATION and combat.compteur_round > 1:
+			break
+		await get_tree().process_frame
+
+	_valider = false
+	var apres := _lire_le_journal(combat)
+
+	# --- CE QUE LA MANCHE A CHANGÉ ---
+	for heros in [guerrier, mage, alchimiste]:
+		var avant_nombre: int = int(mentions_avant[heros.nom])
+		var apres_nombre := _mentions(apres, heros.nom)
+		_verifier(
+			apres_nombre > avant_nombre,
+			"%s agit pendant la manche (mentions avant : %d, après : %d)" % [
+				heros.nom, avant_nombre, apres_nombre
+			]
+		)
+	_egal(_mentions(apres, "Round"), rounds_avant + 1,
+		"Une seule manche a été jouée : la suivante est annoncée une fois, et une seule")
+
+	combat.queue_free()
+	_rendre_les_globals()
+
+	_fin("Un tour de combat fait agir les trois héros, quel que soit l'ordre choisi")

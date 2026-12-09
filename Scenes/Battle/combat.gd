@@ -114,6 +114,21 @@ var _fiche_adversaire: PopupFicheAdversaire = null
 ## Gestion de la phase de planification (Wizardry style)
 var index_joueur_en_saisie: int = 0
 var ordres_joueurs: Dictionary = {}
+
+## ⭐⭐⭐ LA PLANIFICATION EST-ELLE OUVERTE ? (voir demarrer_phase_planification, executer_tour_complet et
+## enregistrer_ordre_joueur.)
+##
+## ⚠️ Un combat NEUF a déjà `etat_actuel = PLANIFICATION` — c'est la valeur 0 de l'énuméré — et son menu
+## est construit d'avance : pendant que le journal d'entrée défilait (l'identification des créatures,
+## attendue ligne à ligne), le joueur pouvait donc DÉJÀ poser ses ordres. Si le dernier tombait avant la
+## fin de ce journal, la manche partait toute seule, et `demarrer_phase_planification()`, arrivant juste
+## après, EFFAÇAIT les ordres en pleine boucle : les combattants pas encore passés ne faisaient plus rien
+## de la manche — « parfois seulement un ou deux agit, et le tour se termine ».
+##
+## Ce drapeau est le SEUL témoin qui distingue « le combat a commencé, on demande ses ordres » de « l'écran
+## est monté, mais la manche n'existe pas encore ». `demarrer_phase_planification` l'ouvre,
+## `executer_tour_complet` le referme : un tour ne part donc jamais deux fois.
+var planification_ouverte: bool = false
 var capacite_en_cours_de_ciblage: FicheCapacite = null
 ## ⭐ L'OBJET DONT ON CHOISIT LA CIBLE (voir _on_objet_selectionne) : c'est lui qui sera CONSOMMÉ à la
 ## résolution de l'ordre, et il voyage donc DANS l'ordre, comme la capacité elle-même. Nul quand
@@ -216,6 +231,12 @@ func _connecter_boutons_ui() -> void:
 func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary], attaque_surprise_enabled: bool = true) -> void:
 	equipe_joueurs = joueurs
 	groupes_ennemis.clear()
+	# ⚠️ LE MENU N'A RIEN À FAIRE LÀ PENDANT LE JOURNAL D'ENTRÉE : les commandes restaient affichées et
+	# cliquables pendant que l'identification des créatures défilait. C'est _passer_au_joueur_suivant_a_
+	# planifier qui les rouvre, avec la première question de la manche. Voir planification_ouverte pour ce
+	# qu'un clic prématuré causait.
+	planification_ouverte = false
+	_cacher_toute_ui_commande()
 
 	# Les règles de CE combat : celles de la partie. Le d20 ne change rien (c'est le défaut du
 	# moteur) ; le d100 fait basculer d'un coup l'attaque, les sauvegardes, la RM, la mitigation
@@ -249,6 +270,10 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 		await _log_et_attendre("EMBUSCADE ! Les ennemis passent à l'attaque !")
 		player_surprised = true
 		ordres_joueurs.clear()
+		# ⭐ L'EMBUSCADE EST UNE MANCHE SANS PLANIFICATION : elle ouvre donc elle-même la porte que
+		# executer_tour_complet referme (voir planification_ouverte) — sans quoi les ennemis joueraient un
+		# tour qui ne partirait jamais.
+		planification_ouverte = true
 		executer_tour_complet()
 	elif attaque_surprise_enabled and regles.les_ennemis_sont_surpris(jet_surprise):
 		etat_actuel = EtatCombat.EXECUTION
@@ -335,6 +360,9 @@ func lancer_et_annoncer(monstre: FicheEntite, cap: FicheCapacite, cibles: Array,
 
 func demarrer_phase_planification() -> void:
 	etat_actuel = EtatCombat.PLANIFICATION
+	# ⭐ C'EST ICI, ET NULLE PART AILLEURS, QUE LA MANCHE S'OUVRE AUX ORDRES (voir planification_ouverte) :
+	# le journal d'entrée est derrière nous, le premier héros va être interrogé.
+	planification_ouverte = true
 	ordres_joueurs.clear()
 	index_joueur_en_saisie = 0
 	compteur_round += 1
@@ -384,7 +412,10 @@ func _cacher_toute_ui_commande() -> void:
 	if liste_sorts != null: liste_sorts.visible = false
 
 func enregistrer_ordre_joueur(ordre: Dictionary) -> void:
-	if etat_actuel != EtatCombat.PLANIFICATION:
+	# ⚠️ PAS SEULEMENT L'ÉTAT : une manche doit être OUVERTE (voir planification_ouverte). Un combat tout
+	# neuf est déjà en PLANIFICATION, mais aucun ordre n'y a sa place tant que le journal d'entrée n'a pas
+	# été lu.
+	if etat_actuel != EtatCombat.PLANIFICATION or not planification_ouverte:
 		return
 	var perso := equipe_joueurs[index_joueur_en_saisie]
 	ordres_joueurs[perso] = ordre
@@ -392,7 +423,9 @@ func enregistrer_ordre_joueur(ordre: Dictionary) -> void:
 	_passer_au_joueur_suivant_a_planifier()
 
 func annuler_dernier_ordre() -> void:
-	if etat_actuel != EtatCombat.PLANIFICATION or index_joueur_en_saisie <= 0:
+	if not planification_ouverte or etat_actuel != EtatCombat.PLANIFICATION:
+		return
+	if index_joueur_en_saisie <= 0:
 		return
 	index_joueur_en_saisie -= 1
 	while index_joueur_en_saisie > 0 and not _peut_planifier(equipe_joueurs[index_joueur_en_saisie]):
@@ -405,6 +438,12 @@ func annuler_dernier_ordre() -> void:
 ## ==============================================================================
 
 func executer_tour_complet() -> void:
+	# ⚠️⚠️ UN TOUR NE PART QU'UNE FOIS, ET SEULEMENT SUR UNE MANCHE OUVERTE (voir planification_ouverte).
+	# Sans ce refus, un ordre posé pendant le journal d'entrée faisait partir la manche avant l'heure, et
+	# la planification qui arrivait ensuite la cassait en deux : un tour joué à moitié, annoncé deux fois.
+	if not planification_ouverte:
+		return
+	planification_ouverte = false
 	etat_actuel = EtatCombat.EXECUTION
 	var file_initiative := _generer_ordre_initiative()
 	
@@ -2537,6 +2576,9 @@ func _on_btn_fuir_pressed() -> void:
 		await _log_et_attendre("L'équipe n'est pas parvenue à fuir !")
 		player_surprised = true
 		ordres_joueurs.clear()
+		# ⭐ MÊME CHOSE QUE L'EMBUSCADE : une fuite ratée offre une manche aux ennemis sans qu'aucune
+		# planification ne soit ouverte, elle l'ouvre donc pour la jouer (voir planification_ouverte).
+		planification_ouverte = true
 		executer_tour_complet()
 
 func _unhandled_input(event: InputEvent) -> void:
