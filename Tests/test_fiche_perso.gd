@@ -529,6 +529,69 @@ func test_mode_equipement_de_combat() -> void:
 	_fin("La fiche du tour de combat n'équipe que le matériel")
 
 
+## ⭐⭐⭐ CE QUE L'ONGLET DES SORTS AFFICHE VRAIMENT — le bug de la fiche, reproduit et clos (9 déc. 2026 ;
+## l'auteur : « le sort n'apparaît pas dans la liste mais toute sa description à la place », capture à l'appui).
+##
+## CAUSE : `_nom_avec_sa_description` range la description dans un ATTRIBUT de balise
+## (`[hint=…]Fireball[/hint]`), et Godot accepte de QUOTER cette valeur — « ' » comme « " ». Une valeur qui
+## porte un nombre IMPAIR de guillemets n'a donc plus de fermeture : la balise ne se ferme jamais, et TOUT ce
+## qui suit s'affiche en clair, description comprise, balises comprises.
+##
+## C'est ce qui rendait le défaut visible sur UN SEUL sort : la description importée de Boule de feu porte
+## « aren't » (une apostrophe, donc impair) ; celle de Mage Armor n'en porte aucune.
+##
+## ⚠️⚠️ CE QUE CE TEST REGARDE, ET QUE LES AUTRES NE REGARDENT PAS : non pas le texte POSÉ (`.text`), mais ce
+## que l'étiquette AFFICHE RÉELLEMENT (`get_parsed_text`, l'étiquette étant dans l'arbre). Les suites voisines
+## éprouvent la FORME du BBCode ; celle-ci éprouve le RENDU — la seule façon de voir une balise non interprétée.
+func test_ce_que_l_onglet_des_sorts_affiche() -> void:
+	_debut("L'onglet des sorts affiche le NOM, pas la description — même avec une apostrophe")
+
+	var fiche := (load("res://Scenes/Hub/popup_fiche_perso.tscn") as PackedScene).instantiate() as PopupFichePerso
+	add_child(fiche)
+
+	var mage := _creer_entite("Rune")
+	mage.classe = GameConstants.Classes.MAGE
+	mage.intelligence = 16
+	mage.level = 5
+	var slots: Array[int] = [4, 3, 2, 0, 0, 0, 0, 0, 0, 0]
+	mage.spell_slots_max = slots
+	mage.spell_slots_actuels = slots.duplicate()
+
+	# ⚠️ LE TEST MONTE SON PROPRE SORT (règle du projet : aucun test ne dépend d'un fichier du catalogue).
+	# Sa description est celle qui a fait tomber la fiche : deux paragraphes, et UNE seule apostrophe.
+	var boule := FicheCapacite.new()
+	boule.id = "boule_de_feu_d_essai"
+	boule.nom = "Boule de feu d'essai"
+	boule.niveau_slot = 3
+	boule.cost = GameConstants.AbilityCost.SLOT
+	boule.classe = GameConstants.Classes.MAGE
+	boule.description = ("École : Evocation — Portée : 150 feet\n\n"
+		+ "A bright streak flashes from your pointing finger, then blossoms into an explosion of flame. "
+		+ "It ignites what isn't carried.")
+	mage.grimoire_sorts.append(boule)
+	fiche.ouvrir(mage)
+
+	var etiquette: RichTextLabel = fiche.find_child("LabelStatsEtats", true, false)
+	_verifier(etiquette != null, "L'onglet des sorts écrit dans son étiquette")
+	if etiquette == null:
+		_fin("L'onglet des sorts affiche le NOM, pas la description — même avec une apostrophe")
+		return
+
+	var vu := etiquette.get_parsed_text()
+	var debut := vu.substr(0, 90).replace("\n", " / ")
+
+	# 1. LE NOM S'AFFICHE, et la description reste rangée dans la bulle.
+	_verifier(vu.contains(boule.nom), "Le nom du sort s'affiche (vu) : « %s »" % debut)
+	_verifier(not vu.contains("A bright streak"), "…et la description ne s'écrit PAS à sa place")
+	# 2. AUCUNE BALISE NE RESTE EN CLAIR — c'est le symptôme, et il emporte tout ce qui suit.
+	_verifier(not vu.contains("[hint="), "La balise d'info-bulle est interprétée, jamais affichée")
+	_verifier(not vu.contains("[b]"), "…ni le gras des titres (une balise cassée emporte tout le reste)")
+	_verifier(vu.contains("TRAITS & DONS"), "…le bas de la liste s'affiche donc normalement")
+
+	fiche.queue_free()
+	_fin("L'onglet des sorts affiche le NOM, pas la description — même avec une apostrophe")
+
+
 func test_onglets_de_la_fiche() -> void:
 	_debut("La fiche affiche la fatigue, et ses deux autres onglets les défenses et les états")
 

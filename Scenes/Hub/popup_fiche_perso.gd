@@ -1148,11 +1148,21 @@ func _texte_des_emplacements(p: FicheEntite) -> String:
 ##
 ## ⭐ Et le nom se SOULIGNE (RichTextLabel.hint_underlined, vrai par défaut) : c'est ce qui annonce
 ## qu'il y a quelque chose à lire. Sans ce trait, personne ne songerait à survoler un nom de sort.
+##
+## ⚠️⚠️ LA VALEUR EST ENTRE GUILLEMETS, ET CE N'EST PAS COSMÉTIQUE (bug de la fiche, corrigé le 9 déc.
+## 2026). Godot accepte de QUOTER l'attribut d'une balise — « ' » comme « " » — donc une valeur NON
+## quotée qui contient un nombre IMPAIR de ces caractères n'a plus de fermeture : la balise ne se ferme
+## jamais, et Godot avale alors TOUT ce qu'elle devait contenir — le nom du sort compris. C'est ce qui
+## faisait disparaître une ligne de l'onglet des sorts, ou affichait la description entière à sa place,
+## selon la longueur (l'auteur l'a vu sur un parchemin de Boule de feu, dont la description porte
+## « aren't » : une apostrophe, donc impair).
+## ⚠️ La valeur quotée reste sûre parce que `_texte_pour_une_bulle` a DÉJÀ remplacé les guillemets
+## droits par des apostrophes : elle ne peut donc pas se fermer d'elle-même.
 func _nom_avec_sa_description(cap: FicheCapacite) -> String:
 	var bulle := _texte_pour_une_bulle(cap.description)
 	if bulle.is_empty():
 		return cap.nom
-	return "[hint=%s]%s[/hint]" % [bulle, _pour_le_bbcode(cap.nom)]
+	return "[hint=\"%s\"]%s[/hint]" % [bulle, _pour_le_bbcode(cap.nom)]
 
 
 ## ⭐ LE TEXTE D'UNE INFO-BULLE. Une bulle est du texte SIMPLE — elle n'interprète pas le BBCode —

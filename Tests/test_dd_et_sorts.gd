@@ -440,8 +440,10 @@ func test_l_entete_de_l_onglet_des_sorts() -> void:
 ## y a quelque chose à lire).
 ##
 ## ⚠️ Cette description n'est PAS du texte neutre : elle vit dans un ATTRIBUT de balise, où un
-## crochet ou un guillemet casserait la ligne de l'onglet. Le test en pose donc exprès, dans le nom
-## comme dans la description — c'est le cas qu'on ne verra jamais venir.
+## crochet casserait la ligne de l'onglet, et où un nombre IMPAIR de guillemets (droits ou apostrophes,
+## Godot accepte les deux) empêcherait la balise de se fermer — le nom du sort disparaîtrait alors de la
+## fiche (bug du 9 déc. 2026, voir la note de `_nom_avec_sa_description`). Le test en pose donc exprès,
+## dans le nom comme dans la description — c'est le cas qu'on ne verra jamais venir.
 func test_le_nom_d_un_sort_porte_sa_description() -> void:
 	_debut("Le nom d'un sort porte sa description en info-bulle")
 
@@ -471,7 +473,17 @@ func test_le_nom_d_un_sort_porte_sa_description() -> void:
 		"…avec sa description, ses caractères gênants réécrits — et ses paragraphes gardés"
 	)
 	_verifier(not texte.contains("[1d6]"), "Aucun crochet ne subsiste : il fermerait la balise")
-	_verifier(not texte.contains("\""), "…et aucun guillemet, qui fermerait son attribut")
+	# ⭐⭐⭐ LA VALEUR EST ENTRE GUILLEMETS, et c'est ce qui la rend insensible aux apostrophes : Godot accepte
+	# de QUOTER l'attribut d'une balise, et une valeur non quotée qui porte un nombre impair de guillemets
+	# n'a plus de fermeture (le nom du sort disparaît alors de la fiche — bug du 9 déc. 2026).
+	_verifier(
+		texte.contains("[hint=\""),
+		"…et la valeur de la bulle est QUOTÉE, donc insensible aux apostrophes de la description"
+	)
+	_verifier(
+		not texte.contains("\"force\""),
+		"…les guillemets de la description, eux, sont réécrits : ils fermeraient la valeur quotée"
+	)
 	_verifier(
 		texte.contains("Épée [lb]magique[rb][/hint]"),
 		"La bulle entoure le NOM seul (elle se referme avant le coût), et un crochet du nom s'écrit en clair ([lb])"
