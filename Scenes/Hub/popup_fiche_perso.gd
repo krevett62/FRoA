@@ -722,6 +722,16 @@ func _texte_onglet_caracteristiques() -> String:
 		lignes.append("CA : %d" % p.get_stat_totale("classe_armure"))
 		lignes.append("Attaque : %s" % GameConstants.formater_modificateur(p.get_bonus_attaque_arme()))
 		var regles_d20 := ReglesD20.new()
+		# ⭐⭐ LES DÉGÂTS DE L'ARME TENUE — demande de l'auteur (10 déc. 2026) : « une ligne indiquant les dégâts
+		# de l'arme actuellement équipée sous forme dé + bonus/malus total (et une seconde ligne en dessous si on
+		# tient une arme en main gauche aussi) ». Elles se lisent JUSTE SOUS l'attaque : ce qu'on touche, puis ce
+		# qu'on fait mal — et la seconde n'existe que s'il y a vraiment une arme à gauche.
+		# ⚠️⚠️ LE CALCUL N'EST PAS ÉCRIT ICI : c'est celui du système de règles (ReglesD20.texte_degats_arme),
+		# celui-là même que le combat joue (FicheEntite.attaquer_avec_arme) — la fiche et le coup ne peuvent
+		# donc pas se contredire sans que `test_attaque_arme` ne tombe.
+		lignes.append("Arme : %s" % regles_d20.texte_degats_arme(p))
+		if p.get_arme_secondaire() != null:
+			lignes.append("Arme (gauche) : %s" % regles_d20.texte_degats_arme(p, true))
 		# ⭐⭐⭐ L'INITIATIVE : LE BONUS TOTAL, MODIFICATEUR DE DEXTÉRITÉ COMPRIS — demande de l'auteur :
 		# « au niveau de l'initiative peux-tu indiquer le bonus total de celle-ci en incluant le
 		# modificateur de dextérité (comme elle est calculée en combat) ».

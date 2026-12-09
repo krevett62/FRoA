@@ -943,6 +943,64 @@ func test_sorts_et_dons() -> void:
 ## 10), « Déf » en d100 (sa défense se CALCULE : Constitution + l'armure). Et une arme n'affiche
 ## de dé de dégâts que dans un jeu qui en lance un.
 
+## ⭐⭐ LES DÉGÂTS DE L'ARME SUR LA FICHE — demande de l'auteur (10 déc. 2026) : « une ligne indiquant les dégâts
+## de l'arme actuellement équipée sous forme dé + bonus/malus total (et une seconde ligne en dessous si on tient
+## une arme en main gauche aussi) ». Il les veut JUSTE SOUS la ligne du bonus d'attaque.
+##
+## ⚠️ On mesure la PLACE autant que le contenu : « ce qu'on touche, puis ce qu'on fait mal ». Le calcul
+## lui-même est gardé par `test_attaque_arme` (la formule annoncée EST celle que le coup joue) : ici, c'est
+## l'affichage qu'on éprouve.
+func test_les_degats_de_l_arme_sont_sous_l_attaque() -> void:
+	_debut("La fiche écrit les dégâts de l'arme sous l'attaque, et ceux de la main gauche")
+
+	var systeme_avant: GameConstants.SystemeRegles = GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var fiche := (load("res://Scenes/Hub/popup_fiche_perso.tscn") as PackedScene).instantiate() as PopupFichePerso
+	add_child(fiche)
+
+	var perso := _creer_entite("Bretteur")
+	perso.force = 18
+	perso.equipement[GameConstants.SlotType.MAIN_D] = _creer_arme("1d1")
+	fiche.ouvrir(perso, true)
+
+	var texte := fiche._texte_onglet_caracteristiques()
+	_verifier(texte.contains("Attaque : "), "La fiche annonce l'attaque : %s" % texte)
+	# Force 18 -> +4, et l'arme de test fait « 1d1 ».
+	_verifier(texte.contains("Arme : 1d1 +4"), "…et les dégâts de l'arme, dé puis bonus total : %s" % texte)
+
+	# ⚠️ LA PLACE EST LA DEMANDE : la ligne est SOUS l'attaque, et rien ne s'est glissé entre les deux.
+	var ou_attaque := texte.find("Attaque : ")
+	var ou_arme := texte.find("Arme : ")
+	var ou_initiative := texte.find("Initiative : ")
+	_verifier(ou_arme > ou_attaque, "Les dégâts viennent APRÈS l'attaque")
+	_verifier(
+		ou_initiative > ou_arme,
+		"…et avant l'initiative : rien ne s'est glissé entre l'attaque et les dégâts de l'arme"
+	)
+
+	# ⚠️ LA PRÉMISSE de la seconde ligne : sans arme à GAUCHE, il n'y a rien à annoncer — et le d100, lui, n'a
+	# pas ces lignes du tout (il ne connaît pas de dé de dégâts).
+	_verifier(not texte.contains("Arme (gauche)"), "Sans arme à gauche, aucune seconde ligne")
+
+	var gauche := _creer_arme("1d1")
+	gauche.emplacement = GameConstants.SlotType.MAIN_G
+	perso.equipement[GameConstants.SlotType.MAIN_G] = gauche
+	fiche.rafraichir()
+	texte = fiche._texte_onglet_caracteristiques()
+	# Force 18 en main secondaire : la MOITIÉ du modificateur, soit +2 (voir get_modificateur_degats_arme).
+	_verifier(texte.contains("Arme (gauche) : 1d1 +2"), "Avec une arme à gauche, la seconde ligne apparaît : %s" % texte)
+	_verifier(
+		texte.find("Arme (gauche) : ") > texte.find("Arme : "),
+		"…et elle vient SOUS celle de la main droite"
+	)
+
+	remove_child(fiche)
+	fiche.free()
+	GameState.systeme_de_regles = systeme_avant
+	_fin("La fiche écrit les dégâts de l'arme sous l'attaque, et ceux de la main gauche")
+
+
 func test_les_libelles_suivent_le_systeme() -> void:
 	_debut("Les libellés d'un objet, et ses dégâts, suivent le système")
 

@@ -4269,6 +4269,36 @@ func valeur_d_un_effet(effet: EffetCapacite, niveau_lanceur: int = 0, slots_en_p
 	return maxi(0, valeur + get_modificateur(nom_source))
 
 
+## ⭐⭐⭐ LES DÉGÂTS DE L'ARME TENUE, EN DEUX MORCEAUX — LE DÉ, ET LE BONUS TOTAL QUI S'Y AJOUTE.
+##
+## C'est ce que la fiche de personnage écrit (« Arme : 1d8 +3 », voir PopupFichePerso) et c'est EXACTEMENT ce
+## que `attaquer_avec_arme` infligera : la formule vient des dés de l'arme (`effet_value`, précisément ce que
+## `lancer_effet` jette), et le bonus réunit le modificateur de la caractéristique de l'arme — une fois, une
+## fois et demie à deux mains, la moitié en main secondaire (voir get_modificateur_degats_arme) — et le BONUS AUX
+## DÉGÂTS de la créature (`get_stat_totale("degats")`, la même porte que les sorts).
+##
+## ⚠️ SANS ARME, la main droite frappe ses dégâts NATURELS : la formule est celle de la fiche (`degats`, par
+## exemple « 1d6+2 » pour un gobelin) et AUCUNE caractéristique ne s'y ajoute — c'est la règle du coup naturel,
+## et l'afficher autrement ferait mentir la fiche. La main secondaire, elle, n'existe pas sans arme (voir
+## get_attaques_de_la_main_secondaire) : elle rend une formule vide, et l'appelant n'écrit rien.
+##
+## ⚠️ Ce ne sont pas les dégâts d'un coup donné : un coup porté DEPUIS LA CACHETTE est doublé (voir
+## `Discretion.multiplier_les_degats`) et un coup ne fait jamais moins de 1 point. La fiche annonce la
+## fourchette NORMALE — c'est une statistique, pas un jet.
+##
+## Rend `{ "formule": "1d8", "bonus": 3 }`.
+func get_degats_arme(main_secondaire: bool = false) -> Dictionary:
+	var arme := get_arme_secondaire() if main_secondaire else get_arme_equipee()
+	if arme == null:
+		if main_secondaire:
+			return { "formule": "", "bonus": 0 }
+		return { "formule": degats, "bonus": get_stat_totale("degats") }
+	return {
+		"formule": arme.effet_value,
+		"bonus": get_modificateur_degats_arme(main_secondaire) + get_stat_totale("degats"),
+	}
+
+
 ## Effectue une attaque avec l'arme équipée (ou les dégâts naturels/innés de l'entité).
 ## `main_secondaire` frappe de l'arme de la GAUCHE : ses dés, sa portée et son type viennent d'elle,
 ## et son modificateur de dégâts est celui de la main secondaire (voir get_modificateur_degats_arme).

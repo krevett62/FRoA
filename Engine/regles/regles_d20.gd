@@ -292,6 +292,27 @@ func texte_attaque(attaquant: FicheEntite) -> String:
 	return texte
 
 
+## ⭐⭐ LES DÉGÂTS DE L'ARME, ÉCRITS COMME ON LES LIT : « 1d8 +3 ». Demande de l'auteur (10 déc. 2026) : « une
+## ligne indiquant les dégâts de l'arme actuellement équipée sous forme dé + bonus/malus total (et une seconde
+## ligne en dessous si on tient une arme en main gauche aussi) ».
+##
+## ⚠️ LE CALCUL N'EST PAS ICI : il vient de la fiche (`FicheEntite.get_degats_arme`), donc de la règle-là même
+## que le combat joue (voir `attaquer_avec_arme`) — ici on ne fait que l'écrire. C'est pourquoi cette fonction
+## vit avec les règles, comme `texte_attaque` juste au-dessus.
+##
+## ⚠️ Le bonus s'écrit AVEC SON SIGNE (« +3 », « −1 », « +0 »), exactement comme l'attaque : une fiche ne doit
+## pas montrer l'un signé et l'autre nu, et « +0 » dit quelque chose (aucun bonus) là où une absence laisse un
+## doute. Vide quand il n'y a rien à annoncer (main secondaire sans arme).
+func texte_degats_arme(attaquant: FicheEntite, main_secondaire: bool = false) -> String:
+	if attaquant == null:
+		return ""
+	var degats: Dictionary = attaquant.get_degats_arme(main_secondaire)
+	var formule := str(degats.get("formule", "")).strip_edges()
+	if formule.is_empty():
+		return ""
+	return "%s %s" % [formule, GameConstants.formater_modificateur(int(degats.get("bonus", 0)))]
+
+
 ## Le jet d'attaque ordinaire : contre la classe d'armure. Une simple délégation, pour que les
 ## appels existants ne changent pas et qu'il n'y ait qu'UNE seule logique d'attaque.
 func resoudre_attaque(attaquant: FicheEntite, defenseur: FicheEntite, main_secondaire: bool = false) -> ResultatAttaque:

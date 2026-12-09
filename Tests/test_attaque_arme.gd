@@ -254,6 +254,64 @@ func test_deux_armes_a_une_main() -> void:
 ##
 ## ⚠️ Rien n'y décide comme pour les mains : un anneau ne frappe pas, il n'y a donc pas de main « forte »
 ## ni de propriété LÉGÈRE à exiger. Les deux doigts sont interchangeables.
+## ⭐⭐ CE QUE LA FICHE ANNONCE EST CE QUE LE COUP INFLIGE — demande de l'auteur (10 déc. 2026) : « une ligne
+## indiquant les dégâts de l'arme actuellement équipée sous forme dé + bonus/malus total (et une seconde ligne en
+## dessous si on tient une arme en main gauche aussi) ».
+##
+## ⚠️⚠️ LE TÉMOIN, C'EST LE VRAI COUP : une fiche qui annoncerait « 1d8 +3 » quand le combat en joue 5 serait
+## pire que pas de ligne du tout. Les armes de ce fichier se créent avec « 1d1 » (un dé à une face) : la formule
+## annoncée et ce que le coup inflige se comparent donc EXACTEMENT, sans aucun hasard.
+func test_les_degats_annonces_sont_ceux_du_coup() -> void:
+	_debut("Les dégâts annoncés par la fiche sont ceux que le coup inflige")
+	var regles := ReglesD20.new()
+
+	# --- 1. UNE ARME À UNE MAIN, SUIVIE PAR SA CARACTÉRISTIQUE ---
+	var perso := _creer_entite(18, 8)
+	_equiper(perso, _creer_arme(GameConstants.Abilities.STRENGTH, "1d1"))
+	_egal(perso.get_degats_arme()["formule"], "1d1", "La formule est celle des dés de l'arme")
+	_egal(perso.get_degats_arme()["bonus"], 4, "…et le bonus, la caractéristique de l'arme (Force 18 -> +4)")
+	_egal(regles.texte_degats_arme(perso), "1d1 +4", "Ce que la fiche écrit")
+	_egal(perso.attaquer_avec_arme()["degats"], 5, "Et le coup inflige 1 + 4 : les deux s'accordent")
+
+	# --- 2. LE BONUS AUX DÉGÂTS DE LA CRÉATURE S'AJOUTE (une arme magique, un état, un don) ---
+	perso.bonus_degats = 2
+	_egal(perso.get_degats_arme()["bonus"], 6, "Le bonus aux dégâts entre dans le total")
+	_egal(regles.texte_degats_arme(perso), "1d1 +6", "…et la fiche le montre")
+	_egal(perso.attaquer_avec_arme()["degats"], 7, "…comme le coup")
+
+	# --- 3. À DEUX MAINS, LA CARACTÉRISTIQUE COMPTE UNE FOIS ET DEMIE ---
+	var bretteur := _creer_entite(18, 8)
+	_equiper(bretteur, _creer_arme(GameConstants.Abilities.STRENGTH, "1d1", 0,
+		GameConstants.TypeDegats.TRANCHANT, [GameConstants.ProprieteArme.VERSATILE]))
+	bretteur.definir_tenue_deux_mains(true)
+	_verifier(bretteur.est_tenue_deux_mains(), "La prise à deux mains est bien choisie")
+	_egal(bretteur.get_degats_arme()["bonus"], 6, "À deux mains : la Force compte une fois et demie (4 -> 6)")
+	_egal(bretteur.attaquer_avec_arme()["degats"], 7, "…et le coup suit la même règle")
+
+	# --- 4. LA MAIN SECONDAIRE : LA FORMULE DE SON ARME, ET LA MOITIÉ DE SON MODIFICATEUR ---
+	var deux_armes := _creer_entite(18, 8)
+	_equiper(deux_armes, _creer_arme(GameConstants.Abilities.STRENGTH, "1d1"))
+	var gauche := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1", 0,
+		GameConstants.TypeDegats.PERFORANT, [GameConstants.ProprieteArme.LEGERE])
+	gauche.emplacement = GameConstants.SlotType.MAIN_G
+	deux_armes.equipement[GameConstants.SlotType.MAIN_G] = gauche
+	_egal(deux_armes.get_degats_arme(true)["formule"], "1d1", "La formule vient de l'arme de GAUCHE")
+	_egal(deux_armes.get_degats_arme(true)["bonus"], 2, "…et son bonus n'est que la MOITIÉ de la Force (4 -> 2)")
+	_egal(regles.texte_degats_arme(deux_armes, true), "1d1 +2", "Ce que la seconde ligne écrira")
+	_egal(deux_armes.attaquer_avec_arme(true)["degats"], 3, "…et le coup de la gauche inflige 1 + 2")
+
+	# --- 5. SANS ARME : LES DÉGÂTS NATURELS DE LA FICHE, SANS CARACTÉRISTIQUE AJOUTÉE ---
+	var bete := _creer_entite(18, 8)   # sa fiche porte « 1d1+2 »
+	_equiper(bete, null)
+	_egal(bete.get_degats_arme()["formule"], "1d1+2", "Sans arme, la formule est celle de la fiche")
+	_egal(bete.get_degats_arme()["bonus"], 0, "…et AUCUN modificateur ne s'y ajoute (la règle du coup naturel)")
+	_egal(bete.attaquer_avec_arme()["degats"], 3, "Le coup naturel vaut bien 1 + 2, sans la Force")
+	# ⚠️ LA SECONDE LIGNE N'A RIEN À DIRE sans arme à gauche — et l'appelant n'écrit alors rien du tout.
+	_egal(regles.texte_degats_arme(bete, true), "", "Sans arme à gauche, pas de seconde ligne")
+
+	_fin("Les dégâts annoncés par la fiche sont ceux que le coup inflige")
+
+
 func test_un_anneau_se_porte_aux_deux_doigts() -> void:
 	_debut("Un anneau va sur les deux doigts, et le deuxième s'ajoute")
 
