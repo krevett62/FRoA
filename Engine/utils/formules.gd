@@ -28,29 +28,193 @@ extends RefCounted
 ## ⚠️ Le remplacement se fait sur une copie en MINUSCULES (le moteur lit déjà tout en minuscules) : une
 ## formule écrite « Niveau » marche donc aussi.
 
-## Le mot du niveau, et celui de sa moitié. Ce sont les SEULS mots que ces formules reconnaissent.
+## Le mot du niveau, et celui de sa moitié.
 const MOT_NIVEAU: String = "niveau"
 const MOT_DEMI_NIVEAU: String = "demi_niveau"
+## Le préfixe du MODIFICATEUR d'une caractéristique : « MOD_CHA » (voir `mots_du_contexte`).
+const MOT_MODIFICATEUR: String = "mod_"
+
+
+## ==============================================================================
+## LE VOCABULAIRE DES CARACTÉRISTIQUES (demande de l'auteur, 10 déc. 2026)
+## ==============================================================================
+## L'auteur : « Dans constants on a const ABREVIATIONS_STATS … On pourrait remplacer chacun par leur
+## valeur … on peut faire niveau * (CHA - 10)/2 … On y va avec le 2 mots pour chaque alors ! »
+##
+## DEUX MOTS PAR CARACTÉRISTIQUE, ET C'EST L'ARRONDI QUI L'EXIGE :
+##   • « CHA »     — la VALEUR TOTALE de la caractéristique (« chance ») : celle que la fiche affiche,
+##     objets, états et dons compris. C'est la même que lit `stat_source`, et c'est voulu : le même mot
+##     ne peut pas dire deux nombres différents d'un écran à l'autre ;
+##   • « MOD_CHA » — son MODIFICATEUR, par `modificateur()` ci-dessous : EXACTEMENT celui de
+##     `FicheEntite.get_modificateur`, parce que c'est la même fonction qui le calcule.
+##
+## ⚠️⚠️ POURQUOI PAS SEULEMENT « (CHA-10)/2 » : la division d'une formule est TRONQUÉE VERS ZÉRO (la
+## convention Fix() du classeur VBA, voulue et reproduite exprès) alors que le modificateur est un
+## PLANCHER. MESURÉ (10 déc. 2026), la formule contre le vrai modificateur :
+##      CHA 18 → 4 contre 4 ✓        CHA  9 → 0 contre −1 ✗
+##      CHA 11 → 0 contre 0 ✓        CHA  7 → −1 contre −2 ✗
+##      CHA 10 → 0 contre 0 ✓        CHA  3 → −3 contre −4 ✗
+## Au-dessus de 10 les deux tombent d'accord ; en dessous, la formule se trompe de 1 sur les valeurs
+## impaires — et aucun `min`/`max` ne rattrape ça. « MOD_CHA » n'a pas ce défaut : il vaut le plancher.
+##
+## ⚠️ LES MOTS SE REMPLACENT SUR DES MOTS ENTIERS (`\b`), JAMAIS COMME DES SOUS-CHAÎNES : « for » ne
+## mord donc pas dans « forme », ni « cha » dans « mod_cha » (pour une expression régulière, « _ » est
+## une lettre : « cha » n'y commence pas un mot). Les deux mots d'une même caractéristique cohabitent
+## ainsi sans ordre d'appel — comme `demi_niveau` et `niveau`, que le même passage règle enfin.
+## ⚠️ RIEN N'EST TOUCHÉ DANS LES TEXTES : seules les chaînes de FORMULE passent par ici. Mesuré sur les
+## 3035 `.tres` du projet : les descriptions disent « a body armor made for androids » et « DC 12 Con
+## saving throw » sans que rien ne s'y substitue, et AUCUNE formule n'y portait une de ces abréviations
+## comme mot entier — il n'y avait donc rien à renommer.
+## ⚠️⚠️ SANS CARACTÉRISTIQUES — un appelant qui n'a pas de personnage, comme une progression de CLASSE
+## lue à la création — LE MOT RESTE dans la formule : le moteur de dés, qui ne connaît que « d », « e »,
+## « h », « l », « @ » et « min »/« max », rend alors 0 au lieu de deviner une valeur qui n'existe pas.
+##
+## Le dictionnaire attendu est celui des caractéristiques du personnage : { "chance": 18, … } — les
+## valeurs TOTALES, telles que `FicheEntite.get_caracteristiques_pour_formule()` les donne.
+static func mots_du_contexte(stats: Dictionary, niveau: int) -> Dictionary:
+	var mots: Dictionary = {}
+	@warning_ignore("integer_division")
+	var moitie := niveau / 2
+	mots[MOT_DEMI_NIVEAU] = str(moitie)
+	mots[MOT_NIVEAU] = str(niveau)
+	for nom in GameConstants.ABREVIATIONS_STATS.keys():
+		if not stats.has(nom):
+			continue
+		var abrege := str(GameConstants.ABREVIATIONS_STATS[nom]).to_lower()
+		var valeur := int(stats[nom])
+		mots[abrege] = str(valeur)
+		mots[MOT_MODIFICATEUR + abrege] = str(modificateur(valeur))
+	return mots
+
+
+## Le modificateur d'une VALEUR de caractéristique — « (valeur − 10)/2, ARRONDI VERS LE BAS ». C'est LE
+## point unique de cette règle : `FicheEntite.get_modificateur` l'appelle, et le mot « MOD_CHA » l'appelle
+## aussi, donc ce que la fiche affiche et ce qu'une formule calcule ne peuvent pas diverger.
+## ⚠️ `floori` et non la division entière de GDScript, qui TRONQUE vers zéro : 9 donne −1 (et non 0), 7
+## donne −2 (et non −1). C'est toute la raison d'être de `MOT_MODIFICATEUR`.
+static func modificateur(valeur: int) -> int:
+	return floori((float(valeur) - 10.0) / 2.0)
+
+
+## Les mots du vocabulaire, du PLUS LONG au plus court — l'ordre sert à l'expression régulière, qui doit
+## essayer « mod_cha » avant « cha » et « demi_niveau » avant « niveau ».
+static func _mots_connus() -> PackedStringArray:
+	var mots := PackedStringArray([MOT_DEMI_NIVEAU, MOT_NIVEAU])
+	for nom in GameConstants.ABREVIATIONS_STATS.keys():
+		var abrege := str(GameConstants.ABREVIATIONS_STATS[nom]).to_lower()
+		mots.append(MOT_MODIFICATEUR + abrege)
+		mots.append(abrege)
+	var tries: Array[String] = []
+	for mot in mots:
+		tries.append(mot)
+	tries.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	return PackedStringArray(tries)
+
+
+static var _motif: RegEx = null
+static var _motif_des_stats: RegEx = null
+
+
+## L'expression régulière du vocabulaire, composée UNE FOIS (elle est relue à chaque valeur de fiche).
+static func _le_motif(celui_des_stats: bool = false) -> RegEx:
+	if celui_des_stats and _motif_des_stats != null:
+		return _motif_des_stats
+	if not celui_des_stats and _motif != null:
+		return _motif
+	var mots := _mots_connus()
+	if celui_des_stats:
+		var seulement: Array[String] = []
+		for mot in mots:
+			if mot != MOT_NIVEAU and mot != MOT_DEMI_NIVEAU:
+				seulement.append(mot)
+		mots = PackedStringArray(seulement)
+	var motif := RegEx.new()
+	motif.compile("\\b(" + "|".join(mots) + ")\\b")
+	if celui_des_stats:
+		_motif_des_stats = motif
+	else:
+		_motif = motif
+	return motif
+
+
+## ⭐ VRAI SI LA FORMULE PARLE D'UNE CARACTÉRISTIQUE — c'est ce qui évite de les lire toutes (les dix,
+## avec leurs objets et leurs états) pour une formule qui n'en parle pas : le cas courant est une formule
+## sans aucun mot, et il ne doit rien coûter.
+static func a_un_mot_de_stat(formule: String) -> bool:
+	if formule == null or formule.is_empty():
+		return false
+	return _le_motif(true).search(formule.to_lower()) != null
+
+
+## ⭐ APRÈS SUBSTITUTION, RESTE-T-IL UN MOT QUE PERSONNE NE CONNAÎT ? Le moteur de dés ne sait lire ni
+## une lettre ni un mot : il rendrait 0 en silence. C'est donc ici qu'une faute de frappe se dit
+## (« FORC » au lieu de « FOR ») au lieu de se transformer en bonus nul sans explication.
+## ⚠️ « min » et « max » sont des mots LÉGITIMES du moteur de dés : on les retire avant de regarder.
+static func contient_des_mots_inconnus(texte: String) -> bool:
+	if texte == null:
+		return false
+	var reste := texte.to_lower().replace("min", "").replace("max", "")
+	for i in reste.length():
+		if "abcdefghijklmnopqrstuvwxyz".contains(reste[i]):
+			return true
+	return false
+
+
+## ⭐ VRAI SI LE TEXTE CONTIENT UN TIRAGE — un dé (« 1d6 », « d20 », « 4d6h3 », « 1d10e ») ou une plage
+## (« 2@5 ») : les deux se TIRENT, et une capacité passive se relit à chaque total, donc aucun des deux n'y
+## a sa place (voir FicheEntite._valeur_de_don, qui refuse l'un comme l'autre).
+##
+## ⚠️⚠️ ON CHERCHE UNE NOTATION, PAS LA LETTRE « d » — et ce n'est pas une coquetterie : MESURÉ le
+## 10 déc. 2026, « MOD_CHA » contient un « d » (dans « mod ») et l'ancien contrôle `"d" in texte` le
+## refusait comme un dé, avec un avertissement à chaque lecture d'une caractéristique. Une notation de dés
+## est toujours un « d » suivi de FACES (« 1d6 », « d20 », « 4d6h3 ») : c'est cela qu'on regarde.
+static var _motif_des_tirages: RegEx = null
+
+
+static func contient_un_tirage(texte: String) -> bool:
+	if texte == null or texte.is_empty():
+		return false
+	if texte.contains("@"):
+		return true
+	if _motif_des_tirages == null:
+		_motif_des_tirages = RegEx.new()
+		_motif_des_tirages.compile("\\d*d\\d+")
+	return _motif_des_tirages.search(texte) != null
 
 
 ## La formule avec ses mots REMPLACÉS, prête pour `DiceUtils.get_value`. « 1d6+(niveau-1)/2 » au
 ## niveau 3 devient « 1d6+(3-1)/2 ». Une formule vide reste vide (elle ne vaut rien : voir `valeur`).
-static func avec_niveau(formule: String, niveau: int) -> String:
+## `stats` est facultatif : sans lui, seuls `niveau` et `demi_niveau` partent (voir `mots_du_contexte`).
+static func avec_niveau(formule: String, niveau: int, stats: Dictionary = {}) -> String:
 	if formule == null or formule.is_empty():
 		return ""
-	# ⚠️ « demi_niveau » D'ABORD : sinon « niveau » le mangerait et il ne resterait qu'un « demi3 ».
-	@warning_ignore("integer_division")
-	var moitie := niveau / 2
-	return formule.to_lower().replace(MOT_DEMI_NIVEAU, str(moitie)).replace(MOT_NIVEAU, str(niveau))
+	var texte := formule.to_lower()
+	var trouves := _le_motif().search_all(texte)
+	if trouves.is_empty():
+		return texte
+	var mots := mots_du_contexte(stats, niveau)
+	var resultat := texte
+	# ⚠️ ON REMPLACE DE LA FIN VERS LE DÉBUT : les positions des occurrences restent ainsi valides, alors
+	# qu'un remplacement de gauche à droite décalerait toutes celles qui suivent.
+	for i in range(trouves.size() - 1, -1, -1):
+		var trouve := trouves[i]
+		var mot := trouve.get_string(1)
+		if not mots.has(mot):
+			continue
+		var remplacement := str(mots[mot])
+		resultat = resultat.substr(0, trouve.get_start()) + remplacement + resultat.substr(trouve.get_end())
+	return resultat
 
 
 ## CE QUE VAUT UNE FORMULE POUR CE NIVEAU — le point d'entrée de tout ce qui porte une formule de
 ## progression. Vide, elle vaut 0 (c'est le cas de toutes les fiches qui n'en déclarent pas).
 ## `maximize` lit la valeur maximale au lieu de lancer les dés (c'est ce que font les aperçus).
-static func valeur(formule: String, niveau: int = 0, maximize: bool = false) -> int:
+## `stats` suit la même règle que ci-dessus : sans lui, les mots de caractéristiques ne partent pas.
+static func valeur(formule: String, niveau: int = 0, maximize: bool = false,
+		stats: Dictionary = {}) -> int:
 	if formule == null or formule.strip_edges().is_empty():
 		return 0
-	return DiceUtils.get_value(avec_niveau(formule, niveau), maximize)
+	return DiceUtils.get_value(avec_niveau(formule, niveau, stats), maximize)
 
 
 ## ⭐⭐⭐ LA VALEUR D'UNE PROGRESSION — QU'ELLE SOIT UNE TABLE OU UNE FORMULE (demande de l'auteur,
@@ -65,9 +229,9 @@ static func valeur(formule: String, niveau: int = 0, maximize: bool = false) -> 
 ##   • un NOMBRE — la même valeur à tous les niveaux (un objet, un monstre qui ne progresse pas).
 ##
 ## ⚠️ CE QUI N'EST NI L'UN NI L'AUTRE rend 0 : une donnée abîmée ne doit pas faire planter un écran.
-static func valeur_de_progression(progression: Variant, niveau: int) -> int:
+static func valeur_de_progression(progression: Variant, niveau: int, stats: Dictionary = {}) -> int:
 	if progression is String:
-		return valeur(str(progression), niveau)
+		return valeur(str(progression), niveau, false, stats)
 	if progression is Array:
 		var table: Array = progression
 		if table.is_empty():

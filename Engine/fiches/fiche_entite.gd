@@ -1872,6 +1872,28 @@ func _vise_la_stat(eff: EffetCapacite, cible: GameConstants.EffectTarget) -> boo
 var _lecture_d_une_source_en_cours: bool = false
 
 
+## ⭐⭐⭐ LES DIX CARACTÉRISTIQUES, VALEURS TOTALES, POUR UNE FORMULE (voir `Formules.mots_du_contexte`).
+## C'est ce que reçoivent « CHA » (la valeur) et « MOD_CHA » (son modificateur) dans une formule : les
+## valeurs TOTALES, objets, états et dons compris — les mêmes que lit `stat_source`, pour que le même mot
+## ne dise pas deux nombres différents selon l'endroit de la fiche qui le lit.
+##
+## ⚠️⚠️ SOUS LA MÊME GARDE ANTI-RÉCURSION QUE LES DONS À SOURCE : lire une caractéristique repasse par
+## les dons (voir `_modificateurs`), donc un don dont la formule la cite se relirait sans fin. Pendant la
+## lecture, les dons à source valent 0 — la règle qui existe déjà — et un don qui cite une
+## caractéristique vaut 0 aussi : il ne peut pas se définir lui-même.
+## ⚠️ Et si la garde est DÉJÀ posée, on rend un dictionnaire VIDE : les mots de caractéristiques restent
+## alors dans la formule, donc elle vaut 0 — plutôt qu'une valeur devinée au milieu d'une lecture.
+func get_caracteristiques_pour_formule() -> Dictionary:
+	if _lecture_d_une_source_en_cours:
+		return {}
+	_lecture_d_une_source_en_cours = true
+	var valeurs: Dictionary = {}
+	for nom in GameConstants.CARACTERISTIQUES:
+		valeurs[nom] = get_stat_totale(nom)
+	_lecture_d_une_source_en_cours = false
+	return valeurs
+
+
 ## La valeur d'un effet de DON, c'est-à-dire d'une capacité passive.
 ##
 ## ⚠️ Elle est relue à CHAQUE fois qu'on demande un total : elle doit donc être FIXE. Une
@@ -1901,22 +1923,43 @@ func _valeur_de_don(eff: EffetCapacite, cap: FicheCapacite) -> int:
 	# ⭐⭐ UNE FORMULE DE NIVEAU PASSE PAR `Formules`, LE POINT UNIQUE DU JEU (demande de l'auteur,
 	# 9 déc. 2026 : « vérifie qu'un effet puisse le faire également ») : un don — et donc un trait racial —
 	# peut écrire « niveau » ou « 2*niveau » et donner ce qu'il annonce à chaque niveau.
-	# ⚠️⚠️ LES DÉS RESTENT REFUSÉS, et le contrôle se fait APRÈS le remplacement des mots : la valeur se
-	# relit à chaque total, un tirage y donnerait un nombre différent d'un affichage à l'autre. C'est
-	# aussi pourquoi « demi_niveau » ne doit pas passer pour un dé.
-	var texte_du_niveau := Formules.avec_niveau(texte, level)
-	# ⚠️ LE CONTRÔLE DES DÉS PASSE EN PREMIER : « 1d6 » se fait refuser comme un dé, et non comme une
-	# formule incomprise — et c'est bien APRÈS le remplacement, sinon « demi_niveau » passerait pour un dé.
-	if "d" in texte_du_niveau:
+	# ⭐⭐⭐ ET DEPUIS LE 10 DÉC. 2026 ELLE PEUT AUSSI CITER UNE CARACTÉRISTIQUE : « CHA » pour sa valeur
+	# totale et « MOD_CHA » pour son modificateur, donc « niveau * MOD_CHA » s'écrit tel quel. Voir
+	# Formules.mots_du_contexte, qui explique pourquoi il faut DEUX mots (l'arrondi du modificateur).
+	# ⚠️ ON NE LIT LES CARACTÉRISTIQUES QUE SI LA FORMULE EN PARLE (voir Formules.a_un_mot_de_stat) : le
+	# cas courant est une formule sans aucun mot, et dix totaux de fiche par lecture se paieraient à
+	# chaque attaque.
+	var stats: Dictionary = {}
+	if Formules.a_un_mot_de_stat(texte):
+		# ⚠️⚠️ PENDANT QU'UNE CARACTÉRISTIQUE SE LIT, ELLE-MÊME NE SE LIT PAS (voir
+		# get_caracteristiques_pour_formule) : sans ce retour SILENCIEUX, le mot resterait dans la formule et
+		# se ferait refuser comme un dé — avec un avertissement trompeur à chaque lecture. C'est la règle des
+		# dons à source, appliquée au même endroit.
+		if _lecture_d_une_source_en_cours:
+			return 0
+		stats = get_caracteristiques_pour_formule()
+	# ⚠️⚠️ LES TIRAGES RESTENT REFUSÉS — dés ET plages (« 2@5 ») : la valeur se relit à chaque total, un
+	# tirage y donnerait un nombre différent d'un affichage à l'autre. Et le contrôle se fait APRÈS le
+	# remplacement des mots, pour qu'un mot de caractéristique ne soit jamais pris pour un dé.
+	var texte_du_niveau := Formules.avec_niveau(texte, level, stats)
+	# ⚠️ LE CONTRÔLE DES TIRAGES PASSE EN PREMIER : « 1d6 » se fait refuser comme un dé, et non comme une
+	# formule incomprise.
+	if Formules.contient_un_tirage(texte_du_niveau):
 		push_warning(
-			"Capacité passive « %s » : « %s » se relit à chaque total, donc jamais avec des dés. " % [cap.nom, eff.formule]
-			+ "Écrire un entier (« -2 ») ou une formule de niveau (« niveau », « 2*niveau »)."
+			"Capacité passive « %s » : « %s » se relit à chaque total, donc jamais avec des dés ni une plage. " % [cap.nom, eff.formule]
+			+ "Écrire un entier (« -2 ») ou une formule (« niveau », « 2*niveau », « niveau * MOD_CHA »)."
 		)
 		return 0
-	if not texte_du_niveau.is_valid_int() and not ("niveau" in texte.to_lower()):
+	# ⭐⭐⭐ ET IL NE DOIT PLUS RESTER UNE SEULE LETTRE : les mots connus sont partis — `niveau`,
+	# `demi_niveau`, les abréviations et leurs modificateurs. Ce qui reste est une faute de frappe que le
+	# moteur de dés lirait comme 0 en silence (« FORC » au lieu de « FOR »), et c'est donc ici qu'elle se
+	# dit. ⚠️ C'EST CE QUI REMPLACE L'ANCIENNE CONDITION « un entier, ou le mot niveau » : celle-ci
+	# refusait « MOD_CHA » tout court, qui est pourtant une formule parfaitement fixe.
+	if Formules.contient_des_mots_inconnus(texte_du_niveau):
 		push_warning(
-			"Capacité passive « %s » : « %s » n'est ni un entier fixe ni une formule de niveau. " % [cap.nom, eff.formule]
-			+ "Écrire par exemple « -2 », « niveau » ou « 2*niveau »."
+			"Capacité passive « %s » : « %s » porte un mot que les formules ne connaissent pas. " % [cap.nom, eff.formule]
+			+ "Écrire un entier (« -2 »), une formule de niveau (« niveau », « 2*niveau ») ou une "
+			+ "caractéristique (« CHA », « MOD_CHA »)."
 		)
 		return 0
 	var valeur := DiceUtils.get_value(texte_du_niveau)
@@ -4236,11 +4279,14 @@ static func nom_stat_pour_ability(ability: GameConstants.Abilities) -> String:
 		GameConstants.Abilities.CHANCE: return "chance"
 		_: return ""
 
-## Modificateur D&D d'une statistique totale : (valeur - 10) / 2, arrondi vers le bas
+## Modificateur D&D d'une statistique totale : (valeur - 10) / 2, arrondi vers le bas.
+## ⚠️ LA RÈGLE VIT DANS `Formules.modificateur` ET NULLE PART AILLEURS : c'est elle que lit aussi le mot
+## « MOD_CHA » d'une formule (10 déc. 2026), donc ce que la fiche affiche et ce qu'une formule calcule ne
+## peuvent pas diverger d'un arrondi (9 doit donner −1, et non 0).
 func get_modificateur(nom_stat: String) -> int:
 	if nom_stat.is_empty():
 		return 0
-	return floori((get_stat_totale(nom_stat) - 10) / 2.0)
+	return Formules.modificateur(get_stat_totale(nom_stat))
 
 ## Arme tenue en main. Une arme à deux mains occupe aussi la main droite (voir equiper_item)
 func get_arme_equipee() -> FicheItem:
@@ -4383,7 +4429,17 @@ func valeur_d_un_effet(effet: EffetCapacite, niveau_lanceur: int = 0, slots_en_p
 		niveau_de_l_effet: int = 0) -> int:
 	if effet == null:
 		return 0
-	var valeur := DiceUtils.get_value(effet.formule_effective(niveau_lanceur, slots_en_plus, niveau_de_l_effet))
+	# ⭐⭐⭐ LE MÊME VOCABULAIRE QUE LES DONS (10 déc. 2026) : « niveau », « demi_niveau », une
+	# caractéristique (« CHA ») et son modificateur (« MOD_CHA ») se lisent ici aussi — l'appelant a le
+	# personnage sous la main, et c'est le LANCEUR, donc c'est de lui qu'il s'agit.
+	# ⚠️ La formule est déjà composée (`formule_effective` a ajouté ses paliers de niveau et
+	# d'emplacement) : il ne reste qu'à remplacer les mots, et rien ne bouge pour une formule qui n'en
+	# porte aucun — c'est le cas de tout ce qui existe aujourd'hui.
+	var formule := effet.formule_effective(niveau_lanceur, slots_en_plus, niveau_de_l_effet)
+	var stats: Dictionary = {}
+	if Formules.a_un_mot_de_stat(formule):
+		stats = get_caracteristiques_pour_formule()
+	var valeur := DiceUtils.get_value(Formules.avec_niveau(formule, niveau_lanceur, stats))
 	# ⭐⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE : celle que l'effet NOMME (`stat_effet`, le cas particulier
 	# — « 1d6 + Force »), sinon celle de la CLASSE du lanceur quand l'effet le demande
 	# (`ajoute_l_incantation`). C'est la même cascade que le DD (voir EffetCapacite.get_dd) : le

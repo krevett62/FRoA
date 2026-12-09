@@ -288,3 +288,127 @@ func test_les_deux_formes_d_emplacements() -> void:
 	# ⚠️ C'EST LE TYPE DE LA PREMIÈRE ENTRÉE QUI SÉPARE LES DEUX FORMES — jamais un drapeau rangé
 	# ailleurs qu'il faudrait penser à tenir à jour.
 	_fin("Une table d'emplacements se lit par NIVEAU DE PERSONNAGE ou par NIVEAU DE SORT")
+
+
+## ==============================================================================
+## 8. LES DEUX MOTS D'UNE CARACTÉRISTIQUE : « CHA » ET « MOD_CHA »
+## ==============================================================================
+## Demande de l'auteur, 10 déc. 2026 : « Dans constants on a const ABREVIATIONS_STATS … On pourrait
+## remplacer chacun par leur valeur … on peut faire niveau * (CHA - 10)/2 … On y va avec le 2 mots pour
+## chaque alors ! »
+##
+## ⭐⭐⭐ CE QUE CE CHAPITRE GARDE, C'EST L'ARRONDI — le vrai motif des deux mots : « MOD_CHA » doit valoir
+## EXACTEMENT le modificateur de la fiche, un PLANCHER, et non la division d'une formule, qui TRONQUE vers
+## zéro (la convention Fix() du classeur, voulue). MESURÉ le 10 déc. 2026 : CHA 9 donne −1 et non 0, CHA 7
+## donne −2 et non −1, CHA 3 donne −4 et non −3.
+## ⚠️ AUCUNE VALEUR DU CATALOGUE N'EST RECOPIÉE : les caractéristiques sont posées ici, à la main, et
+## l'attendu des modificateurs se LIT dans `Formules.modificateur` — la règle, pas un chiffre que l'auteur
+## pourrait régler demain.
+func test_les_deux_mots_des_caracteristiques() -> void:
+	_debut("« CHA » et « MOD_CHA » : la valeur d'une caractéristique et son modificateur")
+
+	var stats := { "chance": 18, "force": 7, "stat_10": 14 }
+	_egal(Formules.valeur("CHA", 0, false, stats), 18, "« CHA » vaut la valeur de la caractéristique")
+	_egal(Formules.valeur("cha + 2", 0, false, stats), 20, "…la casse n'y change rien, et elle se calcule")
+	_egal(Formules.valeur("MOD_CHA", 0, false, stats), 4, "« MOD_CHA » vaut son modificateur (18 → +4)")
+	_egal(Formules.valeur("MOD_FOR", 0, false, stats), Formules.modificateur(7), "…et pour la Force aussi")
+	_egal(Formules.valeur("S10", 0, false, stats), 14, "les réserves S9 et S10 sont du lot")
+	_egal(Formules.valeur("niveau * MOD_CHA", 3, false, stats), 12, "« niveau * MOD_CHA » se compose")
+
+	# ⭐⭐⭐ L'ARRONDI, POUR CHAQUE VALEUR TELLE QU'ELLE SE PRÉSENTE : le mot vaut le plancher, et c'est
+	# celui de la fiche — la même fonction, donc ils ne peuvent pas diverger.
+	for valeur in [18, 11, 10, 9, 7, 3]:
+		_egal(
+			Formules.valeur("MOD_CHA", 0, false, { "chance": valeur }),
+			Formules.modificateur(valeur),
+			"Le modificateur de CHA %d est un PLANCHER" % valeur
+		)
+	# ⚠️⚠️ ET C'EST POURQUOI « (CHA-10)/2 » NE PEUT PAS LE REMPLACER : sous 10 la division tronque et
+	# perd un point. Ce test le fige ici, pour que personne ne « simplifie » un jour les deux mots.
+	_egal(Formules.valeur("(CHA-10)/2", 0, false, { "chance": 9 }), 0, "« (CHA-10)/2 » se trompe (9 → 0)")
+	_egal(Formules.valeur("MOD_CHA", 0, false, { "chance": 9 }), -1, "…alors que le mot donne bien −1")
+
+	# ⚠️ LES MOTS SE REMPLACENT SUR DES MOTS ENTIERS, JAMAIS COMME DES SOUS-CHAÎNES : sans quoi
+	# « mod_cha » deviendrait « mod_18 » (donc 0), et « forme » se ferait mordre par « for ».
+	_egal(Formules.avec_niveau("mod_cha", 0, stats), "4", "« mod_cha » ne se coupe pas en « mod_ » + « cha »")
+	_egal(Formules.avec_niveau("1d6+forme", 0, { "force": 18 }), "1d6+forme", "un mot plus long n'est pas touché")
+	_egal(Formules.avec_niveau("MOD_CHA", 3, {}), "mod_cha", "sans caractéristique, le mot reste — donc 0")
+
+	# ⚠️ ET RIEN DE CE QUI EXISTAIT NE BOUGE.
+	_egal(Formules.valeur("demi_niveau", 7), 3, "« demi_niveau » reste la moitié, division entière")
+	_egal(Formules.valeur("min(3, max(0, 1 + (niveau-5)/2))", 11), 3, "…et min/max bornent toujours")
+
+	_fin("« CHA » et « MOD_CHA » : la valeur d'une caractéristique et son modificateur")
+
+
+## ==============================================================================
+## 9. LE MÊME MOT DANS UN DON PASSIF — le chemin réel de la fiche
+## ==============================================================================
+## ⭐⭐ Un don n'a pas de tour et pas de cible : c'est la FICHE qui l'applique (voir `_modificateurs` et
+## `_valeur_de_don`), et une formule y est RELUE à chaque total. C'est donc ici que se vérifient les deux
+## règles qui vont ensemble : ce que la formule donne, et ce qui est REFUSÉ (un tirage, une faute de
+## frappe).
+## ⚠️ Le test MONTE ses dons : aucun fichier du catalogue n'est lu, rien de l'auteur n'est recopié.
+func test_un_don_qui_suit_une_caracteristique() -> void:
+	_debut("Un don passif dont la formule cite une caractéristique")
+
+	var perso := FicheEntite.new()
+	perso.nom = "Cobaye"
+	perso.level = 5
+	perso.chance = 18
+	perso.pv_max = 10
+	perso.pv_actuels = 10
+	var sans_don: int = perso.get_pv_max_totale()
+
+	# ⭐⭐⭐ « niveau * MOD_CHA », LE MOTIF QUI A MOTIVÉ TOUT ÇA : la valeur suit le niveau ET la
+	# caractéristique, par le MODIFICATEUR (le plancher) — donc un personnage peut aussi y PERDRE.
+	perso.dons.append(_un_don_de_pv_max("niveau * MOD_CHA"))
+	_egal(
+		perso.get_pv_max_totale(), sans_don + perso.level * Formules.modificateur(perso.chance),
+		"Un don « niveau * MOD_CHA » ajoute le niveau par le modificateur de Chance"
+	)
+	perso.chance = 9
+	_egal(
+		perso.get_pv_max_totale(), sans_don + perso.level * Formules.modificateur(9),
+		"…et sous 10, le plancher RETIRE (c'est là que la formule se tromperait)"
+	)
+
+	# ⚠️ LES GARDES : un tirage et une abréviation mal écrite ne comptent pas. Un don se relit à chaque
+	# total, donc un tirage y donnerait un nombre différent d'un affichage à l'autre, et une faute de
+	# frappe serait lue 0 par le moteur de dés — en silence. C'est `_valeur_de_don` qui les refuse.
+	perso.dons.clear()
+	perso.chance = 18
+	perso.dons.append(_un_don_de_pv_max("1d6"))
+	_egal(perso.get_pv_max_totale(), sans_don, "Un dé ne compte pas dans un don")
+	perso.dons.clear()
+	perso.dons.append(_un_don_de_pv_max("2@5"))
+	_egal(perso.get_pv_max_totale(), sans_don, "…une plage non plus")
+	perso.dons.clear()
+	perso.dons.append(_un_don_de_pv_max("FORC"))
+	_egal(perso.get_pv_max_totale(), sans_don, "…ni une abréviation mal écrite")
+
+	# ⭐⭐⭐ MAIS « MOD_CHA » TOUT SEUL EST UNE FORMULE VALABLE : la garde ne demande plus le mot
+	# « niveau » (elle demandait « un entier, ou une formule de niveau » — ce qui refusait le mot).
+	perso.dons.clear()
+	perso.dons.append(_un_don_de_pv_max("MOD_CHA"))
+	_egal(
+		perso.get_pv_max_totale(), sans_don + Formules.modificateur(perso.chance),
+		"« MOD_CHA » seul compte : la garde accepte désormais les mots de caractéristiques"
+	)
+
+	_fin("Un don passif dont la formule cite une caractéristique")
+
+
+## Un don passif qui donne des PV maximum : le strict nécessaire pour mesurer le chemin de la fiche.
+func _un_don_de_pv_max(formule: String) -> FicheCapacite:
+	var don := FicheCapacite.new()
+	don.id = "don_d_essai"
+	don.nom = "Don d'essai"
+	don.categorie = "Don"
+	don.type = GameConstants.TypeCapacite.PASSIF
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.BOOST
+	effet.cible_stat = GameConstants.EffectTarget.PV_MAX
+	effet.formule = formule
+	don.effets.append(effet)
+	return don
