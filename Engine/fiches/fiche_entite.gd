@@ -2404,6 +2404,13 @@ func arriver_du_roster() -> void:
 	if def_classe != null:
 		memorisation_requise = def_classe.memorisation_requise
 	pv_actuels = get_pv_max_totale()
+	# ⭐⭐⭐ ET SON SIGNE DE CHANCE (d20 seulement) : un personnage de ROSTER en tire un en entrant en jeu,
+	# exactement comme une recrue du centre d'entraînement — demande de l'auteur (10 déc. 2026) : « A la
+	# création au centre d'entraînement ou à l'initialisation du roster de base, chaque personnage tire une
+	# capacité parmis celles listées dans le dossier "res://Resources/Feats/Lucky signs/" ».
+	# ⚠️ C'EST ICI PARCE QUE C'EST LE SEUL ENDROIT DE CE RATTRAPAGE (voir GameState.charger_guilde_initiale) :
+	# ce qu'un personnage de roster reçoit en arrivant se lit à un seul endroit, et celui-ci est le sien.
+	SignesDeChance.donner_a(self)
 
 
 ## ⭐⭐⭐ LE BONUS DE PV PAR NIVEAU DE LA RACE (DefinitionRace.pv_bonus), relu À CHAQUE FOIS comme la part

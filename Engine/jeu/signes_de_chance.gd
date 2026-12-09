@@ -1,0 +1,82 @@
+class_name SignesDeChance
+
+## ⭐⭐⭐ LES SIGNES DE CHANCE — ce qu'un personnage de d20 TIRE AU SORT EN ARRIVANT.
+##
+## Demande de l'auteur, 10 déc. 2026 : « j'aimerai en d20 introduire une influence du score de chance sur les
+## personnages. A la création au centre d'entraînement ou à l'initialisation du roster de base, chaque
+## personnage tire une capacité parmis celles listées dans le dossier "res://Resources/Feats/Lucky signs/" ».
+##
+## ⭐ LE CATALOGUE EST LE DOSSIER (`GameConstants.DOSSIER_SIGNES_DE_CHANCE`) : chaque `.tres` de `FicheCapacite`
+## déposé là est un signe possible. L'auteur en ajoute et en retire autant qu'il veut, sans rien énumérer nulle
+## part — le dossier est relu À CHAQUE ARRIVÉE, donc un signe écrit à chaud est pris tout de suite.
+##
+## ⚠️⚠️ C'EST LE d20 SEUL (l'auteur : « j'aimerai en d20… ») : en d100, un personnage ne tire RIEN — le score de
+## Chance n'y joue pas le même rôle. Le système est donc lu à chaque fois (`GameState.get_systeme_de_regles`),
+## rarement plutôt que figé quelque part.
+##
+## ⚠️ UN SIGNE EST UN DON, et il n'y a rien de nouveau à inventer pour le porter : `FicheCapacite`, catégorie
+## « Don », rangé dans `FicheEntite.dons` — exactement là où le schéma de l'auteur le place, et ce que lisent
+## les effets (`FicheEntite.get_dons_et_talents`) comme la fiche de personnage.
+##
+## ⚠️ UN DOSSIER VIDE NE CASSE RIEN : un signe nul est rendu, et la création continue — un catalogue qu'on vide
+## ne doit pas empêcher de créer un personnage.
+
+
+## ⭐ TOUS LES SIGNES DU DOSSIER, triés par NOM DE FICHIER : l'ordre est stable, et c'est ce qui permet de
+## savoir ce qui est offert sans lire le dossier deux fois de la même façon. Vide si le dossier n'existe pas.
+static func get_les_signes() -> Array[FicheCapacite]:
+	var signes: Array[FicheCapacite] = []
+	var dossier := DirAccess.open(GameConstants.DOSSIER_SIGNES_DE_CHANCE)
+	if dossier == null:
+		return signes
+	var fichiers := dossier.get_files()
+	fichiers.sort()
+	for nom in fichiers:
+		if not nom.ends_with(".tres"):
+			continue
+		var signe: FicheCapacite = load(GameConstants.DOSSIER_SIGNES_DE_CHANCE.path_join(nom))
+		if signe != null:
+			signes.append(signe)
+	return signes
+
+
+## ⭐ UN SIGNE AU HASARD, parmi ceux du dossier. Null quand il n'y en a aucun : voir l'en-tête, un catalogue
+## vide ne doit pas faire échouer une création.
+static func tirer() -> FicheCapacite:
+	var signes := get_les_signes()
+	if signes.is_empty():
+		return null
+	return signes[DiceUtils.random_int(0, signes.size() - 1)]
+
+
+## ⭐⭐ DONNER SON SIGNE À UN PERSONNAGE QUI ARRIVE — LA SEULE PORTE, et c'est voulu : la CRÉATION
+## (`CreationPersonnage.creer`) et l'ARRIVÉE D'UN ROSTER (`FicheEntite.arriver_du_roster`) passent par ici, si
+## bien que les deux ne peuvent pas diverger. Demande de l'auteur : « A la création au centre d'entraînement ou
+## à l'initialisation du roster de base » — les deux, la même règle.
+##
+## ⚠️ RIEN EN d100, et RIEN pour un personnage qui a DÉJÀ le sien : un rappel ne double jamais un don (un
+## roster rechargé, ou une fiche relue, ne doit pas accumuler les signes).
+##
+## Rend le signe donné — l'appelant peut le raconter — ou null quand il n'y avait rien à donner.
+static func donner_a(perso: FicheEntite) -> FicheCapacite:
+	if perso == null:
+		return null
+	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
+		return null
+	var signes := get_les_signes()
+	if signes.is_empty():
+		return null
+	for deja in perso.dons:
+		if deja != null and signes.has(deja):
+			return null
+	var signe := signes[DiceUtils.random_int(0, signes.size() - 1)]
+	perso.dons.append(signe)
+	return signe
+
+
+## Le signe tel qu'on le raconte, à la création comme dans un journal : « Signe de chance : Né sur le champ de
+## bataille. » Vide quand il n'y a rien à dire (d100, ou catalogue vide).
+static func get_texte(signe: FicheCapacite) -> String:
+	if signe == null:
+		return ""
+	return "Signe de chance : %s" % signe.nom

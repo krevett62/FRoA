@@ -82,6 +82,15 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 ## autels et les réassorts de boutique — pas une montre réelle.
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
+## ⭐⭐⭐ OÙ VIVENT LES SIGNES DE CHANCE (`Resources/Feats/Lucky signs`) : les dons qu'un personnage de d20
+## TIRE AU SORT en arrivant, à la création comme au chargement du roster de départ. Demande de l'auteur,
+## 10 déc. 2026 : « j'aimerai en d20 introduire une influence du score de chance sur les personnages. A la
+## création au centre d'entraînement ou à l'initialisation du roster de base, chaque personnage tire une
+## capacité parmis celles listées dans le dossier "res://Resources/Feats/Lucky signs/" ».
+## ⚠️ C'EST LE DOSSIER QUI FAIT LE CATALOGUE, comme partout ailleurs dans ce projet (voir DefinitionRace,
+## le catalogue des objets, les régions) : un fichier déposé là est pris, rien n'est à énumérer nulle part.
+## L'auteur en ajoute et en retire autant qu'il veut (voir `SignesDeChance`).
+const DOSSIER_SIGNES_DE_CHANCE: String = "res://Resources/Feats/Lucky signs"
 
 # ⭐⭐⭐ LES TROIS RÉGIMES D'UN POUVOIR PORTÉ PAR UN OBJET (refonte du 10 déc. 2026, demande de l'auteur :
 # « pour un parchemin ou une baguette contenant un sort cela oblige à dupliquer la ressource de

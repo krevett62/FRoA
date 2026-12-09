@@ -383,6 +383,14 @@ static func creer(
 	# passe. Au-delà, la recrue arrive déjà hissée, d'une vraie montée par niveau.
 	logs.append_array(perso.appliquer_le_niveau_de_depart())
 
+	# ⭐⭐⭐ SON SIGNE DE CHANCE (demande de l'auteur, 10 déc. 2026) : chaque recrue en TIRE UN au sort en
+	# arrivant — c'est l'influence du score de Chance sur les personnages, et elle vit dans `SignesDeChance`
+	# pour que la création et l'arrivée d'un personnage de ROSTER disent exactement la même chose (voir
+	# FicheEntite.arriver_du_roster). ⚠️ Rien en d100, et rien si le dossier est vide.
+	var signe := SignesDeChance.donner_a(perso)
+	if signe != null:
+		logs.append(SignesDeChance.get_texte(signe))
+
 	return {
 		"succes": true,
 		"personnage": perso,
