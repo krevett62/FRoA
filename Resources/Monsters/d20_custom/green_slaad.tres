@@ -1,16 +1,16 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_iu505"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_tfmuj"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_iu505"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_tfmuj"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_lanov"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="4_5od0v"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_6xboc"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="6_b588t"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="7_cfnkv"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fireball.tres" id="8_52jpg"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_c4w8a"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_pislu"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_k8hi0"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="8_52jpg"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="9_c4w8a"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="10_pislu"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="11_k8hi0"]
 
 [sub_resource type="Resource" id="Resource_g8rws"]
 script = ExtResource("2_tfmuj")

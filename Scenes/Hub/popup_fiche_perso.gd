@@ -1066,7 +1066,7 @@ const MARQUE_A_PREPARER := "›  "
 ## l'étiquette : mesuré à l'écran (harnais Tests/vue_entete_sorts.tscn), la version d'une seule ligne plus
 ## longue (« … à préparer (prochain repos) ») se cassait au milieu de la parenthèse, sur « (PROCHAIN / REPOS) ».
 ## Une explication coupée n'importe où se lit mal : on coupe là où on l'a décidé.
-const LEGENDE_DES_MARQUES := "[i]%s préparé  ·  %s à préparer\n(effet au prochain repos)[/i]"
+const LEGENDE_DES_MARQUES := "[i]%s préparé  ·  %s à préparer[/i]"
 
 
 func _marque_de_preparation(p: FicheEntite, cap: FicheCapacite) -> String:

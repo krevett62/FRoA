@@ -1,16 +1,17 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://b67i6diaix361"]
 
-[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_th6ca"]
-[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_lr6ec"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_k3geo"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_eni1y"]
 
 [sub_resource type="Resource" id="Resource_aylyx"]
-script = ExtResource("1_th6ca")
+script = ExtResource("1_k3geo")
 type_degats = 3
 formule = "8d6"
 slot_scaling = 1
+categories_dispel = null
 
 [resource]
-script = ExtResource("2_lr6ec")
+script = ExtResource("2_eni1y")
 id = "fireball"
 nom = "Fireball"
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a tiny ball of bat guano and sulfur)
@@ -21,5 +22,7 @@ The fire spreads around corners. It ignites flammable objects in the area that a
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
 niveau_slot = 3
-effets = Array[ExtResource("1_th6ca")]([SubResource("Resource_aylyx")])
+poids_ia = 3
+effets = Array[ExtResource("1_k3geo")]([SubResource("Resource_aylyx")])
+rm_enabled = true
 no_attack = true

@@ -43,6 +43,7 @@ basic_attack = true
 [resource]
 script = ExtResource("5_1wo6u")
 nom = "Bandit"
+modele_source = null
 icon = ExtResource("3_8yja5")
 sprite = ExtResource("3_8yja5")
 alignement = 0
@@ -59,6 +60,5 @@ pv_max = 11
 bonus_attaque = 1
 degats = "1d6+1"
 type_effet = 0
-nom_inconnu = null
 "capacites_innées" = Array[ExtResource("1_uvvft")]([SubResource("Resource_s61xs"), SubResource("Resource_3fx2y")])
 goldvalue = "0"

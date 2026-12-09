@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ruivc"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s1p5l"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ruivc"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_s1p5l"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_yqhb0"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="4_n4vtv"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/invisibility.tres" id="5_oembf"]
@@ -9,12 +9,12 @@
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/major_image.tres" id="7_relrq"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="8_rrano"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fly.tres" id="9_jc5fi"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fireball.tres" id="10_jy4ec"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="10_jy4ec"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/tongues.tres" id="11_tm6ai"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="12_36mxd"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="13_1hskd"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="14_uqxk2"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="15_qdgpl"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="13_1hskd"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="14_uqxk2"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="15_qdgpl"]
 
 [sub_resource type="Resource" id="Resource_4rksi"]
 script = ExtResource("2_s1p5l")

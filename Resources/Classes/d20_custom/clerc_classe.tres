@@ -23,9 +23,9 @@ id = 3
 nom = "Clerc"
 style_magie = 1
 memorisation_requise = true
+connait_toute_sa_liste = true
 attaque = []
-attaques = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]
-mana = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+attaques = [1, 1, 1, 1, 1, 1, 1, 2, 2, 2]
 emplacements = ["min(5, max(0, 2+niveau))", "min(5, max(0, (niveau-1)/2))", "min(4, max(0, (niveau-3)/2))", "min(4, max(0, (niveau-5)/2))", "min(3, max(0, (niveau-7)/2))", "min(3, max(0, (niveau-9)/2))", "min(2, max(0, (niveau-11)/2))", "min(2, max(0, (niveau-13)/2))", "min(1, max(0, (niveau-15)/2))"]
 competences = {
 "medecine": 2

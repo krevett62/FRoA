@@ -15,4 +15,4 @@ description = "Les couloirs sous Cendregarde. Son premier niveau est une ressour
 type = 1
 position_carte = Vector2(1075, 85)
 levels = Array[ExtResource("2_apf1i")]([ExtResource("5_n1lvl")])
-voisins = Array[String](["cendregarde"])
+voisins = Array[String](["cendregarde", "tombe_du_royaume"])

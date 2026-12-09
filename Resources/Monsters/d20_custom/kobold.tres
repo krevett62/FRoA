@@ -10,6 +10,7 @@
 script = ExtResource("2_o4niy")
 type_degats = 1
 formule = "1d4+2"
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_d2rfw"]
 script = ExtResource("1_7vaky")
@@ -26,6 +27,7 @@ basic_attack = true
 script = ExtResource("2_o4niy")
 type_degats = 2
 formule = "1d4+2"
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_v8kdg"]
 script = ExtResource("1_7vaky")

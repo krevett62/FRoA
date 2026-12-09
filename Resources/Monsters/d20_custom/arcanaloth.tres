@@ -21,7 +21,7 @@
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="19_ksrp3"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="20_tgpxe"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="21_yi5ba"]
-[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="22_mubar"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="22_mubar"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="23_hweco"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dimension_door.tres" id="24_dp4hl"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/contact_other_plane.tres" id="25_rqj7y"]

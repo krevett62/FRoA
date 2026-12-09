@@ -1,15 +1,15 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vnvcv"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rtf0e"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fireball.tres" id="3_2qbop"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="4_6tai2"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_vnvcv"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_rtf0e"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="3_2qbop"]
+[ext_resource type="Resource" uid="uid://dergoboedxkmq" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="4_6tai2"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fire_storm.tres" id="5_yqvyo"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/haste.tres" id="6_hl5vf"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/teleport.tres" id="7_hvdwl"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_hl6om"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_a0qcc"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_241pd"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="8_hl6om"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="9_a0qcc"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="10_241pd"]
 
 [sub_resource type="Resource" id="Resource_o4j0v"]
 script = ExtResource("2_rtf0e")

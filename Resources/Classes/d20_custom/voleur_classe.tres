@@ -21,9 +21,10 @@ metadata/_custom_type_script = "uid://cs37vt6kbb87h"
 script = ExtResource("1_ucy55")
 id = 1
 nom = "Voleur"
+style_magie = 1
 attaque_sournoise = "1d6+(niveau-1)*1d6"
-attaque = Array[int]([])
-attaques = Array[int]([1, 1, 1, 1, 1, 1, 1, 2, 2, 2])
+attaque = []
+attaques = [1, 1, 1, 1, 1, 1, 1, 2, 2, 2]
 competences = {
 "crochetage": 2,
 "desamorcage": 2,

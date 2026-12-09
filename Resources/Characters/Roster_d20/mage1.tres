@@ -26,10 +26,10 @@ statuts_immunises = PackedStringArray()
 hd = "1d6"
 pv_actuels = 5
 pv_max = 5
-nom_inconnu = null
 spell_slots_max = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 grimoire_sorts = Array[ExtResource("1_s2r5v")]([ExtResource("3_wr52r"), ExtResource("4_74txx"), ExtResource("5_4tkyy")])
+memorisation_requise = true
 slot_main_d = ExtResource("2_pc3fl")
 equipement = {
 1: ExtResource("2_pc3fl"),

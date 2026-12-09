@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bk4iohk5830k7"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_v8pf8"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_ey4bj"]
+
+[sub_resource type="Resource" id="Resource_v8pf8"]
+script = ExtResource("1_v8pf8")
+type = 2
+cible_stat = 50
+formule = "0"
+stat_source = 8
+cumul = 1
+categories_dispel = null
+dispellable = false
+duree_type = 3
+metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
+
+[resource]
+script = ExtResource("2_ey4bj")
+id = "battlefield_born"
+nom = "Né sur le champ de bataille"
+description = "Votre mère vous à mis au monde en plein conflit. La chance vous a sauvé, mais est-elle aussi généreuse maintenant que vous avez grandi? En tout cas elle influe sur les dégâts que vous infligerez en combat."
+categorie = "Don"
+type = 1
+cost = 0
+cout_mana = 0
+niveau_slot = 0
+usages_max = 0
+cible = 6
+effets = Array[ExtResource("1_v8pf8")]([SubResource("Resource_v8pf8")])
+metadata/_custom_type_script = "uid://bgsdn1bh035xa"

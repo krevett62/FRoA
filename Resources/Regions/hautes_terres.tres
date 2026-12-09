@@ -9,14 +9,14 @@
 [ext_resource type="Resource" uid="uid://boitwemdejlf0" path="res://Resources/Sites/le_haut_col.tres" id="6_site"]
 [ext_resource type="Texture2D" uid="uid://carbumothlgwb" path="res://Assets/Backgrounds/Battle/Worldmap/route_montagnes.png" id="7_montagnes"]
 [ext_resource type="Texture2D" uid="uid://c3acfycx4wwfr" path="res://Assets/Backgrounds/Battle/Worldmap/route_collines.png" id="8_collines"]
-[ext_resource type="Resource" path="res://Resources/Sites/relais_du_col.tres" id="9_relais"]
-[ext_resource type="Resource" path="res://Resources/Sites/filon_du_col.tres" id="10_filon"]
+[ext_resource type="Resource" uid="uid://c7pal5411qrmm" path="res://Resources/Sites/relais_du_col.tres" id="9_relais"]
+[ext_resource type="Resource" uid="uid://dbdkvuc08f0i" path="res://Resources/Sites/filon_du_col.tres" id="10_filon"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/marchands_ambulants.tres" id="20_ev_marchands"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/embuscade.tres" id="21_ev_embuscade"]
+[ext_resource type="Resource" uid="uid://dljo2jc7qqkqo" path="res://Resources/EvenementsVoyage/embuscade.tres" id="21_ev_embuscade"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/trouvaille.tres" id="22_ev_trouvaille"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/pluie_battante.tres" id="23_ev_pluie"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/source_claire.tres" id="24_ev_source"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/bourse_derobee.tres" id="25_ev_bourse"]
+[ext_resource type="Resource" uid="uid://dwmhc0fbmmems" path="res://Resources/EvenementsVoyage/bourse_derobee.tres" id="25_ev_bourse"]
 
 [sub_resource type="Resource" id="PorteSud"]
 script = ExtResource("3_liais")

@@ -22,6 +22,7 @@ script = ExtResource("1_m2rif")
 id = 0
 nom = "Guerrier"
 de_vie = "1d10"
+style_magie = 1
 attaque = []
 attaques = [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4]
 competences_de_classe = Array[String](["athletisme", "acrobaties", "perception", "survie", "personnalite"])

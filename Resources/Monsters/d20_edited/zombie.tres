@@ -10,6 +10,7 @@
 script = ExtResource("2_3m607")
 type_degats = 2
 formule = "1d6+1"
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_w3u62"]
 script = ExtResource("1_uhev3")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FicheItem" format=3]
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://blpsxil5neab6"]
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_cap"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_item"]
@@ -17,17 +17,14 @@ description = "OBJET DE TEST (10 déc. 2026) — trois pouvoirs, trois régimes 
 • Fireball — 2 CHARGES par lancer : avec une seule charge en réserve, il se tait.
 Il part avec 10 charges, n'en regagne aucune (daily_recharge = \"0\") et ne se détruit JAMAIS, même vide (detruire_si_vide = 0).
 Où ça se règle : power_use = -1 à volonté / 0 la réserve / N usages par jour ; power_charge_cost = le nombre de charges prises ; power_daily_recharge = ce que le pouvoir regagne au repos (-1 tout, 0 rien, X en regagne X)."
-type = 0
 valeur_or = 500
 poids = 1.8
 emplacement = 1
-effet_value = "1d6"
+charges_max = "10"
+daily_recharge = "0"
 capacites_octroyees = Array[ExtResource("1_cap")]([ExtResource("3_trait"), ExtResource("4_projectile"), ExtResource("5_boule")])
 power_use = Array[String](["-1", "3", "0"])
 power_charge_cost = Array[String](["1", "1", "2"])
 power_charges = Array[int]([-1, 3, 0])
 power_daily_recharge = Array[String](["", "-1", ""])
 power_break_chance_on_use = Array[int]([0, 0, 0])
-charges_max = "10"
-daily_recharge = "0"
-detruire_si_vide = 0

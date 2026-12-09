@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://drc7i6gbopumh"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_v8pf8"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_ey4bj"]
@@ -7,8 +7,7 @@
 script = ExtResource("1_v8pf8")
 type = 2
 cible_stat = 35
-formule = "0"
-stat_source = 8
+formule = "niveau * MOD_CHA"
 cumul = 1
 categories_dispel = null
 dispellable = false

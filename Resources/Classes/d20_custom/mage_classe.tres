@@ -23,6 +23,7 @@ nom = "Mage"
 de_vie = "1d6"
 style_magie = 1
 memorisation_requise = true
+peut_enrichir_son_grimoire = true
 attaque = []
 attaques = [1]
 emplacements = ["min(5, max(0, 1+niveau))", "min(5, max(0, (niveau-1)/2))", "min(4, max(0, (niveau-3)/2))", "min(4, max(0, (niveau-5)/2))", "min(3, max(0, (niveau-7)/2))", "min(3, max(0, (niveau-9)/2))", "min(2, max(0, (niveau-11)/2))", "min(2, max(0, (niveau-13)/2))", "min(1, max(0, (niveau-15)/2))"]

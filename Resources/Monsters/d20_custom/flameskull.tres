@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/shield.tres" id="5_cl81o"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="6_buva4"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/flaming_sphere.tres" id="7_8e2gq"]
-[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="8_71lam"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="8_71lam"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="9_x2kph"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="10_0ecjg"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="11_l3eoa"]

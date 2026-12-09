@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://dmbcapqu3s5pr"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_kkxv0"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="2_2aays"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_7avkb"]
+
+[resource]
+script = ExtResource("2_7avkb")
+id = "spell_scroll_3rd_level_fireball"
+nom = "Spell Scroll (Fireball)"
+nom_non_identifie = "Parchemin"
+description = "École : Evocation   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a tiny ball of bat guano and sulfur)
+
+A bright streak flashes from your pointing finger to a point you choose within range then blossoms with a low roar into an explosion of flame. Each creature in a 20-foot radius must make a Dexterity saving throw. A target takes 8d6 fire damage on a failed save, or half as much damage on a successful one.
+
+The fire spreads around corners. It ignites flammable objects in the area that aren't being worn or carried.
+
+At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
+type = 4
+valeur_or = 500
+poids = 0.0
+empilable = true
+max_pile = 5
+restriction_groupe = 1
+capacite_utilisation = Array[ExtResource("1_kkxv0")]([ExtResource("2_2aays")])
+sorts_recopiables = Array[ExtResource("1_kkxv0")]([ExtResource("2_2aays")])
+utilisable_en_parchemin = true
+difficulte_parchemin = 13

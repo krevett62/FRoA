@@ -10,6 +10,7 @@
 script = ExtResource("2_iay83")
 type_degats = 1
 formule = "1d6+2"
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_3fali"]
 script = ExtResource("1_pni5n")
@@ -26,6 +27,7 @@ basic_attack = true
 script = ExtResource("2_iay83")
 type_degats = 1
 formule = "1d6+2"
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_5ey0m"]
 script = ExtResource("1_pni5n")
@@ -49,6 +51,8 @@ cost = 0
 [resource]
 script = ExtResource("5_rbast")
 nom = "Skeleton"
+nom_inconnu = "Ossements animés"
+description = null
 sprite = ExtResource("5_pni5n")
 alignement = 3
 dexterite = 14

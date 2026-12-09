@@ -23,8 +23,8 @@ resistances = {
 12: 50
 }
 statuts_immunises = PackedStringArray("poison")
-pv_actuels = 12
-pv_max = 12
+pv_actuels = 9
+pv_max = 9
 sauvegardes_maitrisees = Array[String](["vigueur"])
 slot_main_d = ExtResource("2_bxrjy")
 slot_torse = ExtResource("3_0doug")

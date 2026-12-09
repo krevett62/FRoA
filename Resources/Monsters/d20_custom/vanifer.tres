@@ -18,7 +18,7 @@
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/misty_step.tres" id="16_ehy27"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/scorching_ray.tres" id="17_4hwb2"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="18_6mgvd"]
-[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_custom/fireball.tres" id="19_7hqgo"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="19_7hqgo"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hypnotic_pattern.tres" id="20_fve8t"]
 [ext_resource type="Resource" uid="uid://dergoboedxkmq" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="21_lri0u"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dominate_person.tres" id="22_qmml0"]
