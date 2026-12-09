@@ -57,9 +57,16 @@ static func tirer() -> FicheCapacite:
 ## ⚠️ RIEN EN d100, et RIEN pour un personnage qui a DÉJÀ le sien : un rappel ne double jamais un don (un
 ## roster rechargé, ou une fiche relue, ne doit pas accumuler les signes).
 ##
+## ⭐⭐ ET RIEN SI LE JOUEUR A COUPÉ LES SIGNES PORTE-BONHEUR (voir `Options.get_signes_de_chance_actifs`, dont
+## le défaut est VRAI : « ajouter une option dans le menu (activer les signes porte-bonheur) défaut sur vrai »).
+## Le réglage se lit ICI, à l'instant du tirage : c'est le seul endroit qui le fait, et il n'a donc pas à être
+## relu par les deux appelants.
+##
 ## Rend le signe donné — l'appelant peut le raconter — ou null quand il n'y avait rien à donner.
 static func donner_a(perso: FicheEntite) -> FicheCapacite:
 	if perso == null:
+		return null
+	if not Options.get_signes_de_chance_actifs():
 		return null
 	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
 		return null

@@ -111,7 +111,9 @@ extends Resource
 #   • RÉUSSITE ⇒ le lieu se résout comme avant (son geste, ses gains, son combat) ;
 #   • ÉCHEC    ⇒ `evenement_echec` est appliqué À CE PERSONNAGE-LÀ — « on subit un peu de fatigue ou de faibles
 #                 dégâts sur la personne qui a effectué le test » — et le lieu, lui, ne bouge que si
-#                 `echec_desactive_le_site` le dit.
+#                 `echec_desactive_le_site` le dit. ⭐ SAUF si `echec_affecte_equipe` est coché : la conséquence
+#                 tombe alors sur TOUTE la troupe (demande de l'auteur : « parfois il peut aussi déclencher une
+#                 conséquence pour tous »).
 #
 # ⚠️⚠️ L'ÉPREUVE EST FACULTATIVE, ET VIDE ELLE NE CHANGE RIEN : sans compétence NI caractéristique, ou avec une
 # difficulté à 0, un lieu se vit exactement comme avant (c'est le cas de tous les lieux déjà écrits).
@@ -145,6 +147,20 @@ extends Resource
 ## ⚠️ C'EST UN DRAPEAU DE LA FICHE ; l'état, lui, vit dans la PARTIE (`GameState.sites_desactives`) : une
 ## fiche est une donnée, et le fait qu'on ait raté là ne s'y écrit pas.
 @export var echec_desactive_le_site: bool = false
+## ⭐⭐ L'ÉCHEC TOMBE-T-IL SUR TOUTE LA TROUPE ? Demande de l'auteur (10 déc. 2026) : « ajoute un second bool
+## "echec_affecte_equipe", un échec par défaut affecte uniquement le personnage qui tente comme tu as fait mais
+## parfois il peut aussi déclencher une conséquence pour tous c'est bien d'avoir l'option ».
+##
+## À `false` — LE DÉFAUT, et ce que l'auteur a décrit sur sa tombe (« on subit un peu de fatigue ou de faibles
+## dégâts sur la personne qui a effectué le test ») — seul celui qui a tenté paie.
+## À `true`, l'événement d'échec est appliqué à l'ÉQUIPE ACTIVE ENTIÈRE : un éboulis qui tombe sur tout le
+## monde, une malédiction qui suit le groupe. ⭐ C'est alors la `cible` de l'événement (ALL / ALLY) qui décide
+## qui, DANS la troupe, est touché — exactement comme sur la route, et sans une règle de plus.
+##
+## ⚠️⚠️ LA MÊME RÈGLE, UN AUTRE GROUPE DE CIBLES : rien n'est réécrit ici, c'est `Voyage.appliquer_evenement`
+## appelé sur toute l'équipe au lieu d'un seul membre (voir `PointInteret.get_cibles_de_l_echec`). Sans équipe
+## active, on retombe sur celui qui a tenté — une liste de cibles ne peut pas être vide.
+@export var echec_affecte_equipe: bool = false
 ## ⭐⭐ LE GESTE DU LIEU : une `FichePlaceable` (voir res://Resources/Placeables) — le vocabulaire des
 ## placeables, RÉUTILISÉ plutôt que réinventé. Ce sont ses `effets_utilisation` (des `EffetCapacite`), son
 ## `statut_utilisation`, sa `cible_utilisation`, son `message`, et ses deux bornes de répétition.

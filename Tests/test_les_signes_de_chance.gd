@@ -53,6 +53,10 @@ func _isoler_sauvegardes() -> void:
 	GameState.slot_actuel = 8
 	GameState.nom_sauvegarde_actuelle = "Test signes de chance"
 	Options.chemin = "user://sauvegardes_test/options_test.cfg"
+	# ⚠️⚠️ ON PART D'UN FICHIER D'OPTIONS ABSENT : chaque test mesure ainsi le DÉFAUT du jeu — les signes porte-
+	# bonheur ACTIFS — et jamais le réglage qu'un test précédent (ou le joueur) a laissé derrière lui.
+	# ⚠️ Le fichier du test, pas celui du joueur : `Options.chemin` vient d'être redirigé.
+	DirAccess.remove_absolute(Options.chemin)
 	DefinitionsRegions.dossier_regions = "user://regions_test"
 
 
@@ -178,3 +182,43 @@ func test_la_creation_donne_le_meme_signe() -> void:
 
 	_rendre_les_sauvegardes()
 	_fin("Le centre d'entraînement donne le même signe que le roster")
+
+
+## ==============================================================================
+## 4. LE RÉGLAGE DU MENU — « ACTIVER LES SIGNES PORTE-BONHEUR »
+## ==============================================================================
+## Demande de l'auteur, 10 déc. 2026 : « tu peux également ajouter une option dans le menu (activer les signes
+## porte-bonheur) défaut sur vrai celle-ci ». ⚠️ Son DÉFAUT est la moitié de la demande : un test qui ne
+## mesurerait que la case décochée laisserait passer un défaut faux.
+
+func test_le_reglage_du_menu_coupe_le_tirage() -> void:
+	_debut("Le réglage « signes porte-bonheur » coupe le tirage, et son défaut est VRAI")
+	_isoler_sauvegardes()
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	# ⚠️ SANS FICHIER D'OPTIONS, LE DÉFAUT EST VRAI — c'est le comportement du jeu (et `_isoler_sauvegardes`
+	# vient justement d'effacer le fichier du test).
+	_verifier(Options.get_signes_de_chance_actifs(), "Sans réglage enregistré, les signes sont actifs")
+
+	var tire := _perso("Recrue")
+	tire.arriver_du_roster()
+	_egal(_combien_du_catalogue(tire), 1, "…et le personnage tire donc son signe")
+
+	# La case décochée dans le menu.
+	Options.set_signes_de_chance_actifs(false)
+	_verifier(not Options.get_signes_de_chance_actifs(), "Le réglage se coupe")
+	var sans_signe := _perso("Recrue sans signe")
+	sans_signe.arriver_du_roster()
+	_egal(_combien_du_catalogue(sans_signe), 0, "…et là, plus personne ne tire")
+
+	# ⚠️⚠️ C'EST LE TIRAGE QUI EST COUPÉ, PAS LE CATALOGUE : les signes sont toujours là, prêts à revenir — et
+	# c'est ce qui rend le réglage réversible sans rien relire.
+	_verifier(not SignesDeChance.get_les_signes().is_empty(), "Le catalogue reste intact")
+
+	Options.set_signes_de_chance_actifs(true)
+	var revenue := _perso("Recrue revenue")
+	revenue.arriver_du_roster()
+	_egal(_combien_du_catalogue(revenue), 1, "…et le tirage revient dès qu'on le réactive")
+
+	_rendre_les_sauvegardes()
+	_fin("Le réglage « signes porte-bonheur » coupe le tirage, et son défaut est VRAI")

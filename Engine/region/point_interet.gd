@@ -228,6 +228,30 @@ static func get_resultat_du_test(
 	return regles.resoudre_caracteristique(perso, site.caracteristique, site.difficulte)
 
 
+## ⭐⭐ QUI L'ÉCHEC ATTEINT — la liste passée à `Voyage.appliquer_evenement`, et jamais vide.
+##
+##   • à `false` (le défaut) : LE SEUL PERSONNAGE QUI A TENTÉ. L'auteur : « on subit un peu de fatigue ou de
+##     faibles dégâts sur la personne qui a effectué le test (laisser le choix ici plutôt que de tester
+##     uniquement le meilleur !) » ;
+##   • à `true` : TOUTE L'ÉQUIPE ACTIVE — « parfois il peut aussi déclencher une conséquence pour tous c'est
+##     bien d'avoir l'option ». ⭐ C'est alors la `cible` de l'événement (ALL / ALLY) qui trie, DANS la troupe,
+##     qui est touché : la même règle que sur la route (`Voyage.get_cibles`), pas une de plus.
+##
+## ⚠️⚠️ SANS ÉQUIPE ACTIVE, ON RETOMBE SUR CELUI QUI A TENTÉ : une liste de cibles vide ne déclencherait rien du
+## tout, et un test qui monte son personnage sans troupe doit continuer de mesurer quelque chose.
+static func get_cibles_de_l_echec(site: FicheSite, perso: FicheEntite) -> Array[FicheEntite]:
+	var cibles: Array[FicheEntite] = []
+	if site != null and site.echec_affecte_equipe and GameState.equipe_active != null:
+		# ⚠️ ON RECOPIE LA LISTE au lieu de la passer telle quelle : `appliquer_evenement` reçoit ainsi une
+		# liste à nous, et personne ne peut modifier celle de l'équipe par effet de bord.
+		for membre in GameState.equipe_active.membres:
+			if membre != null:
+				cibles.append(membre)
+	if cibles.is_empty() and perso != null:
+		cibles.append(perso)
+	return cibles
+
+
 ## ⭐⭐⭐ L'ÉPREUVE DU LIEU, TENTÉE PAR UN PERSONNAGE CHOISI — la demande de l'auteur (10 déc. 2026) : « Répondre
 ## oui à la question testera la capacité ou la compétence réglée -> réussite on résoud le site comme prévu /
 ## échec -> on insère un évènement d'échec et un bool "désactive le site" ».
@@ -244,6 +268,8 @@ static func get_resultat_du_test(
 ## `Voyage.appliquer_evenement` appelé sur une liste d'un seul membre. L'auteur l'a dit ainsi : « on subit un
 ## peu de fatigue ou de faibles dégâts sur la personne qui a effectué le test (laisser le choix ici plutôt que
 ## de tester uniquement le meilleur !) ».
+## ⭐ SAUF si la fiche demande le contraire : `echec_affecte_equipe` envoie alors l'événement à TOUTE la troupe
+## (voir `get_cibles_de_l_echec`) — « parfois il peut aussi déclencher une conséquence pour tous ».
 ##
 ## ⚠️ ET LE LIEU NE SE FERME QUE SI SA FICHE LE DIT : « cela ne "désactive" pas le site on peut retenter, seule
 ## la réussite + la résolution du combat désactive le site » (l'auteur, sur sa tombe).
@@ -279,10 +305,10 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 		logs.append("Ce lieu ne donnera plus rien : l'épreuve l'a brisé.")
 	if site.evenement_echec == null:
 		return retour
-	# ⚠️ UNE LISTE D'UN SEUL MEMBRE : c'est ainsi que l'événement tombe sur celui qui a tenté, et sur personne
-	# d'autre — même un événement écrit pour toute la troupe (`cible = ALL`) n'atteint que lui.
-	var celui_qui_a_tente: Array[FicheEntite] = [perso]
-	var evenement := Voyage.appliquer_evenement(site.evenement_echec, celui_qui_a_tente)
+	# ⚠️ UNE LISTE DE CIBLES, JAMAIS VIDE : celui qui a tenté tout seul (le défaut), ou la troupe entière quand
+	# la fiche le demande.
+	var cibles := get_cibles_de_l_echec(site, perso)
+	var evenement := Voyage.appliquer_evenement(site.evenement_echec, cibles)
 	for ligne in evenement["logs"]:
 		logs.append(ligne)
 	# ⚠️ UN ÉVÉNEMENT NE PORTE PAS DE RESSOURCES : « ressources » est le vocabulaire des GAINS (voir

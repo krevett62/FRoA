@@ -222,6 +222,49 @@ func test_un_echec_tombe_sur_celui_qui_a_tente() -> void:
 	_fin("L'échec tombe sur celui qui a tenté, et sur personne d'autre")
 
 
+func test_un_echec_peut_tomber_sur_toute_la_troupe() -> void:
+	_debut("Un échec peut tomber sur toute la troupe, quand la fiche le demande")
+	_isoler_sauvegardes()
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	# ⭐⭐⭐ LE SECOND DRAPEAU DE L'AUTEUR (10 déc. 2026) : « ajoute un second bool "echec_affecte_equipe", un échec
+	# par défaut affecte uniquement le personnage qui tente comme tu as fait mais parfois il peut aussi
+	# déclencher une conséquence pour tous c'est bien d'avoir l'option ».
+	var lieu := _lieu_a_epreuve("eboulement", 1000) # 1d20 + modificateur ne peut pas l'atteindre
+	lieu.evenement_echec = _echec_qui_blesse()
+	lieu.echec_affecte_equipe = true
+
+	var temeraire := _temoin("Téméraire")
+	var prudent := _temoin("Prudent")
+	var troisieme := _temoin("Troisième")
+	var equipe := GameState.creer_equipe("Les Témoins")
+	GameState.ajouter_membre(equipe, temeraire)
+	GameState.ajouter_membre(equipe, prudent)
+	GameState.ajouter_membre(equipe, troisieme)
+	GameState.definir_equipe_active(equipe)
+	var avant_temeraire := temeraire.pv_actuels
+	var avant_prudent := prudent.pv_actuels
+	var avant_troisieme := troisieme.pv_actuels
+
+	var retour := PointInteret.tester(lieu, temeraire, GameState.get_regles())
+
+	_egal(bool(retour["reussi"]), false, "Une difficulté de 1000 échoue toujours")
+	_verifier(temeraire.pv_actuels < avant_temeraire, "Celui qui a tenté a subi l'échec")
+	_verifier(prudent.pv_actuels < avant_prudent, "…et le groupe le subit AVEC lui, comme la fiche le demande")
+	_verifier(troisieme.pv_actuels < avant_troisieme, "…jusqu'au dernier des membres")
+
+	# ⚠️⚠️ SANS TROUPE ACTIVE, ON RETOMBE SUR CELUI QUI A TENTÉ : une liste de cibles vide ne déclencherait rien
+	# du tout — et un personnage seul (hors partie, ou dans un test) doit continuer de payer son échec.
+	GameState.equipe_active = null
+	var avant_solitaire := prudent.pv_actuels
+	var seul := PointInteret.tester(lieu, prudent, GameState.get_regles())
+	_egal(bool(seul["reussi"]), false, "Le test échoue encore, seul cette fois")
+	_verifier(prudent.pv_actuels < avant_solitaire, "Sans troupe active, l'échec tombe quand même sur qui a tenté")
+
+	_rendre_les_sauvegardes()
+	_fin("Un échec peut tomber sur toute la troupe, quand la fiche le demande")
+
+
 func test_un_echec_ne_ferme_le_lieu_que_si_la_fiche_le_dit() -> void:
 	_debut("Un échec ne ferme le lieu que si la fiche le dit")
 	_isoler_sauvegardes()

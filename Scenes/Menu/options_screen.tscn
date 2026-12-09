@@ -53,9 +53,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -560.0
-offset_top = -400.0
+offset_top = -520.0
 offset_right = 560.0
-offset_bottom = 400.0
+offset_bottom = 520.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
@@ -81,23 +81,34 @@ text = "Ces réglages s'appliquent aux parties À VENIR. Une partie déjà comme
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="HSauvegarde" type="HBoxContainer" parent="Panneau/VBox"]
+[node name="Defilement" type="ScrollContainer" parent="Panneau/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Contenu" type="VBoxContainer" parent="Panneau/VBox/Defilement"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="HSauvegarde" type="HBoxContainer" parent="Panneau/VBox/Defilement/Contenu"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LabelMode" type="Label" parent="Panneau/VBox/HSauvegarde"]
+[node name="LabelMode" type="Label" parent="Panneau/VBox/Defilement/Contenu/HSauvegarde"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
 text = "Mode de sauvegarde des nouvelles parties"
 
-[node name="ChoixMode" type="OptionButton" parent="Panneau/VBox/HSauvegarde"]
+[node name="ChoixMode" type="OptionButton" parent="Panneau/VBox/Defilement/Contenu/HSauvegarde"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 
-[node name="LabelDetail" type="Label" parent="Panneau/VBox"]
+[node name="LabelDetail" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -105,96 +116,120 @@ theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="HPvNiveau1" type="HBoxContainer" parent="Panneau/VBox"]
+[node name="HPvNiveau1" type="HBoxContainer" parent="Panneau/VBox/Defilement/Contenu"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LabelPvNiveau1" type="Label" parent="Panneau/VBox/HPvNiveau1"]
+[node name="LabelPvNiveau1" type="Label" parent="Panneau/VBox/Defilement/Contenu/HPvNiveau1"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
 text = "Points de vie au niveau 1"
 
-[node name="ChoixPvNiveau1" type="CheckButton" parent="Panneau/VBox/HPvNiveau1"]
+[node name="ChoixPvNiveau1" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HPvNiveau1"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Maximum du dé de vie"
 
-[node name="LabelDetailPv" type="Label" parent="Panneau/VBox"]
+[node name="LabelDetailPv" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="HPvMontee" type="HBoxContainer" parent="Panneau/VBox"]
+[node name="HPvMontee" type="HBoxContainer" parent="Panneau/VBox/Defilement/Contenu"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LabelPvMontee" type="Label" parent="Panneau/VBox/HPvMontee"]
+[node name="LabelPvMontee" type="Label" parent="Panneau/VBox/Defilement/Contenu/HPvMontee"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
 text = "Points de vie à la montée de niveau"
 
-[node name="ChoixPvMontee" type="CheckButton" parent="Panneau/VBox/HPvMontee"]
+[node name="ChoixPvMontee" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HPvMontee"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Maximum du dé de vie"
 
-[node name="LabelDetailPvMontee" type="Label" parent="Panneau/VBox"]
+[node name="LabelDetailPvMontee" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="HRecopie" type="HBoxContainer" parent="Panneau/VBox"]
+[node name="HRecopie" type="HBoxContainer" parent="Panneau/VBox/Defilement/Contenu"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LabelRecopie" type="Label" parent="Panneau/VBox/HRecopie"]
+[node name="LabelRecopie" type="Label" parent="Panneau/VBox/Defilement/Contenu/HRecopie"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
 text = "Recopie des parchemins"
 
-[node name="ChoixRecopieInfaillible" type="CheckButton" parent="Panneau/VBox/HRecopie"]
+[node name="ChoixRecopieInfaillible" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HRecopie"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "N'échoue jamais"
 
-[node name="LabelDetailRecopie" type="Label" parent="Panneau/VBox"]
+[node name="LabelDetailRecopie" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="HSurvitEchec" type="HBoxContainer" parent="Panneau/VBox"]
+[node name="HSurvitEchec" type="HBoxContainer" parent="Panneau/VBox/Defilement/Contenu"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LabelSurvitEchec" type="Label" parent="Panneau/VBox/HSurvitEchec"]
+[node name="LabelSurvitEchec" type="Label" parent="Panneau/VBox/Defilement/Contenu/HSurvitEchec"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
 text = "Parchemins ratés"
 
-[node name="ChoixSurvitEchec" type="CheckButton" parent="Panneau/VBox/HSurvitEchec"]
+[node name="ChoixSurvitEchec" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HSurvitEchec"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Ne sont pas consommés"
 
-[node name="LabelDetailSurvitEchec" type="Label" parent="Panneau/VBox"]
+[node name="LabelDetailSurvitEchec" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="HSignesChance" type="HBoxContainer" parent="Panneau/VBox/Defilement/Contenu"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LabelSignesChance" type="Label" parent="Panneau/VBox/Defilement/Contenu/HSignesChance"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Signes porte-bonheur"
+
+[node name="ChoixSignesChance" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HSignesChance"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Tirés à l'arrivée"
+
+[node name="LabelDetailSignesChance" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)

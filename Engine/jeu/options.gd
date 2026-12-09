@@ -46,6 +46,15 @@ const CLE_RECOPIE_INFAILLIBLE: String = "recopie_des_parchemins_infaillible"
 ## `GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES`), et un LANCER raté ne coûte que son geste.
 ## ⚠️ Il ne concerne QUE l'échec : un parchemin dont la recopie RÉUSSIT est consommé, comme toujours.
 const CLE_PARCHEMINS_SURVIVENT_A_L_ECHEC: String = "parchemins_survivent_a_l_echec"
+## ⭐⭐⭐ LES SIGNES PORTE-BONHEUR (demande de l'auteur, 10 déc. 2026 : « tu peux également ajouter une option
+## dans le menu (activer les signes porte-bonheur) défaut sur vrai celle-ci »).
+##
+## ⚠️⚠️ `true` EST LE DÉFAUT, ET C'EST LA RÈGLE DU JEU : un personnage de d20 TIRE son signe de chance en
+## arrivant (voir `SignesDeChance.donner_a`). Ce réglage est une PORTE DE SORTIE pour qui n'en veut pas — il ne
+## change donc rien tant qu'on n'y touche pas, ce qui est exactement ce qu'un défaut doit faire.
+## ⚠️ Il ne touche QUE le tirage : le dossier reste le catalogue (`GameConstants.DOSSIER_SIGNES_DE_CHANCE`), et
+## un personnage qui a déjà son signe le garde — le réglage vaut pour les personnages qui ARRIVENT.
+const CLE_SIGNES_DE_CHANCE: String = "signes_de_chance"
 
 ## Le fichier des options. ⚠️ Modifiable, comme `GameState.dossier_sauvegardes` : c'est ainsi qu'un test
 ## écrit dans SON fichier au lieu de celui du joueur (voir Tests/test_modes_de_sauvegarde.gd).
@@ -138,4 +147,17 @@ static func get_parchemins_survivent_a_l_echec() -> bool:
 static func set_parchemins_survivent_a_l_echec(actif: bool) -> void:
 	var config := _lire()
 	config.set_value(SECTION, CLE_PARCHEMINS_SURVIVENT_A_L_ECHEC, actif)
+	_ecrire(config)
+
+
+## ⭐⭐⭐ LES SIGNES PORTE-BONHEUR : le tirage du signe de chance à l'arrivée d'un personnage de d20 (voir
+## `SignesDeChance.donner_a`, qui est le seul lecteur).
+## ⚠️ SANS FICHIER D'OPTIONS, `true` : c'est le défaut demandé par l'auteur, et le comportement du jeu.
+static func get_signes_de_chance_actifs() -> bool:
+	return bool(_lire().get_value(SECTION, CLE_SIGNES_DE_CHANCE, true))
+
+
+static func set_signes_de_chance_actifs(actif: bool) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_SIGNES_DE_CHANCE, actif)
 	_ecrire(config)

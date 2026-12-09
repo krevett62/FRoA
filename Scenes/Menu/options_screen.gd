@@ -35,6 +35,12 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 ## JETTE, celle-ci dit si l'échec COÛTE l'objet.
 @onready var choix_survit_echec: CheckButton = find_child("ChoixSurvitEchec", true, false)
 @onready var label_detail_survit_echec: Label = find_child("LabelDetailSurvitEchec", true, false)
+## ⭐⭐⭐ ET LES SIGNES PORTE-BONHEUR (demande de l'auteur, 10 déc. 2026 : « tu peux également ajouter une option
+## dans le menu (activer les signes porte-bonheur) défaut sur vrai celle-ci »).
+## ⚠️⚠️ CELUI-CI EST COCHÉ D'ORIGINE, contrairement à tous les autres : c'est le comportement du jeu, et la case
+## n'existe que pour qui n'en veut pas. Le détail le dit, pour qu'on ne croie pas avoir activé quelque chose.
+@onready var choix_signes_chance: CheckButton = find_child("ChoixSignesChance", true, false)
+@onready var label_detail_signes_chance: Label = find_child("LabelDetailSignesChance", true, false)
 
 
 func _ready() -> void:
@@ -76,6 +82,14 @@ func _ready() -> void:
 		choix_survit_echec.button_pressed = Options.get_parchemins_survivent_a_l_echec()
 		choix_survit_echec.toggled.connect(_on_survit_echec_toggled)
 		_ecrire_le_detail_survit_echec()
+
+	# ⭐⭐⭐ ET CELLE DES SIGNES PORTE-BONHEUR (demande de l'auteur, 10 déc. 2026), toujours pareil : remplir,
+	# PUIS brancher. ⚠️ Elle arrive COCHÉE (le défaut du jeu), et c'est le réglage qui le dit — jamais un
+	# `button_pressed = true` écrit ici, sinon la case mentirait dès qu'un joueur la décoche.
+	if choix_signes_chance != null:
+		choix_signes_chance.button_pressed = Options.get_signes_de_chance_actifs()
+		choix_signes_chance.toggled.connect(_on_signes_chance_toggled)
+		_ecrire_le_detail_signes_chance()
 
 
 ## Le libellé d'une entrée du choix : ce que le joueur lit d'un coup d'œil.
@@ -216,6 +230,34 @@ func _ecrire_le_detail_pv_montee() -> void:
 			+ "s'inspire : une montée peut donc rapporter peu, et le hasard fait partie de la progression.")
 	label_detail_pv_montee.text = texte
 	label_detail_pv_montee.add_theme_color_override("font_color", COULEUR_DETAIL)
+
+
+## ⭐⭐⭐ LES SIGNES PORTE-BONHEUR : le réglage s'écrit, puis son détail se réécrit — comme tous les autres.
+func _on_signes_chance_toggled(actif: bool) -> void:
+	Options.set_signes_de_chance_actifs(actif)
+	_ecrire_le_detail_signes_chance()
+
+
+## ⭐⭐⭐ CE QUE CE RÉGLAGE CHANGE — et, comme pour le mode de sauvegarde, ce qu'il NE change PAS : un personnage
+## qui a déjà son signe le garde. ⚠️ Celui-ci arrive COCHÉ : le texte le dit, pour qu'on ne croie pas avoir
+## ouvert quelque chose en venant ici.
+func _ecrire_le_detail_signes_chance() -> void:
+	if label_detail_signes_chance == null:
+		return
+	var texte := ""
+	if Options.get_signes_de_chance_actifs():
+		texte = ("C'est le réglage du jeu, et il est donc actif d'origine : en règles d20, chaque personnage TIRE "
+			+ "AU SORT un signe porte-bonheur en arrivant — à sa création comme à l'entrée d'un personnage du "
+			+ "roster de départ. C'est un don permanent, dont le bonus vaut le MODIFICATEUR de Chance du "
+			+ "personnage, sur la caractéristique que le signe choisit (CA, initiative, PV maximum…).\n\n"
+			+ "⚠️ Les règles d100 ne connaissent pas les signes de chance : elles n'en donnent aucun.")
+	else:
+		texte = ("Personne ne tire de signe porte-bonheur : les personnages arrivent sans lui, en d20 comme "
+			+ "en d100.")
+	texte += ("\n\n⚠️ Cela ne vaut que pour les personnages qui ARRIVENT : ceux qui ont déjà leur signe le "
+		+ "gardent, et rien n'est retiré d'une partie en cours.")
+	label_detail_signes_chance.text = texte
+	label_detail_signes_chance.add_theme_color_override("font_color", COULEUR_DETAIL)
 
 
 func _on_retour_pressed() -> void:
