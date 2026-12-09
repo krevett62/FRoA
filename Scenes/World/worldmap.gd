@@ -1621,7 +1621,7 @@ func _agir_sur_le_point_d_interet(site: FicheSite) -> void:
 		GameState.butin_en_attente = site.id
 		logs.append("Ce qu'il y a là ne se prendra pas sans se battre.")
 	if site.rencontre != null:
-		_proposer_le_combat(site.rencontre)
+		_proposer_le_combat(site.rencontre, site.surprise_possible)
 	if not logs.is_empty():
 		_afficher_journal(logs)
 	_rafraichir()
