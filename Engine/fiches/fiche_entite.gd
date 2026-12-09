@@ -1074,11 +1074,11 @@ func rendre_objets_uniques() -> void:
 			inventaire[i] = _exemplaire_de(inventaire[i])
 
 
-## La copie possédée d'un objet, ses charges tirées.
+## La copie possédée d'un objet. ⭐ Le tirage des charges appartient à la NAISSANCE de l'exemplaire et
+## vit dans `FicheItem.creer_copie` — c'est ce qui fait qu'un objet acheté, fabriqué ou ramassé arrive
+## prêt à servir, et pas seulement celui d'un roster chargé.
 func _exemplaire_de(item: FicheItem) -> FicheItem:
-	var copie := item.creer_copie()
-	copie.rouler_les_charges()
-	return copie
+	return item.creer_copie()
 
 func _init() -> void:
 	# Assure que le dictionnaire est prêt dès la création de la ressource
@@ -3126,6 +3126,23 @@ func _get_usages_max(cap: FicheCapacite) -> int:
 ## `niveau_slot` choisit l'emplacement d'un sort (0 = le plus bas possible, voir
 ## niveau_d_emplacement_pour) : le joueur peut jeter un sort de niveau 1 dans un emplacement de
 ## niveau 3, et c'est ce NIVEAU-LÀ qui décide de la puissance réelle de l'effet.
+## ⭐⭐ L'OBJET SERT-IL CETTE CAPACITÉ, PAR SES PROPRES MOYENS ET MAINTENANT ? Deux chemins, un seul
+## paiement : sa CAPACITÉ D'USAGE (le parchemin, la potion — voir FicheItem.peut_payer_la_capacite) ou
+## le POUVOIR qu'il OCTROIE (le bâton, la baguette — voir FicheItem.peut_servir_pouvoir, qui tient
+## compte de `power_charge_cost` : une boule de feu à deux charges ne part pas avec une seule).
+##
+## Les deux se paient sur l'objet, donc les deux dispensent du coût du personnage — sans quoi un bâton
+## de boule de feu exigerait de son porteur un emplacement de sort de niveau 3, c'est-à-dire exactement
+## le doublon que la refonte a supprimé.
+func _objet_sert_la_capacite(objet: FicheItem, cap: FicheCapacite) -> bool:
+	if objet == null or cap == null:
+		return false
+	if objet.peut_payer_la_capacite(cap):
+		return true
+	var index := get_index_octroye(objet, cap)
+	return index >= 0 and objet.peut_servir_pouvoir(index)
+
+
 func peut_lancer(cap: FicheCapacite, niveau_slot: int = 0, objet_porteur: FicheItem = null) -> bool:
 	if cap == null:
 		return false
@@ -3138,12 +3155,19 @@ func peut_lancer(cap: FicheCapacite, niveau_slot: int = 0, objet_porteur: FicheI
 		return false
 
 	# ⭐⭐⭐ UN OBJET QUI SERT LA CAPACITÉ DISPENSE DU COÛT DU PERSONNAGE (règle de l'auteur, 10 déc. 2026).
-	# C'est LUI qui paie (voir FicheItem.peut_payer_la_capacite), donc un mage à court d'emplacements peut
-	# lire son parchemin — le sort n'en garde pas moins SON coût réel sur sa fiche, c'est tout l'intérêt.
+	# C'est LUI qui paie, donc un mage à court d'emplacements peut lire son parchemin — le sort n'en garde
+	# pas moins SON coût réel sur sa fiche, c'est tout l'intérêt.
 	# ⚠️ Sans cette porte, le doublon de capacité restait nécessaire : le sort butait sur ce verrou-ci,
 	# qui est le passage de tout (le menu de magie, l'IA, la liste du sac).
-	if objet_porteur != null and objet_porteur.peut_payer_la_capacite(cap):
-		return true
+	#
+	# ⚠️⚠️ UN OBJET NOMMÉ QUI PORTE LA CAPACITÉ DÉCIDE SEUL : s'il peut la servir, le personnage ne paie
+	# rien ; s'il ne peut PAS, la capacité ne part pas — même si le personnage en aurait les moyens. Un
+	# bâton vide ne rend pas sa boule de feu gratuite à un mage (voir power_charge_cost : il peut en
+	# falloir DEUX charges). C'est le sens de « l'exemplaire que l'appelant a sous la main ».
+	if objet_porteur != null:
+		var porte_la_capacite := objet_porteur.capacite_utilisation.has(cap)
+		if porte_la_capacite or get_index_octroye(objet_porteur, cap) >= 0:
+			return _objet_sert_la_capacite(objet_porteur, cap)
 
 	# ⭐⭐⭐ LES COMPOSANTES DE SORT (demande de l'auteur : « pour lancer un sort qui coûterait des composantes
 	# on doit avoir au moins X composantes en réserve »). Elles se paient SUR LA PARTIE, pas sur la fiche :

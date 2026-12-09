@@ -338,6 +338,17 @@ func difficulte_de_parchemin() -> int:
 ## (tout le catalogue, qui porte [-1] partout) continuent donc de fonctionner sans être réimportés.
 ## ⚠️ Le lire ne les sauve pas d'une RÉIMPORTATION, qui réécrira les deux : c'est `power_use` qui fait foi.
 @export var power_use: Array[String] = []
+## ⭐⭐⭐ COMBIEN DE CHARGES CE POUVOIR PREND À LA RÉSERVE, en FORMULE (défaut : « 1 »).
+##
+## C'est la demande de l'auteur du 10 déc. 2026 : « une capacité consommant 2 charges (fireball) » —
+## le régime « réserve » disait seulement QU'UN pouvoir prend des charges, jamais COMBIEN. Le bâton de
+## feu du classeur fait exactement ça : « burning hands (1 charge), fireball (3 charges), wall of fire
+## (4 charges) ».
+##
+## ⚠️ IL NE COMPTE QUE POUR LE RÉGIME « RÉSERVE » : un pouvoir à volonté ne paie rien, et un pouvoir
+## journalier paie avec SES usages, jamais avec la réserve. Une formule permet « 1d2 » demain si
+## l'envie vient ; un index absent vaut 1, donc rien ne change pour les objets qui ne l'écrivent pas.
+@export var power_charge_cost: Array[String] = []
 ## La déclaration d'HIER : -1 à volonté, sinon un nombre de charges qui se dépensait. Lu seulement quand
 ## `power_use` ne dit rien pour ce pouvoir (voir get_regime_de_pouvoir).
 @export var power_charges: Array[int] = []
@@ -384,6 +395,18 @@ func get_regime_de_pouvoir(index: int) -> int:
 	return GameConstants.REGIME_A_VOLONTE
 
 
+## ⭐ COMBIEN DE CHARGES CE POUVOIR PREND À LA RÉSERVE — 1 quand rien n'est déclaré, et JAMAIS moins
+## (une formule qui donnerait 0 ou moins n'offrirait pas un pouvoir gratuit par accident : le régime
+## « à volonté » est là pour ça, et il se déclare).
+func get_cout_en_charges(index: int) -> int:
+	if index < 0 or index >= power_charge_cost.size():
+		return 1
+	var ecrit := power_charge_cost[index].strip_edges()
+	if ecrit.is_empty():
+		return 1
+	return maxi(1, Formules.valeur(ecrit, 1))
+
+
 ## ⭐ COMBIEN D'USAGES IL RESTE À CE POUVOIR : -1 quand il est à volonté (il ne s'épuise pas), sinon le
 ## compteur de l'exemplaire.
 func get_usages_restants(index: int) -> int:
@@ -407,7 +430,7 @@ func peut_servir_pouvoir(index: int) -> bool:
 	if regime == GameConstants.REGIME_A_VOLONTE:
 		return true
 	if regime == GameConstants.REGIME_RESERVE:
-		return charges_actuelles > 0
+		return charges_actuelles >= get_cout_en_charges(index)
 	return get_usages_restants(index) > 0
 
 
@@ -445,7 +468,7 @@ func _payer_usage(index: int) -> Dictionary:
 	var regime := get_regime_de_pouvoir(index) if index >= 0 else GameConstants.REGIME_RESERVE
 	if not est_consommable():
 		if regime == GameConstants.REGIME_RESERVE:
-			charges_actuelles = maxi(0, charges_actuelles - 1)
+			charges_actuelles = maxi(0, charges_actuelles - get_cout_en_charges(index))
 		elif regime > 0 and index >= 0 and index < usages_restants.size():
 			usages_restants[index] = maxi(0, usages_restants[index] - 1)
 	# 2. La casse du POUVOIR, après la dépense : l'usage a eu lieu, et c'est lui qui a pu le briser.
@@ -505,6 +528,8 @@ func briser_le_pouvoir(index: int) -> String:
 	capacites_octroyees.remove_at(index)
 	if index < power_use.size():
 		power_use.remove_at(index)
+	if index < power_charge_cost.size():
+		power_charge_cost.remove_at(index)
 	if index < power_charges.size():
 		power_charges.remove_at(index)
 	if index < power_daily_recharge.size():
@@ -539,6 +564,14 @@ func get_nom_affiche() -> String:
 ## tel quel, ils pointent vers la même Resource, et modifier l'exemplaire de l'un
 ## modifie celui de l'autre. Tout exemplaire possédé doit donc être une copie
 ## (voir FicheEntite.rendre_objets_uniques, appelé au chargement d'une fiche).
+## ⭐⭐⭐ C'EST ICI QUE NAÎT L'EXEMPLAIRE, DONC C'EST ICI QUE SA RÉSERVE SE TIRE (voir
+## rouler_les_charges) : TOUS les chemins qui donnent un objet à quelqu'un — artisanat, coffre de
+## guilde, création de personnage, butin de voyage, chargement de partie, apparition d'un monstre —
+## passent par une copie, et un seul tirage les couvre donc tous. Avant, la réserve n'était tirée qu'au
+## chargement d'une partie : un bâton acheté ou fabriqué arrivait avec « 0 / 0 charges », inutilisable.
+##
+## ⚠️ UN MODÈLE GARDE SA DÉCLARATION INTACTE (rien de tiré) : c'est la copie qui vit, et deux copies du
+## même `.tres` ont des réserves différentes — c'est voulu (« 3d10 »).
 func creer_copie() -> FicheItem:
 	var copie: FicheItem = duplicate() as FicheItem
 	copie.proprietes = proprietes.duplicate()
@@ -554,11 +587,13 @@ func creer_copie() -> FicheItem:
 	copie.capacites_quand_touche = capacites_quand_touche.duplicate()
 	copie.capacites_quand_cible = capacites_quand_cible.duplicate()
 	copie.power_use = power_use.duplicate()
+	copie.power_charge_cost = power_charge_cost.duplicate()
 	copie.power_charges = power_charges.duplicate()
 	copie.power_daily_recharge = power_daily_recharge.duplicate()
 	copie.power_break_chance_on_use = power_break_chance_on_use.duplicate()
 	copie.plafond_des_pouvoirs = plafond_des_pouvoirs.duplicate()
 	copie.usages_restants = usages_restants.duplicate()
+	copie.rouler_les_charges()
 	return copie
 
 ## Vrai si l'objet possède la propriété donnée

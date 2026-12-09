@@ -360,3 +360,103 @@ func test_la_reserve_se_lit_sur_la_fiche() -> void:
 	fiche.queue_free()
 	_rendre_les_globals()
 	_fin("La fiche annonce la réserve de l'objet")
+
+
+## ==============================================================================
+## 5. UN POUVOIR QUI COÛTE PLUS D'UNE CHARGE
+## ==============================================================================
+
+## ⭐⭐⭐ LE BÂTON DE L'AUTEUR (10 déc. 2026 : « une capacité à volonté (firebolt), une capacité
+## utilisable 3x/jour (projectile magique) et une capacité consommant 2 charges (fireball) »). Le
+## régime « réserve » disait seulement QU'UN pouvoir prend des charges, jamais COMBIEN : c'est
+## `power_charge_cost` qui le dit, en formule — et « 1 » reste le défaut, donc aucun objet d'avant ne
+## change de comportement.
+func test_un_pouvoir_a_deux_charges() -> void:
+	_debut("Un pouvoir peut prendre DEUX charges, et se taire quand il n'en reste qu'une")
+	_prete_les_globals()
+
+	var porteur := _heros("Porteur")
+	var baton := _baton_de_debug()
+	porteur.equiper_item(baton)
+	_egal(baton.charges_plafond, 10, "Le bâton part avec dix charges")
+	_egal(baton.charges_actuelles, 10, "…et sa réserve est pleine")
+
+	var a_volonte: FicheCapacite = baton.capacites_octroyees[0]
+	var journalier: FicheCapacite = baton.capacites_octroyees[1]
+	var deux_charges: FicheCapacite = baton.capacites_octroyees[2]
+
+	# 1. À VOLONTÉ : la réserve ne bouge pas d'une charge.
+	_verifier(porteur.payer_cout(a_volonte, 0, baton), "Le trait de feu part")
+	_egal(baton.charges_actuelles, 10, "…sans prendre une seule charge : il est à volonté")
+
+	# 2. TROIS FOIS PAR JOUR : c'est SA réserve d'usages qui paie, jamais celle du bâton.
+	_egal(baton.get_usages_restants(1), 3, "Le projectile a trois usages par jour")
+	_verifier(porteur.payer_cout(journalier, 0, baton), "Il part une fois")
+	_egal(baton.get_usages_restants(1), 2, "…il en reste deux")
+	_egal(baton.charges_actuelles, 10, "…et les charges du bâton n'ont pas bougé")
+
+	# 3. DEUX CHARGES : le cœur de la demande.
+	_egal(baton.get_cout_en_charges(2), 2, "La boule de feu demande DEUX charges")
+	_verifier(baton.peut_servir_pouvoir(2), "Avec dix charges, elle est servable")
+	_verifier(porteur.payer_cout(deux_charges, 0, baton), "Elle part")
+	_egal(baton.charges_actuelles, 8, "…et la réserve en perd DEUX d'un coup")
+
+	# ⭐ ELLE SE TAIT QUAND IL N'Y EN A PAS ASSEZ : c'est ce que l'écran doit dire AVANT de laisser
+	# cliquer — un pouvoir proposé puis refusé serait un mensonge de la liste.
+	baton.charges_actuelles = 1
+	_verifier(not baton.peut_servir_pouvoir(2), "Une seule charge : la boule de feu n'est plus servable")
+	_verifier(not porteur.peut_lancer(deux_charges, 0, baton), "…et le verrou de la fiche le dit aussi")
+	_verifier(porteur.payer_cout(a_volonte, 0, baton), "Le trait de feu, lui, part toujours")
+	_verifier(not porteur.payer_cout(deux_charges, 0, baton), "…mais jamais la boule de feu")
+
+	# ⚠️ UN INDEX SANS COÛT DÉCLARÉ VAUT « 1 » : c'est ce qui laisse tous les objets d'avant intacts.
+	var sans_cout := FicheItem.new()
+	sans_cout.charges_max = "5"
+	sans_cout.rouler_les_charges()
+	var pouvoir := FicheCapacite.new()
+	pouvoir.nom = "Éclair"
+	sans_cout.capacites_octroyees.append(pouvoir)
+	sans_cout.power_use.append("0")
+	_egal(sans_cout.get_cout_en_charges(0), 1, "Un pouvoir sans coût déclaré prend UNE charge")
+
+	_rendre_les_globals()
+	_fin("Un pouvoir peut prendre DEUX charges, et se taire quand il n'en reste qu'une")
+
+
+## LE BÂTON DE DEBUG, monté comme le gabarit : trois régimes, dix charges, aucune destruction — c'est
+## exactement l'objet que l'auteur reçoit dans `Resources/Items/d20_edited/staff_of_debug.tres`.
+func _baton_de_debug() -> FicheItem:
+	var baton := FicheItem.new()
+	baton.id = "staff_of_debug"
+	baton.nom = "Staff of Debug"
+	baton.emplacement = GameConstants.SlotType.MAIN_D
+	baton.charges_max = "10"
+	baton.daily_recharge = "0"
+	baton.detruire_si_vide = 0
+	baton.capacites_octroyees.append(_capacite_d_essai("Fire Bolt", GameConstants.AbilityCost.ATWILL))
+	baton.capacites_octroyees.append(_capacite_d_essai("Magic Missile", GameConstants.AbilityCost.SLOT))
+	baton.capacites_octroyees.append(_capacite_d_essai("Fireball", GameConstants.AbilityCost.SLOT))
+	baton.power_use.append("-1")
+	baton.power_use.append("3")
+	baton.power_use.append("0")
+	baton.power_charge_cost.append("1")
+	baton.power_charge_cost.append("1")
+	baton.power_charge_cost.append("2")
+	baton.power_daily_recharge.append("")
+	baton.power_daily_recharge.append("-1")
+	baton.power_daily_recharge.append("")
+	baton.power_break_chance_on_use.append(0)
+	baton.power_break_chance_on_use.append(0)
+	baton.power_break_chance_on_use.append(0)
+	baton.rouler_les_charges()
+	return baton
+
+
+func _capacite_d_essai(nom: String, cout: GameConstants.AbilityCost) -> FicheCapacite:
+	var cap := FicheCapacite.new()
+	cap.id = nom.to_snake_case()
+	cap.nom = nom
+	cap.cost = cout
+	cap.type = GameConstants.TypeCapacite.ACTIF
+	cap.cible = GameConstants.Target.ENEMY
+	return cap

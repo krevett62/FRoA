@@ -150,3 +150,50 @@ func test_butin_copie_propre() -> void:
 	_egal(GameState.inventaire_guilde.size(), nb_avant, "Le coffre est remis dans son état initial")
 
 	_fin("Le butin du coffre est une copie propre")
+
+
+## ==============================================================================
+## 3. UN EXEMPLAIRE NAÎT AVEC SA RÉSERVE TIRÉE
+## ==============================================================================
+
+## ⭐⭐⭐ TOUT OBJET QUI ENTRE EN JEU PASSE PAR UNE COPIE (artisanat, coffre de guilde, création de
+## personnage, butin de voyage…), SAUF qu'aucun de ces chemins ne tirait la réserve : elle n'était tirée
+## qu'au CHARGEMENT d'une partie (`rendre_objets_uniques`). Un bâton acheté, fabriqué ou ramassé arrivait
+## donc avec « 0 / 0 charges », c'est-à-dire inutilisable — alors que le même bâton, dans un roster,
+## marchait. Le tirage appartient à la NAISSANCE de l'exemplaire : c'est `creer_copie()`.
+func test_l_exemplaire_nait_avec_sa_reserve() -> void:
+	_debut("Un exemplaire naît avec sa réserve tirée, où qu'il vienne")
+
+	var modele := FicheItem.new()
+	modele.nom = "Bâton d'essai"
+	modele.emplacement = GameConstants.SlotType.MAIN_D
+	modele.charges_max = "10"
+	modele.daily_recharge = "0"
+	modele.detruire_si_vide = 0
+	var pouvoir := FicheCapacite.new()
+	pouvoir.nom = "Éclair"
+	modele.capacites_octroyees.append(pouvoir)
+	modele.power_use.append("0")
+	modele.power_charge_cost.append("2")
+
+	# LE MODÈLE reste une DÉCLARATION : rien de tiré tant que personne ne le possède.
+	_egal(modele.charges_plafond, 0, "Un modèle n'a pas encore tiré sa réserve")
+	_egal(modele.charges_actuelles, 0, "…ni rien dépensé")
+
+	var exemplaire := modele.creer_copie()
+	_egal(exemplaire.charges_plafond, 10, "L'exemplaire, lui, naît avec ses dix charges")
+	_egal(exemplaire.charges_actuelles, 10, "…et sa réserve est pleine")
+	_egal(modele.charges_plafond, 0, "Le modèle n'a pas été touché par la naissance de la copie")
+
+	# Et deux exemplaires du même modèle ne partagent rien.
+	var autre := modele.creer_copie()
+	exemplaire.charges_actuelles = 3
+	_egal(autre.charges_actuelles, 10, "Le voisin garde la sienne : deux bâtons, deux réserves")
+
+	# ⭐ MÊME CHOSE POUR LA FICHE QUI L'ACCUEILLE (le chemin d'un objet ramassé ou fabriqué) : c'est
+	# `creer_copie` qui passe, et il n'y a donc rien de plus à faire dans les écrans.
+	var porteur := _creer_entite("Porteur")
+	porteur.inventaire.append(modele.creer_copie())
+	_egal(porteur.inventaire[0].charges_actuelles, 10, "L'objet qui arrive au sac est prêt à servir")
+
+	_fin("Un exemplaire naît avec sa réserve tirée, où qu'il vienne")

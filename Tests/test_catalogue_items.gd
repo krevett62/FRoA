@@ -178,7 +178,8 @@ func test_les_charges_des_pouvoirs_octroyes() -> void:
 	# et l'un viderait les charges de l'autre.
 	var copie: FicheItem = baguette.creer_copie()
 	_egal(copie.power_use, baguette.power_use, "La copie garde les régimes")
-	_egal(copie.usages_restants, baguette.usages_restants, "…et les compteurs")
+	_egal(copie.usages_restants.size(), 1, "L'exemplaire emporte le compteur du pouvoir")
+	_egal(copie.usages_restants[0], 3, "…et c'est bien le N déclaré")
 	_egal(copie.capacites_sur_touche.size(), 0, "…et ses propres pouvoirs de touche")
 
 	# ⭐ ET ELLES VIVENT : un pouvoir d'objet dépense un usage, cesse d'être lançable à sec, et
