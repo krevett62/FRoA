@@ -588,7 +588,8 @@ func _resoudre_action_joueur(joueur: FicheEntite) -> void:
 			# l'écrit sur LA MÊME LIGNE que l'action, donc pas un clic de plus à donner pour lire
 			# un chiffre. Une capacité sans effet laisse sa seule ligne.
 			var bilans: Array[String] = await executer_capacite(joueur, cap, ordre.get("cibles", []),
-				ordre.get("groupe_cible", null), null, false, ordre.get("niveau_slot", 0))
+				ordre.get("groupe_cible", null), null, false, ordre.get("niveau_slot", 0),
+				ordre.get("objet", null))
 			# ⭐ L'OBJET QUI A PAYÉ (voir _on_objet_selectionne) : c'est un CONSOMMABLE, il vient de
 			# partir. On le retire APRÈS la résolution — le pouvoir a eu lieu, l'objet a servi — et
 			# c'est le seul endroit du jeu qui consomme un objet du sac en le faisant servir.
@@ -1156,7 +1157,7 @@ func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resul
 ## feu », « +2 Dextérité », « +8 PV ». C'est le journal qui les rassemble (voir _ligne_de_capacite)
 ## — et une capacité résistée, ratée ou qui ne fait rien rend une liste VIDE : le journal ne doit
 ## jamais inventer un chiffre.
-func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes: Array, groupe_cible: GroupeEnnemis = null, resultat: ResultatAttaque = null, effets_imbriques: bool = false, niveau_slot: int = 0) -> Array[String]:
+func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes: Array, groupe_cible: GroupeEnnemis = null, resultat: ResultatAttaque = null, effets_imbriques: bool = false, niveau_slot: int = 0, objet_servi: FicheItem = null) -> Array[String]:
 	if effets_imbriques:
 		return [] as Array[String]
 
@@ -1171,7 +1172,10 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 
 	# Coût de la capacité (mana, SP, emplacement de sort, usage...) : la règle
 	# vit dans la fiche. Si la réserve manque, rien n'est déduit et rien ne part.
-	if not lanceur.payer_cout(cap, niveau_depense):
+	# ⭐⭐⭐ C'EST L'OBJET SERVI QUI PAIE, quand il y en a un (demande de l'auteur, 10 déc. 2026) : un
+	# parchemin qui porte le sort RÉEL s'acquitte de son coût d'emplacement à sa façon — sa réserve, ou
+	# sa propre disparition — et le lanceur ne débourse rien. La règle vit dans FicheEntite.payer_cout.
+	if not lanceur.payer_cout(cap, niveau_depense, objet_servi):
 		return [] as Array[String]
 	
 	# Construction de la liste finale des cibles — ⭐ UNE SEULE DÉFINITION, et le journal la RELIT (voir

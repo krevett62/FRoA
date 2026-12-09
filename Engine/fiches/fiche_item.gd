@@ -211,9 +211,37 @@ func raison_de_ne_pas_etre_jete() -> String:
 # --- LIEN AVEC TES CAPACITÉS ---
 @export_group("Capacités liées")
 ## Sort lancé lors de l'utilisation (ex: Parchemin, Potion, Bâton)
+##
+## ⭐⭐⭐ C'EST LA MÊME CAPACITÉ QUE CELLE DU PERSONNAGE, et non une copie (demande de l'auteur,
+## 10 déc. 2026 : « pour un parchemin ou une baguette contenant un sort cela oblige à dupliquer la
+## ressource de capacité (une pour l'objet, une pour le sort réel), ne peut-on pas faire différemment ? »).
+## Un parchemin de Boule de feu range donc LE SORT, celui du catalogue : son coût d'emplacement reste
+## écrit sur sa fiche, et c'est l'OBJET qui paie à sa place (voir `peut_payer_la_capacite` et
+## FicheEntite._capacite_payable_par_un_objet). Plus de doublon, plus de « une pour l'objet, une pour
+## le sort ».
 @export var capacite_utilisation: Array[FicheCapacite] = []
-@export var charges_max: int = 0 # 0 = infini ou consommable unique
-@export var detruire_si_vide: bool = false
+
+## ⭐⭐⭐ LA RÉSERVE DE L'OBJET (le « pool ») : une FORMULE, lue quand l'exemplaire entre en jeu par
+## `Formules.valeur(charges_max)` — « 1 » pour une potion ou un parchemin, « 3d10 » pour une baguette
+## dont les charges varient d'un exemplaire à l'autre. Vide ou « 0 » = l'objet n'a pas de réserve.
+##
+## ⚠️⚠️ CE QUE CE N'EST PLUS : ni « infini », ni « consommable unique ». L'INFINI se dit par le RÉGIME
+## d'un pouvoir (voir `power_charges`, « -1 »), et la disparition à l'usage par le TYPE (un consommable
+## s'épuise) ou par `detruire_si_vide` — chacun sa question.
+@export var charges_max: String = ""
+
+## ⭐⭐⭐ CE QUE LA RÉSERVE REGAGNE CHAQUE JOUR — la même échelle que `power_daily_recharge` :
+##   • « -1 »           : on la remplit à ras bord ;
+##   • « 0 » ou vide    : rien ne revient ;
+##   • « 3 », « 1d3+1 » : on en regagne autant (l'aléatoire se relance chaque jour).
+@export var daily_recharge: String = ""
+
+## ⭐⭐⭐ LA CHANCE, EN POUR CENT, QUE L'OBJET SE DÉTRUISE quand sa réserve tombe à zéro : 0 = jamais
+## (le défaut), 100 = à coup sûr — c'est le cas de la potion et du parchemin, qui disparaissent en
+## servant.
+## ⚠️ C'ÉTAIT UN BOOLÉEN : `true` voulait dire « il se détruit » et vaut maintenant « 1 % ». Les objets
+## déjà écrits qui portaient `true` sont à reprendre (décision de l'auteur, 10 déc. 2026).
+@export var detruire_si_vide: int = 0
 ## ⭐⭐⭐ LES SORTS QU'UN OBJET PEUT AJOUTER À UN GRIMOIRE (demande de l'auteur, 9 déc. 2026) : le parchemin
 ## qu'on recopie, la tablette qu'on déchiffre. C'est l'usage d'ÉTUDE de l'objet, à ne pas confondre avec
 ## `capacite_utilisation` (l'objet qu'on LANCE) : ce sort-ci n'entre au grimoire que par un JET, et seule une
@@ -270,22 +298,232 @@ func difficulte_de_parchemin() -> int:
 @export var capacites_quand_touche: Array[FicheCapacite] = []
 @export var capacites_quand_cible: Array[FicheCapacite] = []
 
-# --- LES POUVOIRS OCTROYÉS ET LEURS CHARGES ---
-## ⭐ CHARGES, RECHARGE ET CASSE DES POUVOIRS OCTROYÉS. Ces trois tableaux sont PARALLÈLES à
-## capacites_octroyees : le même index parle du même pouvoir, puisqu'un objet peut porter plusieurs
-## pouvoirs aux régimes différents (l'un à volonté, l'autre à trois charges qui reviennent chaque
-## jour, un troisième qui finit par casser son objet).
+# --- L'ÉTAT DE CET EXEMPLAIRE ---
+## ⚠️⚠️ LA DÉCLARATION D'UN CÔTÉ, L'ÉTAT DE L'AUTRE, et c'est tout l'intérêt : `charges_max` dit ce
+## qu'un MODÈLE peut porter, ces quatre champs-ci disent ce qu'il RESTE à CET exemplaire-là. Deux
+## baguettes du même .tres tirent donc leurs charges chacune de son côté.
 ##
-##   power_charges[index]             : -1 = À VOLONTÉ, sinon le nombre d'usages restants.
-##   power_daily_recharge[index]      : une formule de get_value (« 1d3+1 ») ajoutée aux charges à
-##                                      chaque nouveau jour.
-##   power_break_chance_on_use[index] : le pourcentage de chance que l'objet CASSE à cet usage.
+## ⚠️ `@export` EST OBLIGATOIRE : c'est ce qui fait voyager l'état dans la sauvegarde. Un objet possédé
+## qui perdrait ses charges au chargement d'une partie serait pire que pas de charges du tout.
+@export_group("L'état de cet exemplaire")
+## Les charges qui RESTENT dans la réserve.
+@export var charges_actuelles: int = 0
+## Ce que la réserve a TIRÉ à la création de l'exemplaire (voir rouler_les_charges) : c'est le plafond
+## du régime « -1 », et il ne se relance jamais — sans quoi une baguette se rechargerait à l'infini.
+@export var charges_plafond: int = 0
+## Le N TIRÉ de chaque pouvoir octroyé, PARALLÈLE à capacites_octroyees (0 = sans objet : le pouvoir est
+## à volonté, ou il tire sur la réserve).
+@export var plafond_des_pouvoirs: Array[int] = []
+## Ce qu'il RESTE de chaque pouvoir octroyé, PARALLÈLE à capacites_octroyees.
+@export var usages_restants: Array[int] = []
+
+# --- LES POUVOIRS OCTROYÉS ET LEURS RÉGIMES ---
+## ⭐⭐⭐ LES TROIS TABLEAUX SONT PARALLÈLES À `capacites_octroyees` : le même index parle du même
+## pouvoir, et **`power_charges[index]` dit surtout SON RÉGIME** (demande de l'auteur, 10 déc. 2026) —
+## c'est LA règle, celle qui décide comment l'objet paie, et c'est la même pour toutes ses capacités :
 ##
-## Un tableau plus court que capacites_octroyees n'est pas une erreur : l'index manquant vaut « à
-## volonté, sans recharge ni casse ».
+##   • « -1 » → À VOLONTÉ : l'objet ne paie rien (l'épée qui donne son pouvoir sans s'user) — c'est ce
+##              que le classeur écrit partout, sa colonne « Charges » valant 0 ;
+##   • « 0 »  → LA RÉSERVE DE L'OBJET : chaque usage prend une charge de `charges_actuelles`. C'est
+##              ainsi qu'un bâton fait tirer PLUSIEURS pouvoirs sur le même pool ;
+##   • « >0 » → N USAGES PAR JOUR, et chaque pouvoir a son propre compteur. Une FORMULE y est permise
+##              (« 1d4 ») : le nombre est tiré UNE fois, à la création de l'exemplaire.
+##
+## ⚠️ UN index absent (un tableau plus court que capacites_octroyees) vaut « à volonté », la convention
+## du projet — c'est pourquoi les objets d'avant n'ont rien à écrire.
+##
+## ⭐⭐⭐ DEUX CHAMPS POUR LA MÊME IDÉE, ET C'EST VOULU (règle du projet : « on n'élargit jamais un champ :
+## on AJOUTE à côté »). `power_use` est la DÉCLARATION d'aujourd'hui — une formule par pouvoir. L'ancien
+## `power_charges`, un tableau d'entiers, reste LU quand `power_use` est muet : les objets déjà écrits
+## (tout le catalogue, qui porte [-1] partout) continuent donc de fonctionner sans être réimportés.
+## ⚠️ Le lire ne les sauve pas d'une RÉIMPORTATION, qui réécrira les deux : c'est `power_use` qui fait foi.
+@export var power_use: Array[String] = []
+## La déclaration d'HIER : -1 à volonté, sinon un nombre de charges qui se dépensait. Lu seulement quand
+## `power_use` ne dit rien pour ce pouvoir (voir get_regime_de_pouvoir).
 @export var power_charges: Array[int] = []
+## ⭐⭐⭐ CE QUE CE POUVOIR REGAGNE CHAQUE JOUR — les trois régimes de l'auteur (10 déc. 2026) :
+##   • « -1 »           : on recharge TOUS ses usages journaliers (retour au N tiré) ;
+##   • « 0 » ou vide    : rien ne revient — l'usage est limité, un point c'est tout, et c'est
+##                        `power_break_chance_on_use` juste en dessous qui peut briser l'objet ;
+##   • « 3 », « 1d3+1 » : on en regagne autant.
+##
+## ⭐ Elle n'est donc PAS redondante avec `power_charges` : l'une dit COMBIEN d'usages, l'autre COMBIEN
+## en reviennent. Et c'est bien `daily_recharge` (la réserve de l'objet) qui sert le régime « 0 » de
+## `power_charges` : un pouvoir qui tire sur le pool se recharge comme lui.
 @export var power_daily_recharge: Array[String] = []
+## Le pourcentage de chance que l'objet CASSE à cet usage précis (100 = à chaque fois).
 @export var power_break_chance_on_use: Array[int] = []
+
+
+## ==============================================================================
+## LES RÉGIMES D'UN POUVOIR, ET LE FAIT QUE L'OBJET PAIE
+## ==============================================================================
+## ⭐⭐⭐ UNE SEULE RÈGLE POUR TOUT LE JEU (credo de l'auteur) : c'est l'OBJET qui paie l'usage de ce
+## qu'il porte, et JAMAIS les réserves du personnage. C'est ce qui permet à un parchemin de servir le
+## sort RÉEL — dont le coût d'emplacement, sur la fiche d'un mage, ne regarde pas la potion.
+
+## ⚠️ LES TROIS RÉGIMES SONT DES CONSTANTES DU JEU, PAS D'ICI : elles vivent en haut de
+## `Engine/utils/constants.gd` — GameConstants.REGIME_A_VOLONTE (-1, à volonté) et
+## GameConstants.REGIME_RESERVE (0, la réserve de l'objet) — avec les autres réglages que l'auteur
+## ajuste entre deux essais. On ne les recopie donc jamais dans le script qui s'en sert.
+
+
+## Le régime du pouvoir d'index `index` : -1 à volonté, 0 la réserve de l'objet, >0 N usages par jour.
+##
+## ⭐ IL SE LIT DANS `power_use` D'ABORD, puis dans l'ancien `power_charges` — c'est ce qui fait qu'un
+## objet jamais réimporté garde exactement le comportement qu'il avait ([-1] = à volonté).
+func get_regime_de_pouvoir(index: int) -> int:
+	if index < 0:
+		return GameConstants.REGIME_A_VOLONTE
+	if index < power_use.size():
+		var ecrit := power_use[index].strip_edges()
+		if not ecrit.is_empty():
+			return Formules.valeur(ecrit, 0)
+	if index < power_charges.size():
+		return power_charges[index]
+	return GameConstants.REGIME_A_VOLONTE
+
+
+## ⭐ COMBIEN D'USAGES IL RESTE À CE POUVOIR : -1 quand il est à volonté (il ne s'épuise pas), sinon le
+## compteur de l'exemplaire.
+func get_usages_restants(index: int) -> int:
+	if get_regime_de_pouvoir(index) == GameConstants.REGIME_A_VOLONTE:
+		return GameConstants.REGIME_A_VOLONTE
+	if index < 0 or index >= usages_restants.size():
+		return 0
+	return usages_restants[index]
+
+
+## ⭐⭐⭐ L'OBJET PEUT-IL SERVIR CE POUVOIR MAINTENANT ? La question est posée ICI, pour tous les
+## appelants — la liste du sac, le combat, l'IA : un objet n'a qu'une façon de dire oui.
+##   • à volonté      → toujours ;
+##   • la réserve     → s'il reste une charge (`charges_actuelles`) ;
+##   • N usages/jour  → s'il reste un usage ;
+##   • un CONSOMMABLE → toujours : il paiera en disparaissant.
+func peut_servir_pouvoir(index: int) -> bool:
+	if est_consommable():
+		return true
+	var regime := get_regime_de_pouvoir(index)
+	if regime == GameConstants.REGIME_A_VOLONTE:
+		return true
+	if regime == GameConstants.REGIME_RESERVE:
+		return charges_actuelles > 0
+	return get_usages_restants(index) > 0
+
+
+## ⭐⭐⭐ L'OBJET PEUT-IL SERVIR CETTE CAPACITÉ D'USAGE (voir capacite_utilisation) ? Elle n'a pas de
+## régime à elle : c'est la bourse de l'objet qui décide — sa disparition (consommable) ou sa réserve.
+## ⚠️ Ce que la CAPACITÉ coûte n'entre pas ici : un pouvoir gratuit qu'aucun objet ne peut payer
+## s'écarte ailleurs (voir FicheEntite._capacite_payable_par_un_objet), et c'est la même règle pour
+## le sac et pour le combat.
+func peut_payer_la_capacite(cap: FicheCapacite) -> bool:
+	if cap == null or not capacite_utilisation.has(cap):
+		return false
+	return est_consommable() or charges_actuelles > 0
+
+
+## ⭐⭐⭐ L'OBJET PAIE L'USAGE DE LA CAPACITÉ QU'IL VIENT DE SERVIR, et il peut CASSER ce faisant.
+##
+## Rend un compte rendu, parce que deux choses très différentes peuvent arriver et que l'appelant doit
+## les distinguer : la phrase à annoncer (vide s'il n'y a rien à dire) et la DESTRUCTION de l'objet
+## (sa réserve est tombée à zéro sur un objet qui se détruit). ⚠️ C'est l'appelant qui retire l'objet
+## de l'inventaire : la fiche de l'objet ne connaît pas son porteur.
+func payer_la_capacite(cap: FicheCapacite) -> Dictionary:
+	return _payer_usage(-1, cap)
+
+
+## Le même geste, pour un POUVOIR OCTROYÉ : c'est son index qui dit son régime.
+func payer_le_pouvoir(index: int) -> Dictionary:
+	return _payer_usage(index, null)
+
+
+func _payer_usage(index: int, cap: FicheCapacite) -> Dictionary:
+	var compte_rendu := { "phrase": "", "detruit": false }
+	# 1. La charge, selon le régime. Un consommable ne paie rien ici : il paiera en disparaissant.
+	var regime := get_regime_de_pouvoir(index) if index >= 0 else GameConstants.REGIME_RESERVE
+	if not est_consommable():
+		if regime == GameConstants.REGIME_RESERVE:
+			charges_actuelles = maxi(0, charges_actuelles - 1)
+		elif regime > 0 and index >= 0 and index < usages_restants.size():
+			usages_restants[index] = maxi(0, usages_restants[index] - 1)
+	# 2. La casse du POUVOIR, après la dépense : l'usage a eu lieu, et c'est lui qui a pu le briser.
+	var risque := 0
+	if index >= 0 and index < power_break_chance_on_use.size():
+		risque = power_break_chance_on_use[index]
+	if risque > 0 and DiceUtils.random_int(1, 100) <= risque:
+		compte_rendu["phrase"] = briser_le_pouvoir(index)
+		return compte_rendu
+	# 3. La réserve VIDÉE : c'est l'OBJET qui peut se détruire, selon son pourcentage.
+	if charges_plafond > 0 and charges_actuelles <= 0 and detruire_si_vide > 0:
+		if DiceUtils.random_int(1, 100) <= detruire_si_vide:
+			compte_rendu["detruit"] = true
+			compte_rendu["phrase"] = "%s se consume en servant : il n'en reste rien." % get_nom_affiche()
+	return compte_rendu
+
+
+## ⭐⭐⭐ ROULER LES CHARGES D'UN EXEMPLAIRE : la déclaration devient un état, UNE SEULE FOIS, quand
+## l'objet entre en jeu (voir FicheEntite.rendre_objets_uniques). C'est ce qui donne à deux baguettes
+## du même modèle des réserves différentes (« 3d10 »), et c'est aussi ce qui fige le N des pouvoirs
+## journaliers — sans quoi un « 1d4 » se relancerait à chaque lecture.
+##
+## ⚠️ À NE PAS RELANCER sur un exemplaire qui vit déjà : son état est sa vérité.
+func rouler_les_charges() -> void:
+	charges_plafond = maxi(0, Formules.valeur(charges_max, 0))
+	charges_actuelles = charges_plafond
+	plafond_des_pouvoirs.clear()
+	usages_restants.clear()
+	for i in range(capacites_octroyees.size()):
+		var regime := get_regime_de_pouvoir(i)
+		if regime == GameConstants.REGIME_A_VOLONTE:
+			plafond_des_pouvoirs.append(0)
+			usages_restants.append(GameConstants.REGIME_A_VOLONTE)
+		elif regime == GameConstants.REGIME_RESERVE:
+			plafond_des_pouvoirs.append(0)
+			usages_restants.append(0)
+		else:
+			plafond_des_pouvoirs.append(regime)
+			usages_restants.append(regime)
+
+
+## ⭐ « CASSER » UN POUVOIR, PAS L'OBJET : l'exemplaire porté est une COPIE (voir creer_copie), donc
+## retirer le pouvoir de sa liste suffit — l'objet garde tout le reste (ses dégâts, ses bonus, ses
+## autres pouvoirs) et perd celui-là, DÉFINITIVEMENT.
+##
+## ⚠️ Les tableaux sont PARALLÈLES à capacites_octroyees : on retire le MÊME index dans CHACUN, sinon
+## les charges des pouvoirs suivants glisseraient sur les mauvais pouvoirs.
+##
+## Rend la phrase à annoncer — « le joueur ne doit pas croire à un bug ».
+func briser_le_pouvoir(index: int) -> String:
+	if index < 0 or index >= capacites_octroyees.size():
+		return ""
+	var pouvoir: FicheCapacite = capacites_octroyees[index]
+	var nom_pouvoir := "son pouvoir"
+	if pouvoir != null and not pouvoir.nom.is_empty():
+		nom_pouvoir = pouvoir.nom
+	capacites_octroyees.remove_at(index)
+	if index < power_use.size():
+		power_use.remove_at(index)
+	if index < power_charges.size():
+		power_charges.remove_at(index)
+	if index < power_daily_recharge.size():
+		power_daily_recharge.remove_at(index)
+	if index < power_break_chance_on_use.size():
+		power_break_chance_on_use.remove_at(index)
+	if index < plafond_des_pouvoirs.size():
+		plafond_des_pouvoirs.remove_at(index)
+	if index < usages_restants.size():
+		usages_restants.remove_at(index)
+	return "%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable." % [
+		get_nom_affiche(), nom_pouvoir
+	]
+
+
+## ⭐ CE QUE LA RÉSERVE A À DIRE, en une ligne pour la fiche ou le journal : « 3 / 5 charges ».
+## Vide quand l'objet n'a pas de réserve — un objet qui n'en a pas ne dit rien, comme partout ici.
+func get_charges_texte() -> String:
+	if charges_plafond <= 0:
+		return ""
+	return "%d / %d charges" % [charges_actuelles, charges_plafond]
 
 # --- FONCTIONS UTILITAIRES ---
 
@@ -313,9 +551,12 @@ func creer_copie() -> FicheItem:
 	copie.capacites_sur_touche = capacites_sur_touche.duplicate()
 	copie.capacites_quand_touche = capacites_quand_touche.duplicate()
 	copie.capacites_quand_cible = capacites_quand_cible.duplicate()
+	copie.power_use = power_use.duplicate()
 	copie.power_charges = power_charges.duplicate()
 	copie.power_daily_recharge = power_daily_recharge.duplicate()
 	copie.power_break_chance_on_use = power_break_chance_on_use.duplicate()
+	copie.plafond_des_pouvoirs = plafond_des_pouvoirs.duplicate()
+	copie.usages_restants = usages_restants.duplicate()
 	return copie
 
 ## Vrai si l'objet possède la propriété donnée

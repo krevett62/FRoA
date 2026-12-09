@@ -131,27 +131,29 @@ func test_les_filtres_de_la_liste() -> void:
 	perso.inventaire.append(_consommable("Potion", _pouvoir("Soin léger")))
 	_egal(perso.get_utilisations_du_sac().size(), 1, "Le consommable ordinaire est proposé")
 
-	# ⭐ Ce qui n'entre pas : un pouvoir qui coûterait un EMPLACEMENT DE SORT. Une potion ne fait pas
-	# dépenser un sort à qui la boit — l'objet paie son pouvoir, ou il ne le propose pas.
+	# ⭐⭐⭐ CE QUI ENTRE DEPUIS LA REFONTE : un pouvoir qui coûte un EMPLACEMENT DE SORT, porté par un
+	# parchemin. L'objet paie en disparaissant, donc la capacité GARDE son coût réel — c'est ce qui
+	# supprime le doublon (demande de l'auteur, 10 déc. 2026 : « pour un parchemin ou une baguette
+	# contenant un sort cela oblige à dupliquer la ressource de capacité »).
 	var parchemin := _consommable("Parchemin", _pouvoir("Boule de feu", GameConstants.AbilityCost.SLOT))
 	perso.inventaire.append(parchemin)
-	_egal(perso.get_utilisations_du_sac().size(), 1, "Un pouvoir à emplacement n'est pas payable par un objet")
+	_egal(perso.get_utilisations_du_sac().size(), 2, "Un consommable sert le vrai sort, quel que soit son coût")
 	_verifier(
-		not perso.peut_utiliser_objet(parchemin, parchemin.capacite_utilisation[0]),
-		"…et l'objet lui-même le refuse"
+		perso.peut_utiliser_objet(parchemin, parchemin.capacite_utilisation[0]),
+		"…et c'est l'OBJET qui paie, jamais le porteur"
 	)
 
 	# Un RITUEL ne se lance pas en combat (voir FicheCapacite.est_utilisable_en_combat).
 	var rituel := _pouvoir("Bénédiction")
 	rituel.rituel = true
 	perso.inventaire.append(_consommable("Encens", rituel))
-	_egal(perso.get_utilisations_du_sac().size(), 1, "Un rituel reste hors de la liste de combat")
+	_egal(perso.get_utilisations_du_sac().size(), 2, "Un rituel reste hors de la liste de combat")
 
 	# Une capacité PASSIVE ne se lance pas : elle modifie le personnage.
 	var passif := _pouvoir("Peau de pierre")
 	passif.type = GameConstants.TypeCapacite.PASSIF
 	perso.inventaire.append(_consommable("Talisman", passif))
-	_egal(perso.get_utilisations_du_sac().size(), 1, "Une capacité passive ne se lance pas")
+	_egal(perso.get_utilisations_du_sac().size(), 2, "Une capacité passive ne se lance pas")
 
 	# Et un objet qui n'est pas au sac n'est pas servable, même si son pouvoir est le bon.
 	var ailleurs := _consommable("Potion d'un autre", _pouvoir("Soin léger"))

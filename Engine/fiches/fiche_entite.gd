@@ -1058,15 +1058,27 @@ func _retirer_etat_porte(slot: GameConstants.SlotType) -> void:
 ## propre à ce personnage. À appeler après avoir chargé une fiche (guilde de départ,
 ## sauvegarde, monstre instancié) : sans ça, deux porteurs du même modèle .tres
 ## partagent la même Resource et modifier l'objet de l'un modifie celui de l'autre.
+##
+## ⭐⭐⭐ C'EST AUSSI LÀ QUE LES CHARGES SE TIRENT (voir FicheItem.rouler_les_charges) : le MODÈLE porte
+## la déclaration (« 3d10 »), l'EXEMPLAIRE porte ce qu'il a tiré. Deux baguettes du même .tres ont donc
+## des réserves différentes, et c'est le seul moment où la déclaration se transforme en état — un
+## exemplaire qui vit déjà garde le sien.
 func rendre_objets_uniques() -> void:
 	for slot in equipement.keys():
 		var item: FicheItem = equipement.get(slot)
 		if item != null:
-			_definir_slot(slot, item.creer_copie())
+			_definir_slot(slot, _exemplaire_de(item))
 
 	for i in range(inventaire.size()):
 		if inventaire[i] != null:
-			inventaire[i] = inventaire[i].creer_copie()
+			inventaire[i] = _exemplaire_de(inventaire[i])
+
+
+## La copie possédée d'un objet, ses charges tirées.
+func _exemplaire_de(item: FicheItem) -> FicheItem:
+	var copie := item.creer_copie()
+	copie.rouler_les_charges()
+	return copie
 
 func _init() -> void:
 	# Assure que le dictionnaire est prêt dès la création de la ressource
@@ -2644,54 +2656,44 @@ func get_index_octroye(item: FicheItem, cap: FicheCapacite) -> int:
 	return item.capacites_octroyees.find(cap)
 
 
-## ⭐ LA CHARGE D'UN POUVOIR OCTROYÉ SE DÉPENSE ICI, et l'objet peut CASSER à cet usage : c'est la
-## contrepartie du pouvoir qu'il donne (FicheItem.power_charges et power_break_chance_on_use). Un
-## pouvoir à volonté (-1) ne consomme rien. La casse se juge APRÈS la dépense : l'usage a bien eu
-## lieu, et c'est cet usage qui a pu briser l'objet.
+## ⭐⭐⭐ LA CHARGE D'UN POUVOIR OCTROYÉ SE DÉPENSE ICI — et l'objet peut CASSER à cet usage, c'est la
+## contrepartie du pouvoir qu'il donne. LA RÈGLE VIT DANS L'OBJET (voir FicheItem.payer_le_pouvoir) :
+## lui seul connaît ses régimes, sa réserve et ses compteurs. Ici, on lui demande de payer, et on range
+## ce qu'il a à dire.
 func _depenser_charge_octroyee(cap: FicheCapacite) -> void:
 	var objet := get_objet_octroyant(cap)
 	if objet == null:
 		return
 	var index := get_index_octroye(objet, cap)
-	if index < 0 or index >= objet.power_charges.size():
+	if index < 0:
 		return
-	if objet.power_charges[index] > 0:
-		objet.power_charges[index] -= 1
-	var risque := 0
-	if index < objet.power_break_chance_on_use.size():
-		risque = objet.power_break_chance_on_use[index]
-	if risque > 0 and DiceUtils.random_int(1, 100) <= risque:
-		var phrase := casser_pouvoir_octroye(objet, index)
-		if not phrase.is_empty():
-			messages_a_annoncer.append(phrase)
+	_ranger_le_paiement_de_l_objet(objet, objet.payer_le_pouvoir(index))
 
 
-## ⭐ « CASSER » UN POUVOIR, PAS L'OBJET : l'exemplaire porté par un personnage est une COPIE
+## ⭐⭐ CE QUE L'OBJET A À DIRE APRÈS AVOIR PAYÉ : sa phrase part dans la file de la fiche (le journal
+## la montre sans qu'aucun écran ait à s'en occuper), et un objet DÉTRUIT quitte le personnage.
+## C'est le seul endroit qui interprète le compte rendu d'un paiement — les deux chemins (un pouvoir
+## octroyé, une capacité d'usage) y passent, et c'est voulu : un objet se comporte pareil partout.
+func _ranger_le_paiement_de_l_objet(objet: FicheItem, compte_rendu: Dictionary) -> void:
+	if objet == null:
+		return
+	var phrase := str(compte_rendu.get("phrase", ""))
+	if not phrase.is_empty():
+		messages_a_annoncer.append(phrase)
+	if bool(compte_rendu.get("detruit", false)):
+		detruire_objet(objet)
+
+
+## ⭐⭐⭐ « CASSER » UN POUVOIR, PAS L'OBJET : l'exemplaire porté par un personnage est une COPIE
 ## (FicheItem.creer_copie), donc retirer le pouvoir de sa liste suffit — l'objet garde tout le reste
 ## (ses dégâts, ses bonus, ses autres pouvoirs) et perd celui-là, DÉFINITIVEMENT.
 ##
-## ⚠️ Les trois tableaux de charges sont PARALLÈLES à capacites_octroyees : on retire le MÊME index
-## dans chacun, sinon les charges des pouvoirs suivants glisseraient sur les mauvais pouvoirs.
-##
-## Rend la phrase à annoncer — « le joueur ne doit pas croire à un bug » — que
-## _depenser_charge_octroyee range dans la file de la fiche.
+## ⚠️ La règle vit dans l'objet (voir FicheItem.briser_le_pouvoir), avec les tableaux qu'elle découpe :
+## ici on ne fait que la lui demander, pour les appelants qui passent encore par la fiche.
 func casser_pouvoir_octroye(objet: FicheItem, index: int) -> String:
-	if objet == null or index < 0 or index >= objet.capacites_octroyees.size():
+	if objet == null:
 		return ""
-	var pouvoir: FicheCapacite = objet.capacites_octroyees[index]
-	var nom_pouvoir := "son pouvoir"
-	if pouvoir != null and not pouvoir.nom.is_empty():
-		nom_pouvoir = pouvoir.nom
-	objet.capacites_octroyees.remove_at(index)
-	if index < objet.power_charges.size():
-		objet.power_charges.remove_at(index)
-	if index < objet.power_daily_recharge.size():
-		objet.power_daily_recharge.remove_at(index)
-	if index < objet.power_break_chance_on_use.size():
-		objet.power_break_chance_on_use.remove_at(index)
-	return "%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable." % [
-		objet.get_nom_affiche(), nom_pouvoir
-	]
+	return objet.briser_le_pouvoir(index)
 
 
 ## LA FILE DES PHRASES QUE LA FICHE A À DIRE, hors d'un retour de fonction : le combat la vide juste
@@ -2708,33 +2710,65 @@ func vider_messages() -> Array[String]:
 	return phrases
 
 
-## ⭐ LE JOUR QUI PASSE REGARDE LES POUVOIRS OCTROYÉS : un objet peut se regagner des charges, d'une
-## valeur ALÉATOIRE donnée par la formule de `power_daily_recharge` (« 1d3 »). Le plafond est la
-## colonne « Charges » du classeur (`charges_max`), quand l'objet en déclare une ; sans plafond
-## déclaré, la recharge s'ajoute simplement à ce qu'il reste.
+## ⭐⭐⭐ LE JOUR QUI PASSE REGARDE CE QUE LES OBJETS ONT À REGAGNER : leur RÉSERVE (`daily_recharge`) et
+## chacun de leurs POUVOIRS octroyés (`power_daily_recharge`). Les deux lisent la MÊME échelle, celle
+## que l'auteur a posée (10 déc. 2026) :
+##
+##   • « -1 »          : on recharge TOUT (la réserve remonte à son plafond tiré, un pouvoir à son N) ;
+##   • « 0 » ou vide   : rien ne revient — l'usage est limité, un point c'est tout ;
+##   • « 3 », « 1d3+1 »: on en regagne autant (l'aléatoire se relance chaque jour).
+##
+## ⚠️ Le plafond d'un pouvoir est le N TIRÉ à la création de l'exemplaire (plafond_des_pouvoirs) et non
+## la déclaration : sans lui, une baguette « 1d4 » se rechargerait à l'infini, et un « -1 » ne saurait
+## pas à quoi revenir.
 func recharger_pouvoirs_octroyes() -> Array[String]:
 	var logs: Array[String] = []
 	for item: FicheItem in equipement.values():
 		if item == null:
 			continue
+		# 1. LA RÉSERVE DE L'OBJET, d'abord : c'est elle que les pouvoirs du régime « 0 » dépensent.
+		if item.charges_plafond > 0:
+			var gagnees := _gain_du_jour(item.daily_recharge, item.charges_plafond)
+			if gagnees > 0 and item.charges_actuelles < item.charges_plafond:
+				var avant_reserve := item.charges_actuelles
+				item.charges_actuelles = mini(item.charges_actuelles + gagnees, item.charges_plafond)
+				logs.append("%s se recharge de %d charge(s) (%d)." % [
+					item.get_nom_affiche(), item.charges_actuelles - avant_reserve, item.charges_actuelles
+				])
+		# 2. PUIS CHAQUE POUVOIR, selon son régime de recharge.
 		for i in range(item.capacites_octroyees.size()):
-			if i >= item.power_charges.size() or item.power_charges[i] < 0:
+			var regime := item.get_regime_de_pouvoir(i)
+			if regime <= 0:
+				continue  # à volonté : rien à recharger ; la réserve : rechargée juste au-dessus
+			var plafond := regime
+			if i < item.plafond_des_pouvoirs.size() and item.plafond_des_pouvoirs[i] > 0:
+				plafond = item.plafond_des_pouvoirs[i]
+			var gagnees_pouvoir := _gain_du_jour(item.power_daily_recharge[i], plafond)
+			if gagnees_pouvoir <= 0 or i >= item.usages_restants.size():
 				continue
-			if i >= item.power_daily_recharge.size() or item.power_daily_recharge[i].is_empty():
-				continue
-			var gagnees := absi(DiceUtils.get_value(item.power_daily_recharge[i]))
-			if gagnees <= 0:
-				continue
-			var avant := item.power_charges[i]
-			item.power_charges[i] = avant + gagnees
-			if item.charges_max > 0:
-				item.power_charges[i] = mini(item.power_charges[i], item.charges_max)
-			if item.power_charges[i] != avant:
-				logs.append("%s se recharge de %d charge(s) de %s (%d)." % [
-					item.get_nom_affiche(), item.power_charges[i] - avant,
-					item.capacites_octroyees[i].nom, item.power_charges[i],
+			var avant := item.usages_restants[i]
+			item.usages_restants[i] = mini(avant + gagnees_pouvoir, plafond)
+			if item.usages_restants[i] != avant:
+				logs.append("%s se recharge de %d usage(s) de %s (%d)." % [
+					item.get_nom_affiche(), item.usages_restants[i] - avant,
+					item.capacites_octroyees[i].nom, item.usages_restants[i],
 				])
 	return logs
+
+
+## ⭐⭐⭐ CE QU'UNE FORMULE DE RECHARGE REND POUR CE JOUR, dans les trois régimes de l'auteur. C'est LA
+## fonction qui les lit — la réserve et les pouvoirs y passent tous les deux, pour qu'une seule échelle
+## veuille dire une seule chose.
+##
+## `plafond` est ce à quoi « -1 » revient : la réserve de l'objet, ou le N tiré du pouvoir.
+func _gain_du_jour(formule: String, plafond: int) -> int:
+	var texte := formule.strip_edges()
+	if texte.is_empty():
+		return 0
+	var valeur := Formules.valeur(texte, 0)
+	if valeur < 0:
+		return maxi(0, plafond)
+	return valeur
 
 
 ## ==============================================================================
@@ -2884,16 +2918,41 @@ func peut_utiliser_objet(item: FicheItem, cap: FicheCapacite, au_camp: bool = fa
 	var permis := cap.est_utilisable_au_camp() if au_camp else cap.est_utilisable_en_combat()
 	if cap.type != GameConstants.TypeCapacite.ACTIF or not permis:
 		return false
-	return _capacite_payable_par_un_objet(cap)
+	return _capacite_payable_par_un_objet(item, cap)
 
 
-## ⭐ UN OBJET PAIE SON POUVOIR : un pouvoir d'usage ne peut donc pas coûter les réserves du
-## personnage. Sans cette règle, une potion dont le pouvoir coûte un emplacement de sort (le DÉFAUT
-## d'une capacité écrite à la main, voir FicheCapacite.cost) ferait payer le buveur. Les vingt-deux
-## pouvoirs d'usage du classeur sont tous À VOLONTÉ : ils passent tous.
-func _capacite_payable_par_un_objet(cap: FicheCapacite) -> bool:
+## ⭐⭐⭐ L'OBJET PAIE SON POUVOIR, ET LE PERSONNAGE NE PAIE RIEN (demande de l'auteur, 10 déc. 2026 :
+## « pour un parchemin ou une baguette contenant un sort cela oblige à dupliquer la ressource de
+## capacité … ne peut-on pas faire différemment ? »).
+##
+## C'EST LA RÈGLE QUI ÉTAIT LA CAUSE DU DOUBLON : elle exigeait que la capacité fût « à volonté », sans
+## quoi un parchemin portant un vrai sort aurait fait payer le buveur — son emplacement, son mana. La
+## seule façon d'y échapper était donc de recopier la capacité avec un autre coût. Aujourd'hui l'objet
+## paie à sa place (voir FicheItem.peut_payer_la_capacite), et une capacité garde donc SON coût réel.
+##
+## ⚠️ Le coût n'est regardé que pour l'objet qui n'a RIEN à donner : ni réserve, ni disparition. Là
+## seulement, un pouvoir gratuit garde sa place — c'est ce qui fait passer les vingt-deux pouvoirs
+## « à volonté » du classeur, dont aucun objet ne déclare de charges.
+func _capacite_payable_par_un_objet(item: FicheItem, cap: FicheCapacite) -> bool:
+	if item != null and item.peut_payer_la_capacite(cap):
+		return true
 	var cout := get_cout_effectif(cap)
 	return cout == GameConstants.AbilityCost.NONE or cout == GameConstants.AbilityCost.ATWILL
+
+
+## ⭐⭐⭐ L'OBJET DÉTRUIT PAR SA PROPRE RÉSERVE (voir FicheItem.detruire_si_vide) quitte le personnage,
+## d'où qu'il soit : du SAC (un consommable, le cas courant) ou d'un EMPLACEMENT (la baguette qui se
+## consume à sec).
+## ⚠️ Un objet PORTÉ doit passer par _definir_slot : c'est lui qui retire aussi l'état que la pièce
+## donnait à son porteur, et qui rend l'emplacement libre.
+func detruire_objet(item: FicheItem) -> bool:
+	if item == null:
+		return false
+	for slot in equipement.keys():
+		if equipement.get(slot) == item:
+			_definir_slot(slot, null)
+			return true
+	return epuiser_objet(item)
 
 
 ## ⭐ L'USAGE D'UN OBJET EST PAYÉ PAR L'OBJET : un consommable s'épuise, donc l'exemplaire quitte le
@@ -3067,7 +3126,7 @@ func _get_usages_max(cap: FicheCapacite) -> int:
 ## `niveau_slot` choisit l'emplacement d'un sort (0 = le plus bas possible, voir
 ## niveau_d_emplacement_pour) : le joueur peut jeter un sort de niveau 1 dans un emplacement de
 ## niveau 3, et c'est ce NIVEAU-LÀ qui décide de la puissance réelle de l'effet.
-func peut_lancer(cap: FicheCapacite, niveau_slot: int = 0) -> bool:
+func peut_lancer(cap: FicheCapacite, niveau_slot: int = 0, objet_porteur: FicheItem = null) -> bool:
 	if cap == null:
 		return false
 
@@ -3078,6 +3137,14 @@ func peut_lancer(cap: FicheCapacite, niveau_slot: int = 0) -> bool:
 	if cap.unused_placeholder:
 		return false
 
+	# ⭐⭐⭐ UN OBJET QUI SERT LA CAPACITÉ DISPENSE DU COÛT DU PERSONNAGE (règle de l'auteur, 10 déc. 2026).
+	# C'est LUI qui paie (voir FicheItem.peut_payer_la_capacite), donc un mage à court d'emplacements peut
+	# lire son parchemin — le sort n'en garde pas moins SON coût réel sur sa fiche, c'est tout l'intérêt.
+	# ⚠️ Sans cette porte, le doublon de capacité restait nécessaire : le sort butait sur ce verrou-ci,
+	# qui est le passage de tout (le menu de magie, l'IA, la liste du sac).
+	if objet_porteur != null and objet_porteur.peut_payer_la_capacite(cap):
+		return true
+
 	# ⭐⭐⭐ LES COMPOSANTES DE SORT (demande de l'auteur : « pour lancer un sort qui coûterait des composantes
 	# on doit avoir au moins X composantes en réserve »). Elles se paient SUR LA PARTIE, pas sur la fiche :
 	# c'est le seul coût de ce genre, et il est posé ICI parce que `peut_lancer` est le verrou par lequel
@@ -3086,14 +3153,14 @@ func peut_lancer(cap: FicheCapacite, niveau_slot: int = 0) -> bool:
 	if not GameState.peut_lancer_les_composantes(cap):
 		return false
 
-	# ⭐ LES CHARGES D'UN POUVOIR OCTROYÉ : un objet peut n'en donner qu'un nombre d'usages, et
-	# l'usage l'épuise. -1 veut dire « à volonté » (voir FicheItem.power_charges), et un objet épuisé
-	# ne propose donc plus son pouvoir — ni au menu du joueur, ni à l'IA du monstre.
+	# ⭐⭐⭐ LES CHARGES D'UN POUVOIR OCTROYÉ : c'est l'OBJET qui sait s'il peut encore le servir — son
+	# régime, sa réserve, ses usages du jour (voir FicheItem.peut_servir_pouvoir). La règle vit LÀ-BAS,
+	# avec les champs qu'elle lit ; ici on ne fait que la lui demander. Un objet épuisé ne propose donc
+	# plus son pouvoir — ni au menu du joueur, ni à l'IA du monstre.
 	var objet_octroyant := get_objet_octroyant(cap)
 	if objet_octroyant != null:
 		var index := get_index_octroye(objet_octroyant, cap)
-		if index >= 0 and index < objet_octroyant.power_charges.size() \
-				and objet_octroyant.power_charges[index] == 0:
+		if index >= 0 and not objet_octroyant.peut_servir_pouvoir(index):
 			return false
 
 	# Le coût EFFECTIF : la fiche peut imposer une autre mécanique à une capacité partagée (voir
@@ -3134,10 +3201,17 @@ func peut_lancer(cap: FicheCapacite, niveau_slot: int = 0) -> bool:
 ## `niveau_slot` choisit l'emplacement dépensé par un sort (0 = le plus bas possible) : c'est lui
 ## qui décide de la puissance réelle de l'effet, voir EffetCapacite.formule_effective.
 ##
-## ⭐ Un pouvoir octroyé par un OBJET paie d'abord SA charge, et l'objet peut casser à cet usage :
-## la dépense a lieu ici, juste après la vérification, avant le coût ordinaire.
-func payer_cout(cap: FicheCapacite, niveau_slot: int = 0) -> bool:
-	if not peut_lancer(cap, niveau_slot):
+## ⭐⭐⭐ UN OBJET PAIE À LA PLACE DU PERSONNAGE (règle de l'auteur, 10 déc. 2026) : quand la capacité
+## vient d'un OBJET — un pouvoir qu'il octroie, ou une capacité d'usage qu'il sert — c'est LUI qui
+## paie, et les réserves du personnage ne sont pas touchées. C'est ce qui permet à un parchemin de
+## porter le SORT RÉEL, avec son coût d'emplacement écrit sur sa fiche : son lecteur ne paie rien.
+##
+## ⚠️ `objet_porteur` est l'exemplaire que l'appelant a SOUS LA MAIN : le combat sait quel parchemin du
+## sac a été choisi, et c'est celui-là qui doit payer — deux parchemins du même sort sont deux
+## exemplaires, donc deux réserves. Laissé nul, on retrouve l'objet par la fiche (`get_objet_octroyant`),
+## ce qui suffit aux pouvoirs octroyés, qui vivent sur du matériel équipé.
+func payer_cout(cap: FicheCapacite, niveau_slot: int = 0, objet_porteur: FicheItem = null) -> bool:
+	if not peut_lancer(cap, niveau_slot, objet_porteur):
 		return false
 
 	# ⭐⭐⭐ LES COMPOSANTES SE PAIENT AVEC LE COÛT (demande de l'auteur) : elles sont débitées ICI, avant
@@ -3150,8 +3224,18 @@ func payer_cout(cap: FicheCapacite, niveau_slot: int = 0) -> bool:
 	if composantes > 0:
 		messages_a_annoncer.append("%s consomme %d composante(s) de sort." % [nom, composantes])
 
-	# ⭐ LA CHARGE DE L'OBJET PART AVEC LE COÛT : c'est la contrepartie du pouvoir qu'il octroie.
-	_depenser_charge_octroyee(cap)
+	# ⭐⭐⭐ L'OBJET PAIE, LE PERSONNAGE NON. On s'arrête donc AVANT le coût ordinaire — sans quoi un
+	# parchemin de Boule de feu ferait dépenser un emplacement de niveau 3 à son lecteur, ce qui est
+	# exactement ce que le doublon de capacité servait à contourner.
+	if objet_porteur != null and objet_porteur.capacite_utilisation.has(cap):
+		_ranger_le_paiement_de_l_objet(objet_porteur, objet_porteur.payer_la_capacite(cap))
+		return true
+
+	# ⭐ LA CHARGE DE L'OBJET QUI OCTROIE LE POUVOIR PART AVEC LE COÛT : c'est la contrepartie du
+	# pouvoir qu'il donne (voir _depenser_charge_octroyee), et c'est encore lui qui paie.
+	if get_objet_octroyant(cap) != null:
+		_depenser_charge_octroyee(cap)
+		return true
 
 	match get_cout_effectif(cap):
 		GameConstants.AbilityCost.MP:

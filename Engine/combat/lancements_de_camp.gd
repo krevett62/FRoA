@@ -74,10 +74,10 @@ static func cibles_possibles(cap: FicheCapacite, perso: FicheEntite,
 ##                  les écrit) — c'est au journal de les rassembler, pas à cette fonction ;
 ##   • `consomme` : vrai quand l'objet a bel et bien quitté le sac.
 ##
-## ⚠️ Un OBJET n'est pas un lanceur : c'est le MOYEN du pouvoir. Il ne coûte donc rien aux réserves
-## du porteur (un objet ne paie que des pouvoirs gratuits, voir
-## FicheEntite._capacite_payable_par_un_objet) et il disparaît en servant — mais seul un CONSOMMABLE
-## s'épuise : c'est son TYPE qui le dit (FicheItem.est_consommable), jamais son nombre de charges.
+## ⚠️ Un OBJET n'est pas un lanceur : c'est le MOYEN du pouvoir, donc c'est LUI qui paie — sa réserve,
+## ou sa disparition — et jamais les réserves du porteur (voir FicheEntite.payer_cout). Et il disparaît
+## en servant : un CONSOMMABLE toujours (c'est son TYPE qui le dit, FicheItem.est_consommable), un objet
+## à réserve quand elle tombe à zéro et que `detruire_si_vide` le veut bien.
 ##
 ## `regles` : les règles de la partie (GameState.get_regles). ⭐ Elles décident QUELS EFFETS la
 ## capacité produit — le d100 ne les écrit pas dans sa fiche (voir ReglesD100.effets_hors_combat).
@@ -104,8 +104,11 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 			rapport["rate_par_le_jet"] = true
 			return rapport
 
-	# Le coût est payé par la fiche — et pour un objet, il n'y a rien à payer.
-	if not perso.payer_cout(cap):
+	# ⭐⭐⭐ LE COÛT EST PAYÉ PAR LA FICHE — ET, QUAND C'EST UN OBJET QUI SERT LA CAPACITÉ, PAR L'OBJET :
+	# sa réserve ou sa disparition, jamais les réserves du porteur, même si la capacité coûte un
+	# emplacement de sort. La règle vit dans FicheEntite.payer_cout ; ici on lui donne l'objet sous la
+	# main, parce que deux parchemins du même sort sont deux exemplaires, donc deux réserves.
+	if not perso.payer_cout(cap, 0, objet):
 		return rapport
 
 	var phrases := PackedStringArray()

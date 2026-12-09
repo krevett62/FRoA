@@ -63,6 +63,23 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
+# ⭐⭐⭐ LES TROIS RÉGIMES D'UN POUVOIR PORTÉ PAR UN OBJET (refonte du 10 déc. 2026, demande de l'auteur :
+# « pour un parchemin ou une baguette contenant un sort cela oblige à dupliquer la ressource de
+# capacité … ne peut-on pas faire différemment ? »). C'EST L'OBJET QUI PAIE, jamais les réserves du
+# personnage — la capacité garde donc SON coût réel, sans doublon.
+#
+#    • REGIME_A_VOLONTE (-1) : l'objet ne paie rien, le pouvoir se lance sans fin ;
+#    • REGIME_RESERVE   (0)  : chaque usage prend une charge de la RÉSERVE de l'objet
+#                              (`FicheItem.charges_actuelles`) — plusieurs pouvoirs peuvent la
+#                              partager, comme un bâton ;
+#    • > 0                    : N usages par jour, à déclarer en formule (« 3 », « 1d4+1 »).
+#
+# ⚠️ Le chiffre se lit dans `FicheItem.power_use` (une formule, écrite dans les .tres) ; l'ancien
+# `power_charges`, un tableau d'entiers, reste lu quand `power_use` est muet — c'est ce qui laisse les
+# objets déjà écrits se comporter exactement comme avant, sans réimportation.
+const REGIME_A_VOLONTE: int = -1
+const REGIME_RESERVE: int = 0
+
 ## ⭐⭐⭐ LE DÉLAI D'UN PARCHEMIN RATÉ (demande de l'auteur, 9 déc. 2026 : « on pourra ajouter une option que
 ## les parchemins ne soient pas consommés en cas d'échec (pour l'écriture dans un grimoire, délai de 24h pour
 ## réessayer le même sort, pour le lancement en plein combat juste le tour de perdu sans l'objet) »).

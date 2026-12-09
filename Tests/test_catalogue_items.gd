@@ -154,30 +154,34 @@ func test_les_charges_des_pouvoirs_octroyes() -> void:
 	# par défaut du moteur (à volonté, pas de recharge, pas de casse).
 	var baguette := FicheItem.new()
 	baguette.nom = "Baguette d'épreuve"
-	baguette.charges_max = 3
-	_egal(baguette.power_charges, [] as Array[int], "Sans pouvoir octroyé, aucune charge")
+	baguette.charges_max = "3"
+	_egal(baguette.charges_plafond, 0, "Un MODÈLE n'a pas encore tiré sa réserve")
+	_egal(baguette.power_use, [] as Array[String], "Sans pouvoir octroyé, aucun régime")
 	_egal(baguette.power_daily_recharge.size(), 0, "…ni recharge")
 	_egal(baguette.power_break_chance_on_use.size(), 0, "…ni casse")
 
 	var sort := FicheCapacite.new()
 	sort.nom = "Épreuve"
 	baguette.capacites_octroyees.append(sort)
-	baguette.power_charges.append(3)              # trois usages
+	baguette.power_use.append("3")            # trois usages par jour
 	baguette.power_daily_recharge.append("1d3")   # il s'en regagne une à trois par jour
 	baguette.power_break_chance_on_use.append(20) # et une chance sur cinq de casser l'objet
-	_egal(baguette.power_charges.size(), baguette.capacites_octroyees.size(),
-		"Une charge par pouvoir octroyé")
-	_egal(baguette.power_charges[0], 3, "Trois usages avant d'être à sec")
-	_egal(baguette.power_daily_recharge[0], "1d3", "Ce qui se regagne chaque jour")
-	_egal(baguette.power_break_chance_on_use[0], 20, "Et la chance de casser l'objet")
+	_egal(baguette.get_regime_de_pouvoir(0), 3, "Trois usages par jour : c'est le régime « >0 »")
+	_egal(baguette.get_regime_de_pouvoir(9), -1, "Un index absent vaut À VOLONTÉ (la convention)")
+	baguette.rouler_les_charges()
+	_egal(baguette.charges_plafond, 3, "La réserve se tire de sa formule (« 3 »)")
+	_egal(baguette.charges_actuelles, 3, "…et part pleine")
+	_egal(baguette.plafond_des_pouvoirs, [3] as Array[int], "Le N du pouvoir est figé une fois")
+	_egal(baguette.usages_restants, [3] as Array[int], "…et son compteur part plein")
 
-	# La COPIE possédée emporte les trois tableaux : sinon deux personnages partageraient
-	# l'exemplaire du modèle, et l'un viderait les charges de l'autre.
+	# La COPIE possédée emporte l'état : sinon deux personnages partageraient l'exemplaire du modèle,
+	# et l'un viderait les charges de l'autre.
 	var copie: FicheItem = baguette.creer_copie()
-	_egal(copie.power_charges.size(), 1, "La copie garde les charges")
+	_egal(copie.power_use, baguette.power_use, "La copie garde les régimes")
+	_egal(copie.usages_restants, baguette.usages_restants, "…et les compteurs")
 	_egal(copie.capacites_sur_touche.size(), 0, "…et ses propres pouvoirs de touche")
 
-	# ⭐ ET ELLES VIVENT : un pouvoir d'objet dépense sa charge, cesse d'être lançable à sec, et
+	# ⭐ ET ELLES VIVENT : un pouvoir d'objet dépense un usage, cesse d'être lançable à sec, et
 	# l'objet peut casser à l'usage.
 	var heros := FicheEntite.new()
 	heros.nom = "Hahn"
@@ -189,23 +193,23 @@ func test_les_charges_des_pouvoirs_octroyes() -> void:
 	pouvoir.nom = "Éclair"
 	pouvoir.cost = GameConstants.AbilityCost.ATWILL
 	epee.capacites_octroyees.append(pouvoir)
-	epee.charges_max = 2
-	epee.power_charges.append(2)
+	epee.power_use.append("2")
+	epee.rouler_les_charges()
 	heros.equiper_item(epee)
 	_egal(heros.get_objet_octroyant(pouvoir), epee, "La fiche retrouve l'objet qui octroie le pouvoir")
-	_egal(heros.get_index_octroye(epee, pouvoir), 0, "…et l'index qui relie les charges")
-	_verifier(heros.peut_lancer(pouvoir), "Deux charges : le pouvoir est lançable")
+	_egal(heros.get_index_octroye(epee, pouvoir), 0, "…et l'index qui relie les usages")
+	_verifier(heros.peut_lancer(pouvoir), "Deux usages : le pouvoir est lançable")
 	_verifier(heros.payer_cout(pouvoir), "Le premier usage passe")
-	_egal(epee.power_charges[0], 1, "Une charge est dépensée")
+	_egal(epee.usages_restants[0], 1, "Un usage est dépensé")
 	_verifier(heros.payer_cout(pouvoir), "Le second usage passe")
-	_egal(epee.power_charges[0], 0, "L'objet est à sec")
+	_egal(epee.usages_restants[0], 0, "Le pouvoir est à sec")
 	_verifier(not heros.peut_lancer(pouvoir), "Un pouvoir épuisé n'est plus lançable")
 	_verifier(not heros.payer_cout(pouvoir), "…et l'essayer ne fait rien")
 
 	# La recharge journalière d'une valeur ALÉATOIRE, puis la casse.
 	epee.power_daily_recharge.append("2")
 	heros.recharger_pouvoirs_octroyes()
-	_egal(epee.power_charges[0], 2, "Le repos rend ses charges (plafonnées à celles du classeur)")
+	_egal(epee.usages_restants[0], 2, "Le repos rend ses usages (plafonnés au N tiré)")
 	_verifier(heros.peut_lancer(pouvoir), "…et le pouvoir repart")
 
 	# ⭐ LA CASSE RETIRE LE POUVOIR, PAS L'OBJET : l'exemplaire porté est une COPIE (creer_copie),
@@ -214,9 +218,10 @@ func test_les_charges_des_pouvoirs_octroyes() -> void:
 	epee.power_break_chance_on_use.append(100)
 	heros.payer_cout(pouvoir)
 	_egal(epee.capacites_octroyees.size(), 0, "100 % de casse : le POUVOIR se brise")
-	_egal(epee.power_charges.size(), 0, "…et les trois tableaux suivent le même index")
+	_egal(epee.power_use.size(), 0, "…et les tableaux suivent le même index")
 	_egal(epee.power_daily_recharge.size(), 0, "…jusqu'au bout")
 	_egal(epee.power_break_chance_on_use.size(), 0, "…et aucun ne reste décalé")
+	_egal(epee.usages_restants.size(), 0, "…y compris les compteurs d'état")
 	_egal(heros.get_arme_equipee(), epee, "L'objet, lui, reste équipé et utilisable")
 	_egal(heros.get_objet_octroyant(pouvoir), null, "…mais il n'octroie plus ce pouvoir")
 	_verifier(not heros.vider_messages().is_empty(),
@@ -247,8 +252,9 @@ func test_les_pouvoirs_octroyes_par_onuse() -> void:
 		_egal(arme.capacites_octroyees.size(), 1, "%s octroie son pouvoir" % arme.nom)
 		if arme.capacites_octroyees.size() == 1:
 			_egal(arme.capacites_octroyees[0].nom, attendus[fichier], "…et c'est le bon")
-		_egal(arme.power_charges, [-1] as Array[int], "…À VOLONTÉ (-1 : ni charge ni casse)")
-		_egal(arme.power_daily_recharge.size(), 1, "Les trois tableaux de charges restent alignés")
+		_egal(arme.get_regime_de_pouvoir(0), GameConstants.REGIME_A_VOLONTE,
+			"…À VOLONTÉ : le régime se LIT, il ne se recopie pas")
+		_egal(arme.power_daily_recharge.size(), 1, "Les tableaux de charges restent alignés")
 		_egal(arme.power_break_chance_on_use.size(), 1, "…pour chaque pouvoir octroyé")
 
 	# Et la potion garde son pouvoir d'USAGE, sans rien octroyer.
@@ -268,7 +274,7 @@ func test_controle_croise() -> void:
 		_egal(dague.type, GameConstants.TypeItem.ARME, "C'est une arme")
 		_egal(dague.bonus_attaque, 3, "Elle donne +3 en Attaque (le classeur)")
 		_egal(dague.effet_value, "0", "Aucun dé de dégâts : le d100 calcule par Att contre Def")
-		_egal(dague.charges_max, 0, "Sans charges, donc utilisable sans fin")
+		_egal(Formules.valeur(dague.charges_max, 0), 0, "Sans charges, donc aucune réserve")
 
 	# Un consommable, qui vient du seizième emplacement du classeur.
 	var soin: FicheItem = load("%s/monomate.tres" % DOSSIER)
