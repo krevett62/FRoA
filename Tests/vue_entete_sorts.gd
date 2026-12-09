@@ -88,6 +88,15 @@ func _un_lanceur() -> FicheEntite:
 	perso.grimoire_sorts.append(_un_sort(
 		"Illumination", 0, "Éclaire comme une torche. Durée : 1 heure [1d4 tours]."
 	))
+
+	# ⭐⭐ ET LES DEUX MARQUES DE PRÉPARATION, SUR LA VRAIE FICHE (auteur, 10 déc. 2026) : « † » devant un sort
+	# préparé, « › » devant celui qui attend le prochain repos, avec la légende sous les emplacements. Elles
+	# s'ajoutent ici parce que c'est CET onglet qu'elles habitent — et parce que c'est en le regardant qu'on juge
+	# si la marque se lit (voir PopupFichePerso.MARQUE_PREPARE, et le harnais des candidats
+	# Tests/vue_marques_de_sorts.tscn pour le choix des glyphes).
+	perso.memorisation_requise = true
+	perso.sorts_memorises.append(perso.grimoire_sorts[0])
+	perso.memoriser(perso.grimoire_sorts[1])
 	return perso
 
 

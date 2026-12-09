@@ -1044,22 +1044,38 @@ func _on_competences_pressed() -> void:
 ## leur nom dans la liste Sorts & Capacités lorsqu'ils sont préparés (cette liste garde la liste de tous les
 ## sorts du personnage) »).
 ##
-##   • « ×  » — préparé : il part aujourd'hui (voir FicheEntite.est_memorise) ;
-##   • « (à préparer)  » — écrit pour le prochain repos, mais pas encore actif (voir est_prevu) ;
-##   • rien — connu et non préparé : la liste garde TOUT (c'est la demande), seule la croix dit ce qui part.
+##   • « †  » — préparé : il part aujourd'hui (voir FicheEntite.est_memorise) ;
+##   • « ›  » — écrit pour le prochain repos, mais pas encore actif (voir est_prevu) ;
+##   • rien — connu et non préparé : la liste garde TOUT (c'est la demande), seule la marque dit ce qui part.
 ##
 ## ⚠️ RIEN POUR UN LANCEUR QUI NE PRÉPARE PAS (un sorcier, un ensorceleur) : sa liste part telle quelle, et une
-## croix devant chacun de ses sorts ne dirait rien de plus.
-## ⚠️⚠️ LA CROIX EST UN « × » (U+00D7), PAS UN « ✓ » : la police du thème (Vecna) n'a NI coche NI forme
-## géométrique — mesuré (`has_char` : U+2713 faux, U+25CF faux, U+00D7 vrai). Un signe qu'on ne peut pas
-## dessiner ne s'écrit pas.
+## marque devant chacun de ses sorts ne dirait rien de plus.
+##
+## ⚠️⚠️ LES DEUX CODES SONT CEUX DE L'AUTEUR (10 déc. 2026 : « tu as le code 2020 si tu veux pour signaler un
+## sort préparé et 203A pour un sort "à préparer", cela fera plus propre ») — et il a raison, pour une raison
+## MESURÉE et non supposée (harnais Tests/vue_marques_de_sorts.tscn, qui montre les candidats côte à côte sur
+## la police du jeu) : les coches et les formes géométriques S'AFFICHENT quand même, mais le moteur les tire de
+## sa POLICE DE SECOURS et non de Vecna — à l'écran, leur dessin ne ressemble pas au reste du texte (mesuré :
+## `has_char` refuse U+2713 ✓, U+2714, U+2717, U+25CF, U+25B2, U+2605, dont les glyphes sont absents de Vecna).
+## U+2020 † (glyphe 210) et U+203A › (glyphe 215) sont DANS la police du jeu : la ligne reste d'une seule main.
+## ⭐ La leçon vaut pour tout signe décoratif : un `has_char` FAUX ne veut pas dire « ça ne s'affichera pas »,
+## il veut dire « ce ne sera pas la police du jeu ».
+const MARQUE_PREPARE := "†  "
+const MARQUE_A_PREPARER := "›  "
+## ⚠️ LA LÉGENDE TIENT EN DEUX LIGNES COURTES, ET LA COUPURE EST ÉCRITE — pas laissée au retour à la ligne de
+## l'étiquette : mesuré à l'écran (harnais Tests/vue_entete_sorts.tscn), la version d'une seule ligne plus
+## longue (« … à préparer (prochain repos) ») se cassait au milieu de la parenthèse, sur « (PROCHAIN / REPOS) ».
+## Une explication coupée n'importe où se lit mal : on coupe là où on l'a décidé.
+const LEGENDE_DES_MARQUES := "[i]%s préparé  ·  %s à préparer\n(effet au prochain repos)[/i]"
+
+
 func _marque_de_preparation(p: FicheEntite, cap: FicheCapacite) -> String:
 	if p == null or not p.memorisation_requise:
 		return ""
 	if p.est_memorise(cap):
-		return "×  "
+		return MARQUE_PREPARE
 	if p.est_prevu(cap):
-		return "(à préparer)  "
+		return MARQUE_A_PREPARER
 	return ""
 
 
@@ -1121,11 +1137,15 @@ func _texte_onglet_sorts() -> String:
 	if not emplacements.is_empty():
 		lignes.append(emplacements)
 
-	# ⭐⭐⭐ LA LÉGENDE DES CROIX (voir _marque_de_preparation) : sans elle, un « × » devant un sort est un
+	# ⭐⭐⭐ LA LÉGENDE DES MARQUES (voir _marque_de_preparation) : sans elle, un « † » devant un sort est un
 	# signe qu'on devine. ⚠️ Elle ne s'écrit que pour un lanceur qui PRÉPARE ses sorts : un sorcier lance tout
-	# ce qu'il connaît, et une croix devant chacun de ses sorts ne dirait rien de plus.
+	# ce qu'il connaît, et une marque devant chacun de ses sorts ne dirait rien de plus.
+	# ⚠️ ELLE SE BÂTIT AVEC LES MÊMES CONSTANTES que les marques : écrire les glyphes une seconde fois ici est
+	# exactement la façon dont une légende se met à mentir sur ce qu'elle explique (voir le test qui la lit).
 	if p.memorisation_requise:
-		lignes.append("[i]× préparé  ·  (à préparer) le prochain repos[/i]")
+		lignes.append(LEGENDE_DES_MARQUES % [
+			MARQUE_PREPARE.strip_edges(), MARQUE_A_PREPARER.strip_edges()
+		])
 
 	var a_emplacement := false
 	for niveau in range(NB_NIVEAUX_EMPLACEMENT):

@@ -593,9 +593,15 @@ func test_ce_que_l_onglet_des_sorts_affiche() -> void:
 
 
 ## ==============================================================================
-## LA CROIX DES SORTS PRÉPARÉS — demande de l'auteur, 10 déc. 2026 : « mettre une croix à côté de leur nom dans
+## LA MARQUE DES SORTS PRÉPARÉS — demande de l'auteur, 10 déc. 2026 : « mettre une croix à côté de leur nom dans
 ## la liste Sorts & Capacités lorsqu'ils sont préparés (cette liste garde la liste de tous les sorts du
 ## personnage) ».
+##
+## ⚠️ LES DEUX SIGNES SONT CEUX QU'IL A CHOISIS (même jour : « tu as le code 2020 … et 203A …, cela fera plus
+## propre ») : « † » pour un sort préparé, « › » pour un sort qui attend le prochain repos. Le test ne recopie
+## pas les glyphes — il lit `PopupFichePerso.MARQUE_PREPARE` et `MARQUE_A_PREPARER` — et il vérifie en plus que
+## la police du jeu les dessine elle-même (voir plus bas : le moteur a une police de secours, donc un signe
+## absent s'affiche quand même, en traître).
 ## ==============================================================================
 
 func test_la_croix_des_sorts_prepares() -> void:
@@ -644,19 +650,42 @@ func test_la_croix_des_sorts_prepares() -> void:
 	if etiquette != null:
 		var vu := etiquette.get_parsed_text()
 		# ⚠️ ON CHERCHE LA MARQUE DEVANT LE NOM, jamais la marque seule : c'est la POSITION qui dit à quel
-		# sort elle se rapporte, et une croix cherchée n'importe où passerait au premier sort venu.
-		_verifier(vu.contains("×  " + prepare.nom), "Le sort préparé porte sa croix : %s" % _debut_de(vu))
+		# sort elle se rapporte, et une marque cherchée n'importe où passerait au premier sort venu.
+		# ⭐⭐ ET ON LA LIT DANS LE POPUP, on ne recopie pas son glyphe : les deux codes sont une décision de
+		# l'auteur (voir PopupFichePerso.MARQUE_PREPARE), et un test qui les recopie se contente de dire
+		# « le code n'a pas changé » au lieu de « l'écran écrit ce que le popup annonce ».
 		_verifier(
-			not vu.contains("×  " + en_attente.nom),
+			vu.contains(PopupFichePerso.MARQUE_PREPARE + prepare.nom),
+			"Le sort préparé porte sa marque : %s" % _debut_de(vu)
+		)
+		_verifier(
+			not vu.contains(PopupFichePerso.MARQUE_PREPARE + en_attente.nom),
 			"…et celui qui n'est PAS encore préparé n'en porte pas"
 		)
 		_verifier(
-			vu.contains("(à préparer)  " + en_attente.nom),
-			"…il est écrit « à préparer », parce qu'il attend le prochain repos"
+			vu.contains(PopupFichePerso.MARQUE_A_PREPARER + en_attente.nom),
+			"…il porte celle du prochain repos, parce qu'il attend le repos"
 		)
 		_verifier(vu.contains(jamais.nom), "Et la liste garde TOUS les sorts du personnage (%s)" % _debut_de(vu))
-		# ⭐⭐ SANS LÉGENDE, LA CROIX EST UN SIGNE QU'ON DEVINE.
-		_verifier(vu.contains("× préparé"), "…et la légende dit ce que la croix veut dire")
+		_verifier(
+			vu.contains(PopupFichePerso.MARQUE_PREPARE.strip_edges() + " préparé"),
+			"…et la légende dit ce que la marque veut dire"
+		)
+		# ⭐⭐⭐ LES DEUX MARQUES SONT DESSINÉES PAR LA POLICE DU JEU — c'est cela qui les rend « plus propres »,
+		# et c'est ce qui a fait choisir ces deux codes-là par l'auteur (10 déc. 2026 : « tu as le code 2020 …
+		# et 203A …, cela fera plus propre »). ⚠️ UN SIGNE ABSENT DE LA POLICE S'AFFICHE QUAND MÊME : le moteur
+		# a une police de secours, donc l'œil ne suffit pas à le dire (mesuré au harnais
+		# Tests/vue_marques_de_sorts.tscn, qui montre les deux dessins côte à côte). Ce qui le dit, c'est le
+		# `has_char` de la police QUI DESSINE LA LIGNE, prise sur l'étiquette elle-même.
+		var police := etiquette.get_theme_font("normal_font")
+		for marque: String in [PopupFichePerso.MARQUE_PREPARE, PopupFichePerso.MARQUE_A_PREPARER]:
+			var signe := marque.strip_edges()
+			_verifier(
+				police != null and police.has_char(signe.unicode_at(0)),
+				"La marque « %s » (U+%04X) vient de la police du jeu, pas de celle de secours" % [
+					signe, signe.unicode_at(0)
+				]
+			)
 
 	fiche.queue_free()
 	_fin("L'onglet des sorts marque d'une croix ceux qui sont préparés (et garde tout le reste)")
