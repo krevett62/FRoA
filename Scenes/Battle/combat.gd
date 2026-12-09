@@ -530,6 +530,21 @@ func _resoudre_action_joueur(joueur: FicheEntite) -> void:
 			# capacité ne soit jouée (voir la fin de ce cas).
 			var etait_cache_capacite := Discretion.est_cache(joueur)
 			var cap: FicheCapacite = ordre.capacite
+			# ⭐⭐⭐ UN PARCHEMIN QU'ON NE MAÎTRISE PAS SE FORCE (règle de l'auteur, 9 déc. 2026 : « si le
+			# sort est dans la liste de la classe et que le personnage a le niveau requis pas besoin de jet ;
+			# sinon le jet est nécessaire »). ⚠️ LE JET PASSE AVANT LA CAPACITÉ : un échec ne lance RIEN et
+			# perd le parchemin — c'est `Parchemins` qui l'a déjà retiré du sac, donc on ne l'épuise pas une
+			# seconde fois ici. ⚠️ C'est LA MÊME RÈGLE qu'au camp (voir LancementsDeCamp.lancer) : un
+			# parchemin ne se comporte pas autrement selon l'endroit où on s'en sert.
+			var parchemin_servi: FicheItem = ordre.get("objet", null)
+			var tentative := Parchemins.tenter_le_lancement(joueur, parchemin_servi, cap)
+			if bool(tentative["jet"]) and not bool(tentative["reussi"]):
+				_mettre_a_jour_affichage_monstres()
+				_mettre_a_jour_affichage_equipe()
+				await _log_et_attendre(str(tentative["phrase"]))
+				return
+			if bool(tentative["jet"]):
+				await _log_et_attendre(str(tentative["phrase"]))
 			# ⭐ Ce que la capacité a RÉELLEMENT produit (voir executer_capacite) : le journal
 			# l'écrit sur LA MÊME LIGNE que l'action, donc pas un clic de plus à donner pour lire
 			# un chiffre. Une capacité sans effet laisse sa seule ligne.
