@@ -162,7 +162,7 @@ func _sort_offensif(nom: String) -> FicheCapacite:
 
 
 ## Un consommable qui porte un pouvoir, comme une fiole : il ne s'équipe pas, il reste au sac (voir
-## FicheEntite.get_utilisations_du_sac).
+## FicheEntite.get_utilisations_disponibles).
 func _consommable(nom: String, sort: FicheCapacite) -> FicheItem:
 	var objet := FicheItem.new()
 	objet.id = nom.to_snake_case()

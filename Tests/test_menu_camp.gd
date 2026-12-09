@@ -643,11 +643,11 @@ func test_objets_au_camp() -> void:
 	var potion: FicheItem = guerrier.inventaire[0]
 	var soin: FicheCapacite = potion.capacite_utilisation[0]
 
-	# ⭐ LES DEUX FACES DU MÊME FILTRE (FicheEntite.get_utilisations_du_sac). Un soin `sort_de_camp`
+	# ⭐ LES DEUX FACES DU MÊME FILTRE (FicheEntite.get_utilisations_disponibles). Un soin `sort_de_camp`
 	# se lance DES DEUX CÔTÉS — c'est le sens du drapeau —, un rituel SEULEMENT au camp, et une
 	# potion de combat seulement en combat.
-	_egal(guerrier.get_utilisations_du_sac().size(), 1, "Un soin de camp est AUSSI une action de combat")
-	_egal(guerrier.get_utilisations_du_sac(true).size(), 1, "…et le camp le propose (une pile, une ligne)")
+	_egal(guerrier.get_utilisations_disponibles().size(), 1, "Un soin de camp est AUSSI une action de combat")
+	_egal(guerrier.get_utilisations_disponibles(true).size(), 1, "…et le camp le propose (une pile, une ligne)")
 	_verifier(guerrier.peut_utiliser_objet(potion, soin, true), "Le porteur a le droit de la boire au camp")
 	_verifier(guerrier.peut_utiliser_objet(potion, soin), "…et en combat aussi")
 	_egal(guerrier.get_exemplaires_de(potion), 2, "Les deux exemplaires forment une pile de deux")
@@ -655,8 +655,8 @@ func test_objets_au_camp() -> void:
 	# Chez le mage, les deux cas exclusifs : un rituel, et une potion de combat.
 	mage.inventaire.append(_creer_objet_utilisable("Parchemin de camp de test", "camp_seul"))
 	mage.inventaire.append(_creer_objet_utilisable("Potion de combat de test", "combat_seul"))
-	_egal(mage.get_utilisations_du_sac().size(), 1, "Le mage n'a qu'une action de combat : la potion")
-	_egal(mage.get_utilisations_du_sac(true).size(), 1, "…et qu'un objet de camp : le parchemin")
+	_egal(mage.get_utilisations_disponibles().size(), 1, "Le mage n'a qu'une action de combat : la potion")
+	_egal(mage.get_utilisations_disponibles(true).size(), 1, "…et qu'un objet de camp : le parchemin")
 
 	var menu := _ouvrir_scene("res://Scenes/Dungeon/menu_camp.tscn") as MenuCamp
 	menu.ouvrir("test")

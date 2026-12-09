@@ -96,7 +96,7 @@ func test_le_monomate_du_catalogue() -> void:
 	var perso := _porteur()
 	perso.inventaire.append(monomate.creer_copie())
 
-	var utilisations := perso.get_utilisations_du_sac()
+	var utilisations := perso.get_utilisations_disponibles()
 	_egal(utilisations.size(), 1, "Le sac propose son pouvoir")
 	if utilisations.size() == 1:
 		_egal(utilisations[0]["capacite"].nom, "Monomate", "…et c'est bien le pouvoir du Monomate")
@@ -129,7 +129,7 @@ func test_les_filtres_de_la_liste() -> void:
 
 	# Ce qui entre : un pouvoir de soin ordinaire, à volonté.
 	perso.inventaire.append(_consommable("Potion", _pouvoir("Soin léger")))
-	_egal(perso.get_utilisations_du_sac().size(), 1, "Le consommable ordinaire est proposé")
+	_egal(perso.get_utilisations_disponibles().size(), 1, "Le consommable ordinaire est proposé")
 
 	# ⭐⭐⭐ CE QUI ENTRE DEPUIS LA REFONTE : un pouvoir qui coûte un EMPLACEMENT DE SORT, porté par un
 	# parchemin. L'objet paie en disparaissant, donc la capacité GARDE son coût réel — c'est ce qui
@@ -137,7 +137,7 @@ func test_les_filtres_de_la_liste() -> void:
 	# contenant un sort cela oblige à dupliquer la ressource de capacité »).
 	var parchemin := _consommable("Parchemin", _pouvoir("Boule de feu", GameConstants.AbilityCost.SLOT))
 	perso.inventaire.append(parchemin)
-	_egal(perso.get_utilisations_du_sac().size(), 2, "Un consommable sert le vrai sort, quel que soit son coût")
+	_egal(perso.get_utilisations_disponibles().size(), 2, "Un consommable sert le vrai sort, quel que soit son coût")
 	_verifier(
 		perso.peut_utiliser_objet(parchemin, parchemin.capacite_utilisation[0]),
 		"…et c'est l'OBJET qui paie, jamais le porteur"
@@ -147,13 +147,13 @@ func test_les_filtres_de_la_liste() -> void:
 	var rituel := _pouvoir("Bénédiction")
 	rituel.rituel = true
 	perso.inventaire.append(_consommable("Encens", rituel))
-	_egal(perso.get_utilisations_du_sac().size(), 2, "Un rituel reste hors de la liste de combat")
+	_egal(perso.get_utilisations_disponibles().size(), 2, "Un rituel reste hors de la liste de combat")
 
 	# Une capacité PASSIVE ne se lance pas : elle modifie le personnage.
 	var passif := _pouvoir("Peau de pierre")
 	passif.type = GameConstants.TypeCapacite.PASSIF
 	perso.inventaire.append(_consommable("Talisman", passif))
-	_egal(perso.get_utilisations_du_sac().size(), 2, "Une capacité passive ne se lance pas")
+	_egal(perso.get_utilisations_disponibles().size(), 2, "Une capacité passive ne se lance pas")
 
 	# Et un objet qui n'est pas au sac n'est pas servable, même si son pouvoir est le bon.
 	var ailleurs := _consommable("Potion d'un autre", _pouvoir("Soin léger"))
@@ -184,8 +184,8 @@ func test_l_objet_qui_sert_disparait() -> void:
 
 	# ⭐ LA LISTE NE MONTRE PAS LA PILE : deux exemplaires identiques font UNE ligne — c'est le
 	# nombre qui se lit à côté (« ×2 »), sinon on lirait deux fois le même nom et l'on croirait à
-	# deux choix différents (voir FicheEntite.get_utilisations_du_sac).
-	_egal(perso.get_utilisations_du_sac().size(), 1, "Deux exemplaires identiques ne font qu'une ligne")
+	# deux choix différents (voir FicheEntite.get_utilisations_disponibles).
+	_egal(perso.get_utilisations_disponibles().size(), 1, "Deux exemplaires identiques ne font qu'une ligne")
 
 	_verifier(perso.epuiser_objet(premiere), "Servir l'objet le consomme")
 	_egal(perso.inventaire.size(), 1, "Un exemplaire a quitté le sac")
@@ -205,3 +205,60 @@ func test_l_objet_qui_sert_disparait() -> void:
 	_verifier(not perso.epuiser_objet(null), "Sans objet, rien à consommer")
 
 	_fin("Servir un consommable en consomme UN exemplaire")
+
+
+## ==============================================================================
+## L'OBJET QU'ON PORTE SERT SES POUVOIRS
+## ==============================================================================
+
+## ⭐⭐⭐ DÉFAUT SIGNALÉ PAR L'AUTEUR (10 déc. 2026) : « je n'ai pas les pouvoirs du bâton de débug (pourtant
+## équipé en main droite) sur mon mage dans le menu objets (je n'ai que les parchemins) ». La liste ne
+## regardait que le SAC : un objet à la main n'est pourtant pas ailleurs, et ses pouvoirs se lancent comme
+## ceux d'une potion du sac.
+func test_un_objet_porte_sert_ses_pouvoirs() -> void:
+	_debut("Un objet porté sert ses pouvoirs comme un objet du sac")
+
+	var perso := _porteur()
+	var baton := FicheItem.new()
+	baton.id = "baton_grave"
+	baton.nom = "Bâton gravé"
+	baton.emplacement = GameConstants.SlotType.MAIN_D
+	var pouvoirs: Array[FicheCapacite] = [_pouvoir("Trait de feu")]
+	baton.capacite_utilisation = pouvoirs
+	perso.inventaire.append(baton)
+
+	_egal(perso.get_utilisations_disponibles().size(), 1, "L'objet se propose avant d'être porté")
+	var resultat := perso.equiper_item(baton)
+	_verifier(bool(resultat.get("succes", false)), "Le bâton se met en main droite")
+	_egal(perso.get_utilisations_disponibles().size(), 1, "…et il se propose ENCORE une fois porté")
+	_verifier(perso.peut_utiliser_objet(baton, baton.capacite_utilisation[0]),
+		"Son pouvoir est servable depuis la main")
+	_verifier(perso.est_equipe(baton), "Et le bâton est bien porté, pas resté au sac")
+
+	# ⭐⭐⭐ ET SES POUVOIRS OCTROYÉS AUSSI — c'est exactement le cas du bâton de l'auteur : ses trois sorts ne
+	# sont pas des « capacités d'utilisation » (ce qu'on LANCE, comme le sort d'un parchemin), mais des
+	# capacités qu'il DONNE à son porteur. ⚠️ Elles ne comptent que PORTÉES : un bâton au sac ne donne rien à
+	# personne (même règle que get_toutes_capacites et get_objet_octroyant, qui ne regardent que l'équipement).
+	var octroyant := FicheItem.new()
+	octroyant.id = "baton_des_trois_sorts"
+	octroyant.nom = "Bâton des trois sorts"
+	octroyant.emplacement = GameConstants.SlotType.MAIN_G
+	var octroyes: Array[FicheCapacite] = [_pouvoir("Projectile magique")]
+	octroyant.capacites_octroyees = octroyes
+	perso.inventaire.append(octroyant)
+	_egal(perso.get_utilisations_disponibles().size(), 1,
+		"Au sac, les pouvoirs octroyés ne comptent pas")
+	_verifier(not perso.peut_utiliser_objet(octroyant, octroyes[0]), "…et ils ne sont pas servables")
+	_verifier(bool(perso.equiper_item(octroyant).get("succes", false)), "Le bâton se met en main gauche")
+	_egal(perso.get_utilisations_disponibles().size(), 2, "Porté, ses pouvoirs comptent (un par bâton)")
+	_verifier(perso.peut_utiliser_objet(octroyant, octroyes[0]), "…et son pouvoir est servable")
+	_verifier(perso.peut_lancer(octroyes[0]), "…comme depuis la liste des sorts (l'objet paie)")
+
+	# ⚠️ CE QUI N'EST NI AU SAC NI PORTÉ RESTE DEHORS : la porte ne s'ouvre pas à tout le monde.
+	var avant := perso.get_utilisations_disponibles().size()
+	var ailleurs := _consommable("Anneau d'un autre", _pouvoir("Trait de feu"))
+	_verifier(not perso.peut_utiliser_objet(ailleurs, ailleurs.capacite_utilisation[0]),
+		"Un objet qui n'est ni au sac ni porté n'est pas servable")
+	_egal(perso.get_utilisations_disponibles().size(), avant, "…et il ne s'ajoute pas à la liste")
+
+	_fin("Un objet porté sert ses pouvoirs comme un objet du sac")

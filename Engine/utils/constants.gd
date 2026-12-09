@@ -505,6 +505,19 @@ const LIEU_DE_DEPART: String = WORLDMAP
 # pas de touche, pas de fenêtre. Aucune partie ne s'en aperçoit.
 const DEBUG_ENABLED: bool = true
 
+# ⭐⭐ LES CAPACITÉS QU'ON NE PEUT PAS LANCER : MASQUÉES (le défaut), ou GRISÉES. Demande de l'auteur
+# (10 déc. 2026) : « s'il est possible de masquer les capacités non utilisables (actuellement elles sont
+# grisées) -> mettre un switch dans les constantes ».
+#
+# ⚠️ C'EST UN RÉGLAGE D'ESSAI, PAS DE JEU : grisées, elles disent qu'elles EXISTENT et que c'est le COÛT qui
+# bloque — un sort de niveau 3 quand on n'a aucun emplacement de niveau 3, par exemple. C'est ce qu'on veut
+# regarder en mettant au point ; en jouant, elles ne sont que du bruit dans la liste des actions.
+#
+# ⚠️ ÇA NE CONCERNE QUE LA LISTE D'ACTIONS DU COMBAT (voir FicheEntite.get_capacites_a_proposer_en_combat) :
+# la FICHE de personnage montre toujours tout, et le menu de camp propose exprès ce qu'on ne peut pas payer
+# — le repos rend les réserves, et le bouton éteint y dit justement ce qui manque.
+const AFFICHER_LES_CAPACITES_INUTILISABLES: bool = false
+
 # ⭐⭐ LA CHARGE (l'encombrement) : LES SEUILS, PAR SYSTÈME. C'est ICI qu'on règle le rythme du jeu.
 ##
 ##   • EN d20, un MULTIPLICATEUR DE LA FORCE, en kilos : on porte sans peine 2,5 fois sa Force ;

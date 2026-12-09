@@ -195,7 +195,7 @@ static func importer() -> Dictionary:
 		# (`Resources/Powers/d20_custom`), comme le classeur d100 range les siens dans
 		# `Resources/Powers/d100_ps4` — chaque objet de là-bas référence un `FicheCapacite` à part.
 		# Un objet sans pouvoir reste un prix et une description : ni le combat ni le camp n'en
-		# font rien (voir FicheEntite.get_utilisations_du_sac).
+		# font rien (voir FicheEntite.get_utilisations_disponibles).
 		var chemin_pouvoir := "%s/%s.tres" % [DOSSIER_POUVOIRS, identifiant]
 		var pouvoir := _pouvoir_du_texte(corps, nom, identifiant, notes, recenses)
 		if pouvoir != null:
@@ -463,7 +463,7 @@ static func _effet_du_texte(corps: String, nom: String, notes: PackedStringArray
 ##
 ## ⚠️ C'est exactement le rôle de la colonne « OnUse » du classeur d100 : un objet sans pouvoir n'est
 ## qu'un prix et une description, et ni le combat ni le camp ne peuvent s'en servir (voir
-## FicheEntite.get_utilisations_du_sac).
+## FicheEntite.get_utilisations_disponibles).
 ##
 ## ⚠️ Seuls les CONSOMMABLES en reçoivent un : un objet qu'on PORTE et qui « rend des PV » les rend en
 ## permanence, ce qui est une capacité OCTROYÉE (`capacites_octroyees`), pas un usage. Le classeur

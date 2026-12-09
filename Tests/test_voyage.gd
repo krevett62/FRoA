@@ -936,3 +936,35 @@ func test_une_equipe_en_route_est_reprise_sur_la_route() -> void:
 
 	_fin("Une équipe en route se reprend sur la route, pas en ville")
 
+
+## ==============================================================================
+## L'EMBUSCADE D'UN ÉVÉNEMENT SCRIPTÉ
+## ==============================================================================
+
+## ⭐⭐ Demande de l'auteur (10 déc. 2026) : « si on peut désactiver les embuscades sur un évènement scripté ? ».
+## Un événement écrit à la main sait ce qu'il raconte : l'embuscade y est un effet, pas une formalité du
+## tirage. Le compte rendu porte la réponse jusqu'au combat — sans quoi l'écran de carte, qui ne voit que la
+## table de rencontres, n'aurait aucun moyen de la connaître.
+func test_l_embuscade_d_un_evenement() -> void:
+	_debut("Un événement scripté peut refuser l'embuscade")
+
+	_isoler_sauvegardes()
+	var membres := _deux_guerriers()
+
+	var guet := EvenementVoyage.new()
+	guet.nom = "Guet en embuscade"
+	guet.rencontre = TableDonjon.new()
+
+	var compte_rendu := Voyage.appliquer_evenement(guet, membres)
+	_egal(compte_rendu.get("surprise_possible", null), true,
+		"Sans rien dire, l'événement laisse l'embuscade possible")
+	_verifier(compte_rendu.get("rencontre", null) != null, "…et son combat part bien avec lui")
+
+	guet.surprise_possible = false
+	compte_rendu = Voyage.appliquer_evenement(guet, membres)
+	_egal(compte_rendu.get("surprise_possible", null), false,
+		"…et à false, le combat qu'il déclenche ne surprendra personne")
+
+	_rendre_les_sauvegardes()
+	_fin("Un événement scripté peut refuser l'embuscade")
+

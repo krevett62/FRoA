@@ -455,3 +455,49 @@ func test_la_meme_capacite_sert_autrement_selon_le_porteur() -> void:
 		"La ressource partagée garde sa mécanique d'origine")
 
 	_fin("La même capacité se paye autrement selon qui la lance")
+
+
+## ==============================================================================
+## LA LISTE D'ACTIONS DU COMBAT, ET LE RÉGLAGE QUI LA RÈGLE
+## ==============================================================================
+
+## ⭐⭐ CE QUE LA LISTE MONTRE (demande de l'auteur, 10 déc. 2026 : « s'il est possible de masquer les
+## capacités non utilisables (actuellement elles sont grisées) -> mettre un switch dans les constantes »).
+##
+## ⚠️ LE TEST NE RECOPIE PAS LE RÉGLAGE : il LIT `GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES` et en
+## déduit ce qu'il doit compter. L'auteur peut donc basculer le switch entre deux essais sans casser une
+## ligne de ce fichier — c'est le mécanisme qui est éprouvé, pas la position du switch.
+func test_ce_que_la_liste_de_combat_montre() -> void:
+	_debut("La liste d'actions du combat suit le réglage de debug")
+
+	var perso := _creer_entite()
+	perso.mp_max = 10
+	perso.mp_actuels = 10
+
+	var payable := _creer_cap("Trait de feu", GameConstants.AbilityCost.MP)
+	payable.cout_mana = 4
+	var impayable := _creer_cap("Boule de feu", GameConstants.AbilityCost.MP)
+	impayable.cout_mana = 40
+	# ⚠️ LES DEUX AUTRES NE DÉPENDENT PAS DU RÉGLAGE : un rituel et une capacité passive ne sont pas des
+	# actions de combat, et le switch ne les fait pas revenir (voir FicheCapacite.est_utilisable_en_combat).
+	var rituel := _creer_cap("Bénédiction", GameConstants.AbilityCost.ATWILL)
+	rituel.rituel = true
+	var passif := _creer_cap("Peau de pierre", GameConstants.AbilityCost.NONE)
+	passif.type = GameConstants.TypeCapacite.PASSIF
+	var grimoire: Array[FicheCapacite] = [payable, impayable, rituel, passif]
+	perso.grimoire_sorts = grimoire
+
+	var proposees := perso.get_capacites_a_proposer_en_combat()
+	var attendu := 2 if GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES else 1
+	_egal(proposees.size(), attendu,
+		"Ce qu'on ne peut pas payer suit le réglage (affiché : %s)" % GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES)
+	_verifier(proposees.has(payable), "Ce qu'on peut payer est toujours proposé")
+	_verifier(not proposees.has(rituel), "Un rituel n'est jamais proposé")
+	_verifier(not proposees.has(passif), "Une capacité passive non plus")
+
+	# ⭐⭐ ET L'IA N'EST PAS CONCERNÉE : `get_capacites_utilisables()` est son verrou, et il ne rend JAMAIS
+	# l'impayable, quel que soit le réglage d'affichage.
+	_verifier(not perso.get_capacites_utilisables().has(impayable),
+		"Le verrou de l'IA reste fermé sur ce qu'on ne peut pas payer")
+
+	_fin("La liste d'actions du combat suit le réglage de debug")

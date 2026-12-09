@@ -2476,7 +2476,7 @@ func _on_btn_magie_pressed() -> void:
 
 
 ## ⭐ LES OBJETS DU SAC : ce que le personnage peut SERVIR — la potion, la dynamite, l'antidote
-## (voir FicheEntite.get_utilisations_du_sac). Même liste et même ciblage que les sorts ; seul le
+## (voir FicheEntite.get_utilisations_disponibles). Même liste et même ciblage que les sorts ; seul le
 ## paiement change, puisque c'est l'OBJET qui paie, et qu'il disparaît en servant.
 func _on_btn_objet_pressed() -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION: return
@@ -2694,17 +2694,11 @@ func _remplir_liste_sorts(perso: FicheEntite) -> void:
 		child.queue_free()
 	niveaux_par_sort.clear()
 		
-	# Toutes les capacités connues (grimoire, objets portés, talents de classe)
-	var toutes_caps: Array = perso.get_capacites_connues()
-	
-	for cap in toutes_caps:
-		if cap.type != GameConstants.TypeCapacite.ACTIF:
-			continue
-		# ⭐ LES RITUELS n'ont rien à faire dans une liste d'ACTIONS DE COMBAT (voir
-		# FicheCapacite.rituel) : ils restent sur la fiche, qui les propose au camp — ici, ils ne
-		# sont même pas affichés éteints.
-		if not cap.est_utilisable_en_combat():
-			continue
+	# ⭐⭐ CE QUI EST MONTRE EST UNE RÈGLE DE LA FICHE (voir FicheEntite.get_capacites_a_proposer_en_combat) :
+	# les capacités ACTIVES qui se lancent en combat, et — selon `GameConstants.AFFICHER_LES_CAPACITES_
+	# INUTILISABLES` — celles qu'on ne peut pas payer, soit grisées, soit pas du tout. L'écran n'a donc plus
+	# de filtre à lui : il habille ce qu'on lui donne.
+	for cap: FicheCapacite in perso.get_capacites_a_proposer_en_combat():
 		var ligne := HBoxContainer.new()
 		var btn := Button.new()
 		var cout := perso.get_cout_texte(cap)
@@ -2740,7 +2734,7 @@ func _remplir_liste_objets(perso: FicheEntite) -> void:
 		child.queue_free()
 	niveaux_par_sort.clear()
 
-	for utilisation in perso.get_utilisations_du_sac():
+	for utilisation in perso.get_utilisations_disponibles():
 		var objet: FicheItem = utilisation["objet"]
 		var cap: FicheCapacite = utilisation["capacite"]
 		var ligne := HBoxContainer.new()
@@ -2767,7 +2761,10 @@ func _libelle_objet(perso: FicheEntite, objet: FicheItem, cap: FicheCapacite) ->
 	var exemplaires := perso.get_exemplaires_de(objet)
 	if exemplaires > 1:
 		texte += " ×%d" % exemplaires
-	if objet.capacite_utilisation.size() > 1 and cap != null and not cap.nom.is_empty():
+	# ⭐ LE NOM DU POUVOIR QUAND L'OBJET EN PORTE PLUSIEURS, d'où qu'ils viennent : ses capacités
+	# d'utilisation ET, pour un objet porté, ses capacités octroyées (les trois sorts d'un bâton). Sans cela,
+	# un bâton à trois sorts ferait trois lignes du même nom, sans dire lequel on choisit.
+	if cap != null and not cap.nom.is_empty() and perso.get_pouvoirs_de_l_objet(objet).size() > 1:
 		texte += " : %s" % cap.nom
 	return texte
 

@@ -179,7 +179,7 @@ static func get_texte_de_log(observateur: FicheEntite, adversaire: FicheEntite, 
 static func get_rang_connu(adversaire: FicheEntite) -> int:
 	if adversaire == null:
 		return 0
-	return int(GameState.bestiaire.get(_cle(adversaire), 0))
+	return int(GameState.bestiaire.get(get_cle(adversaire), 0))
 
 
 ## ⚠️ ON NE REDESCEND JAMAIS : la connaissance ne se perd pas, donc on garde le plus haut des deux. Un
@@ -189,20 +189,26 @@ static func noter_la_connaissance(adversaire: FicheEntite, rang: int) -> int:
 		return 0
 	var connu := get_rang_connu(adversaire)
 	var nouveau := maxi(connu, rang)
-	GameState.bestiaire[_cle(adversaire)] = nouveau
+	GameState.bestiaire[get_cle(adversaire)] = nouveau
 	return nouveau
 
 
-## LA CLÉ DE LA MÉMOIRE : le FICHIER de la créature (`resource_path`), qui est l'identifiant de son
-## modèle — deux gobelins tirés du même `.tres` partagent donc ce qu'on sait de leur espèce, exactement
-## comme les boutiques et les lieux se désignent par leur définition. Une créature montée en CODE (un test,
-## une invocation) n'a pas de chemin : c'est alors son NOM qui la distingue.
+## LA CLÉ DE LA MÉMOIRE : L'ESPÈCE, PAS L'INDIVIDU. C'est le chemin du MODÈLE de la créature
+## (`FicheEntite.modele_source`, que `GroupeEnnemis` recopie du catalogue à l'entrée en scène), et à défaut
+## le chemin du fichier : deux gobelins tirés du même `.tres` partagent donc ce qu'on sait de leur espèce,
+## exactement comme les boutiques et les lieux se désignent par leur définition. Une créature montée en CODE
+## (un test, une invocation) n'a ni l'un ni l'autre : c'est alors son NOM qui la distingue.
 ##
 ## ⚠️⚠️ MESURÉ : `FicheEntite` n'a PAS de champ `id`, contrairement à `FicheItem` — l'assigner lève
-## « Invalid assignment of property or key 'id' … on a base object of type 'Resource (FicheEntite)' ». Le
-## chemin du fichier EST l'identifiant, et c'est celui dont le reste du jeu se sert.
-static func _cle(adversaire: FicheEntite) -> String:
-	var chemin := adversaire.resource_path
+## « Invalid assignment of property or key 'id' … on a base object of type 'Resource (FicheEntite)' ».
+##
+## ⚠️⚠️ ET `Resource.duplicate()` NE COPIE PAS `resource_path` (mesuré le 10 déc. 2026) : c'est pourquoi ce
+## n'est pas le fichier de l'INSTANCE qui est lu ici, mais celui de son MODÈLE, gardé à part (voir
+## FicheEntite.modele_source). Sans cela, chaque exemplaire d'un groupe était une créature à part entière.
+static func get_cle(adversaire: FicheEntite) -> String:
+	var chemin := adversaire.modele_source
+	if chemin.is_empty():
+		chemin = adversaire.resource_path
 	return chemin if not chemin.is_empty() else adversaire.nom
 
 
@@ -221,16 +227,26 @@ static func identifier_pour_le_combat(adversaires: Array, membres: Array) -> Dic
 	var observateur := get_meilleur_membre(membres)
 	if observateur == null:
 		return resultats
+	# ⭐⭐⭐ UNE SEULE TENTATIVE PAR ESPÈCE. Deux squelettes, c'est UNE créature à connaître : sans cette garde,
+	# chaque exemplaire jetait son dé et parlait — deux lignes pour la même espèce dans le journal, et le
+	# savoir du premier n'apprenait rien au second (défaut signalé par l'auteur, 10 déc. 2026 : « il semble
+	# dans le log qu'il y a eu 2 tentatives d'identification du squelette »). C'est la clé de l'espèce qui
+	# décide (voir get_cle), donc deux groupes du même monstre ne rejouent pas non plus.
+	var especes_vues: Array[String] = []
 	for entree in adversaires:
 		var adversaire: FicheEntite = entree
 		if adversaire == null:
 			continue
+		var cle := get_cle(adversaire)
+		if especes_vues.has(cle):
+			continue
+		especes_vues.append(cle)
 		var jet := rouler(observateur, adversaire)
 		if jet.is_empty():
 			continue
 		jet["rang"] = noter_la_connaissance(adversaire, int(jet["rang"]))
 		jet["texte"] = get_texte_de_log(observateur, adversaire, int(jet["rang"]))
-		resultats[_cle(adversaire)] = jet
+		resultats[cle] = jet
 	return resultats
 
 

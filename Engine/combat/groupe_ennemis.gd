@@ -56,6 +56,11 @@ func _instance_de(modele: FicheEntite) -> FicheEntite:
 	var instance: FicheEntite = modele.duplicate(true)
 	instance.synchroniser_equipement()
 	instance.rendre_objets_uniques()
+	# ⭐⭐⭐ L'INSTANCE GARDE L'IDENTITÉ DE SON ESPÈCE (voir FicheEntite.modele_source) : `duplicate()` ne
+	# recopie PAS `resource_path` (mesuré le 10 déc. 2026), donc sans cette ligne la mémoire de la partie
+	# retenait « Skeleton A » et « Skeleton B » comme deux créatures à connaître — deux jets, deux savoirs,
+	# pour une seule espèce.
+	instance.modele_source = Identification.get_cle(modele)
 	return instance
 
 func get_vivants() -> Array[FicheEntite]:

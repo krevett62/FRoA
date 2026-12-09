@@ -52,6 +52,15 @@ extends Resource
 @export_group("Combat")
 ## Table de rencontres du donjon : l'écran de carte tire dedans pour lancer le combat
 @export var rencontre: TableDonjon = null
+## ⭐⭐ L'EMBUSCADE DE CE COMBAT : à `true` (le défaut), la rencontre surprend comme n'importe quelle autre ;
+## à `false`, elle n'y a PAS droit — l'équipe entre par la manche de planification, sans le tour gratuit des
+## ennemis. Demande de l'auteur (10 déc. 2026) : « si on peut désactiver les embuscades sur un évènement
+## scripté ? ».
+##
+## ⚠️ Un événement écrit à la main SAIT ce qu'il raconte : l'embuscade y est un effet, pas une formalité du
+## tirage. C'est la même porte que le `surprise` d'une salle de gardien — le combat la reçoit telle quelle
+## (voir GameState.lancer_combat).
+@export var surprise_possible: bool = true
 
 
 ## Résumé lisible pour l'écran de carte : « 2d6 po », « combat », « 1 objet »...

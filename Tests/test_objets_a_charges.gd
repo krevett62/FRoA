@@ -140,7 +140,7 @@ func test_un_parchemin_sert_le_sort_reel() -> void:
 	# un emplacement ? Avant, il fallait la dupliquer en « à volonté » pour qu'elle passe.
 	_verifier(mage.peut_utiliser_objet(parchemin, sort),
 		"Le parchemin comptant un sort à emplacement s'utilise quand même")
-	var utilisations := mage.get_utilisations_du_sac()
+	var utilisations := mage.get_utilisations_disponibles()
 	_egal(utilisations.size(), 1, "…et il est proposé dans la liste du sac")
 
 	# ⭐⭐⭐ ET C'EST LE PARCHEMIN QUI PAIE : le mage n'a AUCUN emplacement de niveau 3, et le sort part
@@ -161,7 +161,7 @@ func test_un_parchemin_sert_le_sort_reel() -> void:
 
 	# L'objet disparaît en servant : c'est sa façon de payer, et elle est déjà celle du combat.
 	_verifier(mage.epuiser_objet(parchemin), "Le parchemin quitte le sac en servant")
-	_verifier(mage.get_utilisations_du_sac().is_empty(), "…et la liste du sac n'en dit plus rien")
+	_verifier(mage.get_utilisations_disponibles().is_empty(), "…et la liste du sac n'en dit plus rien")
 
 	_rendre_les_globals()
 	_fin("Un parchemin sert le sort RÉEL : aucun doublon, et le mage ne paie rien")

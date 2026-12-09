@@ -298,6 +298,12 @@ func test_on_ne_tente_qu_une_fois_par_24h() -> void:
 	objet.nom = "Épée de braise"
 	objet.nom_non_identifie = "Épée étrange"
 	objet.dd_identification = 15
+	# ⚠️⚠️ ET IL FAUT QUE LE PREMIER ESSAI ÉCHOUE À COUP SÛR. Ce test éprouve le DÉLAI, pas le jet : si le jet
+	# RÉUSSIT, l'objet est reconnu — et un objet reconnu ne se retente jamais, donc le refus arrive SANS
+	# message (voir tenter_d_identifier) et l'échéance ne rend plus rien à retenter. C'était un test qui
+	# tombait une fois sur trois au hasard du dé (constaté le 10 déc. 2026). On monte donc le DD au-dessus de
+	# ce que le dé le plus haut des deux systèmes peut donner, plus ce que le personnage apporte.
+	objet.dd_identification = 100 + observateur.get_total_competence(Identification.COMPETENCE) + 1
 	objet.est_identifie = false
 
 	# ⭐ AU DÉPART, ON PEUT : rien n'a encore été tenté sur cet objet.
@@ -449,3 +455,49 @@ func test_la_ligne_du_combat_tait_le_nom_non_identifie() -> void:
 		"Une fois identifiés, l'étiquette dit l'espèce et leur nombre")
 
 	_fin("La ligne d'identification ne nomme pas ce qu'on n'a pas reconnu")
+
+
+## ==============================================================================
+## 10. UNE SEULE TENTATIVE PAR ESPÈCE
+## ==============================================================================
+
+## ⭐⭐⭐ DÉFAUT SIGNALÉ PAR L'AUTEUR (10 déc. 2026) : « il semble dans le log qu'il y a eu 2 tentatives
+## d'identification du squelette ». Deux squelettes, c'est UNE créature à connaître.
+##
+## ⚠️⚠️ LA CAUSE ÉTAIT LA CLÉ DE LA MÉMOIRE : `Resource.duplicate()` ne recopie pas `resource_path` (mesuré),
+## donc les instances d'un groupe n'avaient plus de chemin et se mémorisaient par leur NOM — « Squelette A »
+## et « Squelette B », deux créatures distinctes, deux jets, et le savoir du premier qui n'apprenait rien au
+## second. L'espèce voyage maintenant avec l'instance (voir FicheEntite.modele_source).
+func test_une_seule_tentative_par_espece() -> void:
+	_debut("Deux créatures du même modèle ne se tentent qu'une fois")
+
+	var modele := _creer_adversaire()
+	modele.nom = "Squelette"
+	var groupe := GroupeEnnemis.new(0, modele, 2, GameConstants.Distance.CLOSE)
+	_egal(groupe.membres.size(), 2, "Deux squelettes entrent en scène")
+	_verifier(groupe.membres[0].nom != groupe.membres[1].nom,
+		"…et ce sont bien deux exemplaires distincts")
+	_egal(Identification.get_cle(groupe.membres[0]), Identification.get_cle(groupe.membres[1]),
+		"Les deux exemplaires partagent la clé de leur ESPÈCE")
+
+	# Le meilleur membre de l'équipe : le test lui donne la compétence, sans quoi personne ne tente rien.
+	var observateur := _creer_adversaire()
+	observateur.nom = "Mage1"
+	observateur.rangs_competences["connaissances"] = 2
+	observateur.degres_competences["connaissances"] = 1.0
+	var membres: Array[FicheEntite] = [observateur]
+
+	var resultats := Identification.identifier_pour_le_combat(groupe.membres, membres)
+	_egal(resultats.size(), 1, "Une seule tentative pour les deux squelettes")
+	for cle in resultats:
+		_egal(cle, Identification.get_cle(groupe.membres[0]), "…rangée sous la clé de l'ESPÈCE")
+		# ⚠️ La phrase elle-même suit le rang (elle tait le nom tant qu'on ne reconnaît pas) : on ne vérifie
+		# donc ici que ce qui ne dépend pas du dé — c'est bien l'observateur qui parle.
+		_verifier(str(resultats[cle]["texte"]).contains(observateur.nom),
+			"…et c'est l'observateur qui parle : « %s »" % resultats[cle]["texte"])
+	# ⭐⭐ LE SAVOIR EST CELUI DE L'ESPÈCE : le second squelette sait exactement ce qu'on vient d'apprendre du
+	# premier, que le jet ait réussi ou non. C'est ce qui rend la seconde tentative inutile.
+	_egal(Identification.get_rang_connu(groupe.membres[1]), Identification.get_rang_connu(groupe.membres[0]),
+		"Le second squelette hérite du savoir du premier")
+
+	_fin("Deux créatures du même modèle ne se tentent qu'une fois")

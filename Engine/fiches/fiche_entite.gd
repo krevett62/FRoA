@@ -4,6 +4,15 @@ extends Resource
 
 @export_group("Identité")
 @export var nom: String = "Gobelin"
+## ⭐⭐⭐ LE NOM QU'ON LUI DONNE FAUTE DE LE CONNAÎTRE (demande de l'auteur, 8 déc. 2026) : « une variable
+## nom_inconnu qu'on affiche à la place du vrai nom de la créature quand elle n'est pas encore au seuil 1
+## minimum ». Tant que la connaissance n'a pas ouvert l'IDENTITÉ (voir DescriptionAdversaire), c'est LUI
+## qui s'affiche — et ça vaut mieux qu'un « ??? » : une silhouette se décrit (« Forme voûtée, à quatre
+## pattes ») même quand on ignore à quoi on a affaire.
+##
+## ⭐ C'est le pendant de `FicheItem.nom_non_identifie` : là où l'objet cache son nom, la créature cache le
+## sien. ⚠️ Vide, on retombe sur « ??? » — la règle du zéro, comme partout (0/AUCUNE = je ne dis rien).
+@export var nom_inconnu: String = ""
 ## ⭐⭐ CE QUE LA CRÉATURE EST, EN QUELQUES MOTS (demande de l'auteur, 10 déc. 2026 : « par précaution
 ## ajoute également un champ Description comme les items ») : le texte d'ambiance de la créature, celui
 ## qu'on lit dans sa fiche. ⚠️ PAS ses statistiques : elles ont leurs quatre sections, avec leurs seuils
@@ -11,6 +20,18 @@ extends Resource
 ## ⚠️ ELLE NE SE MONTRE QU'UNE FOIS L'IDENTITÉ OUVERTE (rang ≥ 1) : une description d'espèce en dit plus
 ## long que n'importe quel nom.
 @export_multiline var description: String = ""
+
+## ⭐⭐⭐ D'OÙ VIENT CETTE CRÉATURE — le chemin de son MODÈLE dans le catalogue, et c'est LUI qui l'identifie
+## pour la mémoire de la partie (voir Identification.get_cle).
+##
+## ⚠️⚠️ MESURÉ (10 déc. 2026) : `Resource.duplicate()` NE COPIE PAS `resource_path`. Les instances d'un
+## groupe arrivaient donc SANS chemin, et `Identification` retombait sur leur NOM — « Skeleton A »,
+## « Skeleton B » : l'espèce se mémorisait PAR INDIVIDU, deux jets pour deux squelettes, et le savoir du
+## premier n'apprenait rien au second (défaut signalé par l'auteur, son journal montrait les deux lignes).
+##
+## C'est `GroupeEnnemis` qui remplit ce champ, à l'instant où une créature entre en scène ; un modèle du
+## catalogue le laisse vide, et une créature montée en code (un test, une invocation) n'a que son nom.
+@export var modele_source: String = ""
 @export var icon: Texture2D
 ## ⭐⭐ LE CHEMIN DU PORTRAIT CHOISI EN JEU (demande de l'auteur, 7 déc. 2026). C'est LUI qui traverse la
 ## sauvegarde, et non la texture : une image déposée dans `user://portraits` n'est pas importée par
@@ -210,15 +231,6 @@ func get_portrait() -> Texture2D:
 ## pas d'arme : le venin d'un rat malade, une morsure qui saigne. Avec une arme, c'est
 ## FicheItem.statut_inflige qui parle. Même vocabulaire que FicheCapacite.statut_inflige.
 @export var statut_inflige: String = ""
-## ⭐⭐⭐ LE NOM QU'ON LUI DONNE FAUTE DE LE CONNAÎTRE (demande de l'auteur, 8 déc. 2026) : « une variable
-## nom_inconnu qu'on affiche à la place du vrai nom de la créature quand elle n'est pas encore au seuil 1
-## minimum ». Tant que la connaissance n'a pas ouvert l'IDENTITÉ (voir DescriptionAdversaire), c'est LUI
-## qui s'affiche — et ça vaut mieux qu'un « ??? » : une silhouette se décrit (« Forme voûtée, à quatre
-## pattes ») même quand on ignore à quoi on a affaire.
-##
-## ⭐ C'est le pendant de `FicheItem.nom_non_identifie` : là où l'objet cache son nom, la créature cache le
-## sien. ⚠️ Vide, on retombe sur « ??? » — la règle du zéro, comme partout (0/AUCUNE = je ne dis rien).
-@export var nom_inconnu: String = ""
 ## ⭐⭐ LE NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : le venin d'un rat n'est
 ## pas celui d'un serpent, même catalogue d'état. 0 = aucun niveau, comme partout.
 @export var niveau_effet: int = 0
@@ -2855,6 +2867,29 @@ func get_capacites_utilisables() -> Array[FicheCapacite]:
 	return utilisables
 
 
+## ⭐⭐⭐ CE QUE LA LISTE D'ACTIONS DU COMBAT MONTRE (demande de l'auteur, 10 déc. 2026 : « s'il est possible
+## de masquer les capacités non utilisables (actuellement elles sont grisées) -> mettre un switch dans les
+## constantes »).
+##
+## Ce sont les capacités ACTIVES qui se lancent en combat — ni les passives, ni les RITUELS, qui n'ont rien à
+## faire dans une liste d'actions (ils restent sur la fiche, qui les propose au camp : voir
+## FicheCapacite.est_utilisable_en_combat) — et celles qu'on ne peut PAS payer ne s'y trouvent que si
+## `GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES` le demande : grisées, elles servent à vérifier
+## pourquoi une action manque ; masquées, la liste ne propose que ce qui part.
+##
+## ⚠️ À NE PAS CONFONDRE avec get_capacites_utilisables() : celle-là est le verrou de l'IA, et elle ne rend
+## JAMAIS une capacité impayable, quel que soit le réglage.
+func get_capacites_a_proposer_en_combat() -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	for cap in get_capacites_connues():
+		if cap.type != GameConstants.TypeCapacite.ACTIF or not cap.est_utilisable_en_combat():
+			continue
+		if not GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES and not peut_lancer(cap):
+			continue
+		liste.append(cap)
+	return liste
+
+
 ## Les capacités que la fiche peut lancer AU CAMP (dans le donjon, hors des combats) : soins,
 ## bénédictions, restauration de mana, délivrance — ce que la fiche de personnage propose dans sa
 ## section « sorts de camp ».
@@ -2893,18 +2928,28 @@ func get_capacites_de_camp() -> Array[FicheCapacite]:
 ## Les trois filtres sont ceux de la liste des sorts : la capacité doit être ACTIVE, utilisable à
 ## l'endroit demandé (un rituel en combat, non), et son coût doit être payable PAR L'OBJET (voir
 ## _capacite_payable_par_un_objet).
-func get_utilisations_du_sac(au_camp: bool = false) -> Array[Dictionary]:
+## ⭐⭐⭐ CE QU'ON PEUT UTILISER MAINTENANT, ET AVEC QUOI : une ligne par POUVOIR servable, que l'objet soit
+## au SAC ou PORTÉ. Demande de l'auteur (10 déc. 2026) : « je n'ai pas les pouvoirs du bâton de débug
+## (pourtant équipé en main droite) sur mon mage dans le menu objets ». Le bâton est à la main, pas dans le
+## sac : cette liste ne regardait que le sac, et ses trois pouvoirs étaient donc introuvables.
+##
+## ⭐ UNE PILE, UNE LIGNE : trois potions identiques ne font qu'un choix — c'est le nombre d'exemplaires qui
+## se lit à côté (« ×3 », voir Combat._libelle_objet), et non trois fois le même nom dans la liste.
+func get_utilisations_disponibles(au_camp: bool = false) -> Array[Dictionary]:
 	var utilisations: Array[Dictionary] = []
 	var vues: Array[String] = []
+	# ⚠️ LE SAC ET L'ÉQUIPEMENT, dans cet ordre : un objet porté n'est pas « ailleurs », il est sur soi.
+	var sources: Array[FicheItem] = []
 	for item: FicheItem in inventaire:
-		if item == null:
-			continue
-		for cap: FicheCapacite in item.capacite_utilisation:
+		if item != null:
+			sources.append(item)
+	for item: FicheItem in equipement.values():
+		if item != null:
+			sources.append(item)
+	for item: FicheItem in sources:
+		for cap: FicheCapacite in get_pouvoirs_de_l_objet(item):
 			if not peut_utiliser_objet(item, cap, au_camp):
 				continue
-			# ⭐ UNE PILE, UNE LIGNE : trois potions identiques ne font qu'un choix — c'est le nombre
-			# d'exemplaires qui se lit à côté (« ×3 », voir Combat._libelle_objet), et non trois fois
-			# le même nom dans la liste.
 			var marque := "%s|%s" % [_cle_d_un_objet(item), cap.get_identifiant()]
 			if vues.has(marque):
 				continue
@@ -2913,19 +2958,54 @@ func get_utilisations_du_sac(au_camp: bool = false) -> Array[Dictionary]:
 	return utilisations
 
 
-## Vrai si CET objet a le droit de servir MAINTENANT : il est bien au sac, la capacité est bien la
-## sienne, et elle passe les trois filtres de get_utilisations_du_sac(). `au_camp` dit de quel côté
-## on se place : au combat c'est `est_utilisable_en_combat` qui parle, au camp
-## `est_utilisable_au_camp` — le même objet peut donc n'être bon qu'à une seule des deux choses.
+## Vrai si CET objet a le droit de servir MAINTENANT : il est SUR SOI — au sac ou porté, un bâton en main
+## sert ses pouvoirs comme une potion du sac —, la capacité est bien la sienne, et elle passe les trois
+## filtres de get_utilisations_disponibles(). `au_camp` dit de quel côté on se place : au combat c'est
+## `est_utilisable_en_combat` qui parle, au camp `est_utilisable_au_camp` — le même objet peut donc n'être
+## bon qu'à une seule des deux choses.
 func peut_utiliser_objet(item: FicheItem, cap: FicheCapacite, au_camp: bool = false) -> bool:
 	if item == null or cap == null:
 		return false
-	if not inventaire.has(item) or not item.capacite_utilisation.has(cap):
+	if not (inventaire.has(item) or est_equipe(item)):
 		return false
 	var permis := cap.est_utilisable_au_camp() if au_camp else cap.est_utilisable_en_combat()
 	if cap.type != GameConstants.TypeCapacite.ACTIF or not permis:
 		return false
-	return _capacite_payable_par_un_objet(item, cap)
+	# ⭐⭐⭐ DEUX SORTES DE POUVOIRS, DEUX FAÇONS DE PAYER :
+	#   • la capacité D'UTILISATION (le sort écrit sur un parchemin, l'effet d'une potion) : elle est à lui,
+	#     et c'est `_capacite_payable_par_un_objet` qui dit s'il peut la payer ;
+	#   • un pouvoir OCTROYÉ, qu'il ne sert que PORTÉ (les trois sorts d'un bâton) : c'est la règle de
+	#     `peut_lancer` avec lui comme porteur — exactement celle qui paie ses charges quand on le lance
+	#     depuis la liste des sorts. Un objet nommé qui porte la capacité décide seul.
+	if item.capacite_utilisation.has(cap):
+		return _capacite_payable_par_un_objet(item, cap)
+	if est_equipe(item) and item.capacites_octroyees.has(cap):
+		return peut_lancer(cap, 0, item)
+	return false
+
+
+## ⭐⭐⭐ LES POUVOIRS QU'UN OBJET PEUT SERVIR : ses capacités D'UTILISATION (ce qu'on LANCE — le sort écrit sur
+## un parchemin, l'effet d'une potion) et, pour un objet qu'on PORTE, ses capacités OCTROYÉES, c'est-à-dire ce
+## qu'il DONNE à son porteur : les trois sorts d'un bâton. C'est ce que l'auteur cherchait dans le menu
+## objets (« je n'ai pas les pouvoirs du bâton de débug, pourtant équipé en main droite »).
+##
+## ⚠️ LES OCTROYÉES NE COMPTENT QUE PORTÉES : un bâton au sac ne donne rien à personne — c'est déjà la règle
+## de get_toutes_capacites et de get_objet_octroyant, qui ne regardent que l'équipement.
+##
+## ⭐ ELLE SERT AUSSI À NOMMER CE QU'ON CHOISIT : un objet qui en porte plusieurs fait plusieurs lignes, et
+## l'écran a besoin de savoir combien pour dire le nom du pouvoir (voir Combat._libelle_objet).
+func get_pouvoirs_de_l_objet(item: FicheItem) -> Array[FicheCapacite]:
+	var pouvoirs: Array[FicheCapacite] = []
+	if item == null:
+		return pouvoirs
+	for cap: FicheCapacite in item.capacite_utilisation:
+		if cap != null and not pouvoirs.has(cap):
+			pouvoirs.append(cap)
+	if est_equipe(item):
+		for cap: FicheCapacite in item.capacites_octroyees:
+			if cap != null and not pouvoirs.has(cap):
+				pouvoirs.append(cap)
+	return pouvoirs
 
 
 ## ⭐⭐⭐ L'OBJET PAIE SON POUVOIR, ET LE PERSONNAGE NE PAIE RIEN (demande de l'auteur, 10 déc. 2026 :

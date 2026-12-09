@@ -78,6 +78,10 @@ var _voyage_lignes: Array[String] = []
 ## journal avant le combat, il faut permettre une "pause" le temps de lire le message affiché et faire
 ## commencer le combat ensuite »). Il est PROPOSÉ, jamais imposé.
 var _combat_en_attente: TableDonjon = null
+## ⭐⭐ L'EMBUSCADE QUE CE COMBAT A LE DROIT DE FAIRE. Elle voyage AVEC la table en attente : c'est
+## l'événement qui a déclenché la rencontre qui le sait (voir EvenementVoyage.surprise_possible) — la table
+## seule ne dit rien de la façon dont on tombe dessus.
+var _surprise_du_combat_en_attente: bool = true
 ## ⚠️ LA PROVENANCE DU COMBAT NE VIT PAS ICI : c'est `GameState.butin_en_attente`, une donnée de PARTIE,
 ## parce qu'un combat change de scène et détruit cette carte-là (voir _livrer_le_butin_attendu).
 var bouton_combattre: Button = null
@@ -261,7 +265,7 @@ func _on_liaison_pressee(liaison: LiaisonRegion) -> void:
 	_statut_du_combat = str(compte_rendu.get("statut_du_combat", ""))
 	_rafraichir()
 	if compte_rendu["combat"] != null:
-		_proposer_le_combat(compte_rendu["combat"] as TableDonjon)
+		_proposer_le_combat(compte_rendu["combat"] as TableDonjon, bool(compte_rendu.get("surprise_possible", true)))
 
 
 ## ⭐⭐⭐ LA QUESTION DU PASSAGE — demande de l'auteur : « arrivée à la transition : voyager vers (voulez-vous
@@ -909,8 +913,9 @@ func _on_bouton_voyager_presse() -> void:
 ## apparaît : c'est le joueur qui déclenche.
 ## ⚠️ LA PROVENANCE D'UN COMBAT N'EST PAS ICI : un lieu qui attend le sien s'est déjà inscrit dans la PARTIE
 ## (`GameState.butin_en_attente`), parce que le combat change de scène et que cette carte-ci sera détruite.
-func _proposer_le_combat(table: TableDonjon) -> void:
+func _proposer_le_combat(table: TableDonjon, surprise_possible: bool = true) -> void:
 	_combat_en_attente = table
+	_surprise_du_combat_en_attente = surprise_possible
 	if bouton_combattre != null:
 		bouton_combattre.visible = true
 		bouton_combattre.tooltip_text = "Lancer le combat qui vient d'être annoncé."
@@ -919,11 +924,13 @@ func _proposer_le_combat(table: TableDonjon) -> void:
 
 func _on_bouton_combattre_presse() -> void:
 	var table := _combat_en_attente
+	var surprise := _surprise_du_combat_en_attente
 	_combat_en_attente = null
+	_surprise_du_combat_en_attente = true
 	if bouton_combattre != null:
 		bouton_combattre.visible = false
 	if table != null:
-		_lancer_combat(table)
+		_lancer_combat(table, surprise)
 
 
 ## ⭐⭐⭐ CLIQUER UNE DESTINATION, C'EST LA CHOISIR — ET PENDANT UNE ROUTE, C'EST LA RÉÉCRIRE.
@@ -975,7 +982,9 @@ func _reviser_la_route_si_l_on_marche(lieu: FicheSite, porte: LiaisonRegion) -> 
 	])
 
 
-func _lancer_combat(table: TableDonjon) -> void:
+## ⭐⭐ `surprise_possible` VIENT DE L'ÉVÉNEMENT qui a déclenché la rencontre (voir EvenementVoyage) : à
+## `false`, ce combat-là ne surprend personne, quel que soit le tirage.
+func _lancer_combat(table: TableDonjon, surprise_possible: bool = true) -> void:
 	var rencontre := table.tirer_rencontre()
 	if rencontre.is_empty():
 		# ⚠️ Un combat qui n'a pas lieu n'a pas eu lieu : l'état qui l'accompagnait est abandonné avec
@@ -1008,7 +1017,7 @@ func _lancer_combat(table: TableDonjon) -> void:
 		if image != null:
 			GameState.fond_combat_texture = ImageTexture.create_from_image(image)
 	GameState.sauvegarder_partie()
-	GameState.lancer_combat(rencontre, GameConstants.WORLDMAP, table, true, true)
+	GameState.lancer_combat(rencontre, GameConstants.WORLDMAP, table, surprise_possible, true)
 
 
 ## ⭐⭐ LE VOYAGE SE FAIT PAR ÉTAPES, et c'est une demande de l'auteur : « remanier les tirages
@@ -1038,12 +1047,15 @@ func voyager_vers(destination: FicheSite) -> Dictionary:
 	var lignes: Array[String] = []
 	var or_gagne := 0
 	var combat: TableDonjon = null
+	# ⭐ L'EMBUSCADE DU COMBAT QUI VA PARTIR, lue sur l'étape qui l'a déclenché (voir _faire_une_etape).
+	var surprise_possible := true
 	_commencer_le_voyage(destination)
 	while combat == null:
 		var etape := _faire_une_etape()
 		lignes.append_array(etape["logs"])
 		or_gagne += int(etape["or"])
 		combat = etape["combat"]
+		surprise_possible = bool(etape.get("surprise_possible", true))
 		if etape["arrive"] or combat != null:
 			break
 
@@ -1051,7 +1063,7 @@ func voyager_vers(destination: FicheSite) -> Dictionary:
 		_arriver_a_destination(lignes)
 	_afficher_journal(lignes)
 	if combat != null:
-		_lancer_combat(combat)
+		_lancer_combat(combat, surprise_possible)
 		return {"logs": lignes, "or": or_gagne, "combat": combat}
 	_fin_du_voyage()
 	GameState.sauvegarder_partie()
@@ -1205,7 +1217,7 @@ func continuer_la_route() -> void:
 				_fin_du_voyage()
 			else:
 				_afficher_journal(lignes)
-		_proposer_le_combat(etape["combat"])
+		_proposer_le_combat(etape["combat"], bool(etape.get("surprise_possible", true)))
 		return
 	if etape["arrive"]:
 		_fin_du_voyage()
@@ -1256,7 +1268,7 @@ func _ranger_un_objet_trouve(objet: FicheItem, membres: Array[FicheEntite], logs
 ## Rend `{ "logs", "or", "combat", "arrive" }`.
 func _faire_une_etape() -> Dictionary:
 	var logs: Array[String] = []
-	var resultat := {"logs": logs, "or": 0, "combat": null, "arrive": false}
+	var resultat := {"logs": logs, "or": 0, "combat": null, "arrive": false, "surprise_possible": true}
 	# ⚠️ UN TRAJET VERS UNE PORTE n'a pas de `_voyage_destination` : c'est `_voyage_porte` qui le porte (et
 	# après une reprise, l'équipe — voir _reprendre_le_trajet_en_cours). Sans les deux, on croirait le voyage
 	# terminé avant d'avoir fait un pas, et l'on ne marcherait jamais vers une porte.
@@ -1316,6 +1328,9 @@ func _faire_une_etape() -> Dictionary:
 		# ⚠️ Une embuscade a besoin de quelqu'un à attaquer : sans équipe active, on passe
 		if compte_rendu["rencontre"] != null and table_rencontree == null and not membres.is_empty():
 			table_rencontree = compte_rendu["rencontre"]
+			# ⭐⭐ ET L'EMBUSCADE QUE L'ÉVÉNEMENT AUTORISE (ou pas) PART AVEC LA TABLE : c'est le seul
+			# moment où on la connaît, le combat ne verra que la table (voir _lancer_combat).
+			resultat["surprise_possible"] = bool(compte_rendu.get("surprise_possible", true))
 			# ⭐⭐⭐ LA BLESSURE DE L'EMBUSCADE ATTEND LE COMBAT (voir Voyage.appliquer_evenement) : le
 			# groupe ne porte donc AUCUN état sur la route — c'est _lancer_combat qui le posera.
 			_statut_du_combat = str(compte_rendu.get("statut_du_combat", ""))

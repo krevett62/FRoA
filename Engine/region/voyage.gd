@@ -443,6 +443,9 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 		"perte_objet": false,
 		"rencontre": null,
 		"statut_du_combat": "",
+		# ⭐ L'EMBUSCADE QUE CET ÉVÉNEMENT AUTORISE (voir EvenementVoyage.surprise_possible) : elle voyage
+		# avec le combat, comme le statut qu'il pose — c'est l'écran de carte qui la transmettra.
+		"surprise_possible": true,
 	}
 	if evenement == null:
 		return resultat
@@ -530,6 +533,9 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 			resultat["perte_objet"] = true
 			logs.append("  %s perd : %s." % [victime.nom, objet.get_nom_affiche()])
 	resultat["rencontre"] = evenement.rencontre
+	# ⭐⭐ L'EMBUSCADE SE DÉCIDE SUR L'ÉVÉNEMENT, PAS SUR LE TIRAGE : un événement qui ne surprend pas son
+	# monde le dit une fois, ici, et le combat suit (voir GameState.lancer_combat).
+	resultat["surprise_possible"] = evenement.surprise_possible
 	return resultat
 
 

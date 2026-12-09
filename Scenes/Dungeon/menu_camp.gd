@@ -646,7 +646,8 @@ func _bouton_d_ordre(texte: String, perso: FicheEntite, index: int, pas: int, po
 
 ## ⭐ LES OBJETS QU'ON PEUT UTILISER AU CAMP : une potion, un remède, un parchemin de soin.
 ##
-## La liste vient du SAC (`FicheEntite.get_utilisations_du_sac(true)`) et non des sorts connus : un
+## La liste vient de CE QU'ON A SUR SOI (« FicheEntite.get_utilisations_disponibles(true) » : le sac ET les
+## objets portés) et non des sorts connus : un
 ## consommable ne s'équipe pas, donc son pouvoir n'apparaît nulle part ailleurs — pas même dans la
 ## fiche, qui ne regarde que les objets portés. C'est le pendant, au camp, du bouton « Objets » du
 ## combat.
@@ -681,7 +682,7 @@ func _rafraichir_objets() -> void:
 ## Les objets d'UN membre : une ligne par couple (objet, pouvoir), avec un bouton par cible possible.
 ## Rend le nombre de pouvoirs proposés (0 : ce membre n'a rien à utiliser au camp).
 func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
-	var utilisations := perso.get_utilisations_du_sac(true)
+	var utilisations := perso.get_utilisations_disponibles(true)
 	# ⭐⭐⭐ LES PARCHEMINS À RECOPIER (voir Parchemins) : ils ne se LANCENT pas, ils s'ÉTUDIENT — la liste des
 	# pouvoirs du sac ne les voit donc pas, et c'est ici qu'ils se montrent. ⚠️ Un membre qui n'a QUE ça doit
 	# quand même avoir sa ligne : le titre et le compte se calculent sur les deux.
