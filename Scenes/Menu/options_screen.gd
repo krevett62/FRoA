@@ -30,6 +30,11 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 ## parchemin un sort qu'on ne maîtrise pas demande toujours son jet (voir Parchemins).
 @onready var choix_recopie_infaillible: CheckButton = find_child("ChoixRecopieInfaillible", true, false)
 @onready var label_detail_recopie: Label = find_child("LabelDetailRecopie", true, false)
+## ⭐⭐⭐ ET LES PARCHEMINS RATÉS (demande de l'auteur, 9 déc. 2026 : « une option que les parchemins ne soient
+## pas consommés en cas d'échec »). C'est l'autre moitié du même sujet : la case du dessus dit si la recopie
+## JETTE, celle-ci dit si l'échec COÛTE l'objet.
+@onready var choix_survit_echec: CheckButton = find_child("ChoixSurvitEchec", true, false)
+@onready var label_detail_survit_echec: Label = find_child("LabelDetailSurvitEchec", true, false)
 
 
 func _ready() -> void:
@@ -64,6 +69,13 @@ func _ready() -> void:
 		choix_recopie_infaillible.button_pressed = Options.get_recopie_des_parchemins_infaillible()
 		choix_recopie_infaillible.toggled.connect(_on_recopie_infaillible_toggled)
 		_ecrire_le_detail_recopie()
+
+	# ⭐⭐⭐ ET CELLE DES PARCHEMINS RATÉS (demande de l'auteur, 9 déc. 2026), même geste : remplir, PUIS
+	# brancher.
+	if choix_survit_echec != null:
+		choix_survit_echec.button_pressed = Options.get_parchemins_survivent_a_l_echec()
+		choix_survit_echec.toggled.connect(_on_survit_echec_toggled)
+		_ecrire_le_detail_survit_echec()
 
 
 ## Le libellé d'une entrée du choix : ce que le joueur lit d'un coup d'œil.
@@ -128,6 +140,34 @@ func _ecrire_le_detail_recopie() -> void:
 		+ "pas — niveau trop bas, ou sort d'une autre classe — demande toujours son jet.")
 	label_detail_recopie.text = texte
 	label_detail_recopie.add_theme_color_override("font_color", COULEUR_DETAIL)
+
+
+## ⭐⭐⭐ LES PARCHEMINS RATÉS : le réglage s'écrit, puis son détail se réécrit — comme les autres.
+func _on_survit_echec_toggled(actif: bool) -> void:
+	Options.set_parchemins_survivent_a_l_echec(actif)
+	_ecrire_le_detail_survit_echec()
+
+
+## ⭐⭐⭐ CE QUE CE RÉGLAGE CHANGE, ET CE QU'IL NE CHANGE PAS. ⚠️ Il ne touche que l'ÉCHEC : un parchemin dont
+## la recopie RÉUSSIT est consommé, comme toujours. Ce qu'un échec coûte alors :
+##   • en le RECOPIANT : l'objet reste au sac, mais le même sort attend le délai de jeu avant d'être retenté ;
+##   • en le LANÇANT : seul le geste est perdu — en combat, le tour — et le parchemin reste.
+func _ecrire_le_detail_survit_echec() -> void:
+	if label_detail_survit_echec == null:
+		return
+	var texte := ""
+	if Options.get_parchemins_survivent_a_l_echec():
+		texte = ("Un échec ne consomme plus le parchemin : il reste au sac.\n\n"
+			+ "• Recopier : le même sort ne se retente pas avant %s de jeu — on étudie, on ne force pas.\n"
+			+ "• Lancer : le geste est perdu (en combat, le tour), et le parchemin reste.") % (
+				FicheEntite.get_texte_heures(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES))
+	else:
+		texte = ("Un échec dévore le parchemin : c'est le prix de l'étude, et il n'y a donc plus rien à "
+			+ "retenter — ni la recopie, ni le lancer ratés ne laissent l'objet.")
+	texte += ("\n\n⚠️ Un parchemin dont la recopie RÉUSSIT est consommé dans tous les cas : ce réglage ne "
+		+ "concerne que l'échec.")
+	label_detail_survit_echec.text = texte
+	label_detail_survit_echec.add_theme_color_override("font_color", COULEUR_DETAIL)
 
 
 ## ⭐⭐⭐ CE QUE CE RÉGLAGE CHANGE, ET CE QU'IL NE CHANGE PAS — la même politesse que pour le mode de

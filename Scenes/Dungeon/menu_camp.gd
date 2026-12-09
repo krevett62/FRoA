@@ -686,7 +686,11 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 	# pouvoirs du sac ne les voit donc pas, et c'est ici qu'ils se montrent. ⚠️ Un membre qui n'a QUE ça doit
 	# quand même avoir sa ligne : le titre et le compte se calculent sur les deux.
 	var parchemins := _parchemins_a_recopier(perso)
-	if utilisations.is_empty() and parchemins.is_empty():
+	# ⭐⭐⭐ ET CEUX QU'IL A RATÉS, QUI ATTENDENT LEUR DÉLAI (voir Parchemins.get_delai_restant) : l'objet est
+	# encore au sac et le sort reste à apprendre, mais il faut laisser passer les heures. Ils ne font pas
+	# moins partie de ce membre : sans eux, un membre qui n'a QUE ça n'aurait aucune ligne.
+	var en_attente := _parchemins_en_attente(perso)
+	if utilisations.is_empty() and parchemins.is_empty() and en_attente.is_empty():
 		return 0
 
 	var titre := Label.new()
@@ -777,12 +781,35 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 		]
 		bouton_recopie.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton_recopie.focus_mode = Control.FOCUS_NONE
-		bouton_recopie.tooltip_text = ("Faire entrer %s dans le grimoire de %s. ⚠️ Le parchemin est consommé, "
-			+ "que la recopie réussisse ou non.") % [a_recopier.nom, perso.nom]
+		# ⚠️ LA BULLE DIT VRAI (voir Options.get_parchemins_survivent_a_l_echec) : ce qu'un échec coûte dépend
+		# du réglage, et l'écran ne le suppose donc pas.
+		var cout_d_un_echec := "⚠️ Le parchemin est consommé, que la recopie réussisse ou non."
+		if Options.get_parchemins_survivent_a_l_echec():
+			cout_d_un_echec = "⚠️ Un échec laisse le parchemin, mais le sort attend %s." % (
+				FicheEntite.get_texte_heures(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES))
+		bouton_recopie.tooltip_text = ("Faire entrer %s dans le grimoire de %s. %s") % [
+			a_recopier.nom, perso.nom, cout_d_un_echec
+		]
 		bouton_recopie.pressed.connect(_on_recopier_parchemin.bind(perso, objet))
 		liste_objets.add_child(bouton_recopie)
 
-	return utilisations.size() + parchemins.size()
+	# ⭐⭐⭐ ET LES PARCHEMINS EN ATTENTE (voir _parchemins_en_attente) : une ligne, mais AUCUN bouton — il n'y
+	# a rien à faire d'autre qu'attendre. Le mot est celui de la règle (`Parchemins.texte_de_l_attente`), et
+	# la ligne existe pour que le parchemin ne semble pas avoir disparu du sac.
+	for objet in en_attente:
+		var sort := Parchemins.sort_a_recopier(perso, objet)
+		if sort == null:
+			continue
+		var attente := Label.new()
+		attente.name = "AttenteRecopie_%d" % _compteur_objets
+		_compteur_objets += 1
+		attente.text = "     Recopier %s — %s (%s)" % [
+			_libelle_objet(perso, objet), sort.nom, Parchemins.texte_de_l_attente(perso, objet)
+		]
+		attente.modulate = COULEUR_INFO
+		liste_objets.add_child(attente)
+
+	return utilisations.size() + parchemins.size() + en_attente.size()
 
 
 ## LES PARCHEMINS QU'UN MEMBRE PEUT RECOPIER : ceux de son sac qui ont un sort à lui apprendre, et
@@ -795,6 +822,23 @@ func _parchemins_a_recopier(perso: FicheEntite) -> Array[FicheItem]:
 	var liste: Array[FicheItem] = []
 	for objet in perso.inventaire:
 		if objet == null or not Parchemins.peut_recopier(perso, objet):
+			continue
+		if not liste.has(objet):
+			liste.append(objet)
+	return liste
+
+
+## LES PARCHEMINS QU'IL A RATÉS ET QUI ATTENDENT LEUR DÉLAI (voir Parchemins.get_delai_restant) : l'objet est
+## encore au sac et le sort reste à apprendre, mais les heures n'ont pas passé. ⚠️ ILS NE SE COPIENT PAS :
+## ce sont des lignes muettes, qui disent seulement pourquoi elles ne proposent rien.
+func _parchemins_en_attente(perso: FicheEntite) -> Array[FicheItem]:
+	var liste: Array[FicheItem] = []
+	for objet in perso.inventaire:
+		if objet == null or not objet.est_parchemin():
+			continue
+		if Parchemins.sort_a_recopier(perso, objet) == null:
+			continue
+		if Parchemins.texte_de_l_attente(perso, objet).is_empty():
 			continue
 		if not liste.has(objet):
 			liste.append(objet)

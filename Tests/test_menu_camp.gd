@@ -469,6 +469,75 @@ func test_recopier_un_parchemin() -> void:
 		"Il n'y a plus rien à recopier : la ligne a disparu"
 	)
 
+	# ⭐⭐⭐ ET QUAND UN ÉCHEC LAISSE LE PARCHEMIN (réglage « un parchemin raté survit », demande de l'auteur
+	# du 9 déc. 2026) : la ligne reste, mais elle ne recopie PLUS — elle annonce l'attente, et c'est la règle
+	# qui donne ce mot-là (voir Parchemins.texte_de_l_attente).
+	# ⚠️ L'horloge de la partie est empruntée : le délai se compte sur elle, et on la rendra.
+	var horloge_du_joueur: TempsJeu = GameState.temps
+	GameState.temps = TempsJeu.new(1, 8.0)
+	Options.set_parchemins_survivent_a_l_echec(true)
+	var autre_sort: FicheCapacite = FicheCapacite.new()
+	autre_sort.id = "sort_difficile"
+	autre_sort.nom = "Éclair d'essai"
+	autre_sort.cost = GameConstants.AbilityCost.SLOT
+	autre_sort.niveau_slot = 3
+	autre_sort.classe = GameConstants.Classes.MAGE
+	var second := FicheItem.new()
+	second.id = "parchemin_rate"
+	second.nom = "Parchemin difficile"
+	second.utilisable_en_parchemin = true
+	# ⚠️ UNE DIFFICULTÉ QU'AUCUN d20 NE FRANCHIT : l'échec est certain, et le test ne dépend pas du hasard.
+	second.difficulte_parchemin = 9999
+	second.sorts_recopiables.append(autre_sort)
+	mage.inventaire.append(second)
+
+	menu.ouvrir("test")
+	var bouton_rate: Button = menu.find_child("Recopier_*", true, false) as Button
+	_verifier(bouton_rate != null, "Le parchemin difficile se propose, lui aussi")
+	if bouton_rate != null:
+		bouton_rate.pressed.emit()
+
+	_verifier(mage.inventaire.has(second), "L'échec laisse le parchemin au sac (réglage actif)")
+	_verifier(not mage.get_capacites_connues().has(autre_sort), "…et le sort n'entre pas au grimoire")
+	var message_rate: Label = menu.find_child("LabelMessage", true, false)
+	_verifier(
+		message_rate != null and message_rate.text.contains("intact"),
+		"…le camp dit que le parchemin est intact : %s" % (message_rate.text if message_rate != null else "")
+	)
+
+	# ⭐ LA LIGNE A CHANGÉ DE VISAGE : plus de bouton, mais une ligne muette — le parchemin est toujours au sac,
+	# et le camp doit le dire au lieu de le faire disparaître de l'écran.
+	menu.ouvrir("test")
+	_verifier(
+		menu.find_child("Recopier_*", true, false) == null,
+		"Le même sort ne se retente pas tout de suite : plus aucun bouton de recopie"
+	)
+	var attente: Label = menu.find_child("AttenteRecopie_*", true, false) as Label
+	_verifier(attente != null, "…à sa place, le camp annonce l'attente")
+	if attente != null:
+		_verifier(
+			attente.text.contains(autre_sort.nom),
+			"…en nommant le sort : %s" % attente.text
+		)
+		_verifier(
+			attente.text.contains("réessai dans"),
+			"…et en donnant le délai de la règle : %s" % attente.text
+		)
+
+	# ⏳ LE TEMPS PASSE : la ligne redevient un bouton, et le bouton réussit.
+	GameState.temps.avancer(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES)
+	menu.ouvrir("test")
+	_verifier(
+		menu.find_child("AttenteRecopie_*", true, false) == null,
+		"Le délai de la CONSTANTE écoulé, plus aucune attente ne s'affiche"
+	)
+	_verifier(
+		menu.find_child("Recopier_*", true, false) != null,
+		"…et la recopie se repropose"
+	)
+
+	Options.set_parchemins_survivent_a_l_echec(false)
+	GameState.temps = horloge_du_joueur
 	DefinitionsPersonnage._classes[GameConstants.Classes.MAGE] = ancienne
 	_fin("Recopier un parchemin au camp")
 	_nettoyer()

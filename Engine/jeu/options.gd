@@ -37,6 +37,15 @@ const CLE_PV_MAX_A_LA_MONTEE: String = "pv_max_a_la_montee"
 ## ⚠️ `false` est le défaut, et c'est la règle du jeu : le jet décide. Le réglage ne touche QUE la recopie —
 ## le jet d'un LANCER depuis un parchemin reste, lui, toujours demandé.
 const CLE_RECOPIE_INFAILLIBLE: String = "recopie_des_parchemins_infaillible"
+## ⭐⭐⭐ UN PARCHEMIN RATÉ SURVIT-IL ? (demande de l'auteur, 9 déc. 2026 : « on pourra ajouter une option que
+## les parchemins ne soient pas consommés en cas d'échec — pour l'écriture dans un grimoire, délai de 24h pour
+## réessayer le même sort, pour le lancement en plein combat juste le tour de perdu sans l'objet »).
+##
+## ⚠️ `false` est le défaut, et c'est la règle du jeu : un échec dévore le parchemin. Activé, l'échec épargne
+## l'objet, mais rien n'est gratuit pour autant : la RECOPIE laisse 24 h avant de retenter le même sort (voir
+## `GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES`), et un LANCER raté ne coûte que son geste.
+## ⚠️ Il ne concerne QUE l'échec : un parchemin dont la recopie RÉUSSIT est consommé, comme toujours.
+const CLE_PARCHEMINS_SURVIVENT_A_L_ECHEC: String = "parchemins_survivent_a_l_echec"
 
 ## Le fichier des options. ⚠️ Modifiable, comme `GameState.dossier_sauvegardes` : c'est ainsi qu'un test
 ## écrit dans SON fichier au lieu de celui du joueur (voir Tests/test_modes_de_sauvegarde.gd).
@@ -116,4 +125,17 @@ static func get_recopie_des_parchemins_infaillible() -> bool:
 static func set_recopie_des_parchemins_infaillible(actif: bool) -> void:
 	var config := _lire()
 	config.set_value(SECTION, CLE_RECOPIE_INFAILLIBLE, actif)
+	_ecrire(config)
+
+
+## ⭐⭐⭐ UN PARCHEMIN RATÉ SURVIT : quand ce réglage est actif, un échec ne consomme plus l'objet — ni en le
+## recopiant, ni en le lançant. Voir `CLE_PARCHEMINS_SURVIVENT_A_L_ECHEC` pour ce que cela change vraiment.
+## ⚠️ Sans fichier d'options, `false` : l'échec dévore le parchemin, c'est la règle du jeu.
+static func get_parchemins_survivent_a_l_echec() -> bool:
+	return bool(_lire().get_value(SECTION, CLE_PARCHEMINS_SURVIVENT_A_L_ECHEC, false))
+
+
+static func set_parchemins_survivent_a_l_echec(actif: bool) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_PARCHEMINS_SURVIVENT_A_L_ECHEC, actif)
 	_ecrire(config)

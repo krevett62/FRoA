@@ -137,7 +137,7 @@ func test_utiliser_un_parchemin() -> void:
 	mage.inventaire.append(second)
 	var gagne := Parchemins.jet_pour_lancer(mage, second, 12)
 	_verifier(gagne["reussi"], "Jet 12 contre DD 12 : le sort part (le seuil est ATTEINT, pas dépassé)")
-	_verifier(mage.inventaire.has(second), "…et le parchemin est encore là : seul l'échec le consume")
+	_verifier(mage.inventaire.has(second), "…et le parchemin est encore là : seul l'échec le consomme")
 
 	# Un objet sans difficulté (0) ne fait jamais échouer personne.
 	var facile := _parchemin([autre_classe], 0)
@@ -266,3 +266,132 @@ func test_recopier_un_parchemin() -> void:
 	DefinitionsPersonnage._classes[GameConstants.Classes.MAGE] = ancienne
 	Options.chemin = options_du_joueur
 	_fin("Recopier demande un jet et le droit de la CLASSE ; le réglage peut le rendre infaillible")
+
+
+## ==============================================================================
+## 3. L'ÉCHEC QUI ÉPARGNE LE PARCHEMIN, ET LE DÉLAI DE 24 H
+## ==============================================================================
+
+## ⭐⭐⭐ LE RÉGLAGE « UN PARCHEMIN RATÉ SURVIT » (demande de l'auteur, 9 déc. 2026). Ce qu'il change, et ce
+## qu'il ne change pas :
+##   • la RECOPIE ratée laisse l'objet au sac, mais le même SORT attend le délai avant d'être retenté ;
+##   • le LANCER raté laisse l'objet aussi, sans délai — en combat, il ne coûte que le tour ;
+##   • une recopie RÉUSSIE consomme le parchemin, réglage ou non.
+##
+## ⚠️⚠️ ON EMPRUNTE L'HORLOGE DE LA PARTIE (`GameState.temps`), ET ON LA REND : le délai se compte sur elle,
+## et une horloge laissée au jour 1 derrière soi ferait mesurer les suites suivantes dans SON temps à elles
+## (c'est l'avertissement de Tests/test_connaissance.gd, dont ce test reprend le geste).
+func test_un_echec_peut_epargner_le_parchemin() -> void:
+	_debut("Un échec peut laisser le parchemin, mais la recopie attend alors son délai")
+
+	var ancienne: DefinitionClasse = DefinitionsPersonnage.get_classe(GameConstants.Classes.MAGE)
+	var fabriquee: DefinitionClasse = ancienne.duplicate(true)
+	fabriquee.caracteristique_incantation = GameConstants.Abilities.INTELLIGENCE
+	fabriquee.peut_enrichir_son_grimoire = true
+	DefinitionsPersonnage._classes[GameConstants.Classes.MAGE] = fabriquee
+
+	var options_du_joueur: String = Options.chemin
+	Options.chemin = CHEMIN_OPTIONS_ESSAI
+	Options.set_recopie_des_parchemins_infaillible(false)
+	Options.set_parchemins_survivent_a_l_echec(false)
+
+	var horloge_du_joueur: TempsJeu = GameState.temps
+	GameState.temps = TempsJeu.new(1, 8.0)
+
+	var mage := FicheEntite.new()
+	mage.nom = "Mage"
+	mage.classe = GameConstants.Classes.MAGE
+	mage.intelligence = 16
+	mage.level = 3
+	var boule: FicheCapacite = _sort("Boule de feu", 3, GameConstants.Classes.MAGE)
+	var delai: String = FicheEntite.get_texte_heures(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES)
+
+	# ⛔ SANS LE RÉGLAGE, RIEN NE CHANGE : l'échec dévore le parchemin, et aucune attente ne court (il n'y a
+	# plus rien à retenter).
+	var premier: FicheItem = _parchemin([boule], 15)
+	mage.inventaire.append(premier)
+	var perdu: Dictionary = Parchemins.recopier(mage, premier, 10)
+	_verifier(not perdu["reussi"], "Sans le réglage, la recopie ratée échoue")
+	_verifier(not mage.inventaire.has(premier), "…et le parchemin est perdu, comme avant")
+	_egal(
+		Parchemins.get_delai_restant(mage, boule), 0.0,
+		"…et rien n'attend : il n'y a plus d'objet à retenter"
+	)
+
+	# ⭐ AVEC LE RÉGLAGE : l'objet reste, et le SORT attend.
+	Options.set_parchemins_survivent_a_l_echec(true)
+	var deuxieme: FicheItem = _parchemin([boule], 15)
+	mage.inventaire.append(deuxieme)
+	var epargne: Dictionary = Parchemins.recopier(mage, deuxieme, 10)
+	_verifier(not epargne["reussi"], "Avec le réglage, la recopie échoue toujours")
+	_verifier(mage.inventaire.has(deuxieme), "…mais le parchemin est intact")
+	_verifier(
+		str(epargne["phrase"]).contains("intact"), "…et la règle le dit : « %s »" % str(epargne["phrase"])
+	)
+	_verifier(
+		not mage.get_capacites_connues().has(boule), "…le sort n'entre pas au grimoire pour autant"
+	)
+	_egal(
+		Parchemins.texte_de_l_attente(mage, deuxieme), "réessai dans %s" % delai,
+		"La recopie annonce le délai de la CONSTANTE (« %s »)" % delai
+	)
+	_verifier(
+		not Parchemins.peut_recopier(mage, deuxieme),
+		"…et l'on ne peut pas retenter le même sort tout de suite"
+	)
+
+	# ⏳ LE TEMPS PASSE : le délai écoulé, la recopie se retente — et là, elle est consommée EN RÉUSSISSANT.
+	GameState.temps.avancer(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES)
+	_egal(
+		Parchemins.get_delai_restant(mage, boule), 0.0,
+		"Le délai de la CONSTANTE écoulé, plus rien n'attend"
+	)
+	_verifier(Parchemins.peut_recopier(mage, deuxieme), "…et la recopie se propose de nouveau")
+	_egal(Parchemins.texte_de_l_attente(mage, deuxieme), "", "…sans plus annoncer d'attente")
+
+	var reussi: Dictionary = Parchemins.recopier(mage, deuxieme, 20)
+	_verifier(reussi["reussi"], "Le jet passe : le sort entre au grimoire")
+	_verifier(mage.get_capacites_connues().has(boule), "…c'est bien lui")
+	_verifier(
+		not mage.inventaire.has(deuxieme),
+		"⭐ Le parchemin est consommé en RÉUSSISSANT, même avec le réglage"
+	)
+	_egal(
+		Parchemins.get_delai_restant(mage, boule), 0.0,
+		"…et l'attente est effacée : elle n'a plus lieu d'être"
+	)
+
+	# ⚔️ LE LANCER, LUI, N'ATTEND RIEN : un échec laisse le parchemin (règle de l'auteur : « pour le lancement
+	# en plein combat juste le tour de perdu sans l'objet »), et aucun délai ne court.
+	var autre: FicheCapacite = _sort("Soin d'un autre", 1, GameConstants.Classes.CLERC)
+	var troisieme: FicheItem = _parchemin([autre], 18)
+	mage.inventaire.append(troisieme)
+	var lance: Dictionary = Parchemins.tenter_le_lancement(mage, troisieme, autre, 5)
+	_verifier(bool(lance["jet"]) and not bool(lance["reussi"]), "Un lancer raté ne part pas")
+	_verifier(
+		not bool(lance["consomme"]), "…et il ne consomme PAS le parchemin (c'est ce que la règle annonce)"
+	)
+	_verifier(mage.inventaire.has(troisieme), "…il est donc toujours au sac")
+	_egal(
+		Parchemins.get_delai_restant(mage, autre), 0.0,
+		"…et un lancer raté ne laisse AUCUNE attente, contrairement à la recopie"
+	)
+	_verifier(
+		Parchemins.peut_recopier(mage, troisieme),
+		"…la recopie de ce sort reste donc possible tout de suite"
+	)
+
+	# ⛔ ET SANS LE RÉGLAGE, LE LANCER RATÉ EMPORTE L'OBJET (le comportement d'avant, intact).
+	Options.set_parchemins_survivent_a_l_echec(false)
+	var quatrieme: FicheItem = _parchemin([autre], 18)
+	mage.inventaire.append(quatrieme)
+	var emporte: Dictionary = Parchemins.tenter_le_lancement(mage, quatrieme, autre, 5)
+	_verifier(
+		bool(emporte["consomme"]), "Sans le réglage, la règle annonce le parchemin consommé"
+	)
+	_verifier(not mage.inventaire.has(quatrieme), "…et il a bel et bien quitté le sac")
+
+	DefinitionsPersonnage._classes[GameConstants.Classes.MAGE] = ancienne
+	Options.chemin = options_du_joueur
+	GameState.temps = horloge_du_joueur
+	_fin("Un échec peut laisser le parchemin, mais la recopie attend alors son délai")

@@ -236,6 +236,18 @@ func get_portrait() -> Texture2D:
 ## donc elle voyage dans la sauvegarde (voir SaveData.guilde_personnages).
 @export var choix_en_attente: Array = []
 @export var grimoire_sorts: Array[FicheCapacite] = []
+## ⭐⭐⭐ QUAND CE PERSONNAGE POURRA RÉESSAYER UN SORT QU'IL A RATÉ (voir Parchemins, et
+## `GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES`) : quand le réglage « un parchemin raté survit » est actif,
+## un échec de recopie épargne l'objet, mais le même SORT ne se retente pas avant le délai.
+##
+## ⚠️⚠️ C'EST UNE DONNÉE D'INSTANCE, et c'est voulu : la RÈGLE ne retient rien (elle relit cette fiche), et
+## deux personnages qui étudient le même sort ont chacun leur attente. Elle voyage donc dans la sauvegarde avec
+## la fiche, comme le grimoire.
+##
+## ⭐ FORME : `{ String: float }`
+##    • CLÉ — l'identifiant du sort (comme `usages_max_capacites`, ex. « fireball ») ;
+##    • VALEUR — les minutes totales (`TempsJeu.get_minutes_totales()`) à partir desquelles on peut retenter.
+@export var reessais_de_parchemin: Dictionary = {}
 ## Nombre d'usages propre à CETTE fiche pour une capacité limitée (identifiant → nombre).
 ## Le classeur d'origine donne ce nombre par MONSTRE, pour des pouvoirs partagés : il ne peut
 ## donc pas vivre sur la capacité. Vide, c'est `FicheCapacite.usages_max` qui décide.
@@ -5782,6 +5794,29 @@ func apprendre_sort(cap: FicheCapacite) -> bool:
 		return false
 	_ranger_capacite(cap)
 	return true
+
+
+## Quand ce SORT redevient étudiable, en minutes totales de jeu : 0 quand aucune attente ne court (voir
+## reessais_de_parchemin). ⚠️ La fiche ne lit JAMAIS l'horloge : c'est la règle qui lui passe l'heure.
+func get_reessai_de_parchemin(sort: FicheCapacite) -> float:
+	if sort == null:
+		return 0.0
+	return float(reessais_de_parchemin.get(sort.id, 0.0))
+
+
+## On vient de rater ce sort : il s'oublie jusqu'à `minutes` + le délai. `minutes` vient de
+## `TempsJeu.get_minutes_totales()`, lu par l'appelant (voir Parchemins).
+func noter_echec_de_parchemin(sort: FicheCapacite, minutes: float) -> void:
+	if sort == null:
+		return
+	reessais_de_parchemin[sort.id] = minutes + GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES * 60.0
+
+
+## L'attente n'a plus lieu d'être — le sort est entré au grimoire : on l'efface, pour ne pas laisser derrière
+## soi une trace qui ferait attendre sans raison.
+func oublier_l_echec_de_parchemin(sort: FicheCapacite) -> void:
+	if sort != null:
+		reessais_de_parchemin.erase(sort.id)
 
 
 ## Range une capacité dans le conteneur que sa CATÉGORIE désigne : les dons chez les dons, les

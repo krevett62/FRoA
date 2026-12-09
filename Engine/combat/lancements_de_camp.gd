@@ -97,7 +97,10 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 	if tentative["jet"]:
 		rapport["phrases"].append(str(tentative["phrase"]))
 		if not tentative["reussi"]:
-			rapport["consomme"] = true
+			# ⭐⭐⭐ QUI A CONSUMÉ LE PARCHEMIN ? LA RÈGLE, ET ELLE SEULE (voir Parchemins.jet_pour_lancer) :
+			# sans le réglage « un parchemin raté survit », il est perdu ; avec, il reste au sac. L'écran
+			# recopie donc son verdict au lieu de le supposer.
+			rapport["consomme"] = bool(tentative["consomme"])
 			rapport["rate_par_le_jet"] = true
 			return rapport
 

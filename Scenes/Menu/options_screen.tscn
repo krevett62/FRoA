@@ -53,9 +53,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -560.0
-offset_top = -350.0
+offset_top = -400.0
 offset_right = 560.0
-offset_bottom = 350.0
+offset_bottom = 400.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
@@ -171,6 +171,30 @@ theme_override_font_sizes/font_size = 18
 text = "N'échoue jamais"
 
 [node name="LabelDetailRecopie" type="Label" parent="Panneau/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="HSurvitEchec" type="HBoxContainer" parent="Panneau/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LabelSurvitEchec" type="Label" parent="Panneau/VBox/HSurvitEchec"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Parchemins ratés"
+
+[node name="ChoixSurvitEchec" type="CheckButton" parent="Panneau/VBox/HSurvitEchec"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Ne sont pas consommés"
+
+[node name="LabelDetailSurvitEchec" type="Label" parent="Panneau/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)

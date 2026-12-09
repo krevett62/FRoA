@@ -63,6 +63,19 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
+## ⭐⭐⭐ LE DÉLAI D'UN PARCHEMIN RATÉ (demande de l'auteur, 9 déc. 2026 : « on pourra ajouter une option que
+## les parchemins ne soient pas consommés en cas d'échec (pour l'écriture dans un grimoire, délai de 24h pour
+## réessayer le même sort, pour le lancement en plein combat juste le tour de perdu sans l'objet) »).
+##
+## C'est le délai de la RECOPIE seulement : le même SORT ne se réessaie pas avant ces heures-là, et c'est le
+## réglage `Options.get_parchemins_survivent_a_l_echec()` qui décide si l'objet survit pour le retenter. Un
+## lancer raté, lui, n'attend rien : en combat il coûte le tour, et c'est tout.
+##
+## ⚠️ IL SE COMPTE SUR L'HORLOGE DU JEU (`TempsJeu.get_minutes_totales()`), comme le délai d'identification et
+## les réassorts de boutique — pas une montre réelle. Un échec « sans option » consomme l'objet : il n'y a alors
+## rien à retenter, et ce délai ne court pas.
+const DELAI_REESSAI_PARCHEMIN_HEURES: float = 24.0
+
 ## ⭐⭐⭐ SE CACHER (demande de l'auteur, 8 déc. 2026) : « une action offensive depuis la cachette donne
 ## AVANTAGE + DÉGÂTS DOUBLÉS ». C'est le facteur appliqué aux dégâts d'un coup porté depuis la
 ## cachette — 2 = doublés, comme la vulnérabilité « double dégâts » de la fatigue.
