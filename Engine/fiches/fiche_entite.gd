@@ -5764,6 +5764,26 @@ func _est_de_la_liste(cap: FicheCapacite, def_classe: DefinitionClasse) -> bool:
 	return false
 
 
+## Ce sort est-il de la LISTE DE LA CLASSE de ce personnage ? C'est la question que pose un parchemin
+## (voir Parchemins) : « si le sort est dans la liste de la classe et que le personnage a le niveau requis,
+## pas besoin de jet ». ⚠️ Public, et c'est le SEUL point de lecture : la règle reste _est_de_la_liste.
+func sort_de_sa_liste(cap: FicheCapacite) -> bool:
+	var def_classe := get_definition_classe()
+	if cap == null or def_classe == null:
+		return false
+	return _est_de_la_liste(cap, def_classe)
+
+
+## Fait entrer un SORT au grimoire — le pendant PUBLIC de apprendre_capacite, pour une capacité qu'on tient
+## DÉJÀ (le sort qu'on vient de recopier) et non un identifiant du catalogue. Rend faux quand on la connaît
+## déjà : on n'apprend pas deux fois la même chose.
+func apprendre_sort(cap: FicheCapacite) -> bool:
+	if cap == null or get_capacites_connues().has(cap):
+		return false
+	_ranger_capacite(cap)
+	return true
+
+
 ## Range une capacité dans le conteneur que sa CATÉGORIE désigne : les dons chez les dons, les
 ## sorts au grimoire, le reste chez les capacités innées.
 ##

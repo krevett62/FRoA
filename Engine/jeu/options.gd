@@ -31,6 +31,12 @@ const CLE_PV_MAX_NIVEAU_1: String = "pv_max_niveau_1"
 ## COURS, contrairement à `pv_max_niveau_1` qui ne concerne que les personnages à venir. C'est ce qui
 ## distingue les deux réglages, et l'écran d'options le dit au joueur.
 const CLE_PV_MAX_A_LA_MONTEE: String = "pv_max_a_la_montee"
+## ⭐⭐ LA RECOPIE DES PARCHEMINS N'ÉCHOUE JAMAIS (demande de l'auteur, 9 déc. 2026 : « il faudra une option
+## dans le menu "la recopie des parchemins n'échoue jamais" »). Le jet de recopie existe (voir
+## `Parchemins.recopier`) ; ce réglage le neutralise pour qui ne veut pas rater un parchemin.
+## ⚠️ `false` est le défaut, et c'est la règle du jeu : le jet décide. Le réglage ne touche QUE la recopie —
+## le jet d'un LANCER depuis un parchemin reste, lui, toujours demandé.
+const CLE_RECOPIE_INFAILLIBLE: String = "recopie_des_parchemins_infaillible"
 
 ## Le fichier des options. ⚠️ Modifiable, comme `GameState.dossier_sauvegardes` : c'est ainsi qu'un test
 ## écrit dans SON fichier au lieu de celui du joueur (voir Tests/test_modes_de_sauvegarde.gd).
@@ -96,4 +102,18 @@ static func get_pv_max_a_la_montee() -> bool:
 static func set_pv_max_a_la_montee(valeur: bool) -> void:
 	var config := _lire()
 	config.set_value(SECTION, CLE_PV_MAX_A_LA_MONTEE, valeur)
+	_ecrire(config)
+
+
+## ⭐⭐ LA RECOPIE DES PARCHEMINS N'ÉCHOUE JAMAIS : quand ce réglage est actif, la recopie d'un parchemin
+## n'est même pas JETÉE — le sort entre au grimoire, et le parchemin est consommé comme toujours. Il ne
+## concerne que la recopie : lancer un sort qu'on ne maîtrise pas depuis un parchemin demande son jet.
+## ⚠️ Sans fichier d'options, `false` : le jet décide, c'est la règle du jeu.
+static func get_recopie_des_parchemins_infaillible() -> bool:
+	return bool(_lire().get_value(SECTION, CLE_RECOPIE_INFAILLIBLE, false))
+
+
+static func set_recopie_des_parchemins_infaillible(actif: bool) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_RECOPIE_INFAILLIBLE, actif)
 	_ecrire(config)

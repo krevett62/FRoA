@@ -214,6 +214,33 @@ func raison_de_ne_pas_etre_jete() -> String:
 @export var capacite_utilisation: Array[FicheCapacite] = []
 @export var charges_max: int = 0 # 0 = infini ou consommable unique
 @export var detruire_si_vide: bool = false
+## ⭐⭐⭐ LES SORTS QU'UN OBJET PEUT AJOUTER À UN GRIMOIRE (demande de l'auteur, 9 déc. 2026) : le parchemin
+## qu'on recopie, la tablette qu'on déchiffre. C'est l'usage d'ÉTUDE de l'objet, à ne pas confondre avec
+## `capacite_utilisation` (l'objet qu'on LANCE) : ce sort-ci n'entre au grimoire que par un JET, et seule une
+## classe qui a le droit d'enrichir son grimoire peut y prétendre (voir
+## DefinitionClasse.peut_enrichir_son_grimoire et Parchemins).
+##
+## ⚠️ VIDE (le défaut) = cet objet n'apprend rien à personne : les objets ordinaires n'ont rien à écrire.
+@export var sorts_recopiables: Array[FicheCapacite] = []
+## ⭐⭐ CET OBJET A-T-IL UNE UTILISATION ALTERNATIVE (même demande) : on peut soit s'en servir, soit en
+## RECOPIER le sort dans son grimoire. Faux (le défaut) = l'objet se contente de son usage ordinaire.
+@export var utilisable_en_parchemin: bool = false
+## LE DD DE CETTE UTILISATION ALTERNATIVE (la recopie, et le lancer d'un sort qu'on ne maîtrise pas) : le
+## seuil qu'un jet de la caractéristique d'incantation du personnage doit atteindre.
+## ⚠️ 0 (le défaut) = « je ne dis rien » : aucune difficulté, donc un jet qui réussit toujours.
+@export var difficulte_parchemin: int = 0
+
+
+## Cet objet peut-il servir de PARCHEMIN — c'est-à-dire receler un sort à recopier ? ⚠️ LE DRAPEAU ET LA
+## LISTE, tous les deux : une case cochée sur un objet qui n'emporte aucun sort ne proposerait rien.
+func est_parchemin() -> bool:
+	return utilisable_en_parchemin and not sorts_recopiables.is_empty()
+
+
+## Le DD de l'usage alternatif, jamais négatif. ⚠️ 0 veut dire « aucune difficulté » (voir Parchemins) : il
+## ne se confond donc pas avec un DD réel, comme le `dd_identification` ci-dessus.
+func difficulte_de_parchemin() -> int:
+	return maxi(0, difficulte_parchemin)
 ##Capacités statiques
 @export var capacites_octroyees: Array[FicheCapacite] = []
 ## ⭐ LES POUVOIRS QUI SE DÉCLENCHENT QUAND CET OBJET TOUCHE (la colonne « OnHit » du classeur, et

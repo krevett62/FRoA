@@ -25,6 +25,11 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 ## chaque montée), l'autre ne concerne que les personnages créés ensuite.
 @onready var choix_pv_montee: CheckButton = find_child("ChoixPvMontee", true, false)
 @onready var label_detail_pv_montee: Label = find_child("LabelDetailPvMontee", true, false)
+## ⭐⭐ ET LA RECOPIE DES PARCHEMINS (demande de l'auteur, 9 déc. 2026 : « il faudra une option dans le menu
+## "la recopie des parchemins n'échoue jamais" »). ⚠️ SEULE LA RECOPIE est concernée : lancer depuis un
+## parchemin un sort qu'on ne maîtrise pas demande toujours son jet (voir Parchemins).
+@onready var choix_recopie_infaillible: CheckButton = find_child("ChoixRecopieInfaillible", true, false)
+@onready var label_detail_recopie: Label = find_child("LabelDetailRecopie", true, false)
 
 
 func _ready() -> void:
@@ -53,6 +58,12 @@ func _ready() -> void:
 		choix_pv_montee.button_pressed = Options.get_pv_max_a_la_montee()
 		choix_pv_montee.toggled.connect(_on_pv_montee_toggled)
 		_ecrire_le_detail_pv_montee()
+
+	# ⭐ Et celle de la RECOPIE DES PARCHEMINS, toujours pareil : remplir, PUIS brancher.
+	if choix_recopie_infaillible != null:
+		choix_recopie_infaillible.button_pressed = Options.get_recopie_des_parchemins_infaillible()
+		choix_recopie_infaillible.toggled.connect(_on_recopie_infaillible_toggled)
+		_ecrire_le_detail_recopie()
 
 
 ## Le libellé d'une entrée du choix : ce que le joueur lit d'un coup d'œil.
@@ -91,6 +102,32 @@ func _ecrire_le_detail() -> void:
 func _on_pv_niveau_1_toggled(actif: bool) -> void:
 	Options.set_pv_max_niveau_1(actif)
 	_ecrire_le_detail_pv()
+
+
+## ⭐⭐ LA RECOPIE DES PARCHEMINS : le réglage s'écrit, puis son détail se réécrit — comme les autres.
+func _on_recopie_infaillible_toggled(actif: bool) -> void:
+	Options.set_recopie_des_parchemins_infaillible(actif)
+	_ecrire_le_detail_recopie()
+
+
+## ⭐⭐⭐ CE QUE CE RÉGLAGE CHANGE, ET SURTOUT CE QU'IL NE CHANGE PAS : seule la RECOPIE est concernée. Lancer
+## depuis un parchemin un sort qu'on ne maîtrise pas — niveau trop bas, ou sort d'une autre classe — demande
+## toujours son jet (voir Parchemins).
+func _ecrire_le_detail_recopie() -> void:
+	if label_detail_recopie == null:
+		return
+	var texte := ""
+	if Options.get_recopie_des_parchemins_infaillible():
+		texte = ("Recopier un parchemin dans son grimoire réussit toujours : le jet de la caractéristique "
+			+ "d'incantation n'est pas lancé. Le parchemin est consommé, comme d'habitude.")
+	else:
+		texte = ("La recopie se tente : un jet de la caractéristique d'incantation du personnage contre la "
+			+ "difficulté écrite sur le parchemin. ⚠️ Un échec perd le parchemin — et il est perdu aussi "
+			+ "quand la recopie réussit : c'est le prix de l'étude.")
+	texte += ("\n\n⚠️ Seule la RECOPIE est concernée. Lancer depuis un parchemin un sort qu'on ne maîtrise "
+		+ "pas — niveau trop bas, ou sort d'une autre classe — demande toujours son jet.")
+	label_detail_recopie.text = texte
+	label_detail_recopie.add_theme_color_override("font_color", COULEUR_DETAIL)
 
 
 ## ⭐⭐⭐ CE QUE CE RÉGLAGE CHANGE, ET CE QU'IL NE CHANGE PAS — la même politesse que pour le mode de
