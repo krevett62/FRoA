@@ -20,6 +20,7 @@ position_carte = Vector2(820, 585)
 verbe = "Ouvrir la tombe"
 texte_action = "La dalle ne bouge qu'à peine, et l'on entend gratter dessous. La desceller ?"
 rencontre = ExtResource("2_rencontre")
+surprise_possible = false
 gain = Array[Dictionary]([{
 "formule": "1d2",
 "objet": "10_gp_azurite"

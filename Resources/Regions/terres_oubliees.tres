@@ -11,6 +11,12 @@
 [ext_resource type="Resource" uid="uid://bf2n04ruwr6yd" path="res://Resources/Sites/cryptes_cendregarde.tres" id="12_site"]
 [ext_resource type="Script" uid="uid://hrxd8qbwj35v" path="res://Engine/fiches/liaison_region.gd" id="13_liais"]
 [ext_resource type="Resource" path="res://Resources/Sites/tombe_du_royaume.tres" id="14_tombe"]
+[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/marchands_ambulants.tres" id="20_ev_marchands"]
+[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/embuscade.tres" id="21_ev_embuscade"]
+[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/trouvaille.tres" id="22_ev_trouvaille"]
+[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/pluie_battante.tres" id="23_ev_pluie"]
+[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/source_claire.tres" id="24_ev_source"]
+[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/bourse_derobee.tres" id="25_ev_bourse"]
 
 [sub_resource type="Resource" id="PorteNord"]
 script = ExtResource("13_liais")
@@ -26,6 +32,7 @@ script = ExtResource("9_rvovx")
 id = "terres_oubliees"
 description = "Une côte déchiquetée à l'ouest, des forêts sans fin à l'est, et une route qui s'en va mourir au pied d'un château en ruine."
 fond_carte = ExtResource("8_pkd5r")
+evenements = Array[ExtResource("1_8trgj")]([ExtResource("20_ev_marchands"), ExtResource("21_ev_embuscade"), ExtResource("22_ev_trouvaille"), ExtResource("23_ev_pluie"), ExtResource("24_ev_source"), ExtResource("25_ev_bourse")])
 backgrounds_combat = Array[Texture2D]([ExtResource("1_ged70"), ExtResource("2_ir8ak"), ExtResource("3_rfyr5")])
 sites = Array[ExtResource("10_fsit")]([ExtResource("11_site"), ExtResource("12_site"), ExtResource("14_tombe")])
 liaisons = Array[ExtResource("13_liais")]([SubResource("PorteNord")])

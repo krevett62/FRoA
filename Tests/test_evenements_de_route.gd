@@ -294,3 +294,35 @@ func test_le_tirage_parcourt_toute_la_table() -> void:
 	for nom in noms:
 		_verifier(vus.has(nom), "Le tirage finit par passer par « %s » (120 tirages)" % nom)
 	_fin("Le tirage finit par passer par toutes les lignes")
+
+
+## ⭐⭐ LE POIDS D'UNE LIGNE (demande de l'auteur, 10 déc. 2026 : « à part les évènements de route calme auxquels
+## j'aimerais que tu rajoute un poids stp »). La LOI s'éprouve avec une table à soi — une ligne à poids nul ne
+## sort jamais, celle qui pèse sort — et la table de l'auteur est LUE, jamais recopiée : on lui demande
+## seulement de porter un poids, sans dire lequel (c'est lui qui règle ses fréquences).
+func test_le_poids_d_une_ligne() -> void:
+	_debut("Le tirage des événements de route calme suit les poids")
+	var equipe: Array[FicheEntite] = [_membre("Guerrier1", 20, 20)]
+	var regles := GameState.get_regles()
+
+	# Une table à moi : une ligne en réserve, une ligne qui pèse tout le reste.
+	var reservee := _entree("En réserve", ["survie"], -50, {"ressource": "camp", "formule": "1"})
+	reservee["poids"] = 0
+	var pesante := _entree("Toujours vue", ["survie"], -50, {"ressource": "camp", "formule": "1"})
+	pesante["poids"] = 5
+	var table := {"reservee": reservee, "pesante": pesante}
+
+	var vus := {}
+	for _essai in range(80):
+		var resultat := Voyage.tirer_evenement_de_route_calme(equipe, regles, table)
+		if resultat["reussi"]:
+			vus[str(resultat["id"])] = true
+	_verifier(not vus.has("reservee"), "Une ligne à poids nul ne sort jamais (80 tirages)")
+	_verifier(vus.has("pesante"), "…et celle qui pèse sort")
+
+	# ⚠️ ET LA TABLE DE L'AUTEUR PORTE UN POIDS SUR CHAQUE LIGNE : c'est ce qui lui permet de rendre une ligne
+	# plus rare qu'une autre sans la retirer. On vérifie la PRÉSENCE du poids, jamais sa valeur.
+	for cle in GameConstants.EVENEMENTS_ROUTE_CALME.keys():
+		var entree: Dictionary = GameConstants.EVENEMENTS_ROUTE_CALME[cle]
+		_verifier(entree.has("poids"), "La ligne « %s » de la table de l'auteur a un poids" % str(cle))
+	_fin("Le tirage des événements de route calme suit les poids")

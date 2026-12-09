@@ -396,9 +396,12 @@ static func get_nom_ressource(cle: String) -> String:
 ##                 La formule suit DiceUtils (« 1 », « 1d3 », « 1d3+2 »). Sans « gain », l'entrée est une
 ##                 simple saynète : elle se raconte et ne donne rien.
 ##
-## ⚠️ LE TIRAGE EST UNIFORME : chaque ligne a la même chance. Il n'y a pas de `poids` ici (contrairement aux
-## événements programmés, voir EvenementVoyage) — pour rendre une ligne plus rare, on la retire, ou on
-## duplique celles qu'on veut voir plus souvent.
+## ⚠️ CHAQUE LIGNE PORTE SON `poids` (demande de l'auteur, 10 déc. 2026) : « à part les évènements de route
+## calme auxquels j'aimerais que tu rajoute un poids stp ». Plus il est haut, plus la ligne sort souvent ; le
+## défaut est 10 (voir Voyage.POIDS_PAR_DEFAUT_ROUTE_CALME), et c'est le poids que portent les neuf lignes
+## ci-dessous — donc le tirage ne change pas tant qu'on n'y touche pas.
+## ⭐⭐ UN POIDS NUL MET LA LIGNE EN RÉSERVE : elle reste écrite, se lit, et ne sort JAMAIS. C'est ainsi qu'on
+## retire un événement sans le perdre (même règle que EvenementVoyage.poids).
 ## ⚠️ L'ORDRE des clés est celui du catalogue, pour la lecture seulement : le tirage l'ignore.
 const EVENEMENTS_ROUTE_CALME: Dictionary = {
 	# (code de l'auteur : « cueillette », survie, DD 12, +1d3 ressource de camp)
@@ -407,6 +410,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "Des buissons chargés de baies mûres bordent le sentier.",
 		"competences": ["survie"],
 		"dd": 12,
+		"poids": 10,
 		"gain": {"ressource": "camp", "formule": "1d3"},
 	},
 	# (code de l'auteur : « chasse », survie, DD 15, +1d3+2 ressource de camp)
@@ -415,6 +419,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "Une piste fraîche traverse la route : de quoi nourrir la troupe, si on sait la suivre.",
 		"competences": ["survie"],
 		"dd": 15,
+		"poids": 10,
 		"gain": {"ressource": "camp", "formule": "1d3+2"},
 	},
 	# (code de l'auteur : « bricolage », survie, DD 15, +1 matériel de bricolage)
@@ -423,6 +428,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "Un arbre mort, droit et sec, à portée de hache.",
 		"competences": ["survie"],
 		"dd": 15,
+		"poids": 10,
 		"gain": {"ressource": "bricolage", "formule": "1"},
 	},
 	# (code de l'auteur : « récolte », survie OU médecine, DD 15, +1 trousse de soins)
@@ -431,6 +437,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "Un talus dense, à l'écart du chemin : de quoi refaire une trousse de soins.",
 		"competences": ["survie", "medecine"],
 		"dd": 15,
+		"poids": 10,
 		"gain": {"ressource": "trousses", "formule": "1"},
 	},
 	# (code de l'auteur : « alchimie », médecine, DD 20, 1 potion of healing)
@@ -439,6 +446,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "Une source claire, un feu de camp et les herbes qu'il faut : la nuit peut servir à ça.",
 		"competences": ["medecine"],
 		"dd": 20,
+		"poids": 10,
 		"gain": {"objet": "potion_of_healing", "formule": "1"},
 	},
 	# (code de l'auteur : « alchimie », connaissance, DD 20, 1 alchemist fire flask)
@@ -447,6 +455,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "Résine, huile et chiffons : de quoi préparer une fiole qui brûlera longtemps.",
 		"competences": ["connaissances"],
 		"dd": 20,
+		"poids": 10,
 		"gain": {"objet": "alchemist_s_fire_flask", "formule": "1"},
 	},
 	# (code de l'auteur : « alchimie », connaissance, DD 20, 1 acid vial)
@@ -455,6 +464,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "Un minéral noir et friable affleure : la bonne pierre pour un acide qui mord.",
 		"competences": ["connaissances"],
 		"dd": 20,
+		"poids": 10,
 		"gain": {"objet": "acid_vial", "formule": "1"},
 	},
 	# ⭐ PROPOSITION : les composantes de sort se récoltent aussi sur la route. Retire la ligne si elle ne te
@@ -464,6 +474,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "À l'ombre d'un vieux mur, un carré d'herbes rares que personne n'a cueillies.",
 		"competences": ["medecine", "connaissances"],
 		"dd": 13,
+		"poids": 10,
 		"gain": {"ressource": "composantes", "formule": "1"},
 	},
 	# ⭐ PROPOSITION : une trouvaille mineure, en or. Retire la ligne si elle ne te plaît pas.
@@ -472,6 +483,7 @@ const EVENEMENTS_ROUTE_CALME: Dictionary = {
 		"texte": "Un pan de mur effondré : sous les pierres, quelque chose accroche la lumière.",
 		"competences": ["connaissances", "perception"],
 		"dd": 16,
+		"poids": 10,
 		"gain": {"or": "2d6"},
 	},
 }

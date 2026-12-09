@@ -107,6 +107,19 @@ extends Resource
 ## LA RENCONTRE : le combat que ce lieu déclenche (une `TableDonjon`). Comme sur la route, il est
 ## PROPOSÉ et jamais imposé. Vide = aucun combat.
 @export var rencontre: TableDonjon
+## ⭐⭐ L'EMBUSCADE DE CE LIEU : à `true` (le défaut), la rencontre qu'il déclenche peut surprendre — d'un
+## côté comme de l'autre, c'est le jet qui décide. À `false`, PERSONNE n'est surpris : on entre par la
+## manche de planification.
+##
+## Demande de l'auteur (10 déc. 2026) : « j'ai encore eu la surprise (dans l'autre sens) sur l'évènement de
+## la tombe. Je préfère que ce soit paramétrable (fouille de la tombe pas de surprise d'aucun côté, attaque
+## sur la route surprise possible des deux côtés...) ». Une tombe qu'on descelle ne surprend personne : on
+## sait ce qu'on fait, et ce qu'il y a dedans le sait aussi.
+##
+## ⚠️ C'est la même porte que le `surprise` d'une salle de gardien (voir Dungeon) et que celui d'un événement
+## de route (EvenementVoyage.surprise_possible) : un combat déclenché par autre chose qu'un tirage sait
+## comment on tombe dessus.
+@export var surprise_possible: bool = true
 ## ⭐⭐ CE QU'IL DONNE, dans le vocabulaire des gains des événements de route (« ressource » avec sa
 ## « formule » de dés, « objet », « or » — voir `Voyage.appliquer_un_gain`). C'est ainsi qu'un filon rend du
 ## matériel, une source de l'eau, un rucher du miel : ce que les chemins savaient déjà faire, un lieu posé sur

@@ -318,7 +318,10 @@ func test_application_des_evenements() -> void:
 	var source := _evenement("source_claire")
 	var soins := Voyage.appliquer_evenement(source, equipe)
 	_verifier(equipe[0].pv_actuels > blesses, "La source rend des PV (%d -> %d)" % [blesses, equipe[0].pv_actuels])
-	_verifier(equipe[0].pv_actuels <= equipe[0].pv_max, "On ne dépasse pas le maximum de PV")
+	# ⚠️ LE MAXIMUM EST CELUI DE LA FICHE ENTIÈRE (`get_pv_max_totale`), pas le champ brut : un soin ne
+	# dépasse pas ce que le personnage peut porter, mais il monte bien au-dessus de `pv_max` quand sa
+	# Constitution lui en donne — c'était le test qui se trompait de plafond.
+	_verifier(equipe[0].pv_actuels <= equipe[0].get_pv_max_totale(), "On ne dépasse pas le maximum de PV")
 	_verifier(soins["logs"].size() >= 2, "Le compte rendu de la source est lisible")
 
 	# Or : les marchands ambulants
@@ -340,7 +343,7 @@ func test_application_des_evenements() -> void:
 	)
 
 	# Objet trouvé : une COPIE, jamais la ressource du projet
-	var modele: FicheItem = load("res://Resources/Items/d20_custom/shortsword.tres")
+	var modele: FicheItem = load("res://Resources/Items/d20_edited/shortsword.tres")
 	var trouvaille := _evenement("trouvaille")
 	var trouve := Voyage.appliquer_evenement(trouvaille, equipe)
 	_egal(trouve["objets"].size(), 1, "La trouvaille donne un objet")
@@ -967,4 +970,50 @@ func test_l_embuscade_d_un_evenement() -> void:
 
 	_rendre_les_sauvegardes()
 	_fin("Un événement scripté peut refuser l'embuscade")
+
+
+## ⭐⭐ UN LIEU DIT SI SON COMBAT PEUT SURPRENDRE (demande de l'auteur, 10 déc. 2026 : « j'ai encore eu la
+## surprise (dans l'autre sens) sur l'évènement de la tombe. Je préfère que ce soit paramétrable (fouille de
+## la tombe pas de surprise d'aucun côté, attaque sur la route surprise possible des deux côtés...) »).
+##
+## ⚠️ LA TOMBE EST UN SITE, PAS UN ÉVÉNEMENT (Resources/Sites/tombe_du_royaume.tres) : son combat part par
+## « Ouvrir la tombe », et ce chemin-là ne lisait AUCUN drapeau — la surprise y était toujours possible, dans
+## les deux sens. Le refus du lieu voyage maintenant avec la table en attente, comme celui d'un événement.
+func test_la_surprise_d_un_lieu() -> void:
+	_debut("Un lieu dit si son combat peut surprendre")
+
+	_isoler_sauvegardes()
+	var equipe := GameState.creer_equipe("Les Fossoyeurs")
+	for perso in _deux_guerriers():
+		GameState.guilde_personnages.append(perso)
+		GameState.ajouter_membre(equipe, perso)
+	GameState.definir_equipe_active(equipe)
+	var butin_avant := GameState.butin_en_attente
+	var carte: Control = (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(carte)
+
+	var tombe := FicheSite.new()
+	tombe.id = "tombe_d_essai"
+	tombe.nom = "Une tombe d'essai"
+	tombe.verbe = "Ouvrir la tombe"
+	tombe.rencontre = TableDonjon.new()
+	_egal(tombe.surprise_possible, true, "Par défaut, un lieu laisse la surprise possible")
+
+	# ⚠️ ON PASSE PAR LE GESTE DU LIEU (« Ouvrir la tombe »), jamais par le combat directement : c'est ce
+	# chemin-là qui ignorait le drapeau, et c'est donc lui qu'il faut voir obéir.
+	tombe.surprise_possible = false
+	carte.call("_agir_sur_le_point_d_interet", tombe)
+	_egal(carte.get("_surprise_du_combat_en_attente"), false,
+		"Le refus du lieu est retenu avec la table, jusqu'au clic sur « Combattre »")
+
+	tombe.surprise_possible = true
+	carte.call("_agir_sur_le_point_d_interet", tombe)
+	_egal(carte.get("_surprise_du_combat_en_attente"), true,
+		"…et quand le lieu l'accepte, la surprise reste possible des deux côtés")
+
+	GameState.butin_en_attente = butin_avant
+	remove_child(carte)
+	carte.free()
+	_rendre_les_sauvegardes()
+	_fin("Un lieu dit si son combat peut surprendre")
 

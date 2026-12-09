@@ -543,6 +543,39 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 ## LA ROUTE CALME : LES ÉVÉNEMENTS AUTOMATIQUES
 ## ==============================================================================
 
+## ⭐⭐ LE POIDS PAR DÉFAUT D'UNE LIGNE DE ROUTE CALME : une ligne qui n'en déclare pas vaut 10. C'est la valeur
+## que portent les neuf lignes de la table de l'auteur, donc le tirage se comporte comme avant tant qu'il ne
+## touche à rien — et c'est une donnée MUETTE qui ne change rien, comme partout ailleurs.
+const POIDS_PAR_DEFAUT_ROUTE_CALME := 10
+
+
+## La clé tirée dans une table d'événements, selon son `poids` : plus le poids est haut, plus la ligne sort
+## souvent. ⚠️ UN POIDS NUL RETIRE LA LIGNE DES TIRAGES sans la supprimer — c'est ainsi qu'on garde une ligne
+## en réserve (voir EvenementVoyage.poids) — et une table dont AUCUNE ligne ne pèse rend "" : l'appelant ne
+## raconte alors rien, plutôt qu'un tirage qui ne respecterait plus la table.
+static func tirer_une_cle(table: Dictionary) -> String:
+	var total := 0
+	for cle in table.keys():
+		total += _poids_de(table[cle])
+	if total <= 0:
+		return ""
+	var tirage := DiceUtils.get_value("1d%d" % total)
+	var cumul := 0
+	for cle in table.keys():
+		cumul += _poids_de(table[cle])
+		if tirage <= cumul:
+			return str(cle)
+	return ""
+
+
+## Le poids d'une ligne : son `poids` déclaré, ou le défaut. ⚠️ Un poids négatif ne retire rien de plus
+## qu'un poids nul : il vaut 0.
+static func _poids_de(entree: Variant) -> int:
+	if not (entree is Dictionary):
+		return POIDS_PAR_DEFAUT_ROUTE_CALME
+	return maxi(0, int((entree as Dictionary).get("poids", POIDS_PAR_DEFAUT_ROUTE_CALME)))
+
+
 ## ⭐⭐⭐ QUAND UNE ÉTAPE NE DÉCLENCHE RIEN (demande de l'auteur, 7 déc. 2026) : « des évènements "automatiques"
 ## de voyage quand la route est calme […] quand il ne se passe rien sur une étape (aucun évènement), on tire un
 ## élément de cette table au hasard auquel on associe une compétence. Le jet réussi on gagne une ressource, le
@@ -550,7 +583,9 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 ## de l'équipe active. »
 ##
 ## ⚠️ LA TABLE VIT DANS constants.gd (GameConstants.EVENEMENTS_ROUTE_CALME) : y ajouter une ligne suffit, il
-## n'y a rien à coder ici.
+## n'y a rien à coder ici. ⭐⭐ CHAQUE LIGNE PORTE SON `poids` — demande de l'auteur (10 déc. 2026) : « à part
+## les évènements de route calme auxquels j'aimerais que tu rajoute un poids stp ». C'est `tirer_une_cle` qui
+## tire, et un poids NUL met une ligne en réserve sans la supprimer.
 ## ⚠️⚠️ UN ÉCHEC EST SILENCIEUX : on ne raconte RIEN d'une tentative ratée — `logs` revient VIDE, et c'est
 ## l'appelant qui garde sa ligne « La route est calme. ». Une herbe qu'on ne reconnaît pas ne se raconte pas.
 ## ⚠️ UN SEUL JET, LE MEILLEUR DU GROUPE : le groupe envoie son meilleur sur CHACUNE des compétences de
@@ -593,9 +628,12 @@ static func tirer_evenement_de_route_calme(
 	if table.is_empty() or membres.is_empty() or regles == null:
 		return retour
 
-	# ⭐ UN TIRAGE UNIFORME : chaque ligne de la table a la même chance (l'auteur y met ce qu'il veut).
-	var cles: Array = table.keys()
-	var id := str(cles[DiceUtils.get_value("1d%d" % cles.size()) - 1])
+	# ⭐⭐ UN TIRAGE PONDÉRÉ (demande de l'auteur, 10 déc. 2026) : c'est le POIDS qui décide, plus le nombre de
+	# lignes — ajouter une ligne rare ne change donc plus la fréquence des autres. Le défaut (10) est celui que
+	# portent les neuf lignes de sa table : tant qu'il ne touche à rien, le tirage ne bouge pas.
+	var id := tirer_une_cle(table)
+	if id.is_empty():
+		return retour
 	var entree: Dictionary = table[id]
 	retour["id"] = id
 	retour["nom"] = str(entree.get("nom", id))
