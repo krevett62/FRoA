@@ -14,13 +14,23 @@ extends RefCounted
 ##
 ## ⚠️ PRÉPARER NE COÛTE AUCUN EMPLACEMENT : c'est l'incantation qui en dépense un (voir
 ## FicheEntite.payer_cout). Un sort préparé se lance donc autant de fois qu'il reste d'emplacements de
-## son niveau, et il reste préparé jusqu'à ce qu'on le retire.
+## son niveau.
+##
+## ⭐⭐⭐ ET LA LISTE QU'ON ÉCRIT ICI EST CELLE DU PROCHAIN REPOS (demande de l'auteur, 10 déc. 2026 :
+## « quand je prépare mes sorts ils sont préparés immédiatement alors qu'ils ne devraient l'être qu'à mon
+## prochain repos […] ils ne doivent changer qu'une fois reposé (le préciser) »). Les gestes passent donc
+## par `FicheEntite.memoriser` / `oublier`, qui écrivent la liste À VENIR, et l'écran le DIT : sans cette
+## phrase, un joueur qui prépare verrait sa nouvelle liste ne rien faire, et croirait à un défaut.
 ##
 ## ⚠️ ET RIEN ICI NE DÉCIDE : `remplir` écrit des boutons, les gestes passent par `FicheEntite.
 ## memoriser` / `oublier`. Un écran ne propose que ce qu'il croit possible — le moteur tranche.
 
 const COULEUR_INFO := Color(0.82, 0.79, 0.72)
 const COULEUR_TITRE := Color(0.68, 0.66, 0.60)
+
+## ⭐⭐⭐ LA PHRASE QUI DIT QUAND LA LISTE PREND EFFET (demande de l'auteur : « le préciser »). Elle est EN
+## TÊTE DE LISTE, une seule fois : c'est une règle de l'écran, pas une étiquette à répéter par lanceur.
+const AVIS_DU_REPOS := "La liste se prépare pour le PROCHAIN REPOS : elle prendra effet quand le groupe dormira."
 
 
 ## Les personnages de l'équipe qui doivent préparer leurs sorts.
@@ -66,8 +76,26 @@ static func niveaux_d_emplacements(perso: FicheEntite) -> Array[int]:
 ## ⭐⭐ LE COMPTE EST GLOBAL (règle de l'auteur, 9 déc. 2026 : « il mémorise chaque jour un nombre = niveau
 ## + modificateur d'incantation ») : il ne se découpe donc plus par niveau — voir
 ## FicheEntite.get_nb_sorts_preparables. Les emplacements, eux, décident de ce qui peut être LANCÉ.
+##
+## ⭐⭐⭐ ET QUAND UNE LISTE ATTEND LE REPOS, ELLE S'AJOUTE À LA SUITE (« → 4/7 au prochain repos ») : c'est
+## la seule façon de lire, d'un coup d'œil, ce qui part aujourd'hui ET ce qui partira demain.
 static func texte_preparation(perso: FicheEntite) -> String:
-	return "%d/%d préparé(s)" % [perso.get_nb_sorts_memorises(), perso.get_nb_sorts_preparables()]
+	var ligne := "%d/%d préparé(s)" % [perso.get_nb_sorts_memorises(), perso.get_nb_sorts_preparables()]
+	if perso.a_une_preparation_en_attente():
+		ligne += "  →  %d/%d au prochain repos" % [
+			perso.get_nb_sorts_prevus(), perso.get_nb_sorts_preparables()
+		]
+	return ligne
+
+
+## Les sorts d'une LISTE qui se préparent à un niveau donné — le pendant de `FicheEntite.get_sorts_memorises`
+## pour la liste à venir (la sienne ne regarde que ce qui est préparé aujourd'hui).
+static func sorts_du_niveau(liste: Array[FicheCapacite], niveau: int) -> Array[FicheCapacite]:
+	var trouves: Array[FicheCapacite] = []
+	for cap in liste:
+		if cap != null and maxi(1, cap.niveau_slot) == maxi(1, niveau):
+			trouves.append(cap)
+	return trouves
 
 
 ## Remplit un conteneur avec la préparation de toute l'équipe. `sur_geste` reçoit la PHRASE du geste
@@ -80,6 +108,15 @@ static func remplir(conteneur: Node, membres: Array[FicheEntite],
 		return false
 	vider_conteneur(conteneur)
 	var trouves := lanceurs(membres)
+	# ⭐⭐⭐ ON LE DIT UNE FOIS, EN TÊTE : c'est la règle de l'écran, et c'est ce que l'auteur a demandé
+	# (« ils ne doivent changer qu'une fois reposé (le préciser) »).
+	if not trouves.is_empty():
+		var avis := Label.new()
+		avis.name = "AvisPreparation"
+		avis.text = AVIS_DU_REPOS
+		avis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		avis.modulate = COULEUR_INFO
+		conteneur.add_child(avis)
 	for perso in trouves:
 		_ajouter_lanceur(conteneur, perso, sur_geste)
 	return not trouves.is_empty()
@@ -92,7 +129,9 @@ static func vider_conteneur(conteneur: Node) -> void:
 		enfant.queue_free()
 
 
-## Un lanceur : son titre, ce qu'il a préparé, puis ce qu'il reste à préparer niveau par niveau.
+## Un lanceur : son titre, la liste qui s'appliquera au prochain repos, puis ce qu'il reste à y ajouter.
+## ⭐⭐⭐ LA LISTE MONTÉE EST CELLE DU PROCHAIN REPOS (voir FicheEntite.get_preparation_prevue) : tant que rien
+## n'attend, c'est celle d'aujourd'hui — l'écran ne montre donc jamais autre chose que ce qui va partir.
 static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Callable) -> void:
 	var titre := Label.new()
 	titre.text = "%s — %s" % [perso.nom, texte_preparation(perso)]
@@ -102,15 +141,19 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 	# ⚠️ LA PLACE LIBRE SE LIT SUR LE COMPTE GLOBAL (voir FicheEntite.get_nb_sorts_preparables), JAMAIS
 	# sur les emplacements d'un niveau : ce sont deux choses différentes depuis la règle du 9 déc. 2026.
 	# Les emplacements disent ce qu'on peut LANCER ; le compte dit ce qu'on peut PRÉPARER.
-	var reste := perso.get_nb_sorts_preparables() - perso.get_nb_sorts_memorises()
+	var prevue := perso.get_preparation_prevue()
+	var reste := perso.get_nb_sorts_preparables() - prevue.size()
 
 	for niveau in niveaux_d_emplacements(perso):
-		# 1. CE QUI EST PRÉPARÉ : une ligne par sort, avec de quoi le retirer.
-		for sort in perso.get_sorts_memorises(niveau):
+		# 1. CE QUE LA LISTE PORTERA : une ligne par sort, avec de quoi le retirer. ⚠️ Un sort qui vient
+		# d'être ajouté le DIT (« à partir du prochain repos ») : il n'est pas encore lançable, et c'est
+		# exactement ce qu'un joueur vient vérifier ici.
+		for sort in sorts_du_niveau(prevue, niveau):
 			var ligne := HBoxContainer.new()
 
 			var nom_sort := Label.new()
-			nom_sort.text = "     %s (niv. %d)" % [sort.nom, niveau]
+			var mention := "" if perso.est_memorise(sort) else "   (à partir du prochain repos)"
+			nom_sort.text = "     %s (niv. %d)%s" % [sort.nom, niveau, mention]
 			nom_sort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ligne.add_child(nom_sort)
 
@@ -118,14 +161,19 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 			retirer.name = "Retirer_%s" % sort.get_identifiant()
 			retirer.text = "Retirer"
 			retirer.focus_mode = Control.FOCUS_NONE
-			retirer.tooltip_text = "Ne plus préparer %s pour la sortie." % sort.nom
+			retirer.tooltip_text = "%s ne partira plus à partir du prochain repos." % sort.nom
 			retirer.pressed.connect(_oublier.bind(perso, sort, sur_geste))
 			ligne.add_child(retirer)
 
 			conteneur.add_child(ligne)
 
-		# 2. CE QU'IL RESTE À PRÉPARER : les sorts connus de ce niveau, en boutons.
-		var a_preparer := sorts_preparables(perso, niveau)
+		# 2. CE QU'IL RESTE À AJOUTER : les sorts connus de ce niveau qui ne sont PAS dans la liste —
+		# ⚠️ c'est la liste elle-même qui les écarte, et non `est_memorise` : un sort qui vient d'être
+		# ajouté est déjà dans la liste, donc n'est plus proposé, sans être encore préparé pour autant.
+		var a_preparer: Array[FicheCapacite] = []
+		for sort in sorts_preparables(perso, niveau):
+			if not prevue.has(sort):
+				a_preparer.append(sort)
 		if a_preparer.is_empty():
 			continue
 
@@ -140,15 +188,13 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 			preparer.name = "Preparer_%s" % sort.get_identifiant()
 			preparer.text = sort.nom
 			preparer.focus_mode = Control.FOCUS_NONE
-			preparer.disabled = reste <= 0 or perso.est_memorise(sort)
-			if perso.est_memorise(sort):
-				preparer.tooltip_text = "Déjà préparé."
-			elif reste <= 0:
+			preparer.disabled = reste <= 0
+			if reste <= 0:
 				preparer.tooltip_text = "Déjà %d sort(s) préparé(s) : retire d'abord un sort." % (
-					perso.get_nb_sorts_memorises()
+					perso.get_nb_sorts_preparables()
 				)
 			else:
-				preparer.tooltip_text = "Préparer %s pour la sortie." % sort.nom
+				preparer.tooltip_text = "%s le préparera pour le prochain repos." % perso.nom
 			preparer.pressed.connect(_memoriser.bind(perso, sort, sur_geste))
 			rangee.add_child(preparer)
 
@@ -157,17 +203,18 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 
 ## ⚠️ LE GESTE PASSE PAR LA FICHE, jamais par la liste : c'est `memoriser` qui juge (sort connu, place
 ## libre). Un refus se DIT — un bouton qui ne fait rien laisse croire à un défaut.
+## ⭐⭐ ET CE QUI SE DIT AUSSI, C'EST LE MOMENT : la phrase rappelle que la liste part au prochain repos.
 static func _memoriser(perso: FicheEntite, sort: FicheCapacite, sur_geste: Callable) -> void:
 	if perso.memoriser(sort):
-		_annoncer(sur_geste, "%s prépare %s." % [perso.nom, sort.nom])
+		_annoncer(sur_geste, "%s prépare %s — ce sera pour après le prochain repos." % [perso.nom, sort.nom])
 		return
 	_annoncer(sur_geste, "%s ne peut pas préparer %s : ce sort doit être connu, et il faut une place \
-libre à son niveau." % [perso.nom, sort.nom])
+libre." % [perso.nom, sort.nom])
 
 
 static func _oublier(perso: FicheEntite, sort: FicheCapacite, sur_geste: Callable) -> void:
 	perso.oublier(sort)
-	_annoncer(sur_geste, "%s ne prépare plus %s." % [perso.nom, sort.nom])
+	_annoncer(sur_geste, "%s ne préparera plus %s — à partir du prochain repos." % [perso.nom, sort.nom])
 
 
 static func _annoncer(sur_geste: Callable, phrase: String) -> void:

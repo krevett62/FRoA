@@ -592,6 +592,83 @@ func test_ce_que_l_onglet_des_sorts_affiche() -> void:
 	_fin("L'onglet des sorts affiche le NOM, pas la description — même avec une apostrophe")
 
 
+## ==============================================================================
+## LA CROIX DES SORTS PRÉPARÉS — demande de l'auteur, 10 déc. 2026 : « mettre une croix à côté de leur nom dans
+## la liste Sorts & Capacités lorsqu'ils sont préparés (cette liste garde la liste de tous les sorts du
+## personnage) ».
+## ==============================================================================
+
+func test_la_croix_des_sorts_prepares() -> void:
+	_debut("L'onglet des sorts marque d'une croix ceux qui sont préparés (et garde tout le reste)")
+
+	var fiche := (load("res://Scenes/Hub/popup_fiche_perso.tscn") as PackedScene).instantiate() as PopupFichePerso
+	add_child(fiche)
+
+	var mage := _creer_entite("Rune")
+	mage.classe = GameConstants.Classes.MAGE
+	mage.intelligence = 16
+	mage.level = 5
+	# ⚠️ LA RÈGLE QU'ON MESURE, posée à la main : c'est elle qui fait écrire les croix (une classe qui ne
+	# prépare pas ses sorts n'en porte aucune — sa liste part telle quelle).
+	mage.memorisation_requise = true
+	var slots: Array[int] = [4, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	mage.spell_slots_max = slots
+	mage.spell_slots_actuels = slots.duplicate()
+
+	var prepare := FicheCapacite.new()
+	prepare.id = "prepare_d_essai"
+	prepare.nom = "Projectile d'essai"
+	prepare.niveau_slot = 1
+	prepare.cost = GameConstants.AbilityCost.SLOT
+	var en_attente := FicheCapacite.new()
+	en_attente.id = "en_attente_d_essai"
+	en_attente.nom = "Armure d'essai"
+	en_attente.niveau_slot = 1
+	en_attente.cost = GameConstants.AbilityCost.SLOT
+	var jamais := FicheCapacite.new()
+	jamais.id = "jamais_d_essai"
+	jamais.nom = "Bénédiction d'essai"
+	jamais.niveau_slot = 1
+	jamais.cost = GameConstants.AbilityCost.SLOT
+	mage.grimoire_sorts.append(prepare)
+	mage.grimoire_sorts.append(en_attente)
+	mage.grimoire_sorts.append(jamais)
+	# ⭐ L'ÉTAT « PRÉPARÉ AUJOURD'HUI » SE POSE TEL QUEL : c'est ce que dit le champ (voir `sorts_memorises`),
+	# et le passer par `memoriser` demanderait un repos — deux choses mêlées dans un test de présentation.
+	mage.sorts_memorises.append(prepare)
+	mage.memoriser(en_attente) # celle-ci est écrite pour le prochain repos
+	fiche.ouvrir(mage)
+
+	var etiquette: RichTextLabel = fiche.find_child("LabelStatsEtats", true, false)
+	_verifier(etiquette != null, "L'onglet des sorts écrit dans son étiquette")
+	if etiquette != null:
+		var vu := etiquette.get_parsed_text()
+		# ⚠️ ON CHERCHE LA MARQUE DEVANT LE NOM, jamais la marque seule : c'est la POSITION qui dit à quel
+		# sort elle se rapporte, et une croix cherchée n'importe où passerait au premier sort venu.
+		_verifier(vu.contains("×  " + prepare.nom), "Le sort préparé porte sa croix : %s" % _debut_de(vu))
+		_verifier(
+			not vu.contains("×  " + en_attente.nom),
+			"…et celui qui n'est PAS encore préparé n'en porte pas"
+		)
+		_verifier(
+			vu.contains("(à préparer)  " + en_attente.nom),
+			"…il est écrit « à préparer », parce qu'il attend le prochain repos"
+		)
+		_verifier(vu.contains(jamais.nom), "Et la liste garde TOUS les sorts du personnage (%s)" % _debut_de(vu))
+		# ⭐⭐ SANS LÉGENDE, LA CROIX EST UN SIGNE QU'ON DEVINE.
+		_verifier(vu.contains("× préparé"), "…et la légende dit ce que la croix veut dire")
+
+	fiche.queue_free()
+	_fin("L'onglet des sorts marque d'une croix ceux qui sont préparés (et garde tout le reste)")
+
+
+## Les premières lignes de ce que le joueur lit, pour qu'un échec se lise sans avoir à relancer le test.
+func _debut_de(texte: String, longueur: int = 120) -> String:
+	if texte.length() <= longueur:
+		return texte.replace("\n", " / ")
+	return texte.substr(0, longueur).replace("\n", " / ") + "…"
+
+
 func test_onglets_de_la_fiche() -> void:
 	_debut("La fiche affiche la fatigue, et ses deux autres onglets les défenses et les états")
 

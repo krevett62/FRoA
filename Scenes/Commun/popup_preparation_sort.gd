@@ -27,9 +27,16 @@ func _ready() -> void:
 	if btn_fermer != null:
 		btn_fermer.pressed.connect(fermer)
 	if label_intro != null:
-		label_intro.text = ("Autant de sorts préparés, par niveau, que d'emplacements. Préparer ne coûte "
-			+ "rien : c'est l'incantation qui dépense l'emplacement, et un sort préparé le reste "
-			+ "jusqu'à ce que vous le retiriez.")
+		# ⚠️⚠️ CETTE PHRASE ÉTAIT PÉRIMÉE SUR DEUX POINTS — et une introduction qui ment est pire que pas
+		# d'introduction du tout. Elle disait « autant de sorts préparés, par niveau, que d'emplacements »
+		# (la règle du 9 déc. 2026 est un compte GLOBAL : niveau + modificateur d'incantation, et les
+		# emplacements bornent l'INCANTATION) et « un sort préparé le reste jusqu'à ce que vous le retiriez »
+		# (demande de l'auteur, 10 déc. 2026 : la liste ne change qu'au repos suivant).
+		# ⭐ LE MOMENT, LUI, SE DIT DANS LA LISTE ELLE-MÊME (`ListeDePreparation.AVIS_DU_REPOS`) : elle est
+		# partagée avec le camp, qui n'a pas de popup — le dire ici aussi le répéterait deux fois de suite.
+		label_intro.text = ("Prépare autant de sorts que ton niveau plus ton modificateur d'incantation. "
+			+ "Préparer ne coûte aucun emplacement : c'est l'incantation qui en dépense un, et un sort "
+			+ "préparé se lance autant de fois qu'il reste d'emplacements de son niveau.")
 
 
 ## Ouvre la préparation de l'équipe montrée, et rend FAUX — sans rien ouvrir — s'il n'y a personne qui

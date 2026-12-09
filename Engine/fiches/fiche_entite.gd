@@ -316,6 +316,22 @@ func get_portrait() -> Texture2D:
 @export var memorisation_requise: bool = false
 ## Sorts préparés pour la sortie en cours (voir memoriser() / est_memorise())
 @export var sorts_memorises: Array[FicheCapacite] = []
+## ⭐⭐⭐ LA PRÉPARATION EN ATTENTE : LA LISTE QUE LE PROCHAIN REPOS APPLIQUERA.
+##
+## Demande de l'auteur, 10 déc. 2026 : « quand je prépare mes sorts ils sont préparés immédiatement alors
+## qu'ils ne devraient l'être qu'à mon prochain repos. De même si je modifie mes sorts préparés ils ne doivent
+## changer qu'une fois reposé (le préciser) ».
+##
+## ⚠️⚠️ DEUX LISTES, ET C'EST TOUT L'INTÉRÊT : `sorts_memorises` est ce qui part AUJOURD'HUI — l'incantation
+## ne lit que lui (voir est_memorise), `sorts_a_preparer` est ce qui partira APRÈS LA NUIT. Le joueur écrit
+## donc sa liste tranquillement (au camp, à l'auberge, à la taverne), et elle prend effet quand il dort.
+##
+## ⚠️ `preparation_en_attente` DIT S'IL Y A QUELQUE CHOSE À APPLIQUER : une liste à venir VIDE et sans ce
+## drapeau veut dire « ne touche à rien » (le cas de tout le monde au départ), là où un joueur qui a vidé sa
+## liste a bien le droit de ne plus rien préparer. C'est la seule raison d'être du booléen : sans lui, les deux
+## cas seraient indiscernables.
+@export var sorts_a_preparer: Array[FicheCapacite] = []
+@export var preparation_en_attente: bool = false
 @export var talents_classe: Array[FicheCapacite] = []
 @export var talents_race: Array[FicheCapacite] = []
 @export var dons: Array[FicheCapacite] = []
@@ -2908,10 +2924,18 @@ func get_capacites_a_proposer_en_combat() -> Array[FicheCapacite]:
 ## ⚠️ Contrairement à get_capacites_utilisables(), celle-ci ne demande PAS peut_lancer() : au camp on
 ## propose le sort et on laisse le bouton éteint si la réserve manque (le repos la rend), alors
 ## qu'une action de combat qui ne peut pas être payée n'a rien à faire dans la liste.
+##
+## ⭐⭐⭐ ET UN SORT QUI EXIGE LA PRÉPARATION N'Y EST PAS TANT QU'IL N'EST PAS PRÉPARÉ (demande de l'auteur,
+## 10 déc. 2026 : « ne pas afficher les sorts de camp non préparés dans la liste des sorts qu'on peut lancer »).
+## ⚠️ C'est le contraire des emplacements, et c'est voulu : une réserve vide se remplit au repos, donc le sort
+## mérite d'être montré ; une préparation manquante, elle, ne se rattrape que par un repos — le sort ne
+## partira pas, quoi qu'on fasse, et l'afficher serait une promesse en l'air.
 func get_capacites_de_camp() -> Array[FicheCapacite]:
 	var sorts: Array[FicheCapacite] = []
 	for cap in get_capacites_connues():
 		if cap.type != GameConstants.TypeCapacite.ACTIF:
+			continue
+		if memorisation_requise and not est_memorise(cap):
 			continue
 		if cap.est_utilisable_au_camp():
 			sorts.append(cap)
@@ -3685,6 +3709,46 @@ func get_nb_sorts_memorises() -> int:
 	return total
 
 
+## ⭐⭐ LA LISTE QUI S'APPLIQUERA AU PROCHAIN REPOS — et, tant qu'aucune n'est en attente, celle qui part
+## aujourd'hui. C'est CE QUE les écrans de préparation éditent et montrent : il n'y a donc jamais deux vérités
+## à l'écran, et un joueur qui n'a rien écrit voit simplement ce qu'il a.
+func get_preparation_prevue() -> Array[FicheCapacite]:
+	if not preparation_en_attente:
+		return sorts_memorises
+	return sorts_a_preparer
+
+
+## Le compte de la liste ci-dessus — l'équivalent de get_nb_sorts_memorises() pour la préparation en attente.
+## ⚠️ C'est LUI qui borne : le refus de `memoriser` compte la liste à venir, jamais l'ancienne.
+func get_nb_sorts_prevus() -> int:
+	var total := 0
+	for cap in get_preparation_prevue():
+		if cap != null:
+			total += 1
+	return total
+
+
+## Ce sort est-il dans la liste qui s'appliquera au prochain repos ? ⚠️ CE N'EST PAS « peut-il être lancé ? »
+## (voir est_memorise) : ici, la question est celle d'un écran qui montre ce qu'on est en train de préparer.
+func est_prevu(cap: FicheCapacite) -> bool:
+	return get_preparation_prevue().has(cap)
+
+
+## Y a-t-il une préparation écrite qui attend le prochain repos ?
+func a_une_preparation_en_attente() -> bool:
+	return preparation_en_attente
+
+
+## ⭐ LE PREMIER GESTE OUVRE LA LISTE À VENIR, ET L'OUVRE SUR CE QUI EST PRÉPARÉ AUJOURD'HUI : on modifie à
+## partir de là. Une liste qui partirait vide effacerait, sans le dire, tout ce que le joueur avait préparé.
+func _ouvrir_la_preparation() -> void:
+	if preparation_en_attente:
+		return
+	sorts_a_preparer = [] as Array[FicheCapacite]
+	sorts_a_preparer.assign(sorts_memorises)
+	preparation_en_attente = true
+
+
 ## ⭐⭐⭐ COMBIEN DE SORTS CE LANCEUR PRÉPARE POUR LA SORTIE (règle de l'auteur, 9 déc. 2026) : « un lanceur
 ## connaît une liste de sorts ; il mémorise chaque jour un nombre = niveau + modificateur incantation
 ## (intelligence, sagesse…) ». Il dépense ensuite ses EMPLACEMENTS librement pour les lancer, mais ne peut
@@ -3711,24 +3775,66 @@ func get_niveau_de_classe() -> int:
 	return maxi(1, level)
 
 
-## Prépare un sort pour la sortie. Cela ne consomme pas d'emplacement tout de suite : c'est l'incantation
-## qui en dépense un. Refusé si le sort n'est pas connu, ou si le compte est atteint (autant de sorts
-## préparés que « niveau + modificateur d'incantation »).
+## ⭐⭐⭐ PRÉPARER UN SORT POUR LA SORTIE — MAIS POUR CELLE QUI SUIVRA LE PROCHAIN REPOS (voir
+## `sorts_a_preparer`) : l'auteur a tranché (« quand je prépare mes sorts ils sont préparés immédiatement alors
+## qu'ils ne devraient l'être qu'à mon prochain repos »). Ce geste ÉCRIT donc une liste à venir, et c'est le
+## repos qui l'applique (`appliquer_la_preparation`).
 ##
-## ⚠️ Un sort DÉJÀ préparé n'est jamais un refus : il n'est simplement pas compté deux fois.
+## Le refus, lui, n'a pas bougé : le sort doit être CONNU, et le compte (« niveau + modificateur
+## d'incantation ») borne la liste à venir exactement comme il bornait l'ancienne.
+##
+## ⚠️ Un sort DÉJÀ dans la liste n'est jamais un refus : il n'est simplement pas compté deux fois.
 func memoriser(cap: FicheCapacite) -> bool:
 	if cap == null or not get_capacites_connues().has(cap):
 		return false
-	if est_memorise(cap):
+	_ouvrir_la_preparation()
+	if sorts_a_preparer.has(cap):
 		return true
-	if get_nb_sorts_memorises() >= get_nb_sorts_preparables():
+	if get_nb_sorts_prevus() >= get_nb_sorts_preparables():
 		return false
-	sorts_memorises.append(cap)
+	sorts_a_preparer.append(cap)
 	return true
 
 
+## ⭐⭐ RETIRER UN SORT DE LA LISTE À VENIR — même règle, l'autre sens : le sort reste préparé (et donc
+## lançable) jusqu'au prochain repos. « si je modifie mes sorts préparés ils ne doivent changer qu'une fois
+## reposé » (l'auteur).
 func oublier(cap: FicheCapacite) -> void:
-	sorts_memorises.erase(cap)
+	_ouvrir_la_preparation()
+	sorts_a_preparer.erase(cap)
+
+
+## ⭐⭐⭐ LE REPOS APPLIQUE LA PRÉPARATION — c'est le SEUL endroit qui remplace la liste entière, et il rend la
+## ligne à raconter : un changement de sorts muet laisserait croire que rien n'a bougé.
+##
+## ⚠️ SANS PRÉPARATION EN ATTENTE, IL NE SE PASSE RIEN : la liste d'aujourd'hui reste celle de demain, et le
+## repos ne l'efface pas (c'est exactement ce que dit `preparation_en_attente`).
+## ⚠️ Les deux listes sont comparées par RESSOURCE, comme partout ailleurs dans ce moteur (`has`) : deux copies
+## d'un même sort sont le même sort pour le joueur.
+func appliquer_la_preparation() -> Array[String]:
+	var logs: Array[String] = []
+	if not preparation_en_attente:
+		return logs
+	var gagnes := PackedStringArray()
+	for cap in sorts_a_preparer:
+		if cap != null and not sorts_memorises.has(cap):
+			gagnes.append(cap.nom)
+	var perdus := PackedStringArray()
+	for cap in sorts_memorises:
+		if cap != null and not sorts_a_preparer.has(cap):
+			perdus.append(cap.nom)
+	sorts_memorises.assign(sorts_a_preparer)
+	preparation_en_attente = false
+	if gagnes.is_empty() and perdus.is_empty():
+		logs.append("%s applique sa préparation : sa liste ne change pas." % nom)
+		return logs
+	var morceaux := PackedStringArray()
+	if not gagnes.is_empty():
+		morceaux.append("prépare %s" % ", ".join(gagnes))
+	if not perdus.is_empty():
+		morceaux.append("laisse %s de côté" % ", ".join(perdus))
+	logs.append("%s %s." % [nom, " et ".join(morceaux)])
+	return logs
 
 
 ## --- Usages limités (cost = ENCOUNTER / DAILY) ---
@@ -4016,9 +4122,17 @@ func se_reposer_selon(qualite: QualiteRepos) -> Array[String]:
 				nom, sp_rendus, GameConstants.get_nom_reserve_sp(), sp_actuels, get_sp_max_totale(),
 			])
 
+	# ⭐⭐⭐ LA PRÉPARATION ÉCRITE PENDANT LA JOURNÉE S'APPLIQUE ICI, ET NULLE PART AILLEURS (demande de
+	# l'auteur, 10 déc. 2026 : « ils ne devraient l'être qu'à mon prochain repos »). C'est le moment qui la
+	# rend vraie : à partir d'ici, `est_memorise` répond sur la nouvelle liste.
+	# ⚠️ AVANT LES EMPLACEMENTS, et ce n'est pas indifférent : le joueur doit lire ce qu'il préparera ET
+	# retrouver ses emplacements dans le même souffle — l'ordre du journal est celui de ses questions.
+	logs.append_array(appliquer_la_preparation())
+
 	# ⭐⭐⭐ LES EMPLACEMENTS DE SORTS : on rend ceux dont le NIVEAU ne dépasse pas `slots_max`
-	# (-1 = tous les niveaux sans exception, 0 = aucun). Les sorts MÉMORISÉS ne bougent pas : c'est
-	# l'emplacement qui revient, pas la préparation.
+	# (-1 = tous les niveaux sans exception, 0 = aucun). Les sorts MÉMORISÉS, eux, viennent d'être mis à
+	# jour juste au-dessus : c'est le REPOS qui applique la préparation écrite dans la journée, et une
+	# liste qu'on n'a pas touchée ne bouge pas.
 	if qualite.slots_max != 0 and not spell_slots_actuels.is_empty():
 		var slots_rendus := false
 		# ⚠️ L'index 0 EST le niveau 1 (la table n'a pas de niveau 0), et le maximum est le maximum

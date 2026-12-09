@@ -209,9 +209,20 @@ func test_memorisation() -> void:
 
 	_verifier(not magicien.peut_lancer(projectile), "Sort non préparé : impossible à lancer")
 	_verifier(magicien.memoriser(projectile), "La préparation doit réussir")
-	_verifier(magicien.est_memorise(projectile), "Le sort est préparé")
+	# ⭐⭐⭐ MAIS ELLE N'AGIT QU'AU REPOS (demande de l'auteur, 10 déc. 2026 : « ils ne devraient l'être qu'à
+	# mon prochain repos ») : préparer écrit la liste À VENIR, et c'est le repos qui l'applique — voir
+	# Tests/test_preparation_des_sorts.gd::test_la_preparation_attend_le_repos.
+	_verifier(not magicien.est_memorise(projectile), "…et le sort n'est pas préparé pour autant")
+	_verifier(magicien.est_prevu(projectile), "…il est prévu, pour le prochain repos")
+	_verifier(
+		not magicien.peut_lancer(projectile),
+		"Tant qu'il n'est pas préparé, il reste impossible à lancer"
+	)
+	_verifier(not magicien.memoriser(bouclier), "Un seul sort préparable : pas de deuxième préparation")
+
+	magicien.se_reposer()
+	_verifier(magicien.est_memorise(projectile), "Le repos applique la liste : le sort est préparé")
 	_verifier(magicien.peut_lancer(projectile), "Préparé + un emplacement : lançable")
-	_verifier(not magicien.memoriser(bouclier), "Un seul emplacement de niveau 1 : pas de deuxième préparation")
 
 	magicien.payer_cout(projectile)
 	_verifier(not magicien.peut_lancer(projectile), "L'emplacement est dépensé")

@@ -1040,6 +1040,29 @@ func _on_competences_pressed() -> void:
 	_selecteur_competences.ouvrir(perso_actuel, "Compétences de %s" % perso_actuel.nom)
 
 
+## ⭐⭐⭐ LA MARQUE DE PRÉPARATION D'UN SORT (demande de l'auteur, 10 déc. 2026 : « mettre une croix à côté de
+## leur nom dans la liste Sorts & Capacités lorsqu'ils sont préparés (cette liste garde la liste de tous les
+## sorts du personnage) »).
+##
+##   • « ×  » — préparé : il part aujourd'hui (voir FicheEntite.est_memorise) ;
+##   • « (à préparer)  » — écrit pour le prochain repos, mais pas encore actif (voir est_prevu) ;
+##   • rien — connu et non préparé : la liste garde TOUT (c'est la demande), seule la croix dit ce qui part.
+##
+## ⚠️ RIEN POUR UN LANCEUR QUI NE PRÉPARE PAS (un sorcier, un ensorceleur) : sa liste part telle quelle, et une
+## croix devant chacun de ses sorts ne dirait rien de plus.
+## ⚠️⚠️ LA CROIX EST UN « × » (U+00D7), PAS UN « ✓ » : la police du thème (Vecna) n'a NI coche NI forme
+## géométrique — mesuré (`has_char` : U+2713 faux, U+25CF faux, U+00D7 vrai). Un signe qu'on ne peut pas
+## dessiner ne s'écrit pas.
+func _marque_de_preparation(p: FicheEntite, cap: FicheCapacite) -> String:
+	if p == null or not p.memorisation_requise:
+		return ""
+	if p.est_memorise(cap):
+		return "×  "
+	if p.est_prevu(cap):
+		return "(à préparer)  "
+	return ""
+
+
 ## Onglet « Sorts & Pouvoirs » : TOUT ce que le personnage peut LANCER, avec son coût réel.
 ##
 ## ⭐ Le coût ÉCRIT, et rien d'autre — ni introduction, ni explication de la mécanique dans la liste.
@@ -1098,6 +1121,12 @@ func _texte_onglet_sorts() -> String:
 	if not emplacements.is_empty():
 		lignes.append(emplacements)
 
+	# ⭐⭐⭐ LA LÉGENDE DES CROIX (voir _marque_de_preparation) : sans elle, un « × » devant un sort est un
+	# signe qu'on devine. ⚠️ Elle ne s'écrit que pour un lanceur qui PRÉPARE ses sorts : un sorcier lance tout
+	# ce qu'il connaît, et une croix devant chacun de ses sorts ne dirait rien de plus.
+	if p.memorisation_requise:
+		lignes.append("[i]× préparé  ·  (à préparer) le prochain repos[/i]")
+
 	var a_emplacement := false
 	for niveau in range(NB_NIVEAUX_EMPLACEMENT):
 		var du_niveau: Array[FicheCapacite] = []
@@ -1110,7 +1139,9 @@ func _texte_onglet_sorts() -> String:
 		lignes.append("")
 		lignes.append("[b]NIVEAU %d[/b]" % niveau)
 		for cap in du_niveau:
-			lignes.append("%s  ·  [b]%s[/b]" % [_nom_avec_sa_description(cap), p.get_cout_texte(cap)])
+			lignes.append("%s%s  ·  [b]%s[/b]" % [
+				_marque_de_preparation(p, cap), _nom_avec_sa_description(cap), p.get_cout_texte(cap)
+			])
 
 	# Ceux qui ne coûtent pas d'emplacement : ils n'ont pas de niveau, on les écrit à la suite.
 	var autres: Array[FicheCapacite] = []
@@ -1122,7 +1153,9 @@ func _texte_onglet_sorts() -> String:
 			lignes.append("")
 			lignes.append("[b]AUTRES[/b]")
 		for cap in autres:
-			lignes.append("%s  ·  [b]%s[/b]" % [_nom_avec_sa_description(cap), p.get_cout_texte(cap)])
+			lignes.append("%s%s  ·  [b]%s[/b]" % [
+				_marque_de_preparation(p, cap), _nom_avec_sa_description(cap), p.get_cout_texte(cap)
+			])
 
 	_ajouter_les_traits_et_dons(lignes, passifs)
 

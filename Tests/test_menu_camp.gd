@@ -354,10 +354,14 @@ func test_preparation_des_sorts() -> void:
 		_presser(menu, "Preparer_%s" % projectile.get_identifiant()),
 		"Le camp propose de préparer le premier sort"
 	)
-	_verifier(mage.est_memorise(projectile), "Le sort est préparé")
+	# ⭐⭐⭐ MAIS IL NE PARTIRA QU'APRÈS UN REPOS (demande de l'auteur, 10 déc. 2026 : « ils ne devraient
+	# l'être qu'à mon prochain repos ») : le camp écrit la liste du prochain repos, et `est_memorise` — ce
+	# qui se lance — ne bouge pas encore. C'est le repos qui l'applique (voir test_preparation_des_sorts).
+	_verifier(not mage.est_memorise(projectile), "Le sort n'est pas encore préparé : il est prévu")
+	_verifier(mage.est_prevu(projectile), "…et c'est bien lui qui est prévu")
 	_verifier(
-		ListeDePreparation.texte_preparation(mage).contains("1/3"),
-		"Le camp compte 1/3 : %s" % ListeDePreparation.texte_preparation(mage)
+		ListeDePreparation.texte_preparation(mage).contains("1/3 au prochain repos"),
+		"Le camp compte 1/3 au prochain repos : %s" % ListeDePreparation.texte_preparation(mage)
 	)
 
 	_verifier(
@@ -366,10 +370,10 @@ func test_preparation_des_sorts() -> void:
 	_verifier(
 		_presser(menu, "Preparer_%s" % eclair.get_identifiant()), "…et le troisième"
 	)
-	_egal(mage.get_nb_sorts_memorises(), 3, "Trois sorts préparés")
+	_egal(mage.get_nb_sorts_prevus(), 3, "Trois sorts dans la liste à venir")
 	_verifier(
-		ListeDePreparation.texte_preparation(mage).contains("3/3"),
-		"Le camp compte 3/3 : %s" % ListeDePreparation.texte_preparation(mage)
+		ListeDePreparation.texte_preparation(mage).contains("3/3 au prochain repos"),
+		"Le camp compte 3/3 au prochain repos : %s" % ListeDePreparation.texte_preparation(mage)
 	)
 
 	# Les trois places de préparation sont prises : la liste désactive ce qui reste, et le moteur refuse.
@@ -381,13 +385,15 @@ func test_preparation_des_sorts() -> void:
 		_verifier(bouton_quatrieme.disabled, "La liste désactive un sort quand le compte est atteint")
 	_verifier(not mage.memoriser(quatrieme), "Le moteur refuse un sort au-delà du compte")
 
-	# Oublier un sort rouvre la place, et la liste le repropose
+	# Retirer un sort rouvre la place, et la liste le repropose — ⚠️ MÊME RÈGLE DANS L'AUTRE SENS : le
+	# retrait aussi attend le repos. Le sort est donc encore PRÉPARÉ (il part aujourd'hui), mais il n'est
+	# plus dans la liste à venir.
 	_verifier(
 		_presser(menu, "Retirer_%s" % projectile.get_identifiant()),
-		"Le camp propose de retirer un sort préparé"
+		"Le camp propose de retirer un sort de la liste"
 	)
-	_verifier(not mage.est_memorise(projectile), "On peut oublier un sort au camp")
-	_egal(mage.get_nb_sorts_memorises(), 2, "Il en reste deux")
+	_verifier(not mage.est_prevu(projectile), "Le sort quitte la liste à venir")
+	_egal(mage.get_nb_sorts_prevus(), 2, "Il en reste deux")
 
 	var bouton_apres: Button = menu.find_child("Preparer_quatrieme", true, false)
 	_verifier(
