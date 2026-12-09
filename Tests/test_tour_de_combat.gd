@@ -298,6 +298,42 @@ func test_le_combat_n_accepte_pas_d_ordre_avant_de_commencer() -> void:
 	_fin("Un ordre posé pendant le journal d'entrée est refusé (et le menu est caché)")
 
 
+## ⭐⭐ UN CLIC SUR UN PORTRAIT DE HÉROS N'A QU'UN SEUL CHEMIN (défaut corrigé le 10 déc. 2026) : la scène
+## branchait `pressed` — le portrait EST un `Button` — **puis** `gui_input` HORS du `if` (le `#else:` de
+## la ligne suivante était commenté). Les deux appelaient le même geste, et seule la garde de mode
+## empêchait le doublon : un ordre posé deux fois de suite dans la même manche.
+## On ne garde donc que `gui_input`, et c'est le bon choix pour une raison de fond : il est le SEUL à
+## porter AUSSI le clic droit (la fiche du héros, voir `_on_hero_portrait_input`).
+func test_un_clic_sur_un_portrait_n_a_qu_un_chemin() -> void:
+	_debut("Un portrait de héros ne reçoit le clic qu'une fois")
+
+	_prete_les_globals()
+	_monter_le_combat()
+	var combat: Node = _monde["combat"]
+	add_child(combat)
+	await get_tree().process_frame
+
+	var portraits := 0
+	for i in range(6):
+		var portrait: Control = combat.get_node_or_null("ZoneEquipe/Hero%d" % i)
+		if portrait == null:
+			continue
+		portraits += 1
+		var chemins := portrait.gui_input.get_connections().size()
+		if portrait is BaseButton:
+			chemins += (portrait as BaseButton).pressed.get_connections().size()
+		_egal(chemins, 1, "%s : un seul chemin de clic" % portrait.name)
+		_egal(
+			portrait.gui_input.get_connections().size(), 1,
+			"%s : c'est `gui_input` (lui seul porte aussi le clic droit)" % portrait.name
+		)
+	_verifier(portraits > 0, "La scène a bien des portraits de héros (sinon ce test ne dit rien)")
+
+	combat.queue_free()
+	_rendre_les_globals()
+	_fin("Un portrait de héros ne reçoit le clic qu'une fois")
+
+
 ## ==============================================================================
 ## 2. LA MANCHE FAIT AGIR TOUT LE MONDE
 ## ==============================================================================

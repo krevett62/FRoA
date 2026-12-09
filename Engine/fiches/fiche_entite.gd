@@ -4329,9 +4329,10 @@ func get_modificateur_attaque(main_secondaire: bool = false) -> int:
 ##   • une arme à UNE main ajoute UNE fois le modificateur de sa caractéristique ;
 ##   • tenue à DEUX mains — une arme à deux mains, ou une arme versatile pour laquelle la prise à
 ##     deux mains a été choisie —, elle l'ajoute UNE FOIS ET DEMIE (BONUS_DEGATS_DEUX_MAINS) ;
-##   • la MAIN SECONDAIRE n'en ajoute que la MOITIÉ (BONUS_DEGATS_MAIN_SECONDAIRE).
+##   • la MAIN SECONDAIRE n'en ajoute que la MOITIÉ (BONUS_DEGATS_MAIN_SECONDAIRE) — et JAMAIS sur un
+##     modificateur négatif, qui passe tel quel (voir le corps de la fonction).
 ## La majoration ne dégrade jamais un modificateur négatif : un personnage faible ne perd rien à
-## tenir son arme à deux mains.
+## tenir son arme à deux mains, ni à frapper de la main gauche.
 ##
 ## ⚠️⚠️ ET LA MAJORATION DE DEUX MAINS N'EST QUE POUR UNE ARME DE MÊLÉE — décision de l'auteur (10 déc. 2026 :
 ## « Corps à corps seulement »), prise sur deux fiches qui montraient +4 au lieu de +3. Le critère est
@@ -4342,6 +4343,12 @@ func get_modificateur_attaque(main_secondaire: bool = false) -> int:
 func get_modificateur_degats_arme(main_secondaire: bool = false) -> int:
 	var modificateur := get_modificateur_attaque(main_secondaire)
 	if main_secondaire:
+		# ⭐⭐⭐ UN MODIFICATEUR NÉGATIF PASSE TEL QUEL (décision de l'auteur, 10 déc. 2026 : « pour l'arrondi
+		# si valeur négative on applique juste la valeur (pas de division dans ce cas !) »). La moitié ne
+		# s'applique donc qu'à un BONUS : frapper de la main gauche n'aggrave pas le malus d'un personnage
+		# faible — c'est exactement ce que la prise à deux mains fait déjà, quelques lignes plus bas.
+		if modificateur < 0:
+			return modificateur
 		return floori(modificateur * GameConstants.BONUS_DEGATS_MAIN_SECONDAIRE)
 	var arme := get_arme_equipee()
 	if est_tenue_deux_mains() and arme != null and arme.est_de_melange():

@@ -636,6 +636,54 @@ func test_attaques_de_la_main_secondaire() -> void:
 	_fin("La main secondaire frappe en plus, à moitié modificateur")
 
 
+## ⭐⭐⭐ UN MODIFICATEUR NÉGATIF PASSE TEL QUEL À LA MAIN SECONDAIRE (décision de l'auteur, 10 déc. 2026 :
+## « pour l'arrondi si valeur négative on applique juste la valeur (pas de division dans ce cas !) »).
+## La moitié ne s'applique donc qu'à un BONUS : frapper de la main gauche n'aggrave pas le malus d'un
+## personnage faible — c'est la même lecture que la prise à deux mains, qui ne dégrade jamais un malus
+## (voir test_modificateur_negatif_non_degrade).
+func test_la_main_secondaire_n_aggrave_pas_un_malus() -> void:
+	_debut("Un malus de main secondaire passe tel quel (pas de division)")
+
+	# ⚠️ Force 3 -> modificateur −4. Les deux armes sont LÉGÈRES : au d20, la gauche n'accepte qu'elles.
+	var faible := _creer_entite(3, 3)
+	var droite := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1", 0,
+		GameConstants.TypeDegats.TRANCHANT, [GameConstants.ProprieteArme.LEGERE])
+	droite.nom = "Gourdin"
+	var gauche := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1", 0,
+		GameConstants.TypeDegats.PERFORANT, [GameConstants.ProprieteArme.LEGERE])
+	gauche.nom = "Gourdin"
+	faible.inventaire.append(droite)
+	faible.inventaire.append(gauche)
+	_verifier(faible.equiper_item(droite).succes, "L'arme de la droite s'équipe")
+	_verifier(faible.equiper_item(gauche).succes, "…et celle de la gauche aussi")
+
+	var entier := faible.get_modificateur_degats_arme()
+	_verifier(entier < 0, "Le personnage a bien un modificateur négatif (%d)" % entier)
+	_egal(
+		faible.get_modificateur_degats_arme(true), entier,
+		"La main secondaire applique la VALEUR TELLE QUELLE : %d, sans division" % entier
+	)
+
+	# ⚠️ ET LE CHANGEMENT NE TOUCHE QUE LE NÉGATIF : un bonus garde bien sa moitié.
+	# Force 18 -> +4 ; la moitié fait 2 (la constante de la règle se lit, jamais recopiée).
+	var fort := _creer_entite(18, 10)
+	var d_fort := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1", 0,
+		GameConstants.TypeDegats.TRANCHANT, [GameConstants.ProprieteArme.LEGERE])
+	var g_fort := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1", 0,
+		GameConstants.TypeDegats.PERFORANT, [GameConstants.ProprieteArme.LEGERE])
+	fort.inventaire.append(d_fort)
+	fort.inventaire.append(g_fort)
+	fort.equiper_item(d_fort)
+	fort.equiper_item(g_fort)
+	_egal(
+		fort.get_modificateur_degats_arme(true),
+		floori(fort.get_modificateur_degats_arme() * GameConstants.BONUS_DEGATS_MAIN_SECONDAIRE),
+		"Un BONUS, lui, garde sa moitié"
+	)
+
+	_fin("Un malus de main secondaire passe tel quel (pas de division)")
+
+
 func test_tenue_deux_mains_refusee_sans_versatile() -> void:
 	_debut("prise à deux mains d'une arme non versatile")
 	var perso := _creer_entite(16, 10)

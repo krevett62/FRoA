@@ -498,9 +498,15 @@ func _on_reinitialiser_pressed() -> void:
 	confirm_reset.always_on_top = true
 	confirm_reset.title = "Réinitialiser la partie"
 	confirm_reset.dialog_text = "Voulez-vous vraiment restaurer la partie à son état par défaut ?\nTous les groupes et personnages créés seront supprimés\nCette action est irréversible."
-	# On branche temporairement OK et Annuler en mode ONE_SHOT (se débranchent tout seuls après le clic !)
-	confirm_reset.confirmed.connect(func(): _choix_reset_effectue.emit(true), CONNECT_ONE_SHOT)
-	confirm_reset.canceled.connect(func(): _choix_reset_effectue.emit(false), CONNECT_ONE_SHOT)
+	# ⭐⭐ LES DEUX ISSUES, BRANCHÉES UNE SEULE FOIS (défaut corrigé le 10 déc. 2026). ⚠️ Avant, c'était un
+	# LAMBDA NEUF à chaque ouverture, en ONE_SHOT : seul celui qui se déclenche se débranche, donc ANNULER
+	# laissait le lambda de `confirmed` en place — et valider à la deuxième ouverture réveillait DEUX fois
+	# l'`await` ci-dessous (deux réinitialisations enchaînées). Les gestionnaires sont désormais des
+	# MÉTHODES NOMMÉES : elles se comparent, donc on peut vérifier qu'elles ne sont pas déjà branchées.
+	if not confirm_reset.confirmed.is_connected(_on_reset_confirme):
+		confirm_reset.confirmed.connect(_on_reset_confirme, CONNECT_ONE_SHOT)
+	if not confirm_reset.canceled.is_connected(_on_reset_annule):
+		confirm_reset.canceled.connect(_on_reset_annule, CONNECT_ONE_SHOT)
 	confirm_reset.popup_centered()
 	## Le script se met en pause ici exactement comme un MsgBox(..., vbYesNo) en VBA !
 	var est_confirme: bool = await _choix_reset_effectue
@@ -522,6 +528,20 @@ func _on_reinitialiser_pressed() -> void:
 	GameState.serrures_ouvertes = []
 	GameState.charger_guilde_initiale()
 	rafraichir_interface()
+
+
+## Les deux issues de la question de réinitialisation : elles ne font qu'ANNONCER le choix, que
+## `_on_reinitialiser_pressed` attend (`_choix_reset_effectue`).
+## ⚠️ Elles sont NOMMÉES plutôt qu'écrites en lambda pour une raison précise : deux lambdas ne se comparent
+## pas, donc on ne peut pas savoir si elles sont déjà branchées — c'est ce qui laissait une connexion
+## derrière une annulation (voir le commentaire de `_on_reinitialiser_pressed`).
+func _on_reset_confirme() -> void:
+	_choix_reset_effectue.emit(true)
+
+
+func _on_reset_annule() -> void:
+	_choix_reset_effectue.emit(false)
+
 
 func _on_retour_pressed() -> void:
 	#GameState.sauvegarder_partie()

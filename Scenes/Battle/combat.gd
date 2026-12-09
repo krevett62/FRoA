@@ -189,9 +189,11 @@ func _ready() -> void:
 		var portrait := get_node_or_null("ZoneEquipe/Hero%d" % i)
 		if portrait != null:
 			portraits_joueurs.append(portrait)
-			if portrait is BaseButton:
-				portrait.pressed.connect(_on_hero_portrait_pressed.bind(i))
-			#else:
+			# ⭐⭐ UN SEUL CHEMIN DE CLIC (défaut corrigé le 10 déc. 2026) : `gui_input` SEUL, et c'est bien
+			# lui qu'il faut — il porte le clic GAUCHE (l'ordre de ciblage) ET le clic DROIT (la fiche du
+			# héros, voir _on_hero_portrait_input). ⚠️ Avant, `pressed` était branché EN PLUS sur chaque
+			# portrait (ce sont des Button) : les deux appelaient le même geste, et seule la garde de mode
+			# évitait qu'un ordre soit posé deux fois dans la même manche.
 			portrait.gui_input.connect(_on_hero_portrait_input.bind(i))
 				
 	_connecter_boutons_ui()

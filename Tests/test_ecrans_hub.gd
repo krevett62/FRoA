@@ -920,6 +920,50 @@ func test_la_taverne_annonce_sa_sauvegarde() -> void:
 	_fin("Le bouton « Sauvegarder » de la taverne annonce que la partie est écrite")
 
 
+## ⭐⭐ LE DIALOGUE DE RÉINITIALISATION NE SE BRANCHE QU'UNE FOIS (défaut corrigé le 10 déc. 2026).
+## Ses deux issues étaient branchées en `CONNECT_ONE_SHOT` **avec un lambda neuf à chaque ouverture** :
+## seul celui qui se déclenche se débranche, donc ANNULER laissait le lambda de `confirmed` en place — et
+## valider à la deuxième ouverture émettait `_choix_reset_effectue` DEUX fois (deux réinitialisations
+## enchaînées, et l'`await` de la première réveillé par la seconde).
+func test_le_reset_de_la_taverne_ne_s_accumule_pas() -> void:
+	_debut("Le dialogue de réinitialisation ne se branche qu'une fois")
+	_isoler_sauvegardes()
+
+	var taverne := (load("res://Scenes/Hub/tavern_screen.tscn") as PackedScene).instantiate()
+	add_child(taverne)
+
+	var dialogue: ConfirmationDialog = taverne.find_child("ConfirmReinitialiser", true, false)
+	var bouton: Button = taverne.find_child("BtnReinitialiser", true, false)
+	_verifier(dialogue != null, "La taverne a sa question de réinitialisation")
+	_verifier(bouton != null, "…et son bouton")
+	if dialogue != null and bouton != null:
+		# 1. UNE OUVERTURE, PUIS UNE ANNULATION : c'est le geste qui laissait la connexion en place.
+		bouton.pressed.emit()
+		_egal(
+			dialogue.confirmed.get_connections().size(), 1,
+			"À l'ouverture, « confirmer » est branché une fois"
+		)
+		dialogue.canceled.emit()
+
+		# 2. DEUXIÈME OUVERTURE : une seule paire de branchements, jamais deux.
+		bouton.pressed.emit()
+		_egal(
+			dialogue.confirmed.get_connections().size(), 1,
+			"Après une annulation, « confirmer » n'est PAS branché deux fois"
+		)
+		_egal(
+			dialogue.canceled.get_connections().size(), 1,
+			"…et « annuler » non plus"
+		)
+		# ⚠️ C'est une FENÊTRE : on ne la laisse pas ouverte derrière soi.
+		dialogue.hide()
+
+	remove_child(taverne)
+	taverne.free()
+	_rendre_les_sauvegardes()
+	_fin("Le dialogue de réinitialisation ne se branche qu'une fois")
+
+
 ## ==============================================================================
 ## LE FOND DU HUB SUIT LA FICHE DU LIEU
 ## ==============================================================================
