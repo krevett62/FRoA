@@ -1602,6 +1602,12 @@ func _creer_bouton_objet(item: FicheItem, nom_slot: String) -> Button:
 		libelle = item.get_nom_affiche()
 	else:
 		libelle = "%s : %s" % [nom_slot, item.get_nom_affiche()]
+	# ⭐⭐⭐ LA RÉSERVE DE L'OBJET SE LIT SUR SA LIGNE (voir FicheItem.get_charges_texte) : une baguette à
+	# charges qui n'annonce pas son compte est une règle invisible, et l'auteur croirait à un objet
+	# cassé. ⚠️ Un objet SANS réserve ne dit rien de plus — c'est la retenue du reste de la fiche.
+	var charges := item.get_charges_texte()
+	if not charges.is_empty():
+		libelle = "%s (%s)" % [libelle, charges]
 	if item == objet_selectionne:
 		libelle = "▶ " + libelle
 	bouton.text = libelle
@@ -1626,6 +1632,8 @@ func _creer_bouton_objet(item: FicheItem, nom_slot: String) -> Button:
 		infobulle = "%s : %s" % [nom_slot, item.get_nom_affiche()]
 	if not resume.is_empty():
 		infobulle += "\n" + resume
+	if not charges.is_empty():
+		infobulle += "\n" + charges
 	bouton.tooltip_text = infobulle
 
 	bouton.pressed.connect(_selectionner.bind(item))

@@ -306,3 +306,57 @@ func test_la_recharge_et_la_destruction() -> void:
 
 	_rendre_les_globals()
 	_fin("La recharge journalière : -1 tout, 0 rien, X de plus — et l'objet qui se détruit")
+
+
+## ==============================================================================
+## 4. LA RÉSERVE SE LIT À L'ÉCRAN
+## ==============================================================================
+
+## ⭐⭐⭐ CE QUE LA REFONTE VAUT SI ELLE SE VOIT : une baguette qui a une réserve doit l'ANNONCER sur sa
+## ligne de la fiche — sans quoi le nombre de charges est une règle invisible, et l'auteur croirait à un
+## objet cassé. Le test lit ce que l'ÉTIQUETTE affiche (doctrine du projet : on vérifie l'écran, pas
+## l'intention), après avoir VRAIMENT dépensé une charge.
+func test_la_reserve_se_lit_sur_la_fiche() -> void:
+	_debut("La fiche annonce la réserve de l'objet")
+	_prete_les_globals()
+
+	var fiche := (load("res://Scenes/Hub/popup_fiche_perso.tscn") as PackedScene).instantiate() as PopupFichePerso
+	add_child(fiche)
+
+	var perso := _heros("Porteur")
+	var baguette := FicheItem.new()
+	baguette.nom = "Baguette d'éclairs"
+	baguette.charges_max = "5"
+	var pouvoir := FicheCapacite.new()
+	pouvoir.nom = "Éclair"
+	pouvoir.cost = GameConstants.AbilityCost.ATWILL
+	baguette.capacites_octroyees.append(pouvoir)
+	baguette.power_use.append("0")
+	baguette.rouler_les_charges()
+	perso.inventaire.append(baguette)
+
+	# ⚠️ LE CONTRE-EXEMPLE, ET IL COMPTE AUTANT : un objet SANS réserve ne dit rien de plus. Si toutes
+	# les lignes portaient un compte, un « 0 / 0 » ne dirait plus rien à personne.
+	var dague := FicheItem.new()
+	dague.nom = "Dague"
+	perso.inventaire.append(dague)
+
+	fiche.ouvrir(perso)
+	var sac: VBoxContainer = fiche.find_child("ListeInventaire", true, false)
+	_egal(baguette.charges_plafond, 5, "La réserve est de cinq, tirée à la possession")
+	_egal(sac.get_child(0).get_child(0).text, "Baguette d'éclairs (5 / 5 charges)",
+		"La ligne DIT la réserve, pleine au départ")
+	_egal(sac.get_child(1).get_child(0).text, "Dague",
+		"…et un objet sans réserve ne dit rien de plus")
+
+	# ⭐ UNE CHARGE DÉPENSÉE : la ligne suit — c'est ce qui rend le compte lisible en jouant.
+	_verifier(perso.payer_cout(pouvoir, 0, baguette), "Le pouvoir se paie sur la réserve de l'objet")
+	_egal(baguette.charges_actuelles, 4, "…il en reste quatre")
+	_egal(baguette.get_charges_texte(), "4 / 5 charges", "…et l'objet sait le dire")
+	fiche._rafraichir_inventaire()
+	_egal(sac.get_child(0).get_child(0).text, "Baguette d'éclairs (4 / 5 charges)",
+		"…et la fiche l'affiche à jour")
+
+	fiche.queue_free()
+	_rendre_les_globals()
+	_fin("La fiche annonce la réserve de l'objet")

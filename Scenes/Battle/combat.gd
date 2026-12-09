@@ -2721,6 +2721,12 @@ func _remplir_liste_objets(perso: FicheEntite) -> void:
 		var btn := Button.new()
 		btn.text = _libelle_objet(perso, objet, cap)
 		btn.tooltip_text = "%s\n%s" % [objet.description, perso.get_reserve_texte(cap)]
+		# ⭐ LA RÉSERVE DE L'OBJET, dans l'info-bulle et NON dans le libellé : la colonne des actions a
+		# une largeur FIXE (voir la règle du PanelContainer, corrigée le 9 déc. 2026) et un libellé plus
+		# long la ferait s'élargir de nouveau — exactement le défaut qu'on vient de réparer.
+		var charges := objet.get_charges_texte()
+		if not charges.is_empty():
+			btn.tooltip_text += "\n" + charges
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(_on_objet_selectionne.bind(objet, cap))
 		ligne.add_child(btn)

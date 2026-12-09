@@ -719,6 +719,10 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 		bouton_objet.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton_objet.focus_mode = Control.FOCUS_NONE
 		bouton_objet.tooltip_text = "Voir sur qui %s peut être utilisé au camp." % objet.nom
+		# ⭐ La réserve de l'objet se lit au survol, comme au combat : la liste du camp est étroite.
+		var charges := objet.get_charges_texte()
+		if not charges.is_empty():
+			bouton_objet.tooltip_text += "\n" + charges
 		bouton_objet.pressed.connect(_choisir_objet.bind(cle))
 		liste_objets.add_child(bouton_objet)
 

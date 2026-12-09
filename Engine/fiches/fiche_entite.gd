@@ -3231,6 +3231,18 @@ func payer_cout(cap: FicheCapacite, niveau_slot: int = 0, objet_porteur: FicheIt
 		_ranger_le_paiement_de_l_objet(objet_porteur, objet_porteur.payer_la_capacite(cap))
 		return true
 
+	# ⭐⭐ LE MÊME OBJET PAIE AUSSI LE POUVOIR QU'IL OCTROIE, quand l'appelant le NOMME : sans cette
+	# branche, une baguette du SAC retomberait sur le coût du personnage — c'est-à-dire sur rien du
+	# tout, puisque `get_objet_octroyant` ne regarde que le matériel PORTÉ. Un objet nommé par l'ordre
+	# qui l'a choisi doit donc payer, exactement comme celui qu'on a en main.
+	if objet_porteur != null:
+		var index_du_pouvoir := get_index_octroye(objet_porteur, cap)
+		if index_du_pouvoir >= 0:
+			_ranger_le_paiement_de_l_objet(
+				objet_porteur, objet_porteur.payer_le_pouvoir(index_du_pouvoir)
+			)
+			return true
+
 	# ⭐ LA CHARGE DE L'OBJET QUI OCTROIE LE POUVOIR PART AVEC LE COÛT : c'est la contrepartie du
 	# pouvoir qu'il donne (voir _depenser_charge_octroyee), et c'est encore lui qui paie.
 	if get_objet_octroyant(cap) != null:

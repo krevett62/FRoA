@@ -429,15 +429,17 @@ func peut_payer_la_capacite(cap: FicheCapacite) -> bool:
 ## (sa réserve est tombée à zéro sur un objet qui se détruit). ⚠️ C'est l'appelant qui retire l'objet
 ## de l'inventaire : la fiche de l'objet ne connaît pas son porteur.
 func payer_la_capacite(cap: FicheCapacite) -> Dictionary:
-	return _payer_usage(-1, cap)
+	if cap == null or not capacite_utilisation.has(cap):
+		return { "phrase": "", "detruit": false }
+	return _payer_usage(-1)
 
 
 ## Le même geste, pour un POUVOIR OCTROYÉ : c'est son index qui dit son régime.
 func payer_le_pouvoir(index: int) -> Dictionary:
-	return _payer_usage(index, null)
+	return _payer_usage(index)
 
 
-func _payer_usage(index: int, cap: FicheCapacite) -> Dictionary:
+func _payer_usage(index: int) -> Dictionary:
 	var compte_rendu := { "phrase": "", "detruit": false }
 	# 1. La charge, selon le régime. Un consommable ne paie rien ici : il paiera en disparaissant.
 	var regime := get_regime_de_pouvoir(index) if index >= 0 else GameConstants.REGIME_RESERVE
