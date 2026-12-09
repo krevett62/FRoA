@@ -62,16 +62,12 @@ static func niveaux_d_emplacements(perso: FicheEntite) -> Array[int]:
 	return liste
 
 
-## Ce qui est préparé, en une ligne : « niv. 1 : 1/2 préparé(s) · niv. 3 : 0/1 préparé(s) ».
-static func texte_emplacements(perso: FicheEntite) -> String:
-	var morceaux := PackedStringArray()
-	for niveau in niveaux_d_emplacements(perso):
-		morceaux.append("niv. %d : %d/%d préparé(s)" % [
-			niveau, perso.get_sorts_memorises(niveau).size(), perso.get_slots_max(niveau),
-		])
-	if morceaux.is_empty():
-		return "aucun emplacement de sort"
-	return " · ".join(morceaux)
+## Ce qui est préparé, en une ligne : « 3/7 préparé(s) ».
+## ⭐⭐ LE COMPTE EST GLOBAL (règle de l'auteur, 9 déc. 2026 : « il mémorise chaque jour un nombre = niveau
+## + modificateur d'incantation ») : il ne se découpe donc plus par niveau — voir
+## FicheEntite.get_nb_sorts_preparables. Les emplacements, eux, décident de ce qui peut être LANCÉ.
+static func texte_preparation(perso: FicheEntite) -> String:
+	return "%d/%d préparé(s)" % [perso.get_nb_sorts_memorises(), perso.get_nb_sorts_preparables()]
 
 
 ## Remplit un conteneur avec la préparation de toute l'équipe. `sur_geste` reçoit la PHRASE du geste
@@ -99,9 +95,14 @@ static func vider_conteneur(conteneur: Node) -> void:
 ## Un lanceur : son titre, ce qu'il a préparé, puis ce qu'il reste à préparer niveau par niveau.
 static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Callable) -> void:
 	var titre := Label.new()
-	titre.text = "%s — %s" % [perso.nom, texte_emplacements(perso)]
+	titre.text = "%s — %s" % [perso.nom, texte_preparation(perso)]
 	titre.modulate = COULEUR_TITRE
 	conteneur.add_child(titre)
+
+	# ⚠️ LA PLACE LIBRE SE LIT SUR LE COMPTE GLOBAL (voir FicheEntite.get_nb_sorts_preparables), JAMAIS
+	# sur les emplacements d'un niveau : ce sont deux choses différentes depuis la règle du 9 déc. 2026.
+	# Les emplacements disent ce qu'on peut LANCER ; le compte dit ce qu'on peut PRÉPARER.
+	var reste := perso.get_nb_sorts_preparables() - perso.get_nb_sorts_memorises()
 
 	for niveau in niveaux_d_emplacements(perso):
 		# 1. CE QUI EST PRÉPARÉ : une ligne par sort, avec de quoi le retirer.
@@ -124,17 +125,13 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 			conteneur.add_child(ligne)
 
 		# 2. CE QU'IL RESTE À PRÉPARER : les sorts connus de ce niveau, en boutons.
-		# ⚠️ LA PLACE LIBRE SE LIT SUR LES EMPLACEMENTS MAXIMUM, jamais sur ceux qui restent pour la
-		# sortie (`get_slots_libres`) : ceux-là sont les incantations qui restent, pas la place de
-		# préparation.
-		var libres := perso.get_slots_max(niveau) - perso.get_sorts_memorises(niveau).size()
 		var a_preparer := sorts_preparables(perso, niveau)
 		if a_preparer.is_empty():
 			continue
 
 		var rangee := HBoxContainer.new()
 		var etiquette := Label.new()
-		etiquette.text = "     à préparer (niv. %d, %d place(s)) :" % [niveau, maxi(0, libres)]
+		etiquette.text = "     à préparer (niv. %d) :" % niveau
 		etiquette.modulate = COULEUR_INFO
 		rangee.add_child(etiquette)
 
@@ -143,11 +140,13 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 			preparer.name = "Preparer_%s" % sort.get_identifiant()
 			preparer.text = sort.nom
 			preparer.focus_mode = Control.FOCUS_NONE
-			preparer.disabled = libres <= 0 or perso.est_memorise(sort)
-			if libres <= 0:
-				preparer.tooltip_text = "Niveau %d déjà plein : retire d'abord un sort." % niveau
-			elif perso.est_memorise(sort):
+			preparer.disabled = reste <= 0 or perso.est_memorise(sort)
+			if perso.est_memorise(sort):
 				preparer.tooltip_text = "Déjà préparé."
+			elif reste <= 0:
+				preparer.tooltip_text = "Déjà %d sort(s) préparé(s) : retire d'abord un sort." % (
+					perso.get_nb_sorts_memorises()
+				)
 			else:
 				preparer.tooltip_text = "Préparer %s pour la sortie." % sort.nom
 			preparer.pressed.connect(_memoriser.bind(perso, sort, sur_geste))

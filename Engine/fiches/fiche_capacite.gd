@@ -15,6 +15,11 @@ extends Resource
 @export var cost: GameConstants.AbilityCost = GameConstants.AbilityCost.SLOT
 @export var niveau_requis: int = 1
 @export var classe: GameConstants.Classes = GameConstants.Classes.ALL
+## ⭐⭐ LES CLASSES DONT CE SORT FAIT PARTIE, EN PLUS (demande de l'auteur, 9 déc. 2026 : « il faudrait
+## élargir le champ "classe" des capacités à un Array car un même sort peut faire partie de plusieurs
+## listes »). `classe` reste la forme SIMPLE — une seule classe, celle qu'écrivent les fichiers déjà
+## importés — et les deux se lisent ENSEMBLE : voir get_classes.
+@export var classes: Array[GameConstants.Classes] = []
 @export var race: GameConstants.Races = GameConstants.Races.ALL
 ## À quel SYSTÈME DE RÈGLES ce pouvoir appartient (d20 ou d100). Les deux ne se mélangent pas
 ## dans une partie, mais un catalogue se construit pour les deux et se range par système :
@@ -266,6 +271,30 @@ func get_attaque_de_sort(lanceur: FicheEntite) -> int:
 ## Clé stable pour compter les usages (ENCOUNTER / DAILY) : l'id si renseigné, sinon le nom.
 func get_identifiant() -> String:
 	return id if not id.is_empty() else nom
+
+
+## ⭐⭐ TOUTES LES CLASSES DONT CE SORT FAIT PARTIE : la forme SIMPLE (`classe`) et la LISTE (`classes`)
+## réunies, sans doublon. ⚠️ `ALL` — le défaut — n'y entre pas : c'est « aucune classe en particulier »,
+## et non « toutes les classes » (voir appartient_a_la_classe).
+func get_classes() -> Array[GameConstants.Classes]:
+	var liste: Array[GameConstants.Classes] = []
+	if classe != GameConstants.Classes.ALL:
+		liste.append(classe)
+	for id_classe in classes:
+		if id_classe != GameConstants.Classes.ALL and not liste.has(id_classe):
+			liste.append(id_classe)
+	return liste
+
+
+## Ce sort appartient-il à CETTE classe — au sens STRICT : elle est écrite dans le champ `classe` du
+## sort, ou dans sa liste `classes`.
+##
+## ⚠️ Un sort dont AUCUNE classe n'est écrite n'appartient à personne ici : « ALL » veut dire « proposé à
+## tout le monde », pas « dans la liste de tout le monde » — sinon chaque sort sans étiquette tomberait
+## dans la liste de toutes les classes, et une classe qui connaît sa liste connaîtrait le catalogue.
+## C'est la CLASSE qui inscrit ses sorts chez elle (voir DefinitionClasse.sorts_disponibles).
+func appartient_a_la_classe(id_classe: GameConstants.Classes) -> bool:
+	return get_classes().has(id_classe)
 
 
 ## Les états que la capacité LÈVE, dans le vocabulaire du catalogue : `statuts_soignes`, augmentée de

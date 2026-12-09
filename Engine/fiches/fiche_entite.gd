@@ -3449,15 +3449,53 @@ func get_sorts_memorises(niveau: int) -> Array[FicheCapacite]:
 	return liste
 
 
-## Prépare un sort pour la sortie. Cela ne consomme pas d'emplacement tout de suite :
-## c'est l'incantation qui en dépense un. Refusé si le sort n'est pas connu, ou si le
-## niveau est déjà plein (autant de sorts préparés que d'emplacements du niveau).
+## Combien de sorts sont préparés, TOUS NIVEAUX CONFONDUS : c'est le numérateur du compte de préparation
+## (voir get_nb_sorts_preparables). Un membre nul ne compte pas.
+func get_nb_sorts_memorises() -> int:
+	var total := 0
+	for cap in sorts_memorises:
+		if cap != null:
+			total += 1
+	return total
+
+
+## ⭐⭐⭐ COMBIEN DE SORTS CE LANCEUR PRÉPARE POUR LA SORTIE (règle de l'auteur, 9 déc. 2026) : « un lanceur
+## connaît une liste de sorts ; il mémorise chaque jour un nombre = niveau + modificateur incantation
+## (intelligence, sagesse…) ». Il dépense ensuite ses EMPLACEMENTS librement pour les lancer, mais ne peut
+## choisir que parmi les sorts qu'il a préparés.
+##
+## ⚠️ C'EST UN COMPTE GLOBAL, plus un compte par niveau : les emplacements ne bornent plus la PRÉPARATION,
+## ils bornent l'INCANTATION (voir niveau_d_emplacement_pour). Un mage de niveau 5 à +4 d'Intelligence
+## prépare donc 9 sorts, quels que soient leurs niveaux.
+##
+## ⚠️ Le niveau est celui de la CLASSE (voir get_niveau_de_classe) et le modificateur celui de SA
+## caractéristique d'incantation : une classe qui n'en déclare pas n'ajoute rien (0).
+##
+## ⚠️ `definition` est là pour les TESTS et pour la présentation : une classe qu'on interroge sans
+## l'appliquer à la fiche. Sans elle, c'est la classe de la fiche qui répond (le cas de tout le jeu).
+func get_nb_sorts_preparables(definition: DefinitionClasse = null) -> int:
+	return maxi(0, get_niveau_de_classe() + get_bonus_incantation(definition))
+
+
+## ⭐ LE NIVEAU DE LA CLASSE — aujourd'hui le niveau du personnage, puisqu'il n'y a pas encore de
+## multiclassage (décision de l'auteur, 9 déc. 2026 : « le moteur n'inclut pas le multiclasse jusqu'à
+## maintenant mais prends le niveau de la classe »). ⚠️ C'est le SEUL endroit à changer le jour où un
+## personnage aura plusieurs classes : tout ce qui compte des sorts de classe passe par ici.
+func get_niveau_de_classe() -> int:
+	return maxi(1, level)
+
+
+## Prépare un sort pour la sortie. Cela ne consomme pas d'emplacement tout de suite : c'est l'incantation
+## qui en dépense un. Refusé si le sort n'est pas connu, ou si le compte est atteint (autant de sorts
+## préparés que « niveau + modificateur d'incantation »).
+##
+## ⚠️ Un sort DÉJÀ préparé n'est jamais un refus : il n'est simplement pas compté deux fois.
 func memoriser(cap: FicheCapacite) -> bool:
 	if cap == null or not get_capacites_connues().has(cap):
 		return false
 	if est_memorise(cap):
 		return true
-	if get_sorts_memorises(cap.niveau_slot).size() >= get_slots_max(cap.niveau_slot):
+	if get_nb_sorts_memorises() >= get_nb_sorts_preparables():
 		return false
 	sorts_memorises.append(cap)
 	return true
@@ -5186,6 +5224,12 @@ func appliquer_definition_classe() -> Array[String]:
 	# …et leurs usages : le pouvoir-signature démarre au nombre de sa définition, les autres à 1.
 	initialiser_usages_journaliers()
 
+	# ⭐⭐⭐ LA LISTE ENTIÈRE, DÈS LA NAISSANCE (voir DefinitionClasse.connait_toute_sa_liste) : une classe
+	# qui connaît tous ses sorts les reçoit ICI MÊME — un clerc de niveau 1 a déjà ses sorts de niveau 1,
+	# sans attendre sa première montée.
+	for appris in appliquer_sorts_de_liste():
+		logs.append("Sort connu : %s" % appris.nom)
+
 	# ⭐ L'ÉDITION et les MAÎTRISES de la classe, recopiées sur la FICHE : c'est elle qui fait foi en
 	# jeu (elle est sauvegardée), et c'est ce qui permet à deux créatures d'éditions différentes de
 	# se battre dans le même combat avec chacune sa propre règle.
@@ -5638,6 +5682,12 @@ func augmenter_niveau() -> Array[String]:
 	# appris en cours de jeu (voir initialiser_usages_journaliers).
 	initialiser_usages_journaliers()
 
+	# 6bis. LA LISTE ENTIÈRE : une classe qui connaît tous ses sorts les reçoit à ce niveau, dès qu'elle a
+	# les emplacements correspondants (voir appliquer_sorts_de_liste). Elle n'ouvre alors AUCUN choix de
+	# sorts — c'est _ouvrir_les_choix qui s'en assure.
+	for appris in appliquer_sorts_de_liste():
+		logs.append("Sort connu : %s" % appris.nom)
+
 	# 7. Les choix ouverts à ce niveau attendent que le joueur tranche (écran de la fiche).
 	_ouvrir_les_choix(def_classe, level, logs)
 
@@ -5669,6 +5719,51 @@ func apprendre_capacite(identifiant: String) -> FicheCapacite:
 	return cap
 
 
+## ⭐⭐⭐ LA LISTE ENTIÈRE (règle de l'auteur, 9 déc. 2026) : « on a également des classes qui ont accès à
+## TOUS les sorts de leur liste dont ils ont les slots correspondants — ils n'apprennent pas, ils ne
+## choisissent pas à chaque niveau : dès qu'ils ont les slots N2, ils ont tous les N2 de leur liste ».
+##
+## Rend les sorts qui viennent d'entrer, pour que la naissance et la montée les annoncent au journal. Pour
+## les autres classes, elle ne fait RIEN : c'est leurs choix qui remplissent leur grimoire.
+##
+## ⚠️ ELLE SE REJOUE À CHAQUE NIVEAU, et ne fait entrer que ce qui manque : `_ranger_capacite` ne double
+## jamais un sort déjà connu, donc rappeler cette fonction est sans danger.
+func appliquer_sorts_de_liste() -> Array[FicheCapacite]:
+	var arrives: Array[FicheCapacite] = []
+	var def_classe := get_definition_classe()
+	if def_classe == null or not def_classe.connait_toute_sa_liste:
+		return arrives
+	for cap in CatalogueCapacites.get_par_categorie("Sort", def_classe.systeme):
+		if cap == null or not _est_de_la_liste(cap, def_classe):
+			continue
+		# ⚠️ « DONT ILS ONT LES SLOTS » : un sort de niveau 2 n'entre qu'avec un emplacement de niveau 2.
+		# Un tour de magie (niveau d'emplacement 0) est à la classe dès son premier niveau.
+		if cap.niveau_slot > 0 and get_slots_max(cap.niveau_slot) <= 0:
+			continue
+		if get_capacites_connues().has(cap):
+			continue
+		_ranger_capacite(cap)
+		arrives.append(cap)
+	return arrives
+
+
+## Ce sort est-il de la LISTE de cette classe ? ⭐⭐ DEUX SOURCES, ET LES DEUX COMPTENT (réponse de l'auteur,
+## 9 déc. 2026 : « les deux réunis ») : le sort dit lui-même à qui il appartient
+## (`FicheCapacite.appartient_a_la_classe`), et la classe peut l'inscrire chez elle par son identifiant ou
+## son nom (`DefinitionClasse.sorts_disponibles`).
+##
+## ⚠️ ICI, UNE LISTE VIDE VEUT DIRE « RIEN DE PLUS » — et non « tout le catalogue », comme pour le POOL
+## D'UN CHOIX (voir _ouvrir_un_choix) : une classe qui connaît toute sa liste et ne déclare rien ne doit
+## pas se retrouver avec les sorts de tout le jeu, c'est le champ `classe` des sorts qui parle.
+func _est_de_la_liste(cap: FicheCapacite, def_classe: DefinitionClasse) -> bool:
+	if cap.appartient_a_la_classe(def_classe.id):
+		return true
+	for identifiant in def_classe.sorts_disponibles:
+		if cap.id == identifiant or cap.nom == identifiant:
+			return true
+	return false
+
+
 ## Range une capacité dans le conteneur que sa CATÉGORIE désigne : les dons chez les dons, les
 ## sorts au grimoire, le reste chez les capacités innées.
 ##
@@ -5692,7 +5787,11 @@ func _ranger_capacite(cap: FicheCapacite) -> void:
 ## répartir ». Trois genres, un seul mécanisme — voir choisir_capacite et choisir_caracteristique.
 func _ouvrir_les_choix(def_classe: DefinitionClasse, niveau: int, logs: Array[String]) -> void:
 	_ouvrir_un_choix("don", def_classe.get_nb_choix_dons(niveau), def_classe.dons_disponibles, niveau, logs)
-	_ouvrir_un_choix("sort", def_classe.get_nb_choix_sorts(niveau), def_classe.sorts_disponibles, niveau, logs)
+	# ⚠️ UNE CLASSE QUI CONNAÎT TOUTE SA LISTE N'APPREND RIEN PAR CHOIX (voir
+	# DefinitionClasse.connait_toute_sa_liste) : ses sorts sont déjà arrivés juste avant (voir
+	# appliquer_sorts_de_liste). Lui ouvrir un choix de sorts la ferait apprendre deux fois.
+	if not def_classe.connait_toute_sa_liste:
+		_ouvrir_un_choix("sort", def_classe.get_nb_choix_sorts(niveau), def_classe.sorts_disponibles, niveau, logs)
 	# ⭐ LES POINTS À RÉPARTIR de la croissance (voir CroissanceParPoints) : ce n'est pas un gain,
 	# c'est un choix — il se range donc avec les autres. La liste des caractéristiques est FIGÉE ici,
 	# comme celle des dons : c'est le SYSTÈME DE LA CLASSE qui dit lesquelles il a.

@@ -35,6 +35,18 @@ const NIVEAUX_SORTS: int = 9
 @export var style_magie: GameConstants.StyleMagie = GameConstants.StyleMagie.MANA
 ## Doit-elle préparer ses sorts (voir FicheEntite.memoriser) ?
 @export var memorisation_requise: bool = false
+## ⭐⭐⭐ LA CLASSE CONNAÎT TOUTE SA LISTE (règle de l'auteur, 9 déc. 2026) : « on a également des classes
+## qui ont accès à tous les sorts de leur liste dont ils ont les slots correspondants — ils n'apprennent
+## pas, ils ne choisissent pas à chaque niveau : dès qu'ils ont les slots N2, ils ont tous les N2 de leur
+## liste ». Vraie : la fiche se remplit toute seule (voir FicheEntite.appliquer_sorts_de_liste) et
+## `choix_sorts` ne lui ouvre AUCUN choix. Fausse (le défaut) : elle apprend sort par sort, comme un mage
+## qui remplit son grimoire.
+@export var connait_toute_sa_liste: bool = false
+## ⭐⭐ …ET ELLE PEUT ENRICHIR SON GRIMOIRE (même demande) : c'est ce drapeau qui autorise la classe à
+## ajouter un sort à son grimoire grâce à un OBJET — le parchemin qu'on recopie (voir
+## FicheItem.sorts_recopiables). Fausse (le défaut) : les sorts de la classe ne s'acquièrent que par ses
+## propres choix, et un objet ne lui apprend rien.
+@export var peut_enrichir_son_grimoire: bool = false
 
 ## --- L'attaque sournoise (voir Discretion) ---
 ## ⭐⭐⭐ CE QU'UNE CLASSE AJOUTE AUX DÉGÂTS D'UN COUP PORTÉ DEPUIS LA CACHETTE (décision de l'auteur,

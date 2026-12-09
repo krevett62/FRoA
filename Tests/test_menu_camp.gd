@@ -327,11 +327,21 @@ func test_preparation_des_sorts() -> void:
 	var soin: FicheCapacite = mage.grimoire_sorts[1]
 	var eclair: FicheCapacite = mage.grimoire_sorts[2]
 
+	# ⭐⭐ LE COMPTE EST GLOBAL (règle de l'auteur, 9 déc. 2026 : « niveau + modificateur d'incantation »).
+	# Ce mage de test n'a pas de classe qui déclare sa caractéristique d'incantation : son compte est donc
+	# son NIVEAU, qu'on pose à trois pour avoir de quoi préparer ses trois sorts.
+	var quatrieme := FicheCapacite.new()
+	quatrieme.id = "quatrieme"
+	quatrieme.nom = "Quatrième"
+	quatrieme.cost = GameConstants.AbilityCost.SLOT
+	quatrieme.niveau_slot = 1
+	mage.level = 3
+
 	menu.ouvrir("test")
 	_verifier(not mage.est_memorise(projectile), "Rien n'est préparé au départ")
 	_verifier(
-		ListeDePreparation.texte_emplacements(mage).contains("0/2"),
-		"Le camp annonce 0/2 préparé : %s" % ListeDePreparation.texte_emplacements(mage)
+		ListeDePreparation.texte_preparation(mage).contains("0/3"),
+		"Le camp annonce 0/3 préparé : %s" % ListeDePreparation.texte_preparation(mage)
 	)
 	_egal(
 		ListeDePreparation.sorts_preparables(mage, 1).size(), 3,
@@ -346,26 +356,30 @@ func test_preparation_des_sorts() -> void:
 	)
 	_verifier(mage.est_memorise(projectile), "Le sort est préparé")
 	_verifier(
-		ListeDePreparation.texte_emplacements(mage).contains("1/2"),
-		"Le camp compte 1/2 : %s" % ListeDePreparation.texte_emplacements(mage)
+		ListeDePreparation.texte_preparation(mage).contains("1/3"),
+		"Le camp compte 1/3 : %s" % ListeDePreparation.texte_preparation(mage)
 	)
 
 	_verifier(
 		_presser(menu, "Preparer_%s" % soin.get_identifiant()), "Le camp propose le second"
 	)
-	_egal(mage.get_sorts_memorises(1).size(), 2, "Deux sorts préparés")
 	_verifier(
-		ListeDePreparation.texte_emplacements(mage).contains("2/2"),
-		"Le camp compte 2/2 : %s" % ListeDePreparation.texte_emplacements(mage)
+		_presser(menu, "Preparer_%s" % eclair.get_identifiant()), "…et le troisième"
+	)
+	_egal(mage.get_nb_sorts_memorises(), 3, "Trois sorts préparés")
+	_verifier(
+		ListeDePreparation.texte_preparation(mage).contains("3/3"),
+		"Le camp compte 3/3 : %s" % ListeDePreparation.texte_preparation(mage)
 	)
 
-	# Les deux emplacements du niveau 1 sont pris : la liste cesse de proposer le troisième
-	var bouton_eclair: Button = menu.find_child("Preparer_eclair", true, false)
-	_verifier(bouton_eclair != null, "Le sort non préparé est proposé dans la liste")
-	if bouton_eclair != null:
-		_verifier(bouton_eclair.disabled, "La liste désactive un sort quand le niveau est plein")
-
-	_verifier(not mage.memoriser(eclair), "Le moteur refuse un sort au-delà des emplacements")
+	# Les trois places de préparation sont prises : la liste désactive ce qui reste, et le moteur refuse.
+	mage.grimoire_sorts.append(quatrieme)
+	menu.ouvrir("test")
+	var bouton_quatrieme: Button = menu.find_child("Preparer_quatrieme", true, false)
+	_verifier(bouton_quatrieme != null, "Le sort non préparé est proposé dans la liste")
+	if bouton_quatrieme != null:
+		_verifier(bouton_quatrieme.disabled, "La liste désactive un sort quand le compte est atteint")
+	_verifier(not mage.memoriser(quatrieme), "Le moteur refuse un sort au-delà du compte")
 
 	# Oublier un sort rouvre la place, et la liste le repropose
 	_verifier(
@@ -373,15 +387,11 @@ func test_preparation_des_sorts() -> void:
 		"Le camp propose de retirer un sort préparé"
 	)
 	_verifier(not mage.est_memorise(projectile), "On peut oublier un sort au camp")
-	_egal(mage.get_sorts_memorises(1).size(), 1, "Il en reste un seul")
-	_egal(
-		mage.get_slots_max(1) - mage.get_sorts_memorises(1).size(), 1,
-		"Une place de préparation est rendue"
-	)
+	_egal(mage.get_nb_sorts_memorises(), 2, "Il en reste deux")
 
-	var bouton_eclair_apres: Button = menu.find_child("Preparer_eclair", true, false)
+	var bouton_apres: Button = menu.find_child("Preparer_quatrieme", true, false)
 	_verifier(
-		bouton_eclair_apres != null and not bouton_eclair_apres.disabled,
+		bouton_apres != null and not bouton_apres.disabled,
 		"La liste repropose le sort une fois la place rendue"
 	)
 
