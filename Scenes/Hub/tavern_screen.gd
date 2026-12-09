@@ -131,7 +131,9 @@ func rafraichir_liste_equipes() -> void:
 				# le donjon y écrit son étage (« res://Resources/Levels/… », illisible).
 				tag_statut = " [Sur le terrain : %s]" % GameState.get_texte_endroit(eq)
 				
-		btn.text = eq.nom_equipe + " (" + str(eq.membres.size()) + "/6)" + tag_statut
+		btn.text = eq.nom_equipe + " (%d/%d)" % [
+			eq.membres.size(), GameState.MAX_MEMBRES_PAR_EQUIPE
+		] + tag_statut
 		btn.pressed.connect(func():
 			equipe_selectionnee = eq
 			input_renommer.clear()
@@ -433,17 +435,13 @@ func _bouton_d_ordre(
 ## la taverne a son bouton « Sauvegarder » pour cela (voir _on_sauvegarder_pressed), et c'est la convention
 ## de cet écran (aucun autre geste de membre n'écrit une sauvegarde ici).
 func _deplacer_membre(perso: FicheEntite, pas: int) -> void:
+	# ⭐⭐ LA RÈGLE EST CELLE DU MOTEUR (nettoyage du 10 déc. 2026) : l'échange était réécrit ici à la main
+	# (`remove_at` + `insert`) alors que `GameState.deplacer_membre` fait exactement cela — avec ses refus,
+	# et c'est déjà lui que le camp et la gestion d'équipe appellent. Une règle, un seul endroit.
 	if equipe_selectionnee == null or perso == null:
 		return
-	var membres := equipe_selectionnee.membres
-	var rang := membres.find(perso)
-	if rang < 0:
+	if not GameState.deplacer_membre(equipe_selectionnee, perso, pas):
 		return
-	var cible := rang + pas
-	if cible < 0 or cible >= membres.size():
-		return
-	membres.remove_at(rang)
-	membres.insert(cible, perso)
 	rafraichir_interface()
 
 
@@ -517,7 +515,12 @@ func _on_reinitialiser_pressed() -> void:
 	GameState.guilde_personnages.clear()
 	GameState.equipes.clear()
 	GameState.equipe_active = null
-	GameState.gold = 100
+	GameState.gold = GameConstants.OR_DEPART
+	# ⭐⭐⭐ LES RESSOURCES AUSSI (défaut corrigé le 10 déc. 2026) : la fonction remettait l'or et les équipes,
+	# mais LAISSAIT le camp, le bricolage et les composantes là où ils en étaient — « réinitialiser » ne
+	# réinitialisait donc pas tout, et une partie neuve héritait des réserves de la précédente. C'est
+	# `reinitialiser_les_ressources()` qui le fait (la même que `GameState.reinitialiser_partie` appelle).
+	GameState.reinitialiser_les_ressources()
 	GameState.inventaire_guilde = []
 	GameState.coffres_ouverts = []
 	GameState.boss_vaincus = []

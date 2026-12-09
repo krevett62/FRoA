@@ -198,14 +198,15 @@ func _bouton_d_ordre(texte: String, rang: int, pas: int, possible: bool, nom_mem
 ## transfert (voir GameState pour les transferts). L'échange est donc toujours réversible, et il est ANNONCÉ
 ## (l'écran dit qui a pris quelle place : un clic qui change l'ordre sans rien dire laisse un doute).
 func _deplacer(rang: int, pas: int) -> void:
-	if equipe == null:
-		return
-	var vers := rang - 1 + pas
-	if rang < 1 or rang > equipe.membres.size() or vers < 0 or vers >= equipe.membres.size():
+	# ⭐⭐ LA RÈGLE EST CELLE DU MOTEUR (nettoyage du 10 déc. 2026) : l'échange était réécrit ici à la main
+	# alors que `GameState.deplacer_membre` fait exactement cela, et refuse les bords. ⚠️ `rang` est un rang
+	# d'ÉCRAN (1 pour le premier de la liste), d'où la conversion en membre avant de demander le déplacement.
+	if equipe == null or rang < 1 or rang > equipe.membres.size():
 		return
 	var deplace: FicheEntite = equipe.membres[rang - 1]
-	equipe.membres[rang - 1] = equipe.membres[vers]
-	equipe.membres[vers] = deplace
+	if not GameState.deplacer_membre(equipe, deplace, pas):
+		return
+	var vers: int = equipe.membres.find(deplace)
 	_message("%s prend la place %d." % [deplace.nom, vers + 1])
 	# L'écran qui nous a ouverts se rafraîchit : ses vignettes et sa liste suivent le nouvel ordre.
 	equipe_modifiee.emit()

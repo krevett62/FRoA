@@ -847,6 +847,25 @@ func test_l_ia_reconnait_ce_que_fait_un_pouvoir() -> void:
 	_fin("L'IA reconnaît les dégâts, les soins et les renforts d'un pouvoir du classeur")
 
 
+## ⭐⭐⭐ UNE SEULE VALEUR POUR UNE SEULE RÈGLE (nettoyage du 10 déc. 2026) : le facteur de coup critique
+## vivait DEUX FOIS — `GameConstants.BASE_CRIT_MULTIPLIER` (celui que le d20 lit, regles_d20.gd) et une
+## constante locale `CRITICAL_VALUE` dans ce fichier, avec le même 1,5 recopié. Il ne reste que celle du
+## catalogue des constantes : le jour où l'auteur règle le critique, c'est UN chiffre qu'il change.
+func test_le_critique_ne_vaut_qu_une_fois() -> void:
+	_debut("Le facteur de critique n'est écrit qu'une seule fois")
+	var script: GDScript = load("res://Engine/regles/regles_d100.gd") as GDScript
+	var constantes := script.get_script_constant_map()
+	_verifier(
+		not constantes.has("CRITICAL_VALUE"),
+		"ReglesD100 ne porte plus sa propre valeur de critique (elle vit dans GameConstants)"
+	)
+	_verifier(
+		GameConstants.BASE_CRIT_MULTIPLIER > 1.0,
+		"Le facteur du catalogue est bien une majoration (%s)" % str(GameConstants.BASE_CRIT_MULTIPLIER)
+	)
+	_fin("Le facteur de critique n'est écrit qu'une seule fois")
+
+
 ## Un pouvoir du classeur tel que l'import l'écrit : ses paramètres portent tout ce qu'il fait.
 func _pouvoir(type_effet: GameConstants.Effect, cible: GameConstants.EffectTarget, nom: String) -> FicheCapacite:
 	var cap := FicheCapacite.new()

@@ -389,9 +389,17 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 	return resultat
 
 
-## La caractéristique qui porte une compétence (Sagesse pour repérer, Dextérité pour les
-## doigts), lue dans le catalogue commun. Un nom inconnu retombe sur la Sagesse : c'est la
-## compétence d'attention.
+## La caractéristique qui porte une compétence (Sagesse pour repérer, Dextérité pour les doigts), lue
+## dans le catalogue commun (`GameConstants.COMPETENCES`, sa colonne `caracteristique`).
+##
+## ⚠️⚠️ DEUX REPLIS, ET ILS NE VEULENT PAS DIRE LA MÊME CHOSE :
+##   • un NOM DE COMPÉTENCE inconnu ne rend pas NONE : le catalogue répond alors sa valeur par défaut
+##     (`get_stat_caracteristique_competence` → « sagesse »), donc la Sagesse — la compétence d'attention ;
+##   • un MOT DU CATALOGUE que ce `match` ne connaît pas rend **NONE**, et ça, c'est un vrai défaut : la
+##     compétence n'a plus aucune caractéristique du tout. C'est arrivé avec « chance » (corrigé le
+##     10 déc. 2026 : une compétence du catalogue la déclare, et elle rendait NONE).
+## ⭐ Toute valeur ajoutée à la colonne `caracteristique` du catalogue doit donc avoir son cas ICI —
+## `test_competences_utilisations` balaie le catalogue entier et le vérifie.
 func caracteristique_de_competence(competence: String) -> GameConstants.Abilities:
 	match GameConstants.get_stat_caracteristique_competence(competence):
 		"force": return GameConstants.Abilities.STRENGTH
@@ -399,6 +407,7 @@ func caracteristique_de_competence(competence: String) -> GameConstants.Abilitie
 		"constitution": return GameConstants.Abilities.CONSTITUTION
 		"intelligence": return GameConstants.Abilities.INTELLIGENCE
 		"sagesse": return GameConstants.Abilities.WISDOM
+		"chance": return GameConstants.Abilities.CHANCE
 		"agilite": return GameConstants.Abilities.AGILITY
 		"mental": return GameConstants.Abilities.MENTAL
 	return GameConstants.Abilities.NONE

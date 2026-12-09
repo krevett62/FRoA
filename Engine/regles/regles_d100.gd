@@ -36,7 +36,10 @@ enum Surprise { AUCUNE, GROUPE_SURPRIS, MONSTRES_SURPRIS }
 const DICE_BASE: int = 100
 const CRITICAL_FAILURE: int = 1
 const CRITICAL_SUCCESS: int = 100
-const CRITICAL_VALUE: float = 1.5
+## ⚠️ LE FACTEUR DE COUP CRITIQUE N'A PAS DE CONSTANTE ICI (nettoyage du 10 déc. 2026) : il vivait DEUX
+## FOIS — `GameConstants.BASE_CRIT_MULTIPLIER`, que le d20 lit (`regles_d20.gd`), et ce `CRITICAL_VALUE`
+## avec le même 1,5 recopié. Une règle = un seul chiffre : c'est celui du catalogue des constantes qui
+## sert, ici comme ailleurs. Voir `Tests/test_regles_d100.gd::test_le_critique_ne_vaut_qu_une_fois`.
 const DEFENSE_FACTOR: float = 0.75
 const SEUIL_SAUVEGARDE_DEFAUT: int = 70
 const BASE_SURPRISE: int = 50
@@ -518,7 +521,7 @@ func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100
 
 	var multiplicateur := 0.0
 	if facteur != 0.0 and (jet >= CRITICAL_SUCCESS or (val >= crit and jet > CRITICAL_FAILURE)):
-		multiplicateur = CRITICAL_VALUE
+		multiplicateur = GameConstants.BASE_CRIT_MULTIPLIER
 	elif facteur != 0.0 and val >= seuil and jet > CRITICAL_FAILURE:
 		multiplicateur = 1.0
 	elif val <= seuil_echec or jet <= CRITICAL_FAILURE:
@@ -536,7 +539,7 @@ func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100
 			multiplicateur = 0.5
 
 	var issue := ResultatAttaque.Issue.RATE
-	if multiplicateur == CRITICAL_VALUE:
+	if multiplicateur == GameConstants.BASE_CRIT_MULTIPLIER:
 		issue = ResultatAttaque.Issue.CRITIQUE
 	elif multiplicateur == 1.0:
 		issue = ResultatAttaque.Issue.TOUCHE

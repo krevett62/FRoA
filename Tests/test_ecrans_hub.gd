@@ -964,6 +964,141 @@ func test_le_reset_de_la_taverne_ne_s_accumule_pas() -> void:
 	_fin("Le dialogue de réinitialisation ne se branche qu'une fois")
 
 
+## ⭐⭐⭐ RÉINITIALISER, C'EST REPARTIR DE ZÉRO — RESSOURCES COMPRISES (défaut corrigé le 10 déc. 2026) : la
+## fonction remettait l'or et les équipes, mais LAISSAIT les ressources (camp, bricolage, composantes) à
+## ce qu'elles étaient. `GameState.reinitialiser_les_ressources()` existe pourtant — c'est elle que
+## `reinitialiser_partie` appelle — et elle l'est maintenant ici aussi.
+## ⚠️ Les valeurs de départ se LISENT (`get_ressources_depart`, `OR_DEPART`) : le test ne parie pas sur
+## ce que l'auteur a réglé.
+func test_le_reset_de_la_taverne_remet_les_ressources() -> void:
+	_debut("Réinitialiser la partie remet aussi les ressources")
+	_isoler_sauvegardes()
+
+	var taverne := (load("res://Scenes/Hub/tavern_screen.tscn") as PackedScene).instantiate()
+	add_child(taverne)
+	var dialogue: ConfirmationDialog = taverne.find_child("ConfirmReinitialiser", true, false)
+	_verifier(dialogue != null, "La taverne a sa question de réinitialisation")
+
+	if dialogue != null:
+		# De quoi voir la différence : de l'or et de CHAQUE ressource en plus de leur départ.
+		GameState.gold = GameConstants.OR_DEPART + 500
+		var depart := GameConstants.get_ressources_depart()
+		for cle in depart:
+			GameState.ajouter_ressource(str(cle), 7)
+
+		# On confirme comme un joueur : le bouton ouvre la question, puis on valide.
+		taverne.call("_on_reinitialiser_pressed")
+		dialogue.confirmed.emit()
+		await get_tree().process_frame
+		dialogue.hide()
+
+		_egal(
+			GameState.gold, GameConstants.OR_DEPART,
+			"L'or repart de son départ (le réglage, pas un 100 écrit en dur)"
+		)
+		for cle in depart:
+			_egal(
+				GameState.get_ressource(str(cle)), int(depart[cle]),
+				"La ressource « %s » repart de son départ" % str(cle)
+			)
+
+	remove_child(taverne)
+	taverne.free()
+	_rendre_les_sauvegardes()
+	_fin("Réinitialiser la partie remet aussi les ressources")
+
+
+## ⭐⭐ LA TAVERNE COMPTE LES MEMBRES AVEC LE RÉGLAGE (nettoyage du 10 déc. 2026) : son libellé écrivait
+## « /6 » en clair. Il lit maintenant `GameState.MAX_MEMBRES_PAR_EQUIPE` — le chiffre-là même qui refuse
+## un membre de trop (`ajouter_membre`). ⚠️ Le test ne peut pas être rouge sur ce seul point (le réglage
+## vaut 6 aujourd'hui) : il garde le LIEN, c'est-à-dire qu'il rougira le jour où le réglage bougera.
+func test_la_taverne_compte_avec_le_reglage() -> void:
+	_debut("Le compte des membres suit le réglage de l'équipe")
+	_isoler_sauvegardes()
+
+	var taverne := (load("res://Scenes/Hub/tavern_screen.tscn") as PackedScene).instantiate()
+	add_child(taverne)
+
+	var equipe := GameState.creer_equipe("Les Comptés")
+	for nom in ["Premier", "Second"]:
+		var membre := FicheEntite.new()
+		membre.nom = nom
+		membre.pv_max = 10
+		membre.pv_actuels = 10
+		GameState.ajouter_membre(equipe, membre)
+	taverne.set("equipe_selectionnee", equipe)
+	taverne.call("rafraichir_interface")
+
+	var liste: VBoxContainer = taverne.find_child("ListeEquipes", true, false)
+	_verifier(liste != null, "La taverne a sa liste d'équipes")
+	var dit := ""
+	if liste != null:
+		for enfant in liste.get_children():
+			if enfant is Button and (enfant as Button).text.contains("Les Comptés"):
+				dit = (enfant as Button).text
+	_verifier(
+		dit.contains("/%d" % GameState.MAX_MEMBRES_PAR_EQUIPE),
+		"Le libellé dit « /%d », comme le réglage : « %s »" % [GameState.MAX_MEMBRES_PAR_EQUIPE, dit]
+	)
+
+	remove_child(taverne)
+	taverne.free()
+	_rendre_les_sauvegardes()
+	_fin("Le compte des membres suit le réglage de l'équipe")
+
+
+## ⭐⭐ LE DÉPLACEMENT D'UN MEMBRE PASSE PAR LA RÈGLE DU MOTEUR (nettoyage du 10 déc. 2026) : la taverne
+## échangeait ses membres à la main (`remove_at` + `insert`) alors que `GameState.deplacer_membre` existe.
+## ⚠️ Les deux gestes étaient ÉQUIVALENTS pour un pas de ±1 (ce que les flèches envoient) : ce test ne
+## prouve donc pas une correction, il GARDE l'accord — et il ajoute ce que la copie laissait passer, le
+## refus aux extrémités.
+func test_le_deplacement_d_un_membre_est_celui_du_moteur() -> void:
+	_debut("Monter ou descendre un membre, c'est la règle du moteur")
+	_isoler_sauvegardes()
+
+	var taverne := (load("res://Scenes/Hub/tavern_screen.tscn") as PackedScene).instantiate()
+	add_child(taverne)
+
+	var equipe := GameState.creer_equipe("Les Ordonnés")
+	for nom in ["Alpha", "Beta", "Gamma"]:
+		var membre := FicheEntite.new()
+		membre.nom = nom
+		membre.pv_max = 10
+		membre.pv_actuels = 10
+		GameState.ajouter_membre(equipe, membre)
+	taverne.set("equipe_selectionnee", equipe)
+
+	# La référence : ce que le MOTEUR fait de la même équipe (un témoin à part, mêmes membres).
+	var temoin := GameState.creer_equipe("Témoin")
+	for membre in equipe.membres:
+		temoin.membres.append(membre)
+
+	taverne.call("_deplacer_membre", equipe.membres[0], 1)
+	GameState.deplacer_membre(temoin, temoin.membres[0], 1)
+	_egal(_ordre(equipe), _ordre(temoin), "La taverne range les membres comme le moteur")
+
+	# ⚠️ AUX EXTRÉMITÉS, RIEN NE BOUGE : le premier ne monte pas plus haut, le dernier ne descend pas
+	# plus bas (c'est le refus du moteur, que la copie faisait aussi — on le garde).
+	var avant := _ordre(equipe)
+	taverne.call("_deplacer_membre", equipe.membres[0], -1)
+	_egal(_ordre(equipe), avant, "Monter le premier membre ne change rien (il est déjà en tête)")
+	taverne.call("_deplacer_membre", equipe.membres[equipe.membres.size() - 1], 1)
+	_egal(_ordre(equipe), avant, "Descendre le dernier non plus")
+
+	remove_child(taverne)
+	taverne.free()
+	_rendre_les_sauvegardes()
+	_fin("Monter ou descendre un membre, c'est la règle du moteur")
+
+
+## Les noms des membres, dans l'ordre de l'équipe : c'est l'ORDRE qui est la règle ici.
+func _ordre(equipe: PartyData) -> PackedStringArray:
+	var noms := PackedStringArray()
+	for membre in equipe.membres:
+		noms.append(membre.nom)
+	return noms
+
+
 ## ==============================================================================
 ## LE FOND DU HUB SUIT LA FICHE DU LIEU
 ## ==============================================================================

@@ -65,3 +65,55 @@ func test_chaque_competence_s_explique() -> void:
 		"Un identifiant inconnu rend une chaîne vide"
 	)
 	_fin("Chaque compétence du catalogue dit à quoi elle sert")
+
+
+## ==============================================================================
+## 2. CHAQUE CARACTÉRISTIQUE DÉCLARÉE EST CONNUE DU MOTEUR
+## ==============================================================================
+
+## ⭐⭐⭐ LE MOTEUR TRADUIT LE MOT DU CATALOGUE EN CARACTÉRISTIQUE (défaut corrigé le 10 déc. 2026) :
+## `ReglesD20.caracteristique_de_competence` fait correspondre les mots du catalogue (`force`, `dexterite`,
+## `intelligence`, `sagesse`, `agilite`, `mental`…) aux caractéristiques du moteur — et il lui manquait la
+## **CHANCE**, alors qu'une compétence du catalogue la déclare : elle rendait donc NONE, c'est-à-dire plus
+## aucune caractéristique du tout (un test de cette compétence partait sans son modificateur).
+## ⚠️ L'attendu se LIT : le mot vient du catalogue (`get_stat_caracteristique_competence`), et le test
+## balaie TOUTES les compétences — une caractéristique ajoutée demain est éprouvée toute seule.
+## ⚠️ DEUX REPLIS À NE PAS CONFONDRE : un MOT que ce `match` ne connaît pas rend NONE (c'est le défaut
+## corrigé ici) ; un NOM DE COMPÉTENCE inconnu, lui, rend la Sagesse, parce que c'est le CATALOGUE qui
+## répond alors sa valeur par défaut. Les deux sont vérifiés ci-dessous.
+func test_chaque_caracteristique_de_competence_est_connue() -> void:
+	_debut("Chaque caractéristique déclarée par le catalogue est connue du moteur")
+	var regles: ReglesD20 = ReglesD20.new()
+	var mots := {}
+
+	for entree in GameConstants.COMPETENCES:
+		var id := str(entree["id"])
+		var mot := GameConstants.get_stat_caracteristique_competence(id)
+		mots[mot] = true
+		_verifier(
+			regles.caracteristique_de_competence(id) != GameConstants.Abilities.NONE,
+			"« %s » (%s) a une caractéristique connue du moteur" % [str(entree["nom"]), mot]
+		)
+	print("  mots du catalogue : %s" % [mots.keys()])
+
+	# ⭐ Et le mot « chance » rend bien la CHANCE du moteur — pas NONE, et pas une autre.
+	if mots.has("chance"):
+		for entree in GameConstants.COMPETENCES:
+			var id := str(entree["id"])
+			if GameConstants.get_stat_caracteristique_competence(id) == "chance":
+				_egal(
+					regles.caracteristique_de_competence(id), GameConstants.Abilities.CHANCE,
+					"« %s » se joue sur la Chance" % str(entree["nom"])
+				)
+
+	# ⚠️ ET UN NOM DE COMPÉTENCE INCONNU, LUI, REND LA SAGESSE — et c'est normal, ce n'est pas ce `match`
+	# qui parle : le catalogue répond sa valeur par défaut (« sagesse ») quand il ne connaît pas le nom
+	# (`get_stat_caracteristique_competence`). Les deux replis ne veulent donc PAS dire la même chose, et
+	# c'est écrit dans `ReglesD20.caracteristique_de_competence`.
+	_egal(
+		regles.caracteristique_de_competence("competence_qui_n_existe_pas"),
+		GameConstants.Abilities.WISDOM,
+		"Un nom inconnu retombe sur la Sagesse (le défaut du catalogue, que le moteur n'a pas à décider)"
+	)
+
+	_fin("Chaque caractéristique déclarée par le catalogue est connue du moteur")

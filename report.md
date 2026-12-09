@@ -13,18 +13,10 @@
 
 - **`Engine/fiches/definition_classe.gd:631` contre `:635`** : la doc dit « `D2 = 0` (le défaut) veut dire pas de courbe », le champ vaut `52` par défaut ⇒ `a_une_courbe_xp()` est **vrai par défaut**, et la courbe prend le relais au-delà de la table. Une classe neuve sans courbe voulue doit donc penser à mettre 0.
 
-- **`Engine/regles/regles_d20.gd:392-404` — `caracteristique_de_competence`.**
-  Le commentaire annonce « un nom inconnu retombe sur la Sagesse » ; le code rend **NONE** pour tout ce qui n'est pas dans le `match`. Et **« chance » n'a aucun cas**, alors que `Abilities.CHANCE` existe (`constants.gd:1256`, `FicheEntite.nom_stat_pour_ability`) : une compétence portée par la Chance rendrait NONE.
-
 - **`Engine/utils/constants.gd:2394` / `:2423`** : `EffectTarget.AC` **et** `EffectTarget.DEFENSE` rendent tous deux `get_nom_defense()` — en d20, un effet visant « Defense » s'affiche donc « CA ». Défendable (les deux se ressemblent en d20), mais c'est à trancher (§ 5).
 
 - **`Engine/fiches/fiche_entite.gd:92-98` — le commentaire de la `dissimulation` dit le contraire du code.**
   Il annonce que « les OBJETS et les ÉTATS ne l'alimentent pas encore […] le jour où un sort de Blur devra la donner » — or c'est **déjà fait** : `_bonus_d_un_objet` lit `bonus_dissimulation` (ligne 1853), la statistique se somme (ligne 2230), et la cible `DISSIMULATION` existe pour les états (lignes 2599 et 5508).
-
-- **`Scenes/Commun/gestion_equipe.gd:200` contre `Engine/jeu/game_state.gd:1159`** : `_deplacer` réécrit l'échange de deux membres à la main, alors que `GameState.deplacer_membre` existe (et `Scenes/Dungeon/menu_camp.gd:902` l'utilise). `Scenes/Hub/tavern_screen.gd:435` (`_deplacer_membre`) le réécrit une **troisième** fois.
-
-- **`Scenes/Hub/tavern_screen.gd:520`** : `GameState.gold = 100` recopie `GameConstants.OR_DEPART`. **Ligne 134** : `"/6"` en clair au lieu de `GameState.MAX_MEMBRES_PAR_EQUIPE`.
-  ⭐ Et la même fonction « Réinitialiser » **ne remet pas les ressources** (`camp`, `bricolage`…) alors que `GameState.reinitialiser_les_ressources()` existe et est appelée par `GameState.reinitialiser_partie()` — seuls l'or et les équipes sont remis.
 
 - **`Scenes/Menu/options_screen.gd:96-99`** : `_libelle_mode()` réécrit les noms des modes alors que `GameConstants.get_nom_mode` est la source unique (utilisée par `save_slots.gd:264`).
 
@@ -33,10 +25,6 @@
 - **`Scenes/Dungeon/menu_camp.gd:927-950` contre `Scenes/Hub/popup_fiche_perso.gd:2260-2283`** : la confirmation « cible ALL_ALLY » (choix des noms, texte, `exclusive = false`) est recopiée mot pour mot.
 
 - **`Engine/utils/constants.gd:2159` contre `Engine/fiches/definitions_personnage.gd:1005`** : le lister récursif des `.tres` d'un dossier est écrit deux fois à l'identique.
-
-- **`Engine/regles/regles_d100.gd:39`** : `const CRITICAL_VALUE: float = 1.5` recopie `GameConstants.BASE_CRIT_MULTIPLIER` (constants.gd:22), que le d20 utilise (`regles_d20.gd:379`). Deux systèmes, mais une seule valeur de règle écrite deux fois.
-
-- **`Engine/utils/constants.gd:5-17`** : `Engine/` porte 13 chemins `res://Scenes/…` (MENU_PRINCIPAL, BATTLE_SCREEN…). Ce ne sont que des chaînes, mais c'est bien une dépendance Engine → Scenes (§ 5).
 
 ---
 
@@ -81,7 +69,7 @@ Ailleurs :
 - `Scenes/Hub/popup_fiche_perso.gd:1349` — `_dons` (les appels passent par `_ajouter_les_traits_et_dons`).
 - `Scenes/Hub/popup_fiche_adversaire.gd:127` — `get_adversaire`.
 - `Scenes/Debug/menu_debug.gd:306` — `_ouvrir_la_fiche` (appelée seulement par un test ; les boutons « Fiche » ont été retirés, commentaire lignes 133-136).
-- `Engine/regles/regles_d100.gd:386` (`calculer_degats`) et `Engine/regles/regles_d20.gd:395` (`caracteristique_de_competence`, voir § 1) — aucune utilisation hors `Tests/`.
+- `Engine/regles/regles_d100.gd:386` (`calculer_degats`) et `Engine/regles/regles_d20.gd:395` (`caracteristique_de_competence`) — aucune utilisation dans le jeu, seul `Tests/` les appelle.
 - `Scenes/Battle/combat.gd:1682` (`verifier_avancement_lignes2`, entièrement commenté) et `:1154` (ancienne signature d'`executer_capacite` laissée en commentaire).
 
 **Variables mortes** : `Scenes/Dungeon/dungeon.gd:24-25` (`zone_equipe`, `panneau_lateral`), `Scenes/Hub/tavern_screen.gd:23` (`perso_fiche_actuel`, avec un commentaire de gabarit resté là).
@@ -98,9 +86,7 @@ Ailleurs :
 
 ## 5. À trancher (je ne sais pas si c'est un défaut)
 
-- **`Engine/utils/constants.gd:5-17`** — les chemins de scènes dans `Engine/`. Aucun import de code, seulement des chaînes, et c'est la convention admise du projet (`LIEU_DE_DEPART`) : à garder si c'est un choix, à déplacer ailleurs sinon.
 - **`Engine/utils/constants.gd:2394/2423`** — `AC` et `DEFENSE` rendent le même mot (`get_nom_defense()`), donc « CA » en d20 pour les deux. À confirmer comme voulu.
-- **`Engine/regles/regles_d100.gd:39`** — `CRITICAL_VALUE` recopie `GameConstants.BASE_CRIT_MULTIPLIER` : les deux systèmes sont indépendants par décision, mais la valeur identique est écrite deux fois.
 - **`Engine/combat/application_effets.gd:117`** — `effet.formule_effective(0, 0, niveau_de_l_effet)` : le niveau du lanceur vaut **0**. Un effet porté par un piège ou un événement ne profite donc jamais d'une croissance de niveau. À confirmer (il n'y a pas de lanceur, dans un piège).
 - **`Engine/objets/parchemins.gd:37`** — le jet de parchemin tire en dur `DiceUtils.random_int(1, 20)` sans lire `GameState.systeme_de_regles`, alors que `Identification` le fait. En partie d100, la règle joue donc l'échelle d20 (à confirmer : les parchemins existent-ils en d100 ?).
 - **`Engine/fiches/fiche_item.gd:1848`** — `bonus_penetration_sorts` est bien **lu** par `FicheEntite._bonus_d_un_objet` et `get_stat_totale("penetration_sorts")`, mais il n'apparaît pas dans les résumés d'affichage des objets (`get_bonus_texte`) ni dans `EQUIPEMENT_STATS` — un objet qui ne donne que ça n'annonce rien.
@@ -116,7 +102,6 @@ Ailleurs :
 - `Engine/region/repos.gd:103` — le commentaire promet « ou null (dernier recours : la moins chère) », le code rend `null` sans repli.
 - `Engine/fiches/fiche_entite.gd` — `_string_vers_effect_target` rend `HP` pour tout nom inconnu : une statistique mal nommée recevrait les effets visant les PV.
 - `Engine/fiches/definition_classe.gd:422` — `get_attaques_maximum()` ne lit que `Array` et `String` : un `int` fixe dans `attaques` rendrait 1.
-- `Scenes/Battle/combat.gd:2620-2627` — le clic gauche « cible alliée » serait inatteignable (la carte de héros est un `Button` qui consomme le clic). ⚠️ **À revérifier en priorité** : le branchement des portraits vient de changer (10 déc. 2026), et le clic droit comme le clic gauche passent maintenant par `gui_input`.
 - `Engine/fiches/definitions_personnage.gd:1282` — deux tables d'XP par défaut différentes entre `_progression_xp()` et le champ `DefinitionClasse.xp_par_niveau`.
 
 ---
