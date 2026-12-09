@@ -151,7 +151,11 @@ static func get_texte_de_log(observateur: FicheEntite, adversaire: FicheEntite, 
 	if observateur == null or adversaire == null:
 		return ""
 	var qui := observateur.nom
-	var quoi := adversaire.nom
+	# ⭐⭐⭐ TANT QUE L'IDENTITÉ N'EST PAS OUVERTE, ON NE LIT PAS SON VRAI NOM — pas même dans la phrase qui
+	# dit qu'on ne le reconnaît pas (défaut signalé par l'auteur, 10 déc. 2026 : le journal annonçait
+	# « Skeleton A » au moment même où il avouait l'ignorer). La règle vit dans DescriptionAdversaire, et
+	# c'est ELLE qu'on interroge : le nom d'attente de la créature (`nom_inconnu`), ou « ??? » à défaut.
+	var quoi := DescriptionAdversaire.get_titre(adversaire, rang)
 	match rang:
 		0:
 			return "%s ne reconnaît pas %s." % [qui, quoi]

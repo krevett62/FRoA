@@ -232,6 +232,47 @@ func test_les_charges_des_pouvoirs_octroyes() -> void:
 	_fin("Charges, recharge et casse des pouvoirs octroyés")
 
 
+## ==============================================================================
+## LA DESCRIPTION D'ATTENTE D'UN OBJET
+## ==============================================================================
+
+## ⭐⭐ Demande de l'auteur (10 déc. 2026) : « les items ont besoin d'un second champ de description (non
+## identifié) ». La règle est le pendant de celle du nom : tant que l'objet n'est pas reconnu, c'est sa
+## description d'ATTENTE qui se lit — dans la fiche COMME chez le marchand, puisque les deux passent par
+## DescriptionObjet.get_texte (un seul endroit, une seule règle).
+func test_la_description_d_attente_d_un_objet() -> void:
+	_debut("Un objet non identifié montre sa description d'attente")
+
+	var objet := FicheItem.new()
+	objet.nom = "Amulette gravée"
+	objet.nom_non_identifie = "Amulette"
+	objet.description = "Amulette de protection +2 contre le mal."
+	objet.description_non_identifiee = "Un disque de métal terni, gravé de signes que vous ne savez pas lire."
+	objet.est_identifie = false
+
+	_egal(objet.get_description_affichee(), objet.description_non_identifiee,
+		"Non identifié : c'est la description d'attente")
+	_verifier(DescriptionObjet.get_texte(objet).contains(objet.description_non_identifiee),
+		"…et la fiche de l'objet la montre")
+	_verifier(not DescriptionObjet.get_texte(objet).contains("protection +2"),
+		"…sans jamais dire ce que l'objet fait vraiment")
+
+	objet.est_identifie = true
+	_egal(objet.get_description_affichee(), objet.description, "Identifié : la vraie description")
+	_verifier(DescriptionObjet.get_texte(objet).contains("protection +2"), "…et la fiche la montre")
+	_verifier(not DescriptionObjet.get_texte(objet).contains("disque de métal terni"),
+		"…en abandonnant l'attente")
+
+	# ⚠️ SANS TEXTE D'ATTENTE, on ne cache rien : une donnée muette ne change rien (la règle du zéro,
+	# comme pour nom_non_identifie, et comme le nom d'attente d'une créature).
+	objet.est_identifie = false
+	objet.description_non_identifiee = ""
+	_egal(objet.get_description_affichee(), objet.description,
+		"Sans texte d'attente, la description complète reste affichée")
+
+	_fin("Un objet non identifié montre sa description d'attente")
+
+
 func test_les_pouvoirs_octroyes_par_onuse() -> void:
 	_debut("La colonne OnUse : usage pour une potion, pouvoir octroyé pour une arme")
 

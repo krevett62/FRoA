@@ -96,6 +96,11 @@ static func get_corps(adversaire: FicheEntite, rang: int) -> String:
 	if adversaire == null:
 		return ""
 	var lignes := PackedStringArray()
+	# ⭐⭐⭐ CE QU'ELLE EST, EN QUELQUES MOTS (voir FicheEntite.description) : AVANT L'IDENTITÉ, ELLE SE TAIT.
+	# Une description d'espèce en dit plus long que n'importe quel nom, et le joueur ne doit rien apprendre
+	# qu'il n'a pas gagné — c'est la même règle que le titre (voir get_titre).
+	if rang >= 1 and not adversaire.description.strip_edges().is_empty():
+		lignes.append(adversaire.description.strip_edges())
 	for section in SECTIONS:
 		lignes.append("")
 		lignes.append("[b]%s[/b]" % str(section["titre"]))

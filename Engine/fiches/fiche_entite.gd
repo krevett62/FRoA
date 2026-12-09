@@ -4,6 +4,13 @@ extends Resource
 
 @export_group("Identité")
 @export var nom: String = "Gobelin"
+## ⭐⭐ CE QUE LA CRÉATURE EST, EN QUELQUES MOTS (demande de l'auteur, 10 déc. 2026 : « par précaution
+## ajoute également un champ Description comme les items ») : le texte d'ambiance de la créature, celui
+## qu'on lit dans sa fiche. ⚠️ PAS ses statistiques : elles ont leurs quatre sections, avec leurs seuils
+## (voir DescriptionAdversaire).
+## ⚠️ ELLE NE SE MONTRE QU'UNE FOIS L'IDENTITÉ OUVERTE (rang ≥ 1) : une description d'espèce en dit plus
+## long que n'importe quel nom.
+@export_multiline var description: String = ""
 @export var icon: Texture2D
 ## ⭐⭐ LE CHEMIN DU PORTRAIT CHOISI EN JEU (demande de l'auteur, 7 déc. 2026). C'est LUI qui traverse la
 ## sauvegarde, et non la texture : une image déposée dans `user://portraits` n'est pas importée par

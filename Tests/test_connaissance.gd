@@ -392,3 +392,47 @@ func test_en_d100_la_connaissance_est_acquise() -> void:
 	_verifier(Identification.est_reussi(999, 999, dds[dds.size() - 1]),
 		"…et un jet écrasant y passe tout, comme avant")
 	_fin("En d100, la connaissance est acquise d'office (en attendant sa règle)")
+
+
+## ==============================================================================
+## 9. LA LIGNE DU COMBAT NE NOMME PAS CE QU'ON N'A PAS RECONNU
+## ==============================================================================
+
+## ⭐⭐⭐ LE DÉFAUT SIGNALÉ PAR L'AUTEUR (10 déc. 2026) : la phrase d'identification qu'il avait sous les
+## yeux annonçait « Skeleton A » au moment même où elle avouait ne pas le reconnaître. La fiche de
+## l'adversaire savait déjà se taire (voir DescriptionAdversaire.get_titre) ; le JOURNAL, lui, lisait le
+## vrai nom. Le test tient les deux rangs, parce que c'est le même seuil qui doit décider — et il tient
+## aussi la description d'espèce, qui en dirait plus long que le nom.
+func test_la_ligne_du_combat_tait_le_nom_non_identifie() -> void:
+	_debut("La ligne d'identification ne nomme pas ce qu'on n'a pas reconnu")
+
+	var observateur := _creer_adversaire()
+	observateur.nom = "Mage1"
+	var monstre := _creer_adversaire()
+	monstre.nom = "Skeleton A"
+	monstre.nom_inconnu = "Silhouette osseuse"
+
+	var rate := Identification.get_texte_de_log(observateur, monstre, 0)
+	_verifier(rate.contains("Silhouette osseuse"), "Au rang 0, on lit le nom d'attente : « %s »" % rate)
+	_verifier(not rate.contains("Skeleton"), "…et JAMAIS le vrai nom")
+
+	# ⭐ ET LE RANG 1 LE REMPLACE : c'est le seuil qui décide, pas l'écran.
+	var reconnu := Identification.get_texte_de_log(observateur, monstre, 1)
+	_verifier(reconnu.contains("Skeleton A"), "Une fois identifié, on lit son vrai nom : « %s »" % reconnu)
+	_verifier(not reconnu.contains("Silhouette"), "…et le nom d'attente disparaît")
+
+	# ⚠️ Une créature sans nom d'attente se rabat sur « ??? » — la règle est celle de la fiche.
+	monstre.nom_inconnu = ""
+	_verifier(
+		Identification.get_texte_de_log(observateur, monstre, 0).contains(DescriptionAdversaire.INCONNU),
+		"Sans nom d'attente, c'est « ??? » qui parle"
+	)
+
+	# ⭐⭐ LA DESCRIPTION DE LA CRÉATURE SE TAIT AUSSI AVANT L'IDENTITÉ (voir FicheEntite.description).
+	monstre.description = "Un amas d'os qui cliquette en marchant."
+	_verifier(not DescriptionAdversaire.get_corps(monstre, 0).contains("cliquette"),
+		"Au rang 0, ce qu'elle est ne se montre pas")
+	_verifier(DescriptionAdversaire.get_corps(monstre, 1).contains("cliquette"),
+		"…et elle apparaît une fois l'identité ouverte")
+
+	_fin("La ligne d'identification ne nomme pas ce qu'on n'a pas reconnu")

@@ -2607,7 +2607,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if popup_fiche_perso != null and popup_fiche_perso.visible: return
 	if _fiche_adversaire != null and _fiche_adversaire.visible: return
-	if etat_actuel == EtatCombat.EXECUTION and en_attente_validation:
+	# ⭐⭐⭐ UNE LIGNE DE JOURNAL QUI ATTEND SON CLIC LE REÇOIT QUEL QUE SOIT L'ÉTAT DU COMBAT (défaut
+	# signalé par l'auteur, 10 déc. 2026 : « le combat bloque au démarrage juste après la tentative
+	# d'identification d'un monstre »). L'attente naît AVANT la première manche — l'identification des
+	# créatures, puis la surprise — où l'état est encore PLANIFICATION ; le verrou portait sur EXECUTION,
+	# donc cette toute première phrase ne se fermait jamais et le combat restait figé dessus.
+	# ⚠️ C'est `en_attente_validation` qui dit qu'une ligne attend, et c'est LUI la condition. L'état, lui,
+	# ne décide que de ce que le clic veut dire D'AUTRE (cibler un portrait, annuler un sous-menu…) : les
+	# ordres, eux, sont déjà refusés par `planification_ouverte` (voir enregistrer_ordre_joueur), qui est
+	# le vrai verrou de la manche.
+	if en_attente_validation:
 		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept"):
 			en_attente_validation = false
 			validation_log_recue.emit()

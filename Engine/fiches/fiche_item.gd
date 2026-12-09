@@ -31,6 +31,12 @@ extends Resource
 func doit_etre_identifie() -> bool:
 	return dd_identification > 0 and not est_identifie
 @export_multiline var description: String = ""
+## ⭐⭐ CE QU'ON LIT DE L'OBJET QUAND ON NE L'A PAS ENCORE RECONNU (demande de l'auteur, 10 déc. 2026) :
+## la description d'attente — celle qui décrit ce qu'on a sous les yeux sans dire ce que c'est. C'est le
+## pendant de `nom_non_identifie`, qui fait déjà ce travail pour le nom.
+## ⚠️ Vide, on retombe sur la description complète (voir get_description_affichee) : une donnée muette ne
+## change rien, comme partout.
+@export_multiline var description_non_identifiee: String = ""
 @export var type: GameConstants.TypeItem = GameConstants.TypeItem.ARME
 @export var valeur_or: int = 10
 @export var droppable: bool = true
@@ -557,6 +563,15 @@ func get_charges_texte() -> String:
 ## Retourne le nom affiché selon si l'objet est identifié ou non
 func get_nom_affiche() -> String:
 	return nom if est_identifie else nom_non_identifie
+
+
+## ⭐⭐ CE QU'ON LIT DE L'OBJET : sa description d'attente tant qu'il n'est pas reconnu (voir
+## `description_non_identifiee`), la vraie une fois identifié — le pendant EXACT de get_nom_affiche.
+## ⚠️ Un objet identifié, ou dont l'attente n'est pas écrite, rend la description complète.
+func get_description_affichee() -> String:
+	if est_identifie or description_non_identifiee.strip_edges().is_empty():
+		return description
+	return description_non_identifiee
 
 
 ## Copie possédable de l'objet, avec ses propres dictionnaires et tableaux.

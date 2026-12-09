@@ -24,6 +24,10 @@ const COULEUR_ATTENTION := Color(1.0, 0.78, 0.35)
 
 ## Le texte complet d'un objet. `perso` est FACULTATIF : donné, il ajoute la comparaison avec ce
 ## que ce personnage porte déjà ; absent, on ne décrit que l'objet.
+##
+## ⭐⭐ LA DESCRIPTION SUIT L'IDENTIFICATION (voir FicheItem.get_description_affichee) : un objet non
+## reconnu montre son texte d'ATTENTE, jamais celui qui dit ce qu'il fait. C'est ici et nulle part
+## ailleurs — la fiche de personnage et le marchand lisent tous les deux cette fonction.
 static func get_texte(item: FicheItem, perso: FicheEntite = null) -> String:
 	if item == null:
 		return ""
@@ -36,9 +40,9 @@ static func get_texte(item: FicheItem, perso: FicheEntite = null) -> String:
 		sous_titre += "  ·  " + GameConstants.get_nom_slot(item.emplacement)
 	lignes.append(_colorer(sous_titre, COULEUR_INFOS))
 
-	if not item.description.strip_edges().is_empty():
+	if not item.get_description_affichee().strip_edges().is_empty():
 		lignes.append("")
-		lignes.append("[i]%s[/i]" % item.description.strip_edges())
+		lignes.append("[i]%s[/i]" % item.get_description_affichee().strip_edges())
 
 	# Les dégâts d'une arme : une ligne qui n'existe PAS dans un jeu du d100, où l'on compare
 	# l'Attaque à la Défense (voir FicheItem.get_degats_texte, qui rend alors une chaîne vide).

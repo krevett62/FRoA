@@ -384,3 +384,54 @@ func test_chaque_heros_agit_a_son_tour() -> void:
 	_rendre_les_globals()
 
 	_fin("Un tour de combat fait agir les trois héros, quel que soit l'ordre choisi")
+
+
+## ==============================================================================
+## 3. UNE LIGNE DE JOURNAL ATTEND SON CLIC, QUEL QUE SOIT L'ÉTAT
+## ==============================================================================
+
+## ⭐⭐⭐ LE BLOCAGE SIGNALÉ PAR L'AUTEUR (10 déc. 2026) : « le combat bloque au démarrage juste après la
+## tentative d'identification d'un monstre ». La phrase d'identification est la PREMIÈRE ligne de journal
+## qui attend son clic, et elle part AVANT la première manche : l'état est donc encore PLANIFICATION.
+## Or le clic n'était pris en compte qu'en EXECUTION (voir Combat._input) — cette attente ne se fermait
+## donc jamais, et le combat restait figé sur la phrase, le panneau « clic pour continuer » affiché.
+##
+## ⚠️ LE CLIC EST VRAI : on construit l'InputEventMouseButton et on le donne à `_input`, comme Godot le
+## fait. Lire `en_attente_validation` sans cliquer ne prouverait pas que le joueur peut continuer.
+##
+## ⚠️ ET LE COMBAT DOIT REPARTIR : ce n'est pas l'attente seule qui compte, c'est la suite du déroulé —
+## le test attend que le journal change, ou que la manche s'ouvre enfin.
+func test_le_clic_ferme_une_ligne_attendue_avant_la_manche() -> void:
+	_debut("Le clic ferme la ligne de journal même si la manche n'est pas ouverte")
+
+	_prete_les_globals()
+	_monter_le_combat()
+	var combat: Node = _monde["combat"]
+
+	# ⚠️ On entre en scène SANS valider : le combat s'arrête sur sa première ligne, comme chez l'auteur.
+	add_child(combat)
+	await get_tree().process_frame
+
+	_egal(combat.etat_actuel, combat.EtatCombat.PLANIFICATION,
+		"La manche n'est pas encore ouverte : l'état est PLANIFICATION")
+	_verifier(combat.en_attente_validation,
+		"Une ligne de journal attend son clic (sinon ce test ne dit rien)")
+	var journal_avant := _lire_le_journal(combat)
+
+	# LE GESTE DU JOUEUR.
+	combat._input(_clic_de_souris())
+
+	_verifier(not combat.en_attente_validation, "Le clic ferme l'attente, même hors de la manche")
+	var suite := false
+	for _i in range(120):
+		await get_tree().process_frame
+		if _lire_le_journal(combat) != journal_avant:
+			suite = true
+			break
+	_verifier(suite, "…et le déroulé repart : le combat n'est plus figé sur la première phrase")
+
+	_valider = false
+	combat.queue_free()
+	_rendre_les_globals()
+
+	_fin("Le clic ferme la ligne de journal même si la manche n'est pas ouverte")
