@@ -312,6 +312,82 @@ func test_les_degats_annonces_sont_ceux_du_coup() -> void:
 	_fin("Les dégâts annoncés par la fiche sont ceux que le coup inflige")
 
 
+## ⭐⭐ LA MAJORATION DE DEUX MAINS NE VAUT QUE POUR UNE ARME DE MÊLÉE — décision de l'auteur (10 déc. 2026),
+## sur deux fiches qui montraient +4 au lieu de +3 : « Corps à corps seulement ».
+##
+## ⚠️ LE PIÈGE QUE ÇA RÉPARE : `emplacement = DEUX_MAINS` dit « occupe les deux mains » (l'ÉQUIPEMENT), il ne
+## dit pas « prise à deux mains pour frapper ». Un ARC est exactement dans ce cas — il se tient à deux mains et
+## se TIRE — et la majoration de mêlée n'a rien à y faire (43 armes du catalogue étaient attrapées : arcs,
+## arbalètes, fusils du d100).
+##
+## ⚠️⚠️ CE QUE CE TEST GARDE AUSSI : le CRITÈRE. Une première version disait « une arme de mêlée a la portée 1 »
+## — et c'était FAUX : une hallebarde, une pique et un bâton sont à 2 comme les arcs (mesuré). C'est la partie 3
+## qui l'a attrapé, et c'est pour ça qu'elle existe.
+func test_la_majoration_de_deux_mains_ne_prend_que_la_melee() -> void:
+	_debut("Le x1,5 de deux mains ne prend que les armes de mêlée")
+
+	# --- 1. LE CAS HISTORIQUE, QUI DOIT CONTINUER DE MAJORER : une arme à deux mains de MÊLÉE ---
+	var hache := _creer_entite(18, 8)
+	var grande_hache := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1")
+	grande_hache.emplacement = GameConstants.SlotType.DEUX_MAINS
+	_equiper(hache, grande_hache)
+	_verifier(hache.est_tenue_deux_mains(), "La grande hache occupe bien les deux mains")
+	_verifier(grande_hache.est_de_melange(), "…et c'est une arme de mêlée")
+	_egal(hache.get_modificateur_degats_arme(), 6, "Corps à corps à deux mains : Force 18 -> +6 (4 x 1,5)")
+	_egal(hache.get_degats_arme()["bonus"], 6, "…et la fiche l'annonce")
+
+	# --- 2. LE DÉFAUT RÉPARÉ : une arme à deux mains… qui SE TIRE ---
+	var archer := _creer_entite(10, 18)
+	var arc := _creer_arme(GameConstants.Abilities.DEXTERITY, "1d1")
+	arc.emplacement = GameConstants.SlotType.DEUX_MAINS
+	arc.portee = 3
+	_equiper(archer, arc)
+	_verifier(archer.est_tenue_deux_mains(), "L'arc occupe aussi les deux mains…")
+	_verifier(not arc.est_de_melange(), "…mais ce n'est PAS une arme de mêlée")
+	_egal(
+		archer.get_modificateur_degats_arme(), 4,
+		"Un arc n'a pas de prise à deux mains : la Dextérité compte UNE fois (18 -> +4)"
+	)
+	_egal(archer.get_degats_arme()["bonus"], 4, "…et la fiche annonce +4, pas +6")
+	_egal(archer.attaquer_avec_arme()["degats"], 5, "Le coup inflige 1 + 4")
+
+	# --- 3. ⚠️⚠️ LA PORTÉE NE SÉPARE RIEN : une arme de MÊLÉE À ALLONGE est à 2, comme les arcs ---
+	# Sans cette partie, une règle « portée > 1 = à distance » aurait retiré sa majoration à une hallebarde,
+	# à une pique et à un bâton sans que rien ne le dise.
+	var piquier := _creer_entite(18, 8)
+	var hallebarde := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1")
+	hallebarde.nom = "Hallebarde"
+	hallebarde.emplacement = GameConstants.SlotType.DEUX_MAINS
+	hallebarde.portee = 2
+	_equiper(piquier, hallebarde)
+	_verifier(hallebarde.portee > 1, "Une hallebarde A DE L'ALLONGE : portée 2, comme les arcs")
+	_verifier(hallebarde.est_de_melange(), "…et c'est pourtant une arme de mêlée")
+	_egal(piquier.get_modificateur_degats_arme(), 6, "…qui garde sa majoration de deux mains (+6)")
+
+	# --- 4. ⭐⭐ LA PROPRIÉTÉ « À distance » TRANCHE, QUELLE QUE SOIT LA CARACTÉRISTIQUE ---
+	# C'est elle, et elle seule, qui le dit : l'arc long et les deux arbalètes du catalogue frappent à la
+	# FORCE (l'import 5e ne pose pas leur `effet_ability`), et ils se tirent quand même.
+	var arbalete := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1")
+	arbalete.nom = "Arbalète lourde"
+	arbalete.emplacement = GameConstants.SlotType.DEUX_MAINS
+	arbalete.portee = 2
+	arbalete.proprietes = [GameConstants.ProprieteArme.DISTANCE]
+	_verifier(not arbalete.est_de_melange(), "Marquée « à distance », elle n'est plus de mêlée")
+	var arbaletrier := _creer_entite(18, 8)
+	_equiper(arbaletrier, arbalete)
+	_egal(
+		arbaletrier.get_modificateur_degats_arme(), 4,
+		"…même en FORCE : la propriété l'emporte (18 -> +4, sans x1,5)"
+	)
+	_egal(arbaletrier.get_degats_arme()["bonus"], 4, "…et la fiche annonce +4")
+	# Une arme à UNE main garde tout : c'est la prise à deux mains qui pose la question.
+	var dague_de_jet := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1")
+	dague_de_jet.proprietes = [GameConstants.ProprieteArme.DISTANCE]
+	_verifier(not dague_de_jet.est_de_melange(), "Une arme de jet à une main n'est pas de mêlée non plus")
+
+	_fin("Le x1,5 de deux mains ne prend que les armes de mêlée")
+
+
 func test_un_anneau_se_porte_aux_deux_doigts() -> void:
 	_debut("Un anneau va sur les deux doigts, et le deuxième s'ajoute")
 

@@ -623,6 +623,34 @@ func est_versatile() -> bool:
 func est_finesse() -> bool:
 	return possede_propriete(GameConstants.ProprieteArme.FINESSE)
 
+## ⭐⭐ VRAI POUR UNE ARME DE MÊLÉE — tout ce qui se frappe de PRÈS, par opposition à ce qui SE TIRE.
+##
+## ⚠️⚠️ LA SEULE DONNÉE QUI PUISSE LE DIRE EST LA PROPRIÉTÉ `ProprieteArme.DISTANCE`, posée sur la fiche par le
+## catalogue — c'est MESURÉ (10 déc. 2026), pas supposé :
+##   • la `portee` ne sépare RIEN : une hallebarde, une pique et un bâton sont à 2 comme les arcs, et les
+##     43 armes à distance du catalogue y sont aussi — une règle « portée > 1 = à distance » retirerait sa
+##     majoration à une hallebarde (c'est le test qui l'a attrapée, voir Tests/test_attaque_arme.gd) ;
+##   • la CARACTÉRISTIQUE non plus : l'arc long et les deux arbalètes du catalogue frappent à la FORCE, comme
+##     une grande hache (l'import 5e ne pose pas l'`effet_ability` des arcs).
+##
+## ⚠️ TANT QUE LA PROPRIÉTÉ N'EST PAS POSÉE SUR LE CATALOGUE, un repli mesuré prend le relais : une arme TENUE
+## À DEUX MAINS qui frappe à la DEXTÉRITÉ se tire. C'était vrai de la SEULE arme du catalogue dans ce cas
+## (121 armes à deux mains, 1 seule en Dextérité) — et le repli ne regarde QUE les armes à deux mains, donc
+## jamais une rapière, qui reste une arme de mêlée à une main. Il tombe de lui-même dès que la propriété est
+## posée, et c'est `est_de_melange()` qui est le seul endroit à le lire.
+##
+## Ce que ça décide : la majoration de deux mains (`FicheEntite.get_modificateur_degats_arme`) — un arc compte
+## UNE fois sa Dextérité, une hallebarde une fois et demie sa Force.
+func est_de_melange() -> bool:
+	if not est_une_arme():
+		return false
+	if possede_propriete(GameConstants.ProprieteArme.DISTANCE):
+		return false
+	return not (
+		emplacement == GameConstants.SlotType.DEUX_MAINS
+		and effet_ability == GameConstants.Abilities.DEXTERITY
+	)
+
 ## Propriétés mises en forme pour l'affichage (ex: "Versatile, Finesse")
 func get_nom_proprietes() -> String:
 	var noms := PackedStringArray()

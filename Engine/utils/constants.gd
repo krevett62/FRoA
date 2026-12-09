@@ -1737,7 +1737,15 @@ enum ProprieteArme {
 	## et la gauche frappe une fois de plus avec la MOITIÉ de son modificateur. En d100 elle ne sert à
 	## rien : une deuxième arme y ajoute à l'ATTAQUE (donc aux dégâts), et toutes conviennent.
 	## Ajoutée en FIN d'énumération comme toujours : les .tres sauvegardent cet index.
-	LEGERE
+	LEGERE,
+	## ⭐⭐ À DISTANCE : l'arme SE TIRE (arc, arbalète, arme à feu) au lieu de se manier au corps à corps.
+	## C'est la SEULE donnée du catalogue qui puisse le dire (mesuré le 10 déc. 2026) : la `portee` ne
+	## sépare rien — une hallebarde, une pique et un bâton sont à 2, comme les arcs — et la
+	## caractéristique non plus : l'arc long et les deux arbalètes frappent à la FORCE, comme une hache.
+	## Ce que ça décide : la majoration de deux mains ne vaut QUE pour une arme de mêlée (voir
+	## FicheEntite.get_modificateur_degats_arme), sans quoi un arc touchait un bonus de prise à deux mains.
+	## Ajoutée en FIN d'énumération comme toujours : les .tres sauvegardent cet index.
+	DISTANCE
 	# Prochaines propriétés possibles : LOURDE, ALLONGE, LANCEE, ARME_D_HAST...
 }
 
@@ -1888,7 +1896,8 @@ const NOMS_ALIGNEMENTS: Dictionary = {
 const NOMS_PROPRIETES_ARME: Dictionary = {
 	ProprieteArme.VERSATILE: "Versatile",
 	ProprieteArme.FINESSE: "Finesse",
-	ProprieteArme.LEGERE: "Légère"
+	ProprieteArme.LEGERE: "Légère",
+	ProprieteArme.DISTANCE: "À distance"
 }
 
 const NOMS_TYPES_ITEM: Dictionary = {

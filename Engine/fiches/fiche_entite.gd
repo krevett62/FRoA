@@ -4159,11 +4159,19 @@ func get_modificateur_attaque(main_secondaire: bool = false) -> int:
 ##   • la MAIN SECONDAIRE n'en ajoute que la MOITIÉ (BONUS_DEGATS_MAIN_SECONDAIRE).
 ## La majoration ne dégrade jamais un modificateur négatif : un personnage faible ne perd rien à
 ## tenir son arme à deux mains.
+##
+## ⚠️⚠️ ET LA MAJORATION DE DEUX MAINS N'EST QUE POUR UNE ARME DE MÊLÉE — décision de l'auteur (10 déc. 2026 :
+## « Corps à corps seulement »), prise sur deux fiches qui montraient +4 au lieu de +3. Le critère est
+## `FicheItem.est_de_melange()` — la PROPRIÉTÉ « À distance », et rien d'autre — JAMAIS l'emplacement :
+## `emplacement = DEUX_MAINS` dit « cet objet occupe les deux mains » (l'ÉQUIPEMENT), pas « prise à deux mains
+## pour frapper » (les DÉGÂTS). Un ARC occupe les deux mains et se tire : il compte donc UNE fois sa Dextérité,
+## comme une arme à une main.
 func get_modificateur_degats_arme(main_secondaire: bool = false) -> int:
 	var modificateur := get_modificateur_attaque(main_secondaire)
 	if main_secondaire:
 		return floori(modificateur * GameConstants.BONUS_DEGATS_MAIN_SECONDAIRE)
-	if est_tenue_deux_mains():
+	var arme := get_arme_equipee()
+	if est_tenue_deux_mains() and arme != null and arme.est_de_melange():
 		var majore := floori(modificateur * (1.0 + GameConstants.BONUS_DEGATS_DEUX_MAINS))
 		modificateur = maxi(modificateur, majore)
 	return modificateur
@@ -4177,6 +4185,8 @@ func get_bonus_attaque_arme(main_secondaire: bool = false) -> int:
 
 ## Vrai si l'arme est utilisée à deux mains : arme à deux mains, ou arme versatile
 ## pour laquelle la prise à deux mains a été choisie (voir definir_tenue_deux_mains)
+## ⚠️ C'est une question d'EMPOIS, pas de dégâts : la majoration de dégâts demande EN PLUS que l'arme soit de
+## mêlée (voir get_modificateur_degats_arme). Un arc se tient bien à deux mains, mais ne frappe pas de près.
 func est_tenue_deux_mains() -> bool:
 	var arme := get_arme_equipee()
 	if arme == null:
