@@ -227,6 +227,77 @@ func test_le_groupe_filtre_les_classes() -> void:
 
 
 ## ==============================================================================
+## 4 bis. LE PORT D'UN OBJET PASSE PAR LA RÈGLE, ET PAR ELLE SEULE
+## ==============================================================================
+
+## ⭐⭐⭐ ÉQUIPER DOIT APPLIQUER `raison_de_ne_pas_porter` (demande de l'auteur, 10 déc. 2026) : c'est la
+## règle qui regarde le groupe, la liste de classes, la race, l'alignement ET les prérequis de
+## caractéristiques, et c'est aussi celle qu'un écran interroge pour dire ce qu'un personnage peut porter.
+## ⚠️ La règle était écrite DEUX FOIS : `equiper_item` appelait une version courte, qui ignorait le groupe
+## et les prérequis — un objet réservé aux lanceurs, ou demandant Force 15, s'équipait donc quand même.
+## ⚠️ L'attendu se LIT (le groupe se demande à `get_classes_du_groupe`) : aucune classe n'est nommée ici.
+func test_le_port_d_un_objet_passe_par_la_meme_regle() -> void:
+	_debut("Ce qu'un objet refuse, l'équiper refuse aussi — et le dit pareil")
+
+	var dedans: Array = GameConstants.get_classes_du_groupe(GameConstants.GroupeRestriction.MARTIAL)
+	var dehors: GameConstants.Classes = GameConstants.Classes.ALL
+	for valeur in GameConstants.Classes.values():
+		var candidate := valeur as GameConstants.Classes
+		if candidate != GameConstants.Classes.ALL and not dedans.has(candidate):
+			dehors = candidate
+			break
+	if dehors == GameConstants.Classes.ALL:
+		_fin("Ce qu'un objet refuse, l'équiper refuse aussi — et le dit pareil")
+		return
+
+	# 1. LE GROUPE : un objet martial sur un personnage d'un autre métier.
+	var epee := _piece("Épée de guerre", 0, GameConstants.GroupeRestriction.MARTIAL)
+	var refuse := _membre("Refusé", dehors)
+	var raison: String = epee.raison_de_ne_pas_porter(refuse)
+	_verifier(not raison.is_empty(), "La règle refuse « %s »" % GameConstants.get_nom_classe(dehors))
+	print("  refus : ", raison)
+
+	var essai: Dictionary = refuse.equiper_item(epee)
+	_egal(essai.get("succes"), false, "L'équiper refuse le même personnage")
+	_egal(essai.get("message"), raison, "…et il dit EXACTEMENT ce que dit la règle")
+	_verifier(
+		refuse.equipement.get(GameConstants.SlotType.TORSE) == null,
+		"Rien n'a été monté sur la fiche (le refus ne laisse pas de trace)"
+	)
+
+	# 2. LES PRÉREQUIS DE CARACTÉRISTIQUES : c'est le second morceau que la version courte ignorait — il se
+	# lit sur la FICHE du porteur, pas dans une table de classes.
+	var harnois := _piece("Harnois", 0)
+	harnois.stats_requirements = [30, 0, 0, 0, 0, 0, 0]
+	var faible := _membre("Faible", GameConstants.Classes.ALL)
+	faible.force = 10
+	var raison_force: String = harnois.raison_de_ne_pas_porter(faible)
+	_verifier(not raison_force.is_empty(), "Un prérequis de caractéristique manquant refuse le port")
+	print("  refus : ", raison_force)
+
+	var essai_force: Dictionary = faible.equiper_item(harnois)
+	_egal(essai_force.get("succes"), false, "L'équiper refuse aussi un prérequis manquant")
+	_egal(essai_force.get("message"), raison_force, "…avec la phrase de la règle")
+	_verifier(
+		faible.equipement.get(GameConstants.SlotType.TORSE) == null,
+		"…et rien n'est monté non plus"
+	)
+
+	# 3. ET LE PORT LÉGITIME PASSE TOUJOURS : la règle complète ne doit pas fermer ce qu'elle ouvrait.
+	var fort := _membre("Fort", GameConstants.Classes.ALL)
+	fort.force = 30
+	_egal(harnois.raison_de_ne_pas_porter(fort), "", "Avec la Force demandée, la règle ne dit rien")
+	var porte: Dictionary = fort.equiper_item(harnois)
+	_egal(porte.get("succes"), true, "…et l'équiper passe")
+	_verifier(
+		fort.equipement.get(GameConstants.SlotType.TORSE) == harnois,
+		"…l'objet est bien monté sur la fiche"
+	)
+
+	_fin("Ce qu'un objet refuse, l'équiper refuse aussi — et le dit pareil")
+
+
+## ==============================================================================
 ## 5. GROUPE + LISTE DE CLASSES : LES DEUX S'APPLIQUENT
 ## ==============================================================================
 
@@ -338,4 +409,31 @@ func test_la_table_des_groupes_est_coherente() -> void:
 	print("  classes de plusieurs métiers (normal, c'est un réglage) : %s" % [
 		"aucune" if hybrides.is_empty() else ", ".join(hybrides)
 	])
+
+	# ⭐⭐⭐ LES GROUPES CROISÉS SE DÉDUISENT DE LEURS MORCEAUX : « MARTIAL_EXPERT_DIVINE » dit « les trois à la
+	# fois ». ⚠️ Un groupe croisé écrit à la main peut en oublier un — c'est arrivé (EXPERT écrit deux fois,
+	# DIVINE absent), et un groupe entier ne servait alors à rien. L'attendu se CALCULE donc à partir des
+	# trois groupes, il ne se recopie pas.
+	var morceaux: Array[GameConstants.GroupeRestriction] = [
+		GameConstants.GroupeRestriction.MARTIAL,
+		GameConstants.GroupeRestriction.EXPERT,
+		GameConstants.GroupeRestriction.DIVINE,
+	]
+	var attendues := {}
+	for morceau in morceaux:
+		for classe in GameConstants.get_classes_du_groupe(morceau):
+			attendues[classe] = true
+
+	var croise: Array = GameConstants.get_classes_du_groupe(
+		GameConstants.GroupeRestriction.MARTIAL_EXPERT_DIVINE
+	)
+	print("  groupe croisé des trois : %d classe(s), attendu au moins %d" % [croise.size(), attendues.size()])
+	for classe in attendues:
+		_verifier(
+			croise.has(classe),
+			"Le groupe croisé des trois contient « %s »" % GameConstants.get_nom_classe(
+				classe as GameConstants.Classes
+			)
+		)
+
 	_fin("La table des groupes est cohérente")

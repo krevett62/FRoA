@@ -1342,9 +1342,15 @@ func equiper_item(item: FicheItem, slot: GameConstants.SlotType = GameConstants.
 	if item.emplacement == GameConstants.SlotType.AUCUN:
 		return { "succes": false, "message": "Cet objet ne peut pas être équipé." }
 		
-	# 1. Vérification des restrictions (Classe & Alignement)
-	if not item.peut_etre_utilise_par(classe, alignement, race):
-		return { "succes": false, "message": nom + " ne remplit pas les conditions pour équiper cet objet." }
+	# 1. ⭐⭐⭐ LES RESTRICTIONS, PAR LA SEULE RÈGLE QUI EXISTE (demande de l'auteur, 10 déc. 2026) :
+	# `raison_de_ne_pas_porter` regarde le groupe de classes, la liste de classes, la race, l'alignement
+	# ET les prérequis de caractéristiques — c'est aussi elle qu'un écran interroge pour dire ce qu'un
+	# personnage peut porter. ⚠️ Elle était écrite deux fois, et c'est la version COURTE qui décidait ici :
+	# un objet réservé à un groupe, ou demandant Force 15, s'équipait quand même, et le message ne disait
+	# pas pourquoi. Une règle à un seul endroit — et c'est elle qui parle au joueur.
+	var raison_du_refus: String = item.raison_de_ne_pas_porter(self)
+	if not raison_du_refus.is_empty():
+		return { "succes": false, "message": raison_du_refus }
 
 	# L'EMPLACEMENT VISÉ : celui qu'on demande, ou celui que la fiche choisit. ⚠️ Une arme à deux mains
 	# n'a pas de main à elle : « DEUX_MAINS » dit qu'elle occupe les deux, et la fiche la range dans la

@@ -1713,6 +1713,13 @@ func reinitialiser_partie() -> void:
 	# connaît aucune. ⚠️ Oubliée ici, une nouvelle partie héritait des entrées de la précédente et le bouton
 	# « Entrer » proposait des raccourcis jamais trouvés — trouvé par un test, pas à l'œil.
 	entrees_debloquees.clear()
+	# ⭐⭐⭐ LA MÉMOIRE DES CRÉATURES ET LES TENTATIVES D'IDENTIFICATION AUSSI (demande de l'auteur, 10 déc.
+	# 2026) : elles appartiennent à la PARTIE, pas au moteur — une partie neuve ne sait donc rien des
+	# créatures que la précédente avait identifiées, et rien de ce qu'on avait déjà tenté d'identifier.
+	# ⚠️ Oubliées ici, une nouvelle partie héritait des deux : les monstres arrivaient déjà connus, et un
+	# objet déjà tenté dans les 24 h ne se laissait pas réexaminer. Trouvé par un test, pas à l'œil.
+	bestiaire.clear()
+	tentatives_identification.clear()
 	site_actuel = null
 	# ⭐⭐⭐ LA RÉGION DE DÉPART : une partie neuve commence sur la carte par défaut du projet. ⚠️ Elle se
 	# POSE ici : plus rien ne la devine au chargement d'une partie.

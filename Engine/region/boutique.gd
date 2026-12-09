@@ -248,6 +248,13 @@ func lignes(fiche: FicheBoutique = null) -> Array[Dictionary]:
 	for item in rachetes:
 		if item == null:
 			continue
+		# ⭐⭐⭐ CE QU'ON LUI A VENDU EST DÉJÀ AU RAYON : `vendre` l'y met quand elle remet en rayon, et c'est
+		# le RAYON (le stock) qui porte le décompte juste — chaque vente en incrémente la ligne.
+		# ⚠️ Le recompter ici le faisait apparaître DEUX FOIS : la ligne du rayon annonçait deux exemplaires
+		# quand `quantite_restante`, lui, en disait un. La mémoire (`rachetes`) ne sert donc qu'à faire
+		# reparaître ce qui n'est PLUS au rayon — un objet qu'on lui a racheté, par exemple.
+		if not _ligne_de(item).is_empty():
+			continue
 		var deja: Dictionary = {}
 		for ligne in liste:
 			if _meme_objet(ligne.get("item"), item):

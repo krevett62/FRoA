@@ -153,6 +153,43 @@ func test_la_memoire_de_la_partie_ne_redescend_jamais() -> void:
 	_fin("Ce que la partie sait d'une créature ne se reperd pas")
 
 
+## ⭐⭐⭐ UNE PARTIE NEUVE N'HÉRITE DE RIEN (demande de l'auteur, 10 déc. 2026) : ni des créatures que la
+## partie précédente avait identifiées, ni des tentatives d'identification en cours. C'était l'oubli de
+## `GameState.reinitialiser_partie` — tout le reste était remis à zéro, ces deux mémoires restaient.
+## ⚠️ Le test PRÊTE les deux dictionnaires et les REND : ce sont des données de la partie, et `_fin` remet
+## le bestiaire de côté (voir l'entête du fichier).
+func test_une_partie_neuve_oublie_ce_qu_elle_savait() -> void:
+	_debut("Une partie neuve repart de zéro, mémoire des créatures comprise")
+
+	var tentatives_en_cours: Dictionary = GameState.tentatives_identification.duplicate(true)
+
+	var monstre := _creer_adversaire()
+	GameState.bestiaire.clear()
+	GameState.tentatives_identification.clear()
+	_egal(Identification.noter_la_connaissance(monstre, 4), 4, "La partie en cours apprend une créature")
+	_verifier(not GameState.bestiaire.is_empty(), "…et le retient")
+	GameState.tentatives_identification["une clé d'essai"] = 120.0
+	_verifier(
+		not GameState.tentatives_identification.is_empty(),
+		"…et elle se souvient aussi d'une tentative d'identification"
+	)
+
+	GameState.reinitialiser_partie()
+
+	_egal(
+		Identification.get_rang_connu(monstre), 0,
+		"Une partie neuve ne sait plus rien de cette créature"
+	)
+	_verifier(GameState.bestiaire.is_empty(), "…sa mémoire des créatures est vide")
+	_verifier(
+		GameState.tentatives_identification.is_empty(),
+		"…et les tentatives de l'ancienne ne la suivent pas (sinon on ne pourrait rien identifier tout de suite)"
+	)
+
+	GameState.tentatives_identification = tentatives_en_cours
+	_fin("Une partie neuve repart de zéro, mémoire des créatures comprise")
+
+
 ## ==============================================================================
 ## 4. LES « ??? » — LES SECTIONS SONT CELLES DES SEUILS
 ## ==============================================================================

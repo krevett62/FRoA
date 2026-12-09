@@ -94,16 +94,6 @@ expand_to_text_length = true
 layout_mode = 2
 text = "Définir Active"
 
-[node name="BtnExplorer" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=1695583124]
-visible = false
-layout_mode = 2
-text = "Explorer"
-
-[node name="BtnRappeler" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=379854523]
-visible = false
-layout_mode = 2
-text = "Rappeler"
-
 [node name="BtnRenommer" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=1762367999]
 layout_mode = 2
 text = "Renommer"

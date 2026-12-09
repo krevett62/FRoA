@@ -811,18 +811,21 @@ func _on_bouton_crocheter_pressed() -> void:
 		_message("Il n'y a pas de serrure à portée de main.")
 		return
 
+	# ⭐⭐⭐ CROCHETER COÛTE DU MATÉRIEL (demande de l'auteur : « nécessaire d'en avoir au minimum 1 pour
+	# essayer de crocheter une serrure : en cas d'échec on consomme 1 ressource »). Sans matériel, on ne
+	# tente même pas — et c'est l'ÉCHEC qui casse, pas la réussite.
+	# ⚠️⚠️ CE CONTRÔLE PASSE AVANT `_commencer_geste` (demande de l'auteur, 10 déc. 2026) : c'est lui qui
+	# PAIE le geste — dix minutes, de la fatigue, et un pas de plus vers la prochaine rencontre. Placé
+	# après, un joueur sans matériel payait quand même pour un crochetage qui n'avait pas lieu.
+	if not GameState.peut_payer_ressource(GameConstants.RESSOURCE_BRICOLAGE, Serrure.MATERIEL_PAR_TENTATIVE):
+		_message("Il faut du matériel de bricolage pour s'attaquer à une serrure.")
+		return
+
 	var membres := _commencer_geste("Personne pour crocheter...")
 	if membres.is_empty():
 		return
 
 	var evt: Dictionary = etage_actuel.evenements_cases.get(coord, {})
-
-	# ⭐⭐⭐ CROCHETER COÛTE DU MATÉRIEL (demande de l'auteur : « nécessaire d'en avoir au minimum 1 pour
-	# essayer de crocheter une serrure : en cas d'échec on consomme 1 ressource »). Sans matériel, on ne
-	# tente même pas — et c'est l'ÉCHEC qui casse, pas la réussite.
-	if not GameState.peut_payer_ressource(GameConstants.RESSOURCE_BRICOLAGE, Serrure.MATERIEL_PAR_TENTATIVE):
-		_message("Il faut du matériel de bricolage pour s'attaquer à une serrure.")
-		return
 
 	var tentative := Serrure.crocheter(evt, membres, regles)
 	var verdict: ResultatCompetence = tentative["resultat"]

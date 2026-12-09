@@ -7,8 +7,6 @@ signal _choix_reset_effectue(valide: bool)
 @onready var liste_equipes: VBoxContainer = $MarginContainer/MainHBox/ColEquipes/ListeEquipes
 @onready var label_equipe_sel: Label = $MarginContainer/MainHBox/ColMembresEquipe/LabelEquipeSelectionnee
 @onready var btn_activer: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnActiverEquipe
-@onready var btn_explorer: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnExplorer
-@onready var btn_rappeler: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnRappeler
 @onready var input_renommer: LineEdit = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/InputRenommerEquipe
 @onready var btn_renommer: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnRenommer
 @onready var btn_supprimer: Button = $MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe/BtnSupprimer
@@ -44,8 +42,6 @@ func _ready() -> void:
 	# Connexion des boutons fixes
 	btn_creer_equipe.pressed.connect(_on_creer_equipe_pressed)
 	btn_activer.pressed.connect(_on_activer_equipe_pressed)
-	btn_explorer.pressed.connect(_on_explorer_equipe_pressed)
-	btn_rappeler.pressed.connect(_on_rappeler_equipe_pressed)
 	btn_renommer.pressed.connect(_on_renommer_equipe_pressed)
 	btn_supprimer.pressed.connect(_on_supprimer_equipe_pressed)
 	# ⭐⭐⭐ L'OR DE L'ÉQUIPE, EN TÊTE DE LA TAVERNE (demande de l'auteur, 8 déc. 2026 : « On peut le
@@ -150,8 +146,6 @@ func rafraichir_detail_equipe() -> void:
 	if equipe_selectionnee == null:
 		label_equipe_sel.text = "Aucune équipe sélectionnée"
 		btn_activer.disabled = true
-		btn_explorer.disabled = true
-		btn_rappeler.disabled = true
 		input_renommer.editable = false
 		btn_renommer.disabled = true
 		btn_supprimer.disabled = true
@@ -164,8 +158,6 @@ func rafraichir_detail_equipe() -> void:
 	var a_des_membres := not equipe_selectionnee.membres.is_empty()
 	
 	btn_activer.disabled = est_en_explo or not a_des_membres or (equipe_selectionnee == GameState.equipe_active)
-	btn_explorer.disabled = est_en_explo or not a_des_membres
-	btn_rappeler.disabled = not est_en_explo
 	
 	# On autorise le renommage à tout moment, mais la suppression uniquement hors exploration
 	input_renommer.editable = true
@@ -399,34 +391,13 @@ func _on_activer_equipe_pressed() -> void:
 		rafraichir_interface()
 
 
-## ⭐⭐ PARTIR EXPLORER, PAR LE MÊME CHEMIN QUE LE HUB (GameState.partir_en_exploration) : on joue
-## l'équipe, puis elle part — et c'est `GameConstants.LIEU_DE_DEPART` qui décide où, comme au hub.
-## ⚠️ Avant, ce bouton la mettait « en exploration » à un endroit qui n'existait pas (« Donjon », un
-## reste du portage) sans passer par le chemin des lieux : l'équipe se retrouvait sur le terrain nulle
-## part. L'auteur : « le bouton gestion d'équipe sert aussi bien pour équipe en cours que le
-## regroupement avec une autre équipe ».
-func _on_explorer_equipe_pressed() -> void:
-	if equipe_selectionnee == null:
-		return
-	if not GameState.definir_equipe_active(equipe_selectionnee):
-		_message("Impossible de jouer une équipe déjà en expédition.")
-		return
-	var scene := GameState.partir_en_exploration()
-	if scene.is_empty():
-		_message("Personne à envoyer : l'équipe est vide.")
-		return
-	get_tree().change_scene_to_file(scene)
-
-
-## ⭐ RAPPELER, C'EST RENTRER CHEZ SOI : le même chemin que le bouton « Entrer » d'une ville
-## (GameState.teleporter_equipe). Elle rentre donc à l'auberge, elle n'est plus « dedans », et elle
-## cesse d'être jouée si c'était elle qu'on jouait.
-func _on_rappeler_equipe_pressed() -> void:
-	if equipe_selectionnee == null:
-		return
-	var scene := GameState.teleporter_equipe(equipe_selectionnee, GameState.get_ville_guilde())
-	if not scene.is_empty():
-		get_tree().change_scene_to_file(scene)
+## ⚠️⚠️ DEUX BOUTONS ONT ÉTÉ RETIRÉS DE LA TAVERNE (10 déc. 2026, autorisé par l'auteur : « d'anciens boutons
+## qui peuvent être nettoyés ») : « Explorer » et « Rappeler ». ⚠️ Ils étaient INVISIBLES dans la scène
+## (`visible = false`) et jamais réaffichés — le script ne faisait que les griser — donc leurs gestionnaires
+## étaient branchés pour rien, et personne ne pouvait les atteindre. C'est le HUB qui porte ces deux gestes,
+## et lui seul : « Commencer l'exploration » et « Reprendre l'équipe » (voir town_hub.gd). Les RÈGLES, elles,
+## n'ont pas bougé d'un pouce — `GameState.partir_en_exploration` et `GameState.teleporter_equipe` sont
+## toujours là, et c'est le hub qui les appelle.
 
 
 ## ==============================================================================

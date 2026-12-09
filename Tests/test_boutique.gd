@@ -171,6 +171,19 @@ func test_la_memoire_du_rachat() -> void:
 	_verifier(etat.a_en_rayon(butin), "…et il est maintenant dans son rayon")
 	_egal(etat.quantite_restante(butin), 1, "…pour un exemplaire")
 
+	# ⭐⭐⭐ LE RAYON ET SON DÉCOMPTE DISENT LA MÊME CHOSE (demande de l'auteur, 10 déc. 2026) : il n'y a
+	# QU'UN exemplaire de ce qu'on lui a vendu. ⚠️ Il était compté DEUX FOIS — une fois par sa mémoire
+	# (`rachetes`), une fois par son rayon (`stock`, où `vendre` l'a déjà mis) — si bien que la ligne du
+	# rayon annonçait 2 quand `quantite_restante` en disait 1.
+	var lignes_du_rayon := 0
+	var quantite_annoncee := -1
+	for ligne in etat.lignes(fiche):
+		if ligne.get("item") == butin:
+			lignes_du_rayon += 1
+			quantite_annoncee = int(ligne.get("quantite", -1))
+	_egal(lignes_du_rayon, 1, "L'objet vendu n'occupe qu'UNE ligne du rayon")
+	_egal(quantite_annoncee, 1, "…et la ligne annonce un exemplaire, comme le décompte du rayon")
+
 	# Ce qu'elle a racheté se rachète : c'est le va-et-vient d'une boutique d'occasion.
 	var reprise: Dictionary = etat.acheter(fiche, butin, 1000)
 	_verifier(reprise["succes"], "On peut le lui racheter")

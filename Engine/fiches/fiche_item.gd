@@ -898,26 +898,9 @@ func lancer_effet() -> int:
 	var total = DiceUtils.get_value(effet_value)
 	return total
 
-## Vérifie si une entité a le droit d'équiper/utiliser l'objet
-func peut_etre_utilise_par(
-	classe_entite: GameConstants.Classes, 
-	alignement_entite: GameConstants.Alignements,
-	race_entite: GameConstants.Races = GameConstants.Races.ALL
-) -> bool:
-	
-	# 1. Vérification de la Classe
-	if not classes_autorisees.is_empty() and not (GameConstants.Classes.ALL in classes_autorisees):
-		if not (classe_entite in classes_autorisees):
-			return false
-			
-	# 2. Vérification de l'Alignement
-	if not alignements_autorises.is_empty() and not (GameConstants.Alignements.ALL in alignements_autorises):
-		if not (alignement_entite in alignements_autorises):
-			return false
-			
-	# 3. Vérification de la Race (optionnelle grâce à la valeur par défaut)
-	if not races_autorisees.is_empty() and not (GameConstants.Races.ALL in races_autorisees):
-		if not (race_entite in races_autorisees):
-			return false
-			
-	return true
+## ⚠️⚠️ `peut_etre_utilise_par` A ÉTÉ RETIRÉE (10 déc. 2026) : c'était une SECONDE règle du port d'un objet,
+## plus courte que la vraie — elle ignorait le groupe de classes et les prérequis de caractéristiques — et
+## c'est elle que `FicheEntite.equiper_item` appelait. Un objet réservé à un groupe, ou demandant Force 15,
+## s'équipait donc quand même. La règle est `raison_de_ne_pas_porter` (voir plus haut dans ce fichier) : une
+## seule fois, et elle dit pourquoi elle refuse. Rien n'a besoin d'une version sans personnage : un écran a
+## toujours la fiche sous la main.

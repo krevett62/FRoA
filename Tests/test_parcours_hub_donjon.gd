@@ -498,6 +498,94 @@ func test_sortir_par_l_entree() -> void:
 	_fin("À l'entrée, on choisit entre le hub et la carte — et la route part de là")
 
 
+## ==============================================================================
+## 5. UN GESTE REFUSÉ NE SE PAIE PAS
+## ==============================================================================
+
+## ⭐⭐⭐ CROCHETER SANS MATÉRIEL : le contrôle du matériel passe AVANT le coût du geste (demande de
+## l'auteur, 10 déc. 2026). ⚠️ Il venait après, et le geste avait déjà prélevé ses minutes et sa fatigue
+## avant de refuser : un joueur sans matériel payait pour un crochetage qui n'avait pas lieu.
+## ⚠️ Le test ne recopie NI la durée d'un geste NI la quantité de matériel : il lit l'horloge et la
+## ressource avant et après le clic, et il ne nomme aucune coordonnée (l'auteur retaille ses niveaux).
+func test_un_geste_refuse_ne_se_paie_pas() -> void:
+	_debut("Un crochetage refusé faute de matériel ne coûte ni temps ni matériel")
+	_isoler()
+	var equipe: PartyData = _une_equipe()
+	# ⚠️ ON DESCEND VRAIMENT : c'est le SITE ACTUEL qui dit au donjon quel étage ouvrir (voir
+	# `_charger_l_etage_du_site`) — sans ça, la scène s'ouvre sur rien du tout.
+	var donjon_site := DefinitionsSites.get_site("cryptes_cendregarde")
+	_egal(
+		GameState.teleporter_equipe(equipe, donjon_site), GameConstants.DUNGEON_SCENE,
+		"L'équipe descend dans les cryptes"
+	)
+
+	var donjon := _un_donjon()
+	var etage: DonjonEtage = donjon.get("etage_actuel")
+	_verifier(etage != null, "Le donjon a chargé l'étage de son site")
+	if etage == null:
+		_lacher(donjon)
+		_fin("Un crochetage refusé faute de matériel ne coûte ni temps ni matériel")
+		return
+
+	# ⭐ LA PORTE SE TROUVE PAR SON CODE, ET ON SE PLACE DEVANT : la convention des quatre sens n'est pas
+	# recopiée ici — c'est `_serrure_a_portee` (le lecteur de la scène, celui qui allume le bouton) qui dit
+	# quand on est bien placé. S'il ne le dit pas, on essaie un autre côté.
+	var porte := _case_de_code(etage, CodesDonjon.PORTE_VERROUILLEE)
+	_verifier(
+		porte != Vector2i(-1, -1),
+		"L'étage déclare une porte verrouillée (code « %s »)" % CodesDonjon.PORTE_VERROUILLEE
+	)
+	var place := false
+	if porte != Vector2i(-1, -1):
+		var decalages: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+		for sens in range(decalages.size()):
+			var devant := porte - decalages[sens]
+			if devant.x < 0 or devant.y < 0 \
+					or devant.x >= etage.get_largeur() or devant.y >= etage.get_hauteur():
+				continue
+			donjon.set("pos_joueur", devant)
+			donjon.set("dir_joueur", sens)
+			if donjon.call("_serrure_a_portee") == porte:
+				place = true
+				break
+	_verifier(place, "On a trouvé où se tenir devant la porte verrouillée")
+	donjon.call("_actualiser_vue")
+
+	# ⭐ SANS MATÉRIEL : le test le met à zéro LUI-MÊME — le départ est un réglage de l'auteur, ressource par
+	# ressource, et il a le droit d'être à zéro. On ne parie jamais dessus.
+	GameState.ajouter_ressource(
+		GameConstants.RESSOURCE_BRICOLAGE, -GameState.get_ressource(GameConstants.RESSOURCE_BRICOLAGE)
+	)
+	_egal(
+		GameState.get_ressource(GameConstants.RESSOURCE_BRICOLAGE), 0,
+		"Sans matériel de bricolage, on ne peut pas s'attaquer à une serrure"
+	)
+
+	var minutes_avant := GameState.get_minutes_de_jeu()
+	var bouton := _bouton(donjon, "BtnCrocheter")
+	_verifier(bouton != null, "Le bouton de crochetage est dans la scène")
+	if bouton != null and place:
+		bouton.pressed.emit()
+		var avance := GameState.get_minutes_de_jeu() - minutes_avant
+		_egal(
+			avance, 0.0,
+			"Le geste refusé n'avance PAS l'horloge (il a avancé de %.1f minutes)" % avance
+		)
+	_egal(
+		GameState.get_ressource(GameConstants.RESSOURCE_BRICOLAGE), 0,
+		"…et il n'a rien consommé"
+	)
+	if place:
+		_verifier(
+			not GameState.serrures_ouvertes.has(str(donjon.call("_cle_de_case", porte))),
+			"…et la porte est toujours verrouillée : rien n'a été tenté"
+		)
+	_lacher(donjon)
+
+	_fin("Un crochetage refusé faute de matériel ne coûte ni temps ni matériel")
+
+
+
 ## La première case de l'étage qui porte ce code. C'est ainsi que l'entrée se trouve : PAR SON CODE, jamais
 ## par une coordonnée écrite en dur (voir Dungeon.est_a_l_entree).
 func _case_de_code(etage: DonjonEtage, code: String) -> Vector2i:

@@ -315,12 +315,13 @@ enum GroupeRestriction {
 ##   ARCANE — les lanceurs de sorts profanes ;        DIVINE — les serviteurs des dieux ;
 ##   MARTIAL — ceux qui se battent en armure ;        EXPERT — les débrouillards (roublards, bardes, artisans).
 ## Et les cinq de MAÎTRISE, nommés comme les catégories du jeu :
-##   SIMPLE — les classes dont l'armement s'arrête aux armes simples. ⭐ Lu comme « sait manier une arme
-##            simple », ce groupe désignerait tout le monde et ne restreindrait rien : il est donc écrit comme
-##            « tout le monde SAUF les MARTIAL », qui est la seule lecture utile pour une restriction.
-##   WAR — les ARMES DE GUERRE : le miroir exact de SIMPLE. ⭐ C'est la liste courte qui sert, et elle suit
-##            aujourd'hui les MARTIAL ; elle peut s'en écarter le jour où une classe maniera la guerre sans
-##            être martiale (un Barde, par exemple) — c'est un réglage, comme le reste de cette table.
+##   SIMPLE — « sait manier une arme simple ». ⭐⭐ ELLE CONTIENT TOUT LE MONDE, MARTIALES COMPRISES (décision
+##            de l'auteur, 10 déc. 2026 : « les armes simples sont utilisables aussi par les martial, sinon un
+##            guerrier ne pourrait pas utiliser un bâton ou une dague »). Ce n'est donc PAS un groupe qui
+##            restreint grand-chose — la liste courte, celle qui restreint vraiment, c'est WAR, juste après.
+##   WAR — les ARMES DE GUERRE : c'est la liste COURTE qui restreint. ⭐ Elle suit aujourd'hui les MARTIAL ;
+##            elle peut s'en écarter le jour où une classe maniera la guerre sans être martiale (un Barde,
+##            par exemple) — c'est un réglage, comme le reste de cette table.
 ##   LIGHT / MEDIUM / HEAVY — ce que la classe peut porter comme ARMURE.
 ## Et les six CROISÉS, à la fin de l'énuméré : les PAIRES des quatre métiers, déduites de la table ci-dessous
 ## (voir GROUPES_COMBINES, plus bas — ils ne se règlent pas ici).
@@ -350,10 +351,10 @@ const GROUPES_DE_CLASSES: Dictionary = {
 		Classes.VOLEUR, Classes.MAGE, Classes.CLERC, Classes.BARDE, Classes.MOINE, Classes.DRUIDE,
 		Classes.SORCIER, Classes.PSION, Classes.ALCHIMISTE, Classes.INGENIEUR,
 		Classes.GUERRIER, Classes.BARBARE, Classes.PALADIN, Classes.RODEUR, Classes.SAMURAI,
-		Classes.NINJA, Classes.MOINE,
+		Classes.NINJA,
 		],
-	# ⭐ LES ARMES DE GUERRE — le miroir de SIMPLE : la liste COURTE de qui les manie. Aujourd'hui les mêmes
-	# classes que les MARTIAL ; à régler ici si elles doivent différer.
+	# ⭐ LES ARMES DE GUERRE — la liste COURTE de qui les manie (SIMPLE, lui, contient tout le monde : voir
+	# plus haut). Aujourd'hui les mêmes classes que les MARTIAL ; à régler ici si elles doivent différer.
 	GroupeRestriction.WAR: [
 		Classes.GUERRIER, Classes.BARBARE, Classes.PALADIN, Classes.RODEUR, Classes.SAMURAI,
 		Classes.NINJA,# Classes.MOINE,
@@ -392,7 +393,7 @@ const GROUPES_COMBINES: Dictionary = {
 	GroupeRestriction.ARCANE_DIVINE: [GroupeRestriction.ARCANE, GroupeRestriction.DIVINE],
 	GroupeRestriction.MARTIAL_ARCANE_EXPERT: [GroupeRestriction.MARTIAL, GroupeRestriction.ARCANE, GroupeRestriction.EXPERT],
 	GroupeRestriction.MARTIAL_ARCANE_DIVINE: [GroupeRestriction.MARTIAL, GroupeRestriction.ARCANE, GroupeRestriction.DIVINE],
-	GroupeRestriction.MARTIAL_EXPERT_DIVINE: [GroupeRestriction.MARTIAL, GroupeRestriction.EXPERT, GroupeRestriction.EXPERT],
+	GroupeRestriction.MARTIAL_EXPERT_DIVINE: [GroupeRestriction.MARTIAL, GroupeRestriction.EXPERT, GroupeRestriction.DIVINE],
 }
 
 
