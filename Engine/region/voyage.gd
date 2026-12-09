@@ -301,18 +301,35 @@ static func get_texte_duree(heures: float) -> String:
 ## chaque heure est jugée À SON MOMENT DU JOUR : la nuit, la chance est multipliée par
 ## `région.multiplicateur_nuit`. L'horloge n'est pas modifiée — c'est l'appelant qui fait
 ## avancer le temps (GameState.avancer_le_temps).
+##
+## ⭐⭐ CHAQUE HEURE CHOISIT SA TABLE ET SA CHANCE (demande de l'auteur, 10 déc. 2026 : « pour les régions mettre
+## une table pour les évènements nocturnes (ainsi on peut non seulement avoir une chance différente mais aussi
+## une table différente la nuit!) ») :
+##   • LA TABLE : celle de la nuit si la région en déclare une (`FicheRegion.get_evenements_du_moment`) ;
+##   • LA CHANCE : celle de la nuit si elle est renseignée (absolue), sinon celle du jour × `multiplicateur_nuit`.
+## ⚠️ ON NE SORT PLUS SUR UNE TABLE VIDE : une région qui n'a QUE des événements de nuit doit les voir sortir la
+## nuit — c'est chaque heure qui juge, et la garde d'autrefois (table du jour vide = plus rien du tout) la
+## rendait muette.
 static func tirer_evenements(heures: float, region: FicheRegion, temps: TempsJeu = null) -> Array[EvenementVoyage]:
 	var venus: Array[EvenementVoyage] = []
 	if region == null or heures <= 0.0:
 		return venus
-	var table := region.get_evenements_actifs()
-	if table.is_empty():
-		return venus
 	var nb_jets := maxi(1, int(ceil(heures)))
 	for i in range(nb_jets):
+		var la_nuit := false
+		if temps != null:
+			la_nuit = temps.dupliquer_decale(float(i)).est_nuit()
+		var table := region.get_evenements_du_moment(la_nuit)
+		if table.is_empty():
+			continue
 		var chance := float(region.chance_evenement_par_heure)
-		if temps != null and temps.dupliquer_decale(float(i)).est_nuit():
-			chance *= maxf(0.0, region.multiplicateur_nuit)
+		if la_nuit:
+			# ⚠️ 0 = « non renseignée » (le défaut du champ) : c'est alors le multiplicateur d'origine qui
+			# parle, et rien ne change pour les régions qui ne règlent pas de chance de nuit.
+			if region.chance_evenement_par_heure_nuit > 0:
+				chance = float(region.chance_evenement_par_heure_nuit)
+			else:
+				chance *= maxf(0.0, region.multiplicateur_nuit)
 		if DiceUtils.get_value("1d100") <= chance:
 			var evenement := tirer_evenement(table)
 			if evenement != null:

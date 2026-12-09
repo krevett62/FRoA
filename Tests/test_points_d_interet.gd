@@ -794,3 +794,70 @@ func test_le_butin_d_un_lieu_du_catalogue_arrive_au_journal() -> void:
 
 	_rendre_les_sauvegardes()
 	_fin("Le butin d'un lieu du catalogue (combat + butin) est VERSÉ et RACONTÉ au retour")
+
+
+## ==============================================================================
+## 14. LA LISTE ALÉATOIRE D'UN LIEU
+## ==============================================================================
+
+## ⭐⭐ Demande de l'auteur, 10 déc. 2026 : « pour les sites (de type site): on peut régler une liste de gains
+## fixe, est-ce qu'on pourrait aussi y régler une liste aléatoire comme sur les entités? »
+##
+## ⚠️ CE QUI EST MESURÉ ICI, et rien d'autre : que la liste aléatoire soit VRAIMENT tirée (un nombre de tirages
+## exact, une chance exacte), que la ligne à POIDS NUL ne sorte jamais, et que la liste FIXE tombe en même temps.
+## Les formules sont FIXES (aucun dé) : le seul hasard est le CHOIX de la ligne, et il n'y en a qu'une tirable.
+func test_un_lieu_tire_aussi_dans_sa_liste_aleatoire() -> void:
+	_debut("Un lieu tire aussi dans sa liste aléatoire, avec ses poids et sa chance")
+	_isoler_sauvegardes()
+
+	_equipe()
+	var camp := GameConstants.RESSOURCE_CAMP
+	var bricolage := GameConstants.RESSOURCE_BRICOLAGE
+	var filet := _site("filet_d_essai", GameConstants.TYPE_SITE.SITE)
+	filet.verbe = "Relever"
+	# Un gain FIXE (donné toujours) ET une liste aléatoire de deux entrées : les deux se cumulent.
+	var fixe: Array[Dictionary] = [{"ressource": camp, "formule": "1"}]
+	filet.gain = fixe
+	var sa_table: Array[Dictionary] = [
+		{"poids": 0, "ressource": bricolage, "formule": "99"},  # en réserve : ne sort JAMAIS
+		{"poids": 10, "ressource": bricolage, "formule": "3"},
+	]
+	filet.table_de_gain = sa_table
+	filet.tirages_de_gain = "2"
+	var camp_avant := GameState.get_ressource(camp)
+	var bricolage_avant := GameState.get_ressource(bricolage)
+
+	# ⚠️ LA PRÉMISSE : un lieu qui n'a QUE cette liste est utile — sans quoi la carte ne lui ouvrirait même
+	# pas son bouton, et le reste du test ne mesurerait rien.
+	_verifier(PointInteret.est_utile(filet), "Un lieu qui n'a qu'une liste aléatoire est utile")
+	_egal(filet.get_gains_tirables().size(), 1, "La ligne à poids nul n'est pas tirable")
+
+	var carte := _carte()
+	GameState.site_actuel = filet
+	carte.call("_rafraichir_les_commandes")
+	var bouton := _bouton_entrer(carte)
+	_verifier(bouton != null, "La carte a bien son bouton d'entrée")
+	if bouton == null:
+		carte.queue_free()
+		_rendre_les_sauvegardes()
+		_fin("Un lieu tire aussi dans sa liste aléatoire, avec ses poids et sa chance")
+		return
+
+	bouton.pressed.emit()
+	_egal(GameState.get_ressource(camp), camp_avant + 1, "Le gain FIXE tombe toujours (il ne dépend pas du tirage)")
+	_egal(
+		GameState.get_ressource(bricolage), bricolage_avant + 6,
+		"…et la liste aléatoire donne deux fois 3 : « 2 » tirages"
+	)
+
+	# ⚠️⚠️ LA CHANCE : à 0, la liste ne sort plus — le FIXE, lui, tombe encore. C'est ce qui prouve que la
+	# chance et le gain fixe sont deux choses distinctes.
+	filet.chance_de_gain = 0
+	var bricolage_apres := GameState.get_ressource(bricolage)
+	bouton.pressed.emit()
+	_egal(GameState.get_ressource(bricolage), bricolage_apres, "À chance 0, la liste aléatoire ne sort plus")
+	_egal(GameState.get_ressource(camp), camp_avant + 2, "…mais le gain fixe tombe à chaque fois")
+
+	carte.queue_free()
+	_rendre_les_sauvegardes()
+	_fin("Un lieu tire aussi dans sa liste aléatoire, avec ses poids et sa chance")

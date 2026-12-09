@@ -24,6 +24,7 @@ static func est_utile(site: FicheSite) -> bool:
 		or site.geste != null
 		or site.rencontre != null
 		or not site.gain.is_empty()
+		or site.a_un_gain_aleatoire()
 	)
 
 
@@ -118,6 +119,13 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 ## événements de route (`Voyage.appliquer_un_gain`, qui sait lire un gain ou une LISTE de gains).
 ## ⚠️ Séparé de `agir` pour une raison de CALENDRIER, pas de goût : le gain d'un lieu à combat se ramasse
 ## après la victoire (voir `est_consomme_au_geste`), et c'est l'écran qui sait quand.
+##
+## ⭐⭐ DEUX LISTES, ET ELLES SE CUMULENT (demande de l'auteur, 10 déc. 2026) :
+##   • `gain` — la récompense FIXE, donnée à chaque fois (une tombe donne toujours ses pierres) ;
+##   • `table_de_gain` — la liste ALÉATOIRE, tirée selon `chance_de_gain` et `tirages_de_gain`, dans la même
+##     règle pondérée que tout le projet (`TableDonjon.tirer_entree_ponderee`) : un poids nul ne sort jamais.
+## ⚠️ La chance se lit ICI et non dans un tirage de butin : un gain de lieu n'est pas un coffre (il donne des
+## ressources du camp, de l'or ou des objets, et c'est `Voyage.appliquer_un_gain` qui sait l'appliquer).
 static func donner_le_gain(site: FicheSite) -> Dictionary:
 	var retour := {
 		"logs": [] as Array[String],
@@ -125,8 +133,18 @@ static func donner_le_gain(site: FicheSite) -> Dictionary:
 		"or": 0,
 		"objets": [] as Array[FicheItem],
 	}
-	if site != null and not site.gain.is_empty():
+	if site == null:
+		return retour
+	if not site.gain.is_empty():
 		Voyage.appliquer_un_gain(site.gain, retour)
+	var tirables := site.get_gains_tirables()
+	if tirables.is_empty():
+		return retour
+	if DiceUtils.get_value("1d100") > site.chance_de_gain:
+		return retour
+	var tirages := maxi(0, DiceUtils.get_value(site.tirages_de_gain))
+	for _tirage in range(tirages):
+		Voyage.appliquer_un_gain(TableDonjon.tirer_entree_ponderee(tirables), retour)
 	return retour
 
 

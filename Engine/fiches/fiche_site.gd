@@ -128,6 +128,26 @@ extends Resource
 ## (demande de l'auteur, 7 déc. 2026). Une entrée se lit donc comme le gain d'un événement, et plusieurs
 ## entrées se donnent à la suite.
 @export var gain: Array[Dictionary] = []
+## ⭐⭐ LA LISTE ALÉATOIRE DU LIEU — la même idée que la table d'une créature (`FicheEntite.table_de_tresor` :
+## des entrées pondérées, un nombre de tirages, une chance), mais dans le vocabulaire d'ICI. Demande de
+## l'auteur, 10 déc. 2026 : « pour les sites (de type site): on peut régler une liste de gains fixe, est-ce
+## qu'on pourrait aussi y régler une liste aléatoire comme sur les entités? »
+##
+## FORME (une entrée par gain possible) :
+##   `{ "poids": int, "ressource"/"objet"/"or": …, "formule": "1d3" }`
+##    • « poids » — la fréquence relative ; **0 = JAMAIS** (la ligne reste écrite, se lit, ne sort pas) ;
+##    • les autres clés — EXACTEMENT celles de `gain`, lues par `Voyage.appliquer_un_gain` : une ressource du
+##      catalogue, un objet (par identifiant, nom affiché ou chemin) ou de l'or. C'est ce qui permet à une
+##      liste aléatoire de rendre du matériel de camp, ce qu'une table de trésor d'objet ne sait pas faire.
+##
+## ⚠️ LES DEUX SE CUMULENT : `gain` est donné À CHAQUE FOIS (la récompense écrite d'avance), et cette table-ci
+## se tire EN PLUS, selon `chance_de_gain` et `tirages_de_gain`. Liste vide = rien à tirer, donc RIEN NE CHANGE
+## pour les lieux qui n'en déclarent pas.
+@export var table_de_gain: Array[Dictionary] = []
+## La chance, EN POUR CENT, qu'un tirage ait lieu dans `table_de_gain` (0 = jamais, 100 = toujours).
+@export_range(0, 100, 1) var chance_de_gain: int = 100
+## Combien de fois on tire dans `table_de_gain` — une expression de dés, comme partout (« 1d1 », « 1d3 », « 2 »).
+@export var tirages_de_gain: String = "1d1"
 ## ⭐ COMBIEN DE FOIS ON PEUT Y REVENIR — les deux bornes des placeables, à la lettre (voir `Usage`) :
 ##   • `usage_unique` : UNE SEULE FOIS pour toute la partie (« un gisement épuisé le reste ») ;
 ##   • `usage_delai_minutes` : on y revient, mais pas avant ce délai, en minutes de JEU (0 = à volonté).
@@ -288,3 +308,30 @@ func get_placeable_par_code(code: String, etage: DonjonEtage = null) -> FichePla
 		if placeable.code == code:
 			return placeable
 	return null
+
+
+## ==============================================================================
+## LA LISTE ALÉATOIRE DU LIEU
+## ==============================================================================
+
+## ⭐ LES ENTRÉES QUE L'ON PEUT VRAIMENT TIRER : celles qui portent un gain ET un POIDS non nul. C'est la règle
+## des poids du projet, la même que pour un butin (`TableDonjon.get_entrees_tirables`) : **un poids de 0 veut
+## dire JAMAIS** — la ligne reste écrite et ne sort pas. Une entrée sans gain (« ressource », « objet » ou
+## « or ») est ignorée : elle n'aurait rien à donner.
+func get_gains_tirables() -> Array[Dictionary]:
+	var sortie: Array[Dictionary] = []
+	for entree in table_de_gain:
+		if entree.is_empty():
+			continue
+		if not (entree.has("ressource") or entree.has("objet") or entree.has("or")):
+			continue
+		if int(entree.get("poids", 10)) <= 0:
+			continue
+		sortie.append(entree)
+	return sortie
+
+
+## Ce lieu a-t-il quelque chose à TIRER (une liste aléatoire qui donnera quelque chose) ? C'est la question que
+## se pose `PointInteret.est_utile` : un lieu qui n'a qu'une liste aléatoire doit ouvrir son bouton.
+func a_un_gain_aleatoire() -> bool:
+	return not get_gains_tirables().is_empty()

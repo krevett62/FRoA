@@ -268,8 +268,13 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 	# ont été posées AVANT le jet (voir _mettre_a_jour_affichage_monstres, plus haut) et resteraient sinon sur
 	# « ??? (2) » pendant toute la première manche, alors que le nom est justement ce que le seuil 1 ouvre.
 	_rafraichir_les_etiquettes()
-	var jet_surprise := regles.jet_de_surprise(equipe_joueurs, _get_tous_monstres_vivants())
-	if attaque_surprise_enabled and regles.le_groupe_est_surpris(jet_surprise):
+	# ⭐⭐ DEUX RÈGLES DE SURPRISE, ET C'EST L'ÉCRAN QUI DIT LAQUELLE : dans un donjon, un 1d100 nu (la règle
+	# d'origine) ; dehors, `1d20 + Perception du groupe − Discrétion des adversaires` (voir ReglesD20 et les
+	# seuils dans GameConstants). ⚠️ Les RÈGLES ne lisent pas la partie : c'est ici qu'on sait où l'on se bat,
+	# et on le leur dit — jet ET comparaisons, parce que les seuils diffèrent aussi.
+	var en_donjon: bool = GameState.le_combat_se_deroule_en_donjon()
+	var jet_surprise := regles.jet_de_surprise(equipe_joueurs, _get_tous_monstres_vivants(), en_donjon)
+	if attaque_surprise_enabled and regles.le_groupe_est_surpris(jet_surprise, en_donjon):
 		etat_actuel = EtatCombat.EXECUTION
 		await _log_et_attendre("EMBUSCADE ! Les ennemis passent à l'attaque !")
 		player_surprised = true
@@ -279,7 +284,7 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 		# tour qui ne partirait jamais.
 		planification_ouverte = true
 		executer_tour_complet()
-	elif attaque_surprise_enabled and regles.les_ennemis_sont_surpris(jet_surprise):
+	elif attaque_surprise_enabled and regles.les_ennemis_sont_surpris(jet_surprise, en_donjon):
 		etat_actuel = EtatCombat.EXECUTION
 		await _log_et_attendre("Attaque surprise ! Vous avez surpris les ennemis !")
 		monster_surprised = true

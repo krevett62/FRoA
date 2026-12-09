@@ -65,29 +65,50 @@ func jet_initiative(cible: FicheEntite, _agilite_maximale: int = 0) -> int:
 	return DiceUtils.random_int(1, 20) + bonus_initiative(cible)
 
 
-## Seuils de surprise du d20 : sous 10 le groupe est pris de court, au-dessus de 90 c'est lui qui
-## surprend. Ce sont les valeurs du jeu depuis le début — elles étaient écrites en clair dans
-## combat.gd, elles vivent maintenant avec les règles.
-const SURPRISE_GROUPE: int = 10
-const SURPRISE_ENNEMIS: int = 90
 ## La fuite du d20 : `1d20 + l'écart de Dextérité moyenne` doit ATTEINDRE ce seuil. 8 sur 20,
 ## soit 65 % à égalité — le pendant exact du SEUIL_FUITE du d100, qui est une chance sur 100.
+## ⚠️ LES SEUILS DE SURPRISE, EUX, VIVENT DANS GameConstants (`SURPRISE_DONJON_*` et `SURPRISE_EXTERIEUR_*`) :
+## ce sont des réglages de jeu, et l'auteur les règle là, avec les autres.
 const SEUIL_FUITE: int = 8
 
-
-## Le jet de surprise du d20 : un 1d100 NU. Les deux camps ne sont pas lus — dans ce système la
-## surprise est une affaire de chance, pas de Dextérité. (Les paramètres existent pour que
-## l'écran de combat appelle celui-ci comme celui du d100.)
-func jet_de_surprise(_camp_groupe: Array[FicheEntite], _camp_ennemis: Array[FicheEntite]) -> int:
-	return DiceUtils.random_int(1, 100)
+## Les deux compétences de la surprise hors donjon, par leur identifiant de CATALOGUE (voir GameConstants,
+## « COMPETENCES ») : la Perception du meilleur guetteur contre la Discrétion du plus maladroit des adversaires.
+const COMPETENCE_PERCEPTION: String = "perception"
+const COMPETENCE_DISCRETION: String = "discretion"
 
 
-func le_groupe_est_surpris(jet: int) -> bool:
-	return jet < SURPRISE_GROUPE
+## ⭐⭐⭐ LA SURPRISE DU d20 — DEUX RÉGIMES, ET C'EST LA SEULE DIFFÉRENCE ENTRE EUX.
+##
+##   • DANS UN DONJON (`en_donjon = true`) : un **1d100 NU** — la règle d'origine, où la surprise est une affaire
+##     de chance. Décision de l'auteur, 10 déc. 2026 : « en donjon je ne sais plus je crois que c'est un simple
+##     % +- c'est bien comme ça ».
+##   • HORS D'UN DONJON : `1d20 + la PERCEPTION du meilleur membre du groupe − la DISCRÉTION du moins bon des
+##     adversaires` — demande de l'auteur, mot pour mot : « avant le début du combat […] on effectue le jet
+##     suivant 1d20 + perception (meilleur membre du groupe) - discretion (moins bon membre des adversaires) ->
+##     si résultat < 3 le groupe est surpris, si résultat > 17 les monstres sont surpris ». ⭐ C'est aussi ce que
+##     dit la fiche de la compétence Perception, écrite bien avant : « Evite la surprise lors des combats en
+##     extérieur ».
+##
+## ⚠️ Le défaut `true` est le comportement d'avant : un appelant qui ne dit rien garde la règle du donjon.
+## L'écran de combat, lui, DIT toujours où il se bat (voir GameState.le_combat_se_deroule_en_donjon).
+func jet_de_surprise(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEntite], en_donjon: bool = true) -> int:
+	if en_donjon:
+		return DiceUtils.random_int(1, 100)
+	var perception := get_meilleur_score_competence(camp_groupe, COMPETENCE_PERCEPTION)
+	var discretion := get_plus_mauvais_score_competence(camp_ennemis, COMPETENCE_DISCRETION)
+	return DiceUtils.random_int(1, DE_TOUCHE) + perception - discretion
 
 
-func les_ennemis_sont_surpris(jet: int) -> bool:
-	return jet > SURPRISE_ENNEMIS
+func le_groupe_est_surpris(jet: int, en_donjon: bool = true) -> bool:
+	if en_donjon:
+		return jet < GameConstants.SURPRISE_DONJON_SEUIL_GROUPE
+	return jet < GameConstants.SURPRISE_EXTERIEUR_SEUIL_GROUPE
+
+
+func les_ennemis_sont_surpris(jet: int, en_donjon: bool = true) -> bool:
+	if en_donjon:
+		return jet > GameConstants.SURPRISE_DONJON_SEUIL_ENNEMIS
+	return jet > GameConstants.SURPRISE_EXTERIEUR_SEUIL_ENNEMIS
 
 
 ## La moyenne d'une caractéristique sur les VIVANTS d'un camp : les morts ne comptent pas, et un

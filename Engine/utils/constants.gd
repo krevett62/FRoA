@@ -28,6 +28,26 @@ const BONUS_DEGATS_DEUX_MAINS: float = 0.5
 ## appuyée que celle de la main forte.
 const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 
+# ⭐⭐⭐ LA SURPRISE D'UN COMBAT — LES QUATRE SEUILS, ET DEUX FAÇONS DE LA JET. C'est ICI qu'on les règle.
+#
+# HORS D'UN DONJON (la route, un lieu, un événement) — demande de l'auteur, 10 déc. 2026, mot pour mot :
+#   « avant le début du combat (au moment de son initialisation dès que le moteur connaît le tirage) on effectue
+#   le jet suivant 1d20 + perception (meilleur membre du groupe) - discretion (moins bon membre des adversaires)
+#   -> si résultat < 3 le groupe est surpris, si résultat > 17 les monstres sont surpris »
+#   • sous le seuil bas  → LE GROUPE est pris de court ;
+#   • au-dessus du seuil haut → LES ENNEMIS sont pris de court ;
+#   • entre les deux → personne, la manche de planification commence normalement.
+# ⭐ C'est exactement ce que dit la fiche de la compétence Perception, écrite bien avant : « Evite la surprise
+# lors des combats en extérieur ». La Discrétion des adversaires, elle, est celle du PLUS MALADROIT : c'est lui
+# qui trahit la troupe (voir ReglesCombat.get_plus_mauvais_score_competence).
+#
+# DANS UN DONJON : un 1d100 NU (10 % / 10 %), la règle d'origine — décision de l'auteur : « en donjon je ne sais
+# plus je crois que c'est un simple % +- c'est bien comme ça ».
+const SURPRISE_EXTERIEUR_SEUIL_GROUPE: int = 3
+const SURPRISE_EXTERIEUR_SEUIL_ENNEMIS: int = 17
+const SURPRISE_DONJON_SEUIL_GROUPE: int = 10
+const SURPRISE_DONJON_SEUIL_ENNEMIS: int = 90
+
 # ⭐⭐⭐ LA CONNAISSANCE D'UN ADVERSAIRE : LES QUATRE SEUILS, EN FORMULES (demande de l'auteur, 8 déc. 2026,
 # mot pour mot) :
 #

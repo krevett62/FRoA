@@ -39,9 +39,23 @@ extends Resource
 ## Ce que devient cette chance LA NUIT (21 h → 6 h) : 2.0 = deux fois plus de rencontres.
 ## C'est le seul réglage à toucher pour rendre une région plus ou moins dangereux de nuit.
 @export_range(0.0, 10.0, 0.1) var multiplicateur_nuit: float = 2.0
+## ⭐⭐ LA CHANCE DE LA NUIT, EN POUR CENT — ⚠️ **0 (le défaut) VEUT DIRE « NON RENSEIGNÉE »** : la chance du
+## jour multipliée par `multiplicateur_nuit` s'applique alors, exactement comme avant, et rien ne bouge tant
+## qu'on n'y touche pas. Renseigner cette valeur donne une chance ABSOLUE : la nuit, c'est elle qui décide, et
+## le multiplicateur n'est plus lu.
+@export_range(0, 100) var chance_evenement_par_heure_nuit: int = 0
 ## La table des événements possibles, avec leur poids (fréquence relative).
 ## Poids 0 = jamais tiré (pratique pour désactiver sans supprimer).
 @export var evenements: Array[EvenementVoyage] = []
+## ⭐⭐ LA TABLE DE LA NUIT — demande de l'auteur (10 déc. 2026) : « pour les régions mettre une table pour les
+## évènements nocturnes (ainsi on peut non seulement avoir une chance différente mais aussi une table
+## différente la nuit!) ».
+##
+## Entre le crépuscule et l'aube, c'est CETTE table qui est tirée : ses poids, ses rencontres, ses gains, tout
+## est à elle — on peut donc faire sortir les loups la nuit et les marchands le jour, avec les mêmes
+## `EvenementVoyage`.
+## ⚠️ VIDE (le défaut) = la table du JOUR : une région qui n'en déclare pas se comporte exactement comme avant.
+@export var evenements_nuit: Array[EvenementVoyage] = []
 
 @export_group("Combats de la route")
 ## ⭐⭐ LES FONDS DE COMBAT DE LA ROUTE, comme un étage de donjon a les siens (DonjonEtage.battle_backgrounds).
@@ -102,20 +116,41 @@ func get_distance(heures: float) -> float:
 ## La table utilisée quand quelque chose vous tombe dessus sur la route (un camp troublé,
 ## par exemple) : c'est la première rencontre déclarée dans les événements de la région.
 ## Aucun chemin de fichier n'est codé en dur : tout vient de la table de la région.
+## ⚠️ LES DEUX TABLES SONT LUES, la nuit servant de repli : une région qui ne déclare ses rencontres que la
+## nuit doit quand même avoir la sienne, sans quoi « quelque chose vous tombe dessus » n'aurait pas de table.
 func get_table_de_rencontre() -> TableDonjon:
-	for evenement in evenements:
+	var du_jour := _table_de_rencontre_dans(evenements)
+	if du_jour != null:
+		return du_jour
+	return _table_de_rencontre_dans(evenements_nuit)
+
+
+## La première rencontre déclarée dans une table d'événements — la règle ci-dessus, écrite UNE fois pour les
+## deux tables (celle du jour et celle de la nuit).
+func _table_de_rencontre_dans(table: Array[EvenementVoyage]) -> TableDonjon:
+	for evenement in table:
 		if evenement != null and evenement.rencontre != null:
 			return evenement.rencontre
 	return null
 
 
-## Événements réellement tirables (les poids nuls servent à désactiver sans supprimer)
-func get_evenements_actifs() -> Array[EvenementVoyage]:
+## ⭐⭐ LES ÉVÉNEMENTS TIRABLES À CE MOMENT DE LA JOURNÉE : ceux de la NUIT si elle en déclare une et qu'il fait
+## nuit, sinon ceux du JOUR. C'est le SEUL endroit qui décide laquelle des deux tables sert — `Voyage` et les
+## écrans le lui demandent, ils ne choisissent pas eux-mêmes (même esprit que la palette des placeables).
+func get_evenements_du_moment(la_nuit: bool) -> Array[EvenementVoyage]:
+	var source := evenements
+	if la_nuit and not evenements_nuit.is_empty():
+		source = evenements_nuit
 	var actifs: Array[EvenementVoyage] = []
-	for evenement in evenements:
+	for evenement in source:
 		if evenement != null and evenement.est_actif():
 			actifs.append(evenement)
 	return actifs
+
+
+## Événements réellement tirables (les poids nuls servent à désactiver sans supprimer)
+func get_evenements_actifs() -> Array[EvenementVoyage]:
+	return get_evenements_du_moment(false)
 
 
 ## ==============================================================================

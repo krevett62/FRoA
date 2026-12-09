@@ -1290,6 +1290,15 @@ func lancer_combat(rencontre: Array[Dictionary], scene_retour: String, table_loo
 	get_tree().change_scene_to_file(GameConstants.BATTLE_SCREEN)
 
 
+## ⭐⭐⭐ OÙ SE DÉROULE LE COMBAT EN COURS : dans un DONJON, ou ailleurs (la route, un lieu, un camp, un
+## événement). C'est ce que l'écran de combat demande aux RÈGLES pour choisir la bonne surprise — un 1d100 nu
+## dans un donjon, `1d20 + Perception − Discrétion` dehors (voir ReglesD20 et les quatre seuils dans
+## GameConstants). La question est posée ICI parce que c'est l'état de la partie qui le sait, et que les règles,
+## elles, ne lisent jamais la partie.
+func le_combat_se_deroule_en_donjon() -> bool:
+	return scene_retour_combat == GameConstants.DUNGEON_SCENE
+
+
 ## ==============================================================================
 ## SAUVEGARDE ET CHARGEMENT (multi-slots)
 ## ==============================================================================

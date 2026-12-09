@@ -267,6 +267,32 @@ func test_la_defaite_renvoie_a_l_arene() -> void:
 	_fin("La défaite d'un essai renvoie à l'arène, celle d'un donjon en ville")
 
 
+## ⭐⭐⭐ OÙ SE DÉROULE LE COMBAT — c'est ce que l'écran demande pour choisir la BONNE règle de surprise : dans
+## un donjon, un 1d100 nu ; dehors, `1d20 + Perception du groupe − Discrétion des adversaires` (voir ReglesD20
+## et les quatre seuils dans GameConstants).
+##
+## Demande de l'auteur, 10 déc. 2026 : « pour la surprise hors des donjons (en donjon je ne sais plus je crois
+## que c'est un simple % +- c'est bien comme ça) ».
+func test_ou_se_deroule_le_combat() -> void:
+	_debut("L'écran sait où il se bat, et le dit aux règles")
+	var retour_avant := GameState.scene_retour_combat
+
+	GameState.scene_retour_combat = GameConstants.DUNGEON_SCENE
+	_verifier(GameState.le_combat_se_deroule_en_donjon(), "Un retour vers le donjon : on s'y bat")
+
+	GameState.scene_retour_combat = GameConstants.WORLDMAP
+	_verifier(not GameState.le_combat_se_deroule_en_donjon(), "Un retour vers la carte : on se bat dehors")
+
+	# ⚠️ LA CONTRE-ÉPREUVE : la carte n'est pas la seule scène d'extérieur — une ville, un camp, une auberge de
+	# relais… tout ce qui n'est pas le donjon compte comme « dehors ». Sans cela, le test passerait même si la
+	# réponse était « c'est la carte » au lieu de « c'est un donjon ».
+	GameState.scene_retour_combat = GameConstants.TOWN_HUB
+	_verifier(not GameState.le_combat_se_deroule_en_donjon(), "Une ville, c'est dehors aussi")
+
+	GameState.scene_retour_combat = retour_avant
+	_fin("L'écran sait où il se bat, et le dit aux règles")
+
+
 func _debut(nom_test: String) -> void:
 	echecs.clear()
 	print("--- %s ---" % nom_test)
@@ -529,18 +555,88 @@ func test_surprise_et_fuite() -> void:
 	var camp_agile: Array[FicheEntite] = [agile]
 	var camp_lourd: Array[FicheEntite] = [lourd]
 
-	# --- d20 : un 1d100 nu, les bandes du jeu (10 et 90) ---
+	# --- d20 DANS UN DONJON : un 1d100 nu, les bandes du jeu (elles vivent dans GameConstants) ---
 	var d20 := ReglesD20.new()
 	var jets_ok := true
 	for i in range(50):
 		var jet := d20.jet_de_surprise(camp_agile, camp_lourd)
 		if jet < 1 or jet > 100:
 			jets_ok = false
-	_verifier(jets_ok, "Le d20 jette un 1d100 : les camps ne changent rien")
-	_verifier(not d20.le_groupe_est_surpris(10), "10 est la limite basse, pas la bascule")
-	_verifier(d20.le_groupe_est_surpris(9), "Sous 10 : le groupe est pris de court")
-	_verifier(not d20.les_ennemis_sont_surpris(90), "90 est la limite haute, pas la bascule")
-	_verifier(d20.les_ennemis_sont_surpris(91), "Au-dessus de 90 : les ennemis sont pris de court")
+	_verifier(jets_ok, "Dans un donjon, le d20 jette un 1d100 : les camps ne changent rien")
+	_verifier(
+		not d20.le_groupe_est_surpris(GameConstants.SURPRISE_DONJON_SEUIL_GROUPE),
+		"Le seuil bas du donjon n'est pas la bascule"
+	)
+	_verifier(
+		d20.le_groupe_est_surpris(GameConstants.SURPRISE_DONJON_SEUIL_GROUPE - 1),
+		"Sous le seuil bas du donjon : le groupe est pris de court"
+	)
+	_verifier(
+		not d20.les_ennemis_sont_surpris(GameConstants.SURPRISE_DONJON_SEUIL_ENNEMIS),
+		"Le seuil haut du donjon n'est pas la bascule non plus"
+	)
+	_verifier(
+		d20.les_ennemis_sont_surpris(GameConstants.SURPRISE_DONJON_SEUIL_ENNEMIS + 1),
+		"Au-dessus : les ennemis sont pris de court"
+	)
+
+	# --- d20 HORS D'UN DONJON : `1d20 + Perception du groupe − Discrétion des adversaires` (l'auteur).
+	# ⚠️ ON ÉCARTE LES CARACTÉRISTIQUES pour que le résultat soit CERTAIN, sans quoi on ne mesurerait qu'un
+	# hasard : la Perception lit la Sagesse, la Discrétion lit la Dextérité (voir le catalogue des compétences).
+	var guetteur := _creer_cible(10)
+	guetteur.sagesse = 100
+	var sournois := _creer_cible(10)
+	sournois.dexterite = 100
+	var lambin := _creer_cible(10)
+	lambin.dexterite = 1
+	var bande: Array[FicheEntite] = [guetteur]
+	var planque: Array[FicheEntite] = [lambin]
+	var embusqueurs: Array[FicheEntite] = [sournois]
+
+	var surprend := true
+	var dernier_jet := 0
+	for i in range(50):
+		dernier_jet = d20.jet_de_surprise(bande, planque, false)
+		surprend = surprend and d20.les_ennemis_sont_surpris(dernier_jet, false)
+	_verifier(
+		surprend,
+		"Perception très haute contre Discrétion très basse : on surprend toujours (dernier jet : %d)" % dernier_jet
+	)
+	var surpris_du_groupe := true
+	var dernier_jet_du_groupe := 0
+	for i in range(50):
+		dernier_jet_du_groupe = d20.jet_de_surprise(planque, embusqueurs, false)
+		surpris_du_groupe = surpris_du_groupe and d20.le_groupe_est_surpris(dernier_jet_du_groupe, false)
+	_verifier(
+		surpris_du_groupe,
+		"Sans guetteur contre des adversaires très discrets : c'est NOUS qui sommes pris de court (dernier jet : %d)" % dernier_jet_du_groupe
+	)
+
+	# ⚠️ LES BANDES DE L'EXTÉRIEUR : elles se lisent dans GameConstants, et elles ne sont pas celles du donjon.
+	_verifier(
+		not d20.le_groupe_est_surpris(GameConstants.SURPRISE_EXTERIEUR_SEUIL_GROUPE, false),
+		"Le seuil bas de l'extérieur n'est pas la bascule"
+	)
+	_verifier(
+		d20.le_groupe_est_surpris(GameConstants.SURPRISE_EXTERIEUR_SEUIL_GROUPE - 1, false),
+		"Sous lui : le groupe est pris de court"
+	)
+	_verifier(
+		not d20.les_ennemis_sont_surpris(GameConstants.SURPRISE_EXTERIEUR_SEUIL_ENNEMIS, false),
+		"Le seuil haut de l'extérieur n'est pas la bascule"
+	)
+	_verifier(
+		d20.les_ennemis_sont_surpris(GameConstants.SURPRISE_EXTERIEUR_SEUIL_ENNEMIS + 1, false),
+		"Au-dessus : les ennemis sont pris de court"
+	)
+	# ⭐ La contre-épreuve du RÉGIME : les deux bandes ne sont pas les mêmes dedans et dehors, sinon le
+	# paramètre ne servirait à rien. Un jet juste au-dessus du seuil de l'extérieur surprend dehors — et ne
+	# surprend pas dans un donjon, où le seuil est bien plus haut.
+	var juste_dehors := GameConstants.SURPRISE_EXTERIEUR_SEUIL_ENNEMIS + 1
+	_verifier(
+		d20.les_ennemis_sont_surpris(juste_dehors, false) and not d20.les_ennemis_sont_surpris(juste_dehors, true),
+		"Un même jet (%d) ne se juge pas pareil dehors et dans un donjon" % juste_dehors
+	)
 
 	# La fuite du d20 lit la DEXTÉRITÉ : le camp agile (100 contre 0) fuit toujours, l'autre jamais.
 	_verifier(d20.fuite_reussie(camp_agile, camp_lourd), "1d20 + 100 atteint toujours 8")

@@ -62,22 +62,26 @@ func jet_initiative(_cible: FicheEntite, _agilite_maximale: int = 0) -> int:
 ## a l'avantage — et c'est le MÊME jet qui décide de la FUITE (voir fuite_reussie). Les camps
 ## sont passés entiers : chaque système y lit ce qu'il veut (le d20 ne lit rien, le d100
 ## moyenne l'Agilité des vivants).
-##   • d20  : 1d100 nu — la surprise y est affaire de chance, pas de caractéristique ;
-##   • d100 : 1d100 + (Agilité du groupe − Agilité des ennemis), la base de 50 % du VBA.
+##   • d20  : 1d100 nu DANS UN DONJON, et `1d20 + Perception − Discrétion` AILLEURS (voir ReglesD20) ;
+##   • d100 : 1d100 + (Agilité du groupe − Agilité des ennemis), la base de 50 % du VBA — partout.
+##
+## ⚠️ `en_donjon` DIT OÙ SE DÉROULE LE COMBAT, et c'est l'appelant qui le sait (l'écran de combat, par
+## `GameState.le_combat_se_deroule_en_donjon`) : les RÈGLES ne lisent jamais la partie. Le défaut `true` est le
+## comportement d'avant — un appelant qui ne dit rien garde la règle du donjon.
 ## CONTRAT : aucun effet de bord. L'interface de base ne sait rien faire.
-func jet_de_surprise(_camp_groupe: Array[FicheEntite], _camp_ennemis: Array[FicheEntite]) -> int:
+func jet_de_surprise(_camp_groupe: Array[FicheEntite], _camp_ennemis: Array[FicheEntite], _en_donjon: bool = true) -> int:
 	return 50
 
 
 ## Le GROUPE est-il pris de court ? (les ennemis ouvrent le combat)
 ## CONTRAT : aucun effet de bord. L'interface de base ne sait rien faire.
-func le_groupe_est_surpris(_jet: int) -> bool:
+func le_groupe_est_surpris(_jet: int, _en_donjon: bool = true) -> bool:
 	return false
 
 
 ## Les ENNEMIS sont-ils pris de court ? (c'est l'équipe qui ouvre le combat)
 ## CONTRAT : aucun effet de bord. L'interface de base ne sait rien faire.
-func les_ennemis_sont_surpris(_jet: int) -> bool:
+func les_ennemis_sont_surpris(_jet: int, _en_donjon: bool = true) -> bool:
 	return false
 
 
@@ -165,6 +169,54 @@ func resoudre_competence(_entite: FicheEntite, _competence: String, _difficulte:
 	var resultat := ResultatCompetence.new()
 	resultat.valide = false
 	return resultat
+
+
+## ==============================================================================
+## QUI, DANS UN CAMP, PORTE UNE COMPÉTENCE — le meilleur et le moins bon
+## ==============================================================================
+
+## ⭐⭐ LE MEILLEUR SCORE PASSIF D'UN CAMP sur une compétence : le guetteur du groupe (sa Perception), celui
+## qu'on envoie repérer. Les MORTS ne comptent pas, et un camp vide vaut 0.
+##
+## ⚠️ C'est le SCORE PASSIF qui est demandé (`resoudre_competence(…, passif = true)`), donc SANS DÉ et stable :
+## la surprise d'un combat ne doit pas dépendre de deux hasards, seulement de son 1d20 (voir ReglesD20).
+func get_meilleur_score_competence(camp: Array[FicheEntite], competence: String) -> int:
+	var score := 0
+	var vu := false
+	for membre in camp:
+		if membre == null or not membre.est_vivant():
+			continue
+		var sien := get_score_competence(membre, competence)
+		if not vu or sien > score:
+			score = sien
+			vu = true
+	return score
+
+
+## ⭐⭐ LE MOINS BON SCORE PASSIF D'UN CAMP sur une compétence — celui qui TRAHIT la troupe : la Discrétion des
+## adversaires se lit sur le plus maladroit d'entre eux, pas sur leur chef (« moins bon membre des
+## adversaires », demande de l'auteur, 10 déc. 2026).
+func get_plus_mauvais_score_competence(camp: Array[FicheEntite], competence: String) -> int:
+	var score := 0
+	var vu := false
+	for membre in camp:
+		if membre == null or not membre.est_vivant():
+			continue
+		var sien := get_score_competence(membre, competence)
+		if not vu or sien < score:
+			score = sien
+			vu = true
+	return score
+
+
+## Le score passif d'UNE entité sur une compétence : demandé au SYSTÈME (voir `resoudre_competence`), jamais
+## recalculé ici — c'est ce qui fait que le meilleur repéreur d'un groupe d100 et celui d'un groupe d20 se
+## désignent de la même façon, chacun selon ses règles. 0 quand il n'y a rien à mesurer.
+func get_score_competence(entite: FicheEntite, competence: String) -> int:
+	if entite == null:
+		return 0
+	var verdict := resoudre_competence(entite, competence, 0, true)
+	return verdict.total if verdict.valide else 0
 
 
 ## ⭐ LES EFFETS QU'UNE CAPACITÉ PRODUIT HORS COMBAT (au camp du donjon, dans la fiche de

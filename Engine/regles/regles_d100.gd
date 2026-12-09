@@ -483,15 +483,19 @@ func degre_surprise(jet: int) -> Surprise:
 ## Le jet de surprise de la rencontre : `1d100 + (Agilité moyenne du groupe − des ennemis)`.
 ## Ce sont les MOYENNES des vivants qui comptent ici (voir moyenne_agilite), pas le premier
 ## membre : le jet_surprise() brut reste disponible pour une sonde ou une règle plus fine.
-func jet_de_surprise(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEntite]) -> int:
+##
+## ⚠️ LE d100 GARDE CETTE RÈGLE PARTOUT, donjon comme extérieur : la formule « 1d20 + Perception − Discrétion »
+## est celle du d20 (voir ReglesD20, et les quatre seuils dans GameConstants). Le paramètre existe pour que
+## l'écran de combat appelle les deux systèmes de la MÊME façon, sans avoir à savoir lequel il parle.
+func jet_de_surprise(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEntite], _en_donjon: bool = true) -> int:
 	return jet_surprise(moyenne_agilite(camp_groupe), moyenne_agilite(camp_ennemis))
 
 
-func le_groupe_est_surpris(jet: int) -> bool:
+func le_groupe_est_surpris(jet: int, _en_donjon: bool = true) -> bool:
 	return degre_surprise(jet) == Surprise.GROUPE_SURPRIS
 
 
-func les_ennemis_sont_surpris(jet: int) -> bool:
+func les_ennemis_sont_surpris(jet: int, _en_donjon: bool = true) -> bool:
 	return degre_surprise(jet) == Surprise.MONSTRES_SURPRIS
 
 

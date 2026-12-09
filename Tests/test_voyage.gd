@@ -972,6 +972,86 @@ func test_l_embuscade_d_un_evenement() -> void:
 	_fin("Un événement scripté peut refuser l'embuscade")
 
 
+## ⭐⭐ LA TABLE DE LA NUIT D'UNE RÉGION (demande de l'auteur, 10 déc. 2026) : « pour les régions mettre une
+## table pour les évènements nocturnes (ainsi on peut non seulement avoir une chance différente mais aussi une
+## table différente la nuit!) ».
+##
+## ⚠️ ON MESURE, on ne recopie rien : la table est à NOUS, la chance est à 100 (chaque heure compte donc), et
+## l'horloge est posée à une heure de nuit ou de jour. C'est ce qui rend le tirage déterministe — le hasard ne
+## porte que sur la LIGNE, et chaque table n'en a qu'une.
+func test_la_table_de_la_nuit() -> void:
+	_debut("Une région peut déclarer une table de nuit, et c'est elle qu'on tire la nuit")
+
+	_isoler_sauvegardes()
+
+	var du_jour := EvenementVoyage.new()
+	du_jour.id = "du_jour"
+	du_jour.nom = "Du jour"
+	du_jour.poids = 10
+	var de_nuit := EvenementVoyage.new()
+	de_nuit.id = "de_nuit"
+	de_nuit.nom = "De nuit"
+	de_nuit.poids = 10
+
+	var region := FicheRegion.new()
+	region.id = "region_d_essai"
+	region.chance_evenement_par_heure = 100
+	region.evenements = [du_jour] as Array[EvenementVoyage]
+
+	var trois_heures := 3.0
+	var midi := TempsJeu.new(1, 12.0)
+	var minuit := TempsJeu.new(1, 23.0)
+
+	# ⚠️ LA PRÉMISSE : sans table de nuit, la nuit se comporte EXACTEMENT comme le jour.
+	var veille := Voyage.tirer_evenements(trois_heures, region, minuit)
+	_egal(veille.size(), 3, "La chance est à 100 : chaque heure a son événement")
+	for evenement in veille:
+		_egal(evenement.id, "du_jour", "Sans table de nuit, la nuit tire la table du jour")
+
+	# La table de nuit prend la main — et ne touche pas au jour.
+	region.evenements_nuit = [de_nuit] as Array[EvenementVoyage]
+	var la_nuit := region.get_evenements_du_moment(true)
+	var le_jour := region.get_evenements_du_moment(false)
+	_egal(la_nuit.size(), 1, "La nuit, c'est la table de nuit qui sert")
+	_egal(la_nuit[0].id, "de_nuit", "…et c'est bien la sienne")
+	_egal(le_jour.size(), 1, "Le jour, la table du jour est intacte")
+	_egal(le_jour[0].id, "du_jour", "…et c'est toujours la sienne")
+
+	region.chance_evenement_par_heure_nuit = 100
+	for evenement in Voyage.tirer_evenements(trois_heures, region, minuit):
+		_egal(evenement.id, "de_nuit", "Le trajet de nuit tire vraiment la table de nuit")
+	for evenement in Voyage.tirer_evenements(trois_heures, region, midi):
+		_egal(evenement.id, "du_jour", "…et le trajet de jour garde la sienne")
+
+	# ⭐ LA CHANCE DE NUIT ABSOLUE : 0 = non renseignée (c'est le multiplicateur qui parle), une valeur = elle
+	# seule décide. C'est la « chance différente » que l'auteur demandait, en plus de la table.
+	region.chance_evenement_par_heure = 0
+	region.multiplicateur_nuit = 1.0
+	region.chance_evenement_par_heure_nuit = 100
+	_egal(Voyage.tirer_evenements(trois_heures, region, minuit).size(), 3, "La chance de nuit est ABSOLUE")
+	_egal(Voyage.tirer_evenements(trois_heures, region, midi).size(), 0, "…et elle ne touche pas au jour")
+	region.chance_evenement_par_heure_nuit = 0
+	_egal(
+		Voyage.tirer_evenements(trois_heures, region, minuit).size(), 0,
+		"À 0 (non renseignée), la nuit retombe sur la chance du jour × le multiplicateur"
+	)
+
+	# ⚠️⚠️ ET UNE RÉGION QUI N'A QUE DES ÉVÉNEMENTS DE NUIT LES TIRE QUAND MÊME : un trajet de nuit ne doit pas
+	# être muet parce que la table du jour est vide. C'est ce que la garde « table vide » du jour empêchait.
+	var nocturne := FicheRegion.new()
+	nocturne.id = "region_nocturne"
+	nocturne.chance_evenement_par_heure = 100
+	nocturne.evenements_nuit = [de_nuit] as Array[EvenementVoyage]
+	_egal(
+		Voyage.tirer_evenements(trois_heures, nocturne, minuit).size(), 3,
+		"Une région qui n'a que des événements de nuit les tire la nuit"
+	)
+	_egal(Voyage.tirer_evenements(trois_heures, nocturne, midi).size(), 0, "…et n'a rien le jour")
+
+	_rendre_les_sauvegardes()
+	_fin("Une région peut déclarer une table de nuit, et c'est elle qu'on tire la nuit")
+
+
 ## ⭐⭐ UN LIEU DIT SI SON COMBAT PEUT SURPRENDRE (demande de l'auteur, 10 déc. 2026 : « j'ai encore eu la
 ## surprise (dans l'autre sens) sur l'évènement de la tombe. Je préfère que ce soit paramétrable (fouille de
 ## la tombe pas de surprise d'aucun côté, attaque sur la route surprise possible des deux côtés...) »).
