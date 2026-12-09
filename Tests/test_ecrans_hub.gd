@@ -456,6 +456,69 @@ func test_la_taverne_montre_le_meme_tableau() -> void:
 	_fin("La taverne montre le même tableau que l'auberge")
 
 
+## ==============================================================================
+## LE BANDEAU DE LA TAVERNE VIT AU-DESSUS DU TABLEAU (défaut signalé par l'auteur, 10 déc. 2026 : « sur la
+## capture l'écriture avec le nom de l'équipe et les ressources se chevauchent, baisser légèrement la box de la
+## liste d'équipe »).
+##
+## ⚠️⚠️ ON MESURE LA STRUCTURE, PAS UN PIXEL : le défaut venait d'un nœud rangé dans la MAUVAISE COLONNE, et
+## c'est cela qu'on vérifie — un bandeau d'écran ne vit pas dans une colonne du tableau. Le chevauchement
+## n'était que la conséquence visible.
+func test_le_bandeau_de_la_taverne_est_au_dessus_du_tableau() -> void:
+	_debut("Le bandeau de la taverne vit AU-DESSUS du tableau, pas dans une colonne")
+	_isoler_sauvegardes()
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var meneur := FicheEntite.new()
+	meneur.nom = "Meneur"
+	meneur.classe = GameConstants.Classes.GUERRIER
+	GameState.guilde_personnages.append(meneur)
+	var equipe := GameState.creer_equipe("Les Bandeaux")
+	GameState.ajouter_membre(equipe, meneur)
+
+	var taverne := (load(GameConstants.TAVERN_HUB) as PackedScene).instantiate()
+	add_child(taverne)
+
+	var bandeau := taverne.find_child("LabelOr", true, false) as Label
+	_verifier(bandeau != null, "La taverne a son bandeau d'or et de ressources")
+	if bandeau != null:
+		# ⚠️ LA PHRASE EST CELLE DE TOUT LE MONDE (voir GameState.get_texte_bourse) : c'est ce qui permet de
+		# la préciser en un seul endroit.
+		_verifier(
+			bandeau.text.begins_with("Or de l'équipe"),
+			"…et il dit la même phrase que les autres écrans : « %s »" % bandeau.text
+		)
+		var colonne := taverne.find_child("ColEquipes", true, false) as Control
+		_verifier(colonne != null, "La colonne des équipes est là")
+		if colonne != null:
+			_verifier(
+				not colonne.is_ancestor_of(bandeau),
+				"…et il n'est PAS rangé dedans : c'est ce qui le faisait déborder sur les autres colonnes"
+			)
+		# ⭐⭐ LE TABLEAU COMMENCE SOUS LUI : c'est la marge du haut qui le fait, et elle doit couvrir la
+		# hauteur du bandeau — sinon les colonnes repasseraient dessous, et le nom de l'équipe avec elles.
+		var ligne_des_colonnes := taverne.find_child("MainHBox", true, false) as Control
+		var marge: MarginContainer = null
+		if ligne_des_colonnes != null:
+			marge = ligne_des_colonnes.get_parent() as MarginContainer
+		_verifier(marge != null, "…et le tableau a bien sa marge")
+		if marge != null:
+			var hauteur := bandeau.get_minimum_size().y
+			_verifier(
+				float(marge.get_theme_constant("margin_top")) >= hauteur,
+				"…et elle réserve la place du bandeau (%d px de marge pour un bandeau de %d px)" % [
+					marge.get_theme_constant("margin_top"), int(hauteur)
+				]
+			)
+
+	remove_child(taverne)
+	taverne.free()
+	GameState.systeme_de_regles = systeme_avant
+	_rendre_les_sauvegardes()
+	_fin("Le bandeau de la taverne vit AU-DESSUS du tableau, pas dans une colonne")
+
+
 ## ⭐⭐ LE MARCHÉ VIT SUR LA BOUTIQUE DE SON LIEU : son rayon s'épuise, il encaisse ce qu'on lui achète,
 ## et il ne rachète que ce que sa bourse permet. C'est le branchement demandé par l'auteur — avant,
 ## l'écran lisait un catalogue anonyme, sans quantités ni mémoire (voir Marche.get_boutiques).

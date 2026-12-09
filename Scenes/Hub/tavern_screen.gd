@@ -303,20 +303,40 @@ func vider_conteneur(conteneur: Node) -> void:
 		enfant.queue_free()
 
 
-## ⭐⭐⭐ LA LIGNE D'OR DE LA TAVERNE, posée AU-DESSUS de la colonne des équipes — donc en tête de l'écran.
+## ⭐⭐⭐ LA LIGNE D'OR DE LA TAVERNE, AU-DESSUS DES TROIS COLONNES.
+##
+## ⚠️⚠️ ELLE ÉTAIT « EN TÊTE DE LA COLONNE DES ÉQUIPES », ET C'ÉTAIT UNE FAUTE DE MISE EN PAGE (défaut
+## signalé par l'auteur : « l'écriture avec le nom de l'équipe et les ressources se chevauchent »). Le bandeau
+## n'est pas une ligne du tableau, c'est une ligne de l'ÉCRAN : rangé dans la première colonne, il la faisait
+## déborder et s'écrivait par-dessus le nom de l'équipe sélectionnée, dans la colonne du milieu.
+## Il vit donc à sa place — au-dessus de tout — et les trois colonnes descendent d'autant, par la marge du
+## tableau : un seul réglage à lire, et aucune colonne décalée à la main.
+##
 ## ⚠️ Construite en code, comme le reste de cet écran : il n'y a pas de nœud à tenir dans la scène, et la
 ## phrase vient de `GameState.get_texte_bourse()` (l'or ET les ressources, la même partout).
 func _placer_l_or_en_tete() -> void:
-	var colonne := find_child("ColEquipes", true, false) as VBoxContainer
-	if colonne == null:
+	var tableau := find_child("MainHBox", true, false) as HBoxContainer
+	if tableau == null:
 		return
 	var label := Label.new()
 	label.name = "LabelOr"
 	label.text = GameState.get_texte_bourse()
 	label.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
 	label.add_theme_font_size_override("font_size", 22)
-	colonne.add_child(label)
-	colonne.move_child(label, 0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# ⚠️ Le bandeau ne prend pas la souris : il est posé au-dessus de la scène, et les clics doivent
+	# continuer d'aller aux colonnes qu'il surplombe.
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	var hauteur := maxf(28.0, label.get_minimum_size().y)
+	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	label.offset_top = 8.0
+	label.offset_bottom = 8.0 + hauteur
+	# ⭐ LA MARGE DU HAUT DU TABLEAU EST CE QUI LE FAIT COMMENCER SOUS LE BANDEAU — la même pour les trois
+	# colonnes, puisqu'elles vivent dans le même tableau.
+	var marge := tableau.get_parent() as MarginContainer
+	if marge != null:
+		marge.add_theme_constant_override("margin_top", int(8.0 + hauteur) + 8)
 
 
 # --- ACTIONS DES BOUTONS ---
