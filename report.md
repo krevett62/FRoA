@@ -16,7 +16,6 @@ Le projet tient remarquablement bien sa convention : **sur 107 scripts, une seul
 - `Engine/fiches/fiche_item.gd:898` — `var total = DiceUtils.get_value(effet_value)` (ni `:` ni `:=`).
 - `Scenes/Maps/map_creator.gd:26-27` — `var export_btn = _on_export_pressed` et `var clear_btn = func(): clear()` : des `Callable` implicites.
 - Paramètres sans type (**56 au total**, tous de la même famille) : les fonctions qui reçoivent un objet de donjon non typé — `Engine/combat/fouille.gd:50`, `Engine/combat/case_donjon.gd:34`, `Engine/combat/piege.gd:19`, `Engine/combat/usage.gd:22`, `Engine/combat/serrure.gd:64` (`static func est_cache(objet) -> bool:`, etc.). Le typage demanderait de nommer la classe commune (`FichePlaceable`).
-- `Scenes/Dungeon/dungeon.gd:24-25` — `@onready var zone_equipe = find_child(…)` et `panneau_lateral` : sans type **et jamais utilisées** (voir § 3).
 - `Engine/utils/constants.gd:5-17` — les constantes de chemin n'ont pas `: String`, contrairement à `DOSSIER_PORTRAITS: String`.
 
 ---
@@ -32,7 +31,6 @@ Le projet tient remarquablement bien sa convention : **sur 107 scripts, une seul
 Ailleurs :
 - `Scenes/Battle/combat.gd:838-848` : `_mettre_a_jour_affichage_monstres()` / `_equipe()` sont appelés **par cible**, à chaque coup — chaque appel recalcule les places (`_calculer_les_places`) et recrée des `Tween`.
 - `Scenes/Battle/combat.gd:1801` : `get_node_or_null("SpriteMonstre")` / `"LabelInfo"` dans la boucle des slots, à chaque rafraîchissement.
-- `Scenes/Battle/combat.gd:2438` : `print()` à **chaque ligne de journal** (chemin très chaud).
 - `Scenes/World/worldmap.gd:181 + 563` : `set_process(true)` inconditionnel, et `_process` rafraîchit le lecteur de coordonnées **à chaque image**.
 - `Scenes/Hub/selecteur_competences.gd:142` : `_infobulle_competence` rebalaie tout `GameConstants.COMPETENCES` pour chaque compétence — construction **O(n²)** de la liste.
 - `Engine/fiches/statuts.gd:449` : `sort_custom` dont le comparateur appelle `_cle_de_tri`, qui formate une chaîne **et** alloue `GameConstants.States.keys()` à chaque comparaison.
@@ -49,11 +47,9 @@ Ailleurs :
 - `Scenes/Hub/popup_fiche_perso.gd:1349` — `_dons` : son commentaire dit « reste dans le fichier (le geste est réversible) », et `Tests/test_fiche_perso.gd` l'éprouve (trois assertions).
 - `Engine/regles/regles_d20.gd:403` — `caracteristique_de_competence` : son commentaire dit « reste là pour les appelants qui veulent l'énuméré (un affichage, un test) » ; `test_fouille` (perception → Sagesse, désamorçage → Dextérité) et `test_competences_utilisations` (le catalogue entier) s'en servent.
 
-**Chemins de nœuds fragiles** :
-- `Scenes/Dungeon/dungeon.gd:73` — `get_node_or_null("VuePrincipale/ZoneEquipeDonjon/Hero%d")` : la scène a `HBoxContainer/VuePrincipale/…` (vérifié dans `dungeon.tscn`), donc ce chemin est **toujours null** ; seul le repli `find_child` sauve l'affichage.
-- `Scenes/Dungeon/menu_camp.gd:567` : `_rafraichir_fiches` remplit `ListeFiches`, qui vit dans `HBoxFiches` — `visible = false` dans la scène (`menu_camp.tscn:131-132`). Le commentaire du script assume que la rangée a été remplacée par les boutons de nom : c'est donc du travail invisible volontaire, mais qui se fait à chaque ouverture.
+**Chemins de nœuds fragiles — CORRIGÉS** (10 déc. 2026) : le chemin de `dungeon.gd` porte désormais son `HBoxContainer`, et les **6** cartes d'équipe sont trouvées par le chemin direct (vérifié : avant, les 6 passaient par le `find_child` de secours, qui reste en ceinture) ; la rangée « Fiches : » du camp (`HBoxFiches`, cachée en dur dans la scène) est retirée, avec `_rafraichir_fiches` qui la remplissait à chaque ouverture.
 
-**Affichages de mise au point restés là** : `Scenes/Battle/combat.gd:2438`, `Scenes/Maps/map_creator.gd:59`, `Scenes/World/worldmap.gd:580`.
+**Un seul affichage de mise au point reste, et il est voulu** : `Scenes/World/worldmap.gd:580`, le `print()` du lecteur de coordonnées. Son commentaire (lignes 567-570) dit pourquoi — la copie part dans le presse-papier, et la sortie de Godot en garde une trace — et il est sous la bascule `MenuDebug.montrer_les_coordonnees`, éteinte par défaut. Les deux autres sont retirés : celui de `combat.gd` (un par ligne de journal) et celui de `map_creator.gd:59` (un par tuile) ; ne restent dans ce dernier que les trois `print()` de l'export lui-même, qui SONT son résultat.
 
 ---
 

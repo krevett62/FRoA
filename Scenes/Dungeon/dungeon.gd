@@ -68,8 +68,10 @@ func _ready() -> void:
 	_creer_popup_sortie()
 
 	for i in range(6):
-		var card := get_node_or_null("VuePrincipale/ZoneEquipeDonjon/Hero%d" % i)
-		# Utilise find_child si ZoneEquipeDonjon est rangé ailleurs dans ta scène :
+		# ⚠️ Le chemin est celui de dungeon.tscn : la rangée ZoneEquipeDonjon pend de VuePrincipale, qui
+		# pend elle-même de HBoxContainer. Il donnait auparavant un chemin sans le HBoxContainer : il
+		# renvoyait donc TOUJOURS null, et c'était le find_child de secours qui faisait tout le travail.
+		var card := get_node_or_null("HBoxContainer/VuePrincipale/ZoneEquipeDonjon/Hero%d" % i)
 		if card == null:
 			card = find_child("Hero%d" % i, true, false)
 		if card != null:

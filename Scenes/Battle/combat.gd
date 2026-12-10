@@ -146,7 +146,6 @@ var niveau_slot_en_cours: int = 0
 ## Le sélecteur d'emplacement de chaque sort affiché (FicheCapacite → OptionButton).
 var niveaux_par_sort: Dictionary = {}
 var compteur_round: int = 0
-static var _regex_bbcode: RegEx # Compilée à la première utilisation (nettoyage des balises BBCode)
 
 
 ## ==============================================================================
@@ -2419,14 +2418,6 @@ func _log(msg: String, couleur: Color = Color.WHITE) -> void:
 		while rich_log.get_paragraph_count() > LOG_LIGNES_MAX:
 			rich_log.remove_paragraph(0)
 		rich_log.append_text("[color=#%s]%s[/color]\n" % [couleur.to_html(false), msg])
-	print("[COMBAT] " + _sans_bbcode(msg))
-
-## Retire les balises BBCode : garde les print() de la console lisibles
-func _sans_bbcode(texte: String) -> String:
-	if _regex_bbcode == null:
-		_regex_bbcode = RegEx.new()
-		_regex_bbcode.compile("\\[/?[a-zA-Z][^\\]]*\\]")
-	return _regex_bbcode.sub(texte, "", true)
 
 # --- ÉVÉNEMENTS DES BOUTONS D'ACTION ---
 

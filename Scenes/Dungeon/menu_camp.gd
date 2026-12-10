@@ -22,7 +22,7 @@ const COULEUR_TITRE := Color(1, 0.85, 0.35)
 const NOEUDS_DU_MILIEU: Array[String] = [
 	"Separateur", "LabelSortsTitre", "ScrollSorts",
 	"SeparateurObjets", "LabelObjetsTitre", "ScrollObjets",
-	"Separateur2", "LabelOrdreTitre", "ListeOrdre", "HBoxFiches",
+	"Separateur2", "LabelOrdreTitre", "ListeOrdre",
 ]
 
 @onready var label_contexte: Label = find_child("LabelContexte", true, false)
@@ -30,7 +30,6 @@ const NOEUDS_DU_MILIEU: Array[String] = [
 @onready var btn_camper: Button = find_child("BtnCamper", true, false)
 @onready var liste_sorts: VBoxContainer = find_child("ListeSorts", true, false)
 @onready var liste_objets: VBoxContainer = find_child("ListeObjets", true, false)
-@onready var liste_fiches: HBoxContainer = find_child("ListeFiches", true, false)
 @onready var liste_ordre: VBoxContainer = find_child("ListeOrdre", true, false)
 @onready var label_message: Label = find_child("LabelMessage", true, false)
 @onready var btn_fermer: Button = find_child("BtnFermer", true, false)
@@ -232,7 +231,6 @@ func _rafraichir() -> void:
 	_rafraichir_sorts()
 	_rafraichir_objets()
 	_rafraichir_ordre()
-	_rafraichir_fiches()
 	_rafraichir_fabrication()
 
 
@@ -564,22 +562,6 @@ func _sur_geste_de_preparation(phrase: String) -> void:
 	_rafraichir_sorts()
 
 
-func _rafraichir_fiches() -> void:
-	if liste_fiches == null:
-		return
-
-	for enfant in liste_fiches.get_children():
-		liste_fiches.remove_child(enfant)
-		enfant.queue_free()
-
-	for perso in _get_membres():
-		var btn := Button.new()
-		btn.text = perso.nom
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.pressed.connect(func(): fiche_demandee.emit(perso))
-		liste_fiches.add_child(btn)
-
-
 ## ⭐ L'ORDRE DE L'ÉQUIPE : une ligne par membre, avec de quoi le monter ou le descendre d'un cran.
 ##
 ## L'ordre vient de `GameState.equipe_active.membres`, et c'est LUI qui décide de la place de chacun
@@ -604,7 +586,8 @@ func _rafraichir_ordre() -> void:
 		# écrans : `GestionEquipe._ligne_de_membre` fait exactement ceci, et émet le MÊME signal au même mot
 		# que ce camp (`fiche_demandee`). Le nom garde son rang devant lui — c'est l'information principale
 		# de cette liste — mais il s'ouvre au clic.
-		# ⚠️ Ce bouton REMPLACE la rangée « Fiches : » qui vivait sous cette liste (voir HBoxFiches, caché).
+		# ⚠️ Ce bouton REMPLACE la rangée « Fiches : » qui vivait sous cette liste : elle est retirée de la
+		# scène (elle était cachée en dur, et la remplir à chaque ouverture ne servait donc à rien).
 		var nom := Button.new()
 		nom.name = "Nom_%d" % i
 		nom.text = "%s %s" % [_rang(i), perso.nom]

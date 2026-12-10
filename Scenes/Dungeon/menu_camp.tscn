@@ -128,20 +128,6 @@ text = "Ordre de l'équipe (la première ligne attire les coups)"
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="HBoxFiches" type="HBoxContainer" parent="Centre/Panneau/VBox"]
-visible = false
-layout_mode = 2
-
-[node name="LabelFiches" type="Label" parent="Centre/Panneau/VBox/HBoxFiches"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-text = "Fiches :"
-
-[node name="ListeFiches" type="HBoxContainer" parent="Centre/Panneau/VBox/HBoxFiches"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-
 [node name="BtnSauvegarder" type="Button" parent="Centre/Panneau/VBox"]
 layout_mode = 2
 text = "Sauvegarder"

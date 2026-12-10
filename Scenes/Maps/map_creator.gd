@@ -56,7 +56,6 @@ func _on_export_pressed() -> void:
 				var coords := get_cell_atlas_coords(cell_pos)
 				var key := Vector3i(source_id, coords.x, coords.y)
 				# Utilise "?" si la tuile n'est pas répertoriée dans tile_to_char
-				print("Tuile trouvée : ", key)
 				line += tile_to_char.get(key, "?")
 				
 		lines.append(line)
