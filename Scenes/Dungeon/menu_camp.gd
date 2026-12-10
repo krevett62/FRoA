@@ -14,14 +14,6 @@ const COULEUR_INFO := Color(0.82, 0.79, 0.72)
 const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
 const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 const COULEUR_TITRE := Color(1, 0.85, 0.35)
-## ⭐⭐ LES DEUX PREMIÈRES COLONNES DE LA LIGNE D'ORDRE (voir _rafraichir_ordre) : le nom, puis les PV.
-## Des largeurs FIXES, exactement comme celles du tableau partagé — sans elles, les PV danseraient d'une
-## ligne à l'autre (« 3e Cleric1 » est court, ses PV viendraient se coller à son nom), et la liste ne se
-## lirait plus en colonne.
-## ⚠️ Un nom plus long que sa colonne est TRONQUÉ à l'écran (clip_text) plutôt que de pousser les PV : son
-## nom entier reste dans son info-bulle, comme dans le tableau.
-const LARGEUR_NOM_ORDRE: int = 240
-const LARGEUR_PV_ORDRE: int = 70
 
 ## ⭐⭐⭐ LES NŒUDS DU MILIEU DU CAMP — ceux qui DÉFILENT quand la fenêtre est trop courte (voir
 ## _tenir_dans_l_ecran). Ce qui n'est pas ici reste en place : l'EN-TÊTE (le titre, où l'on se trouve, ce
@@ -585,52 +577,51 @@ func _rafraichir_ordre() -> void:
 		enfant.queue_free()
 
 	var membres := _get_membres()
+	if membres.is_empty():
+		return
+
+	# ⭐⭐⭐ LE TABLEAU PARTAGÉ (voir TableauPersonnages) — la ligne d'en-tête et les mêmes colonnes que la
+	# taverne, l'auberge, le temple et la Gestion d'équipe. C'est la demande de l'auteur (10 déc. 2026) :
+	# « si tu parviens à rajouter le tableau pourquoi pas — ça unifie les modèles et ça donne un bon résumé
+	# de chaque personnage ». Son camp ne disait qu'un nom : il fallait ouvrir la fiche pour savoir où en
+	# était le héros qu'on s'apprête à envoyer sous terre.
+	# ⚠️ C'est la ligne d'en-tête qui NOMME les colonnes — « PV » en d20, « HP » en d100 — donc c'est elle
+	# qui apprend ce que les nombres sont.
+	liste_ordre.add_child(TableauPersonnages.ligne_d_entete())
+
 	for i in range(membres.size()):
 		var perso := membres[i]
-		var ligne := HBoxContainer.new()
-		# ⭐ L'écart entre les colonnes de la ligne — le même que celui du tableau partagé.
-		ligne.add_theme_constant_override("separation", 6)
+		var ligne := TableauPersonnages.construire_ligne(
+			TableauPersonnages.colonnes(),
+			TableauPersonnages.valeurs(perso),
+			i,
+			perso
+		)
 
-		# ⭐⭐⭐ LE NOM EST UN BOUTON, À PLAT (demande de l'auteur, 8 déc. 2026 : « on remplace les noms des
-		# personnages par des noms qu'on peut cliquer pour ouvrir la fiche »). C'est le geste des AUTRES
-		# écrans : `GestionEquipe._ligne_de_membre` fait exactement ceci, et émet le MÊME signal au même mot
-		# que ce camp (`fiche_demandee`). Le nom garde son rang devant lui — c'est l'information principale
-		# de cette liste — mais il s'ouvre au clic.
-		# ⚠️ Ce bouton REMPLACE la rangée « Fiches : » qui vivait sous cette liste : elle est retirée de la
-		# scène (elle était cachée en dur, et la remplir à chaque ouverture ne servait donc à rien).
-		var nom := Button.new()
-		nom.name = "Nom_%d" % i
-		nom.text = "%s %s" % [_rang(i), perso.nom]
-		nom.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		nom.focus_mode = Control.FOCUS_NONE
-		nom.clip_text = true
-		nom.custom_minimum_size = Vector2(LARGEUR_NOM_ORDRE, 0)
-		# ⭐ La MÊME info-bulle que les autres écrans à tableau (voir TableauPersonnages.resume) : c'est
-		# elle qui NOMME les PV — « PV » en d20, « HP » en d100 — puisque cette ligne n'a pas d'en-tête
-		# de colonne pour le faire.
-		nom.tooltip_text = "%s\nVoir la fiche de %s" % [TableauPersonnages.resume(perso), perso.nom]
-		nom.pressed.connect(func(): fiche_demandee.emit(perso))
-		ligne.add_child(nom)
+		# ⭐⭐⭐ LE RANG DANS SA PROPRE COLONNE, DEVANT LE TABLEAU — comme la Gestion d'équipe, et pour la même
+		# raison : collé devant le nom il le faisait TRONQUER (la première colonne du tableau est à largeur
+		# fixe), « 2e Guerrier de test » ne s'y lisait plus.
+		var rang := Label.new()
+		rang.name = "RangMembre%d" % (i + 1)
+		rang.text = _rang(i)
+		rang.custom_minimum_size = Vector2(26, 0)
+		rang.modulate = Color(0.72, 0.70, 0.66)
+		ligne.add_child(rang)
+		ligne.move_child(rang, 0)
 
-		# ⭐⭐ LES PV, DANS LEUR PROPRE COLONNE (demande de l'auteur, 10 déc. 2026 : « possible d'ajouter les
-		# pv_actuels/pv_max à côté du nom de chacun ? »). Le texte est celui du tableau partagé (voir
-		# TableauPersonnages.texte_pv) : ce camp était le seul écran d'ordre sans PV — la taverne et la
-		# Gestion d'équipe les montrent dans une colonne. Colonne à largeur FIXE, sinon les PV se décalent
-		# d'une ligne à l'autre (voir LARGEUR_PV_ORDRE).
-		var pv := Label.new()
-		pv.name = "PV_%d" % i
-		pv.text = TableauPersonnages.texte_pv(perso)
-		pv.custom_minimum_size = Vector2(LARGEUR_PV_ORDRE, 0)
-		pv.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		ligne.add_child(pv)
-
-		# ⭐ CE QUI POUSSE LES FLÈCHES AU BORD DROIT : sans lui, elles viendraient se coller aux PV.
-		var pousse := Control.new()
-		pousse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ligne.add_child(pousse)
+		# ⭐⭐⭐ LE NOM RESTE CLIQUABLE (demande de l'auteur, 8 déc. 2026 : « on remplace les noms des
+		# personnages par des noms qu'on peut cliquer pour ouvrir la fiche ») : dans le tableau c'est un
+		# bouton plat, et il émet le MÊME signal au même mot que ce camp — `fiche_demandee`, celui que le
+		# donjon écoute. ⭐ Son info-bulle est celle des autres écrans (TableauPersonnages.resume) : elle dit
+		# ce que les colonnes serrées ne peuvent pas dire — le palier de fatigue, les réserves, « TOMBÉ ».
+		var nom := ligne.find_child("Membre_%d" % i, true, false) as Button
+		if nom != null:
+			nom.tooltip_text = "%s\nVoir la fiche de %s" % [TableauPersonnages.resume(perso), perso.nom]
+			nom.pressed.connect(func(): fiche_demandee.emit(perso))
 
 		# ⭐⭐⭐ ET LES DEUX FLÈCHES, au lieu des mots « Monter » / « Descendre » (même demande : « les
-		# boutons monter/descendre remplacés par des flèches haut/bas comme sur les autres écrans »).
+		# boutons monter/descendre remplacés par des flèches haut/bas comme sur les autres écrans »). Elles
+		# se posent APRÈS le tableau, comme à la taverne : la ligne se lit nom, chiffres, gestes.
 		ligne.add_child(_bouton_d_ordre("▲", perso, i, -1, i > 0))
 		ligne.add_child(_bouton_d_ordre("▼", perso, i, 1, i < membres.size() - 1))
 

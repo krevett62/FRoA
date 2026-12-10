@@ -880,7 +880,10 @@ func test_ordre_de_l_equipe() -> void:
 		_nettoyer()
 		return
 
-	_egal(liste_ordre.get_child_count(), 2, "Une ligne par membre")
+	# ⭐ Le tableau partagé (voir TableauPersonnages) pose sa ligne d'en-tête AVANT les membres : c'est elle
+	# qui nomme les colonnes — « PV » en d20, « HP » en d100. Sans elle, les nombres ne diraient pas ce
+	# qu'ils sont.
+	_egal(liste_ordre.get_child_count(), 3, "L'en-tête du tableau, puis une ligne par membre")
 
 	var monter_0: Button = menu.find_child("Monter_0", true, false)
 	var descendre_1: Button = menu.find_child("Descendre_1", true, false)
@@ -897,26 +900,44 @@ func test_ordre_de_l_equipe() -> void:
 	_egal(equipe.membres[1], mage, "…et descend le mage d'un cran")
 
 	# Les lignes ont suivi, et le message le raconte.
-	var texte_0 := ""
-	if liste_ordre.get_child_count() > 0:
-		var ligne_0: Node = liste_ordre.get_child(0)
-		# ⭐⭐⭐ LE PREMIER ENFANT DE LA LIGNE EST DEVENU LE NOM CLIQUABLE (demande de l'auteur, 8 déc. 2026 :
-		# « on remplace les noms des personnages par des noms qu'on peut cliquer pour ouvrir la fiche »).
-		# C'était un Label, c'est un Button — le TEXTE, lui, n'a pas changé (« 1er Guerrier1 »), donc tout ce
-		# qui se lit ici se lit encore. ⚠️ Et ce nom ouvre bien la fiche : c'est le signal `fiche_demandee`,
-		# celui que le donjon écoute (voir MenuCamp).
-		var etiquette: Button = ligne_0.get_child(0)
-		texte_0 = etiquette.text
-	_verifier(texte_0.begins_with("1er"), "La première ligne est annoncée comme telle : %s" % texte_0)
-	_verifier(texte_0.contains(guerrier.nom), "La première ligne porte le guerrier : %s" % texte_0)
-	# ⭐⭐ LES PV SONT SUR LA LIGNE, DANS LEUR PROPRE COLONNE (demande de l'auteur, 10 déc. 2026 : « possible
-	# d'ajouter les pv_actuels/pv_max à côté du nom de chacun ? »). ⚠️ Le test LIT le texte des PV
-	# (TableauPersonnages.texte_pv) au lieu de l'écrire « 12/12 » en dur : le format appartient au tableau
-	# partagé, comme les colonnes et l'info-bulle.
-	var pv_guerrier: Label = menu.find_child("PV_0", true, false)
+	# ⭐⭐⭐ LA LIGNE DE MEMBRE EST CELLE DU TABLEAU PARTAGÉ (demande de l'auteur, 10 déc. 2026 : « si tu
+	# parviens à rajouter le tableau pourquoi pas — ça unifie les modèles et ça donne un bon résumé de
+	# chaque personnage ») : le RANG devant, puis les colonnes du système de la partie, exactement comme à
+	# la taverne et dans la Gestion d'équipe. Le nom y est un BOUTON plat, et c'est lui qui ouvre la fiche
+	# (`fiche_demandee`, le signal que le donjon écoute).
+	#
+	# ⚠️ Le tableau commence à l'enfant 1 : l'enfant 0 de la liste est la ligne d'en-tête. Le rang vit dans
+	# son PROPRE libellé — le coller devant le nom le faisait tronquer (voir GestionEquipe._ligne_de_membre).
+	var ligne_0: Node = null
+	if liste_ordre.get_child_count() > 1:
+		ligne_0 = liste_ordre.get_child(1)
+	var rang_0: Label = null
+	var nom_0: Button = null
+	var textes: Array[String] = []
+	if ligne_0 != null:
+		rang_0 = ligne_0.get_child(0) as Label
+		nom_0 = ligne_0.find_child("Membre_0", true, false) as Button
+		for enfant in ligne_0.get_children():
+			var bouton: Button = enfant as Button
+			var etiquette: Label = enfant as Label
+			if bouton != null:
+				textes.append(bouton.text)
+			elif etiquette != null:
+				textes.append(etiquette.text)
 	_verifier(
-		pv_guerrier != null and pv_guerrier.text == TableauPersonnages.texte_pv(guerrier),
-		"La première ligne porte les PV du guerrier : %s" % (pv_guerrier.text if pv_guerrier != null else "(pas de colonne)")
+		rang_0 != null and rang_0.text == "1er",
+		"La première ligne est annoncée comme telle : %s" % (rang_0.text if rang_0 != null else "(rien)")
+	)
+	_verifier(
+		nom_0 != null and nom_0.text == guerrier.nom,
+		"…et elle porte le nom du guerrier : %s" % (nom_0.text if nom_0 != null else "(pas de nom)")
+	)
+	# ⭐⭐ LES PV SONT DANS LEUR COLONNE (demande de l'auteur : « possible d'ajouter les pv_actuels/pv_max à
+	# côté du nom de chacun ? »). ⚠️ Le test LIT le texte des PV (TableauPersonnages.texte_pv) au lieu de
+	# l'écrire « 12/12 » en dur : le format appartient au tableau partagé, comme les colonnes.
+	_verifier(
+		textes.has(TableauPersonnages.texte_pv(guerrier)),
+		"…avec ses PV et le reste du tableau : %s" % ", ".join(textes)
 	)
 
 	var message: Label = menu.find_child("LabelMessage", true, false)
