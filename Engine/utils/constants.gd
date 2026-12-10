@@ -2,19 +2,19 @@ class_name GameConstants
 extends RefCounted
 
 # Scenes
-const MENU_PRINCIPAL = "res://Scenes/Menu/menu_principal.tscn"
-const SAVE_SLOTS = "res://Scenes/Menu/save_slots.tscn"
-const OPTIONS = "res://Scenes/Menu/options_screen.tscn"
-const TOWN_HUB = "res://Scenes/Hub/town_hub.tscn"
-const TAVERN_HUB = "res://Scenes/Hub/tavern_screen.tscn"
-const INN_HUB = "res://Scenes/Hub/inn_screen.tscn"
-const MARKET_HUB = "res://Scenes/Hub/market_screen.tscn"
-const TEMPLE_HUB = "res://Scenes/Hub/temple_screen.tscn"
-const TRAINING_GROUNDS = "res://Scenes/Hub/training_grounds.tscn"
-const WORLDMAP = "res://Scenes/World/worldmap.tscn"
-const BATTLE_SCREEN = "res://Scenes/Battle/combat.tscn"
-const DEBUG_COMBAT = "res://Scenes/Debug/combat_debug.tscn"
-const DUNGEON_SCENE = "res://Scenes/Dungeon/dungeon.tscn"
+const MENU_PRINCIPAL: String = "res://Scenes/Menu/menu_principal.tscn"
+const SAVE_SLOTS: String = "res://Scenes/Menu/save_slots.tscn"
+const OPTIONS: String = "res://Scenes/Menu/options_screen.tscn"
+const TOWN_HUB: String = "res://Scenes/Hub/town_hub.tscn"
+const TAVERN_HUB: String = "res://Scenes/Hub/tavern_screen.tscn"
+const INN_HUB: String = "res://Scenes/Hub/inn_screen.tscn"
+const MARKET_HUB: String = "res://Scenes/Hub/market_screen.tscn"
+const TEMPLE_HUB: String = "res://Scenes/Hub/temple_screen.tscn"
+const TRAINING_GROUNDS: String = "res://Scenes/Hub/training_grounds.tscn"
+const WORLDMAP: String = "res://Scenes/World/worldmap.tscn"
+const BATTLE_SCREEN: String = "res://Scenes/Battle/combat.tscn"
+const DEBUG_COMBAT: String = "res://Scenes/Debug/combat_debug.tscn"
+const DUNGEON_SCENE: String = "res://Scenes/Dungeon/dungeon.tscn"
 # Constants
 const MAX_EQUIPES: int = 4
 const MAX_CHARACTERS: int = 20
