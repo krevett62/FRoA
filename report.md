@@ -45,23 +45,15 @@ Ailleurs :
 
 ## 3. Code mort, affichages, structure
 
-**Fonctions jamais appelées** (vérifié par recherche sur tout le projet) :
-- `Scenes/Battle/combat.gd:1667` — `_get_modificateur_stat` (0 appelant).
-- `Scenes/Hub/popup_fiche_perso.gd:1349` — `_dons` (les appels passent par `_ajouter_les_traits_et_dons`).
-- `Scenes/Hub/popup_fiche_adversaire.gd:127` — `get_adversaire`.
-- `Scenes/Debug/menu_debug.gd:306` — `_ouvrir_la_fiche` (appelée seulement par un test ; les boutons « Fiche » ont été retirés, commentaire lignes 133-136).
-- `Engine/regles/regles_d100.gd:386` (`calculer_degats`) et `Engine/regles/regles_d20.gd:395` (`caracteristique_de_competence`) — aucune utilisation dans le jeu, seul `Tests/` les appelle.
-- `Scenes/Battle/combat.gd:1682` (`verifier_avancement_lignes2`, entièrement commenté) et `:1154` (ancienne signature d'`executer_capacite` laissée en commentaire).
-
-**Variables mortes** : `Scenes/Dungeon/dungeon.gd:24-25` (`zone_equipe`, `panneau_lateral`), `Scenes/Hub/tavern_screen.gd:23` (`perso_fiche_actuel`, avec un commentaire de gabarit resté là).
+**Fonctions jamais appelées — TOUT LE RESTE A ÉTÉ NETTOYÉ** (10 déc. 2026 : `_get_modificateur_stat`, `get_adversaire`, `_ouvrir_la_fiche` et sa constante `CHEMIN_FICHE`, `calculer_degats`, les deux variables mortes de `dungeon.gd` et celle de `tavern_screen.gd`, plus deux blocs de code commenté dans `combat.gd` dont l'ancienne signature d'`executer_capacite`). ⚠️ Il ne reste que ces DEUX-LÀ, et c'est **le code lui-même qui dit pourquoi** — ne pas les « nettoyer » sans le relire :
+- `Scenes/Hub/popup_fiche_perso.gd:1349` — `_dons` : son commentaire dit « reste dans le fichier (le geste est réversible) », et `Tests/test_fiche_perso.gd` l'éprouve (trois assertions).
+- `Engine/regles/regles_d20.gd:403` — `caracteristique_de_competence` : son commentaire dit « reste là pour les appelants qui veulent l'énuméré (un affichage, un test) » ; `test_fouille` (perception → Sagesse, désamorçage → Dextérité) et `test_competences_utilisations` (le catalogue entier) s'en servent.
 
 **Chemins de nœuds fragiles** :
 - `Scenes/Dungeon/dungeon.gd:73` — `get_node_or_null("VuePrincipale/ZoneEquipeDonjon/Hero%d")` : la scène a `HBoxContainer/VuePrincipale/…` (vérifié dans `dungeon.tscn`), donc ce chemin est **toujours null** ; seul le repli `find_child` sauve l'affichage.
 - `Scenes/Dungeon/menu_camp.gd:567` : `_rafraichir_fiches` remplit `ListeFiches`, qui vit dans `HBoxFiches` — `visible = false` dans la scène (`menu_camp.tscn:131-132`). Le commentaire du script assume que la rangée a été remplacée par les boutons de nom : c'est donc du travail invisible volontaire, mais qui se fait à chaque ouverture.
 
 **Affichages de mise au point restés là** : `Scenes/Battle/combat.gd:2438`, `Scenes/Maps/map_creator.gd:59`, `Scenes/World/worldmap.gd:580`.
-
-**Identifiants anglais dans un fichier français** : `Scenes/Battle/combat.gd:103-105` (`monster_surprised`, `player_surprised`, `fuite_enabled`).
 
 ---
 

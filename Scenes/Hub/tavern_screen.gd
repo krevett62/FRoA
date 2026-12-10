@@ -19,9 +19,7 @@ signal _choix_reset_effectue(valide: bool)
 
 # --- RÉFÉRENCES DE LA POPUP ---
 @onready var popup_fiche: PopupFichePerso = $PopupFichePerso
-# Garde en mémoire le personnage affiché dans la popup
-var perso_fiche_actuel: Resource = null # Remplace Resource par ta classe (ex: CharacterData) si tu en as une
-# Garde en mémoire l'e personnage affiché dans la popupéquipe selectionnée'
+## L'équipe choisie dans la liste : c'est elle que les gestes visent (transférer, renommer, déplacer).
 var equipe_selectionnee: PartyData = null
 ## ⭐ Le message du dernier geste (un transfert, un refus) : la Gestion d'équipe n'avait aucun
 ## journal, et un bouton qui ne dit rien laisse croire qu'il n'a pas marché.

@@ -124,10 +124,6 @@ func fermer() -> void:
 	hide()
 
 
-func get_adversaire() -> FicheEntite:
-	return _adversaire
-
-
 func get_rang_affiche() -> int:
 	return _rang
 

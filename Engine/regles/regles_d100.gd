@@ -385,12 +385,6 @@ func bornes_degats(off: int, def: int, facteur: float, variance: float = 0.0, ni
 	return Vector2i(mini(bas, haut), maxi(bas, haut))
 
 
-## Dégâts tirés au hasard entre les deux bornes (bornes incluses, comme RandomInt en VBA)
-func calculer_degats(off: int, def: int, facteur: float, variance: float = 0.0, niveau_attaquant: int = 1, niveau_cible: int = 1) -> int:
-	var bornes := bornes_degats(off, def, facteur, variance, niveau_attaquant, niveau_cible)
-	return DiceUtils.random_int(bornes.x, bornes.y)
-
-
 ## Jet de sauvegarde du système d100 : 1d100 + Fix(statistique / 4) ≥ seuil (70 par défaut).
 ## Rien à voir avec celui du d20 (qui compare à un degré de difficulté) : chacun vit dans
 ## son système. Le VBA l'appelle avec la Constitution (paralysie, 80) ou le Mental (sommeil, 70).

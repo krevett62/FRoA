@@ -31,7 +31,6 @@ extends CanvasLayer
 ##     nécessaire en test ») ;
 ##   • et le TÉLÉPORT de l'équipe active.
 
-const CHEMIN_FICHE := "res://Scenes/Hub/popup_fiche_perso.tscn"
 const CHEMIN_ATELIER := "res://Scenes/Debug/editeur_combattant.tscn"
 const TOUCHE := KEY_F10
 ## La largeur du panneau : étroite à dessein, il ne doit pas masquer l'écran qu'on éprouve.
@@ -47,7 +46,6 @@ var montrer_les_coordonnees: bool = false
 
 var _panneau: PanelContainer = null
 var _colonnes: VBoxContainer = null
-var _fiche_ouverte: PopupFichePerso = null
 var _atelier_ouvert: EditeurCombattant = null
 
 
@@ -299,18 +297,6 @@ func _basculer(ouvert: bool) -> void:
 ## ==============================================================================
 ## LES GESTES
 ## ==============================================================================
-
-## ⭐ ÉDITER UNE FICHE, N'IMPORTE OÙ ET N'IMPORTE QUAND : c'est la popup du jeu, ouverte en écriture —
-## tout ce qu'une fiche accepte s'y règle (caractéristiques, équipement, capacités, états, points).
-## Elle est posée PAR-DESSUS l'écran en cours, qui reste dessous, intact.
-func _ouvrir_la_fiche(perso: FicheEntite) -> void:
-	if _fiche_ouverte != null:
-		_fiche_ouverte.queue_free()
-		_fiche_ouverte = null
-	_fiche_ouverte = (load(CHEMIN_FICHE) as PackedScene).instantiate() as PopupFichePerso
-	add_child(_fiche_ouverte)
-	_fiche_ouverte.ouvrir(perso)
-
 
 ## ⭐⭐⭐ L'ATELIER DU COMBATTANT, SUR UNE VRAIE FICHE — demande de l'auteur : « dans le menu debug en jeu
 ## (F10) il me donne les fiches de personnage et pas l'éditeur de combattant, je ne peux donc rien

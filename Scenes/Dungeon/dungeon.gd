@@ -21,8 +21,6 @@ const RAYON_RADAR: int = 4
 @onready var menu_camp: MenuCamp = find_child("MenuCamp", true, false)
 @onready var vue_couloir: VueCouloir = find_child("VueCouloir", true, false)
 @onready var popup_fiche_perso: PopupFichePerso = find_child("PopupFichePerso", true, false)
-@onready var zone_equipe = find_child("ZoneEquipeDonjon", true, false)
-@onready var panneau_lateral = find_child("PanneauLateral", true, false)
 @onready var label_temps: Label = find_child("LabelTemps", true, false)
 ## L'indice du check passif : un label à part, pour ne pas écraser le message de l'événement.
 @onready var label_indice: Label = find_child("LabelIndice", true, false)

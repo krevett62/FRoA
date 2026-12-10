@@ -1151,7 +1151,6 @@ func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resul
 		couleur_bilan.to_html(false), bilan, marque
 	]
 
-#func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes: Array[FicheEntite], groupe_cible: GroupeEnnemis = null) -> void:
 ## `resultat` : le jet de touche, quand la capacité en fait un (le d100 en fait toujours, un
 ## sort du d20 jamais). Il décide quels effets partent : les effets de base, tous, plus
 ## `effets_hit` si le coup a porté ou `effets_miss` s'il a raté (voir FicheCapacite).
@@ -1664,9 +1663,6 @@ static func _avec_de(mot: String) -> String:
 ## La mitigation (résistance > 100 % = absorption, sinon absorption explicite puis réduction puis
 ## résistance) est elle aussi fournie par le système de règles : voir ReglesCombat.mitiger().
 
-func _get_modificateur_stat(entite: FicheEntite, ability: GameConstants.Abilities) -> int:
-	return entite.get_modificateur(FicheEntite.nom_stat_pour_ability(ability))
-
 
 ## ==============================================================================
 ## 5. PORTÉES, LIGNES & AFFICHAGE DES MONSTRES
@@ -1679,18 +1675,6 @@ func get_groupes_ciblables(portee_attaquant: int) -> Array[GroupeEnnemis]:
 			cibles_valides.append(groupe)
 	return cibles_valides
 
-#func verifier_avancement_lignes2() -> void:
-	#var ligne_close_vide := true
-	#for g in groupes_ennemis:
-		#if not g.est_elimine() and g.distance == GameConstants.Distance.CLOSE:
-			#ligne_close_vide = false
-			#break
-			#
-	#if ligne_close_vide:
-		#for g in groupes_ennemis:
-			#if not g.est_elimine() and g.distance > GameConstants.Distance.CLOSE:
-				#g.distance -= 1
-		#_mettre_a_jour_affichage_monstres()
 
 ## Fait avancer les lignes quand le contact se dégarnit : sous deux groupes au corps à corps, les
 ## tireurs se rapprochent. Le journal l'annonce, et comme la disposition est recalculée juste après,

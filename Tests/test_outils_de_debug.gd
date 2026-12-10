@@ -94,7 +94,7 @@ func test_le_menu_de_debug() -> void:
 	if panneau == null:
 		remove_child(menu)
 		menu.free()
-		_fin("Le menu de debug ouvre les fiches et propose le téléport")
+		_fin("Le menu de debug propose l'atelier et le téléport")
 		return
 
 	_verifier(not panneau.visible, "…et il reste CACHÉ : il n'occupe pas l'écran tant qu'on n'y va pas")
@@ -153,23 +153,18 @@ func test_le_menu_de_debug() -> void:
 			)
 	_verifier(_bouton_du_menu(menu, "Carte du monde") != null, "…et la carte du monde")
 
-	# ⭐ LA FICHE S'OUVRE PAR-DESSUS l'écran en cours, en ÉCRITURE : c'est la popup du jeu.
-	menu.call("_ouvrir_la_fiche", equipe.membres[0])
-	var fiche: PopupFichePerso = menu.get("_fiche_ouverte")
-	_verifier(fiche != null, "La fiche du membre s'ouvre")
-	if fiche != null:
-		_verifier(not fiche.mode_lecture_seule, "…en écriture : le debug édite, il ne consulte pas")
-		_verifier(
-			fiche.get_parent() == menu,
-			"…posée sur le menu, donc par-dessus la scène en cours (combat compris)"
-		)
+	# ⚠️ `_ouvrir_la_fiche` ET LA FICHE DE PERSONNAGE DU MENU ONT ÉTÉ RETIRÉS (nettoyage du 10 déc. 2026) :
+	# l'auteur a fait enlever les boutons « Fiche » (voir _rafraichir : « j'ai déjà accès aux fiches de
+	# personnage de façon standard »), et plus rien — ni le jeu, ni ce test — n'appelait cette fonction.
+	# Ce qui compte aujourd'hui est vérifié juste au-dessus : l'ATELIER, posé sur le menu et sur la fiche
+	# de la PARTIE.
 
 	menu.call("_basculer", false)
 	_verifier(not panneau.visible, "Et il se referme")
 	remove_child(menu)
 	menu.free()
 
-	_fin("Le menu de debug ouvre les fiches et propose le téléport")
+	_fin("Le menu de debug propose l'atelier et le téléport")
 
 
 ## ==============================================================================

@@ -268,10 +268,16 @@ func test_variance_et_bornes_de_degats() -> void:
 	# Un facteur nul (immunité) donne 0 dégât
 	_egal(regles.bornes_degats(20, 5, 0.0, 0), Vector2i(0, 0), "Facteur 0 : aucun dégât")
 
-	# Le tirage reste dans les bornes
+	# ⭐ LE TIRAGE RESTE DANS LES BORNES : c'est EXACTEMENT ce que le jeu fait (voir ReglesD100.jet_attaque,
+	# les deux lignes qui suivent son appel à `bornes_degats`) — un tirage entre les deux bornes, bornes
+	# INCLUSES, comme RandomInt en VBA.
+	var bornes := regles.bornes_degats(20, 5, 1.0, 50, 5, 5)
 	for i in range(50):
-		var tirage := regles.calculer_degats(20, 5, 1.0, 50, 5, 5)
-		_verifier(tirage >= 8 and tirage <= 24, "Tirage %d dans les bornes 8..24" % tirage)
+		var tirage := DiceUtils.random_int(bornes.x, bornes.y)
+		_verifier(
+			tirage >= bornes.x and tirage <= bornes.y,
+			"Tirage %d dans les bornes %d..%d" % [tirage, bornes.x, bornes.y]
+		)
 
 	_fin("Variance, bornes et plancher des dégâts")
 
