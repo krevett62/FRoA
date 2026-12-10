@@ -14,6 +14,14 @@ const COULEUR_INFO := Color(0.82, 0.79, 0.72)
 const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
 const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 const COULEUR_TITRE := Color(1, 0.85, 0.35)
+## ⭐⭐ LES DEUX PREMIÈRES COLONNES DE LA LIGNE D'ORDRE (voir _rafraichir_ordre) : le nom, puis les PV.
+## Des largeurs FIXES, exactement comme celles du tableau partagé — sans elles, les PV danseraient d'une
+## ligne à l'autre (« 3e Cleric1 » est court, ses PV viendraient se coller à son nom), et la liste ne se
+## lirait plus en colonne.
+## ⚠️ Un nom plus long que sa colonne est TRONQUÉ à l'écran (clip_text) plutôt que de pousser les PV : son
+## nom entier reste dans son info-bulle, comme dans le tableau.
+const LARGEUR_NOM_ORDRE: int = 240
+const LARGEUR_PV_ORDRE: int = 70
 
 ## ⭐⭐⭐ LES NŒUDS DU MILIEU DU CAMP — ceux qui DÉFILENT quand la fenêtre est trop courte (voir
 ## _tenir_dans_l_ecran). Ce qui n'est pas ici reste en place : l'EN-TÊTE (le titre, où l'on se trouve, ce
@@ -580,6 +588,8 @@ func _rafraichir_ordre() -> void:
 	for i in range(membres.size()):
 		var perso := membres[i]
 		var ligne := HBoxContainer.new()
+		# ⭐ L'écart entre les colonnes de la ligne — le même que celui du tableau partagé.
+		ligne.add_theme_constant_override("separation", 6)
 
 		# ⭐⭐⭐ LE NOM EST UN BOUTON, À PLAT (demande de l'auteur, 8 déc. 2026 : « on remplace les noms des
 		# personnages par des noms qu'on peut cliquer pour ouvrir la fiche »). C'est le geste des AUTRES
@@ -593,10 +603,31 @@ func _rafraichir_ordre() -> void:
 		nom.text = "%s %s" % [_rang(i), perso.nom]
 		nom.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		nom.focus_mode = Control.FOCUS_NONE
-		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nom.tooltip_text = "Voir la fiche de %s" % perso.nom
+		nom.clip_text = true
+		nom.custom_minimum_size = Vector2(LARGEUR_NOM_ORDRE, 0)
+		# ⭐ La MÊME info-bulle que les autres écrans à tableau (voir TableauPersonnages.resume) : c'est
+		# elle qui NOMME les PV — « PV » en d20, « HP » en d100 — puisque cette ligne n'a pas d'en-tête
+		# de colonne pour le faire.
+		nom.tooltip_text = "%s\nVoir la fiche de %s" % [TableauPersonnages.resume(perso), perso.nom]
 		nom.pressed.connect(func(): fiche_demandee.emit(perso))
 		ligne.add_child(nom)
+
+		# ⭐⭐ LES PV, DANS LEUR PROPRE COLONNE (demande de l'auteur, 10 déc. 2026 : « possible d'ajouter les
+		# pv_actuels/pv_max à côté du nom de chacun ? »). Le texte est celui du tableau partagé (voir
+		# TableauPersonnages.texte_pv) : ce camp était le seul écran d'ordre sans PV — la taverne et la
+		# Gestion d'équipe les montrent dans une colonne. Colonne à largeur FIXE, sinon les PV se décalent
+		# d'une ligne à l'autre (voir LARGEUR_PV_ORDRE).
+		var pv := Label.new()
+		pv.name = "PV_%d" % i
+		pv.text = TableauPersonnages.texte_pv(perso)
+		pv.custom_minimum_size = Vector2(LARGEUR_PV_ORDRE, 0)
+		pv.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ligne.add_child(pv)
+
+		# ⭐ CE QUI POUSSE LES FLÈCHES AU BORD DROIT : sans lui, elles viendraient se coller aux PV.
+		var pousse := Control.new()
+		pousse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ligne.add_child(pousse)
 
 		# ⭐⭐⭐ ET LES DEUX FLÈCHES, au lieu des mots « Monter » / « Descendre » (même demande : « les
 		# boutons monter/descendre remplacés par des flèches haut/bas comme sur les autres écrans »).

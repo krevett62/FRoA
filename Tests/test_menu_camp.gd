@@ -909,6 +909,15 @@ func test_ordre_de_l_equipe() -> void:
 		texte_0 = etiquette.text
 	_verifier(texte_0.begins_with("1er"), "La première ligne est annoncée comme telle : %s" % texte_0)
 	_verifier(texte_0.contains(guerrier.nom), "La première ligne porte le guerrier : %s" % texte_0)
+	# ⭐⭐ LES PV SONT SUR LA LIGNE, DANS LEUR PROPRE COLONNE (demande de l'auteur, 10 déc. 2026 : « possible
+	# d'ajouter les pv_actuels/pv_max à côté du nom de chacun ? »). ⚠️ Le test LIT le texte des PV
+	# (TableauPersonnages.texte_pv) au lieu de l'écrire « 12/12 » en dur : le format appartient au tableau
+	# partagé, comme les colonnes et l'info-bulle.
+	var pv_guerrier: Label = menu.find_child("PV_0", true, false)
+	_verifier(
+		pv_guerrier != null and pv_guerrier.text == TableauPersonnages.texte_pv(guerrier),
+		"La première ligne porte les PV du guerrier : %s" % (pv_guerrier.text if pv_guerrier != null else "(pas de colonne)")
+	)
 
 	var message: Label = menu.find_child("LabelMessage", true, false)
 	_verifier(

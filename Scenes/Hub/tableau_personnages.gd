@@ -58,9 +58,19 @@ static func colonnes() -> Array:
 	return COLONNES_D20
 
 
+## ⭐ LE TEXTE DES PV D'UN MEMBRE — « 12/12 », exactement ce que porte la colonne « PV » du d20 et « HP »
+## du d100 (voir les jeux de colonnes). Un écran qui ne peut pas aligner de colonnes — la ligne d'ordre du
+## camp — le lit ici au lieu de réécrire le format : les PV se lisent pareil partout.
+##
+## ⚠️ Le MOT (« PV » ou « HP ») n'est pas ici : c'est le TITRE de la colonne, et il change avec le système.
+## Une ligne sans en-tête le dit donc en clair dans son info-bulle, par `resume()`.
+static func texte_pv(perso: FicheEntite) -> String:
+	return "%d/%d" % [perso.pv_actuels, perso.get_pv_max_totale()]
+
+
 ## Les valeurs d'un personnage, dans l'ORDRE de ses colonnes.
 static func valeurs(perso: FicheEntite) -> PackedStringArray:
-	var pv := "%d/%d" % [perso.pv_actuels, perso.get_pv_max_totale()]
+	var pv := texte_pv(perso)
 	var classe: String = perso.get_classe_et_niveau()
 	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D100:
 		# Le classeur du d100 : son Attaque, sa Défense, sa Magie puis sa Défense magique, et ses
