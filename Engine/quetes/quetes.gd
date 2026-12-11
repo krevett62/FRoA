@@ -137,11 +137,7 @@ static func get_progres(id_quete: String) -> Array:
 ## ⚠️ Une quête dont le fichier a disparu du dossier est simplement ignorée — elle n'empêche rien.
 static func get_en_cours() -> Array[FicheQuete]:
 	var liste: Array[FicheQuete] = []
-	var ids := GameState.quetes.keys()
-	# ⚠️ On TRIE : l'ordre d'un dictionnaire n'est pas stable, et deux parties doivent raconter la même
-	# chose dans le même ordre.
-	ids.sort()
-	for id in ids:
+	for id in _les_ids_connus():
 		if not est_acceptee(str(id)):
 			continue
 		var quete := get_par_id(str(id))
@@ -150,13 +146,40 @@ static func get_en_cours() -> Array[FicheQuete]:
 	return liste
 
 
+## ⭐ LES QUÊTES QUI NE SONT PLUS EN COURS — accomplies ou échouées : celles qu'un tableau montre au passé,
+## avec leur état que `nom_de_l_etat` dit en clair. Le complément exact de `get_en_cours` (toute quête
+## présente dans l'état de la partie est soit en cours, soit finie : l'absence d'entrée veut dire
+## « jamais prise », et ces quêtes-là ne sont donc dans aucune des deux listes).
+static func get_hors_cours() -> Array[FicheQuete]:
+	var liste: Array[FicheQuete] = []
+	for id in _les_ids_connus():
+		if est_acceptee(str(id)):
+			continue
+		var quete := get_par_id(str(id))
+		if quete != null:
+			liste.append(quete)
+	return liste
+
+
+## ⚠️ LES IDENTIFIANTS QUE LA PARTIE CONNAÎT, TRIÉS : la liste part de l'ÉTAT, jamais du catalogue (voir
+## `get_en_cours`). ⚠️ On TRIE, parce que l'ordre d'un dictionnaire n'est pas stable : deux parties qui ont
+## vécu la même chose doivent la raconter dans le même ordre.
+static func _les_ids_connus() -> Array:
+	var ids := GameState.quetes.keys()
+	ids.sort()
+	return ids
+
+
 ## ⭐ CE QUE LE TABLEAU D'UN LIEU PROPOSE : les quêtes jamais touchées, dont le donneur est ce lieu (ou qui
-## n'en ont pas), et qui ne sont pas obligatoires (celles-là sont acceptées d'office). ⚠️ Le niveau et la
-## quête préalable ne TRIENT pas ici : c'est `raison_de_ne_pas_accepter` qui les dit, pour que l'écran
-## puisse montrer la quête avec sa raison au lieu de la cacher.
+## n'en ont pas), et qui ne sont pas obligatoires (celles-là sont acceptées d'office).
+## ⚠️⚠️ ON LIT AUSSI LES QUÊTES VIVANTES DE LA SESSION (voir `_de_la_session`), et pas seulement le dossier :
+## une quête montée à la volée par un écran ou par un test est une quête comme une autre — sans quoi elle
+## n'existerait que par un identifiant que personne ne pourrait jamais prendre.
+## ⚠️ Le niveau et la quête préalable ne TRIENT pas ici : c'est `raison_de_ne_pas_accepter` qui les dit, pour
+## que l'écran puisse montrer la quête avec sa raison au lieu de la cacher.
 static func get_propositions(lieu_id: String) -> Array[FicheQuete]:
 	var liste: Array[FicheQuete] = []
-	for quete in get_toutes():
+	for quete in _toutes_les_quetes():
 		if quete.obligatoire:
 			continue
 		if not quete.donneur.is_empty() and quete.donneur != lieu_id:
@@ -164,6 +187,27 @@ static func get_propositions(lieu_id: String) -> Array[FicheQuete]:
 		if get_etat(quete.id) != JAMAIS_VUE:
 			continue
 		liste.append(quete)
+	return liste
+
+
+## ⚠️ TOUTES LES QUÊTES CONNUES : celles du DOSSIER, puis celles que la session a montées. Un
+## identifiant du dossier l'emporte (c'est la donnée de référence) ; le reste vient de `_de_la_session`.
+## ⚠️ On TRIE par identifiant : deux parties qui ont vécu la même chose lisent le même ordre.
+static func _toutes_les_quetes() -> Array[FicheQuete]:
+	var par_id := {}
+	for quete in get_toutes():
+		if quete != null and not quete.id.is_empty():
+			par_id[quete.id] = quete
+	for id in _de_la_session:
+		if not par_id.has(id):
+			par_id[str(id)] = _de_la_session[id]
+	var ids := par_id.keys()
+	ids.sort()
+	var liste: Array[FicheQuete] = []
+	for id in ids:
+		var quete = par_id[id]
+		if quete is FicheQuete:
+			liste.append(quete)
 	return liste
 
 
@@ -220,6 +264,17 @@ static func raison_de_ne_pas_accepter(quete: FicheQuete) -> String:
 	return ""
 
 
+## ⭐⭐ QU'UNE QUÊTE SOIT CONNUE SANS ÊTRE PRISE : le tableau la proposera comme celles du dossier (voir
+## `get_propositions`). C'est le geste d'un écran qui monte une quête à la volée — un donneur qui porte la
+## sienne, un événement scénarisé — et celui d'un test qui veut la sienne (règle du projet : un test monte
+## ses propres objets). Sans lui, une quête hors dossier n'existerait que par un objet que personne ne peut
+## nommer, et aucune liste ne la montrerait.
+static func enregistrer(quete: FicheQuete) -> void:
+	if quete == null or quete.id.strip_edges().is_empty():
+		return
+	_de_la_session[quete.id] = quete
+
+
 ## PRENDRE LA QUÊTE. Rend les phrases du journal (vide s'il n'y a rien à dire, un refus sinon).
 ## `membres` sert au seul cas scénarisé : l'événement d'acceptation, qui s'applique à ceux-là.
 static func accepter(quete: FicheQuete, membres: Array = []) -> Array[String]:
@@ -230,7 +285,7 @@ static func accepter(quete: FicheQuete, membres: Array = []) -> Array[String]:
 	if not refus.is_empty():
 		phrases.append(refus)
 		return phrases
-	_de_la_session[quete.id] = quete
+	enregistrer(quete)
 	GameState.quetes[quete.id] = _creer_etat(quete)
 	phrases.append("Nouvelle quête : %s" % quete.get_nom_affiche())
 	var texte := quete.texte.strip_edges()
@@ -329,6 +384,19 @@ static func verifier_les_echeances() -> Array[String]:
 	return phrases
 
 
+## ⭐⭐⭐ PEUT-ON RENDRE CETTE QUÊTE ? (chaîne vide = oui.) C'est LA règle, et `remettre` la relit : un écran
+## grise son bouton avec elle, et un appelant qui passerait à côté se la verrait redire. Sans elle, un
+## écran devrait DEVINER « tous les objectifs sont remplis » — et deviner, c'est finir par se tromper.
+static func raison_de_ne_pas_rendre(quete: FicheQuete) -> String:
+	if quete == null:
+		return "Cette quête n'existe pas."
+	if not est_acceptee(quete.id):
+		return "Cette quête n'est pas en cours."
+	if not _tous_les_objectifs_sont_finis(quete, _etat_de(quete.id)):
+		return "Il reste des objectifs à remplir."
+	return ""
+
+
 ## ⭐⭐⭐ RENDRE LA QUÊTE : elle doit être acceptée et tous ses objectifs remplis. Le résultat est un
 ## dictionnaire, et RIEN N'EST DONNÉ ICI (voir l'avertissement en tête de fichier) :
 ##   reussi      : bool            — la quête est-elle passée à TERMINEE ?
@@ -346,16 +414,11 @@ static func remettre(quete: FicheQuete, membres: Array = []) -> Dictionary:
 		"objets": [] as Array[FicheItem],
 		"ressources": {},
 	}
-	if quete == null:
-		resultat["raison"] = "Cette quête n'existe pas."
-		return resultat
-	if not est_acceptee(quete.id):
-		resultat["raison"] = "Cette quête n'est pas en cours."
+	var refus := raison_de_ne_pas_rendre(quete)
+	if not refus.is_empty():
+		resultat["raison"] = refus
 		return resultat
 	var etat := _etat_de(quete.id)
-	if not _tous_les_objectifs_sont_finis(quete, etat):
-		resultat["raison"] = "Il reste des objectifs à remplir."
-		return resultat
 
 	etat["statut"] = int(GameConstants.EtatQuete.TERMINEE)
 	resultat["reussi"] = true
@@ -389,6 +452,17 @@ static func get_objectifs_en_clair(quete: FicheQuete) -> Array[String]:
 	return lignes
 
 
+## ⭐ L'OBJECTIF EST-IL REMPLI ? La règle est ICI et nulle part ailleurs : un écran qui veut teinter une
+## ligne d'objectif n'a donc pas à la deviner (ni à relire le « — fait » de `get_objectif_en_clair`).
+static func est_objectif_fini(quete: FicheQuete, index: int) -> bool:
+	if quete == null or index < 0 or index >= quete.objectifs.size():
+		return false
+	var objectif: ObjectifQuete = quete.objectifs[index]
+	if objectif == null:
+		return false
+	return objectif.est_fini(_progres_de(get_progres(quete.id), index))
+
+
 static func get_objectif_en_clair(quete: FicheQuete, index: int) -> String:
 	if quete == null or index < 0 or index >= quete.objectifs.size():
 		return ""
@@ -396,7 +470,7 @@ static func get_objectif_en_clair(quete: FicheQuete, index: int) -> String:
 	if objectif == null:
 		return ""
 	var progres := _progres_de(get_progres(quete.id), index)
-	if objectif.est_fini(progres):
+	if est_objectif_fini(quete, index):
 		return "%s — fait" % objectif.get_phrase()
 	return "%s — %d/%d" % [objectif.get_phrase(), progres, objectif.get_quantite_voulue()]
 
