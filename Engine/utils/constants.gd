@@ -1792,6 +1792,43 @@ enum Gabarit {
 	GIGANTESQUE   ## Gargantuan — un dragon ancien, un boss (plus de 100 px, jusqu'à 320 de large)
 }
 
+
+## ==============================================================================
+## LES QUÊTES — CE QU'UN OBJECTIF DEMANDE, ET OÙ EN EST UNE QUÊTE
+## ==============================================================================
+## ⭐⭐⭐ CE QU'UN OBJECTIF DE QUÊTE DEMANDE (voir ObjectifQuete, FicheQuete et `Quetes`). Chaque valeur est
+## un FAIT QUE LE JEU SAIT DÉJÀ NOTER — une case explorée, un monstre tué, un coffre ouvert — et tous
+## entrent par le MÊME guichet : `Quetes.signaler`. C'est ce qui rend une quête paramétrable sans écrire
+## une ligne de code : on choisit un type, une cible, un nombre.
+##
+## ⚠️ LA VALEUR S'AJOUTE À LA FIN : elle est écrite dans les `.tres`, et un type ajouté au milieu
+## déplacerait tous ceux d'après.
+enum TypeObjectif {
+	TUER,        ## N créatures. `cle` = le nom du FICHIER de la créature (« goblin »), vide = n'importe laquelle.
+	EXPLORER,    ## N cases d'un donjon. `lieu` = l'identifiant du donjon, vide = n'importe lequel.
+	ATTEINDRE,   ## Un lieu précis. `lieu` = l'identifiant du site à atteindre (`quantite` vaut 1).
+	RAMENER,     ## N objets portés jusqu'à un endroit. `cle` = l'objet, `lieu` = où les apporter.
+	TROUVER,     ## N cachettes trouvées (double fond, butin caché). `lieu` = le donjon.
+	OUVRIR,      ## N serrures crochetées ou coffres forcés. `lieu` = le donjon.
+	DESAMORCER,  ## N pièges désamorcés. `lieu` = le donjon.
+	UTILISER,    ## N usages d'un lieu ou d'un objet posé. `cle` = son identifiant, `lieu` = le donjon.
+	FABRIQUER,   ## N objets sortis de l'atelier. `cle` = l'objet fabriqué, vide = n'importe lequel.
+	NIVEAU,      ## Atteindre le niveau N (le meilleur personnage de la guilde). `quantite` = N.
+	TENIR,       ## Tenir N jours à partir de l'acceptation (le nombre d'aubes franchies).
+	COMMERCE,    ## Vendre pour N pièces d'or (le total des ventes). `quantite` = les pièces.
+}
+
+## ⭐⭐⭐ OÙ EN EST UNE QUÊTE (voir FicheQuete et `Quetes`). C'est ce que la PARTIE retient d'une quête
+## qu'on a touchée — la même chose pour toutes les équipes de la partie (décision de l'auteur, 10 déc.
+## 2026 : « les équipes sont indépendantes mais appartiennent à la même partie/guilde »).
+##
+## ⚠️⚠️ CETTE VALEUR PART DANS LA SAUVEGARDE, comme un entier : une nouvelle valeur s'ajoute À LA FIN,
+## jamais au milieu.
+## ⚠️ Il n'y a PAS de valeur pour « jamais touchée » : l'ABSENCE de la quête dans l'état de la partie veut
+## exactement dire cela, et `Quetes.JAMAIS_VUE` le nomme pour les écrans.
+enum EtatQuete { ACCEPTEE, TERMINEE, ECHOUEE }
+
+
 ## Les bornes du barème, en pixels du dossier PSIV (voir get_gabarit_pour_dimension).
 const GABARIT_BORNE_PETITE := 50
 const GABARIT_BORNE_MOYENNE := 70

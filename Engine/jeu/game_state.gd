@@ -107,6 +107,19 @@ var pieges_declenches: Array[String] = []
 ## la sauvegarde — voir `SaveData.bestiaire`, qui la décrit. Elle se lit et s'écrit par `Identification`
 ## (`get_rang_connu`, `noter_la_connaissance`) : personne d'autre ne touche à ce dictionnaire.
 var bestiaire: Dictionary = {}
+## ⭐⭐⭐ LES QUÊTES DE LA PARTIE (10 déc. 2026) : `identifiant de la quête → { statut, progres,
+## heure_limite }`. C'est une donnée de PARTIE, comme le bestiaire juste au-dessus — le progrès ne se
+## divise pas entre les équipes (décision de l'auteur : « les équipes sont indépendantes mais appartiennent
+## à la même partie/guilde »).
+##   • `statut`       — une valeur de `GameConstants.EtatQuete` ; l'ABSENCE de la quête veut dire « jamais
+##                      prise », donc disponible au tableau ;
+##   • `progres`      — un compteur par objectif, dans l'ordre de `FicheQuete.objectifs` (un objectif
+##                      ajouté depuis à la fiche lit zéro au lieu de planter) ;
+##   • `heure_limite` — les MINUTES de jeu (`TempsJeu.get_minutes_totales`) au-delà desquelles la quête
+##                      échoue ; 0.0 = aucune limite.
+## ⚠️ TOUT PASSE PAR `Quetes` (`accepter`, `signaler`, `remettre`…) : personne d'autre n'écrit ici, comme
+## pour le bestiaire et `Identification`.
+var quetes: Dictionary = {}
 ## ⭐⭐ QUAND ON A TENTÉ D'IDENTIFIER CHAQUE OBJET (demande de l'auteur, 8 déc. 2026 : « on ne peut tenter
 ## qu'une identification (sur un même objet) toutes les 24h »). Un dictionnaire
 ## `clé de l'objet → minutes totales de la dernière tentative`, les minutes venant de
@@ -1539,6 +1552,7 @@ func _ecrire(cible: int, chemin: String, est_le_slot: bool) -> bool:
 	save.inventaire_guilde = inventaire_guilde
 	save.boutiques = boutiques
 	save.bestiaire = bestiaire
+	save.quetes = quetes
 	save.tentatives_identification = tentatives_identification
 	save.coffres_ouverts = coffres_ouverts
 	save.boss_vaincus = boss_vaincus
@@ -1622,6 +1636,10 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 	# ⭐ Ce que la partie SAIT des créatures rencontrées : une sauvegarde d'avant ce champ n'en porte aucun,
 	# et tout est alors à redécouvrir — ce que vivait justement cette partie-là (voir SaveData.bestiaire).
 	bestiaire = save.bestiaire
+	# ⭐⭐⭐ LES QUÊTES DE LA PARTIE reviennent telles quelles : une quête à moitié faite reprend à son
+	# compte, et une échéance déjà posée reste posée. ⚠️ Une sauvegarde d'avant ce champ n'en porte aucune
+	# (le Resource garde son dictionnaire vide) : la partie a tout à prendre, ce qui est son état d'origine.
+	quetes = save.quetes
 	# ⭐⭐ ET LES IDENTIFICATIONS D'OBJETS DÉJÀ TENTÉES, pour la même raison : sans elles, recharger sa
 	# partie redonnait un essai — le délai de 24 h ne tenait plus. Une sauvegarde d'avant ce champ n'en
 	# porte aucun (le Resource garde son défaut, un dictionnaire vide) : on peut alors tout tenter, ce qui
@@ -1734,6 +1752,10 @@ func reinitialiser_partie() -> void:
 	# objet déjà tenté dans les 24 h ne se laissait pas réexaminer. Trouvé par un test, pas à l'œil.
 	bestiaire.clear()
 	tentatives_identification.clear()
+	# ⭐⭐⭐ LES QUÊTES AUSSI, et pour la même raison qu'au-dessus : elles appartiennent à la PARTIE. ⚠️
+	# Oubliées ici, une partie neuve héritait des quêtes de la précédente — déjà accomplies, ou à moitié
+	# faites.
+	quetes.clear()
 	site_actuel = null
 	# ⭐⭐⭐ LA RÉGION DE DÉPART : une partie neuve commence sur la carte par défaut du projet. ⚠️ Elle se
 	# POSE ici : plus rien ne la devine au chargement d'une partie.
@@ -1751,6 +1773,15 @@ func reinitialiser_partie() -> void:
 	# n'est pas une création de partie (les tests, un harnais) doit retrouver. Seule `nouvelle_partie` le
 	# change, en lisant le choix du joueur (voir Options.get_mode_par_defaut).
 	mode_sauvegarde = GameConstants.ModeSauvegarde.HARDCORE
+
+	# ⭐⭐⭐ LES QUÊTES OBLIGATOIRES SONT ACCEPTÉES D'OFFICE (voir FicheQuete.obligatoire) : une partie
+	# neuve les porte déjà, sans tableau ni donneur — c'est ainsi qu'une histoire principale commence sans
+	# que le joueur ait à la prendre.
+	# ⚠️⚠️ C'EST ICI, TOUT AU BOUT, ET PAS AILLEURS : l'acceptation pose une échéance sur l'horloge, et
+	# acceptée AVANT la ligne `temps = TempsJeu.new()`, une quête obligatoire à délai partirait avec les
+	# minutes de la partie précédente.
+	for quete in Quetes.get_obligatoires():
+		Quetes.accepter(quete)
 
 
 # Démarre une partie neuve dans un slot (écrase la sauvegarde qui s'y trouvait)

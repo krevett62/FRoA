@@ -1,0 +1,100 @@
+class_name FicheQuete
+extends Resource
+
+## ⭐⭐⭐ UNE QUÊTE — ce que le tableau des contrats propose, ce qu'il faut faire, et ce que ça rapporte.
+##
+## C'est une DONNÉE PURE, comme un événement de route ou un objet : le moteur des quêtes (`Quetes`) sait
+## tout faire d'une fiche, et il n'y a donc AUCUN code à écrire pour ajouter une quête. On la recopie, on
+## remplit ses champs, elle existe.
+##
+## CE QU'ELLE DIT :
+##   • `id` (unique) et `nom` — ce que le journal et le tableau montrent ;
+##   • `donneur` — le lieu dont le tableau la propose (vide : tous les tableaux, un contrat qui circule) ;
+##   • ses `prerequis` — le niveau de la guilde, et une quête qu'il faut avoir TERMINÉE ;
+##   • ses `objectifs` — les `ObjectifQuete`, dans l'ordre où le journal les lit ;
+##   • ses `recompenses` — or (une formule de dés), XP, objets, ressources, et les deux événements ;
+##   • `duree_heures` — le temps qu'on a, à partir de l'acceptation (0 : aucune limite) ;
+##   • `obligatoire` / `abandonnable` — une quête obligatoire est acceptée d'office par une partie neuve et
+##     ne s'abandonne pas.
+##
+## ⭐⭐ LA MÉTHODE C DU SYSTÈME (décision de l'auteur, 10 déc. 2026) : le standard se DÉCRIT, et le
+## SCÉNARISÉ passe par un `EvenementVoyage` — le même objet que la route utilise déjà. L'événement
+## d'acceptation se joue quand on prend la quête (un commanditaire qui tend une embuscade avec son
+## acompte), celui d'achèvement quand on la rend. Aucun des deux n'est obligatoire : vides par défaut.
+##
+## ⚠️ `Quetes.remettre` NE DONNE RIEN ELLE-MÊME : elle rend ce qu'il y a à donner — or, objets, ressources,
+## XP — et c'est l'APPELANT qui l'applique, où il sait et à qui il sait. C'est le contrat déjà en vigueur
+## pour les événements de route (voir `Voyage.appliquer_evenement`).
+
+@export_group("Identité")
+@export var id: String = ""
+@export var nom: String = ""
+## La phrase du tableau des contrats : ce qu'on lit avant de s'engager.
+@export_multiline var resume: String = ""
+## Ce que le donneur raconte quand on accepte (une ou deux phrases — c'est le journal qui les porte).
+@export_multiline var texte: String = ""
+
+@export_group("Où, quand, à quelles conditions")
+## L'identifiant du LIEU dont le tableau la propose (voir FicheSite.id). Vide : proposée partout.
+@export var donneur: String = ""
+## Le niveau que la guilde doit avoir atteint (son meilleur personnage). 0 : aucune condition.
+@export var niveau_requis: int = 0
+## Une autre quête, dont il faut être venu à bout. Vide : aucune.
+@export var prerequis_quete: String = ""
+## Le temps dont on dispose À PARTIR DE L'ACCEPTATION, en heures de jeu. 0 : aucune limite.
+## ⚠️ Passé ce délai la quête ÉCHOUE (voir Quetes.verifier_les_echeances), et elle ne se reprend pas.
+@export var duree_heures: float = 0.0
+## ⭐ Une quête OBLIGATOIRE est acceptée d'office par une partie neuve, et ne s'abandonne jamais.
+@export var obligatoire: bool = false
+## Peut-on l'abandonner ? ⚠️ Un abandon ANNULE la quête : sa progression est effacée et le tableau la
+## repropose, comme si on ne l'avait jamais prise (voir Quetes.abandonner).
+@export var abandonnable: bool = true
+
+@export_group("Objectifs")
+@export var objectifs: Array[ObjectifQuete] = []
+
+@export_group("Récompenses")
+## Une FORMULE de dés, comme « 3d6 » (voir DiceUtils). Vide : rien.
+@export var or_gain: String = ""
+@export var xp: int = 0
+@export var objets: Array[FicheItem] = []
+## Des ressources du camp (voir `GameConstants.RESSOURCES`) : `{ "alchimie": 2 }`.
+@export var ressources: Dictionary = {}
+
+@export_group("Scénarisé (facultatif)")
+## Joué au moment où l'on ACCEPTE la quête. Vide : rien de particulier.
+@export var evenement_acceptation: EvenementVoyage = null
+## Joué au moment où on la REND. Vide : rien de particulier.
+@export var evenement_achevement: EvenementVoyage = null
+
+
+func get_nom_affiche() -> String:
+	return nom if not nom.is_empty() else id
+
+
+## ⭐ LES RÉCOMPENSES EN UNE LIGNE, pour le tableau et le journal : « 3d6 po, 50 XP, Potion de soins,
+## 2 alchimie ». Vide : cette quête ne rend rien — et une quête qui ne paie pas est une quête qu'on raconte.
+func get_recompense_texte() -> String:
+	var morceaux := PackedStringArray()
+	if not or_gain.is_empty():
+		morceaux.append("%s po" % or_gain)
+	if xp > 0:
+		morceaux.append("%d XP" % xp)
+	for objet in objets:
+		if objet != null:
+			morceaux.append(objet.get_nom_affiche())
+	for cle in ressources.keys():
+		morceaux.append("%d %s" % [int(ressources[cle]), str(cle)])
+	if morceaux.is_empty():
+		return ""
+	return ", ".join(morceaux)
+
+
+## Le nombre d'objectifs RÉELS (une case laissée vide dans l'inspecteur ne compte pas : une fiche mal
+## remplie ne doit pas bloquer la quête).
+func get_nombre_d_objectifs() -> int:
+	var compte := 0
+	for objectif in objectifs:
+		if objectif != null:
+			compte += 1
+	return compte

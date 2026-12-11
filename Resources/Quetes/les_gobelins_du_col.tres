@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheQuete" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Engine/quetes/fiche_quete.gd" id="1_quete"]
+[ext_resource type="Script" path="res://Engine/quetes/objectif_quete.gd" id="2_objectif"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_item"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_healing.tres" id="4_potion"]
+
+[sub_resource type="Resource" id="Objectif_gobelins"]
+script = ExtResource("2_objectif")
+type = 0
+cle = "goblin"
+quantite = 5
+phrase = "Tuer cinq gobelins"
+
+[sub_resource type="Resource" id="Objectif_filon"]
+script = ExtResource("2_objectif")
+type = 2
+quantite = 1
+lieu = "filon_du_col"
+phrase = "Descendre au filon du col"
+
+[resource]
+script = ExtResource("1_quete")
+id = "les_gobelins_du_col"
+nom = "Les gobelins du col"
+resume = "Le filon du col est retombé aux mains des gobelins. On paie pour les en déloger."
+texte = "« Ils sont revenus par la galerie basse », dit le contremaître. « Cinq, au moins. »"
+donneur = "cendregarde"
+objectifs = Array[ExtResource("2_objectif")]([SubResource("Objectif_gobelins"), SubResource("Objectif_filon")])
+or_gain = "3d6"
+xp = 50
+objets = Array[ExtResource("3_item")]([ExtResource("4_potion")])

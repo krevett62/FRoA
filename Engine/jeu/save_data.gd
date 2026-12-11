@@ -62,6 +62,15 @@ const VERSION_ACTUELLE: int = 3
 ## Une sauvegarde d'avant ce champ n'en porte aucun : `GameState.charger_partie` lui donne un
 ## dictionnaire vide, et tout est à redécouvrir — ce qui est exactement ce que vivait cette partie-là.
 @export var bestiaire: Dictionary = {}
+## ⭐⭐⭐ LES QUÊTES DE LA PARTIE (10 déc. 2026) : `identifiant de la quête → { statut, progres,
+## heure_limite }`, la forme complète étant décrite dans `GameState.quetes` et tenue par `Quetes`.
+##
+## ⚠️ C'EST UNE DONNÉE DE PARTIE, comme le bestiaire : le progrès d'une quête ne se divise pas entre les
+## équipes (décision de l'auteur : « les équipes sont indépendantes mais appartiennent à la même
+## partie/guilde »), et il survit donc à la dissolution d'une équipe comme à la mort d'un personnage.
+## Une sauvegarde d'avant ce champ n'en porte aucun : la partie a toutes ses quêtes à prendre, ce qui est
+## exactement l'état où elle était.
+@export var quetes: Dictionary = {}
 ## ⭐⭐ QUAND ON A TENTÉ D'IDENTIFIER CHAQUE OBJET (demande de l'auteur, 8 déc. 2026 : « on ne peut tenter
 ## qu'une identification (sur un même objet) toutes les 24h ») — `clé de l'objet → minutes de jeu de la
 ## dernière tentative` (voir `Identification._cle_d_un_objet`).
