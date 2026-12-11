@@ -1315,6 +1315,13 @@ func tomber_si_mort(avant: int) -> void:
 	# ⚠️ Un MONSTRE n'appartient à aucune équipe : `get_equipe_de` rend null, et il ne se passe rien — c'est
 	# le cas de très loin le plus fréquent, puisque chaque créature tuée passe par ici.
 	GameState.mettre_les_morts_en_dernier(GameState.get_equipe_de(self))
+	# 4. ⭐⭐⭐ ET LA QUÊTE QUI ATTENDAIT CETTE CRÉATURE LE SAIT : `tomber_si_mort` est le SEUL endroit où la
+	# mort s'inscrit dans une fiche, donc un coup, un piège, un poison ou une caractéristique tombée à zéro
+	# la comptent tous (voir `Quetes.signaler`, et `modele_source` pour l'identité de l'espèce).
+	# ⚠️⚠️ UN HÉROS N'EST PAS UNE CRÉATURE : il appartient à une équipe, et « tuer cinq gobelins » ne doit
+	# pas compter la mort des siens.
+	if GameState.get_equipe_de(self) == null:
+		Quetes.signaler(int(GameConstants.TypeObjectif.TUER), modele_source)
 
 
 ## ⭐ REVENIR : le MIROIR de tomber_si_mort. La fiche vient de repasser au-dessus de zéro : l'état
@@ -6019,6 +6026,10 @@ func augmenter_niveau() -> Array[String]:
 	# Un repos, UN niveau : la montée consomme l'autorisation que le repos avait donnée (sans
 	# effet en d100, dont la règle est immédiate — le drapeau n'y est jamais posé).
 	montee_autorisee = false
+	# ⭐⭐ ET LA QUÊTE QUI ATTENDAIT CE NIVEAU LE SAIT (voir `Quetes.signaler`) : c'est le niveau ATTEINT qui
+	# part, pas « un niveau de plus » — un objectif « atteindre le niveau 5 » est un PALIER, il ne se
+	# recompte pas à chaque montée.
+	Quetes.signaler(int(GameConstants.TypeObjectif.NIVEAU), "", float(level))
 
 	# 2. CARACTÉRISTIQUES. TOUT ce que le tirage a donné en est une : les POURCENTAGES du d100
 	# comme les gains FIXES du d20 passent par ici — les réserves, elles, ne passent JAMAIS par

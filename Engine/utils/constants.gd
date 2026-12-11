@@ -1801,17 +1801,24 @@ enum Gabarit {
 ## entrent par le MÊME guichet : `Quetes.signaler`. C'est ce qui rend une quête paramétrable sans écrire
 ## une ligne de code : on choisit un type, une cible, un nombre.
 ##
+## ⚠️ OÙ CHAQUE FAIT EST SIGNALÉ — les branchements, tous UNE ligne (voir `Quetes.signaler`) : la mort
+## d'une créature dans `FicheEntite.tomber_si_mort` ; les cases, les caches, les pièges, les serrures et les
+## coffres dans `Scenes/Dungeon/dungeon.gd` ; les usages d'un lieu dans `PointInteret.marquer_usage` ;
+## l'atelier dans `Artisanat.tenter` ; les ventes dans `Marche.vendre` et `Boutique.vendre` ; le niveau dans
+## `FicheEntite.augmenter_niveau` ; et le temps dans `GameState.avancer_le_temps` / `dormir_une_nuit`.
+## ⚠️ `RAMENER` n'a pas encore de guichet : il se comptera à la remise, avec le tableau des contrats.
+##
 ## ⚠️ LA VALEUR S'AJOUTE À LA FIN : elle est écrite dans les `.tres`, et un type ajouté au milieu
 ## déplacerait tous ceux d'après.
 enum TypeObjectif {
 	TUER,        ## N créatures. `cle` = le nom du FICHIER de la créature (« goblin »), vide = n'importe laquelle.
-	EXPLORER,    ## N cases d'un donjon. `lieu` = l'identifiant du donjon, vide = n'importe lequel.
-	ATTEINDRE,   ## Un lieu précis. `lieu` = l'identifiant du site à atteindre (`quantite` vaut 1).
+	EXPLORER,    ## N cases d'un donjon. `lieu` = l'identifiant de l'ÉTAGE (`DonjonEtage.id_etage`), vide = tous.
+	ATTEINDRE,   ## Un lieu précis de la carte. `lieu` = l'identifiant du SITE (`quantite` vaut 1).
 	RAMENER,     ## N objets portés jusqu'à un endroit. `cle` = l'objet, `lieu` = où les apporter.
-	TROUVER,     ## N cachettes trouvées (double fond, butin caché). `lieu` = le donjon.
-	OUVRIR,      ## N serrures crochetées ou coffres forcés. `lieu` = le donjon.
-	DESAMORCER,  ## N pièges désamorcés. `lieu` = le donjon.
-	UTILISER,    ## N usages d'un lieu ou d'un objet posé. `cle` = son identifiant, `lieu` = le donjon.
+	TROUVER,     ## N cachettes trouvées (double fond, butin caché). `lieu` = l'étage du donjon.
+	OUVRIR,      ## N serrures (une porte crochetée ou enfoncée) ou N coffres ouverts. `lieu` = l'étage.
+	DESAMORCER,  ## N pièges désamorcés. `lieu` = l'étage.
+	UTILISER,    ## N usages d'un lieu de la carte. `cle` = l'identifiant du site, `lieu` = le même.
 	FABRIQUER,   ## N objets sortis de l'atelier. `cle` = l'objet fabriqué, vide = n'importe lequel.
 	NIVEAU,      ## Atteindre le niveau N (le meilleur personnage de la guilde). `quantite` = N.
 	TENIR,       ## Tenir N jours à partir de l'acceptation (le nombre d'aubes franchies).

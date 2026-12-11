@@ -120,6 +120,11 @@ var bestiaire: Dictionary = {}
 ## ⚠️ TOUT PASSE PAR `Quetes` (`accepter`, `signaler`, `remettre`…) : personne d'autre n'écrit ici, comme
 ## pour le bestiaire et `Identification`.
 var quetes: Dictionary = {}
+## ⭐⭐ CE QUE LES QUÊTES ONT RACONTÉ, DANS L'ORDRE (voir `Quetes._noter`) : le journal des quêtes —
+## « Objectif accompli », « Quête prête à être rendue », « Quête échouée ». Il est rempli par le GUICHET
+## lui-même, jamais par l'écran qui a provoqué le fait : un guichet n'a donc rien à en faire, et l'écran du
+## journal n'a qu'à le lire. ⚠️ Une donnée de PARTIE, comme le progrès : il part avec la sauvegarde.
+var journal_des_quetes: Array[String] = []
 ## ⭐⭐ QUAND ON A TENTÉ D'IDENTIFIER CHAQUE OBJET (demande de l'auteur, 8 déc. 2026 : « on ne peut tenter
 ## qu'une identification (sur un même objet) toutes les 24h »). Un dictionnaire
 ## `clé de l'objet → minutes totales de la dernière tentative`, les minutes venant de
@@ -1008,6 +1013,10 @@ func avancer_le_temps(heures: float, fatigue_par_heure: float = 0.0) -> int:
 	for perso in guilde_personnages:
 		if perso != null:
 			journal_du_temps.append_array(perso.avancer_le_temps(heures))
+	# ⭐⭐⭐ LES QUÊTES SUIVENT L'HORLOGE : les jours qu'un objectif « tenir N jours » compte, et les échéances
+	# qui tombent. C'est ICI et nulle part ailleurs — l'horloge est le seul objet qui sache combien d'aubes
+	# viennent de passer, et tout ce qui fait avancer le temps passe par là (la route, la nuit, l'atelier).
+	journal_du_temps.append_array(Quetes.le_temps_passe(aubes))
 	for i in range(aubes):
 		rafraichir_usages_journaliers()
 	# ⭐ ON N'ARRONDIT PAS : la fatigue est une valeur FINE (voir Fatigue). Un pas de donjon vaut
@@ -1033,6 +1042,7 @@ func dormir_une_nuit() -> int:
 	for perso in guilde_personnages:
 		if perso != null:
 			journal_du_temps.append_array(perso.avancer_le_temps(heures))
+	journal_du_temps.append_array(Quetes.le_temps_passe(aubes))
 	rafraichir_usages_journaliers()
 	return aubes
 
@@ -1553,6 +1563,7 @@ func _ecrire(cible: int, chemin: String, est_le_slot: bool) -> bool:
 	save.boutiques = boutiques
 	save.bestiaire = bestiaire
 	save.quetes = quetes
+	save.journal_des_quetes = journal_des_quetes
 	save.tentatives_identification = tentatives_identification
 	save.coffres_ouverts = coffres_ouverts
 	save.boss_vaincus = boss_vaincus
@@ -1640,6 +1651,7 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 	# compte, et une échéance déjà posée reste posée. ⚠️ Une sauvegarde d'avant ce champ n'en porte aucune
 	# (le Resource garde son dictionnaire vide) : la partie a tout à prendre, ce qui est son état d'origine.
 	quetes = save.quetes
+	journal_des_quetes = save.journal_des_quetes
 	# ⭐⭐ ET LES IDENTIFICATIONS D'OBJETS DÉJÀ TENTÉES, pour la même raison : sans elles, recharger sa
 	# partie redonnait un essai — le délai de 24 h ne tenait plus. Une sauvegarde d'avant ce champ n'en
 	# porte aucun (le Resource garde son défaut, un dictionnaire vide) : on peut alors tout tenter, ce qui
@@ -1756,6 +1768,8 @@ func reinitialiser_partie() -> void:
 	# Oubliées ici, une partie neuve héritait des quêtes de la précédente — déjà accomplies, ou à moitié
 	# faites.
 	quetes.clear()
+	# ⭐ ET CE QU'ELLES ONT RACONTÉ : une partie neuve n'a rien vécu, donc son journal est vide.
+	journal_des_quetes.clear()
 	site_actuel = null
 	# ⭐⭐⭐ LA RÉGION DE DÉPART : une partie neuve commence sur la carte par défaut du projet. ⚠️ Elle se
 	# POSE ici : plus rien ne la devine au chargement d'une partie.

@@ -407,6 +407,8 @@ func vendre(fiche: FicheBoutique, item: FicheItem) -> Dictionary:
 	# ⭐ Et elle PAIE : sa bourse baisse d'autant (sans effet si elle est infinie).
 	payer(gain)
 	resultat.succes = true
+	# ⭐ LA QUÊTE : une vente de plus, pour son prix (voir `Quetes.signaler`).
+	Quetes.signaler(int(GameConstants.TypeObjectif.COMMERCE), "", float(gain))
 	resultat.message = "%s : vendu pour %d po." % [item.get_nom_affiche(), gain]
 	return resultat
 

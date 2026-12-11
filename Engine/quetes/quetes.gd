@@ -237,6 +237,7 @@ static func accepter(quete: FicheQuete, membres: Array = []) -> Array[String]:
 	if not texte.is_empty():
 		phrases.append(texte)
 	_appliquer_evenement(quete.evenement_acceptation, membres, phrases)
+	_noter(phrases)
 	return phrases
 
 
@@ -266,6 +267,7 @@ static func abandonner(quete: FicheQuete) -> Array[String]:
 		return phrases
 	GameState.quetes.erase(quete.id)
 	phrases.append("Quête abandonnée : %s. Le tableau la reproposera." % quete.get_nom_affiche())
+	_noter(phrases)
 	return phrases
 
 
@@ -283,7 +285,18 @@ static func signaler(type: int, cle: String = "", valeur: float = 1.0, lieu: Str
 		return phrases
 	for quete in get_en_cours():
 		_avancer_la_quete(quete, type, cle, valeur, lieu, phrases)
+	_noter(phrases)
 	return phrases
+
+
+## ⭐⭐ CE QUE LE GUICHET VIENT DE RACONTER, À LA SUITE : le journal des quêtes. TOUT ce que le guichet et
+## les gestes ont à dire y passe, une fois pour toutes — un guichet n'a donc JAMAIS à s'occuper des phrases
+## qu'il déclenche : il appelle `signaler`, et la quête se raconte toute seule. L'écran du journal lira ceci
+## (voir `GameState.journal_des_quetes`), et il appartient à la PARTIE comme le progrès.
+static func _noter(phrases: Array[String]) -> void:
+	if phrases.is_empty():
+		return
+	GameState.journal_des_quetes.append_array(phrases)
 
 
 ## ⭐ TOUT CE QUI SUIT L'HORLOGE, EN UN SEUL APPEL : les jours qu'un objectif « tenir N jours » compte,
@@ -312,6 +325,7 @@ static func verifier_les_echeances() -> Array[String]:
 			continue
 		etat["statut"] = int(GameConstants.EtatQuete.ECHOUEE)
 		phrases.append("Quête échouée : %s (le délai est passé)." % quete.get_nom_affiche())
+	_noter(phrases)
 	return phrases
 
 
@@ -355,6 +369,7 @@ static func remettre(quete: FicheQuete, membres: Array = []) -> Dictionary:
 	if not recompense.is_empty():
 		logs.append("Récompense : %s" % recompense)
 	_appliquer_evenement(quete.evenement_achevement, membres, logs)
+	_noter(logs)
 	return resultat
 
 

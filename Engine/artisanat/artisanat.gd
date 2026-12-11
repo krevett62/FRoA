@@ -350,6 +350,9 @@ static func tenter(fiche: FicheEntite, recette: Dictionary, membres: Array = [])
 			for i in quantite:
 				fiche.inventaire.append(objet.creer_copie())
 			fabrication["objet"] = objet
+			# ⭐ LA QUÊTE : c'est la FABRICATION qui compte, et elle compte ce qu'elle a donné (voir la
+			# recette) — pas l'objet qu'on avait déjà dans son sac.
+			Quetes.signaler(int(GameConstants.TypeObjectif.FABRIQUER), objet.id, float(quantite))
 		fabrication["texte"] = "%s réussit %s.\n%s" % [
 			fiche.nom, nom, jet.get_texte(GameConstants.get_nom_competence(get_competence(recette)))
 		]

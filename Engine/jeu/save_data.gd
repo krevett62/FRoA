@@ -71,6 +71,9 @@ const VERSION_ACTUELLE: int = 3
 ## Une sauvegarde d'avant ce champ n'en porte aucun : la partie a toutes ses quêtes à prendre, ce qui est
 ## exactement l'état où elle était.
 @export var quetes: Dictionary = {}
+## ⭐⭐ CE QUE LES QUÊTES ONT RACONTÉ, DANS L'ORDRE (voir `Quetes._noter` et `GameState.journal_des_quetes`) :
+## le journal des quêtes, rempli par le guichet lui-même. Une donnée de PARTIE, comme le progrès.
+@export var journal_des_quetes: Array[String] = []
 ## ⭐⭐ QUAND ON A TENTÉ D'IDENTIFIER CHAQUE OBJET (demande de l'auteur, 8 déc. 2026 : « on ne peut tenter
 ## qu'une identification (sur un même objet) toutes les 24h ») — `clé de l'objet → minutes de jeu de la
 ## dernière tentative` (voir `Identification._cle_d_un_objet`).

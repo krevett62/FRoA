@@ -190,6 +190,9 @@ static func marquer_usage(site: FicheSite) -> void:
 	if site == null or site.id.strip_edges().is_empty():
 		return
 	GameState.usages_sites[site.id] = GameState.get_minutes_de_jeu()
+	# ⭐ LA QUÊTE : ce lieu vient de servir — la cible et le lieu sont le même identifiant (voir
+	# `Quetes.signaler`) : « utiliser N fois l'autel de X ».
+	Quetes.signaler(int(GameConstants.TypeObjectif.UTILISER), site.id, 1.0, site.id)
 
 
 ## ==============================================================================

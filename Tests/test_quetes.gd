@@ -18,6 +18,8 @@ extends Node
 var echecs: Array[String] = []
 ## Les créatures connues (nom de fichier sans extension → chemin), tous systèmes confondus.
 var _creatures: Dictionary = {}
+## Les étages de donjon connus (`id_etage` → vrai), rempli à la première demande.
+var _etages: Dictionary = {}
 
 
 func _debut(nom_test: String) -> void:
@@ -103,6 +105,17 @@ func _chemin_d_une_creature(nom: String) -> String:
 	return str(_creatures_connues().get(nom, ""))
 
 
+## LES ÉTAGES CONNUS du projet : c'est la RESSOURCE qui dit son identifiant (`id_etage`) — le dossier des
+## niveaux mêle les tables de rencontres aux étages, et le nom du fichier ne suffit donc pas.
+func _etages_connus() -> Dictionary:
+	if _etages.is_empty():
+		for chemin in GameConstants.fichiers_de("res://Resources/Levels"):
+			var ressource: Resource = load(chemin)
+			if ressource is DonjonEtage:
+				_etages[(ressource as DonjonEtage).id_etage] = true
+	return _etages
+
+
 ## ==============================================================================
 ## 1. LE CATALOGUE — CE QUI EST ÉCRIT EXISTE
 ## ==============================================================================
@@ -169,8 +182,10 @@ func test_le_catalogue_est_complet() -> void:
 func _verifier_cible(objectif: ObjectifQuete, id_quete: String) -> void:
 	if not objectif.lieu.is_empty():
 		_verifier(
-			DefinitionsSites.get_site(objectif.lieu) != null,
-			"Le lieu « %s » de « %s » existe" % [objectif.lieu, id_quete]
+			DefinitionsSites.get_site(objectif.lieu) != null or _etages_connus().has(objectif.lieu),
+			"Le lieu « %s » de « %s » existe (un site de la carte ou un étage de donjon)" % [
+				objectif.lieu, id_quete
+			]
 		)
 	if not objectif.cle.is_empty():
 		match objectif.type:

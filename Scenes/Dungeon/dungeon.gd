@@ -391,6 +391,8 @@ func _reveler_autour_joueur() -> void:
 			var cle := "%s:%d,%d" % [etage_actuel.id_etage, c.x, c.y]
 			if not cle in GameState.cases_explorees:
 				GameState.cases_explorees.append(cle)
+				# ⭐ LA QUÊTE : une case de plus, dans CET étage (voir Quetes.signaler).
+				Quetes.signaler(int(GameConstants.TypeObjectif.EXPLORER), "", 1.0, etage_actuel.id_etage)
 
 func _sauvegarder_position_equipe() -> void:
 	if GameState.equipe_active != null:
@@ -665,6 +667,8 @@ func _on_bouton_fouiller_pressed() -> void:
 		if not bool(recherche["trouve"]):
 			continue
 		GameState.butins_caches_trouves.append(cle_cache)
+		# ⭐ LA QUÊTE : une cache de plus, dans cet étage.
+		Quetes.signaler(int(GameConstants.TypeObjectif.TROUVER), "", 1.0, etage_actuel.id_etage)
 		cache = " ".join(PackedStringArray(recherche["phrases"]))
 		cache += " " + _donner_le_butin(placeable.tirer_butin_cache())
 
@@ -783,6 +787,8 @@ func _on_bouton_desamorcer_pressed() -> void:
 	_tenter_rencontre()
 	if bool(tentative["reussi"]):
 		GameState.pieges_desamorces.append(_cle_de_case(coord))
+		# ⭐ LA QUÊTE : un piège désamorcé de plus, dans cet étage.
+		Quetes.signaler(int(GameConstants.TypeObjectif.DESAMORCER), "", 1.0, etage_actuel.id_etage)
 		_message(_texte_phrases(tentative))
 		if label_indice != null:
 			label_indice.text = jet
@@ -839,6 +845,10 @@ func _on_bouton_crocheter_pressed() -> void:
 		# naturelle du geste (et le coffre ne s'ouvre plus en marchant dessus).
 		if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
 			_ouvrir_coffre(coord)
+		else:
+			# ⭐ LA QUÊTE : crocheter une PORTE compte pour une serrure. Un coffre, lui, se compte à
+			# l'ouverture (voir _ouvrir_coffre) — compter les deux ferait deux serrures d'un seul geste.
+			Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
 	else:
 		# ⭐⭐⭐ L'ÉCHEC DE PLUS DE CINQ POINTS CASSE LE MATÉRIEL (demande de l'auteur, 8 déc. 2026 : « casse
 		# un outil en cas d'échec de plus de 5 points »). Le compte vient de la règle
@@ -1008,6 +1018,9 @@ func _on_bouton_enfoncer_pressed() -> void:
 		# Un coffre enfoncé livre son butin tout de suite, comme un coffre crocheté.
 		if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
 			_ouvrir_coffre(coord)
+		else:
+			# ⭐ LA QUÊTE : une porte enfoncée compte pour une serrure (même règle qu'au crochetage).
+			Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
 	if label_indice != null:
 		label_indice.text = jet
 	_actualiser_vue()
@@ -1062,6 +1075,8 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 	if not _peut_ouvrir_le_coffre(coord):
 		return
 	GameState.coffres_ouverts.append(cle_case)
+	# ⭐ LA QUÊTE : un coffre ouvert — crocheté, enfoncé ou simplement soulevé — compte UNE fois, ici.
+	Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
 
 	var butin := {}
 	var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))

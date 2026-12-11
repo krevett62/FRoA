@@ -195,4 +195,7 @@ static func vendre(item: FicheItem) -> Dictionary:
 	resultat.succes = true
 	resultat.gain = gain
 	resultat.message = "%s : vendu pour %d po." % [item.get_nom_affiche(), gain]
+	# ⭐ LA QUÊTE : une vente de plus, pour son prix (voir `Quetes.signaler`). ⚠️ Un objet qui ne vaut rien
+	# ne compte pas : c'est le guichet qui l'ignore (une valeur nulle n'avance aucun objectif).
+	Quetes.signaler(int(GameConstants.TypeObjectif.COMMERCE), "", float(gain))
 	return resultat
