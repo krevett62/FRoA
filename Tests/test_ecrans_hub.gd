@@ -108,6 +108,10 @@ func test_menu_du_hub() -> void:
 		"Auberge": "_on_bouton_Auberge_pressed",
 		"Marchand": "_on_bouton_Marchand_pressed",
 		"TrainingGrounds": "_on_bouton_TrainingGrounds_pressed",
+		# ⭐ Les deux portes des quêtes, ajoutées le 11 déc. 2026 (voir test_quetes_ui.gd pour ce qu'elles
+		# FONT : ici, on vérifie seulement que la scène les branche).
+		"Contrats": "_on_bouton_Contrats_pressed",
+		"JournalQuetes": "_on_bouton_JournalQuetes_pressed",
 		"BtnExploreStart": "_on_bouton_Explorer_pressed",
 		"BtnExploreResume": "_on_bouton_EquipeOut_pressed",
 		"SaveQuit": "_on_bouton_SaveQuit_pressed",

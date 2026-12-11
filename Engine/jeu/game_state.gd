@@ -1770,6 +1770,10 @@ func reinitialiser_partie() -> void:
 	quetes.clear()
 	# ⭐ ET CE QU'ELLES ONT RACONTÉ : une partie neuve n'a rien vécu, donc son journal est vide.
 	journal_des_quetes.clear()
+	# ⭐⭐⭐ ET LES QUÊTES MONTÉES À LA VOLÉE AUSSI (voir Quetes.reinitialiser_la_session) : elles ne sont pas au
+	# dossier, c'est donc la SESSION qui les porte — sans quoi une partie neuve se les verrait offrir PARTOUT
+	# (une quête sans donneur s'offre à tous les lieux, voir Quetes.get_propositions).
+	Quetes.reinitialiser_la_session()
 	site_actuel = null
 	# ⭐⭐⭐ LA RÉGION DE DÉPART : une partie neuve commence sur la carte par défaut du projet. ⚠️ Elle se
 	# POSE ici : plus rien ne la devine au chargement d'une partie.

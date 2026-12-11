@@ -109,6 +109,10 @@ var _statut_du_combat: String = ""
 ## campe au bord du chemin se réorganise comme une équipe en ville.
 var gestion_equipe: GestionEquipe = null
 
+## ⭐⭐⭐ LE JOURNAL DES QUÊTES, SUR LA ROUTE AUSSI (demande de l'auteur : un bouton dans l'UI « en jeu ») :
+## ⚠️ Il s'appelle `journal_quetes` parce que `journal`, ici, est déjà le LABEL du journal de voyage.
+var journal_quetes: JournalDesQuetes = null
+
 
 ## ==============================================================================
 ## MISE EN PLACE
@@ -148,6 +152,7 @@ func _ready() -> void:
 		menu_camp.camp_termine.connect(_on_camp_termine)
 		menu_camp.fiche_demandee.connect(_on_fiche_demandee)
 	_installer_la_gestion_d_equipe()
+	_installer_le_journal()
 	_installer_le_menu_des_entrees()
 	_reprendre_le_trajet_en_cours()
 	$Panneau/Marge/Colonne/BtnRetour.pressed.connect(_on_bouton_retour_presse)
@@ -1889,6 +1894,29 @@ func _ouvrir_la_gestion_d_equipe() -> void:
 	if menu_camp != null and menu_camp.visible:
 		return
 	gestion_equipe.ouvrir(GameState.equipe_active)
+
+
+## ⭐⭐⭐ LE JOURNAL DES QUÊTES, POSÉ À CÔTÉ DE « CAMPER » : sur la route, ce qui vient de se passer se relit
+## sur place — une embuscade, un lieu découvert, une nuit passée. Aucun besoin de rentrer au hub.
+func _installer_le_journal() -> void:
+	journal_quetes = JournalDesQuetes.new()
+	add_child(journal_quetes)
+	# ⚠️ Après « Gérer l'équipe… » s'il est là, parce qu'il s'est posé à la suite de « Camper » avant nous :
+	# l'ordre des boutons d'une colonne est un ordre, pas un sac.
+	var voisin: Button = bouton_camper
+	if bouton_gerer != null:
+		voisin = bouton_gerer
+	if voisin != null:
+		JournalDesQuetes.poser_le_bouton(voisin, _ouvrir_le_journal)
+
+
+func _ouvrir_le_journal() -> void:
+	if journal_quetes == null:
+		return
+	# Le camp est déjà un écran plein : on ne le recouvre pas.
+	if menu_camp != null and menu_camp.visible:
+		return
+	journal_quetes.ouvrir()
 
 
 ## Le camp est terminé. S'il a été troublé, on se bat là où l'on est : la table de

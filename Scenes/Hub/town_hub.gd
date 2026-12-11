@@ -13,12 +13,24 @@ extends Control
 ## EN PLUS du bouton "quitter sans sauvegarder" en mode manuel »). Il ne paraît qu'en mode manuel : en
 ## hardcore la partie s'écrit déjà partout, il n'y aurait rien à abandonner.
 @onready var btn_quit_sans: Button = find_child("QuitSansSauvegarder", true, false)
+## ⭐⭐⭐ LES DEUX PORTES DES QUÊTES, DANS LA COLONNE DES SERVICES (demande de l'auteur, 11 déc. 2026) :
+## « Contrats » ouvre le TABLEAU du lieu, « Journal des quêtes » le RÉCIT de ce qui s'est passé. Le premier
+## s'éteint quand il n'y a rien à y faire (voir _actualiser_le_bouton_des_contrats) ; le second est toujours
+## là — il raconte aussi ce qui est accompli et ce qui est manqué.
+@onready var btn_contrats: Button = find_child("Contrats", true, false)
+@onready var btn_journal_quetes: Button = find_child("JournalQuetes", true, false)
 
 ## ⭐⭐⭐ LES DEUX DIALOGUES DE SORTIE — IL Y EN A UN PAR BOUTON, ET LES DEUX DEMANDENT CONFIRMATION (demande
 ## de l'auteur : « quel que soit le mode, pour éviter un clic de travers ») : sauvegarder-et-partir n'est pas
 ## non plus un geste qu'on fait par erreur.
 var _dialogue_quitter: ConfirmationDialog = null
 var _dialogue_sauver_quitter: ConfirmationDialog = null
+
+## ⭐⭐⭐ LES DEUX ÉCRANS DES QUÊTES, POSÉS ICI EN CODE (comme la gestion d'équipe : aucun fichier de scène
+## à tenir). Le tableau prend le DONNEUR du lieu où l'on se trouve (voir TableauDesContrats.ouvrir) ; le
+## journal, lui, se contente de lire ce que les guichets ont raconté.
+var _contrats: TableauDesContrats = null
+var _journal: JournalDesQuetes = null
 
 # Fenêtre popup pour choisir quelle équipe "OUT" (en exploration) récupérer
 var popup_equipes_out: AcceptDialog
@@ -49,6 +61,7 @@ func _ready() -> void:
 		GameState.site_actuel = GameState.get_ville_guilde()
 
 	_creer_popup_equipes_out()
+	_creer_les_ecrans_de_quetes()
 	_appliquer_le_mode_de_sauvegarde()
 	_actualiser_etat_hub()
 
@@ -146,6 +159,7 @@ func _actualiser_etat_hub() -> void:
 		btn_equipe_out.text = "Équipes sur le terrain (%d)" % equipes_en_cours.size()
 
 	_appliquer_services_du_site()
+	_actualiser_le_bouton_des_contrats()
 
 
 ## ⭐⭐⭐ LE FOND DE L'ÉCRAN VIENT DE LA FICHE DU LIEU (`FicheSite.background`) — défaut signalé par l'auteur,
@@ -199,6 +213,54 @@ func _appliquer_service(nom_bouton: String, disponible: bool) -> void:
 		return
 	bouton.disabled = not disponible
 	bouton.tooltip_text = "" if disponible else "Rien de tel ici."
+
+
+## ==============================================================================
+## LES QUÊTES : LE TABLEAU ET LE JOURNAL
+## ==============================================================================
+
+## ⭐⭐⭐ LES DEUX ÉCRANS SE CONSTRUISENT TOUT SEULS : les poser, c'est les créer.
+## Le tableau prévient quand un de ses gestes change quelque chose (une quête prise, rendue ou abandonnée) :
+## le bouton du hub se relit alors de lui-même, sans qu'on ait à rouvrir l'écran.
+func _creer_les_ecrans_de_quetes() -> void:
+	_contrats = TableauDesContrats.new()
+	add_child(_contrats)
+	_contrats.contrats_modifies.connect(_actualiser_le_bouton_des_contrats)
+	_journal = JournalDesQuetes.new()
+	add_child(_journal)
+
+
+## ⭐⭐⭐ LE BOUTON DES CONTRATS DIT CE QU'IL Y A À FAIRE ICI (demande de l'auteur : « grisé si aucune quête
+## disponible sur ce site »).
+## ⚠️⚠️ « DISPONIBLE » COMPTE AUSSI CE QU'ON PEUT RENDRE. Un bouton qui ne s'allumerait que pour PRENDRE un
+## contrat empêcherait de RENDRE les autres — or c'est la même porte, et le hub est la seule qui l'ouvre.
+## Il ne s'éteint donc que lorsqu'il n'y a STRICTEMENT rien à y faire, et il dit alors pourquoi (même
+## principe que MESSAGE_SANS_EQUIPE) ; sinon il annonce les deux comptes.
+func _actualiser_le_bouton_des_contrats() -> void:
+	if btn_contrats == null:
+		return
+	var lieu: String = GameState.site_actuel.id if GameState.site_actuel != null else ""
+	var a_prendre := Quetes.get_propositions(lieu).size()
+	var a_rendre := 0
+	for quete in Quetes.get_en_cours():
+		if Quetes.raison_de_ne_pas_rendre(quete).is_empty():
+			a_rendre += 1
+	var possible := a_prendre > 0 or a_rendre > 0
+	btn_contrats.disabled = not possible
+	if not possible:
+		btn_contrats.tooltip_text = "Aucun contrat ici pour l'instant : rien à prendre, rien à rendre."
+	else:
+		btn_contrats.tooltip_text = "%d à prendre, %d à rendre." % [a_prendre, a_rendre]
+
+
+func _on_bouton_Contrats_pressed() -> void:
+	if _contrats != null:
+		_contrats.ouvrir()
+
+
+func _on_bouton_JournalQuetes_pressed() -> void:
+	if _journal != null:
+		_journal.ouvrir()
 
 
 ## ==============================================================================

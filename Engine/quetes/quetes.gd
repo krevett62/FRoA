@@ -79,6 +79,19 @@ static func vider_le_cache() -> void:
 	_de_la_session = {}
 
 
+## ⭐⭐⭐ UNE PARTIE NEUVE NE CONNAÎT PLUS LES QUÊTES MONTÉES À LA VOLÉE (appelé par
+## GameState.reinitialiser_partie) : le catalogue redevient le DOSSIER, et lui seul.
+##
+## ⚠️⚠️ SANS CELA, UNE QUÊTE DE LA SESSION RESTE PROPOSÉE PARTOUT DANS LA PARTIE SUIVANTE : `get_propositions`
+## offre toute quête jamais prise, et une quête SANS DONNEUR s'offre à TOUS les lieux. C'est un vrai défaut de
+## jeu — la partie neuve se retrouvait avec le contrat de l'histoire d'avant, à prendre dans n'importe quelle
+## ville — et il a été trouvé par un test, pas à l'œil.
+##
+## ⚠️ On ne touche PAS au dossier (`_par_id`) : le relire à chaque partie neuve serait du disque pour rien.
+static func reinitialiser_la_session() -> void:
+	_de_la_session.clear()
+
+
 ## Le dossier fait le catalogue, comme partout dans ce projet : une quête déposée dans
 ## `Resources/Quetes` existe, et il n'y a aucune liste à tenir. Les quêtes ne dépendent PAS du système de
 ## règles — contrairement aux objets et aux créatures, il n'y a donc pas de tri par dossier ici.

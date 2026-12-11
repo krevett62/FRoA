@@ -478,3 +478,33 @@ func test_l_etat_survit_a_la_sauvegarde() -> void:
 	_verifier(Quetes.est_acceptee(quete.id), "…et elle est toujours en cours")
 	_rendre_les_sauvegardes()
 	_fin("Une partie rechargée retrouve ses quêtes au même point")
+
+
+## ==============================================================================
+## 9. UNE PARTIE NEUVE N'HÉRITE PAS DES QUÊTES DE LA PRÉCÉDENTE
+## ==============================================================================
+
+## ⭐⭐⭐ « LES QUÊTES APPARTIENNENT À LA PARTIE » (décision de l'auteur) — y compris celles qu'un événement
+## scénarisé monte à la volée : elles vivent dans la SESSION (voir Quetes._de_la_session), pas au dossier.
+##
+## ⚠️⚠️ SANS ÊTRE OUBLIÉES AU RESET, ELLES RESTENT PROPOSÉES PARTOUT DANS LA PARTIE SUIVANTE : `get_propositions`
+## offre toute quête jamais prise, et une quête SANS DONNEUR s'offre à TOUS les lieux. C'est un vrai défaut de
+## jeu — la partie neuve se retrouve avec le contrat de l'histoire d'avant, à prendre dans n'importe quelle
+## ville — et c'est ce qu'un test voisin a mis au jour (voir test_quetes_ui.gd).
+func test_une_partie_neuve_oublie_les_quetes_de_la_session() -> void:
+	_debut("Une partie neuve oublie les quêtes montées à la volée")
+	_isoler_sauvegardes()
+
+	# Une quête d'essai SANS DONNEUR : la règle de `get_propositions` veut alors qu'elle s'offre partout.
+	var quete := _quete_d_essai("essai_session", GameConstants.TypeObjectif.EXPLORER)
+	Quetes.enregistrer(quete)
+	_egal(Quetes.get_propositions("n_importe_ou").size(), 1, "Une quête sans donneur s'offre à tout lieu")
+	_verifier(Quetes.get_par_id("essai_session") != null, "…et la partie sait la retrouver")
+
+	# ON REPART D'UNE PARTIE NEUVE : elle ne doit plus rien en savoir.
+	GameState.reinitialiser_partie()
+	_egal(Quetes.get_propositions("n_importe_ou").size(), 0, "Une partie neuve ne la propose plus nulle part")
+	_verifier(Quetes.get_par_id("essai_session") == null, "…et elle ne répond même plus à son identifiant")
+
+	_rendre_les_sauvegardes()
+	_fin("Une partie neuve oublie les quêtes montées à la volée")

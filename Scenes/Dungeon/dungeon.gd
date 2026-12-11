@@ -37,6 +37,13 @@ const RAYON_RADAR: int = 4
 ## taverne, donc les gestes ne peuvent pas diverger d'un lieu à l'autre.
 var gestion_equipe: GestionEquipe = null
 
+## ⭐⭐⭐ LE JOURNAL DES QUÊTES, DANS LE PANNEAU DU DONJON (demande de l'auteur : un bouton dans l'UI « en
+## jeu ») : une quête se termine parfois au fond d'une salle, et on la relit sans remonter en ville.
+var journal_quetes: JournalDesQuetes = null
+## Le bouton « Gérer l'équipe… » posé par GestionEquipe : on le garde pour poser le journal APRÈS lui,
+## comme le fait la carte du monde (voir worldmap.gd : `bouton_gerer`).
+var bouton_gerer_equipe: Button = null
+
 var cartes_equipe: Array[Control] = []
 var etage_actuel: DonjonEtage = null
 var pos_joueur: Vector2i = Vector2i(1, 1)
@@ -97,6 +104,7 @@ func _ready() -> void:
 		btn_enfoncer.pressed.connect(_on_bouton_enfoncer_pressed)
 
 	_installer_la_gestion_d_equipe()
+	_installer_le_journal()
 
 	# Le système de règles de l'équipe (d20 ou d100) : un seul endroit à changer pour en
 	# essayer un autre, et c'est la classe du personnage qui décide.
@@ -247,7 +255,9 @@ func _installer_la_gestion_d_equipe() -> void:
 	# gestionnaire que celui du camp — une seule façon d'ouvrir une fiche dans le donjon.
 	gestion_equipe.fiche_demandee.connect(_on_fiche_demandee)
 	if btn_camp != null:
-		GestionEquipe.poser_le_bouton(btn_camp, _ouvrir_la_gestion_d_equipe)
+		# ⚠️ ON GARDE le bouton : le journal se posera À SA SUITE (voir _installer_le_journal) pour que la
+		# colonne se lise dans l'ordre — camp, gérer l'équipe, journal.
+		bouton_gerer_equipe = GestionEquipe.poser_le_bouton(btn_camp, _ouvrir_la_gestion_d_equipe)
 
 
 ## Ouvre l'écran sur l'équipe que l'on JOUE — c'est elle qu'on réorganise — et c'est GameState qui dit
@@ -258,6 +268,30 @@ func _ouvrir_la_gestion_d_equipe() -> void:
 	if menu_camp != null and menu_camp.visible:
 		return
 	gestion_equipe.ouvrir(GameState.equipe_active)
+
+
+## ⭐⭐⭐ LE JOURNAL DES QUÊTES, POSÉ À CÔTÉ DU CAMP : le couloir est long, et ce qui vient de s'y passer
+## (une salle explorée, une créature abattue, un piège désamorcé) s'y lit sur place. Comme la gestion
+## d'équipe, le bouton et l'écran sont construits ici : la scène n'a pas à les connaître.
+func _installer_le_journal() -> void:
+	journal_quetes = JournalDesQuetes.new()
+	add_child(journal_quetes)
+	# ⚠️ Après « Gérer l'équipe… » s'il est là : il s'est posé à la suite du camp avant nous, et l'ordre
+	# des boutons d'une colonne est un ordre, pas un sac.
+	var voisin: Button = btn_camp
+	if bouton_gerer_equipe != null:
+		voisin = bouton_gerer_equipe
+	if voisin != null:
+		JournalDesQuetes.poser_le_bouton(voisin, _ouvrir_le_journal)
+
+
+func _ouvrir_le_journal() -> void:
+	if journal_quetes == null:
+		return
+	# Le camp est déjà un écran plein : on ne le recouvre pas.
+	if menu_camp != null and menu_camp.visible:
+		return
+	journal_quetes.ouvrir()
 
 
 func _on_equipe_modifiee() -> void:

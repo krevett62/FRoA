@@ -28,6 +28,9 @@ var label_message: Label = null
 ## avec l'écran qui les propose partout : la taverne, le donjon et la carte partagent ainsi le même
 ## menu, et il n'y a qu'un seul endroit où le lire. Voir GestionEquipe.GESTE_TRANSFERER.
 var _menu_gestion: PopupMenu = null
+## ⭐⭐⭐ LE JOURNAL DES QUÊTES, INSTALLÉ PAR L'ÉCRAN (demande de l'auteur : « un bouton au niveau de la
+## guilde/taverne ») : la taverne est l'écran de la guilde, et ce qui est arrivé à ses équipes se relit ici.
+var journal_quetes: JournalDesQuetes = null
 
 func _ready() -> void:
 	# ⭐⭐⭐ LE BOUTON « SAUVEGARDER » NE SERT QU'EN MODE MANUEL (demande de l'auteur, 7 déc. 2026 : « le
@@ -58,6 +61,14 @@ func _ready() -> void:
 	btn_sauvegarder.pressed.connect(_on_sauvegarder_pressed)
 	btn_reinitialiser.pressed.connect(_on_reinitialiser_pressed)
 	btn_retour.pressed.connect(_on_retour_pressed)
+
+	# ⭐⭐⭐ LE BOUTON DU JOURNAL, POSÉ À CÔTÉ DE « SAUVEGARDER » (voir JournalDesQuetes.poser_le_bouton) :
+	# l'écran et son bouton se construisent d'un coup, et la taverne n'a rien d'autre à en savoir.
+	# ⚠️ « Sauvegarder » est CACHÉ en mode hardcore : le journal prend alors sa place tout seul, et rien
+	# n'est cassé — un voisin invisible reste un voisin, l'ordre des boutons ne bouge pas.
+	journal_quetes = JournalDesQuetes.new()
+	add_child(journal_quetes)
+	JournalDesQuetes.poser_le_bouton(btn_sauvegarder, journal_quetes.ouvrir)
 	popup_fiche.hide()
 	# Quand la popup signale un changement, on rafraîchit l'écran derrière
 	popup_fiche.fiche_modifiee.connect(rafraichir_interface)

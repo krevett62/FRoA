@@ -145,6 +145,18 @@ theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
 text = "Centre d'entraînement"
 
+[node name="Contrats" type="Button" parent="VBoxContainer" unique_id=2001284391]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Contrats"
+
+[node name="JournalQuetes" type="Button" parent="VBoxContainer" unique_id=2001284392]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_qpd4i")
+theme_override_font_sizes/font_size = 29
+text = "Journal des quêtes"
+
 [node name="BtnExploreStart" type="Button" parent="VBoxContainer" unique_id=500807496]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
@@ -178,3 +190,5 @@ text = "Sauvegarder et quitter"
 [connection signal="pressed" from="VBoxContainer/BtnExploreResume" to="." method="_on_bouton_EquipeOut_pressed"]
 [connection signal="pressed" from="VBoxContainer/SaveQuit" to="." method="_on_bouton_SaveQuit_pressed"]
 [connection signal="pressed" from="VBoxContainer/QuitSansSauvegarder" to="." method="_on_bouton_QuitSansSauvegarder_pressed"]
+[connection signal="pressed" from="VBoxContainer/Contrats" to="." method="_on_bouton_Contrats_pressed"]
+[connection signal="pressed" from="VBoxContainer/JournalQuetes" to="." method="_on_bouton_JournalQuetes_pressed"]
