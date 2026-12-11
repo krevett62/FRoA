@@ -5,6 +5,13 @@ extends RefCounted
 # Optionnel : filtrer par extension (ex: ["png", "jpg"] ou ["tres"])
 static func get_files_in_dir(folder_path: String, extensions: Array[String] = []) -> Array[String]:
 	var files: Array[String] = []
+	# ⚠️ UN DOSSIER ABSENT N'EST PAS UNE ERREUR, c'est une liste vide : c'est la règle qu'applique déjà
+	# `GameConstants.fichiers_de`, le seul autre lister de fichiers du projet. Elle évite deux ennuis
+	# réels : le dossier `user://portraits/` d'un joueur qui n'y a encore rien déposé, et le dossier de
+	# test d'une suite qui n'a pas encore écrit dedans — lequel faisait ÉCHOUER le test, puisque tout
+	# `push_error` fait échouer.
+	if not DirAccess.dir_exists_absolute(folder_path):
+		return files
 	var dir := DirAccess.open(folder_path)
 	
 	if dir == null:
