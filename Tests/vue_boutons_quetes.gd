@@ -20,6 +20,10 @@ func _ready() -> void:
 	DefinitionsRegions.dossier_regions = "user://sauvegardes_test/regions"
 	DirAccess.make_dir_recursive_absolute("user://sauvegardes_test/regions")
 	GameState.reinitialiser_partie()
+	# ⭐⭐ EN MODE MANUEL, EXPRÈS : c'est le cas le PLUS CHARGÉ du hub — la ligne « MANUEL — pense à
+	# sauvegarder » allonge l'encart d'infos (c'est elle qui le faisait mordre sur le premier bouton), et
+	# « Quitter sans sauvegarder » s'ajoute à la colonne. Si la mise en page tient ici, elle tient partout.
+	GameState.mode_sauvegarde = GameConstants.ModeSauvegarde.MANUEL
 
 	var hub := (load(GameConstants.TOWN_HUB) as PackedScene).instantiate()
 	add_child(hub)

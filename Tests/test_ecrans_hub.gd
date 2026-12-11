@@ -1154,3 +1154,62 @@ func test_le_fond_suit_la_fiche_du_lieu() -> void:
 
 	_rendre_les_sauvegardes()
 	_fin("Le fond du hub est celui de la fiche du lieu")
+
+
+## ==============================================================================
+## 10. LE MENU DU HUB NE MORD PAS L'ENCART D'INFOS
+## ==============================================================================
+
+## ⭐⭐⭐ DÉFAUT DE DESIGN SIGNALÉ PAR L'AUTEUR, 11 déc. 2026 : « descendre un tout petit peu le menu dans le
+## hub sinon le premier bouton mord sur l'encart des ressources ».
+##
+## ⚠️⚠️ UN DÉCALAGE FIGÉ NE PEUT PAS LE PROMETTRE : l'encart n'a pas de hauteur fixe — la ligne « MANUEL —
+## pense à sauvegarder » et un nom d'équipe un peu long font s'enrouler ses libellés, et il grandit. C'est
+## donc au hub de poser son menu SOUS ce qu'il occupe vraiment (voir
+## town_hub.gd::_descendre_la_colonne_sous_l_encart), et c'est ce qu'on mesure ici.
+##
+## ⚠️ SUR DE VRAIES POSITIONS, APRÈS UNE IMAGE : les conteneurs répartissent leurs enfants à la fin de la
+## première, donc mesurer avant ne dirait rien.
+func test_le_menu_ne_mord_pas_l_encart() -> void:
+	_debut("Le menu du hub se pose sous l'encart des ressources")
+	_isoler_sauvegardes()
+	# LE CAS LE PLUS CHARGÉ : mode manuel (l'encart gagne la ligne « MANUEL … »), un nom d'équipe à rallonge,
+	# et un nom de sauvegarde long — les trois allongent l'encart, dont les libellés s'ENROULENT.
+	GameState.mode_sauvegarde = GameConstants.ModeSauvegarde.MANUEL
+	GameState.nom_sauvegarde_actuelle = "Cendregarde, la ville libre — la longue route du nord"
+	var equipe := GameState.creer_equipe("Les Compagnons du Corbeau Blanc de la Tour")
+	for i in range(3):
+		var membre := FicheEntite.new()
+		membre.nom = "Un nom de personnage assez long %d" % (i + 1)
+		membre.classe = GameConstants.Classes.GUERRIER
+		GameState.guilde_personnages.append(membre)
+		GameState.ajouter_membre(equipe, membre)
+	GameState.definir_equipe_active(equipe)
+
+	var hub := (load("res://Scenes/Hub/town_hub.tscn") as PackedScene).instantiate()
+	add_child(hub)
+	# ⚠️⚠️ ON DONNE À L'ÉCRAN LA TAILLE DU JEU (1920 × 1080, voir project.godot) : en test, la fenêtre n'a pas
+	# cette taille, et c'est justement dans un écran de 1080 de haut que le défaut apparaît — celui que
+	# l'auteur a vu. Mesurer dans une autre taille ne dirait rien du tout.
+	hub.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	hub.size = Vector2(1920.0, 1080.0)
+	await get_tree().process_frame
+
+	var panneau: Control = hub.find_child("PanneauInfo", true, false)
+	var colonne: Control = hub.find_child("VBoxContainer", true, false)
+	_verifier(panneau != null and colonne != null, "Le hub a son encart d'infos et sa colonne de menus")
+	if panneau != null and colonne != null:
+		var bas_encart := panneau.position.y + panneau.size.y
+		# ⭐⭐⭐ LA PROMESSE, MESURÉE EN VRAI : le premier bouton commence SOUS l'encart. C'est le défaut exact
+		# que l'auteur a vu — mesuré ici dans le cas le plus chargé de tous.
+		_verifier(
+			colonne.position.y >= bas_encart,
+			"Le premier bouton passe SOUS l'encart (il commence à %.0f, l'encart descend jusqu'à %.0f)" % [
+				colonne.position.y, bas_encart
+			]
+		)
+
+	remove_child(hub)
+	hub.free()
+	_rendre_les_sauvegardes()
+	_fin("Le menu du hub se pose sous l'encart des ressources")
