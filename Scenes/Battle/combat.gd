@@ -658,6 +658,13 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 	# son tour elle-même. C'est exactement là que le classeur appelle sa fonction `SC_…` — après le
 	# test de paralysie, au moment d'agir. Vrai = le tour est consommé ; faux = l'IA par défaut joue,
 	# comme si de rien n'était (c'est le cas de tous les monstres sans script).
+	# ⚠️⚠️ CE `await` EST VOULU, même si l'éditeur le dit « inutile » (« is unnecessary because the
+	# expression isn't a coroutine nor a signal ») : `IaSpecifiques.a_joue` n'est PAS ENCORE une coroutine,
+	# parce qu'AUCUN PATRON n'est écrit — sa seule branche vivante est celle des noms inconnus (voir
+	# Engine/combat/ia_specifiques.gd). Le jour où le premier patron arrive (« return await _juza(...) »,
+	# exactement comme le montre le gabarit de ce fichier), `a_joue` devient une coroutine et l'avertissement
+	# s'efface de lui-même. ⚠️ Le retirer aujourd'hui serait le perdre de vue : sans lui, le tour d'un monstre
+	# à patron repartirait AVANT que son patron ait fini de jouer ses lignes.
 	if await IaSpecifiques.a_joue(self, monstre):
 		return
 
@@ -1761,10 +1768,9 @@ func _mettre_a_jour_affichage_monstres() -> void:
 	if _glissement != null and _glissement.is_valid():
 		_glissement.kill()
 	var glisse: Tween = null
-	# Le glissement n'existe qu'à partir de la DEUXIÈME disposition (la première se pose d'un coup),
-	# et seulement si la scène est dans l'arbre : un Tween ne se crée pas ailleurs (les essais de
-	# l'arène construisent la scène sans l'afficher).
-	if _disposition_posee and is_inside_tree():
+	# ⭐⭐ LE GLISSEMENT NE SE CRÉE QUE S'IL Y A QUELQUE CHOSE À GLISSER : la règle est dans
+	# `a_quelque_chose_a_glisser`, juste en dessous, avec sa raison — un Tween VIDE est une ERREUR du moteur.
+	if a_quelque_chose_a_glisser(_disposition_posee, is_inside_tree(), places):
 		glisse = create_tween()
 		glisse.set_parallel(true)
 		glisse.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -1791,6 +1797,28 @@ func _mettre_a_jour_affichage_monstres() -> void:
 		else:
 			slot.hide()
 	_disposition_posee = true
+
+
+## ⭐⭐ Y A-T-IL QUELQUE CHOSE À GLISSER ? C'est la question que pose la mise à jour des emplacements AVANT de
+## créer son Tween — et la seule réponse qui compte, parce qu'un Tween VIDE est une ERREUR du moteur :
+##
+##     step: Tween (bound to /root/Combat): started with no Tweeners.
+##
+## ⚠️⚠️ LE CAS ARRIVE VRAIMENT, et il salissait le journal à chaque fin de combat (signalé par l'auteur le
+## 12 déc. 2026) : le dernier monstre tombe, `places` se vide, plus aucun emplacement n'est posé… et le Tween
+## créé juste avant démarrait à vide au premier pas de l'arbre. C'est écrit en ROUGE par Godot, et les vraies
+## erreurs se noient dedans.
+##
+## ⭐ LES TROIS CONDITIONS, et elles ne se lisent qu'ici :
+##   • la PREMIÈRE disposition se pose d'un coup, sans glisser : il n'y a rien à animer depuis des
+##     coordonnées d'origine ;
+##   • un Tween ne se crée pas hors de l'arbre (les essais de l'arène montent la scène sans l'afficher) ;
+##   • et il faut au moins UNE place à poser — c'est celle-ci que le défaut oubliait.
+##
+## ⚠️ ELLE EST STATIQUE POUR ÊTRE ÉPROUVABLE SEULE (voir Tests/test_slots_monstres.gd) : l'éprouver en jeu
+## demanderait de monter un combat entier et de le laisser se dérouler.
+static func a_quelque_chose_a_glisser(disposition_posee: bool, dans_l_arbre: bool, places: Array) -> bool:
+	return disposition_posee and dans_l_arbre and not places.is_empty()
 
 
 ## LE TEXTE DES ÉTIQUETTES SEUL, sans reposer les emplacements : `_mettre_a_jour_affichage_monstres`

@@ -94,6 +94,48 @@ func test_les_cinq_emplacements_sont_identiques() -> void:
 	_fin(nom)
 
 
+## ==============================================================================
+## 3. UN GLISSEMENT VIDE N'EST PAS UN GLISSEMENT
+## ==============================================================================
+
+## ⭐⭐ Un Tween SANS RIEN DEDANS est une ERREUR du moteur (« started with no Tweeners »), écrite en ROUGE
+## dans le journal : elle revenait à CHAQUE fin de combat — le dernier monstre tombe, `places` se vide, plus
+## aucun emplacement n'est posé, et le Tween créé juste avant démarrait à vide (signalé par l'auteur le
+## 12 déc. 2026).
+##
+## La règle vit dans `Combat.a_quelque_chose_a_glisser`, et c'est ELLE qu'on éprouve ici : l'éprouver en jeu
+## demanderait de monter un combat entier et de le laisser se dérouler jusqu'à la mort du dernier ennemi.
+func test_on_ne_cree_pas_de_glissement_vide() -> void:
+	var nom := "On ne crée pas de glissement quand il n'y a rien à glisser"
+	_debut(nom)
+	var combat: GDScript = preload("res://Scenes/Battle/combat.gd")
+
+	# ⚠️ LE CAS DU DÉFAUT, exactement : la disposition est posée et la scène est dans l'arbre, mais `places`
+	# est VIDE — ce que voit la mise à jour quand tous les ennemis ont été vaincus.
+	_verifier(
+		not combat.a_quelque_chose_a_glisser(true, true, [] as Array[Dictionary]),
+		"Plus rien à poser : aucun glissement (c'est le cas du dernier monstre tombé)"
+	)
+
+	# Les deux autres conditions, chacune suffisant à elle seule à ne rien créer.
+	_verifier(
+		not combat.a_quelque_chose_a_glisser(false, true, [{}] as Array[Dictionary]),
+		"La toute première disposition se pose d'un coup, sans glisser"
+	)
+	_verifier(
+		not combat.a_quelque_chose_a_glisser(true, false, [{}] as Array[Dictionary]),
+		"…et un Tween ne se crée pas hors de l'arbre"
+	)
+
+	# ⭐ LE CAS NORMAL : les trois conditions réunies, on glisse.
+	_verifier(
+		combat.a_quelque_chose_a_glisser(true, true, [{}] as Array[Dictionary]),
+		"Quelque chose à poser, la disposition faite et la scène dans l'arbre : on glisse"
+	)
+
+	_fin(nom)
+
+
 func test_le_sprite_compte_dans_sa_boite() -> void:
 	var nom := "Le sprite d'un monstre compte bien dans sa boîte"
 	_debut(nom)
