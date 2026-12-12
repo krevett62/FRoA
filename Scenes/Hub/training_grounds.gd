@@ -28,6 +28,7 @@ const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 @onready var grid_stats: GridContainer = find_child("GridStats", true, false)
 @onready var btn_valider: Button = find_child("BtnValider", true, false)
 @onready var btn_retour: Button = find_child("BtnRetour", true, false)
+@onready var label_raison_recruter: Label = find_child("LabelRaisonRecruter", true, false)
 @onready var corps: HBoxContainer = find_child("Corps", true, false)
 
 ## --- RÉFÉRENCES UI : ENTRAÎNEMENT (construites dans le code) ---
@@ -203,17 +204,16 @@ func _actualiser_ui() -> void:
 			or (CreationPersonnage.get_plafond() > 0 and valeur >= CreationPersonnage.get_plafond())
 		)
 
-	# Classes : prérequis de caractéristiques ET restrictions que la RACE écrit dans son fichier
-	# (aucune n'est imposée d'ailleurs : une race qui ne dit rien ouvre tout). Chaque classe est
-	# jugée sur les caractéristiques qu'ELLE donnera (son propre profil compte).
+	# Classes : la règle est dans CreationPersonnage.est_classe_ouverte — les restrictions que la RACE
+	# écrit dans son fichier, puis les exigences de la CLASSE jugées sur les caractéristiques qu'ELLE
+	# donnera (son propre profil compte). L'écran ne fait que la LIRE, pour ne jamais griser autre chose
+	# que ce que le moteur refuse — et le TIRAGE se sert de la même règle pour relancer (voir
+	# CreationPersonnage.rouler_caracteristiques).
 	var classe_valide := false
 	if option_classe != null:
 		for i in range(option_classe.item_count):
 			var id_candidat := option_classe.get_item_id(i)
-			var eligible := DefinitionsPersonnage.peut_embrasser(id_race, id_candidat) \
-				and CreationPersonnage.est_eligible(
-					id_candidat, CreationPersonnage.get_stats_finales(stats_actuelles, id_race, id_candidat)
-				)
+			var eligible := CreationPersonnage.est_classe_ouverte(id_race, id_candidat, stats_actuelles)
 			option_classe.set_item_disabled(i, not eligible)
 			if i == option_classe.selected and eligible:
 				classe_valide = true
@@ -228,8 +228,13 @@ func _actualiser_ui() -> void:
 		_afficher_infos_classe(option_classe.get_selected_id())
 
 	var roster_plein := GameState.guilde_personnages.size() >= GameConstants.MAX_CHARACTERS
+	# ⭐⭐⭐ C'EST LA RAISON QUI COMMANDE LE BOUTON, et pas l'inverse : une phrase vide veut dire qu'on peut
+	# recruter. Elle s'affiche en rouge au-dessus du bouton, tant qu'il est grisé.
+	var raison := _raison_de_ne_pas_recruter(classe_valide, roster_plein)
 	if btn_valider != null:
-		btn_valider.disabled = (not classe_valide or roster_plein or points_bonus_restants > 0)
+		btn_valider.disabled = not raison.is_empty()
+	if label_raison_recruter != null:
+		label_raison_recruter.text = raison
 
 
 func _afficher_infos_classe(id_classe: int) -> void:
@@ -400,6 +405,35 @@ func _raison_de_ne_pas_entrainer(perso: FicheEntite) -> String:
 	if DefinitionsPersonnage.get_mode_montee() != GameConstants.ModeMontee.ENTRAINEMENT:
 		return "La montée ne se fait pas ici : %s." % _texte_mode_montee()
 	return CreationPersonnage.raison_refus(perso, GameState.gold)
+
+
+## ⭐⭐⭐ POURQUOI ON NE PEUT PAS RECRUTER — les trois raisons de cet écran, et une phrase VIDE veut dire
+## qu'on peut (même idiome que _raison_de_ne_pas_entrainer, juste au-dessus).
+##
+## ⚠️ L'ORDRE COMPTE : les deux empêchements d'abord — la guilde pleine, qui ne dépend pas du personnage,
+## puis la classe qu'aucune de ses exigences n'ouvre — et le geste qui reste à faire en dernier (les points
+## à répartir), parce que c'est celui qu'on veut lire quand tout le reste est bon.
+func _raison_de_ne_pas_recruter(classe_valide: bool, roster_plein: bool) -> String:
+	if roster_plein:
+		return "La guilde est complète (%d aventuriers) : libérez une place." % GameConstants.MAX_CHARACTERS
+
+	if not classe_valide:
+		if option_classe == null:
+			return "Aucune classe n'est proposée par ce style de jeu."
+		var id_classe := option_classe.get_selected_id() as GameConstants.Classes
+		# ⚠️ L'ÉCRAN NE CALCULE RIEN, IL CITE : le manque vient du moteur (« il faut Intelligence 13,
+		# actuel 9 »), qui juge la classe sur les caractéristiques qu'ELLE donnera.
+		return "Aucune classe n'est ouverte à ce personnage — %s : %s" % [
+			GameConstants.get_nom_classe(id_classe),
+			CreationPersonnage.get_manque_classe(
+				id_classe, CreationPersonnage.get_stats_finales(stats_actuelles, _race_choisie(), id_classe)
+			)
+		]
+
+	if points_bonus_restants > 0:
+		return "Il reste %d point(s) de caractéristiques à répartir." % points_bonus_restants
+
+	return ""
 
 
 func _on_entrainer_pressed() -> void:

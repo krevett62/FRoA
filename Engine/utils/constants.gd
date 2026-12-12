@@ -82,6 +82,15 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 ## autels et les réassorts de boutique — pas une montre réelle.
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
+## ⭐⭐⭐ COMBIEN DE FOIS ON RELANCE UN TIRAGE POUR QU'UNE CLASSE S'OUVRE (demande de l'auteur, 12 déc. 2026 :
+## « en méthode roll il est possible de ne pas avoir les prérequis pour aucune classe — [relancer] afin
+## d'avoir toujours au minimum une classe accessible »).
+##
+## ⚠️ C'est une BORNE, pas un nombre de tirages garanti : la boucle s'arrête au PREMIER tirage qui ouvre une
+## classe (voir CreationPersonnage._rouler_tirage_ouvert). Et si le catalogue n'en permet aucun — des
+## exigences plus hautes que ce que les dés d'une partie peuvent donner — elle rend le dernier tirage plutôt
+## que de tourner sans fin : la ligne rouge de l'écran d'entraînement dit alors ce qui manque.
+const TIRAGES_MAX_POUR_UNE_CLASSE: int = 200
 ## ⭐⭐⭐ OÙ VIVENT LES SIGNES DE CHANCE (`Resources/Feats/Lucky signs`) : les dons qu'un personnage de d20
 ## TIRE AU SORT en arrivant, à la création comme au chargement du roster de départ. Demande de l'auteur,
 ## 10 déc. 2026 : « j'aimerai en d20 introduire une influence du score de chance sur les personnages. A la
@@ -215,13 +224,12 @@ const NIVEAU_DEPART: int = 1
 
 ## Méthodes pour les jet de caractéristiques de nouveaux personnages
 ## En mode REPARTITION on part sur une base de 8 (en d20) ou d4 (en d100)
-const REPARTITION_NORMAL: String = "1d10e+4"
-const REPARTITION_HIGH: String = "1d10e+4"
-const REPARTITION_HEROIC: String = "1d10e+4"
+const REPARTITION_NORMAL: String = "1d10e+6"
+const REPARTITION_HIGH: String = "1d10e+12"
+const REPARTITION_HEROIC: String = "1d10e+18"
 const TIRAGE_NORMAL: String = "3d6"
 const TIRAGE_HIGH: String = "4d6h3"
 const TIRAGE_HEROIC: String = "5d6h3"
-
 
 ## ⭐⭐⭐ LA PUISSANCE DES PERSONNAGES (demande de l'auteur, 11 déc. 2026 : « puissance des personnages :
 ## STANDARD, ELEVEE, HEROIQUE »). Elle ne dit pas COMMENT on tire les caractéristiques — c'est la MÉTHODE

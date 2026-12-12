@@ -99,6 +99,11 @@ text = "Points bonus: "
 layout_mode = 2
 columns = 4
 
+[node name="LabelRaisonRecruter" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1947502615]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+
 [node name="Footer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1286624302]
 layout_mode = 2
 

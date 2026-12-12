@@ -189,10 +189,14 @@ static func get_base() -> int:
 ## C'est LA porte d'entrée de l'écran de création. Les modificateurs de race et de CLASSE ne
 ## sont pas inclus : ils viennent des définitions, appliqués à la création (une seule source
 ## de vérité), et `get_stats_finales()` les réunit pour l'affichage et les prérequis.
+##
+## ⭐⭐⭐ EN MODE TIRAGE, LE RÉSULTAT OUVRE TOUJOURS AU MOINS UNE CLASSE : c'est cette porte qui le garantit
+## (voir _rouler_tirage_ouvert), pas l'écran. `_rouler_tirage()` reste le tirage BRUT : c'est lui que lisent
+## la distribution et les tests du dé.
 static func rouler_caracteristiques() -> Dictionary:
 	match get_methode():
 		GameConstants.MethodeCaracteristiques.TIRAGE:
-			return _rouler_tirage()
+			return _rouler_tirage_ouvert()
 		GameConstants.MethodeCaracteristiques.REPARTITION:
 			return rouler_repartition()
 		_:
@@ -222,6 +226,41 @@ static func _rouler_tirage() -> Dictionary:
 		else:
 			valeurs[cle] = maxi(1, valeur)
 	return { "base": valeurs.duplicate(), "stats": valeurs.duplicate(), "points": 0 }
+
+
+## ⭐⭐⭐ UN TIRAGE LAISSE TOUJOURS AU MOINS UNE CLASSE ACCESSIBLE (demande de l'auteur, 12 déc. 2026 : « en
+## méthode roll il est possible de ne pas avoir les prérequis pour aucune classe — [relancer] afin d'avoir
+## toujours au minimum une classe accessible »).
+##
+## ⚠️⚠️ ON NE DRESSE AUCUNE LISTE DE CLASSES ICI : c'est _un_tirage_ouvre_une_classe qui balaie tout le
+## catalogue — toutes les classes jouables ET toutes les races jouables — et lit leurs exigences. Le jour où
+## l'auteur ajoute une classe, ou déplace un seuil, elle compte sans qu'on touche à cette fonction.
+##
+## ⚠️ LA BORNE EST VOULUE : un jeu dont les classes demandent plus que ce que ses dés donnent n'aura JAMAIS
+## de tirage valable, et la boucle doit rendre la main quand même (voir GameConstants.TIRAGES_MAX_POUR_UNE_CLASSE).
+## L'écran d'entraînement, lui, dit alors ce qui manque.
+static func _rouler_tirage_ouvert() -> Dictionary:
+	var tirage := _rouler_tirage()
+	var essais := 1
+	while essais < GameConstants.TIRAGES_MAX_POUR_UNE_CLASSE and not _un_tirage_ouvre_une_classe(tirage.stats):
+		tirage = _rouler_tirage()
+		essais += 1
+	return tirage
+
+
+## ⭐⭐ LE TIRAGE OUVRE-T-IL QUELQUE CHOSE ? Vrai dès qu'UN couple (race, classe) est accessible avec ces
+## caractéristiques : la question que se pose le tirage pour savoir s'il garde son résultat, et exactement le
+## jugement que l'écran porte sur chaque classe de sa liste (voir est_classe_ouverte).
+##
+## ⚠️ LES RACES COMPTENT, et pas seulement les classes : leurs modificateurs entrent dans les
+## caractéristiques finales (un nain gagne 2 en Constitution), et une race peut interdire une classe
+## (peut_embrasser). Toute la vérité vient donc des fiches, jamais d'une règle écrite ici.
+static func _un_tirage_ouvre_une_classe(stats: Dictionary) -> bool:
+	for def_race in get_races_jouables():
+		for def_classe in get_classes_jouables():
+			if est_classe_ouverte(def_race.id, def_classe.id, stats):
+				return true
+	return false
 
 
 ## Mode REPARTITION (le d20) : la base du SYSTÈME partout, plus la réserve de points de la PARTIE.
@@ -305,6 +344,22 @@ static func get_texte_modificateurs_classe(id_classe: GameConstants.Classes) -> 
 ## ==============================================================================
 ## ÉLIGIBILITÉ D'UNE CLASSE
 ## ==============================================================================
+
+## ⭐⭐ LA CLASSE EST-ELLE OUVERTE À CE PERSONNAGE ? C'est LA question que posent l'écran — pour griser une
+## classe de sa liste — et le tirage, pour savoir si son résultat ouvre quelque chose : les restrictions
+## écrites dans la RACE d'abord, puis les exigences de la CLASSE jugées sur les caractéristiques qu'ELLE
+## donnera (son propre profil compte — voir get_stats_finales).
+##
+## ⚠️ ELLE VIT ICI, et pas dans l'écran : les deux la lisent, ils ne peuvent donc pas se contredire.
+static func est_classe_ouverte(
+	id_race: GameConstants.Races,
+	id_classe: GameConstants.Classes,
+	stats: Dictionary
+) -> bool:
+	if not DefinitionsPersonnage.peut_embrasser(id_race, id_classe):
+		return false
+	return est_eligible(id_classe, get_stats_finales(stats, id_race, id_classe))
+
 
 ## Les prérequis de la classe sont-ils remplis par ces caractéristiques ?
 static func est_eligible(id_classe: GameConstants.Classes, stats_finales: Dictionary) -> bool:
