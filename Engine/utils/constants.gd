@@ -213,6 +213,64 @@ const SAUVEGARDE_MANUELLE: bool = false
 const OR_DEPART: int = 100
 const NIVEAU_DEPART: int = 1
 
+## Méthodes pour les jet de caractéristiques de nouveaux personnages
+## En mode REPARTITION on part sur une base de 8 (en d20) ou d4 (en d100)
+const REPARTITION_NORMAL: String = "1d10e+4"
+const REPARTITION_HIGH: String = "1d10e+4"
+const REPARTITION_HEROIC: String = "1d10e+4"
+const TIRAGE_NORMAL: String = "3d6"
+const TIRAGE_HIGH: String = "4d6h3"
+const TIRAGE_HEROIC: String = "5d6h3"
+
+
+## ⭐⭐⭐ LA PUISSANCE DES PERSONNAGES (demande de l'auteur, 11 déc. 2026 : « puissance des personnages :
+## STANDARD, ELEVEE, HEROIQUE »). Elle ne dit pas COMMENT on tire les caractéristiques — c'est la MÉTHODE
+## (voir MethodeCaracteristiques) — mais AVEC QUOI : les six constantes du dessus, trois par méthode.
+##
+## ⚠️ C'est elle que l'écran d'options propose au joueur, et c'est ELLE qui choisit le jet : personne
+## n'a à deviner laquelle lire (voir get_jet_de).
+enum PuissanceCaracteristiques {
+	STANDARD,
+	ELEVEE,
+	HEROIQUE
+}
+
+
+## ⭐⭐⭐ LE JET QUE DONNE UN COUPLE (MÉTHODE, PUISSANCE) : les six constantes du dessus, réunies ici pour que
+## l'écran d'options et la création lisent au même endroit.
+##
+## ⚠️ Les `match` sont VOULUS, plutôt qu'un dictionnaire imbriqué : ajouter une puissance, c'est une branche
+## à écrire, et les six constantes qu'on règle restent VISIBLES juste au-dessus.
+static func get_jet_de(methode: MethodeCaracteristiques, puissance: PuissanceCaracteristiques) -> String:
+	if methode == MethodeCaracteristiques.TIRAGE:
+		match puissance:
+			PuissanceCaracteristiques.ELEVEE:
+				return TIRAGE_HIGH
+			PuissanceCaracteristiques.HEROIQUE:
+				return TIRAGE_HEROIC
+			_:
+				return TIRAGE_NORMAL
+	match puissance:
+		PuissanceCaracteristiques.ELEVEE:
+			return REPARTITION_HIGH
+		PuissanceCaracteristiques.HEROIQUE:
+			return REPARTITION_HEROIC
+		_:
+			return REPARTITION_NORMAL
+
+
+## Le nom affiché d'une puissance, pour l'écran d'options et les journaux. Le mot vit ICI et nulle part
+## ailleurs, comme celui des méthodes (voir get_nom_methode_caracteristiques).
+static func get_nom_puissance(puissance: PuissanceCaracteristiques) -> String:
+	match puissance:
+		PuissanceCaracteristiques.ELEVEE:
+			return "Élevée"
+		PuissanceCaracteristiques.HEROIQUE:
+			return "Héroïque"
+		_:
+			return "Standard"
+
+
 ## ⭐⭐⭐ LES QUATRE RESSOURCES DE LA PARTIE (demande de l'auteur, 6 déc. 2026 — la quatrième, « Trousses de
 ## soins », ajoutée le 7) : ce que la guilde consomme pour camper, pour crocheter, pour panser les blessures
 ## et pour lancer les sorts qui exigent des composantes.

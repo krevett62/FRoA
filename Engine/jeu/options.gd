@@ -55,6 +55,19 @@ const CLE_PARCHEMINS_SURVIVENT_A_L_ECHEC: String = "parchemins_survivent_a_l_ech
 ## ⚠️ Il ne touche QUE le tirage : le dossier reste le catalogue (`GameConstants.DOSSIER_SIGNES_DE_CHANCE`), et
 ## un personnage qui a déjà son signe le garde — le réglage vaut pour les personnages qui ARRIVENT.
 const CLE_SIGNES_DE_CHANCE: String = "signes_de_chance"
+## ⭐⭐⭐ COMMENT ON CRÉE UN PERSONNAGE, ET AVEC QUELLE PUISSANCE (demande de l'auteur, 11 déc. 2026 :
+## « proposer à la place un choix dans le menu des options avec 2 possibilités et 3 valeurs »).
+##
+## ⚠️⚠️ C'EST LE RÉGLAGE DU JOUEUR, PAS LA RÈGLE DU JEU : la configuration d'un jeu
+## (`ConfigurationPartie.methode_caracteristiques`) donne la valeur de DÉPART — le contrat de ce fichier,
+## « c'est la constante qui donne la valeur de départ ». Deux exceptions, et ce sont les seules :
+##   • un jeu qui annonce **AUCUNE** a RAISON CONTRE LE JOUEUR (le d100 ne distribue rien : sa création est
+##     une règle de ce jeu-là) — l'écran d'options grise alors son choix, et la méthode ne se choisit plus ;
+##   • le jet **ÉCRIT** dans la configuration reste lu tant que le joueur n'a pas choisi de puissance
+##     (`a_une_puissance_choisie`) : un jeu qui annonce « 27 » continue de le faire.
+## Le détail est dans `CreationPersonnage.get_methode` et `.get_jet`, qui sont les SEULS lecteurs.
+const CLE_METHODE_CREATION: String = "methode_creation"
+const CLE_PUISSANCE_CREATION: String = "puissance_creation"
 
 ## Le fichier des options. ⚠️ Modifiable, comme `GameState.dossier_sauvegardes` : c'est ainsi qu'un test
 ## écrit dans SON fichier au lieu de celui du joueur (voir Tests/test_modes_de_sauvegarde.gd).
@@ -161,3 +174,37 @@ static func set_signes_de_chance_actifs(actif: bool) -> void:
 	var config := _lire()
 	config.set_value(SECTION, CLE_SIGNES_DE_CHANCE, actif)
 	_ecrire(config)
+
+
+## ⭐⭐ LA MÉTHODE DE CRÉATION CHOISIE PAR LE JOUEUR. `depart` est ce que le JEU annonce (sa configuration) :
+## c'est lui qui répond tant que le joueur n'a rien choisi — et un jeu qui annonce AUCUNE ne passe jamais
+## ici (voir CreationPersonnage.get_methode, qui est le seul lecteur).
+static func get_methode_creation(depart: GameConstants.MethodeCaracteristiques) -> GameConstants.MethodeCaracteristiques:
+	return _lire().get_value(SECTION, CLE_METHODE_CREATION, int(depart)) as GameConstants.MethodeCaracteristiques
+
+
+static func set_methode_creation(methode: GameConstants.MethodeCaracteristiques) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_METHODE_CREATION, int(methode))
+	_ecrire(config)
+
+
+## ⭐⭐ LA PUISSANCE CHOISIE PAR LE JOUEUR — elle seule, et son défaut est STANDARD (la première). ⚠️ C'est
+## `a_une_puissance_choisie` qui dit si le joueur a parlé : sans choix, ce n'est pas cette valeur qui décide,
+## c'est le jet écrit dans la configuration du jeu (voir CreationPersonnage.get_jet).
+static func get_puissance_creation() -> GameConstants.PuissanceCaracteristiques:
+	var depart := int(GameConstants.PuissanceCaracteristiques.STANDARD)
+	return _lire().get_value(SECTION, CLE_PUISSANCE_CREATION, depart) as GameConstants.PuissanceCaracteristiques
+
+
+static func set_puissance_creation(puissance: GameConstants.PuissanceCaracteristiques) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_PUISSANCE_CREATION, int(puissance))
+	_ecrire(config)
+
+
+## ⭐⭐ LE JOUEUR A-T-IL CHOISI SA PUISSANCE ? Tant que non, c'est le jet ÉCRIT dans la configuration du jeu
+## qui est lu — un jeu qui annonce « 27 » continue donc de le faire, et rien ne change pour qui n'ouvre
+## jamais l'écran d'options.
+static func a_une_puissance_choisie() -> bool:
+	return _lire().has_section_key(SECTION, CLE_PUISSANCE_CREATION)

@@ -111,18 +111,37 @@ static func get_classes_jouables() -> Array[DefinitionClasse]:
 ## RÉPARTITION DES CARACTÉRISTIQUES
 ## ==============================================================================
 
-## ⭐ LA MÉTHODE DE LA PARTIE (ConfigurationPartie.methode_caracteristiques) : ce n'est plus une
-## constante du moteur, c'est un choix de RÈGLES du jeu — deux jeux peuvent créer autrement, et
-## l'écran ne fait que suivre.
+## ⭐⭐⭐ LA MÉTHODE DE LA PARTIE — trois voix, et UNE SEULE règle de priorité (demande de l'auteur,
+## 11 déc. 2026 : le choix passe dans le menu des options, mais un jeu qui annonce AUCUNE reste maître) :
+##
+##   1. la configuration du JEU dit **AUCUNE** ⇒ c'est elle, et rien d'autre (le d100 ne distribue rien :
+##      sa création est une règle de ce jeu-là). L'écran d'options grise alors son choix ;
+##   2. le RÉGLAGE DU JOUEUR, s'il a choisi (Options) ;
+##   3. sinon, ce que le JEU annonce — sa configuration, qui ne dit jamais rien de vide.
+##
+## ⚠️ L'écran de création ne fait que suivre : il n'a aucune règle à lui.
 static func get_methode() -> GameConstants.MethodeCaracteristiques:
-	return ConfigurationPartie.get_active().methode_caracteristiques
+	var du_jeu := ConfigurationPartie.get_active().methode_caracteristiques
+	if du_jeu == GameConstants.MethodeCaracteristiques.AUCUNE:
+		return du_jeu
+	return Options.get_methode_creation(du_jeu)
 
 
-## ⭐ LE JET DE LA PARTIE, TEL QU'IL EST ÉCRIT — une seule chaîne, deux lectures, et c'est la
-## méthode qui tranche (voir ConfigurationPartie.jet_caracteristiques). Vide = « je ne dis rien » :
-## le défaut de la MÉTHODE prend le relais.
+## ⭐⭐⭐ LE JET DE LA PARTIE — même principe, et c'est la PUISSANCE qui le donne quand le joueur a parlé
+## (les six constantes de GameConstants, une par couple méthode × puissance) :
+##
+##   1. le joueur a choisi une puissance ⇒ le jet de SA puissance, pour la méthode en vigueur ;
+##   2. sinon, le jet ÉCRIT dans la configuration du jeu (« 27 », « 4d6h3 »…), qui est la valeur de départ
+##      de ce réglage — et un jeu qui n'écrit rien retombe sur le défaut de sa méthode.
+##
+## ⚠️ LA CHAÎNE EST LUE PAR DiceUtils dans les deux cas : un nombre est une formule sans dé, et une formule
+## est légitime dans les deux méthodes (voir get_points_de_repartition et get_formule_de_tirage).
 static func get_jet() -> String:
 	var ecrit := ConfigurationPartie.get_active().jet_caracteristiques.strip_edges()
+	# ⭐⭐⭐ LE JEU DIT AUCUNE : il n'y a ni réserve ni tirage, donc aucune puissance à lire — c'est son jet
+	# qui est rendu (il ne sert à rien, mais il ne doit pas mentir pour autant).
+	if get_methode() != GameConstants.MethodeCaracteristiques.AUCUNE and Options.a_une_puissance_choisie():
+		return GameConstants.get_jet_de(get_methode(), Options.get_puissance_creation())
 	if ecrit.is_empty():
 		return GameConstants.get_jet_caracteristiques_par_defaut(get_methode())
 	return ecrit

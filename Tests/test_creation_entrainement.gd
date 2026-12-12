@@ -11,16 +11,25 @@ var echecs: Array[String] = []
 ## OUTILS DE TEST
 ## ==============================================================================
 
+## ⚠️⚠️ LE FICHIER D'OPTIONS EST REDIRIGÉ (11 déc. 2026) : la MÉTHODE et la PUISSANCE de création sont
+## désormais des réglages du JOUEUR (voir Engine/jeu/options.gd), et ils passent AVANT ce que la
+## configuration du jeu annonce. Sans cette ligne, ce fichier échouerait dès que l'auteur a choisi un tirage
+## dans son menu — le piège qui a déjà fait tomber quatorze suites avec le mode de sauvegarde.
+const CHEMIN_OPTIONS_DU_TEST: String = "user://sauvegardes_test/options_creation.cfg"
+
+
 func _debut(nom_test: String) -> void:
 	echecs.clear()
 	# ⭐ LE MODE DE MONTÉE est une règle de PARTIE (ConfigurationPartie.mode_montee) : ce fichier part
 	# toujours de REPOS (celui du d20), et les tests qui la changent le disent.
 	ConfigurationPartie.get_active().mode_montee = GameConstants.ModeMontee.REPOS
+	Options.chemin = CHEMIN_OPTIONS_DU_TEST
 	print("--- %s ---" % nom_test)
 
 
 func _fin(nom_test: String) -> void:
 	ConfigurationPartie.get_active().mode_montee = GameConstants.ModeMontee.REPOS
+	Options.chemin = Options.CHEMIN_DEFAUT
 	if echecs.is_empty():
 		print("OK : ", nom_test)
 		return

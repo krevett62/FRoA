@@ -236,6 +236,54 @@ theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
+[node name="HCreation" type="HBoxContainer" parent="Panneau/VBox/Defilement/Contenu"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LabelCreation" type="Label" parent="Panneau/VBox/Defilement/Contenu/HCreation"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Création des personnages"
+
+[node name="ChoixMethodeCreation" type="OptionButton" parent="Panneau/VBox/Defilement/Contenu/HCreation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="LabelDetailCreation" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="HPuissance" type="HBoxContainer" parent="Panneau/VBox/Defilement/Contenu"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LabelPuissance" type="Label" parent="Panneau/VBox/Defilement/Contenu/HPuissance"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Puissance des personnages"
+
+[node name="ChoixPuissance" type="OptionButton" parent="Panneau/VBox/Defilement/Contenu/HPuissance"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="LabelDetailPuissance" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
 [node name="BoutonRetour" type="Button" parent="Panneau/VBox"]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2

@@ -19,12 +19,22 @@ var echecs: Array[String] = []
 ## OUTILS DE TEST
 ## ==============================================================================
 
+## ⚠️⚠️ LE FICHIER D'OPTIONS EST REDIRIGÉ (11 déc. 2026), et ce n'est pas un confort : depuis que la MÉTHODE
+## et la PUISSANCE de création sont des réglages du JOUEUR (voir Engine/jeu/options.gd), elles passent AVANT
+## ce que la configuration du jeu annonce. Sans cette ligne, ce fichier échouerait dès que l'auteur a choisi
+## un tirage ou une puissance dans son menu — le piège qui a déjà fait tomber quatorze suites avec le mode
+## de sauvegarde. Le chemin est à part : aucun autre fichier de test n'y écrit.
+const CHEMIN_OPTIONS_DU_TEST: String = "user://sauvegardes_test/options_creation.cfg"
+
+
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	Options.chemin = CHEMIN_OPTIONS_DU_TEST
 	print("--- %s ---" % nom_test)
 
 
 func _fin(nom_test: String) -> void:
+	Options.chemin = Options.CHEMIN_DEFAUT
 	if echecs.is_empty():
 		print("OK : ", nom_test)
 		return

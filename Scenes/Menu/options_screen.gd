@@ -41,6 +41,19 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 ## n'existe que pour qui n'en veut pas. Le détail le dit, pour qu'on ne croie pas avoir activé quelque chose.
 @onready var choix_signes_chance: CheckButton = find_child("ChoixSignesChance", true, false)
 @onready var label_detail_signes_chance: Label = find_child("LabelDetailSignesChance", true, false)
+## ⭐⭐⭐ LA CRÉATION DES PERSONNAGES (demande de l'auteur, 11 déc. 2026) : la MÉTHODE (« répartition » ou
+## « tirage ») et la PUISSANCE (« standard », « élevée », « héroïque »). Deux listes, comme le mode de
+## sauvegarde — c'est le même geste pour les six réglages de cet écran.
+##
+## ⚠️⚠️ QUAND LE JEU DIT AUCUNE, LES DEUX SONT GRISÉS : sa création est une règle de ce jeu-là (le d100 ne
+## distribue rien, c'est la classe qui donne le profil), et il n'y a donc rien à choisir. C'est le seul cas
+## où la configuration du jeu a le dernier mot contre le joueur (voir CreationPersonnage.get_methode).
+@onready var choix_methode_creation: OptionButton = find_child("ChoixMethodeCreation", true, false)
+@onready var choix_puissance: OptionButton = find_child("ChoixPuissance", true, false)
+@onready var label_creation: Label = find_child("LabelCreation", true, false)
+@onready var label_puissance: Label = find_child("LabelPuissance", true, false)
+@onready var label_detail_creation: Label = find_child("LabelDetailCreation", true, false)
+@onready var label_detail_puissance: Label = find_child("LabelDetailPuissance", true, false)
 
 
 func _ready() -> void:
@@ -90,6 +103,35 @@ func _ready() -> void:
 		choix_signes_chance.button_pressed = Options.get_signes_de_chance_actifs()
 		choix_signes_chance.toggled.connect(_on_signes_chance_toggled)
 		_ecrire_le_detail_signes_chance()
+
+	# ⭐⭐⭐ LA MÉTHODE DE CRÉATION (demande de l'auteur, 11 déc. 2026), toujours pareil : on remplit DEPUIS
+	# L'ÉNUMÉRÉ, on sélectionne le réglage, PUIS on branche — sinon poser la sélection déclencherait son
+	# propre gestionnaire et le réglage s'écrirait tout seul à chaque ouverture de l'écran.
+	# ⚠️⚠️ LES DEUX LISTES NE PROPOSENT JAMAIS « AUCUNE » : elle n'est pas un choix de joueur, c'est une
+	# règle du jeu — et quand le jeu la déclare, ces deux listes sont GRISÉES (voir _remplir_le_choix_de_creation).
+	if choix_methode_creation != null:
+		choix_methode_creation.clear()
+		for methode in [GameConstants.MethodeCaracteristiques.REPARTITION,
+				GameConstants.MethodeCaracteristiques.TIRAGE]:
+			choix_methode_creation.add_item(GameConstants.get_nom_methode_caracteristiques(methode))
+			choix_methode_creation.set_item_metadata(
+				choix_methode_creation.item_count - 1, int(methode))
+
+	if choix_puissance != null:
+		choix_puissance.clear()
+		for puissance in [GameConstants.PuissanceCaracteristiques.STANDARD,
+				GameConstants.PuissanceCaracteristiques.ELEVEE,
+				GameConstants.PuissanceCaracteristiques.HEROIQUE]:
+			choix_puissance.add_item(GameConstants.get_nom_puissance(puissance))
+			choix_puissance.set_item_metadata(choix_puissance.item_count - 1, int(puissance))
+
+	# La sélection, l'état grisé et les deux détails se posent dans UN SEUL endroit : la méthode change ce
+	# que la puissance DONNE (les six constantes de GameConstants), donc les deux se relisent ensemble.
+	_remplir_le_choix_de_creation()
+	if choix_methode_creation != null:
+		choix_methode_creation.item_selected.connect(_on_methode_creation_choisie)
+	if choix_puissance != null:
+		choix_puissance.item_selected.connect(_on_puissance_choisie)
 
 
 ## Le libellé d'une entrée du choix : ce que le joueur lit d'un coup d'œil.
@@ -266,3 +308,144 @@ func _ecrire_le_detail_signes_chance() -> void:
 
 func _on_retour_pressed() -> void:
 	get_tree().change_scene_to_file(GameConstants.MENU_PRINCIPAL)
+
+
+## ==============================================================================
+## LA CRÉATION DES PERSONNAGES : LA MÉTHODE ET LA PUISSANCE
+## ==============================================================================
+
+## ⭐⭐⭐ REMPLIT LES DEUX LISTES DEPUIS LES RÉGLAGES, GRISE SI LE JEU A TRANCHÉ, ET RÉÉCRIT LES DÉTAILS.
+## Un seul endroit, appelé à l'ouverture ET après chaque geste : la méthode change ce que la puissance
+## DONNE (voir GameConstants.get_jet_de), donc les deux se relisent toujours ensemble.
+func _remplir_le_choix_de_creation() -> void:
+	var par_le_jeu := (
+		ConfigurationPartie.get_active().methode_caracteristiques
+		== GameConstants.MethodeCaracteristiques.AUCUNE
+	)
+
+	if choix_methode_creation != null:
+		choix_methode_creation.disabled = par_le_jeu
+		if par_le_jeu:
+			# ⚠️ RIEN DE SÉLECTIONNÉ, ET C'EST VOULU : afficher « répartition de points » quand le jeu, lui,
+			# ne répartit rien serait un mensonge. Le détail juste en dessous dit ce que le jeu fait.
+			choix_methode_creation.selected = -1
+		else:
+			_selectionner(choix_methode_creation, int(CreationPersonnage.get_methode()))
+	if choix_puissance != null:
+		choix_puissance.disabled = par_le_jeu
+		if par_le_jeu:
+			choix_puissance.selected = -1
+		else:
+			_selectionner(choix_puissance, int(Options.get_puissance_creation()))
+
+	# ⚠️ LE MOT AUSSI SE GRISE : une liste grisée sous un titre qui ne l'est pas laisse croire qu'on peut
+	# cliquer le titre. Le titre reste lisible — il dit seulement qu'il n'y a rien à décider ici.
+	_griser_une_etiquette(label_creation, par_le_jeu)
+	_griser_une_etiquette(label_puissance, par_le_jeu)
+
+	_ecrire_le_detail_creation()
+	_ecrire_le_detail_puissance()
+
+
+## Sélectionne l'entrée dont la MÉTADONNÉE vaut `valeur` — jamais un rang écrit à la main : le jour où l'on
+## réordonnerait les entrées, un rang ne voudrait plus rien dire (le geste de _on_mode_choisi).
+func _selectionner(choix: OptionButton, valeur: int) -> void:
+	for index in range(choix.item_count):
+		if int(choix.get_item_metadata(index)) == valeur:
+			choix.selected = index
+			return
+
+
+func _griser_une_etiquette(etiquette: Label, grise: bool) -> void:
+	if etiquette == null:
+		return
+	if grise:
+		etiquette.add_theme_color_override("font_color", COULEUR_DETAIL)
+	else:
+		etiquette.remove_theme_color_override("font_color")
+
+
+func _on_methode_creation_choisie(index: int) -> void:
+	if choix_methode_creation == null:
+		return
+	Options.set_methode_creation(
+		choix_methode_creation.get_item_metadata(index) as GameConstants.MethodeCaracteristiques)
+	# ⚠️ La méthode change le jet de CHAQUE puissance : les deux détails se réécrivent.
+	_remplir_le_choix_de_creation()
+
+
+func _on_puissance_choisie(index: int) -> void:
+	if choix_puissance == null:
+		return
+	Options.set_puissance_creation(
+		choix_puissance.get_item_metadata(index) as GameConstants.PuissanceCaracteristiques)
+	_remplir_le_choix_de_creation()
+
+
+## ⭐⭐⭐ CE QUE LA MÉTHODE CHANGE — et, comme toujours sur cet écran, ce qu'elle NE change PAS : rien d'une
+## partie en cours. ⚠️ Le jet est montré EN CLAIR parce que c'est lui qui décide de la puissance des héros ;
+## il est LU (get_jet), jamais recopié.
+## ⚠️⚠️ ON N'APPELLE PAS `get_points_de_repartition()` ICI : avec une formule, elle LANCE les dés — un texte
+## d'écran qui changerait à chaque affichage. On montre la formule, pas son résultat.
+func _ecrire_le_detail_creation() -> void:
+	if label_detail_creation == null:
+		return
+	var methode := CreationPersonnage.get_methode()
+	var texte := ""
+	if methode == GameConstants.MethodeCaracteristiques.AUCUNE:
+		texte = ("Ce jeu ne laisse rien choisir : il crée ses personnages selon ses propres règles (%s), et "
+			+ "c'est donc LUI qui décide — les deux réglages ci-dessus sont grisés pour le dire.") % (
+				GameConstants.get_nom_methode_caracteristiques(methode))
+	elif methode == GameConstants.MethodeCaracteristiques.TIRAGE:
+		texte = ("Chaque caractéristique est TIRÉE à la création : le jet « %s » est lancé pour chacune "
+			+ "d'elles, et le résultat reste. Deux personnages de la même classe ne se ressemblent donc "
+			+ "pas — la chance fait partie du héros.") % CreationPersonnage.get_jet()
+	else:
+		texte = ("Chaque caractéristique part de %d, et une RÉSERVE de points se répartit à volonté : le "
+			+ "nombre de points vient de la puissance choisie (« %s »). C'est la création des jeux dont "
+			+ "celui-ci s'inspire — on décide de son héros au lieu de le tirer.") % [
+				CreationPersonnage.get_base(), CreationPersonnage.get_jet()
+			]
+	texte += ("\n\n⚠️ Ce réglage vaut pour les personnages créés ENSUITE : ceux qui existent déjà gardent "
+		+ "leurs caractéristiques.")
+	label_detail_creation.text = texte
+	label_detail_creation.add_theme_color_override("font_color", COULEUR_DETAIL)
+
+
+## ⭐⭐⭐ CE QUE LA PUISSANCE CHANGE : le jet lui-même (les trois valeurs de chaque méthode, dans
+## GameConstants.get_jet_de). ⚠️ Ce qui est affiché est le jet EN VIGUEUR — il peut encore venir de la
+## configuration du jeu tant que le joueur n'a rien choisi ici (voir Options.a_une_puissance_choisie).
+func _ecrire_le_detail_puissance() -> void:
+	if label_detail_puissance == null:
+		return
+	var methode := CreationPersonnage.get_methode()
+	var texte := ""
+	if methode == GameConstants.MethodeCaracteristiques.AUCUNE:
+		texte = ("Ce jeu ne tire rien : sa création ne dépend pas d'un jet, il n'y a donc aucune puissance "
+			+ "à choisir.")
+	else:
+		var puissance := Options.get_puissance_creation()
+		texte = "« %s » : %s" % [
+			GameConstants.get_nom_puissance(puissance), _phrase_de_puissance(puissance)
+		]
+		if methode == GameConstants.MethodeCaracteristiques.TIRAGE:
+			texte += " Ici, le jet « %s » est lancé une fois par caractéristique." % CreationPersonnage.get_jet()
+		else:
+			texte += " Ici, le jet « %s » remplit la réserve de points à répartir." % CreationPersonnage.get_jet()
+		texte += ("\n\n⚠️ Le jeu peut écrire son propre jet dans sa configuration : c'est le sien qui est lu "
+			+ "tant que tu n'as pas choisi de puissance ici.")
+	label_detail_puissance.text = texte
+	label_detail_puissance.add_theme_color_override("font_color", COULEUR_DETAIL)
+
+
+## Ce qu'une puissance veut dire, en un mot. ⚠️ QUALITATIF À DESSEIN, sans aucun chiffre : les jets sont les
+## constantes de GameConstants (l'auteur les règle), et l'écran les LIT — un « 3d6 » écrit ici mentirait le
+## jour où il les change.
+func _phrase_de_puissance(puissance: GameConstants.PuissanceCaracteristiques) -> String:
+	match puissance:
+		GameConstants.PuissanceCaracteristiques.ELEVEE:
+			return "des personnages plus doués que la normale."
+		GameConstants.PuissanceCaracteristiques.HEROIQUE:
+			return "des personnages d'exception, pour qui veut forcer le destin."
+		_:
+			return "les valeurs du jeu, telles qu'il les annonce."
