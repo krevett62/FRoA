@@ -769,6 +769,24 @@ func _appliquer_profil_de_classe(niveau_precedent: int, niveau: int) -> Array[St
 ## Où ce monstre aime se tenir en combat (voir GameConstants.Distance). C'est le placement par
 ## DÉFAUT : une rencontre qui le tire peut le surcharger (colonne « distanceX » du classeur).
 @export var distance: GameConstants.Distance = GameConstants.Distance.CLOSE
+## ⭐⭐⭐ LA VITESSE, EN CASES PAR ROUND (préparation d'un mode temps réel, 12 déc. 2026 — demande de l'auteur :
+## « une variable pour la vitesse (en cases, sera convertie en pixels via un facteur pour du temps réel) »).
+##
+## ⚠️ « 0 » VEUT DIRE « JE NE DIS RIEN », comme partout dans ce projet : aucune créature du crawler n'écrit
+## cette valeur, et rien ne change donc pour lui. Un jeu en temps réel, lui, la lira par
+## `get_pixels_par_seconde()` — et il n'aura qu'à donner un nombre de cases à ses créatures.
+@export var vitesse_cases: float = 0.0
+
+
+## ⭐ LA VITESSE EN PIXELS PAR SECONDE : des cases par round, converties par les DEUX facteurs du jeu (voir
+## GameConstants.PIXELS_PAR_CASE et SECONDES_PAR_ROUND, les seuls endroits où l'échelle se règle).
+##
+## ⚠️ Rend 0 quand aucune vitesse n'est déclarée — ou quand une partie a réglé un round de 0 seconde. Un
+## appelant doit traiter ce 0 comme « immobile », jamais comme une erreur.
+func get_pixels_par_seconde() -> float:
+	if vitesse_cases <= 0.0 or GameConstants.SECONDES_PAR_ROUND <= 0.0:
+		return 0.0
+	return GameConstants.pixels_de_cases(vitesse_cases) / GameConstants.SECONDES_PAR_ROUND
 ## Ce qu'un monstre laisse derrière lui : son or, et l'objet qu'il laisse parfois.
 ## L'XP qu'il RAPPORTE est `xp_donnee` — il n'y a pas de doublon ici.
 ##
@@ -815,6 +833,59 @@ func _appliquer_profil_de_classe(niveau_precedent: int, niveau: int) -> Array[St
 ##    • « toujours » — un bool : `true` = donnée à CHAQUE fois, sans tirage (la récompense fixe).
 ##    • Exemple : `{ "item": <FicheItem>, "poids": 30, "qte": "1d3", "toujours": false }`
 @export var table_de_tresor: Array[Dictionary] = []
+## ⭐⭐⭐ LES TABLES DE BUTIN PONDÉRÉES (préparation, 12 déc. 2026) : le butin « à la Diablo » que l'auteur veut
+## pouvoir écrire — ses tables commune, peu commune, rare, épique et légendaire SÉPARÉES, chacune avec ses
+## propres taux, plutôt qu'une seule table où tout se mélange.
+##
+## ⚠️⚠️ LA FORME DES POIDS EST PARTICULIÈRE, et c'est la seule chose à retenir :
+##
+##     `poids_des_tables[0]`     = le poids de N'AVOIR AUCUNE TABLE
+##     `poids_des_tables[1]`     = le poids de `tables_de_tresor[0]`
+##     `poids_des_tables[i + 1]` = le poids de `tables_de_tresor[i]`
+##
+## ⚠️ Il y a donc UN POIDS DE PLUS QUE DE TABLES — c'est ce qui permet d'écrire « une fois sur dix, cette
+## créature ne lâche rien du tout ». Une table SANS poids ne tombe JAMAIS (le « poids 0 = jamais » du projet,
+## celui des butins), et si AUCUN poids n'est écrit, c'est `fiche_tresor` qui répond : une donnée muette ne
+## change rien.
+##
+## ⭐ RIEN NE LES LIT AUJOURD'HUI : le crawler passe par `fiche_tresor` et `table_de_tresor`, juste au-dessus,
+## et ces deux listes ne les remplacent pas. Elles serviront le jour où un butin se tirera par RARETÉ — c'est
+## `choisir_une_table_de_tresor()` qui les lira.
+@export var tables_de_tresor: Array[FicheTresor] = []
+## Les poids, UN DE PLUS que les tables : le premier est le poids de n'avoir aucune table (voir ci-dessus).
+@export var poids_des_tables: Array[int] = []
+
+
+## ⭐⭐⭐ LA TABLE DE BUTIN DE CE PERSONNAGE, tirée sur ses poids — `null` quand le sort dit « rien ».
+##
+## C'est LA question que posera un butin par rareté : elle ne choisit QUE la table, et c'est la table qui sait
+## ce qu'elle contient (voir `FicheTresor.tirer_butin`).
+##
+## ⭐ ELLE A UN REPLI : quand aucune table n'est déclarée — ou bien qu'aucun poids —, elle rend `fiche_tresor`,
+## la table par défaut de la créature, déjà là. Un appelant n'a donc qu'UNE question à poser, et les créatures
+## d'aujourd'hui répondent sans que rien ne change pour elles.
+##
+## ⚠️ Le hasard passe par `TableDonjon.tirer_entree_ponderee`, LA règle du hasard du projet. C'est pourquoi
+## les entrées à poids nul sont écartées AVANT le tirage : un poids de 0 deviendrait 1 dans cette fonction,
+## alors que « 0 = jamais » est la règle des butins.
+func choisir_une_table_de_tresor() -> FicheTresor:
+	if tables_de_tresor.is_empty():
+		return fiche_tresor
+
+	var entrees: Array[Dictionary] = []
+	var poids_de_rien := int(poids_des_tables[0]) if poids_des_tables.size() > 0 else 0
+	if poids_de_rien > 0:
+		entrees.append({ "table": null, "poids": poids_de_rien })
+	for i in range(tables_de_tresor.size()):
+		if tables_de_tresor[i] == null:
+			continue
+		var poids := int(poids_des_tables[i + 1]) if poids_des_tables.size() > i + 1 else 0
+		if poids > 0:
+			entrees.append({ "table": tables_de_tresor[i], "poids": poids })
+
+	if entrees.is_empty():
+		return fiche_tresor
+	return TableDonjon.tirer_entree_ponderee(entrees).get("table", null) as FicheTresor
 
 
 ## ==============================================================================

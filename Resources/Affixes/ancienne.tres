@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheAffixe" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_affixe.gd" id="1_hm7mc"]
+
+[resource]
+script = ExtResource("1_hm7mc")
+id = "ancienne"
+nom = "Ancienne"
+description = "Un objet d'un autre âge : il tombe sur n'importe quoi, et porte chance."
+rarete = 2
+poids = 5
+modificateurs = Array[Dictionary]([{
+"champ": "bonus_chance",
+"valeur": "1d2"
+}])

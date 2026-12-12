@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheAffixe" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_affixe.gd" id="1_23vqx"]
+
+[resource]
+script = ExtResource("1_23vqx")
+id = "flamboyante"
+nom = "Flamboyante"
+description = "La lame garde une chaleur de forge : elle mord un peu plus fort."
+poids = 30
+s_applique_a = Array[int]([0])
+modificateurs = Array[Dictionary]([{
+"champ": "bonus_degats",
+"valeur": "1d3"
+}])

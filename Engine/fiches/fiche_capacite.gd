@@ -251,6 +251,29 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 @export var effet_visuel: PackedScene = null
 
 
+## ==============================================================================
+## TEMPS RÉEL (préparation d'un mode temps réel, 12 déc. 2026)
+## ==============================================================================
+##
+## ⚠️⚠️ RIEN NE LIT CES DEUX VALEURS AUJOURD'HUI : aucune capacité du projet ne les écrit, et le tour par tour
+## se sert de `portee` (l'énuméré Distance) comme il l'a toujours fait. Elles donnent au même pouvoir ses
+## unités CHIFFRÉES, pour un jeu à grille.
+
+@export_group("Temps réel (préparation)")
+## ⭐⭐⭐ UN FACTEUR SUR LA VITESSE DE LANCEMENT, pour l'initiative pendant le round (demande de l'auteur,
+## 12 déc. 2026) : 2.0 = deux fois plus vite, 0.5 = deux fois plus lent (un sort lent part après les autres).
+##
+## ⚠️ « 0 » VEUT DIRE « JE NE DIS RIEN » (la convention du projet) : c'est la valeur de TOUT l'existant, et un
+## appelant doit la lire comme « aucun effet », jamais comme un sort à vitesse nulle.
+@export var speed_factor: float = 0.0
+## ⭐⭐⭐ LA PORTÉE EN CASES : le pendant CHIFFRÉ de `portee` (à qui les bandes CLOSE / MOYENNE / LONGUE
+## suffisent aujourd'hui). C'est la même unité que la vitesse d'une créature, et le même facteur la convertit
+## en pixels pour un jeu à grille (voir GameConstants.pixels_de_cases).
+##
+## ⚠️ « 0 » veut dire « je ne dis rien » : la bande de `portee` reste alors la seule à parler.
+@export var range_squares: int = 0
+
+
 ## ⭐⭐ LE JET D'ATTAQUE DE CE SORT — la MÊME forme que celui d'une arme, et c'est voulu :
 ##
 ##     la base de la classe (sa table d'attaque, ou sa maîtrise) + le modificateur de la

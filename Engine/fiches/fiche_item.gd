@@ -373,6 +373,29 @@ func difficulte_de_parchemin() -> int:
 
 
 ## ==============================================================================
+## TEMPS RÉEL (préparation d'un mode temps réel, 12 déc. 2026)
+## ==============================================================================
+##
+## ⚠️⚠️ RIEN NE LIT CES DEUX VALEURS AUJOURD'HUI : le crawler est au tour par tour, et aucun objet du projet
+## ne les écrit. Elles sont là pour qu'un action-RPG bâti sur ce même moteur ait déjà ses unités — et elles ne
+## coûtent que deux champs sur une ressource.
+
+@export_group("Temps réel (préparation)")
+## ⭐⭐⭐ UN FACTEUR SUR LA VITESSE D'ACTION DE L'OBJET, pour l'initiative pendant le round (demande de
+## l'auteur, 12 déc. 2026) : 2.0 = deux fois plus vite, 0.5 = deux fois plus lent.
+##
+## ⚠️ « 0 » VEUT DIRE « JE NE DIS RIEN » (la convention du projet) : c'est la valeur de TOUT l'existant, et un
+## appelant doit la lire comme « aucun effet » — jamais comme un objet à vitesse nulle.
+@export var speed_factor: float = 0.0
+## ⭐⭐⭐ LA PORTÉE DE L'OBJET, EN CASES : l'allonge d'une arme, la distance d'un objet qu'on jette. C'est la
+## même unité que la vitesse d'une créature, et le même facteur la convertit en pixels pour un jeu en temps
+## réel (voir GameConstants.pixels_de_cases et PIXELS_PAR_CASE).
+##
+## ⚠️ « 0 » veut dire « je ne dis rien » : l'objet n'impose rien, et c'est ce que font tous ceux du projet.
+@export var range_squares: int = 0
+
+
+## ==============================================================================
 ## LES RÉGIMES D'UN POUVOIR, ET LE FAIT QUE L'OBJET PAIE
 ## ==============================================================================
 ## ⭐⭐⭐ UNE SEULE RÈGLE POUR TOUT LE JEU (credo de l'auteur) : c'est l'OBJET qui paie l'usage de ce

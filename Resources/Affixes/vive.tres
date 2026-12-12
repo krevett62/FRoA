@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FicheAffixe" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_affixe.gd" id="1_x05o3"]
+
+[resource]
+script = ExtResource("1_x05o3")
+id = "vive"
+nom = "Vive"
+description = "Légère en main : elle part avant les autres (speed_factor)."
+rarete = 1
+poids = 15
+s_applique_a = Array[int]([0])
+modificateurs = Array[Dictionary]([{
+"champ": "speed_factor",
+"valeur": "2"
+}])

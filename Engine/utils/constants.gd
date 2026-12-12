@@ -91,6 +91,33 @@ const INVENTORY_SLOTS: int = 30
 ## exigences plus hautes que ce que les dés d'une partie peuvent donner — elle rend le dernier tirage plutôt
 ## que de tourner sans fin : la ligne rouge de l'écran d'entraînement dit alors ce qui manque.
 const TIRAGES_MAX_POUR_UNE_CLASSE: int = 200
+## ⭐⭐⭐ LES DEUX FACTEURS QUI FERAIENT PASSER LE JEU AU TEMPS RÉEL (préparation, 12 déc. 2026) : le projet
+## est un crawler au tour par tour, et ces deux-là servent une ÉVENTUALITÉ — un action-RPG bâti sur le même
+## moteur (voir `FicheEntite.vitesse_cases`, `FicheItem.range_squares`, `FicheCapacite.range_squares`).
+##
+## ⚠️ RIEN NE LES LIT AUJOURD'HUI, et c'est voulu : le tour par tour n'a ni pixels ni secondes. Ils existent
+## pour que les unités « en cases » des fiches aient UN SEUL endroit où devenir des pixels, le jour où un
+## écran en temps réel en aura besoin — c'est `pixels_de_cases` qui fait la conversion.
+##
+## ⭐ COMBIEN DE PIXELS FAIT UNE CASE : le côté d'une case des grilles (rencontres, donjons). À RÉGLER le
+## jour où la grille du mode temps réel existera.
+const PIXELS_PAR_CASE: float = 64.0
+## ⭐⭐⭐ COMBIEN D'AFFIXES AU PLUS SUR UN MÊME OBJET (voir FicheAffixe et Affixes, la génération de préfixes
+## et de suffixes) : 2 = un préfixe et un suffixe, la règle de l'usage — « Flamboyante Épée longue de la
+## Furie ». C'est le PLAFOND que `Affixes.enrichir` respecte, quelle que soit l'expression de dés demandée.
+const AFFIXES_MAX_PAR_OBJET: int = 2
+## ⭐ COMBIEN DE SECONDES DURE UN ROUND : c'est le « timer » du mode temps réel. L'auteur en donne deux
+## ordres de grandeur — de l'ordre de la SECONDE pour un action-RPG à la Diablo, jusqu'à 6 SECONDES pour un
+## jeu à pause active où le round garde tout son sens. La valeur ci-dessous est celle du second cas : un jeu
+## qui veut du temps réel pur la descend.
+const SECONDES_PAR_ROUND: float = 6.0
+
+
+## ⭐⭐⭐ LA CONVERSION, À UN SEUL ENDROIT : des CASES en PIXELS. Les fiches comptent en cases — l'unité du jeu
+## de plateau — et un écran en temps réel compte en pixels : c'est ici, et nulle part ailleurs, que le facteur
+## s'applique. Une VITESSE, elle, a besoin des deux constantes : voir `FicheEntite.get_pixels_par_seconde`.
+static func pixels_de_cases(cases: float) -> float:
+	return cases * PIXELS_PAR_CASE
 ## ⭐⭐⭐ OÙ VIVENT LES SIGNES DE CHANCE (`Resources/Feats/Lucky signs`) : les dons qu'un personnage de d20
 ## TIRE AU SORT en arrivant, à la création comme au chargement du roster de départ. Demande de l'auteur,
 ## 10 déc. 2026 : « j'aimerai en d20 introduire une influence du score de chance sur les personnages. A la
@@ -223,7 +250,7 @@ const OR_DEPART: int = 100
 const NIVEAU_DEPART: int = 1
 
 ## Méthodes pour les jet de caractéristiques de nouveaux personnages
-## En mode REPARTITION on part sur une base de 8 (en d20) ou d4 (en d100)
+## En mode REPARTITION on part sur une base de 8 (en d20) ou 4 (en d100)
 const REPARTITION_NORMAL: String = "1d10e+6"
 const REPARTITION_HIGH: String = "1d10e+12"
 const REPARTITION_HEROIC: String = "1d10e+18"
@@ -1900,6 +1927,37 @@ enum TypeObjectif {
 ## ⚠️ Il n'y a PAS de valeur pour « jamais touchée » : l'ABSENCE de la quête dans l'état de la partie veut
 ## exactement dire cela, et `Quetes.JAMAIS_VUE` le nomme pour les écrans.
 enum EtatQuete { ACCEPTEE, TERMINEE, ECHOUEE }
+
+
+## ⭐⭐⭐ LE PRÉFIXE ET LE SUFFIXE D'UN OBJET (préparation, 12 déc. 2026) : « un système de génération de
+## suffixes et préfixes permettant de créer des objets avec des propriétés aléatoires ». Le TYPE dit de quel
+## côté du nom le mot se pose — « Flamboyante Épée longue » / « Épée longue de la Furie » — et c'est la seule
+## chose qu'il décide (voir `FicheAffixe` et `Affixes`).
+enum TypeAffixe { PREFIXE, SUFFIXE }
+
+
+## ⭐⭐⭐ LA RARETÉ D'UN AFFIXE (préparation, 12 déc. 2026) : la même échelle que celle des tables de butin de
+## l'auteur (« commune, uncommon, rare, epic, legendary »), pour qu'un butin qui tire dans sa table de rareté
+## sache quels affixes il a le droit de poser — voir `Affixes.enrichir`, qui reçoit un PLAFOND.
+##
+## ⚠️ UNE NOUVELLE VALEUR S'AJOUTE À LA FIN : l'ordre dit la rareté CROISSANTE, et c'est lui qui donne son
+## sens au plafond. Insérer une valeur au milieu changerait la rareté de toutes celles d'après.
+enum RareteAffixe { COMMUN, PEU_COMMUN, RARE, EPIQUE, LEGENDAIRE }
+
+
+## Le nom d'une rareté d'affixe, tel qu'on l'écrirait dans un écran ou un journal. Le mot vit ICI et nulle
+## part ailleurs — même discipline que les noms de gabarit, de méthode ou de puissance.
+static func get_nom_rarete(rarete: RareteAffixe) -> String:
+	match rarete:
+		RareteAffixe.PEU_COMMUN:
+			return "Peu commun"
+		RareteAffixe.RARE:
+			return "Rare"
+		RareteAffixe.EPIQUE:
+			return "Épique"
+		RareteAffixe.LEGENDAIRE:
+			return "Légendaire"
+	return "Commun"
 
 
 ## Les bornes du barème, en pixels du dossier PSIV (voir get_gabarit_pour_dimension).

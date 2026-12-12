@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheAffixe" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_affixe.gd" id="1_814os"]
+
+[resource]
+script = ExtResource("1_814os")
+id = "de_la_flamme"
+nom = "de la Flamme"
+type = 1
+description = "Le feu s'y éteint : une résistance au feu, en pourcentage."
+rarete = 2
+s_applique_a = Array[int]([1, 3])
+modificateurs = Array[Dictionary]([{
+"champ": "bonus_resistances",
+"cle": 3,
+"valeur": "1d6"
+}])
