@@ -163,10 +163,10 @@ func _ecrire_le_detail() -> void:
 		texte = ("La partie ne s'écrit plus toute seule : le jeu tient à jour une SAUVEGARDE AUTOMATIQUE, "
 			+ "que tu peux reprendre depuis l'écran de chargement. C'est toi qui sauvegardes, à la taverne "
 			+ "ou au menu de camp — et tu peux quitter sans sauvegarder.\n\n"
-			+ "⚠️ Une défaite renvoie donc à TA dernière sauvegarde, pas au début du combat.")
+			+ "⚠️ Une défaite renvoie donc à TA dernière sauvegarde, ou à la sauvegarde automatique.")
 	else:
 		texte = ("Le jeu écrit la partie tout seul : à chaque changement d'écran, à chaque début et à chaque "
-			+ "fin de combat. Il n'y a rien à faire, et rien à annuler — c'est le mode le plus dur.")
+			+ "fin de combat. Il n'y a rien à faire, et rien à annuler — c'est le mode original, et le plus impitoyable.")
 	label_detail.text = texte
 	label_detail.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -196,7 +196,7 @@ func _ecrire_le_detail_recopie() -> void:
 		texte = ("La recopie se tente : un jet de la caractéristique d'incantation du personnage contre la "
 			+ "difficulté écrite sur le parchemin. ⚠️ Un échec perd le parchemin — et il est perdu aussi "
 			+ "quand la recopie réussit : c'est le prix de l'étude.")
-	texte += ("\n\n⚠️ Seule la RECOPIE est concernée. Lancer depuis un parchemin un sort qu'on ne maîtrise "
+	texte += ("\n\n⚠️ Seule la RECOPIE est concernée. L'incantation depuis un parchemin d'un sort qu'on ne maîtrise "
 		+ "pas — niveau trop bas, ou sort d'une autre classe — demande toujours son jet.")
 	label_detail_recopie.text = texte
 	label_detail_recopie.add_theme_color_override("font_color", COULEUR_DETAIL)
@@ -219,12 +219,12 @@ func _ecrire_le_detail_survit_echec() -> void:
 	if Options.get_parchemins_survivent_a_l_echec():
 		texte = ("Un échec ne consomme plus le parchemin : il reste au sac.\n\n"
 			+ "• Recopier : le même sort ne se retente pas avant %s de jeu — on étudie, on ne force pas.\n"
-			+ "• Lancer : le geste est perdu (en combat, le tour), et le parchemin reste.") % (
+			+ "• Incantation : le geste est perdu (en combat, le tour), et le parchemin reste.") % (
 				FicheEntite.get_texte_heures(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES))
 	else:
-		texte = ("Un échec dévore le parchemin : c'est le prix de l'étude, et il n'y a donc plus rien à "
+		texte = ("Un échec détruit le parchemin : c'est le prix de l'étude, et il n'y a donc plus rien à "
 			+ "retenter — ni la recopie, ni le lancer ratés ne laissent l'objet.")
-	texte += ("\n\n⚠️ Un parchemin dont la recopie RÉUSSIT est consommé dans tous les cas : ce réglage ne "
+	texte += ("\n\n⚠️ Un parchemin dont la recopie ou l'incantation RÉUSSIT est consommé dans tous les cas : ce réglage ne "
 		+ "concerne que l'échec.")
 	label_detail_survit_echec.text = texte
 	label_detail_survit_echec.add_theme_color_override("font_color", COULEUR_DETAIL)
@@ -242,10 +242,10 @@ func _ecrire_le_detail_pv() -> void:
 		texte = ("Chaque personnage de niveau 1 part avec le MAXIMUM de son dé de vie, plus la Constitution "
 			+ "si sa classe la compte. C'est la convention des jeux dont celui-ci s'inspire : un héros qui "
 			+ "commence avec 1 PV n'est pas jouable.\n\n"
-			+ "⚠️ Les montées de niveau, elles, lancent toujours le dé.")
+			+ "⚠️ Les montées de niveau, elles, dépendent d'une seconde option.")
 	else:
-		texte = ("Le dé de vie est LANCÉ à la création, comme il l'est à chaque montée de niveau : deux "
-			+ "personnages de la même classe ne commencent donc pas avec les mêmes points de vie.\n\n"
+		texte = ("Le dé de vie est LANCÉ à la création: deux personnages de la même classe ne commencent "
+			+ "donc pas avec les mêmes points de vie.\n\n"
 			+ "⚠️ Une partie déjà commencée n'est pas concernée : ses points de vie sont écrits dans sa "
 			+ "sauvegarde, et ce réglage ne vaut que pour les personnages créés ensuite.")
 	label_detail_pv.text = texte
@@ -295,7 +295,7 @@ func _ecrire_le_detail_signes_chance() -> void:
 		texte = ("C'est le réglage du jeu, et il est donc actif d'origine : en règles d20, chaque personnage TIRE "
 			+ "AU SORT un signe porte-bonheur en arrivant — à sa création comme à l'entrée d'un personnage du "
 			+ "roster de départ. C'est un don permanent, dont le bonus vaut le MODIFICATEUR de Chance du "
-			+ "personnage, sur la caractéristique que le signe choisit (CA, initiative, PV maximum…).\n\n"
+			+ "personnage, sur la caractéristique que le signe choisit (CA, initiative, PV maximum, etc…).\n\n"
 			+ "⚠️ Les règles d100 ne connaissent pas les signes de chance : elles n'en donnent aucun.")
 	else:
 		texte = ("Personne ne tire de signe porte-bonheur : les personnages arrivent sans lui, en d20 comme "
@@ -432,8 +432,8 @@ func _ecrire_le_detail_puissance() -> void:
 			texte += " Ici, le jet « %s » est lancé une fois par caractéristique." % CreationPersonnage.get_jet()
 		else:
 			texte += " Ici, le jet « %s » remplit la réserve de points à répartir." % CreationPersonnage.get_jet()
-		texte += ("\n\n⚠️ Le jeu peut écrire son propre jet dans sa configuration : c'est le sien qui est lu "
-			+ "tant que tu n'as pas choisi de puissance ici.")
+		#texte += ("\n\n⚠️ Le jeu peut écrire son propre jet dans sa configuration : c'est le sien qui est lu "
+			#+ "tant que tu n'as pas choisi de puissance ici.")
 	label_detail_puissance.text = texte
 	label_detail_puissance.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -444,8 +444,8 @@ func _ecrire_le_detail_puissance() -> void:
 func _phrase_de_puissance(puissance: GameConstants.PuissanceCaracteristiques) -> String:
 	match puissance:
 		GameConstants.PuissanceCaracteristiques.ELEVEE:
-			return "des personnages plus doués que la normale."
+			return "des personnages plus doués que la normale. Puissance similaire aux JDR sur table modernes"
 		GameConstants.PuissanceCaracteristiques.HEROIQUE:
 			return "des personnages d'exception, pour qui veut forcer le destin."
 		_:
-			return "les valeurs du jeu, telles qu'il les annonce."
+			return "les valeurs du jeu de base, telles qu'il les annonce. Puissance similaire aux JDR sur table de type OSR."

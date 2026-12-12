@@ -13,7 +13,7 @@ config_version=5
 config/name="ForgottenRealmsOfAshes"
 run/main_scene="uid://cn1w38r6d0yfd"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://Assets/Icons/icon.svg"
+config/icon="uid://bu8suw2bc0q7r"
 
 [autoload]
 

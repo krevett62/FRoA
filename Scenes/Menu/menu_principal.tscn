@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cn1w38r6d0yfd"]
 
-[ext_resource type="Texture2D" path="res://Assets/Backgrounds/Menu/ecran_titre.png" id="1_gmcsc"]
+[ext_resource type="Texture2D" uid="uid://bu8suw2bc0q7r" path="res://Assets/Backgrounds/Menu/ecran_titre.png" id="1_gmcsc"]
 [ext_resource type="Script" uid="uid://c5m0kt0xawqa1" path="res://Scenes/Menu/menu_principal.gd" id="1_ul6ys"]
 [ext_resource type="FontFile" uid="uid://boh8rw38co2en" path="res://Assets/Polices/DalelandsUncial.ttf" id="3_ns3he"]
-[ext_resource type="Theme" path="res://Assets/Themes/theme_osr.tres" id="4_theme"]
+[ext_resource type="Theme" uid="uid://cxog18bn36dsi" path="res://Assets/Themes/theme_osr.tres" id="4_theme"]
 
 [node name="MenuPrincipal" type="Control" unique_id=773169828]
 layout_mode = 3
@@ -16,6 +16,7 @@ theme = ExtResource("4_theme")
 script = ExtResource("1_ul6ys")
 
 [node name="ArrierePlan" type="TextureRect" parent="." unique_id=395177732]
+texture_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,10 +24,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+texture = ExtResource("1_gmcsc")
 expand_mode = 1
 stretch_mode = 6
-texture_filter = 2
-texture = ExtResource("1_gmcsc")
 
 [node name="Label" type="Label" parent="." unique_id=1331731324]
 layout_mode = 1

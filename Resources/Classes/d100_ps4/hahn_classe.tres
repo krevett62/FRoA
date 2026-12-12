@@ -19,8 +19,8 @@ script = ExtResource("2_ml73u")
 id = 22
 nom = "Hahn (savant)"
 de_vie = "1d6+2"
-attaque = Array[int]([])
-attaques = Array[int]([1])
+attaque = []
+attaques = [1]
 sauvegardes = {
 "reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
 "vigueur": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3]),

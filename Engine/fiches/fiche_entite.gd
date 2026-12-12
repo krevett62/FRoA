@@ -1975,8 +1975,8 @@ func get_caracteristiques_pour_formule() -> Dictionary:
 		return {}
 	_lecture_d_une_source_en_cours = true
 	var valeurs: Dictionary = {}
-	for nom in GameConstants.CARACTERISTIQUES:
-		valeurs[nom] = get_stat_totale(nom)
+	for name in GameConstants.CARACTERISTIQUES:
+		valeurs[name] = get_stat_totale(name)
 	_lecture_d_une_source_en_cours = false
 	return valeurs
 

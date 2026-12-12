@@ -19,8 +19,8 @@ script = ExtResource("1_7ql1x")
 id = 17
 nom = "Alys (chasseur agilité)"
 de_vie = "1d8+2"
-attaque = Array[int]([])
-attaques = Array[int]([1, 1, 1, 1, 1, 2, 2, 2, 2, 2])
+attaque = []
+attaques = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]
 sauvegardes = {
 "reflexe": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
 "vigueur": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),

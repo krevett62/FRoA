@@ -81,9 +81,9 @@ static func mots_du_contexte(stats: Dictionary, niveau: int) -> Dictionary:
 		if not stats.has(nom):
 			continue
 		var abrege := str(GameConstants.ABREVIATIONS_STATS[nom]).to_lower()
-		var valeur := int(stats[nom])
-		mots[abrege] = str(valeur)
-		mots[MOT_MODIFICATEUR + abrege] = str(modificateur(valeur))
+		var value := int(stats[nom])
+		mots[abrege] = str(value)
+		mots[MOT_MODIFICATEUR + abrege] = str(modificateur(value))
 	return mots
 
 
@@ -92,8 +92,8 @@ static func mots_du_contexte(stats: Dictionary, niveau: int) -> Dictionary:
 ## aussi, donc ce que la fiche affiche et ce qu'une formule calcule ne peuvent pas diverger.
 ## ⚠️ `floori` et non la division entière de GDScript, qui TRONQUE vers zéro : 9 donne −1 (et non 0), 7
 ## donne −2 (et non −1). C'est toute la raison d'être de `MOT_MODIFICATEUR`.
-static func modificateur(valeur: int) -> int:
-	return floori((float(valeur) - 10.0) / 2.0)
+static func modificateur(value: int) -> int:
+	return floori((float(value) - 10.0) / 2.0)
 
 
 ## Les mots du vocabulaire, du PLUS LONG au plus court — l'ordre sert à l'expression régulière, qui doit
