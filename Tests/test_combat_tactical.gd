@@ -314,6 +314,54 @@ func test_le_dernier_ennemi_tombe_et_l_ecran_annonce_la_victoire() -> void:
 	_egal(ecran.label_tour.text, "Victoire", "…et il l'annonce")
 	_verifier(ecran.positions_atteignables.is_empty(), "Plus aucune case n'est cliquable")
 
+	# ⭐⭐ ET LE CONTENU DU PANNEAU, PAS SEULEMENT SON EXISTENCE (14 déc. 2026) : cet essai disait que le combat
+	# finissait, jamais ce que l'écran montrait ensuite — un panneau vide, un titre muet ou un rapport jamais
+	# rempli seraient donc passés sans un mot.
+	var panneau := ecran.get_node_or_null("FinDeCombat") as Control
+	_verifier(panneau != null, "Le panneau de fin est monté")
+	_verifier(ecran.rapport_de_fin != null, "Le rapport de la règle est gardé par l'écran")
+	var titre := panneau.find_child("Titre", true, false) as Label
+	var details := panneau.find_child("Details", true, false) as Label
+	var bouton := panneau.find_child("Continuer", true, false) as Button
+	_egal(titre.text if titre != null else "", "VICTOIRE !", "…et le panneau annonce la victoire")
+	_verifier(bouton != null and bouton.text != "", "…avec de quoi continuer")
+	# ⚠️ L'ATTENDU EST LU DANS LE RAPPORT, jamais écrit ici : c'est la règle qui dit combien d'expérience a été
+	# donnée, et le panneau doit montrer CE chiffre-là. Le jour où la formule change, l'essai suit.
+	_verifier(
+		details != null and details.text.contains(str(ecran.rapport_de_fin.xp_par_survivant)),
+		"…et le détail dit l'expérience que la règle a donnée"
+	)
+
+	# ⭐⚠️ LE VERROU MÉRITE SA PREUVE : _verifier_la_fin ne se protège pas lui-même, et la règle
+	# APPLIQUE les gains — un second appel ne doit donc ni redonner l'expérience, ni monter un
+	# panneau de plus.
+	# ⚠️⚠️ ET LE COMPTAGE SE FAIT PAR CLASSE, JAMAIS PAR NOM : Godot RENOMME un nœud dont le nom est
+	# déjà pris (FinDeCombat2), donc un comptage par nom trouvait toujours un seul panneau même
+	# quand il y en avait deux — l'essai était aveugle, et c'est la mutation qui l'a montré. Et
+	# l'écran a DÉJÀ son panneau de tour : le seul chiffre qui ait un sens est la DIFFÉRENCE.
+	var xp_avant := 0
+	var panneaux_avant := 0
+	for membre in ecran.equipe:
+		if membre != null:
+			xp_avant += membre.xp_actuelle
+	for enfant in ecran.get_children():
+		if enfant is PanelContainer:
+			panneaux_avant += 1
+
+	ecran._annoncer_la_fin(true)
+
+	var xp_apres := 0
+	var panneaux_apres := 0
+	for membre in ecran.equipe:
+		if membre != null:
+			xp_apres += membre.xp_actuelle
+	for enfant in ecran.get_children():
+		if enfant is PanelContainer:
+			panneaux_apres += 1
+
+	_egal(xp_apres, xp_avant, "Annoncer la fin deux fois ne redonne pas d'expérience")
+	_egal(panneaux_apres, panneaux_avant, "…ni ne monte pas un panneau de plus")
+
 	ecran.queue_free()
 	_fin("Quand le dernier ennemi tombe, l'écran annonce la victoire")
 
