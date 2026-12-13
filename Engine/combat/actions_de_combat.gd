@@ -1,0 +1,202 @@
+class_name ActionsDeCombat
+extends RefCounted
+
+## ⭐⭐⭐ CE QU'UN COMBATTANT FAIT PENDANT SON TOUR : LE VOCABULAIRE ET LA RÈGLE, SANS UNE LIGNE D'ÉCRAN
+## (13 déc. 2026, demande de l'auteur : « intégrer proprement l'utilisation de nos règles », en gardant au
+## projet de base TOUTES ses possibilités).
+##
+## DEUX ÉCRANS SE PARTAGENT CES ACTIONS : l'écran de combat d'origine (des groupes ennemis à une DISTANCE) et
+## le combat tactique (une grille de cases). Ce qui les sépare est le CIBLAGE — un groupe ici, une case là — et
+## c'est pourquoi le ciblage reste à l'écran. Tout le reste est ici, une fois pour les deux :
+##   • LE VOCABULAIRE D'UN ORDRE : les mêmes mots que le classeur (ATTAQUE, DEFENSE, CACHETTE…), pour que les
+##     deux écrans parlent la même langue et qu'un ordre se lise pareil des deux côtés ;
+##   • CE QU'UNE ACTION FAIT AUX FICHES : porter un coup (toucher, dégâts, absorption, mort), se mettre en
+##     posture défensive, se cacher ;
+##   • CE QU'UN COMBATTANT PEUT PROPOSER : ses capacités, ses objets — déjà écrit dans Engine/fiches, réunis
+##     ici pour que les deux écrans posent la question au même endroit.
+##
+## ⚠️⚠️ LES PHRASES DU JOURNAL RESTENT AUX ÉCRANS : l'un déroule un journal qu'on fait défiler au clic, l'autre
+## écrit une ligne et pose une étiquette. Une règle ne rédige pas — elle rend ce qui s'est passé, et chacun le
+## raconte à sa façon.
+##
+## ⚠️ CE QUI RESTE À DESCENDRE, dit franchement (voir le rapport à l'auteur) :
+##   • l'ÉTAT QU'UNE ATTAQUE INFLIGE (l'arme empoisonnée, les crocs venimeux : voir
+##     combat.gd::appliquer_statut_d_attaque) — l'écran actuel le fait, le plateau ne le faisait pas encore ;
+##   • LA CAPACITÉ ET L'OBJET (le `match eff.type` de combat.gd::executer_capacite), qui mêle encore calcul et
+##     affichage, et qui est le gros morceau suivant.
+
+## ==============================================================================
+## LE VOCABULAIRE D'UN ORDRE
+## ==============================================================================
+
+## Les mots du classeur, repris tels quels : ce sont ceux que combat.gd écrit déjà dans ses ordres, et c'est
+## cette chaîne que les deux écrans lisent (`ordre.type`).
+const ATTAQUE: String = "ATTAQUE"
+const CAPACITE: String = "CAPACITE"
+const OBJET: String = "OBJET"
+const DEFENSE: String = "DEFENSE"
+const CACHETTE: String = "CACHETTE"
+const ATTENDRE: String = "ATTENDRE"
+
+## Les trois actions que TOUT LE MONDE a, quoi qu'il porte. L'écran actuel les propose telles quelles, et le
+## plateau fait de même : elles ne dépendent d'aucun objet ni d'aucune capacité.
+const ACTIONS_DE_BASE: Array[String] = [ATTAQUE, DEFENSE, CACHETTE]
+
+
+## ==============================================================================
+## CONSTRUIRE UN ORDRE
+## ==============================================================================
+
+## ⭐ Un ordre d'attaque : `cible` est CE QUE L'ÉCRAN SAIT VISER — un groupe d'ennemis pour l'écran d'origine,
+## une créature pour le plateau. La règle ne s'en mêle pas, elle reçoit ce qu'on lui donne.
+static func ordre_attaque(cible: Variant) -> Dictionary:
+	return { "type": ATTAQUE, "groupe_cible": cible, "cibles": [] }
+
+
+## Un ordre de capacité : la capacité, ses cibles DÉJÀ choisies, et le niveau d'emplacement payé (0 = aucun).
+static func ordre_capacite(capacite: FicheCapacite, cibles: Array, niveau_slot: int = 0) -> Dictionary:
+	return { "type": CAPACITE, "capacite": capacite, "cibles": cibles, "niveau_slot": niveau_slot }
+
+
+static func ordre_defense() -> Dictionary:
+	return { "type": DEFENSE, "cibles": [] }
+
+
+static func ordre_cachette() -> Dictionary:
+	return { "type": CACHETTE, "cibles": [] }
+
+
+static func ordre_attendre() -> Dictionary:
+	return { "type": ATTENDRE, "cibles": [] }
+
+
+## ==============================================================================
+## CE QU'UN COMBATTANT PEUT PROPOSER
+## ==============================================================================
+
+## ⭐⭐ LES ACTIONS POSSIBLES D'UN COMBATTANT : trois actions de base, plus une entrée par capacité qu'il peut
+## voir en combat, plus une par objet utilisable. Chaque entrée dit son TYPE (le vocabulaire ci-dessus) et
+## l'objet de la fiche qui la porte (`capacite` ou `objet`, nul pour les actions de base).
+##
+## ⚠️ CE N'EST PAS UN MENU : ni libellé, ni ordre d'affichage, ni bouton. C'est ce que l'écran METTRA en
+## boutons, chacun à sa façon — l'un sur une colonne, l'autre sous le plateau.
+static func actions_possibles(acteur: FicheEntite) -> Array[Dictionary]:
+	var actions: Array[Dictionary] = []
+	for type in ACTIONS_DE_BASE:
+		actions.append({ "type": type, "capacite": null, "objet": null, "utilisable": true })
+	if acteur == null:
+		return actions
+	for capacite in acteur.get_capacites_a_proposer_en_combat():
+		actions.append({
+			"type": CAPACITE,
+			"capacite": capacite,
+			"objet": null,
+			"utilisable": acteur.peut_lancer(capacite),
+		})
+	# ⚠️ `get_utilisations_disponibles()` rend des PAIRES — l'objet et le pouvoir qu'il servirait — et son
+	# filtre est DÉJÀ fait (`peut_utiliser_objet`, sac et équipement confondus). On ne le refait pas ici : c'est
+	# le genre de double vérification qui finit par diverger.
+	for utilisation in acteur.get_utilisations_disponibles():
+		actions.append({
+			"type": OBJET,
+			"capacite": utilisation["capacite"],
+			"objet": utilisation["objet"],
+			"utilisable": true,
+		})
+	return actions
+
+
+## ==============================================================================
+## PORTER UN COUP
+## ==============================================================================
+
+## ⭐⭐⭐ LE SEUL ENDROIT QUI SAIT CE QU'UN COUP FAIT À QUELQU'UN, et les deux écrans s'y tiennent :
+## on interroge les règles (`resoudre_attaque`), on fait subir les dégâts, on rend l'absorption — c'est la
+## séquence exacte de combat.gd::executer_attaque_arme, moins ce qu'elle raconte.
+##
+## Rend ce qui s'est passé, et rien de plus : `valide`, `touche`, `critique`, `degats`, `soins`, `tombe`.
+## ⚠️ Un coup qui touche sans faire de mal (`degats` à zéro) est un vrai résultat : le journal le dit à sa
+## façon (« sans lui faire de mal »), la règle n'a pas à décider si c'est triste.
+static func resoudre_un_coup(
+	regles: ReglesCombat, attaquant: FicheEntite, defenseur: FicheEntite, main_secondaire: bool = false
+) -> Dictionary:
+	var rapport := {
+		"resultat": null,
+		"valide": false,
+		"touche": false,
+		"critique": false,
+		"degats": 0,
+		"soins": 0,
+		"tombe": false,
+	}
+	if regles == null or attaquant == null or defenseur == null:
+		return rapport
+
+	var resultat := regles.resoudre_attaque(attaquant, defenseur, main_secondaire)
+	rapport["resultat"] = resultat
+	rapport["valide"] = resultat.valide
+	if not resultat.valide:
+		return rapport
+
+	rapport["touche"] = resultat.a_touche()
+	rapport["critique"] = resultat.est_critique()
+	if resultat.a_touche():
+		defenseur.subir_degats(resultat.degats)
+		rapport["degats"] = resultat.degats
+		# L'ABSORPTION : ce que la cible rend à son tour (voir combat.gd::_appliquer_absorption). Elle n'existe
+		# que si les règles l'ont annoncée, et l'immense majorité des coups n'en a pas.
+		if resultat.soins > 0:
+			rapport["soins"] = defenseur.rendre_pv(resultat.soins)
+	rapport["tombe"] = not defenseur.est_vivant()
+	return rapport
+
+
+## ⭐⭐⭐ CE QU'UNE ARME FAIT À UN GROUPE : une arme multitarget (« le boomerang, les slashers, les pulse ») tombe
+## sur TOUT LE GROUPE au lieu du premier vivant — et c'est le classeur qui l'appelle « Multi attack ». La règle
+## vivait dans l'écran ; elle est ici, pour que le plateau en fasse autant le jour où il vise un groupe.
+static func l_arme_frappe_tout_le_groupe(arme: FicheItem) -> bool:
+	return arme != null and arme.attaque_le_groupe
+
+
+## QUI REÇOIT LE PROCHAIN COUP de cette arme sur ce groupe. ⚠️ À DEMANDER À CHAQUE COUP, jamais une fois pour
+## toutes : un combattant qui enchaîne peut achever un ennemi et frapper le suivant du même groupe.
+static func cibles_du_coup(arme: FicheItem, groupe: GroupeEnnemis) -> Array[FicheEntite]:
+	if groupe == null:
+		return [] as Array[FicheEntite]
+	if l_arme_frappe_tout_le_groupe(arme):
+		return groupe.get_vivants()
+	var premier := groupe.get_premier_vivant()
+	if premier == null:
+		return [] as Array[FicheEntite]
+	var seule: Array[FicheEntite] = [premier]
+	return seule
+
+
+## ==============================================================================
+## POSTURE DÉFENSIVE ET CACHETTE
+## ==============================================================================
+
+## ⭐⭐ LA POSTURE DÉFENSIVE EST UN ÉTAT : c'est le classeur qui le dit (ApplyStatus DEFENSE), et ce sont les
+## règles qui le lisent — × 0,75 sur les dégâts en d100, +2 aux défenses en d20. Rien à calculer ici : on pose
+## l'état et on rend les phrases de la fiche, que l'écran dira comme il l'entend.
+static func poser_la_defense(acteur: FicheEntite) -> Array[String]:
+	if acteur == null:
+		return [] as Array[String]
+	return acteur.appliquer_statut("defense")
+
+
+## ⭐⭐⭐ SE CACHER : un JET, contre la perception du meilleur adversaire (voir Discretion). L'INCIBLABILITÉ
+## n'est pas codée ici : elle est la dissimulation que la cachette pose sur la fiche, et que les règles
+## interrogent déjà avant tout jet de touche (ReglesCombat.dissimule).
+##
+## ⚠️ `adversaires` est fourni par l'écran : l'un y met les monstres vivants, l'autre les créatures posées sur
+## le plateau à portée de son regard. La règle, elle, ne connaît que la liste qu'on lui donne.
+static func tenter_de_se_cacher(
+	fuyard: FicheEntite, adversaires: Array, regles: ReglesCombat
+) -> Dictionary:
+	return Discretion.se_cacher(fuyard, adversaires, regles)
+
+
+## Ce qu'une tentative de cachette a donné, sans lire son texte : vrai si le personnage est passé inaperçu.
+static func la_cachette_a_reussi(tentative: Dictionary) -> bool:
+	return bool(tentative.get("reussi", false))

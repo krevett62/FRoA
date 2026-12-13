@@ -564,31 +564,37 @@ func _attendre_la_fin_du_mouvement() -> void:
 
 ## ⭐⭐⭐ L'ÉCRAN ACTUEL FAIT EXACTEMENT CECI (`combat.gd::executer_attaque_arme`) : il interroge les règles,
 ## applique les dégâts, rend l'absorption, et annonce. Rien n'est recalculé ici — pas un dé, pas une défense.
+## ⭐⭐⭐ LA RÈGLE VIENT DE LA COUCHE PARTAGÉE (ActionsDeCombat) : porter un coup se fait désormais au même
+## endroit pour l'écran de combat d'origine et pour le plateau — c'est ce que l'auteur a demandé
+## (« intégrer proprement l'utilisation de nos règles »). Ici on ne fait plus que RACONTER ce que la couche a
+## rendu, et retirer du plateau celui qui tombe.
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
-	var resultat := regles.resoudre_attaque(attaquant, defenseur, false)
-	if not resultat.valide:
+	var coup := ActionsDeCombat.resoudre_un_coup(regles, attaquant, defenseur)
+	var resultat: Variant = coup["resultat"]
+
+	if not bool(coup["valide"]):
 		_dire("%s ne peut rien faire à %s." % [attaquant.nom, defenseur.nom])
 		return
 
-	if resultat.a_touche():
-		defenseur.subir_degats(resultat.degats)
-		if resultat.degats > 0:
+	if bool(coup["touche"]):
+		var degats := int(coup["degats"])
+		if degats > 0:
 			_dire("%s touche %s : %d dégâts%s." % [
-				attaquant.nom, defenseur.nom, resultat.degats,
-				" (critique)" if resultat.est_critique() else ""
+				attaquant.nom, defenseur.nom, degats,
+				" (critique)" if bool(coup["critique"]) else ""
 			])
 		else:
 			_dire("%s touche %s, sans lui faire de mal." % [attaquant.nom, defenseur.nom])
-		if resultat.soins > 0:
-			defenseur.rendre_pv(resultat.soins)
-	elif resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
+		if int(coup["soins"]) > 0:
+			_dire("%s absorbe %d." % [defenseur.nom, int(coup["soins"])])
+	elif resultat != null and resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
 		_dire("%s manque son coup de loin (échec critique)." % attaquant.nom)
-	elif resultat.dissimule:
+	elif resultat != null and resultat.dissimule:
 		_dire("%s frappe dans le vide : %s s'est dérobé." % [attaquant.nom, defenseur.nom])
 	else:
 		_dire("%s rate %s." % [attaquant.nom, defenseur.nom])
 
-	if not defenseur.est_vivant():
+	if bool(coup["tombe"]):
 		_dire("%s s'effondre." % defenseur.nom)
 		_retirer_du_plateau(defenseur)
 	_rafraichir_les_etiquettes()
