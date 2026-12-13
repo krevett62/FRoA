@@ -65,7 +65,8 @@ static func appliquer(
 		niveau_effet: int = 0,
 		lanceur: FicheEntite = null,
 		slots_en_plus: int = 0,
-		les_heros: Array = []
+		les_heros: Array = [],
+		capacite: FicheCapacite = null
 	) -> Array[String]:
 	var logs: Array[String] = []
 	# ⚠️⚠️ RIEN À FAIRE SEULEMENT quand il n'y a NI effet NI ÉTAT. L'ancienne garde s'arrêtait sur les
@@ -78,7 +79,7 @@ static func appliquer(
 		for effet in effets:
 			for phrase in _appliquer_un_effet(
 					effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20, ability_d100,
-					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros):
+					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros, capacite):
 				logs.append(phrase)
 	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
 	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
@@ -101,7 +102,8 @@ static func _appliquer_un_effet(
 		niveau_de_l_effet: int,
 		lanceur: FicheEntite = null,
 		slots_en_plus: int = 0,
-		les_heros: Array = []
+		les_heros: Array = [],
+		capacite: FicheCapacite = null
 	) -> Array[String]:
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
@@ -189,6 +191,14 @@ static func _appliquer_un_effet(
 					logs.append("  %s n'avait rien à perdre (%s)" % [_le_nom(membre, les_heros), formule])
 			else:
 				var defenses := ReglesCombat.mitiger(brut, effet.type_degats, membre)
+				# ⭐⭐⭐ LES DÉGÂTS D'UN SORT À JET D'ATTAQUE LANCÉ DEPUIS L'OMBRE SONT DOUBLÉS (décision de
+				# l'auteur : « seulement un sort à jet d'attaque ») : c'est la règle de combat.gd, mot pour mot.
+				# ⚠️⚠️ ELLE SE GARDE ELLE-MÊME : sans CAPACITÉ, avec un lanceur absent, ou pour une capacité qui
+				# n'est pas un sort à jet d'attaque, `Discretion.degats_d_un_effet` rend les dégâts INCHANGÉS —
+				# un piège, un autel ou une statue ne changent donc rien, comme ils l'ont toujours fait.
+				# ⚠️ ET C'EST APRÈS LA MITIGATION : on double ce que la cible encaisse vraiment (le même ordre
+				# que l'écran de combat, à la ligne près).
+				defenses.degats = Discretion.degats_d_un_effet(lanceur, capacite, defenses.degats)
 				if defenses.degats > 0:
 					membre.subir_degats(defenses.degats)
 					logs.append("  %s subit %d dégâts (%s%s)" % [

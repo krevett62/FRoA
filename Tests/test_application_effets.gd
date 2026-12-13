@@ -76,14 +76,15 @@ func _la_couleur(phrase: String) -> String:
 ## Applique un effet à une seule cible, comme le ferait un écran : c'est le point d'entrée public du module.
 ## `les_heros` est ce que l'appelant SAIT et que le module ignore (voir ApplicationEffets._le_nom).
 func _appliquer(
-	effet: EffetCapacite, cible: FicheEntite, lanceur: FicheEntite = null, les_heros: Array = []
+	effet: EffetCapacite, cible: FicheEntite, lanceur: FicheEntite = null, les_heros: Array = [],
+	capacite: FicheCapacite = null
 ) -> Array[String]:
 	var seule: Array[FicheEntite] = [cible]
 	var un_seul: Array[EffetCapacite] = [effet]
 	return ApplicationEffets.appliquer(
 		un_seul, seule, GameState.get_regles(),
 		false, 0, "", "", GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0,
-		lanceur, 0, les_heros
+		lanceur, 0, les_heros, capacite
 	)
 
 
@@ -272,3 +273,54 @@ func test_un_emprunt_de_pv_temporaires_ne_soigne_pas_la_reserve() -> void:
 	)
 
 	_fin("Un emprunt de PV temporaires ne soigne pas la réserve, il la dépasse")
+
+
+## ⭐⭐⭐ UN SORT À JET D'ATTAQUE LANCÉ DEPUIS L'OMBRE FRAPPE DOUBLE (décision de l'auteur : « seulement un sort à
+## jet d'attaque »). La règle vit dans Discretion depuis longtemps ; ce que cet essai éprouve, c'est qu'elle est
+## BRANCHÉE au bon endroit du module — et que le module ne la contourne pas.
+##
+## ⚠️⚠️ LES TROIS CAS SONT MESURÉS DANS LE MÊME ESSAI, et l'attendu se DÉDUIT du premier : on ne recopie ni la
+## valeur des dégâts, ni le multiplicateur de discrétion, ni l'attaque sournoise — ils viennent tous du jeu.
+func test_un_sort_a_jet_d_attaque_lance_de_l_ombre_double() -> void:
+	_debut("Un sort à jet d'attaque lancé de l'ombre double ; les autres chemins ne changent pas")
+
+	var lanceur := _une_fiche("Le caché", 30)
+	Discretion.poser_la_cachette(lanceur)
+	_verifier(Discretion.est_cache(lanceur), "Le lanceur est bien caché")
+
+	var malefice := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "10")
+	var sort_a_jet := FicheCapacite.new()
+	sort_a_jet.nom = "Trait de feu"
+	sort_a_jet.is_spell_attack = true
+	var sort_de_zone := FicheCapacite.new()
+	sort_de_zone.nom = "Boule de feu"
+	sort_de_zone.is_spell_attack = false
+
+	# 1. SANS CAPACITÉ (un piège, un autel) : les dégâts sont ceux du jeu, et rien d'autre.
+	var temoin := _une_fiche("Témoin", 60)
+	_appliquer(malefice, temoin)
+	var degats_temoins := 60 - temoin.pv_actuels
+	_verifier(degats_temoins > 0, "Le témoin a bien encaissé quelque chose (%d)" % degats_temoins)
+
+	# 2. AVEC un sort à jet d'attaque : doublé, plus l'attaque sournoise de la fiche.
+	var visee := _une_fiche("Visée", 60)
+	_appliquer(malefice, visee, lanceur, [], sort_a_jet)
+	var degats_du_sort := 60 - visee.pv_actuels
+	var attendu := (
+		degats_temoins * GameConstants.DISCRETION_MULTIPLICATEUR + Discretion.get_attaque_sournoise(lanceur)
+	)
+	_egal(
+		degats_du_sort, attendu,
+		"Depuis l'ombre, un sort à jet d'attaque frappe double (plus la sournoise)"
+	)
+
+	# 3. ⭐⭐⭐ ET L'AUTRE MOITIÉ DE LA RÈGLE DE L'AUTEUR : une boule de feu ne prend PAS ce chemin — elle n'a pas
+	#    de jet de touche, et elle garde donc ses dégâts, même lancée depuis la même cachette.
+	var zone := _une_fiche("Zone", 60)
+	_appliquer(malefice, zone, lanceur, [], sort_de_zone)
+	_egal(
+		60 - zone.pv_actuels, degats_temoins,
+		"Une boule de feu ne double pas : c'est un sort SANS jet de touche"
+	)
+
+	_fin("Un sort à jet d'attaque lancé de l'ombre double ; les autres chemins ne changent pas")
