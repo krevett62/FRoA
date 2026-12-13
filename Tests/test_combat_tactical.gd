@@ -581,3 +581,159 @@ func test_la_portee_est_celle_de_l_arme_tenue() -> void:
 
 	ecran.queue_free()
 	_fin("La portée de l'attaque vient de l'arme tenue, celle de la créature à défaut")
+
+
+## ==============================================================================
+## 11. LES POUVOIRS DU TOUR (les sorts, les capacités, les objets)
+## ==============================================================================
+
+## Un pouvoir d'essai, gratuit, qui frappe les PV. ⚠️ AUCUN FICHIER DU CATALOGUE N'EST OUVERT, et « 0 » pour la
+## portée en cases veut dire « je ne dis rien » — la convention du projet : c'est alors la bande qui parle.
+func _un_pouvoir_de_degats(portee_en_cases: int, cible: GameConstants.Target = GameConstants.Target.ENEMY) -> FicheCapacite:
+	var cap := FicheCapacite.new()
+	cap.nom = "Le pouvoir de l'essai"
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.range_squares = portee_en_cases
+	cap.cible = cible
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "1d4"
+	cap.effets = ([effet] as Array[EffetCapacite])
+	return cap
+
+
+## ⭐⭐⭐ LA PORTÉE SE LIT, ELLE NE S'INVENTE PAS : la portée chiffrée du projet quand elle est écrite (« 0 » =
+## « je ne dis rien »), sinon la BANDE — qui se lit en cases, comme son propre énuméré le dit. Et jamais moins
+## d'une case, sans quoi un pouvoir de contact n'atteindrait que lui-même.
+func test_la_portee_d_un_pouvoir_se_lit_en_cases() -> void:
+	_debut("La portée d'un pouvoir se lit en cases, de la plus précise à la plus générale")
+
+	var ecran: Variant = _une_partie()
+	var cap := _un_pouvoir_de_degats(0)
+	cap.portee = GameConstants.Distance.LONG
+	_egal(
+		ecran._portee_d_un_pouvoir(cap), int(GameConstants.Distance.LONG),
+		"Sans portée chiffrée, c'est la bande qui parle — et elle se lit en cases"
+	)
+
+	cap.range_squares = 5
+	_egal(ecran._portee_d_un_pouvoir(cap), 5, "…et la portée chiffrée l'emporte dès qu'elle est écrite")
+
+	cap.range_squares = 0
+	cap.portee = GameConstants.Distance.CLOSE
+	_egal(ecran._portee_d_un_pouvoir(cap), 1, "Un pouvoir de contact vaut UNE case, jamais zéro")
+
+	ecran.queue_free()
+	_fin("La portée d'un pouvoir se lit en cases, de la plus précise à la plus générale")
+
+
+## ⭐⭐⭐ LE CIBLAGE D'UN POUVOIR, ÉPROUVÉ DES DEUX CÔTÉS : il prend ce qu'il déclare, et RIEN d'autre. Un test qui
+## ne vérifierait que le cas favorable passerait aussi bien si le pouvoir prenait tout le monde.
+func test_un_pouvoir_ne_prend_que_ce_qu_il_vise() -> void:
+	_debut("Un pouvoir ne prend que ce que son ciblage déclare")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var compagnon: FicheEntite = ecran.equipe[1]
+	var monstre: FicheEntite = ecran.groupes[0].get_premier_vivant()
+	_verifier(monstre != null, "L'essai a bien un monstre à viser")
+
+	var cap := _un_pouvoir_de_degats(40)
+	cap.cible = GameConstants.Target.ENEMY
+	_verifier(ecran._le_pouvoir_peut_viser(cap, heros, monstre), "Un pouvoir d'ennemi prend un monstre")
+	_verifier(not ecran._le_pouvoir_peut_viser(cap, heros, compagnon), "…et jamais un compagnon")
+
+	cap.cible = GameConstants.Target.ALLY
+	_verifier(ecran._le_pouvoir_peut_viser(cap, heros, compagnon), "Un pouvoir d'allié prend un compagnon")
+	_verifier(not ecran._le_pouvoir_peut_viser(cap, heros, monstre), "…et jamais un ennemi")
+
+	cap.cible = GameConstants.Target.SELF
+	_verifier(ecran._le_pouvoir_peut_viser(cap, heros, heros), "Un pouvoir sur soi se prend soi-même")
+	_verifier(not ecran._le_pouvoir_peut_viser(cap, heros, compagnon), "…et personne d'autre")
+
+	ecran.queue_free()
+	_fin("Un pouvoir ne prend que ce que son ciblage déclare")
+
+
+## ⭐⭐⭐ LE GESTE COMPLET, PAR LE MÊME GUICHET QUE LA SOURIS : on choisit un pouvoir, la créature lointaine
+## apparaît comme cible, on clique dessus, et le pouvoir PART — les PV descendent, le journal parle, l'action est
+## dépensée. C'est la règle de la couche qui travaille ; l'écran ne fait que la servir.
+func test_un_clic_lance_le_pouvoir_choisi() -> void:
+	_debut("Un pouvoir choisi se lance en cliquant sa cible, et le tour est dépensé")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	# ⚠️ Un héros de l'essai n'a ni sort ni objet : le bouton des pouvoirs doit donc rester éteint pour lui.
+	_egal(ecran._a_un_pouvoir(heros), false, "Sans sort ni objet, l'écran ne promet aucun pouvoir")
+
+	var lointain: FicheEntite = ecran.groupes[1].get_premier_vivant()
+	_verifier(lointain != null, "L'essai a bien un monstre éloigné")
+	var pv_avant := lointain.pv_actuels
+
+	# ⭐ LA PORTÉE EST CELLE DU POUVOIR (40 cases) et non celle de l'arme : c'est ce que ce choix démontre.
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_degats(40),
+		"objet": null,
+		"utilisable": true,
+	})
+	_verifier(
+		ecran.cibles_possibles.has(lointain),
+		"Le monstre éloigné est à portée de CE pouvoir, alors qu'il ne l'est pas d'une arme"
+	)
+
+	_clic(ecran, ecran.plateau.origine_de(lointain))
+
+	_verifier(lointain.pv_actuels < pv_avant, "Le pouvoir a marqué sa cible")
+	_egal(ecran.action_prise, true, "Lancer un pouvoir dépense l'action du tour")
+	_verifier(
+		not str(ecran.label_journal.text).is_empty(),
+		"…et le journal a raconté ce qui s'est passé"
+	)
+	_verifier(
+		(ecran.pouvoir_choisi as Dictionary).is_empty(),
+		"Le pouvoir choisi est oublié une fois lancé : le tour suivant repart à neuf"
+	)
+
+	ecran.queue_free()
+	_fin("Un pouvoir choisi se lance en cliquant sa cible, et le tour est dépensé")
+
+
+## ⭐⚠️⚠️ LE REFUS S'EXPLIQUE, encore et toujours (la leçon du 13 déc.) : un pouvoir qui ne porte pas jusque-là
+## doit le DIRE, avec l'écart et la portée lus sur le plateau. Un refus muet ferait croire à un jeu bloqué.
+func test_cliquer_hors_de_portee_d_un_pouvoir_s_explique() -> void:
+	_debut("Cliquer hors de portée d'un pouvoir s'explique, et ne fait rien")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	var lointain: FicheEntite = ecran.groupes[1].get_premier_vivant()
+	var pv_avant := lointain.pv_actuels
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_degats(1),
+		"objet": null,
+		"utilisable": true,
+	})
+	# ⚠️ SANS CETTE VÉRIFICATION, LE TEST NE PROUVERAIT RIEN : si le monstre se trouvait à une case, il serait à
+	# portée et le refus n'aurait pas lieu d'être.
+	_verifier(
+		not ecran.cibles_possibles.has(lointain),
+		"Le monstre éloigné est bien HORS de portée d'un pouvoir qui ne porte qu'à une case"
+	)
+	ecran.label_journal.text = ""
+
+	_clic(ecran, ecran.plateau.origine_de(lointain))
+
+	_verifier(
+		not str(ecran.label_journal.text).is_empty(),
+		"Le refus est EXPLIQUÉ au lieu de rester muet"
+	)
+	_egal(lointain.pv_actuels, pv_avant, "…et la créature n'a rien subi")
+	_egal(ecran.action_prise, false, "Le tour n'est pas dépensé : le joueur n'a rien fait")
+
+	ecran.queue_free()
+	_fin("Cliquer hors de portée d'un pouvoir s'explique, et ne fait rien")

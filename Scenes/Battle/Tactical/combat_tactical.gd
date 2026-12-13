@@ -78,6 +78,18 @@ var bouton_cacher: Button = null
 var sprites: Dictionary = {}
 var etiquettes: Dictionary = {}
 
+## ⭐⭐⭐ LE POUVOIR CHOISI POUR CE TOUR : une entrée d'`ActionsDeCombat.actions_possibles` (un sort une
+## capacité, un objet qui en porte un), vide tant qu'aucun n'est choisi. Tant qu'il l'est, un clic sur une
+## créature LANCE ce pouvoir au lieu de frapper à l'arme — c'est le joueur qui a désigné ce qu'il fait, et
+## c'est donc lui qui décide. Le ciblage, lui, reste ici : la couche reçoit ses cibles.
+var pouvoir_choisi: Dictionary = {}
+## Le bouton qui ouvre la liste des pouvoirs de l'unité active, et cette liste elle-même.
+var bouton_pouvoirs: Button = null
+var menu_pouvoirs: PopupMenu = null
+## Ce que le menu propose, dans l'ordre : c'est `id_pressed` qui rend un index, et l'on retrouve ainsi l'entrée
+## exacte — un sort ou un objet — que le joueur a cliquée.
+var entrees_du_menu: Array = []
+
 
 func _ready() -> void:
 	regles = GameState.get_regles()
@@ -239,6 +251,9 @@ func _construire_le_panneau() -> void:
 	# plateau), se mettre en posture défensive, se cacher. Le VOCABULAIRE et la RÈGLE viennent d'ActionsDeCombat
 	# — les mêmes que ceux de l'écran de combat d'origine : ce ne sont pas deux menus, c'est une règle servie par
 	# deux écrans.
+	# ⭐⭐⭐ LES POUVOIRS VIENNENT EN PREMIER : la liste des sorts et des objets de l'unité active, ouverte par
+	# ce bouton. La couche dit CE QU'ELLE PEUT FAIRE (`actions_possibles`) ; l'écran se contente de le montrer.
+	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Pouvoirs", _on_pouvoirs)
 	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
 	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
 
@@ -248,6 +263,16 @@ func _construire_le_panneau() -> void:
 	bouton.custom_minimum_size = Vector2(180, 40)
 	bouton.pressed.connect(_on_fin_de_tour)
 	ligne_actions.add_child(bouton)
+
+	# ⭐⭐⭐ LA LISTE DES POUVOIRS EST UN MENU DÉROULANT, ET C'EST UN CHOIX : le nombre de sorts d'un héros
+	# varie, et une rangée de boutons déborderait du panneau dès le troisième. Le menu, lui, s'ouvre par-dessus
+	# le jeu, s'allonge tout seul, et sait griser ce qui n'est pas lançable aujourd'hui.
+	# ⚠️ On ne le remplit PAS ici : un menu vide à la construction, rempli à chaque ouverture — c'est ce qui
+	# garantit qu'il dit toujours la vérité du tour en cours.
+	menu_pouvoirs = PopupMenu.new()
+	menu_pouvoirs.name = "MenuPouvoirs"
+	menu_pouvoirs.id_pressed.connect(_on_pouvoir_selectionne)
+	add_child(menu_pouvoirs)
 
 
 func _ajouter_un_bouton_d_action(parent: Node, texte: String, action: Callable) -> Button:
@@ -447,6 +472,8 @@ func _depenser_l_action() -> void:
 	action_prise = true
 	positions_atteignables = {}
 	cibles_possibles = []
+	# ⭐ Le pouvoir choisi s'oublie avec l'action : il a servi, ou il n'a plus rien à faire de ce tour.
+	pouvoir_choisi = {}
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
 	label_aide.text = "Action prise. « Fin du tour » pour passer la main."
@@ -466,6 +493,10 @@ func _mettre_les_boutons_a_jour() -> void:
 		bouton_defense.disabled = not peut_agir
 	if bouton_cacher != null:
 		bouton_cacher.disabled = not peut_agir
+	# ⚠️ Le bouton des pouvoirs s'éteint AUSSI quand l'unité n'a ni sort ni objet utilisable : un bouton qui
+	# n'ouvrirait qu'un menu vide serait une promesse en l'air.
+	if bouton_pouvoirs != null:
+		bouton_pouvoirs.disabled = not peut_agir or not _a_un_pouvoir(unite_active)
 
 
 ## ⭐⭐⭐ LA POSTURE DÉFENSIVE PAR LA COUCHE PARTAGÉE (ActionsDeCombat) : on ne calcule rien ici, on pose l'état
@@ -498,6 +529,8 @@ func _on_cacher() -> void:
 ## Ce que l'unité active peut faire : ses cases atteignables (le plateau les calcule) et les créatures du camp
 ## d'en face qu'elle peut frapper, à la portée de son attaque.
 func _montrer_ce_qu_il_peut_faire() -> void:
+	# ⭐ UN TOUR NEUF PART SANS POUVOIR CHOISI : c'est le héros qui commence son tour, pas la fin du précédent.
+	pouvoir_choisi = {}
 	var points := ReglesTactiques.points_de_mouvement(unite_active)
 	positions_atteignables = plateau.cases_accessibles(
 		plateau.origine_de(unite_active), points, [] as Array[Vector2i], unite_active
@@ -521,6 +554,219 @@ func _cibles_a_portee(attaquant: FicheEntite) -> Array[FicheEntite]:
 		if ecart >= 1 and ecart <= portee:
 			cibles.append(combattant)
 	return cibles
+
+
+## ==============================================================================
+## LES POUVOIRS DU TOUR (les sorts, les capacités, les objets qui en portent un)
+## ==============================================================================
+
+## ⭐⭐⭐ LA PORTÉE D'UN POUVOIR, EN CASES — la seule conversion de cet écran, et elle est LUE, jamais inventée :
+##   • `range_squares` (la portée chiffrée du projet) parle quand elle est écrite — « 0 » veut dire « je ne dis
+##     rien », la convention de tout le projet ;
+##   • sinon c'est la BANDE (`portee`) qui parle, et elle se lit en cases : l'énuméré du projet le dit lui-même
+##     (« CLOSE = 1, MEDIUM = 2, LONG = 3 », et « portée >= » pour chacune) ;
+##   • et jamais moins d'une case : un pouvoir de contact atteint ce qui le touche.
+## ⚠️ Aujourd'hui AUCUNE capacité du projet n'écrit `range_squares` : tout le monde passe donc par la bande, et
+## c'est exactement ce que le jeu faisait déjà. Le jour où l'auteur la chiffre, c'est elle qui commande.
+func _portee_d_un_pouvoir(cap: FicheCapacite) -> int:
+	if cap == null:
+		return 1
+	if cap.range_squares > 0:
+		return cap.range_squares
+	return maxi(1, int(cap.portee))
+
+
+## ⭐⭐⭐ QUI CE POUVOIR PEUT PRENDRE : c'est le CIBLAGE de la capacité, et c'est ici — et nulle part ailleurs —
+## que l'écran lui donne un sens sur une grille : les deux camps du plateau.
+## ⚠️ ALL et ANY prennent tout ce qui vit : c'est ce que le projet en dit (« ALL = tout le monde », voir
+## ApplicationEffets.get_cibles), et l'écran ne s'invente pas une autre règle.
+func _le_pouvoir_peut_viser(cap: FicheCapacite, lanceur: FicheEntite, vise: FicheEntite) -> bool:
+	if cap == null or lanceur == null or vise == null:
+		return false
+	var meme_camp := plateau.camp_de(vise) == plateau.camp_de(lanceur)
+	match cap.cible:
+		GameConstants.Target.ENEMY, GameConstants.Target.ENEMY_GROUP, GameConstants.Target.ALL_ENEMY:
+			return not meme_camp
+		GameConstants.Target.ALLY, GameConstants.Target.ALL_ALLY:
+			return meme_camp
+		GameConstants.Target.SELF:
+			return vise == lanceur
+		_:
+			return true
+
+
+## Les créatures que le pouvoir choisi peut prendre MAINTENANT : celles que son ciblage accepte et qui sont à sa
+## portée. ⚠️ Celui qui se prend LUI-MÊME ne franchit aucune distance : c'est le seul cas où le contact ne
+## compte pas, et sans cette exception un sort de soin sur soi serait toujours hors de portée.
+func _cibles_du_pouvoir(cap: FicheCapacite) -> Array[FicheEntite]:
+	var cibles: Array[FicheEntite] = []
+	if cap == null or unite_active == null:
+		return cibles
+	var portee := _portee_d_un_pouvoir(cap)
+	for combattant in plateaux_occupants():
+		if not combattant.est_vivant():
+			continue
+		if not _le_pouvoir_peut_viser(cap, unite_active, combattant):
+			continue
+		if combattant != unite_active:
+			var ecart := plateau.distance_des_corps(
+				plateau.origine_de(unite_active), plateau.taille_de(unite_active),
+				plateau.origine_de(combattant), plateau.taille_de(combattant)
+			)
+			if ecart < 1 or ecart > portee:
+				continue
+		cibles.append(combattant)
+	return cibles
+
+
+## Ce que l'unité active a de LANÇABLE : un sort, une capacité, un objet qui en porte un. ⚠️ On ne juge ici que
+## ce que la couche dit (`utilisable`) : l'écran ne calcule aucun coût, il ne fait que proposer.
+func _a_un_pouvoir(acteur: FicheEntite) -> bool:
+	if acteur == null:
+		return false
+	for action in ActionsDeCombat.actions_possibles(acteur):
+		var type := str(action["type"])
+		if type == ActionsDeCombat.CAPACITE or type == ActionsDeCombat.OBJET:
+			if bool(action["utilisable"]):
+				return true
+	return false
+
+
+## ⭐⭐ CE QU'ON LIT DANS LA LISTE : le nom, et la provenance quand c'est un OBJET — un parchemin qui porte une
+## boule de feu se lit mieux avec le nom du parchemin.
+## ⚠️ AUCUN CHIFFRE DE COÛT N'EST RECOPIÉ ICI : l'écran ne refait pas les règles, et le jour où l'auteur écrit
+## ses coûts, c'est la fiche qui parle.
+func _libelle_du_pouvoir(action: Dictionary) -> String:
+	var cap: FicheCapacite = action["capacite"]
+	var texte: String = cap.nom if cap != null else "Pouvoir sans nom"
+	var objet: FicheItem = action["objet"]
+	if objet != null:
+		texte = "%s (%s)" % [texte, objet.nom]
+	if not bool(action["utilisable"]):
+		texte += " — indisponible"
+	return texte
+
+
+## ⭐⭐ LA LISTE SE REMPLIT À CHAQUE OUVERTURE, jamais à la construction : c'est ce qui garantit qu'elle dit la
+## vérité du tour en cours. Rend les entrées proposées, dans l'ordre du menu — c'est ce que le test lit, sans
+## ouvrir la moindre fenêtre.
+func _remplir_le_menu_des_pouvoirs() -> Array:
+	entrees_du_menu.clear()
+	if menu_pouvoirs != null:
+		menu_pouvoirs.clear()
+	if unite_active == null:
+		return entrees_du_menu
+	for action in ActionsDeCombat.actions_possibles(unite_active):
+		var type := str(action["type"])
+		if type != ActionsDeCombat.CAPACITE and type != ActionsDeCombat.OBJET:
+			continue
+		if action["capacite"] == null:
+			continue
+		var index := entrees_du_menu.size()
+		if menu_pouvoirs != null:
+			menu_pouvoirs.add_item(_libelle_du_pouvoir(action), index)
+			menu_pouvoirs.set_item_disabled(index, not bool(action["utilisable"]))
+		entrees_du_menu.append(action)
+	return entrees_du_menu
+
+
+func _on_pouvoirs() -> void:
+	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+		return
+	if _remplir_le_menu_des_pouvoirs().is_empty():
+		_dire("%s n'a ni sort ni objet à lancer." % unite_active.nom)
+		return
+	if menu_pouvoirs != null:
+		menu_pouvoirs.position = (
+			Vector2i(bouton_pouvoirs.global_position) + Vector2i(0, int(bouton_pouvoirs.size.y) + 4)
+		)
+		menu_pouvoirs.popup()
+
+
+## Ce que le joueur a désigné dans la liste : `id_pressed` rend l'INDEX qu'on a posé en la remplissant.
+func _on_pouvoir_selectionne(index: int) -> void:
+	if index < 0 or index >= entrees_du_menu.size():
+		return
+	_choisir_un_pouvoir(entrees_du_menu[index])
+
+
+## ⭐⭐⭐ CHOISIR UN POUVOIR, C'EST CHOISIR CE QU'ON FAIT DE SON TOUR : l'écran montre alors les créatures que CE
+## pouvoir peut prendre (en rouge, comme pour une attaque) et le conseil dit quoi cliquer.
+## ⚠️ ON NE BOUGE PAS POUR AUTANT : le déplacement n'est pas l'action du tour sur ce plateau — la case bleue
+## reste disponible, exactement comme avant de choisir un pouvoir.
+func _choisir_un_pouvoir(action: Dictionary) -> void:
+	if unite_active == null or not _est_un_heros(unite_active):
+		return
+	var cap: FicheCapacite = action["capacite"]
+	if cap == null:
+		return
+	pouvoir_choisi = action
+	cibles_possibles = _cibles_du_pouvoir(cap)
+	carte.queue_redraw()
+	if cibles_possibles.is_empty():
+		label_aide.text = (
+			"Rien à portée de « %s » : approchez-vous par une case bleue, ou choisissez autre chose." % cap.nom
+		)
+	else:
+		label_aide.text = "Cliquez la créature à prendre avec « %s », ou « Fin du tour »." % cap.nom
+
+
+## ⭐⭐⭐ LANCER LE POUVOIR CHOISI SUR CETTE CRÉATURE. La RÈGLE est entièrement dans la couche partagée (le coût,
+## les résistances, le jet de touche, les effets, l'état) : l'écran ne fait que RACONTER ce qu'elle rend, et
+## retirer du plateau ce qui tombe — exactement comme pour une attaque.
+func _lancer_le_pouvoir(vise: FicheEntite) -> void:
+	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if cap == null or unite_active == null:
+		return
+	var objet: FicheItem = pouvoir_choisi.get("objet", null)
+	var sur: Array[FicheEntite] = [vise]
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, unite_active, cap, sur, 0, objet)
+
+	if not bool(rapport["valide"]):
+		# ⭐⚠️⚠️ UN REFUS DOIT S'EXPLIQUER (la leçon du 13 déc. : le silence fait croire à un jeu bloqué). On le
+		# dit, on oublie le pouvoir choisi, et le joueur GARDE son tour : il n'a rien dépensé.
+		_dire("%s ne peut pas lancer « %s » : %s." % [unite_active.nom, cap.nom, str(rapport["raison"])])
+		pouvoir_choisi = {}
+		cibles_possibles = _cibles_a_portee(unite_active)
+		carte.queue_redraw()
+		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
+		return
+
+	_dire("%s lance « %s » sur %s." % [unite_active.nom, cap.nom, vise.nom])
+	for phrase in rapport["phrases"]:
+		_dire(str(phrase))
+	if not vise.est_vivant():
+		_dire("%s s'effondre." % vise.nom)
+		_retirer_du_plateau(vise)
+	_rafraichir_les_etiquettes()
+	_depenser_l_action()
+	_verifier_la_fin()
+
+
+## ⭐⭐⭐ QUAND ON CLIQUE UNE CRÉATURE QUE LE POUVOIR CHOISI NE PEUT PAS PRENDRE, on le DIT. Le ciblage et la
+## portée sont LUS (jamais supposés), et le message dit quoi faire — un refus muet est un défaut d'écran, même
+## quand la règle a raison de refuser.
+func _expliquer_le_refus_du_pouvoir(vise: FicheEntite) -> void:
+	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if cap == null or unite_active == null:
+		return
+	if not vise.est_vivant():
+		_dire("%s ne bouge plus." % vise.nom)
+		return
+	if not _le_pouvoir_peut_viser(cap, unite_active, vise):
+		_dire(
+			"« %s » ne peut pas prendre %s : ce n'est pas une cible de ce pouvoir."
+			% [cap.nom, vise.nom]
+		)
+		return
+	var ecart := plateau.distance_des_corps(
+		plateau.origine_de(unite_active), plateau.taille_de(unite_active),
+		plateau.origine_de(vise), plateau.taille_de(vise)
+	)
+	_dire(
+		"%s est à %d case(s) et « %s » ne porte qu'à %d : approchez-vous par une case bleue."
+		% [vise.nom, ecart, cap.nom, _portee_d_un_pouvoir(cap)]
+	)
 
 
 ## Toutes les créatures encore posées sur le plateau (les morts en sont retirées).
@@ -835,6 +1081,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var vise: Variant = plateau.unite_sur(case_visee)
+	# ⭐⭐⭐ UN POUVOIR CHOISI PASSE AVANT L'ARME : le joueur a désigné ce qu'il lance, c'est donc lui qui décide
+	# — et `cibles_possibles` ne contient alors que ce que CE pouvoir peut prendre. Un refus s'explique.
+	if vise != null and vise is FicheEntite and not pouvoir_choisi.is_empty():
+		if cibles_possibles.has(vise):
+			_lancer_le_pouvoir(vise)
+		else:
+			_expliquer_le_refus_du_pouvoir(vise)
+		return
 	if vise != null and cibles_possibles.has(vise):
 		# ⚠️⚠️ UNE SEULE ATTAQUE PAR TOUR : c'est la règle du crawler, où un combattant agit une fois. Après le
 		# coup, plus rien n'est cliquable — ni une case, ni une autre proie — et « Fin du tour » est la seule
@@ -859,6 +1113,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_deplacer(unite_active, case_visee)
 		# Le mouvement est dépensé : l'unité peut encore frapper, mais pas avancer une seconde fois.
 		positions_atteignables = {}
-		cibles_possibles = _cibles_a_portee(unite_active)
+		# ⚠️ ON RECALCULE AVEC LE POUVOIR CHOISI, quand il y en a un : sinon un pas rendrait au héros ses
+		# cibles d'ARME, et le sort qu'il venait de choisir disparaîtrait sous ses yeux.
+		if not pouvoir_choisi.is_empty():
+			cibles_possibles = _cibles_du_pouvoir(pouvoir_choisi["capacite"])
+		else:
+			cibles_possibles = _cibles_a_portee(unite_active)
 		carte.queue_redraw()
 		label_aide.text = "Voilà. Frappez une créature rouge si elle est à portée, sinon « Fin du tour »."

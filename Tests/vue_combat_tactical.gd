@@ -109,6 +109,22 @@ func _une_troupe() -> Array[FicheEntite]:
 		# Des PV de départ lisibles : le harnais n'a pas de classe ni de niveau à lire, et il ne teste rien.
 		heros.pv_max = 24
 		heros.pv_actuels = 24
+		# ⭐⭐⭐ CHAQUE HÉROS PORTE LE MÊME POUVOIR D'ESSAI, POUR QUE LE HARNAIS MONTRE LA CHOSE : sans lui, le
+		# bouton « Pouvoirs » resterait éteint et l'on ne verrait jamais la liste s'ouvrir. ⚠️ On le donne à TOUT
+		# LE MONDE parce que l'initiative est un VRAI jet : la démonstration ne doit pas dépendre de quel héros
+		# joue en premier. ⚠️ C'est un pouvoir d'ESSAI, monté ici et nullement pris dans le catalogue de
+		# l'auteur — le harnais n'ouvre aucun de ses fichiers, et ce pouvoir ne survit pas à sa fermeture.
+		var pouvoir := FicheCapacite.new()
+		pouvoir.nom = "Le pouvoir de l'essai"
+		pouvoir.cost = GameConstants.AbilityCost.ATWILL
+		pouvoir.range_squares = 6
+		pouvoir.cible = GameConstants.Target.ENEMY
+		var effet := EffetCapacite.new()
+		effet.type = GameConstants.Effect.DAMAGE
+		effet.cible_stat = GameConstants.EffectTarget.HP
+		effet.formule = "1d6"
+		pouvoir.effets = ([effet] as Array[EffetCapacite])
+		heros.capacites_innées.append(pouvoir)
 		membres.append(heros)
 	return membres
 
