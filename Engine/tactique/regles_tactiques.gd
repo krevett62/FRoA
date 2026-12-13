@@ -38,6 +38,74 @@ static func taille(creature: FicheEntite) -> Vector2i:
 	return GameConstants.cases_du_gabarit(creature.gabarit)
 
 
+## ⭐⭐⭐ LES CASES QU'UNE FORME COUVRE, à partir de son ORIGINE (la case visée) et de son CÔTÉ en cases.
+##
+## C'est la lecture que ce projet fait des quatre formes de D&D 4e, à la demande de l'auteur (14 déc. 2026 :
+## « single, blast, burst et wall (regarde la 4ème édition de d&d) »). Elle est écrite UNE fois, ici : l'écran
+## qui surligne une zone et le pouvoir qui la frappe lisent donc la même, et le jour où l'une change, l'autre
+## suit.
+##
+##   • SINGLE — la seule case visée ;
+##   • BURST — un carré CENTRÉ sur la case visée : un burst 2 couvre deux cases dans chaque direction, donc un
+##     carré de 5 × 5 (2 × taille + 1 de côté) ;
+##   • BLAST — un carré de `taille` de côté, posé CONTRE le lanceur et s'étendant VERS la case visée : c'est la
+##     « close blast 3 » de 4e, qui part de celui qui la lance. Sa largeur est centrée sur le lanceur ; pour un
+##     côté pair elle penche d'une case du côté négatif — une convention, et une seule ;
+##   • WALL — une LIGNE de `taille` cases, du lanceur vers la case visée, la première posée JUSTE À CÔTÉ de lui.
+##
+## ⚠️ UNE TAILLE DE 0 VEUT DIRE « je ne dis rien », la convention du projet : la forme retombe alors sur SINGLE,
+## c'est-à-dire UNE case — exactement ce que faisait toute capacité avant que ces formes existent.
+## ⚠️ RIEN N'EST ÉCRÊTÉ ICI : la règle rend les cases de la forme, même celles qui tombent hors du plateau.
+## C'est l'écran, qui connaît la carte, qui garde ce qui s'y trouve (voir PlateauTactique.est_dans_la_carte) —
+## une règle de grille n'a pas à savoir où la grille s'arrête, et c'est ce qui permet de l'éprouver seule.
+@warning_ignore("integer_division")
+static func cases_d_une_forme(
+	forme: GameConstants.FormeDeZone,
+	taille: int,
+	origine: Vector2i,
+	lanceur: Vector2i = Vector2i(-1, -1)
+) -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	if taille <= 0 or forme == GameConstants.FormeDeZone.SINGLE:
+		cases.append(origine)
+		return cases
+	match forme:
+		GameConstants.FormeDeZone.BURST:
+			for y in range(origine.y - taille, origine.y + taille + 1):
+				for x in range(origine.x - taille, origine.x + taille + 1):
+					cases.append(Vector2i(x, y))
+		GameConstants.FormeDeZone.BLAST:
+			var pas := _pas_d_une_direction(lanceur, origine)
+			# Le PERPENDICULAIRE du pas : (dy, dx) — la largeur du carré se compte là, et de part et d'autre.
+			var travers := Vector2i(pas.y, pas.x)
+			var debut := lanceur + pas
+			var gauche := -(taille / 2)
+			for i in range(taille):
+				for j in range(gauche, gauche + taille):
+					cases.append(debut + pas * i + travers * j)
+		GameConstants.FormeDeZone.WALL:
+			var pas := _pas_d_une_direction(lanceur, origine)
+			for i in range(1, taille + 1):
+				cases.append(lanceur + pas * i)
+		_:
+			cases.append(origine)
+	return cases
+
+
+## LE PAS D'UNE DIRECTION : l'axe DOMINANT du trajet du lanceur vers la case visée, et son signe. Les formes qui
+## partent DE soi — le blast, le mur — en ont besoin, et une seule fonction le dit pour les deux.
+##
+## ⚠️ Un clic SUR le lanceur n'a aucune direction : on prend alors l'axe des X vers la droite. Cela vaut mieux
+## qu'une case vide ou qu'une erreur, et le cas ne se présente qu'à qui se vise soi-même.
+static func _pas_d_une_direction(lanceur: Vector2i, origine: Vector2i) -> Vector2i:
+	var ecart := origine - lanceur
+	if ecart.x != 0 and absi(ecart.x) >= absi(ecart.y):
+		return Vector2i(1 if ecart.x > 0 else -1, 0)
+	if ecart.y != 0:
+		return Vector2i(0, 1 if ecart.y > 0 else -1)
+	return Vector2i(1, 0)
+
+
 ## L'IMAGE QUI LA REPRÉSENTE SUR LE PLATEAU : son sprite de carte d'abord (`FicheEntite.sprite`, celui des
 ## monstres), son portrait à défaut (`get_portrait()`, celui des héros et des créatures sans sprite de carte).
 ## Nulle quand la fiche n'a ni l'un ni l'autre — et un écran affiche alors son vide, comme partout.

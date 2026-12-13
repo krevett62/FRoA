@@ -1,0 +1,177 @@
+extends Node
+
+## ⭐⭐⭐ LES FORMES DE ZONE, ÉPROUVÉES SANS AUCUN ÉCRAN (14 déc. 2026).
+##
+## C'est la lecture que ce projet fait des quatre formes de D&D 4e — la demande de l'auteur : « pour la forme :
+## single, blast, burst et wall (regarde la 4ème édition de d&d) ». Ces essais montent une origine et un lanceur
+## à la main et COMPTENT : une forme est d'abord un nombre de cases, à un endroit précis.
+##
+## ⚠️ AUCUN FICHIER DU CATALOGUE N'EST OUVERT, aucune valeur du jeu n'est recopiée : les cases attendues sont
+## écrites ici comme la GÉOMÉTRIE de la forme, jamais comme une donnée de l'auteur (qui n'en a encore écrit
+## aucune). Et rien n'est sauvé.
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(nom_test: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % nom_test)
+
+
+func _fin(nom_test: String) -> void:
+	if echecs.is_empty():
+		print("OK : ", nom_test)
+		return
+	for message in echecs:
+		push_error("%s -> %s" % [nom_test, message])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom_test, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	if valeur != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
+
+
+## Les cases d'une forme, rangées : deux formes qui couvrent la même zone se comparent alors sans dépendre de
+## l'ordre dans lequel les cases ont été énumérées.
+func _les_cases(
+	forme: GameConstants.FormeDeZone, taille: int, origine: Vector2i, lanceur: Vector2i
+) -> Array[Vector2i]:
+	var cases := ReglesTactiques.cases_d_une_forme(forme, taille, origine, lanceur)
+	cases.sort()
+	return cases
+
+
+func _rangees(cases: Array[Vector2i]) -> Array[String]:
+	var texte: Array[String] = []
+	for cellule in cases:
+		texte.append("(%d,%d)" % [cellule.x, cellule.y])
+	return texte
+
+
+## ==============================================================================
+## 1. LA RÈGLE DU ZÉRO : SANS TAILLE, UNE SEULE CASE
+## ==============================================================================
+
+## ⭐⭐⭐ C'EST ELLE QUI PROTÈGE TOUT L'EXISTANT : une capacité qui n'écrit pas de taille de zone — c'est-à-dire
+## TOUTES aujourd'hui — vise une seule case, quelle que soit la forme déclarée. Sans cette règle, un « burst »
+## écrit par distraction couvrirait neuf cases sur un sort qui n'en visait qu'une.
+func test_sans_taille_la_forme_retombe_sur_une_case() -> void:
+	_debut("Sans taille écrite, toute forme retombe sur une seule case")
+
+	var zero := Vector2i.ZERO
+	_egal(
+		_les_cases(GameConstants.FormeDeZone.SINGLE, 0, Vector2i(3, 4), zero).size(), 1,
+		"Une forme sans taille ne couvre qu'UNE case"
+	)
+	_egal(
+		_les_cases(GameConstants.FormeDeZone.BURST, 0, Vector2i(3, 4), zero),
+		_les_cases(GameConstants.FormeDeZone.SINGLE, 9, Vector2i(3, 4), zero),
+		"…et un burst de taille 0 couvre EXACTEMENT ce qu'un single couvre : la case visée"
+	)
+	_egal(
+		_les_cases(GameConstants.FormeDeZone.WALL, 0, Vector2i(3, 4), zero)[0], Vector2i(3, 4),
+		"…y compris un mur : sans taille, il n'y a pas de ligne à tracer"
+	)
+
+	_fin("Sans taille écrite, toute forme retombe sur une seule case")
+
+
+## ==============================================================================
+## 2. LE BURST : UN CARRÉ CENTRÉ SUR LA CASE VISÉE
+## ==============================================================================
+
+## ⭐⭐⭐ UN BURST 2 COUVRE DEUX CASES DANS CHAQUE DIRECTION — donc 5 × 5, et non 4 × 4 : c'est la définition de
+## la quatrième édition, et l'erreur d'un cran est l'erreur naturelle. On vérifie le NOMBRE, les COINS, et
+## l'absence de ce qui est juste au-delà — un carré trop grand passerait sinon sans qu'on le voie.
+func test_un_burst_est_un_carre_centre() -> void:
+	_debut("Un burst couvre un carré centré sur la case visée")
+
+	var centre := Vector2i(10, 8)
+	var zero := Vector2i.ZERO
+	var un := _les_cases(GameConstants.FormeDeZone.BURST, 1, centre, zero)
+	_egal(un.size(), 9, "Un burst 1 couvre 3 × 3 = 9 cases")
+	_verifier(un.has(centre), "…dont la case visée elle-même")
+	_verifier(un.has(centre + Vector2i(1, 1)), "…et ses quatre coins")
+	_verifier(un.has(centre + Vector2i(-1, -1)), "…des deux côtés")
+	_verifier(
+		not un.has(centre + Vector2i(2, 0)),
+		"…mais PAS la case qui est à deux : un burst n'est pas un disque qui déborde"
+	)
+
+	var deux := _les_cases(GameConstants.FormeDeZone.BURST, 2, centre, zero)
+	_egal(deux.size(), 25, "Un burst 2 couvre 5 × 5 = 25 cases : deux cases dans CHAQUE direction")
+
+	_fin("Un burst couvre un carré centré sur la case visée")
+
+
+## ==============================================================================
+## 3. LE BLAST : UN CARRÉ POSÉ CONTRE LE LANCEUR
+## ==============================================================================
+
+## ⭐⭐⭐ LE BLAST PART DE SOI, ET VA VERS LA CASE VISÉE : c'est ce qui le distingue du burst, qui est centré sur
+## le clic. On vérifie donc les cases EXACTES — le carré touche le lanceur, il est du bon côté, et il ne le
+## recouvre pas.
+func test_un_blast_part_du_lanceur_vers_la_case_visee() -> void:
+	_debut("Un blast est un carré posé contre le lanceur, du côté de la case visée")
+
+	var lanceur := Vector2i(5, 5)
+	var loin := Vector2i(9, 5)
+	var cases := _les_cases(GameConstants.FormeDeZone.BLAST, 2, loin, lanceur)
+
+	_egal(cases.size(), 4, "Un blast 2 couvre 2 × 2 = 4 cases")
+	_egal(
+		_rangees(cases).size(), 4,
+		"…et chacune est une case à part (aucun doublon)"
+	)
+	_verifier(
+		cases.has(Vector2i(6, 5)) and cases.has(Vector2i(6, 4)),
+		"Il commence JUSTE À CÔTÉ du lanceur, du côté où l'on a cliqué"
+	)
+	_verifier(
+		cases.has(Vector2i(7, 5)) and cases.has(Vector2i(7, 4)),
+		"…et s'étend VERS la case visée, pas derrière soi"
+	)
+	_verifier(not cases.has(lanceur), "Le lanceur n'est jamais dans sa propre zone")
+
+	_fin("Un blast est un carré posé contre le lanceur, du côté de la case visée")
+
+
+## ==============================================================================
+## 4. LE MUR, ET LA DIRECTION
+## ==============================================================================
+
+## ⭐⭐⭐ UN MUR EST UNE LIGNE TENDUE DU LANCEUR VERS LA CASE VISÉE. Et la direction se lit sur l'AXE DOMINANT :
+## un clic plus bas que loin trace un mur vers le bas, même s'il est aussi un peu à gauche — sans quoi un clic
+## en diagonale ne tracerait rien de prévisible.
+func test_un_mur_est_une_ligne_du_lanceur_vers_la_case_visee() -> void:
+	_debut("Un mur est une ligne, et sa direction suit l'axe dominant du clic")
+
+	var lanceur := Vector2i(5, 5)
+
+	var vers_la_droite := _les_cases(GameConstants.FormeDeZone.WALL, 3, Vector2i(9, 5), lanceur)
+	_egal(
+		_rangees(vers_la_droite),
+		["(6,5)", "(7,5)", "(8,5)"] as Array[String],
+		"Un mur de 3 vers la droite occupe les trois cases qui suivent le lanceur"
+	)
+
+	# ⚠️ CE CLIC EST À GAUCHE *ET* PLUS BAS : l'axe dominant est le Y, donc le mur descend. C'est ce qui prouve
+	# que la direction n'est pas « la première case venue ».
+	var vers_le_bas := _les_cases(GameConstants.FormeDeZone.WALL, 2, Vector2i(4, 9), lanceur)
+	_egal(
+		_rangees(vers_le_bas),
+		["(5,6)", "(5,7)"] as Array[String],
+		"Un clic plus bas que loin trace un mur vers le BAS, même décalé vers la gauche"
+	)
+
+	_fin("Un mur est une ligne, et sa direction suit l'axe dominant du clic")
