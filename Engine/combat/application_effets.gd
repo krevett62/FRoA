@@ -64,7 +64,8 @@ static func appliquer(
 		ability_d100: GameConstants.Abilities = GameConstants.Abilities.NONE,
 		niveau_effet: int = 0,
 		lanceur: FicheEntite = null,
-		slots_en_plus: int = 0
+		slots_en_plus: int = 0,
+		les_heros: Array = []
 	) -> Array[String]:
 	var logs: Array[String] = []
 	# ⚠️⚠️ RIEN À FAIRE SEULEMENT quand il n'y a NI effet NI ÉTAT. L'ancienne garde s'arrêtait sur les
@@ -77,12 +78,12 @@ static func appliquer(
 		for effet in effets:
 			for phrase in _appliquer_un_effet(
 					effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20, ability_d100,
-					nom_source, niveau_effet, lanceur, slots_en_plus):
+					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros):
 				logs.append(phrase)
 	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
 	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
 	for membre in cibles:
-		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet):
+		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, les_heros):
 			logs.append(phrase)
 	return logs
 
@@ -99,7 +100,8 @@ static func _appliquer_un_effet(
 		nom_source: String,
 		niveau_de_l_effet: int,
 		lanceur: FicheEntite = null,
-		slots_en_plus: int = 0
+		slots_en_plus: int = 0,
+		les_heros: Array = []
 	) -> Array[String]:
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
@@ -113,7 +115,7 @@ static func _appliquer_un_effet(
 		if regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd_sauvegarde):
 			match effet.si_reussite:
 				GameConstants.EffetSauvegarde.ANNULE:
-					logs.append("  %s se jette de côté : l'effet ne le touche pas." % membre.nom)
+					logs.append("  %s se jette de côté : l'effet ne le touche pas." % _le_nom(membre, les_heros))
 					return logs
 				GameConstants.EffetSauvegarde.DEMI_DEGATS:
 					demi = true
@@ -153,10 +155,10 @@ static func _appliquer_un_effet(
 				var defenses_arme := regles.resoudre_defenses(degats_arme, element_arme, membre)
 				if defenses_arme.degats > 0:
 					membre.subir_degats(defenses_arme.degats)
-					logs.append("  %s subit %d dégâts (%s)" % [membre.nom, defenses_arme.degats, formule])
+					logs.append("  %s subit %d dégâts (%s)" % [_le_nom(membre, les_heros), defenses_arme.degats, formule])
 				if defenses_arme.soins > 0:
 					membre.rendre_pv(defenses_arme.soins)
-					logs.append("  %s absorbe %d PV" % [membre.nom, defenses_arme.soins])
+					logs.append("  %s absorbe %d PV" % [_le_nom(membre, les_heros), defenses_arme.soins])
 
 		GameConstants.Effect.DAMAGE:
 			var brut := int(float(valeur) / 2.0) if demi else valeur
@@ -182,30 +184,30 @@ static func _appliquer_un_effet(
 					membre.sp_actuels -= pris
 				if pris > 0:
 					logs.append("  %s perd %d %s (%s)" % [
-						membre.nom, pris, "MP" if sur_mp else "SP", formule])
+						_le_nom(membre, les_heros), pris, "MP" if sur_mp else "SP", formule])
 				else:
-					logs.append("  %s n'avait rien à perdre (%s)" % [membre.nom, formule])
+					logs.append("  %s n'avait rien à perdre (%s)" % [_le_nom(membre, les_heros), formule])
 			else:
 				var defenses := ReglesCombat.mitiger(brut, effet.type_degats, membre)
 				if defenses.degats > 0:
 					membre.subir_degats(defenses.degats)
 					logs.append("  %s subit %d dégâts (%s%s)" % [
-						membre.nom, defenses.degats, formule, ", amortis par sa sauvegarde" if demi else ""])
+						_le_nom(membre, les_heros), defenses.degats, formule, ", amortis par sa sauvegarde" if demi else ""])
 				else:
-					logs.append("  %s ne subit aucun dégât (%s)" % [membre.nom, formule])
+					logs.append("  %s ne subit aucun dégât (%s)" % [_le_nom(membre, les_heros), formule])
 				if defenses.soins > 0:
 					membre.rendre_pv(defenses.soins)
-					logs.append("  %s absorbe %d PV" % [membre.nom, defenses.soins])
+					logs.append("  %s absorbe %d PV" % [_le_nom(membre, les_heros), defenses.soins])
 
 		GameConstants.Effect.HEAL:
 			var rendus := membre.rendre_pv(valeur)
 			if rendus > 0:
-				logs.append("  %s récupère %d PV" % [membre.nom, rendus])
+				logs.append("  %s récupère %d PV" % [_le_nom(membre, les_heros), rendus])
 
 		GameConstants.Effect.EXECUTION:
 			# La mort subite du classeur : la cible tombe à 0 PV, sans résistance ni absorption.
 			membre.subir_degats(membre.pv_actuels)
-			logs.append("  %s succombe d'un coup !" % membre.nom)
+			logs.append("  %s succombe d'un coup !" % _le_nom(membre, les_heros))
 
 		GameConstants.Effect.BOOST:
 			# ⭐⭐ UN RENFORT SE POSE COMME UN ÉTAT — demande de l'auteur : « on peut très bien être
@@ -217,7 +219,7 @@ static func _appliquer_un_effet(
 				var nom_pose := nom_source if not nom_source.is_empty() else "Renfort"
 				membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_de_l_effet)
 				logs.append("  %s bénéficie de %s (%s)" % [
-					membre.nom, nom_pose, GameConstants.formater_modificateur(valeur)])
+					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(valeur)])
 
 		GameConstants.Effect.CURSE:
 			# ⭐⭐ ET UNE MALÉDICTION AUSSI (une statue, un autel, une dalle maudite). La valeur s'écrit
@@ -228,7 +230,7 @@ static func _appliquer_un_effet(
 				var nom_pose := nom_source if not nom_source.is_empty() else "Malédiction"
 				var mort := membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_de_l_effet)
 				logs.append("  %s subit %s (%s)" % [
-					membre.nom, nom_pose, GameConstants.formater_modificateur(-absi(valeur))])
+					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(-absi(valeur))])
 				if not mort.is_empty():
 					logs.append("  " + mort)
 
@@ -237,7 +239,7 @@ static func _appliquer_un_effet(
 			# l'EFFET qui annonce ce qu'il sait prendre (voir FicheEntite.dissiper_les_etats).
 			var levees := membre.dissiper_les_etats(effet.categories_dispel)
 			if levees > 0:
-				logs.append("  %s est délivré (%d état(s) levé(s))" % [membre.nom, levees])
+				logs.append("  %s est délivré (%d état(s) levé(s))" % [_le_nom(membre, les_heros), levees])
 
 	return logs
 
@@ -250,7 +252,7 @@ static func _appliquer_un_effet(
 ## part avec l'état et multiplie ses effets de base — un piège à dards « niveau 3 » empoisonne trois
 ## fois plus fort, avec le même « poison » du catalogue.
 static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[EffetCapacite],
-		membre: FicheEntite, niveau: int = 0) -> Array[String]:
+		membre: FicheEntite, niveau: int = 0, les_heros: Array = []) -> Array[String]:
 	var logs: Array[String] = []
 	if membre == null or not membre.est_vivant():
 		return logs
@@ -290,3 +292,21 @@ static func _effet_pour_la_sauvegarde(
 	if impose_abilite:
 		copie.stat_dd = ability_d100
 	return copie
+
+
+## ⭐⭐⭐ LE NOM D'UNE CRÉATURE DANS LE JOURNAL — coloré quand l'appelant a dit qui sont les héros, et NU sinon.
+##
+## C'est la pièce qui manquait pour que le module écrive en couleur (décision de l'auteur, 14 déc. 2026) sans
+## qu'on ait encore tranché OÙ vit cette connaissance : le module n'a pas besoin de savoir qui est un héros, il a
+## besoin qu'on le lui DISE — et c'est `les_heros`, la liste que l'appelant fournit.
+##
+## ⚠️⚠️ « NU » EST LE DÉFAUT, ET C'EST VOULU : un piège, un autel ou une statue qui ne dit rien garde EXACTEMENT
+## le texte qu'il écrivait avant — les couleurs ne s'ajoutent que sur demande. Aucune de leurs phrases ne change
+## tant que leur écran ne passe pas la liste. Et le jour où la fiche portera elle-même son camp, c'est ici, et à
+## un seul endroit, que ça se lira.
+static func _le_nom(entite: FicheEntite, les_heros: Array) -> String:
+	if entite == null:
+		return "quelqu'un"
+	if les_heros.is_empty():
+		return entite.nom
+	return GameConstants.colorer_un_nom(entite.nom, les_heros.has(entite))

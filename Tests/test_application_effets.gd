@@ -58,14 +58,32 @@ func _un_effet(
 	return effet
 
 
+## La COULEUR d'une phrase du journal : ce qu'il y a entre « [color=# » et « ] ».
+## ⚠️⚠️ C'EST ELLE QU'IL FAUT COMPARER, et non les phrases entières : deux phrases qui nomment des créatures
+## différentes diffèrent de toute façon, par leur NOM. La première version de ce test comparait les phrases, et
+## une mutation qui colorait tout le monde en héros ne la faisait pas broncher — elle ne prouvait donc rien du
+## camp. C'est la leçon, écrite ici pour qu'elle serve.
+func _la_couleur(phrase: String) -> String:
+	var debut := phrase.find("[color=#")
+	if debut < 0:
+		return ""
+	var fin := phrase.find("]", debut)
+	if fin < 0:
+		return ""
+	return phrase.substr(debut + 7, fin - debut - 7)
+
+
 ## Applique un effet à une seule cible, comme le ferait un écran : c'est le point d'entrée public du module.
-func _appliquer(effet: EffetCapacite, cible: FicheEntite, lanceur: FicheEntite = null) -> Array[String]:
+## `les_heros` est ce que l'appelant SAIT et que le module ignore (voir ApplicationEffets._le_nom).
+func _appliquer(
+	effet: EffetCapacite, cible: FicheEntite, lanceur: FicheEntite = null, les_heros: Array = []
+) -> Array[String]:
 	var seule: Array[FicheEntite] = [cible]
 	var un_seul: Array[EffetCapacite] = [effet]
 	return ApplicationEffets.appliquer(
 		un_seul, seule, GameState.get_regles(),
 		false, 0, "", "", GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0,
-		lanceur
+		lanceur, 0, les_heros
 	)
 
 
@@ -160,3 +178,58 @@ func test_un_coup_d_arme_frappe_avec_un_lanceur() -> void:
 	_verifier(not phrases.is_empty(), "…et la règle a rendu sa phrase")
 
 	_fin("Un coup à pourcentage d'arme frappe quand un lanceur armé le porte")
+
+
+## ==============================================================================
+## 3. LE NOM DANS LE JOURNAL, COLORÉ QUAND ON DIT QUI SONT LES HÉROS
+## ==============================================================================
+
+## ⭐⭐⭐ LE MODULE ÉCRIT EN COULEUR QUAND ON LE LUI DIT (décision de l'auteur : « le module écrit déjà en couleur
+## […] rendra les mêmes couleurs quel que soit l'utilisateur final »). ⚠️ Il ne devine RIEN : c'est la liste
+## fournie qui fait foi, et deux créatures de camps opposés ne s'écrivent donc PAS de la même façon.
+func test_le_nom_se_colore_quand_on_dit_qui_sont_les_heros() -> void:
+	_debut("Un nom se colore quand l'appelant dit qui sont les héros, et selon le camp")
+
+	var heros := _une_fiche("Alpha", 30)
+	var monstre := _une_fiche("Griffu", 30)
+	var les_heros: Array = [heros]
+	var effet := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "2")
+
+	var phrase_du_heros := _appliquer(effet, heros, null, les_heros)
+	var phrase_du_monstre := _appliquer(effet, monstre, null, les_heros)
+
+	_verifier(not phrase_du_heros.is_empty(), "Le héros a reçu son effet")
+	_verifier(
+		str(phrase_du_heros[0]).contains("[color=#"),
+		"Son nom est COLORÉ : « %s »" % str(phrase_du_heros[0])
+	)
+	_verifier(str(phrase_du_heros[0]).contains("Alpha"), "…et il est bien nommé")
+	_verifier(
+		_la_couleur(str(phrase_du_monstre[0])) != _la_couleur(str(phrase_du_heros[0])),
+		"…et les COULEURS diffèrent vraiment (héros : « %s », monstre : « %s »)" % [
+			_la_couleur(str(phrase_du_heros[0])), _la_couleur(str(phrase_du_monstre[0]))
+		]
+	)
+
+	_fin("Un nom se colore quand l'appelant dit qui sont les héros, et selon le camp")
+
+
+## ⭐⭐⭐ ET C'EST CE TEST QUI PROTÈGE LES PIÈGES, LES AUTELS ET LES STATUES : quand l'appelant NE DIT RIEN,
+## le texte reste N U — exactement celui qu'ils écrivaient avant. Sans cette vérification, la coloration
+## s'imposerait partout et changerait leur journal sans que personne ne l'ait demandé.
+func test_sans_liste_le_texte_reste_nu() -> void:
+	_debut("Sans liste des héros, le texte du journal reste nu, comme avant")
+
+	var victime := _une_fiche("Le passant", 30)
+	var phrases := _appliquer(
+		_un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "2"), victime
+	)
+
+	_verifier(not phrases.is_empty(), "L'effet a bien eu lieu")
+	_verifier(
+		not str(phrases[0]).contains("[color="),
+		"Sans liste, AUCUNE balise de couleur : « %s »" % str(phrases[0])
+	)
+	_verifier(str(phrases[0]).contains("Le passant"), "…et le nom y est, nu, comme avant")
+
+	_fin("Sans liste des héros, le texte du journal reste nu, comme avant")
