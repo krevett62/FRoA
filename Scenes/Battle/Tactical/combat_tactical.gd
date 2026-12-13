@@ -719,7 +719,14 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 	if cap == null or unite_active == null:
 		return
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
-	var sur: Array[FicheEntite] = [vise]
+	# ⭐⭐⭐ UN POUVOIR DE CAMP PREND TOUT LE CAMP, PAS SEULEMENT LA CRÉATURE CLIQUÉE : c'est la règle de l'écran
+	# d'origine, lue dans la couche et non réécrite ici (voir ActionsDeCombat.la_cible_prend_tout_le_camp).
+	# Un sort qui prend « tous les ennemis » les prend donc TOUS, et le clic dit seulement OÙ il tombe.
+	var sur: Array[FicheEntite] = []
+	if ActionsDeCombat.la_cible_prend_tout_le_camp(cap.cible):
+		sur = _cibles_du_pouvoir(cap)
+	if sur.is_empty():
+		sur.append(vise)
 	var rapport := ActionsDeCombat.lancer_une_capacite(regles, unite_active, cap, sur, 0, objet)
 
 	if not bool(rapport["valide"]):
@@ -732,7 +739,7 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
 		return
 
-	_dire("%s lance « %s » sur %s." % [unite_active.nom, cap.nom, vise.nom])
+	_dire("%s lance « %s » sur %s." % [unite_active.nom, cap.nom, _qui_est_pris(sur)])
 	for phrase in rapport["phrases"]:
 		_dire(str(phrase))
 	if not vise.est_vivant():
@@ -741,6 +748,16 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 	_rafraichir_les_etiquettes()
 	_depenser_l_action()
 	_verifier_la_fin()
+
+
+## ⭐ SUR QUI LE POUVOIR EST TOMBÉ : celui qui ne prend qu'UNE créature la NOMME ; celui qui en prend plusieurs
+## le dit en nombre. Le journal, lui, nomme déjà chacun d'eux dans les phrases que la couche a rendues.
+func _qui_est_pris(prises: Array[FicheEntite]) -> String:
+	if prises.is_empty():
+		return "personne"
+	if prises.size() == 1:
+		return prises[0].nom
+	return "%d créatures" % prises.size()
 
 
 ## ⭐⭐⭐ QUAND ON CLIQUE UNE CRÉATURE QUE LE POUVOIR CHOISI NE PEUT PAS PRENDRE, on le DIT. Le ciblage et la
@@ -1121,3 +1138,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			cibles_possibles = _cibles_a_portee(unite_active)
 		carte.queue_redraw()
 		label_aide.text = "Voilà. Frappez une créature rouge si elle est à portée, sinon « Fin du tour »."
+		return
+
+	# ⭐⚠️⚠️ UNE CASE SANS PERSONNE ET HORS D'ATTEINTE NE RESTE PLUS MUETTE (la leçon du 13 déc. : un refus muet
+	# fait croire à un jeu bloqué, et l'écran semblait alors avoir perdu le clic du joueur).
+	# ⚠️ C'est AUSSI la porte des sorts de ZONE : le jour où l'auteur décidera qu'un pouvoir tombe sur une CASE
+	# plutôt que sur une créature — le projet n'a aujourd'hui aucune notion de rayon ni de forme —, c'est ici
+	# que ça se lira, et nulle part ailleurs.
+	if not pouvoir_choisi.is_empty():
+		_dire("Il n'y a personne à prendre sur cette case.")
+		return
+	_dire("Cette case n'est pas à la portée de ce tour.")

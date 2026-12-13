@@ -205,6 +205,27 @@ static func la_cachette_a_reussi(tentative: Dictionary) -> bool:
 	return bool(tentative.get("reussi", false))
 
 
+## ⭐⭐⭐ CE QUE LE CIBLAGE D'UNE CAPACITÉ DÉSIGNE : UNE créature, ou TOUT un camp.
+## C'est la règle que l'écran d'origine applique déjà, aux DEUX endroits où il choisit ses cibles — le joueur
+## (combat.gd::_ordonner_capacite) et les monstres (combat.gd::_resoudre_cibles_pour_monstre) :
+##   • ALL_ALLY prend TOUS les alliés vivants ;
+##   • ALL_ENEMY prend TOUS les ennemis vivants ;
+##   • ALL prend tout le monde, des deux camps ;
+##   • ENEMY_GROUP prend TOUT le groupe visé (et non le premier de ses vivants).
+## Tous les autres ciblages (SELF, ENEMY, ALLY, ANY) désignent UNE créature : c'est l'écran qui la choisit.
+##
+## ⚠️⚠️ ELLE EST ICI POUR QU'UN SECOND ÉCRAN NE S'EN INVENTE PAS UNE AUTRE : le plateau tactique n'a pas de
+## groupes — chaque créature y est un individu — et il doit pourtant compter les mêmes cibles. Sans cette
+## fonction, un « tous les ennemis » du classeur ne tombait que sur la créature cliquée.
+static func la_cible_prend_tout_le_camp(cible: GameConstants.Target) -> bool:
+	return (
+		cible == GameConstants.Target.ALL
+		or cible == GameConstants.Target.ALL_ALLY
+		or cible == GameConstants.Target.ALL_ENEMY
+		or cible == GameConstants.Target.ENEMY_GROUP
+	)
+
+
 ## ==============================================================================
 ## L'ÉTAT QU'UNE ATTAQUE INFLIGE
 ## ==============================================================================

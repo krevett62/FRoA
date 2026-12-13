@@ -737,3 +737,104 @@ func test_cliquer_hors_de_portee_d_un_pouvoir_s_explique() -> void:
 
 	ecran.queue_free()
 	_fin("Cliquer hors de portée d'un pouvoir s'explique, et ne fait rien")
+
+
+## ⭐⭐⭐ UN POUVOIR QUI PREND « TOUS LES ENNEMIS » LES PREND TOUS : c'est la règle de l'écran d'origine (voir
+## ActionsDeCombat.la_cible_prend_tout_le_camp), et le plateau l'ignorait — le sort ne tombait que sur la
+## créature cliquée. ⚠️ Le test regarde AUSSI nos gens, sans quoi il passerait si le sort prenait tout le monde.
+func test_un_pouvoir_de_camp_prend_tout_le_camp() -> void:
+	_debut("Un pouvoir qui prend tous les ennemis les prend tous, et laisse nos gens tranquilles")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var premier: FicheEntite = ecran.groupes[0].get_premier_vivant()
+	var second: FicheEntite = ecran.groupes[1].get_premier_vivant()
+	_verifier(premier != null and second != null, "L'essai a bien deux groupes en face")
+	var pv_heros := heros.pv_actuels
+	var pv_premier := premier.pv_actuels
+	var pv_second := second.pv_actuels
+
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_degats(40, GameConstants.Target.ALL_ENEMY),
+		"objet": null,
+		"utilisable": true,
+	})
+	_clic(ecran, ecran.plateau.origine_de(premier))
+
+	_verifier(premier.pv_actuels < pv_premier, "Le premier ennemi encaisse")
+	_verifier(second.pv_actuels < pv_second, "…et le SECOND aussi, sans avoir été cliqué")
+	_egal(heros.pv_actuels, pv_heros, "Nos gens, eux, n'ont rien subi")
+
+	ecran.queue_free()
+	_fin("Un pouvoir qui prend tous les ennemis les prend tous, et laisse nos gens tranquilles")
+
+
+## ⭐⭐ ET LE CONTRAIRE EST VRAI AUSSI : le MÊME pouvoir, avec un ciblage d'UNE créature, ne prend que celle
+## qu'on a cliquée. C'est cette paire qui prouve que la distinction est réelle, et non un hasard du décor.
+func test_un_pouvoir_d_une_seule_cible_ne_prend_que_la_sienne() -> void:
+	_debut("Un pouvoir d'une seule cible ne prend que la créature cliquée")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var premier: FicheEntite = ecran.groupes[0].get_premier_vivant()
+	var second: FicheEntite = ecran.groupes[1].get_premier_vivant()
+	var pv_premier := premier.pv_actuels
+	var pv_second := second.pv_actuels
+
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_degats(40, GameConstants.Target.ENEMY),
+		"objet": null,
+		"utilisable": true,
+	})
+	_clic(ecran, ecran.plateau.origine_de(premier))
+
+	_verifier(premier.pv_actuels < pv_premier, "La créature cliquée encaisse")
+	_egal(second.pv_actuels, pv_second, "…et l'autre n'est pas touchée")
+
+	ecran.queue_free()
+	_fin("Un pouvoir d'une seule cible ne prend que la créature cliquée")
+
+
+## ⭐⚠️⚠️ UNE CASE VIDE NE RESTE PLUS MUETTE : cliquer une case sans personne n'avait AUCUNE réponse, ce qui fait
+## croire à un jeu bloqué. On éprouve les DEUX cas — sans pouvoir choisi, puis avec (c'est la porte des sorts
+## de zone, le jour où l'auteur décidera qu'un pouvoir tombe sur une case).
+func test_cliquer_une_case_vide_repond_quelque_chose() -> void:
+	_debut("Cliquer une case vide répond quelque chose au lieu de rester muet")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	# Le coin opposé de la carte : personne ne s'y tient, et personne n'y arrive en un tour.
+	var case_vide := Vector2i(ecran.plateau.largeur - 1, ecran.plateau.hauteur - 1)
+	_verifier(ecran.plateau.unite_sur(case_vide) == null, "La case visée est bien vide")
+	# ⚠️ SANS CETTE VÉRIFICATION, LE TEST NE PROUVERAIT RIEN : une case atteignable déplacerait le héros et
+	# l'écran parlerait pour une autre raison (le déplacement n'est pas un refus).
+	_verifier(
+		not ecran.positions_atteignables.has(case_vide),
+		"…et elle est bien HORS d'atteinte de ce tour"
+	)
+
+	ecran.label_journal.text = ""
+	_clic(ecran, case_vide)
+	_verifier(not str(ecran.label_journal.text).is_empty(), "Sans pouvoir choisi, l'écran répond")
+
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_degats(1),
+		"objet": null,
+		"utilisable": true,
+	})
+	ecran.label_journal.text = ""
+	_clic(ecran, case_vide)
+	_verifier(
+		not str(ecran.label_journal.text).is_empty(),
+		"Avec un pouvoir choisi, l'écran répond aussi"
+	)
+
+	ecran.queue_free()
+	_fin("Cliquer une case vide répond quelque chose au lieu de rester muet")

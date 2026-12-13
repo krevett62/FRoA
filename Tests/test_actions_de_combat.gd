@@ -444,3 +444,38 @@ func test_le_classeur_d100_est_refuse_franchement() -> void:
 	_egal(cible.pv_actuels, 40, "La cible n'a rien subi : un refus ne blesse personne")
 
 	_fin("La voie des capacités refuse le classeur d100 au lieu de faire semblant")
+
+
+## ==============================================================================
+## 8. CE QUE LE CIBLAGE D'UNE CAPACITÉ DÉSIGNE
+## ==============================================================================
+
+## ⭐⭐⭐ « TOUT LE CAMP » OU « UNE SEULE CRÉATURE » : c'est la distinction qui manquait au plateau, et elle se
+## vérifie DANS LES DEUX SENS — les quatre ciblages de masse, et les quatre autres. Un test qui n'éprouverait
+## que les premiers passerait aussi bien si la fonction disait toujours vrai.
+func test_les_ciblages_de_masse_sont_reconnus() -> void:
+	_debut("Le ciblage de masse se distingue du ciblage d'une seule créature")
+
+	for cible in [
+		GameConstants.Target.ALL,
+		GameConstants.Target.ALL_ALLY,
+		GameConstants.Target.ALL_ENEMY,
+		GameConstants.Target.ENEMY_GROUP,
+	]:
+		_verifier(
+			ActionsDeCombat.la_cible_prend_tout_le_camp(cible),
+			"Le ciblage %d prend TOUT le camp qu'il désigne : c'est la règle de l'écran d'origine" % int(cible)
+		)
+
+	for cible in [
+		GameConstants.Target.SELF,
+		GameConstants.Target.ENEMY,
+		GameConstants.Target.ALLY,
+		GameConstants.Target.ANY,
+	]:
+		_verifier(
+			not ActionsDeCombat.la_cible_prend_tout_le_camp(cible),
+			"Le ciblage %d ne désigne QU'UNE créature : c'est l'écran qui la choisit" % int(cible)
+		)
+
+	_fin("Le ciblage de masse se distingue du ciblage d'une seule créature")
