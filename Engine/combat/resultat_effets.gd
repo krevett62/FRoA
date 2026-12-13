@@ -42,10 +42,12 @@ func _instantane(fiche: FicheEntite) -> Dictionary:
 	}
 
 
-## ⭐ LA LIGNE D'UN COUPLE (effet, cible) : ce qu'il a dit, et ce que la fiche a bougé entre les deux
-## photographies. Tout se déduit, rien ne se déclare.
+## ⭐ LA LIGNE D'UN COUPLE (effet, cible) : ce qu'il a dit, ce que la fiche a bougé entre les deux
+## photographies, et LE VERDICT DE SA SAUVEGARDE. Tout se déduit, rien ne se déclare.
+## `resiste` compte plus qu'il n'y paraît : c'est lui qui dit à un écran si l'état porté par cet effet doit se
+## poser (voir combat.gd, `etat_refuse`) — sans lui, un écran qui délègue ne saurait plus qui a résisté.
 func ajouter(cible: FicheEntite, effet: EffetCapacite, ici: Array[String],
-		avant: Dictionary, apres: Dictionary) -> void:
+		avant: Dictionary, apres: Dictionary, resiste: bool = false) -> void:
 	var pv_perdus := int(avant["pv"]) - int(apres["pv"])
 	var reserve_mp := int(avant["mp"]) - int(apres["mp"])
 	var reserve_sp := int(avant["sp"]) - int(apres["sp"])
@@ -53,6 +55,7 @@ func ajouter(cible: FicheEntite, effet: EffetCapacite, ici: Array[String],
 		"cible": cible,
 		"effet": effet,
 		"phrases": ici,
+		"resiste": resiste,
 		"degats": maxi(0, pv_perdus),
 		"soins": maxi(0, -pv_perdus),
 		"perdu": maxi(0, reserve_mp) + maxi(0, reserve_sp),

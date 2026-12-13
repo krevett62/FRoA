@@ -88,10 +88,12 @@ static func appliquer_et_rendre(
 			# ⭐ LA PHOTOGRAPHIE AVANT, puis l'effet, puis celle d'APRÈS : c'est là, et nulle part ailleurs, que
 			# le module apprend ce qui vient de se passer. Une seule paire par couple (effet, cible).
 			var avant := resultat._instantane(membre)
+			var verdict := {}
 			var ici: Array[String] = _appliquer_un_effet(
 					effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20, ability_d100,
-					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros, capacite)
-			resultat.ajouter(membre, effet, ici, avant, resultat._instantane(membre))
+					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros, capacite, verdict)
+			resultat.ajouter(membre, effet, ici, avant, resultat._instantane(membre),
+					bool(verdict.get("resiste", false)))
 	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
 	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
 	for membre in cibles:
@@ -138,7 +140,12 @@ static func _appliquer_un_effet(
 		lanceur: FicheEntite = null,
 		slots_en_plus: int = 0,
 		les_heros: Array = [],
-		capacite: FicheCapacite = null
+		capacite: FicheCapacite = null,
+		# ⭐ LE VERDICT DE LA SAUVEGARDE REMONTE PAR ICI, et il le faut : un écran qui délègue ne lance plus les
+		# dés lui-même, donc il ne peut plus savoir qui a résisté — or c'est ce qui décide si l'ÉTAT que porte
+		# cet effet doit se poser (voir combat.gd, `etat_refuse`). Un dictionnaire est passé PAR RÉFÉRENCE :
+		# l'appelant en pose un, l'effet y écrit `resiste`, et rien de ce que l'effet REND n'a changé.
+		verdict: Dictionary = {}
 	) -> Array[String]:
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
@@ -161,6 +168,8 @@ static func _appliquer_un_effet(
 		if capacite != null and lanceur != null:
 			dd = effet.get_dd(lanceur, capacite.niveau_slot, capacite)
 		if regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd):
+			# ⭐ ELLE A RÉSISTÉ : c'est le fait que l'appelant attend (voir `verdict` dans la signature).
+			verdict["resiste"] = true
 			match effet.si_reussite:
 				GameConstants.EffetSauvegarde.ANNULE:
 					logs.append("  %s se jette de côté : l'effet ne le touche pas." % _le_nom(membre, les_heros))

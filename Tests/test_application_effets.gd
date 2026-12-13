@@ -458,3 +458,43 @@ func test_la_difficulte_d_une_sauvegarde_vient_de_l_effet_quand_il_y_a_une_capac
 	)
 
 	_fin("La difficulté de sauvegarde vient de l'effet quand une capacité la porte")
+
+
+## ⭐⭐⭐ LE VERDICT DE LA SAUVEGARDE DOIT SORTIR DU MODULE (14 déc. 2026) : c'est lui qui dira à l'écran si
+## l'ÉTAT porté par un effet doit se poser (voir combat.gd, son `etat_refuse`). Sans ce champ, un écran qui
+## délègue ne saurait plus qui a résisté — et il poserait l'état sur une cible qui l'a repoussé.
+class ReglesOuLaCibleResiste extends ReglesCombat:
+	func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _difficulte: int) -> bool:
+		return true
+
+
+func test_le_resultat_dit_qui_a_resiste() -> void:
+	_debut("Le résultat dit qui a résisté à la sauvegarde de son effet")
+
+	var effet := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "7")
+	effet.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
+	effet.si_reussite = GameConstants.EffetSauvegarde.ANNULE
+	var cap := FicheCapacite.new()
+	cap.nom = "Sort résistible d'essai"
+	var effets: Array[EffetCapacite] = [effet]
+
+	# 1. LA CIBLE RÉSISTE : la ligne le dit, et l'effet n'a donc rien produit.
+	var cibles_durs: Array[FicheEntite] = [_une_fiche("La victime", 40)]
+	var durs := ApplicationEffets.appliquer_et_rendre(
+		effets, cibles_durs, ReglesOuLaCibleResiste.new(), true, 0, "", "",
+		GameConstants.TypeSauvegarde.REFLEXE, GameConstants.Abilities.NONE, 0, _une_fiche("Le lanceur", 30), 0, [], cap
+	)
+	_verifier(durs.lignes[0]["resiste"], "La ligne dit que la cible a résisté")
+	_egal(durs.lignes[0]["degats"], 0, "…et elle n'a donc rien encaissé")
+
+	# 2. LA CIBLE SUBIT : le même sort, un autre verdict — et ce qui est encaissé vient du jeu, jamais d'un
+	#    chiffre écrit ici (les règles doublées répondent « non, elle n'a pas résisté »).
+	var cibles_molles: Array[FicheEntite] = [_une_fiche("Une autre", 40)]
+	var molles := ApplicationEffets.appliquer_et_rendre(
+		effets, cibles_molles, ReglesQuiNotentLaDifficulte.new(), true, 0, "", "",
+		GameConstants.TypeSauvegarde.REFLEXE, GameConstants.Abilities.NONE, 0, _une_fiche("Le lanceur", 30), 0, [], cap
+	)
+	_verifier(not molles.lignes[0]["resiste"], "Sans résistance, la ligne dit le contraire")
+	_verifier(int(molles.lignes[0]["degats"]) > 0, "…et l'effet a bien frappé")
+
+	_fin("Le résultat dit qui a résisté à la sauvegarde de son effet")
