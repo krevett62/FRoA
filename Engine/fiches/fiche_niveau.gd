@@ -6,6 +6,13 @@ extends Resource
 @export var nom_affiche: String = "Niveau 1"
 @export var type: int = GameConstants.TYPE_ZONE.DONJON
 @export var battle_backgrounds: Array[Texture2D]
+## ⭐⭐⭐ LE TERRAIN DU COMBAT TACTIQUE DE CET ÉTAGE (13 déc. 2026) : l'identifiant d'une
+## `FicheTerrainCombat` du catalogue (`res://Resources/TerrainsCombat`), qui porte à la fois le fond du
+## combat et la grille sur laquelle il se joue — ses murs, ses terrains difficiles, sa taille.
+##
+## ⚠️ VIDE (le défaut) = « je ne dis rien » : l'étage joue sur l'arène par défaut, exactement comme
+## aujourd'hui. Voir `TerrainsDeCombat.pour_le_lieu`, la seule règle de choix.
+@export var terrain_combat: String = ""
 ## Temps qui passe à chaque PAS dans cet étage (en minutes) : c'est ce qui fait tomber la
 ## nuit sous terre. Un grand labyrinthe peut se permettre des pas plus chers.
 ## ⭐ La valeur par défaut vit dans GameConstants (MINUTES_PAR_PAS), avec le rythme de fatigue.

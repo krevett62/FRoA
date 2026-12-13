@@ -64,6 +64,12 @@ extends Resource
 ## Demande de l'auteur : « il a utilisé le même mécanisme qu'en donjon, il faudra voir pour définir des
 ## backgrounds sur la worldmap ».
 @export var backgrounds_combat: Array[Texture2D] = []
+## ⭐⭐⭐ LE TERRAIN DU COMBAT TACTIQUE DE CETTE RÉGION (13 déc. 2026) : l'identifiant d'une
+## `FicheTerrainCombat` du catalogue (`res://Resources/TerrainsCombat`) — le fond ET la grille du combat.
+##
+## ⚠️ VIDE (le défaut) = « je ne dis rien » : une embuscade sur la route se joue sur l'arène par défaut,
+## exactement comme aujourd'hui. Voir `TerrainsDeCombat.pour_le_lieu`, la seule règle de choix.
+@export var terrain_combat: String = ""
 
 @export_group("Cette région — ses lieux")
 ## ⭐⭐⭐ LES LIEUX DE CETTE RÉGION (demande de l'auteur, 7 déc. 2026 : « qu'elle puisse contenir ses "sites"

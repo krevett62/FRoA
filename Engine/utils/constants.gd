@@ -117,6 +117,13 @@ const SECONDES_PAR_ROUND: float = 6.0
 ## tous les héros d'aujourd'hui, qui sont muets, se déplacent donc de ce nombre de cases.
 ## ⚠️ C'est une valeur de DÉPART, à régler ici et nulle part ailleurs.
 const CASES_DE_MOUVEMENT_PAR_DEFAUT: int = 6
+## ⭐⭐⭐ LA TAILLE DE L'ARÈNE PAR DÉFAUT (13 déc. 2026) : le plateau d'un combat tactique dont le LIEU ne
+## déclare aucun terrain (voir FicheTerrainCombat et TerrainsDeCombat.pour_le_lieu).
+## Elle est en CASES — et à PIXELS_PAR_CASE la case, 24 × 14 font 1536 × 896 pixels sur un écran de
+## 1920 × 1080 : il reste de quoi poser le panneau des actions et le journal en bas.
+## ⚠️ Des valeurs de DÉPART, à régler ici et nulle part ailleurs.
+const LARGEUR_ARENE_PAR_DEFAUT: int = 24
+const HAUTEUR_ARENE_PAR_DEFAUT: int = 14
 
 
 ## ⭐⭐⭐ LA CONVERSION, À UN SEUL ENDROIT : des CASES en PIXELS. Les fiches comptent en cases — l'unité du jeu
@@ -1471,6 +1478,15 @@ enum Distance {
 	CLOSE = 1,  # Mêlée / Ligne de front (Portée >= 1)
 	MEDIUM = 2, # Lance, Hallebarde, Dague de jet (Portée >= 2)
 	LONG = 3    # Arc, Arbalète, Magie (Portée >= 3)
+}
+
+## ⭐⭐⭐ QUI EST QUI SUR UN PLATEAU TACTIQUE (13 déc. 2026) : le plateau ne connaît qu'un CAMP — une valeur
+## qu'il compare à une autre pour savoir qui l'on traverse (règle de l'auteur : « on traverse un allié, pas
+## un ennemi », voir PlateauTactique). C'est ICI qu'on donne un sens à ces valeurs, et nulle part ailleurs.
+## ⚠️ Le camp de la troupe du joueur est 0 : c'est l'ordre habituel, et le sens du silence.
+enum CampTactique {
+	HEROS,   # la troupe du joueur (voir GameState.equipe_active)
+	ENNEMIS  # la rencontre en cours (voir GameState.rencontre_en_cours)
 }
 
 ## Ce qu'un pouvoir (ou une capacité) demande pour être lancé : la DONNÉE en décide, jamais la
