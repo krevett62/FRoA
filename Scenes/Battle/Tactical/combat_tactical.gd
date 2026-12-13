@@ -1117,7 +1117,110 @@ func _verifier_la_fin() -> bool:
 	label_ordre.text = ""
 	label_aide.text = "Le combat s'arrête ici : cet écran ne gère pas encore le retour, ni le butin."
 	carte.queue_redraw()
+	_annoncer_la_fin(heros_debout)
 	return true
+
+
+## ==============================================================================
+## LA FIN DU COMBAT : LES GAINS, PUIS LE RETOUR
+## ==============================================================================
+
+## ⚠️⚠️ LE VERROU EST ICI, ET IL EST INDISPENSABLE : `_verifier_la_fin` ne se protège pas lui-même (il ne
+## regarde pas `combat_fini` en entrant), et la couche APPLIQUE les gains — or, le butin et l'expérience, on
+## ne les donne qu'une fois. Ces deux champs vivent à côté de la fonction qui les emploie plutôt qu'en tête de
+## fichier, pour qu'on lise leurs deux raisons au même endroit.
+var rapport_de_fin: RapportDeFin = null
+var fin_annoncee: bool = false
+
+
+## LA FIN DU COMBAT (14 déc. 2026) : son savoir n'est plus dans cet écran.
+##
+## ⭐⭐⭐ Le calcul des gains vit dans FinDeCombat, une seule fois pour tout le jeu — l'écran standard s'en
+## servait déjà, mais le sien vivait CHEZ LUI, et le recopier ici aurait fait deux règles de butin. L'écran ne
+## garde que ce qui est de l'écran : la fenêtre, les couleurs, la sauvegarde et le changement de scène.
+##
+## `heros_debout` dit à la fois la victoire et qui se partage l'expérience : c'est le même mot, et c'est voulu.
+func _annoncer_la_fin(heros_debout: bool) -> void:
+	if fin_annoncee:
+		return
+	fin_annoncee = true
+
+	# La couche attend des listes à plat : les adversaires d'un côté (morts compris — c'est leur expérience et
+	# leurs dépouilles qu'on ramasse), les héros encore debout de l'autre.
+	var ennemis: Array[FicheEntite] = []
+	for groupe in groupes:
+		for monstre in groupe.membres:
+			if monstre != null:
+				ennemis.append(monstre)
+	var survivants: Array[FicheEntite] = []
+	for membre in equipe:
+		if membre != null and membre.est_vivant():
+			survivants.append(membre)
+
+	rapport_de_fin = FinDeCombat.terminer(ennemis, survivants, heros_debout)
+
+	# ⚠️ LE PANNEAU PREND LA SOURIS, ET LUI SEUL : l'écran est en MOUSE_FILTER_IGNORE pour laisser jouer le
+	# plateau (voir _construire_l_ecran), et il n'y a plus rien à cliquer sur le plateau quand c'est fini. Le
+	# panneau ne couvre donc que le bas de l'écran, comme celui du tour.
+	var panneau := PanelContainer.new()
+	panneau.name = "FinDeCombat"
+	panneau.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	panneau.offset_top = -HAUTEUR_PANNEAU
+	add_child(panneau)
+
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", 16)
+	marge.add_theme_constant_override("margin_right", 16)
+	marge.add_theme_constant_override("margin_top", 8)
+	marge.add_theme_constant_override("margin_bottom", 8)
+	panneau.add_child(marge)
+
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 6)
+	marge.add_child(colonne)
+
+	var titre := Label.new()
+	titre.name = "Titre"
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.add_theme_font_size_override("font_size", 24)
+	titre.text = "VICTOIRE !" if heros_debout else "L'ÉQUIPE A ÉTÉ VAINCUE..."
+	titre.add_theme_color_override("font_color", Color.GOLD if heros_debout else Color.CRIMSON)
+	colonne.add_child(titre)
+
+	var details := Label.new()
+	details.name = "Details"
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if heros_debout:
+		# ⭐ LES PHRASES VIENNENT DU RAPPORT, jamais d'un calcul d'écran : c'est la règle qui les a écrites, et
+		# elle dit exactement ce qu'elle a donné. Une victoire n'a rien à annoncer quand les monstres ne
+		# laissent rien — c'est le cas le plus courant, leur chance de dépouille vaut souvent zéro.
+		details.text = "\n".join(rapport_de_fin.lignes) if rapport_de_fin.a_quelque_chose_a_dire() \
+			else "Les adversaires ne laissent rien derrière eux."
+	else:
+		details.text = "Votre équipe a été décimée dans les profondeurs du donjon..."
+	colonne.add_child(details)
+
+	var retour := GameState.scene_retour_combat if heros_debout \
+		else FinDeCombat.scene_de_retour_apres_defaite()
+	var bouton := Button.new()
+	bouton.name = "Continuer"
+	bouton.custom_minimum_size = Vector2(0, 40)
+	bouton.text = "Retourner à l'arène" if retour == GameConstants.DEBUG_COMBAT else \
+		("Continuer l'exploration" if heros_debout else "Retourner en ville")
+	bouton.pressed.connect(func():
+		# Le rappel à l'auberge n'a de sens que pour une vraie partie, après une défaite en ville — jamais dans
+		# un essai de l'arène, dont l'équipe n'est pas celle de la partie en cours.
+		if not heros_debout and retour == GameConstants.TOWN_HUB and GameState.equipe_active != null:
+			GameState.equipe_active.position_donjon = Vector2i.ZERO
+			GameState.rappeler_a_auberge(GameState.equipe_active)
+		GameState.fond_combat_texture = null
+		GameState.sauvegarder_partie()
+		get_tree().change_scene_to_file(retour)
+	)
+	colonne.add_child(bouton)
+
+	label_aide.text = "Le combat est terminé."
 
 
 ## ==============================================================================
