@@ -200,39 +200,42 @@ func test_un_mur_detourne_le_chemin() -> void:
 
 
 func test_une_case_occupee_se_contourne() -> void:
-	_debut("Une case occupée ne se foule pas — mais celui qui l'occupe peut partir")
+	_debut("Une case tenue par l'ENNEMI se contourne — mais celui qui l'occupe peut partir")
 
 	# Un couloir d'une seule case de haut : impossible de contourner, tout se joue sur la case du milieu.
 	var plateau := _plateau_libre(5, 1)
 	var moi := "celui-qui-bouge"
-	var autre := "celui-qui-gêne"
+	var ennemi := "celui-qui-gêne"
 	var depart := Vector2i(0, 0)
 	var milieu := Vector2i(2, 0)
-	plateau.poser(moi, depart)
-	plateau.poser(autre, milieu)
+	# ⭐ DEUX CAMPS : le meneur est du camp 0 (les héros), l'autre du camp 1 (les ennemis).
+	plateau.poser(moi, depart, 0)
+	plateau.poser(ennemi, milieu, 1)
 
 	# ⚠️⚠️ CELUI QUI SE DÉPLACE OCCUPE SA PROPRE CASE : s'il se comptait comme un obstacle, personne ne
 	# bougerait jamais. C'est la vérification qui doit échouer si on l'oublie.
-	var atteintes := plateau.cases_accessibles(depart, 4)
+	var atteintes := plateau.cases_accessibles(depart, 4, [] as Array[Vector2i], moi)
 	_verifier(atteintes.has(depart), "Celui qui occupe sa case part quand même de là")
-	_verifier(not atteintes.has(milieu), "On ne se pose pas sur une case occupée")
+	_verifier(not atteintes.has(milieu), "On ne se pose pas sur une case ennemie")
 	_verifier(not atteintes.has(Vector2i(3, 0)), "…et elle barre la route : rien au-delà dans ce couloir")
-	_egal(plateau.unite_sur(milieu), autre, "La case rend celui qui s'y tient")
-	_verifier(plateau.chemin_vers(depart, Vector2i(3, 0), 4).is_empty(), "Aucun chemin ne traverse un occupant")
+	_egal(plateau.unite_sur(milieu), ennemi, "La case rend celui qui s'y tient")
+	_verifier(plateau.chemin_vers(depart, Vector2i(3, 0), 4, [] as Array[Vector2i], moi).is_empty(),
+		"Aucun chemin ne traverse un ennemi")
 
 	# La case libérée, le même chemin existe : c'est donc bien l'occupant qui barrait.
-	plateau.retirer(milieu)
-	_verifier(not plateau.chemin_vers(depart, Vector2i(3, 0), 4).is_empty(), "La case rendue, le chemin passe")
+	plateau.retirer(ennemi)
+	_verifier(not plateau.chemin_vers(depart, Vector2i(3, 0), 4, [] as Array[Vector2i], moi).is_empty(),
+		"La case rendue, le chemin passe")
 
 	# ⭐ Et un appelant qui déclare lui-même une case prise la barre sans qu'elle soit occupée (un piège, une
 	# flaque, une règle à venir) : le plateau ne se demande jamais pourquoi.
 	var declarees: Array[Vector2i] = [Vector2i(1, 0)]
-	var barrees := plateau.cases_accessibles(depart, 4, declarees)
-	_verifier(not barrees.has(Vector2i(1, 0)), "Une case déclarée prise est barre")
+	var barrees := plateau.cases_accessibles(depart, 4, declarees, moi)
+	_verifier(not barrees.has(Vector2i(1, 0)), "Une case déclarée prise est barrée")
 	_verifier(not barrees.has(Vector2i(2, 0)), "…et elle barre la suite du couloir")
 	_verifier(barrees.has(depart), "…mais pas la case de départ, toujours exemptée")
 
-	_fin("Une case occupée ne se foule pas — mais celui qui l'occupe peut partir")
+	_fin("Une case tenue par l'ENNEMI se contourne — mais celui qui l'occupe peut partir")
 
 
 ## ==============================================================================
@@ -349,4 +352,200 @@ func test_les_cases_et_les_pixels() -> void:
 			_egal(plateau.case_de_pixels(plateau.centre_en_pixels(une_case)), une_case,
 				"Le centre de %s redonne %s" % [str(une_case), str(une_case)])
 
+	# Et un corps de 2×2 se pose au MILIEU de son rectangle — c'est ce que fait une image qui couvre
+	# quatre cases, exactement comme celle d'une créature d'une case se pose au milieu de la sienne.
+	_egal(
+		plateau.centre_du_corps_en_pixels(Vector2i(1, 1), Vector2i(2, 2)),
+		Vector2(2.0, 2.0) * GameConstants.PIXELS_PAR_CASE,
+		"Un corps de 2×2 se pose au milieu de ses quatre cases"
+	)
+	_egal(
+		plateau.centre_du_corps_en_pixels(Vector2i(2, 1)),
+		plateau.centre_en_pixels(Vector2i(2, 1)),
+		"Une créature d'une case se pose au centre de la sienne"
+	)
+
 	_fin("Des cases aux pixels, par l'échelle du projet")
+
+
+## ==============================================================================
+## 8. LES CAMPS : ON TRAVERSE UN ALLIÉ, PAS UN ENNEMI
+## ==============================================================================
+
+func test_on_traverse_un_allie_sans_s_y_arreter() -> void:
+	_debut("On se glisse sur la case d'un allié, mais on ne s'y arrête pas")
+
+	# Un couloir d'une case de haut : la seule façon d'avancer est de passer sur l'autre.
+	var plateau := _plateau_libre(5, 1)
+	var moi := "le-meneur"
+	var allie := "son-voisin"
+	var depart := Vector2i(0, 0)
+	var place_de_l_allie := Vector2i(2, 0)
+	plateau.poser(moi, depart, 0)
+	plateau.poser(allie, place_de_l_allie, 0)
+
+	var atteintes := plateau.cases_accessibles(depart, 4, [] as Array[Vector2i], moi)
+	_verifier(atteintes.has(Vector2i(3, 0)), "On atteint la case DERRIÈRE un allié : on l'a donc traversé")
+	_verifier(atteintes.has(Vector2i(4, 0)), "…et même le bout du couloir")
+	_verifier(not atteintes.has(place_de_l_allie), "Mais on ne s'arrête pas sur sa case")
+	_verifier(
+		plateau.chemin_vers(depart, place_de_l_allie, 4, [] as Array[Vector2i], moi).is_empty(),
+		"Le chemin vers la case d'un allié n'existe pas : on n'y finit pas son tour"
+	)
+
+	# ⭐ Le chemin PLUS LOIN passe par sa case : c'est la même règle, vue de l'autre bout.
+	var chemin := plateau.chemin_vers(depart, Vector2i(3, 0), 4, [] as Array[Vector2i], moi)
+	_verifier(chemin.has(place_de_l_allie), "Mais le chemin qui va plus loin le traverse bel et bien")
+
+	# ⚠️ SANS CAMP DÉCLARÉ, PERSONNE NE TRAVERSE PERSONNE : c'est la règle du silence du projet, et c'est ce
+	# qui doit échouer si la traversée des alliés devenait inconditionnelle.
+	var sans_camp := plateau.cases_accessibles(depart, 4, [] as Array[Vector2i], null)
+	_verifier(not sans_camp.has(Vector2i(3, 0)), "Un meneur sans camp ne traverse personne")
+
+	# Et un ENNEMI au milieu du même couloir barre la route : camp contre camp.
+	var ennemi := "l-adversaire"
+	plateau.retirer(allie)
+	plateau.poser(ennemi, place_de_l_allie, 1)
+	var contre_un_ennemi := plateau.cases_accessibles(depart, 4, [] as Array[Vector2i], moi)
+	_verifier(not contre_un_ennemi.has(Vector2i(3, 0)), "Un ennemi, lui, barre la route")
+
+	_fin("On se glisse sur la case d'un allié, mais on ne s'y arrête pas")
+
+
+## ==============================================================================
+## 9. LES CORPS DE PLUSIEURS CASES (LES GABARITS)
+## ==============================================================================
+
+func test_la_place_des_gabarits() -> void:
+	_debut("La place d'une créature sur la grille, selon son gabarit")
+
+	# ⭐ LES DEUX NOMBRES QUE L'AUTEUR A CHIFFRÉS (13 déc. 2026) : « 2×2 pour les Grandes, 3×3 pour les Énormes ».
+	_egal(GameConstants.cases_du_gabarit(GameConstants.Gabarit.GRANDE), Vector2i(2, 2), "Une GRANDE occupe 2×2")
+	_egal(GameConstants.cases_du_gabarit(GameConstants.Gabarit.ENORME), Vector2i(3, 3), "Une ÉNORME occupe 3×3")
+
+	# Une créature de taille humaine — et tout ce qui est plus petit — tient sur UNE case : c'est le cas de
+	# tous les combats d'aujourd'hui, et il ne doit pas changer.
+	_egal(GameConstants.cases_du_gabarit(GameConstants.Gabarit.MOYENNE), Vector2i.ONE, "Une MOYENNE tient sur une case")
+	_egal(GameConstants.cases_du_gabarit(GameConstants.Gabarit.PETITE), Vector2i.ONE, "Une PETITE aussi")
+	_egal(GameConstants.cases_du_gabarit(GameConstants.Gabarit.TRES_PETITE), Vector2i.ONE, "Une TRÈS PETITE aussi")
+
+	# ⚠️ ET LA TABLE NE SE CONTREDIT PAS : chaque gabarit occupe au moins autant de place que celui du dessous,
+	# jamais moins. C'est la vérification qui doit échouer si deux lignes de la table s'inversent.
+	var ordre: Array[int] = [
+		GameConstants.Gabarit.TRES_PETITE,
+		GameConstants.Gabarit.PETITE,
+		GameConstants.Gabarit.MOYENNE,
+		GameConstants.Gabarit.GRANDE,
+		GameConstants.Gabarit.ENORME,
+		GameConstants.Gabarit.GIGANTESQUE,
+	]
+	var precedente := Vector2i.ZERO
+	for valeur in ordre:
+		var place := GameConstants.cases_du_gabarit(valeur)
+		_verifier(place.x >= 1 and place.y >= 1, "Aucune créature n'occupe moins d'une case")
+		_verifier(
+			place.x >= precedente.x and place.y >= precedente.y,
+			"%s n'occupe pas moins de place que la taille du dessous" % GameConstants.Gabarit.keys()[valeur]
+		)
+		precedente = place
+
+	_fin("La place d'une créature sur la grille, selon son gabarit")
+
+
+func test_un_corps_de_plusieurs_cases() -> void:
+	_debut("Un corps de 2×2 occupe quatre cases, paie ce qu'il ajoute, et recouvre sa place en marchant")
+
+	var plateau := _plateau_libre(6, 3)
+	var geant := "l-ogre"
+	var deux_par_deux := Vector2i(2, 2)
+	var origine := Vector2i(0, 0)
+	_verifier(plateau.poser(geant, origine, 0, deux_par_deux), "Un 2×2 se pose sur le plateau")
+	_egal(plateau.cellules_de(geant).size(), 4, "Il occupe quatre cases")
+	_egal(plateau.unite_sur(Vector2i(1, 1)), geant, "…y compris la diagonale de son origine")
+	_egal(plateau.unite_sur(Vector2i(2, 1)), null, "…mais pas la case juste à côté de son corps")
+	_egal(plateau.origine_de(geant), origine, "Son origine est son coin haut-gauche")
+	_egal(plateau.taille_de(geant), deux_par_deux, "Sa taille est celle qu'on lui a donnée")
+
+	# ⭐ LE PRIX D'UN PAS EST CELUI DES CASES QU'IL AJOUTE : avancer d'une case vers la droite en gagne deux.
+	_verifier(
+		not plateau.cases_accessibles(origine, 1, [] as Array[Vector2i], geant).has(Vector2i(1, 0)),
+		"Un seul point ne suffit pas à avancer un corps de 2×2 : il en ajoute deux"
+	)
+	var a_deux_points := plateau.cases_accessibles(origine, 2, [] as Array[Vector2i], geant)
+	_verifier(a_deux_points.has(Vector2i(1, 0)), "Avec deux points, il avance")
+	_egal(int(a_deux_points[Vector2i(1, 0)]), 2, "…et sa nouvelle place lui a coûté ses deux cases neuves")
+	# ⚠️ ET IL RECOUVRE SA PROPRE PLACE EN MARCHANT : c'est permis, sans quoi un grand corps serait immobile.
+	_verifier(a_deux_points.has(Vector2i(0, 1)), "Il peut aussi descendre d'une case, en recouvrant la moitié de sa place")
+
+	# --- Un corps de 2×2 ne passe pas par un trou d'une case ---
+	var etroit := _plateau_libre(5, 3)
+	for y in range(etroit.hauteur):
+		etroit.obstacles[Vector2i(2, y)] = true
+	etroit.obstacles.erase(Vector2i(2, 1))
+	_verifier(etroit.poser(geant, Vector2i(0, 0), 0, deux_par_deux), "Le 2×2 se pose à gauche du mur")
+	_verifier(
+		etroit.chemin_vers(Vector2i(0, 0), Vector2i(3, 0), PlateauTactique.SANS_LIMITE,
+			[] as Array[Vector2i], geant).is_empty(),
+		"Un trou d'une case ne laisse pas passer un corps de 2×2"
+	)
+
+	_fin("Un corps de 2×2 occupe quatre cases, paie ce qu'il ajoute, et recouvre sa place en marchant")
+
+
+func test_un_corps_de_trois_par_trois_a_besoin_de_place() -> void:
+	_debut("Un corps de 3×3 a besoin de trois cases libres pour avancer")
+
+	var plateau := _plateau_libre(5, 3)
+	var geant := "le-géant"
+	var trois_par_trois := GameConstants.cases_du_gabarit(GameConstants.Gabarit.ENORME)
+	var origine := Vector2i(0, 0)
+	_verifier(plateau.poser(geant, origine, 0, trois_par_trois), "Le 3×3 se pose sur un plateau de sa taille")
+
+	_verifier(
+		plateau.cases_accessibles(origine, 3, [] as Array[Vector2i], geant).has(Vector2i(1, 0)),
+		"Trois cases libres suffisent à un 3×3 pour avancer"
+	)
+
+	# Une seule case prise dans la colonne qu'il veut gagner, et ce pas lui est refusé.
+	plateau.obstacles[Vector2i(3, 1)] = true
+	_verifier(
+		not plateau.cases_accessibles(origine, 3, [] as Array[Vector2i], geant).has(Vector2i(1, 0)),
+		"Une seule case prise dans son chemin suffit à le bloquer"
+	)
+
+	# Et un corps qui dépasse du plateau n'est pas posé du tout.
+	var minuscule := _plateau_libre(2, 3)
+	_verifier(
+		not minuscule.poser(geant, Vector2i(0, 0), 0, trois_par_trois),
+		"Un corps qui dépasse du plateau n'est pas posé"
+	)
+
+	_fin("Un corps de 3×3 a besoin de trois cases libres pour avancer")
+
+
+func test_la_distance_entre_deux_corps() -> void:
+	_debut("La distance se mesure entre les cases les plus proches des deux corps")
+
+	var plateau := _plateau_libre(6, 4)
+	var geant := "l-ogre"
+	var homme := "le-héros"
+	_verifier(plateau.poser(geant, Vector2i(0, 0), 0, Vector2i(2, 2)), "Le 2×2 se pose en (0, 0)")
+	_verifier(plateau.poser(homme, Vector2i(2, 0), 1), "L'humain se pose en (2, 0)")
+
+	# ⭐ LE GÉANT TEND DÉJÀ LA MAIN : sa case (1, 0) touche celle de l'humain, donc la distance est 1 — alors
+	# que celle de leurs ORIGINES vaut 2. C'est ce qui doit échouer si on mesurait les origines.
+	_egal(
+		plateau.distance_des_corps(plateau.origine_de(geant), plateau.taille_de(geant), Vector2i(2, 0), Vector2i.ONE),
+		1,
+		"Un géant de 2×2 est à une case de son voisin"
+	)
+	_egal(plateau.distance(plateau.origine_de(geant), Vector2i(2, 0)), 2, "…même si leurs origines sont à deux cases")
+
+	# Et ce qu'un corps peut atteindre se mesure de la même façon : depuis n'importe laquelle de ses cases.
+	var atteignables := plateau.cellules_a_portee(geant, 1, 1)
+	_verifier(atteignables.has(Vector2i(2, 0)), "Le 2×2 atteint la case de son voisin, à portée 1")
+	_verifier(atteignables.has(Vector2i(2, 1)), "…et celle qui la borde")
+	_verifier(not atteignables.has(Vector2i(1, 1)), "…mais pas l'une de ses propres cases")
+	_verifier(not atteignables.has(Vector2i(3, 0)), "…ni une case à deux de lui")
+
+	_fin("La distance se mesure entre les cases les plus proches des deux corps")

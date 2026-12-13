@@ -111,6 +111,12 @@ const AFFIXES_MAX_PAR_OBJET: int = 2
 ## jeu à pause active où le round garde tout son sens. La valeur ci-dessous est celle du second cas : un jeu
 ## qui veut du temps réel pur la descend.
 const SECONDES_PAR_ROUND: float = 6.0
+## ⭐⭐⭐ COMBIEN DE CASES UN COMBATTANT PARCOURT DANS SON TOUR quand rien ne le déclare (demande de l'auteur,
+## 13 déc. 2026, pour le combat tactique : « vitesse_cases, avec un défaut quand rien n'est déclaré »).
+## Une fiche qui écrit sa `vitesse_cases` parle pour elle — c'est la règle du « 0 = je ne dis rien » —, et
+## tous les héros d'aujourd'hui, qui sont muets, se déplacent donc de ce nombre de cases.
+## ⚠️ C'est une valeur de DÉPART, à régler ici et nulle part ailleurs.
+const CASES_DE_MOUVEMENT_PAR_DEFAUT: int = 6
 
 
 ## ⭐⭐⭐ LA CONVERSION, À UN SEUL ENDROIT : des CASES en PIXELS. Les fiches comptent en cases — l'unité du jeu
@@ -118,6 +124,32 @@ const SECONDES_PAR_ROUND: float = 6.0
 ## s'applique. Une VITESSE, elle, a besoin des deux constantes : voir `FicheEntite.get_pixels_par_seconde`.
 static func pixels_de_cases(cases: float) -> float:
 	return cases * PIXELS_PAR_CASE
+## ⭐⭐⭐ LA PLACE D'UNE CRÉATURE SUR LA GRILLE, EN CASES (demande de l'auteur, 13 déc. 2026 : « 2×2 pour les
+## Grandes, 3×3 pour les Énormes »). C'est la traduction du GABARIT de D&D — nos fiches le portent depuis
+## toujours (`FicheEntite.gabarit`, déduit du sprite à l'import) — en un rectangle de cases sur un plateau
+## tactique. Le plateau, lui, ne connaît que des rectangles : c'est ici qu'on décide lesquels.
+##
+## ⚠️ UNE SEULE TABLE, ET ELLE EST ICI : le jour où l'auteur veut un géant plus large, il change cette
+## fonction, et rien ne recopie ces nombres ailleurs.
+##
+##   • MOYENNE et moins (Très petite, Petite, Moyenne) : UNE case — le cas de tout le monde aujourd'hui,
+##     donc de tous les combats actuels ;
+##   • GRANDE : 2×2 (un ogre, une monture) ;
+##   • ÉNORME : 3×3 (un géant) ;
+##   • GIGANTESQUE : 4×4 (un dragon ancien).
+##
+## ⚠️ Le nombre des GIGANTESQUES est la suite logique des deux précédents, et le SEUL de ces quatre que
+## l'auteur n'ait pas chiffré : c'est un choix de ma part, à corriger d'un mot s'il le voit autrement.
+static func cases_du_gabarit(gabarit: Gabarit) -> Vector2i:
+	match gabarit:
+		Gabarit.GRANDE:
+			return Vector2i(2, 2)
+		Gabarit.ENORME:
+			return Vector2i(3, 3)
+		Gabarit.GIGANTESQUE:
+			return Vector2i(4, 4)
+		_:
+			return Vector2i.ONE
 ## ⭐⭐⭐ OÙ VIVENT LES SIGNES DE CHANCE (`Resources/Feats/Lucky signs`) : les dons qu'un personnage de d20
 ## TIRE AU SORT en arrivant, à la création comme au chargement du roster de départ. Demande de l'auteur,
 ## 10 déc. 2026 : « j'aimerai en d20 introduire une influence du score de chance sur les personnages. A la

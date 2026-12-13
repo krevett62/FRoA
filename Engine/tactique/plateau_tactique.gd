@@ -4,19 +4,27 @@ extends RefCounted
 ## ⭐⭐⭐ LE PLATEAU D'UN COMBAT TACTIQUE (chantier du 13 déc. 2026).
 ##
 ## L'auteur a rapporté dans le projet une démo de RPG tactique trouvée en accès libre, et sa demande est
-## précise : « je parlais bien d'importer le plateau uniquement avec nos règles actuelles ». Ce fichier
-## EST ce plateau — une grille de cases et rien d'autre —, écrit pour ce projet et non recopié : la démo
-## (et ses fichiers) a vocation à disparaître, elle n'a servi que de référence.
+## précise : « je parlais bien d'importer le plateau uniquement avec nos règles actuelles ». Ce fichier EST
+## ce plateau — une grille de cases et rien d'autre —, écrit pour ce projet et non recopié : la démo (et ses
+## fichiers) a vocation à disparaître, elle n'a servi que de référence.
 ##
 ## ⚠️⚠️ CE QU'IL NE SAIT PAS, ET C'EST VOLONTAIRE :
-##   • ni les fiches, ni les dés, ni les tours, ni les camps, ni les dégâts : AUCUNE de nos règles de combat ;
+##   • ni les fiches, ni les dés, ni les tours, ni les dégâts : AUCUNE de nos règles de combat ;
 ##   • ce qu'est un « combattant » : `poser()` reçoit n'importe quoi et le rend tel quel (`unite_sur`) ;
 ##   • il ne DESSINE rien, et n'a besoin d'aucun nœud.
 ## Un appelant lui pose une seule question — « où peut-on aller en partant de là, avec tant de points de
 ## mouvement ? » — et c'est tout. La géométrie du plateau est donc ici, et une seule fois.
 ##
-## ⭐ C'EST AUSSI CE QUI LE REND ÉPROUVABLE SEUL (voir Tests/test_plateau_tactique.gd) : une scène de
-## combat ne se monte pas dans un arbre de test — elle attend des clics —, un plateau, si.
+## ⭐ C'EST AUSSI CE QUI LE REND ÉPROUVABLE SEUL (voir Tests/test_plateau_tactique.gd) : une scène de combat
+## ne se monte pas dans un arbre de test — elle attend des clics —, un plateau, si.
+##
+## LES DEUX RÈGLES DE DÉPLACEMENT (demande de l'auteur, 13 déc. 2026) :
+##   1. « ON TRAVERSE UN ALLIÉ, PAS UN ENNEMI » : une case tenue par quelqu'un du MÊME CAMP se franchit,
+##      mais on ne s'y arrête pas ; une case tenue par un autre camp se contourne. Un combattant sans camp
+##      (`CAMP_AUCUN`) ne traverse personne et n'est traversé par personne — c'est le silence, comme partout.
+##   2. UN CORPS DE PLUSIEURS CASES NE SE SUPERPOSE À RIEN : seules les créatures d'UNE case peuvent se
+##      glisser sur une case alliée. La règle 1 est écrite ainsi parce que la 2 en découle : un corps de 2×2
+##      qui passerait par là occuperait la case de son allié, ce qui n'a pas de sens sur un plateau.
 
 ## Les quatre voisines d'une case. C'est la géométrie du projet : un Manhattan sans diagonale, celui de
 ## `distance()` et de la distance de combat du crawler.
@@ -31,6 +39,9 @@ const COUT_PAR_DEFAUT: int = 1
 ## Un mouvement sans limite de points (« va où tu veux »), pour les questions qui ne parlent pas de tours.
 const SANS_LIMITE: int = -1
 
+## Le camp de qui n'en a pas : il ne traverse personne, et personne ne le traverse.
+const CAMP_AUCUN: int = -1
+
 
 ## La largeur du plateau, en cases.
 var largeur: int = 0
@@ -41,9 +52,14 @@ var hauteur: int = 0
 var couts: Dictionary = {}
 ## Les cases infranchissables — un mur, un rocher, un gouffre : `Vector2i` → true.
 var obstacles: Dictionary = {}
-## Qui se tient sur quelle case : `Vector2i` → la valeur que `poser()` a reçue. ⚠️ Le plateau ne la regarde
-## JAMAIS : il ne sait pas si c'est un héros, un monstre ou un caillou.
+## Quelle unité occupe quelle case : `Vector2i` → l'unité que `poser()` a reçue. ⚠️ Le plateau ne la regarde
+## JAMAIS : il ne sait pas si c'est un héros, un monstre ou un caillou. Ce qu'il sait d'elle, c'est son
+## origine, sa taille et son camp — c'est tout, et c'est dans `_corps`.
 var occupants: Dictionary = {}
+
+## Ce que le plateau sait de chaque unité posée : son ORIGINE (la case de son coin haut-gauche), sa TAILLE
+## en cases et son CAMP. L'unité elle-même sert de clé — deux créatures identiques restent deux corps.
+var _corps: Dictionary = {}
 
 
 func _init(largeur_voulue: int = 0, hauteur_voulue: int = 0) -> void:
@@ -58,6 +74,17 @@ func _init(largeur_voulue: int = 0, hauteur_voulue: int = 0) -> void:
 ## Cette case existe-t-elle sur le plateau ?
 func est_dans_la_carte(case_visee: Vector2i) -> bool:
 	return case_visee.x >= 0 and case_visee.y >= 0 and case_visee.x < largeur and case_visee.y < hauteur
+
+
+## Un corps de cette TAILLE, posé à cette ORIGINE, tient-il entièrement sur le plateau ?
+func est_dans_la_carte_du_corps(origine: Vector2i, taille: Vector2i = Vector2i.ONE) -> bool:
+	var largeur_minimale := maxi(1, taille.x)
+	var hauteur_minimale := maxi(1, taille.y)
+	return (
+		origine.x >= 0 and origine.y >= 0
+		and origine.x + largeur_minimale <= largeur
+		and origine.y + hauteur_minimale <= hauteur
+	)
 
 
 ## Le prix d'ENTRER dans cette case. Une case que rien ne déclare se traverse normalement, et un prix écrit
@@ -81,138 +108,146 @@ func unite_sur(case_visee: Vector2i) -> Variant:
 	return occupants.get(case_visee, null)
 
 
-## Pose une unité sur une case. ⚠️ N'importe quoi : c'est l'appelant qui sait ce qu'il pose.
-func poser(unite: Variant, case_visee: Vector2i) -> void:
-	occupants[case_visee] = unite
+## Le camp de qui se tient sur cette case, ou CAMP_AUCUN quand la case est vide.
+func camp_sur(case_visee: Vector2i) -> int:
+	var unite: Variant = unite_sur(case_visee)
+	return camp_de(unite) if unite != null else CAMP_AUCUN
 
 
-## Libère une case.
-func retirer(case_visee: Vector2i) -> void:
-	occupants.erase(case_visee)
-
-
-## La case de l'unité, ou `Vector2i(-1, -1)` si elle n'est pas sur le plateau.
-func case_de(unite: Variant) -> Vector2i:
-	for case_visee in occupants:
-		if occupants[case_visee] == unite:
-			return case_visee
-	return Vector2i(-1, -1)
-
-
-## La distance entre deux cases : le Manhattan du projet, sans diagonale.
-func distance(case_a: Vector2i, case_b: Vector2i) -> int:
-	return absi(case_a.x - case_b.x) + absi(case_a.y - case_b.y)
-
-
-## Cette case arrête-t-elle un déplacement ? Un mur, quelqu'un qui s'y tient — ou ce que l'appelant ajoute
-## (`bloquees_en_plus` : les cases qu'IL considère prises, voir `cases_accessibles`).
+## Cette case arrête-t-elle un déplacement, AU SENS STRICT : un mur, quelqu'un qui s'y tient, ou ce que
+## l'appelant ajoute (`bloquees_en_plus`).
+##
+## ⚠️ C'EST LA QUESTION SANS LES ALLIÉS : un déplacement peut franchir la case d'un allié (règle 1, en tête
+## de ce fichier), et c'est `cases_accessibles` qui sait le faire — pas cette fonction, qui sert à lire un
+## plateau, pas à le parcourir.
 ##
 ## ⚠️ LA CASE DE DÉPART N'Y EST JAMAIS SOUMISE : celui qui se déplace occupe la sienne, sinon personne ne
-## bougerait jamais. C'est `cases_accessibles` qui l'exempte.
+## bougerait jamais.
 func est_bloquee(case_visee: Vector2i, bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i]) -> bool:
 	return est_obstacle(case_visee) or est_occupee(case_visee) or bloquees_en_plus.has(case_visee)
 
 
+## LES CASES D'UN CORPS posé à cette origine : le rectangle `taille` à partir de `origine`, qui est son coin
+## haut-gauche. C'est la seule définition d'un corps sur ce plateau — tout le reste s'en déduit.
+func cellules_du_corps(origine: Vector2i, taille: Vector2i = Vector2i.ONE) -> Array[Vector2i]:
+	var cellules: Array[Vector2i] = []
+	for y in range(maxi(1, taille.y)):
+		for x in range(maxi(1, taille.x)):
+			cellules.append(origine + Vector2i(x, y))
+	return cellules
+
+
 ## ==============================================================================
-## LE DÉPLACEMENT : OÙ PEUT-ON ALLER, ET PAR OÙ
+## POSER ET RETIRER LES CORPS
 ## ==============================================================================
 
-## LES CASES ATTEIGNABLES depuis `depart` avec `points_de_mouvement` à dépenser, et ce que chacune COÛTE.
+## Pose une unité sur le plateau : `origine` est la case de son coin haut-gauche, `taille` le rectangle
+## qu'elle occupe (voir `GameConstants.cases_du_gabarit`), `camp` la valeur qui décide QUI la traverse
+## (règle 1) — deux unités du même camp sont alliées, un camp à CAMP_AUCUN n'est l'allié de personne.
 ##
-## Rend un dictionnaire `Vector2i` → int (le coût DÉPENSÉ pour y arriver : 0 pour la case de départ, qui est
-## toujours du résultat). Les murs, les cases occupées et celles de `bloquees_en_plus` s'arrêtent là : on
-## n'y entre pas, mais on peut les contourner.
+## Rend faux quand le corps ne tient pas sur le plateau : l'unité n'est alors PAS posée. ⚠️ Le plateau ne
+## crie pas, il refuse — c'est à l'appelant de dire que quelque chose ne va pas (et de le dire une fois).
+func poser(
+	unite: Variant,
+	origine: Vector2i,
+	camp: int = CAMP_AUCUN,
+	taille: Vector2i = Vector2i.ONE
+) -> bool:
+	if unite == null or not est_dans_la_carte_du_corps(origine, taille):
+		return false
+	var corps := {
+		"origine": origine,
+		"taille": Vector2i(maxi(1, taille.x), maxi(1, taille.y)),
+		"camp": camp,
+	}
+	_corps[unite] = corps
+	for cellule in cellules_du_corps(origine, corps["taille"]):
+		occupants[cellule] = unite
+	return true
+
+
+## Retire une unité du plateau, avec TOUT son corps.
+func retirer(unite: Variant) -> void:
+	if not _corps.has(unite):
+		return
+	for cellule in cellules_de(unite):
+		occupants.erase(cellule)
+	_corps.erase(unite)
+
+
+## Libère la case qu'on lui donne, en retirant le corps ENTIER qui la couvre : un corps ne se retire pas à
+## moitié, et une case ne se libère pas sous les pieds de quelqu'un.
+func liberer(case_visee: Vector2i) -> void:
+	var unite: Variant = unite_sur(case_visee)
+	if unite != null:
+		retirer(unite)
+
+
+## Cette unité est-elle posée sur le plateau ?
+func est_posee(unite: Variant) -> bool:
+	return unite != null and _corps.has(unite)
+
+
+## L'ORIGINE d'une unité (le coin haut-gauche de son corps), ou `Vector2i(-1, -1)` si elle n'est pas posée.
+func origine_de(unite: Variant) -> Vector2i:
+	if not _corps.has(unite):
+		return Vector2i(-1, -1)
+	return _corps[unite]["origine"]
+
+
+## LA TAILLE d'une unité, en cases — `Vector2i.ONE` pour qui n'est pas posé (une créature d'une case est le
+## cas ordinaire, et le silence vaut ce cas-là).
+func taille_de(unite: Variant) -> Vector2i:
+	if not _corps.has(unite):
+		return Vector2i.ONE
+	return _corps[unite]["taille"]
+
+
+## LE CAMP d'une unité — CAMP_AUCUN pour qui n'est pas posé.
+func camp_de(unite: Variant) -> int:
+	if not _corps.has(unite):
+		return CAMP_AUCUN
+	return _corps[unite]["camp"]
+
+
+## Toutes les cases que cette unité occupe (vide si elle n'est pas posée).
+func cellules_de(unite: Variant) -> Array[Vector2i]:
+	if not _corps.has(unite):
+		return [] as Array[Vector2i]
+	return cellules_du_corps(origine_de(unite), taille_de(unite))
+
+
+## ==============================================================================
+## LES DISTANCES
+## ==============================================================================
+
+## La distance entre deux CASES : le Manhattan du projet, sans diagonale.
+func distance(case_a: Vector2i, case_b: Vector2i) -> int:
+	return absi(case_a.x - case_b.x) + absi(case_a.y - case_b.y)
+
+
+## LA DISTANCE ENTRE DEUX CORPS : celle de leurs cases les plus proches.
 ##
-## ⭐ C'EST UN DIJKSTRA, PAS UN PARCOURS EN LARGEUR : une case peut coûter plus d'un point (un terrain
-## difficile, `couts`), et le chemin le moins cher n'est alors pas le plus court en nombre de pas.
-##
-## ⚠️ CE QUI GARANTIT L'EXACTITUDE, c'est de REVENIR sur une case déjà atteinte quand on y arrive moins cher
-## (la condition `atteintes[voisine] <= cout`) ; sortir la case la moins chère en premier n'est là que pour
-## écourter le travail. Les deux sont écrits, et la seconde seule se retirerait sans rien casser.
-##
-## `points_de_mouvement` :
-##   • 0 — on ne bouge pas : seule la case de départ est rendue ;
-##   • SANS_LIMITE (ou tout nombre négatif) — aucune limite : on rend tout ce qui est accessible ;
-##   • n — on ne dépense pas plus de n points.
-func cases_accessibles(
-	depart: Vector2i,
-	points_de_mouvement: int = SANS_LIMITE,
-	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i]
-) -> Dictionary:
-	var atteintes: Dictionary = {}
-	if not est_dans_la_carte(depart) or est_obstacle(depart):
-		return atteintes
-	atteintes[depart] = 0
-	if points_de_mouvement == 0:
-		return atteintes
-
-	var sans_limite: bool = points_de_mouvement < 0
-	var a_explorer: Array[Vector2i] = [depart]
-	while not a_explorer.is_empty():
-		# On sort la case la MOINS chère : c'est le cœur du Dijkstra.
-		var meilleure: int = 0
-		for i in range(1, a_explorer.size()):
-			if int(atteintes[a_explorer[i]]) < int(atteintes[a_explorer[meilleure]]):
-				meilleure = i
-		var courante: Vector2i = a_explorer[meilleure]
-		a_explorer.remove_at(meilleure)
-
-		for direction in DIRECTIONS:
-			var voisine: Vector2i = courante + direction
-			if not est_dans_la_carte(voisine) or est_bloquee(voisine, bloquees_en_plus):
-				continue
-			var cout: int = int(atteintes[courante]) + cout_de(voisine)
-			if not sans_limite and cout > points_de_mouvement:
-				continue
-			if atteintes.has(voisine) and int(atteintes[voisine]) <= cout:
-				continue
-			atteintes[voisine] = cout
-			a_explorer.append(voisine)
-
-	return atteintes
+## ⭐ C'EST LA DISTANCE QUI COMPTE EN COMBAT, et la seule qui rende justice aux grands gabarits : un géant de
+## 2×2 posé en (0, 0) est à UNE case de (2, 0), pas à deux — il tend déjà la main. Tout ce qui se mesure
+## entre créatures (une portée d'attaque, un rapprochement d'IA) passe donc par ici.
+func distance_des_corps(
+	origine_a: Vector2i,
+	taille_a: Vector2i,
+	origine_b: Vector2i,
+	taille_b: Vector2i
+) -> int:
+	var plus_courte: int = -1
+	for cellule_a in cellules_du_corps(origine_a, taille_a):
+		for cellule_b in cellules_du_corps(origine_b, taille_b):
+			var ecart := distance(cellule_a, cellule_b)
+			if plus_courte < 0 or ecart < plus_courte:
+				plus_courte = ecart
+	return maxi(0, plus_courte)
 
 
-## LE CHEMIN vers `arrivee`, du DÉPART (premier élément) à l'arrivée (dernier), ou un tableau vide quand on
-## ne peut pas y aller (trop loin, mur, case prise).
-##
-## ⚠️ `points_de_mouvement` vaut SANS_LIMITE par défaut : le chemin le plus court, sans se demander si le
-## bonhomme a de quoi le payer. Un appelant qui veut « ce qu'il peut atteindre CE tour-ci » passe ses points.
-func chemin_vers(
-	depart: Vector2i,
-	arrivee: Vector2i,
-	points_de_mouvement: int = SANS_LIMITE,
-	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i]
-) -> Array[Vector2i]:
-	var vide: Array[Vector2i] = []
-	var atteintes := cases_accessibles(depart, points_de_mouvement, bloquees_en_plus)
-	if not atteintes.has(arrivee):
-		return vide
-
-	# On remonte de l'arrivée vers le départ : à chaque pas, la voisine dont le coût atteint, PLUS le prix
-	# de la case où l'on se tient, vaut exactement le nôtre. Remonter marche par marche ne peut donc pas
-	# produire un chemin plus long que le plus court — c'est le chemin le plus court, à l'envers.
-	var chemin: Array[Vector2i] = [arrivee]
-	var courante: Vector2i = arrivee
-	while courante != depart:
-		var precedente := _case_precedente(courante, int(atteintes[courante]), atteintes)
-		if precedente == courante:
-			return vide
-		courante = precedente
-		chemin.push_front(courante)
-	return chemin
-
-
-## Ce que coûte un chemin : la somme du prix des cases ENTRÉES. La case de départ, elle, ne coûte rien — on
-## y était déjà.
-func cout_du_chemin(chemin: Array[Vector2i]) -> int:
-	var total: int = 0
-	for i in range(1, chemin.size()):
-		total += cout_de(chemin[i])
-	return total
-
-
-## Les cases à portée d'une attaque : tout ce qui est à `portee_min` au moins et `portee_max` au plus, en
-## distance de Manhattan.
+## Les cases à portée d'une attaque DEPUIS UNE CASE : tout ce qui est à `portee_min` au moins et `portee_max`
+## au plus, en distance de Manhattan.
 ##
 ## ⚠️ LES MURS N'Y SONT PAS REGARDÉS : une portée n'est pas un chemin. Ce que la ligne de vue fait d'un mur
 ## est une question qu'aucune de nos règles ne pose encore — le jour où elle se posera, elle se posera ici.
@@ -232,16 +267,182 @@ func cases_a_portee(depart: Vector2i, portee_min: int = 0, portee_max: int = 0) 
 	return cases
 
 
+## TOUT CE QU'UNE CRÉATURE PEUT ATTEINDRE, depuis N'IMPORTE LAQUELLE de ses cases : l'union des portées de
+## chacune. C'est ce qu'un écran surligne quand on choisit une cible, et c'est aussi ce qui fait qu'un géant
+## de 2×2 frappe plus loin qu'un humain sans qu'aucune règle de portée ait à le dire.
+func cellules_a_portee(unite: Variant, portee_min: int = 1, portee_max: int = 1) -> Array[Vector2i]:
+	var atteignables: Array[Vector2i] = []
+	var vues: Dictionary = {}
+	var mes_cases := cellules_de(unite)
+	for cellule in mes_cases:
+		for case_visee in cases_a_portee(cellule, portee_min, portee_max):
+			# ⚠️ À PORTÉE 1 OU PLUS, ON NE SE VISE PAS SOI-MÊME : les cases du corps sont à 0 d'elles-mêmes,
+			# mais elles se retrouvent aussi à 1 les unes des autres — sans cette ligne, un géant se tiendrait
+			# à portée de sa propre épaule. À PORTÉE 0, elles restent : c'est ainsi qu'un pouvoir qui se prend
+			# soi-même trouve sa cible (la règle du zéro).
+			if portee_min >= 1 and mes_cases.has(case_visee):
+				continue
+			if not vues.has(case_visee):
+				vues[case_visee] = true
+				atteignables.append(case_visee)
+	return atteignables
+
+
+## ==============================================================================
+## LE DÉPLACEMENT : OÙ PEUT-ON ALLER, ET PAR OÙ
+## ==============================================================================
+
+## LES POSITIONS ATTEIGNABLES depuis `depart` avec `points_de_mouvement` à dépenser, et ce que chacune
+## COÛTE.
+##
+## Rend un dictionnaire `Vector2i` → int (le coût DÉPENSÉ pour y arriver : 0 pour la position de départ, qui
+## est toujours du résultat). ⚠️ Ce sont des positions d'ORIGINE : pour un corps de 2×2, la clé est la case
+## de son coin haut-gauche, et le résultat ne contient que celles où le corps tient ENTIER.
+##
+## `meneur` est l'unité qui se déplace, telle qu'elle est POSÉE sur le plateau (son origine, sa taille et son
+## camp se lisent là) : le plateau s'en sert pour deux choses — traverser ses alliés (règle 1) et se
+## reconnaître lui-même sur sa propre case de départ. `null` (le défaut) veut dire « un inconnu d'une case et
+## sans camp » : il ne traverse personne, et c'est le cas des questions purement géométriques.
+##
+## ⭐ C'EST UN DIJKSTRA, PAS UN PARCOURS EN LARGEUR : une case peut coûter plus d'un point (un terrain
+## difficile, `couts`), et le chemin le moins cher n'est alors pas le plus court en nombre de pas.
+##
+## ⚠️ CE QUI GARANTIT L'EXACTITUDE, c'est de REVENIR sur une case déjà atteinte quand on y arrive moins cher
+## (la condition `atteintes[voisine] <= cout`) ; sortir la case la moins chère en premier n'est là que pour
+## écourter le travail. Les deux sont écrits, et le second seul se retirerait sans rien casser.
+##
+## `points_de_mouvement` :
+##   • 0 — on ne bouge pas : seule la position de départ est rendue ;
+##   • SANS_LIMITE (ou tout nombre négatif) — aucune limite : on rend tout ce qui est accessible ;
+##   • n — on ne dépense pas plus de n points.
+func cases_accessibles(
+	depart: Vector2i,
+	points_de_mouvement: int = SANS_LIMITE,
+	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i],
+	meneur: Variant = null
+) -> Dictionary:
+	var passage := _explorer(depart, points_de_mouvement, bloquees_en_plus, meneur)
+	var taille := taille_de(meneur)
+	var arrets: Dictionary = {}
+	for position in passage:
+		# ⚠️ LE FILTRE DE LA FIN : une position TRAVERSÉE n'est pas une position où l'on s'arrête. C'est ce
+		# qui fait qu'on se glisse sur la case d'un allié sans pouvoir y finir son tour.
+		if _peut_occuper(position, taille, meneur, bloquees_en_plus, false):
+			arrets[position] = passage[position]
+	return arrets
+
+
+## LE PARCOURS BRUT : toutes les positions qu'on peut ATTEINDRE, y compris celles où l'on ne fait que passer
+## (la case d'un allié).
+##
+## ⚠️ IL EST SÉPARÉ DE `cases_accessibles` POUR LE CHEMIN, ET POUR LUI SEUL : un chemin vers plus loin doit
+## pouvoir désigner la case d'un allié comme une ÉTAPE de son parcours, alors qu'on n'a pas le droit de s'y
+## arrêter. C'est `chemin_vers` qui s'en sert — et il vérifie l'arrivée lui-même.
+func _explorer(
+	depart: Vector2i,
+	points_de_mouvement: int,
+	bloquees_en_plus: Array[Vector2i],
+	meneur: Variant
+) -> Dictionary:
+	var atteintes: Dictionary = {}
+	var taille := taille_de(meneur)
+	if not est_dans_la_carte(depart) or not _peut_occuper(depart, taille, meneur, bloquees_en_plus, false):
+		return atteintes
+	atteintes[depart] = 0
+	if points_de_mouvement == 0:
+		return atteintes
+
+	var sans_limite: bool = points_de_mouvement < 0
+	var a_explorer: Array[Vector2i] = [depart]
+	while not a_explorer.is_empty():
+		# On sort la position la MOINS chère : c'est le cœur du Dijkstra.
+		var meilleure: int = 0
+		for i in range(1, a_explorer.size()):
+			if int(atteintes[a_explorer[i]]) < int(atteintes[a_explorer[meilleure]]):
+				meilleure = i
+		var courante: Vector2i = a_explorer[meilleure]
+		a_explorer.remove_at(meilleure)
+
+		for direction in DIRECTIONS:
+			var voisine: Vector2i = courante + direction
+			# Le PASSAGE est plus permissif que l'arrêt : on franchit un allié, on ne s'y pose pas.
+			if not _peut_occuper(voisine, taille, meneur, bloquees_en_plus, true):
+				continue
+			var cout: int = int(atteintes[courante]) + _cout_d_un_pas(courante, voisine, taille)
+			if not sans_limite and cout > points_de_mouvement:
+				continue
+			if atteintes.has(voisine) and int(atteintes[voisine]) <= cout:
+				continue
+			atteintes[voisine] = cout
+			a_explorer.append(voisine)
+
+	return atteintes
+
+
+## LE CHEMIN vers `arrivee`, du DÉPART (premier élément) à l'arrivée (dernier), ou un tableau vide quand on
+## ne peut pas y aller (trop loin, mur, case prise, corps trop large pour le passage).
+##
+## ⚠️ `points_de_mouvement` vaut SANS_LIMITE par défaut : le chemin le plus court, sans se demander si le
+## bonhomme a de quoi le payer. Un appelant qui veut « ce qu'il peut atteindre CE tour-ci » passe ses points.
+func chemin_vers(
+	depart: Vector2i,
+	arrivee: Vector2i,
+	points_de_mouvement: int = SANS_LIMITE,
+	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i],
+	meneur: Variant = null
+) -> Array[Vector2i]:
+	var vide: Array[Vector2i] = []
+	var taille := taille_de(meneur)
+	# ⚠️ LE PARCOURS BRUT, ET NON LES ARRÊTS : un chemin peut TRAVERSER la case d'un allié, il lui faut donc
+	# pouvoir la désigner comme une étape. Seule l'ARRIVÉE doit être une position où l'on s'arrête.
+	var atteintes := _explorer(depart, points_de_mouvement, bloquees_en_plus, meneur)
+	if not atteintes.has(arrivee):
+		return vide
+	if not _peut_occuper(arrivee, taille, meneur, bloquees_en_plus, false):
+		return vide
+
+	# On remonte de l'arrivée vers le départ : à chaque pas, la voisine dont le coût atteint, PLUS le prix du
+	# pas qu'on vient de faire, vaut exactement le nôtre. Remonter marche par marche ne peut donc pas produire
+	# un chemin plus long que le plus court — c'est le chemin le plus court, à l'envers.
+	var chemin: Array[Vector2i] = [arrivee]
+	var courante: Vector2i = arrivee
+	while courante != depart:
+		var precedente := _position_precedente(courante, int(atteintes[courante]), atteintes, taille)
+		if precedente == courante:
+			return vide
+		courante = precedente
+		chemin.push_front(courante)
+	return chemin
+
+
+## Ce que coûte un chemin : la somme du prix des cases ENTRÉES. La position de départ, elle, ne coûte rien —
+## on y était déjà. `taille` est celle du corps qui marche : un corps de 2×2 paie les cases qu'il gagne, pas
+## celles qu'il occupait déjà.
+func cout_du_chemin(chemin: Array[Vector2i], taille: Vector2i = Vector2i.ONE) -> int:
+	var total: int = 0
+	for i in range(1, chemin.size()):
+		total += _cout_d_un_pas(chemin[i - 1], chemin[i], taille)
+	return total
+
+
 ## ==============================================================================
 ## CASES ET PIXELS : LE SEUL ENDROIT QUI CONNAÎT L'ÉCHELLE
 ## ==============================================================================
 
-## Le CENTRE d'une case, en pixels — le point où se pose l'image d'une créature.
+## Le CENTRE d'une case, en pixels — le point où se pose l'image d'une créature d'une case.
 ##
 ## ⭐ L'échelle est celle du projet (GameConstants.PIXELS_PAR_CASE), lue et jamais recopiée : le jour où
 ## l'auteur change la taille d'une case, les deux sens de la conversion suivent.
 func centre_en_pixels(case_visee: Vector2i) -> Vector2:
 	return (Vector2(case_visee) + Vector2(0.5, 0.5)) * GameConstants.PIXELS_PAR_CASE
+
+
+## Le centre d'un CORPS de cette taille posé à cette origine : le milieu de son rectangle. C'est là qu'une
+## image de 2×2 se pose pour couvrir ses quatre cases, exactement comme une image d'une case au centre de la
+## sienne.
+func centre_du_corps_en_pixels(origine: Vector2i, taille: Vector2i = Vector2i.ONE) -> Vector2:
+	var demi := Vector2(maxi(1, taille.x), maxi(1, taille.y)) * 0.5
+	return (Vector2(origine) + demi) * GameConstants.PIXELS_PAR_CASE
 
 
 ## La case sous un point, en pixels.
@@ -253,13 +454,61 @@ func case_de_pixels(pixels: Vector2) -> Vector2i:
 ## LES PETITES MAINS
 ## ==============================================================================
 
+## Cette position est-elle tenable ? Toutes les cases du corps doivent être sur le plateau, hors des murs,
+## hors de `bloquees_en_plus` — et libres, sauf :
+##   • les cases du meneur LUI-MÊME, qui s'y tient déjà (un corps de 2×2 qui avance d'une case recouvre sa
+##     propre place, et ce n'est pas une superposition) ;
+##   • la case d'un ALLIÉ, mais seulement quand on ne fait que PASSER et qu'on tient sur une seule case
+##     (règles 1 et 2, en tête de ce fichier).
+func _peut_occuper(
+	origine: Vector2i,
+	taille: Vector2i,
+	meneur: Variant,
+	bloquees_en_plus: Array[Vector2i],
+	pour_passage: bool
+) -> bool:
+	if not est_dans_la_carte_du_corps(origine, taille):
+		return false
+	var mes_cases := cellules_de(meneur)
+	var mon_camp := camp_de(meneur)
+	for cellule in cellules_du_corps(origine, taille):
+		if est_obstacle(cellule) or bloquees_en_plus.has(cellule):
+			return false
+		if mes_cases.has(cellule) or not est_occupee(cellule):
+			continue
+		if not pour_passage:
+			return false
+		if taille != Vector2i.ONE:
+			return false
+		if mon_camp == CAMP_AUCUN or camp_sur(cellule) != mon_camp:
+			return false
+	return true
+
+
+## Le prix d'un pas : les cases que le corps GAGNE en passant de `ancienne` à `nouvelle`. Pour une créature
+## d'une case, c'est le prix de la case où elle entre — et pour un corps de 2×2 qui avance, c'est le prix des
+## deux cases qu'il ajoute, jamais celui des deux qu'il occupait déjà.
+func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) -> int:
+	var deja_occupées := cellules_du_corps(ancienne, taille)
+	var total: int = 0
+	for cellule in cellules_du_corps(nouvelle, taille):
+		if not deja_occupées.has(cellule):
+			total += cout_de(cellule)
+	return total
+
+
 ## La voisine par laquelle on est arrivé le moins cher sur `courante`. Rend `courante` elle-même quand il n'y
 ## en a aucune : c'est impossible sur un résultat de Dijkstra, et l'appelant s'en sert comme d'un aveu.
-func _case_precedente(courante: Vector2i, cout_atteint: int, atteintes: Dictionary) -> Vector2i:
+func _position_precedente(
+	courante: Vector2i,
+	cout_atteint: int,
+	atteintes: Dictionary,
+	taille: Vector2i
+) -> Vector2i:
 	for direction in DIRECTIONS:
 		var voisine: Vector2i = courante + direction
 		if not atteintes.has(voisine):
 			continue
-		if int(atteintes[voisine]) + cout_de(courante) == cout_atteint:
+		if int(atteintes[voisine]) + _cout_d_un_pas(voisine, courante, taille) == cout_atteint:
 			return voisine
 	return courante
