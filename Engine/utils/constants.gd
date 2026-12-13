@@ -2010,6 +2010,20 @@ enum TypeAffixe { PREFIXE, SUFFIXE }
 enum RareteAffixe { COMMUN, PEU_COMMUN, RARE, EPIQUE, LEGENDAIRE }
 
 
+## ⭐⭐⭐ LA FORME DE LA ZONE D'UN POUVOIR (demande de l'auteur, 14 déc. 2026 : « pour la forme : single, blast,
+## burst et wall (regarde la 4ème édition de d&d) »). Ce sont les quatre formes de D&D 4e, et voici comment ce
+## projet les lit — écrit noir sur blanc pour que l'auteur puisse corriger la lecture avant qu'elle serve :
+##   • SINGLE — une seule créature, celle qu'on vise. C'est la forme de TOUT l'existant, et le défaut ;
+##   • BLAST — un carré posé CONTRE le lanceur et s'étendant vers la case visée (la « close blast 3 » de 4e) ;
+##   • BURST — un carré CENTRÉ sur la case visée (l'« area burst 2 » de 4e : 2 veut dire deux cases dans CHAQUE
+##     direction, donc un carré de 5 × 5) ;
+##   • WALL — une LIGNE de cases, tracée du lanceur vers la case visée.
+## ⚠️ DEUX NOMBRES DIFFÉRENTS, comme en 4e qui écrit « area burst 2 within 10 » : la PORTÉE de lancement est
+## `FicheCapacite.range_squares`, et le CÔTÉ de la forme est `FicheCapacite.taille_de_zone` (0 = « je ne dis
+## rien », la convention du projet — la forme retombe alors sur SINGLE).
+enum FormeDeZone { SINGLE, BLAST, BURST, WALL }
+
+
 ## Le nom d'une rareté d'affixe, tel qu'on l'écrirait dans un écran ou un journal. Le mot vit ICI et nulle
 ## part ailleurs — même discipline que les noms de gabarit, de méthode ou de puissance.
 static func get_nom_rarete(rarete: RareteAffixe) -> String:

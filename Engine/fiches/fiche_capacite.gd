@@ -273,6 +273,20 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## ⚠️ « 0 » veut dire « je ne dis rien » : la bande de `portee` reste alors la seule à parler.
 @export var range_squares: int = 0
 
+## ⭐⭐⭐ LA FORME DE LA ZONE, ET SON CÔTÉ EN CASES (demande de l'auteur, 14 déc. 2026). `forme_de_zone` dit ce
+## que le pouvoir couvre, et `taille_de_zone` son côté — voir GameConstants.FormeDeZone, où les quatre formes
+## sont écrites noir sur blanc (single, blast, burst, wall : les formes de D&D 4e, comme il l'a demandé).
+##
+## ⚠️⚠️ « 0 » POUR LA TAILLE VEUT DIRE « je ne dis rien », la convention du projet : la forme retombe alors sur
+## SINGLE, c'est-à-dire UNE créature — exactement ce que faisaient toutes les capacités avant que ce champ
+## existe. Une capacité qui ne l'écrit pas ne change donc PAS de comportement.
+##
+## ⚠️ LA PORTÉE DE LANCEMENT EST `range_squares` (juste au-dessus), ET C'EST UN AUTRE NOMBRE : en 4e on écrit
+## « area burst 2 within 10 » — dix de portée, deux de forme (donc un carré de 5 × 5). Et « 0 » de portée veut
+## dire « la zone se pose SUR LE LANCEUR », ce que l'auteur a écrit lui-même : « pour la portée 0 = self ».
+@export var forme_de_zone: GameConstants.FormeDeZone = GameConstants.FormeDeZone.SINGLE
+@export var taille_de_zone: int = 0
+
 
 ## ⭐⭐ LE JET D'ATTAQUE DE CE SORT — la MÊME forme que celui d'une arme, et c'est voulu :
 ##
