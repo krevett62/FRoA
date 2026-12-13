@@ -546,9 +546,10 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
 		_deplacer(monstre, ou)
 		carte.queue_redraw()
-		# ⭐ On laisse l'image ARRIVER avant que le monstre frappe : sinon le coup partirait alors que la
-		# créature est encore en train de marcher, et le joueur ne verrait pas d'où vient le coup.
-		await _attendre_la_fin_du_mouvement()
+		# ⚠️⚠️⚠️ ON N'ATTEND PAS LA FIN DE L'ANIMATION POUR JOUER (14 déc. 2026). C'est ce qui gelait le jeu :
+		# le tour attendait un signal de fin de marche, et quand il n'arrivait pas, le tour ne se terminait
+		# JAMAIS — « Au tour de X », créature immobile, pour toujours. Une pause fixe suffit à laisser voir le
+		# déplacement, et elle ne peut pas se bloquer : c'est le tour qui commande, jamais l'image.
 		await get_tree().create_timer(PAUSE_DE_L_IA * 0.6).timeout
 		if combat_fini:
 			return
