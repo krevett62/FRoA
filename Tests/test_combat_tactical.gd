@@ -1,0 +1,314 @@
+extends Node
+
+## ⭐⭐⭐ L'ÉCRAN DE COMBAT TACTIQUE, ÉPROUVÉ LÀ OÙ LE JOUEUR PASSE : LE CLIC (13 déc. 2026).
+##
+## Les règles du plateau, du déploiement, de l'initiative et de l'IA ont leurs propres suites ; ici on éprouve
+## ce que l'ÉCRAN en fait — poser les deux camps, obéir à un clic, dépenser une action, et annoncer la fin.
+##
+## ⭐⭐ LE TEST PASSE PAR LE MÊME GUICHET QUE LA SOURIS : il fabrique un vrai `InputEventMouseButton` et
+## l'envoie à `_unhandled_input`, exactement comme le fait Godot. La conversion pixels → case est donc
+## éprouvée elle aussi — un clic qui tomberait à côté ne déplacerait personne, et le test le verrait.
+##
+## ⚠️ IL MONTE SES PROPRES COMBATTANTS : aucun fichier du catalogue de l'auteur n'est ouvert. L'auteur
+## réorganise son bestiaire tant qu'il veut, cette suite continue de passer.
+## ⚠️ AUCUNE VALEUR DU JEU N'EST RECOPIÉE : le nombre de cases atteignables, la portée, la taille et les PV de
+## départ sont lus sur les objets de l'essai ou sur le plateau, jamais écrits en dur comme s'ils étaient la
+## règle.
+## ⚠️ RIEN N'EST SAUVEGARDÉ, et le combat tactique n'écrit nulle part : il ne touche ni les slots ni les
+## options du joueur.
+
+const COMBAT_TACTICAL: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(nom_test: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % nom_test)
+
+
+func _fin(nom_test: String) -> void:
+	if echecs.is_empty():
+		print("OK : ", nom_test)
+		return
+	for message in echecs:
+		push_error("%s -> %s" % [nom_test, message])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom_test, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	if valeur != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
+
+
+## ==============================================================================
+## LA PARTIE D'ESSAI
+## ==============================================================================
+
+## ⚠️ On rend le Control en `Variant` : la scène n'a pas de `class_name`, et c'est le seul moyen d'appeler ses
+## méthodes et de lire ses membres sans transformer ce fichier en catalogue de `get()` et de `call()`.
+func _une_partie() -> Variant:
+	var equipe := PartyData.new()
+	equipe.nom_equipe = "Les deux de l'essai"
+	var membres: Array[FicheEntite] = [_un_heros("Alpha"), _un_heros("Beta")]
+	equipe.membres = membres
+	GameState.equipe_active = equipe
+
+	var etage := DonjonEtage.new()
+	etage.id_etage = "essai_tactique_du_test"
+	# ⚠️ AUCUN TERRAIN DÉCLARÉ : la règle retombe alors sur l'arène du jeu. C'est justement ce qu'on veut voir
+	# ici, et cela évite d'ouvrir une ressource de l'auteur.
+	GameState.etage_combat = etage
+	GameState.fonds_combat_niveau = [] as Array[Texture2D]
+
+	var rencontre: Array[Dictionary] = [
+		{ "fiche": _un_monstre("Griffu"), "quantite": 1, "distance": GameConstants.Distance.CLOSE },
+		{ "fiche": _un_monstre("Sournois"), "quantite": 1, "distance": GameConstants.Distance.LONG },
+	]
+	GameState.rencontre_en_cours = rencontre
+
+	var ecran: Variant = (load(COMBAT_TACTICAL) as PackedScene).instantiate()
+	add_child(ecran)
+	return ecran
+
+
+func _un_heros(nom: String) -> FicheEntite:
+	var heros := FicheEntite.new()
+	heros.nom = nom
+	heros.pv_max = 20
+	heros.pv_actuels = 20
+	heros.portee = 1
+	return heros
+
+
+func _un_monstre(nom: String) -> FicheEntite:
+	var monstre := FicheEntite.new()
+	monstre.nom = nom
+	monstre.pv_max = 12
+	monstre.pv_actuels = 12
+	monstre.portee = 1
+	return monstre
+
+
+## ⭐ ON FORCE LE TOUR D'UN HÉROS : l'initiative est un vrai jet, donc le test ne parie pas sur un ordre — il
+## met l'index du tour là où il veut regarder.
+func _au_tour_de(ecran: Variant, combattant: FicheEntite) -> void:
+	var index: int = ecran.ordre.find(combattant)
+	_verifier(index >= 0, "%s est bien dans l'ordre du tour" % combattant.nom)
+	if index < 0:
+		return
+	ecran.index_du_tour = index
+	ecran._commencer_le_tour()
+
+
+## ⭐ LE CLIC DU JOUEUR : un vrai événement de souris, à l'endroit du plateau où se trouve cette case.
+func _clic(ecran: Variant, ou: Vector2i) -> void:
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.pressed = true
+	clic.position = ecran.carte.position + ecran.plateau.centre_du_corps_en_pixels(ou, Vector2i(1, 1))
+	ecran._unhandled_input(clic)
+
+
+## Une case libre collée à cette créature, pour mettre un ennemi au contact. Rend (-1, -1) s'il n'y en a pas.
+func _case_libre_voisine(ecran: Variant, creature: FicheEntite) -> Vector2i:
+	var ou: Vector2i = ecran.plateau.origine_de(creature)
+	for direction in PlateauTactique.DIRECTIONS:
+		var visee: Vector2i = ou + direction
+		if ecran.plateau.est_libre_pour(visee, Vector2i(1, 1), creature):
+			return visee
+	return Vector2i(-1, -1)
+
+
+## ==============================================================================
+## 1. LE PLATEAU SE MONTE AVEC SES DEUX CAMPS
+## ==============================================================================
+
+func test_l_ecran_pose_les_deux_camps() -> void:
+	_debut("L'écran monte le plateau, y pose les deux camps, et range tout le monde dans l'ordre du tour")
+
+	var ecran: Variant = _une_partie()
+	var plateau: PlateauTactique = ecran.plateau
+	_verifier(plateau != null, "Le plateau existe")
+	_verifier(ecran.label_tour != null, "L'écran a de quoi dire à qui c'est le tour")
+
+	var combattants: Array[FicheEntite] = ecran._tous_les_combattants()
+	_verifier(combattants.size() > 1, "Il y a du monde des deux côtés (%d combattant(s))" % combattants.size())
+	for combattant in combattants:
+		_verifier(plateau.est_posee(combattant), "%s est posé sur le plateau" % combattant.nom)
+	_egal(
+		ecran.plateaux_occupants().size(), combattants.size(),
+		"Le plateau ne porte qu'eux — personne d'autre, personne deux fois"
+	)
+	for heros in ecran.equipe:
+		_egal(plateau.camp_de(heros), GameConstants.CampTactique.HEROS, "%s est du côté des héros" % heros.nom)
+	for groupe in ecran.groupes:
+		for monstre in groupe.membres:
+			_egal(
+				plateau.camp_de(monstre), GameConstants.CampTactique.ENNEMIS,
+				"%s est du côté des ennemis" % monstre.nom
+			)
+	_egal(ecran.ordre.size(), combattants.size(), "L'ordre du tour contient tout le monde")
+	_verifier(ecran.unite_active != null, "Quelqu'un est en train de jouer")
+
+	ecran.queue_free()
+	_fin("L'écran monte le plateau, y pose les deux camps, et range tout le monde dans l'ordre du tour")
+
+
+## ==============================================================================
+## 2. UN CLIC SUR UNE CASE BLEUE DÉPLACE
+## ==============================================================================
+
+func test_un_clic_sur_une_case_bleue_deplace_le_heros() -> void:
+	_debut("Un clic sur une case bleue déplace le héros, et son image suit")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var arrivee: Vector2i = Vector2i(-1, -1)
+	for cle in ecran.positions_atteignables.keys():
+		if cle != depart:
+			arrivee = cle
+			break
+	_verifier(arrivee != Vector2i(-1, -1), "Le héros a une case bleue où aller, autre que la sienne")
+	if arrivee == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin("Un clic sur une case bleue déplace le héros, et son image suit")
+		return
+
+	_clic(ecran, arrivee)
+
+	_egal(ecran.plateau.origine_de(heros), arrivee, "Le héros est bien allé là où on a cliqué")
+	var sprite: Sprite2D = ecran.sprites[heros]
+	_egal(
+		sprite.position,
+		ecran.plateau.centre_du_corps_en_pixels(arrivee, ecran.plateau.taille_de(heros)),
+		"…et son image a suivi"
+	)
+	_verifier(ecran.positions_atteignables.is_empty(), "Le mouvement est dépensé : il ne peut plus avancer ce tour-ci")
+
+	ecran.queue_free()
+	_fin("Un clic sur une case bleue déplace le héros, et son image suit")
+
+
+## ==============================================================================
+## 3. UN CLIC HORS DES CASES BLEUES NE FAIT RIEN
+## ==============================================================================
+
+func test_un_clic_hors_des_cases_bleues_ne_deplace_personne() -> void:
+	_debut("Un clic sur une case que le héros ne peut pas atteindre ne le déplace pas")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var loin := Vector2i(ecran.plateau.largeur - 1, ecran.plateau.hauteur - 1)
+	_verifier(
+		not ecran.positions_atteignables.has(loin),
+		"Le coin opposé du plateau n'est pas atteignable d'un tour (sinon ce test ne prouve rien)"
+	)
+
+	_clic(ecran, loin)
+
+	_egal(ecran.plateau.origine_de(heros), depart, "Le héros n'a pas bougé")
+	_verifier(not ecran.positions_atteignables.is_empty(), "…et ses cases bleues sont toujours là")
+
+	ecran.queue_free()
+	_fin("Un clic sur une case que le héros ne peut pas atteindre ne le déplace pas")
+
+
+## ==============================================================================
+## 4. ON NE FRAPPE QU'UNE FOIS PAR TOUR
+## ==============================================================================
+
+func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
+	_debut("Un clic sur un ennemi à portée frappe — une fois, et pas deux")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran.groupes[0].membres[0]
+
+	# On colle l'ennemi au héros : c'est la situation qu'on veut éprouver, pas le déploiement (déjà éprouvé).
+	var voisine := _case_libre_voisine(ecran, heros)
+	_verifier(voisine != Vector2i(-1, -1), "Il y a une case libre à côté du héros")
+	if voisine == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin("Un clic sur un ennemi à portée frappe — une fois, et pas deux")
+		return
+	ecran._deplacer(monstre, voisine)
+
+	_au_tour_de(ecran, heros)
+	_verifier(ecran.cibles_possibles.has(monstre), "L'ennemi au contact est bien une cible à portée")
+
+	var journal_avant: String = ecran.label_journal.text
+	_clic(ecran, ecran.plateau.origine_de(monstre))
+
+	_verifier(ecran.label_journal.text != journal_avant, "L'écran annonce quelque chose après le coup")
+	_verifier(ecran.label_journal.text.contains(monstre.nom), "…en nommant l'ennemi visé")
+	_verifier(ecran.cibles_possibles.is_empty(), "Le tour est dépensé : plus aucune cible cliquable")
+	_verifier(ecran.positions_atteignables.is_empty(), "…ni aucune case bleue")
+
+	var pv_apres_le_coup: int = monstre.pv_actuels
+	_clic(ecran, ecran.plateau.origine_de(monstre))
+	_egal(
+		monstre.pv_actuels, pv_apres_le_coup,
+		"Un second clic sur le même ennemi ne le frappe pas une deuxième fois"
+	)
+
+	ecran.queue_free()
+	_fin("Un clic sur un ennemi à portée frappe — une fois, et pas deux")
+
+
+## ==============================================================================
+## 5. LE DERNIER ENNEMI TOMBE
+## ==============================================================================
+
+func test_le_dernier_ennemi_tombe_et_l_ecran_annonce_la_victoire() -> void:
+	_debut("Quand le dernier ennemi tombe, l'écran annonce la victoire")
+
+	var ecran: Variant = _une_partie()
+	_verifier(not ecran.combat_fini, "Le combat n'est pas fini au départ")
+
+	for groupe in ecran.groupes:
+		for monstre in groupe.membres:
+			monstre.subir_degats(monstre.pv_actuels + monstre.pv_max)
+
+	_verifier(ecran._verifier_la_fin(), "L'écran voit que c'est fini")
+	_verifier(ecran.combat_fini, "…et le combat est bel et bien fini")
+	_egal(ecran.label_tour.text, "Victoire", "…et il l'annonce")
+	_verifier(ecran.positions_atteignables.is_empty(), "Plus aucune case n'est cliquable")
+
+	ecran.queue_free()
+	_fin("Quand le dernier ennemi tombe, l'écran annonce la victoire")
+
+
+## ==============================================================================
+## 6. « FIN DU TOUR » PASSE LA MAIN
+## ==============================================================================
+
+func test_le_bouton_fin_du_tour_passe_la_main() -> void:
+	_debut("« Fin du tour » fait jouer quelqu'un d'autre")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	_egal(ecran.unite_active, heros, "C'est bien au héros de jouer")
+
+	ecran._on_fin_de_tour()
+
+	_verifier(ecran.unite_active != heros, "La main a passé à un autre combattant")
+
+	ecran.queue_free()
+	_fin("« Fin du tour » fait jouer quelqu'un d'autre")

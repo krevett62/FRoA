@@ -36,6 +36,9 @@ const NB_BANDES: int = 4
 ## ⚠️ SUR UN PLATEAU ÉTROIT, LES DERNIÈRES BANDES SONT VIDES (bornes inversées, aucune colonne) : c'est
 ## `placer` qui rattrape alors une créature sans bande en la posant ailleurs, plutôt que de ne pas la poser.
 static func bandes(plateau: PlateauTactique) -> Array[Vector2i]:
+	# ⚠️ Division ENTIÈRE assumée, comme partout dans ce projet : un plateau de quatorze colonnes donne des
+	# quarts de trois, et la dernière bande prend ce qui reste.
+	@warning_ignore("integer_division")
 	var quart: int = maxi(1, plateau.largeur / NB_BANDES)
 	var liste: Array[Vector2i] = []
 	for i in range(NB_BANDES):

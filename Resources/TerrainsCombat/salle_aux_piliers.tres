@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FicheTerrainCombat" format=3]
+
+[ext_resource type="Script" path="res://Engine/tactique/fiche_terrain_combat.gd" id="1_seift"]
+
+[resource]
+script = ExtResource("1_seift")
+id = "salle_aux_piliers"
+nom = "Salle aux piliers"
+murs = Array[Vector2i]([Vector2i(6, 3), Vector2i(6, 7), Vector2i(6, 11), Vector2i(7, 3), Vector2i(7, 7), Vector2i(7, 11), Vector2i(12, 3), Vector2i(12, 7), Vector2i(12, 11), Vector2i(13, 3), Vector2i(13, 7), Vector2i(13, 11), Vector2i(18, 3), Vector2i(18, 7), Vector2i(18, 11), Vector2i(19, 3), Vector2i(19, 7), Vector2i(19, 11)])
+couts = {
+Vector2i(9, 6): 2,
+Vector2i(9, 7): 2,
+Vector2i(10, 6): 2,
+Vector2i(10, 7): 2,
+Vector2i(14, 6): 2,
+Vector2i(14, 7): 2,
+Vector2i(15, 6): 2,
+Vector2i(15, 7): 2
+}

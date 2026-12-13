@@ -1,0 +1,638 @@
+extends Control
+
+## ⭐⭐⭐ LE COMBAT TACTIQUE (13 déc. 2026) — la première scène du plateau, écrite pour ce projet.
+##
+## L'auteur a rapporté une démo de RPG tactique trouvée en accès libre et a demandé d'en reprendre LE
+## PLATEAU, « uniquement avec nos règles actuelles », comme une SECONDE scène à côté de l'écran de combat
+## actuel (`Scenes/Battle/combat.tscn`), pour pouvoir appeler l'un ou l'autre. La démo (et ses fichiers) n'a
+## servi que de référence : tout ce qu'on lit ici est à nous.
+##
+## ⭐ CE QUE CET ÉCRAN APPORTE : un champ de bataille vu de dessus — le fond du lieu, une grille de cases, des
+## créatures posées dessus, l'ordre du tour, le déplacement et l'attaque. L'écran actuel, lui, garde tout ce
+## qui fait un combat de ce jeu : le journal, les capacités, les états, l'identification, le butin.
+##
+## ⭐⭐⭐ IL N'INVENTE AUCUNE RÈGLE, il les appelle : le plateau (`PlateauTactique`), le terrain du lieu
+## (`TerrainsDeCombat`), le déploiement par distance (`DeploiementTactique`), la file d'initiative (celle du
+## crawler, `ReglesTactiques.ordre_initiative`), les jets (`ReglesCombat.resoudre_attaque`) et le déplacement
+## de l'IA (`IaTactique`). Rien ici ne calcule un dé ; c'est la seule façon d'être sûr que les deux écrans
+## jouent le même jeu.
+##
+## ⚠️ CE QUE CETTE PREMIÈRE VERSION NE FAIT PAS ENCORE, ET QU'IL NE FAUT PAS LUI PRÊTER : ni capacités, ni
+## objets, ni états, ni butin, ni fuite, ni surprise, ni transition vers le donjon ou la carte. Elle se bat,
+## elle annonce ses coups, et elle s'arrête là où les autres règles de l'écran actuel commencent.
+
+## La hauteur réservée en bas pour le panneau : la grille se pose AU-DESSUS, jamais dessous.
+const HAUTEUR_PANNEAU: float = 180.0
+## Le temps qu'on laisse au joueur pour VOIR ce qu'un monstre vient de faire avant que la main passe.
+const PAUSE_DE_L_IA: float = 0.45
+## La largeur d'une étiquette de créature. ⚠️ LARGE À DESSEIN : une étiquette étroite coupait « Aarakocra B »
+## à moitié et faisait chevaucher deux noms voisins. Elle est centrée sur le corps, donc elle déborde des
+## deux côtés sans rien déplacer.
+const LARGEUR_ETIQUETTE: float = 180.0
+
+
+## ==============================================================================
+## CE QUE L'ÉCRAN LIT DE LA PARTIE
+## ==============================================================================
+
+var regles: ReglesCombat = null
+var terrain: FicheTerrainCombat = null
+var plateau: PlateauTactique = null
+var equipe: Array[FicheEntite] = []
+var groupes: Array[GroupeEnnemis] = []
+## L'ordre du tour : la file de `ReglesTactiques`, la même que celle de l'écran de combat.
+var ordre: Array[FicheEntite] = []
+var index_du_tour: int = 0
+var unite_active: FicheEntite = null
+## Ce que l'unité active peut atteindre ce tour-ci, et qui elle peut frapper.
+var positions_atteignables: Dictionary = {}
+var cibles_possibles: Array[FicheEntite] = []
+var combat_fini: bool = false
+
+## --- LES IMAGES DE L'ÉCRAN ---
+var fond: TextureRect = null
+var carte: Node2D = null
+var etiquettes_tour: VBoxContainer = null
+var label_tour: Label = null
+var label_ordre: Label = null
+var label_aide: Label = null
+var label_journal: Label = null
+var sprites: Dictionary = {}
+var etiquettes: Dictionary = {}
+
+
+func _ready() -> void:
+	regles = GameState.get_regles()
+	terrain = TerrainsDeCombat.pour_le_lieu(_terrain_declare_par_le_lieu())
+	plateau = terrain.creer_plateau()
+	equipe = _la_troupe()
+	groupes = _la_rencontre()
+
+	var restes := DeploiementTactique.placer(plateau, equipe, groupes)
+	ordre = ReglesTactiques.ordre_initiative(_tous_les_combattants(), regles)
+
+	_construire_l_ecran()
+	_poser_le_decor()
+	_creer_les_images()
+
+	if restes.size() > 0:
+		_dire("%d créature(s) n'ont pas pu être posées : le plateau est trop petit." % restes.size())
+	if ordre.is_empty():
+		_dire("Personne à faire combattre : ni troupe, ni rencontre.")
+		return
+	_commencer_le_tour()
+
+
+## L'identifiant du terrain que le LIEU déclare — un étage de donjon aujourd'hui, une région le jour où cet
+## écran saura laquelle (voir `FicheRegion.terrain_combat`). Vide = « je ne dis rien », et c'est l'arène par
+## défaut qui répond.
+func _terrain_declare_par_le_lieu() -> String:
+	if GameState.etage_combat != null:
+		return GameState.etage_combat.terrain_combat
+	return ""
+
+
+## La troupe du joueur : ceux qui se tiennent debout (l'écran actuel écarte les morts de la même façon).
+func _la_troupe() -> Array[FicheEntite]:
+	var membres: Array[FicheEntite] = []
+	if GameState.equipe_active == null:
+		return membres
+	for membre in GameState.equipe_active.membres:
+		if membre != null and membre.est_vivant():
+			membres.append(membre)
+	return membres
+
+
+## La rencontre en cours, telle que le jeu la prépare : `{ fiche, quantite, distance }` par groupe — la même
+## lecture que l'écran de combat (voir `combat.gd::initialiser_combat`, qui en fait des `GroupeEnnemis`).
+func _la_rencontre() -> Array[GroupeEnnemis]:
+	var faits: Array[GroupeEnnemis] = []
+	for i in range(mini(GameState.rencontre_en_cours.size(), 5)):
+		var donnees: Dictionary = GameState.rencontre_en_cours[i]
+		faits.append(GroupeEnnemis.new(i, donnees.fiche, donnees.quantite, donnees.distance))
+	return faits
+
+
+func _tous_les_combattants() -> Array[FicheEntite]:
+	var tous: Array[FicheEntite] = []
+	tous.append_array(equipe)
+	for groupe in groupes:
+		tous.append_array(groupe.membres)
+	return tous
+
+
+func _vivants() -> Array[FicheEntite]:
+	var vivants: Array[FicheEntite] = []
+	for combattant in ordre:
+		if combattant != null and combattant.est_vivant():
+			vivants.append(combattant)
+	return vivants
+
+
+func _est_un_heros(combattant: FicheEntite) -> bool:
+	return equipe.has(combattant)
+
+
+## La portée de l'attaque de base d'une créature : sa portée naturelle (`FicheEntite.portee`), au moins 1.
+## ⚠️ La portée de l'ARME tenue n'est pas encore lue ici : c'est une des choses que l'écran de combat fait et
+## que celui-ci n'a pas encore reprises.
+func _portee_de(combattant: FicheEntite) -> int:
+	return maxi(1, combattant.portee)
+
+
+## ==============================================================================
+## L'ÉCRAN
+## ==============================================================================
+
+func _construire_l_ecran() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	fond = TextureRect.new()
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fond)
+
+	# ⭐ LA CARTE EST UN NŒUD À ELLE, et elle se dessine par son propre signal : c'est ce qui permet au plateau
+	# de rester un objet de règles (aucun nœud, aucun dessin) et à l'écran seul de savoir à quoi il ressemble.
+	carte = Node2D.new()
+	carte.name = "Carte"
+	carte.draw.connect(_dessiner_la_carte)
+	add_child(carte)
+
+	_construire_le_panneau()
+
+
+func _construire_le_panneau() -> void:
+	var panneau := PanelContainer.new()
+	panneau.name = "Panneau"
+	panneau.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	panneau.offset_top = -HAUTEUR_PANNEAU
+	panneau.offset_left = 16.0
+	panneau.offset_right = -16.0
+	panneau.offset_bottom = -12.0
+	add_child(panneau)
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.06, 0.1, 0.92)
+	style.border_color = Color(0.5, 0.5, 0.65, 0.8)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	panneau.add_theme_stylebox_override("panel", style)
+
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", 16)
+	marge.add_theme_constant_override("margin_right", 16)
+	marge.add_theme_constant_override("margin_top", 10)
+	marge.add_theme_constant_override("margin_bottom", 10)
+	panneau.add_child(marge)
+
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 6)
+	marge.add_child(colonne)
+	etiquettes_tour = colonne
+
+	label_tour = _ajouter_etiquette(colonne, 26, Color(1, 0.9, 0.6, 1))
+	label_ordre = _ajouter_etiquette(colonne, 16, Color(0.75, 0.78, 0.9, 1))
+	label_aide = _ajouter_etiquette(colonne, 17, Color(0.85, 0.97, 0.85, 1))
+	label_journal = _ajouter_etiquette(colonne, 18, Color(0.95, 0.95, 0.95, 1))
+
+	var bouton := Button.new()
+	bouton.name = "BtnFinDeTour"
+	bouton.text = "Fin du tour"
+	bouton.custom_minimum_size = Vector2(180, 40)
+	bouton.pressed.connect(_on_fin_de_tour)
+	colonne.add_child(bouton)
+
+
+## ⚠️ UNE ÉTIQUETTE DE CE PANNEAU EST SEULE SUR SA LIGNE, DONC ELLE PEUT S'ENROULER : c'est la règle des
+## écrans construits en code de ce projet (une étiquette de LIGNE, elle, ne s'enroule jamais).
+func _ajouter_etiquette(parent: Node, taille: int, couleur: Color) -> Label:
+	var etiquette := Label.new()
+	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	etiquette.add_theme_font_size_override("font_size", taille)
+	etiquette.add_theme_color_override("font_color", couleur)
+	parent.add_child(etiquette)
+	return etiquette
+
+
+## LE FOND DU COMBAT : celui du terrain s'il en déclare un, sinon celui du lieu, sinon la réserve générale.
+## ⚠️ ON N'EMPLOIE PAS LA CAPTURE DE LA SCÈNE D'OÙ L'ON VIENT (`FondsDeCombat.choisir`) : c'est une vue à la
+## PREMIÈRE PERSONNE, prise dans un couloir — un plateau vu de dessus n'en veut pas.
+func _poser_le_decor() -> void:
+	var image: Texture2D = terrain.fond
+	if image == null:
+		image = FondsDeCombat.du_niveau()
+	if image == null:
+		image = FondsDeCombat.de_reserve()
+	fond.texture = image
+
+	# La grille se pose au-dessus du panneau, centrée dans la place qui reste.
+	var taille_grille := Vector2(plateau.largeur, plateau.hauteur) * GameConstants.PIXELS_PAR_CASE
+	var zone := get_viewport_rect().size - Vector2(0, HAUTEUR_PANNEAU)
+	carte.position = Vector2(
+		maxf(0.0, (zone.x - taille_grille.x) * 0.5),
+		maxf(0.0, (zone.y - taille_grille.y) * 0.5)
+	)
+
+
+## UNE IMAGE PAR CRÉATURE, à la taille de son corps, et son étiquette au-dessus.
+func _creer_les_images() -> void:
+	for combattant in _tous_les_combattants():
+		if not plateau.est_posee(combattant):
+			continue
+		var taille := plateau.taille_de(combattant)
+		var image := ReglesTactiques.image_de(combattant)
+
+		var sprite := Sprite2D.new()
+		sprite.name = "Creature%s" % str(plateau.origine_de(combattant))
+		sprite.texture = image
+		sprite.position = plateau.centre_du_corps_en_pixels(plateau.origine_de(combattant), taille)
+		if image != null:
+			# ⭐ L'IMAGE TIENT ENTIÈRE DANS LE CORPS, sans jamais le dépasser : un monstre de 114×162 se pose
+			# donc entièrement dans sa case (ou dans ses quatre, s'il est grand), sans recouvrir ses voisins.
+			var rectangle := Vector2(taille) * GameConstants.PIXELS_PAR_CASE
+			var sienne := image.get_size()
+			sprite.scale = Vector2.ONE * minf(rectangle.x / maxf(1.0, sienne.x), rectangle.y / maxf(1.0, sienne.y))
+		carte.add_child(sprite)
+		sprites[combattant] = sprite
+
+		var etiquette := Label.new()
+		etiquette.name = "Etiquette%s" % str(plateau.origine_de(combattant))
+		etiquette.add_theme_font_size_override("font_size", 17)
+		etiquette.add_theme_color_override(
+			"font_color",
+			Color(0.55, 1.0, 0.6, 1) if _est_un_heros(combattant) else Color(1.0, 0.62, 0.55, 1)
+		)
+		# ⭐ LE CONTOUR EST CE QUI REND UN NOM LISIBLE SUR UN DÉCOR : les fonds de combat sont des images
+		# chargées, et un texte vert sur du métal vert ne se lit pas.
+		etiquette.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		etiquette.add_theme_constant_override("outline_size", 4)
+		etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		etiquette.size = Vector2(LARGEUR_ETIQUETTE, 22)
+		etiquette.position = _place_de_l_etiquette(combattant)
+		carte.add_child(etiquette)
+		etiquettes[combattant] = etiquette
+
+	_rafraichir_les_etiquettes()
+
+
+## OÙ SE POSE L'ÉTIQUETTE D'UNE CRÉATURE : centrée au-dessus de son corps. ⚠️ UNE SEULE FORMULE, parce que
+## deux endroits la déplacent — la création des images et chaque déplacement — et qu'elles ne doivent pas
+## diverger. Elle lit la position SUR LE PLATEAU : à appeler après tout changement de place.
+func _place_de_l_etiquette(combattant: FicheEntite) -> Vector2:
+	var taille := plateau.taille_de(combattant)
+	var centre := plateau.centre_du_corps_en_pixels(plateau.origine_de(combattant), taille)
+	# ⚠️ Jamais au-dessus du bord : une créature de la première ligne verrait son nom coupé par l'écran, et un
+	# nom qui chevauche un peu sa créature vaut mieux qu'un nom qu'on ne lit pas.
+	return Vector2(centre.x - LARGEUR_ETIQUETTE * 0.5, maxf(0.0, centre.y - GameConstants.PIXELS_PAR_CASE * taille.y * 0.5 - 22))
+
+
+func _rafraichir_les_etiquettes() -> void:
+	for combattant in etiquettes:
+		var etiquette: Label = etiquettes[combattant]
+		etiquette.text = "%s %d/%d" % [
+			combattant.nom, combattant.pv_actuels, combattant.get_pv_max_totale()
+		]
+		# ⚠️ Le gris d'une créature tombée dit qu'elle n'est plus une cible : elle ne quitte pas le plateau
+		# (l'écran actuel laisse aussi les siens sur la ligne), mais elle ne bloque plus rien.
+		if not combattant.est_vivant():
+			etiquette.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6, 1))
+
+
+## ⚠️ LA CRÉATURE TOMBÉE QUITTE LE PLATEAU : elle ne bloque plus les vivants et ne se vise plus. Une image
+## grisée reste à sa place, pour que le joueur voie ce qu'il a abattu.
+func _retirer_du_plateau(combattant: FicheEntite) -> void:
+	plateau.retirer(combattant)
+	if sprites.has(combattant):
+		var sprite: Sprite2D = sprites[combattant]
+		sprite.modulate = Color(0.45, 0.45, 0.5, 0.75)
+	_rafraichir_les_etiquettes()
+
+
+## ==============================================================================
+## LE TOUR
+## ==============================================================================
+
+func _commencer_le_tour() -> void:
+	if combat_fini:
+		return
+	if _verifier_la_fin():
+		return
+	var vivants := _vivants()
+	if vivants.is_empty():
+		return
+	if index_du_tour >= ordre.size():
+		index_du_tour = 0
+	unite_active = ordre[index_du_tour]
+	if unite_active == null or not unite_active.est_vivant() or not plateau.est_posee(unite_active):
+		_tour_suivant()
+		return
+
+	label_tour.text = "Au tour de %s" % unite_active.nom
+	label_ordre.text = "Ordre : %s" % " → ".join(_noms_de_l_ordre())
+
+	if _est_un_heros(unite_active):
+		_montrer_ce_qu_il_peut_faire()
+		label_aide.text = (
+			"Cliquez une case bleue pour vous déplacer, une créature rouge à portée pour frapper, "
+			+ "ou « Fin du tour »."
+		)
+	else:
+		positions_atteignables = {}
+		cibles_possibles = []
+		label_aide.text = "La créature joue…"
+		_jouer_le_monstre(unite_active)
+	carte.queue_redraw()
+
+
+func _noms_de_l_ordre() -> Array[String]:
+	var noms: Array[String] = []
+	for combattant in ordre:
+		if combattant == null:
+			continue
+		var nom := combattant.nom
+		if not combattant.est_vivant():
+			nom += " †"
+		noms.append(nom)
+	return noms
+
+
+func _tour_suivant() -> void:
+	index_du_tour += 1
+	_commencer_le_tour()
+
+
+func _on_fin_de_tour() -> void:
+	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
+		return
+	_tour_suivant()
+
+
+## Ce que l'unité active peut faire : ses cases atteignables (le plateau les calcule) et les créatures du camp
+## d'en face qu'elle peut frapper, à la portée de son attaque.
+func _montrer_ce_qu_il_peut_faire() -> void:
+	var points := ReglesTactiques.points_de_mouvement(unite_active)
+	positions_atteignables = plateau.cases_accessibles(
+		plateau.origine_de(unite_active), points, [] as Array[Vector2i], unite_active
+	)
+	cibles_possibles = _cibles_a_portee(unite_active)
+
+
+func _cibles_a_portee(attaquant: FicheEntite) -> Array[FicheEntite]:
+	var cibles: Array[FicheEntite] = []
+	var portee := _portee_de(attaquant)
+	var mon_camp := plateau.camp_de(attaquant)
+	for combattant in plateaux_occupants():
+		if combattant == attaquant or not combattant.est_vivant():
+			continue
+		if plateau.camp_de(combattant) == mon_camp:
+			continue
+		var ecart := plateau.distance_des_corps(
+			plateau.origine_de(attaquant), plateau.taille_de(attaquant),
+			plateau.origine_de(combattant), plateau.taille_de(combattant)
+		)
+		if ecart >= 1 and ecart <= portee:
+			cibles.append(combattant)
+	return cibles
+
+
+## Toutes les créatures encore posées sur le plateau (les morts en sont retirées).
+func plateaux_occupants() -> Array[FicheEntite]:
+	var poses: Array[FicheEntite] = []
+	for combattant in _tous_les_combattants():
+		if plateau.est_posee(combattant):
+			poses.append(combattant)
+	return poses
+
+
+## LE TOUR D'UN MONSTRE : il vise le héros le plus proche, se place avec `IaTactique` (la règle qui manquait à
+## notre IA), puis frappe s'il est à portée. Le raisonnement est ailleurs ; ici, on ne fait que l'appliquer.
+func _jouer_le_monstre(monstre: FicheEntite) -> void:
+	await get_tree().create_timer(PAUSE_DE_L_IA).timeout
+	if combat_fini or not is_instance_valid(self):
+		return
+
+	var cible := _cible_la_plus_proche(monstre)
+	if cible == null:
+		_tour_suivant()
+		return
+
+	var points := ReglesTactiques.points_de_mouvement(monstre)
+	var ou := IaTactique.case_pour_attaquer(
+		plateau, monstre, cible, _portee_de(monstre), 1, points
+	)
+	if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
+		_deplacer(monstre, ou)
+		carte.queue_redraw()
+		await get_tree().create_timer(PAUSE_DE_L_IA * 0.6).timeout
+		if combat_fini:
+			return
+
+	if _cibles_a_portee(monstre).has(cible):
+		_frapper(monstre, cible)
+
+	await get_tree().create_timer(PAUSE_DE_L_IA).timeout
+	if is_instance_valid(self) and not combat_fini:
+		_tour_suivant()
+
+
+func _cible_la_plus_proche(attaquant: FicheEntite) -> FicheEntite:
+	var meilleure: FicheEntite = null
+	var meilleur_ecart: int = -1
+	for combattant in plateaux_occupants():
+		if not combattant.est_vivant() or plateau.camp_de(combattant) == plateau.camp_de(attaquant):
+			continue
+		var ecart := plateau.distance_des_corps(
+			plateau.origine_de(attaquant), plateau.taille_de(attaquant),
+			plateau.origine_de(combattant), plateau.taille_de(combattant)
+		)
+		if meilleur_ecart < 0 or ecart < meilleur_ecart:
+			meilleur_ecart = ecart
+			meilleure = combattant
+	return meilleure
+
+
+func _deplacer(combattant: FicheEntite, ou: Vector2i) -> void:
+	var camp := plateau.camp_de(combattant)
+	var taille := plateau.taille_de(combattant)
+	var avant := plateau.origine_de(combattant)
+	plateau.retirer(combattant)
+	if not plateau.poser(combattant, ou, camp, taille):
+		# Un corps qui ne tient pas là où on le croyait : on le remet d'où il vient plutôt que de le perdre.
+		plateau.poser(combattant, avant, camp, taille)
+		return
+	if sprites.has(combattant):
+		var sprite: Sprite2D = sprites[combattant]
+		sprite.position = plateau.centre_du_corps_en_pixels(ou, taille)
+	if etiquettes.has(combattant):
+		var etiquette: Label = etiquettes[combattant]
+		etiquette.position = _place_de_l_etiquette(combattant)
+
+
+## ==============================================================================
+## FRAPPER : NOS RÈGLES, RIEN QUE NOS RÈGLES
+## ==============================================================================
+
+## ⭐⭐⭐ L'ÉCRAN ACTUEL FAIT EXACTEMENT CECI (`combat.gd::executer_attaque_arme`) : il interroge les règles,
+## applique les dégâts, rend l'absorption, et annonce. Rien n'est recalculé ici — pas un dé, pas une défense.
+func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
+	var resultat := regles.resoudre_attaque(attaquant, defenseur, false)
+	if not resultat.valide:
+		_dire("%s ne peut rien faire à %s." % [attaquant.nom, defenseur.nom])
+		return
+
+	if resultat.a_touche():
+		defenseur.subir_degats(resultat.degats)
+		if resultat.degats > 0:
+			_dire("%s touche %s : %d dégâts%s." % [
+				attaquant.nom, defenseur.nom, resultat.degats,
+				" (critique)" if resultat.est_critique() else ""
+			])
+		else:
+			_dire("%s touche %s, sans lui faire de mal." % [attaquant.nom, defenseur.nom])
+		if resultat.soins > 0:
+			defenseur.rendre_pv(resultat.soins)
+	elif resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
+		_dire("%s manque son coup de loin (échec critique)." % attaquant.nom)
+	elif resultat.dissimule:
+		_dire("%s frappe dans le vide : %s s'est dérobé." % [attaquant.nom, defenseur.nom])
+	else:
+		_dire("%s rate %s." % [attaquant.nom, defenseur.nom])
+
+	if not defenseur.est_vivant():
+		_dire("%s s'effondre." % defenseur.nom)
+		_retirer_du_plateau(defenseur)
+	_rafraichir_les_etiquettes()
+
+
+func _dire(phrase: String) -> void:
+	label_journal.text = phrase
+	print(phrase)
+
+
+## ==============================================================================
+## LA FIN
+## ==============================================================================
+
+## ⚠️ CETTE PREMIÈRE VERSION S'ARRÊTE ICI : elle annonce qui a gagné, et rien d'autre — ni butin, ni retour au
+## donjon, ni écran de fin. C'est le travail que l'écran actuel fait déjà et que celui-ci reprendra.
+func _verifier_la_fin() -> bool:
+	var heros_debout := false
+	for membre in equipe:
+		if membre != null and membre.est_vivant():
+			heros_debout = true
+			break
+	var ennemis_debout := false
+	for groupe in groupes:
+		for monstre in groupe.membres:
+			if monstre != null and monstre.est_vivant():
+				ennemis_debout = true
+				break
+		if ennemis_debout:
+			break
+
+	if heros_debout and ennemis_debout:
+		return false
+	combat_fini = true
+	positions_atteignables = {}
+	cibles_possibles = []
+	label_tour.text = "Victoire" if heros_debout else "Défaite"
+	label_ordre.text = ""
+	label_aide.text = "Le combat s'arrête ici : cet écran ne gère pas encore le retour, ni le butin."
+	carte.queue_redraw()
+	return true
+
+
+## ==============================================================================
+## LE DESSIN
+## ==============================================================================
+
+func _dessiner_la_carte() -> void:
+	var cote := GameConstants.PIXELS_PAR_CASE
+	var limite := Vector2(plateau.largeur, plateau.hauteur) * cote
+
+	# Les cases difficiles, puis les murs : les deux se lisent sous les créatures.
+	for case_couteuse in plateau.couts:
+		if plateau.cout_de(case_couteuse) > PlateauTactique.COUT_PAR_DEFAUT:
+			carte.draw_rect(
+				Rect2(Vector2(case_couteuse) * cote, Vector2(cote, cote)),
+				Color(0.45, 0.3, 0.15, 0.45)
+			)
+	for mur in plateau.obstacles:
+		carte.draw_rect(
+			Rect2(Vector2(mur) * cote, Vector2(cote, cote)),
+			Color(0.08, 0.08, 0.1, 0.9)
+		)
+
+	# Ce que l'unité active peut atteindre, puis qui elle peut frapper.
+	#
+	# ⚠️⚠️ LE BLEU DOIT SE LIRE SUR N'IMPORTE QUEL FOND : le premier essai donnait un aplat trop pâle, qui
+	# disparaissait sur une image claire (une montagne enneigée) — et l'auteur veut justement des fonds
+	# différents selon les combats. Le remplissage est donc franc, et chaque case porte son liseré sombre :
+	# c'est ce qui fait voir la zone atteignable même par-dessus une image blanche.
+	for case_atteignable in positions_atteignables:
+		var boite := Rect2(Vector2(case_atteignable) * cote, Vector2(cote, cote))
+		carte.draw_rect(boite, Color(0.15, 0.4, 1.0, 0.42))
+		carte.draw_rect(boite, Color(0.05, 0.12, 0.35, 0.85), false, 2.0)
+	# Qui l'unité active peut frapper : même traitement que le bleu, pour la même raison.
+	for cible in cibles_possibles:
+		for cellule in plateau.cellules_de(cible):
+			var boite := Rect2(Vector2(cellule) * cote, Vector2(cote, cote))
+			carte.draw_rect(boite, Color(1.0, 0.2, 0.15, 0.42))
+			carte.draw_rect(boite, Color(0.3, 0.02, 0.0, 0.85), false, 2.0)
+
+	# La grille, par-dessus tout : c'est elle qui fait lire des cases.
+	for x in range(plateau.largeur + 1):
+		carte.draw_line(Vector2(x * cote, 0), Vector2(x * cote, limite.y), Color(1, 1, 1, 0.12), 1.0)
+	for y in range(plateau.hauteur + 1):
+		carte.draw_line(Vector2(0, y * cote), Vector2(limite.x, y * cote), Color(1, 1, 1, 0.12), 1.0)
+
+	if unite_active != null and plateau.est_posee(unite_active):
+		for cellule in plateau.cellules_de(unite_active):
+			carte.draw_rect(
+				Rect2(Vector2(cellule) * cote, Vector2(cote, cote)),
+				Color(1.0, 0.85, 0.3, 0.9), false, 3.0
+			)
+
+
+## ==============================================================================
+## LES CLICS
+## ==============================================================================
+
+func _unhandled_input(event: InputEvent) -> void:
+	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
+		return
+	if not (event is InputEventMouseButton):
+		return
+	var clic := event as InputEventMouseButton
+	if not clic.pressed or clic.button_index != MOUSE_BUTTON_LEFT:
+		return
+
+	var case_visee := plateau.case_de_pixels(clic.position - carte.position)
+	if not plateau.est_dans_la_carte(case_visee):
+		return
+
+	var vise: Variant = plateau.unite_sur(case_visee)
+	if vise != null and cibles_possibles.has(vise):
+		# ⚠️⚠️ UNE SEULE ATTAQUE PAR TOUR : c'est la règle du crawler, où un combattant agit une fois. Après le
+		# coup, plus rien n'est cliquable — ni une case, ni une autre proie — et « Fin du tour » est la seule
+		# sortie. Sans cela, la première version recalculait les cibles après la frappe et l'on pouvait frapper
+		# indéfiniment tant que la cible restait debout : ce n'était plus un tour, c'était une moisson.
+		_frapper(unite_active, vise)
+		positions_atteignables = {}
+		cibles_possibles = []
+		carte.queue_redraw()
+		if not unite_active.est_vivant() or _verifier_la_fin():
+			return
+		label_aide.text = "Coup porté. « Fin du tour » pour passer la main."
+		return
+
+	if positions_atteignables.has(case_visee):
+		_deplacer(unite_active, case_visee)
+		# Le mouvement est dépensé : l'unité peut encore frapper, mais pas avancer une seconde fois.
+		positions_atteignables = {}
+		cibles_possibles = _cibles_a_portee(unite_active)
+		carte.queue_redraw()
+		label_aide.text = "Voilà. Frappez une créature rouge si elle est à portée, sinon « Fin du tour »."
