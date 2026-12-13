@@ -1190,9 +1190,16 @@ func test_l_ordre_surligne_l_actif_et_gris_les_morts() -> void:
 
 	var autre: FicheEntite = null
 	for combattant in ecran.ordre:
-		if combattant != null and combattant != actif and combattant.est_vivant():
-			autre = combattant
-			break
+		if combattant == null or combattant == actif or not combattant.est_vivant():
+			continue
+		# ⚠️⚠️ UN NOM QUI CONTIENT L'AUTRE RENDRAIT L'ESSAI FAUX, ET INSTABLE : la recherche de « ] » suivi du nom
+		# trouverait le MAUVAIS personnage si l'un s'appelle « Griffu » et l'autre « Griffu B » — et comme le
+		# déploiement change d'une partie à l'autre, l'essai passerait un jour sur deux. C'est du hasard déguisé,
+		# et un essai doit être déterministe : on écarte ces cas-là.
+		if actif.nom.contains(combattant.nom) or combattant.nom.contains(actif.nom):
+			continue
+		autre = combattant
+		break
 
 	# Un mort monté sur place, à la manière de la fin d'un combat : on ne tue personne de la partie de l'auteur.
 	var mort: FicheEntite = null
@@ -1208,24 +1215,23 @@ func test_l_ordre_surligne_l_actif_et_gris_les_morts() -> void:
 
 	_verifier(liste.contains(actif.nom), "L'actif est dans la liste")
 	_verifier(liste.contains("]" + actif.nom), "…et il est SURLIGNÉ")
-	_verifier(autre == null or liste.contains(autre.nom), "Un autre combattant y est aussi")
-	_verifier(
-		autre == null or not liste.contains("]" + autre.nom),
-		"…mais lui ne l'est pas : le surlignage ne va qu'à celui qui joue"
-	)
 	_verifier(mort == null or liste.contains(mort.nom), "Les morts restent dans la liste")
 	_verifier(mort == null or liste.contains("]" + mort.nom), "…et ils sont grisés, eux aussi")
+	# ⚠️⚠️ ET LE COMPTAGE REMPLACE DEUX ASSERTIONS QUI ÉTAIENT FRAGILES (14 déc. 2026) : elles cherchaient « ] »
+	# suivi du nom d'un AUTRE combattant, ce qui dépendait de QUI tombe où dans la liste — donc du déploiement du
+	# jour — et elles ont rougi sur une partie où le nom d'un voisin se trouvait placé devant. Le compte, lui, est
+	# déterministe et dit la même chose en mieux : seuls l'ACTIF et LES MORTS portent une couleur, tous les autres
+	# sont laissés nus. Deux passages colorés, et pas un de plus.
+	_egal(
+		liste.count("[color=#"),
+		1 + (1 if mort != null else 0),
+		"Seuls l'actif et les morts portent une couleur"
+	)
 	# ⚠️ ET LES DEUX NE PORTENT PAS LA MÊME COULEUR : sans quoi « surligner » ne voudrait rien dire.
 	_verifier(
 		mort == null or _la_couleur_de(liste, actif.nom) != _la_couleur_de(liste, mort.nom),
 		"…d'une couleur différente de celle de l'actif"
 	)
-	# ⭐ Et la couleur de l'actif s'ARRÊTE à son nom : le suivant ne l'hérite pas.
-	if autre != null:
-		_verifier(
-			liste.find("]" + actif.nom) < liste.find(autre.nom) or _la_couleur_de(liste, autre.nom).is_empty(),
-			"Le surlignage ne déborde pas sur le nom suivant"
-		)
 
 	# ⚠️ Et l'étiquette qui l'affiche est bien celle qui comprend le BBCode : un Label aurait montré les balises
 	# en clair, ce que l'auteur n'a pas demandé.
@@ -1234,3 +1240,53 @@ func test_l_ordre_surligne_l_actif_et_gris_les_morts() -> void:
 
 	ecran.queue_free()
 	_fin("La liste d'ordre surligne le combattant actif et grise les morts")
+
+
+## ==============================================================================
+## LES CASES À PORTÉE
+## ==============================================================================
+
+## ⭐⭐ Demande de l'auteur (14 déc. 2026) : afficher les CASES À PORTÉE en jaune/orangé clair, quand un coup est
+## armé ou qu'un pouvoir est choisi. L'essai n'éprouve pas des pixels mais la LISTE des cases — et il l'éprouve
+## par des RELATIONS : c'est plateau.distance_des_corps qui décide qui est à portée (la règle dont se sert déjà
+## _cibles_a_portee pour allumer le rouge), donc le test compare la nappe au rouge au lieu de recopier une
+## distance quelconque. Si les deux disaient des choses différentes, l'aide visuelle mentirait.
+func test_les_cases_a_portee_disent_la_meme_chose_que_le_rouge() -> void:
+	_debut("Les cases à portée entourent l'unité active, et disent la même chose que le rouge")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran.groupes[0].membres[0]
+	var voisine := _case_libre_voisine(ecran, heros)
+	_verifier(voisine != Vector2i(-1, -1), "Il y a une case libre à côté du héros")
+	if voisine == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin("Les cases à portée entourent l'unité active, et disent la même chose que le rouge")
+		return
+	ecran._deplacer(monstre, voisine)
+	ecran._on_mouvement_termine()
+	_au_tour_de(ecran, heros)
+
+	var nappe: Array[Vector2i] = ecran._cases_a_portee()
+	_verifier(not nappe.is_empty(), "La nappe des cases à portée n'est pas vide")
+
+	# ⚠️ LA CASE DU HÉROS N'Y EST PAS : on ne se vise pas soi-même, et c'est ce que « écart >= 1 » veut dire.
+	_verifier(
+		not nappe.has(ecran.plateau.origine_de(heros)),
+		"…et elle ne contient pas la case de l'unité elle-même"
+	)
+	# ⭐⭐ ET TOUT CE QUI EST FRAPPABLE EST DANS LA NAPPE : le rouge et le jaune disent la même chose. C'est
+	# l'assertion qui compte — elle tient les deux aides ensemble, et aucune des deux ne peut dériver seule.
+	_verifier(
+		not ecran.cibles_possibles.is_empty(),
+		"Un ennemi est bien à portée (sinon le reste ne prouve rien)"
+	)
+	for cible in ecran.cibles_possibles:
+		for cellule in ecran.plateau.cellules_de(cible):
+			_verifier(
+				nappe.has(cellule),
+				"La case de %s est dans la nappe jaune" % cible.nom
+			)
+
+	ecran.queue_free()
+	_fin("Les cases à portée entourent l'unité active, et disent la même chose que le rouge")

@@ -195,6 +195,42 @@ func _portee_de(combattant: FicheEntite) -> int:
 	return maxi(1, portee)
 
 
+## ⭐⭐ LA PORTÉE QUI A COURS : celle du POUVOIR choisi s'il y en a un, celle de l'ARME sinon (14 déc. 2026).
+## C'est la même question que se pose _cibles_a_portee, et la réponse ne doit venir que d'un endroit.
+func _portee_en_cours() -> int:
+	if not pouvoir_choisi.is_empty():
+		return _portee_d_un_pouvoir(pouvoir_choisi.get("capacite", null))
+	if unite_active == null:
+		return 1
+	return _portee_de(unite_active)
+
+
+## ⭐⭐ LES CASES À PORTÉE DE L'UNITÉ, pour la nappe jaune/orangé (demande de l'auteur : « afficher les cases à
+## portée (couleur claire jaune/orangée) »).
+##
+## ⚠️⚠️ LA RÈGLE N'EST PAS RECOPIÉE ICI : la distance est demandée à plateau.distance_des_corps, exactement comme
+## le fait _cibles_a_portee pour décider qui est frappable. La nappe et le rouge disent donc forcément la même
+## chose — et c'est ce qu'on veut d'une aide visuelle : si l'un se trompait, l'autre se tromperait pareil, et le
+## joueur ne pourrait pas se fier à l'un plutôt qu'à l'autre.
+## ⚠️ Les murs sont écartés : ils occupent une case, mais on ne les vise pas.
+func _cases_a_portee() -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	if unite_active == null or plateau == null:
+		return cases
+	var portee := _portee_en_cours()
+	var ou := plateau.origine_de(unite_active)
+	var taille := plateau.taille_de(unite_active)
+	for y in range(plateau.hauteur):
+		for x in range(plateau.largeur):
+			var case_visee := Vector2i(x, y)
+			if plateau.obstacles.has(case_visee):
+				continue
+			var ecart := plateau.distance_des_corps(ou, taille, case_visee, Vector2i(1, 1))
+			if ecart >= 1 and ecart <= portee:
+				cases.append(case_visee)
+	return cases
+
+
 ## ==============================================================================
 ## L'ÉCRAN
 ## ==============================================================================
@@ -1339,6 +1375,19 @@ func _dessiner_la_carte() -> void:
 			Rect2(Vector2(mur) * cote, Vector2(cote, cote)),
 			Color(0.08, 0.08, 0.1, 0.9)
 		)
+
+	# ⭐⭐ LA NAPPE DES CASES À PORTÉE, en jaune/orangé clair (demande de l'auteur, 14 déc. 2026) : le rouge dit
+	# QUI l'unité peut frapper, la nappe dit OÙ elle peut agir — et c'est cette seconde réponse qui manquait pour
+	# comprendre une arme longue, un arc ou un sort.
+	# ⚠️⚠️ ELLE NE SE MONTRE QUE QUAND UN COUP EST ARMÉ OU QU'UN POUVOIR EST CHOISI : sans cela le plateau serait
+	# peint en permanence, et une aide qui s'affiche toujours ne se lit plus. C'est aussi ce qui rend le bouton
+	# « Attaquer » utile au-delà du clic : il allume la portée.
+	# ⚠️ Elle se pose AVANT le bleu du déplacement : là où les deux se recouvrent, c'est le déplacement qui compte.
+	if attaque_armee or not pouvoir_choisi.is_empty():
+		for case_a_portee in _cases_a_portee():
+			var boite_portee := Rect2(Vector2(case_a_portee) * cote, Vector2(cote, cote))
+			carte.draw_rect(boite_portee, Color(1.0, 0.72, 0.25, 0.28))
+			carte.draw_rect(boite_portee, Color(0.4, 0.25, 0.0, 0.6), false, 1.0)
 
 	# Ce que l'unité active peut atteindre, puis qui elle peut frapper.
 	#
