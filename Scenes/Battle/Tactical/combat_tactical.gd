@@ -94,6 +94,12 @@ var etiquettes: Dictionary = {}
 ## créature LANCE ce pouvoir au lieu de frapper à l'arme — c'est le joueur qui a désigné ce qu'il fait, et
 ## c'est donc lui qui décide. Le ciblage, lui, reste ici : la couche reçoit ses cibles.
 var pouvoir_choisi: Dictionary = {}
+## ⭐⭐ L'ATTAQUE DE BASE EST ARMÉE OU NON (14 déc. 2026, demande de l'auteur : « je veux que ce soit un choix,
+## pas quelque chose qui peut arriver sur une erreur de clic »). C'est le SEUL état qu'ajoute le bouton
+## « Attaquer » : la liste des créatures à portée de l'arme est déjà remplie à chaque début de tour (voir
+## _cibles_a_portee) et allume déjà le rouge dans le dessin. Sans ce drapeau, un clic ne frappe plus — il
+## explique.
+var attaque_armee := false
 ## Le bouton qui ouvre la liste des pouvoirs de l'unité active, et cette liste elle-même.
 var bouton_pouvoirs: Button = null
 var menu_pouvoirs: PopupMenu = null
@@ -264,6 +270,7 @@ func _construire_le_panneau() -> void:
 	# deux écrans.
 	# ⭐⭐⭐ LES POUVOIRS VIENNENT EN PREMIER : la liste des sorts et des objets de l'unité active, ouverte par
 	# ce bouton. La couche dit CE QU'ELLE PEUT FAIRE (`actions_possibles`) ; l'écran se contente de le montrer.
+	_ajouter_un_bouton_d_action(ligne_actions, "Attaquer", _on_attaquer)
 	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Pouvoirs", _on_pouvoirs)
 	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
 	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
@@ -761,6 +768,22 @@ func _remplir_le_menu_des_pouvoirs() -> Array:
 	return entrees_du_menu
 
 
+## ⭐⭐ « ATTAQUER » EST UN CHOIX, PAS UN ACCIDENT (14 déc. 2026, demande de l'auteur).
+##
+## Le bouton n'a RIEN à recalculer : la liste des créatures à portée de l'arme est déjà remplie à chaque début de
+## tour (voir _cibles_a_portee, appelée quand le tour commence), et c'est cette même liste qui allume déjà le
+## rouge sur les cibles dans le dessin (voir _dessiner_la_carte). Il ne fait donc qu'ARMER le coup — et le clic
+## qui suit porte. C'est aussi ce qui rend la surbrillance visible pour l'attaque de base, qui n'en avait aucune
+## puisqu'elle ne passait par aucune liste.
+func _on_attaquer() -> void:
+	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+		return
+	attaque_armee = true
+	cibles_possibles = _cibles_a_portee(unite_active)
+	_dire("%s se prépare à frapper : cliquez une créature à portée." % unite_active.nom)
+	carte.queue_redraw()
+
+
 func _on_pouvoirs() -> void:
 	if action_prise or unite_active == null or not _est_un_heros(unite_active):
 		return
@@ -797,6 +820,7 @@ func _choisir_un_pouvoir(action: Dictionary) -> void:
 	# — ses cibles dépendent de l'endroit visé. C'est le CLIC sur une case qui décide, et lui seul.
 	if _le_pouvoir_vise_une_zone(cap):
 		cibles_possibles = [] as Array[FicheEntite]
+		attaque_armee = false
 		label_aide.text = (
 			"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins), ou « Fin du tour »."
 			% [cap.nom, _portee_d_un_pouvoir(cap)]
@@ -1404,11 +1428,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_expliquer_le_refus_du_pouvoir(vise)
 		return
 	if vise != null and cibles_possibles.has(vise):
+		# ⚠️⚠️⚠️ LE VERROU EST ICI, ET NULLE PART AILLEURS (14 déc. 2026). Il est posé DANS la branche de frappe,
+		# et pas plus haut, pour une raison précise : un clic sur un ennemi HORS D'ALLONGE doit continuer de
+		# recevoir son explication habituelle (voir plus bas), qui est un vrai service au joueur. Seule la frappe
+		# elle-même demande d'avoir choisi.
+		if not attaque_armee:
+			_dire("Choisissez « Attaquer » pour porter un coup.")
+			return
 		# ⚠️⚠️ UNE SEULE ATTAQUE PAR TOUR : c'est la règle du crawler, où un combattant agit une fois. Après le
 		# coup, plus rien n'est cliquable — ni une case, ni une autre proie — et « Fin du tour » est la seule
 		# sortie. Sans cela, la première version recalculait les cibles après la frappe et l'on pouvait frapper
 		# indéfiniment tant que la cible restait debout : ce n'était plus un tour, c'était une moisson.
 		_frapper(unite_active, vise)
+		attaque_armee = false
 		# ⭐ Une attaque DÉPENSE l'action, comme une posture ou une cachette : une seule voie pour le dire.
 		_depenser_l_action()
 		if not unite_active.est_vivant() or _verifier_la_fin():

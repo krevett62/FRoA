@@ -276,6 +276,21 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 	var journal_avant: String = ecran.label_journal.text
 	_clic(ecran, ecran.plateau.origine_de(monstre))
 
+	# ⚠️⚠️⚠️ L'ATTAQUE DE BASE DEMANDE D'AVOIR CHOISI (14 déc. 2026, demande de l'auteur : « je veux que ce soit
+	# un choix, pas quelque chose qui peut arriver sur une erreur de clic »). Un clic sur une créature à portée,
+	# sans avoir armé le coup, ne doit donc RIEN frapper — et c'est la moitié de l'essai qui le prouve, l'autre
+	# moitié étant que le même clic, une fois le bouton pressé, porte bel et bien.
+	# ⚠️⚠️ ON N'ÉPROUVE PAS LES POINTS DE VIE ICI, ET C'EST VOULU : un coup qui RATE ne change aucun point de vie,
+	# donc une assertion sur les PV passerait au vert pour la mauvaise raison une fois sur plusieurs — du hasard
+	# non semé, exactement ce qu'un essai ne doit jamais contenir. Les deux marques qui suivent, elles, sont
+	# DÉTERMINISTES : frapper dépense l'action et vide la liste des cibles, rater comme toucher.
+	_verifier(not ecran.action_prise, "Sans avoir armé, rien n'est frappé : l'action est intacte")
+	_verifier(not ecran.cibles_possibles.is_empty(), "…et les cibles restent proposées")
+
+	ecran._on_attaquer()
+	_verifier(ecran.attaque_armee, "Le bouton arme le coup")
+	_clic(ecran, ecran.plateau.origine_de(monstre))
+
 	_verifier(ecran.label_journal.text != journal_avant, "L'écran annonce quelque chose après le coup")
 	# ⚠️ ON N'EXIGE PAS QUE LE JOURNAL NOMME LA CIBLE : selon le jet, nos règles disent « touche »,
 	# « rate », « se dérobé » ou même « manque son coup de loin (échec critique) » — et ce dernier message
