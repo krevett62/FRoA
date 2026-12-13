@@ -29,6 +29,11 @@ const PAUSE_DE_L_IA: float = 0.45
 ## à moitié et faisait chevaucher deux noms voisins. Elle est centrée sur le corps, donc elle déborde des
 ## deux côtés sans rien déplacer.
 const LARGEUR_ETIQUETTE: float = 180.0
+## ⭐ LE TEMPS D'UNE CASE POUR L'IMAGE QUI MARCHE : le déplacement se fait CASE PAR CASE, le long du trajet que
+## le plateau a calculé. C'est ce qui rend le mouvement lisible — on voit la créature contourner un pilier au
+## lieu de le traverser, et l'on voit par où elle passe — et c'est un réglage d'auteur : à monter pour un pas
+## lourd, à baisser pour un pas vif. Zéro fait sauter l'image à sa case.
+const DUREE_PAR_CASE: float = 0.09
 
 
 ## ==============================================================================
@@ -48,6 +53,13 @@ var unite_active: FicheEntite = null
 var positions_atteignables: Dictionary = {}
 var cibles_possibles: Array[FicheEntite] = []
 var combat_fini: bool = false
+
+## Ce que la PRÉSENTATION est en train de montrer : tant qu'une image marche, on ne prend aucun clic et le tour
+## attend. ⚠️ Les RÈGLES, elles, ont déjà eu lieu — le plateau est à jour avant le premier pas.
+var mouvement_en_cours: bool = false
+## Le trajet que la dernière image a suivi (départ compris), tel que le plateau l'a calculé. ⭐ ÉPROUVABLE SANS
+## ATTENDRE UNE SEULE IMAGE : voir le test qui vérifie que ce trajet contourne les murs.
+var dernier_chemin: Array[Vector2i] = []
 
 ## --- LES IMAGES DE L'ÉCRAN ---
 var fond: TextureRect = null
@@ -133,11 +145,19 @@ func _est_un_heros(combattant: FicheEntite) -> bool:
 	return equipe.has(combattant)
 
 
-## La portée de l'attaque de base d'une créature : sa portée naturelle (`FicheEntite.portee`), au moins 1.
-## ⚠️ La portée de l'ARME tenue n'est pas encore lue ici : c'est une des choses que l'écran de combat fait et
-## que celui-ci n'a pas encore reprises.
+## ⭐⭐⭐ LA PORTÉE DE L'ATTAQUE, C'EST NOTRE RÈGLE : c'est L'ARME TENUE qui décide de l'allonge, et la portée
+## naturelle de la créature ne sert qu'à défaut — un archer sans arc frappe au contact, un porteur de pique
+## frappe à deux cases. L'écran de combat fait exactement ceci (combat.gd : la portée du monstre, puis celle de
+## son arme si elle existe), et c'est la même lecture ici.
+##
+## ⚠️ On lit l'arme TENUE (`get_arme_equipee()`), pas `attaquer_avec_arme()` : cette dernière lance les dés de
+## dégâts pour composer son résultat, et demander une portée ne doit pas faire rouler un dé.
 func _portee_de(combattant: FicheEntite) -> int:
-	return maxi(1, combattant.portee)
+	var portee: int = combattant.portee
+	var arme := combattant.get_arme_equipee()
+	if arme != null:
+		portee = arme.portee
+	return maxi(1, portee)
 
 
 ## ==============================================================================
@@ -288,11 +308,15 @@ func _creer_les_images() -> void:
 
 
 ## OÙ SE POSE L'ÉTIQUETTE D'UNE CRÉATURE : centrée au-dessus de son corps. ⚠️ UNE SEULE FORMULE, parce que
-## deux endroits la déplacent — la création des images et chaque déplacement — et qu'elles ne doivent pas
-## diverger. Elle lit la position SUR LE PLATEAU : à appeler après tout changement de place.
+## trois endroits la placent — la création des images, le déplacement, et chaque pas de l'animation.
 func _place_de_l_etiquette(combattant: FicheEntite) -> Vector2:
-	var taille := plateau.taille_de(combattant)
-	var centre := plateau.centre_du_corps_en_pixels(plateau.origine_de(combattant), taille)
+	return _place_de_l_etiquette_sur(plateau.origine_de(combattant), plateau.taille_de(combattant))
+
+
+## Où se pose l'étiquette d'un corps posé SUR cette case — la même formule, mais pour une case qu'on n'occupe
+## pas encore : c'est ce que l'animation demande à chaque pas.
+func _place_de_l_etiquette_sur(origine: Vector2i, taille: Vector2i) -> Vector2:
+	var centre := plateau.centre_du_corps_en_pixels(origine, taille)
 	# ⚠️ Jamais au-dessus du bord : une créature de la première ligne verrait son nom coupé par l'écran, et un
 	# nom qui chevauche un peu sa créature vaut mieux qu'un nom qu'on ne lit pas.
 	return Vector2(centre.x - LARGEUR_ETIQUETTE * 0.5, maxf(0.0, centre.y - GameConstants.PIXELS_PAR_CASE * taille.y * 0.5 - 22))
@@ -376,6 +400,10 @@ func _tour_suivant() -> void:
 func _on_fin_de_tour() -> void:
 	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
 		return
+	# ⚠️ On ne passe pas la main pendant qu'une image marche : le joueur verrait le combattant suivant jouer
+	# avant que le précédent ait fini d'arriver.
+	if mouvement_en_cours:
+		return
 	_tour_suivant()
 
 
@@ -435,6 +463,9 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
 		_deplacer(monstre, ou)
 		carte.queue_redraw()
+		# ⭐ On laisse l'image ARRIVER avant que le monstre frappe : sinon le coup partirait alors que la
+		# créature est encore en train de marcher, et le joueur ne verrait pas d'où vient le coup.
+		await _attendre_la_fin_du_mouvement()
 		await get_tree().create_timer(PAUSE_DE_L_IA * 0.6).timeout
 		if combat_fini:
 			return
@@ -467,17 +498,64 @@ func _deplacer(combattant: FicheEntite, ou: Vector2i) -> void:
 	var camp := plateau.camp_de(combattant)
 	var taille := plateau.taille_de(combattant)
 	var avant := plateau.origine_de(combattant)
+	# ⭐⭐ LE TRAJET EST DEMANDÉ AU PLATEAU AVANT LE DÉPLACEMENT, pendant que la créature est encore à sa place.
+	# C'est LUI qui décide de ce que l'image montrera : le chemin le plus court, qui contourne les murs et
+	# traverse les alliés sans s'y arrêter. Une ligne droite ferait traverser les piliers.
+	dernier_chemin = plateau.chemin_vers(
+		avant, ou, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], combattant
+	)
 	plateau.retirer(combattant)
 	if not plateau.poser(combattant, ou, camp, taille):
 		# Un corps qui ne tient pas là où on le croyait : on le remet d'où il vient plutôt que de le perdre.
 		plateau.poser(combattant, avant, camp, taille)
 		return
-	if sprites.has(combattant):
-		var sprite: Sprite2D = sprites[combattant]
-		sprite.position = plateau.centre_du_corps_en_pixels(ou, taille)
+	_deplacer_l_image(combattant)
+
+
+## ⭐⭐⭐ LES RÈGLES D'ABORD, L'IMAGE ENSUITE : le plateau est déjà à jour quand le premier pas part — deux
+## créatures ne peuvent donc jamais se croiser, et un test n'a pas besoin d'attendre une animation pour savoir
+## où le combattant se trouve vraiment. Ici on ne fait que MONTRER le trajet, une case à la fois.
+func _deplacer_l_image(combattant: FicheEntite) -> void:
+	if not sprites.has(combattant):
+		return
+	var sprite: Sprite2D = sprites[combattant]
+	var etiquette: Label = null
 	if etiquettes.has(combattant):
-		var etiquette: Label = etiquettes[combattant]
-		etiquette.position = _place_de_l_etiquette(combattant)
+		etiquette = etiquettes[combattant]
+	var taille := plateau.taille_de(combattant)
+
+	# ⚠️ AUCUN TWEEN SANS ARBRE (c'est une erreur du moteur), et aucun tween sans trajet : l'image saute alors à
+	# sa place, ce qui est toujours mieux qu'une créature restée en arrière.
+	if dernier_chemin.size() < 2 or not is_inside_tree():
+		sprite.position = plateau.centre_du_corps_en_pixels(plateau.origine_de(combattant), taille)
+		if etiquette != null:
+			etiquette.position = _place_de_l_etiquette(combattant)
+		return
+
+	mouvement_en_cours = true
+	var tween := create_tween()
+	for i in range(1, dernier_chemin.size()):
+		var etape: Vector2i = dernier_chemin[i]
+		tween.tween_property(
+			sprite, "position", plateau.centre_du_corps_en_pixels(etape, taille), DUREE_PAR_CASE
+		)
+		if etiquette != null:
+			# L'étiquette suit le même pas, sinon le nom resterait en arrière pendant que la créature avance.
+			tween.parallel().tween_property(
+				etiquette, "position", _place_de_l_etiquette_sur(etape, taille), DUREE_PAR_CASE
+			)
+	tween.finished.connect(_on_mouvement_termine)
+
+
+func _on_mouvement_termine() -> void:
+	mouvement_en_cours = false
+
+
+## ⚠️ ON ATTEND LE MOUVEMENT, PAS UNE DURÉE FIXE : un tween n'est pas awaitable en lui-même, c'est son signal
+## `finished` qui l'est — et le drapeau retombe à la fin de ce signal.
+func _attendre_la_fin_du_mouvement() -> void:
+	while mouvement_en_cours:
+		await get_tree().process_frame
 
 
 ## ==============================================================================
@@ -612,6 +690,10 @@ func _dessiner_la_carte() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
+		return
+	# ⚠️ Tant qu'une image marche, aucun clic n'est pris : les règles sont déjà à jour, un second clic agirait
+	# donc depuis la case d'arrivée pendant que le combattant y glisse encore.
+	if mouvement_en_cours:
 		return
 	if not (event is InputEventMouseButton):
 		return

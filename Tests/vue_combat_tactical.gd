@@ -58,18 +58,28 @@ func _demontrer_un_deplacement(ecran: Variant) -> void:
 	while is_instance_valid(ecran) and not ecran.combat_fini:
 		if ecran.unite_active != null and ecran.positions_atteignables.size() > 0:
 			var depart: Vector2i = ecran.plateau.origine_de(ecran.unite_active)
+			# ⭐ On vise la case la PLUS LOINTAINE : c'est le trajet le plus long, donc le plus visible — et
+			# c'est aussi celui qui a le plus de chances de devoir contourner quelque chose.
+			var choisie := Vector2i(-1, -1)
+			var meilleur_ecart: int = 0
 			for cle in ecran.positions_atteignables.keys():
-				if cle != depart:
-					var clic := InputEventMouseButton.new()
-					clic.button_index = MOUSE_BUTTON_LEFT
-					clic.pressed = true
-					clic.position = (
-						ecran.carte.position
-						+ ecran.plateau.centre_du_corps_en_pixels(cle, Vector2i(1, 1))
-					)
-					print("Démonstration : clic du joueur sur la case ", cle)
-					get_viewport().push_input(clic, true)
-					return
+				if cle == depart:
+					continue
+				var ecart: int = absi(cle.x - depart.x) + absi(cle.y - depart.y)
+				if ecart > meilleur_ecart:
+					meilleur_ecart = ecart
+					choisie = cle
+			if choisie != Vector2i(-1, -1):
+				var clic := InputEventMouseButton.new()
+				clic.button_index = MOUSE_BUTTON_LEFT
+				clic.pressed = true
+				clic.position = (
+					ecran.carte.position
+					+ ecran.plateau.centre_du_corps_en_pixels(choisie, Vector2i(1, 1))
+				)
+				print("Démonstration : clic du joueur sur la case ", choisie, " à ", Time.get_ticks_msec(), " ms")
+				get_viewport().push_input(clic, true)
+				return
 		await get_tree().create_timer(0.25).timeout
 
 

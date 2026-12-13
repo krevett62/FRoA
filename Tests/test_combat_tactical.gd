@@ -199,12 +199,20 @@ func test_un_clic_sur_une_case_bleue_deplace_le_heros() -> void:
 	_clic(ecran, arrivee)
 
 	_egal(ecran.plateau.origine_de(heros), arrivee, "Le héros est bien allé là où on a cliqué")
-	var sprite: Sprite2D = ecran.sprites[heros]
-	_egal(
-		sprite.position,
-		ecran.plateau.centre_du_corps_en_pixels(arrivee, ecran.plateau.taille_de(heros)),
-		"…et son image a suivi"
+	_verifier(
+		ecran.dernier_chemin.size() >= 2,
+		"L'image a un trajet à parcourir (le départ, et au moins une case)"
 	)
+	if ecran.dernier_chemin.size() >= 2:
+		_egal(ecran.dernier_chemin[0], depart, "…qui part de la case où le héros était")
+		_egal(
+			ecran.dernier_chemin[ecran.dernier_chemin.size() - 1], arrivee,
+			"…et qui arrive à la case cliquée"
+		)
+		_verifier(
+			ecran.mouvement_en_cours,
+			"…et la présentation annonce qu'elle est en train de le montrer"
+		)
 	_verifier(ecran.positions_atteignables.is_empty(), "Le mouvement est dépensé : il ne peut plus avancer ce tour-ci")
 
 	ecran.queue_free()
@@ -257,6 +265,10 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 		_fin("Un clic sur un ennemi à portée frappe — une fois, et pas deux")
 		return
 	ecran._deplacer(monstre, voisine)
+	# ⚠️ Le test ne fait pas défiler d'images : l'animation d'un déplacement ne se terminerait donc jamais, et le
+	# clic suivant serait refusé. On la déclare finie à la main — c'est le seul endroit du fichier où un test
+	# parle de la présentation plutôt que des règles.
+	ecran._on_mouvement_termine()
 
 	_au_tour_de(ecran, heros)
 	_verifier(ecran.cibles_possibles.has(monstre), "L'ennemi au contact est bien une cible à portée")
@@ -395,3 +407,78 @@ func test_le_clic_arrive_par_la_route_de_la_souris() -> void:
 
 	ecran.queue_free()
 	_fin("Un clic poussé dans le viewport déplace bien le héros")
+
+
+## ==============================================================================
+## 9. LE TRAJET MONTRE CONTOURNE LES MURS
+## ==============================================================================
+
+## ⭐⭐ C'EST CE QUI SÉPARE UN DÉPLACEMENT LISIBLE D'UN SAUT : l'image marche le long du chemin que le plateau a
+## calculé, case par case. Le cas le prouve — un mur juste devant le combattant et une arrivée à trois cases sur
+## la même ligne : le trajet doit le CONTOURNER, donc compter plus de deux cases.
+func test_l_image_contourne_les_murs() -> void:
+	_debut("Le trajet montré à l'écran contourne les murs")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var mur := depart + Vector2i(1, 0)
+	var arrivee := depart + Vector2i(3, 0)
+	ecran.plateau.obstacles[mur] = true
+	_verifier(
+		not ecran.plateau.obstacles.has(arrivee),
+		"La case d'arrivée n'est pas un mur (sinon ce test ne prouve rien)"
+	)
+	_verifier(
+		ecran.plateau.est_libre_pour(arrivee, Vector2i(1, 1), heros),
+		"…ni occupée par quelqu'un"
+	)
+
+	ecran._deplacer(heros, arrivee)
+
+	_egal(ecran.plateau.origine_de(heros), arrivee, "La règle a bien déplacé le combattant")
+	_verifier(
+		ecran.dernier_chemin.size() > 2,
+		"Le trajet compte plus de deux cases : il a dû contourner le mur (obtenu : %d case(s))" % ecran.dernier_chemin.size()
+	)
+	_verifier(not ecran.dernier_chemin.has(mur), "…et il ne traverse à aucun moment le mur")
+	for i in range(1, ecran.dernier_chemin.size()):
+		var avant: Vector2i = ecran.dernier_chemin[i - 1]
+		var apres: Vector2i = ecran.dernier_chemin[i]
+		_egal(
+			absi(apres.x - avant.x) + absi(apres.y - avant.y), 1,
+			"Le pas %d va d'une case à une case VOISINE, jamais d'un bond" % i
+		)
+
+	ecran.queue_free()
+	_fin("Le trajet montré à l'écran contourne les murs")
+
+
+## ==============================================================================
+## 10. LA PORTÉE VIENT DE L'ARME TENUE
+## ==============================================================================
+
+## ⭐⭐⭐ C'EST LA RÈGLE DE NOTRE ÉCRAN DE COMBAT, à la lettre : l'ALLONGE vient de l'arme tenue, et la portée
+## naturelle de la créature ne sert qu'à défaut (voir combat.gd). Un archer à l'arc frappe de loin ; le même sans
+## arc frappe au contact.
+##
+## ⚠️ On pose l'arme dans la main droite SANS passer par les règles d'équipement : celles-ci ont leurs propres
+## suites, et ce test ne parle que de la portée qui en découle.
+func test_la_portee_est_celle_de_l_arme_tenue() -> void:
+	_debut("La portée de l'attaque vient de l'arme tenue, celle de la créature à défaut")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_egal(
+		ecran._portee_de(heros), maxi(1, heros.portee),
+		"Sans arme, c'est la portée naturelle de la créature"
+	)
+
+	var arme := FicheItem.new()
+	arme.portee = 3
+	heros.equipement[GameConstants.SlotType.MAIN_D] = arme
+
+	_egal(ecran._portee_de(heros), 3, "Avec une arme d'allonge 3, la portée est celle de l'ARME")
+
+	ecran.queue_free()
+	_fin("La portée de l'attaque vient de l'arme tenue, celle de la créature à défaut")
