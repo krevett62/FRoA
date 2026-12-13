@@ -138,18 +138,64 @@ static func _appliquer_un_effet(
 	else:
 		valeur = maxi(0, DiceUtils.get_value(formule))
 	match effet.type:
+		GameConstants.Effect.WEAPON_DAMAGE:
+			# ⭐⭐⭐ UN COUP À N % DES DÉGÂTS D'ARME (le « coup brutal » à 300 %) : la base est l'ARME DE CELUI QUI
+			# FRAPPE, le pourcentage vient de l'effet, et la cible subie vise les PV. C'est la règle de combat.gd,
+			# mot pour mot — et elle exige un LANCEUR : sans lui (un piège, un autel), il n'y a pas d'arme, donc
+			# rien à faire, exactement comme avant que cette branche existe.
+			if lanceur != null and regles != null:
+				var arme: Dictionary = lanceur.attaquer_avec_arme()
+				var pourcentage: int = effet.pourcentage_de_degats_d_arme()
+				var part := 0.5 if demi else 1.0
+				var degats_arme := floori(float(int(arme.degats)) * float(pourcentage) / 100.0 * part)
+				# L'ÉLÉMENT SUIT LA SOURCE DES DÉGÂTS : des dégâts pris à l'arme portent l'élément de l'arme.
+				var element_arme: GameConstants.TypeDegats = arme.type as GameConstants.TypeDegats
+				var defenses_arme := regles.resoudre_defenses(degats_arme, element_arme, membre)
+				if defenses_arme.degats > 0:
+					membre.subir_degats(defenses_arme.degats)
+					logs.append("  %s subit %d dégâts (%s)" % [membre.nom, defenses_arme.degats, formule])
+				if defenses_arme.soins > 0:
+					membre.rendre_pv(defenses_arme.soins)
+					logs.append("  %s absorbe %d PV" % [membre.nom, defenses_arme.soins])
+
 		GameConstants.Effect.DAMAGE:
-			var brute := int(float(valeur) / 2.0) if demi else valeur
-			var defenses := ReglesCombat.mitiger(brute, effet.type_degats, membre)
-			if defenses.degats > 0:
-				membre.subir_degats(defenses.degats)
-				logs.append("  %s subit %d dégâts (%s%s)" % [
-					membre.nom, defenses.degats, formule, ", amortis par sa sauvegarde" if demi else ""])
+			var brut := int(float(valeur) / 2.0) if demi else valeur
+			# ⭐⭐ LE BONUS AUX DÉGÂTS DU LANCEUR (d20), quand il y en a un : c'est le MÊME que celui de son arme,
+			# et c'est ce qui rend « quelle que soit la méthode » vrai (voir combat.gd). Il ne s'applique qu'aux
+			# POINTS DE VIE : vider une réserve de mana n'est pas blesser.
+			if effet.cible_stat == GameConstants.EffectTarget.HP and lanceur != null:
+				brut = lanceur.degats_augmentes(brut)
+			# ⭐⭐⭐ LES DÉGÂTS NE VISENT PAS TOUJOURS LES POINTS DE VIE : c'est l'effet qui déclare sa cible. Une
+			# réserve (MP, SP) se retire TELLE QUELLE — une résistance physique n'a pas à réduire un drainage de
+			# mana, et c'est la règle de l'écran d'origine. ⚠️ Sans cette branche, un drainage de mana blessait
+			# les points de vie : c'était faux.
+			if (
+				effet.cible_stat == GameConstants.EffectTarget.MP
+				or effet.cible_stat == GameConstants.EffectTarget.SP
+			):
+				var sur_mp := effet.cible_stat == GameConstants.EffectTarget.MP
+				var reserve: int = membre.mp_actuels if sur_mp else membre.sp_actuels
+				var pris := mini(brut, reserve)
+				if sur_mp:
+					membre.mp_actuels -= pris
+				else:
+					membre.sp_actuels -= pris
+				if pris > 0:
+					logs.append("  %s perd %d %s (%s)" % [
+						membre.nom, pris, "MP" if sur_mp else "SP", formule])
+				else:
+					logs.append("  %s n'avait rien à perdre (%s)" % [membre.nom, formule])
 			else:
-				logs.append("  %s ne subit aucun dégât (%s)" % [membre.nom, formule])
-			if defenses.soins > 0:
-				membre.rendre_pv(defenses.soins)
-				logs.append("  %s absorbe %d PV" % [membre.nom, defenses.soins])
+				var defenses := ReglesCombat.mitiger(brut, effet.type_degats, membre)
+				if defenses.degats > 0:
+					membre.subir_degats(defenses.degats)
+					logs.append("  %s subit %d dégâts (%s%s)" % [
+						membre.nom, defenses.degats, formule, ", amortis par sa sauvegarde" if demi else ""])
+				else:
+					logs.append("  %s ne subit aucun dégât (%s)" % [membre.nom, formule])
+				if defenses.soins > 0:
+					membre.rendre_pv(defenses.soins)
+					logs.append("  %s absorbe %d PV" % [membre.nom, defenses.soins])
 
 		GameConstants.Effect.HEAL:
 			var rendus := membre.rendre_pv(valeur)
