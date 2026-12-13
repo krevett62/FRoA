@@ -86,6 +86,11 @@ var label_journal: Label = null
 ## Les boutons du tour, mis à jour à chaque changement d'unité active (voir _mettre_les_boutons_a_jour).
 var bouton_defense: Button = null
 var bouton_cacher: Button = null
+## ⭐⭐ LE BOUTON D'ATTAQUE, gardé pour pouvoir S'ÉTEINDRE comme les autres (15 déc. 2026 : « le bouton attaque
+## ne se grise jamais même après avoir attaqué »). Il était le SEUL des quatre sans membre, donc le seul que
+## _mettre_les_boutons_a_jour ne connaissait pas : il restait allumé après la frappe. Un bouton allumé qui ne fait
+## plus rien est un mensonge à l'écran, même s'il ne permet pas une seconde frappe.
+var bouton_attaquer: Button = null
 var sprites: Dictionary = {}
 var etiquettes: Dictionary = {}
 
@@ -320,7 +325,7 @@ func _construire_le_panneau() -> void:
 	# deux écrans.
 	# ⭐⭐⭐ LES POUVOIRS VIENNENT EN PREMIER : la liste des sorts et des objets de l'unité active, ouverte par
 	# ce bouton. La couche dit CE QU'ELLE PEUT FAIRE (`actions_possibles`) ; l'écran se contente de le montrer.
-	_ajouter_un_bouton_d_action(ligne_actions, "Attaquer", _on_attaquer)
+	bouton_attaquer = _ajouter_un_bouton_d_action(ligne_actions, "Attaquer", _on_attaquer)
 	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Pouvoirs", _on_pouvoirs)
 	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
 	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
@@ -639,6 +644,10 @@ func _mettre_les_boutons_a_jour() -> void:
 		and unite_active != null
 		and _est_un_heros(unite_active)
 	)
+	# ⭐⭐ LE BOUTON D'ATTAQUE S'ÉTEINT COMME LES AUTRES (15 déc. 2026) : il suit exactement la même règle que la
+	# défense et la cachette — allumé tant que l'unité peut agir, éteint dès que l'action est prise.
+	if bouton_attaquer != null:
+		bouton_attaquer.disabled = not peut_agir
 	if bouton_defense != null:
 		bouton_defense.disabled = not peut_agir
 	if bouton_cacher != null:
@@ -830,6 +839,13 @@ func _remplir_le_menu_des_pouvoirs() -> Array:
 func _on_attaquer() -> void:
 	if action_prise or unite_active == null or not _est_un_heros(unite_active):
 		return
+	# ⚠️⚠️ ARMER LE COUP EFFACE LE POUVOIR CHOISI (15 déc. 2026 : « si je choisis une capacité puis que je clique
+	# sur Attaquer ensuite, il reste sur le choix de la capacité »). C'est le MIROIR EXACT de ce qui se passe dans
+	# l'autre sens — choisir un pouvoir désarme l'attaque (voir _choisir_un_pouvoir). Les deux ne peuvent donc
+	# jamais être armés ensemble : sans cela, on ne saurait plus ce que le prochain clic déclenche, et c'est
+	# précisément ce que l'auteur ne veut pas (frapper doit rester « un choix, pas une erreur de clic »).
+	# ⭐ L'aperçu de zone s'efface tout seul avec lui : il se DÉDUIT du pouvoir choisi, rien à éteindre ici.
+	pouvoir_choisi = {}
 	attaque_armee = true
 	cibles_possibles = _cibles_a_portee(unite_active)
 	_dire("%s se prépare à frapper : cliquez une créature à portée." % unite_active.nom)

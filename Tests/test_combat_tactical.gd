@@ -1063,6 +1063,61 @@ func test_la_forme_de_la_zone_se_montre_sous_le_survol() -> void:
 	_fin("La forme d'une zone se montre sur la case survolée, avant qu'on la pose")
 
 
+## ==============================================================================
+## LES DEUX DÉFAUTS SIGNALÉS PAR L'AUTEUR SUR LE BOUTON D'ATTAQUE (15 déc. 2026)
+##
+## ⭐⭐ ILS VONT ENSEMBLE PARCE QUE C'EST LE MÊME BOUTON, mais ils sont jugés séparément : le bouton qui ne
+## s'éteint pas, et le pouvoir choisi qui survit à l'attaque. Deux mécanismes, deux témoins.
+func test_le_bouton_d_attaque_s_eteint_et_chasse_le_pouvoir() -> void:
+	_debut("Le bouton d'attaque s'éteint quand l'action est prise, et efface le pouvoir choisi")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	_verifier(not ecran.bouton_attaquer.disabled, "Au début du tour, le bouton d'attaque est allumé")
+
+	# ⭐⭐ DÉFAUT 2 : une capacité choisie, PUIS « Attaquer ». Le pouvoir doit être oublié — sans quoi le clic qui
+	# suit ferait autre chose que ce que le bouton vient d'annoncer, et c'est exactement le reproche de l'auteur.
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_zone(GameConstants.FormeDeZone.BURST, 1),
+		"objet": null,
+		"utilisable": true,
+	})
+	_verifier(not (ecran.pouvoir_choisi as Dictionary).is_empty(), "Le pouvoir est bien choisi")
+	# ⚠️⚠️ ET ON POSE UNE LISTE PÉRIMÉE, EXPRÈS : c'est ce qu'un pouvoir à cible unique laisse derrière lui — la
+	# créature qu'il visait. Si _on_attaquer levait le drapeau sans refaire la liste, ce vestige resterait à l'écran
+	# et le bouton annoncerait qu'on peut frapper en désignant la mauvaise cible.
+	# ⚠️⚠️⚠️ SANS CE VESTIGE, LA VÉRIFICATION NE POUVAIT PAS ÉCHOUER : sur un déploiement où nul ennemi n'est à
+	# portée, la liste refaite est vide elle aussi, et « 0 == 0 » restait vert alors que la ligne avait été
+	# supprimée du code (constaté, mutation à l'appui). Une assertion qui ne peut pas rougir ne prouve rien.
+	var vestige: FicheEntite = ecran.groupes[0].get_premier_vivant()
+	_verifier(vestige != null, "L'essai a un ennemi pour poser un vestige de ciblage")
+	ecran.cibles_possibles = [vestige] as Array[FicheEntite]
+	ecran._on_attaquer()
+	_verifier((ecran.pouvoir_choisi as Dictionary).is_empty(), "…et « Attaquer » le chasse")
+	_verifier(ecran.attaque_armee, "…car c'est l'attaque qui est armée, elle")
+	# ⚠️⚠️ ET LA LISTE DES CIBLES EST REFAITE, PAS SEULEMENT LE DRAPEAU : le pouvoir de zone qu'on vient de chasser
+	# ne désignait AUCUNE créature (c'est ce que l'essai de la zone affirme déjà). Si _on_attaquer levait le drapeau
+	# sans refaire la liste, le bouton annoncerait qu'on peut frapper alors que RIEN ne serait en rouge — et cette
+	# ligne-là a été effacée deux fois de suite par accident pendant que j'écrivais ce correctif, sans qu'aucun
+	# essai ne s'en aperçoive. C'est ce qui a fait ajouter cette vérification.
+	# ⭐ On compare à ce que la règle rend, jamais à un nombre : le déploiement du jour décide de qui est à portée.
+	var a_portee: Array = ecran._cibles_a_portee(heros)
+	_egal(
+		(ecran.cibles_possibles as Array).size(), a_portee.size(),
+		"…et les créatures à portée sont refaites, pas seulement le drapeau levé"
+	)
+
+	# ⭐⭐ DÉFAUT 1 : une fois l'action prise, le bouton s'éteint — comme la défense et la cachette, qui passent
+	# pourtant par le même _depenser_l_action depuis toujours.
+	ecran._depenser_l_action()
+	_verifier(ecran.bouton_attaquer.disabled, "Une fois l'action prise, le bouton d'attaque est ÉTEINT")
+
+	ecran.queue_free()
+	_fin("Le bouton d'attaque s'éteint quand l'action est prise, et efface le pouvoir choisi")
+
+
 ## ⭐⭐⭐ UNE ZONE SE POSE À PORTÉE DU LANCEUR, ET PAS PLUS LOIN : on vise la case voisine d'un ennemi ÉLOIGNÉ,
 ## avec un pouvoir qui ne porte qu'à une case. Le refus doit être EXPLIQUÉ, la créature intacte, et le tour
 ## intact — un pouvoir refusé qui coûterait quelque chose serait le pire des deux mondes.
