@@ -400,3 +400,61 @@ func test_le_resultat_rend_les_chiffres_autant_que_les_phrases() -> void:
 	_egal(drain.lignes[0]["degats"], 0, "Vider une réserve ne blesse pas")
 
 	_fin("Le résultat rend les chiffres autant que les phrases, un par couple effet/cible")
+
+
+## ⭐⭐⭐ LA DIFFICULTÉ D'UNE SAUVEGARDE VIENT DE L'EFFET, quand c'est un SORT DE COMBAT (14 déc. 2026). C'est la
+## règle de l'écran : « la base du catalogue + le niveau d'emplacement + la caractéristique du lanceur + ses
+## bonus + sa croissance » — une seule formule, EffetCapacite.get_dd. Sans elle, le module ne pourrait pas
+## remplacer l'écran, puisqu'il jouerait une difficulté fixe pour tous les effets.
+##
+## ⚠️⚠️ CES ESSAIS N'ONT AUCUN HASARD, et ils n'ont pas besoin d'en avoir : ils ne regardent pas si la cible
+## RÉSISTE, mais QUELLE DIFFICULTÉ a été proposée au jet. Pour cela les règles sont DOUBLÉES — un espion qui note
+## la difficulté reçue et répond « non, elle n'a pas résisté » — et l'attendu se DÉDUIT de la formule du jeu.
+class ReglesQuiNotentLaDifficulte extends ReglesCombat:
+	var difficulte_vue: int = -1
+
+	func jet_de_sauvegarde_d_effet(
+		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int
+	) -> bool:
+		difficulte_vue = difficulte
+		return false
+
+
+func test_la_difficulte_d_une_sauvegarde_vient_de_l_effet_quand_il_y_a_une_capacite() -> void:
+	_debut("La difficulté de sauvegarde vient de l'effet quand une capacité la porte")
+
+	var lanceur := _une_fiche("Le lanceur", 30)
+	var victime := _une_fiche("La victime", 40)
+	var regles := ReglesQuiNotentLaDifficulte.new()
+
+	var effet := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "7")
+	effet.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
+	effet.si_reussite = GameConstants.EffetSauvegarde.DEMI_DEGATS
+	var cap := FicheCapacite.new()
+	cap.nom = "Sort à sauvegarde d'essai"
+	cap.niveau_slot = 2
+
+	var cibles: Array[FicheEntite] = [victime]
+	var effets: Array[EffetCapacite] = [effet]
+	ApplicationEffets.appliquer_et_rendre(
+		effets, cibles, regles, true, 0, "", "", GameConstants.TypeSauvegarde.REFLEXE,
+		GameConstants.Abilities.NONE, 0, lanceur, 0, [], cap
+	)
+	_egal(
+		regles.difficulte_vue, effet.get_dd(lanceur, cap.niveau_slot, cap),
+		"La difficulté jouée EST celle de l'effet (la formule du jeu, déduite ici)"
+	)
+
+	# ⚠️⚠️ ET SANS CAPACITÉ — un piège, un autel, une statue — c'est la difficulté de la SOURCE qui est jouée,
+	# comme avant : c'est la garde qui rend ce pas inerte pour tout ce qui existait.
+	var regles_du_piege := ReglesQuiNotentLaDifficulte.new()
+	ApplicationEffets.appliquer_et_rendre(
+		effets, cibles, regles_du_piege, true, 18, "", "", GameConstants.TypeSauvegarde.REFLEXE,
+		GameConstants.Abilities.NONE, 0
+	)
+	_egal(
+		regles_du_piege.difficulte_vue, 18,
+		"Sans capacité, la difficulté annoncée par la source (18) est celle qui est jouée"
+	)
+
+	_fin("La difficulté de sauvegarde vient de l'effet quand une capacité la porte")

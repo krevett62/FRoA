@@ -149,7 +149,18 @@ static func _appliquer_un_effet(
 	var demi := false
 	if autorise_sauvegarde and regles != null:
 		var pour_le_jet := _effet_pour_la_sauvegarde(effet, type_d20, ability_d100)
-		if regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd_sauvegarde):
+		# ⭐⭐⭐ LA DIFFICULTÉ D'UN EFFET DE COMBAT VIENT DE L'EFFET LUI-MÊME (14 déc. 2026) : « la base du
+		# catalogue + le niveau d'emplacement de la capacité + le modificateur de la caractéristique du lanceur
+		# + les bonus de son DD + sa croissance de niveau » — c'est `EffetCapacite.get_dd`, la SEULE formule
+		# du jeu, et c'est celle que l'écran de combat applique depuis toujours. Le module doit donc savoir la
+		# calculer, sinon il ne pourrait pas le remplacer.
+		# ⚠️⚠️ ET ELLE NE CHANGE RIEN POUR UN PIÈGE, UN AUTEL OU UNE STATUE : il n'y a là ni CAPACITÉ ni
+		# LANCEUR pour la calculer, et c'est donc la difficulté que la source annonce (`dd_sauvegarde`) qui est
+		# jouée, exactement comme avant.
+		var dd := dd_sauvegarde
+		if capacite != null and lanceur != null:
+			dd = effet.get_dd(lanceur, capacite.niveau_slot, capacite)
+		if regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd):
 			match effet.si_reussite:
 				GameConstants.EffetSauvegarde.ANNULE:
 					logs.append("  %s se jette de côté : l'effet ne le touche pas." % _le_nom(membre, les_heros))
