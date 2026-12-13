@@ -975,3 +975,62 @@ func test_une_zone_vide_ne_coute_rien() -> void:
 
 	ecran.queue_free()
 	_fin("Une zone qui ne prend personne ne coûte rien, et le dit")
+
+
+## ==============================================================================
+## DEUX ÉTIQUETTES NE SE RECOUVRENT PAS
+## ==============================================================================
+
+## ⭐ LE DÉFAUT QUE L'ŒIL A VU ET QU'AUCUN ESSAI NE REGARDAIT (14 déc. 2026) : l'auteur a lu
+## « HÉROS D HÉROS C » sur le plateau. Ce n'était pas un placement raté mais une ARITHMÉTIQUE : une
+## étiquette fait LARGEUR_ETIQUETTE (180 px), une case GameConstants.PIXELS_PAR_CASE (64), et chacune
+## se pose CENTRÉE sur son pion — deux voisines se chevauchaient donc de 116 px, quoi qu'on fasse
+## horizontalement. Le remède est un CRAN vertical, une colonne sur deux (CRAN_DES_ETIQUETTES_VOISINES).
+##
+## L'essai regarde TOUTES les paires, pas seulement les voisines : deux étiquettes qui se recouvrent
+## sont un défaut partout, et une paire verticale (un cran identique, mais une case d'écart) doit
+## passer toute seule.
+func test_deux_etiquettes_ne_se_recouvrent_pas() -> void:
+	_debut("Deux créatures proches peuvent lire leur nom en même temps")
+
+	var ecran: Variant = _une_partie()
+	var combattants: Array[FicheEntite] = ecran._tous_les_combattants()
+	_verifier(combattants.size() > 1, "Il y a au moins deux créatures à comparer")
+
+	# ⚠️⚠️ CE QUE CET ESSAI A DÛ APPRENDRE SUR LUI-MÊME (14 déc. 2026) : sa première version comparait les
+	# étiquettes de la partie montée, et elle passait MÊME LE CRAN RETIRÉ — parce que la partie d'essai pose
+	# les deux camps à distance et qu'aucune de ses paires n'est voisine. Un essai qui ne peut pas échouer ne
+	# prouve rien. Celui-ci demande donc à l'écran OÙ IL POSERAIT deux étiquettes sur deux colonnes VOISINES
+	# de la même ligne, ce qui est exactement la situation du défaut.
+	# ⚠️ La taille de l'étiquette est LUE sur une étiquette réelle, jamais recopiée : le jour où l'auteur
+	# change LARGEUR_ETIQUETTE, cet essai suit tout seul.
+	var gabarit: Control = ecran.etiquettes[combattants[0]]
+	var corps := Vector2i(1, 1)
+
+	for colonne in [Vector2i(3, 2), Vector2i(-3, 2), Vector2i(0, 0)]:
+		var ici: Vector2 = ecran._place_de_l_etiquette_sur(colonne, corps)
+		var voisine: Vector2 = ecran._place_de_l_etiquette_sur(colonne + Vector2i(1, 0), corps)
+		_verifier(
+			not Rect2(ici, gabarit.size).intersects(Rect2(voisine, gabarit.size)),
+			"En %s, deux colonnes voisines posent leur nom à des hauteurs différentes (y : %d et %d — une étiquette de %d px pour une case de %d)"
+			% [str(colonne), int(ici.y), int(voisine.y), int(gabarit.size.x), int(GameConstants.PIXELS_PAR_CASE)]
+		)
+
+	# ⭐ Et un tour d'horizon réel, en prime : sur la partie montée, aucune paire ne doit se recouvrir non plus.
+	var comparees := 0
+	for i in range(combattants.size()):
+		for j in range(i + 1, combattants.size()):
+			var une: Control = ecran.etiquettes[combattants[i]]
+			var autre: Control = ecran.etiquettes[combattants[j]]
+			comparees += 1
+			_verifier(
+				not une.get_rect().intersects(autre.get_rect()),
+				"« %s » et « %s » ne se recouvrent pas (haut : %d contre %d, écart horizontal : %d)" % [
+					combattants[i].nom, combattants[j].nom,
+					int(une.position.y), int(autre.position.y), int(absf(une.position.x - autre.position.x))
+				]
+			)
+	_egal(comparees, (combattants.size() * (combattants.size() - 1)) / 2, "Toutes les paires ont été comparées")
+	# ⚠️⚠️ SANS CE _fin, TOUT CE QUI PRÉCÈDE NE COMPTE PAS : le harnais ne juge les _verifier et les _egal
+	# qu'ici. Mon premier essai s'arrêtait avant, et il passait même avec une assertion volontairement fausse.
+	_fin("Deux créatures proches peuvent lire leur nom en même temps")

@@ -29,6 +29,17 @@ const PAUSE_DE_L_IA: float = 0.45
 ## à moitié et faisait chevaucher deux noms voisins. Elle est centrée sur le corps, donc elle déborde des
 ## deux côtés sans rien déplacer.
 const LARGEUR_ETIQUETTE: float = 180.0
+## ⚠️⚠️ DEUX ÉTIQUETTES VOISINES NE PEUVENT PAS COEXISTER SUR LA MÊME LIGNE (14 déc. 2026) : chacune fait
+## LARGEUR_ETIQUETTE (180 px) et se pose CENTRÉE sur son pion, alors qu'une case ne fait que
+## GameConstants.PIXELS_PAR_CASE (64). Deux créatures côte à côte se lisaient donc « HÉROS D HÉROS C » —
+## un chevauchement de 116 px, inscrit dans les nombres et non dans un accident de placement.
+## La seule issue qui ne touche NI à la police NI à la taille des cases est de les DÉCALER VERTICALEMENT :
+## une colonne sur deux pose son nom ce cran plus haut. Deux voisines horizontales sont forcément de parité
+## opposée, donc jamais au même cran (voir _place_de_l_etiquette_sur).
+## ⚠️ LA VALEUR EST MESURÉE, PAS DEVINÉE : une étiquette fait 180 de large et **25 de haut** en vrai (sa
+## taille demandée est 22, mais la police de 17 et son contour la font grandir) — 30 laisse donc un vrai jour
+## entre deux noms, au lieu des 4 px qu'un 26 calculé de tête aurait laissés.
+const CRAN_DES_ETIQUETTES_VOISINES: float = 30.0
 ## ⭐ LE TEMPS D'UNE CASE POUR L'IMAGE QUI MARCHE : le déplacement se fait CASE PAR CASE, le long du trajet que
 ## le plateau a calculé. C'est ce qui rend le mouvement lisible — on voit la créature contourner un pilier au
 ## lieu de le traverser, et l'on voit par où elle passe — et c'est un réglage d'auteur : à monter pour un pas
@@ -369,9 +380,17 @@ func _place_de_l_etiquette(combattant: FicheEntite) -> Vector2:
 ## pas encore : c'est ce que l'animation demande à chaque pas.
 func _place_de_l_etiquette_sur(origine: Vector2i, taille: Vector2i) -> Vector2:
 	var centre := plateau.centre_du_corps_en_pixels(origine, taille)
+	# ⭐⚠️ LE CRAN : une colonne sur deux pose son nom plus haut, pour qu'il ne colle pas celui de sa voisine
+	# (voir CRAN_DES_ETIQUETTES_VOISINES). ⚠️ Le test est « non nul » et non « égal à 1 » : une colonne
+	# NÉGATIVE donne -1 avec % (le reste suit le signe), et -1 aussi est un cran.
+	var cran := CRAN_DES_ETIQUETTES_VOISINES if origine.x % 2 != 0 else 0.0
 	# ⚠️ Jamais au-dessus du bord : une créature de la première ligne verrait son nom coupé par l'écran, et un
 	# nom qui chevauche un peu sa créature vaut mieux qu'un nom qu'on ne lit pas.
-	return Vector2(centre.x - LARGEUR_ETIQUETTE * 0.5, maxf(0.0, centre.y - GameConstants.PIXELS_PAR_CASE * taille.y * 0.5 - 22))
+	# ⚠️⚠️ MAIS LE CRAN SURVIT AU BORD (14 déc. 2026) : écraser le résultat à zéro recollait les deux noms de la
+	# ligne du haut, exactement le défaut qu'on répare. Le plancher est donc le cran, pas zéro — un nom qui
+	# mord un peu sur sa créature reste préférable à deux noms illisibles.
+	var hauteur := centre.y - GameConstants.PIXELS_PAR_CASE * taille.y * 0.5 - 22.0 - cran
+	return Vector2(centre.x - LARGEUR_ETIQUETTE * 0.5, maxf(cran, hauteur))
 
 
 func _rafraichir_les_etiquettes() -> void:
