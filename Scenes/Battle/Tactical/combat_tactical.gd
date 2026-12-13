@@ -403,6 +403,11 @@ func _commencer_le_tour() -> void:
 		positions_atteignables = {}
 		cibles_possibles = []
 		label_aide.text = "La créature joue…"
+		# ⚠️⚠️⚠️ NE JAMAIS RETIRER CET APPEL : c'est LUI qui joue le tour du monstre. Sans lui, le jeu gèle pour
+		# toujours — « La créature joue… » à l'écran, rien ne se passe, aucun message dans la console, aucun
+		# monstre qui agit. C'est arrivé le 14 déc. 2026 : une édition qui ajoutait les boutons du menu a
+		# emporté cette ligne avec elle, parce que le texte remplacé la contenait sans la remettre.
+		_jouer_le_monstre(unite_active)
 	# ⭐ UN TOUR NEUF : rien n'est encore dépensé, et les boutons du menu se remettent en état.
 	action_prise = false
 	_mettre_les_boutons_a_jour()
