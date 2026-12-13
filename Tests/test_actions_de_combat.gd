@@ -197,3 +197,80 @@ func test_la_cachette_rend_un_verdict_coherent() -> void:
 	)
 
 	_fin("La cachette dit « réussi » exactement quand le personnage est caché")
+
+
+## ==============================================================================
+## 6. L'ÉTAT QU'UNE ATTAQUE INFLIGE
+## ==============================================================================
+
+## ⭐⭐⭐ LES DEUX BRANCHES SE VÉRIFIENT, chacune avec SA GRAINE : un coup qui touche pose l'état, un coup manqué
+## n'en pose aucun. ⚠️ Les deux graines ont été ÉPROUVÉES une par une avant d'être écrites ici — et c'est
+## nécessaire : sans elles, ce test ne suivrait qu'une branche sur deux selon le jet, et la moitié de la règle ne
+## serait jamais vérifiée. (C'est arrivé à sa première version : elle ratait systématiquement, et une mutation
+## qui supprimait toute la règle passait au vert.)
+const GRAINE_QUI_TOUCHE: int = 1
+const GRAINE_QUI_RATE: int = 3
+
+
+## Une attaque complète contre une cible neuve, avec une graine donnée : le coup, les phrases de l'état, et le
+## nombre d'états de la cible avant et après. Le nom du champ est choisi pour que la branche se lise au test.
+func _l_attaque_de_l_essai(regles: ReglesCombat, identifiant: String, graine: int) -> Dictionary:
+	var attaquant := _un_combattant("La morsure", 20)
+	var cible := _un_combattant("Le mordu", 60)
+	attaquant.statut_inflige = identifiant
+	var avant: int = cible.etats_actifs.size()
+	seed(graine)
+	var coup := ActionsDeCombat.resoudre_un_coup(regles, attaquant, cible)
+	var phrases := ActionsDeCombat.appliquer_l_etat_de_l_attaque(attaquant, cible, coup["resultat"])
+	return {
+		"coup": coup,
+		"phrases": phrases,
+		"etats_avant": avant,
+		"etats_apres": cible.etats_actifs.size(),
+	}
+
+
+## ⭐⭐⭐ LA VÉRIFICATION QUI COMPTE : l'état se pose QUAND LE COUP TOUCHE, et jamais autrement. C'est cette
+## séparation qui permet à l'écran d'origine de garder son propre appel sans que l'état soit posé deux fois.
+##
+## ⚠️ ON COMPTE L'ÉCART, PAS UN NOMBRE FIXE : combien d'entrées un état donné pose sur une fiche est une DONNÉE
+## de l'auteur, qui en change quand il veut. Ce qu'on éprouve ici, c'est le geste : ça se pose, ou ça ne se pose
+## pas.
+func test_un_coup_qui_touche_pose_l_etat_de_l_attaque() -> void:
+	_debut("Un coup qui touche pose l'état que l'attaque inflige, un coup manqué n'en pose aucun")
+
+	var regles: ReglesCombat = GameState.get_regles()
+	var tous := Statuts.get_tous()
+	_verifier(not tous.is_empty(), "Le catalogue des états de l'auteur n'est pas vide")
+	if tous.is_empty():
+		_fin("Un coup qui touche pose l'état que l'attaque inflige, un coup manqué n'en pose aucun")
+		return
+	var premier: Variant = tous[0]
+	var identifiant: String = premier if premier is String else str(premier.id)
+	_verifier(not identifiant.is_empty(), "…et son premier état a bien un identifiant")
+
+	# --- LA BRANCHE QUI TOUCHE ---
+	var touche := _l_attaque_de_l_essai(regles, identifiant, GRAINE_QUI_TOUCHE)
+	_verifier(
+		bool(touche["coup"]["touche"]),
+		"La graine %d fait bien TOUCHER (sinon ce test ne prouve rien)" % GRAINE_QUI_TOUCHE
+	)
+	_verifier(not str(touche["phrases"]).is_empty(), "Touché : la règle a posé l'état et l'a dit")
+	_verifier(
+		int(touche["etats_apres"]) > int(touche["etats_avant"]),
+		"…et la fiche de la cible porte désormais cet état"
+	)
+
+	# --- LA BRANCHE QUI RATE ---
+	var rate := _l_attaque_de_l_essai(regles, identifiant, GRAINE_QUI_RATE)
+	_verifier(
+		not bool(rate["coup"]["touche"]),
+		"La graine %d fait bien RATER (sinon ce test ne prouve rien)" % GRAINE_QUI_RATE
+	)
+	_egal(str(rate["phrases"]), "", "Manqué : rien n'est posé, et rien n'est dit")
+	_egal(
+		int(rate["etats_apres"]), int(rate["etats_avant"]),
+		"…et la fiche de la cible reste vierge"
+	)
+
+	_fin("Un coup qui touche pose l'état que l'attaque inflige, un coup manqué n'en pose aucun")

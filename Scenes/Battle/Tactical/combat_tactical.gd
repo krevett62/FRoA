@@ -672,6 +672,12 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 			_dire("%s touche %s, sans lui faire de mal." % [attaquant.nom, defenseur.nom])
 		if int(coup["soins"]) > 0:
 			_dire("%s absorbe %d." % [defenseur.nom, int(coup["soins"])])
+		# ⭐⭐⭐ L'ÉTAT QU'UNE ARME INFLIGE — l'épée empoisonnée, les crocs venimeux, la morsure glaciale : la même
+		# règle que l'écran de combat d'origine, appelée de la même façon, par la couche partagée. Le plateau
+		# l'ignorait ; il la connaît maintenant, sans qu'une ligne ait été écrite deux fois.
+		var phrase_etat := ActionsDeCombat.appliquer_l_etat_de_l_attaque(attaquant, defenseur, resultat)
+		if not phrase_etat.is_empty():
+			_dire(phrase_etat)
 	elif resultat != null and resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
 		_dire("%s manque son coup de loin (échec critique)." % attaquant.nom)
 	elif resultat != null and resultat.dissimule:

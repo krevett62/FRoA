@@ -956,17 +956,9 @@ func appliquer_statut_de_capacite(cible: FicheEntite, cap: FicheCapacite) -> Str
 ## La source de l'état est donc une DONNÉE de la fiche, et il n'y a rien à coder pour une
 ## nouvelle arme ou un nouveau monstre — c'est le pendant de appliquer_statut_de_capacite().
 func appliquer_statut_d_attaque(attaquant: FicheEntite, cible: FicheEntite, resultat: ResultatAttaque) -> String:
-	if attaquant == null or cible == null or resultat == null or not resultat.a_touche():
-		return ""
-	var arme := attaquant.get_arme_equipee()
-	if arme != null:
-		return appliquer_statut_inflige(
-			cible, arme.statut_inflige, arme.nom, effet_de_l_etat_de_l_arme(arme), arme.niveau_effet
-		)
-	return appliquer_statut_inflige(
-		cible, attaquant.statut_inflige, attaquant.nom, effet_de_l_etat_naturel(attaquant),
-		attaquant.niveau_effet
-	)
+	# ⭐⭐⭐ LA RÈGLE A DÉMÉNAGÉ DANS LA COUCHE PARTAGÉE (Engine/combat/actions_de_combat.gd) : elle sert désormais
+	# l'écran de combat d'origine ET le plateau. Cette fonction reste pour ses appelants et ne fait que transmettre.
+	return ActionsDeCombat.appliquer_l_etat_de_l_attaque(attaquant, cible, resultat)
 
 
 ## ⭐ CE QUE L'ARME ANNONCE DE L'ÉTAT QU'ELLE INFLIGE : sa formule (la quantité), son élément et sa
@@ -977,59 +969,23 @@ func appliquer_statut_d_attaque(attaquant: FicheEntite, cible: FicheEntite, resu
 ## est alors la force de son COUP, et une dague empoisonnée doit garder le poison de son catalogue.
 ## C'est `duration_type` qui tranche, et c'est exactement ce qu'il veut dire : un effet instantané
 ## ne laisse rien derrière lui.
+## ⭐⭐⭐ LA RÈGLE A DÉMÉNAGÉ DANS LA COUCHE PARTAGÉE (Engine/combat/actions_de_combat.gd) : elle sert désormais
+## l'écran de combat d'origine ET le plateau. Ces fonctions restent pour leurs appelants — et parce que leurs
+## noms disent ce qu'elles font — mais elles ne font plus que transmettre.
 func effet_de_l_etat_de_l_arme(arme: FicheItem) -> EffetCapacite:
-	if arme == null or arme.duration_type == GameConstants.EffectDuration.INSTANT:
-		return null
-	return _effet_de_la_source(arme.effet_value, arme.effet_type, _duree_de_l_arme(arme))
+	return ActionsDeCombat.effet_de_l_etat_de_l_arme(arme)
 
 
-## Idem pour l'ATTAQUE NATURELLE d'une fiche — le venin d'un rat, la morsure glaciale d'un loup :
-## ses `degats` et son `type_effet` décrivent l'état qu'elle pose. Elle n'a pas de durée à déclarer
-## (la fiche n'en porte pas) : c'est celle de l'état qui s'applique.
+## Idem pour l'ATTAQUE NATURELLE d'une fiche — le venin d'un rat, la morsure glaciale d'un loup.
 func effet_de_l_etat_naturel(attaquant: FicheEntite) -> EffetCapacite:
-	if attaquant == null:
-		return null
-	return _effet_de_la_source(attaquant.degats, attaquant.type_effet, 0)
+	return ActionsDeCombat.effet_de_l_etat_naturel(attaquant)
 
 
-## La durée de l'effet d'une arme, en tours de combat. 0 = « celle de l'état », ce qui est le cas
-## d'un effet PERMANENT (une pétrification reste éternelle) comme d'une valeur illisible.
-func _duree_de_l_arme(arme: FicheItem) -> int:
-	match arme.duration_type:
-		GameConstants.EffectDuration.ROUNDS:
-			return maxi(0, DiceUtils.get_value(arme.duration_value))
-		GameConstants.EffectDuration.HOURS:
-			return FicheEntite.DUREE_LONGUE_HORS_COMBAT
-		_:
-			return 0
-
-
-## Fabrique la source d'un état : un effet qui se DÉCLENCHE CHAQUE TOUR — c'est ce drapeau que lit
-## FicheEntite._effet_par_tour — portant la formule, l'ÉLÉMENT et la durée annoncés par l'attaque.
-func _effet_de_la_source(formule: String, element: GameConstants.TypeDegats, tours: int) -> EffetCapacite:
-	var effet := EffetCapacite.new()
-	effet.type = GameConstants.Effect.DAMAGE
-	effet.cible_stat = GameConstants.EffectTarget.HP
-	effet.formule = formule
-	effet.type_degats = element
-	effet.declencher_chaque_tour = true
-	effet.duree_type = (
-		GameConstants.EffectDuration.ROUNDS if tours > 0 else GameConstants.EffectDuration.INSTANT
-	)
-	effet.duree_tours = tours
-	return effet
-
-
-## Le cœur commun aux deux : pose l'état d'un catalogue sur une cible vivante. Renvoie la
-## phrase de journal, vide s'il n'y a rien à faire. Un identifiant absent du catalogue est
-## signalé (c'est une erreur de données) et rien n'est posé.
+## Le cœur commun aux deux : pose l'état d'un catalogue sur une cible vivante. Renvoie la phrase de journal,
+## vide s'il n'y a rien à faire.
 func appliquer_statut_inflige(cible: FicheEntite, statut_inflige: String, nom_source: String,
 		source: EffetCapacite = null, niveau: int = 0) -> String:
-	if cible == null or statut_inflige.is_empty() or not cible.est_vivant():
-		return ""
-	if not Statuts.existe(statut_inflige):
-		return "État inconnu sur %s : %s" % [nom_source, statut_inflige]
-	return "  ".join(cible.appliquer_statut(statut_inflige, -1, nom_source, source, false, niveau))
+	return ActionsDeCombat.appliquer_un_etat(cible, statut_inflige, nom_source, source, niveau)
 
 
 ## Met en scène l'état infligé par une arme : le mot flottant puis la ligne de journal.

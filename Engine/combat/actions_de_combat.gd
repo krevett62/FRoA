@@ -200,3 +200,90 @@ static func tenter_de_se_cacher(
 ## Ce qu'une tentative de cachette a donné, sans lire son texte : vrai si le personnage est passé inaperçu.
 static func la_cachette_a_reussi(tentative: Dictionary) -> bool:
 	return bool(tentative.get("reussi", false))
+
+
+## ==============================================================================
+## L'ÉTAT QU'UNE ATTAQUE INFLIGE
+## ==============================================================================
+
+## ⭐⭐⭐ CE QU'UNE ARME OU UNE MORSURES LAISSE DERRIÈRE ELLE : l'épée empoisonnée, les crocs venimeux, la morsure
+## glaciale. La règle vivait dans l'écran de combat ; elle est ici, et le plateau en profite donc aussi.
+##
+## ⚠️ ELLE EST SÉPARÉE DE `resoudre_un_coup` À DESSEIN : l'écran d'origine l'appelle de son côté
+## (`_annoncer_statut_d_attaque`), et si la résolution du coup s'en chargeait, l'état serait posé DEUX FOIS.
+## C'est donc une fonction que chaque écran appelle après avoir porté son coup.
+static func appliquer_l_etat_de_l_attaque(
+	attaquant: FicheEntite, cible: FicheEntite, resultat: ResultatAttaque
+) -> String:
+	if attaquant == null or cible == null or resultat == null or not resultat.a_touche():
+		return ""
+	var arme := attaquant.get_arme_equipee()
+	if arme != null:
+		return appliquer_un_etat(
+			cible, arme.statut_inflige, arme.nom, effet_de_l_etat_de_l_arme(arme), arme.niveau_effet
+		)
+	return appliquer_un_etat(
+		cible, attaquant.statut_inflige, attaquant.nom, effet_de_l_etat_naturel(attaquant),
+		attaquant.niveau_effet
+	)
+
+
+## Le cœur commun : pose l'état d'un catalogue sur une cible vivante. Renvoie la phrase de journal, vide s'il
+## n'y a rien à faire. Un identifiant absent du catalogue est signalé (c'est une erreur de données) et rien
+## n'est posé.
+static func appliquer_un_etat(
+	cible: FicheEntite, statut_inflige: String, nom_source: String,
+	source: EffetCapacite = null, niveau: int = 0
+) -> String:
+	if cible == null or statut_inflige.is_empty() or not cible.est_vivant():
+		return ""
+	if not Statuts.existe(statut_inflige):
+		return "État inconnu sur %s : %s" % [nom_source, statut_inflige]
+	return "  ".join(cible.appliquer_statut(statut_inflige, -1, nom_source, source, false, niveau))
+
+
+## Ce que l'ARME annonce de l'état qu'elle inflige : sa formule, son élément et sa durée. Un effet INSTANT ne
+## pose rien du tout.
+static func effet_de_l_etat_de_l_arme(arme: FicheItem) -> EffetCapacite:
+	if arme == null or arme.duration_type == GameConstants.EffectDuration.INSTANT:
+		return null
+	return _effet_de_la_source(arme.effet_value, arme.effet_type, _duree_de_l_arme(arme))
+
+
+## Idem pour l'ATTAQUE NATURELLE d'une fiche — le venin d'un rat, la morsure glaciale d'un loup : ses `degats`
+## et son `type_effet` décrivent l'état qu'elle pose. Elle n'a pas de durée à déclarer (la fiche n'en porte
+## pas) : c'est celle de l'état qui s'applique.
+static func effet_de_l_etat_naturel(attaquant: FicheEntite) -> EffetCapacite:
+	if attaquant == null:
+		return null
+	return _effet_de_la_source(attaquant.degats, attaquant.type_effet, 0)
+
+
+## La durée de l'effet d'une arme, en tours de combat. 0 = « celle de l'état », ce qui est le cas d'un effet
+## PERMANENT (une pétrification reste éternelle) comme d'une valeur illisible.
+static func _duree_de_l_arme(arme: FicheItem) -> int:
+	match arme.duration_type:
+		GameConstants.EffectDuration.ROUNDS:
+			return maxi(0, DiceUtils.get_value(arme.duration_value))
+		GameConstants.EffectDuration.HOURS:
+			return FicheEntite.DUREE_LONGUE_HORS_COMBAT
+		_:
+			return 0
+
+
+## Fabrique la source d'un état : un effet qui se DÉCLENCHE CHAQUE TOUR — c'est ce drapeau que lit
+## FicheEntite._effet_par_tour — portant la formule, l'ÉLÉMENT et la durée annoncés par l'attaque.
+static func _effet_de_la_source(
+	formule: String, element: GameConstants.TypeDegats, tours: int
+) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = formule
+	effet.type_degats = element
+	effet.declencher_chaque_tour = true
+	effet.duree_type = (
+		GameConstants.EffectDuration.ROUNDS if tours > 0 else GameConstants.EffectDuration.INSTANT
+	)
+	effet.duree_tours = tours
+	return effet
