@@ -1229,167 +1229,72 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		var juge: EffetCapacite = cap.get_effet_de_l_etat()
 		var effets: Array[EffetCapacite] = cap.get_effets_pour(resultat_du_coup == null or resultat_du_coup.a_touche())
 		effets.append_array(effets_du_classeur)
+		# ⭐⭐⭐ L'APPLICATION EST CONFIÉE À LA COUCHE (14 déc. 2026, décision de l'auteur : « le
+		# module gère tout, chaque écran lit les informations dont il a besoin »). L'écran garde ce
+		# qu'il sait faire : lancer les dés (plus haut), écrire le journal, et dessiner ses mots
+		# flottants — mais il ne calcule plus rien lui-même.
+		#
+		# ⚠️ `statut` est VIDE À DESSEIN : l'état que la CAPACITÉ inflige reste le pas 4, plus bas,
+		# parce que c'est là que vit la sauvegarde UNIQUE de l'auteur (l'effet-juge, `etat_refuse`).
+		# Le passer ici le poserait deux fois.
+		# ⚠️ `les_heros` est la liste de l'écran : c'est elle qui dit au module qui colorer en héros.
+		var effets_qui_partent: Array[EffetCapacite] = []
 		for eff in effets:
-			# ⭐ L'EFFET SECONDAIRE DU CLASSEUR : celui qui dépend de SON propre jet, et non de la
-			# touche (voir resoudre_effet_secondaire). C'est ce qui permet à une attaque
-			# empoisonneuse de porter sans empoisonner.
+			# ⭐ LA PORTE DE L'EFFET SECONDAIRE, gardée telle quelle : celui qui dépend de SON propre jet
+			# ne part que s'il a réussi (voir resoudre_effet_secondaire). C'est ce qui permet à une
+			# attaque empoisonneuse de porter sans empoisonner.
 			if eff.secondaire and not secondaire_reussi:
 				continue
-			# 1. La sauvegarde de l'EFFET (si applicable) : c'est le système de règles qui la
-			#    résout — le d20 compare 1d20 + la sauvegarde à la difficulté, le d100 ajoute
-			#    Fix(caractéristique / 4) à un 1d100 contre un seuil. Chaque effet a la sienne.
-			var facteur_save: float = 1.0
-			if eff.sauvegarde != GameConstants.TypeSauvegarde.AUCUNE:
-				# ⭐ LA DIFFICULTÉ VIENT DE L'EFFET LUI-MÊME — voir EffetCapacite.get_dd, la seule
-				# formule du jeu : « la base du catalogue + le niveau d'emplacement de la capacité
-				# + le modificateur de la caractéristique du lanceur + les bonus de son DD + sa
-				# croissance de niveau ». Une difficulté ÉCRITE (« DC 18 » du compendium) l'emporte
-				# telle quelle. L'écran ne calcule plus rien.
-				if regles.jet_de_sauvegarde_d_effet(cible, eff, eff.get_dd(lanceur, cap.niveau_slot, cap)):
-					# L'état que porte la MÊME capacité tombe avec cette sauvegarde-là : c'est elle
-					# qui le refuse, et le pas 4 ne rejouera pas les dés.
-					if eff == juge:
-						etat_refuse = true
-					if eff.si_reussite == GameConstants.EffetSauvegarde.ANNULE:
-						afficher_texte_flottant(cible, "Résisté !", COULEUR_MISS)
-						continue
-					elif eff.si_reussite == GameConstants.EffetSauvegarde.DEMI_DEGATS:
-						facteur_save = 0.5
-						
-			# 2. Calcul de la valeur de l'effet
-			# ⭐ LA FORMULE RÉELLE : la base, plus la croissance de NIVEAU du lanceur, plus la
-			# croissance d'EMPLACEMENT (un sort de niveau 3 lancé dans un emplacement de 5 frappe
-			# deux paliers de plus — un sort qui ne monte pas en puissance fait exactement la même
-			# chose au même niveau, `formule_effective` rend alors `eff.formule`). Un seul point de
-			# passage : c'est ce qui garantit que la fiche, le camp et le combat comptent pareil.
-			# ⭐ La caractéristique du lanceur s'y ajoute par `valeur_d_un_effet` (EffetCapacite.
-			# stat_effet) : c'est là que s'écrit « 1d6 + Force ».
-			var valeur_brute := lanceur.valeur_d_un_effet(eff, lanceur.level, slots_en_plus)
-			
-			# 3. Application selon le type d'effet
-			match eff.type:
-				GameConstants.Effect.WEAPON_DAMAGE:
-					# Un coup à N % des dégâts d'ARME (le « coup brutal » à 300 %) : la base est
-					# l'arme de celui qui frappe, le pourcentage vient de l'effet, et la cible
-					# subie vient de viser les PV. La mitigation s'applique comme partout.
-					var arme: Dictionary = lanceur.attaquer_avec_arme()
-					var pourcentage: int = eff.pourcentage_de_degats_d_arme()
-					var degats_arme := floori(float(int(arme.degats)) * float(pourcentage) / 100.0 * facteur_save)
-					# L'ÉLÉMENT SUIT LA SOURCE DES DÉGÂTS : des dégâts pris à l'arme portent
-					# l'élément de l'arme. Tout autre effet porte le sien (voir Effect.DAMAGE).
-					var element_arme: GameConstants.TypeDegats = arme.type as GameConstants.TypeDegats
-					var defenses_arme := regles.resoudre_defenses(degats_arme, element_arme, cible)
-					cible.subir_degats(defenses_arme.degats)
-					if defenses_arme.degats > 0:
-						afficher_texte_flottant(cible, "-%d" % defenses_arme.degats, COULEUR_DEGATS)
-						_noter_bilan(bilans, cible, _phrase_degats(defenses_arme.degats, element_arme))
-					_appliquer_absorption(cible, defenses_arme.soins)
-
-				GameConstants.Effect.DAMAGE:
-					var degats := floori(valeur_brute * facteur_save)
-					# ⭐ LE BONUS AUX DÉGÂTS DU LANCEUR (d20), appliqué par la fiche : le MÊME que
-					# celui de son arme — c'est ce qui rend « quelle que soit la méthode » vrai. Il
-					# ne s'applique qu'aux POINTS DE VIE : vider une réserve de mana n'est pas
-					# blesser.
-					if eff.cible_stat == GameConstants.EffectTarget.HP:
-						degats = lanceur.degats_augmentes(degats)
-					# Les dégâts ne visent pas toujours les PV : c'est l'effet qui déclare sa cible.
-					# Une réserve (MP, SP) se retire telle quelle — une résistance physique n'a pas
-					# à réduire un drainage de mana.
-					if eff.cible_stat == GameConstants.EffectTarget.MP:
-						var pris_mp: int = mini(degats, cible.mp_actuels)
-						cible.mp_actuels -= pris_mp
-						afficher_texte_flottant(cible, "-%d MP" % pris_mp, COULEUR_DEGATS)
-						if pris_mp > 0:
-							_noter_bilan(bilans, cible, _phrase_drain(pris_mp, eff.cible_stat))
-					elif eff.cible_stat == GameConstants.EffectTarget.SP:
-						var pris_sp: int = mini(degats, cible.sp_actuels)
-						cible.sp_actuels -= pris_sp
-						afficher_texte_flottant(cible, "-%d SP" % pris_sp, COULEUR_DEGATS)
-						if pris_sp > 0:
-							_noter_bilan(bilans, cible, _phrase_drain(pris_sp, eff.cible_stat))
-					else:
-						var defenses := regles.resoudre_defenses(degats, eff.type_degats, cible)
-						# ⭐⭐⭐ UN SORT À JET D'ATTAQUE LANCÉ DEPUIS L'OMBRE FRAPPE DOUBLE (décision de
-						# l'auteur : « seulement un sort à jet d'attaque ») — une boule de feu, qui n'a
-						# pas de jet de touche, garde ses dégâts. On réécrit `defenses.degats` : tout ce
-						# qui suit (texte flottant, bilan, absorption) lit la même valeur.
-						defenses.degats = Discretion.degats_d_un_effet(lanceur, cap, defenses.degats)
-						cible.subir_degats(defenses.degats)
-						if defenses.degats > 0:
-							afficher_texte_flottant(cible, "-%d" % defenses.degats, COULEUR_DEGATS)
-							_noter_bilan(bilans, cible, _phrase_degats(defenses.degats, eff.type_degats))
-						_appliquer_absorption(cible, defenses.soins)
-					
-				GameConstants.Effect.HEAL:
-					var soin := maxi(1, valeur_brute)
-					# Un soin vise lui aussi la cible que l'effet déclare : des PV le plus souvent,
-					# mais aussi le mana ou le SP.
-					# ⭐ LES PV TEMPORAIRES SONT UN EMPRUNT : ils ne remplissent pas la réserve, ils la
-					# DÉPASSENT — et l'échéance reprendra le montant (voir FicheEntite.
-					# ajouter_pv_temporaires). C'est le seul cas où les PV courants passent au-dessus
-					# du maximum : l'emprunt fond donc avant les PV réels quand on encaisse un coup.
-					if eff.cible_stat == GameConstants.EffectTarget.PV_TEMPORAIRES:
-						afficher_texte_flottant(cible, "+%d temp." % soin, COULEUR_BUFF)
-						_noter_bilan(bilans, cible, cible.ajouter_pv_temporaires(
-							soin, cap.nom, eff.duree_tours
-						))
-					else:
-						if eff.cible_stat == GameConstants.EffectTarget.MP:
-							cible.mp_actuels = mini(cible.get_mp_max_totale(), cible.mp_actuels + soin)
-						elif eff.cible_stat == GameConstants.EffectTarget.SP:
-							cible.sp_actuels = mini(cible.get_sp_max_totale(), cible.sp_actuels + soin)
-						else:
-							# ⚠️ `rendre_pv` et jamais le plafond écrit à la main : au-dessus du
-							# maximum (un emprunt en cours), un soin ne doit rien RETIRER.
-							cible.rendre_pv(soin)
-						afficher_texte_flottant(cible, "+%d" % soin, COULEUR_SOIN)
-						_noter_bilan(bilans, cible, _phrase_soin(soin, eff.cible_stat))
-					
-				GameConstants.Effect.BOOST:
-					# ⚠️ Un renfort ne s'applique que s'il PORTE une durée : sans elle il n'y a pas
-					# d'état à poser, donc rien à annoncer non plus (un don passif, lui, n'est pas
-					# une action : il compte déjà dans le total — voir _modificateurs). Un renfort
-					# PERMANENT en porte une, à sa façon : rien ne le décompte (voir FicheEntite.
-					# ajouter_etat) — c'est ainsi que le classeur pose les siens, et un Dispel est
-					# alors le seul à l'effacer.
-					if eff.duree_tours > 0 or _duree_permanente(eff):
-						cible.ajouter_etat(cap.nom, eff, valeur_brute, -1, "", _duree_permanente(eff))
-						_noter_bilan(bilans, cible, _phrase_modificateur(eff.cible_stat, valeur_brute))
-					afficher_texte_flottant(cible, "+%s" % cap.nom, COULEUR_BUFF)
-					
-				GameConstants.Effect.CURSE:
-					if eff.duree_tours > 0 or _duree_permanente(eff):
-						# ⭐ LA MORT SE DIT ICI : `ajouter_etat` rend la phrase quand la malédiction
-						# vide une caractéristique (une valeur à zéro tue), et le journal la reprend.
-						var mort := cible.ajouter_etat(cap.nom, eff, valeur_brute, -1, "", _duree_permanente(eff))
-						# Une malédiction s'écrit NÉGATIVE : le classeur donne sa valeur en positif,
-						# et c'est bien ce qu'elle RETIRE — l'écrire telle quelle ferait croire à un don.
-						_noter_bilan(bilans, cible, _phrase_modificateur(eff.cible_stat, -absi(valeur_brute)))
-						if not mort.is_empty():
-							_noter_bilan(bilans, cible, mort)
-					afficher_texte_flottant(cible, "-%s" % cap.nom, COULEUR_DEBUFF)
-					
-				GameConstants.Effect.EXECUTION:
-					# LA MORT SUBITE : la cible tombe à 0 PV, quels que soient ses PV. Ce n'est pas
-					# une valeur de dégâts — le classeur retire « tout ce qu'elle a »
-					# (ApplyDamage(defpos, HP, HP, 0)) — donc ni résistance, ni absorption, ni le
-					# plancher de 1 dégât qu'une formule peut rendre.
-					var pv_avant := cible.pv_actuels
-					cible.subir_degats(pv_avant)
-					if pv_avant > 0:
-						afficher_texte_flottant(cible, "Mort !", COULEUR_DEGATS)
-						_noter_bilan(bilans, cible, "mort subite")
-
-				GameConstants.Effect.DISPEL:
-					# ⭐⭐⭐ LA MÊME RÈGLE QU'AILLEURS (FicheEntite.dissiper_les_etats) : la levée du
-					# combat défaisait TOUT — les maladies, et jusqu'aux états que le catalogue
-					# réserve — sans que rien ne le dise. Elle suit désormais ce que l'EFFET annonce,
-					# comme celle de la fiche. ⚠️ Une capacité qui doit tout lever porte une liste
-					# VIDE (`categories_dispel` sans entrée).
-					cible.dissiper_les_etats(eff.categories_dispel)
-					afficher_texte_flottant(cible, "Dissipé", COULEUR_BUFF)
-					_noter_bilan(bilans, cible, "états dissipés")
+			effets_qui_partent.append(eff)
+		var seule: Array[FicheEntite] = [cible]
+		var rendu := ApplicationEffets.appliquer_et_rendre(
+			effets_qui_partent, seule, regles,
+			true, 0, "", cap.nom,
+			GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0,
+			lanceur, slots_en_plus, equipe_joueurs, cap
+		)
+		for ligne in rendu.lignes:
+			# ⚠️ LE VERDICT DE LA SAUVEGARDE DE L'EFFET-JUGE REVIENT ICI : l'écran ne lance plus ce dé,
+			# donc il le LIT — et c'est lui qui dira, au pas 4, si l'état de la capacité se pose.
+			if ligne["effet"] == juge and bool(ligne["resiste"]):
+				etat_refuse = true
+			var concernee: FicheEntite = ligne["cible"]
+			if concernee == null:
+				continue
+			# LE JOURNAL : les phrases du module, qui nomment leur cible par sa COULEUR (« La blessée »,
+			# « Le yéti »). L'écran ajoute ensuite l'IDENTITÉ quand plusieurs cibles prennent — les deux
+			# noms sont voulus, voir _formater_bilans_de_capacite.
+			for phrase in (ligne["phrases"] as Array):
+				_noter_bilan(bilans, concernee, str(phrase).strip_edges())
+			# ⭐ LES MOTS FLOTTANTS DES RENFORTS, MALÉDICTIONS ET DÉLIVRANCES : ils ne se déduisent
+			# d'AUCUN chiffre, ils viennent du type de l'effet — exactement comme avant.
+			var effet_du_rendu: EffetCapacite = ligne["effet"]
+			if effet_du_rendu != null:
+				match effet_du_rendu.type:
+					GameConstants.Effect.BOOST:
+						afficher_texte_flottant(concernee, "+%s" % cap.nom, COULEUR_BUFF)
+					GameConstants.Effect.CURSE:
+						afficher_texte_flottant(concernee, "-%s" % cap.nom, COULEUR_DEBUFF)
+					GameConstants.Effect.DISPEL:
+						afficher_texte_flottant(concernee, "Dissipé", COULEUR_BUFF)
+					_:
+						pass
+			# ⭐ ET LES AUTRES, DÉDUITS DES CHIFFRES QUE LE MODULE A MESURÉS : c'est ce qu'un écran doit
+			# faire — lire ce qui s'est passé, et le montrer à sa façon.
+			var degats_mesures := int(ligne["degats"])
+			var soins_mesures := int(ligne["soins"])
+			var emprunt_mesure := int(ligne["temporaires"])
+			var perdu_mesure := int(ligne["perdu"])
+			if degats_mesures > 0:
+				afficher_texte_flottant(concernee, "-%d" % degats_mesures, COULEUR_DEGATS)
+			if soins_mesures > 0:
+				afficher_texte_flottant(concernee, "+%d" % soins_mesures, COULEUR_SOIN)
+			if emprunt_mesure > 0:
+				afficher_texte_flottant(concernee, "+%d temp." % emprunt_mesure, COULEUR_BUFF)
+			if perdu_mesure > 0:
+				afficher_texte_flottant(concernee, "-%d %s" % [perdu_mesure, ligne["reserve"]], COULEUR_DEGATS)
+			if bool(ligne["mort"]):
+				afficher_texte_flottant(concernee, "Mort !", COULEUR_DEGATS)
 
 		# 4. L'état que la capacité inflige (une morsure d'araignée empoisonne). Posé après
 		#    les effets, et seulement si la cible est encore debout : on n'empoisonne pas un mort.
@@ -1503,9 +1408,15 @@ func _sur_qui(acteur: FicheEntite, cibles: Array[FicheEntite]) -> String:
 	return " sur %s" % _nom_colore(prises[0])
 
 
-## Les phrases du bilan, prêtes pour le journal. Le nom de la cible ne s'ajoute que s'il y en a
-## PLUSIEURS : « 12 dégâts de feu » se lit tout seul sur un sort à cible unique, tandis que
-## « Yéti A : 12 dégâts de feu · Yéti B : 8 dégâts de feu » dit qui a pris quoi.
+## Les phrases du bilan, prêtes pour le journal. ⚠️ DEUX NOMS DIFFÉRENTS, ET LES DEUX SONT VOULUS (14 déc.
+## 2026) : le MODULE nomme la cible DANS sa phrase (« La blessée récupère 6 PV », « Le yéti subit 12 dégâts
+## de feu ») — c'est un nom de COULEUR, qui dit de quel camp elle est. Ici, l'écran ajoute l'IDENTITÉ quand
+## elle est nécessaire : « Yéti A » et « Yéti B » sont deux créatures différentes, et la phrase du module ne
+## les distingue pas. Les deux ensemble se lisent « Yéti A : Le yéti subit 12 dégâts de feu » — redondant à
+## l'œil, sans ambiguïté à l'usage.
+##
+## Le nom ne s'ajoute donc que s'il y a PLUSIEURS cibles : « 12 dégâts de feu » se lit tout seul sur un sort
+## à cible unique, tandis que « Yéti A : 12 dégâts de feu · Yéti B : 8 dégâts de feu » dit qui a pris quoi.
 func _formater_bilans_de_capacite(bilans: Array[Dictionary]) -> Array[String]:
 	var cibles: Array[FicheEntite] = []
 	for bilan in bilans:
