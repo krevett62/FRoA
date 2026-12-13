@@ -691,6 +691,29 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	_rafraichir_les_etiquettes()
 
 
+## ⭐⭐⭐ CE QUE L'ÉCRAN RÉPOND QUAND ON CLIQUE QUELQU'UN QU'ON NE PEUT PAS FRAPPER. Le silence était le défaut :
+## le joueur croyait l'écran bloqué sur le premier ennemi qu'il avait pu toucher.
+##
+## ⚠️ Ici on EXPLIQUE, on ne juge pas : l'écart et l'allonge sont lus sur le plateau et sur l'arme tenue, et le
+## message dit quoi faire (approcher par une case bleue).
+func _expliquer_le_refus(vise: FicheEntite) -> void:
+	if not vise.est_vivant():
+		_dire("%s ne bouge plus." % vise.nom)
+		return
+	if plateau.camp_de(vise) == plateau.camp_de(unite_active):
+		_dire("%s est des vôtres : c'est une créature du camp d'en face qu'il faut viser." % vise.nom)
+		return
+	var portee := _portee_de(unite_active)
+	var ecart := plateau.distance_des_corps(
+		plateau.origine_de(unite_active), plateau.taille_de(unite_active),
+		plateau.origine_de(vise), plateau.taille_de(vise)
+	)
+	_dire(
+		"%s est à %d case(s) et votre allonge en fait %d : approchez-vous par une case bleue, puis frappez."
+		% [vise.nom, ecart, portee]
+	)
+
+
 func _dire(phrase: String) -> void:
 	label_journal.text = phrase
 	print(phrase)
@@ -816,6 +839,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_depenser_l_action()
 		if not unite_active.est_vivant() or _verifier_la_fin():
 			return
+		return
+
+	# ⭐⭐⭐ POURQUOI ÇA NE MARCHE PAS — LE REFUS S'EXPLIQUE (13 déc. 2026). L'auteur : « l'action bloque sur le
+	# premier adversaire ». En vérité les adversaires suivants étaient HORS D'ALLONGE, et cliquer sur eux ne
+	# disait RIEN : ni coup, ni raison. L'écran semblait bloqué alors que la règle avait raison de refuser.
+	# ⚠️ Un refus muet est un défaut d'écran, même quand la règle est bonne.
+	if vise != null and vise is FicheEntite:
+		_expliquer_le_refus(vise)
 		return
 
 	if positions_atteignables.has(case_visee):

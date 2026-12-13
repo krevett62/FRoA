@@ -514,6 +514,46 @@ func test_se_cacher_paie_l_action_et_le_dit() -> void:
 
 
 ## ==============================================================================
+## 13. UN REFUS S'EXPLIQUE
+## ==============================================================================
+
+## ⭐⭐⭐ L'AUTEUR : « l'action bloque sur le premier adversaire ». Les autres étaient HORS D'ALLONGE, et l'écran
+## ne disait rien du tout : un refus muet, qu'on prend pour un blocage. Ce test défend qu'un clic sur un
+## adversaire qu'on ne peut pas frapper DIT pourquoi — et ne fait rien au passage : pas de coup, pas de
+## déplacement, pas d'action dépensée.
+func test_un_clic_sur_un_adversaire_hors_d_allonge_s_explique() -> void:
+	_debut("Cliquer un adversaire hors d'allonge ne frappe pas, mais ne reste pas muet")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	# Le second groupe de la table d'essai est celui du FOND (distance longue) : il est posé tout au bout du
+	# plateau, donc hors d'allonge d'un héros resté dans sa bande de départ.
+	var loin: FicheEntite = ecran.groupes[1].membres[0]
+	_verifier(ecran.plateau.est_posee(loin), "L'adversaire du fond est bien posé sur le plateau")
+	_verifier(
+		not ecran.cibles_possibles.has(loin),
+		"Il n'est PAS à portée (sinon ce test ne prouve rien)"
+	)
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var journal_avant: String = ecran.label_journal.text
+
+	_clic(ecran, ecran.plateau.origine_de(loin))
+
+	_verifier(ecran.label_journal.text != journal_avant, "L'écran dit quelque chose au lieu de rester muet")
+	_verifier(
+		ecran.label_journal.text.contains("allonge"),
+		"…et il dit que c'est une question d'allonge (obtenu : « %s »)" % ecran.label_journal.text
+	)
+	_egal(ecran.plateau.origine_de(heros), depart, "…et personne n'a bougé")
+	_egal(ecran.action_prise, false, "…et l'action n'est pas dépensée : le joueur n'a rien fait")
+
+	ecran.queue_free()
+	_fin("Cliquer un adversaire hors d'allonge ne frappe pas, mais ne reste pas muet")
+
+
+## ==============================================================================
 ## 10. LA PORTÉE VIENT DE L'ARME TENUE
 ## ==============================================================================
 
