@@ -1144,3 +1144,78 @@ func test_la_vue_se_deplace_et_les_clics_suivent() -> void:
 
 	ecran.queue_free()
 	_fin("Faire défiler la vue déplace le plateau, et les clics suivent")
+
+
+## ==============================================================================
+## L'ORDRE SURLIGNÉ
+## ==============================================================================
+
+## La couleur qui précède un nom dans une liste en BBCode : ce qu'il y a entre « [color=# » et la balise fermante
+## qui le précède. Vide quand le nom n'est pas coloré.
+## ⚠️ ON COMPARE DES COULEURS, JAMAIS LES PHRASES : deux phrases qui nomment des créatures différentes diffèrent
+## de toute façon, par leur nom — c'est la leçon de l'essai des couleurs du journal, et elle vaut ici.
+func _la_couleur_de(texte: String, nom: String) -> String:
+	var la_ou := texte.find("]" + nom)
+	if la_ou < 0:
+		return ""
+	var debut := texte.rfind("[color=#", la_ou)
+	if debut < 0:
+		return ""
+	return texte.substr(debut + 7, la_ou - debut - 7)
+
+
+## ⭐⭐ Demande de l'auteur (14 déc. 2026) : dans la liste d'ordre, le combattant qui JOUE doit ressortir en rouge
+## et les MORTS en gris sombre. C'est de la présentation pure — aucune règle n'est touchée — et l'essai regarde le
+## texte PRODUIT plutôt que la façon dont Godot le range ensuite : on éprouve le mécanisme, pas le rendu.
+func test_l_ordre_surligne_l_actif_et_gris_les_morts() -> void:
+	_debut("La liste d'ordre surligne le combattant actif et grise les morts")
+
+	var ecran: Variant = _une_partie()
+	var actif: FicheEntite = ecran.equipe[0]
+
+	var autre: FicheEntite = null
+	for combattant in ecran.ordre:
+		if combattant != null and combattant != actif and combattant.est_vivant():
+			autre = combattant
+			break
+
+	# Un mort monté sur place, à la manière de la fin d'un combat : on ne tue personne de la partie de l'auteur.
+	var mort: FicheEntite = null
+	for groupe in ecran.groupes:
+		for monstre in groupe.membres:
+			if mort == null:
+				mort = monstre
+	if mort != null:
+		mort.subir_degats(mort.pv_actuels + mort.pv_max)
+
+	_au_tour_de(ecran, actif)
+	var liste: String = ecran._l_ordre_en_rich()
+
+	_verifier(liste.contains(actif.nom), "L'actif est dans la liste")
+	_verifier(liste.contains("]" + actif.nom), "…et il est SURLIGNÉ")
+	_verifier(autre == null or liste.contains(autre.nom), "Un autre combattant y est aussi")
+	_verifier(
+		autre == null or not liste.contains("]" + autre.nom),
+		"…mais lui ne l'est pas : le surlignage ne va qu'à celui qui joue"
+	)
+	_verifier(mort == null or liste.contains(mort.nom), "Les morts restent dans la liste")
+	_verifier(mort == null or liste.contains("]" + mort.nom), "…et ils sont grisés, eux aussi")
+	# ⚠️ ET LES DEUX NE PORTENT PAS LA MÊME COULEUR : sans quoi « surligner » ne voudrait rien dire.
+	_verifier(
+		mort == null or _la_couleur_de(liste, actif.nom) != _la_couleur_de(liste, mort.nom),
+		"…d'une couleur différente de celle de l'actif"
+	)
+	# ⭐ Et la couleur de l'actif s'ARRÊTE à son nom : le suivant ne l'hérite pas.
+	if autre != null:
+		_verifier(
+			liste.find("]" + actif.nom) < liste.find(autre.nom) or _la_couleur_de(liste, autre.nom).is_empty(),
+			"Le surlignage ne déborde pas sur le nom suivant"
+		)
+
+	# ⚠️ Et l'étiquette qui l'affiche est bien celle qui comprend le BBCode : un Label aurait montré les balises
+	# en clair, ce que l'auteur n'a pas demandé.
+	_verifier(ecran.label_ordre is RichTextLabel, "La liste est affichée en texte riche")
+	_verifier(ecran.label_ordre.bbcode_enabled, "…et le BBCode y est actif")
+
+	ecran.queue_free()
+	_fin("La liste d'ordre surligne le combattant actif et grise les morts")

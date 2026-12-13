@@ -80,7 +80,7 @@ var fond: TextureRect = null
 var carte: Node2D = null
 var etiquettes_tour: VBoxContainer = null
 var label_tour: Label = null
-var label_ordre: Label = null
+var label_ordre: RichTextLabel = null
 var label_aide: Label = null
 var label_journal: Label = null
 ## Les boutons du tour, mis à jour à chaque changement d'unité active (voir _mettre_les_boutons_a_jour).
@@ -249,7 +249,7 @@ func _construire_le_panneau() -> void:
 	etiquettes_tour = colonne
 
 	label_tour = _ajouter_etiquette(colonne, 26, Color(1, 0.9, 0.6, 1))
-	label_ordre = _ajouter_etiquette(colonne, 16, Color(0.75, 0.78, 0.9, 1))
+	label_ordre = _ajouter_etiquette_riche(colonne, 16, Color(0.75, 0.78, 0.9, 1))
 	label_aide = _ajouter_etiquette(colonne, 17, Color(0.85, 0.97, 0.85, 1))
 	label_journal = _ajouter_etiquette(colonne, 18, Color(0.95, 0.95, 0.95, 1))
 
@@ -302,6 +302,23 @@ func _ajouter_etiquette(parent: Node, taille: int, couleur: Color) -> Label:
 	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	etiquette.add_theme_font_size_override("font_size", taille)
 	etiquette.add_theme_color_override("font_color", couleur)
+	parent.add_child(etiquette)
+	return etiquette
+
+
+## ⭐ LA MÊME CHOSE, MAIS EN TEXTE RICHE (14 déc. 2026) : une étiquette qui comprend le BBCode, donc qui peut
+## colorer UN MOT parmi d'autres — ce qu'un Label ne sait pas faire, il afficherait les balises en clair. C'est
+## ce qu'il fallait pour surligner le combattant actif dans la liste d'ordre.
+## ⚠️ `fit_content` est obligatoire dans une colonne : sans lui, un RichTextLabel réclame toute la hauteur
+## disponible et pousse les autres lignes hors du panneau.
+func _ajouter_etiquette_riche(parent: Node, taille: int, couleur: Color) -> RichTextLabel:
+	var etiquette := RichTextLabel.new()
+	etiquette.bbcode_enabled = true
+	etiquette.fit_content = true
+	etiquette.scroll_active = false
+	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	etiquette.add_theme_font_size_override("normal_font_size", taille)
+	etiquette.add_theme_color_override("default_color", couleur)
 	parent.add_child(etiquette)
 	return etiquette
 
@@ -467,7 +484,7 @@ func _commencer_le_tour() -> void:
 		return
 
 	label_tour.text = "Au tour de %s" % unite_active.nom
-	label_ordre.text = "Ordre : %s" % " → ".join(_noms_de_l_ordre())
+	label_ordre.text = "Ordre : %s" % _l_ordre_en_rich()
 
 	if _est_un_heros(unite_active):
 		_montrer_ce_qu_il_peut_faire()
@@ -490,16 +507,39 @@ func _commencer_le_tour() -> void:
 	carte.queue_redraw()
 
 
-func _noms_de_l_ordre() -> Array[String]:
-	var noms: Array[String] = []
+## ⭐⭐ LES DEUX COULEURS DE LA LISTE D'ORDRE (14 déc. 2026, demande de l'auteur : « surligner le nom du
+## personnage/monstre actif en rouge et mettre les morts en sombre/grisé pour les faire ressortir »). Ce sont
+## des couleurs d'ÉCRAN, donc elles vivent ici, comme celles des étiquettes — et pas dans les règles.
+const COULEUR_DE_L_ACTIF := Color(1.0, 0.35, 0.35)
+const COULEUR_D_UN_MORT := Color(0.45, 0.45, 0.45)
+
+
+## LA LISTE D'ORDRE, AVEC SES COULEURS.
+##
+## ⭐ Le combattant QUI JOUE est en rouge, les MORTS en gris sombre, et tous les autres restent dans la couleur de
+## la ligne — c'est ce qui les fait ressortir les uns des autres sans avoir à lire les noms.
+## ⚠️ Les morts RESTENT dans la liste (ils y étaient déjà, marqués d'une dague) : c'est en les gardant qu'on voit
+## la bataille avancer, et leur gris dit qu'ils ne joueront plus.
+## ⚠️⚠️ ET C'EST ICI QUE VENDRONT LES ÉTATS, quand on les ajoutera : la fonction rend déjà du BBCode, il n'y
+## aura qu'à colorer autre chose à la suite du nom.
+func _l_ordre_en_rich() -> String:
+	var morceaux := PackedStringArray()
 	for combattant in ordre:
 		if combattant == null:
 			continue
 		var nom := combattant.nom
 		if not combattant.est_vivant():
-			nom += " †"
-		noms.append(nom)
-	return noms
+			morceaux.append(_en_couleur(nom + " †", COULEUR_D_UN_MORT))
+		elif combattant == unite_active:
+			morceaux.append(_en_couleur(nom, COULEUR_DE_L_ACTIF))
+		else:
+			morceaux.append(nom)
+	return " → ".join(morceaux)
+
+
+## Un mot coloré, en BBCode. ⚠️ to_html(false) rend « rrggbb », exactement ce que [color=#…] attend.
+func _en_couleur(texte: String, couleur: Color) -> String:
+	return "[color=#%s]%s[/color]" % [couleur.to_html(false), texte]
 
 
 func _tour_suivant() -> void:
