@@ -5,16 +5,20 @@ enum EtatCombat { PLANIFICATION, EXECUTION, VICTOIRE, DEFAITE }
 enum ModeUI { MENU_PRINCIPAL, CHOIX_SORT, CIBLE_ENNEMI, CIBLE_ALLIE, CHOIX_OBJET }
 
 ## Couleurs des textes flottants
-const COULEUR_DEGATS := Color.CRIMSON      # Rouge
-const COULEUR_SOIN   := Color.LIME_GREEN   # Vert
-const COULEUR_DEBUFF := Color.ORANGE       # Orange
-const COULEUR_BUFF   := Color.DODGER_BLUE  # Bleu
-const COULEUR_MISS   := Color.LIGHT_GRAY   # Gris
+## ⭐⭐⭐ LA PALETTE DU JOURNAL DÉMÉNAGE DANS GameConstants (14 déc. 2026, décision de l'auteur : « le module
+## écrit déjà en couleur […] rendra les mêmes couleurs quel que soit l'utilisateur final »). Ces noms restent
+## ici parce que l'écran s'en sert partout, mais ils ne font plus que LIRE la palette unique — il n'y a donc plus
+## qu'un seul endroit où changer une couleur du journal, et c'est celui que les pièges et les autels lisent aussi.
+const COULEUR_DEGATS: Color = GameConstants.COULEUR_DEGATS
+const COULEUR_SOIN: Color = GameConstants.COULEUR_SOIN
+const COULEUR_DEBUFF: Color = GameConstants.COULEUR_DEBUFF
+const COULEUR_BUFF: Color = GameConstants.COULEUR_BUFF
+const COULEUR_MISS: Color = GameConstants.COULEUR_MISS
 ## Couleurs des noms cités dans le journal de combat
-const COULEUR_NOM_JOUEUR := Color(0.42, 0.90, 0.45) # Vert      : les héros du groupe
-const COULEUR_NOM_ENNEMI := Color(0.36, 0.78, 1.00) # Bleu/cyan : les monstres
-const COULEUR_NOM_CAPACITE := Color(0.72, 0.68, 1.00) # Violet clair : sorts et capacités
-const COULEUR_SEPARATEUR_LOG := Color(0.62, 0.62, 0.70) # Gris clair des séparateurs de round
+const COULEUR_NOM_JOUEUR: Color = GameConstants.COULEUR_NOM_JOUEUR
+const COULEUR_NOM_ENNEMI: Color = GameConstants.COULEUR_NOM_ENNEMI
+const COULEUR_NOM_CAPACITE: Color = GameConstants.COULEUR_NOM_CAPACITE
+const COULEUR_SEPARATEUR_LOG: Color = GameConstants.COULEUR_SEPARATEUR_LOG
 ## Nombre maximum de lignes conservées dans l'historique du journal de combat
 const LOG_LIGNES_MAX: int = 200
 ## Hauteur réservée à l'étiquette d'un monstre, au-dessus de son sprite (police 25 du thème, plus
@@ -2333,14 +2337,15 @@ func _scene_de_retour_apres_defaite() -> String:
 func _nom_colore(entite: FicheEntite) -> String:
 	if entite == null:
 		return "quelqu'un"
-		
-	var couleur := Color.WHITE
+
+	# ⭐⭐ LA COULEUR VIENT DE LA PALETTE UNIQUE (voir GameConstants.colorer_un_nom) : c'est ce qui fait qu'un
+	# sort, un piège et un coup d'épée nomment les gens de la même façon. ⚠️ Qui n'est ni un héros ni un monstre
+	# garde le blanc de toujours — le cas n'a pas changé, et la palette ne le connaît pas.
 	if entite in equipe_joueurs:
-		couleur = COULEUR_NOM_JOUEUR
-	elif _est_un_monstre(entite):
-		couleur = COULEUR_NOM_ENNEMI
-		
-	return "[color=#%s]%s[/color]" % [couleur.to_html(false), entite.nom]
+		return GameConstants.colorer_un_nom(entite.nom, true)
+	if _est_un_monstre(entite):
+		return GameConstants.colorer_un_nom(entite.nom, false)
+	return GameConstants.colorer_une_ligne(entite.nom, Color.WHITE)
 
 func _est_un_monstre(entite: FicheEntite) -> bool:
 	for groupe in groupes_ennemis:
@@ -2352,7 +2357,8 @@ func _est_un_monstre(entite: FicheEntite) -> bool:
 func _capacite_coloree(cap: FicheCapacite) -> String:
 	if cap == null or cap.nom.is_empty():
 		return "une capacité inconnue"
-	return "[color=#%s]%s[/color]" % [COULEUR_NOM_CAPACITE.to_html(false), cap.nom]
+	# ⭐ Même palette, même vocabulaire : le nom d'un sort s'écrit comme celui d'un pouvoir de piège.
+	return GameConstants.colorer_une_capacite(cap.nom)
 
 ## Journal de combat : ajoute une ligne à l'historique (RichTextLabel).
 ## Le message peut déjà contenir ses propres balises BBCode, on l'enveloppe

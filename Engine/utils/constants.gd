@@ -86,6 +86,27 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
+# ==============================================================================
+# LES COULEURS DU JOURNAL — UNE palette, pour tout le monde
+# ==============================================================================
+## ⭐⭐⭐ DÉCISION DE L'AUTEUR (14 déc. 2026) : « Le module écrit déjà en couleur […] plus propre à terme et
+## rendra les mêmes couleurs quel que soit l'utilisateur final. » Autrement dit, c'est le MODULE PARTAGÉ qui
+## rédige les phrases du journal ET leur mise en forme : un piège, un autel, un sort et un coup d'épée se lisent
+## donc de la même façon.
+##
+## ⚠️⚠️ LA PALETTE VIT ICI, UNE FOIS, ET NULLE PART AILLEURS : elle était recopiée dans l'écran de combat, et
+## deux écrans qui recopient la même couleur finissent par ne plus se ressembler. Qui veut une teinte du journal
+## la change ici.
+const COULEUR_DEGATS := Color.CRIMSON                    # Rouge       : ce qui blesse
+const COULEUR_SOIN := Color.LIME_GREEN                   # Vert        : ce qui rend des points de vie
+const COULEUR_DEBUFF := Color.ORANGE                     # Orange      : ce qui affaiblit
+const COULEUR_BUFF := Color.DODGER_BLUE                  # Bleu        : ce qui renforce
+const COULEUR_MISS := Color.LIGHT_GRAY                   # Gris        : ce qui rate
+const COULEUR_NOM_JOUEUR := Color(0.42, 0.90, 0.45)      # Vert        : les héros du groupe
+const COULEUR_NOM_ENNEMI := Color(0.36, 0.78, 1.00)      # Bleu/cyan   : les monstres
+const COULEUR_NOM_CAPACITE := Color(0.72, 0.68, 1.00)    # Violet clair : sorts et capacités
+const COULEUR_SEPARATEUR_LOG := Color(0.62, 0.62, 0.70)  # Gris clair  : les séparateurs de round
+
 ## ⭐⭐⭐ QUEL ÉCRAN DE COMBAT LA PARTIE OUVRE : l'écran d'origine, ou le plateau tactique. Les deux scènes
 ## existent CÔTE À CÔTE — celle-ci ne remplace jamais l'autre, c'est l'auteur qui choisit, et remettre faux
 ## rend la main à l'écran d'origine sans rien défaire.
@@ -2680,3 +2701,29 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 ## Met en forme un modificateur avec son signe : "+3", "-2", "+0"
 static func formater_modificateur(valeur: int) -> String:
 	return "+%d" % valeur if valeur >= 0 else str(valeur)
+
+
+## ⭐⭐⭐ LE VOCABULAIRE DU JOURNAL, ÉCRIT UNE FOIS (14 déc. 2026, décision de l'auteur). Ces trois fonctions
+## rendent du texte balisé : c'est ce qui permet à un piège, à un autel et à un sort de se lire de la même façon,
+## quelle que soit la source.
+##
+## ⚠️ ELLES NE SAVENT RIEN DES ÉQUIPES NI DES ÉCRANS : qui est un héros, qui est un monstre, c'est l'appelant qui
+## le sait — il le dit en passant `est_un_heros`. Le jour où une fiche portera elle-même son camp, c'est ici, et
+## à un seul endroit, que ça se lira.
+
+## Le nom d'une créature, coloré pour le journal : les héros d'un côté, les monstres de l'autre.
+static func colorer_un_nom(nom: String, est_un_heros: bool) -> String:
+	var couleur := COULEUR_NOM_JOUEUR if est_un_heros else COULEUR_NOM_ENNEMI
+	return colorer_une_ligne(nom, couleur)
+
+
+## Le nom d'une capacité — un sort, un pouvoir —, coloré pour le journal.
+static func colorer_une_capacite(nom: String) -> String:
+	return colorer_une_ligne(nom, COULEUR_NOM_CAPACITE)
+
+
+## Une ligne du journal : son texte est enveloppé dans la couleur de l'événement. C'est la même enveloppe que
+## l'écran de combat pose depuis toujours (voir combat.gd::_log), et c'est elle qui fait qu'un autel se lit
+## exactement comme un sort.
+static func colorer_une_ligne(texte: String, couleur: Color) -> String:
+	return "[color=#%s]%s[/color]" % [couleur.to_html(false), texte]
