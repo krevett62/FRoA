@@ -1188,18 +1188,14 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			var resolution := regles.resoudre_capacite(lanceur, cible, cap)
 			if not resolution.valide:
 				continue
-			# ⚠️ Le classeur n'applique son effet que si le coup a VRAIMENT porté (« Success », c'est-
-			# à-dire att > 0,5) : un raté ne pose rien, et un effleurement ne suffit que pour une
-			# capacité qui l'annonce (P_HALVED, `demi_degats_si_effleure`) — sans quoi une malédiction
-			# tomberait sur un coup manqué.
-			var porte := resolution.a_touche() or (
-				resolution.issue == ResultatAttaque.Issue.EFFLEURE
-				and params_du_classeur.demi_degats_si_effleure
+			# ⚠️ QUAND LE CLASSEUR APPLIQUE SON EFFET, ET LEQUEL : c'est une RÈGLE, et elle vit désormais
+			# dans la couche (voir ReglesD100.effet_du_classeur_s_il_porte) — l'écran, lui, garde ce qu'il
+			# sait faire : lancer les dés, et écrire le journal.
+			var effet_du_coup := (regles as ReglesD100).effet_du_classeur_s_il_porte(
+				lanceur, cap, resolution
 			)
-			if porte and resolution.degats > 0:
-				effets_du_classeur.append(params_du_classeur.effet_du_classeur(
-					resolution.degats, (regles as ReglesD100).element_effectif(lanceur, cap)
-				))
+			if effet_du_coup != null:
+				effets_du_classeur.append(effet_du_coup)
 		elif resultat_du_coup == null and du_classeur and _pouvoir_hostile(cap):
 			resultat_du_coup = frapper_avec_capacite(lanceur, cap, cible)
 			if not resultat_du_coup.valide:

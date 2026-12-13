@@ -298,6 +298,39 @@ func resoudre_effet_secondaire(attaquant: FicheEntite, cible: FicheEntite, capac
 		and (val >= seuil or jet >= CRITICAL_SUCCESS)
 
 
+## ⭐⭐⭐ CE QUE VAUT UN POUVOIR DU CLASSEUR QUAND IL PORTE — l'EFFET qu'il produit — et `null` quand il ne
+## porte pas. La règle vivait dans le journal de combat de l'écran ; elle est ici, et l'écran se contente
+## désormais de la questionner.
+##
+##  1. le classeur n'applique son effet que si le coup a VRAIMENT porté (« Success ») : un raté ne pose rien ;
+##  2. un EFFLEUREMENT ne suffit que pour un pouvoir qui l'annonce (le bit P_HALVED, `demi_degats_si_effleure`)
+##     — sans quoi une malédiction tomberait sur un coup manqué ;
+##  3. et il faut que les colonnes du classeur aient donné une VALEUR : un pouvoir qui porte sans valeur n'a
+##     rien à poser.
+##
+## ⚠️⚠️ ELLE NE LANCE AUCUN DÉ ELLE-MÊME : elle REÇOIT la résolution déjà obtenue. Un pouvoir du classeur a
+## DEUX jets (la touche, puis l'effet secondaire, voir resoudre_effet_secondaire) et les relancer ici donnerait
+## à la cible une seconde chance de résister — et consommerait des tirages en plus, ce qui déplacerait toute la
+## suite du combat.
+##
+## ⚠️ L'ÉLÉMENT, LUI, SE CALCULE ICI (element_effectif) — et SEULEMENT quand l'effet tombe, exactement comme
+## dans l'écran : c'est ce qui garde la consommation de dés identique au dé près.
+func effet_du_classeur_s_il_porte(
+		lanceur: FicheEntite, capacite: FicheCapacite, resolution: ResultatAttaque
+	) -> EffetCapacite:
+	if lanceur == null or capacite == null or resolution == null:
+		return null
+	var params: ParametresD100 = parametres_de(capacite)
+	if not params.porte_une_valeur:
+		return null
+	var porte := resolution.a_touche() or (
+		resolution.issue == ResultatAttaque.Issue.EFFLEURE and params.demi_degats_si_effleure
+	)
+	if not porte or resolution.degats <= 0:
+		return null
+	return params.effet_du_classeur(resolution.degats, element_effectif(lanceur, capacite))
+
+
 ## Élément des dégâts, en suivant le mot-clé « Weapon » du VBA quand il est demandé
 func element_effectif(attaquant: FicheEntite, capacite: FicheCapacite = null) -> GameConstants.TypeDegats:
 	if capacite == null:
