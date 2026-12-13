@@ -838,3 +838,140 @@ func test_cliquer_une_case_vide_repond_quelque_chose() -> void:
 
 	ecran.queue_free()
 	_fin("Cliquer une case vide répond quelque chose au lieu de rester muet")
+
+
+## ==============================================================================
+## 12. LES POUVOIRS DE ZONE (les formes de la 4e, demandées par l'auteur)
+## ==============================================================================
+
+## Un pouvoir de ZONE d'essai : la forme et sa taille, et une portée généreuse — c'est la ZONE qui doit décider
+## de qui elle prend, et non la portée du lanceur. À remettre par-dessus le pouvoir de dégâts de l'essai.
+func _un_pouvoir_de_zone(forme: GameConstants.FormeDeZone, taille: int) -> FicheCapacite:
+	var cap := _un_pouvoir_de_degats(40, GameConstants.Target.ENEMY)
+	cap.nom = "La zone de l'essai"
+	cap.forme_de_zone = forme
+	cap.taille_de_zone = taille
+	return cap
+
+
+## Une case VOISINE de celle-ci où personne ne se tient. C'est ce qu'il faut pour éprouver qu'une zone S'ÉTEND,
+## et non qu'elle vise une créature : viser la créature elle-même ne prouverait rien.
+func _une_case_vide_autour_de(ecran: Variant, ou: Vector2i) -> Vector2i:
+	for pas in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var case_visee: Vector2i = ou + pas
+		if (
+			ecran.plateau.est_dans_la_carte(case_visee)
+			and ecran.plateau.unite_sur(case_visee) == null
+		):
+			return case_visee
+	return ou
+
+
+## ⭐⭐⭐ UNE ZONE S'ÉTEND AUTOUR DE LA CASE CLIQUÉE : on clique une case VIDE à côté d'un ennemi, et il doit
+## encaisser quand même. C'est la seule façon de prouver qu'il y a une zone — cliquer la créature elle-même
+## passerait aussi bien si le sort ne prenait qu'une case. Et l'ennemi qui est ailleurs dans la salle doit être
+## épargné, sans quoi un sort qui frappe « tout ce qui est à portée » passerait aussi.
+func test_une_zone_prend_ce_qui_s_y_trouve() -> void:
+	_debut("Une zone s'étend autour de la case cliquée, et laisse le reste de la salle")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var proche: FicheEntite = ecran.groupes[0].get_premier_vivant()
+	var loin: FicheEntite = ecran.groupes[1].get_premier_vivant()
+	_verifier(proche != null and loin != null, "L'essai a bien deux groupes en face")
+	var pv_proche := proche.pv_actuels
+	var pv_loin := loin.pv_actuels
+	var sa_case: Vector2i = ecran.plateau.origine_de(loin)
+	var a_cote := _une_case_vide_autour_de(ecran, sa_case)
+	_verifier(
+		a_cote != sa_case,
+		"On a bien trouvé une case VOISINE et vide : sans elle, ce test ne prouverait rien de la zone"
+	)
+
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_zone(GameConstants.FormeDeZone.BURST, 1),
+		"objet": null,
+		"utilisable": true,
+	})
+	# ⚠️ Un pouvoir de zone ne surligne AUCUNE créature : c'est la case cliquée qui décide (voir _poser_la_zone).
+	_egal(
+		(ecran.cibles_possibles as Array).size(), 0,
+		"Un pouvoir de zone ne désigne pas de créature : il se pose sur une case"
+	)
+
+	_clic(ecran, a_cote)
+
+	_verifier(
+		loin.pv_actuels < pv_loin,
+		"L'ennemi encaisse alors qu'on a cliqué la case VIDE d'à côté : la zone s'étend bien"
+	)
+	_egal(proche.pv_actuels, pv_proche, "…et celui qui est ailleurs dans la salle est épargné")
+	_egal(ecran.action_prise, true, "Poser une zone dépense l'action du tour")
+
+	ecran.queue_free()
+	_fin("Une zone s'étend autour de la case cliquée, et laisse le reste de la salle")
+
+
+## ⭐⭐⭐ UNE ZONE SE POSE À PORTÉE DU LANCEUR, ET PAS PLUS LOIN : on vise la case voisine d'un ennemi ÉLOIGNÉ,
+## avec un pouvoir qui ne porte qu'à une case. Le refus doit être EXPLIQUÉ, la créature intacte, et le tour
+## intact — un pouvoir refusé qui coûterait quelque chose serait le pire des deux mondes.
+func test_une_zone_hors_de_portee_ne_coute_rien() -> void:
+	_debut("Une zone qu'on ne peut pas poser assez loin ne coûte rien, et le dit")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var loin: FicheEntite = ecran.groupes[1].get_premier_vivant()
+	var pv_avant := loin.pv_actuels
+	var a_cote := _une_case_vide_autour_de(ecran, ecran.plateau.origine_de(loin))
+	# ⚠️ SANS CETTE VÉRIFICATION, LE TEST NE PROUVERAIT RIEN : si la case était à portée, il n'y aurait pas de
+	# refus du tout, et l'échec du sort aurait une autre cause.
+	_verifier(
+		ecran.plateau.distance(ecran.plateau.origine_de(heros), a_cote) > 1,
+		"La case visée est bien HORS de la portée d'un pouvoir qui ne porte qu'à une case"
+	)
+
+	var cap := _un_pouvoir_de_zone(GameConstants.FormeDeZone.BURST, 1)
+	cap.range_squares = 1
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE, "capacite": cap, "objet": null, "utilisable": true,
+	})
+	ecran.label_journal.text = ""
+	_clic(ecran, a_cote)
+
+	_verifier(not str(ecran.label_journal.text).is_empty(), "Le refus est EXPLIQUÉ, pas muet")
+	_egal(loin.pv_actuels, pv_avant, "…et la créature juste à côté de la zone n'a rien subi")
+	_egal(ecran.action_prise, false, "Rien n'est dépensé : le joueur garde son tour")
+
+	ecran.queue_free()
+	_fin("Une zone qu'on ne peut pas poser assez loin ne coûte rien, et le dit")
+
+
+## ⭐⚠️⚠️ ET UNE ZONE QUI NE PREND PERSONNE N'EST PAS LANCÉE : le joueur garde son tour ET son coût. C'est la
+## différence entre « le sort part dans le vide » et « le sort n'est pas lancé » — la seconde seule est juste.
+func test_une_zone_vide_ne_coute_rien() -> void:
+	_debut("Une zone qui ne prend personne ne coûte rien, et le dit")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	var case_vide := Vector2i(0, 0)
+	_verifier(ecran.plateau.unite_sur(case_vide) == null, "La case visée est bien vide")
+
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_zone(GameConstants.FormeDeZone.BURST, 1),
+		"objet": null,
+		"utilisable": true,
+	})
+	ecran.label_journal.text = ""
+	_clic(ecran, case_vide)
+
+	_verifier(not str(ecran.label_journal.text).is_empty(), "Le refus est EXPLIQUÉ, pas muet")
+	_egal(ecran.action_prise, false, "Rien n'est dépensé : le joueur garde son tour")
+
+	ecran.queue_free()
+	_fin("Une zone qui ne prend personne ne coûte rien, et le dit")

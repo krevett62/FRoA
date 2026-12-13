@@ -701,8 +701,17 @@ func _choisir_un_pouvoir(action: Dictionary) -> void:
 	if cap == null:
 		return
 	pouvoir_choisi = action
-	cibles_possibles = _cibles_du_pouvoir(cap)
 	carte.queue_redraw()
+	# ⭐⭐ UN POUVOIR DE ZONE SE POSE SUR UNE CASE (voir _poser_la_zone) : l'écran ne surligne donc aucune créature
+	# — ses cibles dépendent de l'endroit visé. C'est le CLIC sur une case qui décide, et lui seul.
+	if _le_pouvoir_vise_une_zone(cap):
+		cibles_possibles = [] as Array[FicheEntite]
+		label_aide.text = (
+			"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins), ou « Fin du tour »."
+			% [cap.nom, _portee_d_un_pouvoir(cap)]
+		)
+		return
+	cibles_possibles = _cibles_du_pouvoir(cap)
 	if cibles_possibles.is_empty():
 		label_aide.text = (
 			"Rien à portée de « %s » : approchez-vous par une case bleue, ou choisissez autre chose." % cap.nom
@@ -718,7 +727,6 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
 		return
-	var objet: FicheItem = pouvoir_choisi.get("objet", null)
 	# ⭐⭐⭐ UN POUVOIR DE CAMP PREND TOUT LE CAMP, PAS SEULEMENT LA CRÉATURE CLIQUÉE : c'est la règle de l'écran
 	# d'origine, lue dans la couche et non réécrite ici (voir ActionsDeCombat.la_cible_prend_tout_le_camp).
 	# Un sort qui prend « tous les ennemis » les prend donc TOUS, et le clic dit seulement OÙ il tombe.
@@ -727,7 +735,22 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 		sur = _cibles_du_pouvoir(cap)
 	if sur.is_empty():
 		sur.append(vise)
-	var rapport := ActionsDeCombat.lancer_une_capacite(regles, unite_active, cap, sur, 0, objet)
+	_lancer_sur(sur)
+
+
+## ⭐⭐⭐ LANCER LE POUVOIR CHOISI SUR CES CRÉATURES-LÀ, et sur elles seules : la RÈGLE est entièrement dans la
+## couche (le coût, les résistances, le jet de touche, les effets, l'état), et l'écran ne fait que RACONTER ce
+## qu'elle rend et retirer du plateau ceux qui tombent.
+##
+## ⚠️ UNE CRÉATURE CLIQUÉE ET UNE ZONE PASSENT PAR ICI : c'est la même chose au nombre près. Sans cette voie
+## unique, la zone aurait sa propre façon de payer, de raconter et de retirer les morts — et les deux auraient
+## fini par diverger.
+func _lancer_sur(prises: Array[FicheEntite]) -> void:
+	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if cap == null or unite_active == null:
+		return
+	var objet: FicheItem = pouvoir_choisi.get("objet", null)
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, unite_active, cap, prises, 0, objet)
 
 	if not bool(rapport["valide"]):
 		# ⭐⚠️⚠️ UN REFUS DOIT S'EXPLIQUER (la leçon du 13 déc. : le silence fait croire à un jeu bloqué). On le
@@ -739,15 +762,72 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
 		return
 
-	_dire("%s lance « %s » sur %s." % [unite_active.nom, cap.nom, _qui_est_pris(sur)])
+	_dire("%s lance « %s » sur %s." % [unite_active.nom, cap.nom, _qui_est_pris(prises)])
 	for phrase in rapport["phrases"]:
 		_dire(str(phrase))
-	if not vise.est_vivant():
-		_dire("%s s'effondre." % vise.nom)
-		_retirer_du_plateau(vise)
+	# ⭐ UNE ZONE PEUT FAIRE TOMBER PLUSIEURS CRÉATURES : on retire chacune, et on le dit pour chacune.
+	for prise in prises:
+		if prise != null and not prise.est_vivant():
+			_dire("%s s'effondre." % prise.nom)
+			_retirer_du_plateau(prise)
 	_rafraichir_les_etiquettes()
 	_depenser_l_action()
 	_verifier_la_fin()
+
+
+## ⭐⭐⭐ CE POUVOIR SE POSE-T-IL SUR UNE CASE ? Oui quand il déclare une FORME et qu'elle a une TAILLE : c'est la
+## demande de l'auteur (14 déc. 2026), et les quatre formes vivent dans GameConstants.FormeDeZone. Un single, ou
+## une taille de 0 (« je ne dis rien »), veut dire « une créature, celle qu'on clique » — la règle du zéro.
+func _le_pouvoir_vise_une_zone(cap: FicheCapacite) -> bool:
+	if cap == null or cap.taille_de_zone <= 0:
+		return false
+	return cap.forme_de_zone != GameConstants.FormeDeZone.SINGLE
+
+
+## ⭐⭐⭐ POSER LA ZONE D'UN POUVOIR SUR UNE CASE : les cases sont calculées par les RÈGLES
+## (ReglesTactiques.cases_d_une_forme, écrites une fois pour tous les écrans), l'écran garde celles qui tiennent
+## sur le plateau, et le pouvoir prend les créatures qui s'y trouvent — celles que son ciblage accepte.
+##
+## ⚠️⚠️ UNE ZONE QUI NE PREND PERSONNE N'EST PAS LANCÉE : le joueur garde son tour ET son coût, et l'écran le dit.
+## C'est la même règle que pour une créature hors d'atteinte — un pouvoir refusé ne doit jamais rien coûter.
+func _poser_la_zone(origine: Vector2i) -> void:
+	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if cap == null or unite_active == null:
+		return
+	var portee := _portee_d_un_pouvoir(cap)
+	var mienne := plateau.origine_de(unite_active)
+	var ecart := plateau.distance(mienne, origine)
+	if ecart > portee:
+		_dire(
+			"Cette case est à %d et « %s » ne porte qu'à %d : rien n'est dépensé."
+			% [ecart, cap.nom, portee]
+		)
+		return
+
+	var cases := ReglesTactiques.cases_d_une_forme(
+		cap.forme_de_zone, cap.taille_de_zone, origine, mienne
+	)
+	var prises: Array[FicheEntite] = []
+	for cellule in cases:
+		# ⚠️ LA RÈGLE REND LA FORME ENTIÈRE, MÊME CE QUI DÉBORDE : c'est l'écran, qui connaît la carte, qui garde
+		# ce qui s'y trouve. Une règle de grille n'a pas à savoir où la grille s'arrête.
+		if not plateau.est_dans_la_carte(cellule):
+			continue
+		var occupe: Variant = plateau.unite_sur(cellule)
+		if occupe == null or not (occupe is FicheEntite):
+			continue
+		var vise: FicheEntite = occupe
+		# ⚠️ UN CORPS DE PLUSIEURS CASES EST TROUVÉ PLUSIEURS FOIS : on ne le prend qu'une, et jamais un mort.
+		if prises.has(vise) or not vise.est_vivant():
+			continue
+		if not _le_pouvoir_peut_viser(cap, unite_active, vise):
+			continue
+		prises.append(vise)
+
+	if prises.is_empty():
+		_dire("La zone ne prend personne : rien n'est dépensé, visez ailleurs ou choisissez autre chose.")
+		return
+	_lancer_sur(prises)
 
 
 ## ⭐ SUR QUI LE POUVOIR EST TOMBÉ : celui qui ne prend qu'UNE créature la NOMME ; celui qui en prend plusieurs
@@ -1098,6 +1178,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var vise: Variant = plateau.unite_sur(case_visee)
+	# ⭐⭐⭐ UN POUVOIR DE ZONE SE POSE SUR UNE CASE, ET AVANT TOUTE AUTRE CHOSE : c'est l'endroit cliqué qui décide
+	# de qui la zone prend, et non la créature qui s'y trouve — le pouvoir n'est donc pas lancé ici, il est POSÉ
+	# (voir _poser_la_zone). ⚠️ Ce contrôle passe AVANT le déplacement : viser une case ne doit pas faire avancer.
+	if not pouvoir_choisi.is_empty() and _le_pouvoir_vise_une_zone(pouvoir_choisi.get("capacite", null)):
+		_poser_la_zone(case_visee)
+		return
 	# ⭐⭐⭐ UN POUVOIR CHOISI PASSE AVANT L'ARME : le joueur a désigné ce qu'il lance, c'est donc lui qui décide
 	# — et `cibles_possibles` ne contient alors que ce que CE pouvoir peut prendre. Un refus s'explique.
 	if vise != null and vise is FicheEntite and not pouvoir_choisi.is_empty():
