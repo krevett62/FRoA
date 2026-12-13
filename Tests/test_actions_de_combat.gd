@@ -52,6 +52,44 @@ func _un_combattant(nom: String, pv: int) -> FicheEntite:
 	return fiche
 
 
+## ⭐⭐⭐ CE QUI FAIT QU'UN POUVOIR DU CLASSEUR EST UN COUP : il doit viser un ENNEMI. C'est ce test-là qui
+## décide si un pouvoir d100 passe par le chemin d'une ATTAQUE (jet de touche, dégâts) ou par celui d'un EFFET.
+## La règle vivait dans l'écran de combat ; elle est ici parce que le plateau doit en juger PAREIL.
+##
+## ⚠️⚠️ LE PIÈGE, ET C'EST POURQUOI LES TROIS SONT VÉRIFIÉS SÉPARÉMENT : les ciblages hostiles du classeur sont
+## ENEMY, ENEMY_GROUP et ALL_ENEMY. En oublier UN ferait passer un pouvoir de groupe par le chemin d'un effet —
+## un « tous les ennemis » ne frapperait alors personne. Les trois affirmations sont donc distinctes, pour
+## qu'une seule disparition dans la liste fasse rougir la sienne.
+func test_un_pouvoir_qui_vise_un_ennemi_est_un_coup() -> void:
+	_debut("Un pouvoir qui vise un ennemi est un coup — les trois ciblages hostiles, et rien d'autre")
+
+	_verifier(ActionsDeCombat.le_ciblage_est_hostile(GameConstants.Target.ENEMY), "ENEMY est hostile")
+	_verifier(
+		ActionsDeCombat.le_ciblage_est_hostile(GameConstants.Target.ENEMY_GROUP),
+		"…et ENEMY_GROUP aussi, sinon un pouvoir de groupe ne frappe personne"
+	)
+	_verifier(
+		ActionsDeCombat.le_ciblage_est_hostile(GameConstants.Target.ALL_ENEMY),
+		"…et ALL_ENEMY aussi"
+	)
+
+	# ⭐ ET L'AUTRE MOITIÉ COMPTE AUTANT : un pouvoir bienveillant a sa propre cible, et lui faire subir un coup
+	# serait un crime. Tout ce qui n'est pas l'un des trois ciblages hostiles est donc innocent.
+	_verifier(not ActionsDeCombat.le_ciblage_est_hostile(GameConstants.Target.SELF), "SELF est innocent")
+	_verifier(not ActionsDeCombat.le_ciblage_est_hostile(GameConstants.Target.ALLY), "ALLY aussi")
+	_verifier(
+		not ActionsDeCombat.le_ciblage_est_hostile(GameConstants.Target.ALL_ALLY),
+		"…et ALL_ALLY, qui vise tout le camp bienveillant"
+	)
+	_verifier(not ActionsDeCombat.le_ciblage_est_hostile(GameConstants.Target.ANY), "ANY aussi")
+	_verifier(
+		not ActionsDeCombat.le_ciblage_est_hostile(GameConstants.Target.ALL),
+		"…et ALL : viser tout le monde n'est pas viser un ennemi"
+	)
+
+	_fin("Un pouvoir qui vise un ennemi est un coup — les trois ciblages hostiles, et rien d'autre")
+
+
 ## ==============================================================================
 ## 1. UN COUP FAIT CE QUE LES RÈGLES DISENT
 ## ==============================================================================

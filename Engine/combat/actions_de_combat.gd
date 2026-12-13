@@ -226,6 +226,25 @@ static func la_cible_prend_tout_le_camp(cible: GameConstants.Target) -> bool:
 	)
 
 
+## ⭐⭐⭐ CE QUI FAIT QU'UN POUVOIR DU CLASSEUR EST UN COUP : il doit viser un ENNEMI. C'est ce test-là qui
+## décide si un pouvoir d100 passe par le chemin d'une ATTaque (jet de touche, dégâts, absorption) ou par celui
+## d'un EFFET — et la règle vivait dans l'écran de combat, avec son propre aveu : « c'est ce test qui décide si
+## un pouvoir d100 passe par frapper_avec_capacite ».
+##
+## ⚠️⚠️ LES TROIS CIBLAGES HOSTILES DU CLASSEUR, ET EUX SEULS : ENEMY, ENEMY_GROUP et ALL_ENEMY. En oublier un
+## ferait passer un pouvoir de groupe par le chemin d'un effet, et un « tous les ennemis » ne frapperait plus
+## personne. Et l'inverse est un CRIME : un soin ou un renfort qui reçoit un coup.
+##
+## ⚠️ ALL n'y est PAS : viser tout le monde n'est pas viser un ennemi, et le classeur ne l'a jamais compté comme
+## hostile (c'est ce que faisait l'écran, mot pour mot).
+static func le_ciblage_est_hostile(cible: GameConstants.Target) -> bool:
+	return (
+		cible == GameConstants.Target.ENEMY
+		or cible == GameConstants.Target.ENEMY_GROUP
+		or cible == GameConstants.Target.ALL_ENEMY
+	)
+
+
 ## ==============================================================================
 ## L'ÉTAT QU'UNE ATTAQUE INFLIGE
 ## ==============================================================================

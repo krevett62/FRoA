@@ -742,10 +742,11 @@ func frapper_avec_capacite(lanceur: FicheEntite, cap: FicheCapacite, cible: Fich
 ## Le pouvoir vise-t-il des ENNEMIS ? Les trois cibles hostiles du classeur, et elles seules : un
 ## pouvoir bienveillant (soin, renfort) a sa propre cible, et lui faire subir un coup serait un
 ## crime. C'est ce test qui décide si un pouvoir d100 passe par frapper_avec_capacite.
+##
+## ⚠️ LA RÈGLE ELLE-MÊME VIT DANS LA COUCHE (ActionsDeCombat.le_ciblage_est_hostile) : le plateau tactique doit
+## en juger PAREIL, et cette fonction n'est plus qu'un raccourci de lecture pour l'écran.
 func _pouvoir_hostile(cap: FicheCapacite) -> bool:
-	return cap != null and cap.cible in [
-		GameConstants.Target.ENEMY, GameConstants.Target.ENEMY_GROUP, GameConstants.Target.ALL_ENEMY,
-	]
+	return cap != null and ActionsDeCombat.le_ciblage_est_hostile(cap.cible)
 
 
 ## Un effet à durée PERMANENTE : rien ne le décompte (voir FicheEntite.ajouter_etat), et c'est la
