@@ -6,8 +6,11 @@ extends Node
 ## 2. les fonds déclarés par le niveau en cours (FicheNiveau.battle_backgrounds) ;
 ## 3. la réserve générale de Scenes/Battle.
 ##
-## Le choix vit dans `Combat.choisir_fond()` : les tests l'appellent directement, sans lancer
-## la scène de combat.
+## ⭐⭐⭐ LA RÈGLE A DÉMÉNAGÉ (13 déc. 2026) : ces trois sources ne se lisent plus dans l'écran de combat,
+## elles vivent dans `Engine/combat/fonds_de_combat.gd` — parce que le combat tactique, qui arrive, a lui
+## aussi besoin d'un fond. Ce fichier éprouve les DEUX portes : `Combat.choisir_fond()`, que le crawler
+## appelle toujours (il délègue, sans rien changer à son contrat), et `FondsDeCombat`, qui porte la règle
+## et sert les deux écrans. Les tests appellent tout ça directement, sans lancer la scène de combat.
 
 const CombatScene := preload("res://Scenes/Battle/combat.gd")
 
@@ -116,7 +119,7 @@ func test_la_reserve_generale() -> void:
 	_debut("Sans capture ni fond de niveau, la réserve générale prend le relais")
 
 	_nettoyer()
-	_verifier(not CombatScene.BACKGROUNDS.is_empty(), "La réserve de Scenes/Battle n'est pas vide")
+	_verifier(not FondsDeCombat.DISPONIBLES.is_empty(), "La réserve générale n'est pas vide")
 
 	var choisi := CombatScene.choisir_fond()
 	_verifier(choisi is Texture2D, "Un fond de la réserve est chargé")
@@ -126,7 +129,7 @@ func test_la_reserve_generale() -> void:
 	)
 
 	# Les fonds sont ceux du dossier Battle/ : aucun chemin ne doit être cassé
-	for chemin in CombatScene.BACKGROUNDS:
+	for chemin in FondsDeCombat.DISPONIBLES:
 		var texte: String = chemin
 		_verifier(ResourceLoader.exists(texte), "Le fond %s existe" % texte)
 
@@ -137,3 +140,41 @@ func test_la_reserve_generale() -> void:
 	_egal(GameState.fonds_combat_niveau.size(), 0, "…ni de fonds de niveau")
 
 	_fin("Sans capture ni fond de niveau, la réserve générale prend le relais")
+
+
+## ==============================================================================
+## 4. LES DEUX MARCHES QUE COMPOSE UNE AUTRE SCÈNE (le combat tactique)
+## ==============================================================================
+
+## ⭐⭐⭐ POURQUOI CES DEUX MARCHES EXISTENT À PART DE `choisir()` : la capture est une vue à la PREMIÈRE
+## PERSONNE, prise dans le couloir du donjon. Le crawler la veut — c'est le décor qu'on avait sous les
+## yeux —, un plateau vu de dessus n'en veut pas, et une scène n'a pas à savoir ce que l'autre préfère.
+##
+## Voilà l'épreuve : ces deux marches répondent la MÊME chose, que la capture existe ou non.
+func test_les_deux_marches_du_plateau() -> void:
+	_debut("Le lieu et la réserve, pour une scène qui ne veut pas de la capture")
+
+	_nettoyer()
+
+	# Rien de déclaré : les deux marches se taisent (la règle du zéro du projet), elles ne devinent rien.
+	_egal(FondsDeCombat.du_niveau(), null, "Sans fonds de niveau, le lieu ne dit rien")
+	var reserve := FondsDeCombat.de_reserve()
+	_verifier(reserve is Texture2D, "La réserve répond toujours, elle")
+	# ⚠️ On ne lit le chemin QUE si la réserve a répondu : un test qui plante ne dit pas quel défaut il a vu.
+	if reserve is Texture2D:
+		_verifier(
+			FondsDeCombat.DISPONIBLES.has(reserve.resource_path),
+			"Le fond de réserve vient bien de la réserve (%s)" % reserve.resource_path
+		)
+
+	# Le lieu parle, et une capture traîne derrière : LE CRAWLER PREND LA CAPTURE, les deux marches non.
+	var capture := _image(Color.RED)
+	var celui_du_lieu := _image(Color.BLUE)
+	GameState.fond_combat_texture = capture
+	GameState.fonds_combat_niveau = [celui_du_lieu] as Array[Texture2D]
+	_egal(CombatScene.choisir_fond(), capture, "Le crawler, lui, prend la capture")
+	_egal(FondsDeCombat.du_niveau(), celui_du_lieu, "Le lieu répond son fond, capture ou pas")
+	_verifier(FondsDeCombat.de_reserve() != capture, "…et la réserve ne rend jamais une capture")
+
+	_nettoyer()
+	_fin("Le lieu et la réserve, pour une scène qui ne veut pas de la capture")

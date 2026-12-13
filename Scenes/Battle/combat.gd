@@ -28,34 +28,12 @@ const DUREE_GLISSEMENT := 0.35
 ## seul coup) s'en accommode — mais rien ne doit RESTER à l'écran après une action.
 const DUREE_EFFET_VISUEL := 1.2
 
-## Les fonds possibles d'un combat, tirés au hasard. Ils vivent dans Assets/Backgrounds/Battle
-## (les décors de ville et de carte sont dans Assets/Backgrounds/Hub).
-const BACKGROUNDS: Array[String] = [
-	"res://Assets/Backgrounds/Battle/Academy.png",
-	"res://Assets/Backgrounds/Battle/Beach.png",
-	"res://Assets/Backgrounds/Battle/Bioplant.png",
-	"res://Assets/Backgrounds/Battle/Birthvalley.png",
-	"res://Assets/Backgrounds/Battle/Carnivoroustree.png",
-	"res://Assets/Backgrounds/Battle/Computer.png",
-	"res://Assets/Backgrounds/Battle/Desert.png",
-	"res://Assets/Backgrounds/Battle/Dezolis.png",
-	"res://Assets/Backgrounds/Battle/Edge.png",
-	"res://Assets/Backgrounds/Battle/Entrance.png",
-	"res://Assets/Backgrounds/Battle/Forest.png",
-	"res://Assets/Backgrounds/Battle/Garubektower.png",
-	"res://Assets/Backgrounds/Battle/Guardtower.png",
-	"res://Assets/Backgrounds/Battle/Ladeatower.png",
-	"res://Assets/Backgrounds/Battle/Mountains.png",
-	"res://Assets/Backgrounds/Battle/Passageway.png",
-	"res://Assets/Backgrounds/Battle/Plains.png",
-	"res://Assets/Backgrounds/Battle/Rykros.png",
-	"res://Assets/Backgrounds/Battle/Valleymaze.png",
-	"res://Assets/Backgrounds/Battle/Warehouse.png",
-	"res://Assets/Backgrounds/Battle/Wreckage.png",
-	"res://Assets/Backgrounds/Battle/Ziobattle.png",
-	"res://Assets/Backgrounds/Battle/Ziofort.png",
-	"res://Assets/Backgrounds/Battle/Zombietown.png"
-]
+## ⭐⭐⭐ LA RÉSERVE DES FONDS A DÉMÉNAGÉ (13 déc. 2026) : elle vit dans `Engine/combat/fonds_de_combat.gd`,
+## avec la règle de choix qui va avec. Elle a maintenant DEUX clients — le crawler et le combat tactique
+## (`Scenes/Battle/Tactical/`) —, et une règle se lit dans `Engine`, pas dans un écran : la seconde scène
+## n'a pas à dépendre de la première pour savoir quel décor se pose derrière elle.
+## `BACKGROUNDS` portait ses vingt-quatre chemins : `FondsDeCombat.DISPONIBLES` les porte maintenant.
+## (Les décors de ville et de carte, eux, restent dans Assets/Backgrounds/Hub.)
 
 ## --- RÉFÉRENCES UI ---
 @onready var background: TextureRect = get_node_or_null("Background")
@@ -152,24 +130,15 @@ var compteur_round: int = 0
 ## LE FOND DU COMBAT
 ## ==============================================================================
 
-## Par ordre de préférence :
-## 1. la capture faite par la scène d'où l'on vient (le couloir du donjon, la carte du monde) :
-##    c'est le vrai décor, celui qu'on avait sous les yeux ;
-## 2. les fonds déclarés par le NIVEAU en cours (FicheNiveau.battle_backgrounds), posés par le
-##    donjon — c'est par eux qu'un étage impose son ambiance ;
-## 3. la réserve générale de Scenes/Battle (Assets/Backgrounds/Battle) : les combats de mise au
-##    point et tout ce qui n'a rien capturé.
+## Le fond du combat en cours : la capture faite par la scène d'où l'on vient, sinon les fonds du NIVEAU,
+## sinon la réserve générale.
+##
+## ⭐⭐⭐ CE N'EST PLUS QU'UNE DÉLÉGATION (13 déc. 2026) : l'ordre de ces trois sources est une RÈGLE, et
+## elle vit maintenant dans `Engine/combat/fonds_de_combat.gd` — le combat tactique a lui aussi besoin de
+## savoir quel décor se pose derrière son plateau, et il n'a pas à dépendre de cet écran-ci pour ça.
+## ⚠️ Un appelant lit toujours `choisir_fond()` : le nom, le contrat et les trois marches n'ont pas bougé.
 static func choisir_fond() -> Texture2D:
-	if GameState.fond_combat_texture != null:
-		return GameState.fond_combat_texture
-
-	var fonds_du_niveau: Array[Texture2D] = GameState.fonds_combat_niveau
-	if not fonds_du_niveau.is_empty():
-		return fonds_du_niveau.pick_random()
-
-	var chemin: String = BACKGROUNDS.pick_random()
-	var aleatoire: Texture2D = load(chemin)
-	return aleatoire
+	return FondsDeCombat.choisir()
 
 
 func _ready() -> void:
