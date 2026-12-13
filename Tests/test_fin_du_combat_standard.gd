@@ -118,6 +118,10 @@ func test_une_victoire_annonce_l_experience_gagnee() -> void:
 	var textes := _les_textes(panneau)
 	_verifier(textes.contains("VICTOIRE"), "…qui annonce la victoire")
 	_verifier(textes.contains("Expérience gagnée"), "…et parle de l'expérience gagnée")
+	# ⚠️ L'ÉCRAN RESPIRE APRÈS L'EXPÉRIENCE : une ligne vide, et elle seule. C'est de la mise en page, donc
+	# c'est l'écran qui la pose (le rapport, lui, ne connaît que ses phrases) — mais elle fait partie de ce que
+	# le joueur voit, et un déplacement de calcul n'a pas le droit de l'emporter avec lui.
+	_verifier(textes.contains("chacun\n\n"), "…et garde sa ligne vide après l'expérience")
 	_verifier(
 		textes.contains(str(attendu)),
 		"…avec le chiffre que valent les adversaires (%d) — texte lu : %s" % [

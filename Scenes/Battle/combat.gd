@@ -2149,54 +2149,28 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 	if victoire:
 		titre.text = "VICTOIRE !"
 		titre.add_theme_color_override("font_color", Color.GOLD)
-		
-		# 1. Calcul de l'XP totale des monstres vaincus
-		var xp_totale := 0
-		for g in groupes_ennemis:
-			for m in g.membres:
-				xp_totale += m.xp_donnee
-				
-		var xp_par_perso := maxi(1, floori(float(xp_totale) / survivants.size()))
-		var texte_bilan := "Expérience gagnée : +%d XP chacun\n\n" % xp_par_perso
-		
-		for perso in survivants:
-			if perso.gagner_xp(xp_par_perso):
-				texte_bilan += "★ %s passe au niveau %d !\n" % [perso.nom, perso.level]
-				
-		# 2. Tirage du butin (si une table de donjon est active)
-		if GameState.table_donjon_active != null:
-			var loot : Dictionary = GameState.table_donjon_active.tirer_butin()
-			GameState.gold += loot.gold
-			texte_bilan += "\nButin : +%d pièces d'or" % loot.gold
-			for item in loot.items:
-				GameState.ajouter_item_guilde(item)
-				texte_bilan += "\n+ Objet trouvé : %s" % item.get_nom_affiche()
 
-		# 3. Les DÉPOUILLES : chaque créature VAINCUE tire son propre trésor (voir
-		# FicheEntite.tirer_butin : sa chance de drop, puis son or et ses objets). C'est la seule
-		# chose que le classeur demandait et que personne ne lisait.
-		# ⚠️ La grande majorité des monstres du classeur ont une chance de 0 : ils ne laissent alors
-		# rien, et le bilan n'en dit pas un mot — on n'annonce que ce qui tombe vraiment.
-		var or_des_depouilles := 0
-		var objets_des_depouilles: Array[FicheItem] = []
-		for g in groupes_ennemis:
-			for m in g.membres:
-				var butin: Dictionary = m.tirer_butin()
-				or_des_depouilles += int(butin.get("gold", 0))
-				for item in butin.get("items", [] as Array[FicheItem]):
-					objets_des_depouilles.append(item)
-		if or_des_depouilles > 0:
-			GameState.gold += or_des_depouilles
-			texte_bilan += "\nDépouilles : +%d pièces d'or" % or_des_depouilles
-		for item in objets_des_depouilles:
-			GameState.ajouter_item_guilde(item)
-			texte_bilan += "\n+ Objet trouvé : %s" % item.get_nom_affiche()
-				
+		# ⭐⭐⭐ LES GAINS SE CALCULENT AILLEURS, ET C'EST TOUT L'INTÉRÊT (14 déc. 2026) : la cinquantaine de lignes
+		# qui vivait ici — expérience partagée entre les survivants, montées de niveau, butin du lieu, dépouilles
+		# de chaque créature, or, et le drapeau qui ouvre le butin d'un point d'intérêt — vit maintenant dans
+		# FinDeCombat, UNE SEULE FOIS pour tout le jeu : l'écran tactique a besoin exactement de la même chose, et
+		# deux copies auraient divergé au premier réglage. Ici, on ne fait plus que LIRE le rapport et le montrer.
+		var ennemis: Array[FicheEntite] = []
+		for groupe in groupes_ennemis:
+			for monstre in groupe.membres:
+				if monstre != null:
+					ennemis.append(monstre)
+		var rapport := FinDeCombat.terminer(ennemis, survivants, true)
+
+		# ⚠️ L'ÉCRAN GARDE SA RESPIRATION : une ligne vide après l'expérience, comme avant. Le rapport range
+		# l'expérience EN PREMIER quand il y en a une (voir RapportDeFin.lignes) — c'est ce qui permet de la
+		# retrouver sans rien savoir des autres lignes, et sans recopier ici une seule de ses phrases.
+		var texte_bilan := ""
+		for i in range(rapport.lignes.size()):
+			texte_bilan += rapport.lignes[i]
+			texte_bilan += "\n\n" if i == 0 and rapport.xp_par_survivant > 0 else "\n"
+
 		details.text = texte_bilan
-		# ⭐⭐⭐ LA VICTOIRE EST LE SEUL RÉSULTAT QUI OUVRE LE BUTIN D'UN POINT D'INTÉRÊT (décision de l'auteur,
-		# 7 déc. 2026 : « je trouve plus logique d'avoir le combat avant le butin »). Fuir et perdre laissent
-		# le drapeau baissé, donc le lieu intact — on peut revenir (voir worldmap._livrer_le_butin_attendu).
-		GameState.dernier_combat_gagne = true
 		btn_continuer.text = "Continuer l'exploration"
 		btn_continuer.pressed.connect(func():
 			GameState.fond_combat_texture = null # Nettoie la capture
