@@ -213,7 +213,29 @@ func test_un_clic_sur_une_case_bleue_deplace_le_heros() -> void:
 			ecran.mouvement_en_cours,
 			"…et la présentation annonce qu'elle est en train de le montrer"
 		)
-	_verifier(ecran.positions_atteignables.is_empty(), "Le mouvement est dépensé : il ne peut plus avancer ce tour-ci")
+	# ⭐⭐ LA RÈGLE A CHANGÉ ICI (14 déc. 2026, demande de l'auteur) : « si on utilise pas tout son déplacement
+	# d'un coup laisse ce qu'il reste en possibilité — se déplacer en plusieurs fois, réduire la zone bleue au
+	# fur et à mesure ». Cette assertion disait exactement le contraire (« le mouvement est dépensé : il ne peut
+	# plus avancer ce tour-ci »), et c'est LUI qui a demandé qu'elle change : un combattant avance tant qu'il lui
+	# reste des points. Les deux vérifications ci-dessous tiennent la nouvelle règle sans recopier un seul chiffre.
+	var cout_du_pas := 0
+	for case_du_chemin in ecran.dernier_chemin:
+		cout_du_pas += ecran.plateau.cout_de(case_du_chemin)
+	_verifier(cout_du_pas > 0, "Marcher depuis une case coûte au moins un point")
+	# ⚠️⚠️ LE COÛT EST MESURÉ, PAS DÉCLARÉ : on le recalcule ici à partir du chemin réellement parcouru, et on le
+	# compare à ce que l'écran a retenu. Un simple nombre de cases ne suffirait pas — le terrain difficile coûte
+	# plus cher, et c'est justement ce que `cout_de` sait dire.
+	_egal(ecran.deplacement_depense, cout_du_pas, "Ce qui a été dépensé est le prix du chemin parcouru")
+	# ⭐ ET LE RESTE EST TOMBÉ DANS LA ZONE BLEUE : on redemande la même chose au plateau avec ce qui reste. Si
+	# l'écran vidait encore sa zone, la comparaison rougirait.
+	var reste := maxi(0, ReglesTactiques.points_de_mouvement(heros) - ecran.deplacement_depense)
+	var attendues: Dictionary = ecran.plateau.cases_accessibles(
+		ecran.plateau.origine_de(heros), reste, [] as Array[Vector2i], heros
+	)
+	_egal(
+		ecran.positions_atteignables.size(), attendues.size(),
+		"…et la zone bleue est recalculée avec les points qui restent"
+	)
 
 	ecran.queue_free()
 	_fin("Un clic sur une case bleue déplace le héros, et son image suit")

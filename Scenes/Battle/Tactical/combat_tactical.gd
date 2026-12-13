@@ -100,6 +100,12 @@ var pouvoir_choisi: Dictionary = {}
 ## _cibles_a_portee) et allume déjà le rouge dans le dessin. Sans ce drapeau, un clic ne frappe plus — il
 ## explique.
 var attaque_armee := false
+## ⭐⭐ LE DÉPLACEMENT DÉJÀ PARCOURU, en points (14 déc. 2026, demande de l'auteur : « si on utilise pas tout son
+## déplacement d'un coup laisse ce qu'il reste en possibilité — permettre de se déplacer en plusieurs fois,
+## réduire la zone bleue au fur et à mesure »). Il se remet à zéro à chaque tour neuf, et s'ajoute à chaque pas.
+## ⚠️⚠️ LE COÛT EST CELUI DU TERRAIN : le plateau facture plus cher une case difficile (voir PlateauTactique,
+## cout_de), et c'est ce prix-là qu'on additionne — jamais un simple nombre de cases.
+var deplacement_depense := 0
 ## Le bouton qui ouvre la liste des pouvoirs de l'unité active, et cette liste elle-même.
 var bouton_pouvoirs: Button = null
 var menu_pouvoirs: PopupMenu = null
@@ -545,6 +551,8 @@ func _commencer_le_tour() -> void:
 		# emporté cette ligne avec elle, parce que le texte remplacé la contenait sans la remettre.
 		_jouer_le_monstre(unite_active)
 	# ⭐ UN TOUR NEUF : rien n'est encore dépensé, et les boutons du menu se remettent en état.
+	# ⚠️ Le déplacement aussi repart de zéro : c'est ici, et nulle part ailleurs, qu'un héros retrouve ses points.
+	deplacement_depense = 0
 	action_prise = false
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
@@ -1506,8 +1514,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if positions_atteignables.has(case_visee):
 		_deplacer(unite_active, case_visee)
-		# Le mouvement est dépensé : l'unité peut encore frapper, mais pas avancer une seconde fois.
-		positions_atteignables = {}
+		# ⭐⭐ LE RESTE DU DÉPLACEMENT RESTE DISPONIBLE (14 déc. 2026, demande de l'auteur). On ne vide donc plus
+		# la zone : on la RECALCULE depuis la case d'arrivée avec ce qui n'a pas été dépensé. La zone bleue se
+		# dessine déjà à partir de cette liste, donc elle rétrécit toute seule, sans une ligne de dessin de plus.
+		# ⚠️⚠️ C'EST UNE RÈGLE QUI CHANGE, ET ELLE ÉTAIT ÉCRITE ICI : le commentaire d'origine disait « le
+		# mouvement est dépensé : l'unité peut encore frapper, mais pas avancer une seconde fois ». Un combattant
+		# peut désormais avancer en plusieurs fois tant qu'il lui reste des points — c'est ce que l'auteur a
+		# demandé, et c'est la seule chose qui change : l'action, elle, se dépense toujours de la même façon.
+		# ⚠️ Le coût est celui du CHEMIN RÉELLEMENT PARCOURU (dernier_chemin, établi par _deplacer juste avant),
+		# additionné case par case : le terrain difficile compte.
+		for case_du_chemin in dernier_chemin:
+			deplacement_depense += plateau.cout_de(case_du_chemin)
+		# ⚠️ La règle des points reste dans ReglesTactiques : l'écran ne fait que lui en passer moins.
+		var reste := maxi(0, ReglesTactiques.points_de_mouvement(unite_active) - deplacement_depense)
+		positions_atteignables = plateau.cases_accessibles(
+			plateau.origine_de(unite_active), reste, [] as Array[Vector2i], unite_active
+		)
+		carte.queue_redraw()
 		# ⚠️ ON RECALCULE AVEC LE POUVOIR CHOISI, quand il y en a un : sinon un pas rendrait au héros ses
 		# cibles d'ARME, et le sort qu'il venait de choisir disparaîtrait sous ses yeux.
 		if not pouvoir_choisi.is_empty():
