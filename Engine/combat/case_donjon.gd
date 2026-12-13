@@ -125,6 +125,16 @@ static func get_ability_d100_utilisation(case_donjon) -> GameConstants.Abilities
 	return GameConstants.Abilities.NONE
 
 
+## ⭐⭐ LE NIVEAU D'EFFET DE L'USAGE : une bénédiction plus forte, un venin plus concentré — le même état du
+## catalogue, posé avec un niveau (voir FichePlaceable.niveau_effet_utilisation). 0 = aucun niveau, comme le
+## piège qui ne le déclare pas (voir CaseDonjon.get_piege et Piege.appliquer_les_effets).
+static func get_niveau_effet_utilisation(case_donjon) -> int:
+	var placeable := get_placeable(case_donjon)
+	if placeable != null:
+		return maxi(0, placeable.niveau_effet_utilisation)
+	return 0
+
+
 ## ==============================================================================
 ## CE QU'IL FAUT POUR LE REPÉRER ET LE DÉSAMORCER
 ## ==============================================================================

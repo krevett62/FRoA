@@ -38,7 +38,10 @@ static func utiliser(placeable, membres: Array[FicheEntite], regles: ReglesComba
 			statut,
 			nom_de_la_source(placeable),
 			CaseDonjon.get_type_sauvegarde_d20_utilisation(placeable),
-			CaseDonjon.get_ability_d100_utilisation(placeable)):
+			CaseDonjon.get_ability_d100_utilisation(placeable),
+			# ⭐ LE NIVEAU D'EFFET DE L'USAGE : le même que celui d'un piège, pour que les deux sources parlent
+			# d'une seule voix (voir FichePlaceable.niveau_effet_utilisation).
+			CaseDonjon.get_niveau_effet_utilisation(placeable)):
 		logs.append(phrase)
 	return logs
 

@@ -124,6 +124,15 @@ extends Resource
 @export var dd_sauvegarde_utilisation: int = 0
 @export var save_type_d20_utilisation: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
 @export var save_ability_d100_utilisation: GameConstants.Abilities = GameConstants.Abilities.NONE
+## ⭐⭐⭐ LE NIVEAU D'EFFET DE L'USAGE (14 déc. 2026) : le pendant de celui du piège (voir FichePiege.niveau_effet).
+## Un autel dont la bénédiction est plus forte, une statue dont la malédiction pèse double — le même état du
+## catalogue, posé avec un niveau.
+## ⚠️ « 0 » VEUT DIRE « JE NE DIS RIEN », la convention du projet : c'est la valeur de TOUT l'existant, et aucun
+## placeable ne change donc de comportement en attendant que l'auteur en écrive un.
+## ⚠️ CE QUE LE NIVEAU CHANGE EST L'AFFAIRE DE L'ÉTAT, PAS D'ICI : c'est `FicheEntite.appliquer_statut` qui le
+## lit, et sa suite le prouve déjà (test_valeur_des_effets, « un état posé avec un niveau garde sa valeur »).
+## Cette fiche ne fait que le TRANSMETTRE, comme elle transmet sa difficulté de sauvegarde.
+@export var niveau_effet_utilisation: int = 0
 ## ⭐ COMBIEN DE FOIS ON PEUT L'ACTIVER (demandé par l'auteur : « unique, ou répétable tous les X
 ## temps »). Deux champs, et le premier l'emporte :
 ##  • `usage_unique` : UNE SEULE FOIS pour toute la partie — un autel prié reste prié ;
