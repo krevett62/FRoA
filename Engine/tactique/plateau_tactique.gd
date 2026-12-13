@@ -116,7 +116,6 @@ func camp_sur(case_visee: Vector2i) -> int:
 
 ## Cette case arrête-t-elle un déplacement, AU SENS STRICT : un mur, quelqu'un qui s'y tient, ou ce que
 ## l'appelant ajoute (`bloquees_en_plus`).
-##
 ## ⚠️ C'EST LA QUESTION SANS LES ALLIÉS : un déplacement peut franchir la case d'un allié (règle 1, en tête
 ## de ce fichier), et c'est `cases_accessibles` qui sait le faire — pas cette fonction, qui sert à lire un
 ## plateau, pas à le parcourir.
@@ -125,6 +124,22 @@ func camp_sur(case_visee: Vector2i) -> int:
 ## bougerait jamais.
 func est_bloquee(case_visee: Vector2i, bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i]) -> bool:
 	return est_obstacle(case_visee) or est_occupee(case_visee) or bloquees_en_plus.has(case_visee)
+
+
+## CETTE POSITION EST-ELLE TENABLE pour un corps de cette taille ? Toutes ses cases doivent être sur le
+## plateau, hors des murs et hors de `bloquees_en_plus`, et libres — sauf celles du meneur lui-même, qui s'y
+## tient déjà (voir `_peut_occuper`, qui connaît toutes les règles).
+##
+## ⭐ C'EST LA QUESTION QU'UN DÉPLOIEMENT POSE avant d'y poser quelqu'un (voir DeploiementTactique), et que
+## posera aussi un écran qui montre où l'on peut se mettre. Elle ne dit rien de plus que `_peut_occuper` :
+## elle le dit tout haut.
+func est_libre_pour(
+	origine: Vector2i,
+	taille: Vector2i = Vector2i.ONE,
+	meneur: Variant = null,
+	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i]
+) -> bool:
+	return _peut_occuper(origine, taille, meneur, bloquees_en_plus, false)
 
 
 ## LES CASES D'UN CORPS posé à cette origine : le rectangle `taille` à partir de `origine`, qui est son coin
