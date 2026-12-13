@@ -317,13 +317,45 @@ func _poser_le_decor() -> void:
 		image = FondsDeCombat.de_reserve()
 	fond.texture = image
 
-	# La grille se pose au-dessus du panneau, centrée dans la place qui reste.
+	_placer_la_carte()
+
+
+## ==============================================================================
+## LA VUE QUI DÉFILE
+## ==============================================================================
+
+## LA PLACE DU PLATEAU DANS LA ZONE UTILE, DÉFILEMENT COMPRIS.
+##
+## ⭐⭐ LA VUE QUI DÉFILE (14 déc. 2026, décision de l'auteur : « vue qui défile »). Le plateau déborde de
+## l'écran — 24 x 14 cases font 1536 x 896 px pour une zone d'environ 1868 x 581 — et on le fait glisser.
+##
+## ⚠️⚠️ CE QUI REND LA CHOSE PRESQUE GRATUITE, et c'est ce qui a décidé de la méthode : la correspondance
+## clic -> case est DÉJÀ relative à la carte (voir _unhandled_input : clic.position - carte.position), et les
+## images comme les étiquettes sont ENFANTS de la carte. Déplacer la carte déplace donc tout d'un coup — le
+## dessin, les clics, les noms, et le cran des étiquettes.
+##
+## ⚠️ Le défilement est borné PAR AXE entre zéro et ce qui dépasse : on ne peut ni tirer le plateau vers le
+## vide, ni le pousser hors de l'écran. Et il vaut ZÉRO au départ — tant qu'on n'y touche pas, la place est
+## exactement celle d'avant, au pixel près.
+var defilement := Vector2.ZERO
+
+
+func _placer_la_carte() -> void:
 	var taille_grille := Vector2(plateau.largeur, plateau.hauteur) * GameConstants.PIXELS_PAR_CASE
 	var zone := get_viewport_rect().size - Vector2(0, HAUTEUR_PANNEAU)
+	var debordement := Vector2(
+		maxf(0.0, taille_grille.x - zone.x),
+		maxf(0.0, taille_grille.y - zone.y)
+	)
+	defilement = Vector2(
+		clampf(defilement.x, 0.0, debordement.x),
+		clampf(defilement.y, 0.0, debordement.y)
+	)
+	# La grille se pose au-dessus du panneau, centrée dans la place qui reste, MOINS le défilement.
 	carte.position = Vector2(
 		maxf(0.0, (zone.x - taille_grille.x) * 0.5),
 		maxf(0.0, (zone.y - taille_grille.y) * 0.5)
-	)
+	) - defilement
 
 
 ## UNE IMAGE PAR CRÉATURE, à la taille de son corps, et son étiquette au-dessus.
@@ -1280,6 +1312,23 @@ func _dessiner_la_carte() -> void:
 ## ==============================================================================
 
 func _unhandled_input(event: InputEvent) -> void:
+	# ⭐⭐ LA MOLETTE FAIT DÉFILER LA VUE, ET ELLE PASSE LA PREMIÈRE (14 déc. 2026) : un événement de molette EST
+	# un InputEventMouseButton, donc le garde du clic gauche plus bas le refuserait et il ne se passerait rien
+	# du tout. Défiler est une affaire de VUE : cela reste permis même quand le combat est fini, quand une image
+	# est en cours, ou après une action — c'est pourquoi cette branche est placée avant tous les autres refus.
+	# ⚠️ Les deux autres façons que l'auteur a évoquées (souris au bord, clic-glissé) demandent de surveiller la
+	# position ou de suivre un bouton maintenu, et la seconde se confondrait avec le clic qui fait jouer. La
+	# molette est immédiate et ne peut pas être prise pour un ordre de jeu : on commence par elle.
+	if event is InputEventMouseButton:
+		var molette := event as InputEventMouseButton
+		if molette.pressed and molette.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			# ⚠️ La molette déplace la vue VERTICALEMENT, qui est le sens qui déborde ici (315 px environ) ; vers
+			# le haut, on remonte. Le bornage se fait dans _placer_la_carte, qui ramène le défilement dans ses
+			# limites avant de reposer la carte.
+			defilement.y += -GameConstants.PIXELS_PAR_CASE if molette.button_index == MOUSE_BUTTON_WHEEL_UP \
+				else GameConstants.PIXELS_PAR_CASE
+			_placer_la_carte()
+			return
 	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
 		return
 	# ⚠️ Tant qu'une image marche, aucun clic n'est pris : les règles sont déjà à jour, un second clic agirait

@@ -1082,3 +1082,65 @@ func test_deux_etiquettes_ne_se_recouvrent_pas() -> void:
 	# ⚠️⚠️ SANS CE _fin, TOUT CE QUI PRÉCÈDE NE COMPTE PAS : le harnais ne juge les _verifier et les _egal
 	# qu'ici. Mon premier essai s'arrêtait avant, et il passait même avec une assertion volontairement fausse.
 	_fin("Deux créatures proches peuvent lire leur nom en même temps")
+
+
+## ==============================================================================
+## LA VUE QUI DÉFILE
+## ==============================================================================
+
+## ⭐⭐ Le plateau déborde de l'écran (24 x 14 cases font 1536 x 896 px pour une zone d'environ 1868 x 581) : on
+## le fait glisser. Ce qui rend ce défilement presque gratuit, c'est que RIEN ne dépend de la place du plateau
+## sauf la carte elle-même — la correspondance clic -> case est déjà relative à la carte, et les images comme
+## les étiquettes sont ses enfants. Cet essai éprouve donc les deux moitiés : la carte bouge, et les clics
+## suivent, tandis que le défilement reste borné.
+func test_la_vue_se_deplace_et_les_clics_suivent() -> void:
+	_debut("Faire défiler la vue déplace le plateau, et les clics suivent")
+
+	var ecran: Variant = _une_partie()
+	var cote := GameConstants.PIXELS_PAR_CASE
+
+	# ⚠️⚠️ ON DONNE À L'ÉCRAN UN PLATEAU QUI DÉBORDE VRAIMENT : la fenêtre d'un essai est si grande que le
+	# plateau du jeu (24 x 14 cases = 1536 x 896 px) y tient tout entier — il n'y aurait donc RIEN à faire
+	# défiler et l'essai ne prouverait rien du défilement. Le plateau est donc monté ici (voir PlateauTactique),
+	# à la seule taille qui compte pour cet essai.
+	var grand := PlateauTactique.new(40, 30)
+	ecran.plateau = grand
+
+	var pas := 64.0
+	var debordement := Vector2(
+		maxf(0.0, grand.largeur * cote - ecran.get_viewport_rect().size.x),
+		maxf(0.0, grand.hauteur * cote - (ecran.get_viewport_rect().size.y - ecran.HAUTEUR_PANNEAU))
+	)
+	_verifier(debordement.y > 0.0, "Le plateau de l'essai déborde de l'écran (%s)" % str(debordement))
+
+	ecran.defilement = Vector2.ZERO
+	ecran._placer_la_carte()
+	var centre: Vector2 = ecran.carte.position
+
+	ecran.defilement = Vector2(0, pas)
+	ecran._placer_la_carte()
+	_egal(ecran.carte.position, centre - Vector2(0, pas), "Le plateau s'est déplacé de ce qu'on a demandé")
+
+	# ⭐⭐ ET LES CLICS SUIVENT, ce qui est toute la raison pour laquelle ce défilement ne coûte rien : c'est
+	# l'écran qui soustrait la place de la carte avant de demander la case (voir _unhandled_input). Un clic posé
+	# au MÊME endroit de l'écran vise donc une case déplacée d'exactement un cran de défilement — vers le BAS du
+	# plateau quand la vue remonte, puisque c'est le rang suivant que l'on découvre.
+	var clic_fixe := Vector2(400, 300)
+	var case_avant: Vector2i = ecran.plateau.case_de_pixels(clic_fixe - centre)
+	var case_apres: Vector2i = ecran.plateau.case_de_pixels(clic_fixe - ecran.carte.position)
+	_egal(
+		case_apres, case_avant + Vector2i(0, 1),
+		"Le même clic vise la case d'une ligne plus bas après un cran de défilement"
+	)
+
+	# ⚠️ LE BORNAGE DANS LES DEUX SENS : on ne tire pas le plateau vers le vide, on ne le pousse pas non plus
+	# au-delà de ce qui dépasse. Un défilement fou doit ressortir borné.
+	ecran.defilement = Vector2(-99999, -99999)
+	ecran._placer_la_carte()
+	_egal(ecran.defilement, Vector2.ZERO, "Le défilement ne part jamais dans le négatif")
+	ecran.defilement = Vector2(99999, 99999)
+	ecran._placer_la_carte()
+	_egal(ecran.defilement, debordement, "…ni ne dépasse ce que le plateau a de trop")
+
+	ecran.queue_free()
+	_fin("Faire défiler la vue déplace le plateau, et les clics suivent")
