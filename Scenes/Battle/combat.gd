@@ -2196,21 +2196,13 @@ func _generer_ordre_initiative() -> Array[FicheEntite]:
 	var tous: Array[FicheEntite] = []
 	tous.append_array(equipe_joueurs.filter(func(j): return j != null and j.est_vivant()))
 	tous.append_array(_get_tous_monstres_vivants())
-	
-	# L'Agilité MAXIMALE du combat (les deux camps) : le d100 s'en sert pour sa marge, le d20
-	# n'en a pas besoin. On la calcule une fois pour tout le monde.
-	var agilite_maximale := 0
-	for c in tous:
-		agilite_maximale = maxi(agilite_maximale, c.get_stat_totale("agilite"))
 
-	# Le jet lui-même appartient au SYSTÈME (ReglesD20 : 1d20 + Dextérité + initiative ;
-	# ReglesD100 : Agilité + une marge tirée de l'Agilité maximale) : l'écran ne l'écrit plus.
-	var jets: Dictionary = {}
-	for c in tous:
-		jets[c] = regles.jet_initiative(c, agilite_maximale)
-		
-	tous.sort_custom(func(a, b): return jets[a] > jets[b])
-	return tous
+	# ⭐⭐⭐ LA RÈGLE A DÉMÉNAGÉ (13 déc. 2026) : le jet par système, l'Agilité maximale calculée une fois pour
+	# tout le combat et le tri du plus vif au plus lent vivent maintenant dans `ReglesTactiques.ordre_initiative`,
+	# parce que le combat tactique qui arrive doit jouer EXACTEMENT la même file — pas une qui y ressemble.
+	# ⚠️ Ce que cet écran garde, c'est ce que lui seul sait : qui est en jeu (la troupe vivante et les monstres
+	# vivants de la rencontre). Le calcul, lui, est ailleurs, en un seul endroit.
+	return ReglesTactiques.ordre_initiative(tous, regles)
 
 func _verifier_fin_combat() -> bool:
 	var joueurs_vivants := equipe_joueurs.filter(func(j): return j != null and j.est_vivant())
