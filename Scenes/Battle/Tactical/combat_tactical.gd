@@ -146,6 +146,12 @@ func _portee_de(combattant: FicheEntite) -> int:
 
 func _construire_l_ecran() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# ⚠️⚠️ UN CONTROL PLEIN ÉCRAN AVALE LES CLICS PAR DÉFAUT (`MOUSE_FILTER_STOP`) : ils n'arrivent alors JAMAIS
+	# à `_unhandled_input`, et le joueur ne peut pas bouger ses héros. C'est le défaut que l'auteur a rencontré
+	# le 13 déc. 2026 — et que les tests ne voyaient pas, parce qu'ils appelaient `_unhandled_input` en direct.
+	# L'écran lui-même ne prend donc aucun clic ; ses enfants qui ont besoin de la souris (le panneau, son
+	# bouton) gardent le leur.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	fond = TextureRect.new()
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -269,6 +275,9 @@ func _creer_les_images() -> void:
 		# chargées, et un texte vert sur du métal vert ne se lit pas.
 		etiquette.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		etiquette.add_theme_constant_override("outline_size", 4)
+		# ⚠️ Une étiquette de créature est un Control posé juste au-dessus d'elle : sans cela, elle avalerait le
+		# clic destiné à la case (voir le commentaire du filtre de souris dans _construire_l_ecran).
+		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		etiquette.size = Vector2(LARGEUR_ETIQUETTE, 22)
 		etiquette.position = _place_de_l_etiquette(combattant)

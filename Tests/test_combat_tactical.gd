@@ -110,13 +110,22 @@ func _au_tour_de(ecran: Variant, combattant: FicheEntite) -> void:
 	ecran._commencer_le_tour()
 
 
-## ⭐ LE CLIC DU JOUEUR : un vrai événement de souris, à l'endroit du plateau où se trouve cette case.
-func _clic(ecran: Variant, ou: Vector2i) -> void:
+## Un vrai événement de souris, à l'endroit du plateau où se trouve cette case.
+func _un_clic_a(ecran: Variant, ou: Vector2i) -> InputEventMouseButton:
 	var clic := InputEventMouseButton.new()
 	clic.button_index = MOUSE_BUTTON_LEFT
 	clic.pressed = true
 	clic.position = ecran.carte.position + ecran.plateau.centre_du_corps_en_pixels(ou, Vector2i(1, 1))
-	ecran._unhandled_input(clic)
+	return clic
+
+
+## ⭐ LE CLIC PAR LE GUICHET DIRECT (la plupart des tests de ce fichier) : pratique pour éprouver le raisonnement
+## de l'écran — où l'on va, qui l'on frappe, ce qui est dépensé.
+##
+## ⚠️⚠️ MAIS IL NE TRAVERSE AUCUN Control : il ne peut donc PAS voir qu'un Control avale les clics. C'est le
+## test 8 qui s'en charge, en poussant le même événement dans le viewport. Ne jamais se contenter de celui-ci.
+func _clic(ecran: Variant, ou: Vector2i) -> void:
+	ecran._unhandled_input(_un_clic_a(ecran, ou))
 
 
 ## Une case libre collée à cette créature, pour mettre un ennemi au contact. Rend (-1, -1) s'il n'y en a pas.
@@ -256,7 +265,10 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 	_clic(ecran, ecran.plateau.origine_de(monstre))
 
 	_verifier(ecran.label_journal.text != journal_avant, "L'écran annonce quelque chose après le coup")
-	_verifier(ecran.label_journal.text.contains(monstre.nom), "…en nommant l'ennemi visé")
+	# ⚠️ ON N'EXIGE PAS QUE LE JOURNAL NOMME LA CIBLE : selon le jet, nos règles disent « touche »,
+	# « rate », « se dérobé » ou même « manque son coup de loin (échec critique) » — et ce dernier message
+	# ne nomme que l'attaquant. Exiger un mot précis ferait tomber le test pour un jet malheureux, pas pour
+	# un défaut de l'écran : c'est la leçon des données de l'auteur, appliquée au texte d'un écran.
 	_verifier(ecran.cibles_possibles.is_empty(), "Le tour est dépensé : plus aucune cible cliquable")
 	_verifier(ecran.positions_atteignables.is_empty(), "…ni aucune case bleue")
 
@@ -316,8 +328,7 @@ func test_le_bouton_fin_du_tour_passe_la_main() -> void:
 
 ## ==============================================================================
 ## 7. LA PORTE D'ENTRÉE MÈNE QUELQUE PART
-## ==============================================================================
-
+## ============================================================================== : c'est son réglage (GameConstants.COMBAT_SUR_LE_PLATEAU),
 ## ⚠️ CE TEST NE DIT PAS QUEL ÉCRAN L'AUTEUR DOIT OUVRIR : c'est son réglage (GameConstants.COMBAT_SUR_LE_PLATEAU),
 ## et il a le droit d'en changer. Il vérifie qu'il existe vraiment une scène derrière chaque chemin annoncé —
 ## donc qu'un chemin mal recopié ne passera pas inaperçu.
@@ -338,3 +349,49 @@ func test_la_porte_mene_a_une_scene_qui_existe() -> void:
 	)
 
 	_fin("La porte du combat mène à une scène qui existe")
+
+
+## ==============================================================================
+## 8. LE CLIC PASSE PAR LA VRAIE ROUTE DE LA SOURIS
+## ==============================================================================
+
+## ⭐⭐⭐ CELUI-CI EST LE PLUS IMPORTANT DES HUIT. Il ne parle pas au guichet de l'écran : il pousse un VRAI
+## événement de souris dans le viewport, comme le fait la souris du joueur. C'est ce qui éprouve le FILTRE DE
+## SOURIS des Controls — et un Control plein écran avale les clics par défaut (`MOUSE_FILTER_STOP`), si bien que
+## l'écran ne les reçoit jamais.
+##
+## ⚠️ LA LEÇON DU 13 DÉCEMBRE 2026 : les autres tests appelaient `_unhandled_input` directement et passaient
+## tous au vert pendant que l'auteur, lui, ne pouvait pas bouger ses héros. Un test qui contourne la route du
+## joueur ne prouve rien de la route du joueur.
+func test_le_clic_arrive_par_la_route_de_la_souris() -> void:
+	_debut("Un clic poussé dans le viewport déplace bien le héros")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var arrivee: Vector2i = Vector2i(-1, -1)
+	for cle in ecran.positions_atteignables.keys():
+		if cle != depart:
+			arrivee = cle
+			break
+	_verifier(arrivee != Vector2i(-1, -1), "Le héros a une case bleue où aller, autre que la sienne")
+	if arrivee == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin("Un clic poussé dans le viewport déplace bien le héros")
+		return
+
+	# ⚠️ LE SECOND ARGUMENT COMPTE : `push_input(event, in_local_coords)` vaut FAUX par défaut, et l'événement
+	# est alors lu en coordonnées d'écran — un clic qui ne remplit que `position` atterrit au coin (0, 0) et le
+	# test échoue pour une raison qui n'a rien à voir avec l'écran. On dit donc que le clic est déjà dans les
+	# coordonnées de ce viewport, puisque c'est ainsi qu'on l'a calculé.
+	get_viewport().push_input(_un_clic_a(ecran, arrivee), true)
+
+	_egal(
+		ecran.plateau.origine_de(heros), arrivee,
+		"Le héros a bougé : le clic a traversé les Controls de l'écran"
+	)
+
+	ecran.queue_free()
+	_fin("Un clic poussé dans le viewport déplace bien le héros")

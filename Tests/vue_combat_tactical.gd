@@ -28,12 +28,49 @@ const PAR_GROUPE: int = 2
 ## et l'on peut cliquer au bon moment.
 const GRAINE_DE_L_ESSAI: int = 20261213
 
+## ⭐⭐ LA VUE JOUE UN DÉPLACEMENT ELLE-MÊME, une fois, au premier tour de héros : elle clique une case bleue par
+## la VRAIE route de la souris (un événement poussé dans le viewport, comme le fait le joueur). Deux raisons :
+## montrer le geste à qui regarde la vue, et prouver que le clic traverse bien les Controls de l'écran — le
+## défaut du 13 décembre 2026, où le Control plein écran avalait tous les clics et l'auteur ne pouvait pas
+## bouger ses héros. Le harnais continue de commander à la main après cette démonstration.
+const DEMONTRER_UN_CLIC: bool = true
+const ATTENTE_AVANT_LA_DEMONSTRATION: float = 1.5
+
 
 func _ready() -> void:
+	# ⚠️⚠️ LE HARNAIS EST LUI AUSSI UN CONTROL PLEIN ÉCRAN, et il est posé AU-DESSUS de la scène : sans cela il
+	# avale les clics destinés au plateau, et l'écran ne les reçoit jamais. C'est le défaut du 13 déc. 2026 dans
+	# toute sa laideur — l'auteur regardait CETTE vue et ne pouvait pas bouger ses héros.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	seed(GRAINE_DE_L_ESSAI)
 	_preparer_la_partie()
-	var ecran := (load(COMBAT_TACTICAL) as PackedScene).instantiate()
+	var ecran: Variant = (load(COMBAT_TACTICAL) as PackedScene).instantiate()
 	add_child(ecran)
+	if DEMONTRER_UN_CLIC:
+		_demontrer_un_deplacement(ecran)
+
+
+## ⚠️ `push_input(event, true)` : le second argument dit que le clic est déjà dans les coordonnées de ce
+## viewport. Avec le défaut (faux), l'événement est lu en coordonnées d'écran et un clic qui ne remplit que
+## `position` atterrit au coin (0, 0).
+func _demontrer_un_deplacement(ecran: Variant) -> void:
+	await get_tree().create_timer(ATTENTE_AVANT_LA_DEMONSTRATION).timeout
+	while is_instance_valid(ecran) and not ecran.combat_fini:
+		if ecran.unite_active != null and ecran.positions_atteignables.size() > 0:
+			var depart: Vector2i = ecran.plateau.origine_de(ecran.unite_active)
+			for cle in ecran.positions_atteignables.keys():
+				if cle != depart:
+					var clic := InputEventMouseButton.new()
+					clic.button_index = MOUSE_BUTTON_LEFT
+					clic.pressed = true
+					clic.position = (
+						ecran.carte.position
+						+ ecran.plateau.centre_du_corps_en_pixels(cle, Vector2i(1, 1))
+					)
+					print("Démonstration : clic du joueur sur la case ", cle)
+					get_viewport().push_input(clic, true)
+					return
+		await get_tree().create_timer(0.25).timeout
 
 
 func _preparer_la_partie() -> void:
