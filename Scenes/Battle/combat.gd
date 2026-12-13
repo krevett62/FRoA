@@ -2237,14 +2237,12 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 ## OÙ RENVOIE UNE DÉFAITE : là d'où le combat a été lancé quand c'est un ESSAI DE L'ARÈNE (on y
 ## relance une manche tout de suite), et en ville autrement.
 ##
-## `GameState.scene_retour_combat` est rempli par `GameState.lancer_combat` : le donjon y met sa
-## propre scène, l'arène de mise au point y met `DEBUG_COMBAT`. Une scène lancée directement n'en a
-## pas du tout (le champ part vide) : d'où le repli sur la ville, qui évite aussi de demander le
-## chargement d'une scène au chemin vide.
+## ⭐⭐ LA RÈGLE A DÉMÉNAGÉ (14 déc. 2026) : elle vit maintenant dans FinDeCombat, avec le reste de ce qu'une
+## fin de combat sait faire — l'écran tactique a besoin exactement de la même, et deux copies auraient divergé
+## au premier changement. Cet écran garde sa porte d'entrée, parce que son propre filet l'appelle
+## (test_la_defaite_renvoie_a_l_arene) : c'est lui qui prouve que le comportement n'a pas bougé d'un pouce.
 func _scene_de_retour_apres_defaite() -> String:
-	if GameState.scene_retour_combat == GameConstants.DEBUG_COMBAT:
-		return GameConstants.DEBUG_COMBAT
-	return GameConstants.TOWN_HUB
+	return FinDeCombat.scene_de_retour_apres_defaite()
 
 
 ## Renvoie le nom d'une entité coloré en BBCode pour le journal : vert pour les
