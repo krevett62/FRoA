@@ -13,6 +13,9 @@ const TEMPLE_HUB: String = "res://Scenes/Hub/temple_screen.tscn"
 const TRAINING_GROUNDS: String = "res://Scenes/Hub/training_grounds.tscn"
 const WORLDMAP: String = "res://Scenes/World/worldmap.tscn"
 const BATTLE_SCREEN: String = "res://Scenes/Battle/combat.tscn"
+## ⭐⭐⭐ LE COMBAT TACTIQUE (13 déc. 2026) : une SECONDE scène de combat, montée à côté de l'écran actuel et
+## jamais à sa place. C'est COMBAT_SUR_LE_PLATEAU, plus bas, qui décide laquelle des deux une partie ouvre.
+const BATTLE_SCREEN_TACTIQUE: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
 const DEBUG_COMBAT: String = "res://Scenes/Debug/combat_debug.tscn"
 const DUNGEON_SCENE: String = "res://Scenes/Dungeon/dungeon.tscn"
 # Constants
@@ -82,6 +85,20 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 ## autels et les réassorts de boutique — pas une montre réelle.
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
+
+## ⭐⭐⭐ QUEL ÉCRAN DE COMBAT LA PARTIE OUVRE : l'écran d'origine, ou le plateau tactique. Les deux scènes
+## existent CÔTE À CÔTE — celle-ci ne remplace jamais l'autre, c'est l'auteur qui choisit, et remettre faux
+## rend la main à l'écran d'origine sans rien défaire.
+##
+## ⚠️⚠️ LE PLATEAU NE SAIT PAS ENCORE FINIR UN COMBAT : il annonce la victoire et s'arrête là — ni butin, ni
+## fuite, ni retour au donjon, ni écran de fin. Le mettre à vrai sert donc à REGARDER le plateau, pas encore à
+## mener une campagne.
+const COMBAT_SUR_LE_PLATEAU: bool = false
+
+## L'écran de combat de la partie, selon le choix ci-dessus. ⭐ Un seul endroit décide : GameState.lancer_combat,
+## par où passent le donjon, la carte du monde et l'écran de mise au point.
+static func ecran_de_combat() -> String:
+	return BATTLE_SCREEN_TACTIQUE if COMBAT_SUR_LE_PLATEAU else BATTLE_SCREEN
 ## ⭐⭐⭐ COMBIEN DE FOIS ON RELANCE UN TIRAGE POUR QU'UNE CLASSE S'OUVRE (demande de l'auteur, 12 déc. 2026 :
 ## « en méthode roll il est possible de ne pas avoir les prérequis pour aucune classe — [relancer] afin
 ## d'avoir toujours au minimum une classe accessible »).

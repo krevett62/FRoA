@@ -312,3 +312,29 @@ func test_le_bouton_fin_du_tour_passe_la_main() -> void:
 
 	ecran.queue_free()
 	_fin("« Fin du tour » fait jouer quelqu'un d'autre")
+
+
+## ==============================================================================
+## 7. LA PORTE D'ENTRÉE MÈNE QUELQUE PART
+## ==============================================================================
+
+## ⚠️ CE TEST NE DIT PAS QUEL ÉCRAN L'AUTEUR DOIT OUVRIR : c'est son réglage (GameConstants.COMBAT_SUR_LE_PLATEAU),
+## et il a le droit d'en changer. Il vérifie qu'il existe vraiment une scène derrière chaque chemin annoncé —
+## donc qu'un chemin mal recopié ne passera pas inaperçu.
+func test_la_porte_mene_a_une_scene_qui_existe() -> void:
+	_debut("La porte du combat mène à une scène qui existe")
+
+	_verifier(
+		ResourceLoader.exists(GameConstants.BATTLE_SCREEN),
+		"L'écran de combat d'origine existe (%s)" % GameConstants.BATTLE_SCREEN
+	)
+	_verifier(
+		ResourceLoader.exists(GameConstants.BATTLE_SCREEN_TACTIQUE),
+		"La scène tactique existe (%s)" % GameConstants.BATTLE_SCREEN_TACTIQUE
+	)
+	_verifier(
+		ResourceLoader.exists(GameConstants.ecran_de_combat()),
+		"…et celle que la partie choisit existe aussi (%s)" % GameConstants.ecran_de_combat()
+	)
+
+	_fin("La porte du combat mène à une scène qui existe")

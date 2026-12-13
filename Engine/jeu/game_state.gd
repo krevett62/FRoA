@@ -1330,7 +1330,10 @@ func lancer_combat(rencontre: Array[Dictionary], scene_retour: String, table_loo
 	attaque_surprise_enabled = surprise_possible
 	fuite_enabled = fuite_possible
 	table_donjon_active = table_loot
-	get_tree().change_scene_to_file(GameConstants.BATTLE_SCREEN)
+	# ⭐⭐⭐ L'ÉCRAN DE COMBAT SE CHOISIT ICI, ET NULLE PART AILLEURS : le donjon, la carte du monde et l'écran de
+	# mise au point passent tous par cette fonction. Laquelle des deux scènes s'ouvre est une constante de
+	# l'auteur (voir GameConstants.COMBAT_SUR_LE_PLATEAU) — l'écran d'origine par défaut.
+	get_tree().change_scene_to_file(GameConstants.ecran_de_combat())
 
 
 ## ⭐⭐⭐ OÙ SE DÉROULE LE COMBAT EN COURS : dans un DONJON, ou ailleurs (la route, un lieu, un camp, un
