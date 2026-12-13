@@ -233,3 +233,42 @@ func test_sans_liste_le_texte_reste_nu() -> void:
 	_verifier(str(phrases[0]).contains("Le passant"), "…et le nom y est, nu, comme avant")
 
 	_fin("Sans liste des héros, le texte du journal reste nu, comme avant")
+
+
+## ⭐⭐ LES PV TEMPORAIRES SONT UN EMPRUNT, PAS UN SOIN (14 déc. 2026) : ils ne remplissent pas la réserve, ils
+## la DÉPASSENT, et l'échéance reprendra le montant. ⚠️⚠️ CE TEST DÉFEND UN VRAI DÉFAUT : sans cette branche, le
+## module tombait dans les PV ordinaires et l'emprunt SOIGNAIT la réserve — et puisque les pièges et les autels
+## passent par le même chemin, le défaut ne touchait pas que l'écran de combat.
+func test_un_emprunt_de_pv_temporaires_ne_soigne_pas_la_reserve() -> void:
+	_debut("Un emprunt de PV temporaires ne soigne pas la réserve, il la dépasse")
+
+	var blessee := _une_fiche("La blessée", 30)
+	blessee.subir_degats(10)
+	# ⚠️ `pv_temporaires` est la LISTE DES EMPRUNTS de la fiche (un tableau de dictionnaires) : le nombre, lui,
+	# se demande à `get_pv_temporaires()`.
+	var temporaires_avant := blessee.get_pv_temporaires()
+
+	var phrases := _appliquer(
+		_un_effet(GameConstants.Effect.HEAL, GameConstants.EffectTarget.PV_TEMPORAIRES, "6"), blessee
+	)
+	var texte := "\n".join(phrases)
+
+	_verifier(
+		blessee.get_pv_temporaires() > temporaires_avant,
+		"L'emprunt a été pris (avant : %d, après : %d)" % [
+			temporaires_avant, blessee.get_pv_temporaires()
+		]
+	)
+	# ⚠️⚠️ ET VOICI L'ASSERTION QUI ÉPROUVE LE CORRECTIF : chez le module d'avant, ce soin tombait dans la branche
+	# des PV ordinaires, appelait `rendre_pv` et écrivait « récupère N PV » — un emprunt se serait donc fondu dans
+	# la réserve. C'est la phrase de l'EMPRUNT qu'on attend, et l'autre qui ne doit pas être là.
+	_verifier(
+		texte.contains("PV temporaires"),
+		"Le journal annonce l'emprunt, avec la phrase de la fiche : « %s »" % texte
+	)
+	_verifier(
+		not texte.contains("récupère"),
+		"…et surtout PAS un soin ordinaire : un emprunt n'est pas un soin"
+	)
+
+	_fin("Un emprunt de PV temporaires ne soigne pas la réserve, il la dépasse")

@@ -200,9 +200,20 @@ static func _appliquer_un_effet(
 					logs.append("  %s absorbe %d PV" % [_le_nom(membre, les_heros), defenses.soins])
 
 		GameConstants.Effect.HEAL:
-			var rendus := membre.rendre_pv(valeur)
-			if rendus > 0:
-				logs.append("  %s récupère %d PV" % [_le_nom(membre, les_heros), rendus])
+			# ⭐⭐ LES PV TEMPORAIRES SONT UN EMPRUNT : ils ne remplissent pas la réserve, ils la DÉPASSENT — et
+			# l'échéance reprendra le montant (voir FicheEntite.ajouter_pv_temporaires, qui écrit elle-même sa
+			# phrase et refuse de reprendre plus que l'emprunt).
+			# ⚠️⚠️ SANS CETTE BRANCHE, UN EFFET DE PV TEMPORAIRES SOIGNAIT LES PV ORDINAIRES : c'était faux, et
+			# ça l'était AUSSI pour un piège ou un autel — le défaut ne touchait pas que l'écran de combat. C'est
+			# la règle de combat.gd, mot pour mot : la même cible d'effet, le même appel, la même phrase.
+			if effet.cible_stat == GameConstants.EffectTarget.PV_TEMPORAIRES:
+				var emprunt := membre.ajouter_pv_temporaires(valeur, nom_source, effet.duree_tours)
+				if not emprunt.is_empty():
+					logs.append("  %s" % emprunt)
+			else:
+				var rendus := membre.rendre_pv(valeur)
+				if rendus > 0:
+					logs.append("  %s récupère %d PV" % [_le_nom(membre, les_heros), rendus])
 
 		GameConstants.Effect.EXECUTION:
 			# La mort subite du classeur : la cible tombe à 0 PV, sans résistance ni absorption.
