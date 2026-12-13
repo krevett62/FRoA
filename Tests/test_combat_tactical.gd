@@ -999,6 +999,70 @@ func test_une_zone_prend_ce_qui_s_y_trouve() -> void:
 	_fin("Une zone s'étend autour de la case cliquée, et laisse le reste de la salle")
 
 
+## ==============================================================================
+## LA FORME DE LA ZONE SE MONTRE SOUS LE SURVOL (14 déc. 2026, demande de l'auteur)
+##
+## ⭐⭐⭐ CE QU'ON JUGE ICI N'EST PAS UNE COULEUR, MAIS UN CALCUL : les cases que l'écran montrerait doivent être
+## exactement celles que la RÈGLE rend, moins ce qui déborde de la carte. C'est la seule façon de tenir la promesse
+## d'un aperçu — un aperçu qui se trompe est pire que pas d'aperçu du tout, puisque le joueur vise de bonne foi.
+func test_la_forme_de_la_zone_se_montre_sous_le_survol() -> void:
+	_debut("La forme d'une zone se montre sur la case survolée, avant qu'on la pose")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var mienne: Vector2i = ecran.plateau.origine_de(heros)
+	var voisine := _une_case_vide_autour_de(ecran, mienne)
+	_verifier(voisine != mienne, "L'essai a une case voisine où viser")
+
+	# ⚠️ Le pouvoir est FABRIQUÉ PAR L'ESSAI (voir _un_pouvoir_de_zone) : sa forme ni sa taille ne sont pêchées dans
+	# le catalogue de l'auteur, qui les modifiera — et un essai ne doit pas rougir pour un réglage.
+	var pouvoir: FicheCapacite = _un_pouvoir_de_zone(GameConstants.FormeDeZone.BURST, 1)
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": pouvoir,
+		"objet": null,
+		"utilisable": true,
+	})
+	_egal(
+		(ecran._la_forme_visee() as Array).size(), 0,
+		"Sans survol, l'écran ne montre AUCUNE forme"
+	)
+
+	# ⭐⭐ LA SOURIS PASSE AU-DESSUS D'UNE CASE : un vrai mouvement de souris, au même endroit et dans le même repère
+	# que ceux qui arrivent en jeu (l'écran retranche la position de la carte, voir _unhandled_input).
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = (
+		ecran.carte.position
+		+ Vector2(voisine) * float(GameConstants.PIXELS_PAR_CASE)
+		+ Vector2(GameConstants.PIXELS_PAR_CASE, GameConstants.PIXELS_PAR_CASE) * 0.5
+	)
+	ecran._unhandled_input(mouvement)
+
+	_egal(ecran.case_survolee, voisine, "La souris qui passe au-dessus d'une case est retenue")
+
+	# ⭐ ET LA FORME MONTÉE EST CELLE DE LA RÈGLE, au détail près : on la redemande au plateau, puis on compare les
+	# deux listes case par case. Un chiffre recopié ne prouverait rien — la forme d'une burst dépend de sa taille et
+	# des bords de la carte.
+	var attendues: Array[Vector2i] = []
+	for cellule in ReglesTactiques.cases_d_une_forme(
+		pouvoir.forme_de_zone, pouvoir.taille_de_zone, voisine, mienne
+	):
+		if ecran.plateau.est_dans_la_carte(cellule):
+			attendues.append(cellule)
+	var montrees: Array = ecran._la_forme_visee()
+	_egal(montrees.size(), attendues.size(), "La forme montrée a exactement les cases de la règle")
+	var toutes_dedans := true
+	for attendue in attendues:
+		if not montrees.has(attendue):
+			toutes_dedans = false
+	_verifier(toutes_dedans, "…les mêmes, une par une")
+	_verifier(montrees.has(voisine), "La case visée elle-même est dans la zone montrée")
+
+	ecran.queue_free()
+	_fin("La forme d'une zone se montre sur la case survolée, avant qu'on la pose")
+
+
 ## ⭐⭐⭐ UNE ZONE SE POSE À PORTÉE DU LANCEUR, ET PAS PLUS LOIN : on vise la case voisine d'un ennemi ÉLOIGNÉ,
 ## avec un pouvoir qui ne porte qu'à une case. Le refus doit être EXPLIQUÉ, la créature intacte, et le tour
 ## intact — un pouvoir refusé qui coûterait quelque chose serait le pire des deux mondes.

@@ -106,6 +106,14 @@ var attaque_armee := false
 ## ⚠️⚠️ LE COÛT EST CELUI DU TERRAIN : le plateau facture plus cher une case difficile (voir PlateauTactique,
 ## cout_de), et c'est ce prix-là qu'on additionne — jamais un simple nombre de cases.
 var deplacement_depense := 0
+## ⭐⭐ LA CASE QUE LA SOURIS SURVOLE, pour montrer la FORME d'un pouvoir de zone (14 déc. 2026, quatrième
+## demande de l'auteur : « quand on sélectionne attaquer ou une capacité, afficher sa zone d'action/effet en
+## surbrillance »). Hors du plateau, elle vaut une case impossible : ainsi l'aperçu disparaît tout seul quand la
+## souris sort de la carte, sans qu'aucun code n'ait à le lui dire.
+## ⚠️⚠️ ELLE N'EST QU'UNE POSITION : rien n'est dessiné ni décidé ici. L'aperçu se DÉDUIT de cette case et du
+## pouvoir choisi, à chaque dessin — il ne peut donc jamais rester affiché après coup, contrairement à un état
+## qu'il faudrait penser à éteindre partout.
+var case_survolee := Vector2i(-1, -1)
 ## Le bouton qui ouvre la liste des pouvoirs de l'unité active, et cette liste elle-même.
 var bouton_pouvoirs: Button = null
 var menu_pouvoirs: PopupMenu = null
@@ -943,6 +951,36 @@ func _le_pouvoir_vise_une_zone(cap: FicheCapacite) -> bool:
 	return cap.forme_de_zone != GameConstants.FormeDeZone.SINGLE
 
 
+## ⭐⭐⭐ LES CASES DE LA ZONE VISÉE, telles qu'elles s'afficheraient MAINTENANT (14 déc. 2026, quatrième demande
+## de l'auteur : « afficher sa zone d'action/effet en surbrillance »). Rend une liste VIDE quand rien n'est visé —
+## pas de pouvoir de zone choisi, ou pas de case survolée : c'est la règle du zéro, et elle évite tout état qu'il
+## faudrait penser à éteindre ailleurs.
+## ⚠️⚠️⚠️ LA FORME EST DEMANDÉE À LA RÈGLE, celle-là même que _poser_la_zone utilise : ReglesTactiques.
+## cases_d_une_forme, écrite une fois pour tous les écrans. L'aperçu et le coup sont donc LE MÊME CALCUL et ne
+## peuvent pas diverger — c'est tout ce qu'on demande à un aperçu, car un aperçu qui se trompe est pire que rien :
+## le joueur viserait de bonne foi une zone qui n'arriverait pas là où on la lui montre.
+## ⭐ ELLE VIT SÉPARÉMENT DU DESSIN POUR POUVOIR ÊTRE JUGÉE : un essai compare ce que l'écran montre à ce que la
+## règle rend, plutôt que de croire une couleur sur une image.
+func _la_forme_visee() -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	if unite_active == null or not plateau.est_dans_la_carte(case_survolee):
+		return cases
+	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if not _le_pouvoir_vise_une_zone(cap):
+		return cases
+	var mienne := plateau.origine_de(unite_active)
+	if plateau.distance(mienne, case_survolee) > _portee_d_un_pouvoir(cap):
+		return cases
+	for cellule in ReglesTactiques.cases_d_une_forme(
+		cap.forme_de_zone, cap.taille_de_zone, case_survolee, mienne
+	):
+		# ⚠️ La règle rend la forme ENTIÈRE, même ce qui déborde : c'est l'écran, qui connaît la carte, qui garde
+		# ce qui s'y trouve — le même partage que _poser_la_zone.
+		if plateau.est_dans_la_carte(cellule):
+			cases.append(cellule)
+	return cases
+
+
 ## ⭐⭐⭐ POSER LA ZONE D'UN POUVOIR SUR UNE CASE : les cases sont calculées par les RÈGLES
 ## (ReglesTactiques.cases_d_une_forme, écrites une fois pour tous les écrans), l'écran garde celles qui tiennent
 ## sur le plateau, et le pouvoir prend les créatures qui s'y trouvent — celles que son ciblage accepte.
@@ -1407,6 +1445,16 @@ func _dessiner_la_carte() -> void:
 		var boite := Rect2(Vector2(case_atteignable) * cote, Vector2(cote, cote))
 		carte.draw_rect(boite, Color(0.15, 0.4, 1.0, 0.42))
 		carte.draw_rect(boite, Color(0.05, 0.12, 0.35, 0.85), false, 2.0)
+	# ⭐⭐⭐ LA FORME DE LA ZONE VISÉE (14 déc. 2026, quatrième demande de l'auteur), en rouge/magenta clair, comme
+	# il l'a choisi. Elle se montre pendant qu'on VISE — un pouvoir de zone choisi, et une case survolée — et elle
+	# passe APRÈS le bleu : c'est alors l'information la plus importante, celle qui dit qui va être pris.
+	# ⚠️ QUELLES CASES, ET POURQUOI CELLES-LÀ : tout est dit dans _la_forme_visee, qui demande la forme à la RÈGLE
+	# et non à une seconde formule. Ici, on ne fait que peindre ce qu'elle rend.
+	for cellule in _la_forme_visee():
+		var boite_forme := Rect2(Vector2(cellule) * cote, Vector2(cote, cote))
+		carte.draw_rect(boite_forme, Color(1.0, 0.35, 0.6, 0.38))
+		carte.draw_rect(boite_forme, Color(0.45, 0.0, 0.2, 0.9), false, 2.0)
+
 	# Qui l'unité active peut frapper : même traitement que le bleu, pour la même raison.
 	for cible in cibles_possibles:
 		for cellule in plateau.cellules_de(cible):
@@ -1440,6 +1488,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	# ⚠️ Les deux autres façons que l'auteur a évoquées (souris au bord, clic-glissé) demandent de surveiller la
 	# position ou de suivre un bouton maintenu, et la seconde se confondrait avec le clic qui fait jouer. La
 	# molette est immédiate et ne peut pas être prise pour un ordre de jeu : on commence par elle.
+	# ⭐⭐⭐ LA SOURIS QUI PASSE AU-DESSUS DE LA CARTE (14 déc. 2026, quatrième demande de l'auteur) : c'est ce qui
+	# permet de montrer la FORME d'une capacité de zone là où elle tomberait, avant de la poser. Un mouvement de
+	# souris est un InputEventMouseMotion, et il ARRIVE ICI : l'écran est en MOUSE_FILTER_IGNORE, seuls le panneau
+	# du bas et le fond prennent la souris (voir la note du _ready).
+	# ⚠️⚠️ ON NE FAIT RIEN TANT QU'ON NE VISE PAS : un mouvement de souris arrive des dizaines de fois par
+	# seconde, et redessiner la carte à chaque fois serait un gaspillage pur. Rien n'est posé, rien n'est dit : la
+	# case survolée est seulement RETENUE, et c'est le prochain dessin qui s'en servira.
+	if event is InputEventMouseMotion and not pouvoir_choisi.is_empty():
+		var cap_survole: FicheCapacite = pouvoir_choisi.get("capacite", null)
+		if _le_pouvoir_vise_une_zone(cap_survole):
+			var survolee := plateau.case_de_pixels(event.position - carte.position)
+			if survolee != case_survolee:
+				# ⚠️ Hors du plateau, case_de_pixels peut rendre n'importe quoi : on ne garde que du vrai.
+				case_survolee = survolee if plateau.est_dans_la_carte(survolee) else Vector2i(-1, -1)
+				carte.queue_redraw()
+
 	if event is InputEventMouseButton:
 		var molette := event as InputEventMouseButton
 		if molette.pressed and molette.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
