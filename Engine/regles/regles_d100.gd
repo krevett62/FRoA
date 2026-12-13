@@ -331,6 +331,34 @@ func effet_du_classeur_s_il_porte(
 	return params.effet_du_classeur(resolution.degats, element_effectif(lanceur, capacite))
 
 
+## ⭐⭐⭐ CE QUE LE CLASSEUR DEMANDE À FAIRE, DANS L'ORDRE OÙ L'ÉCRAN EN DÉCIDAIT (14 déc. 2026) :
+##   1. un pouvoir SANS VALEUR ne frappe pas — ses colonnes n'ont jamais parlé, et son travail est son effet ;
+##   2. d'abord l'EFFET : un pouvoir dont la valeur n'est pas un coup sur les PV (un soin, un renfort, un
+##      affaiblissement, une réserve vidée) — c'est le chemin qui passe par le module commun ;
+##   3. ensuite le COUP : un pouvoir hostile qui pose sa valeur sur les points de vie, comme une arme ;
+##   4. et rien du tout si un coup est déjà résolu pour cette cible.
+##
+## ⚠️ CET ORDRE EST LA RÈGLE, et pas un détail d'écriture : un pouvoir qui serait à la fois hostile et
+## « autre chose que des dégâts » part par le chemin de l'EFFET. Inverser les deux ferait d'un maléfice un coup.
+##
+## ⚠️ ELLE NE LANCE AUCUN DÉ, et elle ne lit `is_spell_attack` JAMAIS : le classeur n'a pas de sort à jet de
+## touche, c'est une notion du d20 (voir ReglesD20.genre_de_pouvoir).
+func genre_de_pouvoir(
+		lanceur: FicheEntite, capacite: FicheCapacite, cible: FicheEntite,
+		un_coup_est_deja_resolu: bool = false
+	) -> GameConstants.GenreDePouvoir:
+	var params: ParametresD100 = parametres_de(capacite)
+	if not params.porte_une_valeur:
+		return GameConstants.GenreDePouvoir.AUCUN
+	if params.agit_autrement_que_des_degats():
+		return GameConstants.GenreDePouvoir.EFFET_DU_CLASSEUR
+	if un_coup_est_deja_resolu:
+		return GameConstants.GenreDePouvoir.AUCUN
+	if capacite != null and ActionsDeCombat.le_ciblage_est_hostile(capacite.cible):
+		return GameConstants.GenreDePouvoir.COUP_HOSTILE
+	return GameConstants.GenreDePouvoir.AUCUN
+
+
 ## Élément des dégâts, en suivant le mot-clé « Weapon » du VBA quand il est demandé
 func element_effectif(attaquant: FicheEntite, capacite: FicheCapacite = null) -> GameConstants.TypeDegats:
 	if capacite == null:

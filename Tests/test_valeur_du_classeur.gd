@@ -75,6 +75,15 @@ func _un_lanceur() -> FicheEntite:
 	return fiche
 
 
+## Une cible montée pour l'essai : la règle de branche lit la cible, mais elle ne la modifie jamais.
+func _une_fiche(nom: String, pv: int) -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = nom
+	fiche.pv_max = pv
+	fiche.pv_actuels = pv
+	return fiche
+
+
 func _les_regles() -> ReglesD100:
 	return ReglesD100.new()
 
@@ -186,3 +195,97 @@ func test_une_valeur_nulle_ne_pose_rien() -> void:
 	_verifier(effet == null, "Zéro n'est pas un effet : rien n'est posé")
 
 	_fin("Une valeur nulle ne pose rien")
+
+
+## ==============================================================================
+## 3. LA BRANCHE : CE QUE LE POUVOIR DEMANDE À FAIRE
+## ==============================================================================
+##
+## ⭐⭐⭐ LE CHOIX DE LA BRANCHE ÉTAIT UNE RÈGLE DE L'ÉCRAN DE COMBAT ; elle vit dans la couche depuis le 14 déc.
+## 2026 (ReglesCombat.genre_de_pouvoir et ses surcharges). C'est ici qu'elle s'éprouve — sans monter aucun écran,
+## et sans lancer aucun dé. Ce que ces essais défendent, c'est l'ORDRE des décisions : car cet ordre EST la règle.
+func test_la_branche_d_un_pouvoir_du_classeur() -> void:
+	_debut("La branche d'un pouvoir du classeur : l'effet d'abord, le coup ensuite, rien sans valeur")
+
+	var regles := _les_regles()
+	var lanceur := _un_lanceur()
+	var cible := _une_fiche("La cible", 30)
+
+	# 1. ⭐⭐⭐ L'EFFET D'ABORD, MÊME QUAND LE POUVOIR EST HOSTILE : un pouvoir dont la valeur n'est pas un coup
+	#    sur les points de vie (ici un soin) part par le chemin de l'effet. Inverser les deux ferait d'un
+	#    maléfice un coup — et c'est précisément ce que l'écran faisait, dans cet ordre-là.
+	var malefice := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, GameConstants.EffectTarget.HP)
+	malefice.cible = GameConstants.Target.ENEMY
+	_egal(
+		regles.genre_de_pouvoir(lanceur, malefice, cible),
+		GameConstants.GenreDePouvoir.EFFET_DU_CLASSEUR,
+		"Un pouvoir qui n'est pas un coup sur les PV part par l'effet, même hostile"
+	)
+
+	# 2. ENSUITE LE COUP : un pouvoir hostile qui pose sa valeur sur les points de vie, comme une arme.
+	var coup := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP)
+	coup.cible = GameConstants.Target.ENEMY
+	_egal(
+		regles.genre_de_pouvoir(lanceur, coup, cible),
+		GameConstants.GenreDePouvoir.COUP_HOSTILE, "Un pouvoir hostile qui frappe les PV est un coup"
+	)
+
+	# 3. ⚠️ MAIS PLUS SI UN COUP EST DÉJÀ RÉSOLU : on ne relance pas une attaque pour la même cible.
+	_egal(
+		regles.genre_de_pouvoir(lanceur, coup, cible, true),
+		GameConstants.GenreDePouvoir.AUCUN, "Un coup déjà résolu : il n'y a plus rien à lancer"
+	)
+
+	# 4. ⭐ ET UN POUVOIR DE DÉGÂTS QUI VISE UN ALLIÉ NE FAIT RIEN : viser un allié n'est pas viser un ennemi —
+	#    « lui faire subir un coup serait un crime ».
+	var sur_un_allie := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP)
+	sur_un_allie.cible = GameConstants.Target.ALLY
+	_egal(
+		regles.genre_de_pouvoir(lanceur, sur_un_allie, cible),
+		GameConstants.GenreDePouvoir.AUCUN, "Un pouvoir de dégâts visant un allié n'est pas un coup"
+	)
+
+	# 5. ⭐⭐ ET SANS VALEUR, RIEN DU TOUT : ses colonnes n'ont jamais parlé, il n'y a donc rien à lancer.
+	var sans_valeur := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP)
+	(sans_valeur.parametres_d100 as ParametresD100).porte_une_valeur = false
+	sans_valeur.cible = GameConstants.Target.ENEMY
+	_egal(
+		regles.genre_de_pouvoir(lanceur, sans_valeur, cible),
+		GameConstants.GenreDePouvoir.AUCUN, "Sans valeur, aucun chemin : ni coup, ni effet"
+	)
+
+	_fin("La branche d'un pouvoir du classeur : l'effet d'abord, le coup ensuite, rien sans valeur")
+
+
+## ⭐⭐⭐ LE d20 N'A QU'UNE RAISON DE LANCER UN DÉ POUR UNE CAPACITÉ : le sort qui DEMANDE ce jet d'attaque. Tout
+## le reste — une boule de feu, un soin, un renfort — passe par ses effets, sans dé de touche.
+func test_la_branche_d_un_sort_du_d20() -> void:
+	_debut("La branche d'un sort du d20 : un jet de touche seulement s'il le demande")
+
+	var regles := ReglesD20.new()
+	var lanceur := _un_lanceur()
+	var cible := _une_fiche("La cible", 30)
+
+	var sort_a_jet := FicheCapacite.new()
+	sort_a_jet.nom = "Sort à jet d'essai"
+	sort_a_jet.is_spell_attack = true
+	_egal(
+		regles.genre_de_pouvoir(lanceur, sort_a_jet, cible),
+		GameConstants.GenreDePouvoir.JET_DE_TOUCHE,
+		"Un sort qui demande un jet d'attaque en obtient un"
+	)
+	_egal(
+		regles.genre_de_pouvoir(lanceur, sort_a_jet, cible, true),
+		GameConstants.GenreDePouvoir.AUCUN, "…et il ne l'obtient pas deux fois"
+	)
+
+	var sort_de_zone := FicheCapacite.new()
+	sort_de_zone.nom = "Sort de zone d'essai"
+	sort_de_zone.is_spell_attack = false
+	_egal(
+		regles.genre_de_pouvoir(lanceur, sort_de_zone, cible),
+		GameConstants.GenreDePouvoir.AUCUN,
+		"Une boule de feu ne lance aucun jet de touche : elle passe par ses effets"
+	)
+
+	_fin("La branche d'un sort du d20 : un jet de touche seulement s'il le demande")

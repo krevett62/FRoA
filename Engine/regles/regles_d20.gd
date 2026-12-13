@@ -160,6 +160,25 @@ func _bonus_de_touche(attaquant: FicheEntite, main_secondaire: bool, capacite: F
 	return bonus_attaque(attaquant, main_secondaire)
 
 
+## ⭐⭐⭐ LE d20 N'A QU'UNE RAISON DE LANCER UN DÉ POUR UNE CAPACITÉ (14 déc. 2026) : le sort qui DEMANDE un jet
+## d'attaque (voir FicheCapacite.is_spell_attack) — un « trait de feu » qui vise la classe d'armure comme une
+## arme, mais avec sa propre caractéristique et ses propres bonus (voir _bonus_de_touche).
+##
+## Aucun pouvoir du d20 ne tire sa valeur du classeur : ce que la capacité fait, elle le dit par ses EFFETS, et
+## ils suivent tous le chemin commun. C'est pourquoi il n'y a ici que deux réponses possibles.
+##
+## ⚠️ ELLE NE LANCE AUCUN DÉ : c'est l'appelant qui le fait, quand la réponse le demande.
+func genre_de_pouvoir(
+		_lanceur: FicheEntite, capacite: FicheCapacite, _cible: FicheEntite,
+		un_coup_est_deja_resolu: bool = false
+	) -> GameConstants.GenreDePouvoir:
+	if un_coup_est_deja_resolu or capacite == null:
+		return GameConstants.GenreDePouvoir.AUCUN
+	if capacite.is_spell_attack:
+		return GameConstants.GenreDePouvoir.JET_DE_TOUCHE
+	return GameConstants.GenreDePouvoir.AUCUN
+
+
 func valeur_defense(defenseur: FicheEntite) -> int:
 	if defenseur == null:
 		return 0

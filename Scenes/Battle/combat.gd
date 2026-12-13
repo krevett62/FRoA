@@ -1185,7 +1185,15 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		var secondaire_reussi := true
 		if du_classeur and params_du_classeur.secondaire:
 			secondaire_reussi = (regles as ReglesD100).resoudre_effet_secondaire(lanceur, cible, cap)
-		if du_classeur and params_du_classeur.agit_autrement_que_des_degats():
+		# ⭐⭐⭐ LA BRANCHE N'EST PLUS DÉCIDÉE ICI : c'est une RÈGLE, et elle vit désormais dans la couche
+		# (voir ReglesCombat.genre_de_pouvoir et ses deux surcharges). L'écran, lui, garde ce qu'il sait
+		# faire : lancer les dés, dans leur ordre, et écrire le journal.
+		# ⚠️ ELLE NE LANCE AUCUN DÉ — la calculer ici, APRÈS le second jet et AVANT les branches, ne
+		# déplace donc aucun tirage. C'est ce que protège Tests/test_ordre_des_des.gd.
+		var genre: GameConstants.GenreDePouvoir = regles.genre_de_pouvoir(
+			lanceur, cap, cible, resultat_du_coup != null
+		)
+		if genre == GameConstants.GenreDePouvoir.EFFET_DU_CLASSEUR:
 			var resolution := regles.resoudre_capacite(lanceur, cible, cap)
 			if not resolution.valide:
 				continue
@@ -1197,7 +1205,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			)
 			if effet_du_coup != null:
 				effets_du_classeur.append(effet_du_coup)
-		elif resultat_du_coup == null and du_classeur and _pouvoir_hostile(cap):
+		elif genre == GameConstants.GenreDePouvoir.COUP_HOSTILE:
 			resultat_du_coup = frapper_avec_capacite(lanceur, cap, cible)
 			if not resultat_du_coup.valide:
 				continue
@@ -1211,7 +1219,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		# pipeline que celui d'une arme (1 naturel, 20 naturel, dissimulation).
 		# ⚠️ Les dégâts du sort ne viennent pas d'ici mais de ses EFFETS, plus bas : ce résultat ne
 		# dit que l'issue, et les effets de touche (`effets_hit`) attendent donc un vrai coup porté.
-		elif resultat_du_coup == null and cap.is_spell_attack and regles is ReglesD20:
+		elif genre == GameConstants.GenreDePouvoir.JET_DE_TOUCHE:
 			resultat_du_coup = (regles as ReglesD20).resoudre_touche_de_capacite(lanceur, cible, cap)
 			if not resultat_du_coup.valide:
 				continue

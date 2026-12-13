@@ -41,6 +41,27 @@ func texte_attaque(_attaquant: FicheEntite) -> String:
 	return ""
 
 
+## ⭐⭐⭐ CE QUE CE POUVOIR DEMANDE À FAIRE POUR CETTE CIBLE (14 déc. 2026) — et c'est le SYSTÈME qui le dit,
+## parce que les deux systèmes ne partagent pas cette réponse : le d100 a des pouvoirs du classeur (deux jets,
+## une valeur qui peut devenir un soin ou un maléfice), le d20 a des sorts à jet de touche.
+##
+## C'est LA règle qui décidait, dans l'écran de combat, laquelle de ses trois branches emprunter. Elle vit ici
+## pour qu'un second écran — le plateau tactique — en juge PAREIL, et c'est elle que l'écran interroge désormais.
+##
+## ⚠️⚠️ ELLE NE LANCE AUCUN DÉ : elle lit la fiche, la cible et l'état du combat. C'est l'appelant qui lance les
+## jets, et leur ORDRE compte (voir Tests/test_ordre_des_des.gd, écrit avant ce remaniement pour l'épingler).
+##
+## `un_coup_est_deja_resolu` : quand l'appelant sait déjà qu'un coup est tombé pour ce pouvoir sur cette cible
+## (il le lui passe), on ne relance pas une attaque — il n'obtiendra donc ni COUP_HOSTILE ni JET_DE_TOUCHE.
+##
+## L'interface ne sait rien faire : un système sans pouvoir particulier répond AUCUN, et c'est inerte.
+func genre_de_pouvoir(
+		_lanceur: FicheEntite, _capacite: FicheCapacite, _cible: FicheEntite,
+		_un_coup_est_deja_resolu: bool = false
+	) -> GameConstants.GenreDePouvoir:
+	return GameConstants.GenreDePouvoir.AUCUN
+
+
 ## L'INITIATIVE d'un combattant : ce qui décide de l'ordre du tour, à chaque round.
 ##
 ## C'est le SEUL endroit du combat où les deux systèmes ne lisent pas la même chose :

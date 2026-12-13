@@ -2045,6 +2045,21 @@ enum RareteAffixe { COMMUN, PEU_COMMUN, RARE, EPIQUE, LEGENDAIRE }
 enum FormeDeZone { SINGLE, BLAST, BURST, WALL }
 
 
+## ⭐⭐⭐ CE QU'UN POUVOIR DEMANDE À FAIRE, une fois qu'on sait À QUI il s'adresse (14 déc. 2026). C'est ce que
+## l'écran de combat décidait lui-même, et qu'un second écran doit décider PAREIL — voir
+## ReglesCombat.genre_de_pouvoir, qui est désormais la seule règle, et ses deux surcharges :
+##   • AUCUN — ce pouvoir ne prend pas cette cible par le chemin d'un coup : il n'y a rien à lancer ici ;
+##   • COUP_HOSTILE — un pouvoir du classeur qui vise un ennemi passe par une ATTAQUE (jet de touche, dégâts,
+##     absorption), exactement comme une arme ;
+##   • EFFET_DU_CLASSEUR — un pouvoir du classeur dont la valeur n'est PAS un coup sur les points de vie : elle
+##     devient un EFFET (un soin, un renfort, un affaiblissement, une réserve vidée), qui suit le chemin commun à
+##     tous les effets du jeu ;
+##   • JET_DE_TOUCHE — un sort d20 qui DEMANDE un jet d'attaque (voir FicheCapacite.is_spell_attack) : il vise la
+##     défense comme une arme, mais avec sa propre caractéristique et ses propres bonus.
+## ⚠️ AUCUN est la réponse par défaut de l'interface : un système qui ne dit rien ne fait rien.
+enum GenreDePouvoir { AUCUN, COUP_HOSTILE, EFFET_DU_CLASSEUR, JET_DE_TOUCHE }
+
+
 ## Le nom d'une rareté d'affixe, tel qu'on l'écrirait dans un écran ou un journal. Le mot vit ICI et nulle
 ## part ailleurs — même discipline que les noms de gabarit, de méthode ou de puissance.
 static func get_nom_rarete(rarete: RareteAffixe) -> String:
