@@ -20,10 +20,13 @@ extends RefCounted
 ## raconte à sa façon.
 ##
 ## ⚠️ CE QUI RESTE À DESCENDRE, dit franchement (voir le rapport à l'auteur) :
-##   • l'ÉTAT QU'UNE ATTAQUE INFLIGE (l'arme empoisonnée, les crocs venimeux : voir
-##     combat.gd::appliquer_statut_d_attaque) — l'écran actuel le fait, le plateau ne le faisait pas encore ;
-##   • LA CAPACITÉ ET L'OBJET (le `match eff.type` de combat.gd::executer_capacite), qui mêle encore calcul et
-##     affichage, et qui est le gros morceau suivant.
+##   • LE CLASSEUR d100 (`ReglesD100`) : sa valeur de pouvoir vit dans SES colonnes, et son second jet
+##     d'effet n'a pas encore sa place ici — `lancer_une_capacite` le REFUSE franchement plutôt que de
+##     faire semblant (le d20, lui, est entièrement servi) ;
+##   • LA SAUVEGARDE DU JUGE (l'effet qui porte la sauvegarde d'un ÉTAT) : l'écran d'origine la partage
+##     entre l'état et l'effet — un seul jet pour les deux — et cette finesse reste chez lui ;
+##   • l'écran d'origine, qui garde son propre `match eff.type` : les deux chemins coexistent, et les
+##     réunir demande l'accord de l'auteur (son journal en dépend).
 
 ## ==============================================================================
 ## LE VOCABULAIRE D'UN ORDRE
@@ -287,3 +290,145 @@ static func _effet_de_la_source(
 	)
 	effet.duree_tours = tours
 	return effet
+
+
+## ==============================================================================
+## LANCER UNE CAPACITÉ (un sort, un pouvoir, un objet qui en porte un)
+## ==============================================================================
+
+## ⭐⭐⭐ CE QU'UN SORT FAIT QUAND IL PART, sans une ligne d'écran : on paie son coût, on écoute sa cible
+## résister, on lance son jet de touche s'il en demande un, et on applique ses effets et son état. C'est
+## l'ordre de combat.gd::executer_capacite, dépouillé de ce qu'il raconte et de ce qui n'appartient qu'à lui
+## (le ciblage par GROUPE, les phrases du journal, les images flottantes, les événements de touche).
+##
+## Rend ce qui s'est passé :
+##   • `valide` — la capacité est-elle partie ? (`raison` dit pourquoi non, sinon vide) ;
+##   • `niveau_slot` — l'emplacement réellement dépensé (0 = aucun) ;
+##   • `par_cible` — pour chaque cible prise : elle, si elle a résisté, si le coup a porté, ses phrases ;
+##   • `phrases` — toutes les phrases à la suite, telles que le module des effets les écrit (un piège les dit
+##     déjà comme ça). L'écran les écrit comme il l'entend, ou les reprend telles quelles.
+##
+## ⚠️ LE CIBLAGE N'EST PAS ICI : `cibles` est ce que l'ÉCRAN sait viser — un groupe pour l'écran d'origine,
+## des créatures pour le plateau. La règle reçoit, elle ne choisit pas, et elle ne juge pas qui est à portée.
+## ⚠️⚠️ L'OBJET SERVI PAIE (demande de l'auteur, 10 déc. 2026) : c'est `payer_cout` qui le sait et on lui
+## passe l'objet — un parchemin qui porte le sort s'en acquitte lui-même, le lanceur ne débourse rien.
+static func lancer_une_capacite(
+	regles: ReglesCombat,
+	lanceur: FicheEntite,
+	cap: FicheCapacite,
+	cibles: Array[FicheEntite],
+	niveau_slot: int = 0,
+	objet_servi: FicheItem = null
+) -> Dictionary:
+	var rapport := {
+		"valide": false,
+		"raison": "",
+		"niveau_slot": 0,
+		"par_cible": [] as Array[Dictionary],
+		"phrases": [] as Array[String],
+	}
+	if regles == null or lanceur == null or cap == null:
+		rapport["raison"] = "rien à lancer"
+		return rapport
+	# ⚠️⚠️ LE CLASSEUR d100 N'EST PAS ENCORE BRANCHÉ ICI, et on le DIT plutôt que de faire semblant : sa
+	# valeur de pouvoir vit dans ses propres colonnes (`ReglesD100.resoudre_capacite`), et son élément
+	# effectif comme son second jet d'effet n'ont pas d'équivalent d20. L'écran d'origine continue de le
+	# servir entièrement — c'est le plateau qui ne l'a pas encore. Le jour où il le faudra, ça s'écrit ICI,
+	# et pas dans un deuxième fichier.
+	if regles is ReglesD100:
+		rapport["raison"] = "le classeur d100 n'est pas encore branché sur cette voie"
+		return rapport
+
+	# LE COÛT, AVANT TOUT : si la réserve manque ou que l'emplacement est introuvable, rien ne part et rien
+	# n'est déduit — c'est `payer_cout` qui décide, et lui seul. `niveau_d_emplacement_pour` rend -1 quand
+	# aucun emplacement ne peut prendre ce sort.
+	var niveau_depense := 0
+	if lanceur.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT:
+		niveau_depense = niveau_slot if niveau_slot > 0 else lanceur.niveau_d_emplacement_pour(cap)
+		if niveau_depense < 0:
+			rapport["raison"] = "aucun emplacement libre pour ce sort"
+			return rapport
+	# ⭐ LA CROISSANCE D'EMPLACEMENT : un sort de niveau 3 lancé dans un emplacement de 5 frappe deux paliers
+	# de plus. C'est ce nombre que lit `valeur_d_un_effet` : il ne se recalcule nulle part ailleurs.
+	var slots_en_plus := maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
+	if not lanceur.payer_cout(cap, niveau_depense, objet_servi):
+		rapport["raison"] = "le coût de la capacité n'a pas pu être payé"
+		return rapport
+	rapport["valide"] = true
+	rapport["niveau_slot"] = niveau_depense
+
+	var phrases: Array[String] = []
+	var par_cible: Array[Dictionary] = []
+	for cible in cibles:
+		if cible == null or not cible.est_vivant():
+			continue
+		var detail := {
+			"cible": cible,
+			"resiste": false,
+			"touche": false,
+			"phrases": [] as Array[String],
+		}
+		# LA RÉSISTANCE, AVANT TOUT LE RESTE et cible par cible : une cible qui résiste n'est même pas
+		# attaquée, et les autres cibles ne sont pas concernées. Le jet vit dans les règles (le d20 le
+		# connaît, les autres répondent non) — cette fonction ne le refait pas.
+		var resiste := false
+		if cap.rm_enabled and regles.resister_par_rm(cible, cap.mr_modifier):
+			resiste = true
+		elif cap.sr_enabled and regles.resister_par_sr(
+				lanceur, cible, lanceur.get_stat_totale("penetration_sorts")):
+			resiste = true
+		if resiste:
+			detail["resiste"] = true
+			detail["phrases"].append("%s résiste." % cible.nom)
+			phrases.append("%s résiste." % cible.nom)
+			par_cible.append(detail)
+			continue
+
+		# LE JET DE TOUCHE, s'il en faut un : une capacité qui le déclare vise une défense comme une arme
+		# (règle du d20). ⚠️ Un résultat INVALIDE arrête tout pour cette cible : c'est ce que fait l'écran
+		# d'origine, et une capacité qui ne peut pas être résolue ne doit rien poser.
+		var touche := true
+		if cap.is_spell_attack and regles is ReglesD20:
+			var resultat := (regles as ReglesD20).resoudre_touche_de_capacite(lanceur, cible, cap)
+			if not resultat.valide:
+				continue
+			touche = resultat.a_touche()
+		detail["touche"] = touche
+
+		# LES EFFETS, un par un et chacun avec SA sauvegarde : la difficulté est celle de l'effet, et son jet
+		# ne se joue que s'il en déclare une (le module des effets sait l'ignorer, les règles aussi).
+		# ⚠️ L'ÉTAT DE LA CAPACITÉ PART AVEC LE PREMIER EFFET : c'est lui qui porte sa durée et sa force —
+		# c'est la convention de tout le projet.
+		var effets := cap.get_effets_pour(touche)
+		var premier := true
+		for eff in effets:
+			if eff == null:
+				continue
+			var la_cible: Array[FicheEntite] = [cible]
+			var un_effet: Array[EffetCapacite] = [eff]
+			var dd := eff.get_dd(lanceur, cap.niveau_slot, cap)
+			var statut := cap.statut_inflige if premier else ""
+			for phrase in ApplicationEffets.appliquer(
+					un_effet, la_cible, regles, true, dd, statut, cap.nom,
+					GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, cap.niveau_effet,
+					lanceur, slots_en_plus):
+				detail["phrases"].append(phrase)
+				phrases.append(phrase)
+			premier = false
+		# ⚠️ UNE CAPACITÉ QUI N'A QUE SON ÉTAT (une malédiction sans dégâts, une paralysie) : il n'y a rien à
+		# appliquer, mais l'état EST ce qu'elle fait. Le module des effets accepte une liste vide — c'est
+		# même la raison d'être de sa garde (« ni effet ni état »).
+		if effets.is_empty() and not cap.statut_inflige.is_empty():
+			var la_cible: Array[FicheEntite] = [cible]
+			var aucun: Array[EffetCapacite] = []
+			for phrase in ApplicationEffets.appliquer(
+					aucun, la_cible, regles, false, 0, cap.statut_inflige, cap.nom,
+					GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, cap.niveau_effet,
+					lanceur, slots_en_plus):
+				detail["phrases"].append(phrase)
+				phrases.append(phrase)
+		par_cible.append(detail)
+
+	rapport["par_cible"] = par_cible
+	rapport["phrases"] = phrases
+	return rapport

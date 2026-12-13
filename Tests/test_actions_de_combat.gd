@@ -274,3 +274,173 @@ func test_un_coup_qui_touche_pose_l_etat_de_l_attaque() -> void:
 	)
 
 	_fin("Un coup qui touche pose l'état que l'attaque inflige, un coup manqué n'en pose aucun")
+
+
+## ==============================================================================
+## 7. LANCER UNE CAPACITÉ
+## ==============================================================================
+
+## Une capacité d'essai : elle ne coûte rien, et ses effets sont ceux qu'on lui donne. ⚠️ AUCUN FICHIER DU
+## CATALOGUE N'EST OUVERT — l'auteur réorganise ses sorts comme il veut, cette suite ne bouge pas.
+func _une_capacite(effets: Array[EffetCapacite], statut: String = "") -> FicheCapacite:
+	var cap := FicheCapacite.new()
+	cap.nom = "Le pouvoir de l'essai"
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.effets = effets
+	cap.statut_inflige = statut
+	return cap
+
+
+## Un effet de dégâts sur les PV, sans sauvegarde : ce qui se vérifie alors ne dépend d'aucun jet de
+## sauvegarde, seulement des dés — et c'est bien le GESTE qu'on éprouve, pas un résultat de jet.
+func _un_effet_de_degats(formule: String) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = formule
+	return effet
+
+
+## ⭐⭐⭐ LA VÉRIFICATION QUI COMPTE : ce que le rapport annonce est ce qui est ARRIVÉ à la fiche. Un sort qui
+## part laisse sa marque sur sa cible et rien sur son lanceur — poser les dégâts deux fois, les poser sur le
+## lanceur, ou ne rien poser du tout, tombe ici.
+func test_lancer_une_capacite_marque_sa_cible() -> void:
+	_debut("Un sort lancé marque sa cible et laisse son lanceur intact")
+
+	var regles: ReglesCombat = GameState.get_regles()
+	var lanceur := _un_combattant("Le mage", 20)
+	var cible := _un_combattant("La victime", 40)
+	var pv_lanceur_avant := lanceur.pv_actuels
+	var pv_cible_avant := cible.pv_actuels
+	var effet := _un_effet_de_degats("1d6")
+
+	var rapport := ActionsDeCombat.lancer_une_capacite(
+		regles, lanceur, _une_capacite([effet] as Array[EffetCapacite]), [cible]
+	)
+
+	_verifier(rapport["valide"], "Le sort est parti (coût gratuit, aucune résistance déclarée)")
+	_egal(str(rapport["raison"]), "", "…et il n'a rien à se reprocher")
+	_egal(int(rapport["niveau_slot"]), 0, "Un pouvoir gratuit ne dépense aucun emplacement")
+	_egal((rapport["par_cible"] as Array).size(), 1, "La cible désignée est la seule prise")
+	_verifier(cible.pv_actuels < pv_cible_avant, "La cible a bien encaissé le sort")
+	_egal(lanceur.pv_actuels, pv_lanceur_avant, "Le lanceur, lui, n'a rien subi")
+
+	var phrases: Array = rapport["phrases"]
+	_verifier(not phrases.is_empty(), "Le sort a dit ce qu'il a fait (l'écran écrira ces phrases telles quelles)")
+	_verifier(
+		str(phrases[0]).contains(cible.nom),
+		"…et sa phrase nomme la victime : « %s »" % str(phrases[0])
+	)
+
+	_fin("Un sort lancé marque sa cible et laisse son lanceur intact")
+
+
+## ⭐⭐ UNE CIBLE DÉJÀ MORTE N'EST PAS PRISE : c'est la règle de tous les pouvoirs du jeu, et elle se vérifie
+## en mettant DEUX cibles devant le même sort — sans quoi le test passerait aussi bien si le sort ne faisait
+## rien du tout.
+func test_un_sort_ne_prend_pas_une_cible_morte() -> void:
+	_debut("Un sort prend le vivant et laisse le mort tranquille")
+
+	var regles: ReglesCombat = GameState.get_regles()
+	var lanceur := _un_combattant("Le mage", 20)
+	var mort := _un_combattant("Le tombé", 10)
+	var vivant := _un_combattant("Le debout", 30)
+	mort.pv_actuels = 0
+	var pv_du_mort_avant := mort.pv_actuels
+
+	var rapport := ActionsDeCombat.lancer_une_capacite(
+		regles, lanceur, _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite]), [mort, vivant]
+	)
+
+	_verifier(rapport["valide"], "Le sort part quand même : c'est son CIBLAGE qui écarte le mort")
+	_egal((rapport["par_cible"] as Array).size(), 1, "Une seule cible est réellement prise")
+	_egal(
+		((rapport["par_cible"] as Array)[0] as Dictionary)["cible"], vivant,
+		"…et c'est le vivant, pas le mort"
+	)
+	_egal(mort.pv_actuels, pv_du_mort_avant, "Le mort n'a pas bougé d'un point de vie")
+	_verifier(vivant.pv_actuels < 30, "Le vivant, lui, a bien encaissé")
+
+	_fin("Un sort prend le vivant et laisse le mort tranquille")
+
+
+## ⭐⭐⭐ DEUX GARDES SE SUCCÈDENT AU DÉPART D'UN SORT, ET ELLES NE DÉFENDENT PAS LA MÊME CHOSE :
+##   1. l'EMPLACEMENT — un sort de niveau N dans une réserve qui n'en a plus, ou une fiche sans table
+##      d'emplacements du tout ;
+##   2. le COÛT lui-même — la réserve de mana, les composantes — que `payer_cout` est SEUL à juger.
+## ⚠️⚠️ CE TEST A D'ABORD CRU ÉPROUVER LA SECONDE en n'éveillant que la première : la mutation qui supprimait
+## l'appel à `payer_cout` le laissait au vert. C'est exactement ce que la discipline des mutations sert à
+## voir — d'où les deux essais ci-dessous, chacun sur SA garde.
+func test_un_emplacement_introuvable_arrete_le_sort() -> void:
+	_debut("Un sort à emplacement ne part pas quand aucun emplacement ne peut le prendre")
+
+	var regles: ReglesCombat = GameState.get_regles()
+	var lanceur := _un_combattant("Le mage sans table d'emplacements", 20)
+	var cible := _un_combattant("La victime", 40)
+	var cap := _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite])
+	# ⚠️ Un EMPLACEMENT DE SORT (le classeur du d20) sur une fiche sans classe ni table d'emplacements : le
+	# niveau à dépenser est introuvable, et c'est cette garde-là qu'on vérifie ici.
+	cap.cost = GameConstants.AbilityCost.SLOT
+	cap.niveau_slot = 1
+
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [cible])
+
+	_egal(rapport["valide"], false, "Le sort n'est pas parti")
+	_verifier(
+		str(rapport["raison"]).contains("emplacement"),
+		"…et la raison dit que l'emplacement manque : « %s »" % str(rapport["raison"])
+	)
+	_egal(cible.pv_actuels, 40, "La cible est intacte")
+	_egal((rapport["phrases"] as Array).size(), 0, "Et rien n'a été raconté")
+
+	_fin("Un sort à emplacement ne part pas quand aucun emplacement ne peut le prendre")
+
+
+## ⭐⭐⭐ LA GARDE DU COÛT, ELLE : une réserve de mana à sec. C'est `payer_cout` qui tranche, et ce test est le
+## seul à l'atteindre — le précédent s'arrête un cran plus haut. Un sort refusé qui frapperait quand même
+## serait un sort gratuit.
+func test_un_cout_impayable_arrete_le_sort() -> void:
+	_debut("Un sort dont la réserve ne peut pas payer le coût ne fait rien du tout")
+
+	var regles: ReglesCombat = GameState.get_regles()
+	var lanceur := _un_combattant("Le mage à sec", 20)
+	var cible := _un_combattant("La victime", 40)
+	var cap := _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite])
+	# ⚠️ Il coûte du MANA, et il n'y en a pas : `peut_lancer` refuse, donc `payer_cout` rend faux et rien ne
+	# part. La cible doit rester intacte — c'est tout l'enjeu de cette garde.
+	cap.cost = GameConstants.AbilityCost.MP
+	cap.cout_mana = 10
+	lanceur.mp_actuels = 0
+
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [cible])
+
+	_egal(rapport["valide"], false, "Le sort n'est pas parti")
+	_egal(cible.pv_actuels, 40, "La cible est intacte")
+	_egal(lanceur.mp_actuels, 0, "…et la réserve n'est pas passée en négatif")
+	_egal((rapport["phrases"] as Array).size(), 0, "Et rien n'a été raconté")
+
+	_fin("Un sort dont la réserve ne peut pas payer le coût ne fait rien du tout")
+
+
+## ⚠️⚠️ CE TEST DIT UNE LIMITE, PAS UNE VICTOIRE : le classeur d100 n'est pas encore branché sur cette voie
+## (sa valeur de pouvoir vit dans ses propres colonnes). On vérifie qu'elle est REFUSÉE FRANCHEMENT — un refus
+## muet, ou un refus qui ferait quand même des dégâts, serait bien pire qu'un « pas encore ».
+func test_le_classeur_d100_est_refuse_franchement() -> void:
+	_debut("La voie des capacités refuse le classeur d100 au lieu de faire semblant")
+
+	var regles: ReglesCombat = ReglesD100.new()
+	var lanceur := _un_combattant("Le lanceur", 20)
+	var cible := _un_combattant("La victime", 40)
+
+	var rapport := ActionsDeCombat.lancer_une_capacite(
+		regles, lanceur, _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite]), [cible]
+	)
+
+	_egal(rapport["valide"], false, "Le d100 est refusé, franchement")
+	_verifier(
+		str(rapport["raison"]).contains("d100"),
+		"…et la raison le nomme : « %s »" % str(rapport["raison"])
+	)
+	_egal(cible.pv_actuels, 40, "La cible n'a rien subi : un refus ne blesse personne")
+
+	_fin("La voie des capacités refuse le classeur d100 au lieu de faire semblant")

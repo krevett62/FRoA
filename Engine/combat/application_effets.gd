@@ -46,6 +46,12 @@ static func get_cibles(cible: GameConstants.Target, membres: Array[FicheEntite])
 ## `nom_source` le nom qu'on lit dans le journal (« Dards empoisonnés »). `type_d20` / `ability_d100`
 ## ne servent qu'à IMPOSER un type de sauvegarde : `AUCUNE` / `NONE` veut dire « je ne dis rien »,
 ## et c'est alors l'effet qui décide — c'est la convention de tout le projet.
+##
+## ⭐⭐⭐ UN `lanceur` CHANGE LA VALEUR DES EFFETS (14 déc. 2026) : c'est ce qui manquait pour qu'un SORT de
+## combat passe par ici. Avec un lanceur, la formule monte avec SON niveau et avec l'emplacement dépensé, et la
+## caractéristique qu'elle nomme (« 1d6 + Force ») est la sienne — c'est `FicheEntite.valeur_d_un_effet`,
+## exactement ce que fait combat.gd. ⚠️ SANS LANCEUR, RIEN NE CHANGE : un piège, un autel, une statue lisent
+## leur formule telle quelle, comme ils l'ont toujours fait.
 static func appliquer(
 		effets: Array[EffetCapacite],
 		cibles: Array[FicheEntite],
@@ -56,7 +62,9 @@ static func appliquer(
 		nom_source: String = "",
 		type_d20: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE,
 		ability_d100: GameConstants.Abilities = GameConstants.Abilities.NONE,
-		niveau_effet: int = 0
+		niveau_effet: int = 0,
+		lanceur: FicheEntite = null,
+		slots_en_plus: int = 0
 	) -> Array[String]:
 	var logs: Array[String] = []
 	# ⚠️⚠️ RIEN À FAIRE SEULEMENT quand il n'y a NI effet NI ÉTAT. L'ancienne garde s'arrêtait sur les
@@ -69,7 +77,7 @@ static func appliquer(
 		for effet in effets:
 			for phrase in _appliquer_un_effet(
 					effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20, ability_d100,
-					nom_source, niveau_effet):
+					nom_source, niveau_effet, lanceur, slots_en_plus):
 				logs.append(phrase)
 	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
 	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
@@ -89,7 +97,9 @@ static func _appliquer_un_effet(
 		type_d20: GameConstants.TypeSauvegarde,
 		ability_d100: GameConstants.Abilities,
 		nom_source: String,
-		niveau_de_l_effet: int
+		niveau_de_l_effet: int,
+		lanceur: FicheEntite = null,
+		slots_en_plus: int = 0
 	) -> Array[String]:
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
@@ -114,8 +124,19 @@ static func _appliquer_un_effet(
 	#    que fait le combat, et c'est ce qu'un autel ou une statue doivent faire. SEUL WEAPON_DAMAGE
 	#    reste dehors, et pour une bonne raison : il frappe à un pourcentage des dégâts d'une ARME, et
 	#    une dalle n'en a pas.
+	# ⭐⭐⭐ LA VALEUR DE L'EFFET : celle d'un LANCEUR quand il y en a un — sa croissance de niveau, son
+	# emplacement dépensé et la caractéristique que l'effet nomme (voir FicheEntite.valeur_d_un_effet,
+	# le même chemin que combat.gd). Sans lanceur, c'est la formule du catalogue lue telle quelle : le
+	# cas d'un piège ou d'un autel, dont le comportement ne bouge donc pas d'un pouce.
 	var formule := effet.formule_effective(0, 0, niveau_de_l_effet)
-	var valeur := maxi(0, DiceUtils.get_value(formule))
+	var valeur := 0
+	if lanceur != null:
+		valeur = maxi(0, lanceur.valeur_d_un_effet(effet, lanceur.level, slots_en_plus, niveau_de_l_effet))
+		# ⚠️ La formule MONTRÉE dans le journal (les phrases ci-dessous) doit être celle qui a servi : sans
+		# cela, un sort lancé dans un emplacement supérieur s'annoncerait avec sa formule de base.
+		formule = effet.formule_effective(lanceur.level, slots_en_plus, niveau_de_l_effet)
+	else:
+		valeur = maxi(0, DiceUtils.get_value(formule))
 	match effet.type:
 		GameConstants.Effect.DAMAGE:
 			var brute := int(float(valeur) / 2.0) if demi else valeur
