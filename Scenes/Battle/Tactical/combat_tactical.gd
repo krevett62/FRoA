@@ -57,6 +57,9 @@ var combat_fini: bool = false
 ## Ce que la PRÉSENTATION est en train de montrer : tant qu'une image marche, on ne prend aucun clic et le tour
 ## attend. ⚠️ Les RÈGLES, elles, ont déjà eu lieu — le plateau est à jour avant le premier pas.
 var mouvement_en_cours: bool = false
+## ⭐ L'ACTION DU TOUR EST-ELLE DÉPENSÉE ? Un combattant BOUGE (une fois) et AGIT (une fois) : après une
+## attaque, une posture défensive ou une cachette, plus rien n'est cliquable et « Fin du tour » est la sortie.
+var action_prise: bool = false
 ## Le trajet que la dernière image a suivi (départ compris), tel que le plateau l'a calculé. ⭐ ÉPROUVABLE SANS
 ## ATTENDRE UNE SEULE IMAGE : voir le test qui vérifie que ce trajet contourne les murs.
 var dernier_chemin: Array[Vector2i] = []
@@ -69,6 +72,9 @@ var label_tour: Label = null
 var label_ordre: Label = null
 var label_aide: Label = null
 var label_journal: Label = null
+## Les boutons du tour, mis à jour à chaque changement d'unité active (voir _mettre_les_boutons_a_jour).
+var bouton_defense: Button = null
+var bouton_cacher: Button = null
 var sprites: Dictionary = {}
 var etiquettes: Dictionary = {}
 
@@ -224,12 +230,33 @@ func _construire_le_panneau() -> void:
 	label_aide = _ajouter_etiquette(colonne, 17, Color(0.85, 0.97, 0.85, 1))
 	label_journal = _ajouter_etiquette(colonne, 18, Color(0.95, 0.95, 0.95, 1))
 
+	var ligne_actions := HBoxContainer.new()
+	ligne_actions.name = "Actions"
+	ligne_actions.add_theme_constant_override("separation", 10)
+	colonne.add_child(ligne_actions)
+
+	# ⭐⭐ LES ACTIONS DU TOUR, dans l'ordre où on les cherche : frapper (en cliquant une créature rouge sur le
+	# plateau), se mettre en posture défensive, se cacher. Le VOCABULAIRE et la RÈGLE viennent d'ActionsDeCombat
+	# — les mêmes que ceux de l'écran de combat d'origine : ce ne sont pas deux menus, c'est une règle servie par
+	# deux écrans.
+	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
+	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
+
 	var bouton := Button.new()
 	bouton.name = "BtnFinDeTour"
 	bouton.text = "Fin du tour"
 	bouton.custom_minimum_size = Vector2(180, 40)
 	bouton.pressed.connect(_on_fin_de_tour)
-	colonne.add_child(bouton)
+	ligne_actions.add_child(bouton)
+
+
+func _ajouter_un_bouton_d_action(parent: Node, texte: String, action: Callable) -> Button:
+	var bouton := Button.new()
+	bouton.text = texte
+	bouton.custom_minimum_size = Vector2(150, 40)
+	bouton.pressed.connect(action)
+	parent.add_child(bouton)
+	return bouton
 
 
 ## ⚠️ UNE ÉTIQUETTE DE CE PANNEAU EST SEULE SUR SA LIGNE, DONC ELLE PEUT S'ENROULER : c'est la règle des
@@ -376,7 +403,9 @@ func _commencer_le_tour() -> void:
 		positions_atteignables = {}
 		cibles_possibles = []
 		label_aide.text = "La créature joue…"
-		_jouer_le_monstre(unite_active)
+	# ⭐ UN TOUR NEUF : rien n'est encore dépensé, et les boutons du menu se remettent en état.
+	action_prise = false
+	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
 
 
@@ -405,6 +434,60 @@ func _on_fin_de_tour() -> void:
 	if mouvement_en_cours:
 		return
 	_tour_suivant()
+
+
+## ⭐ CE QUE DÉPENSER UNE ACTION VEUT DIRE, en un seul endroit : plus rien n'est cliquable, les boutons du tour
+## s'éteignent, et le conseil dit par où sortir. L'attaque, la défense et la cachette passent toutes par ici.
+func _depenser_l_action() -> void:
+	action_prise = true
+	positions_atteignables = {}
+	cibles_possibles = []
+	_mettre_les_boutons_a_jour()
+	carte.queue_redraw()
+	label_aide.text = "Action prise. « Fin du tour » pour passer la main."
+
+
+## ⭐⭐ LES BOUTONS SUIVENT LE TOUR : ils n'agissent que sur l'unité active, donc ils ne sont vivants que
+## pendant le tour d'un héros — un monstre qui joue ne doit pas pouvoir cliquer « Défense » à sa place.
+func _mettre_les_boutons_a_jour() -> void:
+	var peut_agir := (
+		not combat_fini
+		and not mouvement_en_cours
+		and not action_prise
+		and unite_active != null
+		and _est_un_heros(unite_active)
+	)
+	if bouton_defense != null:
+		bouton_defense.disabled = not peut_agir
+	if bouton_cacher != null:
+		bouton_cacher.disabled = not peut_agir
+
+
+## ⭐⭐⭐ LA POSTURE DÉFENSIVE PAR LA COUCHE PARTAGÉE (ActionsDeCombat) : on ne calcule rien ici, on pose l'état
+## et on raconte les phrases que la fiche a rendues. Les règles liront cet état à leur tour.
+func _on_defense() -> void:
+	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+		return
+	for phrase in ActionsDeCombat.poser_la_defense(unite_active):
+		_dire(phrase)
+	_depenser_l_action()
+
+
+## ⭐⭐⭐ SE CACHER PAR LA COUCHE PARTAGÉE : le jet se fait contre le meilleur des adversaires POSÉS SUR LE
+## PLATEAU — voilà la seule chose que l'écran ajoute à la règle, et c'est du ciblage, donc sa place est ici.
+func _on_cacher() -> void:
+	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+		return
+	if Discretion.est_cache(unite_active):
+		_dire("%s est déjà dans l'ombre." % unite_active.nom)
+		return
+	var adversaires: Array = []
+	for combattant in plateaux_occupants():
+		if plateau.camp_de(combattant) != plateau.camp_de(unite_active):
+			adversaires.append(combattant)
+	var tentative := ActionsDeCombat.tenter_de_se_cacher(unite_active, adversaires, regles)
+	_dire(str(tentative["texte"]))
+	_depenser_l_action()
 
 
 ## Ce que l'unité active peut faire : ses cases atteignables (le plateau les calcule) et les créatures du camp
@@ -549,6 +632,8 @@ func _deplacer_l_image(combattant: FicheEntite) -> void:
 
 func _on_mouvement_termine() -> void:
 	mouvement_en_cours = false
+	# La marche terminée, les boutons du tour redeviennent vivants (voir _mettre_les_boutons_a_jour).
+	_mettre_les_boutons_a_jour()
 
 
 ## ⚠️ ON ATTEND LE MOUVEMENT, PAS UNE DURÉE FIXE : un tween n'est pas awaitable en lui-même, c'est son signal
@@ -701,6 +786,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# donc depuis la case d'arrivée pendant que le combattant y glisse encore.
 	if mouvement_en_cours:
 		return
+	# ⚠️ …et rien non plus après une action : le tour est dépensé, « Fin du tour » est la seule sortie.
+	if action_prise:
+		return
 	if not (event is InputEventMouseButton):
 		return
 	var clic := event as InputEventMouseButton
@@ -718,12 +806,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		# sortie. Sans cela, la première version recalculait les cibles après la frappe et l'on pouvait frapper
 		# indéfiniment tant que la cible restait debout : ce n'était plus un tour, c'était une moisson.
 		_frapper(unite_active, vise)
-		positions_atteignables = {}
-		cibles_possibles = []
-		carte.queue_redraw()
+		# ⭐ Une attaque DÉPENSE l'action, comme une posture ou une cachette : une seule voie pour le dire.
+		_depenser_l_action()
 		if not unite_active.est_vivant() or _verifier_la_fin():
 			return
-		label_aide.text = "Coup porté. « Fin du tour » pour passer la main."
 		return
 
 	if positions_atteignables.has(case_visee):

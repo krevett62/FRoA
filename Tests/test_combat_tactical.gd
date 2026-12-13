@@ -455,6 +455,65 @@ func test_l_image_contourne_les_murs() -> void:
 
 
 ## ==============================================================================
+## 11. LES ACTIONS DU TOUR SE PAIENT
+## ==============================================================================
+
+## ⭐⭐ LA POSTURE DÉFENSIVE EST UNE ACTION, et une action se paie : l'état est posé sur la fiche (les règles le
+## liront à leur tour), et ensuite plus rien n'est cliquable — une case bleue non plus.
+func test_la_defense_se_paie_et_ferme_le_tour() -> void:
+	_debut("La défense pose un état, et dépense l'action du tour")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var etats_avant: int = heros.etats_actifs.size()
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var une_case_bleue: Vector2i = Vector2i(-1, -1)
+	for cle in ecran.positions_atteignables.keys():
+		if cle != depart:
+			une_case_bleue = cle
+			break
+	_verifier(une_case_bleue != Vector2i(-1, -1), "Le héros avait une case bleue avant de se défendre")
+
+	ecran._on_defense()
+
+	_egal(heros.etats_actifs.size(), etats_avant + 1, "L'état de défense est posé sur la fiche")
+	_verifier(ecran.action_prise, "…et l'action du tour est dépensée")
+	_verifier(ecran.positions_atteignables.is_empty(), "…les cases bleues sont éteintes")
+
+	# ⭐⭐ LA VÉRIFICATION QUI COMPTE : les boutons du tour s'ÉTEIGNENT — c'est ce que le joueur voit, et c'est ce
+	# qui l'empêche de rejouer une action dans le même tour. (Un clic sur une case ne prouverait rien : l'action a
+	# déjà vidé les cases bleues, donc le clic ne ferait rien de toute façon.)
+	_verifier(ecran.bouton_defense.disabled, "Le bouton Défense s'éteint une fois l'action prise")
+	_verifier(ecran.bouton_cacher.disabled, "…et celui de la cachette aussi")
+
+	ecran.queue_free()
+	_fin("La défense pose un état, et dépense l'action du tour")
+
+
+## ⭐⭐⭐ SE CACHER PASSE PAR LA MÊME COUCHE QUE L'ÉCRAN D'ORIGINE (ActionsDeCombat), et le plateau n'y ajoute
+## que le ciblage : ce sont les adversaires POSÉS SUR LE PLATEAU qui peuvent le repérer.
+func test_se_cacher_paie_l_action_et_le_dit() -> void:
+	_debut("Se cacher paie l'action, et le verdict correspond à l'état de la fiche")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var journal_avant: String = ecran.label_journal.text
+
+	ecran._on_cacher()
+
+	_verifier(ecran.label_journal.text != journal_avant, "L'écran raconte la tentative")
+	_verifier(ecran.action_prise, "…et l'action est dépensée, réussie ou non")
+	# ⚠️ ON NE REDIT PAS ICI CE QUE LA RÈGLE DE LA CACHETTE VAUT : elle a sa propre suite
+	# (Tests/test_actions_de_combat.gd, « le verdict correspond à l'état réellement posé »). Ce que CE test
+	# défend, c'est que le plateau passe bien par elle — l'action se paie, et l'écran en dit quelque chose.
+
+	ecran.queue_free()
+	_fin("Se cacher paie l'action, et le verdict correspond à l'état de la fiche")
+
+
+## ==============================================================================
 ## 10. LA PORTÉE VIENT DE L'ARME TENUE
 ## ==============================================================================
 
