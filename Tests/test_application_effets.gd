@@ -324,3 +324,79 @@ func test_un_sort_a_jet_d_attaque_lance_de_l_ombre_double() -> void:
 	)
 
 	_fin("Un sort à jet d'attaque lancé de l'ombre double ; les autres chemins ne changent pas")
+
+
+## ⭐⭐⭐ LE RÉSULTAT RICHE (décision de l'auteur, 14 déc. 2026 : « le module gère tout, chaque écran lit les
+## informations dont il a besoin ») : le module rend désormais les PHRASES **et les CHIFFRES**, une ligne par
+## couple (effet, cible) — c'est ce dont un texte flottant a besoin, un par effet et par cible.
+##
+## ⚠️⚠️ ET LES CHIFFRES SONT MESURÉS, PAS DÉCLARÉS : ce que la fiche a réellement subi — résistance, absorption,
+## plafond et emprunt compris — et non ce que l'effet croit faire. C'est une photographie avant/après, et c'est
+## ce qui empêche un mot flottant de mentir.
+##
+## ⚠️ LA FIDÉLITÉ DE L'ANCIEN APPEL (appliquer, qui ne rend que les phrases) n'est pas affirmée ici : elle est
+## PROUVÉE par toutes les suites qui l'appellent — celles du module, des pièges et des placeables — puisqu'elles
+## passent sans qu'UNE SEULE de leurs assertions ait eu à bouger.
+func test_le_resultat_rend_les_chiffres_autant_que_les_phrases() -> void:
+	_debut("Le résultat rend les chiffres autant que les phrases, un par couple effet/cible")
+
+	var regles := GameState.get_regles()
+
+	# 1. UN COUP : la ligne dit ce que la fiche a perdu, pas ce que la formule annonçait.
+	var victime := _une_fiche("La victime", 40)
+	var cibles_coup: Array[FicheEntite] = [victime]
+	var effets_coup: Array[EffetCapacite] = [
+		_un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "7")
+	]
+	var coup := ApplicationEffets.appliquer_et_rendre(
+		effets_coup, cibles_coup, regles, false, 0, "", "",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0
+	)
+
+	_egal(coup.lignes.size(), 1, "Une ligne pour un effet sur une cible")
+	_egal(
+		coup.lignes[0]["degats"], 40 - victime.pv_actuels,
+		"Les dégâts annoncés SONT ceux que la fiche a perdus"
+	)
+	_verifier(int(coup.lignes[0]["degats"]) > 0, "…et il y en a bien")
+	_egal(coup.lignes[0]["soins"], 0, "…aucun soin dans la foulée")
+	_verifier(not coup.lignes[0]["mort"], "…et la victime est encore vivante")
+	_egal(
+		coup.phrases.size(), (coup.lignes[0]["phrases"] as Array).size(),
+		"Les phrases à plat sont exactement celles de la ligne"
+	)
+
+	# 2. UN SOIN : le même chiffre, de l'autre côté — et le SIGNE se déduit, il ne se déclare pas.
+	var blessee := _une_fiche("La blessée", 40)
+	blessee.subir_degats(20)
+	var cibles_soin: Array[FicheEntite] = [blessee]
+	var effets_soin: Array[EffetCapacite] = [
+		_un_effet(GameConstants.Effect.HEAL, GameConstants.EffectTarget.HP, "6")
+	]
+	var soin := ApplicationEffets.appliquer_et_rendre(
+		effets_soin, cibles_soin, regles, false, 0, "", "",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0
+	)
+	_egal(soin.lignes[0]["degats"], 0, "Un soin ne compte aucun dégât")
+	_egal(
+		soin.lignes[0]["soins"], blessee.pv_actuels - 20,
+		"…et compte ce qui est réellement revenu"
+	)
+
+	# 3. UN DRAINAGE : ce qui a disparu d'une RÉSERVE, et LAQUELLE — c'est la distinction dont l'écran a besoin
+	#    pour écrire « -3 MP » et non « -3 ».
+	var vide := _une_fiche("Le vidé", 40)
+	vide.mp_actuels = 5
+	var cibles_drain: Array[FicheEntite] = [vide]
+	var effets_drain: Array[EffetCapacite] = [
+		_un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.MP, "3")
+	]
+	var drain := ApplicationEffets.appliquer_et_rendre(
+		effets_drain, cibles_drain, regles, false, 0, "", "",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0
+	)
+	_egal(drain.lignes[0]["perdu"], 3, "Trois points de mana retirés")
+	_egal(drain.lignes[0]["reserve"], "MP", "…et c'est bien le MANA qui a bougé")
+	_egal(drain.lignes[0]["degats"], 0, "Vider une réserve ne blesse pas")
+
+	_fin("Le résultat rend les chiffres autant que les phrases, un par couple effet/cible")

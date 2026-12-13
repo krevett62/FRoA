@@ -52,6 +52,56 @@ static func get_cibles(cible: GameConstants.Target, membres: Array[FicheEntite])
 ## caractéristique qu'elle nomme (« 1d6 + Force ») est la sienne — c'est `FicheEntite.valeur_d_un_effet`,
 ## exactement ce que fait combat.gd. ⚠️ SANS LANCEUR, RIEN NE CHANGE : un piège, un autel, une statue lisent
 ## leur formule telle quelle, comme ils l'ont toujours fait.
+## ⭐⭐⭐ `appliquer_et_rendre` REND LE RÉSULTAT COMPLET — les phrases ET les chiffres, une ligne par (effet,
+## cible) (décision de l'auteur, 14 déc. 2026 : le module gère tout, chaque écran lit ce qu'il lui faut). C'est
+## ici que vit le travail ; `appliquer`, juste au-dessus, n'en est plus qu'un emballage qui rend les phrases, et
+## c'est lui que les pièges, les autels, les statues et l'écran de combat appellent depuis toujours.
+##
+## ⚠️⚠️ LES CHIFFRES SONT MESURÉS, PAS RECOPIÉS : on photographie l'état de la cible avant et après son effet, et
+## la différence EST le montant (voir ResultatEffets.ajouter). C'est ce qui empêche un mot flottant de dire autre
+## chose que ce que la fiche a subi.
+static func appliquer_et_rendre(
+		effets: Array[EffetCapacite],
+		cibles: Array[FicheEntite],
+		regles: ReglesCombat,
+		autorise_sauvegarde: bool = false,
+		dd_sauvegarde: int = 0,
+		statut: String = "",
+		nom_source: String = "",
+		type_d20: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE,
+		ability_d100: GameConstants.Abilities = GameConstants.Abilities.NONE,
+		niveau_effet: int = 0,
+		lanceur: FicheEntite = null,
+		slots_en_plus: int = 0,
+		les_heros: Array = [],
+		capacite: FicheCapacite = null
+	) -> ResultatEffets:
+	var resultat := ResultatEffets.new()
+	# ⚠️⚠️ RIEN À FAIRE SEULEMENT quand il n'y a NI effet NI ÉTAT. L'ancienne garde s'arrêtait sur les
+	# seuls effets vides, et un piège dont le SEUL effet est l'état qu'il inflige (une dalle
+	# endormeuse, des dards paralysants) ne posait donc rien — alors que `Usage.utiliser` laisse
+	# passer ce cas depuis toujours (« rien à faire » y vaut `effets.is_empty() ET statut vide »).
+	if (effets.is_empty() and statut.strip_edges().is_empty()) or cibles.is_empty():
+		return resultat
+	for membre in cibles:
+		for effet in effets:
+			# ⭐ LA PHOTOGRAPHIE AVANT, puis l'effet, puis celle d'APRÈS : c'est là, et nulle part ailleurs, que
+			# le module apprend ce qui vient de se passer. Une seule paire par couple (effet, cible).
+			var avant := resultat._instantane(membre)
+			var ici: Array[String] = _appliquer_un_effet(
+					effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20, ability_d100,
+					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros, capacite)
+			resultat.ajouter(membre, effet, ici, avant, resultat._instantane(membre))
+	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
+	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
+	for membre in cibles:
+		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, les_heros):
+			resultat.phrases.append(phrase)
+	return resultat
+
+
+## Ce que tout le monde appelait (et continue d'appeler) : LES PHRASES du journal, à plat. C'est un simple
+## emballage sur `appliquer_et_rendre` — aucun appelant ne change le jour où le résultat riche est né.
 static func appliquer(
 		effets: Array[EffetCapacite],
 		cibles: Array[FicheEntite],
@@ -68,25 +118,10 @@ static func appliquer(
 		les_heros: Array = [],
 		capacite: FicheCapacite = null
 	) -> Array[String]:
-	var logs: Array[String] = []
-	# ⚠️⚠️ RIEN À FAIRE SEULEMENT quand il n'y a NI effet NI ÉTAT. L'ancienne garde s'arrêtait sur les
-	# seuls effets vides, et un piège dont le SEUL effet est l'état qu'il inflige (une dalle
-	# endormeuse, des dards paralysants) ne posait donc rien — alors que `Usage.utiliser` laisse
-	# passer ce cas depuis toujours (« rien à faire » y vaut `effets.is_empty() ET statut vide »).
-	if (effets.is_empty() and statut.strip_edges().is_empty()) or cibles.is_empty():
-		return logs
-	for membre in cibles:
-		for effet in effets:
-			for phrase in _appliquer_un_effet(
-					effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20, ability_d100,
-					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros, capacite):
-				logs.append(phrase)
-	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
-	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
-	for membre in cibles:
-		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, les_heros):
-			logs.append(phrase)
-	return logs
+	return appliquer_et_rendre(
+		effets, cibles, regles, autorise_sauvegarde, dd_sauvegarde, statut, nom_source, type_d20,
+		ability_d100, niveau_effet, lanceur, slots_en_plus, les_heros, capacite
+	).phrases
 
 
 ## Un effet, sur une victime : sa sauvegarde d'abord, puis ce qu'il fait.
