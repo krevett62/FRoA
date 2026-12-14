@@ -256,12 +256,19 @@ func _portee_en_cours() -> int:
 ## joueur ne pourrait pas se fier à l'un plutôt qu'à l'autre.
 ## ⚠️ Les murs sont écartés : ils occupent une case, mais on ne les vise pas.
 func _cases_a_portee() -> Array[Vector2i]:
+	return _cases_a_portee_de(unite_active, _portee_en_cours())
+
+
+## ⭐⭐⭐ LA NAPPE DES CASES À PORTÉE, POUR N'IMPORTE QUI (16 déc. 2026). Elle est extraite de _cases_a_portee le jour
+## où une SECONDE unité a eu besoin de la même couronne : la zone de menace d'un adversaire qu'on survole allume la
+## même, à la même distance. Deux formules auraient fini par diverger, et une aide visuelle qui se trompe d'un côté
+## et pas de l'autre est pire que pas d'aide du tout.
+func _cases_a_portee_de(combattant: FicheEntite, portee: int) -> Array[Vector2i]:
 	var cases: Array[Vector2i] = []
-	if unite_active == null or plateau == null:
+	if combattant == null or plateau == null or not plateau.est_posee(combattant):
 		return cases
-	var portee := _portee_en_cours()
-	var ou := plateau.origine_de(unite_active)
-	var taille := plateau.taille_de(unite_active)
+	var ou := plateau.origine_de(combattant)
+	var taille := plateau.taille_de(combattant)
 	for y in range(plateau.hauteur):
 		for x in range(plateau.largeur):
 			var case_visee := Vector2i(x, y)
@@ -271,6 +278,68 @@ func _cases_a_portee() -> Array[Vector2i]:
 			if ecart >= 1 and ecart <= portee:
 				cases.append(case_visee)
 	return cases
+
+
+## ⭐⭐⭐ SA PLUS GRANDE ATTAQUE OU CAPACITÉ (16 déc. 2026, troisième demande de l'auteur). La question que pose une
+## zone de menace est « jusqu'où peut-il me toucher », et un adversaire qui a une arme longue OU un sort long menace
+## jusqu'à LA PLUS LONGUE DES DEUX — jamais la moyenne, jamais la dernière lue.
+##
+## ⚠️⚠️ ON DEMANDE À LA RÈGLE, PAS À UNE SECONDE FORMULE : _portee_de pour l'arme, _portee_d_un_pouvoir pour chaque
+## capacité — celle qui sait déjà qu'un pouvoir de forme se lance à sa range_squares, et qu'un pouvoir servi par un
+## objet se lance à la portée de cet objet. Une formule recopiée ici aurait pu dire 12 là où le menu dit 0.
+func _la_plus_grande_portee_de(combattant: FicheEntite) -> int:
+	var plus_grande := _portee_de(combattant)
+	if combattant == null:
+		return plus_grande
+	for capacite in combattant.get_capacites_a_proposer_en_combat():
+		plus_grande = maxi(plus_grande, _portee_d_un_pouvoir(capacite))
+	return plus_grande
+
+
+## ⭐⭐⭐ LA ZONE DE MENACE DE L'ADVERSAIRE SURVOLÉ (16 déc. 2026, troisième demande de l'auteur : « ajouter la zone
+## de menace d'un ennemi au survol — vert pour son déplacement, jaune pour la portée de sa plus grande
+## attaque/capacité — seulement quand on survole sans avoir armé d'option »).
+##
+## ⚠️⚠️ RIEN N'EST STOCKÉ, DONC RIEN N'EST À ÉTEINDRE : comme l'aperçu de forme, elle se DÉDUIT à chaque dessin de
+## la case survolée et de ce qui est armé. C'est un état qu'il faudrait penser à éteindre partout qui laisserait un
+## vert fantôme après un clic — et il y a quatre endroits où une option s'arme ou s'oublie.
+##
+## ⚠️ ELLE SE TAIT DÈS QU'UNE OPTION EST ARMÉE, attaque ou pouvoir. C'est la demande de l'auteur, et c'est aussi ce
+## qui est juste : une fois qu'on a choisi ce qu'on fait, la question n'est plus « que peut-il me faire » mais « où
+## est-ce que je frappe », et deux nappes concurrentes se brouilleraient l'une l'autre.
+##
+## ⚠️⚠️ ET ELLE NE PARLE QUE D'UN ADVERSAIRE VIVANT : survoler un cadavre, un allié, le sol ou le hors-carte ne
+## montre rien. La menace d'un mort n'existe pas, et le déplacement d'un allié est déjà l'affaire du bleu.
+func _la_menace_survolee() -> Dictionary:
+	if attaque_armee or not pouvoir_choisi.is_empty():
+		return {}
+	if unite_active == null or plateau == null or not plateau.est_dans_la_carte(case_survolee):
+		return {}
+	var menace := _le_combattant_sur(case_survolee)
+	if menace == null or not menace.est_vivant() or menace == unite_active:
+		return {}
+	if plateau.camp_de(menace) == plateau.camp_de(unite_active):
+		return {}
+	# ⚠️ cases_accessibles rend un DICTIONNAIRE — la case où l'on peut s'arrêter, et le chemin qui y mène. Une nappe
+	# n'a que faire du chemin, et l'ordre n'a aucune importance pour un dessin : on prend les cases.
+	var vert: Dictionary = plateau.cases_accessibles(
+		plateau.origine_de(menace), ReglesTactiques.points_de_mouvement(menace),
+		[] as Array[Vector2i], menace
+	)
+	return {
+		"deplacement": vert.keys(),
+		"portee": _cases_a_portee_de(menace, _la_plus_grande_portee_de(menace)),
+	}
+
+
+## Qui est posé sur cette case, ou null. Les occupants se lisent par la même porte que partout ailleurs
+## (plateaux_occupants), et l'appartenance d'une case se demande au plateau : rien n'est deviné sur la taille d'un
+## corps, un 2×2 occupe ses quatre cases et se trouve donc sous la souris sur chacune d'elles.
+func _le_combattant_sur(case_visee: Vector2i) -> FicheEntite:
+	for combattant in plateaux_occupants():
+		if plateau.est_posee(combattant) and plateau.cellules_de(combattant).has(case_visee):
+			return combattant
+	return null
 
 
 ## ==============================================================================
@@ -1553,6 +1622,26 @@ func _dessiner_la_carte() -> void:
 			Rect2(Vector2(mur) * cote, Vector2(cote, cote)),
 			Color(0.08, 0.08, 0.1, 0.9)
 		)
+
+	# ⭐⭐⭐ LA ZONE DE MENACE DE L'ADVERSAIRE SURVOLÉ (16 déc. 2026, troisième demande de l'auteur) : VERTE pour son
+	# déplacement, JAUNE pour la portée de sa plus grande attaque ou capacité. Elle se montre quand rien n'est armé,
+	# et elle se tait dès qu'une option l'est — voir _la_menace_survolee, qui décide seule.
+	#
+	# ⚠️⚠️ ELLE SE POSE TOUT EN BAS DE LA PILE, avant la portée du joueur, avant son bleu, avant sa forme : quand
+	# les deux se recouvrent, ce que le joueur s'apprête à faire compte plus que ce que l'adversaire pourrait faire.
+	# Les trois couches du joueur restent donc au-dessus, dans l'ordre où elles étaient.
+	# ⚠️ Le jaune passe AVANT le vert, comme le jaune du joueur passe avant son bleu : là où les deux se
+	# recouvrent, c'est le déplacement qui compte — la même règle de lecture des deux côtés de l'écran.
+	var menace := _la_menace_survolee()
+	if not menace.is_empty():
+		for case_menacee: Vector2i in menace["portee"]:
+			var boite_menacee := Rect2(Vector2(case_menacee) * cote, Vector2(cote, cote))
+			carte.draw_rect(boite_menacee, Color(1.0, 0.88, 0.2, 0.30))
+			carte.draw_rect(boite_menacee, Color(0.4, 0.32, 0.0, 0.65), false, 1.0)
+		for case_de_menace: Vector2i in menace["deplacement"]:
+			var boite_menace := Rect2(Vector2(case_de_menace) * cote, Vector2(cote, cote))
+			carte.draw_rect(boite_menace, Color(0.25, 0.85, 0.35, 0.30))
+			carte.draw_rect(boite_menace, Color(0.02, 0.25, 0.08, 0.75), false, 1.0)
 
 	# ⭐⭐ LA NAPPE DES CASES À PORTÉE, en jaune/orangé clair (demande de l'auteur, 14 déc. 2026) : le rouge dit
 	# QUI l'unité peut frapper, la nappe dit OÙ elle peut agir — et c'est cette seconde réponse qui manquait pour

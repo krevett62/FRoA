@@ -161,6 +161,95 @@ func test_un_pouvoir_servi_par_un_objet_se_lance_a_la_portee_de_l_objet() -> voi
 	_fin("Un pouvoir servi par un objet se lance à la portée de l'objet")
 
 
+## ⭐⭐⭐ LA ZONE DE MENACE D'UN ADVERSAIRE AU SURVOL (16 déc. 2026, troisième demande de l'auteur) : « ajouter la
+## zone de menace d'un ennemi au survol — vert pour son déplacement, jaune pour la portée de sa plus grande
+## attaque/capacité — seulement quand on survole sans avoir armé d'option ».
+##
+## ⚠️⚠️ LES VÉRIFICATIONS PORTENT SUR LE MÉCANISME, PAS SUR LA DONNÉE : le vert se compare à ce que LA RÈGLE rend
+## (plateau.cases_accessibles, la même fonction que le bleu du héros), et le jaune se MESURE — chaque case à une
+## distance que la portée annoncée permet. Aucune liste recopiée, aucun chiffre en dur : le jour où l'auteur change
+## une portée ou une arme, cet essai continue de dire la vérité.
+##
+## ⚠️ ET LA FACE QUI COMPTE AUTANT QUE L'AUTRE : une option armée ÉTEINT la nappe. C'est cette face-là qu'une
+## mutation du garde fait rougir, et c'est elle qui empêche le vert fantôme de rester sous une attaque en cours.
+func test_la_zone_de_menace_d_un_ennemi_se_montre_au_survol() -> void:
+	_debut("La zone de menace d'un ennemi se montre au survol, et se tait dès qu'une option est armée")
+
+	var ecran: Variant = _une_partie()
+	_au_tour_de(ecran, ecran.equipe[0])
+
+	# ⚠️ L'ADVERSAIRE SE CHERCHE PAR LE CAMP, JAMAIS PAR UN NOM NI UN INDEX : c'est ce que la règle fait, et un
+	# essai qui prendrait « le deuxième » tomberait le jour où le déploiement change d'ordre.
+	var ennemi: FicheEntite = null
+	for combattant in ecran.plateaux_occupants():
+		if not ecran.equipe.has(combattant) and combattant.est_vivant():
+			ennemi = combattant
+			break
+	_verifier(ennemi != null, "L'essai a un adversaire posé, sans quoi il ne prouverait rien")
+
+	var ou: Vector2i = ecran.plateau.origine_de(ennemi)
+	ecran.case_survolee = ou
+
+	var menace: Dictionary = ecran._la_menace_survolee()
+	_verifier(not menace.is_empty(), "Rien d'armé, la souris sur un adversaire : sa menace se montre")
+	if menace.is_empty():
+		ecran.queue_free()
+		_fin("La zone de menace d'un ennemi se montre au survol, et se tait dès qu'une option est armée")
+		return
+
+	# LE VERT : ce que la RÈGLE donne à cet adversaire, et rien d'autre.
+	var attendu: Array = ecran.plateau.cases_accessibles(
+		ou, ReglesTactiques.points_de_mouvement(ennemi), [] as Array[Vector2i], ennemi
+	).keys()
+	var vu: Array = menace["deplacement"].duplicate()
+	attendu.sort()
+	vu.sort()
+	_egal(vu, attendu, "Le vert est exactement ce que la RÈGLE donne à cet adversaire")
+
+	# LE JAUNE : mesuré case par case, jamais comparé à une liste écrite d'avance.
+	var portee: int = ecran._la_plus_grande_portee_de(ennemi)
+	var son_arme: int = ecran._portee_de(ennemi)
+	_verifier(
+		portee >= son_arme,
+		"Sa plus grande portée ne peut pas être plus courte que son arme (annoncée %d, arme %d)" % [portee, son_arme]
+	)
+	var jaune: Array = menace["portee"]
+	_verifier(not jaune.is_empty(), "Le jaune dit quelque chose de sa menace")
+	for case_visee in jaune:
+		var ecart: int = ecran.plateau.distance_des_corps(
+			ou, ecran.plateau.taille_de(ennemi), case_visee, Vector2i(1, 1)
+		)
+		_verifier(
+			ecart >= 1 and ecart <= portee,
+			"Chaque case du jaune est à portée (écart %d, portée annoncée %d)" % [ecart, portee]
+		)
+
+	# ARMÉE, L'OPTION LA FAIT TAIRE.
+	ecran.attaque_armee = true
+	_verifier(
+		ecran._la_menace_survolee().is_empty(),
+		"« Attaquer » armé : elle se tait, place à ce que le joueur s'apprête à faire"
+	)
+	ecran.attaque_armee = false
+	ecran.pouvoir_choisi = {
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_zone(GameConstants.FormeDeZone.WALL, 3),
+		"objet": null,
+		"utilisable": true,
+	}
+	_verifier(ecran._la_menace_survolee().is_empty(), "Un pouvoir choisi : elle se tait aussi")
+	ecran.pouvoir_choisi = {}
+
+	# ET ELLE NE PARLE QUE D'UN ADVERSAIRE : un allié survolé ne dit rien, hors carte non plus.
+	ecran.case_survolee = ecran.plateau.origine_de(ecran.equipe[0])
+	_verifier(ecran._la_menace_survolee().is_empty(), "Survoler un héros ne montre pas de menace")
+	ecran.case_survolee = Vector2i(-1, -1)
+	_verifier(ecran._la_menace_survolee().is_empty(), "Hors du plateau, rien non plus")
+
+	ecran.queue_free()
+	_fin("La zone de menace d'un ennemi se montre au survol, et se tait dès qu'une option est armée")
+
+
 func _un_heros(nom: String) -> FicheEntite:
 	var heros := FicheEntite.new()
 	heros.nom = nom
