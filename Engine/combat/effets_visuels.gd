@@ -27,7 +27,11 @@ const DUREE_D_UNE_BOUCLE: float = 4.0
 
 
 static func jouer(
-	parent: Node, effet: PackedScene, position: Vector2, direction: Vector2 = Vector2.ZERO
+	parent: Node,
+	effet: PackedScene,
+	position: Vector2,
+	direction: Vector2 = Vector2.ZERO,
+	echelle: float = 1.0
 ) -> Node:
 	if parent == null or effet == null:
 		return null
@@ -41,7 +45,16 @@ static func jouer(
 	if animation is CanvasItem:
 		(animation as CanvasItem).z_index = 100
 	if animation is Node2D:
-		(animation as Node2D).global_position = position
+		# ⭐⭐⭐ L'ÉCHELLE VIENT DE L'ÉCRAN, ET PAS DE L'EFFET (18 déc. 2026, décision de l'auteur : « l'animation
+		# part bien mais est un poil petite, x2 je pense »). ⚠️ C'est la règle que ses propres fiches écrivent au
+		# sujet des animations : « une même morsure ne se pose ni au même endroit, ni à la même échelle » selon
+		# l'écran — le plateau pose ses sprites sur des cases de 64 px, le crawler les pose sur des portraits. Un
+		# `scale` écrit dans la SCÈNE mentirait donc à l'un des deux. ⚠️ ON MULTIPLIE au lieu d'écraser : une scène
+		# qui porterait déjà une échelle garde la sienne.
+		var noeud := animation as Node2D
+		if not is_equal_approx(echelle, 1.0):
+			noeud.scale *= Vector2(echelle, echelle)
+		noeud.global_position = position
 	elif animation is Control:
 		(animation as Control).global_position = position
 

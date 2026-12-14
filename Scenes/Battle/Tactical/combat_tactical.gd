@@ -47,6 +47,13 @@ const HAUTEUR_JOURNAL: float = 240.0
 ## petit — les fichiers d'icônes portent eux-mêmes des marges transparentes autour du motif — et les quatre
 ## actions ressemblaient à des bandeaux. ⭐ C'est LE SEUL nombre à tourner pour agrandir ou rétrécir les icônes.
 const HAUTEUR_BOUTON_D_ACTION: float = 72.0
+## ⭐⭐⭐ L'ÉCHELLE DES EFFETS SUR CE PLATEAU (18 déc. 2026, retour de l'auteur : « l'animation part bien mais est
+## un poil petite, x2 je pense qu'on y serait »). ⚠️ ELLE EST ICI, ET PAS DANS LES SCÈNES D'EFFET : c'est la règle
+## que les fiches écrivent elles-mêmes — « une même morsure ne se pose ni au même endroit, ni à la même échelle »
+## selon l'écran (le plateau pose des sprites sur des cases de 64 px, le crawler des portraits). Un `scale` figé
+## dans une scène mentirait donc à l'un des deux écrans. ⭐⭐ LE SEUL NOMBRE À TOURNER, si un effet paraît trop
+## grand ou trop petit : c'est celui-ci, et il vaut pour tous les effets du plateau à la fois.
+const ECHELLE_DES_EFFETS: float = 2.0
 ## Le nombre maximum de lignes gardées dans le journal — le même esprit que le journal du combat classique
 ## (`combat.gd::LOG_LIGNES_MAX`) : sans ce plafond, un long combat ferait grossir le texte sans fin.
 const LIGNES_JOURNAL_MAX: int = 200
@@ -1882,7 +1889,8 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		self,
 		_l_animation_d_un_coup(attaquant),
 		_centre_en_pixels(defenseur),
-		_centre_en_pixels(defenseur) - _centre_en_pixels(attaquant)
+		_centre_en_pixels(defenseur) - _centre_en_pixels(attaquant),
+		ECHELLE_DES_EFFETS
 	)
 
 	if bool(coup["touche"]):
