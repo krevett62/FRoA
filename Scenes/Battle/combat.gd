@@ -111,6 +111,18 @@ var ordres_joueurs: Dictionary = {}
 ## est monté, mais la manche n'existe pas encore ». `demarrer_phase_planification` l'ouvre,
 ## `executer_tour_complet` le referme : un tour ne part donc jamais deux fois.
 var planification_ouverte: bool = false
+## ⭐⭐⭐ LA MANCHE N'EST PAS ENCORE JOUÉE, ELLE N'EST PAS ENCORE FUCIE (décision de l'auteur, 18 déc. 2026) :
+## « début du tour on décide si on planifie le tour ou si on tente de fuir et on résout ».
+##
+## ⚠️⚠️ CE QUE CE DRAPEAU DISTINGUE : « la manche vient de naître, personne n'a encore rien décidé » de « un ordre
+## est posé, l'équipe a choisi de planifier ». La fuite ne s'offre donc QUE pendant la première fenêtre — le bouton
+## Fuir est vivant quand la manche naît, et s'éteint au premier ordre posé (voir `_mettre_a_jour_le_bouton_de_fuite`,
+## appelée aux deux seuls moments qui comptent : `demarrer_phase_planification` et `enregistrer_ordre_joueur`).
+##
+## ⭐ POURQUOI CE N'EST PAS UN PANNEAU DE PLUS : la question de l'auteur se répond au moment où l'équipe commence à
+## parler, et le bouton qui existe déjà EST cette réponse — « on renonce à ce tour » à côté des actions du premier
+## héros. Une fenêtre de plus n'aurait rien dit de mieux, et aurait volé un clic.
+var decision_de_fuite_ouverte: bool = false
 var capacite_en_cours_de_ciblage: FicheCapacite = null
 ## ⭐ L'OBJET DONT ON CHOISIT LA CIBLE (voir _on_objet_selectionne) : c'est lui qui sera CONSOMMÉ à la
 ## résolution de l'ordre, et il voyage donc DANS l'ordre, comme la capacité elle-même. Nul quand
@@ -381,6 +393,11 @@ func demarrer_phase_planification() -> void:
 	index_joueur_en_saisie = 0
 	compteur_round += 1
 	_log("———————— Round %d ————————" % compteur_round, COULEUR_SEPARATEUR_LOG)
+	# ⭐⭐⭐ C'EST ICI QUE LA MANCHE S'OUVRE À LA FUITE, ET NULLE PART AILLEURS : la manche vient de naître, aucun
+	# ordre n'est posé, le joueur peut encore renoncer à la planifier. ⚠️ L'appel vient AVANT
+	# `_passer_au_joueur_suivant_a_planifier` : le bouton doit déjà dire la vérité quand la première question tombe.
+	decision_de_fuite_ouverte = true
+	_mettre_a_jour_le_bouton_de_fuite()
 	_passer_au_joueur_suivant_a_planifier()
 
 
@@ -433,6 +450,11 @@ func enregistrer_ordre_joueur(ordre: Dictionary) -> void:
 		return
 	var perso := equipe_joueurs[index_joueur_en_saisie]
 	ordres_joueurs[perso] = ordre
+	# ⚠️⭐ PLANIFIER, C'EST AVOIR CHOISI : le premier ordre de la manche referme la fuite (voir
+	# decision_de_fuite_ouverte). Sans cette ligne, la porte resterait ouverte au milieu de la manche et un joueur
+	# pourrait poser deux ordres, puis fuir — la décision de l'auteur est prise AU DÉBUT du tour, pas à la fin.
+	decision_de_fuite_ouverte = false
+	_mettre_a_jour_le_bouton_de_fuite()
 	index_joueur_en_saisie += 1
 	_passer_au_joueur_suivant_a_planifier()
 
@@ -445,6 +467,12 @@ func annuler_dernier_ordre() -> void:
 	while index_joueur_en_saisie > 0 and not _peut_planifier(equipe_joueurs[index_joueur_en_saisie]):
 		index_joueur_en_saisie -= 1
 	ordres_joueurs.erase(equipe_joueurs[index_joueur_en_saisie])
+	# ⭐⭐ REVENIR AU DÉBUT DE LA MANCHE ROUVRE LA DÉCISION : annuler le dernier ordre remet l'équipe au moment où
+	# personne n'a encore parlé, donc devant le même choix qu'à l'ouverture (voir decision_de_fuite_ouverte).
+	# ⚠️ C'est `ordres_joueurs.is_empty()` qui le dit, et non `index_joueur_en_saisie` : un héros incapable d'agir
+	# est sauté, donc l'index peut reculer sur quelqu'un qui n'a rien posé.
+	decision_de_fuite_ouverte = ordres_joueurs.is_empty()
+	_mettre_a_jour_le_bouton_de_fuite()
 	_passer_au_joueur_suivant_a_planifier()
 
 ## ==============================================================================
@@ -2341,8 +2369,30 @@ func _on_btn_retour_pressed() -> void:
 	else:
 		annuler_dernier_ordre()
 
+## ⭐⭐⭐ LE BOUTON DE LA FUITE SUIT LA DÉCISION DE LA MANCHE (décision de l'auteur, 18 déc. 2026 : « début du tour
+## on décide si on planifie le tour ou si on tente de fuir et on résout »).
+##
+## ⭐ LE BOUTON EST L'ENDROIT DE LA DÉCISION : allumé quand la manche vient de naître — le joueur voit alors, à
+## côté des actions de son premier héros, la porte qui dit « on renonce à ce tour » — et éteint dès le PREMIER ordre
+## posé, parce qu'à cet instant il a choisi de planifier. Voir `decision_de_fuite_ouverte`, qui est la seule règle.
+##
+## ⚠️⚠️ CE N'EST PAS `fuite_enabled` QUI DÉCIDE ICI, et les deux ne se mélangent pas : un combat où la fuite est
+## interdite garde son explication dans le journal (« Impossible de fuir ce combat ! », voir ci-dessous) — c'est la
+## RÈGLE de la fuite ; ce bouton-ci ne parle que du MOMENT où on la propose.
+func _mettre_a_jour_le_bouton_de_fuite() -> void:
+	if btn_fuir == null:
+		return
+	btn_fuir.disabled = not decision_de_fuite_ouverte
+
+
 func _on_btn_fuir_pressed() -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION:
+		return
+	# ⭐⭐ ON NE FUIT QU'AU DÉBUT DE LA MANCHE (voir decision_de_fuite_ouverte et le bouton ci-dessus) : passé le
+	# premier ordre, l'équipe a choisi de planifier. ⚠️ Le bouton est éteint à ce moment-là, donc ce garde est une
+	# seconde serrure — mais il compte : `_on_btn_fuir_pressed` est aussi appelée en direct par les essais, et une
+	# règle qui ne vit que dans l'état d'un bouton n'est pas une règle.
+	if not decision_de_fuite_ouverte:
 		return
 		
 	if not fuite_enabled:

@@ -249,3 +249,67 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 	GameState.etage_combat = etage_d_avant
 	GameState.attaque_surprise_enabled = surprise_d_avant
 	_fin(nom)
+
+
+## ⭐⭐⭐ FUIR SE DÉCIDE AU DÉBUT DE LA MANCHE (décision de l'auteur, 18 déc. 2026 : « début du tour on décide si on
+## planifie le tour ou si on tente de fuir et on résout »).
+##
+## ⭐⭐ CE QU'ON ÉPROUVE EST LE MOMENT, PAS LE JET : que la fuite réussisse ou non est l'affaire de
+## `ReglesCombat.fuite_reussie` et de ses surcharges d20 et d100, éprouvées ailleurs. Ici, on regarde seulement SI
+## l'offre est ouverte — et à trois moments, dont le troisième serait oublié sans lui : l'ouverture de la manche,
+## le premier ordre posé, et l'annulation. ⭐ Revenir au début de la manche, c'est revenir devant le même choix :
+## sans ce troisième cas, un joueur qui annule son ordre ne pourrait plus fuir, et personne ne s'en apercevrait.
+##
+## ⚠️⚠️ ET L'ESSAI N'ATTEND PAS LE JOURNAL D'ENTRÉE : c'est `demarrer_phase_planification` qui ouvre la décision,
+## et l'appeler en direct rend l'essai déterministe. Sans ça, il dépendrait du moment où l'identification des
+## créatures a fini de défiler — deux essais du même fichier, et le second serait plus fragile que le premier.
+func test_la_fuite_ne_s_offre_qu_au_debut_de_la_manche() -> void:
+	var nom := "La fuite s'offre au début de la manche, se ferme au premier ordre, et se rouvre si on annule"
+	_debut(nom)
+
+	var equipe_d_avant: PartyData = GameState.equipe_active
+	var rencontre_d_avant: Array[Dictionary] = GameState.rencontre_en_cours
+	var etage_d_avant: DonjonEtage = GameState.etage_combat
+	var surprise_d_avant: bool = GameState.attaque_surprise_enabled
+
+	var equipe := PartyData.new()
+	var membres: Array[FicheEntite] = [_un_heros("Alys"), _un_heros("Bran")]
+	equipe.membres = membres
+	GameState.equipe_active = equipe
+	GameState.rencontre_en_cours = [
+		{ "fiche": _un_ennemi("Gobelin", 10), "quantite": 1, "distance": GameConstants.Distance.CLOSE }
+	] as Array[Dictionary]
+	GameState.etage_combat = null
+	GameState.attaque_surprise_enabled = false
+
+	var ecran: Node = (load("res://Scenes/Battle/combat.tscn") as PackedScene).instantiate()
+	add_child(ecran)
+
+	_verifier(ecran.btn_fuir != null, "Le bouton Fuir existe")
+
+	ecran.demarrer_phase_planification()
+	_verifier(
+		not ecran.btn_fuir.disabled,
+		"Le bouton Fuir est VIVANT quand la manche vient de naître"
+	)
+
+	ecran.enregistrer_ordre_joueur({ "type": ActionsDeCombat.DEFENSE })
+	_verifier(
+		ecran.btn_fuir.disabled,
+		"…et il s'ÉTEINT dès le premier ordre : planifier, c'est avoir renoncé à fuir"
+	)
+
+	ecran.annuler_dernier_ordre()
+	_verifier(
+		not ecran.btn_fuir.disabled,
+		"…et annuler le dernier ordre ROUVRE la décision : plus personne n'a rien décidé"
+	)
+
+	remove_child(ecran)
+	ecran.free()
+
+	GameState.equipe_active = equipe_d_avant
+	GameState.rencontre_en_cours = rencontre_d_avant
+	GameState.etage_combat = etage_d_avant
+	GameState.attaque_surprise_enabled = surprise_d_avant
+	_fin(nom)
