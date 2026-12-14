@@ -1259,6 +1259,36 @@ func test_une_diagonale_vaut_un_et_demi() -> void:
 	_fin("Une diagonale vaut une case et demie, arrondie vers le bas")
 
 
+## ==============================================================================
+## LE CRAN DES ÉTIQUETTES, JUGÉ SUR LA FORMULE ELLE-MÊME (15 déc. 2026)
+##
+## ⚠️⚠️⚠️ POURQUOI CET ESSAI EXISTE EN PLUS DE L'AUTRE : celui du dessus PREND la paire que le déploiement lui
+## donne, et ne la plante pas. Il a bien attrapé le défaut du 15 déc., mais quand on remet deux niveaux de cran, il
+## repasse VERT — il ne le garantit donc pas. Ici on ne dépend d'AUCUNE troupe : on interroge la formule pour les
+## trois premières colonnes d'une même ligne, et c'est exactement le cas qu'aucune partie n'avait montré.
+func test_le_cran_separe_les_trois_premieres_colonnes() -> void:
+	_debut("Le cran des étiquettes sépare trois colonnes voisines, même ligne")
+
+	var ecran: Variant = _une_partie()
+	var hauteurs: Array[float] = []
+	for colonne in range(3):
+		hauteurs.append(
+			ecran._place_de_l_etiquette_sur(Vector2i(colonne + 4, 5), Vector2i.ONE).y
+		)
+
+	# ⚠️ 25 px EST LA HAUTEUR RÉELLE D'UNE ÉTIQUETTE, mesurée à l'écran (elle est demandée à 22, mais la police et
+	# son contour la font grandir). Deux noms séparés de moins que ça se chevauchent, quel que soit leur écart.
+	for i in range(3):
+		for j in range(i + 1, 3):
+			_verifier(
+				absi(hauteurs[i] - hauteurs[j]) >= 25.0,
+				"Deux des trois premières colonnes partagent la même hauteur : leurs noms se chevauchent"
+			)
+
+	ecran.queue_free()
+	_fin("Le cran des étiquettes sépare trois colonnes voisines, même ligne")
+
+
 ## ⭐⭐⭐ UNE ZONE SE POSE À PORTÉE DU LANCEUR, ET PAS PLUS LOIN : on vise la case voisine d'un ennemi ÉLOIGNÉ,
 ## avec un pouvoir qui ne porte qu'à une case. Le refus doit être EXPLIQUÉ, la créature intacte, et le tour
 ## intact — un pouvoir refusé qui coûterait quelque chose serait le pire des deux mondes.
