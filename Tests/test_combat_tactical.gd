@@ -1318,6 +1318,39 @@ func test_le_cran_separe_les_trois_premieres_colonnes() -> void:
 	_fin("Le cran des étiquettes sépare trois colonnes voisines, même ligne")
 
 
+## ⭐⭐⭐ UN GROS CORPS NE COLLE PAS SON NOM À CELUI D'UN PETIT (15 déc. 2026) : le défaut que cet essai plante
+## avait besoin d'un 2×2 pour apparaître — un corps de cette taille est centré un DEMI-pas plus loin que son
+## origine, donc son étiquette se décale de 32 px vers la droite, et deux origines séparées de trois colonnes
+## (192 px) ramenaient les deux noms à 160 px l'un de l'autre, MOINS que la largeur d'une étiquette (180).
+## ⚠️⚠️ ET ILS ÉTAIENT À LA MÊME HAUTEUR, parce que le cran se déduisait alors de l'origine et non de l'étiquette :
+## deux noms superposés de 20 px. C'est ce qui faisait rougir l'essai voisin par INTERMITTENCE — il fallait qu'un
+## gros corps se trouve là où le déploiement le place, et l'essai passait ou rougissait sur un code identique. Ici la
+## position est PLANTÉE : le rouge est reproductible, donc la suite ne dépend plus de la chance.
+func test_un_grand_corps_ne_colle_pas_son_nom_a_celui_d_un_voisin() -> void:
+	_debut("Le nom d'un corps de 2×2 ne se colle pas à celui d'un petit, trois colonnes plus loin")
+
+	var ecran: Variant = _une_partie()
+	var gabarit: Control = ecran.etiquettes[ecran._tous_les_combattants()[0]]
+
+	# ⚠️ La taille de l'étiquette est LUE sur une étiquette réelle, jamais recopiée : le jour où l'auteur change
+	# LARGEUR_ETIQUETTE, cet essai suit tout seul (et c'est elle qui décide s'il y a recouvrement).
+	# ⚠️⚠️ LE SENS COMPTE, ET JE M'Y SUIS TROMPÉ UNE FOIS : un 2×2 se décale vers la DROITE (+32 px). Si le gros
+	# corps est à DROITE de la paire, l'écart GRANDIT (192 + 32 = 224 px, aucun recouvrement) ; c'est le gros corps à
+	# GAUCHE qui rapproche les deux noms, à 192 − 32 = 160 px — sous les 180 px d'une étiquette, donc l'un sur
+	# l'autre. C'est ce cas-là que l'essai plante, et c'est le seul des deux qui prouve quelque chose.
+	var nom_du_gros: Vector2 = ecran._place_de_l_etiquette_sur(Vector2i(0, 5), Vector2i(2, 2))
+	var nom_du_petit: Vector2 = ecran._place_de_l_etiquette_sur(Vector2i(3, 5), Vector2i.ONE)
+
+	_verifier(
+		not Rect2(nom_du_petit, gabarit.size).intersects(Rect2(nom_du_gros, gabarit.size)),
+		"Un 2×2, trois colonnes plus loin, pose son nom ailleurs (x : %d et %d — écart %d pour une étiquette de %d ; y : %d et %d)"
+		% [int(nom_du_petit.x), int(nom_du_gros.x), int(absf(nom_du_petit.x - nom_du_gros.x)),
+			int(gabarit.size.x), int(nom_du_petit.y), int(nom_du_gros.y)]
+	)
+	ecran.queue_free()
+	_fin("Le nom d'un corps de 2×2 ne se colle pas à celui d'un petit, trois colonnes plus loin")
+
+
 ## ⭐⭐⭐ UNE ZONE SE POSE À PORTÉE DU LANCEUR, ET PAS PLUS LOIN : on vise la case voisine d'un ennemi ÉLOIGNÉ,
 ## avec un pouvoir qui ne porte qu'à une case. Le refus doit être EXPLIQUÉ, la créature intacte, et le tour
 ## intact — un pouvoir refusé qui coûterait quelque chose serait le pire des deux mondes.

@@ -512,14 +512,28 @@ func _place_de_l_etiquette_sur(origine: Vector2i, taille: Vector2i) -> Vector2:
 	# étiquettes qui en font 25 de haut. Au-delà de trois colonnes (192 px), le jour horizontal suffit.
 	# ⚠️ posmod ET NON % : sur une colonne NÉGATIVE, le reste en Godot suit le signe du dividende et donnerait un
 	# niveau négatif, donc un nom posé PLUS BAS que celui de sa voisine — l'inverse du but.
-	var cran := CRAN_DES_ETIQUETTES_VOISINES * float(posmod(origine.x, 3))
+	var x := centre.x - LARGEUR_ETIQUETTE * 0.5
+	# ⚠️⚠️⚠️ LE CRAN VIENT DE LA COLONNE DE L'ÉTIQUETTE, ET NON DE CELLE DE L'ORIGINE DU CORPS (15 déc. 2026) : un
+	# corps de 2×2 est centré un DEMI-pas plus loin que son origine, donc son étiquette se décale de 32 px vers la
+	# droite. Sur deux corps dont les origines sont séparées de 3 colonnes (192 px — même cran, donc MÊME hauteur),
+	# cette demi-case ramenait les deux noms à 160 px l'un de l'autre, soit MOINS que la largeur d'une étiquette
+	# (180) : ils se recouvraient de 20 px. C'est ce qui faisait rougir par intermittence l'essai des étiquettes —
+	# il faut un GROS corps pour que le défaut apparaisse, donc tout dépendait de la position des camps, et l'essai
+	# passait ou rougissait sur un code identique. La colonne est maintenant lue sur l'étiquette elle-même.
+	# ⚠️ CE QUE CETTE FORMULE NE FERME PAS, ET QU'IL FAUT SAVOIR : deux étiquettes dont l'écart horizontal tombe
+	# entre 160 et 180 px peuvent encore partager un cran si l'arrondi les y amène (2,5 colonnes). AUCUNE formule
+	# modulo ne peut garantir l'absence de recouvrement : il faudrait un pas plus court qu'une hauteur de nom (25 px),
+	# ce qui ferait sauter les étiquettes. Le jour où ça mord vraiment, la vraie réponse est un PETIT MÉNAGE — poser
+	# les étiquettes, puis décaler vers le bas celles qui se recouvrent. Ce n'est pas la même taille de travaux.
+	var colonne := int(round(x / GameConstants.PIXELS_PAR_CASE))
+	var cran := CRAN_DES_ETIQUETTES_VOISINES * float(posmod(colonne, 3))
 	# ⚠️ Jamais au-dessus du bord : une créature de la première ligne verrait son nom coupé par l'écran, et un
 	# nom qui chevauche un peu sa créature vaut mieux qu'un nom qu'on ne lit pas.
 	# ⚠️⚠️ MAIS LE CRAN SURVIT AU BORD (14 déc. 2026) : écraser le résultat à zéro recollait les deux noms de la
 	# ligne du haut, exactement le défaut qu'on répare. Le plancher est donc le cran, pas zéro — un nom qui
 	# mord un peu sur sa créature reste préférable à deux noms illisibles.
 	var hauteur := centre.y - GameConstants.PIXELS_PAR_CASE * taille.y * 0.5 - 22.0 - cran
-	return Vector2(centre.x - LARGEUR_ETIQUETTE * 0.5, maxf(cran, hauteur))
+	return Vector2(x, maxf(cran, hauteur))
 
 
 func _rafraichir_les_etiquettes() -> void:
