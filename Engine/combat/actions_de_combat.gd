@@ -514,6 +514,27 @@ static func lancer_une_capacite(
 		# ne se joue que s'il en déclare une (le module des effets sait l'ignorer, les règles aussi).
 		# ⚠️ L'ÉTAT DE LA CAPACITÉ PART AVEC LE PREMIER EFFET : c'est lui qui porte sa durée et sa force —
 		# c'est la convention de tout le projet.
+		# ⚠️⚠️⚠️ LE CHANTIER MESURÉ QUI RESTE ICI, ET IL EST PRÉCIS (17 déc. 2026). La règle de l'auteur est que la
+		# RÉSOLUTION soit la MÊME partout, et que seul le CHOIX DES CIBLES change d'un mode à l'autre. Ce qui suit
+		# fait bien le travail, mais par l'ANCIENNE porte du module, là où Scenes/Battle/combat.gd (la VÉRITÉ,
+		# executer_capacite, lignes 1109-1347) passe par la NOUVELLE. Les quatre pièces à porter, mesurées :
+		#   1. `ApplicationEffets.appliquer_et_rendre(...)` au lieu d'`appliquer(...)` (voir combat.gd:1257) : elle
+		#      rend des LIGNES — effet, cible, phrases, resiste, degats, soins, temporaires, perdu, reserve, mort —
+		#      et c'est ELLE qui lance les jets de sauvegarde et MESURE. La couche lit, elle ne calcule pas ;
+		#   2. LE JUGEMENT DE L'ÉTAT (combat.gd:1270 pour la lecture, 1301 pour la pose) : lire
+		#      `ligne["effet"] == juge and ligne["resiste"]` pour poser `etat_refuse`, puis appliquer l'état de la
+		#      capacité dans un PAS 4 séparé. ⚠️ Et surtout NE PLUS le passer au module avec le premier effet, ce
+		#      que cette fonction fait encore : l'écran d'origine écrit « statut est VIDE À DESSEIN », la sauvegarde
+		#      de l'état se jouerait sinon DEUX fois ;
+		#   3. LA PORTE DE L'EFFET SECONDAIRE (`eff.secondaire and not secondaire_reussi`, combat.gd:1246) et, pour
+		#      le d100, le second jet du classeur (`ReglesD100.resoudre_effet_secondaire`, gated par
+		#      `params_secondaire.secondaire`). C'est ce qui permet à une attaque empoisonneuse de porter SANS
+		#      empoisonner ;
+		#   4. `appliquer_statut_de_capacite` (combat.gd:948), qui est une RÈGLE et vit encore dans l'écran : elle
+		#      descend ici avant que l'écran ne délègue.
+		# ⚠️ L'ORDRE DES DÉS NE DOIT PAS BOUGER pour autant : Tests/test_ordre_des_des.gd est le garde-fou de ce
+		# déplacement, et il doit rester vert SANS être modifié. Tout paramètre nouveau s'ajoute à la FIN et en
+		# OPTIONNEL (le premier sera `les_heros`, la liste que le module lit pour colorer les héros).
 		var effets := cap.get_effets_pour(touche)
 		# ⭐⭐⭐ LES EFFETS DU CLASSEUR VIENNENT APRÈS LES SIENS (d100) : ce que la capacité a VU écrire passe
 		# d'abord, et ce que ses colonnes ajoutent en plus vient ensuite. C'est l'ordre de l'écran d'origine.
