@@ -29,6 +29,15 @@ const PAUSE_DE_L_IA: float = 0.45
 ## à moitié et faisait chevaucher deux noms voisins. Elle est centrée sur le corps, donc elle déborde des
 ## deux côtés sans rien déplacer.
 const LARGEUR_ETIQUETTE: float = 180.0
+
+## ⭐⚠️ LA GRAINE DU DÉPLOIEMENT (16 déc. 2026) : 0 veut dire « au hasard », comme partout dans ce projet — c'est
+## ce que voit le joueur, et RIEN ne change pour lui. Un essai qui veut un plateau REPRODUCTIBLE la pose entre
+## l'instantiate() et l'add_child(), donc AVANT le _ready qui déploie : `DeploiementTactique.placer` acceptait déjà
+## une graine, il ne manquait que le chemin pour la lui donner.
+## ⚠️ POURQUOI ELLE EXISTE : sans elle, trois essais du combat tactique rougissaient ou verdissaient SUR UN CODE
+## IDENTIQUE — les étiquettes qui se chevauchent, l'aperçu du mur rogné autrement, et le clic qui tombe une case à
+## côté — parce que la troupe et les monstres ne sont jamais aux mêmes cases d'un montage à l'autre.
+var graine_du_deploiement: int = 0
 ## ⚠️⚠️ DEUX ÉTIQUETTES VOISINES NE PEUVENT PAS COEXISTER SUR LA MÊME LIGNE (14 déc. 2026) : chacune fait
 ## LARGEUR_ETIQUETTE (180 px) et se pose CENTRÉE sur son pion, alors qu'une case ne fait que
 ## GameConstants.PIXELS_PAR_CASE (64). Deux créatures côte à côte se lisaient donc « HÉROS D HÉROS C » —
@@ -146,7 +155,7 @@ func _ready() -> void:
 	equipe = _la_troupe()
 	groupes = _la_rencontre()
 
-	var restes := DeploiementTactique.placer(plateau, equipe, groupes)
+	var restes := DeploiementTactique.placer(plateau, equipe, groupes, graine_du_deploiement)
 	ordre = ReglesTactiques.ordre_initiative(_tous_les_combattants(), regles)
 
 	_construire_l_ecran()

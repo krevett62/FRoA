@@ -77,6 +77,13 @@ func _une_partie() -> Variant:
 	GameState.rencontre_en_cours = rencontre
 
 	var ecran: Variant = (load(COMBAT_TACTICAL) as PackedScene).instantiate()
+	# ⭐⭐⭐ UNE GRAINE FIXE, ET C'EST TOUT CE QUI MANQUAIT POUR QUE CES ESSAIS SOIENT DÉTERMINISTES (16 déc. 2026) :
+	# le déploiement MÉLANGE ses cases au hasard (`DeploiementTactique.placer`), donc la troupe et les monstres ne
+	# tombaient jamais aux mêmes endroits d'un montage à l'autre — et trois essais rougissaient ou verdissaient sur
+	# un code IDENTIQUE (les étiquettes superposées, l'aperçu du mur rogné, le clic une case à côté). ⚠️ On la pose
+	# AVANT l'add_child, donc avant le _ready de l'écran : après, le déploiement est déjà fait et la graine ne sert
+	# plus à rien. Et c'est bien une GRAINE, pas la fin du hasard : le jeu, lui, continue de tirer (0 par défaut).
+	ecran.graine_du_deploiement = 20261216
 	add_child(ecran)
 	return ecran
 
