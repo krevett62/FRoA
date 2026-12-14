@@ -915,11 +915,22 @@ func _on_fin_de_tour() -> void:
 	_tour_suivant()
 
 
-## ⭐ CE QUE DÉPENSER UNE ACTION VEUT DIRE, en un seul endroit : plus rien n'est cliquable, les boutons du tour
-## s'éteignent, et le conseil dit par où sortir. L'attaque, la défense et la cachette passent toutes par ici.
+## ⭐⭐⭐ CE QUE DÉPENSER UNE ACTION VEUT DIRE, en un seul endroit : l'action du tour est prise, les boutons du tour
+## s'éteignent, et le conseil dit par où sortir. L'attaque, la défense, la cachette et l'équipement passent toutes
+## par ici.
+##
+## ⚠️⚠️⚠️ ELLE NE TOUCHE PAS AU DÉPLACEMENT, ET C'EST UNE DÉCISION DE L'AUTEUR (18 déc. 2026) : « déplacements et
+## actions doivent être bien séparés dans le code (on peut agir et se déplacer ensuite, ou encore se déplacer en
+## partie, agir et terminer son déplacement) ». Le mouvement et l'action sont donc DEUX RESSOURCES INDÉPENDANTES :
+## `action_prise` éteint les boutons, et RIEN D'AUTRE — les cases bleues de `positions_atteignables` restent
+## cliquables jusqu'à ce qu'elles soient épuisées, ou que le tour se termine (voir `_on_fin_de_tour`).
+##
+## ⚠️ LA LIGNE `positions_atteignables = {}` VIVAIT ICI jusqu'au 18 déc. 2026 : une action tirait donc le rideau
+## sur le déplacement qui lui restait, et l'ordre « se déplacer en partie, agir, finir de se déplacer » était
+## impossible. ⭐ Les DEUX autres endroits qui vident cette liste sont légitimes et n'ont pas bougé : le tour d'un
+## MONSTRE (voir `_montrer_ce_qu_il_peut_faire`) et la FIN DU COMBAT (voir `_verifier_la_fin`).
 func _depenser_l_action() -> void:
 	action_prise = true
-	positions_atteignables = {}
 	cibles_possibles = []
 	# ⭐ Le pouvoir choisi s'oublie avec l'action : il a servi, ou il n'a plus rien à faire de ce tour.
 	pouvoir_choisi = {}
@@ -928,7 +939,7 @@ func _depenser_l_action() -> void:
 	rotation_du_mur = 0
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
-	label_aide.text = "Action prise. « Fin du tour » pour passer la main."
+	label_aide.text = "Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main."
 
 
 ## ⭐⭐ LES BOUTONS SUIVENT LE TOUR : ils n'agissent que sur l'unité active, donc ils ne sont vivants que

@@ -644,8 +644,15 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 	# « rate », « se dérobé » ou même « manque son coup de loin (échec critique) » — et ce dernier message
 	# ne nomme que l'attaquant. Exiger un mot précis ferait tomber le test pour un jet malheureux, pas pour
 	# un défaut de l'écran : c'est la leçon des données de l'auteur, appliquée au texte d'un écran.
-	_verifier(ecran.cibles_possibles.is_empty(), "Le tour est dépensé : plus aucune cible cliquable")
-	_verifier(ecran.positions_atteignables.is_empty(), "…ni aucune case bleue")
+	_verifier(ecran.cibles_possibles.is_empty(), "L'action est dépensée : plus aucune cible cliquable")
+	# ⭐⭐ ET LE DÉPLACEMENT, LUI, RESTE OUVERT (décision de l'auteur, 18 déc. 2026 : « on peut agir et se déplacer
+	# ensuite »). ⚠️⚠️ CETTE VÉRIFICATION DISAIT EXACTEMENT LE CONTRAIRE jusqu'à ce jour : elle exigeait que
+	# frapper vide AUSSI les cases bleues, ce que `_depenser_l_action` faisait en une ligne. C'est cette ligne-là
+	# qui a disparu — pas le besoin d'éprouver l'après-coup, qui devient même plus intéressant ainsi.
+	_verifier(
+		not ecran.positions_atteignables.is_empty(),
+		"…et les cases bleues restent cliquables : frapper ne ferme pas le déplacement"
+	)
 
 	var pv_apres_le_coup: int = monstre.pv_actuels
 	_clic(ecran, ecran.plateau.origine_de(monstre))
@@ -877,9 +884,15 @@ func test_l_image_contourne_les_murs() -> void:
 ## ==============================================================================
 
 ## ⭐⭐ LA POSTURE DÉFENSIVE EST UNE ACTION, et une action se paie : l'état est posé sur la fiche (les règles le
-## liront à leur tour), et ensuite plus rien n'est cliquable — une case bleue non plus.
-func test_la_defense_se_paie_et_ferme_le_tour() -> void:
-	_debut("La défense pose un état, et dépense l'action du tour")
+## liront à leur tour), et les boutons du tour s'éteignent.
+##
+## ⭐⭐⭐ MAIS ELLE NE FERME PAS LE DÉPLACEMENT (décision de l'auteur, 18 déc. 2026 : « déplacements et actions
+## doivent être bien séparés dans le code (on peut agir et se déplacer ensuite, ou encore se déplacer en partie,
+## agir et terminer son déplacement) ») : se défendre laisse ses cases bleues, et la case qui était là avant
+## l'action y est encore. ⚠️⚠️ Cet essai s'appelait « …et ferme le tour » jusqu'à ce jour, et il exigeait
+## exactement le contraire de ce que l'auteur veut.
+func test_la_defense_se_paie_et_laisse_le_deplacement() -> void:
+	_debut("La défense pose un état, dépense l'action, et laisse le déplacement ouvert")
 
 	var ecran: Variant = _une_partie()
 	var heros: FicheEntite = ecran.equipe[0]
@@ -897,12 +910,22 @@ func test_la_defense_se_paie_et_ferme_le_tour() -> void:
 
 	_egal(heros.etats_actifs.size(), etats_avant + 1, "L'état de défense est posé sur la fiche")
 	_verifier(ecran.action_prise, "…et l'action du tour est dépensée")
-	_verifier(ecran.positions_atteignables.is_empty(), "…les cases bleues sont éteintes")
+	# ⭐⭐⭐ LA CASE BLEUE SURVIT À L'ACTION, ET C'EST TOUT CE QUE L'AUTEUR DEMANDE : on peut agir PUIS se déplacer,
+	# ou se déplacer en partie, agir, et finir son mouvement.
+	_verifier(
+		not ecran.positions_atteignables.is_empty(),
+		"…et les cases bleues restent là : se défendre ne ferme pas le déplacement"
+	)
+	_verifier(
+		ecran.positions_atteignables.has(une_case_bleue),
+		"…celle qui était là avant l'action y est encore"
+	)
 
 	# ⭐⭐ LA VÉRIFICATION QUI COMPTE : les boutons du tour s'ÉTEIGNENT — c'est ce que le joueur voit, et c'est ce
-	# qui l'empêche de rejouer une action dans le même tour. (Un clic sur une case ne prouverait rien : l'action a
-	# déjà vidé les cases bleues, donc le clic ne ferait rien de toute façon.)
+	# qui l'empêche de rejouer une action dans le même tour. ⚠️ Elle porte donc sur les BOUTONS, et non sur les
+	# cases : une case ne prouverait plus rien ici, puisque l'auteur veut justement qu'elle reste cliquable.
 	_verifier(ecran.bouton_defense.disabled, "Le bouton Défense s'éteint une fois l'action prise")
+	_verifier(ecran.bouton_cacher.disabled, "Le bouton Se cacher s'éteint aussi")
 	_verifier(ecran.bouton_cacher.disabled, "…et celui de la cachette aussi")
 
 	ecran.queue_free()
