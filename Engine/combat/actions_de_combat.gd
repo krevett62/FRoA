@@ -474,6 +474,13 @@ static func lancer_une_capacite(
 		# demandait.
 		var effets_du_classeur: Array[EffetCapacite] = []
 		var touche := true
+		# ⭐ LE SECOND JET DU CLASSEUR (d100), décidé UNE fois par cible, et AVANT la branche qui suit — c'est
+		# l'ordre de l'écran d'origine, et une attaque empoisonneuse a besoin de lui pour porter sans empoisonner.
+		var secondaire_reussi := true
+		if regles is ReglesD100:
+			var params_du_classeur: ParametresD100 = (regles as ReglesD100).parametres_de(cap)
+			if params_du_classeur != null and params_du_classeur.secondaire:
+				secondaire_reussi = (regles as ReglesD100).resoudre_effet_secondaire(lanceur, cible, cap)
 		var genre := regles.genre_de_pouvoir(lanceur, cap, cible, false)
 		if genre == GameConstants.GenreDePouvoir.COUP_HOSTILE:
 			var coup := frapper_par_le_classeur(regles, lanceur, cap, cible)
@@ -539,33 +546,54 @@ static func lancer_une_capacite(
 		# ⭐⭐⭐ LES EFFETS DU CLASSEUR VIENNENT APRÈS LES SIENS (d100) : ce que la capacité a VU écrire passe
 		# d'abord, et ce que ses colonnes ajoutent en plus vient ensuite. C'est l'ordre de l'écran d'origine.
 		effets.append_array(effets_du_classeur)
-		var premier := true
+		# ⭐⭐⭐ LES EFFETS PAR LA PORTE DE L'ÉCRAN D'ORIGINE (17 déc. 2026, règle de l'auteur : les pouvoirs font ce
+		# qu'ils font dans le combat original, seul le CHOIX DES CIBLES change). `appliquer_et_rendre` rend des
+		# LIGNES — effet, cible, phrases, resiste, degats, soins, temporaires, perdu, reserve, mort — et c'est ELLE
+		# qui lance chaque jet de sauvegarde et MESURE. Cette fonction ne calcule plus rien : elle lit, et elle
+		# raconte.
+		#
+		# ⚠️⚠️ ET LE STATUT NE PART PLUS AVEC LE PREMIER EFFET, comme le faisait cette fonction avant : l'écran
+		# d'origine écrit « statut est VIDE À DESSEIN ». La sauvegarde de l'état est UNIQUE, et elle se joue au PAS 4,
+		# plus bas — la passer ici la ferait jouer DEUX FOIS.
+		var effets_qui_partent: Array[EffetCapacite] = []
 		for eff in effets:
 			if eff == null:
 				continue
-			var la_cible: Array[FicheEntite] = [cible]
-			var un_effet: Array[EffetCapacite] = [eff]
-			var dd := eff.get_dd(lanceur, cap.niveau_slot, cap)
-			var statut := cap.statut_inflige if premier else ""
-			for phrase in ApplicationEffets.appliquer(
-					un_effet, la_cible, regles, true, dd, statut, cap.nom,
-					GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, cap.niveau_effet,
-					lanceur, slots_en_plus):
-				detail["phrases"].append(phrase)
-				phrases.append(phrase)
-			premier = false
-		# ⚠️ UNE CAPACITÉ QUI N'A QUE SON ÉTAT (une malédiction sans dégâts, une paralysie) : il n'y a rien à
-		# appliquer, mais l'état EST ce qu'elle fait. Le module des effets accepte une liste vide — c'est
-		# même la raison d'être de sa garde (« ni effet ni état »).
-		if effets.is_empty() and not cap.statut_inflige.is_empty():
-			var la_cible: Array[FicheEntite] = [cible]
-			var aucun: Array[EffetCapacite] = []
-			for phrase in ApplicationEffets.appliquer(
-					aucun, la_cible, regles, false, 0, cap.statut_inflige, cap.nom,
-					GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, cap.niveau_effet,
-					lanceur, slots_en_plus):
-				detail["phrases"].append(phrase)
-				phrases.append(phrase)
+			# ⭐ LA PORTE DE L'EFFET SECONDAIRE : celui qui dépend de SON propre jet ne part que s'il a réussi.
+			# C'est ce qui permet à une attaque empoisonneuse de porter SANS empoisonner.
+			if eff.secondaire and not secondaire_reussi:
+				continue
+			effets_qui_partent.append(eff)
+		var la_cible: Array[FicheEntite] = [cible]
+		var rendu := ApplicationEffets.appliquer_et_rendre(
+			effets_qui_partent, la_cible, regles,
+			true, 0, "", cap.nom,
+			GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0,
+			lanceur, slots_en_plus, [] as Array, cap
+		)
+		var etat_refuse := false
+		var juge: EffetCapacite = cap.get_effet_de_l_etat()
+		for ligne in rendu.lignes:
+			# ⚠️ LE VERDICT DE LA SAUVEGARDE DE L'EFFET-JUGE : c'est LUI qui dira, au pas 4, si l'état de la
+			# capacité se pose. L'écran d'origine le lit exactement ici, et nulle part ailleurs.
+			if ligne["effet"] == juge and bool(ligne["resiste"]):
+				etat_refuse = true
+			for phrase in (ligne["phrases"] as Array):
+				detail["phrases"].append(str(phrase).strip_edges())
+				phrases.append(str(phrase).strip_edges())
+
+		# 4. L'ÉTAT QUE LA CAPACITÉ INFLIGE (une morsure d'araignée empoisonne) : posé APRÈS les effets, jamais sur
+		# un mort, et pas s'il a été refusé par la sauvegarde de ses effets ni si le second jet du classeur a
+		# échoué. ⚠️ LA RÈGLE EST DANS LA COUCHE (`appliquer_un_etat`) : l'écran d'origine ne fait que lui
+		# transmettre la source de l'état, et c'est exactement ce qu'on fait ici — une seule règle, deux clients.
+		if cible.est_vivant() and not etat_refuse and secondaire_reussi:
+			if not cap.statut_inflige.is_empty():
+				var phrase_etat := appliquer_un_etat(
+					cible, cap.statut_inflige, cap.nom, cap.get_source_de_l_etat(), cap.niveau_effet
+				)
+				if not phrase_etat.is_empty():
+					detail["phrases"].append(phrase_etat)
+					phrases.append(phrase_etat)
 		par_cible.append(detail)
 
 	rapport["par_cible"] = par_cible
