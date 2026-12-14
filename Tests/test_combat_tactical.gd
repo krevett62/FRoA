@@ -530,9 +530,16 @@ func test_l_image_contourne_les_murs() -> void:
 	for i in range(1, ecran.dernier_chemin.size()):
 		var avant: Vector2i = ecran.dernier_chemin[i - 1]
 		var apres: Vector2i = ecran.dernier_chemin[i]
-		_egal(
-			absi(apres.x - avant.x) + absi(apres.y - avant.y), 1,
-			"Le pas %d va d'une case à une case VOISINE, jamais d'un bond" % i
+		# ⚠️⚠️ LA VOISINE SE LIT SUR LA TABLE DES DIRECTIONS, ELLE NE SE COMPTE PLUS (15 déc. 2026) : cette
+		# assertion mesurait un Manhattan (abs dx + abs dy == 1), donc elle refusait tout pas EN DIAGONALE — elle a
+		# rougi dès que la marche a su avancer en coin (« attendu : 1, obtenu : 2 »), et c'est ELLE qui avait tort :
+		# un pas en diagonale va bien d'une case à une case voisine. Lue sur PlateauTactique.DIRECTIONS, elle reste
+		# juste le jour où une direction s'ajoute — et elle garde son sens premier : jamais de BOND.
+		_verifier(
+			PlateauTactique.DIRECTIONS.has(apres - avant),
+			"Le pas %d va d'une case à une VOISINE (l'une des %d directions), jamais d'un bond" % [
+				i, PlateauTactique.DIRECTIONS.size()
+			]
 		)
 
 	ecran.queue_free()
