@@ -95,11 +95,21 @@ static func cases_d_une_forme(
 			# à 4, jamais 5. La case (5,5) a son centre à 7,07 et son COIN LE PLUS PROCHE à 6,36 — donc AUCUNE part
 			# d'elle n'est dans le cercle : ce n'est pas la formule qui la refuse, c'est la géométrie. Pour l'avoir,
 			# il faut une marge d'au moins 14 (50 − 36), c'est-à-dire un cercle sensiblement plus large.
-			var rayon_carre := maxi(0, taille * taille + GameConstants.EXPLOSION_MARGE_DE_RAYON)
+			# ⭐⭐⭐ LE RAYON SE MESURE AVEC LA DISTANCE DU PROJET (16 déc. 2026, décision de l'auteur : « il faut
+			# standardiser la diagonale pour les types line, explosion et wall »). Une case est dans l'explosion quand
+			# sa DISTANCE vaut au plus la taille — la même distance que les portées, le ciblage rouge et les
+			# déplacements. La diagonale « coûte » donc 1,5 ici comme partout : sur une zone de 6, l'axe va à 6 et la
+			# diagonale s'arrête à 4.
+			# ⚠️⚠️ CE QUE ÇA RETIRE : le cercle euclidien (dx² + dy²) et SA MARGE
+			# (GameConstants.EXPLOSION_MARGE_DE_RAYON) ne sont plus lus. Le calcul euclidien ne tombait juste que sur
+			# les axes, et sa marge était un bricolage pour rattraper le bord ; la distance du projet, elle, est
+			# celle de tout le reste — et une explosion qui parle la même langue que les portées vaut mieux qu'une
+			# explosion qui a la sienne.
 			for y in range(-taille, taille + 1):
 				for x in range(-taille, taille + 1):
-					if x * x + y * y <= rayon_carre:
-						cases.append(origine + Vector2i(x, y))
+					var ecart := Vector2i(x, y)
+					if PlateauTactique.distance(Vector2i.ZERO, ecart) <= taille:
+						cases.append(origine + ecart)
 		GameConstants.FormeDeZone.BLAST:
 			var pas := _pas_d_une_direction(lanceur, origine)
 			var debut := lanceur + pas
@@ -130,15 +140,22 @@ static func cases_d_une_forme(
 			# maintenant à sa place. Le mur est donc ce qu'on POSE, la ligne ce qui PART de soi.
 			# ⚠️ ET SEUL LE MUR ÉCOUTE LA DIRECTION IMPOSÉE : c'est lui qu'on fait pivoter au clic droit.
 			var pas := _pas_d_une_direction(lanceur, origine, direction)
-			var debut := origine - pas * (taille / 2)
-			for i in range(taille):
+			# ⭐⭐⭐ LE MUR RACCOURCIT EN DIAGONALE LUI AUSSI (16 déc. 2026) : la longueur passe par la fonction
+			# partagée, donc un mur de 6 posé en coin couvre moins de cases — et son MILIEU se recalcule avec, pour
+			# que la case visée reste bien au centre de ce qu'on pose.
+			var longueur := longueur_d_une_direction(taille, pas)
+			var debut := origine - pas * (longueur / 2)
+			for i in range(longueur):
 				cases.append(debut + pas * i)
 		GameConstants.FormeDeZone.LINE:
 			# ⭐⭐ LA LIGNE PART DE SOI (l'auteur l'a listée parmi celles qui n'utilisent PAS range_squares : seuls
 			# single, burst, wall et explosion s'en servent). Elle suit les huit directions, comme le cône et le
 			# blast : la case visée ne donne que la DIRECTION, pas la distance.
 			var pas := _pas_d_une_direction(lanceur, origine)
-			for i in range(1, taille + 1):
+			# ⭐⭐⭐ LA LIGNE RACCOURCIT EN DIAGONALE (16 déc. 2026, standardisation demandée par l'auteur) : une
+			# ligne de 6 tirée en coin ne porte pas à 6 cases mais à ce que vaut six points en diagonale.
+			var longueur := longueur_d_une_direction(taille, pas)
+			for i in range(1, longueur + 1):
 				cases.append(lanceur + pas * i)
 		GameConstants.FormeDeZone.CONE:
 			# ⭐⭐⭐ LE CÔNE PART DE SOI (l'auteur : « blast et cone ont toujours leur origine au niveau du
@@ -152,17 +169,10 @@ static func cases_d_une_forme(
 			var pas := _pas_d_une_direction(lanceur, origine)
 			var travers := Vector2i(pas.y, -pas.x)
 			var en_diagonale: bool = pas.x != 0 and pas.y != 0
-			# ⭐⭐⭐ EN DIAGONALE, LA LONGUEUR SE RECALCULE (16 déc. 2026, décision de l'auteur) : « on est en diagonale
-			# du coup il faut recalculer la longueur maxi […] avec le calcul diagonale = 1.5 (arrondi à l'inférieur) ».
-			# Un pas en coin coûte 1,5, donc la même taille porte MOINS loin. ⚠️ ET CE N'EST PAS RECOPIÉ ICI : c'est
-			# `PlateauTactique.distance` qui parle — la même fonction que les portées, le ciblage rouge et les
-			# déplacements. Si sa règle de distance change un jour, le cône suit tout seul.
-			# ⚠️ Le cône DROIT ne bouge pas d'un pouce : sa distance vaut exactement son nombre de pas.
-			var longueur := taille
-			if en_diagonale:
-				longueur = 0
-				while longueur < taille and PlateauTactique.distance(Vector2i.ZERO, pas * (longueur + 1)) <= taille:
-					longueur += 1
+			# ⭐⭐⭐ LA LONGUEUR PASSE PAR LA FONCTION PARTAGÉE (16 déc. 2026, standardisation demandée par l'auteur) :
+			# le cône, la ligne et le mur se raccourcissent en diagonale de la même façon, et il n'y a qu'un endroit
+			# à changer si la règle bouge.
+			var longueur := longueur_d_une_direction(taille, pas)
 			for i in range(1, longueur + 1):
 				var demi := i / 2
 				for j in range(-demi, demi + 1):
@@ -203,6 +213,26 @@ static func cases_d_une_forme(
 ##
 ## ⚠️ Un clic SUR le lanceur n'a aucune direction : on prend alors l'axe des X vers la droite. Cela vaut mieux
 ## qu'une case vide ou qu'une erreur, et le cas ne se présente qu'à qui se vise soi-même.
+## ⭐⭐⭐ LA LONGUEUR D'UNE FORME QUI S'ÉLOIGNE, EN DIAGONALE (16 déc. 2026, décision de l'auteur : « il faut
+## standardiser la diagonale pour les types line, explosion et wall »). Un pas en coin vaut 1,5 — la règle de
+## distance du PROJET, lue ici sur `PlateauTactique.distance` et nulle part ailleurs — donc la même taille porte
+## moins loin. Le droit, lui, reste exactement son nombre de pas.
+##
+## ⚠️⚠️ ELLE SERT AU CÔNE, À LA LIGNE ET AU MUR, ET C'EST VOULU : ce sont les trois formes qui S'ÉLOIGNENT. Le burst
+## et le blast n'y touchent pas, et l'auteur l'a dit : « on ne touche pas burst et blast qui sont spécifiques et
+## simplement carré comme zones ».
+##
+## ⚠️ SI UN JOUR IL VEUT LA CASE DE TOLÉRANCE (une taille de 6 portant à 5 en diagonale au lieu de 4), C'EST ICI
+## QUE ÇA SE DÉCIDE, une fois pour les trois, et jamais dans chaque forme.
+static func longueur_d_une_direction(taille: int, pas: Vector2i) -> int:
+	if pas.x == 0 or pas.y == 0:
+		return taille
+	var longueur := 0
+	while longueur < taille and PlateauTactique.distance(Vector2i.ZERO, pas * (longueur + 1)) <= taille:
+		longueur += 1
+	return longueur
+
+
 static func _pas_d_une_direction(
 	lanceur: Vector2i, origine: Vector2i, direction: Vector2i = Vector2i.ZERO
 ) -> Vector2i:

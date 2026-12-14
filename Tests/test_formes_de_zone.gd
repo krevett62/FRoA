@@ -337,14 +337,21 @@ func test_un_mur_accepte_une_direction_imposee() -> void:
 		GameConstants.FormeDeZone.WALL, 3, vise_tout_droit, lanceur, impose
 	)
 	cases.sort()
+	# ⚠️⚠️ DEUX CASES EN DIAGONALE, ET NON TROIS (16 déc. 2026, standardisation demandée par l'auteur) : un mur de
+	# 3 posé en coin ne couvre que ce que trois points achètent en diagonale — et la troisième case coûterait 4.
+	# L'assertion a été VUE ROUGE avant d'être mise à jour (« attendu : ["(8,4)", "(9,5)", "(10,6)"], obtenu :
+	# ["(8,4)", "(9,5)"] »), et c'est ce reçu qui prouve que la règle est bien passée par le mur.
+	# ⚠️ ET LE « MILIEU » N'EXISTE PLUS QUAND LA LONGUEUR EST PAIRE : sur deux cases, la case visée est une
+	# EXTRÉMITÉ. Sa règle ne peut pas être tenue à la lettre pour un mur de longueur paire — c'est la diagonale qui
+	# la raccourcit, pas un choix de ma part, et l'assertion juste en dessous continue de dire qu'elle est dedans.
 	_egal(
 		_rangees(cases),
-		["(8,4)", "(9,5)", "(10,6)"] as Array[String],
-		"Le mur suit la direction IMPOSÉE, en diagonale, et non celle du clic"
+		["(8,4)", "(9,5)"] as Array[String],
+		"Le mur suit la direction IMPOSÉE, en diagonale, et il est plus court"
 	)
 	_verifier(
 		cases.has(vise_tout_droit),
-		"…et la case visée reste le MILIEU du mur"
+		"…et la case visée reste DANS le mur"
 	)
 
 	_fin("Un mur accepte une direction imposée, qui l'emporte sur le clic")
@@ -360,10 +367,15 @@ func test_une_ligne_part_du_lanceur_et_suit_la_diagonale() -> void:
 	var coin := Vector2i(7, 7)
 	var cases := _les_cases(GameConstants.FormeDeZone.LINE, 3, coin, lanceur)
 
+	# ⚠️⚠️ DEUX CASES EN DIAGONALE, ET NON TROIS (16 déc. 2026, standardisation demandée par l'auteur : « il faut
+	# standardiser la diagonale pour les types line, explosion et wall ») : une ligne de 3 tirée en coin ne porte
+	# pas à trois cases, parce que la troisième coûterait 4 points. Elle en couvre donc 2.
+	# ⚠️ L'assertion a été VUE ROUGE avant d'être mise à jour (« attendu : ["(6,6)", "(7,7)", "(8,8)"], obtenu :
+	# ["(6,6)", "(7,7)"] ») — c'est le reçu qui prouve que la ligne passe bien par la longueur partagée.
 	_egal(
 		_rangees(cases),
-		["(6,6)", "(7,7)", "(8,8)"] as Array[String],
-		"Trois cases en DIAGONALE, à partir de la case voisine du lanceur"
+		["(6,6)", "(7,7)"] as Array[String],
+		"Deux cases en DIAGONALE, à partir de la case voisine du lanceur : en coin, la troisième coûte 4"
 	)
 	_verifier(not cases.has(lanceur), "Le lanceur n'est jamais dans sa propre ligne")
 
