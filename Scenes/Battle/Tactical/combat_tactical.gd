@@ -119,6 +119,13 @@ var deplacement_depense := 0
 ## pouvoir choisi, à chaque dessin — il ne peut donc jamais rester affiché après coup, contrairement à un état
 ## qu'il faudrait penser à éteindre partout.
 var case_survolee := Vector2i(-1, -1)
+## ⭐⭐⭐ LE TOUR DU MUR, EN HUITIÈMES (15 déc. 2026, demande de l'auteur : « pour le mur, il serait possible
+## d'activer le clic bouton droit afin de l'orienter dans les 8 directions, en le faisant pivoter à chaque
+## clic ? »). 0 veut dire « je ne dis rien » : le mur suit alors le clic, comme il l'a toujours fait. Les sept
+## valeurs suivantes le font tourner, une par clic droit, en passant par ReglesTactiques.PAS_DES_HUIT_DIRECTIONS.
+## ⚠️ IL SE REMET À ZÉRO QUAND LE POUVOIR S'OUBLIE (voir _depenser_l_action et _on_attaquer) : sans cela, le mur
+## suivant hériterait de la rotation du précédent, ce qui n'aurait aucun sens.
+var rotation_du_mur := 0
 ## Le bouton qui ouvre la liste des pouvoirs de l'unité active, et cette liste elle-même.
 var bouton_pouvoirs: Button = null
 var menu_pouvoirs: PopupMenu = null
@@ -629,6 +636,9 @@ func _depenser_l_action() -> void:
 	cibles_possibles = []
 	# ⭐ Le pouvoir choisi s'oublie avec l'action : il a servi, ou il n'a plus rien à faire de ce tour.
 	pouvoir_choisi = {}
+	# ⚠️ ET LA ROTATION DU MUR AVEC LUI : sans cela, le mur du tour suivant hériterait de l'orientation du
+	# précédent, et le joueur verrait un mur penché sans avoir rien demandé.
+	rotation_du_mur = 0
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
 	label_aide.text = "Action prise. « Fin du tour » pour passer la main."
@@ -840,6 +850,37 @@ func _remplir_le_menu_des_pouvoirs() -> Array:
 ## rouge sur les cibles dans le dessin (voir _dessiner_la_carte). Il ne fait donc qu'ARMER le coup — et le clic
 ## qui suit porte. C'est aussi ce qui rend la surbrillance visible pour l'attaque de base, qui n'en avait aucune
 ## puisqu'elle ne passait par aucune liste.
+## ⭐⭐⭐ LE CLIC DROIT FAIT PIVOTER LE MUR D'UN HUITIÈME DE TOUR (15 déc. 2026, demande de l'auteur).
+##
+## ⚠️ RIEN NE SE PASSE SI CE N'EST PAS UN MUR QU'ON POSE : la rotation ne veut dire quelque chose que pour la seule
+## forme qu'on POSE et dont l'orientation ne découle pas de la souris — le mur. Ailleurs, un clic droit reste muet,
+## ce qui est exactement ce qu'on veut d'un bouton qui n'annonce rien à l'écran.
+func _faire_pivoter_le_mur() -> void:
+	if unite_active == null or pouvoir_choisi.is_empty():
+		return
+	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if cap == null or cap.forme_de_zone != GameConstants.FormeDeZone.WALL:
+		return
+	rotation_du_mur = (rotation_du_mur + 1) % ReglesTactiques.PAS_DES_HUIT_DIRECTIONS.size()
+	# ⭐ AU HUITIÈME CLIC IL REVIENT À ZÉRO, donc à la direction du clic : sans ce retour, on ne pourrait plus
+	# jamais lui rendre son orientation d'origine, et le bouton droit deviendrait un piège à sens unique.
+	if rotation_du_mur == 0:
+		_dire("Le mur reprend la direction du clic.")
+	else:
+		_dire("Le mur pivote : %d sur 8." % rotation_du_mur)
+	carte.queue_redraw()
+
+
+## La direction à IMPOSER au mur, ou le vecteur ZÉRO quand on n'en impose aucune — la règle déduit alors du clic,
+## comme toujours. C'est le SEUL endroit qui traduit un tour en direction, et l'aperçu comme la pose s'y tiennent.
+func _direction_du_mur() -> Vector2i:
+	if rotation_du_mur <= 0:
+		return Vector2i.ZERO
+	return ReglesTactiques.PAS_DES_HUIT_DIRECTIONS[
+		rotation_du_mur % ReglesTactiques.PAS_DES_HUIT_DIRECTIONS.size()
+	]
+
+
 func _on_attaquer() -> void:
 	if action_prise or unite_active == null or not _est_un_heros(unite_active):
 		return
@@ -850,6 +891,7 @@ func _on_attaquer() -> void:
 	# précisément ce que l'auteur ne veut pas (frapper doit rester « un choix, pas une erreur de clic »).
 	# ⭐ L'aperçu de zone s'efface tout seul avec lui : il se DÉDUIT du pouvoir choisi, rien à éteindre ici.
 	pouvoir_choisi = {}
+	rotation_du_mur = 0
 	attaque_armee = true
 	cibles_possibles = _cibles_a_portee(unite_active)
 	_dire("%s se prépare à frapper : cliquez une créature à portée." % unite_active.nom)
@@ -992,7 +1034,7 @@ func _la_forme_visee() -> Array[Vector2i]:
 	if plateau.distance(mienne, case_survolee) > _portee_d_un_pouvoir(cap):
 		return cases
 	for cellule in ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, cap.taille_de_zone, case_survolee, mienne
+		cap.forme_de_zone, cap.taille_de_zone, case_survolee, mienne, _direction_du_mur()
 	):
 		# ⚠️ La règle rend la forme ENTIÈRE, même ce qui déborde : c'est l'écran, qui connaît la carte, qui garde
 		# ce qui s'y trouve — le même partage que _poser_la_zone.
@@ -1022,7 +1064,7 @@ func _poser_la_zone(origine: Vector2i) -> void:
 		return
 
 	var cases := ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, cap.taille_de_zone, origine, mienne
+		cap.forme_de_zone, cap.taille_de_zone, origine, mienne, _direction_du_mur()
 	)
 	var prises: Array[FicheEntite] = []
 	for cellule in cases:
@@ -1515,6 +1557,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	# ⚠️⚠️ ON NE FAIT RIEN TANT QU'ON NE VISE PAS : un mouvement de souris arrive des dizaines de fois par
 	# seconde, et redessiner la carte à chaque fois serait un gaspillage pur. Rien n'est posé, rien n'est dit : la
 	# case survolée est seulement RETENUE, et c'est le prochain dessin qui s'en servira.
+	# ⭐⭐⭐ LE CLIC DROIT FAIT PIVOTER LE MUR (15 déc. 2026, demande de l'auteur). ⚠️ IL PASSE AVANT TOUT LE RESTE,
+	# et c'est nécessaire : le survol juste en dessous ne regarde que les mouvements de souris, et plus bas le
+	# garde du clic GAUCHE refuse tout ce qui n'est pas le bouton gauche — un clic droit qui tomberait jusque-là
+	# ne ferait rien du tout, et sans le dire.
+	if event is InputEventMouseButton:
+		var droit := event as InputEventMouseButton
+		if droit.pressed and droit.button_index == MOUSE_BUTTON_RIGHT:
+			_faire_pivoter_le_mur()
+			return
+
 	if event is InputEventMouseMotion and not pouvoir_choisi.is_empty():
 		var cap_survole: FicheCapacite = pouvoir_choisi.get("capacite", null)
 		if _le_pouvoir_vise_une_zone(cap_survole):

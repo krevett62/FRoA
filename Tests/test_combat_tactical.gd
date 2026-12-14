@@ -1171,6 +1171,68 @@ func test_le_plateau_a_ses_propres_cibles() -> void:
 	_fin("Le plateau prend ses cibles sur son propre champ, et son défaut est l'ennemi")
 
 
+## ==============================================================================
+## LE CLIC DROIT FAIT PIVOTER LE MUR (15 déc. 2026, demande de l'auteur)
+##
+## ⭐⭐⭐ ON ENVOIE UN VRAI CLIC DROIT, par la même porte que la souris du joueur, et on juge DEUX choses : le
+## compteur de tours, et surtout L'APERÇU QUI SUIT — parce que c'est l'aperçu que le joueur regarde. Un compteur
+## qui avance sans que la forme tourne ne servirait à rien, et cet essai le dirait.
+func test_le_clic_droit_fait_pivoter_le_mur() -> void:
+	_debut("Un clic droit fait pivoter le mur, et l'aperçu suit")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var mienne: Vector2i = ecran.plateau.origine_de(heros)
+	var vise := _une_case_vide_autour_de(ecran, mienne)
+	_verifier(vise != mienne, "L'essai a une case voisine où viser")
+
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_zone(GameConstants.FormeDeZone.WALL, 3),
+		"objet": null,
+		"utilisable": true,
+	})
+	ecran.case_survolee = vise
+	_egal(ecran.rotation_du_mur, 0, "Au départ, le mur suit le clic : aucune direction imposée")
+
+	var droit := InputEventMouseButton.new()
+	droit.button_index = MOUSE_BUTTON_RIGHT
+	droit.pressed = true
+	ecran._unhandled_input(droit)
+
+	_egal(ecran.rotation_du_mur, 1, "Un clic droit fait avancer le tour d'un huitième")
+	var impose := ReglesTactiques.PAS_DES_HUIT_DIRECTIONS[1]
+	var apercu: Array = ecran._la_forme_visee()
+	_verifier(
+		apercu.has(vise + impose),
+		"…et l'APERÇU suit : le mur s'étend dans la direction imposée"
+	)
+	# ⚠️⚠️ L'AUTRE CÔTÉ PEUT TOMBER HORS DE LA CARTE, et l'aperçu le rogne alors — comme il rogne toute forme qui
+	# déborde. L'assertion n'est donc faite que s'il est sur la carte, MAIS l'essai vérifie d'abord qu'au moins un
+	# côté y est : sans cette précondition, la vérification pourrait ne jamais s'exécuter et ne rien prouver.
+	_verifier(
+		ecran.plateau.est_dans_la_carte(vise + impose)
+			or ecran.plateau.est_dans_la_carte(vise - impose),
+		"L'essai a au moins un côté du mur SUR la carte, sans quoi il ne prouverait rien"
+	)
+	if ecran.plateau.est_dans_la_carte(vise - impose):
+		_verifier(
+			apercu.has(vise - impose),
+			"…des deux côtés de la case visée, qui reste son milieu"
+		)
+	_verifier(apercu.has(vise), "La case visée reste le MILIEU du mur, donc elle est dedans")
+
+	# ⭐ ET AU HUITIÈME CLIC IL REVIENT À LA DIRECTION DU CLIC : sans ce retour, on ne pourrait plus jamais lui
+	# rendre son orientation d'origine, et le bouton droit serait un piège à sens unique.
+	for i in range(7):
+		ecran._unhandled_input(droit)
+	_egal(ecran.rotation_du_mur, 0, "Au huitième clic droit, le mur reprend la direction du clic")
+
+	ecran.queue_free()
+	_fin("Un clic droit fait pivoter le mur, et l'aperçu suit")
+
+
 ## ⭐⭐⭐ UNE ZONE SE POSE À PORTÉE DU LANCEUR, ET PAS PLUS LOIN : on vise la case voisine d'un ennemi ÉLOIGNÉ,
 ## avec un pouvoir qui ne porte qu'à une case. Le refus doit être EXPLIQUÉ, la créature intacte, et le tour
 ## intact — un pouvoir refusé qui coûterait quelque chose serait le pire des deux mondes.
