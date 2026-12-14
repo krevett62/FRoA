@@ -407,6 +407,20 @@ func test_un_angle_deux_fois_barre_ferme_le_passage_diagonal() -> void:
 	)
 	_egal(le_pas.size(), 2, "…et le chemin fait ce pas-là, en un seul mouvement")
 
+	# ⭐⭐⭐ LA ZONE BLEUE ET LE TRAJET DESSINÉ DOIVENT DIRE LA MÊME CHOSE (16 déc. 2026) : la règle de l'angle vit
+	# dans UNE fonction, appelée par les DEUX — `_explorer` quand il avance, `_position_precedente` quand il remonte
+	# le chemin. Sans cette vérification, on pourrait la poser d'un seul côté : la case disparaîtrait de la zone
+	# bleue et le trajet la traverserait quand même (ou l'inverse), et ça ne se verrait qu'à l'écran.
+	# ⚠️ L'angle deux fois bouché doit donc manquer des DEUX côtés, et l'angle à moitié ouvert être là des DEUX.
+	_verifier(
+		not angle.cases_accessibles(Vector2i(0, 0), 9).has(Vector2i(1, 1)),
+		"La case derrière l'angle bouché n'est PAS dans la zone bleue non plus"
+	)
+	_verifier(
+		demi_ouvert.cases_accessibles(Vector2i(0, 0), 9).has(Vector2i(1, 1)),
+		"…et celle derrière l'angle à moitié ouvert y est, comme le chemin la franchit"
+	)
+
 	_fin("Un pas en diagonale ne se glisse pas entre deux obstacles")
 
 
