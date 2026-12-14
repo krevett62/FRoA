@@ -79,9 +79,13 @@ func test_la_geometrie_de_base() -> void:
 	plateau.couts[Vector2i(1, 2)] = -3
 	_egal(plateau.cout_de(Vector2i(1, 2)), PlateauTactique.COUT_PAR_DEFAUT, "Un prix négatif non plus")
 
-	# La distance est celle du projet : un Manhattan sans diagonale.
-	_egal(plateau.distance(Vector2i(0, 0), Vector2i(3, 2)), 5, "La distance est un Manhattan")
-	_egal(plateau.distance(Vector2i(3, 2), Vector2i(0, 0)), 5, "…et elle ne dépend pas du sens")
+	# ⭐⭐⭐ LA DISTANCE DU PROJET A CHANGÉ LE 15 DÉC. 2026, PAR SA DÉCISION : « compter les cases en diagonale comme
+	# 1.5 case en déplacement/range, arrondi à l'inférieur ». Elle n'est donc PLUS un Manhattan — elle l'était,
+	# sans diagonale, et avancer en coin y coûtait DEUX pas. (3,2) vaut maintenant 4, et non 5.
+	# ⚠️⚠️ CETTE ASSERTION A ÉTÉ VUE ROUGE AVANT D'ÊTRE MISE À JOUR (« attendu : 5, obtenu : 4 »), et c'est ce qui
+	# prouve qu'elle affirmait bien l'ancienne règle : c'est lui qui a tranché, pas moi qui ai glissé une correction.
+	_egal(plateau.distance(Vector2i(0, 0), Vector2i(3, 2)), 4, "Une diagonale vaut 1,5 : (3,2) est à 4")
+	_egal(plateau.distance(Vector2i(3, 2), Vector2i(0, 0)), 4, "…et elle ne dépend pas du sens")
 	_egal(plateau.distance(Vector2i(2, 1), Vector2i(2, 1)), 0, "Une case est à zéro d'elle-même")
 
 	_fin("La carte, ses bords, ses prix et ses distances")
