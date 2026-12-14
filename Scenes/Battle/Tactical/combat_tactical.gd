@@ -34,11 +34,16 @@ const LARGEUR_ETIQUETTE: float = 180.0
 ## GameConstants.PIXELS_PAR_CASE (64). Deux créatures côte à côte se lisaient donc « HÉROS D HÉROS C » —
 ## un chevauchement de 116 px, inscrit dans les nombres et non dans un accident de placement.
 ## La seule issue qui ne touche NI à la police NI à la taille des cases est de les DÉCALER VERTICALEMENT :
-## une colonne sur deux pose son nom ce cran plus haut. Deux voisines horizontales sont forcément de parité
-## opposée, donc jamais au même cran (voir _place_de_l_etiquette_sur).
+## chaque colonne pose son nom un cran plus haut que la précédente, sur TROIS niveaux (voir
+## _place_de_l_etiquette_sur).
+## ⚠️⚠️ TROIS, ET NON DEUX (15 déc. 2026) : avec deux niveaux, deux créatures séparées de DEUX colonnes —
+## donc de même parité — tombaient au même cran et se recouvraient encore de 52 px. C'est un essai qui l'a
+## montré, pas l'œil : le défaut datait du premier jour et personne ne l'avait vu à l'écran.
 ## ⚠️ LA VALEUR EST MESURÉE, PAS DEVINÉE : une étiquette fait 180 de large et **25 de haut** en vrai (sa
 ## taille demandée est 22, mais la police de 17 et son contour la font grandir) — 30 laisse donc un vrai jour
 ## entre deux noms, au lieu des 4 px qu'un 26 calculé de tête aurait laissés.
+## ⭐ ET TROIS NIVEAUX SUFFISENT, par arithmétique : à quatre colonnes (256 px) le jour horizontal dépasse
+## déjà la largeur d'un nom.
 const CRAN_DES_ETIQUETTES_VOISINES: float = 30.0
 ## ⭐ LE TEMPS D'UNE CASE POUR L'IMAGE QUI MARCHE : le déplacement se fait CASE PAR CASE, le long du trajet que
 ## le plateau a calculé. C'est ce qui rend le mouvement lisible — on voit la créature contourner un pilier au
@@ -498,10 +503,16 @@ func _place_de_l_etiquette(combattant: FicheEntite) -> Vector2:
 ## pas encore : c'est ce que l'animation demande à chaque pas.
 func _place_de_l_etiquette_sur(origine: Vector2i, taille: Vector2i) -> Vector2:
 	var centre := plateau.centre_du_corps_en_pixels(origine, taille)
-	# ⭐⚠️ LE CRAN : une colonne sur deux pose son nom plus haut, pour qu'il ne colle pas celui de sa voisine
-	# (voir CRAN_DES_ETIQUETTES_VOISINES). ⚠️ Le test est « non nul » et non « égal à 1 » : une colonne
-	# NÉGATIVE donne -1 avec % (le reste suit le signe), et -1 aussi est un cran.
-	var cran := CRAN_DES_ETIQUETTES_VOISINES if origine.x % 2 != 0 else 0.0
+	# ⭐⚠️ LE CRAN : TROIS niveaux, un par colonne, pour que deux noms voisins ne se collent pas (voir
+	# CRAN_DES_ETIQUETTES_VOISINES).
+	# ⚠️⚠️ POURQUOI TROIS ET NON DEUX (15 déc. 2026, trouvé par la mesure de la distance en diagonale) : avec deux
+	# niveaux, deux créatures séparées de DEUX colonnes tombaient sur le même cran. À 128 px l'une de l'autre, elles
+	# se recouvraient encore de 52 px — un essai l'a montré (« Alpha » et « Griffu », haut : 362 contre 362), et le
+	# défaut existait depuis le premier jour. Trois niveaux les séparent de deux crans, soit 60 px, pour des
+	# étiquettes qui en font 25 de haut. Au-delà de trois colonnes (192 px), le jour horizontal suffit.
+	# ⚠️ posmod ET NON % : sur une colonne NÉGATIVE, le reste en Godot suit le signe du dividende et donnerait un
+	# niveau négatif, donc un nom posé PLUS BAS que celui de sa voisine — l'inverse du but.
+	var cran := CRAN_DES_ETIQUETTES_VOISINES * float(posmod(origine.x, 3))
 	# ⚠️ Jamais au-dessus du bord : une créature de la première ligne verrait son nom coupé par l'écran, et un
 	# nom qui chevauche un peu sa créature vaut mieux qu'un nom qu'on ne lit pas.
 	# ⚠️⚠️ MAIS LE CRAN SURVIT AU BORD (14 déc. 2026) : écraser le résultat à zéro recollait les deux noms de la
