@@ -460,28 +460,62 @@ func test_un_cout_impayable_arrete_le_sort() -> void:
 	_fin("Un sort dont la réserve ne peut pas payer le coût ne fait rien du tout")
 
 
-## ⚠️⚠️ CE TEST DIT UNE LIMITE, PAS UNE VICTOIRE : le classeur d100 n'est pas encore branché sur cette voie
-## (sa valeur de pouvoir vit dans ses propres colonnes). On vérifie qu'elle est REFUSÉE FRANCHEMENT — un refus
-## muet, ou un refus qui ferait quand même des dégâts, serait bien pire qu'un « pas encore ».
-func test_le_classeur_d100_est_refuse_franchement() -> void:
-	_debut("La voie des capacités refuse le classeur d100 au lieu de faire semblant")
+## ⭐⭐⭐ LE CLASSEUR d100 PASSE PAR LA MÊME VOIE QUE LE d20 DEPUIS LE 17 déc. 2026. Demande de l'auteur : « je ne
+## parviens pas à lancer des pouvoirs en d100, ça bloque […] il faut laisser la possibilité même si ça n'existe pas
+## dans le classeur à la base, ce moteur le permet ».
+##
+## ⚠️⚠️ LA PREMIÈRE FACE EST CELLE QUI COMPTE POUR LUI : un pouvoir qu'on ÉCRIT À LA MAIN — avec ses propres effets
+## — se lance désormais en d100, et ses effets partent. C'était le vrai défaut : le refus d'origine était GLOBAL,
+## donc il fermait aussi ces pouvoirs-là, et le plateau tactique n'avait AUCUNE voie d100.
+##
+## ⚠️⚠️ CET ESSAI REMPLACE CELUI QUI DISAIT LA LIMITE (« le classeur d100 est refusé franchement »), ET IL A ÉTÉ VU
+## ROUGE AVANT D'ÊTRE CRU : l'ancien tombait sur « Le d100 est refusé, franchement (attendu : false, obtenu :
+## true) », sur « la raison le nomme », et sur « La cible n'a rien subi (attendu : 40, obtenu : 36) » — trois
+## vérifications, dont la dernière prouvait déjà que les effets du pouvoir partaient bel et bien.
+##
+## ⚠️ LA SECONDE FACE EST UN GARDE-FOU : le d20 doit continuer exactement comme avant. Sans elle, on pourrait
+## « ouvrir le d100 » en cassant le d20 sans le voir.
+func test_le_classeur_d100_passe_par_la_meme_voie_que_le_d20() -> void:
+	_debut("Le classeur d100 n'est plus refusé : ses effets partent, comme ceux du d20")
 
-	var regles: ReglesCombat = ReglesD100.new()
 	var lanceur := _un_combattant("Le lanceur", 20)
 	var cible := _un_combattant("La victime", 40)
+	var ecrit_a_la_main := _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite])
 
-	var rapport := ActionsDeCombat.lancer_une_capacite(
-		regles, lanceur, _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite]), [cible]
+	# FACE 1 — LE d100, celui qui était refusé.
+	var regles_d100: ReglesCombat = ReglesD100.new()
+	# ⚠️⚠️ CE QUE LA RÈGLE DU d100 DIT D'UN POUVOIR SANS PARAMÈTRES DE CLASSEUR — MESURÉ, PAS SUPPOSÉ : elle
+	# retombe sur `ParametresD100.normaux()`, le jeu « d'une attaque qui n'en déclare aucun », et celui-là PORTE une
+	# valeur. Un pouvoir écrit à la main est donc traité comme un COUP NORMAL, dont la valeur sort de la formule du
+	# classeur — et ses propres effets partent EN PLUS. C'est l'état d'aujourd'hui, et c'est ce qu'on épingle ici :
+	# si l'auteur préfère qu'un pouvoir sans paramètres ne vive QUE de ses effets, c'est une ligne à changer dans
+	# ReglesD100.genre_de_pouvoir (les attaques de base, elles, passent par ce même `normaux()`).
+	_egal(
+		regles_d100.genre_de_pouvoir(lanceur, ecrit_a_la_main, cible, false),
+		GameConstants.GenreDePouvoir.COUP_HOSTILE,
+		"Un pouvoir sans paramètres de classeur est un coup « normal » : la règle du d100 le dit"
 	)
-
-	_egal(rapport["valide"], false, "Le d100 est refusé, franchement")
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles_d100, lanceur, ecrit_a_la_main, [cible])
+	_egal(rapport["valide"], true, "Il part, là où il était refusé")
+	_egal(str(rapport["raison"]), "", "…et sans raison de refus")
 	_verifier(
-		str(rapport["raison"]).contains("d100"),
-		"…et la raison le nomme : « %s »" % str(rapport["raison"])
+		cible.pv_actuels < 40,
+		"…et la cible subit ce que la règle a résolu (les PV sont passés de 40 à %d)" % cible.pv_actuels
 	)
-	_egal(cible.pv_actuels, 40, "La cible n'a rien subi : un refus ne blesse personne")
 
-	_fin("La voie des capacités refuse le classeur d100 au lieu de faire semblant")
+	# FACE 2 — LE d20, qui ne doit pas bouger d'un pouce.
+	var cible_du_d20 := _un_combattant("La victime du d20", 40)
+	var regles_d20: ReglesCombat = ReglesD20.new()
+	var rapport_d20 := ActionsDeCombat.lancer_une_capacite(
+		regles_d20, _un_combattant("Le lanceur du d20", 20), ecrit_a_la_main, [cible_du_d20]
+	)
+	_egal(rapport_d20["valide"], true, "Le d20 lance toujours ses capacités")
+	_verifier(
+		cible_du_d20.pv_actuels < 40,
+		"…et ses effets passent comme avant (les PV sont passés de 40 à %d)" % cible_du_d20.pv_actuels
+	)
+
+	_fin("Le classeur d100 n'est plus refusé : ses effets partent, comme ceux du d20")
 
 
 ## ==============================================================================

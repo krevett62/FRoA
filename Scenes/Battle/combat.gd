@@ -729,13 +729,16 @@ func executer_attaque_arme(attaquant: FicheEntite, defenseur: FicheEntite, main_
 ## C'est le pendant de executer_attaque_arme pour un POUVOIR : mêmes conséquences sur la cible
 ## (dégâts appliqués, absorption rendue), et rien d'autre — c'est l'appelant qui annonce.
 func frapper_avec_capacite(lanceur: FicheEntite, cap: FicheCapacite, cible: FicheEntite) -> ResultatAttaque:
-	var resultat := regles.resoudre_capacite(lanceur, cible, cap)
-	if not resultat.valide:
+	# ⭐⭐⭐ LA RÈGLE A DÉMÉNAGÉ DANS LA COUCHE (17 déc. 2026, voir ActionsDeCombat.frapper_par_le_classeur) : le
+	# plateau tactique a eu besoin de la MÊME frappe, et la recopier ici aurait fait deux vérités qui divergent.
+	# L'écran ne garde que ce qui lui appartient : les mots flottants, et l'ordre où ils apparaissent.
+	var frappe := ActionsDeCombat.frapper_par_le_classeur(regles, lanceur, cap, cible)
+	var resultat: ResultatAttaque = frappe["resultat"]
+	if resultat == null or not resultat.valide:
 		return resultat
-	if resultat.degats > 0:
-		cible.subir_degats(resultat.degats)
-		afficher_texte_flottant(cible, "-%d" % resultat.degats, COULEUR_DEGATS)
-	_appliquer_absorption(cible, resultat.soins)
+	if int(frappe["degats"]) > 0:
+		afficher_texte_flottant(cible, "-%d" % int(frappe["degats"]), COULEUR_DEGATS)
+	_appliquer_absorption(cible, int(frappe["soins"]))
 	return resultat
 
 

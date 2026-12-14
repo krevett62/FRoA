@@ -154,6 +154,42 @@ static func resoudre_un_coup(
 	return rapport
 
 
+## ⭐⭐⭐ CE QU'UN POUVOIR FAIT À QUELQU'UN PAR LA VOIE DU CLASSEUR (d100) : sa VALEUR vient de ses COLONNES
+## (`ReglesD100.resoudre_capacite`), pas de ses effets — un pouvoir du classeur n'écrit aucun effet, ses dégâts,
+## ses soins et ses renforts vivent dans ses paramètres. C'est le pendant de `resoudre_un_coup` pour une capacité.
+##
+## ⚠️⚠️ ELLE A DÉMÉNAGÉ DEPUIS L'ÉCRAN le jour où le plateau tactique a eu besoin de la MÊME frappe (17 déc. 2026,
+## demande de l'auteur : il ne pouvait lancer aucun pouvoir en d100 sur le plateau). La règle vivait dans
+## combat.gd::frapper_avec_capacite, et deux écrans l'auraient recopiée — le credo du projet est qu'une règle n'a
+## qu'un endroit. L'écran, lui, garde ce qui lui appartient : les mots flottants et le journal.
+static func frapper_par_le_classeur(
+	regles: ReglesCombat, lanceur: FicheEntite, cap: FicheCapacite, cible: FicheEntite
+) -> Dictionary:
+	var rapport := {
+		"resultat": null,
+		"valide": false,
+		"touche": false,
+		"degats": 0,
+		"soins": 0,
+		"tombe": false,
+	}
+	if regles == null or lanceur == null or cap == null or cible == null:
+		return rapport
+	var resultat := regles.resoudre_capacite(lanceur, cible, cap)
+	rapport["resultat"] = resultat
+	rapport["valide"] = resultat.valide
+	if not resultat.valide:
+		return rapport
+	rapport["touche"] = resultat.a_touche()
+	if resultat.degats > 0:
+		cible.subir_degats(resultat.degats)
+		rapport["degats"] = resultat.degats
+	if resultat.soins > 0:
+		rapport["soins"] = cible.rendre_pv(resultat.soins)
+	rapport["tombe"] = not cible.est_vivant()
+	return rapport
+
+
 ## ⭐⭐⭐ CE QU'UNE ARME FAIT À UN GROUPE : une arme multitarget (« le boomerang, les slashers, les pulse ») tombe
 ## sur TOUT LE GROUPE au lieu du premier vivant — et c'est le classeur qui l'appelle « Multi attack ». La règle
 ## vivait dans l'écran ; elle est ici, pour que le plateau en fasse autant le jour où il vise un groupe.
@@ -370,14 +406,21 @@ static func lancer_une_capacite(
 	if regles == null or lanceur == null or cap == null:
 		rapport["raison"] = "rien à lancer"
 		return rapport
-	# ⚠️⚠️ LE CLASSEUR d100 N'EST PAS ENCORE BRANCHÉ ICI, et on le DIT plutôt que de faire semblant : sa
-	# valeur de pouvoir vit dans ses propres colonnes (`ReglesD100.resoudre_capacite`), et son élément
-	# effectif comme son second jet d'effet n'ont pas d'équivalent d20. L'écran d'origine continue de le
-	# servir entièrement — c'est le plateau qui ne l'a pas encore. Le jour où il le faudra, ça s'écrit ICI,
-	# et pas dans un deuxième fichier.
-	if regles is ReglesD100:
-		rapport["raison"] = "le classeur d100 n'est pas encore branché sur cette voie"
-		return rapport
+	# ⭐⭐⭐ LE d100 PASSE PAR LA MÊME VOIE QUE LE d20 DEPUIS LE 17 déc. 2026, et ce refus est ce qui l'en empêchait.
+	# Demande de l'auteur : « je ne parviens pas à lancer des pouvoirs en d100, ça bloque […] il faut laisser la
+	# possibilité même si ça n'existe pas dans le classeur à la base, ce moteur le permet ».
+	#
+	# ⚠️⚠️ CE QU'IL DISAIT ÉTAIT VRAI, MAIS LE REMÈDE ÉTAIT PIRE QUE LE MAL : le classeur d100 range la valeur d'un
+	# pouvoir dans SES COLONNES (ReglesD100.resoudre_capacite), pas dans ses effets. Sauf que ce refus était GLOBAL
+	# — il fermait aussi les pouvoirs qu'on écrit à la main, effets compris, sur le plateau tactique.
+	#
+	# ⭐ LA BRANCHE N'EST PAS DÉCIDÉE ICI : c'est ReglesCombat.genre_de_pouvoir, surchargée par chaque système, qui
+	# dit si le classeur frappe, s'il applique un effet, ou si la capacité se débrouille avec ses propres effets.
+	# Les deux systèmes ont donc exactement les mêmes droits, et rien n'est recopié.
+	#
+	# ⚠️ CE QUI N'EST PAS ENCORE PORTÉ ICI : le SECOND jet du classeur (le bit P_SECONDARY et ses colonnes « Eff* »).
+	# Il ne concerne que le second effet d'un pouvoir du classeur — une attaque qui empoisonne EN PLUS de frapper.
+	# Le jour où il le faudra, ça s'écrit ici, et pas dans un deuxième fichier.
 
 	# LE COÛT, AVANT TOUT : si la réserve manque ou que l'emplacement est introuvable, rien ne part et rien
 	# n'est déduit — c'est `payer_cout` qui décide, et lui seul. `niveau_d_emplacement_pour` rend -1 quand
@@ -424,10 +467,42 @@ static func lancer_une_capacite(
 			par_cible.append(detail)
 			continue
 
+		# ⭐⭐⭐ LE CLASSEUR PARLE (d100) — PAR SES COLONNES ET PAR SA RÈGLE, jamais par une formule d'ici : sa
+		# valeur frappe les points de vie, ou devient un effet, et c'est ReglesCombat.genre_de_pouvoir qui le dit.
+		# ⚠️ UN POUVOIR SANS VALEUR n'a que ses effets : il retombe alors dans le chemin commun, plus bas — c'est
+		# ce qui fait marcher un pouvoir écrit à la main aussi bien que celui du classeur, et c'est ce que l'auteur
+		# demandait.
+		var effets_du_classeur: Array[EffetCapacite] = []
+		var touche := true
+		var genre := regles.genre_de_pouvoir(lanceur, cap, cible, false)
+		if genre == GameConstants.GenreDePouvoir.COUP_HOSTILE:
+			var coup := frapper_par_le_classeur(regles, lanceur, cap, cible)
+			if not coup["valide"]:
+				continue
+			touche = bool(coup["touche"])
+			if int(coup["degats"]) > 0:
+				var phrase_du_coup := "%s subit %d dégâts." % [cible.nom, int(coup["degats"])]
+				detail["phrases"].append(phrase_du_coup)
+				phrases.append(phrase_du_coup)
+		elif genre == GameConstants.GenreDePouvoir.EFFET_DU_CLASSEUR:
+			# ⚠️ DEUX RÉSOLUTIONS POUR UN MÊME EFFET, ET C'EST VOULU : `resoudre_capacite` lance les dés du coup,
+			# `effet_du_classeur_s_il_porte` lit ce résultat et dit ce qu'il devient — c'est la découpe de l'écran
+			# d'origine, mot pour mot.
+			var resolution: ResultatAttaque = regles.resoudre_capacite(lanceur, cible, cap)
+			if not resolution.valide:
+				continue
+			var effet_du_coup: EffetCapacite = (regles as ReglesD100).effet_du_classeur_s_il_porte(
+				lanceur, cap, resolution
+			)
+			if effet_du_coup != null:
+				effets_du_classeur.append(effet_du_coup)
+
 		# LE JET DE TOUCHE, s'il en faut un : une capacité qui le déclare vise une défense comme une arme
 		# (règle du d20). ⚠️ Un résultat INVALIDE arrête tout pour cette cible : c'est ce que fait l'écran
 		# d'origine, et une capacité qui ne peut pas être résolue ne doit rien poser.
-		var touche := true
+		# ⚠️ AUCUNE COLLISION POSSIBLE avec la branche du dessus : le d20 ne rend jamais COUP_HOSTILE (sa règle
+		# rend JET_DE_TOUCHE pour un sort à jet d'attaque, AUCUN sinon), et un coup déjà frappé par le classeur
+		# ne passe donc jamais deux fois par un jet de touche.
 		if cap.is_spell_attack and regles is ReglesD20:
 			var resultat := (regles as ReglesD20).resoudre_touche_de_capacite(lanceur, cible, cap)
 			if not resultat.valide:
@@ -440,6 +515,9 @@ static func lancer_une_capacite(
 		# ⚠️ L'ÉTAT DE LA CAPACITÉ PART AVEC LE PREMIER EFFET : c'est lui qui porte sa durée et sa force —
 		# c'est la convention de tout le projet.
 		var effets := cap.get_effets_pour(touche)
+		# ⭐⭐⭐ LES EFFETS DU CLASSEUR VIENNENT APRÈS LES SIENS (d100) : ce que la capacité a VU écrire passe
+		# d'abord, et ce que ses colonnes ajoutent en plus vient ensuite. C'est l'ordre de l'écran d'origine.
+		effets.append_array(effets_du_classeur)
 		var premier := true
 		for eff in effets:
 			if eff == null:
