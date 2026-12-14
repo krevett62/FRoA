@@ -368,6 +368,49 @@ func test_les_cases_a_portee() -> void:
 
 
 ## ==============================================================================
+## 7. ON NE COUPE PAS LES COINS (16 déc. 2026, décision de l'auteur : « non on ne se glisse pas entre deux
+## obstacles en diagonale »)
+## ==============================================================================
+
+## ⭐⭐⭐ UN PAS EN DIAGONALE PASSE ENTRE DEUX CASES, ET SON ANGLE DOIT ÊTRE LIBRE : la règle que l'auteur a tranchée
+## le 16 déc. 2026, vérifiée DES DEUX CÔTÉS — l'angle deux fois bouché REFUSE le passage, et l'angle à moitié ouvert
+## le LAISSE passer, puisque « entre DEUX obstacles » veut dire les deux.
+##
+## ⚠️ C'EST LA SECONDE MOITIÉ QUI REND L'ESSAI UTILE : si la règle refusait dès qu'UN côté est barré, la deuxième
+## vérification rougirait. Les deux faces disent donc bien ce qu'elles prétendent.
+func test_un_angle_deux_fois_barre_ferme_le_passage_diagonal() -> void:
+	_debut("Un pas en diagonale ne se glisse pas entre deux obstacles")
+
+	var angle := _plateau_libre(3, 3)
+	angle.obstacles[Vector2i(1, 0)] = true
+	angle.obstacles[Vector2i(0, 1)] = true
+	_verifier(
+		angle.chemin_vers(Vector2i(0, 0), Vector2i(1, 1), PlateauTactique.SANS_LIMITE).is_empty(),
+		"Entre DEUX obstacles, la diagonale est fermée"
+	)
+	# ⚠️ ET ELLE EST FERMÉE POUR LA BONNE RAISON : dans ce coin, aucun contournement n'existe — (1,0) et (0,1) sont
+	# les SEULES voies, et les deux sont barrées. Un essai qui l'aurait cru vide à cause d'un chemin mal remonté
+	# aurait passé pour de mauvaises raisons, ce qui est arrivé à ma première écriture.
+	_egal(
+		angle.chemin_vers(Vector2i(0, 0), Vector2i(1, 1), PlateauTactique.SANS_LIMITE).size(), 0,
+		"…et il n'y a aucun chemin, pas même un détour"
+	)
+
+	# ⚠️ Deux plateaux distincts plutôt qu'un obstacle effacé : on ne teste pas la façon dont un dictionnaire
+	# s'oublie, et la table des obstacles est une table de PRÉSENCE (leçon de la même journée).
+	var demi_ouvert := _plateau_libre(3, 3)
+	demi_ouvert.obstacles[Vector2i(1, 0)] = true
+	var le_pas := demi_ouvert.chemin_vers(Vector2i(0, 0), Vector2i(1, 1), PlateauTactique.SANS_LIMITE)
+	_verifier(
+		not le_pas.is_empty(),
+		"…mais un SEUL obstacle ne ferme pas l'angle : c'est sa décision, prise au pied de la lettre"
+	)
+	_egal(le_pas.size(), 2, "…et le chemin fait ce pas-là, en un seul mouvement")
+
+	_fin("Un pas en diagonale ne se glisse pas entre deux obstacles")
+
+
+## ==============================================================================
 ## 7. CASES ET PIXELS
 ## ==============================================================================
 

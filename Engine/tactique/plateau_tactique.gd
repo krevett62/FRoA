@@ -420,6 +420,11 @@ func _explorer(
 			# Le PASSAGE est plus permissif que l'arrêt : on franchit un allié, on ne s'y pose pas.
 			if not _peut_occuper(voisine, taille, meneur, bloquees_en_plus, true):
 				continue
+			# ⚠️⚠️ ET ON NE COUPE PAS LES COINS (voir _le_coin_est_libre) : c'est ici que le refus se pose, parce que
+			# c'est ici qu'on connaît le DÉPART et le PAS, et pas seulement la case d'arrivée. On AVANCE, donc le pas
+			# est `direction` — la remontée, elle, le passe à l'envers.
+			if not _le_coin_est_libre(courante, direction, taille, meneur, bloquees_en_plus):
+				continue
 			var cout: int = int(atteintes[courante]) + _cout_d_un_pas(courante, voisine, taille)
 			# ⚠️ LE BUDGET AUSSI EST DOUBLÉ : les coûts circulent en unités doublées (voir _cout_d_un_pas), donc
 			# les points de mouvement se comparent au double de ce que le joueur a. Zéro reste zéro, et
@@ -469,7 +474,7 @@ func chemin_vers(
 	var chemin: Array[Vector2i] = [arrivee]
 	var courante: Vector2i = arrivee
 	while courante != depart:
-		var precedente := _position_precedente(courante, int(atteintes[courante]), atteintes, taille)
+		var precedente := _position_precedente(courante, int(atteintes[courante]), atteintes, taille, meneur, bloquees_en_plus)
 		if precedente == courante:
 			return vide
 		courante = precedente
@@ -524,6 +529,45 @@ func case_de_pixels(pixels: Vector2) -> Vector2i:
 ##     propre place, et ce n'est pas une superposition) ;
 ##   • la case d'un ALLIÉ, mais seulement quand on ne fait que PASSER et qu'on tient sur une seule case
 ##     (règles 1 et 2, en tête de ce fichier).
+## ⭐⭐⭐ ON NE COUPE PAS LES COINS (16 déc. 2026, décision de l'auteur : « non on ne se glisse pas entre deux
+## obstacles en diagonale »). Un pas en diagonale passe ENTRE DEUX cases : si les deux sont barrées, le pas est
+## refusé — sinon un corps d'une case se faufile par l'angle, ce qu'aucune table n'accepte.
+##
+## ⚠️⚠️ LE CONTRAT EST « le pas PART DE `depuis` ET VA VERS `depuis + pas` », ET C'EST CE QUI M'A FAIT ÉCHOUER LA
+## PREMIÈRE FOIS (16 déc. 2026) : dans la REMONTÉE du chemin, on remonte de `courante` vers `courante + direction`,
+## donc le pas va dans le sens INVERSE et vaut −direction. Lui passer `direction` testait les deux MAUVAISES cases,
+## ce qui refusait des pas parfaitement légitimes — le chemin se retrouvait VIDE, et le détour d'un mur devenait
+## impossible. Le contrat est écrit ici pour que l'appelant n'ait plus à le deviner.
+##
+## ⚠️⚠️ SEULS LES CORPS D'UNE CASE SONT CONCERNÉS, ET CE N'EST PAS UN OUBLI : un corps de 2×2 qui couperait un coin
+## occuperait le mur, et `_peut_occuper` le refuse déjà en vérifiant son EMPREINTE entière — c'est le raisonnement
+## que l'auteur a écrit lui-même en tête de ce fichier. Le tester ici aussi le refuserait deux fois.
+##
+## ⚠️ « ENTRE DEUX OBSTACLES » EST PRIS AU PIED DE LA LETTRE : il faut que les DEUX cases latérales soient barrées,
+## donc c'est un `or` — l'une des deux qui passe suffit. La version stricte (un seul obstacle suffit à interdire)
+## serait un `and`, et rien d'autre à changer.
+##
+## ⭐ UNE SEULE RÈGLE, DEUX APPELANTS : `_explorer` la pose quand il avance, `_position_precedente` quand il remonte
+## le chemin. Si les deux divergeaient, le trajet dessiné à l'écran traverserait un coin que la zone bleue refuse.
+func _le_coin_est_libre(
+	depuis: Vector2i,
+	pas: Vector2i,
+	taille: Vector2i,
+	meneur: Variant,
+	bloquees_en_plus: Array[Vector2i]
+) -> bool:
+	if pas.x == 0 or pas.y == 0:
+		return true
+	if taille.x > 1 or taille.y > 1:
+		return true
+	var cote_horizontal := depuis + Vector2i(pas.x, 0)
+	var cote_vertical := depuis + Vector2i(0, pas.y)
+	return (
+		_peut_occuper(cote_horizontal, taille, meneur, bloquees_en_plus, true)
+		or _peut_occuper(cote_vertical, taille, meneur, bloquees_en_plus, true)
+	)
+
+
 func _peut_occuper(
 	origine: Vector2i,
 	taille: Vector2i,
@@ -582,11 +626,19 @@ func _position_precedente(
 	courante: Vector2i,
 	cout_atteint: int,
 	atteintes: Dictionary,
-	taille: Vector2i
+	taille: Vector2i,
+	meneur: Variant = null,
+	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i]
 ) -> Vector2i:
 	for direction in DIRECTIONS:
 		var voisine: Vector2i = courante + direction
 		if not atteintes.has(voisine):
+			continue
+		# ⚠️⚠️ LE PAS VA DANS LE SENS INVERSE, ET C'EST −direction QU'IL FAUT PASSER (16 déc. 2026) : on remonte de
+		# `courante` vers `voisine`, donc le pas part de `voisine` et vaut `courante − voisine`, c'est-à-dire
+		# −direction. Passer `direction` testait les deux autres cases latérales — et refusait des pas légitimes, ce
+		# qui VIDait le chemin au lieu de le dessiner. C'est l'unique raison de mon premier échec.
+		if not _le_coin_est_libre(voisine, -direction, taille, meneur, bloquees_en_plus):
 			continue
 		if int(atteintes[voisine]) + _cout_d_un_pas(voisine, courante, taille) == cout_atteint:
 			return voisine
