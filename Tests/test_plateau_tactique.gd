@@ -298,7 +298,12 @@ func test_les_cases_a_portee() -> void:
 	var centre := Vector2i(3, 3)
 
 	var voisines := plateau.cases_a_portee(centre, 1, 1)
-	_egal(voisines.size(), 4, "À portée 1, les quatre voisines")
+	# ⭐⭐⭐ HUIT VOISINES, ET NON QUATRE, DEPUIS SA RÈGLE DU 15 DÉC. 2026 : une diagonale vaut 1,5 arrondie vers le
+	# bas, donc une case EN COIN est à 1 — elle entre donc dans la portée 1. L'ancienne assertion disait « les
+	# quatre voisines » parce que le Manhattan comptait chaque diagonale DEUX pas, et l'écartait de la couronne.
+	# ⚠️ Elle a été vue ROUGE avant d'être corrigée (« attendu : 4, obtenu : 8 ») : c'est sa décision qui change la
+	# couronne, et non un goût de ma part.
+	_egal(voisines.size(), 8, "À portée 1, les huit voisines — les diagonales y entrent, à 1")
 	_verifier(not voisines.has(centre), "…et pas soi-même quand la portée commence à 1")
 	for case_visee in voisines:
 		_egal(plateau.distance(centre, case_visee), 1, "Chaque case de la couronne est à 1")
@@ -317,7 +322,10 @@ func test_les_cases_a_portee() -> void:
 
 	# ⚠️ LES BORDS COUPENT LA COURONNE : le plateau ne rend jamais une case qui n'existe pas.
 	var coin := plateau.cases_a_portee(Vector2i(0, 0), 0, 2)
-	_egal(coin.size(), 6, "Dans un coin, la couronne est coupée par les bords")
+	# ⚠️ HUIT ET NON SIX, pour la même raison, et le détail vaut d'être écrit : depuis un coin, (2,1) et (1,2) sont
+	# à 2 + 0 = 2 sous la nouvelle règle, donc DANS la couronne ; le Manhattan les comptait 3 et les laissait
+	# dehors. Le bord, lui, continue de couper ce qui n'existe pas.
+	_egal(coin.size(), 8, "Dans un coin, la couronne est coupée par les bords")
 	for case_visee in coin:
 		_verifier(plateau.est_dans_la_carte(case_visee), "Toute case rendue existe sur le plateau")
 
