@@ -173,8 +173,14 @@ static func cases_d_une_forme(
 					# COUDE qui les relie, et l'on prend celle des deux qui est la plus proche du lanceur, pour que la
 					# bande s'épaississe VERS L'AXE et garde sa silhouette au lieu de baver d'un seul côté.
 					if en_diagonale and j < demi:
+						# ⚠️⚠️⚠️ LES DEUX COUDES POSSIBLES SONT « cell + (travers.x, 0) » ET « cell + (0, travers.y) », ET
+						# J'AVAIS ÉCRIT −travers.x (16 déc. 2026) : le coude tombait donc du MAUVAIS CÔTÉ DU TROU, et la
+						# dernière case d'un flanc se retrouvait DÉTACHÉE — mesuré, pas supposé : le cône de 6 laissait
+						# (6, 2) sans aucune voisine par un côté. Les deux candidats touchent bien les DEUX cases de la
+						# bande ; celui qu'on garde est celui des deux le plus proche du lanceur, pour que la bande
+						# s'épaississe VERS L'AXE et garde sa silhouette au lieu de baver d'un seul côté.
 						var coude_gauche := lanceur + pas * i + travers * j + Vector2i(0, travers.y)
-						var coude_droite := lanceur + pas * i + travers * j + Vector2i(-travers.x, 0)
+						var coude_droite := lanceur + pas * i + travers * j + Vector2i(travers.x, 0)
 						if PlateauTactique.distance(lanceur, coude_gauche) <= PlateauTactique.distance(lanceur, coude_droite):
 							cases.append(coude_gauche)
 						else:

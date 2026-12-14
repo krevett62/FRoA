@@ -294,6 +294,28 @@ func test_un_cone_en_diagonale_s_ouvre_au_lieu_de_faire_une_ligne() -> void:
 		"…et il s'ARRÊTE AVANT la taille demandée : en coin, une case coûte 1,5"
 	)
 
+	# ⭐⭐⭐ AUCUNE CASE DÉTACHÉE (16 déc. 2026) : c'est l'assertion qui manquait à tout ce fichier, et elle a été
+	# trouvée par la MESURE, pas à l'œil — un cône de 6 laissait la case (6,2), le bout d'un flanc, sans aucune
+	# voisine par un côté. Elle balaie donc les huit tailles, et refuse toute case qui n'a pas d'voisine
+	# orthogonale. ⚠️ Une forme dont une case ne touche le reste par AUCUN côté n'est pas une forme : c'est un point
+	# perdu au milieu du plateau, et aucune capture ne le montre franchement — seul un comptage le dit.
+	for une_taille in range(3, 9):
+		var une_forme := _les_cases(
+			GameConstants.FormeDeZone.CONE, une_taille, lanceur + Vector2i(une_taille, une_taille), lanceur
+		)
+		for une_case in une_forme:
+			var touche := false
+			for pas_voisin in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if une_forme.has(une_case + pas_voisin):
+					touche = true
+					break
+			_verifier(
+				touche,
+				"Aucune case du cône de %d n'est détachée (coupable : %s)" % [
+					une_taille, str(une_case - lanceur)
+				]
+			)
+
 	_fin("Un cône en diagonale s'ouvre des deux côtés, au lieu de faire une ligne")
 
 
