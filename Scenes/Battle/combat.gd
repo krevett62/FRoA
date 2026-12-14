@@ -210,9 +210,9 @@ func _connecter_boutons_ui() -> void:
 ## AUCUN chemin de fichier — c'est `IconesDesActionsDeCombat` qui les porte, une seule fois pour les DEUX
 ## écrans de combat (⭐ une valeur n'a qu'un seul endroit).
 ##
-## ⚠️⚠️ LES QUATRE AUTRES BOUTONS N'ONT PAS D'ICÔNE, ET C'EST VOULU : l'auteur n'en a fourni que quatre
-## (`Assets/Icons/UI/Battle/`), pour Attaquer, Défense, Se cacher et Sorts/Pouvoirs. Objets, Équiper, Retour
-## et Fuite restent donc tels quels — on n'invente pas une icône, et on ne va pas en chercher une ailleurs.
+## ⚠️⚠️ LES BOUTONS DONT L'AUTEUR N'A PAS (ENCORE) FOURNI D'ICÔNE RESTENT SANS IMAGE : aujourd'hui le Retour. On
+## n'invente pas une icône, et on ne va pas en chercher une ailleurs — la décision de l'auteur, le 18 déc. 2026,
+## est que les images qu'il dessine servent LES DEUX écrans de combat, jamais un seul.
 ##
 ## ⚠️ CHAQUE BOUTON PEUT ÊTRE `null` (cette scène en teste plusieurs, voir `_connecter_boutons_ui`) :
 ## `poser_sur` s'en occupe lui-même, on appelle donc sans garde ici — une ligne par bouton, lisible d'un coup
@@ -222,6 +222,11 @@ func _poser_les_icones_des_actions() -> void:
 	IconesDesActionsDeCombat.poser_sur(btn_defense, "defense")
 	IconesDesActionsDeCombat.poser_sur(btn_cacher, "cacher")
 	IconesDesActionsDeCombat.poser_sur(btn_magie, "pouvoirs")
+	# ⭐⭐⭐ LES OBJETS, COMME LE PLATEAU TACTIQUE (18 déc. 2026 : « l'image sera pour les deux boutons »).
+	# ⚠️ Tant que l'auteur n'a pas posé icon-item.png, `poser_sur` ne trouve rien et laisse le bouton tel quel :
+	# il garde donc son mot « Objet », et l'écran ne devient jamais muet. Le jour où le fichier arrive, l'icône
+	# prend sa place sans qu'une ligne de code change — c'est `charger` qui vérifie l'existence du fichier.
+	IconesDesActionsDeCombat.poser_sur(btn_objet, "objet")
 
 
 ## ==============================================================================

@@ -175,9 +175,12 @@ func test_une_victoire_ouvre_le_butin_du_lieu() -> void:
 ## `_poser_les_icones_des_actions`, appelée en tête de `_ready`, AVANT que l'écran n'attende son premier clic
 ## (voir `_log_et_attendre`) — on ne laisse donc jamais le combat se jouer.
 ##
-## ⚠️ L'ÉCRAN, LUI, LAISSE SANS ICÔNE LES QUATRE BOUTONS QUI N'EN ONT PAS (Objets, Équiper, Retour, Fuite). La
-## vérification le dit aussi : sans cette face, la table pourrait un jour s'étendre à un bouton que l'auteur n'a
-## pas dessiné, et personne ne s'en apercevrait.
+## ⚠️⚠️ L'ÉCRAN NE LAISSE JAMAIS UN BOUTON MUET : chaque bouton d'action porte SOIT l'icône que l'auteur a
+## posée, SOIT son mot. C'est ce qui rend cette vérification stable dans le temps — l'auteur annonce ses images
+## une par une (18 déc. 2026 : « l'image sera pour les deux boutons »), et un essai qui exigerait « pas encore
+## d'icône » tomberait le jour même où il la dépose, pour rien.
+## ⭐ Le SEUL bouton dont aucune image n'est annoncée, le Retour, garde sa face « sans icône » : c'est elle qui
+## empêche la table de s'étendre toute seule à un bouton que l'auteur n'a pas dessiné.
 func test_les_boutons_d_action_portent_leurs_icones() -> void:
 	var nom := "Les quatre boutons d'action du combat classique portent une icône, et quatre fichiers distincts"
 	_debut(nom)
@@ -201,10 +204,11 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 	var ecran: Node = (load("res://Scenes/Battle/combat.tscn") as PackedScene).instantiate()
 	add_child(ecran)
 
-	# ⚠️ LES QUATRE BOUTONS HABILLÉS, puis les quatre qui n'ont PAS d'icône fournie : le compte est lu ici,
-	# jamais recopié d'ailleurs.
+	# ⚠️ LES QUATRE BOUTONS HABILLÉS, puis ceux dont l'auteur a ANNONCÉ une image, puis celui dont il n'en a
+	# jamais parlé : le compte est lu ici, jamais recopié d'ailleurs.
 	var habitues := ["BtnAttaquer", "BtnDefense", "BtnCacher", "BtnMagie"]
-	var sans_icone := ["BtnObjet", "BtnEquiper", "BtnRetour", "BtnFuir"]
+	var image_annoncee := ["BtnObjet", "BtnEquiper", "BtnFuir"]
+	var sans_icone := ["BtnRetour"]
 
 	var fichiers := {}
 	for nom_bouton in habitues:
@@ -215,15 +219,27 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 		_verifier(bouton.icon != null, "%s porte une icône" % nom_bouton)
 		if bouton.icon != null:
 			fichiers[bouton.icon.resource_path] = true
+	_egal(
+		fichiers.size(), 4,
+		"Les quatre icônes sont quatre fichiers différents : %s" % [fichiers.keys()]
+	)
+	# ⭐⭐⭐ JAMAIS MUET : l'auteur pose ses images une à une, donc on exige l'UN OU L'AUTRE — et jamais rien.
+	# ⚠️ Le mot doit être LÀ quand l'icône manque : sinon le bouton serait une case blanche, et personne ne
+	# verrait que l'image n'est pas encore arrivée.
+	for nom_bouton in image_annoncee:
+		var bouton := ecran.find_child(nom_bouton, true, false) as Button
+		_verifier(bouton != null, "Le bouton %s existe" % nom_bouton)
+		if bouton == null:
+			continue
+		_verifier(
+			bouton.icon != null or not bouton.text.is_empty(),
+			"%s n'est jamais muet : une icône, ou à défaut son mot (ici : « %s »)" % [nom_bouton, bouton.text]
+		)
 	for nom_bouton in sans_icone:
 		var bouton := ecran.find_child(nom_bouton, true, false) as Button
 		_verifier(bouton != null, "Le bouton %s existe" % nom_bouton)
 		if bouton != null:
 			_verifier(bouton.icon == null, "%s n'a pas d'icône fournie, il reste sans image" % nom_bouton)
-	_egal(
-		fichiers.size(), 4,
-		"Les quatre icônes sont quatre fichiers différents : %s" % [fichiers.keys()]
-	)
 
 	remove_child(ecran)
 	ecran.free()
