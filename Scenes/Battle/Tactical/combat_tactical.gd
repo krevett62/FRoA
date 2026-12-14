@@ -1026,6 +1026,13 @@ func _faire_pivoter_le_mur() -> void:
 ## mur s'oublie, et le conseil dit par où continuer. C'est le pendant exact des fonctions qui, déjà, remettent ces
 ## champs à zéro (voir _on_attaquer, _choisir_un_pouvoir, _depenser_l_action).
 func _annuler_la_selection() -> void:
+	# ⚠️⚠️ ELLE NE VAUT QUE PENDANT LE TOUR D'UN HÉROS, ET C'EST ICI QUE LA GARDE MANQUE : la branche du clic
+	# droit est posée AVANT la garde de tour de _unhandled_input — elle DOIT l'être, sinon la touche R serait
+	# rejetée avec tout ce qui n'est pas une souris. Sans cette garde-ci, un clic droit pendant le tour d'un
+	# monstre effacerait un `attaque_armee` résiduel et repeindrait les cibles de LA CRÉATURE ACTIVE (voir
+	# cibles_possibles), pendant qu'elle joue.
+	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
+		return
 	if pouvoir_choisi.is_empty() and not attaque_armee:
 		return
 	pouvoir_choisi = {}
