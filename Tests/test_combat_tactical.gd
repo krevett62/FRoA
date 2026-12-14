@@ -1931,13 +1931,22 @@ func test_la_vue_se_deplace_et_les_clics_suivent() -> void:
 	# plateau du jeu (24 x 14 cases = 1536 x 896 px) y tient tout entier — il n'y aurait donc RIEN à faire
 	# défiler et l'essai ne prouverait rien du défilement. Le plateau est donc monté ici (voir PlateauTactique),
 	# à la seule taille qui compte pour cet essai.
-	var grand := PlateauTactique.new(40, 30)
+	# ⚠️⚠️ ET IL DOIT DÉBORDER DE PLUS D'UNE CASE (18 déc. 2026) : depuis que le panneau est passé À DROITE et que
+	# la barre d'initiative a remplacé la bande du bas, la zone verticale est bien plus haute — 30 rangs ne
+	# débordaient plus que de la hauteur de la barre, et le pas d'une case (64 px) demandé plus bas aurait été
+	# RAMENÉ à ce débordement par le bornage. 40 x 40 cases débordent donc franchement, des deux côtés.
+	var grand := PlateauTactique.new(40, 40)
 	ecran.plateau = grand
 
 	var pas := 64.0
+	# ⚠️⚠️ LA ZONE UTILE A CHANGÉ DE FORME (18 déc. 2026) : la barre d'initiative est passée tout en haut, et le
+	# panneau s'est resserré sur la droite. Le défilement maximal se calcule donc dans la MÊME zone que
+	# `_placer_la_carte` — toute la largeur à gauche du panneau, toute la hauteur sous la barre. ⭐ L'essai ne
+	# recopie ni un chiffre ni la formule : il lit les deux constantes de disposition de l'écran.
+	var zone: Vector2 = ecran.get_viewport_rect().size - Vector2(ecran.LARGEUR_PANNEAU, ecran.HAUTEUR_BARRE_INITIATIVE)
 	var debordement := Vector2(
-		maxf(0.0, grand.largeur * cote - ecran.get_viewport_rect().size.x),
-		maxf(0.0, grand.hauteur * cote - (ecran.get_viewport_rect().size.y - ecran.HAUTEUR_PANNEAU))
+		maxf(0.0, grand.largeur * cote - zone.x),
+		maxf(0.0, grand.hauteur * cote - zone.y)
 	)
 	_verifier(debordement.y > 0.0, "Le plateau de l'essai déborde de l'écran (%s)" % str(debordement))
 
@@ -2103,3 +2112,115 @@ func test_les_cases_a_portee_disent_la_meme_chose_que_le_rouge() -> void:
 
 	ecran.queue_free()
 	_fin("Les cases à portée entourent l'unité active, et disent la même chose que le rouge")
+
+
+## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026 : « tu arriverais à ajouter des
+## icônes aux menus en combat ? »). L'écran tactique bâtit ses boutons EN CODE (voir `_construire_le_panneau`) :
+## l'essai monte donc une partie complète, comme les autres essais de ce fichier, puis lit les quatre boutons.
+##
+## ⭐⭐⭐ CE QU'ON ÉPROUVE EST LE MÉCANISME, PAS LE DESSIN : chaque bouton d'action porte une icône NON NULLE, et
+## les quatre images sont QUATRE FICHIERS DIFFÉRENTS — la preuve que la table des actions ne s'est pas effondrée
+## sur une seule image (un copier-coller fautif dans `IconesDesActionsDeCombat` donnerait quatre fois la même, et
+## l'œil ne le verrait pas sur un plateau chargé ; un bouton cloué sur la mauvaise icône non plus).
+func test_les_boutons_d_action_portent_leurs_icones() -> void:
+	var nom := "Les quatre boutons d'action du plateau portent une icône, et quatre fichiers distincts"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+
+	# ⚠️ LES QUATRE BOUTONS QUE L'AUTEUR A HABILLÉS, et EUX SEULS : « Fin du tour », le cinquième de la ligne,
+	# n'a pas d'icône fournie — la table ne doit pas s'étendre toute seule au-delà des quatre images posées.
+	var boutons: Array[Button] = [
+		ecran.bouton_attaquer,
+		ecran.bouton_pouvoirs,
+		ecran.bouton_defense,
+		ecran.bouton_cacher,
+	]
+	var fichiers := {}
+	for indice in range(boutons.size()):
+		var bouton: Button = boutons[indice]
+		_verifier(bouton != null, "Le bouton d'action n°%d existe" % indice)
+		if bouton == null:
+			continue
+		_verifier(bouton.icon != null, "Le bouton « %s » porte une icône" % bouton.text)
+		if bouton.icon != null:
+			fichiers[bouton.icon.resource_path] = true
+	_egal(
+		fichiers.size(), 4,
+		"Les quatre icônes sont quatre fichiers différents : %s" % [fichiers.keys()]
+	)
+
+	# ⭐⭐ ET L'INFOBULLE, CAR L'ICÔNE EST SEULE (demande de l'auteur : « juste les icônes pour les boutons ») :
+	# un bouton sans texte DOIT porter son libellé en infobulle, sinon plus personne ne sait ce qu'il fait. C'est
+	# le compagnon obligatoire de l'icône seule, et c'est ce que cet essai défend.
+	for bouton in boutons:
+		if bouton == null:
+			continue
+		_egal(bouton.text, "", "Le bouton d'action est en icône seule, sans texte")
+		_verifier(
+			not bouton.tooltip_text.is_empty(),
+			"…et il porte son libellé en infobulle (obtenu : « %s »)" % bouton.tooltip_text
+		)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ LA DISPOSITION DEMANDÉE PAR L'AUTEUR (18 déc. 2026) : « resserrer le menu sur la droite avec le journal,
+## le tout en vertical », et « pour la barre d'initiative placée tout en haut de l'écran ». Cet essai éprouve les
+## trois choses d'un coup, et sur les PROPRIÉTÉS QUI LES PRODUISENT — jamais sur une taille mesurée, car aucune mise
+## en page n'a encore eu lieu au moment où l'essai regarde (les Controls se remettent en page à l'image suivante).
+##
+## ⚠️⚠️ LA ZONE DU PLATEAU EST ÉPROUVÉE ELLE AUSSI, PAR LE TEST DE DÉFILEMENT : sans elle, le panneau pourrait
+## recouvrir les dernières colonnes de la grille sans que rien ne le dise — le joueur ne verrait plus ses cases, et
+## cet essai serait passé au vert.
+func test_le_panneau_est_a_droite_et_le_journal_defile() -> void:
+	var nom := "La barre d'initiative est en haut, le panneau est resserré à droite, et le journal défile"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+
+	# La barre d'initiative : toute la largeur, collée en haut, et c'est bien la liste d'ordre qu'elle porte.
+	_verifier(ecran.barre_initiative != null, "La barre d'initiative est montée")
+	if ecran.barre_initiative != null:
+		_egal(ecran.barre_initiative.anchor_left, 0.0, "…elle part du bord gauche")
+		_egal(ecran.barre_initiative.anchor_right, 1.0, "…et va jusqu'au bord droit")
+		_egal(ecran.barre_initiative.anchor_top, 0.0, "…collée tout en haut de l'écran")
+		_verifier(
+			ecran.barre_initiative.is_ancestor_of(ecran.label_ordre),
+			"…et c'est bien elle qui porte la liste d'initiative"
+		)
+
+	# Le panneau : collé à droite, et resserré — sa largeur est un nombre de l'écran, pas toute la fenêtre.
+	_verifier(ecran.panneau_du_tour != null, "Le panneau du tour est monté")
+	if ecran.panneau_du_tour != null:
+		_egal(ecran.panneau_du_tour.anchor_left, 1.0, "…le panneau est collé au bord droit")
+		_egal(
+			ecran.panneau_du_tour.offset_left, -ecran.LARGEUR_PANNEAU,
+			"…et sa largeur vaut LARGEUR_PANNEAU (resserré)"
+		)
+
+	# Le journal : borné (il ne prend PAS la hauteur de son contenu) et défilant, avec descente automatique.
+	_verifier(ecran.label_journal != null, "Le journal existe")
+	if ecran.label_journal != null:
+		_verifier(not ecran.label_journal.fit_content, "Le journal ne prend PAS la hauteur de son contenu")
+		_verifier(ecran.label_journal.scroll_active, "…il est défilant")
+		_verifier(ecran.label_journal.scroll_following, "…et il descend tout seul sur la dernière ligne")
+		_egal(
+			ecran.label_journal.custom_minimum_size.y, ecran.HAUTEUR_JOURNAL,
+			"…sa hauteur est BORNÉE par HAUTEUR_JOURNAL"
+		)
+
+	# ⭐ ET LE JOURNAL GARDE UN HISTORIQUE : deux phrases S'AJOUTENT au lieu de se remplacer — c'est ce qui donne au
+	# défilement sa raison d'être, et ce qu'un journal d'une seule ligne n'aurait pas.
+	ecran.label_journal.text = ""
+	ecran._dire("Première ligne de l'essai.")
+	ecran._dire("Seconde ligne de l'essai.")
+	_verifier(
+		ecran.label_journal.text.contains("Première ligne")
+			and ecran.label_journal.text.contains("Seconde ligne"),
+		"Le journal AJOUTE les phrases au lieu de les remplacer (obtenu : « %s »)" % ecran.label_journal.text
+	)
+
+	ecran.queue_free()
+	_fin(nom)

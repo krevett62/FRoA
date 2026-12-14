@@ -169,6 +169,12 @@ func _ready() -> void:
 			portrait.gui_input.connect(_on_hero_portrait_input.bind(i))
 				
 	_connecter_boutons_ui()
+	# ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026). Posées ICI, une fois, juste
+	# après le branchement des boutons : les images sont en place AVANT que le journal d'entrée ne défile
+	# (voir `initialiser_combat`, qui attend un clic ligne à ligne), donc le premier menu que le joueur voit
+	# les porte déjà. Voir `_poser_les_icones_des_actions` pour quels boutons, et `IconesDesActionsDeCombat`
+	# pour l'unique endroit où vivent les chemins des fichiers.
+	_poser_les_icones_des_actions()
 	if indicateur_attente != null:
 		# Le "clic pour continuer" clignote doucement tant qu'on attend la validation du joueur
 		var tween_attente := create_tween().set_loops()
@@ -197,6 +203,26 @@ func _connecter_boutons_ui() -> void:
 	if btn_cacher != null: btn_cacher.pressed.connect(_on_btn_cacher_pressed)
 	if btn_retour != null: btn_retour.pressed.connect(_on_btn_retour_pressed)
 	if btn_fuir != null: btn_fuir.pressed.connect(_on_btn_fuir_pressed)
+
+
+## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026 : « tu arriverais à ajouter des
+## icônes aux menus en combat ? »). L'écran dit seulement QUEL bouton porte QUELLE action ; il ne connaît
+## AUCUN chemin de fichier — c'est `IconesDesActionsDeCombat` qui les porte, une seule fois pour les DEUX
+## écrans de combat (⭐ une valeur n'a qu'un seul endroit).
+##
+## ⚠️⚠️ LES QUATRE AUTRES BOUTONS N'ONT PAS D'ICÔNE, ET C'EST VOULU : l'auteur n'en a fourni que quatre
+## (`Assets/Icons/UI/Battle/`), pour Attaquer, Défense, Se cacher et Sorts/Pouvoirs. Objets, Équiper, Retour
+## et Fuite restent donc tels quels — on n'invente pas une icône, et on ne va pas en chercher une ailleurs.
+##
+## ⚠️ CHAQUE BOUTON PEUT ÊTRE `null` (cette scène en teste plusieurs, voir `_connecter_boutons_ui`) :
+## `poser_sur` s'en occupe lui-même, on appelle donc sans garde ici — une ligne par bouton, lisible d'un coup
+## d'œil, et c'est la fonction testée par `Tests/test_fin_du_combat_standard.gd`.
+func _poser_les_icones_des_actions() -> void:
+	IconesDesActionsDeCombat.poser_sur(btn_attaquer, "attaquer")
+	IconesDesActionsDeCombat.poser_sur(btn_defense, "defense")
+	IconesDesActionsDeCombat.poser_sur(btn_cacher, "cacher")
+	IconesDesActionsDeCombat.poser_sur(btn_magie, "pouvoirs")
+
 
 ## ==============================================================================
 ## 1. INITIALISATION & ATTAQUE SURPRISE

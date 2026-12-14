@@ -156,3 +156,80 @@ func test_une_victoire_ouvre_le_butin_du_lieu() -> void:
 	GameState.table_donjon_active = table_d_avant
 	GameState.dernier_combat_gagne = drapeau_d_avant
 	_fin("Une victoire ouvre le butin du lieu")
+
+
+## ==============================================================================
+## 3. LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐ « TU ARRIVERAIS À AJOUTER DES ICÔNES AUX MENUS EN COMBAT ? » (auteur). On éprouve le MÉCANISME, pas le
+## dessin : chacun des quatre boutons d'action qui a reçu une icône en porte une NON NULLE, et les quatre images
+## sont QUATRE FICHIERS DIFFÉRENTS — la preuve que la table des actions n'a pas été écrasée sur une seule image
+## (quatre fois la même passerait inaperçu à l'œil, et un bouton cloué sur la mauvaise icône aussi).
+##
+## ⚠️⚠️ CET ESSAI MONTE LA VRAIE SCÈNE (combat.tscn) ET L'AJOUTE À L'ARBRE, contrairement aux autres essais de ce
+## fichier, montés NU (voir l'en-tête). C'est OBLIGÉ : les boutons sont des nœuds du .tscn, et les variables
+## `@onready` de l'écran ne se remplissent qu'à l'entrée dans l'arbre — un `.new()` nu les laisserait TOUS nuls et
+## l'essai porterait sur rien. On donne donc à l'écran une petite équipe et une rencontre, ce qui évite son
+## message « Combat lancé sans équipe active », et on lit les icônes TOUT DE SUITE : elles sont posées par
+## `_poser_les_icones_des_actions`, appelée en tête de `_ready`, AVANT que l'écran n'attende son premier clic
+## (voir `_log_et_attendre`) — on ne laisse donc jamais le combat se jouer.
+##
+## ⚠️ L'ÉCRAN, LUI, LAISSE SANS ICÔNE LES QUATRE BOUTONS QUI N'EN ONT PAS (Objets, Équiper, Retour, Fuite). La
+## vérification le dit aussi : sans cette face, la table pourrait un jour s'étendre à un bouton que l'auteur n'a
+## pas dessiné, et personne ne s'en apercevrait.
+func test_les_boutons_d_action_portent_leurs_icones() -> void:
+	var nom := "Les quatre boutons d'action du combat classique portent une icône, et quatre fichiers distincts"
+	_debut(nom)
+
+	# On emprunte la partie, puis on la rend (comme les autres essais de ce fichier).
+	var equipe_d_avant: PartyData = GameState.equipe_active
+	var rencontre_d_avant: Array[Dictionary] = GameState.rencontre_en_cours
+	var etage_d_avant: DonjonEtage = GameState.etage_combat
+	var surprise_d_avant: bool = GameState.attaque_surprise_enabled
+
+	var equipe := PartyData.new()
+	var membres: Array[FicheEntite] = [_un_heros("Alys")]
+	equipe.membres = membres
+	GameState.equipe_active = equipe
+	GameState.rencontre_en_cours = [
+		{ "fiche": _un_ennemi("Gobelin", 10), "quantite": 1, "distance": GameConstants.Distance.CLOSE }
+	] as Array[Dictionary]
+	GameState.etage_combat = null
+	GameState.attaque_surprise_enabled = false
+
+	var ecran: Node = (load("res://Scenes/Battle/combat.tscn") as PackedScene).instantiate()
+	add_child(ecran)
+
+	# ⚠️ LES QUATRE BOUTONS HABILLÉS, puis les quatre qui n'ont PAS d'icône fournie : le compte est lu ici,
+	# jamais recopié d'ailleurs.
+	var habitues := ["BtnAttaquer", "BtnDefense", "BtnCacher", "BtnMagie"]
+	var sans_icone := ["BtnObjet", "BtnEquiper", "BtnRetour", "BtnFuir"]
+
+	var fichiers := {}
+	for nom_bouton in habitues:
+		var bouton := ecran.find_child(nom_bouton, true, false) as Button
+		_verifier(bouton != null, "Le bouton %s existe" % nom_bouton)
+		if bouton == null:
+			continue
+		_verifier(bouton.icon != null, "%s porte une icône" % nom_bouton)
+		if bouton.icon != null:
+			fichiers[bouton.icon.resource_path] = true
+	for nom_bouton in sans_icone:
+		var bouton := ecran.find_child(nom_bouton, true, false) as Button
+		_verifier(bouton != null, "Le bouton %s existe" % nom_bouton)
+		if bouton != null:
+			_verifier(bouton.icon == null, "%s n'a pas d'icône fournie, il reste sans image" % nom_bouton)
+	_egal(
+		fichiers.size(), 4,
+		"Les quatre icônes sont quatre fichiers différents : %s" % [fichiers.keys()]
+	)
+
+	remove_child(ecran)
+	ecran.free()
+
+	GameState.equipe_active = equipe_d_avant
+	GameState.rencontre_en_cours = rencontre_d_avant
+	GameState.etage_combat = etage_d_avant
+	GameState.attaque_surprise_enabled = surprise_d_avant
+	_fin(nom)

@@ -21,8 +21,38 @@ extends Control
 ## objets, ni états, ni butin, ni fuite, ni surprise, ni transition vers le donjon ou la carte. Elle se bat,
 ## elle annonce ses coups, et elle s'arrête là où les autres règles de l'écran actuel commencent.
 
-## La hauteur réservée en bas pour le panneau : la grille se pose AU-DESSUS, jamais dessous.
-const HAUTEUR_PANNEAU: float = 180.0
+## ==============================================================================
+## LA DISPOSITION DE L'ÉCRAN (18 déc. 2026, demande de l'auteur)
+## ==============================================================================
+##
+## ⭐⭐⭐ L'AUTEUR A DEMANDÉ DEUX CHOSES QUI VONT ENSEMBLE : « resserrer le menu sur la droite avec le journal,
+## le tout en vertical comme dans le combat classique », et « pour la barre d'initiative placée tout en haut de
+## l'écran ». L'écran a donc maintenant TROIS zones, et ces nombres sont les seuls à décrire où elles se
+## touchent : une barre d'initiative EN HAUT sur toute la largeur, un panneau ÉTROIT collé à DROITE, et le
+## plateau dans tout ce qui reste. ⭐ Le panneau du combat classique est déjà, lui aussi, une colonne à droite
+## (voir `Scenes/Battle/combat.tscn`, InterfaceActions) : c'est exactement ce que l'auteur veut retrouver ici.
+##
+## La hauteur de la barre d'initiative : courte, car c'est UNE ligne de noms — elle ne doit rien voler au plateau.
+const HAUTEUR_BARRE_INITIATIVE: float = 44.0
+## La largeur du panneau de droite : c'est LÀ que se resserre le menu. Le plateau lit la MÊME valeur (voir
+## `_placer_la_carte`) pour ne jamais passer dessous.
+const LARGEUR_PANNEAU: float = 340.0
+## La hauteur MINIMALE du journal : son plancher. Il grandit ensuite jusqu'à remplir ce qui reste du panneau
+## (voir `_construire_le_panneau_de_droite`), mais il ne prend JAMAIS sa hauteur de son contenu — c'est ce qui le
+## rend défilant au lieu de pousser les boutons hors de l'écran (voir la note du RichTextLabel dans
+## `_ajouter_etiquette_riche`).
+const HAUTEUR_JOURNAL: float = 240.0
+## ⭐⭐⭐ LA HAUTEUR D'UN BOUTON D'ACTION : c'est la COMMANDE DE LA TAILLE DE L'ICÔNE, et elle n'existe que pour
+## ça (voir `_ajouter_un_bouton_d_action`). Mesuré à l'écran le 18 déc. 2026 : à 56 px, le dessin utile restait
+## petit — les fichiers d'icônes portent eux-mêmes des marges transparentes autour du motif — et les quatre
+## actions ressemblaient à des bandeaux. ⭐ C'est LE SEUL nombre à tourner pour agrandir ou rétrécir les icônes.
+const HAUTEUR_BOUTON_D_ACTION: float = 72.0
+## Le nombre maximum de lignes gardées dans le journal — le même esprit que le journal du combat classique
+## (`combat.gd::LOG_LIGNES_MAX`) : sans ce plafond, un long combat ferait grossir le texte sans fin.
+const LIGNES_JOURNAL_MAX: int = 200
+## La hauteur du panneau de FIN de combat, qui reste au bas de l'écran (voir `_annoncer_la_fin`) : c'est un
+## panneau d'un autre genre que celui du tour, et il n'a rien à voir avec les trois zones ci-dessus.
+const HAUTEUR_PANNEAU_DE_FIN: float = 180.0
 ## Le temps qu'on laisse au joueur pour VOIR ce qu'un monstre vient de faire avant que la main passe.
 const PAUSE_DE_L_IA: float = 0.45
 ## La largeur d'une étiquette de créature. ⚠️ LARGE À DESSEIN : une étiquette étroite coupait « Aarakocra B »
@@ -93,10 +123,17 @@ var dernier_chemin: Array[Vector2i] = []
 var fond: TextureRect = null
 var carte: Node2D = null
 var etiquettes_tour: VBoxContainer = null
+## La barre d'initiative, TOUT EN HAUT sur toute la largeur, et le panneau de droite resserré : les deux zones
+## que l'auteur a demandées (voir les constantes de disposition en tête de fichier).
+var barre_initiative: PanelContainer = null
+var panneau_du_tour: PanelContainer = null
 var label_tour: Label = null
 var label_ordre: RichTextLabel = null
 var label_aide: Label = null
-var label_journal: Label = null
+## ⭐⭐⭐ LE JOURNAL EST UN RichTextLabel BORNÉ QUI DÉFILE (18 déc. 2026, décision de l'auteur : « journal longueur
+## fixe avec défilement ») : `scroll_active` le rend défilant, `scroll_following` le fait DESCENDRE tout seul sur
+## la dernière ligne quand le texte grandit, et c'est `HAUTEUR_JOURNAL` qui borne sa hauteur — jamais son contenu.
+var label_journal: RichTextLabel = null
 ## Les boutons du tour, mis à jour à chaque changement d'unité active (voir _mettre_les_boutons_a_jour).
 var bouton_defense: Button = null
 var bouton_cacher: Button = null
@@ -159,6 +196,11 @@ func _ready() -> void:
 	ordre = ReglesTactiques.ordre_initiative(_tous_les_combattants(), regles)
 
 	_construire_l_ecran()
+	# ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026). Le panneau et ses boutons
+	# viennent d'être bâtis en code (voir `_construire_le_panneau`) : c'est le seul moment où l'on peut les
+	# habiller. Mêmes quatre icônes que l'écran de combat classique, et le même unique endroit pour leurs
+	# chemins : `IconesDesActionsDeCombat`.
+	_poser_les_icones_des_actions()
 	_poser_le_decor()
 	_creer_les_images()
 
@@ -380,61 +422,10 @@ func _construire_l_ecran() -> void:
 
 
 func _construire_le_panneau() -> void:
-	var panneau := PanelContainer.new()
-	panneau.name = "Panneau"
-	panneau.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	panneau.offset_top = -HAUTEUR_PANNEAU
-	panneau.offset_left = 16.0
-	panneau.offset_right = -16.0
-	panneau.offset_bottom = -12.0
-	add_child(panneau)
-
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.06, 0.1, 0.92)
-	style.border_color = Color(0.5, 0.5, 0.65, 0.8)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	panneau.add_theme_stylebox_override("panel", style)
-
-	var marge := MarginContainer.new()
-	marge.add_theme_constant_override("margin_left", 16)
-	marge.add_theme_constant_override("margin_right", 16)
-	marge.add_theme_constant_override("margin_top", 10)
-	marge.add_theme_constant_override("margin_bottom", 10)
-	panneau.add_child(marge)
-
-	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 6)
-	marge.add_child(colonne)
-	etiquettes_tour = colonne
-
-	label_tour = _ajouter_etiquette(colonne, 26, Color(1, 0.9, 0.6, 1))
-	label_ordre = _ajouter_etiquette_riche(colonne, 16, Color(0.75, 0.78, 0.9, 1))
-	label_aide = _ajouter_etiquette(colonne, 17, Color(0.85, 0.97, 0.85, 1))
-	label_journal = _ajouter_etiquette(colonne, 18, Color(0.95, 0.95, 0.95, 1))
-
-	var ligne_actions := HBoxContainer.new()
-	ligne_actions.name = "Actions"
-	ligne_actions.add_theme_constant_override("separation", 10)
-	colonne.add_child(ligne_actions)
-
-	# ⭐⭐ LES ACTIONS DU TOUR, dans l'ordre où on les cherche : frapper (en cliquant une créature rouge sur le
-	# plateau), se mettre en posture défensive, se cacher. Le VOCABULAIRE et la RÈGLE viennent d'ActionsDeCombat
-	# — les mêmes que ceux de l'écran de combat d'origine : ce ne sont pas deux menus, c'est une règle servie par
-	# deux écrans.
-	# ⭐⭐⭐ LES POUVOIRS VIENNENT EN PREMIER : la liste des sorts et des objets de l'unité active, ouverte par
-	# ce bouton. La couche dit CE QU'ELLE PEUT FAIRE (`actions_possibles`) ; l'écran se contente de le montrer.
-	bouton_attaquer = _ajouter_un_bouton_d_action(ligne_actions, "Attaquer", _on_attaquer)
-	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Pouvoirs", _on_pouvoirs)
-	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
-	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
-
-	var bouton := Button.new()
-	bouton.name = "BtnFinDeTour"
-	bouton.text = "Fin du tour"
-	bouton.custom_minimum_size = Vector2(180, 40)
-	bouton.pressed.connect(_on_fin_de_tour)
-	ligne_actions.add_child(bouton)
+	# ⭐⭐⭐ DEUX ZONES, DEUX FONCTIONS (18 déc. 2026, demande de l'auteur) : la barre d'initiative TOUT EN HAUT
+	# sur toute la largeur, et le panneau de droite RESSERRÉ, vertical, avec le journal.
+	_construire_la_barre_d_initiative()
+	_construire_le_panneau_de_droite()
 
 	# ⭐⭐⭐ LA LISTE DES POUVOIRS EST UN MENU DÉROULANT, ET C'EST UN CHOIX : le nombre de sorts d'un héros
 	# varie, et une rangée de boutons déborderait du panneau dès le troisième. Le menu, lui, s'ouvre par-dessus
@@ -447,13 +438,185 @@ func _construire_le_panneau() -> void:
 	add_child(menu_pouvoirs)
 
 
+## LA BARRE D'INITIATIVE, TOUT EN HAUT SUR TOUTE LA LARGEUR (décision de l'auteur : « pour la barre d'initiative
+## placée tout en haut de l'écran »). ⭐ C'est le SEUL élément que l'auteur a voulu garder EN LONGUEUR : les noms
+## s'y lisent d'un bout à l'autre, de celui qui joue au suivant.
+func _construire_la_barre_d_initiative() -> void:
+	var barre := PanelContainer.new()
+	barre.name = "BarreInitiative"
+	# ⭐ TOUTE LA LARGEUR, COLLÉE AU BORD HAUT : « tout en haut de l'écran », c'est PRESET_TOP_WIDE.
+	barre.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	barre.offset_bottom = HAUTEUR_BARRE_INITIATIVE
+	add_child(barre)
+	barre_initiative = barre
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.06, 0.1, 0.92)
+	style.border_color = Color(0.5, 0.5, 0.65, 0.8)
+	# ⚠️ UNE SEULE BORDURE, EN BAS : la barre touche le bord haut de l'écran, un cadre de ce côté serait coupé.
+	style.border_width_bottom = 1
+	barre.add_theme_stylebox_override("panel", style)
+
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", 12)
+	marge.add_theme_constant_override("margin_right", 12)
+	marge.add_theme_constant_override("margin_top", 4)
+	marge.add_theme_constant_override("margin_bottom", 4)
+	barre.add_child(marge)
+
+	# ⭐ LE RICHE RESTE ICI, ET IL LE FAUT : la liste colore l'actif en rouge et grise les morts (voir
+	# `_l_ordre_en_rich`), ce qu'une étiquette ordinaire ne saurait pas faire.
+	label_ordre = _ajouter_etiquette_riche(marge, 16, Color(0.75, 0.78, 0.9, 1))
+
+
+## LE PANNEAU DE DROITE, RESSERRÉ ET VERTICAL (demande de l'auteur : « resserrer le menu sur la droite avec le
+## journal, le tout en vertical comme dans le combat classique »). Il ne reste collé qu'à DROITE, sous la barre
+## d'initiative, et c'est LARGEUR_PANNEAU qui décide de sa largeur — cette même valeur que le plateau lit pour ne
+## jamais passer dessous (voir `_placer_la_carte`).
+func _construire_le_panneau_de_droite() -> void:
+	var cadre := PanelContainer.new()
+	cadre.name = "Panneau"
+	# ⭐ COLLÉ À DROITE, sous la barre : le panneau descend jusqu'en bas, et c'est le JOURNAL qui prend la place
+	# qui reste (voir plus bas), donc il n'y a jamais de grand vide au bas de la colonne.
+	cadre.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	cadre.offset_left = -LARGEUR_PANNEAU
+	cadre.offset_top = HAUTEUR_BARRE_INITIATIVE
+	add_child(cadre)
+	panneau_du_tour = cadre
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.06, 0.1, 0.92)
+	style.border_color = Color(0.5, 0.5, 0.65, 0.8)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	cadre.add_theme_stylebox_override("panel", style)
+
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", 12)
+	marge.add_theme_constant_override("margin_right", 12)
+	marge.add_theme_constant_override("margin_top", 10)
+	marge.add_theme_constant_override("margin_bottom", 10)
+	cadre.add_child(marge)
+
+	var colonne := VBoxContainer.new()
+	colonne.name = "Colonne"
+	colonne.add_theme_constant_override("separation", 8)
+	marge.add_child(colonne)
+	etiquettes_tour = colonne
+
+	# ⭐ LE TOUR ET LE CONSEIL RESTENT DANS LE PANNEAU DE DROITE : ce sont les deux phrases qui répondent à
+	# « à qui le tour » et « que faire », et elles se lisent au-dessus des boutons.
+	label_tour = _ajouter_etiquette(colonne, 26, Color(1, 0.9, 0.6, 1))
+	label_aide = _ajouter_etiquette(colonne, 17, Color(0.85, 0.97, 0.85, 1))
+
+	# ⭐⭐⭐ LES ACTIONS DU TOUR, EN COLONNE : le panneau est étroit, donc les boutons s'empilent au lieu de
+	# s'aligner — c'est la demande de l'auteur (« le tout en vertical »). Le VOCABULAIRE et la RÈGLE viennent
+	# d'ActionsDeCombat — les mêmes que ceux de l'écran de combat d'origine : ce ne sont pas deux menus, c'est
+	# une règle servie par deux écrans.
+	var ligne_actions := VBoxContainer.new()
+	ligne_actions.name = "Actions"
+	ligne_actions.add_theme_constant_override("separation", 8)
+	colonne.add_child(ligne_actions)
+
+	bouton_attaquer = _ajouter_un_bouton_d_action(ligne_actions, "Attaquer", _on_attaquer)
+	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Pouvoirs", _on_pouvoirs)
+	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
+	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
+
+	# ⭐⭐ « FIN DU TOUR » GARDE SON TEXTE : l'auteur n'a fourni que QUATRE icônes (voir
+	# `_poser_les_icones_des_actions`), il n'y en a pas pour cette action-là — on n'en invente pas une, et on ne
+	# va pas en chercher une ailleurs. C'est donc la seule porte écrite en mots du panneau.
+	var bouton_fin := Button.new()
+	bouton_fin.name = "BtnFinDeTour"
+	bouton_fin.text = "Fin du tour"
+	bouton_fin.custom_minimum_size = Vector2(0, 44)
+	bouton_fin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bouton_fin.pressed.connect(_on_fin_de_tour)
+	ligne_actions.add_child(bouton_fin)
+
+	# ⭐⭐⭐ LE JOURNAL, DANS UN CADRE À HAUTEUR FIXE QUI DÉFILE (décision de l'auteur : « journal longueur fixe
+	# avec défilement »).
+	# ⚠️⚠️ C'EST LE PIÈGE INVERSE DE `_ajouter_etiquette_riche` : là, il fallait `fit_content` pour qu'une ligne
+	# ne réclame pas toute la hauteur ; ICI, il faut exactement le contraire — un journal qui prendrait la hauteur
+	# de son contenu pousserait les boutons hors du panneau. On le BORNE donc (HAUTEUR_JOURNAL au minimum, tout ce
+	# qui reste du panneau au maximum) et on le rend DÉFILANT. `scroll_following` le fait descendre tout seul sur
+	# la dernière ligne, sinon on ne verrait jamais les messages récents.
+	label_journal = RichTextLabel.new()
+	label_journal.name = "Journal"
+	label_journal.bbcode_enabled = false
+	label_journal.scroll_active = true
+	label_journal.scroll_following = true
+	label_journal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label_journal.custom_minimum_size = Vector2(0, HAUTEUR_JOURNAL)
+	label_journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label_journal.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	label_journal.add_theme_font_size_override("normal_font_size", 18)
+	label_journal.add_theme_color_override("default_color", Color(0.95, 0.95, 0.95, 1))
+	colonne.add_child(label_journal)
+
+
+## ⭐⭐⭐ UN BOUTON D'ACTION DU PANNEAU DE DROITE : large comme le panneau, et assez haut pour que son icône se
+## lise — car c'est ELLE qui portera l'action (voir `_poser_les_icones_des_actions`). Le texte est posé ici, puis
+## reculé en infobulle le temps de l'habillage : c'est le même bouton qui sert les deux moments.
+##
+## ⚠️⚠️ LA HAUTEUR EST LA SEULE COMMANDE DE LA TAILLE DE L'ICÔNE (mesuré à l'écran le 18 déc. 2026 : à 56 px,
+## le dessin utile restait petit, parce que les fichiers eux-mêmes portent des marges transparentes autour du
+## motif). `expand_icon` borne l'image sur la hauteur du bouton : HAUTEUR_BOUTON_D_ACTION est donc le SEUL
+## endroit à tourner si l'auteur veut ses icônes plus grandes ou plus petites.
 func _ajouter_un_bouton_d_action(parent: Node, texte: String, action: Callable) -> Button:
 	var bouton := Button.new()
 	bouton.text = texte
-	bouton.custom_minimum_size = Vector2(150, 40)
+	bouton.custom_minimum_size = Vector2(0, HAUTEUR_BOUTON_D_ACTION)
+	bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bouton.pressed.connect(action)
 	parent.add_child(bouton)
 	return bouton
+
+
+## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026) : les MÊMES quatre icônes que
+## l'écran de combat classique, posées sur les MÊMES quatre actions. L'écran dit seulement QUEL bouton porte
+## QUELLE action — il ne connaît aucun chemin de fichier, c'est `IconesDesActionsDeCombat` qui les porte une
+## seule fois pour les deux écrans (⭐ une valeur n'a qu'un seul endroit).
+##
+## ⚠️⚠️ LE BOUTON « FIN DU TOUR » N'A PAS D'ICÔNE, ET C'EST VOULU : l'auteur n'en a fourni que quatre
+## (`Assets/Icons/UI/Battle/`), pour Attaquer, Défense, Se cacher et Pouvoirs. On n'en invente pas, et on ne va
+## pas en chercher une ailleurs.
+##
+## ⚠️ LES QUATRE BOUTONS SONT BÂTIS EN CODE (`_construire_le_panneau`) et ne sont donc JAMAIS nuls ici — mais
+## `poser_sur` teste quand même leur nullité, comme pour l'écran classique : c'est la même porte pour les deux,
+## et un écran n'a pas à savoir lequel des deux appelle.
+func _poser_les_icones_des_actions() -> void:
+	_habiller_une_action(bouton_attaquer, "attaquer", "Attaquer")
+	_habiller_une_action(bouton_pouvoirs, "pouvoirs", "Pouvoirs")
+	_habiller_une_action(bouton_defense, "defense", "Défense")
+	_habiller_une_action(bouton_cacher, "cacher", "Se cacher")
+
+
+## ⭐⭐⭐ UNE ACTION EN ICÔNE SEULE, ET SON LIBELLÉ EN INFOBULLE (décision de l'auteur : « juste les icônes pour
+## les boutons »). ⚠️⚠️ LES DEUX VONT ENSEMBLE, ET C'EST INDISPENSABLE : une icône seule sans infobulle ne dit
+## plus ce que fait le bouton, et l'auteur aurait échangé une étiquette claire contre une image muette. Le libellé
+## recule donc d'un cran — dans l'infobulle — au lieu de disparaître.
+##
+## ⚠️⚠️ LE TEXTE NE TOMBE QUE SI L'ICÔNE EST LÀ : si le fichier de l'image manquait (voir
+## `IconesDesActionsDeCombat`, qui laisse alors le bouton sans icône), vider le texte ferait une case BLANCHE, un
+## bouton muet. On garde donc le mot comme filet de sécurité, et le bouton reste toujours utilisable.
+func _habiller_une_action(bouton: Button, action: String, libelle: String) -> void:
+	if bouton == null:
+		return
+	IconesDesActionsDeCombat.poser_sur(bouton, action)
+	bouton.tooltip_text = libelle
+	if bouton.icon != null:
+		bouton.text = ""
+		# ⭐⭐⭐ L'ICÔNE SEULE SE CENTRE ET PREND LA TAILLE DU BOUTON (vu à l'écran le 18 déc. 2026, capture à
+		# l'appui : sans ces trois lignes, un bouton large et vide laissait son icône COLLÉE AU BORD GAUCHE et
+		# minuscule, si bien que les quatre actions ressemblaient à des bandeaux vides). `expand_icon` agrandit
+		# l'image EN GARDANT SES PROPORTIONS — elle est donc bornée par la hauteur du bouton, jamais déformée —
+		# et les deux alignements la centrent dans les deux sens. ⚠️ Ces lignes ne vivent QUE dans ce panneau :
+		# l'écran de combat classique, lui, garde ses mots à côté de l'icône (voir `_poser_les_icones_des_actions`
+		# de `combat.gd`), et un `expand_icon` y ferait une image énorme à côté d'un texte.
+		bouton.expand_icon = true
+		bouton.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		bouton.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
 ## ⚠️ UNE ÉTIQUETTE DE CE PANNEAU EST SEULE SUR SA LIGNE, DONC ELLE PEUT S'ENROULER : c'est la règle des
@@ -520,7 +683,7 @@ var defilement := Vector2.ZERO
 
 func _placer_la_carte() -> void:
 	var taille_grille := Vector2(plateau.largeur, plateau.hauteur) * GameConstants.PIXELS_PAR_CASE
-	var zone := get_viewport_rect().size - Vector2(0, HAUTEUR_PANNEAU)
+	var zone := get_viewport_rect().size - Vector2(LARGEUR_PANNEAU, HAUTEUR_BARRE_INITIATIVE)
 	var debordement := Vector2(
 		maxf(0.0, taille_grille.x - zone.x),
 		maxf(0.0, taille_grille.y - zone.y)
@@ -529,10 +692,12 @@ func _placer_la_carte() -> void:
 		clampf(defilement.x, 0.0, debordement.x),
 		clampf(defilement.y, 0.0, debordement.y)
 	)
-	# La grille se pose au-dessus du panneau, centrée dans la place qui reste, MOINS le défilement.
+	# ⭐ LA GRILLE SE CENTRE SOUS LA BARRE, dans la largeur restée libre à gauche du panneau, MOINS le défilement.
+	# ⚠️ Le décalage du haut est celui de la barre : la zone commence SOUS elle, sinon la première rangée de cases
+	# passerait dessous.
 	carte.position = Vector2(
 		maxf(0.0, (zone.x - taille_grille.x) * 0.5),
-		maxf(0.0, (zone.y - taille_grille.y) * 0.5)
+		HAUTEUR_BARRE_INITIATIVE + maxf(0.0, (zone.y - taille_grille.y) * 0.5)
 	) - defilement
 
 
@@ -1538,9 +1703,26 @@ func _expliquer_le_refus(vise: FicheEntite) -> void:
 	)
 
 
+## ⭐⭐⭐ LE JOURNAL GARDE UN HISTORIQUE (18 déc. 2026, décision de l'auteur : « journal longueur fixe avec
+## défilement »). Chaque phrase s'AJOUTE au lieu de remplacer la précédente : c'est ce qui permet de relire ce qui
+## vient de se passer, et c'est ce qui donne au défilement une raison d'être. Le cadre du journal est borné, et
+## `scroll_following` le fait descendre tout seul sur la dernière ligne (voir `_construire_le_panneau_de_droite`).
+## ⚠️ LA MÉMOIRE EST PLAFONNÉE (voir LIGNES_JOURNAL_MAX) : on coupe par le DÉBUT, jamais par la fin — c'est la fin
+## qu'on lit —, exactement comme le journal du combat classique retire ses vieux paragraphes (combat.gd::_log).
 func _dire(phrase: String) -> void:
-	label_journal.text = phrase
 	print(phrase)
+	if label_journal == null:
+		return
+	label_journal.text = phrase if label_journal.text.is_empty() else label_journal.text + "\n" + phrase
+	_tronquer_le_journal()
+
+
+## Le journal ne garde que ses LIGNES_JOURNAL_MAX dernières lignes : au-delà, on laisse tomber les plus anciennes.
+func _tronquer_le_journal() -> void:
+	var lignes := label_journal.text.split("\n")
+	if lignes.size() <= LIGNES_JOURNAL_MAX:
+		return
+	label_journal.text = "\n".join(lignes.slice(lignes.size() - LIGNES_JOURNAL_MAX))
 
 
 ## ==============================================================================
@@ -1621,7 +1803,7 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 	var panneau := PanelContainer.new()
 	panneau.name = "FinDeCombat"
 	panneau.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	panneau.offset_top = -HAUTEUR_PANNEAU
+	panneau.offset_top = -HAUTEUR_PANNEAU_DE_FIN
 	add_child(panneau)
 
 	var marge := MarginContainer.new()
