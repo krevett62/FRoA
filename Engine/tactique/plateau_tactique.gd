@@ -26,12 +26,30 @@ extends RefCounted
 ##      glisser sur une case alliée. La règle 1 est écrite ainsi parce que la 2 en découle : un corps de 2×2
 ##      qui passerait par là occuperait la case de son allié, ce qui n'a pas de sens sur un plateau.
 
-## Les quatre voisines d'une case. C'est la géométrie du projet : un Manhattan sans diagonale, celui de
-## `distance()` et de la distance de combat du crawler.
+## Les huit voisines d'une case : les quatre DROITES, puis les quatre DIAGONALES.
 ##
-## ⚠️ L'ORDRE COMPTE : à coûts égaux, un chemin emprunte la première direction rencontrée ici. C'est ce qui
-## rend le résultat REPRODUCTIBLE (un même plateau, un même départ, une même arrivée donnent le même chemin).
-const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+## ⭐⭐⭐ HUIT ET NON QUATRE DEPUIS SA DÉCISION DU 15 DÉC. 2026 : « compter les cases en diagonale comme 1.5 case en
+## déplacement/range ». La marche ne connaissait que quatre pas, donc AUCUN chemin réel ne contenait de diagonale, et
+## le prix des diagonales — écrit juste avant à quatre endroits (_cout_d_un_pas, _explorer, cases_accessibles,
+## cout_du_chemin) — était INERTE. ⚠️ Et c'est MESURÉ, pas supposé : les quatre rouges de test_plateau_tactique
+## étaient identiques AVANT et APRÈS ces quatre edits de coût. Voilà pourquoi ils se résolvent ici, et pas là-bas.
+##
+## ⚠️ LES DIAGONALES SONT À LA FIN, ET L'ORDRE COMPTE : à coûts égaux, un chemin emprunte la première direction
+## rencontrée dans cette table. Les quatre premières n'ont donc pas bougé d'un pouce, et les chemins d'aujourd'hui
+## restent les mêmes — c'est ce qui rend cette ouverture ADDITIVE. Le résultat reste REPRODUCTIBLE : un même
+## plateau, un même départ, une même arrivée donnent toujours le même chemin.
+##
+## ⚠️ CE QU'ELLE N'INTERDIT PAS, ET QU'IL FAUT SAVOIR (question posée à l'auteur, non tranchée) : un corps d'UNE
+## case peut désormais se glisser en diagonale entre deux cases bloquées — le « corner cutting » des jeux de
+## plateau. Un corps de 2×2, lui, NE le peut pas, et sans une ligne de plus : _peut_occuper vérifie l'empreinte
+## ENTIÈRE du corps à l'arrivée, donc un 2×2 qui coupe un coin occuperait le mur. C'est exactement le raisonnement
+## que l'auteur a écrit lui-même en tête de ce fichier (« un corps de 2×2 qui passerait par là occuperait la case de
+## son allié, ce qui n'a pas de sens sur un plateau ») — ici, c'est le MUR qu'il occuperait. Si le passage doit un
+## jour être fermé au 1×1 aussi, c'est une condition à ajouter au PAS DIAGONAL, pas une table à rallonger.
+const DIRECTIONS: Array[Vector2i] = [
+	Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP,
+	Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(1, -1),
+]
 
 ## Le prix d'une case que rien ne déclare : on la traverse normalement.
 const COUT_PAR_DEFAUT: int = 1
@@ -406,7 +424,14 @@ func _explorer(
 			# ⚠️ LE BUDGET AUSSI EST DOUBLÉ : les coûts circulent en unités doublées (voir _cout_d_un_pas), donc
 			# les points de mouvement se comparent au double de ce que le joueur a. Zéro reste zéro, et
 			# SANS_LIMITE (-1) reste négatif — le test `sans_limite` plus haut n'a pas bougé.
-			if not sans_limite and cout > points_de_mouvement * 2:
+			# ⭐⭐⭐ ET LA TOLÉRANCE DU DEMI-POINT, SANS LAQUELLE LA RÈGLE DE L'AUTEUR N'EST PAS RESPECTÉE : une
+			# diagonale vaut 1,5 et l'arrondi se fait vers le BAS, donc un chemin dont le prix tombe juste est
+			# payable avec le point entier en dessous. Un seul pas diagonal (3 unités = 1,5) doit se payer avec
+			# UN point, et deux pas diagonaux (6 = 3) avec DEUX — c'est exactement son alternance « la première
+			# vaut 1 et la deuxième vaut 2 ». Sans ce +1, une distance de 3,5 était refusée avec 3 points et même
+			# un pas en coin refusé avec 1 : huit cases légitimes disparaissaient de la zone bleue, et c'est
+			# l'essai des points de mouvement qui l'a montré (les cases à écart impair, une par une).
+			if not sans_limite and cout > points_de_mouvement * 2 + 1:
 				continue
 			if atteintes.has(voisine) and int(atteintes[voisine]) <= cout:
 				continue
