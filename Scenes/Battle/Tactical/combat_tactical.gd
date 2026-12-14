@@ -1040,9 +1040,30 @@ func _annuler_la_selection() -> void:
 	rotation_du_mur = 0
 	cibles_possibles = _cibles_a_portee(unite_active)
 	carte.queue_redraw()
-	label_aide.text = (
-		"Sélection annulée : cliquez une case bleue pour avancer, ou « Attaquer » pour frapper."
-	)
+	label_aide.text = _le_conseil_du_tour()
+
+
+## ⭐⭐⭐ LE CONSEIL DU TOUR, DIT D'APRÈS CE QUI RESTE VRAIMENT À FAIRE (17 déc. 2026, signalé par un agent et
+## corrigé : le message d'annulation parlait d'avancer ou de frapper même quand le héros n'avait plus ni l'un ni
+## l'autre).
+##
+## ⚠️⚠️ UN CONSEIL FAUX EST PIRE QUE PAS DE CONSEIL : il envoie le joueur cliquer là où rien ne se passera. Le projet
+## refuse le message trompeur autant que le silence — c'est écrit juste au-dessus —, et un même texte pour quatre
+## situations finissait par mentir dans trois d'entre elles.
+##
+## ⚠️ ELLE LIT CE QUE L'ÉCRAN SAIT DÉJÀ : `positions_atteignables` (la liste que le plateau a calculée, celle que le
+## dessin lit pour le bleu) et `cibles_possibles` (le rouge). Elle ne recalcule RIEN — sinon elle pourrait conseiller
+## autre chose que ce qui est peint.
+func _le_conseil_du_tour() -> String:
+	var peut_avancer := not positions_atteignables.is_empty()
+	var peut_frapper := not cibles_possibles.is_empty()
+	if peut_avancer and peut_frapper:
+		return "Sélection annulée : cliquez une case bleue pour avancer, ou « Attaquer » pour frapper."
+	if peut_avancer:
+		return "Sélection annulée : cliquez une case bleue pour avancer."
+	if peut_frapper:
+		return "Sélection annulée : choisissez « Attaquer » pour frapper une créature rouge."
+	return "Sélection annulée : plus rien à faire ce tour — « Fin du tour » pour passer la main."
 
 
 ## La direction à IMPOSER au mur, ou le vecteur ZÉRO quand on n'en impose aucune — la règle déduit alors du clic,

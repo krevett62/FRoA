@@ -336,6 +336,59 @@ func test_le_plateau_respecte_le_ciblage_sur_soi_et_sur_les_allies() -> void:
 	_fin("Sur le plateau, un pouvoir sur soi ne prend que son lanceur, et un soin ne prend que les alliés")
 
 
+## ⭐⭐ LE CONSEIL D'ANNULATION NE PROMET QUE CE QUI EST POSSIBLE (17 déc. 2026). Il disait « cliquez une case bleue
+## pour avancer, ou Attaquer pour frapper » dans TOUTES les situations — donc il mentait à un héros qui n'avait plus
+## de points de mouvement, ou aucune cible à portée. Le projet refuse le message trompeur autant que le silence.
+##
+## ⚠️ LES QUATRE SITUATIONS SONT FORCÉES PAR L'ESSAI, et c'est ce qui le rend déterministe : la règle LIT deux
+## listes (`positions_atteignables`, `cibles_possibles`) et ne les recalcule pas, donc l'essai peut les remplir comme
+## il veut, sans dépendre du déploiement ni d'une portée particulière.
+##
+## ⚠️ LE REÇU : l'ANCIEN texte est exactement celui du cas « les deux ». Les trois autres faces auraient donc rougi
+## sur le code d'avant — c'est certain par construction, mais je ne l'ai pas vu rougir : je le dis plutôt que de le
+## taire.
+func test_le_conseil_du_tour_ne_promet_pas_ce_qui_est_impossible() -> void:
+	_debut("Le conseil du tour ne promet pas ce qui est impossible")
+
+	var ecran: Variant = _une_partie()
+	_au_tour_de(ecran, ecran.equipe[0])
+	var heros: FicheEntite = ecran.equipe[0]
+
+	# LES DEUX : le conseil complet, et rien de plus.
+	ecran.positions_atteignables = { Vector2i(1, 1): [] as Array[Vector2i] }
+	ecran.cibles_possibles = [heros] as Array[FicheEntite]
+	var les_deux: String = ecran._le_conseil_du_tour()
+	_verifier(
+		les_deux.contains("bleue") and les_deux.contains("Attaquer"),
+		"Avec du déplacement ET des cibles, il dit les deux : « %s »" % les_deux
+	)
+
+	# LE DÉPLACEMENT SEUL : il ne doit PLUS promettre de frapper.
+	ecran.cibles_possibles = [] as Array[FicheEntite]
+	var avancer_seul: String = ecran._le_conseil_du_tour()
+	_verifier(avancer_seul.contains("bleue"), "Sans cible, il parle d'avancer : « %s »" % avancer_seul)
+	_verifier(not avancer_seul.contains("Attaquer"), "…et il ne promet PAS de frapper")
+
+	# LES CIBLES SEULES : il ne doit PLUS promettre d'avancer.
+	ecran.positions_atteignables = {}
+	ecran.cibles_possibles = [heros] as Array[FicheEntite]
+	var frapper_seul: String = ecran._le_conseil_du_tour()
+	_verifier(frapper_seul.contains("Attaquer"), "Sans déplacement, il parle de frapper : « %s »" % frapper_seul)
+	_verifier(not frapper_seul.contains("bleue"), "…et il ne promet PAS d'avancer")
+
+	# PLUS RIEN : le seul conseil honnête est de passer la main.
+	ecran.cibles_possibles = [] as Array[FicheEntite]
+	var rien: String = ecran._le_conseil_du_tour()
+	_verifier(rien.contains("Fin du tour"), "Quand il n'y a plus rien, il renvoie à « Fin du tour » : « %s »" % rien)
+	_verifier(
+		not rien.contains("bleue") and not rien.contains("Attaquer"),
+		"…sans rien promettre d'autre"
+	)
+
+	ecran.queue_free()
+	_fin("Le conseil du tour ne promet pas ce qui est impossible")
+
+
 func _un_heros(nom: String) -> FicheEntite:
 	var heros := FicheEntite.new()
 	heros.nom = nom
