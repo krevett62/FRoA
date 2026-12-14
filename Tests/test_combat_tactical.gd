@@ -1001,6 +1001,68 @@ func test_equiper_coute_l_action_et_laisse_le_deplacement() -> void:
 	_fin(nom)
 
 
+## ⭐⭐⭐ UN COUP SE VOIT (18 déc. 2026, demande de l'auteur : « j'ai branché une animation sur le hunt knife que
+## Chaz utilise »). ⚠️ L'écran tactique ne jouait AUCUNE animation : les champs `anim_tactical` des fiches
+## existaient depuis le 16 déc. 2026, les effets étaient importés, et personne ne les lisait. Le coup de mêlée est
+## donc le premier endroit qui les joue.
+##
+## ⭐⭐ CE QU'ON ÉPROUVE, ET C'EST DU GESTE : l'effet est joué À L'ENDROIT DU DÉFENSEUR — c'est là qu'un coup
+## porte, et c'est la vérification qui mord le plus fort, car la position est calculée, pas recopiée —, il porte
+## l'animation que l'essai a montée, il joue vraiment, et il est TOURNÉ vers la cible.
+##
+## ⭐ L'ESSAI MONTE SON ANIMATION (un des effets importés, désigné par son chemin) : il ne dépend donc d'aucun des
+## `.tres` de l'auteur, qui changent tous les jours.
+##
+## ⚠️⚠️ CE QUI N'EST PAS ÉPROUVÉ ICI, ET IL FAUT LE DIRE PLUTÔT QUE DE LE LAISSER CROIRE : la PRÉCÉDENCE de
+## l'arme tenue. Monter une arme équipée demande de connaître son emplacement et de passer par `equiper_item` ;
+## c'est la même porte qui la lit (`_l_animation_d_un_coup`), et c'est ici la face « la créature parle à défaut »
+## qui est prouvée — celle d'un héros qui frappe à mains nues.
+func test_un_coup_joue_l_animation_de_l_attaquant_sur_le_defenseur() -> void:
+	var nom := "Un coup joue l'animation de l'attaquant, à l'endroit du défenseur et tournée vers lui"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
+	if monstre == null:
+		ecran.queue_free()
+		return
+
+	var scenario: PackedScene = load(
+		"res://Assets/VFX/melee/dagger-slash/dagger-slash.tscn"
+	) as PackedScene
+	_verifier(scenario != null, "L'effet monté par l'essai se charge")
+	heros.anim_tactical = scenario
+
+	var enfants_avant: int = ecran.get_child_count()
+	ecran._frapper(heros, monstre)
+
+	var jouee: AnimatedSprite2D = null
+	for enfant in ecran.get_children():
+		if enfant is AnimatedSprite2D and not enfant.is_queued_for_deletion():
+			jouee = enfant as AnimatedSprite2D
+	_verifier(jouee != null, "Le coup a joué une animation")
+	if jouee != null:
+		_verifier(jouee.is_playing(), "…et elle joue vraiment")
+		_egal(
+			str(jouee.sprite_frames.get_animation_names()[0]), "dagger-slash",
+			"…celle que l'essai avait montée sur la fiche"
+		)
+		var attendu: Vector2 = ecran._centre_en_pixels(monstre)
+		_egal(jouee.global_position, attendu, "…à l'endroit du DÉFENSEUR, pas ailleurs")
+		var direction: Vector2 = attendu - ecran._centre_en_pixels(heros)
+		_egal(jouee.rotation, direction.angle(), "…et tournée vers lui")
+	_verifier(
+		ecran.get_child_count() > enfants_avant,
+		"L'effet est bien un nœud de plus dans l'écran"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 ## ⭐⭐⭐ SE CACHER PASSE PAR LA MÊME COUCHE QUE L'ÉCRAN D'ORIGINE (ActionsDeCombat), et le plateau n'y ajoute
 ## que le ciblage : ce sont les adversaires POSÉS SUR LE PLATEAU qui peuvent le repérer.
 func test_se_cacher_paie_l_action_et_le_dit() -> void:

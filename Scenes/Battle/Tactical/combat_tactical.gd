@@ -1837,6 +1837,34 @@ func _attendre_la_fin_du_mouvement() -> void:
 ## endroit pour l'écran de combat d'origine et pour le plateau — c'est ce que l'auteur a demandé
 ## (« intégrer proprement l'utilisation de nos règles »). Ici on ne fait plus que RACONTER ce que la couche a
 ## rendu, et retirer du plateau celui qui tombe.
+## ⭐⭐⭐ LE CENTRE D'UN COMBATTANT, EN PIXELS D'ÉCRAN. La conversion vivait jusqu'ici dans le calcul des
+## étiquettes, case par case ; elle devient une porte nommée, et c'est la MÊME que le dessin des cases (origine de
+## la carte + le côté d'une case). ⭐ Un gros corps occupe plusieurs cases : on prend le centre de son EMPRISE, pas
+## son coin, sinon un effet se poserait en haut à gauche de la créature au lieu de dessus.
+func _centre_en_pixels(combattant: FicheEntite) -> Vector2:
+	if plateau == null or combattant == null or not plateau.est_posee(combattant):
+		return carte.position
+	var origine: Vector2i = plateau.origine_de(combattant)
+	var taille: Vector2i = plateau.taille_de(combattant)
+	return carte.position + (
+		Vector2(origine) + Vector2(taille) * 0.5
+	) * float(GameConstants.PIXELS_PAR_CASE)
+
+
+## ⭐⭐⭐ QUELLE ANIMATION POUR UN COUP — et la RÈGLE EST DÉJÀ ÉCRITE DANS LES FICHES : « l'arme tenue l'emporte,
+## la créature parle à défaut » (voir FicheEntite.anim_tactical, et FicheItem.anim_tactical pour l'arme). C'est
+## exactement la lecture de `portee` et de `_portee_de` : une seule règle, et l'écran ne fait que la lire.
+## ⚠️ Les deux champs sont facultatifs : une fiche libre, ou une arme sans animation, rend simplement `null`, et
+## rien ne se joue — c'est le cas de tout ce qui existe aujourd'hui, et un champ vide ne doit jamais rien casser.
+func _l_animation_d_un_coup(attaquant: FicheEntite) -> PackedScene:
+	if attaquant == null:
+		return null
+	var arme: FicheItem = attaquant.get_arme_equipee()
+	if arme != null and arme.anim_tactical != null:
+		return arme.anim_tactical
+	return attaquant.anim_tactical
+
+
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	var coup := ActionsDeCombat.resoudre_un_coup(regles, attaquant, defenseur)
 	var resultat: Variant = coup["resultat"]
@@ -1844,6 +1872,18 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	if not bool(coup["valide"]):
 		_dire("%s ne peut rien faire à %s." % [attaquant.nom, defenseur.nom])
 		return
+
+	# ⭐⭐⭐ LE COUP SE VOIT AVANT DE SE LIRE (18 déc. 2026, demande de l'auteur : « j'ai branché une animation sur
+	# le hunt knife que Chaz utilise »). L'effet se pose SUR LE DÉFENSEUR — c'est là qu'un coup porte — et il est
+	# ORIENTÉ vers lui, de l'attaquant au défenseur : un coup d'épée ne balaie pas dans le vide.
+	# ⭐ L'orientation n'est demandée QUE pour un geste directionnel : une aura d'état n'en a pas, et c'est
+	# l'appelant qui le sait (voir EffetsVisuels, dont le défaut ne tourne rien du tout).
+	EffetsVisuels.jouer(
+		self,
+		_l_animation_d_un_coup(attaquant),
+		_centre_en_pixels(defenseur),
+		_centre_en_pixels(defenseur) - _centre_en_pixels(attaquant)
+	)
 
 	if bool(coup["touche"]):
 		var degats := int(coup["degats"])
