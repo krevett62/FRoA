@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="FicheItem" format=3]
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://6r50504js21m"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cesqh"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_b4u8j"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_cesqh"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_b4u8j"]
 
 [resource]
 script = ExtResource("2_b4u8j")
@@ -17,3 +17,4 @@ effet_value = "0"
 portee = 3
 attaque_le_groupe = true
 bonus_attaque = 2
+range_squares = 6

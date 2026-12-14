@@ -10,13 +10,13 @@
 [ext_resource type="Resource" uid="uid://bfufkhv8peb01" path="res://Resources/Sites/cendregarde.tres" id="11_site"]
 [ext_resource type="Resource" uid="uid://bf2n04ruwr6yd" path="res://Resources/Sites/cryptes_cendregarde.tres" id="12_site"]
 [ext_resource type="Script" uid="uid://hrxd8qbwj35v" path="res://Engine/fiches/liaison_region.gd" id="13_liais"]
-[ext_resource type="Resource" path="res://Resources/Sites/tombe_du_royaume.tres" id="14_tombe"]
+[ext_resource type="Resource" uid="uid://pvftpdsjjgl6" path="res://Resources/Sites/tombe_du_royaume.tres" id="14_tombe"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/marchands_ambulants.tres" id="20_ev_marchands"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/embuscade.tres" id="21_ev_embuscade"]
+[ext_resource type="Resource" uid="uid://dljo2jc7qqkqo" path="res://Resources/EvenementsVoyage/embuscade.tres" id="21_ev_embuscade"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/trouvaille.tres" id="22_ev_trouvaille"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/pluie_battante.tres" id="23_ev_pluie"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/source_claire.tres" id="24_ev_source"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/bourse_derobee.tres" id="25_ev_bourse"]
+[ext_resource type="Resource" uid="uid://dwmhc0fbmmems" path="res://Resources/EvenementsVoyage/bourse_derobee.tres" id="25_ev_bourse"]
 
 [sub_resource type="Resource" id="PorteNord"]
 script = ExtResource("13_liais")
