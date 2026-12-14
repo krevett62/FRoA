@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://crbnumlkqwdgx"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_5vllx"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_kfs00"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_76jcn"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_5vllx"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_kfs00"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_76jcn"]
 
 [sub_resource type="Resource" id="Resource_qosr3"]
 script = ExtResource("1_5vllx")
 type = 4
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_4dutt"]
 script = ExtResource("2_kfs00")
@@ -39,6 +40,7 @@ cout_mana = 0
 cible = 1
 effets = Array[ExtResource("1_5vllx")]([SubResource("Resource_qosr3")])
 statut_soigne = "poison"
-statuts_immunises = PackedStringArray()
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_4dutt")
+range_squares = 3
+cible_plateau = 1

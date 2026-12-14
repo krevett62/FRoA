@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://diu8yk7cok23b"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_3bblf"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_yi7n5"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_78tij"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_3bblf"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_yi7n5"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_78tij"]
 
 [sub_resource type="Resource" id="Resource_4ycwt"]
 script = ExtResource("2_yi7n5")
@@ -31,5 +31,7 @@ systeme = 1
 cout_mana = 6
 cible = 2
 poids_ia = 4
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_4ycwt")
+range_squares = 8
+forme_de_zone = 5
+taille_de_zone = 1
