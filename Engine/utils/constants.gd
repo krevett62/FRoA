@@ -114,7 +114,7 @@ const COULEUR_SEPARATEUR_LOG := Color(0.62, 0.62, 0.70)  # Gris clair  : les sé
 ## ⚠️⚠️ LE PLATEAU NE SAIT PAS ENCORE FINIR UN COMBAT : il annonce la victoire et s'arrête là — ni butin, ni
 ## fuite, ni retour au donjon, ni écran de fin. Le mettre à vrai sert donc à REGARDER le plateau, pas encore à
 ## mener une campagne.
-const COMBAT_SUR_LE_PLATEAU: bool = false
+const COMBAT_SUR_LE_PLATEAU: bool = true
 
 ## L'écran de combat de la partie, selon le choix ci-dessus. ⭐ Un seul endroit décide : GameState.lancer_combat,
 ## par où passent le donjon, la carte du monde et l'écran de mise au point.
@@ -2042,7 +2042,13 @@ enum RareteAffixe { COMMUN, PEU_COMMUN, RARE, EPIQUE, LEGENDAIRE }
 ## ⚠️ DEUX NOMBRES DIFFÉRENTS, comme en 4e qui écrit « area burst 2 within 10 » : la PORTÉE de lancement est
 ## `FicheCapacite.range_squares`, et le CÔTÉ de la forme est `FicheCapacite.taille_de_zone` (0 = « je ne dis
 ## rien », la convention du projet — la forme retombe alors sur SINGLE).
-enum FormeDeZone { SINGLE, BLAST, BURST, WALL }
+## ⚠️⚠️ LES TROIS DERNIÈRES FORMES S'AJOUTENT À LA FIN (15 déc. 2026, demande de l'auteur : « tu pourrais ajouter
+## dans le listing les zones CONE, EXPLOSION et LINE ») : l'ordre déjà écrit est celui des données, et déplacer un
+## nom changerait le sens de ce qui existe.
+##   • CONE      — un cône qui PART de soi, 8 directions, largeur = distance : n'utilise JAMAIS range_squares ;
+##   • EXPLOSION — un rayon posé sur la case visée : le carré du burst, mais les coins abattus ;
+##   • LINE      — une ligne qui PART de soi, 8 directions : n'utilise jamais range_squares.
+enum FormeDeZone { SINGLE, BLAST, BURST, WALL, CONE, EXPLOSION, LINE }
 
 
 ## ⭐⭐⭐ CE QU'UN POUVOIR DEMANDE À FAIRE, une fois qu'on sait À QUI il s'adresse (14 déc. 2026). C'est ce que

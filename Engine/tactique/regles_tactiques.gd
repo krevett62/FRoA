@@ -74,36 +74,92 @@ static func cases_d_une_forme(
 			for y in range(origine.y - taille, origine.y + taille + 1):
 				for x in range(origine.x - taille, origine.x + taille + 1):
 					cases.append(Vector2i(x, y))
+		GameConstants.FormeDeZone.EXPLOSION:
+			# ⭐⭐⭐ LE RAYON, ET NON LE CARRÉ (15 déc. 2026, demande de l'auteur : les bursts « sont des
+			# rectangles »). C'est le gabarit de la 4e : on part du carré du burst et on ABAT LES COINS, en ne
+			# gardant que les cases dont le centre tombe dans le cercle (dx² + dy² <= taille²). La coupe est tout
+			# ce qui distingue l'explosion du burst — mêmes bords droits, coins coupés.
+			for y in range(-taille, taille + 1):
+				for x in range(-taille, taille + 1):
+					if x * x + y * y <= taille * taille:
+						cases.append(origine + Vector2i(x, y))
 		GameConstants.FormeDeZone.BLAST:
 			var pas := _pas_d_une_direction(lanceur, origine)
-			# Le PERPENDICULAIRE du pas : (dy, dx) — la largeur du carré se compte là, et de part et d'autre.
-			var travers := Vector2i(pas.y, pas.x)
 			var debut := lanceur + pas
-			var gauche := -(taille / 2)
-			for i in range(taille):
-				for j in range(gauche, gauche + taille):
-					cases.append(debut + pas * i + travers * j)
+			if pas.x != 0 and pas.y != 0:
+				# ⭐⭐ LE BLAST EN DIAGONALE (15 déc. 2026, demande de l'auteur : « 8 directions au lieu des 4 ») :
+				# le carré reste DROIT et se pose sur le COIN — c'est le seul dessin qui touche le lanceur sans le
+				# recouvrir et sans laisser de trou.
+				# ⚠️⚠️ LE BIAIS QUI MARCHAIT SUR LES AXES NE MARCHE PLUS ICI, et l'essai l'a montré avant que ça
+				# n'atteigne l'écran : « (dy, dx) » ne donne une perpendiculaire que si l'un des deux vaut zéro.
+				# Sur une diagonale il rend le MÊME axe, le carré se replie et le lanceur se retrouve dans sa propre
+				# zone — ce qu'aucune forme ne doit jamais faire.
+				for a in range(taille):
+					for b in range(taille):
+						cases.append(debut + Vector2i(pas.x * a, pas.y * b))
+			else:
+				# Sur les axes, rien ne change : le carré se compte de part et d'autre du pas, centré au mieux.
+				var travers := Vector2i(pas.y, pas.x)
+				var gauche := -(taille / 2)
+				for i in range(taille):
+					for j in range(gauche, gauche + taille):
+						cases.append(debut + pas * i + travers * j)
 		GameConstants.FormeDeZone.WALL:
 			var pas := _pas_d_une_direction(lanceur, origine)
 			for i in range(1, taille + 1):
 				cases.append(lanceur + pas * i)
+		GameConstants.FormeDeZone.LINE:
+			# ⭐⭐ LA LIGNE PART DE SOI (l'auteur l'a listée parmi celles qui n'utilisent PAS range_squares : seuls
+			# single, burst, wall et explosion s'en servent). Elle suit les huit directions, comme le cône et le
+			# blast : la case visée ne donne que la DIRECTION, pas la distance.
+			var pas := _pas_d_une_direction(lanceur, origine)
+			for i in range(1, taille + 1):
+				cases.append(lanceur + pas * i)
+		GameConstants.FormeDeZone.CONE:
+			# ⭐⭐⭐ LE CÔNE PART DE SOI (l'auteur : « blast et cone ont toujours leur origine au niveau du
+			# personnage qui le lance ») et s'ouvre en s'éloignant : à la distance i, la largeur vaut i, donc le
+			# cône à 90° du gabarit, dessiné en escalier. Les huit directions sont permises, comme pour le blast.
+			var pas := _pas_d_une_direction(lanceur, origine)
+			var travers := Vector2i(pas.y, pas.x)
+			for i in range(1, taille + 1):
+				var demi := i / 2
+				for j in range(-demi, demi + 1):
+					cases.append(lanceur + pas * i + travers * j)
 		_:
 			cases.append(origine)
 	return cases
 
 
-## LE PAS D'UNE DIRECTION : l'axe DOMINANT du trajet du lanceur vers la case visée, et son signe. Les formes qui
-## partent DE soi — le blast, le mur — en ont besoin, et une seule fonction le dit pour les deux.
+## LE PAS D'UNE DIRECTION : la direction du lanceur vers la case visée, parmi les HUIT possibles — quatre droites
+## et quatre diagonales. Toutes les formes qui partent DE soi en ont besoin (le blast, le cône, le mur, la ligne),
+## et une seule fonction le dit pour toutes.
+##
+## ⭐⭐ LES DIAGONALES SONT PERMISES DEPUIS LE 15 DÉC. 2026 (demande de l'auteur : « la possibilité pour les blast
+## et les cones de viser les diagonales, c'est-à-dire 8 directions au lieu des 4 actuelles »). Le tour est donc
+## découpé en huit secteurs de 45° : la diagonale l'emporte dès qu'on s'écarte de moins de 22,5° de l'axe
+## diagonal, soit quand les deux écarts restent dans un rapport de 0,414 (la tangente de 22,5°).
+## ⭐ ET RIEN NE CHANGE POUR LES CLICS FRANCS : un clic tout droit reste tout droit. C'est ce qui garde les essais
+## du mur verts sans les toucher — leurs deux cas (4 cases à droite, ou 1 à gauche pour 4 en bas) sont francs.
 ##
 ## ⚠️ Un clic SUR le lanceur n'a aucune direction : on prend alors l'axe des X vers la droite. Cela vaut mieux
 ## qu'une case vide ou qu'une erreur, et le cas ne se présente qu'à qui se vise soi-même.
 static func _pas_d_une_direction(lanceur: Vector2i, origine: Vector2i) -> Vector2i:
 	var ecart := origine - lanceur
-	if ecart.x != 0 and absi(ecart.x) >= absi(ecart.y):
-		return Vector2i(1 if ecart.x > 0 else -1, 0)
-	if ecart.y != 0:
-		return Vector2i(0, 1 if ecart.y > 0 else -1)
-	return Vector2i(1, 0)
+	if ecart == Vector2i.ZERO:
+		return Vector2i(1, 0)
+	var dx := 1 if ecart.x > 0 else -1
+	var dy := 1 if ecart.y > 0 else -1
+	if ecart.x == 0:
+		return Vector2i(0, dy)
+	if ecart.y == 0:
+		return Vector2i(dx, 0)
+	# ⚠️ ENTIERS, PAS DE FLOTTANTS : on compare |dy| × 1000 à |dx| × 414 dans les deux sens. Le seuil est celui
+	# des 22,5°, et le résultat est exactement reproductible (aucun arrondi de machine en chemin).
+	if absi(ecart.y) * 1000 >= absi(ecart.x) * 414 and absi(ecart.x) * 1000 >= absi(ecart.y) * 414:
+		return Vector2i(dx, dy)
+	if absi(ecart.x) >= absi(ecart.y):
+		return Vector2i(dx, 0)
+	return Vector2i(0, dy)
 
 
 ## L'IMAGE QUI LA REPRÉSENTE SUR LE PLATEAU : son sprite de carte d'abord (`FicheEntite.sprite`, celui des

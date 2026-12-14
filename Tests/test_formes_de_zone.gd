@@ -175,3 +175,104 @@ func test_un_mur_est_une_ligne_du_lanceur_vers_la_case_visee() -> void:
 	)
 
 	_fin("Un mur est une ligne, et sa direction suit l'axe dominant du clic")
+
+
+## ==============================================================================
+## 5. LE CÔNE, LA LIGNE, ET L'EXPLOSION (15 déc. 2026, demandes de l'auteur)
+## ==============================================================================
+
+## ⭐⭐⭐ LE CÔNE PART DE SOI ET S'OUVRE : c'est ce qui le distingue du burst, qui est posé sur la case visée. On
+## vérifie trois choses ensemble — il commence À CÔTÉ du lanceur, il s'élargit en s'éloignant, et sa largeur est
+## BORNÉE (sinon ce serait un triangle qui bave).
+func test_un_cone_part_du_lanceur_et_s_ouvre() -> void:
+	_debut("Un cône part du lanceur et s'ouvre en s'éloignant")
+
+	var lanceur := Vector2i(5, 5)
+	var loin := Vector2i(9, 5)
+	var cases := _les_cases(GameConstants.FormeDeZone.CONE, 3, loin, lanceur)
+
+	_egal(cases.size(), 7, "Un cône de 3 couvre 1 + 3 + 3 = 7 cases")
+	_verifier(not cases.has(lanceur), "Le lanceur n'est jamais dans son propre cône")
+	_verifier(cases.has(Vector2i(6, 5)), "Il commence JUSTE À CÔTÉ du lanceur, du côté visé")
+	_verifier(
+		cases.has(Vector2i(8, 4)) and cases.has(Vector2i(8, 6)),
+		"…et il s'OUVRE : au bout, il est plus large qu'au départ"
+	)
+	_verifier(
+		not cases.has(Vector2i(8, 3)),
+		"…mais sa largeur est bornée : le cône ne bave pas sur le côté"
+	)
+
+	_fin("Un cône part du lanceur et s'ouvre en s'éloignant")
+
+
+## ⭐⭐ LA LIGNE PART DE SOI, ELLE AUSSI — et c'est sur la DIAGONALE qu'elle se juge : un clic dans le coin donne
+## une ligne en coin. Avec les quatre directions d'avant, ce clic aurait tracé une ligne tout droit vers la droite,
+## et l'essai l'aurait dit.
+func test_une_ligne_part_du_lanceur_et_suit_la_diagonale() -> void:
+	_debut("Une ligne part du lanceur, et suit la diagonale quand on clique dans le coin")
+
+	var lanceur := Vector2i(5, 5)
+	var coin := Vector2i(7, 7)
+	var cases := _les_cases(GameConstants.FormeDeZone.LINE, 3, coin, lanceur)
+
+	_egal(
+		_rangees(cases),
+		["(6,6)", "(7,7)", "(8,8)"] as Array[String],
+		"Trois cases en DIAGONALE, à partir de la case voisine du lanceur"
+	)
+	_verifier(not cases.has(lanceur), "Le lanceur n'est jamais dans sa propre ligne")
+
+	_fin("Une ligne part du lanceur, et suit la diagonale quand on clique dans le coin")
+
+
+## ⭐⭐⭐ LE BLAST EN DIAGONALE (demande explicite de l'auteur : « la possibilité pour les blast et les cones de
+## viser les diagonales »). Le carré ne se contente pas d'exister : il se pose CONTRE le lanceur, en coin, donc il
+## se touche par un coin et non par un côté. C'est la case de contact qui prouve la direction.
+func test_un_blast_se_pose_en_diagonale() -> void:
+	_debut("Un blast vise les diagonales : il se pose contre le lanceur, en coin")
+
+	var lanceur := Vector2i(5, 5)
+	var coin := Vector2i(7, 7)
+	var cases := _les_cases(GameConstants.FormeDeZone.BLAST, 2, coin, lanceur)
+
+	_egal(cases.size(), 4, "Un blast 2 couvre toujours 2 × 2 = 4 cases, même en diagonale")
+	_verifier(
+		cases.has(Vector2i(6, 6)),
+		"Il commence JUSTE À CÔTÉ du lanceur — par le COIN, puisqu'on a cliqué en diagonale"
+	)
+	_verifier(
+		cases.has(Vector2i(7, 7)),
+		"…et il s'étend VERS la case visée, qui est bien dedans"
+	)
+	_verifier(not cases.has(lanceur), "Le lanceur n'est jamais dans son propre blast")
+
+	_fin("Un blast vise les diagonales : il se pose contre le lanceur, en coin")
+
+
+## ⭐⭐⭐ L'EXPLOSION EST LE BURST LES COINS ABATTUS (demande de l'auteur : les bursts « sont des rectangles »). La
+## case qui la distingue du burst est le COIN ÉLOIGNÉ : elle y est pour un burst, elle n'y est pas pour une
+## explosion. Et elle reste plus large qu'un losange, sans quoi ce serait un autre gabarit.
+func test_une_explosion_est_un_burst_aux_coins_abattus() -> void:
+	_debut("Une explosion est un burst dont les coins sont abattus")
+
+	var centre := Vector2i(10, 8)
+	var zero := Vector2i.ZERO
+	var explosion := _les_cases(GameConstants.FormeDeZone.EXPLOSION, 3, centre, zero)
+	var burst := _les_cases(GameConstants.FormeDeZone.BURST, 3, centre, zero)
+
+	_verifier(explosion.has(centre), "Le centre de l'explosion en fait partie")
+	_verifier(
+		explosion.has(centre + Vector2i(2, 2)),
+		"…et une case en diagonale à deux reste DEDANS : elle est ronde, pas en losange"
+	)
+	_verifier(
+		not explosion.has(centre + Vector2i(3, 1)),
+		"…mais le COIN est abattu : c'est exactement ce qui la sépare du burst"
+	)
+	_verifier(
+		explosion.size() < burst.size(),
+		"Une explosion couvre donc MOINS qu'un burst de même taille"
+	)
+
+	_fin("Une explosion est un burst dont les coins sont abattus")
