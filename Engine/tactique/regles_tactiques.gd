@@ -63,7 +63,8 @@ static func cases_d_une_forme(
 	forme: GameConstants.FormeDeZone,
 	taille: int,
 	origine: Vector2i,
-	lanceur: Vector2i = Vector2i(-1, -1)
+	lanceur: Vector2i = Vector2i(-1, -1),
+	direction: Vector2i = Vector2i.ZERO
 ) -> Array[Vector2i]:
 	var cases: Array[Vector2i] = []
 	if taille <= 0 or forme == GameConstants.FormeDeZone.SINGLE:
@@ -114,7 +115,8 @@ static func cases_d_une_forme(
 			# ⚠️⚠️ C'EST UN DÉPLACEMENT, PAS UN AJOUT : le mur partait du lanceur, et un essai l'affirmait. C'est
 			# l'auteur qui a tranché entre les deux, après que je lui ai posé la question — et l'essai le dit
 			# maintenant à sa place. Le mur est donc ce qu'on POSE, la ligne ce qui PART de soi.
-			var pas := _pas_d_une_direction(lanceur, origine)
+			# ⚠️ ET SEUL LE MUR ÉCOUTE LA DIRECTION IMPOSÉE : c'est lui qu'on fait pivoter au clic droit.
+			var pas := _pas_d_une_direction(lanceur, origine, direction)
 			var debut := origine - pas * (taille / 2)
 			for i in range(taille):
 				cases.append(debut + pas * i)
@@ -158,7 +160,18 @@ static func cases_d_une_forme(
 ##
 ## ⚠️ Un clic SUR le lanceur n'a aucune direction : on prend alors l'axe des X vers la droite. Cela vaut mieux
 ## qu'une case vide ou qu'une erreur, et le cas ne se présente qu'à qui se vise soi-même.
-static func _pas_d_une_direction(lanceur: Vector2i, origine: Vector2i) -> Vector2i:
+static func _pas_d_une_direction(
+	lanceur: Vector2i, origine: Vector2i, direction: Vector2i = Vector2i.ZERO
+) -> Vector2i:
+	# ⭐⭐⭐ UNE DIRECTION IMPOSÉE L'EMPORTE (15 déc. 2026, demande de l'auteur : « pour le mur, il serait possible
+	# d'activer le clic bouton droit afin de l'orienter dans les 8 directions, en le faisant pivoter à chaque
+	# clic ? »). Le mur est la seule forme qui s'en sert : c'est la seule qu'on POSE — et une fois posée, on veut
+	# pouvoir la tourner sans bouger la souris. Les formes qui PARTENT de soi (blast, cône, ligne) gardent leur
+	# direction déduite du clic : elle découle de l'endroit où l'on vise, et la tourner serait une autre question.
+	# ⚠️ Vecteur ZÉRO = « je ne dis rien » : la direction se déduit alors du lanceur et de la case visée, exactement
+	# comme avant — c'est ce qui rend ce paramètre ADDITIF, et tous les essais déjà écrits restent vrais.
+	if direction != Vector2i.ZERO:
+		return direction
 	var ecart := origine - lanceur
 	if ecart == Vector2i.ZERO:
 		return Vector2i(1, 0)
@@ -175,6 +188,23 @@ static func _pas_d_une_direction(lanceur: Vector2i, origine: Vector2i) -> Vector
 	if absi(ecart.x) >= absi(ecart.y):
 		return Vector2i(dx, 0)
 	return Vector2i(0, dy)
+
+
+## ⭐⭐⭐ LES HUIT DIRECTIONS, DANS L'ORDRE OÙ ON LES FAIT DÉFILER (15 déc. 2026) : c'est la table qui permet de
+## faire PIVOTER un mur d'un huitième de tour à chaque clic droit. Elle vit ICI, avec la règle, une fois pour
+## toutes — un écran qui la recopierait finirait par tourner dans l'autre sens que le jeu.
+## ⚠️ L'index 0 n'est PAS « le nord » : c'est simplement l'ordre du tour, et un index de 0 veut dire « aucune
+## direction imposée » dans cases_d_une_forme (la règle déduit alors du lanceur et de la case visée).
+const PAS_DES_HUIT_DIRECTIONS: Array[Vector2i] = [
+	Vector2i(1, 0),
+	Vector2i(1, 1),
+	Vector2i(0, 1),
+	Vector2i(-1, 1),
+	Vector2i(-1, 0),
+	Vector2i(-1, -1),
+	Vector2i(0, -1),
+	Vector2i(1, -1),
+]
 
 
 ## L'IMAGE QUI LA REPRÉSENTE SUR LE PLATEAU : son sprite de carte d'abord (`FicheEntite.sprite`, celui des

@@ -241,6 +241,37 @@ func test_un_cone_en_diagonale_s_ouvre_au_lieu_de_faire_une_ligne() -> void:
 	_fin("Un cône en diagonale s'ouvre des deux côtés, au lieu de faire une ligne")
 
 
+## ⭐⭐⭐ LE MUR QU'ON FAIT PIVOTER (15 déc. 2026, demande de l'auteur : « pour le mur, il serait possible
+## d'activer le clic bouton droit afin de l'orienter dans les 8 directions, en le faisant pivoter à chaque clic ? »).
+## La règle accepte donc une direction IMPOSÉE, et elle l'emporte sur celle que le clic suggérait : c'est ce qui
+## permet de poser un mur EN COIN en visant tout droit, ce qu'aucun clic ne permettrait.
+func test_un_mur_accepte_une_direction_imposee() -> void:
+	_debut("Un mur accepte une direction imposée, qui l'emporte sur le clic")
+
+	var lanceur := Vector2i(5, 5)
+	# ⚠️ ON VISE TOUT DROIT, vers la droite : sans direction imposée, le mur serait horizontal.
+	var vise_tout_droit := Vector2i(9, 5)
+
+	var impose := ReglesTactiques.PAS_DES_HUIT_DIRECTIONS[1]
+	_egal(impose, Vector2i(1, 1), "La deuxième des huit directions est la diagonale descendante")
+
+	var cases := ReglesTactiques.cases_d_une_forme(
+		GameConstants.FormeDeZone.WALL, 3, vise_tout_droit, lanceur, impose
+	)
+	cases.sort()
+	_egal(
+		_rangees(cases),
+		["(8,4)", "(9,5)", "(10,6)"] as Array[String],
+		"Le mur suit la direction IMPOSÉE, en diagonale, et non celle du clic"
+	)
+	_verifier(
+		cases.has(vise_tout_droit),
+		"…et la case visée reste le MILIEU du mur"
+	)
+
+	_fin("Un mur accepte une direction imposée, qui l'emporte sur le clic")
+
+
 ## ⭐⭐ LA LIGNE PART DE SOI, ELLE AUSSI — et c'est sur la DIAGONALE qu'elle se juge : un clic dans le coin donne
 ## une ligne en coin. Avec les quatre directions d'avant, ce clic aurait tracé une ligne tout droit vers la droite,
 ## et l'essai l'aurait dit.
