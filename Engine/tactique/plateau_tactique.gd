@@ -358,7 +358,11 @@ func cases_accessibles(
 		# ⚠️ LE FILTRE DE LA FIN : une position TRAVERSÉE n'est pas une position où l'on s'arrête. C'est ce
 		# qui fait qu'on se glisse sur la case d'un allié sans pouvoir y finir son tour.
 		if _peut_occuper(position, taille, meneur, bloquees_en_plus, false):
-			arrets[position] = passage[position]
+			# ⚠️ ON REDIT LE PRIX EN POINTS DE MOUVEMENT, PAS EN UNITÉS DOUBLÉES : la table qui sort d'ici est
+			# publique, et personne n'a à connaître la façon dont le chemin compte ses diagonales. Les appelants
+			# d'aujourd'hui ne lisent que les CLÉS (la zone bleue, l'IA), mais un prix faux qui traîne finit par
+			# être lu un jour.
+			arrets[position] = int(passage[position]) / 2
 	return arrets
 
 
@@ -399,7 +403,10 @@ func _explorer(
 			if not _peut_occuper(voisine, taille, meneur, bloquees_en_plus, true):
 				continue
 			var cout: int = int(atteintes[courante]) + _cout_d_un_pas(courante, voisine, taille)
-			if not sans_limite and cout > points_de_mouvement:
+			# ⚠️ LE BUDGET AUSSI EST DOUBLÉ : les coûts circulent en unités doublées (voir _cout_d_un_pas), donc
+			# les points de mouvement se comparent au double de ce que le joueur a. Zéro reste zéro, et
+			# SANS_LIMITE (-1) reste négatif — le test `sans_limite` plus haut n'a pas bougé.
+			if not sans_limite and cout > points_de_mouvement * 2:
 				continue
 			if atteintes.has(voisine) and int(atteintes[voisine]) <= cout:
 				continue
@@ -452,7 +459,9 @@ func cout_du_chemin(chemin: Array[Vector2i], taille: Vector2i = Vector2i.ONE) ->
 	var total: int = 0
 	for i in range(1, chemin.size()):
 		total += _cout_d_un_pas(chemin[i - 1], chemin[i], taille)
-	return total
+	# ⚠️ ET ON REDEVIENT DES POINTS DE MOUVEMENT : le total est en unités doublées (voir _cout_d_un_pas), et c'est
+	# ici que se fait l'arrondi vers le bas — pas à chaque pas, ce qui aurait compté 1 puis 1 au lieu de 1 puis 2.
+	return total / 2
 
 
 ## ==============================================================================
@@ -524,7 +533,22 @@ func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) ->
 	for cellule in cellules_du_corps(nouvelle, taille):
 		if not deja_occupées.has(cellule):
 			total += cout_de(cellule)
-	return total
+	# ⭐⭐⭐ UNE DIAGONALE COÛTE UNE CASE ET DEMIE, ET C'EST ICI QUE ÇA SE PAIE (15 déc. 2026, demande de l'auteur :
+	# « compter les cases en diagonale comme 1.5 case en DÉPLACEMENT/range »). Le déplacement comptait chaque
+	# diagonale comme un pas, alors que les portées la comptaient 1,5 : la zone bleue et les portées ne parlaient
+	# donc plus de la même longueur, et les essais de l'auteur l'ont dit avant moi (« le chemin fait la distance,
+	# attendu 7, obtenu 10 »).
+	#
+	# ⚠️⚠️ ON COMPTE EN UNITÉS DOUBLÉES, ET LA RAISON EST ARITHMÉTIQUE, PAS ESTHÉTIQUE : un pas droit vaut 2, une
+	# diagonale 3, et l'on divise par deux à la sortie. Comme les deux coûts sont ENTIERS, le budget de points de
+	# mouvement, le prix d'un chemin et la comparaison des cases atteignables restent des entiers — sans un flottant
+	# ni un arrondi de machine dans une boucle de chemin. Et `floor(total / 2)` redonne EXACTEMENT l'alternance
+	# 1-2-1-2 demandée : pour k diagonales, il vaut (2·k + k) / 2 = k + k/2, arrondi vers le bas.
+	# ⭐ Elle vaut pour TOUT, détours compris, parce que l'identité tient quels que soient les nombres de pas.
+	var double_du_terrain := total * 2
+	if ancienne.x != nouvelle.x and ancienne.y != nouvelle.y:
+		return double_du_terrain + 1
+	return double_du_terrain
 
 
 ## La voisine par laquelle on est arrivé le moins cher sur `courante`. Rend `courante` elle-même quand il n'y

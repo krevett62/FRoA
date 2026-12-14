@@ -1260,6 +1260,35 @@ func test_une_diagonale_vaut_un_et_demi() -> void:
 
 
 ## ==============================================================================
+## LE PRIX D'UN CHEMIN QUI CONTIENT DES DIAGONALES (15 déc. 2026, demande de l'auteur)
+##
+## ⭐⭐⭐ ON FABRIQUE LE CHEMIN À LA MAIN, et c'est nécessaire : la marche du jeu ne connaît encore que QUATRE
+## directions (voir PlateauTactique.DIRECTIONS), donc aucun chemin réel ne contient de diagonale aujourd'hui. Ce
+## prix n'en est pas moins écrit, et c'est ici qu'on le juge — sur les trois valeurs que sa règle implique : la
+## première diagonale vaut 1, la deuxième porte le total à 3, et un pas droit intercalé compte 1.
+func test_le_prix_d_un_chemin_avec_diagonales() -> void:
+	_debut("Un chemin avec des diagonales paie 1 puis 2 par diagonale")
+
+	var plateau := PlateauTactique.new(12, 12)
+	var depart := Vector2i(2, 2)
+
+	var une_diagonale: Array[Vector2i] = [depart, depart + Vector2i(1, 1)]
+	_egal(plateau.cout_du_chemin(une_diagonale), 1, "La première diagonale vaut 1 point")
+
+	var deux_diagonales: Array[Vector2i] = [
+		depart, depart + Vector2i(1, 1), depart + Vector2i(2, 2)
+	]
+	_egal(plateau.cout_du_chemin(deux_diagonales), 3, "La deuxième porte le total à 3")
+
+	# ⚠️ LE MÉLANGE EST LE CAS QUI COMPTE : c'est lui qui distingue « 1,5 par diagonale, arrondi à la fin » d'un
+	# simple point par diagonale. Une diagonale puis un pas droit valent 2, jamais 3.
+	var melange: Array[Vector2i] = [depart, depart + Vector2i(1, 1), depart + Vector2i(2, 1)]
+	_egal(plateau.cout_du_chemin(melange), 2, "Une diagonale puis un pas droit valent 2")
+
+	_fin("Un chemin avec des diagonales paie 1 puis 2 par diagonale")
+
+
+## ==============================================================================
 ## LE CRAN DES ÉTIQUETTES, JUGÉ SUR LA FORMULE ELLE-MÊME (15 déc. 2026)
 ##
 ## ⚠️⚠️⚠️ POURQUOI CET ESSAI EXISTE EN PLUS DE L'AUTRE : celui du dessus PREND la paire que le déploiement lui
