@@ -5,3 +5,10 @@ addons/
 docs/
 auto-commit.bat
 
+# ⭐⭐⭐ LE PACK D'EFFETS BRUT (18 déc. 2026, décision de l'auteur) : 51 Mo, 3 979 fichiers — un pack entier
+# téléchargé, pas du contenu du jeu. Il ne doit JAMAIS partir dans le dépôt : ce qui compte, c'est ce qu'on en
+# TIRE, et cela vit dans Assets/VFX/ (les feuilles utiles, leur SpriteFrames et leur scène), seul contenu versionné.
+# ⚠️ L'auteur supprimera ce dossier d'import une fois la sélection faite — d'où l'exigence que Assets/VFX/ se
+# suffise à lui-même.
+Import-effects/
+

@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/hit-spark/lit/grid/sprite-sheet.png" id="1_tbtu6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w6hk7"]
+atlas = ExtResource("1_tbtu6")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r2nrr"]
+atlas = ExtResource("1_tbtu6")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b36km"]
+atlas = ExtResource("1_tbtu6")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xxclj"]
+atlas = ExtResource("1_tbtu6")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xke8e"]
+atlas = ExtResource("1_tbtu6")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fx234"]
+atlas = ExtResource("1_tbtu6")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62k7s"]
+atlas = ExtResource("1_tbtu6")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ajjm"]
+atlas = ExtResource("1_tbtu6")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w6hk7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r2nrr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b36km")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xxclj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xke8e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fx234")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_62k7s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ajjm")
+}],
+"loop": 0,
+"name": &"hit-spark",
+"speed": 12.5
+}]
