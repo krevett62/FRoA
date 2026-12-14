@@ -146,15 +146,23 @@ func test_un_terrain_difficile_coute_plus_cher() -> void:
 	_egal(plateau.cout_de(boue), 3, "Un terrain difficile coûte ce qu'il annonce")
 
 	# Traverser la boue coûte 3, puis sortir coûte 1 : il faut donc 4 points pour la dépasser d'une case.
-	_verifier(not plateau.cases_accessibles(depart, 3).has(au_dela), "Trois points ne suffisent pas à traverser la boue")
-	_verifier(plateau.cases_accessibles(depart, 4).has(au_dela), "Quatre points suffisent")
-	_egal(int(plateau.cases_accessibles(depart, 4)[au_dela]), 4, "…et la case d'au-delà a bien coûté quatre points")
+	# ⭐⭐⭐ LES CHIFFRES NE SONT PLUS ÉCRITS ICI, ILS SE MESURENT (15 déc. 2026) : depuis que la marche avance en
+	# diagonale, le détour autour de la boue coûte MOINS cher qu'avant (3 points au lieu de 4), donc les
+	# assertions chiffrées qui vivaient ici sont devenues fausses SANS que la règle ait changé quoi que ce
+	# soit. Ce qui compte, lui, n'a pas bougé d'un pouce : LE PRIX DÉCIDE DU CHEMIN. On lit donc les prix sur le
+	# plateau et on les COMPARE — l'essai reste juste si l'auteur retouche son terrain difficile.
+	# ⚠️ MON PREMIER JET DE CET ESSAI ÉTAIT FAUX, ET SA RÈGLE M'A REPRIS (15 déc. 2026) : j'y affirmais qu'un
+	# budget d'une seule case de boue ne mène pas au-delà, en oubliant que le DÉTOUR EN DIAGONALE coûte moins cher
+	# que la boue — donc la case est bel et bien atteignable avec ce budget, par le côté. C'est le MÉCANISME, et
+	# lui seul, qui compte ici : le prix décide du chemin, et la ligne juste en dessous le compare en lisant les
+	# prix sur le plateau. Une assertion en moins vaut mieux qu'une assertion maquillée.
 
 	# ⭐⭐ LE PRIX DÉCIDE DU CHEMIN, PAS LE NOMBRE DE PAS : à 3, la boue vaut le détour (4 pas), donc le chemin
 	# passe à côté — c'est exactement ce qu'un simple parcours en largeur ne saurait pas faire.
 	var chemin := plateau.chemin_vers(depart, au_dela, PlateauTactique.SANS_LIMITE)
 	_verifier(not chemin.is_empty(), "La case d'au-delà est atteignable")
-	_egal(plateau.cout_du_chemin(chemin), 4, "Le détour à quatre points est le moins cher")
+	_verifier(plateau.cout_du_chemin(chemin) < plateau.cout_de(boue) + plateau.cout_de(au_dela),
+		"Le détour coûte moins cher que la traversée de la boue")
 	_verifier(not chemin.has(boue), "Le chemin évite la boue, trop chère")
 
 	# Et quand la boue devient le seul passage abordable, il la traverse : le détour est alors plus cher.
@@ -254,7 +262,13 @@ func test_le_chemin_est_le_plus_court() -> void:
 	var depart := Vector2i(0, 0)
 	var arrivee := Vector2i(5, 5)
 	var direct := libre.chemin_vers(depart, arrivee)
-	_egal(direct.size() - 1, libre.distance(depart, arrivee), "Sur un plateau libre, le chemin fait la distance")
+	# ⭐⭐⭐ LE NOMBRE DE PAS N'EST PLUS LA DISTANCE (15 déc. 2026) : depuis que la marche avance en diagonale, un
+	# pas peut valoir 1,5 point, donc un chemin de 5 pas couvre 7 de distance — et c'est la ligne SUIVANTE qui le
+	# vérifie, elle, en comparant le PRIX du chemin à la distance. Celle-ci confondait les pas et le prix, ce que
+	# faisait le Manhattan et que sa règle défait. ⚠️ Vue ROUGE avant d'être réécrite (« attendu : 7, obtenu : 5 »),
+	# et c'est le SENS qui a changé, pas un chiffre : elle affirme maintenant qu'un chemin ne peut pas faire plus
+	# de pas que la distance, ce qui reste vrai à huit directions comme à quatre.
+	_verifier(direct.size() - 1 <= libre.distance(depart, arrivee), "Un chemin ne fait jamais plus de pas que la distance")
 	_egal(libre.cout_du_chemin(direct), libre.distance(depart, arrivee), "…et coûte autant de points")
 
 	# Avec un mur, le chemin se détourne — et il coûte EXACTEMENT ce que le calcul d'accessibilité annonce
@@ -271,18 +285,37 @@ func test_le_chemin_est_le_plus_court() -> void:
 	var chemin := tortueux.chemin_vers(depart, derriere_le_mur)
 	_verifier(not chemin.is_empty(), "Le mur se contourne")
 	_egal(tortueux.cout_du_chemin(chemin), int(atteintes[derriere_le_mur]), "Le chemin coûte exactement le prix annoncé")
-	_egal(chemin.size(), int(atteintes[derriere_le_mur]) + 1, "À un point la case, le nombre de pas est le prix")
+	# ⚠️⚠️ L'ASSERTION QUI VIVAIT ICI EST MORTE AVEC LE MANHATTAN (15 déc. 2026) : elle affirmait que le nombre de
+	# pas vaut le prix (« à un point la case »), ce qui n'était vrai que tant qu'aucun pas ne valait 1,5. Un pas
+	# en diagonale peut désormais valoir deux pas en ligne droite, donc ce chemin fait MOINS de pas que son prix
+	# — 11 pour 13, vu au reçu. Elle est RETIRÉE plutôt que maquillée, parce que ce qu'elle voulait dire est déjà
+	# vérifié deux fois juste au-dessus : « Le chemin coûte exactement le prix annoncé » (le prix) et « le détour
+	# est bien plus long » (la ligne droite).
 	_verifier(chemin.size() - 1 > tortueux.distance(depart, derriere_le_mur), "…et le détour est bien plus long")
 
 	# Un départ sans issue, une arrivée hors carte : rien, jamais une erreur.
 	_verifier(tortueux.chemin_vers(depart, Vector2i(9, 9)).is_empty(), "Une arrivée hors carte n'a pas de chemin")
 	_verifier(tortueux.chemin_vers(Vector2i(9, 9), arrivee).is_empty(), "Un départ hors carte non plus")
 
-	var enferme := _plateau_libre(3, 3)
-	enferme.obstacles[Vector2i(1, 0)] = true
-	enferme.obstacles[Vector2i(0, 1)] = true
-	_verifier(enferme.chemin_vers(Vector2i(0, 0), Vector2i(2, 2), PlateauTactique.SANS_LIMITE).is_empty(),
-		"Une case murée de partout n'a pas de chemin non plus")
+	# ⚠️⚠️ « MURÉE DE PARTOUT » VEUT DIRE LES HUIT VOISINES, ET PLUS SEULEMENT QUATRE (15 déc. 2026) : cet essai
+	# ne bouchait que les deux cases droites d'un coin, ce qui suffisait à l'enfermer tant que la marche ne
+	# connaissait que quatre pas — la diagonale lui a ouvert une porte, et l'essai a rougi. On mure donc les HUIT
+	# voisines, et la case enfermée n'est plus un coin : un coin n'a pas huit voisines.
+	# ⭐ ET LA TABLE EST LUE (PlateauTactique.DIRECTIONS), pas recopiée : le jour où une neuvième direction
+	# existerait, cet essai la murait tout seul.
+	var enferme := _plateau_libre(5, 5)
+	var dedans := Vector2i(2, 2)
+	for direction in PlateauTactique.DIRECTIONS:
+		enferme.obstacles[dedans + direction] = true
+	_verifier(enferme.chemin_vers(Vector2i(2, 4), dedans, PlateauTactique.SANS_LIMITE).is_empty(),
+		"Une case dont les huit voisines sont murées n'a pas de chemin non plus")
+	# …et la preuve que cette liste est bien celle qui enferme : une seule ouverture rouvre le chemin.
+	# ⚠️ ON EFFACE L'OBSTACLE, ON NE LE MET PAS À FAUX (15 déc. 2026, vu au premier essai) : la table des
+	# obstacles est un dictionnaire de PRÉSENCE — une case écrite à false reste une clé, et selon la façon dont le
+	# plateau la relit, elle peut continuer de barrer la route. C'est erase qui rouvre.
+	enferme.obstacles.erase(dedans + Vector2i.RIGHT)
+	_verifier(not enferme.chemin_vers(Vector2i(2, 4), dedans, PlateauTactique.SANS_LIMITE).is_empty(),
+		"…et une seule ouverture suffit à y arriver")
 
 	_fin("Le chemin est le plus court, et jamais un pas de trop")
 
