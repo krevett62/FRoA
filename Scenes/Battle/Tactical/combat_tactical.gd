@@ -960,10 +960,23 @@ func _mettre_les_boutons_a_jour() -> void:
 		bouton_defense.disabled = not peut_agir
 	if bouton_cacher != null:
 		bouton_cacher.disabled = not peut_agir
-	# ⚠️ Le bouton des pouvoirs s'éteint AUSSI quand l'unité n'a ni sort ni objet utilisable : un bouton qui
-	# n'ouvrirait qu'un menu vide serait une promesse en l'air.
+	# ⚠️ Le bouton des pouvoirs s'éteint AUSSI quand l'unité n'a rien de lançable : un bouton qui n'ouvrirait
+	# qu'un menu vide serait une promesse en l'air.
+	# ⚠️⭐ IL NE COMPTE PLUS QUE LES CAPACITÉS (18 déc. 2026) : depuis que les objets ont leur propre bouton, un
+	# héros qui ne porte qu'un parchemin voyait « Pouvoirs » allumé pour un menu VIDE — le défaut même que cette
+	# ligne combat. Les objets se comptent là où ils se cliquent.
 	if bouton_pouvoirs != null:
-		bouton_pouvoirs.disabled = not peut_agir or not _a_un_pouvoir(unite_active)
+		bouton_pouvoirs.disabled = (
+			not peut_agir or not _a_une_entree_utilisable(unite_active, ActionsDeCombat.CAPACITE)
+		)
+	# ⚠️⚠️ ET LE BOUTON DES OBJETS, QUI AVAIT ÉTÉ OUBLIÉ ICI (18 déc. 2026) : il restait ILLUMINÉ après une action,
+	# sous les yeux de l'auteur. ⭐ C'est le défaut que cette fonction ne pardonne pas — un bouton oublié ici ne se
+	# voit pas dans le code, il se voit à l'écran. Il suit la même promesse que les pouvoirs : pas d'objet
+	# utilisable, pas de bouton allumé.
+	if bouton_objet != null:
+		bouton_objet.disabled = (
+			not peut_agir or not _a_une_entree_utilisable(unite_active, ActionsDeCombat.OBJET)
+		)
 
 
 ## ⭐⭐⭐ LA POSTURE DÉFENSIVE PAR LA COUCHE PARTAGÉE (ActionsDeCombat) : on ne calcule rien ici, on pose l'état
@@ -1139,6 +1152,21 @@ func _a_un_pouvoir(acteur: FicheEntite) -> bool:
 		if type == ActionsDeCombat.CAPACITE or type == ActionsDeCombat.OBJET:
 			if bool(action["utilisable"]):
 				return true
+	return false
+
+
+## ⭐⭐ Y A-T-IL QUELQUE CHOSE D'UTILISABLE DE CE TYPE ? C'est la question que pose un BOUTON avant de s'allumer
+## (voir `_mettre_les_boutons_a_jour`), et elle est plus étroite que `_a_un_pouvoir` : celle-là compte les sorts
+## ET les objets, parce qu'elle répond au CONSEIL du tour (« il vous reste quelque chose à faire »), tandis que
+## chaque bouton ne compte que ce que SON menu montrerait. ⚠️ Sans cette distinction, « Pouvoirs » s'allumait pour
+## un héros qui n'avait qu'un parchemin, et ouvrait un menu vide.
+##
+## ⚠️ ON NE JUGE QUE CE QUE LA COUCHE DIT (`utilisable`) : l'écran ne calcule aucun coût ni aucune réserve, il ne
+## fait que proposer — c'est le même contrat que partout ailleurs dans ce fichier.
+func _a_une_entree_utilisable(acteur: FicheEntite, type_voulu: String) -> bool:
+	for entree in _les_entrees_du_type(ActionsDeCombat.actions_possibles(acteur), type_voulu):
+		if bool(entree["utilisable"]):
+			return true
 	return false
 
 
@@ -1326,7 +1354,7 @@ func _on_pouvoirs() -> void:
 	if action_prise or unite_active == null or not _est_un_heros(unite_active):
 		return
 	if _remplir_le_menu_des_pouvoirs().is_empty():
-		_dire("%s n'a ni sort ni objet à lancer." % unite_active.nom)
+		_dire("%s n'a aucun sort à lancer." % unite_active.nom)
 		return
 	if menu_pouvoirs != null:
 		menu_pouvoirs.position = (
@@ -2090,9 +2118,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# donc depuis la case d'arrivée pendant que le combattant y glisse encore.
 	if mouvement_en_cours:
 		return
-	# ⚠️ …et rien non plus après une action : le tour est dépensé, « Fin du tour » est la seule sortie.
-	if action_prise:
-		return
+	# ⚠️⚠️ CE GARDE A DÉMÉNAGÉ PLUS BAS, APRÈS LA LECTURE DE LA CASE CLIQUÉE (18 déc. 2026). Il refusait ici TOUT
+	# clic une fois l'action prise, y compris une case bleue : la zone restait dessinée — la liste survit bien à
+	# l'action, c'est ce que la séparation a changé — et le héros ne bougeait plus pour autant. ⭐ Un refus doit
+	# distinguer ce qui reste permis ; son nouveau texte est juste après la lecture de `vise`.
 	if not (event is InputEventMouseButton):
 		return
 	var clic := event as InputEventMouseButton
@@ -2104,6 +2133,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var vise: Variant = plateau.unite_sur(case_visee)
+	# ⭐⭐⭐ APRÈS UNE ACTION, LE DÉPLACEMENT RESTE OUVERT — ET LUI SEUL (décision de l'auteur, 18 déc. 2026 : « on
+	# peut agir et se déplacer ensuite, ou se déplacer en partie, agir et terminer son déplacement »).
+	# ⚠️⚠️ LE REFUS VIVAIT PLUS HAUT ET NE DISTINGUAIT RIEN : il renvoyait le clic dès que l'action était prise,
+	# donc une case bleue aussi. C'est ce que l'auteur a vu en jouant — « je ne peux pas me déplacer de nouveau
+	# après avoir agi, mais la zone bleue m'indique bien un déplacement restant ». ⭐ Et le refus S'EXPLIQUE au lieu
+	# de laisser cliquer dans le vide : dans cet écran, un refus muet est un défaut d'écran.
+	if action_prise and not positions_atteignables.has(case_visee):
+		if vise == null:
+			_dire("L'action est prise pour ce tour ; il vous reste le déplacement.")
+		else:
+			_dire("L'action est prise pour ce tour : %s ne peut plus être visé." % vise.nom)
+		return
 	# ⭐⭐⭐ UN POUVOIR DE ZONE SE POSE SUR UNE CASE, ET AVANT TOUTE AUTRE CHOSE : c'est l'endroit cliqué qui décide
 	# de qui la zone prend, et non la créature qui s'y trouve — le pouvoir n'est donc pas lancé ici, il est POSÉ
 	# (voir _poser_la_zone). ⚠️ Ce contrôle passe AVANT le déplacement : viser une case ne doit pas faire avancer.

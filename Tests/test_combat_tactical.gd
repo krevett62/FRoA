@@ -926,6 +926,22 @@ func test_la_defense_se_paie_et_laisse_le_deplacement() -> void:
 	# cases : une case ne prouverait plus rien ici, puisque l'auteur veut justement qu'elle reste cliquable.
 	_verifier(ecran.bouton_defense.disabled, "Le bouton Défense s'éteint une fois l'action prise")
 	_verifier(ecran.bouton_cacher.disabled, "Le bouton Se cacher s'éteint aussi")
+	# ⚠️⚠️ TOUS LES BOUTONS D'ACTION, SANS EXCEPTION : « Objet » est arrivé après les autres (18 déc. 2026) et
+	# personne ne l'avait inscrit dans `_mettre_les_boutons_a_jour` — il restait donc ILLUMINÉ après une action,
+	# exactement ce que l'auteur a vu en jouant. ⭐ Un bouton oublié dans cette fonction ne se voit pas dans le
+	# code : il se voit à l'écran, et seulement là — d'où cette vérification.
+	_verifier(ecran.bouton_objet.disabled, "…et le bouton Objet s'éteint comme les autres")
+
+	# ⭐⭐⭐ ET LE GESTE, PAS SEULEMENT LA LISTE (leçon du 18 déc. 2026, retour de l'auteur : « je ne peux pas me
+	# déplacer de nouveau après avoir agi, mais la zone bleue m'indique bien un déplacement restant »). ⚠️⚠️ Les
+	# deux vérifications du dessus éprouvaient la LISTE — et la liste survivait. Un garde du clic, plus haut dans
+	# le fichier, refusait TOUT après une action : le héros ne bougeait plus d'un pouce, la zone bleue continuait
+	# pourtant de s'afficher. ⭐⭐ Une liste qui survit ne prouve rien tant que le GESTE est refusé.
+	_clic(ecran, une_case_bleue)
+	_egal(
+		ecran.plateau.origine_de(heros), une_case_bleue,
+		"…et le héros se DÉPLACE vraiment après avoir agi : cliquer sa case bleue l'y amène"
+	)
 	_verifier(ecran.bouton_cacher.disabled, "…et celui de la cachette aussi")
 
 	ecran.queue_free()
