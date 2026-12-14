@@ -2166,6 +2166,93 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 	_fin(nom)
 
 
+## ⭐⭐⭐ « OBJET » EST UN BOUTON À PART, ET LES DEUX LISTES SE PARTAGENT CELLES DE LA RÈGLE (demande de l'auteur,
+## 18 déc. 2026 : « objet, equiper, fuir à ajouter côté tactique », puis « un bouton Objet à part »). Harmoniser
+## les options des deux combats veut donc dire la même chose ici : les sorts d'un côté, les objets de l'autre,
+## comme « Magie » et « Objet » dans le crawler.
+##
+## ⭐⭐⭐ CE QU'ON ÉPROUVE EST LE PARTAGE, PAS LE CONTENU — le contenu est la DONNÉE de l'auteur, qui change d'un
+## jour à l'autre. ⚠️⚠️ ET L'ESSAI MONTE DONC SES PROPRES ENTRÉES, au lieu d'interroger le menu : la partie montée
+## ici n'arme ni capacité ni objet, si bien qu'un essai qui se contenterait de lire le menu ne verrait que du VIDE
+## et resterait vert même le filtre arraché — c'est exactement ce qui est arrivé le 18 déc. 2026, filtre retiré
+## exprès. On éprouve donc le partage lui-même, sur des entrées fabriquées : ⭐ un essai monte ses objets.
+func test_le_menu_se_partage_entre_pouvoirs_et_objets() -> void:
+	var nom := "« Pouvoirs » et « Objet » se partagent les entrées de la règle sans se recouvrir"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var acteur: FicheEntite = ecran.unite_active
+	_verifier(acteur != null, "Une unité active est en place")
+	if acteur == null:
+		ecran.queue_free()
+		return
+
+	# Les trois entrées que la règle propose à tout le monde : une action de base (sans pouvoir à lancer), une
+	# capacité, et un objet qui porte lui aussi une capacité — c'est la forme exacte d'`actions_possibles`.
+	var une_capacite := FicheCapacite.new()
+	une_capacite.nom = "Éclat de l'essai"
+	var un_objet := FicheItem.new()
+	un_objet.nom = "Parchemin de l'essai"
+	var proposees: Array = [
+		{ "type": ActionsDeCombat.ATTAQUE, "capacite": null, "objet": null, "utilisable": true },
+		{ "type": ActionsDeCombat.CAPACITE, "capacite": une_capacite, "objet": null, "utilisable": true },
+		{ "type": ActionsDeCombat.OBJET, "capacite": une_capacite, "objet": un_objet, "utilisable": true },
+	]
+
+	var capacites: Array = ecran._les_entrees_du_type(proposees, ActionsDeCombat.CAPACITE)
+	var objets: Array = ecran._les_entrees_du_type(proposees, ActionsDeCombat.OBJET)
+
+	_egal(capacites.size(), 1, "Le partage garde la capacité, et elle seule")
+	_egal(objets.size(), 1, "Le partage garde l'objet, et lui seul")
+	if capacites.size() == 1:
+		_egal(str(capacites[0]["type"]), ActionsDeCombat.CAPACITE, "…et ce qu'il garde est bien une CAPACITÉ")
+		_verifier(capacites[0]["objet"] == null, "…sans l'objet, qui a son propre bouton")
+	if objets.size() == 1:
+		_egal(str(objets[0]["type"]), ActionsDeCombat.OBJET, "…et ce qu'il garde est bien un OBJET")
+		_egal(str(objets[0]["objet"].nom), "Parchemin de l'essai", "…celui de l'essai, pas un autre")
+	_egal(
+		ecran._les_entrees_du_type(proposees, ActionsDeCombat.ATTAQUE).size(), 0,
+		"Une action de base n'est jamais listée : elle n'a aucun pouvoir à lancer"
+	)
+	_egal(
+		ecran._les_entrees_du_type(proposees, "TYPE_QUE_PERSONNE_NE_PROPOSE").size(), 0,
+		"Un type que la règle ne propose pas ne rend RIEN — c'est ce qui prouve que le filtre filtre"
+	)
+
+	# ⭐⭐ ET LE MENU RÉEL SE REMPLIT PAR CE PARTAGE, sans erreur — même vide, et sans se tromper de type.
+	# ⚠️ `_remplir_le_menu_des_pouvoirs` rend `entrees_du_menu` LUI-MÊME et le vide à chaque appel : sans ce
+	# `duplicate()`, le second appel effacerait la liste qu'on vient de lire.
+	var du_menu: Array = ecran._remplir_le_menu_des_pouvoirs(ActionsDeCombat.CAPACITE).duplicate()
+	var du_menu_objets: Array = ecran._remplir_le_menu_des_pouvoirs(ActionsDeCombat.OBJET).duplicate()
+	for entree in du_menu:
+		_egal(str(entree["type"]), ActionsDeCombat.CAPACITE, "Sous « Pouvoirs », seules des CAPACITÉS sont listées")
+	for entree in du_menu_objets:
+		_egal(str(entree["type"]), ActionsDeCombat.OBJET, "Sous « Objet », seuls des OBJETS sont listés")
+
+	var attendu := 0
+	for action in ActionsDeCombat.actions_possibles(acteur):
+		if action["capacite"] != null:
+			attendu += 1
+	_egal(
+		du_menu.size() + du_menu_objets.size(), attendu,
+		"Les deux listes réunies font exactement ce que la règle propose (%d entrées)" % attendu
+	)
+
+	# Le bouton lui-même : il existe, et il n'est JAMAIS muet. ⚠️ Aujourd'hui l'auteur n'a pas encore posé son
+	# icône : le bouton porte donc son mot. Le jour où elle arrive, il passera en icône seule avec son libellé en
+	# infobulle — et cette vérification restera vraie, car c'est la RÈGLE du filet qu'elle défend, pas un état.
+	_verifier(ecran.bouton_objet != null, "Le bouton « Objet » est monté dans le panneau")
+	if ecran.bouton_objet != null:
+		_verifier(
+			ecran.bouton_objet.icon != null or not ecran.bouton_objet.text.is_empty(),
+			"Le bouton « Objet » n'est jamais muet : une icône, ou à défaut son mot (ici : « %s »)"
+			% ecran.bouton_objet.text
+		)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 ## ⭐⭐⭐ LA DISPOSITION DEMANDÉE PAR L'AUTEUR (18 déc. 2026) : « resserrer le menu sur la droite avec le journal,
 ## le tout en vertical », et « pour la barre d'initiative placée tout en haut de l'écran ». Cet essai éprouve les
 ## trois choses d'un coup, et sur les PROPRIÉTÉS QUI LES PRODUISENT — jamais sur une taille mesurée, car aucune mise

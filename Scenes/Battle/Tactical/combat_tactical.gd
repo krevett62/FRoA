@@ -179,6 +179,11 @@ var case_survolee := Vector2i(-1, -1)
 var rotation_du_mur := 0
 ## Le bouton qui ouvre la liste des pouvoirs de l'unité active, et cette liste elle-même.
 var bouton_pouvoirs: Button = null
+## ⭐⭐⭐ LE BOUTON « OBJET », À PART DE « POUVOIRS » (demande de l'auteur, 18 déc. 2026 : « un bouton Objet à
+## part »). C'est le pendant exact du bouton « Objet » du combat classique : les sorts d'un côté, les objets
+## utilisables de l'autre. ⚠️ Ce qui les sépare est le TYPE lu dans `actions_possibles` (voir
+## `_remplir_le_menu_des_pouvoirs`) — l'écran ne tient aucune liste d'objets à lui, il partage celle de la règle.
+var bouton_objet: Button = null
 var menu_pouvoirs: PopupMenu = null
 ## Ce que le menu propose, dans l'ordre : c'est `id_pressed` qui rend un index, et l'on retrouve ainsi l'entrée
 ## exacte — un sort ou un objet — que le joueur a cliquée.
@@ -520,6 +525,10 @@ func _construire_le_panneau_de_droite() -> void:
 
 	bouton_attaquer = _ajouter_un_bouton_d_action(ligne_actions, "Attaquer", _on_attaquer)
 	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Pouvoirs", _on_pouvoirs)
+	# ⭐⭐⭐ « OBJET » SUIT « POUVOIRS », COMME DANS LE COMBAT CLASSIQUE (Attaquer, Magie, Objet, Équiper, Défense,
+	# Se cacher) : harmoniser les options, c'est aussi les proposer DANS LE MÊME ORDRE — deux écrans qui listent la
+	# même chose dans deux ordres différents se lisent comme deux jeux différents.
+	bouton_objet = _ajouter_un_bouton_d_action(ligne_actions, "Objet", _on_objet)
 	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
 	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
 
@@ -588,6 +597,7 @@ func _ajouter_un_bouton_d_action(parent: Node, texte: String, action: Callable) 
 func _poser_les_icones_des_actions() -> void:
 	_habiller_une_action(bouton_attaquer, "attaquer", "Attaquer")
 	_habiller_une_action(bouton_pouvoirs, "pouvoirs", "Pouvoirs")
+	_habiller_une_action(bouton_objet, "objet", "Objet")
 	_habiller_une_action(bouton_defense, "defense", "Défense")
 	_habiller_une_action(bouton_cacher, "cacher", "Se cacher")
 
@@ -1139,24 +1149,55 @@ func _libelle_du_pouvoir(action: Dictionary) -> String:
 ## ⭐⭐ LA LISTE SE REMPLIT À CHAQUE OUVERTURE, jamais à la construction : c'est ce qui garantit qu'elle dit la
 ## vérité du tour en cours. Rend les entrées proposées, dans l'ordre du menu — c'est ce que le test lit, sans
 ## ouvrir la moindre fenêtre.
-func _remplir_le_menu_des_pouvoirs() -> Array:
+##
+## ⭐⭐⭐ ELLE SERT MAINTENANT DEUX BOUTONS (demande de l'auteur, 18 déc. 2026 : « objet, equiper, fuir à ajouter
+## côté tactique », puis « un bouton Objet à part ») : les CAPACITÉS d'un côté, les OBJETS utilisables de
+## l'autre. C'est exactement le partage que l'écran de combat d'origine propose depuis toujours avec ses deux
+## boutons Magie et Objet — et c'est ce que veut dire « harmoniser les options » : les deux écrans offrent les
+## MÊMES actions, pas seulement les mêmes mots.
+## ⭐ LE PARTAGE EST LA SEULE CHOSE QUE L'ÉCRAN AJOUTE : il ne juge rien, il ne calcule aucun coût, il lit
+## `actions_possibles` et garde le type demandé. Les objets ne sont donc PLUS listés sous « Pouvoirs » — sinon
+## le même parchemin apparaîtrait aux deux endroits, et l'auteur verrait deux fois la même action.
+## ⚠️ `type_voulu` vient EN FIN de signature et porte une valeur par défaut : c'est ce qui garde valable l'appel
+## d'avant (`_remplir_le_menu_des_pouvoirs()`, un menu de pouvoirs comme autrefois).
+func _remplir_le_menu_des_pouvoirs(
+	type_voulu: String = ActionsDeCombat.CAPACITE
+) -> Array:
 	entrees_du_menu.clear()
 	if menu_pouvoirs != null:
 		menu_pouvoirs.clear()
 	if unite_active == null:
 		return entrees_du_menu
-	for action in ActionsDeCombat.actions_possibles(unite_active):
-		var type := str(action["type"])
-		if type != ActionsDeCombat.CAPACITE and type != ActionsDeCombat.OBJET:
-			continue
-		if action["capacite"] == null:
-			continue
+	for action in _les_entrees_du_type(ActionsDeCombat.actions_possibles(unite_active), type_voulu):
 		var index := entrees_du_menu.size()
 		if menu_pouvoirs != null:
 			menu_pouvoirs.add_item(_libelle_du_pouvoir(action), index)
 			menu_pouvoirs.set_item_disabled(index, not bool(action["utilisable"]))
 		entrees_du_menu.append(action)
 	return entrees_du_menu
+
+
+## ⭐⭐⭐ LE PARTAGE LUI-MÊME, SÉPARÉ DE L'ÉCRAN POUR POUVOIR ÊTRE ÉPROUVÉ (18 déc. 2026). On lui donne ce que la
+## règle propose et le type voulu ; il rend ce que le menu doit lister.
+##
+## ⚠️⚠️ POURQUOI CETTE FONCTION EXISTE, alors que la boucle d'au-dessus pourrait filtrer sur place : un essai qui
+## n'interroge que `_remplir_le_menu_des_pouvoirs` ne juge que ce que l'unité active PORTE ce jour-là — et dans la
+## partie que les essais montent, elle ne porte RIEN. Les deux listes étaient donc vides, tout se vérifiait sur du
+## vide, et l'essai restait VERT même le filtre arraché : constaté le 18 déc. 2026, en retirant le filtre exprès.
+## Ici, l'essai monte ses propres entrées et éprouve le partage lui-même — ⭐ c'est la règle du projet : un essai
+## monte ses objets, il ne lit pas ceux du catalogue de l'auteur.
+##
+## ⚠️ Une entrée sans pouvoir (`capacite` nulle) est ÉCARTÉE : ce sont les actions de base (ATTAQUE, DEFENSE,
+## CACHETTE), que la règle propose à tout le monde mais qui n'ont rien à lancer — le menu ne les a jamais listées.
+func _les_entrees_du_type(actions: Array, type_voulu: String) -> Array:
+	var gardees: Array = []
+	for action in actions:
+		if str(action["type"]) != type_voulu:
+			continue
+		if action["capacite"] == null:
+			continue
+		gardees.append(action)
+	return gardees
 
 
 ## ⭐⭐ « ATTAQUER » EST UN CHOIX, PAS UN ACCIDENT (14 déc. 2026, demande de l'auteur).
@@ -1279,6 +1320,25 @@ func _on_pouvoirs() -> void:
 	if menu_pouvoirs != null:
 		menu_pouvoirs.position = (
 			Vector2i(bouton_pouvoirs.global_position) + Vector2i(0, int(bouton_pouvoirs.size.y) + 4)
+		)
+		menu_pouvoirs.popup()
+
+
+## ⭐⭐⭐ UTILISER UN OBJET (demande de l'auteur : « un bouton Objet à part »). C'est le MÊME geste que « Pouvoirs » —
+## la même fenêtre, le même choix, la même résolution — à UNE chose près : on demande à la liste les entrées
+## OBJET au lieu des CAPACITÉS (voir `_remplir_le_menu_des_pouvoirs`). L'écran ne tient donc aucune liste d'objets
+## à lui : il n'a pas deux façons d'utiliser un parchemin, il en a une, servie par deux boutons.
+## ⚠️ Le pouvoir choisi par ce chemin se résout comme les autres : le parchemin est CONSOMMÉ et voyage dans le
+## pouvoir choisi (voir `objet_servi`), c'est pourquoi on ne consomme rien ici.
+func _on_objet() -> void:
+	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+		return
+	if _remplir_le_menu_des_pouvoirs(ActionsDeCombat.OBJET).is_empty():
+		_dire("%s n'a aucun objet utilisable." % unite_active.nom)
+		return
+	if menu_pouvoirs != null:
+		menu_pouvoirs.position = (
+			Vector2i(bouton_objet.global_position) + Vector2i(0, int(bouton_objet.size.y) + 4)
 		)
 		menu_pouvoirs.popup()
 

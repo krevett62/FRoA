@@ -22,14 +22,22 @@ const DOSSIER: String = "res://Assets/Icons/UI/Battle/"
 ## ⭐⭐⭐ LA TABLE DES ACTIONS ET DE LEUR IMAGE. La CLÉ est le NOM DE L'ACTION, tel que les deux écrans
 ## l'appellent (`poser_sur(btn_magie, "pouvoirs")`) ; la VALEUR est le nom du FICHIER, DANS le dossier ci-dessus.
 ##
-## ⚠️⚠️ CE SONT LES QUATRE SEULES ICÔNES QUE L'AUTEUR A POSÉES. Un bouton dont il n'a pas fourni d'icône — les
-## Objets, l'Équipement, le Retour, la Fuite du combat classique — n'en reçoit AUCUNE : on n'en invente pas, et
-## on ne va pas en chercher ailleurs. La table ne doit donc jamais s'allonger toute seule.
+## ⚠️⚠️ ON N'INVENTE AUCUNE ICÔNE : un bouton dont l'auteur n'a pas fourni d'image — l'Équipement, le Retour, la
+## Fuite du combat classique — n'en reçoit aucune, et on ne va pas en chercher ailleurs. ⭐ La table ne s'allonge
+## QUE sur sa décision, une action à la fois.
+##
+## ⭐⭐⭐ « OBJET » EST INSCRIT D'AVANCE (18 déc. 2026, « objet, equiper, fuir à ajouter côté tactique », puis
+## « un bouton Objet à part ») : l'auteur a annoncé les images, elles ne sont pas encore posées. ⚠️ LES INSCRIRE
+## MAINTENANT NE CASSE RIEN, et c'est tout l'intérêt : `charger` VÉRIFIE l'existence du fichier avant de charger,
+## donc un fichier absent laisse simplement le bouton sans image — et `_habiller_une_action` lui rend alors son
+## TEXTE, si bien que « Objet » reste lisible en attendant. Le jour où l'auteur dépose icon-item.png, il n'y aura
+## donc RIEN à changer : l'icône prendra la place du mot d'elle-même.
 const FICHIERS: Dictionary = {
 	"attaquer": "icon-attack.png",
 	"defense": "icon-defense.png",
 	"cacher": "icon-hide.png",
 	"pouvoirs": "icon-powers.png",
+	"objet": "icon-item.png",
 }
 
 
