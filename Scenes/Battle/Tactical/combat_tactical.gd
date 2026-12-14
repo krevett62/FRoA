@@ -1118,7 +1118,7 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 	if cap == null or unite_active == null:
 		return
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
-	var rapport := ActionsDeCombat.lancer_une_capacite(regles, unite_active, cap, prises, 0, objet)
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, unite_active, cap, prises, 0, objet, equipe)
 
 	if not bool(rapport["valide"]):
 		# ⭐⚠️⚠️ UN REFUS DOIT S'EXPLIQUER (la leçon du 13 déc. : le silence fait croire à un jeu bloqué). On le

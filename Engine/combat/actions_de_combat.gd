@@ -394,7 +394,13 @@ static func lancer_une_capacite(
 	cap: FicheCapacite,
 	cibles: Array[FicheEntite],
 	niveau_slot: int = 0,
-	objet_servi: FicheItem = null
+	objet_servi: FicheItem = null,
+	# ⭐⭐⭐ LA LISTE DES HÉROS DE L'ÉCRAN (17 déc. 2026) : le module s'en sert pour NOMMER chaque cible comme il
+	# faut — « La blessée », « Le yéti » — et sans elle un héros serait nommé comme un monstre. C'est la première
+	# pièce de l'étape 2 du portage, celle qui se fait sans toucher à l'écran d'origine.
+	# ⚠️ OPTIONNELLE À LA FIN, comme tout ce qui s'ajoute : un appelant qui l'ignore garde exactement le
+	# comportement d'avant, et c'est ce que prouve la suite au complet.
+	les_heros: Array = []
 ) -> Dictionary:
 	var rapport := {
 		"valide": false,
@@ -569,7 +575,7 @@ static func lancer_une_capacite(
 			effets_qui_partent, la_cible, regles,
 			true, 0, "", cap.nom,
 			GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0,
-			lanceur, slots_en_plus, [] as Array, cap
+			lanceur, slots_en_plus, les_heros, cap
 		)
 		var etat_refuse := false
 		var juge: EffetCapacite = cap.get_effet_de_l_etat()
