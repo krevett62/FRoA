@@ -455,6 +455,11 @@ static func lancer_une_capacite(
 			"cible": cible,
 			"resiste": false,
 			"touche": false,
+			# ⚠️ LE RÉSULTAT DU COUP, quand il y en a un : l'écran d'origine écrit ses phrases avec
+			# `_phrase_du_coup(resultat, element)` — « Le yéti est touché et subit 12 dégâts », un raté, un
+			# critique. Sans lui, l'étape 2 du portage CHANGERAIT LE TEXTE DU JOURNAL, et c'est exactement ce
+			# qu'on ne veut pas : la résolution déménage, le récit reste le même, mot pour mot.
+			"resultat": null,
 			"phrases": [] as Array[String],
 			# ⭐⭐⭐ CE QUE LE MODULE A MESURÉ, GARDÉ TEL QUEL (17 déc. 2026) : l'écran d'origine s'en sert pour ses
 			# MOTS FLOTTANTS — « -12 », « +8 », « +3 temp. », « Mort ! » — qui se déduisent des CHIFFRES et jamais
@@ -503,6 +508,7 @@ static func lancer_une_capacite(
 			if not coup["valide"]:
 				continue
 			touche = bool(coup["touche"])
+			detail["resultat"] = coup["resultat"]
 			if int(coup["degats"]) > 0:
 				var phrase_du_coup := "%s subit %d dégâts." % [cible.nom, int(coup["degats"])]
 				detail["phrases"].append(phrase_du_coup)
@@ -531,6 +537,7 @@ static func lancer_une_capacite(
 			if not resultat.valide:
 				continue
 			touche = resultat.a_touche()
+			detail["resultat"] = resultat
 		detail["touche"] = touche
 
 		# LES EFFETS, un par un et chacun avec SA sauvegarde : la difficulté est celle de l'effet, et son jet
