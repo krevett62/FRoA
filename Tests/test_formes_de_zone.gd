@@ -189,6 +189,38 @@ func test_un_mur_se_pose_a_distance_et_la_case_visee_en_est_le_milieu() -> void:
 	_fin("Un mur se pose à distance, et la case visée en est le milieu")
 
 
+## ⭐⭐⭐ L'EXPLOSION ATTEINT SA LONGUEUR (16 déc. 2026, retour de l'auteur : « sur une explosion je n'ai plus la
+## longueur totale de la zone, il manque une case — elle ressemble presque à un blast »). La marge se RETIRAIT du
+## rayon au carré, donc une zone de 6 s'arrêtait à 5 en ligne droite : une case de moins que la taille demandée.
+##
+## ⚠️ CET ESSAI NE FIXE AUCUN NOMBRE DE LA MARGE, et c'est voulu : il exige seulement que la ligne droite aille
+## jusqu'à `taille`, ce qui doit rester vrai quelle que soit la valeur que l'auteur donne à son bouton.
+func test_une_explosion_atteint_sa_taille_en_ligne_droite() -> void:
+	_debut("Une explosion atteint sa taille en ligne droite, et pas au-delà")
+
+	var centre := Vector2i(10, 8)
+	var zero := Vector2i.ZERO
+	for taille in [2, 3, 6]:
+		var cases := _les_cases(GameConstants.FormeDeZone.EXPLOSION, taille, centre, zero)
+		_verifier(
+			cases.has(centre + Vector2i(taille, 0)),
+			"Une explosion de %d atteint sa case %d en ligne droite" % [taille, taille]
+		)
+		_verifier(cases.has(centre - Vector2i(taille, 0)), "…et dans le sens opposé")
+		_verifier(cases.has(centre + Vector2i(0, taille)), "…et sur l'autre axe")
+		_verifier(cases.has(centre - Vector2i(0, taille)), "…dans les quatre sens")
+		_verifier(
+			not cases.has(centre + Vector2i(taille + 1, 0)),
+			"…et pas PLUS LOIN que sa taille"
+		)
+		_verifier(
+			not cases.has(centre + Vector2i(taille, taille)),
+			"…tandis que le COIN reste abattu : c'est ce qui la sépare d'un burst"
+		)
+
+	_fin("Une explosion atteint sa taille en ligne droite, et pas au-delà")
+
+
 ## ==============================================================================
 ## 5. LE CÔNE, LA LIGNE, ET L'EXPLOSION (15 déc. 2026, demandes de l'auteur)
 ## ==============================================================================

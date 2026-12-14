@@ -82,7 +82,20 @@ static func cases_d_une_forme(
 			# ⚠️⚠️ LA MARGE VIT DANS LES CONSTANTES (GameConstants.EXPLOSION_MARGE_DE_RAYON) : c'est le seul nombre
 			# à tourner pour resserrer l'explosion, et l'auteur l'a demandé « à tester ». Le plancher `maxi(0, …)`
 			# garantit que la case visée reste dedans, quelle que soit la marge.
-			var rayon_carre := maxi(0, taille * taille - GameConstants.EXPLOSION_MARGE_DE_RAYON)
+			# ⚠️⚠️⚠️ LA MARGE ÉLARGIT, ELLE NE RESSERRE PLUS (16 déc. 2026, retour de l'auteur : « sur une explosion
+			# je n'ai plus la longueur totale de la zone, il manque une case — elle ressemble presque à un blast »).
+			# Elle se RETIRAIT du rayon au carré, et pour une zone de 6 cela donnait 36 − 2 = 34 : la case à 6 PILE
+			# (36) était donc EXCLUE, et la ligne droite s'arrêtait à 5. C'est exactement la case qui manquait. Elle
+			# s'AJOUTE maintenant : avec la même valeur, l'axe retrouve ses 6 cases et les coins restent abattus.
+			# ⭐ LA MÉTHODE DE L'AUTEUR, ÉCRITE ICI POUR MÉMOIRE : « on dessine en cercle de taille cases de rayon et
+			# seule les cases dont la zone est exposée à 50% ou plus dans le rayon sont comptées ». C'est ce que fait
+			# le test du CENTRE (dx² + dy² <= rayon²) : une case dont le centre tombe à la distance du rayon est
+			# couverte à peu près à moitié. La marge est là pour régler cet « à peu près ».
+			# ⚠️ CE QUE CE CERCLE NE PEUT PAS DONNER, ET IL FAUT LE SAVOIR : sur une zone de 6, la diagonale s'arrête
+			# à 4, jamais 5. La case (5,5) a son centre à 7,07 et son COIN LE PLUS PROCHE à 6,36 — donc AUCUNE part
+			# d'elle n'est dans le cercle : ce n'est pas la formule qui la refuse, c'est la géométrie. Pour l'avoir,
+			# il faut une marge d'au moins 14 (50 − 36), c'est-à-dire un cercle sensiblement plus large.
+			var rayon_carre := maxi(0, taille * taille + GameConstants.EXPLOSION_MARGE_DE_RAYON)
 			for y in range(-taille, taille + 1):
 				for x in range(-taille, taille + 1):
 					if x * x + y * y <= rayon_carre:
