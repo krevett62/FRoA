@@ -1135,6 +1135,37 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 	# phrase et la cible qu'il a touchée. Le journal les met en forme à la fin (le nom de la cible
 	# ne s'ajoute que s'il y en a plusieurs : voir _formater_bilans_de_capacite).
 	var bilans: Array[Dictionary] = []
+
+	# ⚠️⚠️⚠️ LA COUTURE DE L'ÉTAPE 2 DU PORTAGE — MESURÉE ICI LE 17 déc. 2026, POUR QUE LE TRAVAIL SOIT MÉCANIQUE.
+	#
+	# CE QUI RESTE À CETTE FONCTION, et que personne d'autre ne peut faire :
+	#   • la garde `effets_imbriques` (le tout début) ;
+	#   • `_cibles_effectives(cap, cibles_directes, groupe_cible)` : le CIBLAGE PAR GROUPE, qui est sa part — le
+	#     plateau, lui, vise CASE PAR CASE (voir cible_plateau) ;
+	#   • le RÉCIT : `bilans` et `_noter_bilan`, les mots flottants déduits des LIGNES que la couche rend (degats,
+	#     soins, temporaires, perdu, mort), l'await de chaque phrase, `_formater_bilans_de_capacite`,
+	#     `_declencher_ripostes` et `lanceur.vider_messages()` ;
+	#   • `jouer_effet_visuel(cible, cap)` — une ANIMATION, donc une affaire d'écran, et l'écran d'origine la pose
+	#     « AVANT tout le reste » : elle se joue donc pour chaque cible avant l'appel à la couche.
+	#
+	# CE QUI S'EN VA, parce que la couche le fait désormais aussi bien :
+	#   • le calcul de `niveau_depense`/`slots_en_plus` et l'appel à `payer_cout` (la couche paie elle-même, et
+	#     rend `niveau_slot`) ;
+	#   • TOUTE la résolution par cible : résistance, second jet, `genre_de_pouvoir`, frappe du classeur, jet de
+	#     touche du d20, effets, état — c'est désormais
+	#     `ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, cibles, niveau_slot, objet_servi, equipe_joueurs)`.
+	#
+	# ⭐ L'APPEL REND TOUT CE QU'IL FAUT POUR RACONTER : `valide` et `raison`, `niveau_slot`, et `par_cible` — la
+	# cible, si elle a résisté, si le coup a touché, ses phrases, les LIGNES mesurées par le module, et etat_refuse
+	# (ce qui permet la phrase « X résiste à l'état de Y »).
+	#
+	# ⚠️ ET L'ORDRE DE LECTURE POUR LE RÉCIT, qui garde le déroulé visible IDENTIQUE : on résout d'abord (la couche),
+	# puis on REJOUE cible par cible — ses mots flottants, puis ses phrases dans l'ordre, await compris — comme la
+	# boucle ci-dessous le fait aujourd'hui. C'est ce qui fait que le journal reste le même, ligne pour ligne.
+	#
+	# ⚠️⚠️ GARDE-FOU : Tests/test_ordre_des_des.gd doit rester VERT SANS ÊTRE MODIFIÉ — c'est ce qu'il faudra
+	# PROUVER, pas supposer, parce que la couche reproduit déjà l'ordre (résistance → second jet → genre → branche →
+	# effets → état) et que ce déplacement ne doit pas le décaler.
 		
 	for cible in cibles:
 		if not cible.est_vivant():
