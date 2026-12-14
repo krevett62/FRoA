@@ -948,6 +948,59 @@ func test_la_defense_se_paie_et_laisse_le_deplacement() -> void:
 	_fin("La défense pose un état, et dépense l'action du tour")
 
 
+## ⭐⭐⭐ ÉQUIPER EN COMBAT TACTIQUE (demande de l'auteur, 18 déc. 2026 : « règle équiper », et « on réutilise
+## toujours le même écran d'inventaire »). Trois faces, et la troisième est celle qu'on oublierait :
+##   • ouvrir sa fiche et la refermer SANS RIEN TOUCHER ne coûte rien — on a seulement regardé son sac ;
+##   • y changer un objet paie l'ACTION ;
+##   • et le DÉPLACEMENT, lui, reste entièrement ouvert — c'est la nuance que l'auteur a demandée pour Équiper.
+##
+## ⚠️⚠️ L'ESSAI PASSE PAR LES VRAIS SIGNAUX DE LA FICHE, et non par des drapeaux posés à la main : `_on_equiper`
+## ouvre la vraie fiche (celle de la taverne, en mode équipement), puis on la rend INVISIBLE comme le fait Godot
+## quand elle se ferme — c'est le signal `visibility_changed` qui doit parler, et `fiche_modifiee` qui doit dire
+## si quelque chose a changé. Un essai qui appellerait `_depenser_l_action` lui-même ne prouverait rien.
+func test_equiper_coute_l_action_et_laisse_le_deplacement() -> void:
+	var nom := "Équiper paie l'action, laisse le déplacement ouvert, et ne coûte rien si rien n'a changé"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	_verifier(ecran.bouton_equiper != null, "Le bouton Équiper est monté dans le panneau")
+	_verifier(ecran.popup_fiche_perso != null, "…et la fiche de personnage est montée avec l'écran")
+	_verifier(
+		not ecran.positions_atteignables.is_empty(),
+		"Le héros a des cases bleues AVANT d'équiper (sans quoi la suite ne prouverait rien)"
+	)
+	var cases_avant: int = ecran.positions_atteignables.size()
+
+	# 1. On ouvre, on regarde son sac, on referme sans rien toucher.
+	ecran._on_equiper()
+	_verifier(ecran._equipement_en_cours, "Le bouton ouvre la fiche, en mode équipement")
+	ecran.popup_fiche_perso.visible = false
+	ecran._sur_equipement_ferme()
+	_verifier(
+		not ecran.action_prise,
+		"…refermée sans rien changer : le tour ne coûte RIEN, on a seulement regardé"
+	)
+
+	# 2. On rouvre, on change un objet (la fiche l'aurait annoncé par son signal), on referme.
+	ecran._on_equiper()
+	ecran._sur_equipement_modifie()
+	ecran.popup_fiche_perso.visible = false
+	ecran._sur_equipement_ferme()
+
+	_verifier(ecran.action_prise, "…et changer un objet paie l'ACTION du tour")
+	_egal(
+		ecran.positions_atteignables.size(), cases_avant,
+		"…sans fermer le déplacement : les cases bleues sont intactes"
+	)
+	_verifier(ecran.bouton_equiper.disabled, "…et le bouton Équiper s'éteint comme les autres")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 ## ⭐⭐⭐ SE CACHER PASSE PAR LA MÊME COUCHE QUE L'ÉCRAN D'ORIGINE (ActionsDeCombat), et le plateau n'y ajoute
 ## que le ciblage : ce sont les adversaires POSÉS SUR LE PLATEAU qui peuvent le repérer.
 func test_se_cacher_paie_l_action_et_le_dit() -> void:

@@ -184,6 +184,23 @@ var bouton_pouvoirs: Button = null
 ## utilisables de l'autre. ⚠️ Ce qui les sépare est le TYPE lu dans `actions_possibles` (voir
 ## `_remplir_le_menu_des_pouvoirs`) — l'écran ne tient aucune liste d'objets à lui, il partage celle de la règle.
 var bouton_objet: Button = null
+## ⭐⭐⭐ LE BOUTON « ÉQUIPER » (demande de l'auteur, 18 déc. 2026 : « equiper consomme l'action principale mais
+## laisse le déplacement disponible »). ⚠️ SA NUANCE N'A DEMANDÉ AUCUN CODE SPÉCIAL : depuis que les actions et le
+## déplacement sont deux ressources séparées, `_depenser_l_action()` paie l'action SANS toucher aux cases bleues.
+## Équiper en profite comme les autres actions — c'est exactement ce qu'on veut d'une règle bien placée.
+var bouton_equiper: Button = null
+## ⭐⭐⭐ LA FICHE DE PERSONNAGE, MONTÉE DANS CET ÉCRAN (décision de l'auteur : « on réutilise toujours le même
+## écran d'inventaire »). C'est LA fiche de la taverne et du combat classique (Scenes/Hub/popup_fiche_perso.gd),
+## ouverte en mode « équipement seul » : on paie son tour pour changer son matériel, jamais pour monter de niveau
+## au milieu d'une mêlée. ⚠️ L'écran tactique ne l'avait jamais instanciée : c'est cet ajout qui rend Équiper
+## possible, et rien d'autre.
+var popup_fiche_perso: PopupFichePerso = null
+## Vrai pendant que la fiche est ouverte (mêmes drapeaux que le combat classique, et pour la même raison) : c'est
+## ce qui distingue « on referme après avoir regardé » de « on referme sans être passé par le bouton ».
+var _equipement_en_cours: bool = false
+## ⭐ Vrai si la fiche a MODIFIÉ quelque chose : c'est ce qui fera payer l'action (voir _sur_equipement_ferme).
+## ⚠️ Regarder son sac ne coûte rien — c'est la règle du combat classique, et elle vaut ici mot pour mot.
+var _equipement_modifie: bool = false
 var menu_pouvoirs: PopupMenu = null
 ## Ce que le menu propose, dans l'ordre : c'est `id_pressed` qui rend un index, et l'on retrouve ainsi l'entrée
 ## exacte — un sort ou un objet — que le joueur a cliquée.
@@ -425,6 +442,30 @@ func _construire_l_ecran() -> void:
 
 	_construire_le_panneau()
 
+	# ⭐⭐⭐ LA FICHE DE PERSONNAGE EST MONTÉE ICI, ET ELLE SERT L'ÉQUIPEMENT (décision de l'auteur, 18 déc. 2026 :
+	# « on réutilise toujours le même écran d'inventaire »). C'est EXACTEMENT la fiche de la taverne et du combat
+	# classique, ouverte en mode « équipement seul ».
+	# ⚠️⚠️ SES DEUX SIGNAUX SONT BRANCHÉS UNE SEULE FOIS, ICI — jamais dans `_on_equiper` : en Godot, rebrancher
+	# le même appelable lève une erreur, et le bouton peut être cliqué autant de fois qu'on veut.
+	# ⚠️ Elle prend RANG 100, comme la fiche du combat classique : elle doit passer par-dessus le plateau et son
+	# panneau. Elle est en plein écran pour pouvoir se centrer elle-même, et reste invisible jusqu'à l'ouverture.
+	# ⚠️⚠️ ON INSTANCIE SA SCÈNE, PAS SON SCRIPT (`Scenes/Hub/popup_fiche_perso.tscn`, la même que le combat
+	# classique monte dans son propre .tscn). Et ce n'est pas un détail de style : ce n'est que dans SA scène que
+	# la fiche trouve les nœuds dont son `_ready` a besoin (ses deux listes, son cadre, ses dialogues). Montée nue
+	# avec `PopupFichePerso.new()`, elle laisse tous ces nœuds à `null` et tombe à la première ouverture — constaté
+	# le 18 déc. 2026 par l'essai d'Équiper, avant que l'auteur ne le voie en jeu.
+	popup_fiche_perso = (
+		load("res://Scenes/Hub/popup_fiche_perso.tscn") as PackedScene
+	).instantiate() as PopupFichePerso
+	popup_fiche_perso.name = "PopupFichePerso"
+	popup_fiche_perso.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# ⚠️ Le rang 100 n'est PAS réécrit ici : la fiche le pose elle-même à l'entrée en scène (`z_index = 100`,
+	# voir son `_ready`) — c'est elle qui sait qu'elle doit être le dernier mot de l'écran, partout où elle s'ouvre.
+	popup_fiche_perso.visible = false
+	popup_fiche_perso.fiche_modifiee.connect(_sur_equipement_modifie)
+	popup_fiche_perso.visibility_changed.connect(_sur_equipement_ferme)
+	add_child(popup_fiche_perso)
+
 
 func _construire_le_panneau() -> void:
 	# ⭐⭐⭐ DEUX ZONES, DEUX FONCTIONS (18 déc. 2026, demande de l'auteur) : la barre d'initiative TOUT EN HAUT
@@ -529,6 +570,10 @@ func _construire_le_panneau_de_droite() -> void:
 	# Se cacher) : harmoniser les options, c'est aussi les proposer DANS LE MÊME ORDRE — deux écrans qui listent la
 	# même chose dans deux ordres différents se lisent comme deux jeux différents.
 	bouton_objet = _ajouter_un_bouton_d_action(ligne_actions, "Objet", _on_objet)
+	# ⭐⭐⭐ « ÉQUIPER » GARDE SA PLACE DU COMBAT CLASSIQUE (Attaquer, Magie, Objet, Équiper, Défense, Se cacher) :
+	# harmoniser les options, c'est aussi les proposer dans le même ordre — deux écrans qui listent la même chose
+	# dans deux ordres différents se lisent comme deux jeux différents.
+	bouton_equiper = _ajouter_un_bouton_d_action(ligne_actions, "Équiper", _on_equiper)
 	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
 	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
 
@@ -594,10 +639,55 @@ func _ajouter_un_bouton_d_action(parent: Node, texte: String, action: Callable) 
 ## ⚠️ LES QUATRE BOUTONS SONT BÂTIS EN CODE (`_construire_le_panneau`) et ne sont donc JAMAIS nuls ici — mais
 ## `poser_sur` teste quand même leur nullité, comme pour l'écran classique : c'est la même porte pour les deux,
 ## et un écran n'a pas à savoir lequel des deux appelle.
+## ⭐⭐⭐ S'ÉQUIPER EN COMBAT TACTIQUE (demande de l'auteur, 18 déc. 2026 : « règle équiper »). C'est le MÊME geste
+## que dans le combat classique, sur la MÊME fiche : le joueur ouvre son inventaire, change ce qu'il veut, et la
+## fiche applique les objets au clic (voir PopupFichePerso.ouvrir, mode « équipement seul »).
+##
+## ⭐⭐⭐ LA RÈGLE DU CLASSIQUE VAUT MOT POUR MOT : le tour ne se paie QUE SI quelque chose a changé. Ouvrir sa
+## fiche pour regarder son sac ne coûte donc RIEN — on a seulement regardé. C'est `fiche_modifiee` qui le dit.
+##
+## ⚠️⚠️ ET L'ACTION PRISE NE FERME PAS LE DÉPLACEMENT, sans une ligne de plus ici : depuis que les deux sont
+## séparés, `_depenser_l_action()` éteint les boutons et ne touche pas aux cases bleues. La nuance que l'auteur a
+## demandée pour Équiper (« laisse le déplacement disponible ») est donc celle de TOUTES les actions — ce qui est
+## exactement ce qu'on attend d'une règle bien placée.
+func _on_equiper() -> void:
+	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+		return
+	if popup_fiche_perso == null:
+		return
+	_equipement_en_cours = true
+	_equipement_modifie = false
+	_dire(
+		"Équipement de %s : chaque objet changé coûtera l'action du tour, le déplacement reste ouvert."
+		% unite_active.nom
+	)
+	popup_fiche_perso.ouvrir(unite_active, false, true)
+
+
+## La fiche a modifié quelque chose (équiper, retirer…) : c'est ce qui fera payer l'action, à la fermeture.
+func _sur_equipement_modifie() -> void:
+	_equipement_modifie = true
+
+
+## ⭐⭐ LA FICHE S'EST REFERMÉE : si l'on y a changé quelque chose, l'ACTION est dépensée — et le déplacement, lui,
+## reste ouvert (voir `_depenser_l_action`). ⚠️⚠️ LE DRAPEAU S'ÉTEINT AVANT DE PAYER : sans cela, une première
+## ouverture soldée ferait payer la seconde, et le joueur perdrait un tour pour avoir simplement regardé.
+## ⚠️ Le garde sur `visible` est celui du classique : le signal se déclenche aussi à l'OUVERTURE.
+func _sur_equipement_ferme() -> void:
+	if not _equipement_en_cours:
+		return
+	if popup_fiche_perso != null and popup_fiche_perso.visible:
+		return
+	_equipement_en_cours = false
+	if _equipement_modifie:
+		_depenser_l_action()
+
+
 func _poser_les_icones_des_actions() -> void:
 	_habiller_une_action(bouton_attaquer, "attaquer", "Attaquer")
 	_habiller_une_action(bouton_pouvoirs, "pouvoirs", "Pouvoirs")
 	_habiller_une_action(bouton_objet, "objet", "Objet")
+	_habiller_une_action(bouton_equiper, "equiper", "Équiper")
 	_habiller_une_action(bouton_defense, "defense", "Défense")
 	_habiller_une_action(bouton_cacher, "cacher", "Se cacher")
 
@@ -977,6 +1067,12 @@ func _mettre_les_boutons_a_jour() -> void:
 		bouton_objet.disabled = (
 			not peut_agir or not _a_une_entree_utilisable(unite_active, ActionsDeCombat.OBJET)
 		)
+	# ⭐⭐⭐ ET LE BOUTON DES ÉQUIPEMENTS : il suit la même règle que la défense et la cachette — allumé tant que
+	# l'unité peut agir, éteint dès que l'action est prise. ⚠️ AUCUNE condition de ressource, contrairement aux
+	# pouvoirs et aux objets : tout le monde porte du matériel, et la seule chose qui puisse manquer serait un sac
+	# vide — auquel cas la fiche s'ouvre quand même et montre le sac vide, ce qui n'est pas une promesse en l'air.
+	if bouton_equiper != null:
+		bouton_equiper.disabled = not peut_agir
 
 
 ## ⭐⭐⭐ LA POSTURE DÉFENSIVE PAR LA COUCHE PARTAGÉE (ActionsDeCombat) : on ne calcule rien ici, on pose l'état
