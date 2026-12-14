@@ -471,6 +471,20 @@ static func lancer_une_capacite(
 			# à l'état de Y » — c'est pourtant ce qu'il fait aujourd'hui, et porter sa résolution sans cette
 			# information perdrait la phrase en route.
 			"etat_refuse": false,
+			# ⭐⭐⭐ L'ÉLÉMENT DU COUP, TIRÉ ICI PARCE QUE C'EST ICI QUE LA DÉCISION SE PREND (voir plus bas, la
+			# branche COUP_HOSTILE). `element_effectif` CONSOMME UN DÉ quand le pouvoir porte `element_de_l_arme`
+			# (l'élément vient alors de l'arme, voir ReglesD100.element_effectif) : le tirer DANS LA COUCHE, au
+			# moment exact où l'écran d'origine le faisait — juste après la frappe du classeur — garde le NOMBRE et
+			# l'ORDRE des tirages identiques à l'ancienne version. Un pouvoir d20, lui, garde le magique (voir la
+			# branche du jet de touche) : c'est ce que l'écran d'origine passait à sa phrase de coup.
+			"element": GameConstants.TypeDegats.MAGIQUE,
+			# ⭐⭐⭐ LES DEUX FAITS QUE L'ÉCRAN DOIT LIRE AU LIEU DE DEVINER (le projet interdit qu'une règle soit
+			# devinée). `secondaire_reussi` : le second jet du classeur a-t-il réussi ? (un échec REFUSE l'état,
+			# même si la sauvegarde de ses effets l'aurait laissé passer). `etat_pose` : l'état a-t-il RÉELLEMENT
+			# été appliqué ? Il est calculé là où la décision se prend (le pas 4, plus bas), et l'écran s'en sert
+			# tel quel — sans compter les phrases du journal.
+			"secondaire_reussi": true,
+			"etat_pose": false,
 		}
 		# LA RÉSISTANCE, AVANT TOUT LE RESTE et cible par cible : une cible qui résiste n'est même pas
 		# attaquée, et les autres cibles ne sont pas concernées. Le jet vit dans les règles (le d20 le
@@ -502,6 +516,9 @@ static func lancer_une_capacite(
 			var params_du_classeur: ParametresD100 = (regles as ReglesD100).parametres_de(cap)
 			if params_du_classeur != null and params_du_classeur.secondaire:
 				secondaire_reussi = (regles as ReglesD100).resoudre_effet_secondaire(lanceur, cible, cap)
+		# ⭐ L'ÉCRAN LIRA CE VERDICT : un second jet raté refuse l'état de la capacité, exactement comme dans
+		# l'ancienne version — il n'a donc plus à le deviner (voir combat.gd, le pas 4).
+		detail["secondaire_reussi"] = secondaire_reussi
 		var genre := regles.genre_de_pouvoir(lanceur, cap, cible, false)
 		if genre == GameConstants.GenreDePouvoir.COUP_HOSTILE:
 			var coup := frapper_par_le_classeur(regles, lanceur, cap, cible)
@@ -509,6 +526,12 @@ static func lancer_une_capacite(
 				continue
 			touche = bool(coup["touche"])
 			detail["resultat"] = coup["resultat"]
+			# ⭐⭐⭐ L'ÉLÉMENT DU COUP EST TIRÉ ICI, À LA PLACE EXACTE DE L'ÉCRAN D'ORIGINE : juste après la frappe
+			# du classeur, et AVANT les effets et l'état. `element_effectif` consomme un dé quand le pouvoir porte
+			# l'élément de l'arme — le tirer ailleurs (comme le faisait l'écran, après toute la résolution)
+			# décalerait la suite des tirages d'un pouvoir multi-cible. L'écran, lui, n'a plus qu'à LIRE
+			# `detail["element"]`.
+			detail["element"] = (regles as ReglesD100).element_effectif(lanceur, cap)
 			if int(coup["degats"]) > 0:
 				var phrase_du_coup := "%s subit %d dégâts." % [cible.nom, int(coup["degats"])]
 				detail["phrases"].append(phrase_du_coup)
@@ -621,6 +644,10 @@ static func lancer_une_capacite(
 				if not phrase_etat.is_empty():
 					detail["phrases"].append(phrase_etat)
 					phrases.append(phrase_etat)
+					# ⭐⭐⭐ L'ÉTAT A RÉELLEMENT ÉTÉ APPLIQUÉ : c'est LE fait que l'écran lira (au lieu de le
+					# deviner en comptant les phrases). Il ne peut être vrai ici, dans la branche où l'état se
+					# pose : c'est là que la décision est prise, et nulle part ailleurs.
+					detail["etat_pose"] = true
 		par_cible.append(detail)
 
 	rapport["par_cible"] = par_cible

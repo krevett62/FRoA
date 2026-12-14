@@ -1160,18 +1160,18 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		# et son ÉLÉMENT suit le système : l'élément effectif du classeur (d100), ou le magique (d20).
 		var resultat_du_coup: ResultatAttaque = detail["resultat"]
 		if resultat_du_coup != null:
-			var element: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
-			if regles is ReglesD100:
-				element = (regles as ReglesD100).element_effectif(lanceur, cap)
+			# ⭐⭐⭐ L'ÉLÉMENT EST LU DANS LE RAPPORT, PLUS TIRÉ ICI : `element_effectif` CONSOMME UN DÉ quand le
+			# pouvoir porte l'élément de l'arme (voir ReglesD100.element_effectif), et ce dé doit tomber DANS LA
+			# COUCHE, juste après la frappe du classeur — à la place exacte de l'écran d'origine (voir
+			# ActionsDeCombat.lancer_une_capacite). Le tirer ici, APRÈS toute la résolution, décalerait la suite
+			# des tirages d'un pouvoir multi-cible. Un pouvoir d20, lui, garde le magique : la couche le met
+			# d'office dans `detail["element"]`, comme l'écran d'origine le passait lui-même.
+			var element: GameConstants.TypeDegats = detail["element"]
 			_noter_bilan(bilans, cible, _phrase_du_coup(resultat_du_coup, element))
 
 		# LES EFFETS, un par un : leurs phrases viennent des LIGNES que le module a mesurées (champ `lignes`), et
 		# leurs mots flottants se déduisent du TYPE de l'effet ou des chiffres qu'il a mesurés.
-		# ⚠️ `expliques` compte TOUTES les phrases que le coup et les effets expliquent : ce qui dépasse, à la
-		# fin, ne peut être que la phrase de l'ÉTAT (voir le pas 4, plus bas).
-		var expliques := 0
 		for ligne in (detail["lignes"] as Array):
-			expliques += (ligne["phrases"] as Array).size()
 			var concernee: FicheEntite = ligne["cible"]
 			if concernee == null:
 				continue
@@ -1213,14 +1213,13 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		# 4. L'ÉTAT QUE LA CAPACITÉ INFLIGE (une morsure d'araignée empoisonne), posé par la COUCHE, jamais sur un
 		#    mort, et pas s'il a été refusé. ⚠️ L'ÉCRAN NE LE REPOSE PAS — il en dirait la phrase DEUX FOIS : il
 		#    RELIT la phrase que la couche a laissée, ou constate son refus (« X résiste à l'état de Y »).
-		# ⚠️⚠️ COMMENT ON SAIT S'IL A ÉTÉ POSÉ : la phrase de l'état, quand elle existe, est la DERNIÈRE des
-		#    `phrases` de la couche — la seule que NI le coup NI les effets n'expliquent. Il a donc été POSÉ dès
-		#    que le compte dépasse ; sinon il a été REFUSÉ, soit par la sauvegarde qui le juge (`etat_refuse`), soit
-		#    par le second jet du classeur qui a échoué — et c'est ce que la phrase « résiste » dit.
-		if resultat_du_coup != null and regles is ReglesD100 and resultat_du_coup.degats > 0:
-			expliques += 1
-		var phrases_du_module: Array = detail["phrases"]
-		if phrases_du_module.size() > expliques:
+		# ⭐⭐⭐ L'ÉCRAN LIT, IL NE DEVINE PLUS : `detail["etat_pose"]` est le FAIT que la couche a calculé LÀ OÙ LA
+		#    DÉCISION SE PREND (voir ActionsDeCombat.lancer_une_capacite, le pas 4) — « l'état a-t-il vraiment été
+		#    appliqué ? ». Quand il est vrai, la phrase de l'état est la DERNIÈRE que la couche a écrite : on la
+		#    relit. Sinon, l'état a été REFUSÉ — par la sauvegarde qui le juge, ou par le second jet du classeur
+		#    qui a échoué — et c'est ce que la phrase « résiste » dit. Plus aucun comptage de phrases.
+		if bool(detail["etat_pose"]):
+			var phrases_du_module: Array = detail["phrases"]
 			afficher_texte_flottant(cible, Statuts.get_sigle(cap.statut_inflige), COULEUR_DEBUFF)
 			await _log_et_attendre(str(phrases_du_module[phrases_du_module.size() - 1]))
 		elif cible.est_vivant() and not cap.statut_inflige.is_empty():
