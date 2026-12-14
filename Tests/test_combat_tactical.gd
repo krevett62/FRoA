@@ -123,6 +123,44 @@ func test_une_zone_de_portee_zero_se_pose_sur_le_lanceur() -> void:
 	_fin("Une zone de portée 0 se pose sur le lanceur, pas dans l'allonge de l'arme")
 
 
+## ⭐⭐⭐ UN POUVOIR SERVI PAR UN OBJET SE LANCE À LA PORTÉE DE CET OBJET (16 déc. 2026, demande de l'auteur :
+## « prendre en compte le range également dans les items pour la distance d'attaque »). C'est l'OBJET qu'on jette,
+## donc c'est lui qui porte la distance — et `FicheItem.portee` est écrit exactement pour ça.
+##
+## ⚠️ LA SECONDE VÉRIFICATION EST LA PLUS IMPORTANTE DES DEUX : la règle du zéro doit survivre. Un objet à 1 — le
+## défaut, « mêlée » — ne dit rien de plus que la capacité, qui parle alors comme avant. Sans cette face, on
+## pourrait « réparer » les objets jetables en écrasant la portée de TOUS les pouvoirs, y compris ceux qu'un anneau
+## ou un parchemin sert sans allonge.
+##
+## ⚠️ ET LE REÇU : cette assertion rougirait sur l'ancien code, qui ne lisait que la capacité et rendait donc 3 au
+## lieu de 6 — le cas de l'objet à 6 est celui qui prouve la règle, et il n'existait pas avant elle.
+func test_un_pouvoir_servi_par_un_objet_se_lance_a_la_portee_de_l_objet() -> void:
+	_debut("Un pouvoir servi par un objet se lance à la portée de l'objet")
+
+	var ecran: Variant = _une_partie()
+
+	var cap := FicheCapacite.new()
+	cap.nom = "Pouvoir de l'essai"
+	cap.range_squares = 3
+	cap.portee = GameConstants.Distance.CLOSE
+
+	var objet := FicheItem.new()
+	objet.nom = "Objet de l'essai"
+	objet.portee = 6
+
+	ecran.pouvoir_choisi = { "capacite": cap, "objet": objet }
+	_egal(ecran._portee_du_pouvoir_choisi(), 6, "C'est l'OBJET qui porte la distance, et elle l'emporte")
+
+	objet.portee = 1
+	_egal(
+		ecran._portee_du_pouvoir_choisi(), 3,
+		"…tandis qu'un objet muet (portée 1, le défaut) laisse la capacité décider"
+	)
+
+	ecran.queue_free()
+	_fin("Un pouvoir servi par un objet se lance à la portée de l'objet")
+
+
 func _un_heros(nom: String) -> FicheEntite:
 	var heros := FicheEntite.new()
 	heros.nom = nom
@@ -1253,10 +1291,25 @@ func test_le_clic_droit_fait_pivoter_le_mur() -> void:
 	_egal(ecran.rotation_du_mur, 1, "Un clic droit fait avancer le tour d'un huitième")
 	var impose := ReglesTactiques.PAS_DES_HUIT_DIRECTIONS[1]
 	var apercu: Array = ecran._la_forme_visee()
-	_verifier(
-		apercu.has(vise + impose),
-		"…et l'APERÇU suit : le mur s'étend dans la direction imposée"
-	)
+	# ⭐⭐⭐ L'APERÇU SE COMPARE À LA RÈGLE, PAS À UNE CASE DEVINÉE (16 déc. 2026, révélé par la standardisation de la
+	# diagonale). Cette assertion cherchait la case `vise + impose` : c'était vrai tant qu'un mur de 3 posé en coin
+	# faisait 3 cases. Depuis, un mur de 3 en diagonale en fait DEUX — trois pas en coin coûtent 4 points — donc il
+	# part de la case visée VERS LE LANCEUR, et la case cherchée n'existe plus. On demande donc à la RÈGLE ce qu'elle
+	# rend pour cette direction, et l'aperçu doit dire exactement la même chose, rogné à la carte comme il l'est
+	# toujours. C'est le même principe que l'essai qui compare la nappe jaune au rouge : jamais une couleur, jamais
+	# une case devinée — la règle, et elle seule.
+	var attendues: Array[Vector2i] = []
+	for cellule in ReglesTactiques.cases_d_une_forme(
+		GameConstants.FormeDeZone.WALL, 3, vise, mienne, impose
+	):
+		if ecran.plateau.est_dans_la_carte(cellule):
+			attendues.append(cellule)
+	attendues.sort()
+	var vues: Array[Vector2i] = []
+	for cellule in apercu:
+		vues.append(cellule)
+	vues.sort()
+	_egal(vues, attendues, "L'aperçu du mur est EXACTEMENT ce que la règle rend pour la direction imposée")
 	# ⚠️⚠️ L'AUTRE CÔTÉ PEUT TOMBER HORS DE LA CARTE, et l'aperçu le rogne alors — comme il rogne toute forme qui
 	# déborde. L'assertion n'est donc faite que s'il est sur la carte, MAIS l'essai vérifie d'abord qu'au moins un
 	# côté y est : sans cette précondition, la vérification pourrait ne jamais s'exécuter et ne rien prouver.

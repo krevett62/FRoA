@@ -239,7 +239,9 @@ func _portee_de(combattant: FicheEntite) -> int:
 ## C'est la même question que se pose _cibles_a_portee, et la réponse ne doit venir que d'un endroit.
 func _portee_en_cours() -> int:
 	if not pouvoir_choisi.is_empty():
-		return _portee_d_un_pouvoir(pouvoir_choisi.get("capacite", null))
+		# ⚠️ PAR LA FONCTION PARTAGÉE, ET NON PLUS PAR LA CAPACITÉ SEULE : c'est elle qui sait qu'un pouvoir servi
+		# par un objet se lance à la portée DE CET OBJET (voir _portee_du_pouvoir_choisi).
+		return _portee_du_pouvoir_choisi()
 	if unite_active == null:
 		return 1
 	return _portee_de(unite_active)
@@ -771,6 +773,28 @@ func _cibles_a_portee(attaquant: FicheEntite) -> Array[FicheEntite]:
 ##   • et jamais moins d'une case : un pouvoir de contact atteint ce qui le touche.
 ## ⚠️ Aujourd'hui AUCUNE capacité du projet n'écrit `range_squares` : tout le monde passe donc par la bande, et
 ## c'est exactement ce que le jeu faisait déjà. Le jour où l'auteur la chiffre, c'est elle qui commande.
+## ⭐⭐⭐ LA PORTÉE DU POUVOIR QU'ON A CHOISI, OBJET COMPRIS (16 déc. 2026, demande de l'auteur : « prendre en
+## compte le range également dans les items pour la distance d'attaque »). C'est l'OBJET qu'on jette, donc c'est LUI
+## qui porte la distance — et `FicheItem.portee` est écrit exactement pour ça : « l'allonge d'une arme, la distance
+## d'un objet qu'on jette ».
+##
+## ⚠️⚠️ ELLE EXISTE PARCE QUE LA QUESTION SE POSE À PLUSIEURS ENDROITS — l'aperçu, la pose, la liste des cibles, les
+## phrases du journal — et qu'un pouvoir servi par un objet doit être jugé PARTOUT à la même distance. Un seul
+## endroit décide donc de ce qu'est « la portée en cours », et les autres la lui demandent.
+##
+## ⚠️ LA RÈGLE DU ZÉRO S'APPLIQUE : un objet dont la portée vaut 1 (le défaut, « mêlée ») ne dit rien de plus que
+## la capacité elle-même — c'est la capacité qui parle alors, comme avant. Seule une portée d'objet SUPÉRIEURE à 1
+## l'emporte, parce qu'elle seule affirme quelque chose.
+func _portee_du_pouvoir_choisi() -> int:
+	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if cap == null:
+		return 1
+	var objet: FicheItem = pouvoir_choisi.get("objet", null)
+	if objet != null and objet.portee > 1:
+		return objet.portee
+	return _portee_d_un_pouvoir(cap)
+
+
 func _portee_d_un_pouvoir(cap: FicheCapacite) -> int:
 	if cap == null:
 		return 1
@@ -1077,7 +1101,7 @@ func _la_forme_visee() -> Array[Vector2i]:
 	if not _le_pouvoir_vise_une_zone(cap):
 		return cases
 	var mienne := plateau.origine_de(unite_active)
-	if plateau.distance(mienne, case_survolee) > _portee_d_un_pouvoir(cap):
+	if plateau.distance(mienne, case_survolee) > _portee_du_pouvoir_choisi():
 		return cases
 	for cellule in ReglesTactiques.cases_d_une_forme(
 		cap.forme_de_zone, cap.taille_de_zone, case_survolee, mienne, _direction_du_mur()
@@ -1099,7 +1123,7 @@ func _poser_la_zone(origine: Vector2i) -> void:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
 		return
-	var portee := _portee_d_un_pouvoir(cap)
+	var portee := _portee_du_pouvoir_choisi()
 	var mienne := plateau.origine_de(unite_active)
 	var ecart := plateau.distance(mienne, origine)
 	if ecart > portee:
