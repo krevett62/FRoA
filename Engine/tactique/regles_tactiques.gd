@@ -105,9 +105,16 @@ static func cases_d_une_forme(
 					for j in range(gauche, gauche + taille):
 						cases.append(debut + pas * i + travers * j)
 		GameConstants.FormeDeZone.WALL:
+			# ⭐⭐⭐ LE MUR SE POSE À DISTANCE, ET LA CASE VISÉE EST SON MILIEU (15 déc. 2026, décision de l'auteur :
+			# « pour le mur oui on peut le poser à distance et la case visée doit représenter le "milieu" de la zone
+			# (en utilisant taille de zone pour la taille du mur). Pour les effets partant du personnage on a line »).
+			# ⚠️⚠️ C'EST UN DÉPLACEMENT, PAS UN AJOUT : le mur partait du lanceur, et un essai l'affirmait. C'est
+			# l'auteur qui a tranché entre les deux, après que je lui ai posé la question — et l'essai le dit
+			# maintenant à sa place. Le mur est donc ce qu'on POSE, la ligne ce qui PART de soi.
 			var pas := _pas_d_une_direction(lanceur, origine)
-			for i in range(1, taille + 1):
-				cases.append(lanceur + pas * i)
+			var debut := origine - pas * (taille / 2)
+			for i in range(taille):
+				cases.append(debut + pas * i)
 		GameConstants.FormeDeZone.LINE:
 			# ⭐⭐ LA LIGNE PART DE SOI (l'auteur l'a listée parmi celles qui n'utilisent PAS range_squares : seuls
 			# single, burst, wall et explosion s'en servent). Elle suit les huit directions, comme le cône et le

@@ -743,7 +743,11 @@ func _le_pouvoir_peut_viser(cap: FicheCapacite, lanceur: FicheEntite, vise: Fich
 	if cap == null or lanceur == null or vise == null:
 		return false
 	var meme_camp := plateau.camp_de(vise) == plateau.camp_de(lanceur)
-	match cap.cible:
+	# ⭐⭐⭐ CE QUE LE PLATEAU PEUT PRENDRE SE LIT SUR `cible_plateau` (15 déc. 2026, décision de l'auteur), ET
+	# SURTOUT PAS SUR `cible` : le classeur visait un GROUPE, le plateau prend des créatures CASE PAR CASE. La
+	# boule de feu est le cas d'école — un groupe de monstres d'un côté, tout le monde dans le cercle de l'autre —
+	# et l'auteur ne veut pas que les deux puissent se marcher dessus : les deux champs vivent donc côte à côte.
+	match cap.cible_plateau:
 		GameConstants.Target.ENEMY, GameConstants.Target.ENEMY_GROUP, GameConstants.Target.ALL_ENEMY:
 			return not meme_camp
 		GameConstants.Target.ALLY, GameConstants.Target.ALL_ALLY:

@@ -287,6 +287,19 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 @export var forme_de_zone: GameConstants.FormeDeZone = GameConstants.FormeDeZone.SINGLE
 @export var taille_de_zone: int = 0
 
+## ⭐⭐⭐ QUI CE POUVOIR PEUT TOUCHER **SUR LE PLATEAU**, ET C'EST UN CHAMP À PART (15 déc. 2026, décision de
+## l'auteur : « je préfère un champ dédié car certains pouvoirs touchant un groupe d'ennemis dans le mode actuel
+## pourraient toucher tout le monde en mode plateau (boule de feu par exemple), je ne veux pas que les deux
+## puissent se marcher dessus »).
+##
+## ⚠️⚠️ IL NE REMPLACE PAS `cible`, IL VIT À CÔTÉ (juste au-dessus) : `cible` dit ce que le classeur visait, dans
+## l'écran où l'on choisit un GROUPE ; celui-ci dit ce que le plateau prend, CASE PAR CASE. La boule de feu en est
+## l'exemple exact : un groupe de monstres d'un côté, tout le monde dans le cercle de l'autre.
+## ⚠️⚠️⚠️ ET SON DÉFAUT EST « ENNEMI », COMME L'AUTEUR L'A DEMANDÉ. Conséquence à connaître : tant qu'une capacité
+## ne l'écrit pas, elle ne prend QUE des ennemis sur le plateau — un soin devra donc dire ALLY, un sort de zone
+## bienveillant ALL_ALLY. C'est le prix du défaut qu'il a choisi, et il le paie en une ligne de données.
+@export var cible_plateau: GameConstants.Target = GameConstants.Target.ENEMY
+
 
 ## ⭐⭐ LE JET D'ATTAQUE DE CE SORT — la MÊME forme que celui d'une arme, et c'est voulu :
 ##

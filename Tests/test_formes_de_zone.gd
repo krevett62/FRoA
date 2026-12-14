@@ -147,34 +147,46 @@ func test_un_blast_part_du_lanceur_vers_la_case_visee() -> void:
 
 
 ## ==============================================================================
-## 4. LE MUR, ET LA DIRECTION
+## 4. LE MUR : CE QU'ON POSE, À LA DISTANCE QU'ON VEUT
 ## ==============================================================================
 
-## ⭐⭐⭐ UN MUR EST UNE LIGNE TENDUE DU LANCEUR VERS LA CASE VISÉE. Et la direction se lit sur l'AXE DOMINANT :
-## un clic plus bas que loin trace un mur vers le bas, même s'il est aussi un peu à gauche — sans quoi un clic
-## en diagonale ne tracerait rien de prévisible.
-func test_un_mur_est_une_ligne_du_lanceur_vers_la_case_visee() -> void:
-	_debut("Un mur est une ligne, et sa direction suit l'axe dominant du clic")
+## ⭐⭐⭐ LE MUR SE POSE À DISTANCE, ET LA CASE VISÉE EN EST LE MILIEU (15 déc. 2026, décision de l'auteur : « pour
+## le mur oui on peut le poser à distance et la case visée doit représenter le "milieu" de la zone, en utilisant
+## taille de zone pour la taille du mur. Pour les effets partant du personnage on a line »). Il ne part donc plus
+## du lanceur : c'est la LIGNE qui fait cela, et les deux ne se confondent plus — l'un se pose, l'autre jaillit.
+## ⚠️⚠️ CET ESSAI A ÉTÉ ROUGE AVANT D'ÊTRE VERT, et c'est ce qui compte : il affirmait l'ancienne règle, il a dit
+## exactement ce qui changeait (« attendu (6,5),(7,5),(8,5), obtenu (8,5),(9,5),(10,5) »), et c'est l'auteur qui a
+## tranché entre les deux. Un essai mis à jour sans avoir rougi ne prouverait rien.
+func test_un_mur_se_pose_a_distance_et_la_case_visee_en_est_le_milieu() -> void:
+	_debut("Un mur se pose à distance, et la case visée en est le milieu")
 
 	var lanceur := Vector2i(5, 5)
 
 	var vers_la_droite := _les_cases(GameConstants.FormeDeZone.WALL, 3, Vector2i(9, 5), lanceur)
 	_egal(
 		_rangees(vers_la_droite),
-		["(6,5)", "(7,5)", "(8,5)"] as Array[String],
-		"Un mur de 3 vers la droite occupe les trois cases qui suivent le lanceur"
+		["(8,5)", "(9,5)", "(10,5)"] as Array[String],
+		"Un mur de 3 posé sur (9,5) occupe une case avant, la case visée, une case après"
+	)
+	_verifier(
+		vers_la_droite.has(Vector2i(9, 5)),
+		"…et la case VISÉE est dedans : c'est elle qui donne le milieu"
+	)
+	_verifier(
+		not vers_la_droite.has(lanceur),
+		"…donc le mur ne touche plus le lanceur : il est POSÉ, il ne part pas de lui"
 	)
 
-	# ⚠️ CE CLIC EST À GAUCHE *ET* PLUS BAS : l'axe dominant est le Y, donc le mur descend. C'est ce qui prouve
-	# que la direction n'est pas « la première case venue ».
+	# ⚠️ CE CLIC EST À GAUCHE *ET* PLUS BAS, mais l'écart est FRANC (1 contre 4) : la direction est donc le Y, et
+	# le mur descend. C'est ce qui prouve que la direction n'est pas « la première case venue ».
 	var vers_le_bas := _les_cases(GameConstants.FormeDeZone.WALL, 2, Vector2i(4, 9), lanceur)
 	_egal(
 		_rangees(vers_le_bas),
-		["(5,6)", "(5,7)"] as Array[String],
-		"Un clic plus bas que loin trace un mur vers le BAS, même décalé vers la gauche"
+		["(4,8)", "(4,9)"] as Array[String],
+		"Un mur de 2 posé sur (4,9) descend : une case avant, la case visée"
 	)
 
-	_fin("Un mur est une ligne, et sa direction suit l'axe dominant du clic")
+	_fin("Un mur se pose à distance, et la case visée en est le milieu")
 
 
 ## ==============================================================================

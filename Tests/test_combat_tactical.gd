@@ -715,8 +715,14 @@ func test_la_portee_d_un_pouvoir_se_lit_en_cases() -> void:
 
 ## ⭐⭐⭐ LE CIBLAGE D'UN POUVOIR, ÉPROUVÉ DES DEUX CÔTÉS : il prend ce qu'il déclare, et RIEN d'autre. Un test qui
 ## ne vérifierait que le cas favorable passerait aussi bien si le pouvoir prenait tout le monde.
+##
+## ⚠️⚠️⚠️ ET IL JUGE LE CHAMP DU PLATEAU, PAS CELUI DU CLASSEUR (15 déc. 2026) : les deux existent, et l'auteur a
+## voulu qu'ils soient SÉPARÉS — « certains pouvoirs touchant un groupe d'ennemis dans le mode actuel pourraient
+## toucher tout le monde en mode plateau (boule de feu), je ne veux pas que les deux puissent se marcher dessus ».
+## Cet essai affirmait l'inverse (le plateau lisait `cible`) : il a rougi, avec trois reçus — un pouvoir d'allié ne
+## prenait plus son compagnon, un pouvoir sur soi ne se prenait plus. C'est l'auteur qui a tranché, et l'essai suit.
 func test_un_pouvoir_ne_prend_que_ce_qu_il_vise() -> void:
-	_debut("Un pouvoir ne prend que ce que son ciblage déclare")
+	_debut("Un pouvoir ne prend que ce que son ciblage de plateau déclare")
 
 	var ecran: Variant = _une_partie()
 	var heros: FicheEntite = ecran.equipe[0]
@@ -725,20 +731,20 @@ func test_un_pouvoir_ne_prend_que_ce_qu_il_vise() -> void:
 	_verifier(monstre != null, "L'essai a bien un monstre à viser")
 
 	var cap := _un_pouvoir_de_degats(40)
-	cap.cible = GameConstants.Target.ENEMY
+	cap.cible_plateau = GameConstants.Target.ENEMY
 	_verifier(ecran._le_pouvoir_peut_viser(cap, heros, monstre), "Un pouvoir d'ennemi prend un monstre")
 	_verifier(not ecran._le_pouvoir_peut_viser(cap, heros, compagnon), "…et jamais un compagnon")
 
-	cap.cible = GameConstants.Target.ALLY
+	cap.cible_plateau = GameConstants.Target.ALLY
 	_verifier(ecran._le_pouvoir_peut_viser(cap, heros, compagnon), "Un pouvoir d'allié prend un compagnon")
 	_verifier(not ecran._le_pouvoir_peut_viser(cap, heros, monstre), "…et jamais un ennemi")
 
-	cap.cible = GameConstants.Target.SELF
+	cap.cible_plateau = GameConstants.Target.SELF
 	_verifier(ecran._le_pouvoir_peut_viser(cap, heros, heros), "Un pouvoir sur soi se prend soi-même")
 	_verifier(not ecran._le_pouvoir_peut_viser(cap, heros, compagnon), "…et personne d'autre")
 
 	ecran.queue_free()
-	_fin("Un pouvoir ne prend que ce que son ciblage déclare")
+	_fin("Un pouvoir ne prend que ce que son ciblage de plateau déclare")
 
 
 ## ⭐⭐⭐ LE GESTE COMPLET, PAR LE MÊME GUICHET QUE LA SOURIS : on choisit un pouvoir, la créature lointaine
@@ -1118,6 +1124,53 @@ func test_le_bouton_d_attaque_s_eteint_et_chasse_le_pouvoir() -> void:
 	_fin("Le bouton d'attaque s'éteint quand l'action est prise, et efface le pouvoir choisi")
 
 
+## ==============================================================================
+## CE QUE LE PLATEAU PEUT PRENDRE : UN CHAMP À LUI (15 déc. 2026, décision de l'auteur)
+##
+## ⭐⭐⭐ LA BOULE DE FEU EST LE CAS D'ÉCOLE : le classeur la lance sur un GROUPE de monstres, le plateau la pose
+## sur des cases — et dans le cercle, il y a qui s'y trouve. Les deux questions se ressemblent et ne sont pas la
+## même, et l'auteur ne veut pas qu'elles se marchent dessus : le plateau lit donc `cible_plateau`, jamais `cible`.
+func test_le_plateau_a_ses_propres_cibles() -> void:
+	_debut("Le plateau prend ses cibles sur son propre champ, et son défaut est l'ennemi")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var allie: FicheEntite = ecran.equipe[1]
+	var ennemi: FicheEntite = ecran.groupes[0].get_premier_vivant()
+	_verifier(allie != null and ennemi != null, "L'essai a un allié et un ennemi pour juger les deux camps")
+
+	# ⚠️ Le pouvoir est FABRIQUÉ PAR L'ESSAI et personne n'écrit ses champs : c'est donc le DÉFAUT qu'on juge, celui
+	# que l'auteur a demandé (« défaut sur ennemi »).
+	var cap: FicheCapacite = _un_pouvoir_de_zone(GameConstants.FormeDeZone.BURST, 1)
+	_egal(
+		cap.cible_plateau, GameConstants.Target.ENEMY,
+		"Par défaut, une capacité du plateau ne peut prendre que des ENNEMIS"
+	)
+	_verifier(ecran._le_pouvoir_peut_viser(cap, heros, ennemi), "…elle prend donc l'ennemi")
+	_verifier(
+		not ecran._le_pouvoir_peut_viser(cap, heros, allie),
+		"…et elle ne prend PAS son propre camp"
+	)
+
+	# ⭐ ET LE CHAMP EST ÉCOUTÉ : on le change, et le verdict change avec lui — sans quoi il ne servirait à rien.
+	cap.cible_plateau = GameConstants.Target.ALLY
+	_verifier(ecran._le_pouvoir_peut_viser(cap, heros, allie), "Un soin qui dit ALLY prend son allié")
+	_verifier(
+		not ecran._le_pouvoir_peut_viser(cap, heros, ennemi),
+		"…et il ne prend plus l'ennemi"
+	)
+	cap.cible_plateau = GameConstants.Target.ALL
+	_verifier(
+		ecran._le_pouvoir_peut_viser(cap, heros, allie)
+			and ecran._le_pouvoir_peut_viser(cap, heros, ennemi),
+		"Un sort qui dit ALL prend tout le monde, des deux camps"
+	)
+
+	ecran.queue_free()
+	_fin("Le plateau prend ses cibles sur son propre champ, et son défaut est l'ennemi")
+
+
 ## ⭐⭐⭐ UNE ZONE SE POSE À PORTÉE DU LANCEUR, ET PAS PLUS LOIN : on vise la case voisine d'un ennemi ÉLOIGNÉ,
 ## avec un pouvoir qui ne porte qu'à une case. Le refus doit être EXPLIQUÉ, la créature intacte, et le tour
 ## intact — un pouvoir refusé qui coûterait quelque chose serait le pire des deux mondes.
@@ -1162,8 +1215,28 @@ func test_une_zone_vide_ne_coute_rien() -> void:
 	var heros: FicheEntite = ecran.equipe[0]
 	_au_tour_de(ecran, heros)
 
-	var case_vide := Vector2i(0, 0)
-	_verifier(ecran.plateau.unite_sur(case_vide) == null, "La case visée est bien vide")
+	# ⚠️⚠️⚠️ CETTE PRÉCONDITION ÉTAIT INSTABLE (15 déc. 2026), ET LE HASARD DU DÉPLOIEMENT L'A DIT : elle supposait
+	# que la case (0,0) est vide — vrai la plupart du temps, faux quand une créature y tombe. Deux passages du MÊME
+	# code l'ont vue verte puis rouge, ce qui est la signature exacte d'un essai qui dépend de la chance.
+	# On CHERCHE donc une case réellement vide, et dont les huit voisines le sont aussi : sans cela la zone ne
+	# serait pas « vide », et l'essai ne prouverait plus ce qu'il annonce.
+	var case_vide := Vector2i(-1, -1)
+	for y in range(1, ecran.plateau.hauteur - 1):
+		for x in range(1, ecran.plateau.largeur - 1):
+			var libre := true
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					if ecran.plateau.unite_sur(Vector2i(x + dx, y + dy)) != null:
+						libre = false
+			if libre:
+				case_vide = Vector2i(x, y)
+				break
+		if case_vide != Vector2i(-1, -1):
+			break
+	_verifier(
+		case_vide != Vector2i(-1, -1),
+		"L'essai a trouvé une case vide, et ses huit voisines avec"
+	)
 
 	ecran._choisir_un_pouvoir({
 		"type": ActionsDeCombat.CAPACITE,
