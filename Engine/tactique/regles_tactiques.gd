@@ -77,11 +77,14 @@ static func cases_d_une_forme(
 		GameConstants.FormeDeZone.EXPLOSION:
 			# ⭐⭐⭐ LE RAYON, ET NON LE CARRÉ (15 déc. 2026, demande de l'auteur : les bursts « sont des
 			# rectangles »). C'est le gabarit de la 4e : on part du carré du burst et on ABAT LES COINS, en ne
-			# gardant que les cases dont le centre tombe dans le cercle (dx² + dy² <= taille²). La coupe est tout
-			# ce qui distingue l'explosion du burst — mêmes bords droits, coins coupés.
+			# gardant que les cases dont le centre tombe dans le cercle (dx² + dy² <= taille²).
+			# ⚠️⚠️ LA MARGE VIT DANS LES CONSTANTES (GameConstants.EXPLOSION_MARGE_DE_RAYON) : c'est le seul nombre
+			# à tourner pour resserrer l'explosion, et l'auteur l'a demandé « à tester ». Le plancher `maxi(0, …)`
+			# garantit que la case visée reste dedans, quelle que soit la marge.
+			var rayon_carre := maxi(0, taille * taille - GameConstants.EXPLOSION_MARGE_DE_RAYON)
 			for y in range(-taille, taille + 1):
 				for x in range(-taille, taille + 1):
-					if x * x + y * y <= taille * taille:
+					if x * x + y * y <= rayon_carre:
 						cases.append(origine + Vector2i(x, y))
 		GameConstants.FormeDeZone.BLAST:
 			var pas := _pas_d_une_direction(lanceur, origine)
@@ -126,8 +129,13 @@ static func cases_d_une_forme(
 			# ⭐⭐⭐ LE CÔNE PART DE SOI (l'auteur : « blast et cone ont toujours leur origine au niveau du
 			# personnage qui le lance ») et s'ouvre en s'éloignant : à la distance i, la largeur vaut i, donc le
 			# cône à 90° du gabarit, dessiné en escalier. Les huit directions sont permises, comme pour le blast.
+			# ⚠️⚠️⚠️ ET SA LARGEUR SE COMPTE SUR UNE VRAIE PERPENDICULAIRE, PAS SUR « (dy, dx) » : ce biais ne
+			# marche que si l'un des deux composants vaut zéro — sur une diagonale il rend le MÊME axe, et le cône
+			# se replie en UNE SEULE LIGNE. C'est exactement ce que la capture de l'auteur a montré le 15 déc. 2026,
+			# et le défaut était déjà corrigé pour le blast sans l'être ici. On tourne donc d'un quart de tour :
+			# (py, -px), qui donne bien (0,1) pour un pas vers la droite et (1,-1) pour un pas en diagonale.
 			var pas := _pas_d_une_direction(lanceur, origine)
-			var travers := Vector2i(pas.y, pas.x)
+			var travers := Vector2i(pas.y, -pas.x)
 			for i in range(1, taille + 1):
 				var demi := i / 2
 				for j in range(-demi, demi + 1):

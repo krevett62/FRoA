@@ -218,6 +218,29 @@ func test_un_cone_part_du_lanceur_et_s_ouvre() -> void:
 	_fin("Un cône part du lanceur et s'ouvre en s'éloignant")
 
 
+## ⭐⭐⭐ LE CÔNE EN DIAGONALE (15 déc. 2026) : sa capture montrait une LIGNE au lieu d'un cône — le MÊME défaut que
+## le blast, laissé ici par mégarde. La largeur se comptait sur « (dy, dx) », qui n'est une perpendiculaire que si
+## l'un des deux composants vaut zéro. On vérifie donc que le cône s'ouvre DES DEUX CÔTÉS de la diagonale.
+func test_un_cone_en_diagonale_s_ouvre_au_lieu_de_faire_une_ligne() -> void:
+	_debut("Un cône en diagonale s'ouvre des deux côtés, au lieu de faire une ligne")
+
+	var lanceur := Vector2i(5, 5)
+	var coin := Vector2i(8, 8)
+	var cases := _les_cases(GameConstants.FormeDeZone.CONE, 3, coin, lanceur)
+
+	_verifier(
+		cases.has(Vector2i(6, 8)) and cases.has(Vector2i(8, 6)),
+		"Il s'ouvre DES DEUX CÔTÉS de la diagonale : une ligne n'aurait que son axe"
+	)
+	_verifier(
+		cases.has(Vector2i(6, 6)),
+		"…et il commence juste à côté du lanceur, par la diagonale"
+	)
+	_verifier(not cases.has(lanceur), "Le lanceur n'est jamais dans son propre cône")
+
+	_fin("Un cône en diagonale s'ouvre des deux côtés, au lieu de faire une ligne")
+
+
 ## ⭐⭐ LA LIGNE PART DE SOI, ELLE AUSSI — et c'est sur la DIAGONALE qu'elle se juge : un clic dans le coin donne
 ## une ligne en coin. Avec les quatre directions d'avant, ce clic aurait tracé une ligne tout droit vers la droite,
 ## et l'essai l'aurait dit.
@@ -275,16 +298,22 @@ func test_une_explosion_est_un_burst_aux_coins_abattus() -> void:
 
 	_verifier(explosion.has(centre), "Le centre de l'explosion en fait partie")
 	_verifier(
-		explosion.has(centre + Vector2i(2, 2)),
-		"…et une case en diagonale à deux reste DEDANS : elle est ronde, pas en losange"
-	)
-	_verifier(
-		not explosion.has(centre + Vector2i(3, 1)),
-		"…mais le COIN est abattu : c'est exactement ce qui la sépare du burst"
+		not explosion.has(centre + Vector2i(3, 3)),
+		"…et le COIN, lui, est abattu : c'est exactement ce qui la sépare du burst"
 	)
 	_verifier(
 		explosion.size() < burst.size(),
 		"Une explosion couvre donc MOINS qu'un burst de même taille"
 	)
+	# ⚠️⚠️⚠️ ET ON NE FIXE PAS L'ÉPAISSEUR DE SES BORDS : l'auteur règle l'élargissement avec une constante
+	# (GameConstants.EXPLOSION_MARGE_DE_RAYON) et l'a demandée « à tester ». Un essai qui recopierait la forme
+	# exacte d'aujourd'hui rougirait au premier tour de vis sans rien dire du mécanisme. On vérifie donc ce qui doit
+	# rester vrai à TOUT réglage : le centre est dedans, le coin est dehors, et la croix des quatre voisines tient —
+	# sans elle, une marge trop grande viderait l'explosion au lieu de la resserrer.
+	for direction in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		_verifier(
+			explosion.has(centre + direction),
+			"…et ses quatre cases voisines tiennent dedans, quel que soit le réglage"
+		)
 
 	_fin("Une explosion est un burst dont les coins sont abattus")

@@ -87,6 +87,19 @@ const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
 # ==============================================================================
+# LES FORMES DE ZONE — DE COMBIEN L'EXPLOSION SE RESSERRE
+# ==============================================================================
+## ⭐⭐⭐ LE BOUTON À TOURNER POUR L'EXPLOSION (15 déc. 2026, demande de l'auteur : « pour l'explosion c'est presque
+## nickel je réduirais un poil l'élargissement de la zone dans ta formule (à tester) »).
+##
+## L'explosion garde les cases dont le centre tombe dans un cercle (dx² + dy² <= taille²) ; cette marge se retire du
+## rayon AU CARRÉ, donc elle ABAT LES COINS et resserre la forme. Plus elle est grande, plus l'explosion se rapproche
+## du losange ; à 0, elle redevient le cercle le plus large possible. C'est le seul nombre à changer pour régler ça.
+## ⚠️ ET ELLE EST PLAFONNÉE POUR QUE L'EXPLOSION NE DISPARAISSE JAMAIS : la case visée y reste toujours, même sur
+## une explosion de taille 1 avec une marge énorme — sans ce plancher, la formule exclurait jusqu'au centre.
+const EXPLOSION_MARGE_DE_RAYON: int = 2
+
+# ==============================================================================
 # LES COULEURS DU JOURNAL — UNE palette, pour tout le monde
 # ==============================================================================
 ## ⭐⭐⭐ DÉCISION DE L'AUTEUR (14 déc. 2026) : « Le module écrit déjà en couleur […] plus propre à terme et
