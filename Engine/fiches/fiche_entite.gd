@@ -241,6 +241,26 @@ func get_portrait() -> Texture2D:
 ## Se bascule avec definir_tenue_deux_mains() : c'est un état de combat, pas une donnée d'objet.
 @export var tenue_deux_mains: bool = false
 
+## ⭐⭐⭐ L'ANIMATION DE L'ATTAQUE PAR DÉFAUT, une par écran (17 déc. 2026, demande de l'auteur : « oui tu peux
+## l'ajouter pour les attaques par défaut au cas où »). C'est le geste de la CRÉATURE elle-même quand aucune arme
+## ne frappe : les griffes d'un loup, les crocs d'un rat, un coup de queue, un crachat — et pour un héros, le coup
+## de poing de qui a les mains vides.
+##
+## ⚠️⚠️ DEUX CHAMPS PARCE QU'IL Y A DEUX ÉCRANS, comme pour les objets et les capacités : le combat classique
+## aligne des portraits dans un couloir, le tactique pose des sprites sur une grille de cases. Une même morsure ne
+## se pose ni au même endroit, ni à la même échelle.
+##
+## ⚠️ ELLE PARLE **À DÉFAUT**, et c'est le sens de « attaque par défaut » : quand une arme est tenue, c'est ELLE qui
+## frappe, donc c'est son animation qui se joue (FicheItem.anim_standard / anim_tactical). C'est exactement la
+## lecture de `portee` juste au-dessus — l'arme décide, la créature parle à défaut — et celle de `_portee_de` dans
+## l'écran tactique. Une seule règle, deux endroits qui la lisent.
+##
+## ⚠️ RIEN NE LES LIT ENCORE, et c'est voulu : un champ vide ne joue rien, et c'est le cas de tout ce qui existe
+## aujourd'hui. Le branchement viendra avec les scènes : l'écran classique (Scenes/Battle/combat.gd) et l'écran
+## tactique (Scenes/Battle/Tactical/combat_tactical.gd, dont _frapper porte le coup).
+@export var anim_standard: PackedScene = null
+@export var anim_tactical: PackedScene = null
+
 @export_group("Magie & Capacités")
 @export var spell_slots_max: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 @export var spell_slots_actuels: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
