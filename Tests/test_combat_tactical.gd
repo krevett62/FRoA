@@ -88,6 +88,41 @@ func _une_partie() -> Variant:
 	return ecran
 
 
+## ⭐⭐⭐ UNE ZONE SE LANCE À SA PORTÉE, ET 0 VEUT DIRE « SUR LE LANCEUR » (16 déc. 2026, retour de l'auteur :
+## « même avec une portée de 0 le pouvoir me permet de sélectionner une zone dans la portée de l'arme portée »).
+## Sa fiche de capacité le dit pourtant noir sur blanc : « la portée de lancement est range_squares […] et 0 de
+## portée veut dire la zone se pose sur le lanceur ». Le repli sur la bande `portee` transformait ce 0 en 1.
+##
+## ⚠️ LA SECONDE VÉRIFICATION EST LÀ POUR ÇA : une ATTAQUE (forme SINGLE) doit continuer de lire sa bande de portée,
+## donc l'allonge de l'arme. Sans elle, on pourrait « réparer » la zone en cassant les attaques sans le voir.
+func test_une_zone_de_portee_zero_se_pose_sur_le_lanceur() -> void:
+	_debut("Une zone de portée 0 se pose sur le lanceur, pas dans l'allonge de l'arme")
+
+	var ecran: Variant = _une_partie()
+
+	var zone := FicheCapacite.new()
+	zone.nom = "Zone de l'essai"
+	zone.forme_de_zone = GameConstants.FormeDeZone.BURST
+	zone.taille_de_zone = 1
+	# La bande dit LONG : si le repli existe encore, c'est elle qu'il lit, et l'essai rougit. C'est exactement la
+	# question de l'auteur — « la portée de l'arme », c'est-à-dire une bande qui n'a rien à dire ici.
+	zone.range_squares = 0
+	zone.portee = GameConstants.Distance.LONG
+	_egal(ecran._portee_d_un_pouvoir(zone), 0, "Une zone de portée 0 se lance à 0 : sur le lanceur")
+
+	var attaque := FicheCapacite.new()
+	attaque.nom = "Attaque de l'essai"
+	attaque.range_squares = 0
+	attaque.portee = GameConstants.Distance.LONG
+	_egal(
+		ecran._portee_d_un_pouvoir(attaque), int(GameConstants.Distance.LONG),
+		"…tandis qu'une attaque sans forme garde sa bande de portée, comme avant"
+	)
+
+	ecran.queue_free()
+	_fin("Une zone de portée 0 se pose sur le lanceur, pas dans l'allonge de l'arme")
+
+
 func _un_heros(nom: String) -> FicheEntite:
 	var heros := FicheEntite.new()
 	heros.nom = nom

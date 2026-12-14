@@ -774,6 +774,18 @@ func _cibles_a_portee(attaquant: FicheEntite) -> Array[FicheEntite]:
 func _portee_d_un_pouvoir(cap: FicheCapacite) -> int:
 	if cap == null:
 		return 1
+	# ⭐⭐⭐ UNE ZONE SE LANCE À LA PORTÉE QU'ELLE DÉCLARE, ET 0 VEUT DIRE « SUR LE LANCEUR » (16 déc. 2026, retour
+	# de l'auteur : « même avec une portée de 0 le pouvoir me permet de sélectionner une zone dans la portée de
+	# l'arme portée »). Sa propre fiche de capacité le dit noir sur blanc : « la portée de lancement est
+	# range_squares […] et 0 de portée veut dire la zone se pose SUR LE LANCEUR ». Or le repli sur la bande `portee`
+	# transformait ce 0 en 1 — et la zone se posait donc une case plus loin que ce qu'il avait écrit.
+	# ⚠️⚠️ ÇA NE CONCERNE QUE LES FORMES : une attaque (SINGLE) garde sa bande de portée, et donc l'allonge de l'arme
+	# tenue, exactement comme avant — c'est la règle de l'écran, et elle n'a pas bougé. Et les pouvoirs de zone qui
+	# DÉCLARENT une portée ne changent pas non plus : ils passaient déjà par la première ligne.
+	# ⚠️ Le jour où ça compte : au 16 déc. 2026, le catalogue ne contient QU'UN pouvoir de zone sur 201 fiches, et
+	# c'est celui-là (mesuré, pas supposé) — le changement n'a donc rien d'autre à casser.
+	if cap.forme_de_zone != GameConstants.FormeDeZone.SINGLE:
+		return maxi(0, cap.range_squares)
 	if cap.range_squares > 0:
 		return cap.range_squares
 	return maxi(1, int(cap.portee))
