@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/bone-spear-flight/sprite-sheet.png" id="1_k1if8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ckm0t"]
+atlas = ExtResource("1_k1if8")
+region = Rect2(0, 0, 70, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ky5ps"]
+atlas = ExtResource("1_k1if8")
+region = Rect2(70, 0, 70, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nbb6t"]
+atlas = ExtResource("1_k1if8")
+region = Rect2(140, 0, 70, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b0081"]
+atlas = ExtResource("1_k1if8")
+region = Rect2(210, 0, 70, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pairo"]
+atlas = ExtResource("1_k1if8")
+region = Rect2(280, 0, 70, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4xogf"]
+atlas = ExtResource("1_k1if8")
+region = Rect2(350, 0, 70, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vdabe"]
+atlas = ExtResource("1_k1if8")
+region = Rect2(420, 0, 70, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mgssk"]
+atlas = ExtResource("1_k1if8")
+region = Rect2(490, 0, 70, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ckm0t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ky5ps")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nbb6t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b0081")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pairo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4xogf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vdabe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mgssk")
+}],
+"loop": 1,
+"name": &"bone-spear-flight",
+"speed": 14.285714285714286
+}]

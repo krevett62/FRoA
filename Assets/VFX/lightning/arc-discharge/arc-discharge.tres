@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/arc-discharge/sprite-sheet.png" id="1_4mtuo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pjtik"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(0, 0, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4q2rp"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(100, 0, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0wqex"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(200, 0, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8imlq"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(300, 0, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_35kaq"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(400, 0, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rdntx"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(500, 0, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ew01u"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(600, 0, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pp5sv"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(700, 0, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7nax"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(0, 66, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2wpx"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(100, 66, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y4geb"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(200, 66, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0afpl"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(300, 66, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gmarg"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(400, 66, 100, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kteo8"]
+atlas = ExtResource("1_4mtuo")
+region = Rect2(500, 66, 100, 66)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pjtik")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4q2rp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0wqex")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8imlq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_35kaq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rdntx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ew01u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pp5sv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7nax")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2wpx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y4geb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0afpl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gmarg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kteo8")
+}],
+"loop": 0,
+"name": &"arc-discharge",
+"speed": 16.666666666666668
+}]

@@ -1,0 +1,179 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/holy/holy-heal/sprite-sheet.png" id="1_6vuxo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmtxl"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(0, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x5q0m"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(64, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hju1w"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(128, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yb3od"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(192, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lswrw"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(256, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jwovl"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(320, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_low67"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(384, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0l54f"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(448, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3xun1"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(0, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8cccp"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(64, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t126b"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(128, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ssknk"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(192, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y2qm4"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(256, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_duvb4"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(320, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gj0w8"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(384, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0nna0"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(448, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8wkpj"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(0, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8pgxs"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(64, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h6loq"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(128, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ejpir"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(192, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rlfo7"]
+atlas = ExtResource("1_6vuxo")
+region = Rect2(256, 192, 64, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bmtxl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x5q0m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hju1w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yb3od")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lswrw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jwovl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_low67")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0l54f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3xun1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8cccp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t126b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ssknk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y2qm4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_duvb4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gj0w8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0nna0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8wkpj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8pgxs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h6loq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ejpir")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rlfo7")
+}],
+"loop": 0,
+"name": &"holy-heal",
+"speed": 12.5
+}]

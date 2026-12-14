@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/fireball-impact/sprite-sheet.png" id="1_wg0gy"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2dcdb"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(0, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_07slw"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(64, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qq63y"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(128, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22b0m"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(192, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h5siy"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(256, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ff0vy"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(320, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tof0i"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(384, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rltwk"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(448, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmklk"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(0, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rbwrc"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(64, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6i6ha"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(128, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gmhx4"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(192, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ggxdi"]
+atlas = ExtResource("1_wg0gy")
+region = Rect2(256, 56, 64, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2dcdb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_07slw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qq63y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_22b0m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h5siy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ff0vy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tof0i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rltwk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fmklk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rbwrc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6i6ha")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gmhx4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ggxdi")
+}],
+"loop": 0,
+"name": &"fireball-impact",
+"speed": 14.285714285714286
+}]

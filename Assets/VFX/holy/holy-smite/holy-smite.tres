@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/holy/holy-smite/sprite-sheet.png" id="1_uvk6j"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8d1by"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(0, 0, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3h5re"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(80, 0, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ojxmv"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(160, 0, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1u3gx"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(240, 0, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5me3u"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(320, 0, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ued6n"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(400, 0, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m182c"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(480, 0, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bk761"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(560, 0, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tcsdx"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(0, 120, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2v6si"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(80, 120, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k18t3"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(160, 120, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8v4id"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(240, 120, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jq5o"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(320, 120, 80, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jb0po"]
+atlas = ExtResource("1_uvk6j")
+region = Rect2(400, 120, 80, 120)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8d1by")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3h5re")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ojxmv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1u3gx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5me3u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ued6n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m182c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bk761")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tcsdx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2v6si")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k18t3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8v4id")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8jq5o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jb0po")
+}],
+"loop": 0,
+"name": &"holy-smite",
+"speed": 12.5
+}]

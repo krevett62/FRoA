@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/thorn-shot-flight/sprite-sheet.png" id="1_6rwpo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0topl"]
+atlas = ExtResource("1_6rwpo")
+region = Rect2(0, 0, 64, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0g8jl"]
+atlas = ExtResource("1_6rwpo")
+region = Rect2(64, 0, 64, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gm4u0"]
+atlas = ExtResource("1_6rwpo")
+region = Rect2(128, 0, 64, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l80r7"]
+atlas = ExtResource("1_6rwpo")
+region = Rect2(192, 0, 64, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qojkq"]
+atlas = ExtResource("1_6rwpo")
+region = Rect2(256, 0, 64, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g0115"]
+atlas = ExtResource("1_6rwpo")
+region = Rect2(320, 0, 64, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0n8i"]
+atlas = ExtResource("1_6rwpo")
+region = Rect2(384, 0, 64, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iswgv"]
+atlas = ExtResource("1_6rwpo")
+region = Rect2(448, 0, 64, 28)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0topl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0g8jl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gm4u0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l80r7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qojkq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g0115")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p0n8i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iswgv")
+}],
+"loop": 1,
+"name": &"thorn-shot-flight",
+"speed": 14.285714285714286
+}]

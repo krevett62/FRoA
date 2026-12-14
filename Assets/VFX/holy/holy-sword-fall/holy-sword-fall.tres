@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/holy/holy-sword-fall/sprite-sheet.png" id="1_4yh2u"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yq5l6"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(0, 0, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0pdg0"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(104, 0, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xymvj"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(208, 0, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hvanp"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(312, 0, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l57we"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(416, 0, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2t76m"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(520, 0, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_klmf0"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(624, 0, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3w1fp"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(728, 0, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wb5i8"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(0, 112, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ajcdi"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(104, 112, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3s4hn"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(208, 112, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qqm22"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(312, 112, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qwpfg"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(416, 112, 104, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xksfk"]
+atlas = ExtResource("1_4yh2u")
+region = Rect2(520, 112, 104, 112)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yq5l6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0pdg0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xymvj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hvanp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l57we")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2t76m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_klmf0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3w1fp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wb5i8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ajcdi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3s4hn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qqm22")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qwpfg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xksfk")
+}],
+"loop": 0,
+"name": &"holy-sword-fall",
+"speed": 16.666666666666668
+}]

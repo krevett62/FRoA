@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/holy/regen-aura/sprite-sheet.png" id="1_2r01y"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_osm0o"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(0, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ypbp5"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(48, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ku1hs"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(96, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vw24q"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(144, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6svmr"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(192, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m8bbo"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(240, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_53g80"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(288, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3tn1y"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(336, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fkp32"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(0, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_riuoe"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(48, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0kpib"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(96, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18ol5"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(144, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j0xvx"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(192, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ddcou"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(240, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o1h7p"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(288, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1apn"]
+atlas = ExtResource("1_2r01y")
+region = Rect2(336, 64, 48, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_osm0o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ypbp5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ku1hs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vw24q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6svmr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m8bbo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_53g80")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3tn1y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fkp32")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_riuoe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0kpib")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_18ol5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j0xvx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ddcou")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o1h7p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1apn")
+}],
+"loop": 1,
+"name": &"regen-aura",
+"speed": 12.5
+}]

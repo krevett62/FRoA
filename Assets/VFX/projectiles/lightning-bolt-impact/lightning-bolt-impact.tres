@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/lightning-bolt-impact/sprite-sheet.png" id="1_erotq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a245s"]
+atlas = ExtResource("1_erotq")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_syb2p"]
+atlas = ExtResource("1_erotq")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_amlv3"]
+atlas = ExtResource("1_erotq")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7r4om"]
+atlas = ExtResource("1_erotq")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kamj0"]
+atlas = ExtResource("1_erotq")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iggrc"]
+atlas = ExtResource("1_erotq")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x802s"]
+atlas = ExtResource("1_erotq")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k3ev2"]
+atlas = ExtResource("1_erotq")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d03ge"]
+atlas = ExtResource("1_erotq")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eyau6"]
+atlas = ExtResource("1_erotq")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1matu"]
+atlas = ExtResource("1_erotq")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jf75w"]
+atlas = ExtResource("1_erotq")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a245s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_syb2p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_amlv3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7r4om")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kamj0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iggrc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x802s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k3ev2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d03ge")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eyau6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1matu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jf75w")
+}],
+"loop": 0,
+"name": &"lightning-bolt-impact",
+"speed": 16.666666666666668
+}]

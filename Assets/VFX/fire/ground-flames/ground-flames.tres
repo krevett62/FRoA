@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/fire/ground-flames/sprite-sheet.png" id="1_al27d"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vl4ns"]
+atlas = ExtResource("1_al27d")
+region = Rect2(0, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l5gbp"]
+atlas = ExtResource("1_al27d")
+region = Rect2(64, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w37ue"]
+atlas = ExtResource("1_al27d")
+region = Rect2(128, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g8jlk"]
+atlas = ExtResource("1_al27d")
+region = Rect2(192, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yfdjg"]
+atlas = ExtResource("1_al27d")
+region = Rect2(256, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xuc5p"]
+atlas = ExtResource("1_al27d")
+region = Rect2(320, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dm7fj"]
+atlas = ExtResource("1_al27d")
+region = Rect2(384, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vjqp8"]
+atlas = ExtResource("1_al27d")
+region = Rect2(448, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h487c"]
+atlas = ExtResource("1_al27d")
+region = Rect2(0, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_epsdp"]
+atlas = ExtResource("1_al27d")
+region = Rect2(64, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5gpar"]
+atlas = ExtResource("1_al27d")
+region = Rect2(128, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sigdp"]
+atlas = ExtResource("1_al27d")
+region = Rect2(192, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vdu5y"]
+atlas = ExtResource("1_al27d")
+region = Rect2(256, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ns3d"]
+atlas = ExtResource("1_al27d")
+region = Rect2(320, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_scj8t"]
+atlas = ExtResource("1_al27d")
+region = Rect2(384, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lot4b"]
+atlas = ExtResource("1_al27d")
+region = Rect2(448, 40, 64, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vl4ns")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l5gbp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w37ue")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g8jlk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yfdjg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xuc5p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dm7fj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vjqp8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h487c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_epsdp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5gpar")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sigdp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vdu5y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ns3d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_scj8t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lot4b")
+}],
+"loop": 1,
+"name": &"ground-flames",
+"speed": 13.333333333333334
+}]

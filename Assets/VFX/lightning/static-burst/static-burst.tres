@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/static-burst/sprite-sheet.png" id="1_134a0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r413h"]
+atlas = ExtResource("1_134a0")
+region = Rect2(0, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3x475"]
+atlas = ExtResource("1_134a0")
+region = Rect2(112, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5dluf"]
+atlas = ExtResource("1_134a0")
+region = Rect2(224, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b8cvm"]
+atlas = ExtResource("1_134a0")
+region = Rect2(336, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22eut"]
+atlas = ExtResource("1_134a0")
+region = Rect2(448, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7rb4s"]
+atlas = ExtResource("1_134a0")
+region = Rect2(560, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_txcrx"]
+atlas = ExtResource("1_134a0")
+region = Rect2(672, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2utgd"]
+atlas = ExtResource("1_134a0")
+region = Rect2(784, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jfnmc"]
+atlas = ExtResource("1_134a0")
+region = Rect2(0, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vlp4g"]
+atlas = ExtResource("1_134a0")
+region = Rect2(112, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qjo01"]
+atlas = ExtResource("1_134a0")
+region = Rect2(224, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rnjun"]
+atlas = ExtResource("1_134a0")
+region = Rect2(336, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1wvmd"]
+atlas = ExtResource("1_134a0")
+region = Rect2(448, 112, 112, 112)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r413h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3x475")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5dluf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b8cvm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_22eut")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7rb4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_txcrx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2utgd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jfnmc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vlp4g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qjo01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rnjun")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1wvmd")
+}],
+"loop": 0,
+"name": &"static-burst",
+"speed": 16.666666666666668
+}]

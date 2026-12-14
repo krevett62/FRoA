@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/ice-shard-impact/sprite-sheet.png" id="1_34ga4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j7vry"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(0, 0, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sx7it"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(70, 0, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_feww2"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(140, 0, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eyuhl"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(210, 0, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jljf1"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(280, 0, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ckfhd"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(350, 0, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nrcjq"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(420, 0, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63n4h"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(490, 0, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8wng"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(0, 66, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ciy6e"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(70, 66, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0fggh"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(140, 66, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nlssk"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(210, 66, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1inx"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(280, 66, 70, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lelgc"]
+atlas = ExtResource("1_34ga4")
+region = Rect2(350, 66, 70, 66)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j7vry")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sx7it")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_feww2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eyuhl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jljf1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ckfhd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nrcjq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63n4h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u8wng")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ciy6e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0fggh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nlssk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g1inx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lelgc")
+}],
+"loop": 0,
+"name": &"ice-shard-impact",
+"speed": 14.285714285714286
+}]

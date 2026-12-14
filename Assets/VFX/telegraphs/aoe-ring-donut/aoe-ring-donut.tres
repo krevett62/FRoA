@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/aoe-ring-donut/sprite-sheet.png" id="1_fnyul"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mur0a"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(0, 0, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_corie"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(112, 0, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hyl8k"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(224, 0, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ul6jp"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(336, 0, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_di7pc"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(448, 0, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gb2qy"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(560, 0, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n15cw"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(672, 0, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7u8l1"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(784, 0, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yv1h3"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(0, 72, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8mkiv"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(112, 72, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6p6gs"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(224, 72, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mher7"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(336, 72, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w6xya"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(448, 72, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ff2l7"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(560, 72, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pduth"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(672, 72, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qb3go"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(784, 72, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d3h0n"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(0, 144, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_punnu"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(112, 144, 112, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rbaow"]
+atlas = ExtResource("1_fnyul")
+region = Rect2(224, 144, 112, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mur0a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_corie")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hyl8k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ul6jp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_di7pc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gb2qy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n15cw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7u8l1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yv1h3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8mkiv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6p6gs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mher7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w6xya")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ff2l7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pduth")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qb3go")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d3h0n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_punnu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rbaow")
+}],
+"loop": 0,
+"name": &"aoe-ring-donut",
+"speed": 15.384615384615385
+}]

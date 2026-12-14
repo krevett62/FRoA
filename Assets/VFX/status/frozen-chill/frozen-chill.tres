@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/status/frozen-chill/sprite-sheet.png" id="1_eqoh6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5noib"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(0, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2vvbq"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(40, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3pc77"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(80, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iw07d"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(120, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k4syj"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(160, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1e0re"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(200, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ydolu"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(240, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vi26v"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(280, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t8stn"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(0, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chqlk"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(40, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uihje"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(80, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2nba5"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(120, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ojhf"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(160, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8d8mr"]
+atlas = ExtResource("1_eqoh6")
+region = Rect2(200, 48, 40, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5noib")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2vvbq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3pc77")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iw07d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k4syj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1e0re")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ydolu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vi26v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t8stn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chqlk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uihje")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2nba5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ojhf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8d8mr")
+}],
+"loop": 1,
+"name": &"frozen-chill",
+"speed": 14.285714285714286
+}]

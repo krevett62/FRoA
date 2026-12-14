@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/shadow/blood-slash/sprite-sheet.png" id="1_ja4wk"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3ddam"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(0, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uocht"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(80, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e7a8r"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(160, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xqv6h"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(240, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2bis"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(320, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bymov"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(400, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cr88a"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(480, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yqs7m"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(560, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6nqsn"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(0, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v6q5w"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(80, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coynu"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(160, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jyc6c"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(240, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l285w"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(320, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_odwo1"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(400, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oiel3"]
+atlas = ExtResource("1_ja4wk")
+region = Rect2(480, 80, 80, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3ddam")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uocht")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e7a8r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xqv6h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2bis")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bymov")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cr88a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yqs7m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6nqsn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v6q5w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_coynu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jyc6c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l285w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_odwo1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oiel3")
+}],
+"loop": 0,
+"name": &"blood-slash",
+"speed": 15.384615384615385
+}]

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/fire/campfire/sprite-sheet.png" id="1_c3hei"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1dcd3"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(0, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_27l3y"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(40, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kuxml"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(80, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dcn7c"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(120, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h6qni"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(160, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_adjm8"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(200, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3quan"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(240, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yso4s"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(280, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d0ok5"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(0, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3yj5t"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(40, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chvly"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(80, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_552it"]
+atlas = ExtResource("1_c3hei")
+region = Rect2(120, 56, 40, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1dcd3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_27l3y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kuxml")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dcn7c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h6qni")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_adjm8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3quan")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yso4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d0ok5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3yj5t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chvly")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_552it")
+}],
+"loop": 1,
+"name": &"campfire",
+"speed": 13.333333333333334
+}]

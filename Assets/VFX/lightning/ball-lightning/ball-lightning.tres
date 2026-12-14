@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/ball-lightning/sprite-sheet.png" id="1_kjxjf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dy6j5"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(0, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_skve8"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(96, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5y2uo"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(192, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jox5r"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(288, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x818h"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(384, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1vr14"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(480, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ismuh"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(576, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_equug"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(672, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5y3lv"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(0, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jom3y"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(96, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t7ysw"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(192, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s4bey"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(288, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nsihf"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(384, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ggel"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(480, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2x6jh"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(576, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yqfar"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(672, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hkpal"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(0, 96, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dr8mv"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(96, 96, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u0g4a"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(192, 96, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4s0do"]
+atlas = ExtResource("1_kjxjf")
+region = Rect2(288, 96, 96, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dy6j5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_skve8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5y2uo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jox5r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x818h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1vr14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ismuh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_equug")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5y3lv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jom3y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t7ysw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s4bey")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nsihf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ggel")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2x6jh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yqfar")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hkpal")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dr8mv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u0g4a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4s0do")
+}],
+"loop": 0,
+"name": &"ball-lightning",
+"speed": 16.666666666666668
+}]

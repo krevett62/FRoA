@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/sword-combo/sprite-sheet.png" id="1_jyh2v"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2vq8e"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(0, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uoge5"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(104, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0q4tm"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(208, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v38co"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(312, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ysli0"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(416, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_50r1j"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(520, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_thd75"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(624, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i772x"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(728, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6puss"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(0, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rcyif"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(104, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hqkia"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(208, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4htxc"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(312, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24y2m"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(416, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8478h"]
+atlas = ExtResource("1_jyh2v")
+region = Rect2(520, 64, 104, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2vq8e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uoge5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0q4tm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v38co")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ysli0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_50r1j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_thd75")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i772x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6puss")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rcyif")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hqkia")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4htxc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_24y2m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8478h")
+}],
+"loop": 0,
+"name": &"sword-combo",
+"speed": 14.285714285714286
+}]

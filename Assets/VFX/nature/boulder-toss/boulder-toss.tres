@@ -1,0 +1,187 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/nature/boulder-toss/sprite-sheet.png" id="1_e7s08"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6g821"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(0, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_07d5v"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(80, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_71l52"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(160, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kjyu8"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(240, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c4pwh"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(320, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8yser"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(400, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7y5qk"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(480, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p8bdi"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(560, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1mu46"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(0, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ojm4x"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(80, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vx6jb"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(160, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4awa"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(240, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pep4a"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(320, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qos01"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(400, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1t063"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(480, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ek5le"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(560, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0fek3"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(0, 112, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vjjjc"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(80, 112, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8dai5"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(160, 112, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a0wge"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(240, 112, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e7wtu"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(320, 112, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mm126"]
+atlas = ExtResource("1_e7s08")
+region = Rect2(400, 112, 80, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6g821")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_07d5v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_71l52")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kjyu8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c4pwh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8yser")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7y5qk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p8bdi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1mu46")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ojm4x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vx6jb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4awa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pep4a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qos01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1t063")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ek5le")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0fek3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vjjjc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8dai5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a0wge")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e7wtu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mm126")
+}],
+"loop": 0,
+"name": &"boulder-toss",
+"speed": 15.384615384615385
+}]

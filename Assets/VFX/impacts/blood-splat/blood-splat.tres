@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/blood-splat/sprite-sheet.png" id="1_uiadw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_561wf"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(0, 0, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vsx05"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(128, 0, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qff0e"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(256, 0, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_md6ie"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(384, 0, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_03q61"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(512, 0, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n3mx7"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(640, 0, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7o0i4"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(768, 0, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ap4a8"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(896, 0, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hqtto"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(0, 120, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3lffn"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(128, 120, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ijbcj"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(256, 120, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r24mq"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(384, 120, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yss88"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(512, 120, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_alm7h"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(640, 120, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cku82"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(768, 120, 128, 120)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1kavm"]
+atlas = ExtResource("1_uiadw")
+region = Rect2(896, 120, 128, 120)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_561wf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vsx05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qff0e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_md6ie")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_03q61")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n3mx7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7o0i4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ap4a8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hqtto")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3lffn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ijbcj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r24mq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yss88")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_alm7h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cku82")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1kavm")
+}],
+"loop": 0,
+"name": &"blood-splat",
+"speed": 14.285714285714286
+}]

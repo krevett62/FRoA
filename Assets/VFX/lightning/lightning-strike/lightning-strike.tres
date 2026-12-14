@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/lightning-strike/sprite-sheet.png" id="1_6jcmm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6dxue"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(0, 0, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ouk76"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(96, 0, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rh53q"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(192, 0, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xun28"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(288, 0, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_evg7i"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(384, 0, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5qsur"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(480, 0, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_55pqr"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(576, 0, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tqm7w"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(672, 0, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mo4ey"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(0, 128, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3hbmf"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(96, 128, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_thoam"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(192, 128, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wfl4p"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(288, 128, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oylo2"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(384, 128, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5hmmy"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(480, 128, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_113b5"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(576, 128, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fttv0"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(672, 128, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ys4n"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(0, 256, 96, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dj3oj"]
+atlas = ExtResource("1_6jcmm")
+region = Rect2(96, 256, 96, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6dxue")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ouk76")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rh53q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xun28")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_evg7i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5qsur")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55pqr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tqm7w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mo4ey")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3hbmf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_thoam")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wfl4p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oylo2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5hmmy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_113b5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fttv0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ys4n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dj3oj")
+}],
+"loop": 0,
+"name": &"lightning-strike",
+"speed": 12.5
+}]

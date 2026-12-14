@@ -1,0 +1,59 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/ice-shard-flight/sprite-sheet.png" id="1_jdipm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hov1x"]
+atlas = ExtResource("1_jdipm")
+region = Rect2(0, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u0s6o"]
+atlas = ExtResource("1_jdipm")
+region = Rect2(68, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sdeyt"]
+atlas = ExtResource("1_jdipm")
+region = Rect2(136, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_epqgf"]
+atlas = ExtResource("1_jdipm")
+region = Rect2(204, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_th2sm"]
+atlas = ExtResource("1_jdipm")
+region = Rect2(272, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k3ay5"]
+atlas = ExtResource("1_jdipm")
+region = Rect2(340, 0, 68, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hov1x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u0s6o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sdeyt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_epqgf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_th2sm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k3ay5")
+}],
+"loop": 1,
+"name": &"ice-shard-flight",
+"speed": 14.285714285714286
+}]

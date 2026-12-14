@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/status/poisoned/sprite-sheet.png" id="1_8spcv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hm20e"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ymrag"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gqtuv"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cpovm"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0e4v4"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(256, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70eoa"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(320, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kj2m2"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(384, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jltte"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(448, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_paodl"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(0, 80, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t4ov5"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(64, 80, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hhxaq"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(128, 80, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trjde"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(192, 80, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yuf45"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(256, 80, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p1k0h"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(320, 80, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_omns3"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(384, 80, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e2vtm"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(448, 80, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_po8fe"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(0, 160, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3c3px"]
+atlas = ExtResource("1_8spcv")
+region = Rect2(64, 160, 64, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hm20e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ymrag")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gqtuv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cpovm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0e4v4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_70eoa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kj2m2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jltte")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_paodl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t4ov5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hhxaq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trjde")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yuf45")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p1k0h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_omns3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e2vtm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_po8fe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3c3px")
+}],
+"loop": 1,
+"name": &"poisoned",
+"speed": 12.5
+}]

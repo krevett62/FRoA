@@ -1,0 +1,203 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/thunder-cloud/sprite-sheet.png" id="1_et43d"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7lack"]
+atlas = ExtResource("1_et43d")
+region = Rect2(0, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l6lr4"]
+atlas = ExtResource("1_et43d")
+region = Rect2(56, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yyto4"]
+atlas = ExtResource("1_et43d")
+region = Rect2(112, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l21o8"]
+atlas = ExtResource("1_et43d")
+region = Rect2(168, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hjt0m"]
+atlas = ExtResource("1_et43d")
+region = Rect2(224, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1nvnb"]
+atlas = ExtResource("1_et43d")
+region = Rect2(280, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ggcd7"]
+atlas = ExtResource("1_et43d")
+region = Rect2(336, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p8ky6"]
+atlas = ExtResource("1_et43d")
+region = Rect2(392, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kfvki"]
+atlas = ExtResource("1_et43d")
+region = Rect2(0, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kcvtx"]
+atlas = ExtResource("1_et43d")
+region = Rect2(56, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_isneu"]
+atlas = ExtResource("1_et43d")
+region = Rect2(112, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mdfe7"]
+atlas = ExtResource("1_et43d")
+region = Rect2(168, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u5jg5"]
+atlas = ExtResource("1_et43d")
+region = Rect2(224, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tjst3"]
+atlas = ExtResource("1_et43d")
+region = Rect2(280, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_42esr"]
+atlas = ExtResource("1_et43d")
+region = Rect2(336, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tvlka"]
+atlas = ExtResource("1_et43d")
+region = Rect2(392, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p2fo2"]
+atlas = ExtResource("1_et43d")
+region = Rect2(0, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tqj5o"]
+atlas = ExtResource("1_et43d")
+region = Rect2(56, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hqmmb"]
+atlas = ExtResource("1_et43d")
+region = Rect2(112, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qrc2r"]
+atlas = ExtResource("1_et43d")
+region = Rect2(168, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qwa8e"]
+atlas = ExtResource("1_et43d")
+region = Rect2(224, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grdkn"]
+atlas = ExtResource("1_et43d")
+region = Rect2(280, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2mm8n"]
+atlas = ExtResource("1_et43d")
+region = Rect2(336, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bxtae"]
+atlas = ExtResource("1_et43d")
+region = Rect2(392, 144, 56, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7lack")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l6lr4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yyto4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l21o8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hjt0m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1nvnb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ggcd7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p8ky6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kfvki")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kcvtx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_isneu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mdfe7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u5jg5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tjst3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_42esr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tvlka")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p2fo2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tqj5o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hqmmb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qrc2r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qwa8e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grdkn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2mm8n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bxtae")
+}],
+"loop": 1,
+"name": &"thunder-cloud",
+"speed": 14.285714285714286
+}]

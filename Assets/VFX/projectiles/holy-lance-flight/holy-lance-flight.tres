@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/holy-lance-flight/sprite-sheet.png" id="1_683fm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4brub"]
+atlas = ExtResource("1_683fm")
+region = Rect2(0, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20tnu"]
+atlas = ExtResource("1_683fm")
+region = Rect2(72, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1l4go"]
+atlas = ExtResource("1_683fm")
+region = Rect2(144, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y5ft5"]
+atlas = ExtResource("1_683fm")
+region = Rect2(216, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_su41w"]
+atlas = ExtResource("1_683fm")
+region = Rect2(288, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e2gjp"]
+atlas = ExtResource("1_683fm")
+region = Rect2(360, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7ipe"]
+atlas = ExtResource("1_683fm")
+region = Rect2(432, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uoxfj"]
+atlas = ExtResource("1_683fm")
+region = Rect2(504, 0, 72, 28)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4brub")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_20tnu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1l4go")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y5ft5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_su41w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e2gjp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7ipe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uoxfj")
+}],
+"loop": 1,
+"name": &"holy-lance-flight",
+"speed": 14.285714285714286
+}]

@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ice/frost-breath/sprite-sheet.png" id="1_xjkdp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_liqod"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(0, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_anuhr"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(96, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wr38e"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(192, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hayng"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(288, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wx175"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(384, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qi02a"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(480, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x6xjq"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(576, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dxepk"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(672, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lk5v4"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(0, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wnr6a"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(96, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ndjhi"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(192, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xlno2"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(288, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rfh5u"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(384, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_462oq"]
+atlas = ExtResource("1_xjkdp")
+region = Rect2(480, 40, 96, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_liqod")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_anuhr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wr38e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hayng")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wx175")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qi02a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x6xjq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dxepk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lk5v4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wnr6a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ndjhi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xlno2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rfh5u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_462oq")
+}],
+"loop": 1,
+"name": &"frost-breath",
+"speed": 15.384615384615385
+}]

@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/acid-glob-flight/sprite-sheet.png" id="1_ml0eb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0rcm"]
+atlas = ExtResource("1_ml0eb")
+region = Rect2(0, 0, 52, 38)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g0inw"]
+atlas = ExtResource("1_ml0eb")
+region = Rect2(52, 0, 52, 38)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bf57q"]
+atlas = ExtResource("1_ml0eb")
+region = Rect2(104, 0, 52, 38)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jvo3o"]
+atlas = ExtResource("1_ml0eb")
+region = Rect2(156, 0, 52, 38)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_etiwf"]
+atlas = ExtResource("1_ml0eb")
+region = Rect2(208, 0, 52, 38)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ose3l"]
+atlas = ExtResource("1_ml0eb")
+region = Rect2(260, 0, 52, 38)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xxwp1"]
+atlas = ExtResource("1_ml0eb")
+region = Rect2(312, 0, 52, 38)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rr12o"]
+atlas = ExtResource("1_ml0eb")
+region = Rect2(364, 0, 52, 38)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p0rcm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g0inw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bf57q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jvo3o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_etiwf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ose3l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xxwp1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rr12o")
+}],
+"loop": 1,
+"name": &"acid-glob-flight",
+"speed": 14.285714285714286
+}]

@@ -1,0 +1,59 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/water-bolt-flight/sprite-sheet.png" id="1_i45nt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n6wci"]
+atlas = ExtResource("1_i45nt")
+region = Rect2(0, 0, 56, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5j734"]
+atlas = ExtResource("1_i45nt")
+region = Rect2(56, 0, 56, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hxr00"]
+atlas = ExtResource("1_i45nt")
+region = Rect2(112, 0, 56, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oytj2"]
+atlas = ExtResource("1_i45nt")
+region = Rect2(168, 0, 56, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x1c61"]
+atlas = ExtResource("1_i45nt")
+region = Rect2(224, 0, 56, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4apv"]
+atlas = ExtResource("1_i45nt")
+region = Rect2(280, 0, 56, 28)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n6wci")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5j734")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hxr00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oytj2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x1c61")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4apv")
+}],
+"loop": 1,
+"name": &"water-bolt-flight",
+"speed": 14.285714285714286
+}]

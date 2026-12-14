@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/shuriken-impact/sprite-sheet.png" id="1_avnmt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4d45"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(0, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1w2ys"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(46, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ymv5"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(92, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0nh8n"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(138, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jwkv"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(184, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8mgl6"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(230, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5jbyk"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(276, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41mtc"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(322, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uy487"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(0, 48, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lytke"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(46, 48, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mb2aq"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(92, 48, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qxhup"]
+atlas = ExtResource("1_avnmt")
+region = Rect2(138, 48, 46, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4d45")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1w2ys")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ymv5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0nh8n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8jwkv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8mgl6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5jbyk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41mtc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uy487")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lytke")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mb2aq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qxhup")
+}],
+"loop": 0,
+"name": &"shuriken-impact",
+"speed": 16.666666666666668
+}]

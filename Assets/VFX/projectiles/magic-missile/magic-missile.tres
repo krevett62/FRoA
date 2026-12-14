@@ -1,0 +1,235 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/magic-missile/sprite-sheet.png" id="1_km5bw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8hc6u"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(0, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cxsg1"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(156, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bsev5"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(312, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jeyjn"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(468, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b7uan"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(624, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r60ka"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(780, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kqj86"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(936, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u41bx"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(1092, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dt3cr"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(0, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8edjw"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(156, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wms5t"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(312, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pm31f"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(468, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h7w26"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(624, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e4kj2"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(780, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1plxt"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(936, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7sauw"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(1092, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_srchy"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(0, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xxg8l"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(156, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8af5d"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(312, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p3bon"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(468, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sg453"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(624, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mufjw"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(780, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4bloo"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(936, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lryfo"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(1092, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mf5y1"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(0, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ecgt0"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(156, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gw0u6"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(312, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ky2sh"]
+atlas = ExtResource("1_km5bw")
+region = Rect2(468, 180, 156, 60)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8hc6u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cxsg1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bsev5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jeyjn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b7uan")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r60ka")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kqj86")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u41bx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dt3cr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8edjw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wms5t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pm31f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h7w26")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e4kj2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1plxt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7sauw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_srchy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xxg8l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8af5d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p3bon")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sg453")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mufjw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4bloo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lryfo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mf5y1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ecgt0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gw0u6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ky2sh")
+}],
+"loop": 0,
+"name": &"magic-missile",
+"speed": 14.285714285714286
+}]

@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://Assets/VFX/fire/fire-wall/fire-wall.tres" id="1_images"]
+
+[node name="FireWall" type="AnimatedSprite2D"]
+texture_filter = 1
+offset = Vector2(0.0, -30.0)
+sprite_frames = ExtResource("1_images")
+autoplay = &"fire-wall"

@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/shadow/necro-summon-circle/sprite-sheet.png" id="1_wfc1h"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o48ct"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(0, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1t587"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(96, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qxqad"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(192, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o0vbu"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(288, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7q3p5"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(384, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5jj6p"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(480, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w6kkr"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(576, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_52lax"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(672, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5s60x"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(0, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uu4b5"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(96, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d6xu5"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(192, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5yuo0"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(288, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gq61w"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(384, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ws1sh"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(480, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ur63l"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(576, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ebbc"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(672, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_owklx"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(0, 160, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r03q7"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(96, 160, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xkd2t"]
+atlas = ExtResource("1_wfc1h")
+region = Rect2(192, 160, 96, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o48ct")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1t587")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qxqad")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o0vbu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7q3p5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5jj6p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w6kkr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_52lax")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5s60x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uu4b5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d6xu5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5yuo0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gq61w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ws1sh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ur63l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ebbc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_owklx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r03q7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xkd2t")
+}],
+"loop": 0,
+"name": &"necro-summon-circle",
+"speed": 13.333333333333334
+}]

@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/shadow/shadow-cast/sprite-sheet.png" id="1_76jmd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4duq"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j71ge"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3md8a"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5m8pq"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0xjja"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e6nrq"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14n3e"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s430y"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dstkb"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uuuvg"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rh42o"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5eb3d"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5vu78"]
+atlas = ExtResource("1_76jmd")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j4duq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j71ge")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3md8a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5m8pq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0xjja")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e6nrq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_14n3e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s430y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dstkb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uuuvg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rh42o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5eb3d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5vu78")
+}],
+"loop": 0,
+"name": &"shadow-cast",
+"speed": 14.285714285714286
+}]

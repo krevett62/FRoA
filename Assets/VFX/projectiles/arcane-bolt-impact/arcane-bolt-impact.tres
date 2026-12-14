@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/arcane-bolt-impact/sprite-sheet.png" id="1_frbr1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mxiao"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(0, 0, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4v5q0"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(66, 0, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tlevl"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(132, 0, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b214h"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(198, 0, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_37icp"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(264, 0, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5fkc5"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(330, 0, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14k07"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(396, 0, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yye1o"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(462, 0, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_65m7e"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(0, 64, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bhohg"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(66, 64, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n4py4"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(132, 64, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0a6tl"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(198, 64, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vfapg"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(264, 64, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41qfj"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(330, 64, 66, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0v5ct"]
+atlas = ExtResource("1_frbr1")
+region = Rect2(396, 64, 66, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mxiao")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4v5q0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tlevl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b214h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_37icp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5fkc5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_14k07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yye1o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_65m7e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bhohg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n4py4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0a6tl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vfapg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41qfj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0v5ct")
+}],
+"loop": 0,
+"name": &"arcane-bolt-impact",
+"speed": 16.666666666666668
+}]

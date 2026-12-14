@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/water-bolt-impact/sprite-sheet.png" id="1_th488"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26kc2"]
+atlas = ExtResource("1_th488")
+region = Rect2(0, 0, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3exnc"]
+atlas = ExtResource("1_th488")
+region = Rect2(72, 0, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o1c8b"]
+atlas = ExtResource("1_th488")
+region = Rect2(144, 0, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0vkx"]
+atlas = ExtResource("1_th488")
+region = Rect2(216, 0, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_thgyi"]
+atlas = ExtResource("1_th488")
+region = Rect2(288, 0, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8no3j"]
+atlas = ExtResource("1_th488")
+region = Rect2(360, 0, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0hf7c"]
+atlas = ExtResource("1_th488")
+region = Rect2(432, 0, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_00gnd"]
+atlas = ExtResource("1_th488")
+region = Rect2(504, 0, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_brcwf"]
+atlas = ExtResource("1_th488")
+region = Rect2(0, 52, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5qmb7"]
+atlas = ExtResource("1_th488")
+region = Rect2(72, 52, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fn74k"]
+atlas = ExtResource("1_th488")
+region = Rect2(144, 52, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c7af5"]
+atlas = ExtResource("1_th488")
+region = Rect2(216, 52, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ogs2y"]
+atlas = ExtResource("1_th488")
+region = Rect2(288, 52, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cdx2m"]
+atlas = ExtResource("1_th488")
+region = Rect2(360, 52, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bs1fl"]
+atlas = ExtResource("1_th488")
+region = Rect2(432, 52, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73efc"]
+atlas = ExtResource("1_th488")
+region = Rect2(504, 52, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sh4ij"]
+atlas = ExtResource("1_th488")
+region = Rect2(0, 104, 72, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yp6ni"]
+atlas = ExtResource("1_th488")
+region = Rect2(72, 104, 72, 52)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_26kc2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3exnc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o1c8b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y0vkx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_thgyi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8no3j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0hf7c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_00gnd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_brcwf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5qmb7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fn74k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c7af5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ogs2y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cdx2m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bs1fl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73efc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sh4ij")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yp6ni")
+}],
+"loop": 0,
+"name": &"water-bolt-impact",
+"speed": 14.285714285714286
+}]

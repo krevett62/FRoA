@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ice/frost-armor/sprite-sheet.png" id="1_6c77d"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sh8i1"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(0, 0, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8r22"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(60, 0, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0hnsc"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(120, 0, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_85eqf"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(180, 0, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i20xy"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(240, 0, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20qkj"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(300, 0, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6paq"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(360, 0, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jcnl0"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(420, 0, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d0b4y"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(0, 64, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_px1tr"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(60, 64, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2dxi0"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(120, 64, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lnn3m"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(180, 64, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xlggm"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(240, 64, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i5xjh"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(300, 64, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dhmha"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(360, 64, 60, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_84cnl"]
+atlas = ExtResource("1_6c77d")
+region = Rect2(420, 64, 60, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sh8i1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u8r22")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0hnsc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_85eqf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i20xy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_20qkj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p6paq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jcnl0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d0b4y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_px1tr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2dxi0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lnn3m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xlggm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i5xjh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dhmha")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_84cnl")
+}],
+"loop": 1,
+"name": &"frost-armor",
+"speed": 13.333333333333334
+}]

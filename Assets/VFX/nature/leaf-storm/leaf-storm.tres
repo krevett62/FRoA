@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/nature/leaf-storm/sprite-sheet.png" id="1_wu0m5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_np6sn"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(0, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kk1np"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(80, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mm21m"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(160, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v163t"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(240, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pp412"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(320, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aqf3o"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(400, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ltijk"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(480, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41ijm"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(560, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jeg33"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(0, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x34qh"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(80, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gbhcg"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(160, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fsvkm"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(240, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15cf1"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(320, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s5bh6"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(400, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ou0k7"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(480, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g2tga"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(560, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h534h"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(0, 112, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jit5y"]
+atlas = ExtResource("1_wu0m5")
+region = Rect2(80, 112, 80, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_np6sn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kk1np")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mm21m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v163t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pp412")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aqf3o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ltijk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41ijm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jeg33")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x34qh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gbhcg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fsvkm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_15cf1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s5bh6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ou0k7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g2tga")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h534h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jit5y")
+}],
+"loop": 0,
+"name": &"leaf-storm",
+"speed": 15.384615384615385
+}]

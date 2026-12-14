@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/lightning-whip/sprite-sheet.png" id="1_434vp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0xewo"]
+atlas = ExtResource("1_434vp")
+region = Rect2(0, 0, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_82sht"]
+atlas = ExtResource("1_434vp")
+region = Rect2(138, 0, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ce7wt"]
+atlas = ExtResource("1_434vp")
+region = Rect2(276, 0, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0g8yn"]
+atlas = ExtResource("1_434vp")
+region = Rect2(414, 0, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5xh0x"]
+atlas = ExtResource("1_434vp")
+region = Rect2(552, 0, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a0bvq"]
+atlas = ExtResource("1_434vp")
+region = Rect2(690, 0, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3xc20"]
+atlas = ExtResource("1_434vp")
+region = Rect2(828, 0, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yctvq"]
+atlas = ExtResource("1_434vp")
+region = Rect2(966, 0, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vqtxr"]
+atlas = ExtResource("1_434vp")
+region = Rect2(0, 88, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fhm6y"]
+atlas = ExtResource("1_434vp")
+region = Rect2(138, 88, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1tn0r"]
+atlas = ExtResource("1_434vp")
+region = Rect2(276, 88, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6nah6"]
+atlas = ExtResource("1_434vp")
+region = Rect2(414, 88, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yq3l2"]
+atlas = ExtResource("1_434vp")
+region = Rect2(552, 88, 138, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a78j4"]
+atlas = ExtResource("1_434vp")
+region = Rect2(690, 88, 138, 88)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0xewo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_82sht")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ce7wt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0g8yn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5xh0x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a0bvq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3xc20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yctvq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vqtxr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fhm6y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1tn0r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6nah6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yq3l2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a78j4")
+}],
+"loop": 0,
+"name": &"lightning-whip",
+"speed": 16.666666666666668
+}]

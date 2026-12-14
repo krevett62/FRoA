@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/fire/fire-dash/sprite-sheet.png" id="1_uci71"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chuv0"]
+atlas = ExtResource("1_uci71")
+region = Rect2(0, 0, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5w1up"]
+atlas = ExtResource("1_uci71")
+region = Rect2(128, 0, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rte0j"]
+atlas = ExtResource("1_uci71")
+region = Rect2(256, 0, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fkcfy"]
+atlas = ExtResource("1_uci71")
+region = Rect2(384, 0, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5yp3w"]
+atlas = ExtResource("1_uci71")
+region = Rect2(512, 0, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mhiav"]
+atlas = ExtResource("1_uci71")
+region = Rect2(640, 0, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yk7nq"]
+atlas = ExtResource("1_uci71")
+region = Rect2(768, 0, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pokap"]
+atlas = ExtResource("1_uci71")
+region = Rect2(896, 0, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fia4o"]
+atlas = ExtResource("1_uci71")
+region = Rect2(0, 56, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y4eas"]
+atlas = ExtResource("1_uci71")
+region = Rect2(128, 56, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iq2e1"]
+atlas = ExtResource("1_uci71")
+region = Rect2(256, 56, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_av8i2"]
+atlas = ExtResource("1_uci71")
+region = Rect2(384, 56, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uoxq3"]
+atlas = ExtResource("1_uci71")
+region = Rect2(512, 56, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vib0q"]
+atlas = ExtResource("1_uci71")
+region = Rect2(640, 56, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_inyxu"]
+atlas = ExtResource("1_uci71")
+region = Rect2(768, 56, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btusj"]
+atlas = ExtResource("1_uci71")
+region = Rect2(896, 56, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yu36k"]
+atlas = ExtResource("1_uci71")
+region = Rect2(0, 112, 128, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_knyss"]
+atlas = ExtResource("1_uci71")
+region = Rect2(128, 112, 128, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chuv0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5w1up")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rte0j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fkcfy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5yp3w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mhiav")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yk7nq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pokap")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fia4o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y4eas")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iq2e1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_av8i2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uoxq3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vib0q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_inyxu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_btusj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yu36k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_knyss")
+}],
+"loop": 0,
+"name": &"fire-dash",
+"speed": 14.285714285714286
+}]

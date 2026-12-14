@@ -1,0 +1,99 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/lightning-dash/sprite-sheet.png" id="1_ph7df"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l2k73"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(0, 0, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rkhu0"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(126, 0, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1jh4e"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(252, 0, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gm1gw"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(378, 0, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1bql8"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(504, 0, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0mg8s"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(630, 0, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k5mjp"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(756, 0, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0048v"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(882, 0, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_80h6e"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(0, 60, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_efcfb"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(126, 60, 126, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x64mk"]
+atlas = ExtResource("1_ph7df")
+region = Rect2(252, 60, 126, 60)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l2k73")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rkhu0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1jh4e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gm1gw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1bql8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0mg8s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k5mjp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0048v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_80h6e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_efcfb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x64mk")
+}],
+"loop": 0,
+"name": &"lightning-dash",
+"speed": 16.666666666666668
+}]

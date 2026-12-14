@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/holy/divine-beam/sprite-sheet.png" id="1_mdmlj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h53vr"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(0, 0, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e7sk4"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(48, 0, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a58jo"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(96, 0, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_173td"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(144, 0, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rsjm7"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(192, 0, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v8r22"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(240, 0, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_04nyh"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(288, 0, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eqveo"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(336, 0, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_peslk"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(0, 96, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pc22a"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(48, 96, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_27ire"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(96, 96, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s0y4a"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(144, 96, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w36ne"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(192, 96, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vwwob"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(240, 96, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rgqd6"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(288, 96, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wva81"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(336, 96, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eqy3g"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(0, 192, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6f4q3"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(48, 192, 48, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mrd38"]
+atlas = ExtResource("1_mdmlj")
+region = Rect2(96, 192, 48, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h53vr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e7sk4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a58jo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_173td")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rsjm7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v8r22")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_04nyh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eqveo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_peslk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pc22a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_27ire")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s0y4a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w36ne")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vwwob")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rgqd6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wva81")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eqy3g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6f4q3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mrd38")
+}],
+"loop": 0,
+"name": &"divine-beam",
+"speed": 14.285714285714286
+}]

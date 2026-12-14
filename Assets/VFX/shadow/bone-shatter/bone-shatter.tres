@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/shadow/bone-shatter/sprite-sheet.png" id="1_u8ry8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ethmd"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1gvsj"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ayx3"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ie3h"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_736y0"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htxhm"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f0h66"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pcpij"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3vlq3"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3jl2d"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xm76v"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gd0wh"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vod0m"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_83phe"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(320, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ca3o3"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(384, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t6or6"]
+atlas = ExtResource("1_u8ry8")
+region = Rect2(448, 64, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ethmd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1gvsj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ayx3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ie3h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_736y0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htxhm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f0h66")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pcpij")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3vlq3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3jl2d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xm76v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gd0wh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vod0m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_83phe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ca3o3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t6or6")
+}],
+"loop": 0,
+"name": &"bone-shatter",
+"speed": 14.285714285714286
+}]

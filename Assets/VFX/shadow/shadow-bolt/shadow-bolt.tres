@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/shadow/shadow-bolt/sprite-sheet.png" id="1_s0m5i"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x8l3y"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(0, 0, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dhqeu"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(112, 0, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5qfxl"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(224, 0, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7l13u"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(336, 0, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cha5b"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(448, 0, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fpcsv"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(560, 0, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uqs6x"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(672, 0, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q0621"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(784, 0, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ajvpy"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(0, 56, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dcpen"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(112, 56, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_adgwc"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(224, 56, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1bwvs"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(336, 56, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pjyt0"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(448, 56, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2qu5s"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(560, 56, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ib6oe"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(672, 56, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m6ivj"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(784, 56, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s0a2g"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(0, 112, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qdsoq"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(112, 112, 112, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dxnxj"]
+atlas = ExtResource("1_s0m5i")
+region = Rect2(224, 112, 112, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x8l3y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dhqeu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5qfxl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7l13u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cha5b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fpcsv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uqs6x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q0621")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ajvpy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dcpen")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_adgwc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1bwvs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pjyt0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2qu5s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ib6oe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m6ivj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s0a2g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qdsoq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dxnxj")
+}],
+"loop": 0,
+"name": &"shadow-bolt",
+"speed": 14.285714285714286
+}]

@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/bone-spear-impact/sprite-sheet.png" id="1_fq42y"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rlurd"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(0, 0, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_46bp8"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(72, 0, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_palis"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(144, 0, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xaah3"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(216, 0, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3fpkq"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(288, 0, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6rhbf"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(360, 0, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fs43q"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(432, 0, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vxtcp"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(504, 0, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8sp3k"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(0, 68, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8sfpe"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(72, 68, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gl0ne"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(144, 68, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lc7x6"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(216, 68, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rtoob"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(288, 68, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8mft"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(360, 68, 72, 68)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ovc5n"]
+atlas = ExtResource("1_fq42y")
+region = Rect2(432, 68, 72, 68)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rlurd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_46bp8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_palis")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xaah3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3fpkq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6rhbf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fs43q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vxtcp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8sp3k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8sfpe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gl0ne")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lc7x6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rtoob")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u8mft")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ovc5n")
+}],
+"loop": 0,
+"name": &"bone-spear-impact",
+"speed": 14.285714285714286
+}]

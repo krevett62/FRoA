@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/status/charm-hearts/sprite-sheet.png" id="1_i2nw6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ix81"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(0, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_87w4v"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(40, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ev7aq"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(80, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1gyd"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(120, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3nreu"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(160, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3v041"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(200, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1v6im"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(240, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r4oa7"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(280, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pbrrb"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(0, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r0m17"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(40, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mhvpa"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(80, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6l0li"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(120, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2r4x"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(160, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fx0qk"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(200, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t7shy"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(240, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xusyb"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(280, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7v3r8"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(0, 80, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k8rrd"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(40, 80, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tyb6f"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(80, 80, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ccypx"]
+atlas = ExtResource("1_i2nw6")
+region = Rect2(120, 80, 40, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ix81")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_87w4v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ev7aq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1gyd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3nreu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3v041")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1v6im")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r4oa7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pbrrb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r0m17")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mhvpa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6l0li")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b2r4x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fx0qk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t7shy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xusyb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7v3r8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k8rrd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tyb6f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ccypx")
+}],
+"loop": 1,
+"name": &"charm-hearts",
+"speed": 12.5
+}]

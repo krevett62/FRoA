@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/greatsword-sweep/sprite-sheet.png" id="1_7abh6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cs6i3"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(0, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_murfg"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(104, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8r4dx"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(208, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rynqx"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(312, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xluky"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(416, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c5bpa"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(520, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cumou"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(624, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pbmln"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(728, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ol6ui"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(0, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7ixd4"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(104, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o5coa"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(208, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tecey"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(312, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ofmtw"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(416, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_561qe"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(520, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o0dlp"]
+atlas = ExtResource("1_7abh6")
+region = Rect2(624, 64, 104, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cs6i3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_murfg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8r4dx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rynqx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xluky")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c5bpa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cumou")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pbmln")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ol6ui")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7ixd4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o5coa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tecey")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ofmtw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_561qe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o0dlp")
+}],
+"loop": 0,
+"name": &"greatsword-sweep",
+"speed": 14.285714285714286
+}]

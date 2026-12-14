@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/arrow-flight/sprite-sheet.png" id="1_2uqs1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fn52u"]
+atlas = ExtResource("1_2uqs1")
+region = Rect2(0, 0, 51, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5tqa7"]
+atlas = ExtResource("1_2uqs1")
+region = Rect2(51, 0, 51, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_57jof"]
+atlas = ExtResource("1_2uqs1")
+region = Rect2(102, 0, 51, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0w28x"]
+atlas = ExtResource("1_2uqs1")
+region = Rect2(153, 0, 51, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trcob"]
+atlas = ExtResource("1_2uqs1")
+region = Rect2(204, 0, 51, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o57qe"]
+atlas = ExtResource("1_2uqs1")
+region = Rect2(255, 0, 51, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1qp12"]
+atlas = ExtResource("1_2uqs1")
+region = Rect2(306, 0, 51, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5mb12"]
+atlas = ExtResource("1_2uqs1")
+region = Rect2(357, 0, 51, 15)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fn52u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5tqa7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_57jof")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0w28x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trcob")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o57qe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1qp12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5mb12")
+}],
+"loop": 1,
+"name": &"arrow-flight",
+"speed": 16.666666666666668
+}]

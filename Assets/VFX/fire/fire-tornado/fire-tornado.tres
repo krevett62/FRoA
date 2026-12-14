@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/fire/fire-tornado/sprite-sheet.png" id="1_amlj4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sl8n0"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(0, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ij7ut"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(48, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4p278"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(96, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ess16"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(144, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5yfec"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(192, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icuhw"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(240, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_edlwj"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(288, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ps7p"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(336, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ir26q"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(0, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jy8n3"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(48, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ud2in"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(96, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vj57y"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(144, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ioj4"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(192, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_am7nd"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(240, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1vywh"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(288, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cei22"]
+atlas = ExtResource("1_amlj4")
+region = Rect2(336, 80, 48, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sl8n0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ij7ut")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4p278")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ess16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5yfec")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_icuhw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_edlwj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ps7p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ir26q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jy8n3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ud2in")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vj57y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ioj4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_am7nd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1vywh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cei22")
+}],
+"loop": 1,
+"name": &"fire-tornado",
+"speed": 14.285714285714286
+}]

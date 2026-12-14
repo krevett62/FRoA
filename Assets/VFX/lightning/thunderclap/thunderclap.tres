@@ -1,0 +1,99 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/thunderclap/sprite-sheet.png" id="1_b6o34"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aicq2"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(0, 0, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3l0oi"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(128, 0, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2d6nr"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(256, 0, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_egv8k"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(384, 0, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1d30h"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(512, 0, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h1opt"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(640, 0, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ksbot"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(768, 0, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ww0pk"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(896, 0, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qdexx"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(0, 112, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bvwpv"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(128, 112, 128, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ca5u"]
+atlas = ExtResource("1_b6o34")
+region = Rect2(256, 112, 128, 112)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aicq2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3l0oi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2d6nr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_egv8k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1d30h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h1opt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ksbot")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ww0pk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qdexx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bvwpv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ca5u")
+}],
+"loop": 0,
+"name": &"thunderclap",
+"speed": 16.666666666666668
+}]

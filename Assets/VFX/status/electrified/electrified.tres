@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/status/electrified/sprite-sheet.png" id="1_mrjvv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tqpeb"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(0, 0, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cunwi"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(48, 0, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a3ubk"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(96, 0, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ekhdy"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(144, 0, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_asxux"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(192, 0, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fl18f"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(240, 0, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bdhu8"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(288, 0, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o3svi"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(336, 0, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_48a56"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(0, 56, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j0kjr"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(48, 56, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1rqho"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(96, 56, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rnrs3"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(144, 56, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iau0g"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(192, 56, 48, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_38t2l"]
+atlas = ExtResource("1_mrjvv")
+region = Rect2(240, 56, 48, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tqpeb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cunwi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a3ubk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ekhdy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_asxux")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fl18f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bdhu8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o3svi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_48a56")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j0kjr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1rqho")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rnrs3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iau0g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_38t2l")
+}],
+"loop": 1,
+"name": &"electrified",
+"speed": 15.384615384615385
+}]

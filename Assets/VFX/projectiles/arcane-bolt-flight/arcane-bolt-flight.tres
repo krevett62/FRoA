@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/arcane-bolt-flight/sprite-sheet.png" id="1_1udjp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_40v3d"]
+atlas = ExtResource("1_1udjp")
+region = Rect2(0, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5e5ht"]
+atlas = ExtResource("1_1udjp")
+region = Rect2(68, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rfdjs"]
+atlas = ExtResource("1_1udjp")
+region = Rect2(136, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xf5a5"]
+atlas = ExtResource("1_1udjp")
+region = Rect2(204, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5pxat"]
+atlas = ExtResource("1_1udjp")
+region = Rect2(272, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_885wm"]
+atlas = ExtResource("1_1udjp")
+region = Rect2(340, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_myl05"]
+atlas = ExtResource("1_1udjp")
+region = Rect2(408, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qrwij"]
+atlas = ExtResource("1_1udjp")
+region = Rect2(476, 0, 68, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_40v3d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5e5ht")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rfdjs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xf5a5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5pxat")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_885wm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_myl05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qrwij")
+}],
+"loop": 1,
+"name": &"arcane-bolt-flight",
+"speed": 16.666666666666668
+}]

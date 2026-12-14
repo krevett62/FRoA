@@ -1,0 +1,147 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/holy-lance-impact/sprite-sheet.png" id="1_rvu1e"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_swm4t"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(0, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l6kug"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(72, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5r8jv"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(144, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1jhi3"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(216, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n8o4k"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(288, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rmeox"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(360, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_05avs"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(432, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gy60u"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(504, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppcko"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(0, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ifeoy"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(72, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bxly3"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(144, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htmrm"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(216, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_julum"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(288, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4hw4"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(360, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7snwm"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(432, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8xqsg"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(504, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xmjci"]
+atlas = ExtResource("1_rvu1e")
+region = Rect2(0, 144, 72, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_swm4t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l6kug")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5r8jv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1jhi3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n8o4k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rmeox")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_05avs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gy60u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ppcko")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ifeoy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bxly3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htmrm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_julum")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j4hw4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7snwm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8xqsg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xmjci")
+}],
+"loop": 0,
+"name": &"holy-lance-impact",
+"speed": 14.285714285714286
+}]

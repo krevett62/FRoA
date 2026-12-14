@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ice/blizzard/sprite-sheet.png" id="1_rkqkg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wc0l0"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(0, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6yxtk"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(80, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4wcmm"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(160, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4hbtr"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(240, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0r3ay"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(320, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yuwpb"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(400, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ofjin"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(480, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_67a6a"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(560, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uay3f"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(0, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ay0u5"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(80, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_giujn"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(160, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10q0i"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(240, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u685c"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(320, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gicbc"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(400, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kq2e5"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(480, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ay1hy"]
+atlas = ExtResource("1_rkqkg")
+region = Rect2(560, 56, 80, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wc0l0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6yxtk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4wcmm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4hbtr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0r3ay")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yuwpb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ofjin")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_67a6a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uay3f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ay0u5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_giujn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10q0i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u685c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gicbc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kq2e5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ay1hy")
+}],
+"loop": 1,
+"name": &"blizzard",
+"speed": 14.285714285714286
+}]

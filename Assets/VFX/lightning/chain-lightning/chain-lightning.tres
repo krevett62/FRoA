@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/chain-lightning/sprite-sheet.png" id="1_aymjb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ouln"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(0, 0, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r16ed"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(180, 0, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v0y2i"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(360, 0, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jro25"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(540, 0, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2hqjw"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(720, 0, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x1c3b"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(900, 0, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14ndw"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(1080, 0, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2j2p"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(1260, 0, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_03c2x"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(0, 72, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eg58d"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(180, 72, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4rhcx"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(360, 72, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7niqj"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(540, 72, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pseck"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(720, 72, 180, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yyskd"]
+atlas = ExtResource("1_aymjb")
+region = Rect2(900, 72, 180, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ouln")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r16ed")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v0y2i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jro25")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2hqjw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x1c3b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_14ndw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2j2p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_03c2x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eg58d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4rhcx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7niqj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pseck")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yyskd")
+}],
+"loop": 0,
+"name": &"chain-lightning",
+"speed": 14.285714285714286
+}]

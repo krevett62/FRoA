@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/status/stun-stars/sprite-sheet.png" id="1_r1kn1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5t6wk"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(0, 0, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h42dx"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(48, 0, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idt3p"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(96, 0, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pg6ss"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(144, 0, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_krhew"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(192, 0, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fnn3m"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(240, 0, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i2eqh"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(288, 0, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ywqw3"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(336, 0, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8nt0f"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(0, 32, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5fxnl"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(48, 32, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hwlyu"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(96, 32, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jo33"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(144, 32, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n8lqf"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(192, 32, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62xb6"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(240, 32, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nvs1b"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(288, 32, 48, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4h6tb"]
+atlas = ExtResource("1_r1kn1")
+region = Rect2(336, 32, 48, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5t6wk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h42dx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idt3p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pg6ss")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_krhew")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fnn3m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i2eqh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ywqw3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8nt0f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5fxnl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hwlyu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8jo33")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n8lqf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_62xb6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nvs1b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4h6tb")
+}],
+"loop": 1,
+"name": &"stun-stars",
+"speed": 13.333333333333334
+}]

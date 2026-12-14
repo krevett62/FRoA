@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/lightning-bolt-flight/sprite-sheet.png" id="1_2x68r"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uy3ir"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(0, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hklvm"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(72, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w5qus"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(144, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_da5tm"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(216, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t3egv"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(288, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_28bhd"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(360, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j6vjq"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(432, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_epnch"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(504, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p32n8"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(0, 32, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k7oo7"]
+atlas = ExtResource("1_2x68r")
+region = Rect2(72, 32, 72, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uy3ir")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hklvm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w5qus")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_da5tm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t3egv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_28bhd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j6vjq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_epnch")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p32n8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k7oo7")
+}],
+"loop": 1,
+"name": &"lightning-bolt-flight",
+"speed": 16.666666666666668
+}]

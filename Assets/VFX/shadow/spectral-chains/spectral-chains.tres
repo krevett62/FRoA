@@ -1,0 +1,147 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/shadow/spectral-chains/sprite-sheet.png" id="1_m7d8t"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_75t3u"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(0, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5gff5"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(80, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tkjgg"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(160, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tsuy5"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(240, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wbhdt"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(320, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x8qob"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(400, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ul04w"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(480, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vhbus"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(560, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rhsal"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(0, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7wtb0"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(80, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b107h"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(160, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ci53d"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(240, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cqpye"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(320, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4lmy2"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(400, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5m573"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(480, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_exukt"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(560, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oq1j0"]
+atlas = ExtResource("1_m7d8t")
+region = Rect2(0, 160, 80, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_75t3u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5gff5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tkjgg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tsuy5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wbhdt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x8qob")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ul04w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vhbus")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rhsal")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7wtb0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b107h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ci53d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cqpye")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4lmy2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5m573")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_exukt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oq1j0")
+}],
+"loop": 0,
+"name": &"spectral-chains",
+"speed": 14.285714285714286
+}]

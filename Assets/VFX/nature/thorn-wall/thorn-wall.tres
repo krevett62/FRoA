@@ -1,0 +1,227 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/nature/thorn-wall/sprite-sheet.png" id="1_mwc1g"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8gp3x"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(0, 0, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qatus"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(128, 0, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rwotl"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(256, 0, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4linr"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(384, 0, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gvkeq"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(512, 0, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nwv33"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(640, 0, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ywco0"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(768, 0, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s45r5"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(896, 0, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gitp7"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(0, 70, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3empa"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(128, 70, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_61vfe"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(256, 70, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nwqam"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(384, 70, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u72gy"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(512, 70, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1wt2p"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(640, 70, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k6j6y"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(768, 70, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uigua"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(896, 70, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jwiy5"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(0, 140, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63k1g"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(128, 140, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ec5ja"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(256, 140, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r2bov"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(384, 140, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p7dcx"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(512, 140, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q76u8"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(640, 140, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a7ww7"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(768, 140, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ccgk6"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(896, 140, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_atj8v"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(0, 210, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8x617"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(128, 210, 128, 70)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7vg0b"]
+atlas = ExtResource("1_mwc1g")
+region = Rect2(256, 210, 128, 70)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8gp3x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qatus")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rwotl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4linr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gvkeq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nwv33")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ywco0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s45r5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gitp7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3empa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_61vfe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nwqam")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u72gy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1wt2p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k6j6y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uigua")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jwiy5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63k1g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ec5ja")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r2bov")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p7dcx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q76u8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a7ww7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ccgk6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_atj8v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8x617")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7vg0b")
+}],
+"loop": 0,
+"name": &"thorn-wall",
+"speed": 14.285714285714286
+}]

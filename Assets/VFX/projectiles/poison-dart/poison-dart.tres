@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/poison-dart/sprite-sheet.png" id="1_5g36s"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_paoom"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(0, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sqck0"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(96, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n0p6a"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(192, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6fpod"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(288, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7tl3w"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(384, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmnky"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(480, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rgdan"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(576, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jcyuo"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(672, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7hf0o"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(0, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uf6lx"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(96, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l3t2t"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(192, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ofllr"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(288, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oeda3"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(384, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ukec"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(480, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mywnj"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(576, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_127qm"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(672, 40, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_85a7g"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(0, 80, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2n3pw"]
+atlas = ExtResource("1_5g36s")
+region = Rect2(96, 80, 96, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_paoom")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sqck0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n0p6a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6fpod")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7tl3w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmnky")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rgdan")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jcyuo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7hf0o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uf6lx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l3t2t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ofllr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oeda3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ukec")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mywnj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_127qm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_85a7g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2n3pw")
+}],
+"loop": 0,
+"name": &"poison-dart",
+"speed": 16.666666666666668
+}]

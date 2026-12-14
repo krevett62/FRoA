@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ice/frost-nova/sprite-sheet.png" id="1_s3lvr"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_igqy0"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(0, 0, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b4rjo"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(120, 0, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xjroc"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(240, 0, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_guf86"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(360, 0, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41c5n"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(480, 0, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dfm0g"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(600, 0, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fblfn"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(720, 0, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m21gq"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(840, 0, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fhf2n"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(0, 76, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25qp1"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(120, 76, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_37gqo"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(240, 76, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nvehu"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(360, 76, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rf8kf"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(480, 76, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w7bl2"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(600, 76, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hr726"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(720, 76, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5jl0x"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(840, 76, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xbnp2"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(0, 152, 120, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_08kup"]
+atlas = ExtResource("1_s3lvr")
+region = Rect2(120, 152, 120, 76)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_igqy0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b4rjo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xjroc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_guf86")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41c5n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dfm0g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fblfn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m21gq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fhf2n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_25qp1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_37gqo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nvehu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rf8kf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w7bl2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hr726")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5jl0x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xbnp2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_08kup")
+}],
+"loop": 0,
+"name": &"frost-nova",
+"speed": 12.5
+}]

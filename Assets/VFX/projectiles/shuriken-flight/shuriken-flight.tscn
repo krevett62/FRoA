@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://Assets/VFX/projectiles/shuriken-flight/shuriken-flight.tres" id="1_images"]
+
+[node name="ShurikenFlight" type="AnimatedSprite2D"]
+texture_filter = 1
+offset = Vector2(-4.0, 0.0)
+sprite_frames = ExtResource("1_images")
+autoplay = &"shuriken-flight"

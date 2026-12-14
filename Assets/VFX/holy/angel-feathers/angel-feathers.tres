@@ -1,0 +1,179 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/holy/angel-feathers/sprite-sheet.png" id="1_vaft3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qqjmo"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(0, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vglm2"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(56, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sciar"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(112, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hh0cs"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(168, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5u2py"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(224, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4dh4c"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(280, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3k5uy"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(336, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_okssy"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(392, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h00ng"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(0, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o2c86"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(56, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_adeen"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(112, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kyld"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(168, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ptx1"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(224, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xanfp"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(280, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a00cc"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(336, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6yoh5"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(392, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f51nf"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(0, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_42pbn"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(56, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jaqc4"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(112, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o6nig"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(168, 144, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lsdqe"]
+atlas = ExtResource("1_vaft3")
+region = Rect2(224, 144, 56, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qqjmo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vglm2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sciar")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hh0cs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5u2py")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4dh4c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3k5uy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_okssy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h00ng")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o2c86")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_adeen")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8kyld")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ptx1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xanfp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a00cc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6yoh5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f51nf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_42pbn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jaqc4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o6nig")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lsdqe")
+}],
+"loop": 0,
+"name": &"angel-feathers",
+"speed": 14.285714285714286
+}]

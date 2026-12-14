@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/ice-shard/sprite-sheet.png" id="1_n3e41"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vtw6c"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(0, 0, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ggbey"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(112, 0, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4hk2d"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(224, 0, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vrlxq"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(336, 0, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrp1"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(448, 0, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_714dt"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(560, 0, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wqjes"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(672, 0, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bt4pi"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(784, 0, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0pbt"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(0, 48, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dikax"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(112, 48, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y8a6u"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(224, 48, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_af43v"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(336, 48, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dphch"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(448, 48, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nh7qk"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(560, 48, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qx3t3"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(672, 48, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pfhur"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(784, 48, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rs5we"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(0, 96, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o5vu6"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(112, 96, 112, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t2cx0"]
+atlas = ExtResource("1_n3e41")
+region = Rect2(224, 96, 112, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vtw6c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ggbey")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4hk2d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vrlxq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrp1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_714dt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wqjes")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bt4pi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0pbt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dikax")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y8a6u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_af43v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dphch")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nh7qk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qx3t3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pfhur")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rs5we")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o5vu6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t2cx0")
+}],
+"loop": 0,
+"name": &"ice-shard",
+"speed": 14.285714285714286
+}]

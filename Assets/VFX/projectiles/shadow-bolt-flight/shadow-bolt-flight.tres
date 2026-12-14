@@ -1,0 +1,59 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/shadow-bolt-flight/sprite-sheet.png" id="1_khr0e"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mor5l"]
+atlas = ExtResource("1_khr0e")
+region = Rect2(0, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ml4ml"]
+atlas = ExtResource("1_khr0e")
+region = Rect2(68, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wv535"]
+atlas = ExtResource("1_khr0e")
+region = Rect2(136, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vwewj"]
+atlas = ExtResource("1_khr0e")
+region = Rect2(204, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xthyk"]
+atlas = ExtResource("1_khr0e")
+region = Rect2(272, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_82lgr"]
+atlas = ExtResource("1_khr0e")
+region = Rect2(340, 0, 68, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mor5l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ml4ml")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wv535")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vwewj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xthyk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_82lgr")
+}],
+"loop": 1,
+"name": &"shadow-bolt-flight",
+"speed": 14.285714285714286
+}]

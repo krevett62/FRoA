@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/nature/vine-snare/sprite-sheet.png" id="1_1ym0h"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lbq18"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(0, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w1hvp"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(56, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6yvx7"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(112, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i0my0"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(168, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lic0e"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(224, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a4fmy"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(280, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hwvso"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(336, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nekxg"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(392, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fxs0o"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(0, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2gu5n"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(56, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fvuxj"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(112, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2jolh"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(168, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cukig"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(224, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mwhs8"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(280, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gmnma"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(336, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ds0oh"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(392, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7u4x2"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(0, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_361v8"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(56, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rp5uc"]
+atlas = ExtResource("1_1ym0h")
+region = Rect2(112, 112, 56, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lbq18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w1hvp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6yvx7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i0my0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lic0e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a4fmy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hwvso")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nekxg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fxs0o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2gu5n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fvuxj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2jolh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cukig")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mwhs8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gmnma")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ds0oh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7u4x2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_361v8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rp5uc")
+}],
+"loop": 0,
+"name": &"vine-snare",
+"speed": 14.285714285714286
+}]

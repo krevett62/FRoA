@@ -1,0 +1,147 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/shadow/grave-rise/sprite-sheet.png" id="1_b4ctu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tch6u"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xm7oj"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ivmrh"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0baox"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w4pso"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bo66t"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rfh6v"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mm4ci"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_obd03"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ey4l"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_peudl"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gmt2k"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2c5ex"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x1y40"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(320, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e5gws"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(384, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wf1wl"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(448, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4hta"]
+atlas = ExtResource("1_b4ctu")
+region = Rect2(0, 128, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tch6u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xm7oj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ivmrh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0baox")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w4pso")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bo66t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rfh6v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mm4ci")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_obd03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ey4l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_peudl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gmt2k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2c5ex")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x1y40")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e5gws")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wf1wl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j4hta")
+}],
+"loop": 0,
+"name": &"grave-rise",
+"speed": 14.285714285714286
+}]

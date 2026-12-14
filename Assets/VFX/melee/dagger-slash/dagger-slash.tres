@@ -1,0 +1,67 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/dagger-slash/sprite-sheet.png" id="1_ox4sm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6quag"]
+atlas = ExtResource("1_ox4sm")
+region = Rect2(0, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dkirp"]
+atlas = ExtResource("1_ox4sm")
+region = Rect2(48, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_745tm"]
+atlas = ExtResource("1_ox4sm")
+region = Rect2(96, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o83fs"]
+atlas = ExtResource("1_ox4sm")
+region = Rect2(144, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7jk26"]
+atlas = ExtResource("1_ox4sm")
+region = Rect2(192, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o4g6g"]
+atlas = ExtResource("1_ox4sm")
+region = Rect2(240, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uu3kd"]
+atlas = ExtResource("1_ox4sm")
+region = Rect2(288, 0, 48, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6quag")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dkirp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_745tm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o83fs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7jk26")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o4g6g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uu3kd")
+}],
+"loop": 0,
+"name": &"dagger-slash",
+"speed": 16.666666666666668
+}]

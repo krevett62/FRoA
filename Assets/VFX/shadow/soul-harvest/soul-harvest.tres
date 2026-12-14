@@ -1,0 +1,147 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/shadow/soul-harvest/sprite-sheet.png" id="1_06xgj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l60kg"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(0, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fv6vn"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(80, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esi22"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(160, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vwwkd"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(240, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4swam"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(320, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dnnsn"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(400, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k0dwe"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(480, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h04ph"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(560, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glvww"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(0, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ljqt"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(80, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e8o0i"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(160, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_065la"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(240, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nj1y8"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(320, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8i0h"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(400, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v32j5"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(480, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kwcik"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(560, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pwrst"]
+atlas = ExtResource("1_06xgj")
+region = Rect2(0, 160, 80, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l60kg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fv6vn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esi22")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vwwkd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4swam")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dnnsn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k0dwe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h04ph")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_glvww")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ljqt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e8o0i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_065la")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nj1y8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u8i0h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v32j5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kwcik")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pwrst")
+}],
+"loop": 0,
+"name": &"soul-harvest",
+"speed": 15.384615384615385
+}]

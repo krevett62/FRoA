@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/shadow-bolt-impact/sprite-sheet.png" id="1_uca8v"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pehp0"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(0, 0, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0p0it"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(66, 0, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mfv1w"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(132, 0, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g8j8t"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(198, 0, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b52vy"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(264, 0, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g2djv"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(330, 0, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b83au"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(396, 0, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wck5r"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(462, 0, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l7o5c"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(0, 62, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u1tjy"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(66, 62, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72151"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(132, 62, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5f7pb"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(198, 62, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i5i31"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(264, 62, 66, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_knhsx"]
+atlas = ExtResource("1_uca8v")
+region = Rect2(330, 62, 66, 62)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pehp0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0p0it")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mfv1w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g8j8t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b52vy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g2djv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b83au")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wck5r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l7o5c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u1tjy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72151")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5f7pb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i5i31")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_knhsx")
+}],
+"loop": 0,
+"name": &"shadow-bolt-impact",
+"speed": 14.285714285714286
+}]

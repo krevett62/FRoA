@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ice/snowball-impact/sprite-sheet.png" id="1_gtf4s"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_36hny"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(0, 0, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2kijy"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(80, 0, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l5k1p"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(160, 0, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rqf50"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(240, 0, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8ki81"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(320, 0, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tx6gq"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(400, 0, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_taio2"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(480, 0, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lsvpb"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(560, 0, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nlksq"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(0, 48, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qvwi3"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(80, 48, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dwfwh"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(160, 48, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jel0a"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(240, 48, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6mdu6"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(320, 48, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kbplv"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(400, 48, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6eup8"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(480, 48, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vagc8"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(560, 48, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i1an6"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(0, 96, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b1rpl"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(80, 96, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a38in"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(160, 96, 80, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2eexs"]
+atlas = ExtResource("1_gtf4s")
+region = Rect2(240, 96, 80, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_36hny")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2kijy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l5k1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rqf50")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8ki81")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tx6gq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_taio2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lsvpb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nlksq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qvwi3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dwfwh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jel0a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6mdu6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kbplv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6eup8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vagc8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i1an6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b1rpl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a38in")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2eexs")
+}],
+"loop": 0,
+"name": &"snowball-impact",
+"speed": 15.384615384615385
+}]

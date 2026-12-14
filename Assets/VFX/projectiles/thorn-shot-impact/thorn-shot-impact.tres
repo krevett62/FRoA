@@ -1,0 +1,147 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/thorn-shot-impact/sprite-sheet.png" id="1_mc0c0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cmki7"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(0, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ph6e8"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(64, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7w0gb"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(128, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3lx7d"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(192, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wuc64"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(256, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a6dgt"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(320, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10c7m"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(384, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ec4rn"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(448, 0, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ejgk1"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(0, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1fn3n"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(64, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bd82g"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(128, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xv65i"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(192, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_if0l0"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(256, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ol0ch"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(320, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yjaeu"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(384, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yx7q4"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(448, 40, 64, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8x15q"]
+atlas = ExtResource("1_mc0c0")
+region = Rect2(0, 80, 64, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cmki7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ph6e8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7w0gb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3lx7d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wuc64")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a6dgt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10c7m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ec4rn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ejgk1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1fn3n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bd82g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xv65i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_if0l0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ol0ch")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yjaeu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yx7q4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8x15q")
+}],
+"loop": 0,
+"name": &"thorn-shot-impact",
+"speed": 14.285714285714286
+}]
