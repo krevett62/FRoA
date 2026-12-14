@@ -231,7 +231,14 @@ func _portee_de(combattant: FicheEntite) -> int:
 	var portee: int = combattant.portee
 	var arme := combattant.get_arme_equipee()
 	if arme != null:
-		portee = arme.portee
+		# ⭐⭐⭐ EN CASES D'ABORD (17 déc. 2026, retour de l'auteur : « le boomerang équipé par Alys a une portée de
+		# 6 en mode tactique mais prend toujours la valeur du combat classique (long = 3) »). Il a raison, et le champ
+		# le dit lui-même : `FicheItem.range_squares` est écrit « LA PORTÉE DE L'OBJET, EN CASES : l'allonge d'une
+		# arme, la distance d'un objet qu'on jette » — et « 0 veut dire je ne dis rien ».
+		# ⚠️⚠️ LA BANDE `portee` (mêlée, proche, long…) EST UNE NOTION DU COMBAT CLASSIQUE, où les créatures sont
+		# ALIGNÉES ; sur une grille, la seule unité qui ait un sens est la CASE. La bande ne parle donc qu'À DÉFAUT,
+		# quand l'objet ne dit rien en cases.
+		portee = arme.range_squares if arme.range_squares > 0 else arme.portee
 	return maxi(1, portee)
 
 
@@ -859,8 +866,13 @@ func _portee_du_pouvoir_choisi() -> int:
 	if cap == null:
 		return 1
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
-	if objet != null and objet.portee > 1:
-		return objet.portee
+	if objet != null:
+		# ⚠️⚠️ LES CASES D'ABORD, LA BANDE À DÉFAUT — même règle que `_portee_de`, et pour la même raison : c'est le
+		# champ `range_squares` qui est écrit « en cases », la bande `portee` appartenant au combat classique.
+		var en_cases := objet.range_squares if objet.range_squares > 0 else objet.portee
+		# ⚠️ La règle du zéro tient : un objet à 1 (le défaut, « mêlée ») ne dit rien de plus que la capacité.
+		if en_cases > 1:
+			return en_cases
 	return _portee_d_un_pouvoir(cap)
 
 

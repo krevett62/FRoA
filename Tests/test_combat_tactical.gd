@@ -157,6 +157,24 @@ func test_un_pouvoir_servi_par_un_objet_se_lance_a_la_portee_de_l_objet() -> voi
 		"…tandis qu'un objet muet (portée 1, le défaut) laisse la capacité décider"
 	)
 
+	# ⭐⭐⭐ LES CASES L'EMPORTENT SUR LA BANDE (17 déc. 2026, le boomerang de l'auteur : « une portée de 6 en mode
+	# tactique mais prend toujours la valeur du combat classique, long = 3 »). C'est EXACTEMENT son objet : une bande
+	# de 3 (le combat classique) et 6 CASES (la grille). Sur une grille, c'est la case qui compte — la bande ne parle
+	# qu'à défaut, quand l'objet ne dit rien en cases.
+	objet.portee = int(GameConstants.Distance.LONG)
+	objet.range_squares = 6
+	_egal(
+		ecran._portee_du_pouvoir_choisi(), 6,
+		"Un objet qui déclare des cases porte en cases, et pas à la bande du combat classique"
+	)
+
+	# …et s'il ne dit RIEN en cases, la bande reprend la main : le repli existe toujours.
+	objet.range_squares = 0
+	_egal(
+		ecran._portee_du_pouvoir_choisi(), int(GameConstants.Distance.LONG),
+		"…tandis qu'un objet muet en cases retombe sur sa bande, comme avant"
+	)
+
 	ecran.queue_free()
 	_fin("Un pouvoir servi par un objet se lance à la portée de l'objet")
 
