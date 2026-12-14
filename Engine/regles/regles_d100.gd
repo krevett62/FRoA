@@ -347,7 +347,22 @@ func genre_de_pouvoir(
 		lanceur: FicheEntite, capacite: FicheCapacite, cible: FicheEntite,
 		un_coup_est_deja_resolu: bool = false
 	) -> GameConstants.GenreDePouvoir:
+	# ⭐⭐⭐ UN POUVOIR QU'ON ÉCRIT À LA MAIN N'EST PAS UNE ATTAQUE (17 déc. 2026, règle de l'auteur : « les pouvoirs
+	# doivent exercer leurs effets comme c'était défini dans le combat original ; la seule chose que le mode de combat
+	# change, ce sont les cibles »).
+	#
+	# ⚠️⚠️ LE DÉFAUT QUE CETTE GARDE CORRIGE, MESURÉ : `parametres_de` retombe sur `ParametresD100.normaux()` — « le
+	# jeu d'une ATTAQUE qui n'en déclare aucun » — et CE JEU PORTE UNE VALEUR. Un pouvoir sans colonnes de classeur
+	# était donc traité comme un COUP NORMAL, dont les dégâts sortaient d'une formule que personne n'avait écrite, EN
+	# PLUS de ses effets. Sa règle dit le contraire : un pouvoir fait ce qu'il a été défini pour faire.
+	#
+	# ⚠️⚠️ ET LA DISTINCTION N'EST PAS « la fiche a-t-elle des paramètres » MAIS « est-ce une ATTAQUE » : le classeur
+	# ne décrit pas ses coups par des colonnes de pouvoir, et MESURÉ sur son catalogue, 722 monstres sur 895 portent
+	# une attaque de base SANS AUCUN paramètre. Le repli garde donc tout son sens là où il a été écrit, et c'est la
+	# seule chose qui l'écarte ici.
 	var params: ParametresD100 = parametres_de(capacite)
+	if capacite != null and capacite.parametres_d100 == null and not capacite.basic_attack:
+		return GameConstants.GenreDePouvoir.AUCUN
 	if not params.porte_une_valeur:
 		return GameConstants.GenreDePouvoir.AUCUN
 	if params.agit_autrement_que_des_degats():

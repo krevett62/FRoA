@@ -484,23 +484,33 @@ func test_le_classeur_d100_passe_par_la_meme_voie_que_le_d20() -> void:
 
 	# FACE 1 — LE d100, celui qui était refusé.
 	var regles_d100: ReglesCombat = ReglesD100.new()
-	# ⚠️⚠️ CE QUE LA RÈGLE DU d100 DIT D'UN POUVOIR SANS PARAMÈTRES DE CLASSEUR — MESURÉ, PAS SUPPOSÉ : elle
-	# retombe sur `ParametresD100.normaux()`, le jeu « d'une attaque qui n'en déclare aucun », et celui-là PORTE une
-	# valeur. Un pouvoir écrit à la main est donc traité comme un COUP NORMAL, dont la valeur sort de la formule du
-	# classeur — et ses propres effets partent EN PLUS. C'est l'état d'aujourd'hui, et c'est ce qu'on épingle ici :
-	# si l'auteur préfère qu'un pouvoir sans paramètres ne vive QUE de ses effets, c'est une ligne à changer dans
-	# ReglesD100.genre_de_pouvoir (les attaques de base, elles, passent par ce même `normaux()`).
+	# ⚠️⚠️ LA RÈGLE DE L'AUTEUR, APPLIQUÉE : un pouvoir ÉCRIT À LA MAIN fait ce qu'il a été défini pour faire, et
+	# rien d'autre. Sans colonnes de classeur, il n'emprunte donc AUCUNE branche du classeur — ses effets SONT son
+	# travail. (Avant cette garde, il était traité en COUP NORMAL et frappait avec une formule que personne n'avait
+	# écrite : mesuré, `ParametresD100.normaux()` porte une valeur.)
 	_egal(
 		regles_d100.genre_de_pouvoir(lanceur, ecrit_a_la_main, cible, false),
-		GameConstants.GenreDePouvoir.COUP_HOSTILE,
-		"Un pouvoir sans paramètres de classeur est un coup « normal » : la règle du d100 le dit"
+		GameConstants.GenreDePouvoir.AUCUN,
+		"Un pouvoir sans colonnes de classeur ne vit QUE de ses effets"
 	)
 	var rapport := ActionsDeCombat.lancer_une_capacite(regles_d100, lanceur, ecrit_a_la_main, [cible])
 	_egal(rapport["valide"], true, "Il part, là où il était refusé")
 	_egal(str(rapport["raison"]), "", "…et sans raison de refus")
 	_verifier(
 		cible.pv_actuels < 40,
-		"…et la cible subit ce que la règle a résolu (les PV sont passés de 40 à %d)" % cible.pv_actuels
+		"…et ce sont bien SES EFFETS qui s'appliquent (les PV sont passés de 40 à %d)" % cible.pv_actuels
+	)
+
+	# FACE 1bis — LE GARDE-FOU DE CETTE GARDE, ET IL EST ÉNORME : une ATTAQUE DE BASE ne déclare aucun paramètre
+	# elle non plus — MESURÉ, 722 monstres sur 895 sont dans ce cas — et elle doit continuer de frapper par le
+	# classeur. Sans cette face, on pourrait « libérer » les pouvoirs écrits à la main en désarmant tous les monstres
+	# du jeu sans le voir.
+	var une_attaque_de_base := _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite])
+	une_attaque_de_base.basic_attack = true
+	_egal(
+		regles_d100.genre_de_pouvoir(lanceur, une_attaque_de_base, cible, false),
+		GameConstants.GenreDePouvoir.COUP_HOSTILE,
+		"…tandis qu'une ATTAQUE DE BASE, qui n'en déclare pas plus, frappe toujours par le classeur"
 	)
 
 	# FACE 2 — LE d20, qui ne doit pas bouger d'un pouce.
