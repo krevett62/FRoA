@@ -250,6 +250,92 @@ func test_la_zone_de_menace_d_un_ennemi_se_montre_au_survol() -> void:
 	_fin("La zone de menace d'un ennemi se montre au survol, et se tait dès qu'une option est armée")
 
 
+## ⭐⭐⭐ CE QUE LE MODE DE COMBAT CHANGE, ET CE QU'IL NE CHANGE PAS (17 déc. 2026, règle de l'auteur : « les
+## pouvoirs doivent exercer leurs effets comme c'était défini dans le combat original ; la seule chose que le mode
+## change, ce sont les cibles affectées »).
+##
+## Côté plateau, les cibles sont donc : ce que la ZONE contient, et que le CIBLAGE DU PLATEAU accepte. C'est ce que
+## cet essai épingle, sur les deux ciblages que le plateau n'avait encore jamais exercés :
+##   • SELF — un pouvoir sur SOI : même à dix cases, il ne prend que son lanceur (c'est le seul cas où la distance
+##     ne compte pas, sans quoi un soin sur soi serait toujours hors de portée) ;
+##   • ALL_ALLY — un soin de camp : il prend les ALLIÉS, et jamais un adversaire, même à portée.
+##
+## ⚠️ LA RÈGLE EST LUE, PAS RECOPIÉE : les listes viennent de `_cibles_du_pouvoir`, qui interroge `_le_pouvoir_peut_viser`
+## — la même fonction que la POSE de la zone et que le rouge du plateau. Un essai qui recopierait « un allié, c'est
+## celui qui est dans `equipe` » passerait même si le jeu jugeait autrement.
+func test_le_plateau_respecte_le_ciblage_sur_soi_et_sur_les_allies() -> void:
+	_debut("Sur le plateau, un pouvoir sur soi ne prend que son lanceur, et un soin ne prend que les alliés")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	# SUR SOI : un pouvoir de zone sur soi-même, posé à l'autre bout du plateau par rapport à sa position réelle.
+	var sur_soi := FicheCapacite.new()
+	sur_soi.nom = "Pouvoir sur soi de l'essai"
+	sur_soi.forme_de_zone = GameConstants.FormeDeZone.BURST
+	sur_soi.taille_de_zone = 1
+	sur_soi.cible_plateau = GameConstants.Target.SELF
+	sur_soi.range_squares = 0
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE, "capacite": sur_soi, "objet": null, "utilisable": true,
+	})
+	var pour_soi: Array = ecran._cibles_du_pouvoir(sur_soi)
+	_egal(pour_soi.size(), 1, "Sur soi : une seule créature est prenable")
+	if pour_soi.size() == 1:
+		_egal(pour_soi[0], heros, "…et c'est bien le lanceur lui-même")
+	var adversaire: FicheEntite = null
+	for combattant in ecran.plateaux_occupants():
+		if not ecran.equipe.has(combattant):
+			adversaire = combattant
+			break
+	_verifier(adversaire != null, "L'essai a un adversaire posé")
+	if adversaire != null:
+		_egal(
+			ecran._le_pouvoir_peut_viser(sur_soi, heros, adversaire), false,
+			"…et jamais un adversaire : un pouvoir sur soi ne se pose pas ailleurs"
+		)
+
+	# SUR LES ALLIÉS : un soin de camp prend les siens, et personne d'autre.
+	var soin := FicheCapacite.new()
+	soin.nom = "Soin de l'essai"
+	soin.forme_de_zone = GameConstants.FormeDeZone.BURST
+	soin.taille_de_zone = 6
+	soin.cible_plateau = GameConstants.Target.ALL_ALLY
+	soin.range_squares = 12
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE, "capacite": soin, "objet": null, "utilisable": true,
+	})
+	var pour_les_siens: Array = ecran._cibles_du_pouvoir(soin)
+	_verifier(not pour_les_siens.is_empty(), "Un soin trouve quelqu'un à soigner dans son camp")
+	for combattant in pour_les_siens:
+		_verifier(
+			ecran.equipe.has(combattant),
+			"Le soin ne prend que des alliés (%s en est un)" % combattant.nom
+		)
+	if adversaire != null:
+		_egal(
+			ecran._le_pouvoir_peut_viser(soin, heros, adversaire), false,
+			"…et un adversaire n'est jamais une cible de soin, même à portée"
+		)
+
+	# ⚠️ ET LA POSE DE LA ZONE SUIT LA MÊME RÈGLE : une zone posée LÀ OÙ PERSONNE N'EST ne prend personne, et le
+	# dit — c'est le croisement des zones et des camps, et c'est là que les deux moitiés de la règle de l'auteur se
+	# rencontrent. On vise une case vide loin de tout le monde.
+	var vide := _une_case_vide_autour_de(ecran, ecran.plateau.origine_de(heros))
+	var prise_avant: bool = ecran.action_prise
+	if vide != ecran.plateau.origine_de(heros):
+		ecran.case_survolee = vide
+		ecran._poser_la_zone(vide)
+		_egal(
+			ecran.action_prise, prise_avant,
+			"La zone vise une case vide : rien n'est dépensé, la règle des cibles a tenu"
+		)
+
+	ecran.queue_free()
+	_fin("Sur le plateau, un pouvoir sur soi ne prend que son lanceur, et un soin ne prend que les alliés")
+
+
 func _un_heros(nom: String) -> FicheEntite:
 	var heros := FicheEntite.new()
 	heros.nom = nom
