@@ -250,6 +250,21 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## ⚠️ Sans objet hors des combats : le camp n'a pas d'écran de bataille sur lequel la poser.
 @export var effet_visuel: PackedScene = null
 
+## ⭐⭐⭐ LA MÊME ANIMATION, POUR L'ÉCRAN TACTIQUE (17 déc. 2026, demande de l'auteur : « regarder si on a des
+## paramètres pour l'animation des items/attaques et capacités »). Le combat standard aligne des portraits dans un
+## couloir, le combat tactique pose des sprites sur une grille de cases : un même effet ne se pose ni au même
+## endroit, ni à la même échelle. D'où DEUX champs, un par écran, et non un seul qui devrait servir aux deux.
+##
+## ⚠️⚠️ `effet_visuel` GARDE SON NOM, et c'est délibéré : il est déjà branché (Combat.jouer_effet_visuel, dans
+## Scenes/Battle/combat.gd), et renommer un champ @export fait perdre la valeur écrite dans les .tres qui s'en
+## servent. Il joue donc le rôle de l'animation dite « standard » — deux noms pour deux écrans, jamais deux champs
+## pour la même chose, ce qui laisserait à l'auteur le soin de deviner lequel gagne.
+##
+## ⚠️ RIEN NE LIT CELUI-CI ENCORE, et c'est voulu : le branchement viendra dans l'écran tactique
+## (Scenes/Battle/Tactical/combat_tactical.gd — _frapper pour un coup, _lancer_sur pour un pouvoir), quand
+## l'auteur aura des scènes à y mettre. Un champ vide ne joue rien.
+@export var anim_tactical: PackedScene = null
+
 
 ## ==============================================================================
 ## TEMPS RÉEL (préparation d'un mode temps réel, 12 déc. 2026)
