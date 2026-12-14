@@ -236,9 +236,24 @@ func cellules_de(unite: Variant) -> Array[Vector2i]:
 ## LES DISTANCES
 ## ==============================================================================
 
-## La distance entre deux CASES : le Manhattan du projet, sans diagonale.
+## ⭐⭐⭐ LA DISTANCE DU PLATEAU : UNE DIAGONALE VAUT 1,5 CASE, ARRONDIE VERS LE BAS (15 déc. 2026, demande de
+## l'auteur : « il faudrait compter les cases en diagonale comme 1.5 case en déplacement/range (arrondi à
+## l'inférieur, donc la première vaut "1" et la deuxième vaut "2", ainsi de suite…) »). Elle remplace le MANHATTAN
+## qui comptait chaque diagonale comme DEUX pas : sous cette ancienne règle, avancer en coin coûtait le double de
+## ce que ça vaut, et une portée mesurée ainsi ne ressemblait à rien.
+##
+## ⭐ LA FORMULE TIENT EN UNE LIGNE : maxi(dx, dy) + mini(dx, dy) / 2. Le plus grand écart fait les PAS, le plus
+## petit fait les DIAGONALES — et chaque paire de diagonales coûte 3 au lieu de 2 (la première 1, la deuxième 2,
+## la troisième 1, la quatrième 2…), ce que la division entière rend exactement.
+## Vérifié sur ses propres mots : (1,1) = 1, (2,2) = 3, (3,3) = 4, (4,4) = 6.
+##
+## ⚠️⚠️ ELLE SERT À TOUT CE QUI SE MESURE EN CASES : les portées des armes et des pouvoirs, le ciblage rouge, le
+## rapprochement de l'IA, et la distance entre deux CORPS (distance_des_corps, juste en dessous, qui additionne des
+## gabarits). Un seul endroit à changer, donc, pour que tout le plateau parle de la même longueur.
 func distance(case_a: Vector2i, case_b: Vector2i) -> int:
-	return absi(case_a.x - case_b.x) + absi(case_a.y - case_b.y)
+	var ecart_x := absi(case_a.x - case_b.x)
+	var ecart_y := absi(case_a.y - case_b.y)
+	return maxi(ecart_x, ecart_y) + mini(ecart_x, ecart_y) / 2
 
 
 ## LA DISTANCE ENTRE DEUX CORPS : celle de leurs cases les plus proches.

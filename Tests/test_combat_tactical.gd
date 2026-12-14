@@ -1233,6 +1233,32 @@ func test_le_clic_droit_fait_pivoter_le_mur() -> void:
 	_fin("Un clic droit fait pivoter le mur, et l'aperçu suit")
 
 
+## ==============================================================================
+## LA DISTANCE DU PLATEAU : UNE DIAGONALE VAUT 1,5 (15 déc. 2026, demande de l'auteur)
+##
+## ⭐⭐⭐ CE N'EST PAS UN DÉTAIL DE CONFORT : cette distance sert aux PORTÉES des armes et des pouvoirs, au ciblage
+## rouge, au rapprochement de l'IA et à la distance entre deux corps. La changer, c'est changer tout ce qui se
+## mesure en cases — d'où l'intérêt de la juger sur ses propres mots, et pas sur une impression.
+func test_une_diagonale_vaut_un_et_demi() -> void:
+	_debut("Une diagonale vaut une case et demie, arrondie vers le bas")
+
+	var plateau := PlateauTactique.new(24, 14)
+	var origine := Vector2i(10, 10)
+
+	# ⭐ LES QUATRE VALEURS QU'IL A DONNÉES LUI-MÊME, de la première diagonale à la quatrième.
+	_egal(plateau.distance(origine, origine + Vector2i(1, 1)), 1, "La 1re diagonale vaut 1")
+	_egal(plateau.distance(origine, origine + Vector2i(2, 2)), 3, "La 2e porte le total à 3")
+	_egal(plateau.distance(origine, origine + Vector2i(3, 3)), 4, "La 3e au total à 4")
+	_egal(plateau.distance(origine, origine + Vector2i(4, 4)), 6, "La 4e au total à 6")
+
+	# ⭐ ET LE MÉLANGE COMPTE AUTANT : c'est là qu'une formule fausse se voit. Sous l'ancien Manhattan, (3,1) valait
+	# 4 pas ; sous cette règle il en vaut 3, parce que la diagonale ne coûte pas deux pas.
+	_egal(plateau.distance(origine, origine + Vector2i(3, 0)), 3, "Trois cases tout droit valent 3")
+	_egal(plateau.distance(origine, origine + Vector2i(3, 1)), 3, "…et les mêmes trois plus une en coin, 3 aussi")
+
+	_fin("Une diagonale vaut une case et demie, arrondie vers le bas")
+
+
 ## ⭐⭐⭐ UNE ZONE SE POSE À PORTÉE DU LANCEUR, ET PAS PLUS LOIN : on vise la case voisine d'un ennemi ÉLOIGNÉ,
 ## avec un pouvoir qui ne porte qu'à une case. Le refus doit être EXPLIQUÉ, la créature intacte, et le tour
 ## intact — un pouvoir refusé qui coûterait quelque chose serait le pire des deux mondes.
