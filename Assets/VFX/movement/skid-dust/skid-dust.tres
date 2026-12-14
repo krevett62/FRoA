@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/skid-dust/sprite-sheet.png" id="1_c2n2b"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7lxuc"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(0, 0, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nygnw"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(58, 0, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1w8ip"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(116, 0, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tmmoj"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(174, 0, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0eovm"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(232, 0, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_std4w"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(290, 0, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ihiuf"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(348, 0, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5p4t1"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(406, 0, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qwvix"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(0, 36, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_happb"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(58, 36, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yca6e"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(116, 36, 58, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_01jm7"]
+atlas = ExtResource("1_c2n2b")
+region = Rect2(174, 36, 58, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7lxuc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nygnw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1w8ip")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tmmoj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0eovm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_std4w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ihiuf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5p4t1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qwvix")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_happb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yca6e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_01jm7")
+}],
+"loop": 1,
+"name": &"skid-dust",
+"speed": 16.666666666666668
+}]

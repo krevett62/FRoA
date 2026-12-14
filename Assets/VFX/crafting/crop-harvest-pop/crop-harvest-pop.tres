@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/crop-harvest-pop/sprite-sheet.png" id="1_835x0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eex34"]
+atlas = ExtResource("1_835x0")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k6b8d"]
+atlas = ExtResource("1_835x0")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_48ter"]
+atlas = ExtResource("1_835x0")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xumqu"]
+atlas = ExtResource("1_835x0")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esaea"]
+atlas = ExtResource("1_835x0")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hi07t"]
+atlas = ExtResource("1_835x0")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w5v8r"]
+atlas = ExtResource("1_835x0")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq7fg"]
+atlas = ExtResource("1_835x0")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_el3xq"]
+atlas = ExtResource("1_835x0")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d8ngu"]
+atlas = ExtResource("1_835x0")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v1db1"]
+atlas = ExtResource("1_835x0")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6oc2v"]
+atlas = ExtResource("1_835x0")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cqpdd"]
+atlas = ExtResource("1_835x0")
+region = Rect2(192, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1vlos"]
+atlas = ExtResource("1_835x0")
+region = Rect2(240, 48, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eex34")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k6b8d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_48ter")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xumqu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esaea")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hi07t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w5v8r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq7fg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_el3xq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d8ngu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v1db1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6oc2v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cqpdd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1vlos")
+}],
+"loop": 0,
+"name": &"crop-harvest-pop",
+"speed": 16.666666666666668
+}]

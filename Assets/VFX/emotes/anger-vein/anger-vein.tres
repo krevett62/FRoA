@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/anger-vein/sprite-sheet.png" id="1_m0x61"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1a1fo"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(0, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6u0mp"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(34, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tihme"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(68, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hieij"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(102, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0qfnn"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(136, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ddk8e"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(170, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w7nna"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(204, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v64j1"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(238, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_scctp"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(0, 34, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xejdq"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(34, 34, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7w6bs"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(68, 34, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6t7s6"]
+atlas = ExtResource("1_m0x61")
+region = Rect2(102, 34, 34, 34)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1a1fo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6u0mp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tihme")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hieij")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0qfnn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ddk8e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w7nna")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v64j1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_scctp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xejdq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7w6bs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6t7s6")
+}],
+"loop": 1,
+"name": &"anger-vein",
+"speed": 14.285714285714286
+}]

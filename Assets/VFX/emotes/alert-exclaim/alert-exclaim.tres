@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/alert-exclaim/sprite-sheet.png" id="1_qn8at"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3u8jv"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(0, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7fpar"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(36, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wlnl1"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(72, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8spf"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(108, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g2l5u"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(144, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qogn8"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(180, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mokpf"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(216, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kg4q3"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(252, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xs8u4"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(0, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_py47i"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(36, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_raxix"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(72, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uee6b"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(108, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jb28l"]
+atlas = ExtResource("1_qn8at")
+region = Rect2(144, 36, 36, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3u8jv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7fpar")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wlnl1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a8spf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g2l5u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qogn8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mokpf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kg4q3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xs8u4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_py47i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_raxix")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uee6b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jb28l")
+}],
+"loop": 0,
+"name": &"alert-exclaim",
+"speed": 14.285714285714286
+}]

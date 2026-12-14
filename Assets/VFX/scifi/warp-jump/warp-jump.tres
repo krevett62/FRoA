@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/warp-jump/sprite-sheet.png" id="1_bub18"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6hon4"]
+atlas = ExtResource("1_bub18")
+region = Rect2(0, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r46i3"]
+atlas = ExtResource("1_bub18")
+region = Rect2(64, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_86xo6"]
+atlas = ExtResource("1_bub18")
+region = Rect2(128, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qmwvd"]
+atlas = ExtResource("1_bub18")
+region = Rect2(192, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1tyb"]
+atlas = ExtResource("1_bub18")
+region = Rect2(256, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_duqyd"]
+atlas = ExtResource("1_bub18")
+region = Rect2(320, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mfdcc"]
+atlas = ExtResource("1_bub18")
+region = Rect2(384, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u35m2"]
+atlas = ExtResource("1_bub18")
+region = Rect2(448, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ugjun"]
+atlas = ExtResource("1_bub18")
+region = Rect2(0, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17cbw"]
+atlas = ExtResource("1_bub18")
+region = Rect2(64, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tecld"]
+atlas = ExtResource("1_bub18")
+region = Rect2(128, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k1vm1"]
+atlas = ExtResource("1_bub18")
+region = Rect2(192, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tv5ds"]
+atlas = ExtResource("1_bub18")
+region = Rect2(256, 96, 64, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6hon4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r46i3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_86xo6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qmwvd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1tyb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_duqyd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mfdcc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u35m2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ugjun")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_17cbw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tecld")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k1vm1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tv5ds")
+}],
+"loop": 0,
+"name": &"warp-jump",
+"speed": 16.666666666666668
+}]

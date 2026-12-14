@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/drip-splash/sprite-sheet.png" id="1_b0ja1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dnsn6"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(0, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tpxfj"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(54, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lo80w"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(108, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_105pb"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(162, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gw017"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(216, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m3gw6"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(270, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_048ru"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(324, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ed1h6"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(378, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dkqx1"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(0, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1dyj4"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(54, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a4pxa"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(108, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kaai"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(162, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uf3bh"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(216, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lv8xs"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(270, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s302r"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(324, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_87ndf"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(378, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q02se"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(0, 96, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4pfjq"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(54, 96, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cys1a"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(108, 96, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ojr5"]
+atlas = ExtResource("1_b0ja1")
+region = Rect2(162, 96, 54, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dnsn6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tpxfj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lo80w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_105pb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gw017")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m3gw6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_048ru")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ed1h6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dkqx1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1dyj4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a4pxa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8kaai")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uf3bh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lv8xs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s302r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_87ndf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q02se")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4pfjq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cys1a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ojr5")
+}],
+"loop": 0,
+"name": &"drip-splash",
+"speed": 16.666666666666668
+}]

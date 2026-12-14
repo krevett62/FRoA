@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/magic-hit/sprite-sheet.png" id="1_e4ssc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0rb1p"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tyaxx"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pbi31"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o3ldr"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lmi3b"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mrupr"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7krsc"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8idc7"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6wlkl"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2w6y1"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_txq1p"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_81jen"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mq5rr"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(192, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qvyq0"]
+atlas = ExtResource("1_e4ssc")
+region = Rect2(240, 48, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0rb1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tyaxx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pbi31")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o3ldr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lmi3b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mrupr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7krsc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8idc7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6wlkl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2w6y1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_txq1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_81jen")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mq5rr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qvyq0")
+}],
+"loop": 0,
+"name": &"magic-hit",
+"speed": 16.666666666666668
+}]

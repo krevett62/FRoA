@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://Assets/VFX/movement/ledge-grab-puff/ledge-grab-puff.tres" id="1_images"]
+
+[node name="LedgeGrabPuff" type="AnimatedSprite2D"]
+texture_filter = 1
+offset = Vector2(0.0, 4.0)
+sprite_frames = ExtResource("1_images")
+autoplay = &"ledge-grab-puff"

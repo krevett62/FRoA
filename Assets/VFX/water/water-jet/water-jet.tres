@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/water-jet/sprite-sheet.png" id="1_1kmqm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jdwsl"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(0, 0, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_83vfk"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(136, 0, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ufvx"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(272, 0, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ngd3"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(408, 0, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8y5wk"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(544, 0, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8xi0l"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(680, 0, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ljm2h"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(816, 0, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0aycd"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(952, 0, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icflw"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(0, 62, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ljodc"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(136, 62, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cy0wq"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(272, 62, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bvrjw"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(408, 62, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nrjad"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(544, 62, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j6tnd"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(680, 62, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_08hrv"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(816, 62, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kokbj"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(952, 62, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tmdsy"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(0, 124, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c605a"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(136, 124, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nhvu4"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(272, 124, 136, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c8ejw"]
+atlas = ExtResource("1_1kmqm")
+region = Rect2(408, 124, 136, 62)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jdwsl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_83vfk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ufvx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ngd3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8y5wk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8xi0l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ljm2h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0aycd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_icflw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ljodc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cy0wq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bvrjw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nrjad")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j6tnd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_08hrv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kokbj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tmdsy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c605a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nhvu4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c8ejw")
+}],
+"loop": 0,
+"name": &"water-jet",
+"speed": 16.666666666666668
+}]

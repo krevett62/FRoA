@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ambient/lava-bubbles/sprite-sheet.png" id="1_gl4gp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vnk3m"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(0, 0, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yjv46"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(64, 0, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_do3dt"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(128, 0, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5pjbv"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(192, 0, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l8qn7"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(256, 0, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kmeqa"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(320, 0, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xkeos"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(384, 0, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tiqt4"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(448, 0, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h2n66"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(0, 32, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0t6l"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(64, 32, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xku6u"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(128, 32, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2idrp"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(192, 32, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dvygl"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(256, 32, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jbt5i"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(320, 32, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h6vcg"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(384, 32, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pfsbi"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(448, 32, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_33qem"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(0, 64, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fncdx"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(64, 64, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_er1pc"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(128, 64, 64, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o8agd"]
+atlas = ExtResource("1_gl4gp")
+region = Rect2(192, 64, 64, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vnk3m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yjv46")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_do3dt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5pjbv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l8qn7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kmeqa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xkeos")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tiqt4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h2n66")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0t6l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xku6u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2idrp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dvygl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jbt5i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h6vcg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pfsbi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_33qem")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fncdx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_er1pc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o8agd")
+}],
+"loop": 1,
+"name": &"lava-bubbles",
+"speed": 12.5
+}]

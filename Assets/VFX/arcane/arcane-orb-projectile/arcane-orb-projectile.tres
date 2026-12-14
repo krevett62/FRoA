@@ -1,0 +1,227 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/arcane-orb-projectile/sprite-sheet.png" id="1_3xaxc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5oan0"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(0, 0, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bkvya"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(128, 0, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tangy"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(256, 0, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0pduo"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(384, 0, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j1gkt"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(512, 0, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mbcyr"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(640, 0, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dakp0"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(768, 0, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xqqt6"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(896, 0, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vqv3w"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(0, 52, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vdelm"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(128, 52, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oy61u"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(256, 52, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kyyl"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(384, 52, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ejaqi"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(512, 52, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0bkp6"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(640, 52, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hccvd"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(768, 52, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yp3d8"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(896, 52, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iagpq"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(0, 104, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rmkod"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(128, 104, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0bhdl"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(256, 104, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rs3h7"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(384, 104, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xmijr"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(512, 104, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kpgk8"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(640, 104, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bsydi"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(768, 104, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hpm14"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(896, 104, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22b1p"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(0, 156, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_33txv"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(128, 156, 128, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eosm3"]
+atlas = ExtResource("1_3xaxc")
+region = Rect2(256, 156, 128, 52)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5oan0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bkvya")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tangy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0pduo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j1gkt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mbcyr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dakp0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xqqt6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vqv3w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vdelm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oy61u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8kyyl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ejaqi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0bkp6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hccvd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yp3d8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iagpq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rmkod")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0bhdl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rs3h7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xmijr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kpgk8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bsydi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hpm14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_22b1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_33txv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eosm3")
+}],
+"loop": 0,
+"name": &"arcane-orb-projectile",
+"speed": 16.666666666666668
+}]

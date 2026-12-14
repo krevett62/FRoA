@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/drone-thruster/sprite-sheet.png" id="1_sm4j2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aidlt"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(0, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_monqy"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(24, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lcr6n"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(48, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7oqnf"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(72, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gg8rp"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(96, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bqjbb"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(120, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xs7wr"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(144, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bdvjj"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(168, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wrpo0"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(0, 40, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1id1"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(24, 40, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hb14e"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(48, 40, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wq6iu"]
+atlas = ExtResource("1_sm4j2")
+region = Rect2(72, 40, 24, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aidlt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_monqy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lcr6n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7oqnf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gg8rp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bqjbb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xs7wr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bdvjj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wrpo0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1id1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hb14e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wq6iu")
+}],
+"loop": 1,
+"name": &"drone-thruster",
+"speed": 16.666666666666668
+}]

@@ -1,0 +1,179 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/water-geyser/sprite-sheet.png" id="1_ibfhn"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xbkdt"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(0, 0, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0qjmf"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(48, 0, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_36ju7"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(96, 0, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rynbs"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(144, 0, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oqvg3"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(192, 0, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tmgfi"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(240, 0, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a16sa"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(288, 0, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uacgg"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(336, 0, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c02qa"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(0, 88, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_upkn3"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(48, 88, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o4bj6"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(96, 88, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6mjr7"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(144, 88, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vr1nq"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(192, 88, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oftay"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(240, 88, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_duklq"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(288, 88, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nywtn"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(336, 88, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ckheu"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(0, 176, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yil1x"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(48, 176, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_753i8"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(96, 176, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glooc"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(144, 176, 48, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rvryn"]
+atlas = ExtResource("1_ibfhn")
+region = Rect2(192, 176, 48, 88)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xbkdt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0qjmf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_36ju7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rynbs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oqvg3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tmgfi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a16sa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uacgg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c02qa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_upkn3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o4bj6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6mjr7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vr1nq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oftay")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_duklq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nywtn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ckheu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yil1x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_753i8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_glooc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rvryn")
+}],
+"loop": 0,
+"name": &"water-geyser",
+"speed": 15.384615384615385
+}]

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/smoke/landing-dust/sprite-sheet.png" id="1_hb25t"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_evo2e"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(0, 0, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a3dca"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(88, 0, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdt1c"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(176, 0, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_in88n"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(264, 0, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ndv2"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(352, 0, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w25r0"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(440, 0, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xgtfa"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(528, 0, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mkq26"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(616, 0, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l007e"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(0, 46, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fuhe2"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(88, 46, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_saaqj"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(176, 46, 88, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ptffi"]
+atlas = ExtResource("1_hb25t")
+region = Rect2(264, 46, 88, 46)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_evo2e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a3dca")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hdt1c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_in88n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ndv2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w25r0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xgtfa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mkq26")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l007e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fuhe2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_saaqj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ptffi")
+}],
+"loop": 0,
+"name": &"landing-dust",
+"speed": 14.285714285714286
+}]

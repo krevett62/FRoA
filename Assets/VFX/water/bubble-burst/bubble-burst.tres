@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/bubble-burst/sprite-sheet.png" id="1_w21gj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1y1na"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4psv5"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1j72p"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ii16x"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vj8kw"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_barjf"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fq8js"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eraex"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6slfx"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7ai8u"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43f0a"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d7ie4"]
+atlas = ExtResource("1_w21gj")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1y1na")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4psv5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1j72p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ii16x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vj8kw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_barjf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fq8js")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eraex")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6slfx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7ai8u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_43f0a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d7ie4")
+}],
+"loop": 0,
+"name": &"bubble-burst",
+"speed": 16.666666666666668
+}]

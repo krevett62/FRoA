@@ -1,0 +1,203 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ambient/underwater-caustics/sprite-sheet.png" id="1_qy7em"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pv5du"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(0, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_613de"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(128, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jqr64"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(256, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tupbh"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(384, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_637hp"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(512, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_np8a7"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(640, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uwjsv"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(768, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ymrdj"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(896, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hg51p"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(0, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ybsnq"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(128, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6mldt"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(256, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_evudg"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(384, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vns80"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(512, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y8fsy"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(640, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nrreo"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(768, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tgovh"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(896, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ijfij"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(0, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7b0d"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(128, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rivll"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(256, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8xs1p"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(384, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2vnss"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(512, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b8v64"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(640, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v7ehc"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(768, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yrtwi"]
+atlas = ExtResource("1_qy7em")
+region = Rect2(896, 256, 128, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pv5du")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_613de")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jqr64")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tupbh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_637hp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_np8a7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uwjsv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ymrdj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hg51p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ybsnq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6mldt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_evudg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vns80")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y8fsy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nrreo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tgovh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ijfij")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7b0d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rivll")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8xs1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2vnss")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b8v64")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v7ehc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yrtwi")
+}],
+"loop": 1,
+"name": &"underwater-caustics",
+"speed": 12.5
+}]

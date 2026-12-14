@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/heart-break/sprite-sheet.png" id="1_8ucyw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4jc18"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(0, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qwrxe"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(36, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sca5h"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(72, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_srujj"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(108, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nslbg"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(144, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0c57i"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(180, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2awmu"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(216, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c0qya"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(252, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7ksjl"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(0, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20ovw"]
+atlas = ExtResource("1_8ucyw")
+region = Rect2(36, 36, 36, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4jc18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qwrxe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sca5h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_srujj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nslbg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0c57i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2awmu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c0qya")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7ksjl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_20ovw")
+}],
+"loop": 0,
+"name": &"heart-break",
+"speed": 13.333333333333334
+}]

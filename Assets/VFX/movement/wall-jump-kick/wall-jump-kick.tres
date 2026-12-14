@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/wall-jump-kick/sprite-sheet.png" id="1_r240v"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_up8cu"]
+atlas = ExtResource("1_r240v")
+region = Rect2(0, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l2p2m"]
+atlas = ExtResource("1_r240v")
+region = Rect2(54, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nmq71"]
+atlas = ExtResource("1_r240v")
+region = Rect2(108, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5oql5"]
+atlas = ExtResource("1_r240v")
+region = Rect2(162, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ag6pl"]
+atlas = ExtResource("1_r240v")
+region = Rect2(216, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hsgo5"]
+atlas = ExtResource("1_r240v")
+region = Rect2(270, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ipwtd"]
+atlas = ExtResource("1_r240v")
+region = Rect2(324, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uhdkh"]
+atlas = ExtResource("1_r240v")
+region = Rect2(378, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wht0a"]
+atlas = ExtResource("1_r240v")
+region = Rect2(0, 54, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v2bhq"]
+atlas = ExtResource("1_r240v")
+region = Rect2(54, 54, 54, 54)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_up8cu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l2p2m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nmq71")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5oql5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ag6pl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hsgo5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ipwtd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uhdkh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wht0a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v2bhq")
+}],
+"loop": 0,
+"name": &"wall-jump-kick",
+"speed": 16.666666666666668
+}]

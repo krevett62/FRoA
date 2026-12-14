@@ -54,6 +54,16 @@ const HAUTEUR_BOUTON_D_ACTION: float = 72.0
 ## dans une scène mentirait donc à l'un des deux écrans. ⭐⭐ LE SEUL NOMBRE À TOURNER, si un effet paraît trop
 ## grand ou trop petit : c'est celui-ci, et il vaut pour tous les effets du plateau à la fois.
 const ECHELLE_DES_EFFETS: float = 2.0
+
+## ⭐⭐⭐ LE TELEGRAPH D'UNE ZONE SE DÉDUIT DE SA FORME, ET C'EST LA FORME QUI PARLE (18 déc. 2026). Une zone
+## n'est pas « une animation » : c'est un CONE, une LIGNE, un CERCLE, un ANNEAU. Le pouvoir dit sa forme
+## (`forme_de_zone`, la seule règle), et l'écran choisit l'avertissement au sol qui va avec — exactement comme il
+## déduit ses cases de portée de la même forme. ⚠️ Aucune donnée de l'auteur n'est touchée : le jour où il voudra
+## qu'un pouvoir précis ait SON telegraph, il lui suffira de le poser dans `effet_visuel` (voir plus bas).
+const TELEGRAPH_DU_CONE := "res://Assets/VFX/telegraphs/aoe-cone-warn/aoe-cone-warn.tscn"
+const TELEGRAPH_DE_LA_LIGNE := "res://Assets/VFX/telegraphs/aoe-line-warn/aoe-line-warn.tscn"
+const TELEGRAPH_DU_CERCLE := "res://Assets/VFX/telegraphs/aoe-circle-warn/aoe-circle-warn.tscn"
+const TELEGRAPH_DE_L_ANNEAU := "res://Assets/VFX/telegraphs/aoe-ring-donut/aoe-ring-donut.tscn"
 ## Le nombre maximum de lignes gardées dans le journal — le même esprit que le journal du combat classique
 ## (`combat.gd::LOG_LIGNES_MAX`) : sans ce plafond, un long combat ferait grossir le texte sans fin.
 const LIGNES_JOURNAL_MAX: int = 200
@@ -1574,6 +1584,22 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
 		return
 
+	# ⭐⭐⭐ LE POUVOIR SE VOIT SUR SA CIBLE (18 déc. 2026, demande de l'auteur : brancher les pouvoirs et les
+	# zones sur la même porte que le coup). Le champ est celui de l'écran classique — sa documentation dit « elle
+	# est posée sur la cible » — et il est joué ici EXACTEMENT pareil.
+	# ⚠️⚠️ APRÈS LE GARDE, JAMAIS AVANT : un pouvoir refusé ne paie rien et ne doit donc rien jouer.
+	# ⚠️ Plusieurs prises d'un coup (un pouvoir de camp) : on pose l'effet sur la PREMIÈRE, une fois, plutôt que de
+	# le répéter sur chacune — huit fois la même image ferait clignoter l'écran.
+	if not prises.is_empty():
+		var cible: FicheEntite = prises[0]
+		EffetsVisuels.jouer(
+			self,
+			_l_effet_d_un_pouvoir(cap),
+			_centre_en_pixels(cible),
+			_centre_en_pixels(cible) - _centre_en_pixels(unite_active),
+			ECHELLE_DES_EFFETS
+		)
+
 	_dire("%s lance « %s » sur %s." % [unite_active.nom, cap.nom, _qui_est_pris(prises)])
 	for phrase in rapport["phrases"]:
 		_dire(str(phrase))
@@ -1649,6 +1675,40 @@ func _poser_la_zone(origine: Vector2i) -> void:
 	var cases := ReglesTactiques.cases_d_une_forme(
 		cap.forme_de_zone, cap.taille_de_zone, origine, mienne, _direction_du_mur()
 	)
+
+	# ⭐⭐⭐ LA ZONE SE VOIT AU SOL (18 déc. 2026). ⚠️⚠️ UNE ZONE DIRECTIONNELLE PART DU LANCEUR : le cône et la
+	# ligne ont leur POINTE pour pivot (c'est tout l'intérêt du travail sur les pivots à l'import) — on les pose
+	# donc sur le lanceur et on les TOURNE vers la case visée, sinon elles partent vers la droite en travers du
+	# plateau. Le mur se tourne avec sa propre direction (la touche R). Une zone CENTRÉE (cercle, anneau) se pose
+	# au milieu de ses cases et ne se tourne JAMAIS : elle n'a pas de direction.
+	var telegraph := _le_telegraph_d_une_forme(cap.forme_de_zone)
+	if telegraph != null:
+		var directionnelle := (
+			cap.forme_de_zone == GameConstants.FormeDeZone.CONE
+			or cap.forme_de_zone == GameConstants.FormeDeZone.LINE
+			or cap.forme_de_zone == GameConstants.FormeDeZone.WALL
+		)
+		if directionnelle and cap.forme_de_zone == GameConstants.FormeDeZone.WALL:
+			var mur: Variant = _direction_du_mur()
+			EffetsVisuels.jouer(
+				self,
+				telegraph,
+				_centre_en_pixels(unite_active),
+				Vector2(mur.x, mur.y),
+				ECHELLE_DES_EFFETS
+			)
+		elif directionnelle:
+			EffetsVisuels.jouer(
+				self,
+				telegraph,
+				_centre_en_pixels(unite_active),
+				_centre_des_cases(cases) - _centre_en_pixels(unite_active),
+				ECHELLE_DES_EFFETS
+			)
+		else:
+			EffetsVisuels.jouer(
+				self, telegraph, _centre_des_cases(cases), Vector2.ZERO, ECHELLE_DES_EFFETS
+			)
 	var prises: Array[FicheEntite] = []
 	for cellule in cases:
 		# ⚠️ LA RÈGLE REND LA FORME ENTIÈRE, MÊME CE QUI DÉBORDE : c'est l'écran, qui connaît la carte, qui garde
@@ -1870,6 +1930,52 @@ func _l_animation_d_un_coup(attaquant: FicheEntite) -> PackedScene:
 	if arme != null and arme.anim_tactical != null:
 		return arme.anim_tactical
 	return attaquant.anim_tactical
+
+
+## ⭐⭐⭐ L'EFFET VISUEL D'UN POUVOIR (18 déc. 2026). Le champ s'appelle `effet_visuel` et sa propre
+## documentation dit tout : « elle est posée sur la CIBLE » — c'est le champ que l'écran classique joue déjà par
+## `Combat.jouer_effet_visuel`, et le plateau fait exactement la même chose du même champ. Une seule règle, deux
+## écrans ; ⭐ `anim_tactical` n'est PAS lu ici, et c'est volontaire : sa documentation ne dit pas si c'est l'effet
+## sur la cible ou le geste du LANCEUR, et on ne devine pas à la place de l'auteur.
+func _l_effet_d_un_pouvoir(cap: FicheCapacite) -> PackedScene:
+	if cap == null:
+		return null
+	return cap.effet_visuel
+
+
+## ⭐⭐⭐ LE TELEGRAPH D'UNE FORME DE ZONE : la forme est LUE (GameConstants.FormeDeZone), jamais recopiée dans
+## une donnée. Rend `null` pour une forme qui ne se joue pas au sol (une cible unique n'est pas une zone).
+## ⚠️ Un `load` de scène absente rend `null` sans casser : ce n'est pas parce qu'un telegraph manque que le tour
+## doit s'arrêter.
+func _le_telegraph_d_une_forme(forme: GameConstants.FormeDeZone) -> PackedScene:
+	var chemin := ""
+	match forme:
+		GameConstants.FormeDeZone.CONE:
+			chemin = TELEGRAPH_DU_CONE
+		GameConstants.FormeDeZone.LINE, GameConstants.FormeDeZone.WALL:
+			chemin = TELEGRAPH_DE_LA_LIGNE
+		GameConstants.FormeDeZone.BLAST, GameConstants.FormeDeZone.BURST:
+			chemin = TELEGRAPH_DU_CERCLE
+		GameConstants.FormeDeZone.EXPLOSION:
+			chemin = TELEGRAPH_DE_L_ANNEAU
+		_:
+			return null
+	if not ResourceLoader.exists(chemin):
+		return null
+	return load(chemin) as PackedScene
+
+
+## ⭐⭐ LE CENTRE D'UN ENSEMBLE DE CASES, EN PIXELS D'ÉCRAN : le milieu de la zone, pas son coin. C'est ce qui
+## pose un cercle au bon endroit même quand la forme est décalée par un mur ou par la carte.
+func _centre_des_cases(cases: Array[Vector2i]) -> Vector2:
+	if cases.is_empty():
+		return carte.position
+	var somme := Vector2.ZERO
+	for cellule in cases:
+		somme += Vector2(cellule) + Vector2(0.5, 0.5)
+	return carte.position + (
+		somme / float(cases.size())
+	) * float(GameConstants.PIXELS_PAR_CASE)
 
 
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:

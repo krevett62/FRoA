@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/fishing-bobber-splash/sprite-sheet.png" id="1_4jwnx"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dhmbo"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(0, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_je0wq"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(54, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fi7sl"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(108, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j1tlb"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(162, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_snqe5"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(216, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5v08q"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(270, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eo1ph"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(324, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cyolp"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(378, 0, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vsx5d"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(0, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1cg5p"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(54, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xpb6y"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(108, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tg66f"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(162, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qxign"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(216, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hp3fb"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(270, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lervd"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(324, 48, 54, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_etfbl"]
+atlas = ExtResource("1_4jwnx")
+region = Rect2(378, 48, 54, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dhmbo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_je0wq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fi7sl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j1tlb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_snqe5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5v08q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eo1ph")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cyolp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vsx5d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1cg5p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xpb6y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tg66f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qxign")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hp3fb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lervd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_etfbl")
+}],
+"loop": 0,
+"name": &"fishing-bobber-splash",
+"speed": 16.666666666666668
+}]

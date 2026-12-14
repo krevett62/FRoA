@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/hologram-glitch/sprite-sheet.png" id="1_ach4w"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kxgfv"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(0, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g83kd"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(48, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_prltl"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(96, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_orx5r"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(144, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dodvb"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(192, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_thgsk"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(240, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g8tfh"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(288, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5snkn"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(336, 0, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qifmm"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(0, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h4gxg"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(48, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k1l4n"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(96, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sw6ms"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(144, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_myoiq"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(192, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oanb8"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(240, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kfgs6"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(288, 64, 48, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u2kng"]
+atlas = ExtResource("1_ach4w")
+region = Rect2(336, 64, 48, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kxgfv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g83kd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_prltl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_orx5r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dodvb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_thgsk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g8tfh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5snkn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qifmm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h4gxg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k1l4n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sw6ms")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_myoiq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oanb8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kfgs6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u2kng")
+}],
+"loop": 1,
+"name": &"hologram-glitch",
+"speed": 13.333333333333334
+}]

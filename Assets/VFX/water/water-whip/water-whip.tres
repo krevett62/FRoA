@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/water-whip/sprite-sheet.png" id="1_llq3a"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bfunx"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(0, 0, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e7i5o"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(148, 0, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dwnrt"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(296, 0, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wyixq"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(444, 0, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s1ne8"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(592, 0, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wjqpl"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(740, 0, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wxobu"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(888, 0, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2mnqn"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(1036, 0, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63qqy"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(0, 100, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xollw"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(148, 100, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_phvtg"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(296, 100, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t2ly3"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(444, 100, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v2d8j"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(592, 100, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8fyxf"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(740, 100, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7vg8n"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(888, 100, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1qr4"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(1036, 100, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2lsex"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(0, 200, 148, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lx8dg"]
+atlas = ExtResource("1_llq3a")
+region = Rect2(148, 200, 148, 100)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bfunx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e7i5o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dwnrt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wyixq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s1ne8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wjqpl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wxobu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2mnqn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63qqy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xollw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_phvtg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t2ly3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v2d8j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8fyxf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7vg8n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g1qr4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2lsex")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lx8dg")
+}],
+"loop": 0,
+"name": &"water-whip",
+"speed": 14.285714285714286
+}]

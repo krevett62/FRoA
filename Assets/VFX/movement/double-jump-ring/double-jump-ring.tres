@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/double-jump-ring/sprite-sheet.png" id="1_ky8n2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qi565"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(0, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dsf4m"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(56, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73lts"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(112, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1l0d8"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(168, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k6vtx"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(224, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qx38l"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(280, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2vvi8"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(336, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i3c8y"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(392, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c7n45"]
+atlas = ExtResource("1_ky8n2")
+region = Rect2(0, 36, 56, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qi565")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dsf4m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73lts")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1l0d8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k6vtx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qx38l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2vvi8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i3c8y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c7n45")
+}],
+"loop": 0,
+"name": &"double-jump-ring",
+"speed": 16.666666666666668
+}]

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/wall-slide-sparks/sprite-sheet.png" id="1_2lopd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ivk4"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(0, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yudex"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(32, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5k32e"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(64, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w5t8w"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(96, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1gbfq"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(128, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b8li0"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(160, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vcypo"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(192, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0i3ig"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(224, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y71y1"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(0, 40, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x4vco"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(32, 40, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1t8rh"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(64, 40, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x4r1y"]
+atlas = ExtResource("1_2lopd")
+region = Rect2(96, 40, 32, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ivk4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yudex")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5k32e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w5t8w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1gbfq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b8li0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vcypo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0i3ig")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y71y1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x4vco")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1t8rh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x4r1y")
+}],
+"loop": 1,
+"name": &"wall-slide-sparks",
+"speed": 16.666666666666668
+}]

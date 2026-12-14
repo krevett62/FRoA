@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/scythe-reap/sprite-sheet.png" id="1_lgjlc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0228w"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(0, 0, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_53rw2"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(96, 0, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4mvdy"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(192, 0, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w888t"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(288, 0, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yfed7"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(384, 0, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nqfp4"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(480, 0, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s5dft"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(576, 0, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3t5fd"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(672, 0, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lgqvb"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(0, 92, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x7jkh"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(96, 92, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iq1ln"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(192, 92, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ainqc"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(288, 92, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dbnb7"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(384, 92, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_upx1p"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(480, 92, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6hoi6"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(576, 92, 96, 92)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5c64f"]
+atlas = ExtResource("1_lgjlc")
+region = Rect2(672, 92, 96, 92)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0228w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_53rw2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4mvdy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w888t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yfed7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nqfp4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s5dft")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3t5fd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lgqvb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x7jkh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iq1ln")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ainqc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dbnb7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_upx1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6hoi6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5c64f")
+}],
+"loop": 0,
+"name": &"scythe-reap",
+"speed": 14.285714285714286
+}]

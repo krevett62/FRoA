@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/plasma-impact/sprite-sheet.png" id="1_5cgsu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wes46"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(0, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jdy0o"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(88, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mknyk"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(176, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ww6wk"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(264, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4eqge"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(352, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ufh70"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(440, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m23dp"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(528, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e2h4q"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(616, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gqueb"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(0, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i0jml"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(88, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rjodf"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(176, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_83bwl"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(264, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3x5ap"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(352, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70cnw"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(440, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_go0mk"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(528, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_017ip"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(616, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g5ng7"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(0, 128, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_npjee"]
+atlas = ExtResource("1_5cgsu")
+region = Rect2(88, 128, 88, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wes46")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jdy0o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mknyk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ww6wk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4eqge")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ufh70")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m23dp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e2h4q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gqueb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i0jml")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rjodf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_83bwl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3x5ap")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_70cnw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_go0mk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_017ip")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g5ng7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_npjee")
+}],
+"loop": 0,
+"name": &"plasma-impact",
+"speed": 16.666666666666668
+}]

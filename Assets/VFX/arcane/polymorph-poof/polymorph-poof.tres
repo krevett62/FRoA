@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/polymorph-poof/sprite-sheet.png" id="1_uewji"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xkygk"]
+atlas = ExtResource("1_uewji")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vv4qt"]
+atlas = ExtResource("1_uewji")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7k6jo"]
+atlas = ExtResource("1_uewji")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ct7am"]
+atlas = ExtResource("1_uewji")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7jq0g"]
+atlas = ExtResource("1_uewji")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_amb78"]
+atlas = ExtResource("1_uewji")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_igjm5"]
+atlas = ExtResource("1_uewji")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yjw8x"]
+atlas = ExtResource("1_uewji")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1w7jq"]
+atlas = ExtResource("1_uewji")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l2nfg"]
+atlas = ExtResource("1_uewji")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qb1aq"]
+atlas = ExtResource("1_uewji")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_puxmm"]
+atlas = ExtResource("1_uewji")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pvl06"]
+atlas = ExtResource("1_uewji")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ns7y6"]
+atlas = ExtResource("1_uewji")
+region = Rect2(320, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5alfe"]
+atlas = ExtResource("1_uewji")
+region = Rect2(384, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ur2gs"]
+atlas = ExtResource("1_uewji")
+region = Rect2(448, 64, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xkygk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vv4qt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7k6jo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ct7am")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7jq0g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_amb78")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_igjm5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yjw8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1w7jq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l2nfg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qb1aq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puxmm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pvl06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ns7y6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5alfe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ur2gs")
+}],
+"loop": 0,
+"name": &"polymorph-poof",
+"speed": 16.666666666666668
+}]

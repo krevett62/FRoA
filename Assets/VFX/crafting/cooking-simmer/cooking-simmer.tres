@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/cooking-simmer/sprite-sheet.png" id="1_g4pu4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ln35"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(0, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_te57x"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(48, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4fiw"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(96, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b5uvu"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(144, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fphwr"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(192, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1v2et"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(240, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2efae"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(288, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ikqd5"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(336, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s8cbh"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(0, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n2s2k"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(48, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uoayp"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(96, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_df5xd"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(144, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i3ee6"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(192, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8137q"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(240, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_47quq"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(288, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g452a"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(336, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k3fu7"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(0, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ar8ma"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(48, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oohhc"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(96, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_305hy"]
+atlas = ExtResource("1_g4pu4")
+region = Rect2(144, 104, 48, 52)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ln35")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_te57x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4fiw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b5uvu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fphwr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1v2et")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2efae")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ikqd5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s8cbh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n2s2k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uoayp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_df5xd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i3ee6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8137q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_47quq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g452a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k3fu7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ar8ma")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oohhc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_305hy")
+}],
+"loop": 1,
+"name": &"cooking-simmer",
+"speed": 12.5
+}]

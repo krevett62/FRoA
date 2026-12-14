@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://t1f1snrph7sh"]
 
-[ext_resource type="Texture2D" path="res://Assets/VFX/melee/dagger-slash/sprite-sheet.png" id="1_ox4sm"]
+[ext_resource type="Texture2D" uid="uid://crljfrlvisy1y" path="res://Assets/VFX/melee/dagger-slash/sprite-sheet.png" id="1_ox4sm"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6quag"]
 atlas = ExtResource("1_ox4sm")

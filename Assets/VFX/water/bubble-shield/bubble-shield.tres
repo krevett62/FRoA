@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/bubble-shield/sprite-sheet.png" id="1_h23e1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2422x"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(0, 0, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_alrg3"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(70, 0, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ubj4"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(140, 0, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rc36v"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(210, 0, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4l4uy"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(280, 0, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yi3wt"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(350, 0, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ikibm"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(420, 0, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_khs6q"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(490, 0, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_441qd"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(0, 76, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_osrr1"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(70, 76, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bx06c"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(140, 76, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p2w3n"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(210, 76, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ym717"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(280, 76, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8qjjc"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(350, 76, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73tsw"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(420, 76, 70, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8hgqs"]
+atlas = ExtResource("1_h23e1")
+region = Rect2(490, 76, 70, 76)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2422x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_alrg3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ubj4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rc36v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4l4uy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yi3wt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ikibm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_khs6q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_441qd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_osrr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bx06c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p2w3n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ym717")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8qjjc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73tsw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8hgqs")
+}],
+"loop": 1,
+"name": &"bubble-shield",
+"speed": 13.333333333333334
+}]

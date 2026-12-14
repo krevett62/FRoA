@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/happy-sparkles/sprite-sheet.png" id="1_7d7qy"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g52j1"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jj08e"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vswen"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t7km6"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1kua8"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ouxy"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6vm71"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5pkfk"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5m3jx"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_he5di"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ec4n4"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5byhl"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kbe0o"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(192, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yuoqh"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(240, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x3mk0"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(288, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o48ia"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(336, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4bdg8"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(0, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i344g"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(48, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q5e4t"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(96, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bjva0"]
+atlas = ExtResource("1_7d7qy")
+region = Rect2(144, 96, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g52j1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jj08e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vswen")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t7km6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1kua8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ouxy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6vm71")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5pkfk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5m3jx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_he5di")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ec4n4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5byhl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kbe0o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yuoqh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x3mk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o48ia")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4bdg8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i344g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q5e4t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bjva0")
+}],
+"loop": 1,
+"name": &"happy-sparkles",
+"speed": 13.333333333333334
+}]

@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/laser-impact/sprite-sheet.png" id="1_8e11u"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nt41w"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(0, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cfsjx"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(80, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ha1w4"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(160, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2s4ko"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(240, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6pcpr"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(320, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vuhqc"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(400, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_prer7"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(480, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4n0og"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(560, 0, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8rs0p"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(0, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tllo7"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(80, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_er6if"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(160, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0xjrs"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(240, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jvhtv"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(320, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rof7q"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(400, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nrtkw"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(480, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ins72"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(560, 56, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0yvrl"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(0, 112, 80, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bt1l1"]
+atlas = ExtResource("1_8e11u")
+region = Rect2(80, 112, 80, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nt41w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cfsjx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ha1w4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2s4ko")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6pcpr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vuhqc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_prer7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4n0og")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8rs0p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tllo7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_er6if")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0xjrs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jvhtv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rof7q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nrtkw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ins72")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0yvrl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bt1l1")
+}],
+"loop": 0,
+"name": &"laser-impact",
+"speed": 16.666666666666668
+}]

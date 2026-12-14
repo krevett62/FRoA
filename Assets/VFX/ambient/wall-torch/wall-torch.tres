@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ambient/wall-torch/sprite-sheet.png" id="1_6o54f"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4dlqy"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(0, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nwoku"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(24, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mbqes"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(48, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5m208"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(72, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2h1a0"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(96, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pgckn"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(120, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_55fep"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(144, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wm6l4"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(168, 0, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0yh5n"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(0, 40, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oc6ew"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(24, 40, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41iuy"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(48, 40, 24, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41ubn"]
+atlas = ExtResource("1_6o54f")
+region = Rect2(72, 40, 24, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4dlqy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nwoku")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mbqes")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5m208")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2h1a0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pgckn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55fep")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wm6l4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0yh5n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oc6ew")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41iuy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41ubn")
+}],
+"loop": 1,
+"name": &"wall-torch",
+"speed": 13.333333333333334
+}]

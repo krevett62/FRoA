@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/explosions/shrapnel-blast/sprite-sheet.png" id="1_bxtn2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fbk2t"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(0, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q3q4y"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(112, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w0rt7"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(224, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_to1p1"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(336, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yxe2a"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(448, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gtaqm"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(560, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shlol"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(672, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_non53"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(784, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tfo67"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(0, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1t2bx"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(112, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tk4f0"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(224, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jkfrk"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(336, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bs3et"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(448, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bq7bg"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(560, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h75co"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(672, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_njs0t"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(784, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xyadm"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(0, 224, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xcjnk"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(112, 224, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0jl0"]
+atlas = ExtResource("1_bxtn2")
+region = Rect2(224, 224, 112, 112)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fbk2t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q3q4y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w0rt7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_to1p1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yxe2a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gtaqm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shlol")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_non53")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tfo67")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1t2bx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tk4f0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jkfrk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bs3et")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bq7bg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h75co")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_njs0t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xyadm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xcjnk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p0jl0")
+}],
+"loop": 0,
+"name": &"shrapnel-blast",
+"speed": 15.384615384615385
+}]

@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/water-cast/sprite-sheet.png" id="1_t3l6u"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6mlu1"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a6jdq"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3mfs4"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0iegx"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h4rw2"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3fsqn"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hcwfp"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qbq3x"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v6u74"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pxxlj"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_us431"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blt5h"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bg5qm"]
+atlas = ExtResource("1_t3l6u")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6mlu1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a6jdq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3mfs4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0iegx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h4rw2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3fsqn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hcwfp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qbq3x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v6u74")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pxxlj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_us431")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blt5h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bg5qm")
+}],
+"loop": 0,
+"name": &"water-cast",
+"speed": 14.285714285714286
+}]

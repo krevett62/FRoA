@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/buff-arrow/sprite-sheet.png" id="1_odut6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_34o2o"]
+atlas = ExtResource("1_odut6")
+region = Rect2(0, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1eqr4"]
+atlas = ExtResource("1_odut6")
+region = Rect2(40, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d3lrk"]
+atlas = ExtResource("1_odut6")
+region = Rect2(80, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uu10l"]
+atlas = ExtResource("1_odut6")
+region = Rect2(120, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pa2mr"]
+atlas = ExtResource("1_odut6")
+region = Rect2(160, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bg7wc"]
+atlas = ExtResource("1_odut6")
+region = Rect2(200, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yqu4m"]
+atlas = ExtResource("1_odut6")
+region = Rect2(240, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_opimw"]
+atlas = ExtResource("1_odut6")
+region = Rect2(280, 0, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_637tr"]
+atlas = ExtResource("1_odut6")
+region = Rect2(0, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ph6w5"]
+atlas = ExtResource("1_odut6")
+region = Rect2(40, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s2kat"]
+atlas = ExtResource("1_odut6")
+region = Rect2(80, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_058no"]
+atlas = ExtResource("1_odut6")
+region = Rect2(120, 48, 40, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26c8g"]
+atlas = ExtResource("1_odut6")
+region = Rect2(160, 48, 40, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_34o2o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1eqr4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d3lrk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uu10l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pa2mr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bg7wc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yqu4m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_opimw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_637tr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ph6w5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s2kat")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_058no")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_26c8g")
+}],
+"loop": 0,
+"name": &"buff-arrow",
+"speed": 16.666666666666668
+}]

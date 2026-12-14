@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/chest-open/sprite-sheet.png" id="1_hyqan"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e2x7h"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(0, 0, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fdfiq"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(72, 0, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mld6s"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(144, 0, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vex02"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(216, 0, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ge3da"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(288, 0, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_agmxa"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(360, 0, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tj5jb"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(432, 0, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0brx"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(504, 0, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ifoy"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(0, 80, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kcsmq"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(72, 80, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_372p1"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(144, 80, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1qlfa"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(216, 80, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_if5k5"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(288, 80, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6n013"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(360, 80, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hao70"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(432, 80, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kdns8"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(504, 80, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fkefc"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(0, 160, 72, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_duurr"]
+atlas = ExtResource("1_hyqan")
+region = Rect2(72, 160, 72, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e2x7h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fdfiq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mld6s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vex02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ge3da")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_agmxa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tj5jb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p0brx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ifoy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kcsmq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_372p1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1qlfa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_if5k5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6n013")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hao70")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kdns8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fkefc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_duurr")
+}],
+"loop": 0,
+"name": &"chest-open",
+"speed": 14.285714285714286
+}]

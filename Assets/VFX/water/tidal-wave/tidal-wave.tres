@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/tidal-wave/sprite-sheet.png" id="1_dw51a"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_asa6d"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(0, 0, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wr7uk"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(96, 0, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t8cgb"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(192, 0, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4fen7"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(288, 0, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kt3fa"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(384, 0, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hbtvf"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(480, 0, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ojng"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(576, 0, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n1ljy"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(672, 0, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ua4oe"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(0, 56, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_edchf"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(96, 56, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vvx8k"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(192, 56, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yuuae"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(288, 56, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3pr7d"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(384, 56, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g151i"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(480, 56, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8h85q"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(576, 56, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chfii"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(672, 56, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wai3t"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(0, 112, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fvb27"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(96, 112, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pox54"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(192, 112, 96, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_or58d"]
+atlas = ExtResource("1_dw51a")
+region = Rect2(288, 112, 96, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_asa6d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wr7uk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t8cgb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4fen7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kt3fa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hbtvf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ojng")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n1ljy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ua4oe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_edchf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vvx8k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yuuae")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3pr7d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g151i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8h85q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chfii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wai3t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fvb27")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pox54")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_or58d")
+}],
+"loop": 0,
+"name": &"tidal-wave",
+"speed": 14.285714285714286
+}]

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/laser-sightline/sprite-sheet.png" id="1_617t3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x1sy8"]
+atlas = ExtResource("1_617t3")
+region = Rect2(0, 0, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0l0tp"]
+atlas = ExtResource("1_617t3")
+region = Rect2(128, 0, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b8npd"]
+atlas = ExtResource("1_617t3")
+region = Rect2(256, 0, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fourp"]
+atlas = ExtResource("1_617t3")
+region = Rect2(384, 0, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7eybt"]
+atlas = ExtResource("1_617t3")
+region = Rect2(512, 0, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pvojn"]
+atlas = ExtResource("1_617t3")
+region = Rect2(640, 0, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8l7a8"]
+atlas = ExtResource("1_617t3")
+region = Rect2(768, 0, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dhxx8"]
+atlas = ExtResource("1_617t3")
+region = Rect2(896, 0, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7n3o2"]
+atlas = ExtResource("1_617t3")
+region = Rect2(0, 32, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4uh6e"]
+atlas = ExtResource("1_617t3")
+region = Rect2(128, 32, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cmcc6"]
+atlas = ExtResource("1_617t3")
+region = Rect2(256, 32, 128, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gvhow"]
+atlas = ExtResource("1_617t3")
+region = Rect2(384, 32, 128, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x1sy8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0l0tp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b8npd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fourp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7eybt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pvojn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8l7a8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dhxx8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7n3o2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4uh6e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cmcc6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gvhow")
+}],
+"loop": 1,
+"name": &"laser-sightline",
+"speed": 16.666666666666668
+}]

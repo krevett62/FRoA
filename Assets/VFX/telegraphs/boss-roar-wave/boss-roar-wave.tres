@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/boss-roar-wave/sprite-sheet.png" id="1_vudb6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iefv5"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(0, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22cg0"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(128, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rb1q8"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(256, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y5r3x"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(384, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_04y5t"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(512, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yty4u"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(640, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3vywb"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(768, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gv2l6"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(896, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t32rf"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(0, 104, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lghf7"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(128, 104, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nk184"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(256, 104, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ehylq"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(384, 104, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pjeqw"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(512, 104, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wyhte"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(640, 104, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_asl0b"]
+atlas = ExtResource("1_vudb6")
+region = Rect2(768, 104, 128, 104)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iefv5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_22cg0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rb1q8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y5r3x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_04y5t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yty4u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3vywb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gv2l6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t32rf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lghf7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nk184")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ehylq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pjeqw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wyhte")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_asl0b")
+}],
+"loop": 0,
+"name": &"boss-roar-wave",
+"speed": 14.285714285714286
+}]

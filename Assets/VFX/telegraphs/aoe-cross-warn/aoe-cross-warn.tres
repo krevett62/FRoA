@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/aoe-cross-warn/sprite-sheet.png" id="1_fsin3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nd1gk"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(0, 0, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tg1a1"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(112, 0, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n2xah"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(224, 0, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_to8vw"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(336, 0, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jbwsu"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(448, 0, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hxgde"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(560, 0, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sp8re"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(672, 0, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v1h5g"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(784, 0, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_crtyy"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(0, 76, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_alljg"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(112, 76, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5qpd1"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(224, 76, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_adpax"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(336, 76, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ysc3"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(448, 76, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bcyhh"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(560, 76, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eaonw"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(672, 76, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wwjem"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(784, 76, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pgiow"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(0, 152, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rynwu"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(112, 152, 112, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wha58"]
+atlas = ExtResource("1_fsin3")
+region = Rect2(224, 152, 112, 76)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nd1gk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tg1a1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n2xah")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_to8vw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jbwsu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hxgde")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sp8re")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v1h5g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_crtyy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_alljg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5qpd1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_adpax")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ysc3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bcyhh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eaonw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wwjem")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pgiow")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rynwu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wha58")
+}],
+"loop": 0,
+"name": &"aoe-cross-warn",
+"speed": 15.384615384615385
+}]

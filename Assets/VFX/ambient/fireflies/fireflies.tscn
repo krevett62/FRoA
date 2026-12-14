@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://Assets/VFX/ambient/fireflies/fireflies.tres" id="1_images"]
+
+[node name="Fireflies" type="AnimatedSprite2D"]
+texture_filter = 1
+sprite_frames = ExtResource("1_images")
+autoplay = &"fireflies"

@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/smoke/dust-puff/sprite-sheet.png" id="1_vbslx"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6cpnm"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(0, 0, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vt4ol"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(72, 0, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cutw7"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(144, 0, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pojns"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(216, 0, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m1prr"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(288, 0, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ye677"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(360, 0, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5mip6"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(432, 0, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ko25i"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(504, 0, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_djw4n"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(0, 40, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ua2yq"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(72, 40, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6hh6g"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(144, 40, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_acc8e"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(216, 40, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6dsi6"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(288, 40, 72, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bhtfg"]
+atlas = ExtResource("1_vbslx")
+region = Rect2(360, 40, 72, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6cpnm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vt4ol")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cutw7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pojns")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m1prr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ye677")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5mip6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ko25i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_djw4n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ua2yq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6hh6g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_acc8e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6dsi6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bhtfg")
+}],
+"loop": 0,
+"name": &"dust-puff",
+"speed": 14.285714285714286
+}]

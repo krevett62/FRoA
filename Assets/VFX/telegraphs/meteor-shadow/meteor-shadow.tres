@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/meteor-shadow/sprite-sheet.png" id="1_f86de"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glahv"]
+atlas = ExtResource("1_f86de")
+region = Rect2(0, 0, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gm2lg"]
+atlas = ExtResource("1_f86de")
+region = Rect2(64, 0, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jgus4"]
+atlas = ExtResource("1_f86de")
+region = Rect2(128, 0, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v0kb5"]
+atlas = ExtResource("1_f86de")
+region = Rect2(192, 0, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5cp6f"]
+atlas = ExtResource("1_f86de")
+region = Rect2(256, 0, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wpxwe"]
+atlas = ExtResource("1_f86de")
+region = Rect2(320, 0, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6o8h5"]
+atlas = ExtResource("1_f86de")
+region = Rect2(384, 0, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2r18e"]
+atlas = ExtResource("1_f86de")
+region = Rect2(448, 0, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6h13y"]
+atlas = ExtResource("1_f86de")
+region = Rect2(0, 44, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pesdn"]
+atlas = ExtResource("1_f86de")
+region = Rect2(64, 44, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slpqb"]
+atlas = ExtResource("1_f86de")
+region = Rect2(128, 44, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bdjai"]
+atlas = ExtResource("1_f86de")
+region = Rect2(192, 44, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pc1vo"]
+atlas = ExtResource("1_f86de")
+region = Rect2(256, 44, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hnliw"]
+atlas = ExtResource("1_f86de")
+region = Rect2(320, 44, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_77jxi"]
+atlas = ExtResource("1_f86de")
+region = Rect2(384, 44, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qxdwq"]
+atlas = ExtResource("1_f86de")
+region = Rect2(448, 44, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oc4e1"]
+atlas = ExtResource("1_f86de")
+region = Rect2(0, 88, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kahk6"]
+atlas = ExtResource("1_f86de")
+region = Rect2(64, 88, 64, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fk3xv"]
+atlas = ExtResource("1_f86de")
+region = Rect2(128, 88, 64, 44)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_glahv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gm2lg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jgus4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v0kb5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5cp6f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wpxwe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6o8h5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2r18e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6h13y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pesdn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slpqb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bdjai")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pc1vo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hnliw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_77jxi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qxdwq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oc4e1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kahk6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fk3xv")
+}],
+"loop": 0,
+"name": &"meteor-shadow",
+"speed": 15.384615384615385
+}]

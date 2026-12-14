@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/ledge-grab-puff/sprite-sheet.png" id="1_ujvm4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vgwom"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(0, 0, 38, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4kq3a"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(38, 0, 38, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7wccg"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(76, 0, 38, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p272e"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(114, 0, 38, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jhxrs"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(152, 0, 38, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u16p6"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(190, 0, 38, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_juofi"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(228, 0, 38, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nj4pk"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(266, 0, 38, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_687fu"]
+atlas = ExtResource("1_ujvm4")
+region = Rect2(0, 36, 38, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vgwom")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4kq3a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7wccg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p272e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jhxrs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u16p6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_juofi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nj4pk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_687fu")
+}],
+"loop": 0,
+"name": &"ledge-grab-puff",
+"speed": 16.666666666666668
+}]

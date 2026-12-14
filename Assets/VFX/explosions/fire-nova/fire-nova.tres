@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/explosions/fire-nova/sprite-sheet.png" id="1_ub1rs"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0agaj"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(0, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0nax2"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(96, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j37h6"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(192, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4snj"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(288, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_183qw"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(384, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cty43"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(480, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gexyv"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(576, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v8hle"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(672, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v33ib"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(0, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gtx5o"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(96, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ptgrb"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(192, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rwkxs"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(288, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d6m3j"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(384, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7206w"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(480, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i7k7g"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(576, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g83ks"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(672, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yfw6n"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(0, 128, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mh1vq"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(96, 128, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ugifw"]
+atlas = ExtResource("1_ub1rs")
+region = Rect2(192, 128, 96, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0agaj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0nax2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j37h6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4snj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_183qw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cty43")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gexyv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v8hle")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v33ib")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gtx5o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ptgrb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rwkxs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d6m3j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7206w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i7k7g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g83ks")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yfw6n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mh1vq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ugifw")
+}],
+"loop": 0,
+"name": &"fire-nova",
+"speed": 16.666666666666668
+}]

@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/grapple-snap/sprite-sheet.png" id="1_1dkut"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wn8jl"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(0, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmb0v"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(54, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ajmej"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(108, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4a8vo"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(162, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t3vy3"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(216, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0wcjw"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(270, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cnu7q"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(324, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o8wrl"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(378, 0, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8snsx"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(0, 54, 54, 54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ouhfj"]
+atlas = ExtResource("1_1dkut")
+region = Rect2(54, 54, 54, 54)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wn8jl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bmb0v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ajmej")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4a8vo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t3vy3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0wcjw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cnu7q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o8wrl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8snsx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ouhfj")
+}],
+"loop": 0,
+"name": &"grapple-snap",
+"speed": 18.181818181818183
+}]

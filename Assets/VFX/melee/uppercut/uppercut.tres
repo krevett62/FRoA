@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/uppercut/sprite-sheet.png" id="1_kst5b"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ubhph"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(0, 0, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rf2hk"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(48, 0, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rgdjk"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(96, 0, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7x0g"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(144, 0, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e5pu2"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(192, 0, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kmf1a"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(240, 0, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mytq8"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(288, 0, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hav5o"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(336, 0, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fgxgv"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(0, 76, 48, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43y0l"]
+atlas = ExtResource("1_kst5b")
+region = Rect2(48, 76, 48, 76)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ubhph")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rf2hk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rgdjk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7x0g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e5pu2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kmf1a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mytq8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hav5o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fgxgv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_43y0l")
+}],
+"loop": 0,
+"name": &"uppercut",
+"speed": 16.666666666666668
+}]

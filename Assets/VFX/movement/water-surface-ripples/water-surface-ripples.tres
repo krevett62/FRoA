@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/water-surface-ripples/sprite-sheet.png" id="1_nuoed"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_85p0k"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(0, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ee3fp"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(56, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0plhw"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(112, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o0bwd"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(168, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o1sb7"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(224, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qm5f7"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(280, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vx3tj"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(336, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_treqi"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(392, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5j3po"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(0, 36, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8tocq"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(56, 36, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y1p0j"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(112, 36, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tk4js"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(168, 36, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_02crh"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(224, 36, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0twax"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(280, 36, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tagjp"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(336, 36, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ljts"]
+atlas = ExtResource("1_nuoed")
+region = Rect2(392, 36, 56, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_85p0k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ee3fp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0plhw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o0bwd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o1sb7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qm5f7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vx3tj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_treqi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5j3po")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8tocq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y1p0j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tk4js")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_02crh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0twax")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tagjp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ljts")
+}],
+"loop": 1,
+"name": &"water-surface-ripples",
+"speed": 13.333333333333334
+}]

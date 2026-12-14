@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/dig-dirt-clods/sprite-sheet.png" id="1_pxkbw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2321"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(0, 0, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8qfbn"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(52, 0, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_183q8"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(104, 0, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bprr4"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(156, 0, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_po254"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(208, 0, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ityvj"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(260, 0, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vg0mx"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(312, 0, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l2chr"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(364, 0, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xxw6g"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(0, 48, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l0n4y"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(52, 48, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sqdrw"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(104, 48, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bgxua"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(156, 48, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kej5q"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(208, 48, 52, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2n230"]
+atlas = ExtResource("1_pxkbw")
+region = Rect2(260, 48, 52, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f2321")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8qfbn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_183q8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bprr4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_po254")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ityvj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vg0mx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l2chr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xxw6g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l0n4y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sqdrw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bgxua")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kej5q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2n230")
+}],
+"loop": 0,
+"name": &"dig-dirt-clods",
+"speed": 14.285714285714286
+}]

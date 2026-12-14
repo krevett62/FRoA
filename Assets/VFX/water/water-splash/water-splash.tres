@@ -1,0 +1,187 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/water/water-splash/sprite-sheet.png" id="1_ftwn3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_71mra"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(0, 0, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_82c11"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(112, 0, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lyg5a"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(224, 0, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qyg87"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(336, 0, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k88tv"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(448, 0, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ykeoq"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(560, 0, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1yvvb"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(672, 0, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nye4d"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(784, 0, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tscod"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(0, 80, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3uc8x"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(112, 80, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t5ci3"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(224, 80, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_767ei"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(336, 80, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8u3pf"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(448, 80, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5x75h"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(560, 80, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gds0j"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(672, 80, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_op808"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(784, 80, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uqqbm"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(0, 160, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0n8ae"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(112, 160, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o67qg"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(224, 160, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ahujg"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(336, 160, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2jx46"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(448, 160, 112, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41nmy"]
+atlas = ExtResource("1_ftwn3")
+region = Rect2(560, 160, 112, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_71mra")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_82c11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lyg5a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qyg87")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k88tv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ykeoq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1yvvb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nye4d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tscod")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3uc8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t5ci3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_767ei")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8u3pf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5x75h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gds0j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_op808")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uqqbm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0n8ae")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o67qg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ahujg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2jx46")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41nmy")
+}],
+"loop": 0,
+"name": &"water-splash",
+"speed": 14.285714285714286
+}]

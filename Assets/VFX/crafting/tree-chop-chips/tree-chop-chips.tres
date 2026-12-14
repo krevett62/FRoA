@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/tree-chop-chips/sprite-sheet.png" id="1_jmqbf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ajk4c"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(0, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pnswr"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(64, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3tedy"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(128, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fsa8j"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(192, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ap45r"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(256, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u6tx5"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(320, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pg377"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(384, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3a7co"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(448, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i7obx"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(0, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dgvkf"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(64, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wloar"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(128, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6fbv3"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(192, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4hvq2"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(256, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e7s0u"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(320, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ggrg5"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(384, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v4v6h"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(448, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppbol"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(0, 112, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wiaj1"]
+atlas = ExtResource("1_jmqbf")
+region = Rect2(64, 112, 64, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ajk4c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pnswr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3tedy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fsa8j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ap45r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u6tx5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pg377")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3a7co")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i7obx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dgvkf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wloar")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6fbv3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4hvq2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e7s0u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ggrg5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v4v6h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ppbol")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wiaj1")
+}],
+"loop": 0,
+"name": &"tree-chop-chips",
+"speed": 16.666666666666668
+}]

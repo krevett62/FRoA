@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/teleport-beam/sprite-sheet.png" id="1_1qq7o"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_183kt"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(0, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3n0s"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(48, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l3qc1"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(96, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_roghg"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(144, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dwyvy"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(192, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6s8fv"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(240, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pahew"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(288, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2a4xl"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(336, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eg7b0"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(0, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_utvjx"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(48, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lj68k"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(96, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6u5vo"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(144, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mq124"]
+atlas = ExtResource("1_1qq7o")
+region = Rect2(192, 72, 48, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_183kt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3n0s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l3qc1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_roghg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dwyvy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6s8fv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pahew")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2a4xl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eg7b0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_utvjx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lj68k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6u5vo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mq124")
+}],
+"loop": 0,
+"name": &"teleport-beam",
+"speed": 16.666666666666668
+}]

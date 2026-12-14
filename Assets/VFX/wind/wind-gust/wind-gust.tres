@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/wind/wind-gust/sprite-sheet.png" id="1_ey8e3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fgsva"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(0, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w6awd"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(96, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_akhjt"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(192, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iuriv"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(288, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vqj08"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(384, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xeohc"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(480, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_do5mk"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(576, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r8k50"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(672, 0, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cnnco"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(0, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gy8ie"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(96, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_af0ba"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(192, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vfth8"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(288, 48, 96, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yqmam"]
+atlas = ExtResource("1_ey8e3")
+region = Rect2(384, 48, 96, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fgsva")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w6awd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_akhjt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iuriv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vqj08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xeohc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_do5mk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r8k50")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cnnco")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gy8ie")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_af0ba")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vfth8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yqmam")
+}],
+"loop": 0,
+"name": &"wind-gust",
+"speed": 14.285714285714286
+}]

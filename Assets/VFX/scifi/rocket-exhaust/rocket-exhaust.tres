@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/rocket-exhaust/sprite-sheet.png" id="1_cv6am"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vvwmp"]
+atlas = ExtResource("1_cv6am")
+region = Rect2(0, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uhlbt"]
+atlas = ExtResource("1_cv6am")
+region = Rect2(96, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0cib"]
+atlas = ExtResource("1_cv6am")
+region = Rect2(192, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tdx2e"]
+atlas = ExtResource("1_cv6am")
+region = Rect2(288, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j1bwr"]
+atlas = ExtResource("1_cv6am")
+region = Rect2(384, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cs86p"]
+atlas = ExtResource("1_cv6am")
+region = Rect2(480, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6773t"]
+atlas = ExtResource("1_cv6am")
+region = Rect2(576, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yj2r0"]
+atlas = ExtResource("1_cv6am")
+region = Rect2(672, 0, 96, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vvwmp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uhlbt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p0cib")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tdx2e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j1bwr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cs86p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6773t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yj2r0")
+}],
+"loop": 1,
+"name": &"rocket-exhaust",
+"speed": 16.666666666666668
+}]

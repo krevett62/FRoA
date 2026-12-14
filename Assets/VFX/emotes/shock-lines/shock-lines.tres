@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/shock-lines/sprite-sheet.png" id="1_2m4ed"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4tkcq"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nr0yv"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rpsj1"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ajk74"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yf4xb"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6fe65"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ejpup"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_imiyk"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2fdgr"]
+atlas = ExtResource("1_2m4ed")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4tkcq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nr0yv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rpsj1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ajk74")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yf4xb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6fe65")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ejpup")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_imiyk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2fdgr")
+}],
+"loop": 0,
+"name": &"shock-lines",
+"speed": 15.384615384615385
+}]

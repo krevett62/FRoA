@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/smoke/dash-dust/sprite-sheet.png" id="1_47w4a"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aox81"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(0, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_inx5d"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(68, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u1wx5"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(136, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cnbt3"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(204, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dar1c"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(272, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u7837"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(340, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pov38"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(408, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_os3ry"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(476, 0, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_km8hv"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(0, 32, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ahte2"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(68, 32, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r6xam"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(136, 32, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bnkbo"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(204, 32, 68, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ykhb7"]
+atlas = ExtResource("1_47w4a")
+region = Rect2(272, 32, 68, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aox81")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_inx5d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u1wx5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cnbt3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dar1c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u7837")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pov38")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_os3ry")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_km8hv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ahte2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r6xam")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bnkbo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ykhb7")
+}],
+"loop": 0,
+"name": &"dash-dust",
+"speed": 16.666666666666668
+}]

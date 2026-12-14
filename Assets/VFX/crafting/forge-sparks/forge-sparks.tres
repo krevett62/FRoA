@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/forge-sparks/sprite-sheet.png" id="1_62vho"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k4mfn"]
+atlas = ExtResource("1_62vho")
+region = Rect2(0, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6jqr4"]
+atlas = ExtResource("1_62vho")
+region = Rect2(68, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6vx0h"]
+atlas = ExtResource("1_62vho")
+region = Rect2(136, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5mr7o"]
+atlas = ExtResource("1_62vho")
+region = Rect2(204, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lgmgg"]
+atlas = ExtResource("1_62vho")
+region = Rect2(272, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1yi0"]
+atlas = ExtResource("1_62vho")
+region = Rect2(340, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j5sr1"]
+atlas = ExtResource("1_62vho")
+region = Rect2(408, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gvnm7"]
+atlas = ExtResource("1_62vho")
+region = Rect2(476, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nltsy"]
+atlas = ExtResource("1_62vho")
+region = Rect2(0, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ee8de"]
+atlas = ExtResource("1_62vho")
+region = Rect2(68, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y82n0"]
+atlas = ExtResource("1_62vho")
+region = Rect2(136, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3adkl"]
+atlas = ExtResource("1_62vho")
+region = Rect2(204, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7t7xp"]
+atlas = ExtResource("1_62vho")
+region = Rect2(272, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b18u6"]
+atlas = ExtResource("1_62vho")
+region = Rect2(340, 56, 68, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k4mfn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6jqr4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6vx0h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5mr7o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lgmgg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1yi0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j5sr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gvnm7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nltsy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ee8de")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y82n0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3adkl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7t7xp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b18u6")
+}],
+"loop": 0,
+"name": &"forge-sparks",
+"speed": 16.666666666666668
+}]

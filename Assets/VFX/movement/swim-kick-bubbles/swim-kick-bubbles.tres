@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/swim-kick-bubbles/sprite-sheet.png" id="1_sdgv0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q2bg5"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(0, 0, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h5h6v"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(52, 0, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4aof"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(104, 0, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wbk3i"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(156, 0, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vwfyh"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(208, 0, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4a5l"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(260, 0, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cmxdo"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(312, 0, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bc58w"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(364, 0, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pnaej"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(0, 56, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tymhi"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(52, 56, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cevpa"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(104, 56, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_de0n5"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(156, 56, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xx5i8"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(208, 56, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5v0lc"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(260, 56, 52, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kt38m"]
+atlas = ExtResource("1_sdgv0")
+region = Rect2(312, 56, 52, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q2bg5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h5h6v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4aof")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wbk3i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vwfyh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4a5l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cmxdo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bc58w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pnaej")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tymhi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cevpa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_de0n5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xx5i8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5v0lc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kt38m")
+}],
+"loop": 0,
+"name": &"swim-kick-bubbles",
+"speed": 15.384615384615385
+}]

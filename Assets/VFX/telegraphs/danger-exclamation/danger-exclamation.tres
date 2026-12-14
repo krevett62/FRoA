@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/danger-exclamation/sprite-sheet.png" id="1_51d65"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gq63d"]
+atlas = ExtResource("1_51d65")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_utw2m"]
+atlas = ExtResource("1_51d65")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_togjy"]
+atlas = ExtResource("1_51d65")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gc3u4"]
+atlas = ExtResource("1_51d65")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dkg6g"]
+atlas = ExtResource("1_51d65")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o0o5u"]
+atlas = ExtResource("1_51d65")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4i0hy"]
+atlas = ExtResource("1_51d65")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lawy6"]
+atlas = ExtResource("1_51d65")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mo781"]
+atlas = ExtResource("1_51d65")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wuha2"]
+atlas = ExtResource("1_51d65")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72lhy"]
+atlas = ExtResource("1_51d65")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1vkr0"]
+atlas = ExtResource("1_51d65")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gq63d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_utw2m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_togjy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gc3u4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dkg6g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o0o5u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4i0hy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lawy6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mo781")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wuha2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72lhy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1vkr0")
+}],
+"loop": 0,
+"name": &"danger-exclamation",
+"speed": 16.666666666666668
+}]

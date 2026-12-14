@@ -1,0 +1,99 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/punch-hit/sprite-sheet.png" id="1_s4sgg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wj0nf"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(0, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fsurg"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(48, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nwmt0"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(96, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fv0ge"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(144, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_no5dl"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(192, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3v4lh"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(240, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ohde1"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(288, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1h36k"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(336, 0, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0hqjj"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(0, 40, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_igajb"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(48, 40, 48, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2myp7"]
+atlas = ExtResource("1_s4sgg")
+region = Rect2(96, 40, 48, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wj0nf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fsurg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nwmt0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fv0ge")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_no5dl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3v4lh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ohde1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1h36k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0hqjj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_igajb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2myp7")
+}],
+"loop": 0,
+"name": &"punch-hit",
+"speed": 16.666666666666668
+}]

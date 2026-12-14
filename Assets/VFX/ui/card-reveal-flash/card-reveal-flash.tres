@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/card-reveal-flash/sprite-sheet.png" id="1_ig6o5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yheno"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(0, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5pl8t"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(56, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yw2p5"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(112, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chk77"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(168, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_scq2r"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(224, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_44c0b"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(280, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ulnun"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(336, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8qsqi"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(392, 0, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gn7dl"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(0, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dohfq"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(56, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_csqdq"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(112, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70331"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(168, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0q18e"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(224, 72, 56, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ef7ol"]
+atlas = ExtResource("1_ig6o5")
+region = Rect2(280, 72, 56, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yheno")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5pl8t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yw2p5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chk77")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_scq2r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_44c0b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ulnun")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8qsqi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gn7dl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dohfq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_csqdq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_70331")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0q18e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ef7ol")
+}],
+"loop": 0,
+"name": &"card-reveal-flash",
+"speed": 16.666666666666668
+}]

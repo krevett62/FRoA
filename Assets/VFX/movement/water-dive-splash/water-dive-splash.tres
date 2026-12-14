@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/water-dive-splash/sprite-sheet.png" id="1_47ij0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ko4l3"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(0, 0, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m4bhp"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(76, 0, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s63kt"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(152, 0, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_krruw"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(228, 0, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n3nm5"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(304, 0, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8pl32"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(380, 0, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3wehf"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(456, 0, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6hsy0"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(532, 0, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bcb20"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(0, 66, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fdmku"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(76, 66, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ch6g2"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(152, 66, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tifqe"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(228, 66, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25kbc"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(304, 66, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ka1y7"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(380, 66, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b6pdp"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(456, 66, 76, 66)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_838fi"]
+atlas = ExtResource("1_47ij0")
+region = Rect2(532, 66, 76, 66)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ko4l3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m4bhp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s63kt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_krruw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n3nm5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8pl32")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3wehf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6hsy0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bcb20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fdmku")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ch6g2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tifqe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_25kbc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ka1y7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b6pdp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_838fi")
+}],
+"loop": 0,
+"name": &"water-dive-splash",
+"speed": 15.384615384615385
+}]

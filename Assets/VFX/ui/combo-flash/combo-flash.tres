@@ -1,0 +1,99 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/combo-flash/sprite-sheet.png" id="1_y65bp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x277y"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htirt"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qipx4"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6fsqv"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5n7ik"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s0nvw"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yepir"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gbiso"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1mspn"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n3lfc"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0qc6o"]
+atlas = ExtResource("1_y65bp")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x277y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htirt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qipx4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6fsqv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5n7ik")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s0nvw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yepir")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gbiso")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1mspn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n3lfc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0qc6o")
+}],
+"loop": 0,
+"name": &"combo-flash",
+"speed": 20.0
+}]

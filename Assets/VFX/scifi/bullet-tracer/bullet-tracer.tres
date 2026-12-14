@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/bullet-tracer/sprite-sheet.png" id="1_s2vi6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_81obm"]
+atlas = ExtResource("1_s2vi6")
+region = Rect2(0, 0, 56, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5td5a"]
+atlas = ExtResource("1_s2vi6")
+region = Rect2(56, 0, 56, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qd3gx"]
+atlas = ExtResource("1_s2vi6")
+region = Rect2(112, 0, 56, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hmo02"]
+atlas = ExtResource("1_s2vi6")
+region = Rect2(168, 0, 56, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f4b5f"]
+atlas = ExtResource("1_s2vi6")
+region = Rect2(224, 0, 56, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pkmik"]
+atlas = ExtResource("1_s2vi6")
+region = Rect2(280, 0, 56, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sw3dv"]
+atlas = ExtResource("1_s2vi6")
+region = Rect2(336, 0, 56, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8lhpc"]
+atlas = ExtResource("1_s2vi6")
+region = Rect2(392, 0, 56, 16)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_81obm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5td5a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qd3gx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hmo02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f4b5f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pkmik")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sw3dv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8lhpc")
+}],
+"loop": 1,
+"name": &"bullet-tracer",
+"speed": 16.666666666666668
+}]

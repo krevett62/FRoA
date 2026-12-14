@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/ground-crack-warn/sprite-sheet.png" id="1_x3vhd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_msnq2"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(0, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ui7k4"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(84, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_che2f"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(168, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tjr0m"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(252, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0aq48"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(336, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i8vmr"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(420, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qqy13"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(504, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7dnch"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(588, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jgeo1"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(0, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ytge0"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(84, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kwr1"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(168, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qio5y"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(252, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cqrlx"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(336, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_txwyq"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(420, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8xa7b"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(504, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1koau"]
+atlas = ExtResource("1_x3vhd")
+region = Rect2(588, 56, 84, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_msnq2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ui7k4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_che2f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tjr0m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0aq48")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i8vmr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qqy13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7dnch")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jgeo1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ytge0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8kwr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qio5y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cqrlx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_txwyq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8xa7b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1koau")
+}],
+"loop": 0,
+"name": &"ground-crack-warn",
+"speed": 14.285714285714286
+}]

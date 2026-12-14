@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/mana-pickup/sprite-sheet.png" id="1_ad0xy"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0q13h"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(0, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wyep4"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(44, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gunp0"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(88, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q2lni"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(132, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ynp18"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(176, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jyuat"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(220, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_40gt3"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(264, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppmsb"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(308, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iysif"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(0, 44, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xx4xx"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(44, 44, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pl3w4"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(88, 44, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uw66n"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(132, 44, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_woyos"]
+atlas = ExtResource("1_ad0xy")
+region = Rect2(176, 44, 44, 44)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0q13h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wyep4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gunp0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q2lni")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ynp18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jyuat")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_40gt3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ppmsb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iysif")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xx4xx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pl3w4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uw66n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_woyos")
+}],
+"loop": 0,
+"name": &"mana-pickup",
+"speed": 16.666666666666668
+}]

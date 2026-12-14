@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/explosions/lightning-explosion/sprite-sheet.png" id="1_hkrw5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qld57"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(0, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yqh4p"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(112, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fgggq"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(224, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_abi8s"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(336, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g53tn"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(448, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jniwf"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(560, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1opc"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(672, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jlayf"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(784, 0, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rc5c0"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(0, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4p03j"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(112, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62wnq"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(224, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gsf0g"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(336, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rjm52"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(448, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nymoe"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(560, 112, 112, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gvkcu"]
+atlas = ExtResource("1_hkrw5")
+region = Rect2(672, 112, 112, 112)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qld57")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yqh4p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fgggq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_abi8s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g53tn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jniwf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g1opc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jlayf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rc5c0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4p03j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_62wnq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gsf0g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rjm52")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nymoe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gvkcu")
+}],
+"loop": 0,
+"name": &"lightning-explosion",
+"speed": 16.666666666666668
+}]

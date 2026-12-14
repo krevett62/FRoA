@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/thinking-dots/sprite-sheet.png" id="1_fviok"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e8tmp"]
+atlas = ExtResource("1_fviok")
+region = Rect2(0, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q28m7"]
+atlas = ExtResource("1_fviok")
+region = Rect2(36, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7yvuc"]
+atlas = ExtResource("1_fviok")
+region = Rect2(72, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ngygj"]
+atlas = ExtResource("1_fviok")
+region = Rect2(108, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3oo01"]
+atlas = ExtResource("1_fviok")
+region = Rect2(144, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_od63g"]
+atlas = ExtResource("1_fviok")
+region = Rect2(180, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2wy4v"]
+atlas = ExtResource("1_fviok")
+region = Rect2(216, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8pdk"]
+atlas = ExtResource("1_fviok")
+region = Rect2(252, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lnchl"]
+atlas = ExtResource("1_fviok")
+region = Rect2(0, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frb87"]
+atlas = ExtResource("1_fviok")
+region = Rect2(36, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xidva"]
+atlas = ExtResource("1_fviok")
+region = Rect2(72, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l2j4t"]
+atlas = ExtResource("1_fviok")
+region = Rect2(108, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t4c4t"]
+atlas = ExtResource("1_fviok")
+region = Rect2(144, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lqigj"]
+atlas = ExtResource("1_fviok")
+region = Rect2(180, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kvnpt"]
+atlas = ExtResource("1_fviok")
+region = Rect2(216, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0yf5l"]
+atlas = ExtResource("1_fviok")
+region = Rect2(252, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0jj2f"]
+atlas = ExtResource("1_fviok")
+region = Rect2(0, 72, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uqkmk"]
+atlas = ExtResource("1_fviok")
+region = Rect2(36, 72, 36, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e8tmp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q28m7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7yvuc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ngygj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3oo01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_od63g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2wy4v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a8pdk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lnchl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frb87")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xidva")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l2j4t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t4c4t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lqigj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kvnpt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0yf5l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0jj2f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uqkmk")
+}],
+"loop": 1,
+"name": &"thinking-dots",
+"speed": 13.333333333333334
+}]

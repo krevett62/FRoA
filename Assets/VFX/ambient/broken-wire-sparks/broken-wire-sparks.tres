@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ambient/broken-wire-sparks/sprite-sheet.png" id="1_r4scm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tgaku"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(0, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fkr1c"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(40, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bj2kr"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(80, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20tk2"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(120, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ev7as"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(160, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4wep"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(200, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_endex"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(240, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hxnwr"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(280, 0, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e2mpc"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(0, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_il4ao"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(40, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y5aet"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(80, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tqwvj"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(120, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jxcxw"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(160, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_78sog"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(200, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tx0uu"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(240, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qxugq"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(280, 56, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l0p8x"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(0, 112, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e8f50"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(40, 112, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4x2hj"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(80, 112, 40, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_030vg"]
+atlas = ExtResource("1_r4scm")
+region = Rect2(120, 112, 40, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tgaku")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fkr1c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bj2kr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_20tk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ev7as")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4wep")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_endex")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hxnwr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e2mpc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_il4ao")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y5aet")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tqwvj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jxcxw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_78sog")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tx0uu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qxugq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l0p8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e8f50")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4x2hj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_030vg")
+}],
+"loop": 1,
+"name": &"broken-wire-sparks",
+"speed": 14.285714285714286
+}]

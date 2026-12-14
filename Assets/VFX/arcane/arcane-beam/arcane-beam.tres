@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/arcane-beam/sprite-sheet.png" id="1_0f67e"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26n61"]
+atlas = ExtResource("1_0f67e")
+region = Rect2(0, 0, 168, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chsqq"]
+atlas = ExtResource("1_0f67e")
+region = Rect2(168, 0, 168, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dvkls"]
+atlas = ExtResource("1_0f67e")
+region = Rect2(336, 0, 168, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2t80"]
+atlas = ExtResource("1_0f67e")
+region = Rect2(504, 0, 168, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j83h3"]
+atlas = ExtResource("1_0f67e")
+region = Rect2(672, 0, 168, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vgbbh"]
+atlas = ExtResource("1_0f67e")
+region = Rect2(840, 0, 168, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3hrt7"]
+atlas = ExtResource("1_0f67e")
+region = Rect2(1008, 0, 168, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nnaru"]
+atlas = ExtResource("1_0f67e")
+region = Rect2(1176, 0, 168, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_26n61")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chsqq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dvkls")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2t80")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j83h3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vgbbh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3hrt7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nnaru")
+}],
+"loop": 1,
+"name": &"arcane-beam",
+"speed": 13.333333333333334
+}]

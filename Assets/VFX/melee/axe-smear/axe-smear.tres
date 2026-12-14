@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/axe-smear/sprite-sheet.png" id="1_h8a8n"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gwiwb"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(0, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jle02"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(128, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qwpo4"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(256, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uehas"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(384, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jxsxu"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(512, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ycn42"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(640, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0qqts"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(768, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fqap7"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(896, 0, 128, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2fw2s"]
+atlas = ExtResource("1_h8a8n")
+region = Rect2(0, 104, 128, 104)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gwiwb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jle02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qwpo4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uehas")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jxsxu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ycn42")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0qqts")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fqap7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2fw2s")
+}],
+"loop": 0,
+"name": &"axe-smear",
+"speed": 12.5
+}]

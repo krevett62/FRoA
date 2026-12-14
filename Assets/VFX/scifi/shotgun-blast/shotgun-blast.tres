@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/shotgun-blast/sprite-sheet.png" id="1_83xkj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4450a"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(0, 0, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ih5qc"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(72, 0, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hu15r"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(144, 0, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wdmqc"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(216, 0, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d2imb"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(288, 0, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6jleq"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(360, 0, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pw4k4"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(432, 0, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f63iq"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(504, 0, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3pr1v"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(0, 44, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_00toy"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(72, 44, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdlsd"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(144, 44, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w08ke"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(216, 44, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_30w2t"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(288, 44, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iwvba"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(360, 44, 72, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sh5rj"]
+atlas = ExtResource("1_83xkj")
+region = Rect2(432, 44, 72, 44)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4450a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ih5qc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hu15r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wdmqc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d2imb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6jleq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pw4k4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f63iq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3pr1v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_00toy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hdlsd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w08ke")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_30w2t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iwvba")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sh5rj")
+}],
+"loop": 0,
+"name": &"shotgun-blast",
+"speed": 16.666666666666668
+}]

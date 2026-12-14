@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/mana-shield/sprite-sheet.png" id="1_1y7lo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24c1r"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(0, 0, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_svsmv"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(80, 0, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k2kkt"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(160, 0, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_68a23"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(240, 0, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hyynq"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(320, 0, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2n3fs"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(400, 0, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kmgvk"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(480, 0, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dx8rm"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(560, 0, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ckpj"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(0, 76, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmu4i"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(80, 76, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w1tsp"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(160, 76, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bqb2a"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(240, 76, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o0t6p"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(320, 76, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_illvi"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(400, 76, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4cxqn"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(480, 76, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rq5kl"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(560, 76, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdpem"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(0, 152, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7lvj"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(80, 152, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qbhm5"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(160, 152, 80, 76)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qd2cn"]
+atlas = ExtResource("1_1y7lo")
+region = Rect2(240, 152, 80, 76)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_24c1r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_svsmv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k2kkt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_68a23")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hyynq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2n3fs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kmgvk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dx8rm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ckpj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bmu4i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w1tsp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bqb2a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o0t6p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_illvi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4cxqn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rq5kl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hdpem")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7lvj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qbhm5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qd2cn")
+}],
+"loop": 1,
+"name": &"mana-shield",
+"speed": 14.285714285714286
+}]

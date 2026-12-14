@@ -1,0 +1,227 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/explosions/toxic-explosion/sprite-sheet.png" id="1_q518f"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6g604"]
+atlas = ExtResource("1_q518f")
+region = Rect2(0, 0, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_holf4"]
+atlas = ExtResource("1_q518f")
+region = Rect2(128, 0, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ju64k"]
+atlas = ExtResource("1_q518f")
+region = Rect2(256, 0, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_txsmv"]
+atlas = ExtResource("1_q518f")
+region = Rect2(384, 0, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s2g8l"]
+atlas = ExtResource("1_q518f")
+region = Rect2(512, 0, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bxyk5"]
+atlas = ExtResource("1_q518f")
+region = Rect2(640, 0, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8m5vp"]
+atlas = ExtResource("1_q518f")
+region = Rect2(768, 0, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0kje"]
+atlas = ExtResource("1_q518f")
+region = Rect2(896, 0, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xvx01"]
+atlas = ExtResource("1_q518f")
+region = Rect2(0, 96, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cle00"]
+atlas = ExtResource("1_q518f")
+region = Rect2(128, 96, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lnth4"]
+atlas = ExtResource("1_q518f")
+region = Rect2(256, 96, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hswrs"]
+atlas = ExtResource("1_q518f")
+region = Rect2(384, 96, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n1m0a"]
+atlas = ExtResource("1_q518f")
+region = Rect2(512, 96, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n3vue"]
+atlas = ExtResource("1_q518f")
+region = Rect2(640, 96, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2u73"]
+atlas = ExtResource("1_q518f")
+region = Rect2(768, 96, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mc8c5"]
+atlas = ExtResource("1_q518f")
+region = Rect2(896, 96, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ml2tr"]
+atlas = ExtResource("1_q518f")
+region = Rect2(0, 192, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nnrti"]
+atlas = ExtResource("1_q518f")
+region = Rect2(128, 192, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btglo"]
+atlas = ExtResource("1_q518f")
+region = Rect2(256, 192, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cwlub"]
+atlas = ExtResource("1_q518f")
+region = Rect2(384, 192, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_njg03"]
+atlas = ExtResource("1_q518f")
+region = Rect2(512, 192, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rgwly"]
+atlas = ExtResource("1_q518f")
+region = Rect2(640, 192, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xdmvl"]
+atlas = ExtResource("1_q518f")
+region = Rect2(768, 192, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tyu3q"]
+atlas = ExtResource("1_q518f")
+region = Rect2(896, 192, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_faxvw"]
+atlas = ExtResource("1_q518f")
+region = Rect2(0, 288, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4m534"]
+atlas = ExtResource("1_q518f")
+region = Rect2(128, 288, 128, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6cpol"]
+atlas = ExtResource("1_q518f")
+region = Rect2(256, 288, 128, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6g604")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_holf4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ju64k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_txsmv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s2g8l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bxyk5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8m5vp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0kje")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xvx01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cle00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lnth4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hswrs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n1m0a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n3vue")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b2u73")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mc8c5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ml2tr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nnrti")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_btglo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cwlub")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_njg03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rgwly")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xdmvl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tyu3q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_faxvw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4m534")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6cpol")
+}],
+"loop": 0,
+"name": &"toxic-explosion",
+"speed": 14.285714285714286
+}]

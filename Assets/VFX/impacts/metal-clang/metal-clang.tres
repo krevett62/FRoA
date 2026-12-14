@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/metal-clang/sprite-sheet.png" id="1_kdamj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vxgfr"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(0, 0, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s3llj"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(58, 0, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0xyvg"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(116, 0, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fvrpu"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(174, 0, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_drv4m"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(232, 0, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j6bo7"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(290, 0, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oh6nj"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(348, 0, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icrmd"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(406, 0, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2a070"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(0, 44, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h136v"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(58, 44, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7ywvu"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(116, 44, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_alu5k"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(174, 44, 58, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cn2oa"]
+atlas = ExtResource("1_kdamj")
+region = Rect2(232, 44, 58, 44)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vxgfr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s3llj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0xyvg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fvrpu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_drv4m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j6bo7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oh6nj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_icrmd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2a070")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h136v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7ywvu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_alu5k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cn2oa")
+}],
+"loop": 0,
+"name": &"metal-clang",
+"speed": 16.666666666666668
+}]

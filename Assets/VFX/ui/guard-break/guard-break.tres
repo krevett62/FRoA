@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/guard-break/sprite-sheet.png" id="1_uvw0j"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fooxy"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ftnhy"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pi6ly"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_khish"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nw6di"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v3gu6"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bciwu"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xe6dc"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rpkve"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bsl1p"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m3lfa"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_es8lh"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o8jbx"]
+atlas = ExtResource("1_uvw0j")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fooxy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ftnhy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pi6ly")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_khish")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nw6di")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v3gu6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bciwu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xe6dc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rpkve")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bsl1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m3lfa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_es8lh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o8jbx")
+}],
+"loop": 0,
+"name": &"guard-break",
+"speed": 16.666666666666668
+}]

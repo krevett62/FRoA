@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/enrage-flare/sprite-sheet.png" id="1_08tom"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppbql"]
+atlas = ExtResource("1_08tom")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ddbvf"]
+atlas = ExtResource("1_08tom")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bs0if"]
+atlas = ExtResource("1_08tom")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vsny7"]
+atlas = ExtResource("1_08tom")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iljhp"]
+atlas = ExtResource("1_08tom")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4isj6"]
+atlas = ExtResource("1_08tom")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v5wdt"]
+atlas = ExtResource("1_08tom")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lurk2"]
+atlas = ExtResource("1_08tom")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4f3nq"]
+atlas = ExtResource("1_08tom")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5lyvd"]
+atlas = ExtResource("1_08tom")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xpqcl"]
+atlas = ExtResource("1_08tom")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3qv2m"]
+atlas = ExtResource("1_08tom")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ppbql")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ddbvf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bs0if")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vsny7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iljhp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4isj6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v5wdt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lurk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4f3nq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5lyvd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xpqcl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3qv2m")
+}],
+"loop": 1,
+"name": &"enrage-flare",
+"speed": 13.333333333333334
+}]

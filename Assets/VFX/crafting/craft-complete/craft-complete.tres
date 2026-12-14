@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/craft-complete/sprite-sheet.png" id="1_bc43k"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_31c1p"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xelgi"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u4irn"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2uclu"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vp5en"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r7p14"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kg5i2"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fgcrk"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hqcmc"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aaj1l"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wrao0"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0cg8x"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dogo1"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6efin"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(320, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8tsxu"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(384, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_881dr"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(448, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ckubh"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(0, 128, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cyqvn"]
+atlas = ExtResource("1_bc43k")
+region = Rect2(64, 128, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_31c1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xelgi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u4irn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2uclu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vp5en")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r7p14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kg5i2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fgcrk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hqcmc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aaj1l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wrao0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0cg8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dogo1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6efin")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8tsxu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_881dr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ckubh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cyqvn")
+}],
+"loop": 0,
+"name": &"craft-complete",
+"speed": 14.285714285714286
+}]

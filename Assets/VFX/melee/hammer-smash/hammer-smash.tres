@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/hammer-smash/sprite-sheet.png" id="1_yvyls"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xdcir"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(0, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6yxoc"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(84, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0j5vg"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(168, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rdayg"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(252, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mtd6k"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(336, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ch8ry"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(420, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0abvx"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(504, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63dxi"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(588, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8mx4f"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(0, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iwsxf"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(84, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ichtw"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(168, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2nvad"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(252, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_77l86"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(336, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v5657"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(420, 56, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_msv05"]
+atlas = ExtResource("1_yvyls")
+region = Rect2(504, 56, 84, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xdcir")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6yxoc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0j5vg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rdayg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mtd6k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ch8ry")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0abvx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63dxi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8mx4f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iwsxf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ichtw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2nvad")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_77l86")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v5657")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_msv05")
+}],
+"loop": 0,
+"name": &"hammer-smash",
+"speed": 16.666666666666668
+}]

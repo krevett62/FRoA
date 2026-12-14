@@ -1,0 +1,147 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/shield-shatter/sprite-sheet.png" id="1_xq2a4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k7rc1"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stqtu"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ka8ia"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5quws"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3450w"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7shn"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h0foi"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jcbcn"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0p8w5"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3g46q"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wv5im"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x6jyj"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y4kwk"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c3vqs"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(320, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3y1t6"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(384, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s05wq"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(448, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_brrgf"]
+atlas = ExtResource("1_xq2a4")
+region = Rect2(0, 128, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k7rc1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stqtu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ka8ia")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5quws")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3450w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7shn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h0foi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jcbcn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0p8w5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3g46q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wv5im")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x6jyj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y4kwk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c3vqs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3y1t6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s05wq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_brrgf")
+}],
+"loop": 0,
+"name": &"shield-shatter",
+"speed": 16.666666666666668
+}]

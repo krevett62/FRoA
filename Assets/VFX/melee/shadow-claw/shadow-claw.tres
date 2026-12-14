@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/shadow-claw/sprite-sheet.png" id="1_6hn4p"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q6byk"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(0, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4sof"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(56, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jbx62"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(112, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q6dmk"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(168, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bwqds"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(224, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_si18m"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(280, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v1djy"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(336, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_47fsv"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(392, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x356p"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(0, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4jq8"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(56, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tk7qe"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(112, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3shcc"]
+atlas = ExtResource("1_6hn4p")
+region = Rect2(168, 56, 56, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q6byk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j4sof")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jbx62")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q6dmk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bwqds")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_si18m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v1djy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_47fsv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x356p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4jq8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tk7qe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3shcc")
+}],
+"loop": 0,
+"name": &"shadow-claw",
+"speed": 20.0
+}]

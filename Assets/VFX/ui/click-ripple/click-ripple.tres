@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/click-ripple/sprite-sheet.png" id="1_dp4f8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xnd3y"]
+atlas = ExtResource("1_dp4f8")
+region = Rect2(0, 0, 37, 37)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aceyb"]
+atlas = ExtResource("1_dp4f8")
+region = Rect2(37, 0, 37, 37)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lsld1"]
+atlas = ExtResource("1_dp4f8")
+region = Rect2(74, 0, 37, 37)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kv7tf"]
+atlas = ExtResource("1_dp4f8")
+region = Rect2(111, 0, 37, 37)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lwroc"]
+atlas = ExtResource("1_dp4f8")
+region = Rect2(148, 0, 37, 37)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_84aak"]
+atlas = ExtResource("1_dp4f8")
+region = Rect2(185, 0, 37, 37)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p4ehe"]
+atlas = ExtResource("1_dp4f8")
+region = Rect2(222, 0, 37, 37)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lcyg7"]
+atlas = ExtResource("1_dp4f8")
+region = Rect2(259, 0, 37, 37)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xnd3y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aceyb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lsld1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kv7tf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lwroc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_84aak")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p4ehe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lcyg7")
+}],
+"loop": 0,
+"name": &"click-ripple",
+"speed": 16.666666666666668
+}]

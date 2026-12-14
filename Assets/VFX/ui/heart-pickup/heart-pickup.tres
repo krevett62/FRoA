@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/heart-pickup/sprite-sheet.png" id="1_vwhor"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n7mie"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(0, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ojy0"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(32, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o4wuw"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(64, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ldfkw"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(96, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gmtdl"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(128, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q721p"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(160, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fgm5n"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(192, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gq88n"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(224, 0, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xq85p"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(0, 40, 32, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f87c3"]
+atlas = ExtResource("1_vwhor")
+region = Rect2(32, 40, 32, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n7mie")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ojy0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o4wuw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ldfkw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gmtdl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q721p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fgm5n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gq88n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xq85p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f87c3")
+}],
+"loop": 0,
+"name": &"heart-pickup",
+"speed": 14.285714285714286
+}]

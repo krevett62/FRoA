@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/coin-pickup/sprite-sheet.png" id="1_b2eat"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oq6nx"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(0, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_07406"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(32, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0ba0"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(64, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7eok4"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(96, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4um7o"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(128, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0nfnf"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(160, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p8mum"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(192, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4yaoj"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(224, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ksp11"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(0, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8fypi"]
+atlas = ExtResource("1_b2eat")
+region = Rect2(32, 32, 32, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oq6nx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_07406")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0ba0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7eok4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4um7o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0nfnf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p8mum")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4yaoj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ksp11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8fypi")
+}],
+"loop": 0,
+"name": &"coin-pickup",
+"speed": 16.666666666666668
+}]

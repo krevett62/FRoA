@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/debuff-arrow/sprite-sheet.png" id="1_qf5hb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5xxgw"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(0, 0, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2cd4"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(44, 0, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rkflp"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(88, 0, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pndtn"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(132, 0, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chnic"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(176, 0, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qur2b"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(220, 0, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2gfi7"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(264, 0, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_moamy"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(308, 0, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_51qp5"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(0, 60, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3r30j"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(44, 60, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ti2di"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(88, 60, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0ety"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(132, 60, 44, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2ga7"]
+atlas = ExtResource("1_qf5hb")
+region = Rect2(176, 60, 44, 60)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5xxgw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b2cd4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rkflp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pndtn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chnic")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qur2b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2gfi7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_moamy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_51qp5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3r30j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ti2di")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0ety")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b2ga7")
+}],
+"loop": 0,
+"name": &"debuff-arrow",
+"speed": 12.5
+}]

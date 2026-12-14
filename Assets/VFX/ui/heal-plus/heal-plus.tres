@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/heal-plus/sprite-sheet.png" id="1_f3t2x"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v8ht6"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(0, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pgb0v"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(46, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_01ogd"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(92, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_doh0y"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(138, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pca4t"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(184, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c4y60"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(230, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wv8bx"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(276, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_niigx"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(322, 0, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o1thf"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(0, 48, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kmqi"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(46, 48, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tccyp"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(92, 48, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yghpx"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(138, 48, 46, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rjydc"]
+atlas = ExtResource("1_f3t2x")
+region = Rect2(184, 48, 46, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v8ht6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pgb0v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_01ogd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_doh0y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pca4t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c4y60")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wv8bx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_niigx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o1thf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8kmqi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tccyp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yghpx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rjydc")
+}],
+"loop": 0,
+"name": &"heal-plus",
+"speed": 14.285714285714286
+}]

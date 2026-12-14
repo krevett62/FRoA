@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/smoke/soot-burst/sprite-sheet.png" id="1_q14m3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c0mhe"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(0, 0, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_prppv"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(74, 0, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4ntx"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(148, 0, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bhgwx"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(222, 0, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6pum5"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(296, 0, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7yfbt"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(370, 0, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kddp1"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(444, 0, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qxf4t"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(518, 0, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iy8le"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(0, 62, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a856h"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(74, 62, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qgebf"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(148, 62, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ru7qk"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(222, 62, 74, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_usx3o"]
+atlas = ExtResource("1_q14m3")
+region = Rect2(296, 62, 74, 62)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c0mhe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_prppv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4ntx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bhgwx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6pum5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7yfbt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kddp1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qxf4t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iy8le")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a856h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qgebf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ru7qk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_usx3o")
+}],
+"loop": 0,
+"name": &"soot-burst",
+"speed": 14.285714285714286
+}]

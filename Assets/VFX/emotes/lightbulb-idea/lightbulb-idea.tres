@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/lightbulb-idea/sprite-sheet.png" id="1_ml347"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d2wom"]
+atlas = ExtResource("1_ml347")
+region = Rect2(0, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_44obm"]
+atlas = ExtResource("1_ml347")
+region = Rect2(36, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5x74v"]
+atlas = ExtResource("1_ml347")
+region = Rect2(72, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v6qeg"]
+atlas = ExtResource("1_ml347")
+region = Rect2(108, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g52x5"]
+atlas = ExtResource("1_ml347")
+region = Rect2(144, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ihsn8"]
+atlas = ExtResource("1_ml347")
+region = Rect2(180, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shyk0"]
+atlas = ExtResource("1_ml347")
+region = Rect2(216, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dpwrg"]
+atlas = ExtResource("1_ml347")
+region = Rect2(252, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iiyxl"]
+atlas = ExtResource("1_ml347")
+region = Rect2(0, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2qkux"]
+atlas = ExtResource("1_ml347")
+region = Rect2(36, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7hp04"]
+atlas = ExtResource("1_ml347")
+region = Rect2(72, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qsqbd"]
+atlas = ExtResource("1_ml347")
+region = Rect2(108, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tggs5"]
+atlas = ExtResource("1_ml347")
+region = Rect2(144, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mitdy"]
+atlas = ExtResource("1_ml347")
+region = Rect2(180, 36, 36, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d2wom")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_44obm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5x74v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v6qeg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g52x5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ihsn8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shyk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dpwrg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iiyxl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2qkux")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7hp04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qsqbd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tggs5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mitdy")
+}],
+"loop": 0,
+"name": &"lightbulb-idea",
+"speed": 14.285714285714286
+}]

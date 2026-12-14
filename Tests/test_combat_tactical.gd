@@ -1063,6 +1063,99 @@ func test_un_coup_joue_l_animation_de_l_attaquant_sur_le_defenseur() -> void:
 	_fin(nom)
 
 
+## ⭐⭐⭐ UNE ZONE SE VOIT AU SOL (18 déc. 2026, demande de l'auteur : brancher les pouvoirs et les zones).
+## ⭐⭐ CE QU'ON ÉPROUVE, ET C'EST DU GESTE : la FORME déclarée par le pouvoir fait charger le bon telegraph, et
+## une zone directionnelle est posée AU PIED DU LANCEUR — c'est là qu'est sa pointe — et TOURNÉE vers la case
+## visée. ⚠️⚠️ LA DIRECTION EST LA VÉRIFICATION QUI MORD : sans elle, un cône part vers la droite quoi qu'il
+## arrive, et un cône qui pointe à droite pendant que la cible est en bas à gauche, c'est un mensonge à l'écran.
+## La position, elle, tombe forcément juste : elle ne dépend pas de la forme.
+##
+## ⭐ L'ESSAI MONTE SON POUVOIR (`FicheCapacite.new()`) : aucune donnée de l'auteur n'est lue ni recopiée, et le
+## jour où il retouche ses pouvoirs, cet essai ne bouge pas d'une virgule.
+func test_une_zone_joue_le_telegraph_de_sa_forme_au_pied_du_lanceur() -> void:
+	var nom := "Une zone joue le telegraph de sa forme, au pied du lanceur et tourné vers la case visée"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	# ⭐⭐ LA FORME VIENT DU POUVOIR, PAS DE L'ESSAI : c'est la RÈGLE que l'écran lit.
+	var cap := FicheCapacite.new()
+	cap.forme_de_zone = GameConstants.FormeDeZone.CONE
+	cap.taille_de_zone = 3
+	# ⚠️⚠️ LA PORTÉE EN CASES EST `range_squares`, PAS `portee` : `portee` est la BANDE du combat classique
+	# (l'énumééré Distance CLOSE / MOYENNE / LONGUE) et vaut LONG par défaut. L'essai s'était trompé de champ — un
+	# int dans un énuméré passe sans rien dire — et la zone sortait aussitôt par le garde de portée.
+	cap.range_squares = 12
+	ecran.pouvoir_choisi = { "capacite": cap, "objet": null }
+
+	var mienne: Vector2i = ecran.plateau.origine_de(heros)
+	ecran._poser_la_zone(mienne + Vector2i(1, 1))
+
+	var jouee: AnimatedSprite2D = null
+	for enfant in ecran.get_children():
+		if enfant is AnimatedSprite2D and not enfant.is_queued_for_deletion():
+			jouee = enfant as AnimatedSprite2D
+	_verifier(jouee != null, "La zone a joué un telegraph")
+	if jouee != null:
+		_egal(
+			str(jouee.sprite_frames.get_animation_names()[0]), "aoe-cone-warn",
+			"…celui de la FORME déclarée par le pouvoir"
+		)
+		_egal(
+			jouee.global_position, ecran._centre_en_pixels(heros),
+			"…posé AU PIED DU LANCEUR : c'est là qu'est sa pointe"
+		)
+		_verifier(
+			not is_zero_approx(jouee.rotation),
+			"…et TOURNÉ vers la case visée, pas laissé vers la droite"
+		)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐ CHAQUE FORME DE ZONE A SON TELEGRAPH, ET LE FICHIER EXISTE VRAIMENT — plus le pouvoir, qui lit son propre
+## `effet_visuel` (le même champ que l'écran classique). ⚠️ C'est une vérification de CHEMIN, et elle compte : un
+## `load` sur une scène absente ne casse rien (l'écran ne joue simplement rien), donc un telegraph manquant se
+## tairait sans que personne ne s'en aperçoive. ⚠️ SINGLE n'est pas une zone : elle n'en a pas.
+func test_les_formes_de_zone_ont_un_telegraph_qui_existe() -> void:
+	var nom := "Chaque forme de zone a un telegraph qui existe, et un pouvoir lit son effet visuel"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var formes: Array[GameConstants.FormeDeZone] = [
+		GameConstants.FormeDeZone.CONE,
+		GameConstants.FormeDeZone.LINE,
+		GameConstants.FormeDeZone.WALL,
+		GameConstants.FormeDeZone.BLAST,
+		GameConstants.FormeDeZone.BURST,
+		GameConstants.FormeDeZone.EXPLOSION,
+	]
+	for forme in formes:
+		_verifier(
+			ecran._le_telegraph_d_une_forme(forme) != null,
+			"La forme %d a un telegraph qui se charge vraiment" % int(forme)
+		)
+	_egal(
+		ecran._le_telegraph_d_une_forme(GameConstants.FormeDeZone.SINGLE), null,
+		"Une cible unique n'est pas une zone : elle n'a pas de telegraph"
+	)
+
+	# ⭐ LE POUVOIR LIT SON PROPRE CHAMP : l'essai le monte, puis le relit par la porte de l'écran.
+	var scenario: PackedScene = load(
+		"res://Assets/VFX/melee/dagger-slash/dagger-slash.tscn"
+	) as PackedScene
+	var cap := FicheCapacite.new()
+	cap.effet_visuel = scenario
+	_egal(ecran._l_effet_d_un_pouvoir(cap), scenario, "Un pouvoir lit l'effet visuel qu'il déclare")
+	_egal(ecran._l_effet_d_un_pouvoir(null), null, "…et un pouvoir absent ne fait rien planter")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 ## ⭐⭐⭐ SE CACHER PASSE PAR LA MÊME COUCHE QUE L'ÉCRAN D'ORIGINE (ActionsDeCombat), et le plateau n'y ajoute
 ## que le ciblage : ce sont les adversaires POSÉS SUR LE PLATEAU qui peuvent le repérer.
 func test_se_cacher_paie_l_action_et_le_dit() -> void:

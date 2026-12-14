@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/whip-crack/sprite-sheet.png" id="1_jwop7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fosrd"]
+atlas = ExtResource("1_jwop7")
+region = Rect2(0, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dh8ei"]
+atlas = ExtResource("1_jwop7")
+region = Rect2(96, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0jm75"]
+atlas = ExtResource("1_jwop7")
+region = Rect2(192, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ynjto"]
+atlas = ExtResource("1_jwop7")
+region = Rect2(288, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pie86"]
+atlas = ExtResource("1_jwop7")
+region = Rect2(384, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ox3j"]
+atlas = ExtResource("1_jwop7")
+region = Rect2(480, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i4ghw"]
+atlas = ExtResource("1_jwop7")
+region = Rect2(576, 0, 96, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xerrq"]
+atlas = ExtResource("1_jwop7")
+region = Rect2(672, 0, 96, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fosrd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dh8ei")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0jm75")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ynjto")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pie86")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ox3j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i4ghw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xerrq")
+}],
+"loop": 0,
+"name": &"whip-crack",
+"speed": 16.666666666666668
+}]

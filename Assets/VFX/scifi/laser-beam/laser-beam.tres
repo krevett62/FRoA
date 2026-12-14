@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/laser-beam/sprite-sheet.png" id="1_cl1ui"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8qe8x"]
+atlas = ExtResource("1_cl1ui")
+region = Rect2(0, 0, 128, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0vks"]
+atlas = ExtResource("1_cl1ui")
+region = Rect2(128, 0, 128, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vbokm"]
+atlas = ExtResource("1_cl1ui")
+region = Rect2(256, 0, 128, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jiwnk"]
+atlas = ExtResource("1_cl1ui")
+region = Rect2(384, 0, 128, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ym2kp"]
+atlas = ExtResource("1_cl1ui")
+region = Rect2(512, 0, 128, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_031lx"]
+atlas = ExtResource("1_cl1ui")
+region = Rect2(640, 0, 128, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4m13o"]
+atlas = ExtResource("1_cl1ui")
+region = Rect2(768, 0, 128, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_syl6e"]
+atlas = ExtResource("1_cl1ui")
+region = Rect2(896, 0, 128, 24)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8qe8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p0vks")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vbokm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jiwnk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ym2kp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_031lx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4m13o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_syl6e")
+}],
+"loop": 1,
+"name": &"laser-beam",
+"speed": 16.666666666666668
+}]

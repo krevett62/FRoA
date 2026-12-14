@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/rune-trap/sprite-sheet.png" id="1_f7pp3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ta8hy"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(0, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6e24k"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(64, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s54im"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(128, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c7prw"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(192, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ncfo"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(256, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vctcb"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(320, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dvhxh"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(384, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2sm4p"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(448, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n6nxh"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(0, 48, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k2vdn"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(64, 48, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dnkbd"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(128, 48, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bloii"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(192, 48, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r8lo3"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(256, 48, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ik788"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(320, 48, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rdi2h"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(384, 48, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7ntib"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(448, 48, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_movjd"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(0, 96, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_itkp1"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(64, 96, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w1fjw"]
+atlas = ExtResource("1_f7pp3")
+region = Rect2(128, 96, 64, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ta8hy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6e24k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s54im")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c7prw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ncfo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vctcb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dvhxh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2sm4p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n6nxh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k2vdn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dnkbd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bloii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r8lo3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ik788")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rdi2h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7ntib")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_movjd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_itkp1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w1fjw")
+}],
+"loop": 0,
+"name": &"rune-trap",
+"speed": 15.384615384615385
+}]

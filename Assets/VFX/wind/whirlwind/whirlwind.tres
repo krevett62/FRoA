@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/wind/whirlwind/sprite-sheet.png" id="1_ccp7s"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jixn6"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(0, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6qo3t"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(48, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4mtoa"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(96, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yo281"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(144, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2a6f"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(192, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hv5co"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(240, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gwx1l"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(288, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oirc2"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(336, 0, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hw3d6"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(0, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6hwis"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(48, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wvbge"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(96, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_85oca"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(144, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1xlwa"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(192, 72, 48, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m1o1c"]
+atlas = ExtResource("1_ccp7s")
+region = Rect2(240, 72, 48, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jixn6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6qo3t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4mtoa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yo281")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2a6f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hv5co")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gwx1l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oirc2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hw3d6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6hwis")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wvbge")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_85oca")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1xlwa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m1o1c")
+}],
+"loop": 1,
+"name": &"whirlwind",
+"speed": 15.384615384615385
+}]

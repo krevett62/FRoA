@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/plasma-bolt-flight/sprite-sheet.png" id="1_7modx"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmkwg"]
+atlas = ExtResource("1_7modx")
+region = Rect2(0, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_haehd"]
+atlas = ExtResource("1_7modx")
+region = Rect2(72, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2isy1"]
+atlas = ExtResource("1_7modx")
+region = Rect2(144, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_243ay"]
+atlas = ExtResource("1_7modx")
+region = Rect2(216, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n8v7l"]
+atlas = ExtResource("1_7modx")
+region = Rect2(288, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cp4tb"]
+atlas = ExtResource("1_7modx")
+region = Rect2(360, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4577c"]
+atlas = ExtResource("1_7modx")
+region = Rect2(432, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_njrrc"]
+atlas = ExtResource("1_7modx")
+region = Rect2(504, 0, 72, 28)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fmkwg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_haehd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2isy1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_243ay")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n8v7l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cp4tb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4577c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_njrrc")
+}],
+"loop": 1,
+"name": &"plasma-bolt-flight",
+"speed": 16.666666666666668
+}]

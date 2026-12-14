@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/mech-explosion/sprite-sheet.png" id="1_qod8u"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j2mre"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(0, 0, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ut2a6"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(120, 0, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7k60a"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(240, 0, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y71cn"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(360, 0, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vtyrc"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(480, 0, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_635bg"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(600, 0, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1k6bl"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(720, 0, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_01s5d"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(840, 0, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6nygh"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(0, 128, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_74cj2"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(120, 128, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x34p3"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(240, 128, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j2g20"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(360, 128, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rvrgr"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(480, 128, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8c8d1"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(600, 128, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5v50b"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(720, 128, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e36s5"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(840, 128, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vylod"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(0, 256, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_us821"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(120, 256, 120, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wdmjn"]
+atlas = ExtResource("1_qod8u")
+region = Rect2(240, 256, 120, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j2mre")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ut2a6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7k60a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y71cn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vtyrc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_635bg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1k6bl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_01s5d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6nygh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_74cj2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x34p3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j2g20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rvrgr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8c8d1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5v50b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e36s5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vylod")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_us821")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wdmjn")
+}],
+"loop": 0,
+"name": &"mech-explosion",
+"speed": 14.285714285714286
+}]

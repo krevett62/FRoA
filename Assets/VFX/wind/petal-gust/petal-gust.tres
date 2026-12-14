@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/wind/petal-gust/sprite-sheet.png" id="1_rsnk5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2srju"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(0, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vl426"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(96, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cl2yt"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(192, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w6oxk"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(288, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pcrje"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(384, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eokmj"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(480, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0g4k"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(576, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kbxm4"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(672, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25dce"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(0, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aoqfn"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(96, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2hi8q"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(192, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l6paa"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(288, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_paxmj"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(384, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3oihy"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(480, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hrugl"]
+atlas = ExtResource("1_rsnk5")
+region = Rect2(576, 64, 96, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2srju")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vl426")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cl2yt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w6oxk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pcrje")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eokmj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y0g4k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kbxm4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_25dce")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aoqfn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2hi8q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l6paa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_paxmj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3oihy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hrugl")
+}],
+"loop": 0,
+"name": &"petal-gust",
+"speed": 14.285714285714286
+}]

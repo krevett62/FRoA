@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/footstep-puff/sprite-sheet.png" id="1_j23pg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tqm8c"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(0, 0, 38, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yslil"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(38, 0, 38, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6mdn1"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(76, 0, 38, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lwx85"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(114, 0, 38, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tt7k2"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(152, 0, 38, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_74w4a"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(190, 0, 38, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fi42a"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(228, 0, 38, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dgm6m"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(266, 0, 38, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p67hi"]
+atlas = ExtResource("1_j23pg")
+region = Rect2(0, 28, 38, 28)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tqm8c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yslil")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6mdn1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lwx85")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tt7k2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_74w4a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fi42a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dgm6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p67hi")
+}],
+"loop": 0,
+"name": &"footstep-puff",
+"speed": 16.666666666666668
+}]

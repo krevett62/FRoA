@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/shockwave-ring/sprite-sheet.png" id="1_x1ef6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fdf2w"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(0, 0, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pdbmu"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(120, 0, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_is88a"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(240, 0, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6q3ua"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(360, 0, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_obql5"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(480, 0, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x7tkp"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(600, 0, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_84vo4"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(720, 0, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0y3y2"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(840, 0, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bf3bb"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(0, 52, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bo6ti"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(120, 52, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g8mgx"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(240, 52, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jufhv"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(360, 52, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_386yj"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(480, 52, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jv2cl"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(600, 52, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vvye8"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(720, 52, 120, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oa2d5"]
+atlas = ExtResource("1_x1ef6")
+region = Rect2(840, 52, 120, 52)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fdf2w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pdbmu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_is88a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6q3ua")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_obql5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x7tkp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_84vo4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0y3y2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bf3bb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bo6ti")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g8mgx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jufhv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_386yj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jv2cl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vvye8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oa2d5")
+}],
+"loop": 0,
+"name": &"shockwave-ring",
+"speed": 14.285714285714286
+}]

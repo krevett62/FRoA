@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/smoke/steam-burst/sprite-sheet.png" id="1_b2r6x"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bcyvx"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(0, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1cn4a"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(68, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eqjuj"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(136, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n1rnj"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(204, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ae8df"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(272, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pw34e"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(340, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w2ex7"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(408, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w60pr"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(476, 0, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_45snx"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(0, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3iamt"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(68, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aj56w"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(136, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mh6at"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(204, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8meyu"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(272, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wy6ax"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(340, 56, 68, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cxff2"]
+atlas = ExtResource("1_b2r6x")
+region = Rect2(408, 56, 68, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bcyvx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1cn4a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eqjuj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n1rnj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ae8df")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pw34e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w2ex7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w60pr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_45snx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3iamt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aj56w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mh6at")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8meyu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wy6ax")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cxff2")
+}],
+"loop": 0,
+"name": &"steam-burst",
+"speed": 16.666666666666668
+}]

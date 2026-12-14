@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/rock-shatter/sprite-sheet.png" id="1_1p36h"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1u7l"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(0, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_scgky"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(64, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n64np"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(128, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8gi6s"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(192, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_peagw"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(256, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vdorg"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(320, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pmgc8"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(384, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrlp"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(448, 0, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pjx5a"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(0, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lbrd2"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(64, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fe7cu"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(128, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fcmy8"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(192, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mx771"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(256, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8wnoy"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(320, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3cwvn"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(384, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vt5ev"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(448, 56, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yhq47"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(0, 112, 64, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aghb0"]
+atlas = ExtResource("1_1p36h")
+region = Rect2(64, 112, 64, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1u7l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_scgky")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n64np")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8gi6s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_peagw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vdorg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pmgc8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrlp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pjx5a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lbrd2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fe7cu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fcmy8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mx771")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8wnoy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3cwvn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vt5ev")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yhq47")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aghb0")
+}],
+"loop": 0,
+"name": &"rock-shatter",
+"speed": 16.666666666666668
+}]

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/speed-lines/sprite-sheet.png" id="1_0j5k3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2mr8h"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(0, 0, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_csx7d"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(78, 0, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q21bv"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(156, 0, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mqvut"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(234, 0, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xbjus"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(312, 0, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_av7kj"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(390, 0, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mikkn"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(468, 0, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c457b"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(546, 0, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63cj6"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(0, 56, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u0xfu"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(78, 56, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2agcr"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(156, 56, 78, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pc7n5"]
+atlas = ExtResource("1_0j5k3")
+region = Rect2(234, 56, 78, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2mr8h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_csx7d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q21bv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mqvut")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xbjus")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_av7kj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mikkn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c457b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63cj6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u0xfu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2agcr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pc7n5")
+}],
+"loop": 1,
+"name": &"speed-lines",
+"speed": 20.0
+}]

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/shield-hit/sprite-sheet.png" id="1_2s6b7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rmi73"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(0, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4uxf0"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(88, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wkylf"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(176, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e0dut"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(264, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_llu1e"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(352, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8nlbp"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(440, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e4vuk"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(528, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1y6te"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(616, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tu7do"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(0, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v8swr"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(88, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4u42i"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(176, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jkpl"]
+atlas = ExtResource("1_2s6b7")
+region = Rect2(264, 64, 88, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rmi73")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4uxf0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wkylf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e0dut")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_llu1e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8nlbp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e4vuk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1y6te")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tu7do")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v8swr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4u42i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8jkpl")
+}],
+"loop": 0,
+"name": &"shield-hit",
+"speed": 16.666666666666668
+}]

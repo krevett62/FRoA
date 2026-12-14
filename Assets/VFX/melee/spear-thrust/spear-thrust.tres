@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/spear-thrust/sprite-sheet.png" id="1_datbf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_le3yb"]
+atlas = ExtResource("1_datbf")
+region = Rect2(0, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ufhvw"]
+atlas = ExtResource("1_datbf")
+region = Rect2(72, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3b7up"]
+atlas = ExtResource("1_datbf")
+region = Rect2(144, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a88hy"]
+atlas = ExtResource("1_datbf")
+region = Rect2(216, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hj76p"]
+atlas = ExtResource("1_datbf")
+region = Rect2(288, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k2sha"]
+atlas = ExtResource("1_datbf")
+region = Rect2(360, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r7vcb"]
+atlas = ExtResource("1_datbf")
+region = Rect2(432, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16lhg"]
+atlas = ExtResource("1_datbf")
+region = Rect2(504, 0, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lyidw"]
+atlas = ExtResource("1_datbf")
+region = Rect2(0, 32, 72, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oyu7e"]
+atlas = ExtResource("1_datbf")
+region = Rect2(72, 32, 72, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_le3yb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ufhvw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3b7up")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a88hy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hj76p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k2sha")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r7vcb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_16lhg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lyidw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oyu7e")
+}],
+"loop": 0,
+"name": &"spear-thrust",
+"speed": 16.666666666666668
+}]

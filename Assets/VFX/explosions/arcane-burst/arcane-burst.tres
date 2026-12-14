@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/explosions/arcane-burst/sprite-sheet.png" id="1_g54qs"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_re01b"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(0, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tvxam"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(72, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eyjv3"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(144, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mnm8w"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(216, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yfbwc"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(288, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_06sf2"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(360, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bm7a6"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(432, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8rsow"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(504, 0, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ximty"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(0, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kb8vw"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(72, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e5wgn"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(144, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6xwn6"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(216, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yf50s"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(288, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sbsg3"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(360, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fspn1"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(432, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d3xkj"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(504, 72, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5xmbd"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(0, 144, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1k4q"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(72, 144, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_np24t"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(144, 144, 72, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gmo34"]
+atlas = ExtResource("1_g54qs")
+region = Rect2(216, 144, 72, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_re01b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tvxam")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eyjv3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mnm8w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yfbwc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_06sf2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bm7a6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8rsow")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ximty")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kb8vw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e5wgn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6xwn6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yf50s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sbsg3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fspn1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d3xkj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5xmbd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1k4q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_np24t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gmo34")
+}],
+"loop": 0,
+"name": &"arcane-burst",
+"speed": 15.384615384615385
+}]

@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/watering-splash/sprite-sheet.png" id="1_nuu8y"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bu3cb"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(0, 0, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aj1ka"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(52, 0, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4tbm4"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(104, 0, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wp3v0"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(156, 0, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_56pwt"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(208, 0, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gau6o"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(260, 0, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_twfjw"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(312, 0, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kl7wf"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(364, 0, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iym58"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(0, 46, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_got8k"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(52, 46, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2de7a"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(104, 46, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j047q"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(156, 46, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_huf5v"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(208, 46, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vpvj3"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(260, 46, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2hq7w"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(312, 46, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_04b7f"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(364, 46, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fv6ok"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(0, 92, 52, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7club"]
+atlas = ExtResource("1_nuu8y")
+region = Rect2(52, 92, 52, 46)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bu3cb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aj1ka")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4tbm4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wp3v0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_56pwt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gau6o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_twfjw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kl7wf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iym58")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_got8k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2de7a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j047q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_huf5v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vpvj3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2hq7w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_04b7f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fv6ok")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7club")
+}],
+"loop": 1,
+"name": &"watering-splash",
+"speed": 16.666666666666668
+}]

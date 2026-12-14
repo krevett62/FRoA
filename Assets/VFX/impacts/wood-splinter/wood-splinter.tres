@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/wood-splinter/sprite-sheet.png" id="1_tbvta"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iwhgu"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(0, 0, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5l24u"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(50, 0, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2e8lk"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(100, 0, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ip1qs"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(150, 0, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ouebr"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(200, 0, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dxe8m"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(250, 0, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xfh5i"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(300, 0, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lpsrs"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(350, 0, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_csnpm"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(0, 40, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c4use"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(50, 40, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fjiag"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(100, 40, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t61c4"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(150, 40, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lrxow"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(200, 40, 50, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_skraa"]
+atlas = ExtResource("1_tbvta")
+region = Rect2(250, 40, 50, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iwhgu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5l24u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2e8lk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ip1qs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ouebr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dxe8m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xfh5i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lpsrs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_csnpm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c4use")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fjiag")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t61c4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lrxow")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_skraa")
+}],
+"loop": 0,
+"name": &"wood-splinter",
+"speed": 16.666666666666668
+}]

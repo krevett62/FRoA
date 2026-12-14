@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/sweat-drop/sprite-sheet.png" id="1_c0ik7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0n7ea"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(0, 0, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6mhjx"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(34, 0, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_owcyu"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(68, 0, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6rqo2"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(102, 0, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ggce3"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(136, 0, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tnbhi"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(170, 0, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_31qhk"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(204, 0, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1mi0y"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(238, 0, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_urlf1"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(0, 36, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7vvxw"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(34, 36, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fuhhh"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(68, 36, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btk7v"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(102, 36, 34, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qwq2f"]
+atlas = ExtResource("1_c0ik7")
+region = Rect2(136, 36, 34, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0n7ea")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6mhjx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_owcyu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6rqo2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ggce3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tnbhi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_31qhk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1mi0y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_urlf1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7vvxw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fuhhh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_btk7v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qwq2f")
+}],
+"loop": 0,
+"name": &"sweat-drop",
+"speed": 14.285714285714286
+}]

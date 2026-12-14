@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/bullet-impact/sprite-sheet.png" id="1_5rrg4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_avms6"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(0, 0, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ishmr"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(56, 0, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lvkgo"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(112, 0, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dy5vt"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(168, 0, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jap87"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(224, 0, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_85shl"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(280, 0, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kx5u2"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(336, 0, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2uy65"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(392, 0, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g33ep"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(0, 48, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_afokj"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(56, 48, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fx6os"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(112, 48, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u3oo4"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(168, 48, 56, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wvyi0"]
+atlas = ExtResource("1_5rrg4")
+region = Rect2(224, 48, 56, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_avms6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ishmr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lvkgo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dy5vt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jap87")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_85shl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kx5u2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2uy65")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g33ep")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_afokj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fx6os")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u3oo4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wvyi0")
+}],
+"loop": 0,
+"name": &"bullet-impact",
+"speed": 16.666666666666668
+}]

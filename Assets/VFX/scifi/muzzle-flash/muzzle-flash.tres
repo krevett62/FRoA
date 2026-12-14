@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/muzzle-flash/sprite-sheet.png" id="1_ad0nj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cpdjt"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(0, 0, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oyr7x"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(40, 0, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mvfbx"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(80, 0, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_44l2x"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(120, 0, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lyab3"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(160, 0, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tg5gh"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(200, 0, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_egsc2"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(240, 0, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h6a8f"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(280, 0, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t0d8g"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(0, 28, 40, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p00mn"]
+atlas = ExtResource("1_ad0nj")
+region = Rect2(40, 28, 40, 28)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cpdjt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oyr7x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mvfbx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_44l2x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lyab3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tg5gh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_egsc2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h6a8f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t0d8g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p00mn")
+}],
+"loop": 0,
+"name": &"muzzle-flash",
+"speed": 16.666666666666668
+}]

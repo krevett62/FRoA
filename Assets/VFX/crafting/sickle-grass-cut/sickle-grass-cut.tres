@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/sickle-grass-cut/sprite-sheet.png" id="1_l2pep"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hi1je"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(0, 0, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2d3xn"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(58, 0, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_862jj"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(116, 0, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4bffs"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(174, 0, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_spkjx"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(232, 0, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ps0uw"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(290, 0, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fyl2x"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(348, 0, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wbpmc"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(406, 0, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dcc2u"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(0, 46, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0og66"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(58, 46, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wfnq0"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(116, 46, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8wrxg"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(174, 46, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_605cj"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(232, 46, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eocju"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(290, 46, 58, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u7na4"]
+atlas = ExtResource("1_l2pep")
+region = Rect2(348, 46, 58, 46)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hi1je")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2d3xn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_862jj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4bffs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spkjx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ps0uw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fyl2x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wbpmc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dcc2u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0og66")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wfnq0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8wrxg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_605cj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eocju")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u7na4")
+}],
+"loop": 0,
+"name": &"sickle-grass-cut",
+"speed": 15.384615384615385
+}]

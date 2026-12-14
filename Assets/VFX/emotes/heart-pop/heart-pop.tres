@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/emotes/heart-pop/sprite-sheet.png" id="1_xa70l"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8xo64"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(0, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_530r2"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(36, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25gdj"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(72, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tbr44"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(108, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gjuxt"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(144, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hwyuf"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(180, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kn5ed"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(216, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8doag"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(252, 0, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ts43d"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(0, 36, 36, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_035vb"]
+atlas = ExtResource("1_xa70l")
+region = Rect2(36, 36, 36, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8xo64")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_530r2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_25gdj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tbr44")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gjuxt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hwyuf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kn5ed")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8doag")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ts43d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_035vb")
+}],
+"loop": 0,
+"name": &"heart-pop",
+"speed": 14.285714285714286
+}]

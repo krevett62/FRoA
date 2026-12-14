@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/telegraphs/lock-on-reticle/sprite-sheet.png" id="1_agaqf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kqgx5"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16rbi"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u3oxo"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_35ovl"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_86l31"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aybtf"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nuni6"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vhyr1"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2j6bj"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f50s8"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o5uwa"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rb7rt"]
+atlas = ExtResource("1_agaqf")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kqgx5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_16rbi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u3oxo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_35ovl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_86l31")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aybtf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nuni6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vhyr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2j6bj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f50s8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o5uwa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rb7rt")
+}],
+"loop": 0,
+"name": &"lock-on-reticle",
+"speed": 16.666666666666668
+}]

@@ -1,0 +1,147 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/crater-impact/sprite-sheet.png" id="1_snv5b"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8hct8"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(0, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_da2t4"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(96, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j5o60"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(192, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oln1v"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(288, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gcru8"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(384, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t2jws"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(480, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xc53o"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(576, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ucv8k"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(672, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7upjr"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(0, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1julp"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(96, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4erda"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(192, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jhwfp"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(288, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7ak2l"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(384, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p5mko"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(480, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hltol"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(576, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7okpc"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(672, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wm0wq"]
+atlas = ExtResource("1_snv5b")
+region = Rect2(0, 128, 96, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8hct8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_da2t4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j5o60")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oln1v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gcru8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t2jws")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xc53o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ucv8k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7upjr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1julp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4erda")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jhwfp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7ak2l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p5mko")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hltol")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7okpc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wm0wq")
+}],
+"loop": 0,
+"name": &"crater-impact",
+"speed": 14.285714285714286
+}]
