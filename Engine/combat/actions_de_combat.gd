@@ -456,6 +456,16 @@ static func lancer_une_capacite(
 			"resiste": false,
 			"touche": false,
 			"phrases": [] as Array[String],
+			# ⭐⭐⭐ CE QUE LE MODULE A MESURÉ, GARDÉ TEL QUEL (17 déc. 2026) : l'écran d'origine s'en sert pour ses
+			# MOTS FLOTTANTS — « -12 », « +8 », « +3 temp. », « Mort ! » — qui se déduisent des CHIFFRES et jamais
+			# du texte. Le plateau ne s'en sert pas encore, mais le jour où l'écran d'origine déléguera sa résolution
+			# (étape 2 du portage), il lui faudra exactement ça : la couche rend ce qu'elle a mesuré, l'écran le
+			# montre à sa façon.
+			"lignes": [] as Array,
+			# ⚠️ ET LE VERDICT DE LA SAUVEGARDE QUI JUGE L'ÉTAT : sans lui, l'écran ne pourrait plus dire « X résiste
+			# à l'état de Y » — c'est pourtant ce qu'il fait aujourd'hui, et porter sa résolution sans cette
+			# information perdrait la phrase en route.
+			"etat_refuse": false,
 		}
 		# LA RÉSISTANCE, AVANT TOUT LE RESTE et cible par cible : une cible qui résiste n'est même pas
 		# attaquée, et les autres cibles ne sont pas concernées. Le jet vit dans les règles (le d20 le
@@ -587,6 +597,10 @@ static func lancer_une_capacite(
 			for phrase in (ligne["phrases"] as Array):
 				detail["phrases"].append(str(phrase).strip_edges())
 				phrases.append(str(phrase).strip_edges())
+		# ⚠️ ON GARDE LES LIGNES ET LE VERDICT, on ne les recalcule pas : c'est ce que le module a rendu pour CETTE
+		# cible (la liste ne contient qu'elle), et c'est ce que l'écran d'origine lira le jour où il déléguera.
+		detail["lignes"] = rendu.lignes
+		detail["etat_refuse"] = etat_refuse
 
 		# 4. L'ÉTAT QUE LA CAPACITÉ INFLIGE (une morsure d'araignée empoisonne) : posé APRÈS les effets, jamais sur
 		# un mort, et pas s'il a été refusé par la sauvegarde de ses effets ni si le second jet du classeur a
