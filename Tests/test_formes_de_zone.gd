@@ -270,6 +270,30 @@ func test_un_cone_en_diagonale_s_ouvre_au_lieu_de_faire_une_ligne() -> void:
 	)
 	_verifier(not cases.has(lanceur), "Le lanceur n'est jamais dans son propre cône")
 
+	# ⭐⭐⭐ LA BANDE EST PLEINE, ET C'EST LE DÉFAUT QUE L'ANCIEN ESSAI NE POUVAIT PAS VOIR (16 déc. 2026) : il
+	# sondait des cases SYMÉTRIQUES autour de l'axe — de quoi vérifier que le cône s'OUVRE, jamais qu'il est PLEIN.
+	# Or en diagonale, un pas perpendiculaire est un pas EN COIN : les cases de la bande ne se touchent que par un
+	# angle, et le dessin se lit en pointillé. C'est ce que la capture de l'auteur a montré, et sa décision est de
+	# BOUCHER les trous. On sonde donc l'INTÉRIEUR de la bande, entre l'axe et le flanc.
+	var plein := _les_cases(GameConstants.FormeDeZone.CONE, 3, lanceur + Vector2i(3, 3), lanceur)
+	_verifier(
+		plein.has(lanceur + Vector2i(2, 1)) and plein.has(lanceur + Vector2i(1, 2)),
+		"…et la bande est PLEINE : les cases du coude, entre l'axe et les flancs, ne manquent pas"
+	)
+
+	# ⭐⭐⭐ ET EN DIAGONALE LE CÔNE EST PLUS COURT (16 déc. 2026, décision de l'auteur) : « on est en diagonale du
+	# coup il faut recalculer la longueur maxi […] avec le calcul diagonale = 1.5 (arrondi à l'inférieur) ». Chaque
+	# pas en coin coûte 1,5, donc la même taille porte moins loin — c'est la règle de distance du projet, et elle se
+	# lit ICI et nulle part ailleurs. ⚠️ L'ESSAI NE FIXE PAS LE NOMBRE DE CASES : il vérifie que la diagonale
+	# s'arrête AVANT la taille demandée, et qu'elle va quand même à mi-chemin — ce qui reste vrai quelle que soit
+	# la valeur exacte que l'auteur voudra, et ce qui rougirait si la diagonale reprenait la longueur du droit.
+	var long := _les_cases(GameConstants.FormeDeZone.CONE, 6, lanceur + Vector2i(6, 6), lanceur)
+	_verifier(long.has(lanceur + Vector2i(3, 3)), "Un cône de 6 en diagonale va au moins à mi-chemin")
+	_verifier(
+		not long.has(lanceur + Vector2i(6, 6)),
+		"…et il s'ARRÊTE AVANT la taille demandée : en coin, une case coûte 1,5"
+	)
+
 	_fin("Un cône en diagonale s'ouvre des deux côtés, au lieu de faire une ligne")
 
 

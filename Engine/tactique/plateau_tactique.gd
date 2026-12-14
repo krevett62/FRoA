@@ -268,7 +268,12 @@ func cellules_de(unite: Variant) -> Array[Vector2i]:
 ## ⚠️⚠️ ELLE SERT À TOUT CE QUI SE MESURE EN CASES : les portées des armes et des pouvoirs, le ciblage rouge, le
 ## rapprochement de l'IA, et la distance entre deux CORPS (distance_des_corps, juste en dessous, qui additionne des
 ## gabarits). Un seul endroit à changer, donc, pour que tout le plateau parle de la même longueur.
-func distance(case_a: Vector2i, case_b: Vector2i) -> int:
+## ⚠️⚠️ ELLE EST STATIQUE DEPUIS LE 16 DÉC. 2026, ET C'EST UNE RÈGLE QUI L'A DEMANDÉ : le cône en diagonale doit
+## recalculer sa longueur avec ELLE (une case en coin vaut 1,5), et la règle des formes n'a aucun plateau sous la
+## main. Elle ne lit que ses deux cases, donc elle n'avait rien à faire dans une instance — et la rendre statique
+## évite de RECOPIER la formule dans les formes, ce qui aurait été le vrai dégât : deux endroits à changer le jour
+## où il retouche sa distance. Un appelant qui a un plateau continue de l'appeler de la même façon.
+static func distance(case_a: Vector2i, case_b: Vector2i) -> int:
 	var ecart_x := absi(case_a.x - case_b.x)
 	var ecart_y := absi(case_a.y - case_b.y)
 	return maxi(ecart_x, ecart_y) + mini(ecart_x, ecart_y) / 2

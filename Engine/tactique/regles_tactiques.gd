@@ -151,10 +151,34 @@ static func cases_d_une_forme(
 			# (py, -px), qui donne bien (0,1) pour un pas vers la droite et (1,-1) pour un pas en diagonale.
 			var pas := _pas_d_une_direction(lanceur, origine)
 			var travers := Vector2i(pas.y, -pas.x)
-			for i in range(1, taille + 1):
+			var en_diagonale: bool = pas.x != 0 and pas.y != 0
+			# ⭐⭐⭐ EN DIAGONALE, LA LONGUEUR SE RECALCULE (16 déc. 2026, décision de l'auteur) : « on est en diagonale
+			# du coup il faut recalculer la longueur maxi […] avec le calcul diagonale = 1.5 (arrondi à l'inférieur) ».
+			# Un pas en coin coûte 1,5, donc la même taille porte MOINS loin. ⚠️ ET CE N'EST PAS RECOPIÉ ICI : c'est
+			# `PlateauTactique.distance` qui parle — la même fonction que les portées, le ciblage rouge et les
+			# déplacements. Si sa règle de distance change un jour, le cône suit tout seul.
+			# ⚠️ Le cône DROIT ne bouge pas d'un pouce : sa distance vaut exactement son nombre de pas.
+			var longueur := taille
+			if en_diagonale:
+				longueur = 0
+				while longueur < taille and PlateauTactique.distance(Vector2i.ZERO, pas * (longueur + 1)) <= taille:
+					longueur += 1
+			for i in range(1, longueur + 1):
 				var demi := i / 2
 				for j in range(-demi, demi + 1):
 					cases.append(lanceur + pas * i + travers * j)
+					# ⭐⭐ ET ON BOUCHE LES TROUS (choix A de l'auteur, 16 déc. 2026) : en diagonale, le pas
+					# perpendiculaire est un pas EN COIN, donc deux voisines de la bande ne se touchent que par un
+					# angle et la forme se lit en POINTILLÉ — c'est ce que sa capture a montré. On ajoute la case du
+					# COUDE qui les relie, et l'on prend celle des deux qui est la plus proche du lanceur, pour que la
+					# bande s'épaississe VERS L'AXE et garde sa silhouette au lieu de baver d'un seul côté.
+					if en_diagonale and j < demi:
+						var coude_gauche := lanceur + pas * i + travers * j + Vector2i(0, travers.y)
+						var coude_droite := lanceur + pas * i + travers * j + Vector2i(-travers.x, 0)
+						if PlateauTactique.distance(lanceur, coude_gauche) <= PlateauTactique.distance(lanceur, coude_droite):
+							cases.append(coude_gauche)
+						else:
+							cases.append(coude_droite)
 		_:
 			cases.append(origine)
 	return cases
