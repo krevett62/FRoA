@@ -1434,13 +1434,15 @@ func test_le_plateau_a_ses_propres_cibles() -> void:
 
 
 ## ==============================================================================
-## LE CLIC DROIT FAIT PIVOTER LE MUR (15 déc. 2026, demande de l'auteur)
+## LE CLIC DROIT ANNULE LA SÉLECTION, ET LA TOUCHE R FAIT PIVOTER LE MUR (16 déc. 2026, demande de l'auteur)
 ##
-## ⭐⭐⭐ ON ENVOIE UN VRAI CLIC DROIT, par la même porte que la souris du joueur, et on juge DEUX choses : le
-## compteur de tours, et surtout L'APERÇU QUI SUIT — parce que c'est l'aperçu que le joueur regarde. Un compteur
-## qui avance sans que la forme tourne ne servirait à rien, et cet essai le dirait.
-func test_le_clic_droit_fait_pivoter_le_mur() -> void:
-	_debut("Un clic droit fait pivoter le mur, et l'aperçu suit")
+## ⭐⭐⭐ LE CLIC DROIT NE FAIT PLUS PIVOTER LE MUR : il ANNULE la dernière sélection (cliquer un pouvoir et se
+## raviser, ou désarmer un coup). La rotation du mur a donc déménagé sur la touche R. Cet essai couvre les DEUX
+## faces, par la même porte que le joueur — la souris ET le clavier —, et surtout L'APERÇU QUI SUIT la touche :
+## parce que c'est l'aperçu que le joueur regarde, et qu'un compteur qui avance sans que la forme tourne ne
+## servirait à rien.
+func test_le_clic_droit_annule_la_selection_et_R_fait_pivoter_le_mur() -> void:
+	_debut("Le clic droit annule la sélection, et la touche R fait pivoter le mur")
 
 	var ecran: Variant = _une_partie()
 	var heros: FicheEntite = ecran.equipe[0]
@@ -1449,6 +1451,64 @@ func test_le_clic_droit_fait_pivoter_le_mur() -> void:
 	var vise := _une_case_vide_autour_de(ecran, mienne)
 	_verifier(vise != mienne, "L'essai a une case voisine où viser")
 
+	# ⭐⭐⭐ LE GESTE DU CLIC DROIT, fabriqué par l'essai et poussé par la même porte que la souris du joueur.
+	var droit := InputEventMouseButton.new()
+	droit.button_index = MOUSE_BUTTON_RIGHT
+	droit.pressed = true
+	# ⭐⭐⭐ ET LE GESTE DE LA TOUCHE R, par la même porte que le clavier du joueur.
+	var touche_r := InputEventKey.new()
+	touche_r.keycode = KEY_R
+	touche_r.pressed = true
+
+	# ---- FACE 1 : UN POUVOIR CHOISI, PUIS UN CLIC DROIT — LE CLIC DROIT ANNULE -------------------------------
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_zone(GameConstants.FormeDeZone.BURST, 1),
+		"objet": null,
+		"utilisable": true,
+	})
+	_verifier(not (ecran.pouvoir_choisi as Dictionary).is_empty(), "Un pouvoir est bien choisi avant le clic droit")
+	ecran._unhandled_input(droit)
+	_verifier((ecran.pouvoir_choisi as Dictionary).is_empty(), "Le clic droit annule le pouvoir choisi")
+	_verifier(not ecran.attaque_armee, "…et rien n'est armé après lui : on revient à « rien de choisi »")
+
+	# ---- FACE 2 : UN COUP ARMÉ, PUIS UN CLIC DROIT — LE CLIC DROIT LE DÉSARME --------------------------------
+	# ⚠️ On ARME « Attaquer » : le drapeau est alors LEVÉ, et c'est la seule façon de prouver que l'annulation
+	# l'éteint vraiment, plutôt que de constater qu'il était déjà éteint. Le pouvoir et l'attaque ne peuvent pas
+	# être armés ensemble (voir _on_attaquer), donc les deux faces se suivent au lieu de se confondre.
+	ecran._on_attaquer()
+	_verifier(ecran.attaque_armee, "Un coup est bien armé avant le clic droit")
+	ecran._unhandled_input(droit)
+	_verifier(not ecran.attaque_armee, "Le clic droit désarme le coup")
+	# ⭐ ET LES CIBLES REVIENNENT À CELLES DE L'ARME : l'annulation remet l'état « rien de choisi », comme le fait
+	# déjà _on_attaquer ou _depenser_l_action.
+	_egal(
+		ecran.cibles_possibles, ecran._cibles_a_portee(heros),
+		"…et les cibles proposées redeviennent celles de l'arme"
+	)
+
+	# ---- FACE 3 : UNE CAPACITÉ DE MUR, PUIS UN CLIC DROIT — LE CLIC DROIT ANNULE QUAND MÊME -----------------
+	# ⭐⭐ C'EST LA FIN DU CONFLIT (16 déc. 2026) : autrefois le clic droit faisait pivoter le mur, donc il ne
+	# pouvait pas servir à annuler ce même pouvoir. Désormais il annule TOUJOURS — c'est la touche R qui pivote.
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": _un_pouvoir_de_zone(GameConstants.FormeDeZone.WALL, 3),
+		"objet": null,
+		"utilisable": true,
+	})
+	ecran.case_survolee = vise
+	# ⚠️ ON FAIT D'ABORD PIVOTER LE MUR, pour que l'annulation ait vraiment une rotation à effacer : sans cela,
+	# vérifier qu'elle remet la rotation à zéro ne prouverait rien, puisque zéro elle l'était déjà.
+	ecran._unhandled_input(touche_r)
+	_egal(ecran.rotation_du_mur, 1, "La touche R fait pivoter le mur d'un huitième, même juste avant une annulation")
+	_verifier(not (ecran.pouvoir_choisi as Dictionary).is_empty(), "Le mur est bien choisi avant le clic droit")
+	ecran._unhandled_input(droit)
+	_verifier((ecran.pouvoir_choisi as Dictionary).is_empty(), "Sur un MUR aussi, le clic droit annule le pouvoir")
+	_egal(ecran.rotation_du_mur, 0, "…et il remet la rotation du mur à zéro")
+
+	# ---- FACE 4 : UNE CAPACITÉ DE MUR, PUIS LA TOUCHE R — LE MUR PIVOTE --------------------------------------
+	# ⭐⭐⭐ LA ROTATION A DÉMÉNAGÉ SUR LE CLAVIER : on renvoie un VRAI événement de touche, par la même porte que le
+	# clavier du joueur.
 	ecran._choisir_un_pouvoir({
 		"type": ActionsDeCombat.CAPACITE,
 		"capacite": _un_pouvoir_de_zone(GameConstants.FormeDeZone.WALL, 3),
@@ -1458,12 +1518,9 @@ func test_le_clic_droit_fait_pivoter_le_mur() -> void:
 	ecran.case_survolee = vise
 	_egal(ecran.rotation_du_mur, 0, "Au départ, le mur suit le clic : aucune direction imposée")
 
-	var droit := InputEventMouseButton.new()
-	droit.button_index = MOUSE_BUTTON_RIGHT
-	droit.pressed = true
-	ecran._unhandled_input(droit)
+	ecran._unhandled_input(touche_r)
 
-	_egal(ecran.rotation_du_mur, 1, "Un clic droit fait avancer le tour d'un huitième")
+	_egal(ecran.rotation_du_mur, 1, "La touche R fait avancer le tour d'un huitième")
 	var impose := ReglesTactiques.PAS_DES_HUIT_DIRECTIONS[1]
 	var apercu: Array = ecran._la_forme_visee()
 	# ⭐⭐⭐ L'APERÇU SE COMPARE À LA RÈGLE, PAS À UNE CASE DEVINÉE (16 déc. 2026, révélé par la standardisation de la
@@ -1500,14 +1557,28 @@ func test_le_clic_droit_fait_pivoter_le_mur() -> void:
 		)
 	_verifier(apercu.has(vise), "La case visée reste le MILIEU du mur, donc elle est dedans")
 
-	# ⭐ ET AU HUITIÈME CLIC IL REVIENT À LA DIRECTION DU CLIC : sans ce retour, on ne pourrait plus jamais lui
-	# rendre son orientation d'origine, et le bouton droit serait un piège à sens unique.
+	# ⭐ ET AU HUITIÈME APPUI IL REVIENT À LA DIRECTION DU CLIC : sans ce retour, on ne pourrait plus jamais lui
+	# rendre son orientation d'origine, et la touche R deviendrait un piège à sens unique.
 	for i in range(7):
-		ecran._unhandled_input(droit)
-	_egal(ecran.rotation_du_mur, 0, "Au huitième clic droit, le mur reprend la direction du clic")
+		ecran._unhandled_input(touche_r)
+	_egal(ecran.rotation_du_mur, 0, "Au huitième appui de R, le mur reprend la direction du clic")
+
+	# ---- FACE 5 : UN CLIC DROIT SANS SÉLECTION ACTIVE NE CHANGE RIEN -----------------------------------------
+	# ⚠️⚠️ RIEN À ANNULER, RIEN À DIRE : un clic droit là où il n'y a ni pouvoir choisi ni coup armé doit rester
+	# MUET — un message ferait croire au joueur qu'il vient d'effacer quelque chose. On part donc d'un état « rien
+	# de choisi », et l'on pose un TÉMOIN sur le conseil pour voir qu'il n'a PAS bougé.
+	ecran.pouvoir_choisi = {}
+	ecran.attaque_armee = false
+	ecran.rotation_du_mur = 0
+	ecran.cibles_possibles = ecran._cibles_a_portee(heros)
+	ecran.label_aide.text = "Témoin de l'essai : ce texte ne doit pas bouger."
+	var aide_avant: String = ecran.label_aide.text
+	ecran._unhandled_input(droit)
+	_egal(ecran.label_aide.text, aide_avant, "Sans sélection active, un clic droit ne dit RIEN")
+	_egal(ecran.rotation_du_mur, 0, "…et il ne fait pas pivoter de mur non plus")
 
 	ecran.queue_free()
-	_fin("Un clic droit fait pivoter le mur, et l'aperçu suit")
+	_fin("Le clic droit annule la sélection, et la touche R fait pivoter le mur")
 
 
 ## ==============================================================================

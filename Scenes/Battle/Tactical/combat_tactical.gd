@@ -989,11 +989,15 @@ func _remplir_le_menu_des_pouvoirs() -> Array:
 ## rouge sur les cibles dans le dessin (voir _dessiner_la_carte). Il ne fait donc qu'ARMER le coup — et le clic
 ## qui suit porte. C'est aussi ce qui rend la surbrillance visible pour l'attaque de base, qui n'en avait aucune
 ## puisqu'elle ne passait par aucune liste.
-## ⭐⭐⭐ LE CLIC DROIT FAIT PIVOTER LE MUR D'UN HUITIÈME DE TOUR (15 déc. 2026, demande de l'auteur).
+## ⭐⭐⭐ LA TOUCHE R FAIT PIVOTER LE MUR D'UN HUITIÈME DE TOUR (15 déc. 2026, demande de l'auteur ; passée du clic
+## droit à la touche R le 16 déc. 2026, quand le clic droit est devenu l'ANNULATION de la sélection : voir
+## _annuler_la_selection). Le mur est la SEULE forme dont l'orientation ne découle pas de la souris — c'est donc la
+## seule qui a besoin d'une commande pour tourner, et « R » pour « rotate » est libre : aucune touche n'était
+## écoutée dans cet écran avant ce jour, et la molette, elle, reste au défilement.
 ##
 ## ⚠️ RIEN NE SE PASSE SI CE N'EST PAS UN MUR QU'ON POSE : la rotation ne veut dire quelque chose que pour la seule
-## forme qu'on POSE et dont l'orientation ne découle pas de la souris — le mur. Ailleurs, un clic droit reste muet,
-## ce qui est exactement ce qu'on veut d'un bouton qui n'annonce rien à l'écran.
+## forme qu'on POSE et dont l'orientation ne découle pas de la souris — le mur. Ailleurs, la touche R reste muette,
+## ce qui est exactement ce qu'on veut d'une commande qui n'annonce rien à l'écran.
 func _faire_pivoter_le_mur() -> void:
 	if unite_active == null or pouvoir_choisi.is_empty():
 		return
@@ -1008,6 +1012,30 @@ func _faire_pivoter_le_mur() -> void:
 	else:
 		_dire("Le mur pivote : %d sur 8." % rotation_du_mur)
 	carte.queue_redraw()
+
+
+## ⭐⭐⭐ LE CLIC DROIT ANNULE LA SÉLECTION (16 déc. 2026, demande de l'auteur : « un clic droit annule la dernière
+## sélection » — cliquer un pouvoir et se raviser, par exemple pour finalement déplacer le personnage). Un clic droit
+## défait donc le dernier choix : le POUVOIR choisi, ou le COUP armé par « Attaquer ».
+##
+## ⚠️⚠️ RIEN À ANNULER, RIEN À DIRE : quand aucune sélection n'est active (ni pouvoir choisi, ni attaque armée), un
+## clic droit reste MUET. Un message d'annulation là où il n'y avait rien à effacer ferait croire au joueur qu'il
+## vient de perdre quelque chose — le projet refuse le message trompeur autant que le silence.
+##
+## ⭐ ELLE REVIENT À L'ÉTAT « RIEN DE CHOISI » : les cibles proposées redeviennent celles de l'ARME, la rotation du
+## mur s'oublie, et le conseil dit par où continuer. C'est le pendant exact des fonctions qui, déjà, remettent ces
+## champs à zéro (voir _on_attaquer, _choisir_un_pouvoir, _depenser_l_action).
+func _annuler_la_selection() -> void:
+	if pouvoir_choisi.is_empty() and not attaque_armee:
+		return
+	pouvoir_choisi = {}
+	attaque_armee = false
+	rotation_du_mur = 0
+	cibles_possibles = _cibles_a_portee(unite_active)
+	carte.queue_redraw()
+	label_aide.text = (
+		"Sélection annulée : cliquez une case bleue pour avancer, ou « Attaquer » pour frapper."
+	)
 
 
 ## La direction à IMPOSER au mur, ou le vecteur ZÉRO quand on n'en impose aucune — la règle déduit alors du clic,
@@ -1074,10 +1102,19 @@ func _choisir_un_pouvoir(action: Dictionary) -> void:
 	if _le_pouvoir_vise_une_zone(cap):
 		cibles_possibles = [] as Array[FicheEntite]
 		attaque_armee = false
-		label_aide.text = (
-			"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins), ou « Fin du tour »."
-			% [cap.nom, _portee_d_un_pouvoir(cap)]
-		)
+		# ⭐⭐⭐ LE MUR SE PIVOTE À LA TOUCHE R (16 déc. 2026) : le clic droit n'est plus la rotation — il ANNULE la
+		# sélection (voir _annuler_la_selection) —, donc la SEULE forme dont l'orientation ne suit pas la souris dit
+		# où est sa touche. Les autres zones gardent leur phrase courte : rien à leur annoncer de plus.
+		if cap.forme_de_zone == GameConstants.FormeDeZone.WALL:
+			label_aide.text = (
+				"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins) — la touche R fait pivoter le mur —, « Fin du tour »."
+				% [cap.nom, _portee_d_un_pouvoir(cap)]
+			)
+		else:
+			label_aide.text = (
+				"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins), ou « Fin du tour »."
+				% [cap.nom, _portee_d_un_pouvoir(cap)]
+			)
 		return
 	cibles_possibles = _cibles_du_pouvoir(cap)
 	if cibles_possibles.is_empty():
@@ -1716,14 +1753,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	# ⚠️⚠️ ON NE FAIT RIEN TANT QU'ON NE VISE PAS : un mouvement de souris arrive des dizaines de fois par
 	# seconde, et redessiner la carte à chaque fois serait un gaspillage pur. Rien n'est posé, rien n'est dit : la
 	# case survolée est seulement RETENUE, et c'est le prochain dessin qui s'en servira.
-	# ⭐⭐⭐ LE CLIC DROIT FAIT PIVOTER LE MUR (15 déc. 2026, demande de l'auteur). ⚠️ IL PASSE AVANT TOUT LE RESTE,
-	# et c'est nécessaire : le survol juste en dessous ne regarde que les mouvements de souris, et plus bas le
-	# garde du clic GAUCHE refuse tout ce qui n'est pas le bouton gauche — un clic droit qui tomberait jusque-là
-	# ne ferait rien du tout, et sans le dire.
+	# ⭐⭐⭐ LE CLIC DROIT ANNULE LA SÉLECTION, ET LA TOUCHE R FAIT PIVOTER LE MUR (16 déc. 2026, demande de
+	# l'auteur). ⚠️ ILS PASSENT AVANT TOUT LE RESTE, et c'est nécessaire : le survol juste en dessous ne regarde
+	# que les mouvements de souris, et plus bas le garde du clic GAUCHE refuse tout ce qui n'est pas le bouton
+	# gauche — un clic droit ou une touche qui tomberaient jusque-là ne feraient rien du tout, et sans le dire.
+	# ⭐⭐⭐ LE CLAVIER N'ÉTAIT ÉCOUTÉ NULLE PART AVANT AUJOURD'HUI : « R » pour « rotate » est donc libre, et la
+	# molette, elle, reste au défilement (voir plus bas). ⚠️⚠️ CETTE BRANCHE DOIT RESTER AVANT LE GARDE
+	# `not (event is InputEventMouseButton)` : une touche n'est pas un clic, et placée après, elle serait refusée
+	# sans rien faire.
+	if event is InputEventKey:
+		var touche := event as InputEventKey
+		if touche.pressed and not touche.echo and touche.keycode == KEY_R:
+			_faire_pivoter_le_mur()
+			return
 	if event is InputEventMouseButton:
 		var droit := event as InputEventMouseButton
 		if droit.pressed and droit.button_index == MOUSE_BUTTON_RIGHT:
-			_faire_pivoter_le_mur()
+			_annuler_la_selection()
 			return
 
 	if event is InputEventMouseMotion and not pouvoir_choisi.is_empty():
