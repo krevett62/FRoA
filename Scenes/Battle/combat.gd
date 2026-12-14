@@ -1090,218 +1090,98 @@ func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resul
 		couleur_bilan.to_html(false), bilan, marque
 	]
 
-## `resultat` : le jet de touche, quand la capacité en fait un (le d100 en fait toujours, un
-## sort du d20 jamais). Il décide quels effets partent : les effets de base, tous, plus
-## `effets_hit` si le coup a porté ou `effets_miss` s'il a raté (voir FicheCapacite).
+## UNE CAPACITÉ LANCÉE SUR SES CIBLES, ET L'ÉCRAN QUI EN FAIT LE RÉCIT.
 ##
-## L'ORDRE DU PIPELINE, cible par cible : la résistance magique et la résistance aux sorts
-## D'ABORD (une cible qui résiste n'est jamais atteinte, et les autres cibles ne sont pas
-## concernées), puis les effets — chacun d'eux pouvant être résisté pour son propre compte par
-## sa propre sauvegarde.
+## ⭐⭐⭐ LA RÉSOLUTION VIT DANS LA COUCHE PARTAGÉE (voir ActionsDeCombat.lancer_une_capacite), UNE SEULE FOIS
+## POUR LES DEUX ÉCRANS : le coût payé — et qui le paie, l'objet servi faisant exception, voir
+## FicheEntite.payer_cout —, les résistances, le second jet du classeur, la branche du pouvoir, la frappe, les
+## jets de touche, les effets et l'état. Demande de l'auteur : « les pouvoirs doivent exercer leurs effets comme
+## c'était défini dans le combat original ; la seule chose que le mode de combat change, ce sont les cibles ».
+## Cette fonction n'est donc plus qu'un APPEL à la couche, suivi d'un RÉCIT — cible par cible, dans l'ordre.
 ##
-## `effets_imbriques` est le garde-fou anti-boucle : un effet ne déclenche JAMAIS de nouvel
-## effet, donc une capacité appelée depuis un effet ne produit rien du tout.
+## ⚠️ `_resultat` (un coup DÉJÀ résolu qu'un appelant pourrait fournir) n'est PLUS LU : c'est la couche qui
+## décide de la branche d'un pouvoir. Il reste dans la signature parce que les appelants le passent en position.
 ##
-## RENVOIE CE QUI S'EST RÉELLEMENT PASSÉ, une phrase par chose qui est arrivée : « 35 dégâts de
-## feu », « +2 Dextérité », « +8 PV ». C'est le journal qui les rassemble (voir _ligne_de_capacite)
-## — et une capacité résistée, ratée ou qui ne fait rien rend une liste VIDE : le journal ne doit
-## jamais inventer un chiffre.
-func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes: Array, groupe_cible: GroupeEnnemis = null, resultat: ResultatAttaque = null, effets_imbriques: bool = false, niveau_slot: int = 0, objet_servi: FicheItem = null) -> Array[String]:
+## ⚠️ `effets_imbriques` est le garde-fou anti-boucle : un effet ne déclenche JAMAIS de nouvel effet, donc une
+## capacité appelée depuis un effet ne produit rien du tout.
+##
+## RENVOIE CE QUI S'EST RÉELLEMENT PASSÉ, une phrase par chose qui est arrivée : « 35 dégâts de feu », « +2
+## Dextérité », « +8 PV ». C'est le journal qui les rassemble (voir _ligne_de_capacite) — et une capacité
+## résistée, ratée ou qui ne fait rien rend une liste VIDE : le journal ne doit jamais inventer un chiffre.
+func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes: Array, groupe_cible: GroupeEnnemis = null, _resultat: ResultatAttaque = null, effets_imbriques: bool = false, niveau_slot: int = 0, objet_servi: FicheItem = null) -> Array[String]:
 	if effets_imbriques:
 		return [] as Array[String]
 
-	# L'EMPLACEMENT RÉELLEMENT DÉPENSÉ : celui que le joueur a choisi dans la liste des sorts, ou à
-	# défaut le plus bas possible. C'est ce niveau — et pas celui du sort — qui décide de la
-	# puissance de l'effet plus bas (voir EffetCapacite.formule_effective, croissance `slot_scaling`).
-	var niveau_depense := 0
-	var slots_en_plus := 0
-	if cap != null and lanceur.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT:
-		niveau_depense = niveau_slot if niveau_slot > 0 else lanceur.niveau_d_emplacement_pour(cap)
-		slots_en_plus = maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
-
-	# Coût de la capacité (mana, SP, emplacement de sort, usage...) : la règle
-	# vit dans la fiche. Si la réserve manque, rien n'est déduit et rien ne part.
-	# ⭐⭐⭐ C'EST L'OBJET SERVI QUI PAIE, quand il y en a un (demande de l'auteur, 10 déc. 2026) : un
-	# parchemin qui porte le sort RÉEL s'acquitte de son coût d'emplacement à sa façon — sa réserve, ou
-	# sa propre disparition — et le lanceur ne débourse rien. La règle vit dans FicheEntite.payer_cout.
-	if not lanceur.payer_cout(cap, niveau_depense, objet_servi):
-		return [] as Array[String]
-	
 	# Construction de la liste finale des cibles — ⭐ UNE SEULE DÉFINITION, et le journal la RELIT (voir
 	# _sur_qui) : il ne se refait pas une idée de qui le pouvoir a pris.
 	var cibles := _cibles_effectives(cap, cibles_directes, groupe_cible)
 
-	# ⭐ CE QUI SE PASSE, pour le journal : chaque coup, chaque soin, chaque renfort y laisse sa
-	# phrase et la cible qu'il a touchée. Le journal les met en forme à la fin (le nom de la cible
-	# ne s'ajoute que s'il y en a plusieurs : voir _formater_bilans_de_capacite).
+	# ⭐ L'ANIMATION DE LA CAPACITÉ (voir FicheCapacite.effet_visuel), cible par cible ET AVANT LA RÉSOLUTION :
+	# c'est ce qu'on voit du sort lui-même — les flammes d'une boule de feu — donc une cible qui résiste ou un
+	# coup qui rate la méritent aussi : le sort a bel et bien été lancé sur elle. Sans scène liée, rien ne se
+	# passe du tout.
+	for cible in cibles:
+		if cible.est_vivant():
+			jouer_effet_visuel(cible, cap)
+
+	# ⭐⭐⭐ UN SEUL APPEL : la couche paie le coût, écoute les résistances, lance les jets, applique les effets et
+	# pose l'état — et elle rend ce qui s'est RÉELLEMENT passé, cible par cible, pour que l'écran le raconte.
+	# ⚠️ `equipe_joueurs` (la liste des héros de CET écran) part avec l'appel : c'est elle qui fait nommer chaque
+	# cible comme il faut (« Le yéti », « La blessée »), voir ActionsDeCombat.lancer_une_capacite.
+	var rapport := ActionsDeCombat.lancer_une_capacite(
+		regles, lanceur, cap, cibles, niveau_slot, objet_servi, equipe_joueurs
+	)
+	# ⚠️ RIEN N'EST PARTI (le coût n'a pas pu être payé, ou aucun emplacement ne pouvait prendre le sort) : le
+	# lanceur est inchangé et le journal reste muet — exactement ce que faisait l'ancien `payer_cout` d'ici.
+	if not bool(rapport["valide"]):
+		return [] as Array[String]
+
+	# ⭐ CE QUI SE PASSE, pour le journal : chaque coup, chaque soin, chaque renfort y laisse sa phrase et la
+	# cible qu'il a touchée. Le journal les met en forme à la fin (le nom de la cible ne s'ajoute que s'il y en a
+	# plusieurs : voir _formater_bilans_de_capacite).
 	var bilans: Array[Dictionary] = []
 
-	# ⚠️⚠️⚠️ LA COUTURE DE L'ÉTAPE 2 DU PORTAGE — MESURÉE ICI LE 17 déc. 2026, POUR QUE LE TRAVAIL SOIT MÉCANIQUE.
-	#
-	# CE QUI RESTE À CETTE FONCTION, et que personne d'autre ne peut faire :
-	#   • la garde `effets_imbriques` (le tout début) ;
-	#   • `_cibles_effectives(cap, cibles_directes, groupe_cible)` : le CIBLAGE PAR GROUPE, qui est sa part — le
-	#     plateau, lui, vise CASE PAR CASE (voir cible_plateau) ;
-	#   • le RÉCIT : `bilans` et `_noter_bilan`, les mots flottants déduits des LIGNES que la couche rend (degats,
-	#     soins, temporaires, perdu, mort), l'await de chaque phrase, `_formater_bilans_de_capacite`,
-	#     `_declencher_ripostes` et `lanceur.vider_messages()` ;
-	#   • `jouer_effet_visuel(cible, cap)` — une ANIMATION, donc une affaire d'écran, et l'écran d'origine la pose
-	#     « AVANT tout le reste » : elle se joue donc pour chaque cible avant l'appel à la couche.
-	#
-	# CE QUI S'EN VA, parce que la couche le fait désormais aussi bien :
-	#   • le calcul de `niveau_depense`/`slots_en_plus` et l'appel à `payer_cout` (la couche paie elle-même, et
-	#     rend `niveau_slot`) ;
-	#   • TOUTE la résolution par cible : résistance, second jet, `genre_de_pouvoir`, frappe du classeur, jet de
-	#     touche du d20, effets, état — c'est désormais
-	#     `ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, cibles, niveau_slot, objet_servi, equipe_joueurs)`.
-	#
-	# ⭐ L'APPEL REND TOUT CE QU'IL FAUT POUR RACONTER : `valide` et `raison`, `niveau_slot`, et `par_cible` — la
-	# cible, si elle a résisté, si le coup a touché, ses phrases, les LIGNES mesurées par le module, et etat_refuse
-	# (ce qui permet la phrase « X résiste à l'état de Y »).
-	#
-	# ⚠️ ET L'ORDRE DE LECTURE POUR LE RÉCIT, qui garde le déroulé visible IDENTIQUE : on résout d'abord (la couche),
-	# puis on REJOUE cible par cible — ses mots flottants, puis ses phrases dans l'ordre, await compris — comme la
-	# boucle ci-dessous le fait aujourd'hui. C'est ce qui fait que le journal reste le même, ligne pour ligne.
-	#
-	# ⚠️⚠️ GARDE-FOU : Tests/test_ordre_des_des.gd doit rester VERT SANS ÊTRE MODIFIÉ — c'est ce qu'il faudra
-	# PROUVER, pas supposer, parce que la couche reproduit déjà l'ordre (résistance → second jet → genre → branche →
-	# effets → état) et que ce déplacement ne doit pas le décaler.
-		
-	for cible in cibles:
-		if not cible.est_vivant():
-			continue
+	# ⭐⭐⭐ ET MAINTENANT LE RÉCIT, cible par cible et DANS L'ORDRE : on REJOUE ce que la couche a fait, avec les
+	# mots de cet écran-là — ses mots flottants, ses phrases, ses awaits. La résolution a déménagé, le journal
+	# reste identique, mot pour mot. C'est l'ORDRE DE LECTURE voulu : on résout d'abord, puis on raconte.
+	for entree in (rapport["par_cible"] as Array):
+		var detail: Dictionary = entree
+		var cible: FicheEntite = detail["cible"]
 
-		# ⭐ L'ANIMATION DE LA CAPACITÉ (voir FicheCapacite.effet_visuel), posée sur la cible AVANT
-		# tout le reste : c'est ce qu'on voit du sort lui-même — les flammes d'une boule de feu — donc
-		# une cible qui résiste ou un coup qui rate la méritent aussi : le sort a bel et bien été
-		# lancé sur elle. Sans scène liée, il ne se passe rien du tout.
-		jouer_effet_visuel(cible, cap)
-
-		# LA RÉSISTANCE, AVANT TOUT LE RESTE et cible par cible : une cible qui résiste n'est
-		# même pas attaquée, et les autres cibles de la capacité ne sont pas concernées.
-		if cap.rm_enabled and regles.resister_par_rm(cible, cap.mr_modifier):
-			afficher_texte_flottant(cible, "Résisté !", COULEUR_MISS)
-			await _log_et_attendre("%s résiste à %s." % [_nom_colore(cible), _capacite_coloree(cap)])
-			continue
-		if cap.sr_enabled and regles.resister_par_sr(lanceur, cible, lanceur.get_stat_totale("penetration_sorts")):
+		# LA RÉSISTANCE, AVANT TOUT LE RESTE et cible par cible : une cible qui résiste n'est jamais atteinte, et
+		# les autres cibles de la capacité ne sont pas concernées. La couche l'a jugée (RM puis SR) et l'a dit.
+		if bool(detail["resiste"]):
 			afficher_texte_flottant(cible, "Résisté !", COULEUR_MISS)
 			await _log_et_attendre("%s résiste à %s." % [_nom_colore(cible), _capacite_coloree(cap)])
 			continue
 
-		# Sans jet de touche, tous les effets de base partent comme avant.
-		# ⭐ `etat_refuse` retient qu'une sauvegarde réussie a déjà jugé l'ÉTAT de la capacité : 5e
-		# l'écrit d'un seul trait — « the target must succeed on a DC 14 Wisdom saving throw or be
-		# magically charmed » — et lancer deux fois les dés pour un même jet donnerait à la cible
-		# deux chances de résister. `juge` est l'effet qui porte cette sauvegarde-là (voir
-		# FicheCapacite.get_effet_de_l_etat) : c'est lui, et lui seul, qui refuse l'état, que sa
-		# propre conséquence soit de tout annuler ou de ne diviser que les dégâts.
-		#
-		# ⭐ LE CLASSEUR PARLE (d100) : ses colonnes de dégâts donnent la valeur de TOUT ce qu'un
-		# pouvoir fait — un coup, mais aussi un soin, un renfort ou un affaiblissement, par la MÊME
-		# formule (voir ReglesD100.resoudre_capacite). Ses effets, eux, ne portent que ce qui vient
-		# EN PLUS : un second élément, un état, une mort instantanée.
-		#
-		#  • un pouvoir SANS valeur (un état infligé, la mort subite, une délivrance, un simple jet)
-		#    ne frappe pas : son travail est son effet, et le classeur ne lui donne aucune colonne ;
-		#  • un pouvoir HOSTILE qui en a une la pose sur les PV de la cible : c'est le coup, avec son
-		#    jet de touche, ses seuils, sa variance et son élément (voir frapper_avec_capacite) ;
-		#  • tout le reste — un soin, un renfort, un affaiblissement, une réserve vidée — devient un
-		#    EFFET, qui passe donc par le même chemin que tous les effets du jeu.
-		var params_du_classeur: ParametresD100 = cap.parametres_d100
-		var du_classeur := regles is ReglesD100 and params_du_classeur != null \
-			and params_du_classeur.porte_une_valeur
-		var resultat_du_coup: ResultatAttaque = resultat
-		var effets_du_classeur: Array[EffetCapacite] = []
-		# ⭐ LE SECOND JET DU CLASSEUR (le bit P_SECONDARY et les colonnes « Eff* »), décidé UNE fois
-		# par cible : c'est lui qui dit si l'effet secondaire du pouvoir tombe (voir
-		# ReglesD100.resoudre_effet_secondaire). Sans lui, une attaque empoisonneuse empoisonnerait à
-		# tous les coups et une mort subite ne dépendrait de rien.
-		var secondaire_reussi := true
-		if du_classeur and params_du_classeur.secondaire:
-			secondaire_reussi = (regles as ReglesD100).resoudre_effet_secondaire(lanceur, cible, cap)
-		# ⭐⭐⭐ LA BRANCHE N'EST PLUS DÉCIDÉE ICI : c'est une RÈGLE, et elle vit désormais dans la couche
-		# (voir ReglesCombat.genre_de_pouvoir et ses deux surcharges). L'écran, lui, garde ce qu'il sait
-		# faire : lancer les dés, dans leur ordre, et écrire le journal.
-		# ⚠️ ELLE NE LANCE AUCUN DÉ — la calculer ici, APRÈS le second jet et AVANT les branches, ne
-		# déplace donc aucun tirage. C'est ce que protège Tests/test_ordre_des_des.gd.
-		var genre: GameConstants.GenreDePouvoir = regles.genre_de_pouvoir(
-			lanceur, cap, cible, resultat_du_coup != null
-		)
-		if genre == GameConstants.GenreDePouvoir.EFFET_DU_CLASSEUR:
-			var resolution := regles.resoudre_capacite(lanceur, cible, cap)
-			if not resolution.valide:
-				continue
-			# ⚠️ QUAND LE CLASSEUR APPLIQUE SON EFFET, ET LEQUEL : c'est une RÈGLE, et elle vit désormais
-			# dans la couche (voir ReglesD100.effet_du_classeur_s_il_porte) — l'écran, lui, garde ce qu'il
-			# sait faire : lancer les dés, et écrire le journal.
-			var effet_du_coup := (regles as ReglesD100).effet_du_classeur_s_il_porte(
-				lanceur, cap, resolution
-			)
-			if effet_du_coup != null:
-				effets_du_classeur.append(effet_du_coup)
-		elif genre == GameConstants.GenreDePouvoir.COUP_HOSTILE:
-			resultat_du_coup = frapper_avec_capacite(lanceur, cap, cible)
-			if not resultat_du_coup.valide:
-				continue
-			_noter_bilan(bilans, cible, _phrase_du_coup(
-				resultat_du_coup, (regles as ReglesD100).element_effectif(lanceur, cap)
-			))
-		# ⭐ UN SORT QUI DEMANDE UN JET D'ATTAQUE (d20 uniquement) : c'est la CAPACITÉ qui le déclare
-		# (FicheCapacite.is_spell_attack), et elle vise alors une défense comme une arme — un
-		# « Firebolt » contre la classe d'armure. Sans ce jet, un sort de ce genre touchait toujours :
-		# c'est la seule voie du d20 qui lance un dé de touche pour une capacité, et c'est le MÊME
-		# pipeline que celui d'une arme (1 naturel, 20 naturel, dissimulation).
-		# ⚠️ Les dégâts du sort ne viennent pas d'ici mais de ses EFFETS, plus bas : ce résultat ne
-		# dit que l'issue, et les effets de touche (`effets_hit`) attendent donc un vrai coup porté.
-		elif genre == GameConstants.GenreDePouvoir.JET_DE_TOUCHE:
-			resultat_du_coup = (regles as ReglesD20).resoudre_touche_de_capacite(lanceur, cible, cap)
-			if not resultat_du_coup.valide:
-				continue
-			_noter_bilan(bilans, cible, _phrase_du_coup(resultat_du_coup, GameConstants.TypeDegats.MAGIQUE))
+		# LE COUP, quand il y en a un : la couche a mesuré ce qu'il a fait, et l'écran le met en mots avec le MÊME
+		# texte que l'ancienne boucle (voir _phrase_du_coup). `resultat` est le jet de touche rendu par la couche,
+		# et son ÉLÉMENT suit le système : l'élément effectif du classeur (d100), ou le magique (d20).
+		var resultat_du_coup: ResultatAttaque = detail["resultat"]
+		if resultat_du_coup != null:
+			var element: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
+			if regles is ReglesD100:
+				element = (regles as ReglesD100).element_effectif(lanceur, cap)
+			_noter_bilan(bilans, cible, _phrase_du_coup(resultat_du_coup, element))
 
-		var etat_refuse := false
-		var juge: EffetCapacite = cap.get_effet_de_l_etat()
-		var effets: Array[EffetCapacite] = cap.get_effets_pour(resultat_du_coup == null or resultat_du_coup.a_touche())
-		effets.append_array(effets_du_classeur)
-		# ⭐⭐⭐ L'APPLICATION EST CONFIÉE À LA COUCHE (14 déc. 2026, décision de l'auteur : « le
-		# module gère tout, chaque écran lit les informations dont il a besoin »). L'écran garde ce
-		# qu'il sait faire : lancer les dés (plus haut), écrire le journal, et dessiner ses mots
-		# flottants — mais il ne calcule plus rien lui-même.
-		#
-		# ⚠️ `statut` est VIDE À DESSEIN : l'état que la CAPACITÉ inflige reste le pas 4, plus bas,
-		# parce que c'est là que vit la sauvegarde UNIQUE de l'auteur (l'effet-juge, `etat_refuse`).
-		# Le passer ici le poserait deux fois.
-		# ⚠️ `les_heros` est la liste de l'écran : c'est elle qui dit au module qui colorer en héros.
-		var effets_qui_partent: Array[EffetCapacite] = []
-		for eff in effets:
-			# ⭐ LA PORTE DE L'EFFET SECONDAIRE, gardée telle quelle : celui qui dépend de SON propre jet
-			# ne part que s'il a réussi (voir resoudre_effet_secondaire). C'est ce qui permet à une
-			# attaque empoisonneuse de porter sans empoisonner.
-			if eff.secondaire and not secondaire_reussi:
-				continue
-			effets_qui_partent.append(eff)
-		var seule: Array[FicheEntite] = [cible]
-		var rendu := ApplicationEffets.appliquer_et_rendre(
-			effets_qui_partent, seule, regles,
-			true, 0, "", cap.nom,
-			GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0,
-			lanceur, slots_en_plus, equipe_joueurs, cap
-		)
-		for ligne in rendu.lignes:
-			# ⚠️ LE VERDICT DE LA SAUVEGARDE DE L'EFFET-JUGE REVIENT ICI : l'écran ne lance plus ce dé,
-			# donc il le LIT — et c'est lui qui dira, au pas 4, si l'état de la capacité se pose.
-			if ligne["effet"] == juge and bool(ligne["resiste"]):
-				etat_refuse = true
+		# LES EFFETS, un par un : leurs phrases viennent des LIGNES que le module a mesurées (champ `lignes`), et
+		# leurs mots flottants se déduisent du TYPE de l'effet ou des chiffres qu'il a mesurés.
+		# ⚠️ `expliques` compte TOUTES les phrases que le coup et les effets expliquent : ce qui dépasse, à la
+		# fin, ne peut être que la phrase de l'ÉTAT (voir le pas 4, plus bas).
+		var expliques := 0
+		for ligne in (detail["lignes"] as Array):
+			expliques += (ligne["phrases"] as Array).size()
 			var concernee: FicheEntite = ligne["cible"]
 			if concernee == null:
 				continue
-			# LE JOURNAL : les phrases du module, qui nomment leur cible par sa COULEUR (« La blessée »,
-			# « Le yéti »). L'écran ajoute ensuite l'IDENTITÉ quand plusieurs cibles prennent — les deux
-			# noms sont voulus, voir _formater_bilans_de_capacite.
+			# LE JOURNAL : les phrases du module, qui nomment leur cible par sa COULEUR (« La blessée », « Le
+			# yéti »). L'écran ajoute ensuite l'IDENTITÉ quand plusieurs cibles prennent — les deux noms sont
+			# voulus, voir _formater_bilans_de_capacite.
 			for phrase in (ligne["phrases"] as Array):
 				_noter_bilan(bilans, concernee, str(phrase).strip_edges())
-			# ⭐ LES MOTS FLOTTANTS DES RENFORTS, MALÉDICTIONS ET DÉLIVRANCES : ils ne se déduisent
-			# d'AUCUN chiffre, ils viennent du type de l'effet — exactement comme avant.
+			# ⭐ LES MOTS FLOTTANTS DES RENFORTS, MALÉDICTIONS ET DÉLIVRANCES : ils ne se déduisent d'AUCUN
+			# chiffre, ils viennent du type de l'effet — exactement comme avant.
 			var effet_du_rendu: EffetCapacite = ligne["effet"]
 			if effet_du_rendu != null:
 				match effet_du_rendu.type:
@@ -1313,8 +1193,8 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 						afficher_texte_flottant(concernee, "Dissipé", COULEUR_BUFF)
 					_:
 						pass
-			# ⭐ ET LES AUTRES, DÉDUITS DES CHIFFRES QUE LE MODULE A MESURÉS : c'est ce qu'un écran doit
-			# faire — lire ce qui s'est passé, et le montrer à sa façon.
+			# ⭐ ET LES AUTRES, DÉDUITS DES CHIFFRES QUE LE MODULE A MESURÉS : c'est ce qu'un écran doit faire —
+			# lire ce qui s'est passé, et le montrer à sa façon.
 			var degats_mesures := int(ligne["degats"])
 			var soins_mesures := int(ligne["soins"])
 			var emprunt_mesure := int(ligne["temporaires"])
@@ -1330,16 +1210,19 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			if bool(ligne["mort"]):
 				afficher_texte_flottant(concernee, "Mort !", COULEUR_DEGATS)
 
-		# 4. L'état que la capacité inflige (une morsure d'araignée empoisonne). Posé après
-		#    les effets, et seulement si la cible est encore debout : on n'empoisonne pas un mort.
-		#    ⚠️ Et PAS s'il a déjà été refusé par la sauvegarde de ses effets (voir `etat_refuse`) :
-		#    c'est le cas des pouvoirs de 5e sans dégâts, dont la « garde » ne porte que la
-		#    sauvegarde et l'état (Enslave, Présence terrifiante).
-		if cible.est_vivant() and not etat_refuse and secondaire_reussi:
-			var phrase_etat := appliquer_statut_de_capacite(cible, cap)
-			if not phrase_etat.is_empty():
-				afficher_texte_flottant(cible, Statuts.get_sigle(cap.statut_inflige), COULEUR_DEBUFF)
-				await _log_et_attendre(phrase_etat)
+		# 4. L'ÉTAT QUE LA CAPACITÉ INFLIGE (une morsure d'araignée empoisonne), posé par la COUCHE, jamais sur un
+		#    mort, et pas s'il a été refusé. ⚠️ L'ÉCRAN NE LE REPOSE PAS — il en dirait la phrase DEUX FOIS : il
+		#    RELIT la phrase que la couche a laissée, ou constate son refus (« X résiste à l'état de Y »).
+		# ⚠️⚠️ COMMENT ON SAIT S'IL A ÉTÉ POSÉ : la phrase de l'état, quand elle existe, est la DERNIÈRE des
+		#    `phrases` de la couche — la seule que NI le coup NI les effets n'expliquent. Il a donc été POSÉ dès
+		#    que le compte dépasse ; sinon il a été REFUSÉ, soit par la sauvegarde qui le juge (`etat_refuse`), soit
+		#    par le second jet du classeur qui a échoué — et c'est ce que la phrase « résiste » dit.
+		if resultat_du_coup != null and regles is ReglesD100 and resultat_du_coup.degats > 0:
+			expliques += 1
+		var phrases_du_module: Array = detail["phrases"]
+		if phrases_du_module.size() > expliques:
+			afficher_texte_flottant(cible, Statuts.get_sigle(cap.statut_inflige), COULEUR_DEBUFF)
+			await _log_et_attendre(str(phrases_du_module[phrases_du_module.size() - 1]))
 		elif cible.est_vivant() and not cap.statut_inflige.is_empty():
 			await _log_et_attendre("%s résiste à l'état de %s." % [
 				_nom_colore(cible), _capacite_coloree(cap)
