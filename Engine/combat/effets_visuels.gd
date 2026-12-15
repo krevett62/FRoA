@@ -19,6 +19,14 @@ extends RefCounted
 ## appelant qui lui passerait un vecteur la coucherait par terre. C'est donc à l'appelant de décider — et le
 ## défaut, `Vector2.ZERO`, veut dire « ne tourne rien ».
 ##
+## ⭐⭐ LA VITESSE VIENT DE L'ÉCRAN, COMME L'ÉCHELLE (19 déc. 2026, demande de l'auteur : « quand un ennemi agit,
+## j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »). `vitesse` est un multiplicateur —
+## 1 est la vitesse d'origine, plus petit est plus lent — et il se pose sur L'ANIMATION ELLE-MÊME (les images, un
+## AnimationPlayer, des particules) COMME sur la durée pendant laquelle l'effet vit : un effet ralenti ne se fige
+## donc jamais au milieu de son geste. ⚠️ Les écrans DÉSIGNENT, cette porte POSE : le plateau tactique s'en sert
+## pour le tour d'un monstre (voir GameConstants.VITESSE_DES_EFFETS_DE_L_IA), et l'écran classique ne passe rien —
+## il garde donc sa vitesse, à la seconde près, comme avant.
+##
 ## Rend l'effet joué, ou `null` si l'écran ou la scène manquait.
 
 ## La durée de repli d'une animation QUI BOUCLE : une aura ne finit jamais, et il faut pourtant la retirer un
@@ -36,7 +44,8 @@ static func jouer(
 	effet: PackedScene,
 	position: Vector2,
 	direction: Vector2 = Vector2.ZERO,
-	echelle: float = 1.0
+	echelle: float = 1.0,
+	vitesse: float = 1.0
 ) -> Node:
 	if parent == null or effet == null:
 		return null
@@ -68,6 +77,10 @@ static func jouer(
 	if animation is Node2D and not direction.is_zero_approx():
 		(animation as Node2D).rotation += direction.angle()
 
+	# ⭐⭐ LA VITESSE SE POSE AVANT DE JOUER (voir `_regler_la_vitesse`) : les quatre cas ci-dessous lisent ensuite la
+	# durée de l'animation, et c'est `_duree_a_vitesse` qui la rallonge d'autant que le geste est ralenti.
+	_regler_la_vitesse(animation, vitesse)
+
 	# ⭐ ELLE SE JOUE TOUTE SEULE QUAND ELLE SAIT LE FAIRE ; sinon elle s'affiche, c'est tout. Les quatre cas sont
 	# ceux de l'écran classique, pour que les mêmes scènes marchent des deux côtés.
 	var duree := DUREE_D_UNE_BOUCLE
@@ -78,19 +91,22 @@ static func jouer(
 			if noms.size() > 0:
 				var nom_animation := noms[0]
 				images.play(nom_animation)
-				duree = _duree_de(images, nom_animation)
+				duree = _duree_a_vitesse(_duree_de(images, nom_animation), vitesse)
 	elif animation is CPUParticles2D:
 		(animation as CPUParticles2D).restart()
-		duree = (animation as CPUParticles2D).lifetime + 0.2
+		duree = _duree_a_vitesse((animation as CPUParticles2D).lifetime + 0.2, vitesse)
 	elif animation is GPUParticles2D:
 		(animation as GPUParticles2D).restart()
-		duree = (animation as GPUParticles2D).lifetime + 0.2
+		duree = _duree_a_vitesse((animation as GPUParticles2D).lifetime + 0.2, vitesse)
 	elif animation is AnimationPlayer:
 		var lecteur := animation as AnimationPlayer
 		var animations := lecteur.get_animation_list()
 		if animations.size() > 0 and not lecteur.is_playing():
 			lecteur.play(animations[0])
-		duree = lecteur.current_animation_length if lecteur.current_animation_length > 0.0 else DUREE_D_UNE_BOUCLE
+		duree = _duree_a_vitesse(
+			lecteur.current_animation_length if lecteur.current_animation_length > 0.0 else DUREE_D_UNE_BOUCLE,
+			vitesse
+		)
 
 	# ⭐⭐⭐ ELLE VIT LE TEMPS DE SON ANIMATION, ET PAS UNE SECONDE DE PLUS : la durée est LUE sur le SpriteFrames
 	# (la somme de ses images), pas écrite au jugé. ⚠️ Une animation qui boucle n'a pas de fin : on retombe alors
@@ -121,7 +137,8 @@ static func lancer(
 	impact: PackedScene,
 	depuis: Vector2,
 	jusqu_a: Vector2,
-	echelle: float = 1.0
+	echelle: float = 1.0,
+	vitesse: float = 1.0
 ) -> Node:
 	if parent == null:
 		return null
@@ -131,7 +148,7 @@ static func lancer(
 	# ⚠️ Rien à faire voyager (ou scène vide) : l'impact se pose là où il doit tomber — mais ORIENTÉ.
 	var vol: Node = projectile.instantiate() if projectile != null else null
 	if vol == null:
-		return _poser_l_impact(parent, impact, jusqu_a, direction, echelle)
+		return _poser_l_impact(parent, impact, jusqu_a, direction, echelle, vitesse)
 
 	parent.add_child(vol)
 	if vol is CanvasItem:
@@ -163,13 +180,20 @@ static func lancer(
 		if lecteur.current_animation_length > 0.0:
 			duree = lecteur.current_animation_length
 
+	# ⭐⭐ LA VITESSE DU VOL EST CELLE DE L'ÉCRAN (voir `jouer`) : le projectile joue son clip RALENTI (posé ici sur
+	# ses images) ET vole exactement le temps que ce clip dure, donc il ne se fige jamais en route — c'est la même
+	# lecture d'une seule durée, divisée par le même nombre.
+	_regler_la_vitesse(vol, vitesse)
+	duree = _duree_a_vitesse(duree, vitesse)
+
 	var arbre := parent.get_tree()
 	if arbre == null:
 		return vol
 	# ⚠️ UN CLIP QUI BOUCLE N'A PAS DE FIN : DUREE_D_UNE_BOUCLE veut dire « il ne finira pas tout seul », donc
-	# pour lui seul c'est la distance qui décide du temps de vol.
+	# pour lui seul c'est la distance qui décide du temps de vol. ⚠️ Le projeté rapide se divise ici AUSSI : sinon un
+	# projectile ralenti arriverait à la vitesse d'avant, mais après avoir clignoté sur place.
 	if is_equal_approx(duree, DUREE_D_UNE_BOUCLE):
-		duree = maxf(direction.length() / VITESSE_D_UN_PROJECTILE, 0.05)
+		duree = maxf(direction.length() / (VITESSE_D_UN_PROJECTILE * maxf(vitesse, 0.05)), 0.05)
 
 	# ⚠️⚠️ LE TWEEN EST LIÉ AU PROJECTILE (`bind_node`), ET C'EST INDISPENSABLE : s'il meurt, le vol s'arrête avec
 	# lui et le rappel n'est JAMAIS appelé. Ce n'est pas une précaution de confort : un `lambda` qui capture un
@@ -189,7 +213,7 @@ static func lancer(
 		# ennemi tombe, l'écran s'en va, l'effet avec). Un Tween vit dans l'arbre, pas dans le nœud : il finit sa
 		# course et rappellerait une porte sur un parent libéré. Le test a vu ce cas.
 		if is_instance_valid(parent):
-			_poser_l_impact(parent, impact, jusqu_a, direction, echelle)
+			_poser_l_impact(parent, impact, jusqu_a, direction, echelle, vitesse)
 	)
 	return vol
 
@@ -205,9 +229,9 @@ static func lancer(
 ## l'impact restait droit vers la droite quoi qu'il arrive — mesuré par l'essai avant correction : rotation 0,0 au
 ## lieu de -0,559. Les deux appellent maintenant ce seul endroit.
 static func _poser_l_impact(
-	parent: Node, impact: PackedScene, ou: Vector2, direction: Vector2, echelle: float
+	parent: Node, impact: PackedScene, ou: Vector2, direction: Vector2, echelle: float, vitesse: float
 ) -> Node:
-	return jouer(parent, impact, ou, direction, echelle)
+	return jouer(parent, impact, ou, direction, echelle, vitesse)
 
 
 ## La durée réelle d'une animation, en secondes : la somme de ses images. ⚠️ Une animation qui boucle rend
@@ -228,3 +252,33 @@ static func _duree_de(images: AnimatedSprite2D, nom_animation: String) -> float:
 	if vitesse <= 0.0:
 		return DUREE_D_UNE_BOUCLE
 	return maxf(total / vitesse, 0.1)
+
+
+## ⭐⭐ LA VITESSE D'UN EFFET SE POSE SUR LE NŒUD QUI SAIT JOUER, QUEL QU'IL SOIT — un seul endroit, parce que ce
+## projet en connaît quatre (les images d'un AnimatedSprite2D, un AnimationPlayer, et les deux sortes de particules).
+## ⚠️ ON MULTIPLIE, comme l'échelle : une scène qui porterait déjà sa propre vitesse garde la sienne, et l'appelant
+## normal (1.0) ne touche à RIEN du tout — c'est ce qui laisse le combat classique exactement comme il était.
+static func _regler_la_vitesse(animation: Node, vitesse: float) -> void:
+	if animation == null or is_equal_approx(vitesse, 1.0):
+		return
+	if animation is AnimatedSprite2D:
+		(animation as AnimatedSprite2D).speed_scale *= vitesse
+	elif animation is AnimationPlayer:
+		(animation as AnimationPlayer).speed_scale *= vitesse
+	elif animation is CPUParticles2D:
+		(animation as CPUParticles2D).time_scale *= vitesse
+	elif animation is GPUParticles2D:
+		(animation as GPUParticles2D).time_scale *= vitesse
+
+
+## ⭐⭐ LA DURÉE D'UNE ANIMATION RALENTIE : jouée à `vitesse`, la même animation dure `durée / vitesse`. C'est ce qui
+## fait qu'un effet ralenti vit exactement le temps de son geste — ni plus (il traînerait à l'écran), ni moins (il
+## disparaîtrait au milieu).
+##
+## ⚠️⚠️ LA DURÉE DE REPLI D'UNE ANIMATION QUI BOUCLE NE SE RALENTIT PAS : DUREE_D_UNE_BOUCLE ne dit pas la longueur
+## d'un clip, elle dit « au bout de quatre secondes on la retire » — c'est une décision, pas une animation. La
+## diviser allongerait la vie d'une aura sans rien ralentir du tout.
+static func _duree_a_vitesse(duree: float, vitesse: float) -> float:
+	if is_equal_approx(vitesse, 1.0) or is_equal_approx(duree, DUREE_D_UNE_BOUCLE):
+		return duree
+	return duree / maxf(vitesse, 0.05)

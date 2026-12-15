@@ -22,6 +22,34 @@ extends Control
 ## elle annonce ses coups, et elle s'arrête là où les autres règles de l'écran actuel commencent.
 
 ## ==============================================================================
+## LE CLIC QUI SÉPARE LES ACTIONS D'UN MONSTRE (19 déc. 2026, demande de l'auteur)
+## ==============================================================================
+##
+## ⭐⭐⭐ CE QU'IL A DEMANDÉ, MOT POUR MOT : « j'aimerais qu'on ait besoin de cliquer entre chaque action (quand le
+## log affiche le texte de l'action) comme en mode classique, pour le moment les ennemis enchaînent leurs actions
+## sans repos ».
+##
+## ⭐ C'EST LE MÊME CONTRAT QUE L'ÉCRAN CLASSIQUE, AU MOT PRÈS (voir Scenes/Battle/combat.gd, qui porte le même
+## signal, le même drapeau et le même indicateur) : le tour d'un monstre s'arrête après chacune de ses actions,
+## l'étiquette dit qu'il attend, et c'est le clic du joueur qui rend la main.
+##
+## ⚠️⚠️ POURQUOI UN SIGNAL PLUTÔT QU'UNE BOUCLE QUI ATTEND UN CLIC : c'est la forme de l'autre écran, donc les deux
+## suites se pilotent de la même façon — elles émettent `validation_log_recue` à la place du joueur (voir
+## test_tour_de_combat._valider_les_journaux et test_combat_tactical) — et un essai n'a pas à connaître le nombre
+## d'attentes d'un tour pour le dérouler.
+signal validation_log_recue
+
+## Vrai tant qu'une action de monstre attend le clic du joueur.
+## ⚠️ C'EST LUI, ET LUI SEUL, QUI DÉCIDE SI UN CLIC FERME L'ATTENTE : l'état du combat ne dit rien de cela — un
+## tour de monstre peut se terminer sur une victoire, et une ligne qui attend doit pouvoir se fermer partout.
+var en_attente_validation: bool = false
+
+## L'étiquette « ▼ clic pour continuer », bâtie avec le panneau (voir `_construire_le_panneau_de_droite`) et
+## clignotante comme celle de l'écran classique : sans elle, l'attente serait muette, et une attente muette fait
+## croire à un jeu bloqué (la leçon du 13 déc. 2026).
+var indicateur_attente: Label = null
+
+## ==============================================================================
 ## LA DISPOSITION DE L'ÉCRAN (18 déc. 2026, demande de l'auteur)
 ## ==============================================================================
 ##
@@ -84,8 +112,16 @@ const LIGNES_JOURNAL_MAX: int = 200
 ## La hauteur du panneau de FIN de combat, qui reste au bas de l'écran (voir `_annoncer_la_fin`) : c'est un
 ## panneau d'un autre genre que celui du tour, et il n'a rien à voir avec les trois zones ci-dessus.
 const HAUTEUR_PANNEAU_DE_FIN: float = 180.0
-## Le temps qu'on laisse au joueur pour VOIR ce qu'un monstre vient de faire avant que la main passe.
-const PAUSE_DE_L_IA: float = 0.45
+## ⭐⭐⭐ LE RYTHME DU TOUR D'UN MONSTRE A DÉMÉNAGÉ DANS GameConstants (19 déc. 2026, demande de l'auteur : « quand
+## un ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) et j'aimerais qu'on
+## ait besoin de cliquer entre chaque action […] pour le moment les ennemis enchaînent leurs actions sans repos »).
+## Ce sont des nombres qu'on tourne entre deux essais — le battement qui reste avant qu'un monstre commence à jouer
+## (GameConstants.PAUSE_DE_L_IA) et la vitesse de ses animations (GameConstants.VITESSE_DES_EFFETS_DE_L_IA) — et
+## la convention de ce projet les range au même endroit, avec les autres réglages du jeu. Les deux s'y lisent
+## ensemble, avec leurs raisons.
+##
+## ⚠️⚠️ LE CLIC QUI SÉPARE SES ACTIONS N'EST PAS UN RÉGLAGE : c'est la règle, et elle vit ici (voir
+## `_attendre_le_clic`).
 ## La largeur d'une étiquette de créature. ⚠️ LARGE À DESSEIN : une étiquette étroite coupait « Aarakocra B »
 ## à moitié et faisait chevaucher deux noms voisins. Elle est centrée sur le corps, donc elle déborde des
 ## deux côtés sans rien déplacer.
@@ -264,6 +300,16 @@ func _ready() -> void:
 	# habiller. Mêmes quatre icônes que l'écran de combat classique, et le même unique endroit pour leurs
 	# chemins : `IconesDesActionsDeCombat`.
 	_poser_les_icones_des_actions()
+	# ⭐⭐⭐ LE « ▼ CLIC POUR CONTINUER » CLIGNOTE DOUCEMENT, comme celui de l'écran classique (voir combat.gd::_ready,
+	# qui monte le même tween) : il ne se voit que pendant l'attente d'un tour de monstre, et c'est son clignotement
+	# qui le fait lire comme une invitation plutôt que comme un reste d'interface.
+	#
+	# ⚠️ UN TWEEN QUI BOUCLE, POSÉ UNE SEULE FOIS ICI : le montrer et le cacher ne fait que basculer sa visibilité
+	# (voir `_attendre_le_clic`) — sans cela, chaque attente d'un long combat empilerait un tween de plus.
+	if indicateur_attente != null:
+		var tween_attente := create_tween().set_loops()
+		tween_attente.tween_property(indicateur_attente, "modulate:a", 0.35, 0.6)
+		tween_attente.tween_property(indicateur_attente, "modulate:a", 1.0, 0.6)
 	_poser_le_decor()
 	_creer_les_images()
 
@@ -667,6 +713,23 @@ func _construire_le_panneau_de_droite() -> void:
 	label_journal.add_theme_font_size_override("normal_font_size", 18)
 	label_journal.add_theme_color_override("default_color", Color(0.95, 0.95, 0.95, 1))
 	colonne.add_child(label_journal)
+
+	# ⭐⭐⭐ « ▼ clic pour continuer », SOUS LE JOURNAL ET AU MÊME MOT QUE L'ÉCRAN CLASSIQUE (voir combat.tscn,
+	# IndicateurAttente) : c'est sous le journal que le joueur regarde quand il vient de lire une ligne, et donc là
+	# qu'il doit apprendre qu'on l'attend. ⚠️⚠️ IL EST CACHÉ PAR DÉFAUT ET N'APPARAÎT QUE PENDANT L'ATTENTE : une
+	# étiquette affichée en permanence ne dirait plus rien du tout (voir `_attendre_le_clic`, seul endroit qui la
+	# montre et la cache).
+	# ⚠️ Elle ne prend PAS la place du journal : le journal, lui, est en EXPAND_FILL et les deux se partagent ce qui
+	# reste du panneau (voir sa note de hauteur plus haut).
+	indicateur_attente = Label.new()
+	indicateur_attente.name = "IndicateurAttente"
+	indicateur_attente.visible = false
+	indicateur_attente.text = "▼ clic pour continuer"
+	indicateur_attente.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	indicateur_attente.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	indicateur_attente.add_theme_font_size_override("font_size", 16)
+	indicateur_attente.add_theme_color_override("font_color", Color(0.85, 0.97, 0.85, 1))
+	colonne.add_child(indicateur_attente)
 
 
 ## ⭐⭐⭐ UN BOUTON D'ACTION DU PANNEAU DE DROITE : large comme le panneau, et assez haut pour que son icône se
@@ -1665,7 +1728,8 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 			_l_effet_d_un_pouvoir(cap),
 			_centre_en_pixels(unite_active),
 			_centre_en_pixels(cible),
-			ECHELLE_DES_EFFETS
+			ECHELLE_DES_EFFETS,
+			_vitesse_des_effets()
 		)
 
 	# ⭐⭐⭐ LA LIGNE DU POUVOIR EST CELLE DU JOURNAL PARTAGÉ (voir JournalDeCombat.ligne_de_capacite) : les deux noms
@@ -1792,7 +1856,8 @@ func _poser_la_zone(origine: Vector2i) -> void:
 		_l_effet_d_un_pouvoir(cap),
 		_centre_en_pixels(unite_active),
 		_centre_des_cases(cases),
-		echelle_impact
+		echelle_impact,
+		_vitesse_des_effets()
 	)
 	var prises: Array[FicheEntite] = []
 	for cellule in cases:
@@ -1885,7 +1950,9 @@ func plateaux_occupants() -> Array[FicheEntite]:
 ## mêmes que quand un héros lance ce pouvoir. Une règle écrite deux fois finit toujours par diverger.
 ## ⚠️ `unite_active` est la créature pendant son tour : c'est le contrat de `_lancer_sur`, qui lance POUR elle.
 func _jouer_le_monstre(monstre: FicheEntite) -> void:
-	await get_tree().create_timer(PAUSE_DE_L_IA).timeout
+	# ⚠️ LE SEUL TEMPS QUI RESTE ÉCRIT DANS SON TOUR : le battement avant qu'il se mette à jouer, pour qu'on ait le
+	# temps de lire « Au tour de X ». Tout le reste attend le clic du joueur (voir `_attendre_le_clic`).
+	await get_tree().create_timer(GameConstants.PAUSE_DE_L_IA).timeout
 	if combat_fini or not is_instance_valid(self):
 		return
 	unite_active = monstre
@@ -1914,8 +1981,11 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		# le tour attendait un signal de fin de marche, et quand il n'arrivait pas, le tour ne se terminait
 		# JAMAIS — « Au tour de X », créature immobile, pour toujours. Une pause fixe suffit à laisser voir le
 		# déplacement, et elle ne peut pas se bloquer : c'est le tour qui commande, jamais l'image.
-		await get_tree().create_timer(PAUSE_DE_L_IA * 0.6).timeout
-		if combat_fini:
+		# ⭐⭐⭐ SE DÉPLACER EST UNE ACTION COMME UNE AUTRE (19 déc. 2026) : on attend le clic du joueur pour qu'il
+		# voie OÙ la créature s'est posée AVANT qu'elle frappe. C'est ici que l'attente manquait le plus — l'ancienne
+		# pause fixe de 0,27 s enchaînait la marche et le coup sans laisser le temps de lire quoi que ce soit.
+		await _attendre_le_clic()
+		if combat_fini or not is_instance_valid(self):
 			return
 
 	# ⚠️ APRÈS LE DÉPLACEMENT, ON REDEMANDE : une position plus proche peut ouvrir une capacité plus forte, et
@@ -1953,7 +2023,9 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		else:
 			_lancer_sur([cible] as Array[FicheEntite])
 		if not pouvoir_choisi.is_empty():
-			await get_tree().create_timer(PAUSE_DE_L_IA).timeout
+			# ⭐⭐⭐ SON POUVOIR VIENT D'ÊTRE LANCÉ ET SA LIGNE EST AU JOURNAL : l'attente laisse au joueur le temps de
+			# la lire avant que la main passe — c'est exactement le « cliquer entre chaque action » demandé.
+			await _attendre_le_clic()
 			if is_instance_valid(self) and not combat_fini:
 				_tour_suivant()
 			return
@@ -1964,7 +2036,9 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	if _cibles_a_portee(monstre).has(cible):
 		_frapper(monstre, cible)
 
-	await get_tree().create_timer(PAUSE_DE_L_IA).timeout
+	# ⭐⭐⭐ LA FIN DE SON TOUR ATTEND AUSSI : c'est ce clic-là qui SÉPARE les monstres les uns des autres. Sans lui,
+	# six créatures jouaient d'affilée et le joueur ne voyait qu'un feu d'artifice — le « sans repos » de l'auteur.
+	await _attendre_le_clic()
 	if is_instance_valid(self) and not combat_fini:
 		_tour_suivant()
 
@@ -2269,6 +2343,23 @@ func _l_effet_d_un_pouvoir(cap: FicheCapacite) -> PackedScene:
 	return cap.effet_visuel
 
 
+## ⭐⭐⭐ LA VITESSE DES ANIMATIONS PENDANT LE TOUR D'UN MONSTRE (19 déc. 2026, demande de l'auteur : « quand un
+## ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »).
+##
+## ⚠️⚠️ UN SEUL ENDROIT, LU PAR LES TROIS PORTES QUI POSENT UN EFFET : le pouvoir (avec ou sans zone), le coup
+## porté, et le projectile qui part du lanceur. C'est `unite_active` qui répond — pendant le tour d'un monstre c'est
+## LUI qui agit — donc les trois chemins qu'il partage avec le joueur (le même `_lancer_sur`, la même
+## `_poser_la_zone`, le même `_frapper`) ralentissent sans qu'aucun n'ait à le savoir. Un MONSTRE dont le pouvoir
+## frappe un autre monstre ralentit donc aussi : c'est son geste qu'on regarde, pas celui de la victime.
+##
+## ⚠️ LE JOUEUR, LUI, GARDE LA VITESSE DE L'ÉCRAN CLASSIQUE : son effet est un geste qu'il a déclenché, il sait ce
+## qu'il regarde, et le faire attendre serait un temps mort de plus.
+func _vitesse_des_effets() -> float:
+	if unite_active != null and not _est_un_heros(unite_active):
+		return GameConstants.VITESSE_DES_EFFETS_DE_L_IA
+	return 1.0
+
+
 ## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE, COMME DANS LE COMBAT CLASSIQUE (18 déc. 2026, demande de
 ## l'auteur : « pourrais-tu faire comme en mode classique quand on clique droit sur un personnage ou un ennemi ? »).
 ##
@@ -2412,7 +2503,8 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		_l_animation_d_un_coup(attaquant),
 		_centre_en_pixels(defenseur),
 		_centre_en_pixels(defenseur) - _centre_en_pixels(attaquant),
-		ECHELLE_DES_EFFETS
+		ECHELLE_DES_EFFETS,
+		_vitesse_des_effets()
 	)
 
 	# ⭐⭐⭐ LA LIGNE DU COUP EST CELLE DU JOURNAL PARTAGÉ (voir JournalDeCombat.ligne_attaque) : le DÉ, les
@@ -2480,6 +2572,36 @@ func _expliquer_le_refus(vise: FicheEntite) -> void:
 ## `scroll_following` le fait descendre tout seul sur la dernière ligne (voir `_construire_le_panneau_de_droite`).
 ## ⚠️ LA MÉMOIRE EST PLAFONNÉE (voir LIGNES_JOURNAL_MAX) : on coupe par le DÉBUT, jamais par la fin — c'est la fin
 ## qu'on lit —, exactement comme le journal du combat classique retire ses vieux paragraphes (combat.gd::_log).
+## ⭐⭐⭐ LE TOUR D'UN MONSTRE S'ARRÊTE ICI, ET ATTEND LE CLIC DU JOUEUR (19 déc. 2026, demande de l'auteur :
+## « j'aimerais qu'on ait besoin de cliquer entre chaque action (quand le log affiche le texte de l'action) comme
+## en mode classique, pour le moment les ennemis enchaînent leurs actions sans repos »).
+##
+## ⭐ C'EST LE MÊME GESTE QUE L'ÉCRAN CLASSIQUE, à la ligne près (voir Scenes/Battle/combat.gd::_log_et_attendre) :
+## la ligne est déjà écrite, l'indicateur se montre, et on attend. L'appelant n'a rien d'autre à faire.
+##
+## ⚠️⚠️ LA TRAME DE SÉCURITÉ N'EST PAS UNE PRÉCAUTION DE CONFORT : `await validation_log_recue` reprend DANS l'émission
+## du signal, donc sans elle le clic qui vient de fermer une attente en fermerait une seconde du même coup — et
+## l'attente suivante passerait sans que personne ne l'ait lue. C'est la même ligne que dans l'autre écran.
+##
+## ⚠️ ET UN COMBAT QUI SE TERMINE PENDANT L'ATTENTE (le monstre vient de tuer le dernier héros) NE L'OUVRE PAS : on
+## ne fait pas attendre un clic sur un combat fini, sinon l'écran de fin resterait avec son « clic pour continuer ».
+func _attendre_le_clic() -> void:
+	if combat_fini or not is_instance_valid(self):
+		return
+	await get_tree().process_frame
+	if combat_fini or not is_instance_valid(self):
+		return
+	en_attente_validation = true
+	if indicateur_attente != null:
+		indicateur_attente.visible = true
+	await validation_log_recue
+	if not is_instance_valid(self):
+		return
+	en_attente_validation = false
+	if indicateur_attente != null:
+		indicateur_attente.visible = false
+
+
 func _dire(phrase: String) -> void:
 	print(phrase)
 	if label_journal == null:
@@ -2731,6 +2853,72 @@ func _dessiner_la_carte() -> void:
 ## LES CLICS
 ## ==============================================================================
 
+## ==============================================================================
+## LA SOURIS — CE QU'ELLE ATTEND, ET CE QU'ELLE TOUCHE (19 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐ DEUX CHOSES SE PASSENT ICI, ET LES DEUX DOIVENT ARRIVER AVANT LE GUILLAUME-CI DES CONTROLS : `_input` passe
+## AVANT `_unhandled_input`, et avant qu'un Control ne consomme l'événement.
+##
+## 1. LE CLIC QUI FERME L'ATTENTE D'UN TOUR DE MONSTRE (voir `_attendre_le_clic`). ⚠️⚠️ IL EST ICI ET NON DANS
+## `_unhandled_input` POUR UNE RAISON DÉCISIVE : un clic sur un BOUTON du panneau est avalé par ce bouton
+## (`MOUSE_FILTER_STOP`) et n'atteint JAMAIS `_unhandled_input` — le joueur cliquerait dans le panneau et l'écran
+## aurait l'air figé. C'est le choix de l'écran classique, qui ferme ses lignes de journal dans `_input` pour la
+## même raison (voir combat.gd::_input).
+## ⚠️ RIEN N'EST MARQUÉ COMME TRAITÉ : l'événement continue sa route, le bouton reçoit son clic, et le refus
+## éventuel de l'écran aussi. C'est sans danger pendant l'attente — `unite_active` est un monstre, donc tous les
+## ordres de héros sont déjà refusés par `_unhandled_input`.
+##
+## 2. LE SURVOL DU PLATEAU, DONT LA CASE EST RETENUE POUR TOUT LE DESSIN (voir `_suivre_la_souris`).
+func _input(event: InputEvent) -> void:
+	if en_attente_validation:
+		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept"):
+			en_attente_validation = false
+			validation_log_recue.emit()
+			return
+	# ⭐⭐⭐ LE SURVOL EST SUIVI ICI, ET C'EST LE CŒUR DE LA CORRECTION DU 19 DÉC. 2026. L'auteur, mot pour mot :
+	# « quand je survole un ennemi avec la souris sa zone de déplacement + menace doit s'afficher en vert/jaune (et
+	# disparaître si la souris quitte cet ennemi) mais ce n'est pas le cas. Cette zone s'est affichée une fois et
+	# est restée. » ⚠️⚠️ LA RÈGLE N'Y ÉTAIT POUR RIEN : la case survolée n'était retenue que PENDANT une visée de
+	# zone, donc rien ne s'affichait au survol ordinaire — et elle restait figée sur la dernière case visée, donc la
+	# nappe apparaissait au moment où l'on annulait la visée (le « une fois » de l'auteur) et ne s'éteignait plus.
+	# ⚠️ Et `_input` plutôt que `_unhandled_input` : le panneau du bas avale les mouvements qui le traversent, donc
+	# sortir de la carte par le bas laisserait la nappe allumée derrière le joueur.
+	if event is InputEventMouseMotion:
+		_suivre_la_souris((event as InputEventMouseMotion).position)
+
+
+## ⭐⭐⭐ LA CASE SOUS LA SOURIS, RETENUE POUR TOUT LE DESSIN : la nappe de menace d'un adversaire (voir
+## `_la_menace_survolee`) et l'aperçu de la forme d'une zone visée (voir `_suivre_la_zone_du_regard`).
+##
+## ⚠️⚠️ C'EST LE SEUL ENDROIT QUI ÉCRIT `case_survolee` : un état qu'on écrit de plusieurs côtés est un état qu'on
+## oublie d'éteindre quelque part — c'est exactement ce qui est arrivé jusqu'au 19 déc. 2026, où la seule écriture
+## vivait dans la branche d'une visée de zone.
+##
+## ⚠️ ON NE REDESSINE QUE QUAND LA CASE CHANGE : un mouvement de souris arrive des dizaines de fois par seconde, et
+## les trois quarts du temps il ne fait que passer à l'intérieur d'une case. Rien n'est posé, rien n'est dit — c'est
+## le prochain dessin qui se sert de cette case.
+func _suivre_la_souris(position_ecran: Vector2) -> void:
+	if plateau == null or carte == null:
+		return
+	var survolee := plateau.case_de_pixels(position_ecran - carte.position)
+	# ⚠️ Hors du plateau, `case_de_pixels` peut rendre n'importe quoi : on ne garde que du vrai, et la case
+	# impossible éteint tout le reste — c'est déjà la convention de `case_survolee`, et c'est elle qui fait
+	# disparaître la nappe quand la souris sort de la carte.
+	if not plateau.est_dans_la_carte(survolee):
+		survolee = Vector2i(-1, -1)
+	if survolee == case_survolee:
+		return
+	case_survolee = survolee
+	# ⭐⭐⭐ L'APERÇU D'UNE ZONE VISÉE SUIT LA CASE COMME AVANT (18 déc. 2026) : il ne se pose QUE si un pouvoir de
+	# zone est armé, et c'est `_le_pouvoir_vise_une_zone` qui le dit. La nappe de menace, elle, se tait dès qu'une
+	# option est armée — c'est `_la_menace_survolee` qui décide, et personne d'autre.
+	var cap_survole: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if _le_pouvoir_vise_une_zone(cap_survole):
+		_suivre_la_zone_du_regard(cap_survole)
+	carte.queue_redraw()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# ⭐⭐ LA MOLETTE FAIT DÉFILER LA VUE, ET ELLE PASSE LA PREMIÈRE (14 déc. 2026) : un événement de molette EST
 	# un InputEventMouseButton, donc le garde du clic gauche plus bas le refuserait et il ne se passerait rien
@@ -2740,12 +2928,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	# position ou de suivre un bouton maintenu, et la seconde se confondrait avec le clic qui fait jouer. La
 	# molette est immédiate et ne peut pas être prise pour un ordre de jeu : on commence par elle.
 	# ⭐⭐⭐ LA SOURIS QUI PASSE AU-DESSUS DE LA CARTE (14 déc. 2026, quatrième demande de l'auteur) : c'est ce qui
-	# permet de montrer la FORME d'une capacité de zone là où elle tomberait, avant de la poser. Un mouvement de
-	# souris est un InputEventMouseMotion, et il ARRIVE ICI : l'écran est en MOUSE_FILTER_IGNORE, seuls le panneau
-	# du bas et le fond prennent la souris (voir la note du _ready).
-	# ⚠️⚠️ ON NE FAIT RIEN TANT QU'ON NE VISE PAS : un mouvement de souris arrive des dizaines de fois par
-	# seconde, et redessiner la carte à chaque fois serait un gaspillage pur. Rien n'est posé, rien n'est dit : la
-	# case survolée est seulement RETENUE, et c'est le prochain dessin qui s'en servira.
+	# permet de montrer la FORME d'une capacité de zone là où elle tomberait, avant de la poser — et la MENACE de
+	# l'adversaire survolé (voir `_la_menace_survolee`).
+	# ⚠️⚠️ CE SUIVI N'EST PLUS ICI, IL EST DANS `_input` (19 déc. 2026, voir `_suivre_la_souris`) : ici, il ne
+	# suivait la souris QUE pendant une visée de zone. La nappe de menace ne pouvait donc pas s'afficher au survol
+	# ordinaire, et la case survolée restait figée sur la dernière visée — l'auteur a vu la nappe s'afficher une fois
+	# et ne plus jamais s'éteindre. ⚠️ ET `_input` VOIT TOUS LES MOUVEMENTS, y compris ceux que le panneau du bas
+	# avale en les traversant : ce guichet-ci ne les verrait jamais, et la nappe resterait allumée sous le panneau.
 	# ⭐⭐⭐ LE CLIC DROIT ANNULE LA SÉLECTION, ET LA TOUCHE R FAIT PIVOTER LE MUR (16 déc. 2026, demande de
 	# l'auteur). ⚠️ ILS PASSENT AVANT TOUT LE RESTE, et c'est nécessaire : le survol juste en dessous ne regarde
 	# que les mouvements de souris, et plus bas le garde du clic GAUCHE refuse tout ce qui n'est pas le bouton
@@ -2773,19 +2962,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_annuler_la_selection()
 			return
 
-	if event is InputEventMouseMotion and not pouvoir_choisi.is_empty():
-		var cap_survole: FicheCapacite = pouvoir_choisi.get("capacite", null)
-		if _le_pouvoir_vise_une_zone(cap_survole):
-			var survolee := plateau.case_de_pixels(event.position - carte.position)
-			if survolee != case_survolee:
-				# ⚠️ Hors du plateau, case_de_pixels peut rendre n'importe quoi : on ne garde que du vrai.
-				case_survolee = survolee if plateau.est_dans_la_carte(survolee) else Vector2i(-1, -1)
-				# ⭐⭐⭐ LE TELEGRAPH APPARAÎT PENDANT LA VISÉE (18 déc. 2026, demande de l'auteur) : il suit la
-				# case survolée et se tourne comme la zone se posera — voir _suivre_la_zone_du_regard, qui tient
-				# TOUTE la règle (forme lue du pouvoir, position et orientation décidées une seule fois).
-				_suivre_la_zone_du_regard(cap_survole)
-				carte.queue_redraw()
-
+	# ⚠️⚠️ LE SUIVI DE LA SOURIS N'EST PLUS DANS CE GUILLAUME-CI (19 déc. 2026) : il est dans `_input`, où il voit
+	# AUSSI les mouvements que ce guichet-ci ne reçoit jamais. Voir `_suivre_la_souris`, et la note du haut de
+	# `_unhandled_input` — c'est cette dispersion qui avait fait naître le défaut du survol.
 	if event is InputEventMouseButton:
 		var molette := event as InputEventMouseButton
 		if molette.pressed and molette.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:

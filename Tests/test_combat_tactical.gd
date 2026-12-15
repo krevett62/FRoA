@@ -2158,14 +2158,11 @@ func test_la_forme_de_la_zone_se_montre_sous_le_survol() -> void:
 	)
 
 	# ⭐⭐ LA SOURIS PASSE AU-DESSUS D'UNE CASE : un vrai mouvement de souris, au même endroit et dans le même repère
-	# que ceux qui arrivent en jeu (l'écran retranche la position de la carte, voir _unhandled_input).
-	var mouvement := InputEventMouseMotion.new()
-	mouvement.position = (
-		ecran.carte.position
-		+ Vector2(voisine) * float(GameConstants.PIXELS_PAR_CASE)
-		+ Vector2(GameConstants.PIXELS_PAR_CASE, GameConstants.PIXELS_PAR_CASE) * 0.5
-	)
-	ecran._unhandled_input(mouvement)
+	# que ceux qui arrivent en jeu.
+	# ⚠️⚠️ IL PASSE PAR `_input` DEPUIS LE 19 DÉC. 2026, ET C'EST LA VRAIE ROUTE : le suivi du survol y a déménagé
+	# (voir `_suivre_la_souris`), parce que le panneau du bas avale les mouvements qui le traversent — ce
+	# guichet-ci ne les reçoit jamais. C'est cette dispersion qui avait fait naître le défaut du survol (19 déc.).
+	ecran._input(_un_mouvement_a(ecran, voisine))
 
 	_egal(ecran.case_survolee, voisine, "La souris qui passe au-dessus d'une case est retenue")
 
@@ -3105,6 +3102,196 @@ func test_le_panneau_est_a_droite_et_le_journal_defile() -> void:
 			and ecran.label_journal.text.contains("Seconde ligne"),
 		"Le journal AJOUTE les phrases au lieu de les remplacer (obtenu : « %s »)" % ecran.label_journal.text
 	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## LE PREMIER ADVERSAIRE POSÉ, cherché PAR LE CAMP et jamais par un nom ni par un index : c'est ce que la règle
+## fait, et un essai qui prendrait « le deuxième » tomberait le jour où le déploiement change d'ordre.
+func _un_adversaire_pose(ecran: Variant) -> FicheEntite:
+	for combattant in ecran.plateaux_occupants():
+		if not ecran.equipe.has(combattant) and combattant.est_vivant():
+			return combattant
+	return null
+
+
+## UN MOUVEMENT DE SOURIS, à l'endroit du plateau où se trouve cette case : le pendant exact de `_un_clic_a`. Il
+## part par `_input`, la porte où Godot livre TOUS les mouvements — et où l'écran les écoute (voir `_suivre_la_souris`).
+func _un_mouvement_a(ecran: Variant, ou: Vector2i) -> InputEventMouseMotion:
+	return _un_mouvement_a_ces_pixels(
+		ecran.carte.position + ecran.plateau.centre_du_corps_en_pixels(ou, Vector2i(1, 1))
+	)
+
+
+## Le même mouvement, mais à des pixels choisis : c'est ainsi qu'on sort de la carte (le joueur qui quitte le
+## plateau par un coin, ou qui passe sur le panneau du bas).
+func _un_mouvement_a_ces_pixels(position: Vector2) -> InputEventMouseMotion:
+	var bouge := InputEventMouseMotion.new()
+	bouge.position = position
+	return bouge
+
+
+## ⭐⭐⭐ LE SURVOL SUIT VRAIMENT LA SOURIS (19 déc. 2026, retour de l'auteur).
+##
+## Ce qu'il a vu, mot pour mot : « quand je survole un ennemi avec la souris sa zone de déplacement + menace doit
+## s'afficher en vert/jaune (et disparaître si la souris quitte cet ennemi) mais ce n'est pas le cas. Cette zone
+## s'est affichée une fois et est restée. »
+##
+## ⚠️⚠️ LE DÉFAUT N'ÉTAIT PAS DANS LA RÈGLE — `_la_menace_survolee` la portait entière, et l'essai du dessus le
+## prouve — MAIS DANS QUI LA NOURRIT : la case survolée n'était retenue que PENDANT une visée de zone (la branche
+## `not pouvoir_choisi.is_empty()` de `_unhandled_input`). Rien ne s'affichait donc au survol ordinaire, et la case
+## restait figée sur la dernière visée : la nappe apparaissait au moment où l'on annulait cette visée — le « une
+## fois » de l'auteur — et ne s'éteignait plus jamais.
+##
+## ⚠️ L'ESSAI PASSE PAR LA VRAIE ROUTE (`_input`, un InputEventMouseMotion comme Godot les envoie), exactement
+## comme les essais de clic passent par `_unhandled_input` : écrire `case_survolee` à la main, comme le fait
+## l'essai du dessus, ne pourrait pas voir ce défaut-là.
+func test_le_survol_de_la_souris_se_suit_et_s_eteint() -> void:
+	var nom := "La zone de menace suit la souris, et s'éteint quand elle quitte l'ennemi"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	# Un HÉROS au tour : la menace ne parle que de l'adversaire, et il faut un camp en face du sien.
+	_au_tour_de(ecran, ecran.equipe[0])
+	var ennemi := _un_adversaire_pose(ecran)
+	_verifier(ennemi != null, "L'essai a un adversaire posé, sans quoi il ne prouverait rien")
+	if ennemi == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# RIEN N'EST ARMÉ : la souris arrive sur l'adversaire, et la nappe doit se montrer.
+	var sur_l_ennemi: Vector2i = ecran.plateau.origine_de(ennemi)
+	ecran._input(_un_mouvement_a(ecran, sur_l_ennemi))
+	_egal(ecran.case_survolee, sur_l_ennemi, "Le survol retient la case sous la souris, même sans rien d'armé")
+	_verifier(
+		not ecran._la_menace_survolee().is_empty(),
+		"…et la menace de l'adversaire se montre, sans qu'aucune option soit armée"
+	)
+
+	# LA SOURIS S'EN VA, sur une case LIBRE de la carte : la nappe s'éteint.
+	var ailleurs := _une_case_libre_loin_de(ecran, sur_l_ennemi, 1)
+	_verifier(ailleurs != Vector2i(-1, -1), "L'essai a une case libre où emmener la souris")
+	if ailleurs != Vector2i(-1, -1):
+		ecran._input(_un_mouvement_a(ecran, ailleurs))
+		_egal(ecran.case_survolee, ailleurs, "Le survol suit : il retient la nouvelle case")
+		_verifier(
+			ecran._la_menace_survolee().is_empty(),
+			"…et la menace s'éteint dès que la souris quitte l'adversaire"
+		)
+
+	# ET LA SORTIE DE LA CARTE AUSSI : c'est le joueur qui quitte le plateau, ou qui passe sur le panneau.
+	ecran._input(_un_mouvement_a_ces_pixels(Vector2(-1000.0, -1000.0)))
+	_egal(ecran.case_survolee, Vector2i(-1, -1), "Hors du plateau, plus rien n'est survolé")
+	_verifier(ecran._la_menace_survolee().is_empty(), "…et la menace ne se montre plus")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ LE TOUR D'UN MONSTRE ATTEND LE CLIC DU JOUEUR (19 déc. 2026, demande de l'auteur : « j'aimerais qu'on ait
+## besoin de cliquer entre chaque action (quand le log affiche le texte de l'action) comme en mode classique, pour
+## le moment les ennemis enchaînent leurs actions sans repos »).
+##
+## ⚠️⚠️ C'EST LE MÊME CONTRAT QUE L'ÉCRAN CLASSIQUE : un signal `validation_log_recue`, un drapeau
+## `en_attente_validation`, et l'indicateur « clic pour continuer » — c'est celui que la suite du combat classique
+## pilote déjà (`test_tour_de_combat._valider_les_journaux`).
+##
+## ⚠️⚠️ LE REÇU DE CET ESSAI EST LE COMPTE DES ATTENTES : sur l'ancien code, le monstre jouait son tour ENTIER sans
+## une seule attente (les pauses fixes de PAUSE_DE_L_IA), donc le compte restait à 0.
+func test_le_tour_d_un_monstre_attend_le_clic_du_joueur() -> void:
+	var nom := "Le tour d'un monstre attend le clic du joueur avant de poursuivre"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+
+	# ⚠️⚠️ ON NE RELANCE PAS UN TOUR SI CELUI DU _READY EST DÉJÀ À UN MONSTRE : deux coroutines d'IA tourneraient
+	# alors ENSEMBLE — celle que `_ready` a lancée et celle qu'on forcerait ici —, chacune avec ses propres attentes,
+	# et l'essai ne saurait plus à quel tour appartiennent les clics qu'il envoie (l'initiative est un vrai jet, donc
+	# le premier tour change d'un montage à l'autre). Les essais voisins peuvent se le permettre : ils ne laissent
+	# filer aucune trame, donc l'IA du _ready n'a pas le temps d'ouvrir une seule attente.
+	var monstre: FicheEntite = null
+	if ecran.unite_active != null and not ecran._est_un_heros(ecran.unite_active):
+		monstre = ecran.unite_active
+	else:
+		monstre = _un_adversaire_pose(ecran)
+		_verifier(monstre != null, "L'essai a un monstre posé, sans quoi il ne prouverait rien")
+		if monstre == null:
+			ecran.queue_free()
+			_fin(nom)
+			return
+		# ⭐ ON FORCE SON TOUR : l'initiative est un vrai jet, donc l'essai ne parie pas sur un ordre — il met
+		# l'index du tour là où il veut regarder, comme `_au_tour_de` le fait pour un héros.
+		var index: int = ecran.ordre.find(monstre)
+		_verifier(index >= 0, "Le monstre est bien dans l'ordre du tour")
+		ecran.index_du_tour = index
+		ecran._commencer_le_tour()
+
+	# ⚠️⚠️ ON COMPTE AVANT DE CLIQUER : c'est l'ATTENTE qui manquait, et un essai qui cliquerait à chaque trame
+	# sans rien regarder ne la verrait jamais. Le joueur absent est remplacé, comme dans l'autre suite.
+	var attentes := 0
+	for _trame in range(900):
+		await get_tree().process_frame
+		if ecran.combat_fini or ecran.unite_active != monstre:
+			break
+		if ecran.en_attente_validation:
+			attentes += 1
+			_verifier(
+				ecran.indicateur_attente != null and ecran.indicateur_attente.visible,
+				"Pendant l'attente, l'écran DIT qu'il attend un clic"
+			)
+			ecran.validation_log_recue.emit()
+
+	_verifier(
+		attentes >= 1,
+		"Le monstre a attendu un clic avant d'enchaîner (attentes comptées : %d)" % attentes
+	)
+	_verifier(ecran.unite_active != monstre, "…et il a bien rendu la main ensuite")
+	_verifier(not ecran.en_attente_validation, "…sans laisser une attente ouverte derrière lui")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ UN MONSTRE JOUE SES ANIMATIONS PLUS LENTEMENT QU'UN HÉROS (19 déc. 2026, demande de l'auteur : « quand un
+## ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »).
+##
+## ⚠️⚠️ L'ESSAI NE RECOPIE PAS LE NOMBRE : il LIT celui du jeu (GameConstants.VITESSE_DES_EFFETS_DE_L_IA) et
+## éprouve le MÉCANISME — un monstre le reçoit, un héros n'y touche pas. L'auteur peut donc le régler entre deux
+## essais sans que cet essai rougisse, tant qu'il reste plus lent que l'original.
+##
+## ⚠️ LA FACE DU HÉROS EST LA PLUS IMPORTANTE POUR LES DEUX ÉCRANS : il garde la vitesse de l'écran classique. Sans
+## elle, un ralentissement posé trop haut ralentirait aussi le geste du joueur — ce qu'il n'a pas demandé.
+func test_seul_le_tour_d_un_monstre_ralentit_les_animations() -> void:
+	var nom := "Un monstre joue ses animations plus lentement qu'un héros"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+
+	# LE HÉROS D'ABORD : c'est lui qui donne le témoin.
+	_au_tour_de(ecran, ecran.equipe[0])
+	_egal(ecran._vitesse_des_effets(), 1.0, "Le tour d'un héros garde la vitesse de l'écran classique")
+
+	# LE MONSTRE ENSUITE.
+	var monstre := _un_adversaire_pose(ecran)
+	_verifier(monstre != null, "L'essai a un monstre posé, sans quoi il ne prouverait rien")
+	if monstre != null:
+		ecran.unite_active = monstre
+		_egal(
+			ecran._vitesse_des_effets(), GameConstants.VITESSE_DES_EFFETS_DE_L_IA,
+			"Le tour d'un monstre lit la vitesse du jeu"
+		)
+		_verifier(
+			GameConstants.VITESSE_DES_EFFETS_DE_L_IA < 1.0,
+			"…et cette vitesse est bien PLUS LENTE que l'origine (obtenu : %f)"
+				% GameConstants.VITESSE_DES_EFFETS_DE_L_IA
+		)
+
+	# ⚠️ ET SANS UNITÉ ACTIVE, LA VITESSE D'ORIGINE REVIENT : c'est l'état d'un écran qui vient de se monter, ou
+	# d'un combat déjà fini — il n'a aucune raison de ralentir un effet au hasard.
+	ecran.unite_active = null
+	_egal(ecran._vitesse_des_effets(), 1.0, "Sans unité active, la vitesse d'origine revient")
 
 	ecran.queue_free()
 	_fin(nom)

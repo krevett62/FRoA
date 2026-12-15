@@ -86,6 +86,25 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
+## ⭐⭐⭐ LE RYTHME DU TOUR D'UN MONSTRE SUR LE PLATEAU TACTIQUE (19 déc. 2026, demande de l'auteur, mot pour mot :
+## « quand un ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) et j'aimerais
+## qu'on ait besoin de cliquer entre chaque action (quand le log affiche le texte de l'action) comme en mode
+## classique, pour le moment les ennemis enchaînent leurs actions sans repos »).
+##
+## ⚠️⚠️ LE CLIC N'EST PAS UN RÉGLAGE, C'EST LA RÈGLE : le tour d'un monstre s'arrête après chacune de ses actions et
+## attend le clic du joueur — même signal, même indicateur que l'écran classique (voir
+## combat_tactical.gd::_attendre_le_clic). Les deux nombres ci-dessous, eux, sont faits pour être tournés.
+##
+## Le SEUL temps qui reste écrit : le battement avant qu'un monstre se mette à jouer, pour qu'on ait le temps de
+## lire « Au tour de X ». Tout le reste de son tour attend un clic.
+const PAUSE_DE_L_IA: float = 0.45
+
+## ⭐⭐⭐ LA VITESSE DE SES ANIMATIONS — effets de pouvoir, projectiles ET coups portés : 1 est la vitesse d'origine,
+## plus petit est plus lent. ⚠️⚠️ ELLE NE VAUT QUE POUR LE TOUR D'UN MONSTRE : le geste du joueur, lui, garde la
+## vitesse de l'écran classique — c'est lui qui l'a déclenché, il sait ce qu'il regarde, et l'attendre serait un
+## temps mort de plus. Mettre 1 ici rend la vitesse d'origine aux monstres aussi.
+const VITESSE_DES_EFFETS_DE_L_IA: float = 0.65
+
 # ==============================================================================
 # LES FORMES DE ZONE — DE COMBIEN L'EXPLOSION SE RESSERRE
 # ==============================================================================
