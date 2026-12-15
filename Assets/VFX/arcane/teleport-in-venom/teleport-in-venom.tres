@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/teleport-in-venom/sprite-sheet.png" id="1_ywwwx"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s4ehm"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(0, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p1qmw"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(40, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6g3dj"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(80, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qf4e7"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(120, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_es8ak"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(160, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7p3dt"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(200, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fnsix"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(240, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_odujb"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(280, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xm4ye"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(0, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_emb03"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(40, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7xlbx"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(80, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xdvr6"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(120, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2tkj"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(160, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4toq"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(200, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u4s26"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(240, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_awbxs"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(280, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k7jpb"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(0, 128, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7lcsd"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(40, 128, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_456ht"]
+atlas = ExtResource("1_ywwwx")
+region = Rect2(80, 128, 40, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s4ehm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p1qmw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6g3dj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qf4e7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_es8ak")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7p3dt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fnsix")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_odujb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xm4ye")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emb03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7xlbx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xdvr6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b2tkj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4toq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u4s26")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_awbxs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k7jpb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7lcsd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_456ht")
+}],
+"loop": 0,
+"name": &"teleport-in-venom",
+"speed": 16.666666666666668
+}]

@@ -1,0 +1,99 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/crit-hit-spirit/sprite-sheet.png" id="1_uxlyc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m8fq8"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(0, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ympq5"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(96, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lrph2"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(192, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l1m4o"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(288, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_acurs"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(384, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5n6i6"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(480, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5rvhh"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(576, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1n4pr"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(672, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rm1m3"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(0, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_meg0h"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(96, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b84sg"]
+atlas = ExtResource("1_uxlyc")
+region = Rect2(192, 80, 96, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m8fq8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ympq5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lrph2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l1m4o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_acurs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5n6i6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5rvhh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1n4pr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rm1m3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_meg0h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b84sg")
+}],
+"loop": 0,
+"name": &"crit-hit-spirit",
+"speed": 14.285714285714286
+}]

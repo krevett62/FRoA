@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/status/power-up-aura-void/sprite-sheet.png" id="1_wpbep"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_27c5g"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(0, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nq6ui"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(56, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3xso2"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(112, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_84l2j"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(168, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o8vvp"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(224, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_28cic"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(280, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bsvvk"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(336, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c8pyc"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(392, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tphar"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(0, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4cyaf"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(56, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5y8jf"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(112, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nv5s1"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(168, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u11ov"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(224, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0wwfd"]
+atlas = ExtResource("1_wpbep")
+region = Rect2(280, 56, 56, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_27c5g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nq6ui")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3xso2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_84l2j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o8vvp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_28cic")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bsvvk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c8pyc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tphar")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4cyaf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5y8jf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nv5s1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u11ov")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0wwfd")
+}],
+"loop": 1,
+"name": &"power-up-aura-void",
+"speed": 14.285714285714286
+}]

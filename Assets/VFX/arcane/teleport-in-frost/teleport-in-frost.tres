@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/teleport-in-frost/sprite-sheet.png" id="1_owreh"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ol8b"]
+atlas = ExtResource("1_owreh")
+region = Rect2(0, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6wukq"]
+atlas = ExtResource("1_owreh")
+region = Rect2(40, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4d7t"]
+atlas = ExtResource("1_owreh")
+region = Rect2(80, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_88yfw"]
+atlas = ExtResource("1_owreh")
+region = Rect2(120, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l1dha"]
+atlas = ExtResource("1_owreh")
+region = Rect2(160, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gdilh"]
+atlas = ExtResource("1_owreh")
+region = Rect2(200, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t2si2"]
+atlas = ExtResource("1_owreh")
+region = Rect2(240, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xtba3"]
+atlas = ExtResource("1_owreh")
+region = Rect2(280, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kmkiq"]
+atlas = ExtResource("1_owreh")
+region = Rect2(0, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ficw"]
+atlas = ExtResource("1_owreh")
+region = Rect2(40, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tphxo"]
+atlas = ExtResource("1_owreh")
+region = Rect2(80, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qbuv3"]
+atlas = ExtResource("1_owreh")
+region = Rect2(120, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_neewc"]
+atlas = ExtResource("1_owreh")
+region = Rect2(160, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jfhte"]
+atlas = ExtResource("1_owreh")
+region = Rect2(200, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6pyl2"]
+atlas = ExtResource("1_owreh")
+region = Rect2(240, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2yjs7"]
+atlas = ExtResource("1_owreh")
+region = Rect2(280, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o6apn"]
+atlas = ExtResource("1_owreh")
+region = Rect2(0, 128, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hbb3g"]
+atlas = ExtResource("1_owreh")
+region = Rect2(40, 128, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m2e4f"]
+atlas = ExtResource("1_owreh")
+region = Rect2(80, 128, 40, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ol8b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6wukq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4d7t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_88yfw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l1dha")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gdilh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t2si2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xtba3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kmkiq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ficw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tphxo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qbuv3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_neewc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jfhte")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6pyl2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2yjs7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o6apn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hbb3g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m2e4f")
+}],
+"loop": 0,
+"name": &"teleport-in-frost",
+"speed": 16.666666666666668
+}]

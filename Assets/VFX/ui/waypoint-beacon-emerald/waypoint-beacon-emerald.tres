@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/waypoint-beacon-emerald/sprite-sheet.png" id="1_cx728"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n00gg"]
+atlas = ExtResource("1_cx728")
+region = Rect2(0, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ng4o"]
+atlas = ExtResource("1_cx728")
+region = Rect2(48, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o7isy"]
+atlas = ExtResource("1_cx728")
+region = Rect2(96, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rrcw6"]
+atlas = ExtResource("1_cx728")
+region = Rect2(144, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1gwl0"]
+atlas = ExtResource("1_cx728")
+region = Rect2(192, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gebd5"]
+atlas = ExtResource("1_cx728")
+region = Rect2(240, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oob2v"]
+atlas = ExtResource("1_cx728")
+region = Rect2(288, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lktlg"]
+atlas = ExtResource("1_cx728")
+region = Rect2(336, 0, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nwebg"]
+atlas = ExtResource("1_cx728")
+region = Rect2(0, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2s07"]
+atlas = ExtResource("1_cx728")
+region = Rect2(48, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1uhvh"]
+atlas = ExtResource("1_cx728")
+region = Rect2(96, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_na51j"]
+atlas = ExtResource("1_cx728")
+region = Rect2(144, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kmht1"]
+atlas = ExtResource("1_cx728")
+region = Rect2(192, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72m5o"]
+atlas = ExtResource("1_cx728")
+region = Rect2(240, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pkbni"]
+atlas = ExtResource("1_cx728")
+region = Rect2(288, 80, 48, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8klk2"]
+atlas = ExtResource("1_cx728")
+region = Rect2(336, 80, 48, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n00gg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ng4o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o7isy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rrcw6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1gwl0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gebd5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oob2v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lktlg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nwebg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f2s07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1uhvh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_na51j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kmht1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72m5o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pkbni")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8klk2")
+}],
+"loop": 1,
+"name": &"waypoint-beacon-emerald",
+"speed": 13.333333333333334
+}]

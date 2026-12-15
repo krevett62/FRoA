@@ -1,0 +1,235 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/magic-missile-venom/sprite-sheet.png" id="1_d5g47"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qfddh"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(0, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5tj1n"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(156, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lankg"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(312, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yqgqi"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(468, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kofcs"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(624, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4dji"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(780, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lur52"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(936, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ne8h"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(1092, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ctfnx"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(0, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rivln"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(156, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hjxvv"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(312, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pjjm4"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(468, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1i3jo"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(624, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5un10"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(780, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f28ll"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(936, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q7a0k"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(1092, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pogt7"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(0, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0i620"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(156, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wt02k"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(312, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_83ims"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(468, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7djvn"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(624, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y7s1y"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(780, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dbe46"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(936, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xeqy2"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(1092, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mxoi0"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(0, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xfuxv"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(156, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wi3ws"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(312, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ex13d"]
+atlas = ExtResource("1_d5g47")
+region = Rect2(468, 180, 156, 60)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qfddh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5tj1n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lankg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yqgqi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kofcs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j4dji")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lur52")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ne8h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ctfnx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rivln")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hjxvv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pjjm4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1i3jo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5un10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f28ll")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q7a0k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pogt7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0i620")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wt02k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_83ims")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7djvn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y7s1y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dbe46")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xeqy2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mxoi0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xfuxv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wi3ws")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ex13d")
+}],
+"loop": 0,
+"name": &"magic-missile-venom",
+"speed": 14.285714285714286
+}]

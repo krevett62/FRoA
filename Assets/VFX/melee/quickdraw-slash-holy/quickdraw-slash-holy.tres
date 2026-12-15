@@ -1,0 +1,99 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/quickdraw-slash-holy/sprite-sheet.png" id="1_362rf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4aw2q"]
+atlas = ExtResource("1_362rf")
+region = Rect2(0, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p7gq7"]
+atlas = ExtResource("1_362rf")
+region = Rect2(104, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oqmbp"]
+atlas = ExtResource("1_362rf")
+region = Rect2(208, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ujqfm"]
+atlas = ExtResource("1_362rf")
+region = Rect2(312, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0f8rj"]
+atlas = ExtResource("1_362rf")
+region = Rect2(416, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e7ukf"]
+atlas = ExtResource("1_362rf")
+region = Rect2(520, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j2f3c"]
+atlas = ExtResource("1_362rf")
+region = Rect2(624, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8lkc7"]
+atlas = ExtResource("1_362rf")
+region = Rect2(728, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xv2vm"]
+atlas = ExtResource("1_362rf")
+region = Rect2(0, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rvgng"]
+atlas = ExtResource("1_362rf")
+region = Rect2(104, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t20fq"]
+atlas = ExtResource("1_362rf")
+region = Rect2(208, 64, 104, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4aw2q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p7gq7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oqmbp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ujqfm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0f8rj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e7ukf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j2f3c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8lkc7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xv2vm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rvgng")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t20fq")
+}],
+"loop": 0,
+"name": &"quickdraw-slash-holy",
+"speed": 14.285714285714286
+}]

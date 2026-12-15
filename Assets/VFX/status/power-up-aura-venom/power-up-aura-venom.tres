@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/status/power-up-aura-venom/sprite-sheet.png" id="1_crtv0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nsnca"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(0, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mi0ti"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(56, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_keoya"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(112, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ow0be"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(168, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iidwq"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(224, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3kqg2"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(280, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_60pka"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(336, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y3vx3"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(392, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sbrxm"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(0, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wdqmo"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(56, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qinhd"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(112, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x4a50"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(168, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qjod7"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(224, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4q7u6"]
+atlas = ExtResource("1_crtv0")
+region = Rect2(280, 56, 56, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nsnca")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mi0ti")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_keoya")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ow0be")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iidwq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3kqg2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_60pka")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y3vx3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sbrxm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wdqmo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qinhd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x4a50")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qjod7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4q7u6")
+}],
+"loop": 1,
+"name": &"power-up-aura-venom",
+"speed": 14.285714285714286
+}]

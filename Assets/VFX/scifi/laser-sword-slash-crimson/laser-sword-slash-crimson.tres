@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/laser-sword-slash-crimson/sprite-sheet.png" id="1_e1v0s"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13bif"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(0, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xx8yb"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(96, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u4qm7"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(192, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ga2j"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(288, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j86h0"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(384, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5fyya"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(480, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ery5k"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(576, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1yq1"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(672, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4vpu"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(0, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xax48"]
+atlas = ExtResource("1_e1v0s")
+region = Rect2(96, 80, 96, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_13bif")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xx8yb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u4qm7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ga2j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j86h0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5fyya")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ery5k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g1yq1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4vpu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xax48")
+}],
+"loop": 0,
+"name": &"laser-sword-slash-crimson",
+"speed": 16.666666666666668
+}]

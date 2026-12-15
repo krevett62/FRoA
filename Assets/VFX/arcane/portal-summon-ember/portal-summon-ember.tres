@@ -1,0 +1,187 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/portal-summon-ember/sprite-sheet.png" id="1_vyacd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cc6nn"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(0, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_788oc"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(108, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t4m6l"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(216, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aorrp"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(324, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f6uni"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(432, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_su08v"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(540, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cw30f"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(648, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tww2i"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(756, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_audet"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(0, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bvbw4"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(108, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w5osx"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(216, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iu020"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(324, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0qtyw"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(432, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lu305"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(540, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uoxyp"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(648, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ny5y"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(756, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qf2j2"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(0, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u1eio"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(108, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o7b3p"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(216, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5rdlr"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(324, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5k0xt"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(432, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pb2pq"]
+atlas = ExtResource("1_vyacd")
+region = Rect2(540, 256, 108, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cc6nn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_788oc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t4m6l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aorrp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f6uni")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_su08v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cw30f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tww2i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_audet")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bvbw4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w5osx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iu020")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0qtyw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lu305")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uoxyp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ny5y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qf2j2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u1eio")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o7b3p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5rdlr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5k0xt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pb2pq")
+}],
+"loop": 0,
+"name": &"portal-summon-ember",
+"speed": 12.5
+}]

@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/level-up-venom/sprite-sheet.png" id="1_aq5v5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ytq4v"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(0, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t8wco"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(64, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dnf1v"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(128, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mfabn"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(192, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gyjli"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(256, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0lk6w"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(320, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_huhon"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(384, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rnfsh"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(448, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5cvsv"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(0, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s405q"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(64, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0t6l2"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(128, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2no0g"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(192, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s6vii"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(256, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wdrtv"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(320, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10rtf"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(384, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8pnn4"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(448, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jrffx"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(0, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tkp2k"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(64, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g81j2"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(128, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_53p5f"]
+atlas = ExtResource("1_aq5v5")
+region = Rect2(192, 192, 64, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ytq4v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t8wco")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dnf1v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mfabn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gyjli")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0lk6w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_huhon")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rnfsh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5cvsv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s405q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0t6l2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2no0g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s6vii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wdrtv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10rtf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8pnn4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jrffx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tkp2k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g81j2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_53p5f")
+}],
+"loop": 0,
+"name": &"level-up-venom",
+"speed": 14.285714285714286
+}]

@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/greatsword-sweep-frost/sprite-sheet.png" id="1_r5a48"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j7x8v"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(0, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kfccy"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(104, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g5yl3"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(208, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nymtn"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(312, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4kp87"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(416, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_82dex"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(520, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0d6ux"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(624, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2g0f7"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(728, 0, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fkfqt"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(0, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1iaqc"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(104, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qhidm"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(208, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ddy2i"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(312, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_khr64"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(416, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2j48l"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(520, 64, 104, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f6qkq"]
+atlas = ExtResource("1_r5a48")
+region = Rect2(624, 64, 104, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j7x8v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kfccy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g5yl3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nymtn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4kp87")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_82dex")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0d6ux")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2g0f7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fkfqt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1iaqc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qhidm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ddy2i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_khr64")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2j48l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f6qkq")
+}],
+"loop": 0,
+"name": &"greatsword-sweep-frost",
+"speed": 14.285714285714286
+}]

@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/air-dash-burst-holy/sprite-sheet.png" id="1_q7bmv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dms5c"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(0, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wjkst"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(76, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wk8k6"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(152, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o6eqc"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(228, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bnaq3"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(304, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jmgtp"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(380, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r26o4"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(456, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sl3jh"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(532, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oehtd"]
+atlas = ExtResource("1_q7bmv")
+region = Rect2(0, 56, 76, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dms5c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wjkst")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wk8k6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o6eqc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bnaq3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jmgtp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r26o4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sl3jh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oehtd")
+}],
+"loop": 0,
+"name": &"air-dash-burst-holy",
+"speed": 16.666666666666668
+}]

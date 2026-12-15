@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/hit-spark-venom/sprite-sheet.png" id="1_j6o4l"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_snatr"]
+atlas = ExtResource("1_j6o4l")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j8xr4"]
+atlas = ExtResource("1_j6o4l")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n5au0"]
+atlas = ExtResource("1_j6o4l")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rn857"]
+atlas = ExtResource("1_j6o4l")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1xupg"]
+atlas = ExtResource("1_j6o4l")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17dax"]
+atlas = ExtResource("1_j6o4l")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i3lf1"]
+atlas = ExtResource("1_j6o4l")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dkdwj"]
+atlas = ExtResource("1_j6o4l")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_snatr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j8xr4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n5au0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rn857")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1xupg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_17dax")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i3lf1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dkdwj")
+}],
+"loop": 0,
+"name": &"hit-spark-venom",
+"speed": 12.5
+}]

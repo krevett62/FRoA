@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/plasma-bolt-flight-void/sprite-sheet.png" id="1_8ewhc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wo2lm"]
+atlas = ExtResource("1_8ewhc")
+region = Rect2(0, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lr2kw"]
+atlas = ExtResource("1_8ewhc")
+region = Rect2(72, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jj7w6"]
+atlas = ExtResource("1_8ewhc")
+region = Rect2(144, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4gnmx"]
+atlas = ExtResource("1_8ewhc")
+region = Rect2(216, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7cp0m"]
+atlas = ExtResource("1_8ewhc")
+region = Rect2(288, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eff7m"]
+atlas = ExtResource("1_8ewhc")
+region = Rect2(360, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ffuhe"]
+atlas = ExtResource("1_8ewhc")
+region = Rect2(432, 0, 72, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4cmr"]
+atlas = ExtResource("1_8ewhc")
+region = Rect2(504, 0, 72, 28)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wo2lm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lr2kw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jj7w6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4gnmx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7cp0m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eff7m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ffuhe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j4cmr")
+}],
+"loop": 1,
+"name": &"plasma-bolt-flight-void",
+"speed": 16.666666666666668
+}]

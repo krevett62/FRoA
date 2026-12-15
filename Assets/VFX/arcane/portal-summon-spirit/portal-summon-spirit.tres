@@ -1,0 +1,187 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/portal-summon-spirit/sprite-sheet.png" id="1_fukta"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2iwyf"]
+atlas = ExtResource("1_fukta")
+region = Rect2(0, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ut8nj"]
+atlas = ExtResource("1_fukta")
+region = Rect2(108, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fsome"]
+atlas = ExtResource("1_fukta")
+region = Rect2(216, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gkxcg"]
+atlas = ExtResource("1_fukta")
+region = Rect2(324, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qg6es"]
+atlas = ExtResource("1_fukta")
+region = Rect2(432, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_610nx"]
+atlas = ExtResource("1_fukta")
+region = Rect2(540, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8nfsx"]
+atlas = ExtResource("1_fukta")
+region = Rect2(648, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d8vwb"]
+atlas = ExtResource("1_fukta")
+region = Rect2(756, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kbdq2"]
+atlas = ExtResource("1_fukta")
+region = Rect2(0, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ksied"]
+atlas = ExtResource("1_fukta")
+region = Rect2(108, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dqv1t"]
+atlas = ExtResource("1_fukta")
+region = Rect2(216, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6muvx"]
+atlas = ExtResource("1_fukta")
+region = Rect2(324, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xk3x2"]
+atlas = ExtResource("1_fukta")
+region = Rect2(432, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_emlwm"]
+atlas = ExtResource("1_fukta")
+region = Rect2(540, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8eju"]
+atlas = ExtResource("1_fukta")
+region = Rect2(648, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ybk45"]
+atlas = ExtResource("1_fukta")
+region = Rect2(756, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tbb1q"]
+atlas = ExtResource("1_fukta")
+region = Rect2(0, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eehew"]
+atlas = ExtResource("1_fukta")
+region = Rect2(108, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uy7ey"]
+atlas = ExtResource("1_fukta")
+region = Rect2(216, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8fv5i"]
+atlas = ExtResource("1_fukta")
+region = Rect2(324, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_320dt"]
+atlas = ExtResource("1_fukta")
+region = Rect2(432, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a3ce8"]
+atlas = ExtResource("1_fukta")
+region = Rect2(540, 256, 108, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2iwyf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ut8nj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fsome")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gkxcg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qg6es")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_610nx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8nfsx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d8vwb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kbdq2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ksied")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dqv1t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6muvx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xk3x2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emlwm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a8eju")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ybk45")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tbb1q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eehew")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uy7ey")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8fv5i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_320dt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a3ce8")
+}],
+"loop": 0,
+"name": &"portal-summon-spirit",
+"speed": 12.5
+}]

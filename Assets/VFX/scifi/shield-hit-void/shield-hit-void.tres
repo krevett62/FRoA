@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/shield-hit-void/sprite-sheet.png" id="1_74sro"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tx7y2"]
+atlas = ExtResource("1_74sro")
+region = Rect2(0, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_geu0d"]
+atlas = ExtResource("1_74sro")
+region = Rect2(88, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lb774"]
+atlas = ExtResource("1_74sro")
+region = Rect2(176, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmunf"]
+atlas = ExtResource("1_74sro")
+region = Rect2(264, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jx5hx"]
+atlas = ExtResource("1_74sro")
+region = Rect2(352, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bdmwm"]
+atlas = ExtResource("1_74sro")
+region = Rect2(440, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_80dxn"]
+atlas = ExtResource("1_74sro")
+region = Rect2(528, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wgspi"]
+atlas = ExtResource("1_74sro")
+region = Rect2(616, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bm6gi"]
+atlas = ExtResource("1_74sro")
+region = Rect2(0, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pvwim"]
+atlas = ExtResource("1_74sro")
+region = Rect2(88, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4dqe"]
+atlas = ExtResource("1_74sro")
+region = Rect2(176, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_inw1a"]
+atlas = ExtResource("1_74sro")
+region = Rect2(264, 64, 88, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tx7y2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_geu0d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lb774")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmunf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jx5hx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bdmwm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_80dxn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wgspi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bm6gi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pvwim")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j4dqe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_inw1a")
+}],
+"loop": 0,
+"name": &"shield-hit-void",
+"speed": 16.666666666666668
+}]

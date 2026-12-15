@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/xp-orb-absorb-arcane/sprite-sheet.png" id="1_57b5x"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c84vr"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0660c"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jd704"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3tv2l"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_migq6"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x7sj3"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5jjfw"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fld4a"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3wflf"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lfmde"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vtuw8"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v34gm"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fjhnm"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(192, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6y5a"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(240, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3absg"]
+atlas = ExtResource("1_57b5x")
+region = Rect2(288, 48, 48, 48)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c84vr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0660c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jd704")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3tv2l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_migq6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x7sj3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5jjfw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fld4a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3wflf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lfmde")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vtuw8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v34gm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fjhnm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p6y5a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3absg")
+}],
+"loop": 0,
+"name": &"xp-orb-absorb-arcane",
+"speed": 16.666666666666668
+}]

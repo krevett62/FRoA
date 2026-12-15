@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://Assets/VFX/telegraphs/aoe-cone-warn-violet/aoe-cone-warn-violet.tres" id="1_images"]
+
+[node name="AoeConeWarnViolet" type="AnimatedSprite2D"]
+texture_filter = 1
+offset = Vector2(34.0, 0.0)
+sprite_frames = ExtResource("1_images")
+autoplay = &"aoe-cone-warn-violet"

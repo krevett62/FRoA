@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/double-jump-ring-emerald/sprite-sheet.png" id="1_mrtyr"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j27mp"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(0, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4fkwk"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(56, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kvd8w"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(112, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jngv8"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(168, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sb0bp"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(224, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a4nws"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(280, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ecxwy"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(336, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htt0v"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(392, 0, 56, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_23ryq"]
+atlas = ExtResource("1_mrtyr")
+region = Rect2(0, 36, 56, 36)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j27mp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4fkwk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kvd8w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jngv8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sb0bp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a4nws")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ecxwy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htt0v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_23ryq")
+}],
+"loop": 0,
+"name": &"double-jump-ring-emerald",
+"speed": 16.666666666666668
+}]

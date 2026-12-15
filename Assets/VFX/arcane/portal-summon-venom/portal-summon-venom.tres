@@ -1,0 +1,187 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/portal-summon-venom/sprite-sheet.png" id="1_w54bi"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oh2r6"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(0, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73t5k"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(108, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_su0if"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(216, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18g4y"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(324, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_twe2r"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(432, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4mh2f"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(540, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dk1i4"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(648, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_brt5s"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(756, 0, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uu651"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(0, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ei6iu"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(108, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3kwe"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(216, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ggb3u"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(324, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c6j7q"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(432, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mgn4r"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(540, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eebcn"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(648, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_75brc"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(756, 128, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yblul"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(0, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qmtr1"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(108, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_axhwv"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(216, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q3els"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(324, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2i7f0"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(432, 256, 108, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lj5ig"]
+atlas = ExtResource("1_w54bi")
+region = Rect2(540, 256, 108, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oh2r6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73t5k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_su0if")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_18g4y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_twe2r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4mh2f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dk1i4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_brt5s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uu651")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ei6iu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3kwe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ggb3u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c6j7q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mgn4r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eebcn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_75brc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yblul")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qmtr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_axhwv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q3els")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2i7f0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lj5ig")
+}],
+"loop": 0,
+"name": &"portal-summon-venom",
+"speed": 12.5
+}]

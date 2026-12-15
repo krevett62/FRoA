@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/checkpoint-lit-soul/sprite-sheet.png" id="1_4rgom"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r7fm2"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(0, 0, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nyr07"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(64, 0, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8n0jj"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(128, 0, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dl21h"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(192, 0, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b5nsd"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(256, 0, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jrjgl"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(320, 0, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h6x81"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(384, 0, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2xllc"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(448, 0, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p2n03"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(0, 72, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3c2u"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(64, 72, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s8nxb"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(128, 72, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vxfwb"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(192, 72, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fvy4x"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(256, 72, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8rk8e"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(320, 72, 64, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3odhg"]
+atlas = ExtResource("1_4rgom")
+region = Rect2(384, 72, 64, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r7fm2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nyr07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8n0jj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dl21h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b5nsd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jrjgl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h6x81")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2xllc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p2n03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3c2u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s8nxb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vxfwb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fvy4x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8rk8e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3odhg")
+}],
+"loop": 0,
+"name": &"checkpoint-lit-soul",
+"speed": 14.285714285714286
+}]

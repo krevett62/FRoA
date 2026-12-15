@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/plasma-impact-ember/sprite-sheet.png" id="1_semyu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wytuy"]
+atlas = ExtResource("1_semyu")
+region = Rect2(0, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oq0mr"]
+atlas = ExtResource("1_semyu")
+region = Rect2(88, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18hfe"]
+atlas = ExtResource("1_semyu")
+region = Rect2(176, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f27hx"]
+atlas = ExtResource("1_semyu")
+region = Rect2(264, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q17nu"]
+atlas = ExtResource("1_semyu")
+region = Rect2(352, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kuuuu"]
+atlas = ExtResource("1_semyu")
+region = Rect2(440, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uyre8"]
+atlas = ExtResource("1_semyu")
+region = Rect2(528, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yvufm"]
+atlas = ExtResource("1_semyu")
+region = Rect2(616, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ap2mj"]
+atlas = ExtResource("1_semyu")
+region = Rect2(0, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nhw33"]
+atlas = ExtResource("1_semyu")
+region = Rect2(88, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ki8wx"]
+atlas = ExtResource("1_semyu")
+region = Rect2(176, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4qjgp"]
+atlas = ExtResource("1_semyu")
+region = Rect2(264, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_acexn"]
+atlas = ExtResource("1_semyu")
+region = Rect2(352, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vnh38"]
+atlas = ExtResource("1_semyu")
+region = Rect2(440, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jmqt7"]
+atlas = ExtResource("1_semyu")
+region = Rect2(528, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppy8h"]
+atlas = ExtResource("1_semyu")
+region = Rect2(616, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0oie0"]
+atlas = ExtResource("1_semyu")
+region = Rect2(0, 128, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gr7ia"]
+atlas = ExtResource("1_semyu")
+region = Rect2(88, 128, 88, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wytuy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oq0mr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_18hfe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f27hx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q17nu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kuuuu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uyre8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yvufm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ap2mj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nhw33")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ki8wx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4qjgp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_acexn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vnh38")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jmqt7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ppy8h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0oie0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gr7ia")
+}],
+"loop": 0,
+"name": &"plasma-impact-ember",
+"speed": 16.666666666666668
+}]

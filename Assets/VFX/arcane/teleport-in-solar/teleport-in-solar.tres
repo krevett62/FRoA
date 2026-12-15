@@ -1,0 +1,163 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/teleport-in-solar/sprite-sheet.png" id="1_i4ive"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bwuyp"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(0, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2cwt"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(40, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wr1ad"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(80, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7fml2"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(120, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1gan1"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(160, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_76ldy"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(200, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_df1lx"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(240, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aplhn"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(280, 0, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_udu6s"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(0, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21dhg"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(40, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3x464"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(80, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fbvna"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(120, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o5nil"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(160, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qidpi"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(200, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_236e1"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(240, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rtxw2"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(280, 64, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vk33s"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(0, 128, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qr8lk"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(40, 128, 40, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cowh3"]
+atlas = ExtResource("1_i4ive")
+region = Rect2(80, 128, 40, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bwuyp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f2cwt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wr1ad")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7fml2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1gan1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_76ldy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_df1lx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aplhn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_udu6s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_21dhg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3x464")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fbvna")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o5nil")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qidpi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_236e1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rtxw2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vk33s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qr8lk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cowh3")
+}],
+"loop": 0,
+"name": &"teleport-in-solar",
+"speed": 16.666666666666668
+}]

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/loot-beam-legendary/sprite-sheet.png" id="1_l36d3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2s7g"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(0, 0, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qarja"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(52, 0, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oe22o"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(104, 0, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jtvoh"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(156, 0, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vqsu8"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(208, 0, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bj3xx"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(260, 0, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lclot"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(312, 0, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7bcmk"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(364, 0, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4thek"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(0, 96, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q152b"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(52, 96, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x35or"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(104, 96, 52, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u41ab"]
+atlas = ExtResource("1_l36d3")
+region = Rect2(156, 96, 52, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f2s7g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qarja")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oe22o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jtvoh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vqsu8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bj3xx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lclot")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7bcmk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4thek")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q152b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x35or")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u41ab")
+}],
+"loop": 1,
+"name": &"loot-beam-legendary",
+"speed": 13.333333333333334
+}]

@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/level-up-frost/sprite-sheet.png" id="1_1rbat"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5uj8t"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(0, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1otlp"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(64, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7rf77"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(128, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_higxl"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(192, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6iia1"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(256, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ur55f"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(320, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aedjc"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(384, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24qst"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(448, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rj7jk"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(0, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_80sfl"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(64, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qywwg"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(128, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v7epi"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(192, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0cmce"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(256, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_phjc1"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(320, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p46p4"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(384, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7hg5"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(448, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yhh7x"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(0, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ydwdh"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(64, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s5h4i"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(128, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0otli"]
+atlas = ExtResource("1_1rbat")
+region = Rect2(192, 192, 64, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5uj8t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1otlp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7rf77")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_higxl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6iia1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ur55f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aedjc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_24qst")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rj7jk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_80sfl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qywwg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v7epi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0cmce")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_phjc1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p46p4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7hg5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yhh7x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ydwdh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s5h4i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0otli")
+}],
+"loop": 0,
+"name": &"level-up-frost",
+"speed": 14.285714285714286
+}]

@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/level-up-spirit/sprite-sheet.png" id="1_d084t"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppego"]
+atlas = ExtResource("1_d084t")
+region = Rect2(0, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oe8wp"]
+atlas = ExtResource("1_d084t")
+region = Rect2(64, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0sp5v"]
+atlas = ExtResource("1_d084t")
+region = Rect2(128, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1gvjn"]
+atlas = ExtResource("1_d084t")
+region = Rect2(192, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_borq0"]
+atlas = ExtResource("1_d084t")
+region = Rect2(256, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rvpxf"]
+atlas = ExtResource("1_d084t")
+region = Rect2(320, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7km1v"]
+atlas = ExtResource("1_d084t")
+region = Rect2(384, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18fhk"]
+atlas = ExtResource("1_d084t")
+region = Rect2(448, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cdqrq"]
+atlas = ExtResource("1_d084t")
+region = Rect2(0, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8joee"]
+atlas = ExtResource("1_d084t")
+region = Rect2(64, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qd7q3"]
+atlas = ExtResource("1_d084t")
+region = Rect2(128, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0ime"]
+atlas = ExtResource("1_d084t")
+region = Rect2(192, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g50b7"]
+atlas = ExtResource("1_d084t")
+region = Rect2(256, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bwra6"]
+atlas = ExtResource("1_d084t")
+region = Rect2(320, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i38kb"]
+atlas = ExtResource("1_d084t")
+region = Rect2(384, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_31ctv"]
+atlas = ExtResource("1_d084t")
+region = Rect2(448, 96, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xdqvi"]
+atlas = ExtResource("1_d084t")
+region = Rect2(0, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4v2k"]
+atlas = ExtResource("1_d084t")
+region = Rect2(64, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pdmka"]
+atlas = ExtResource("1_d084t")
+region = Rect2(128, 192, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iw6lp"]
+atlas = ExtResource("1_d084t")
+region = Rect2(192, 192, 64, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ppego")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oe8wp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0sp5v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1gvjn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_borq0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rvpxf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7km1v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_18fhk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cdqrq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8joee")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qd7q3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y0ime")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g50b7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bwra6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i38kb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_31ctv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xdqvi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4v2k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pdmka")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iw6lp")
+}],
+"loop": 0,
+"name": &"level-up-spirit",
+"speed": 14.285714285714286
+}]

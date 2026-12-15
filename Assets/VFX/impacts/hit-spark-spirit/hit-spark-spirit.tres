@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/hit-spark-spirit/sprite-sheet.png" id="1_tuxq2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0iuro"]
+atlas = ExtResource("1_tuxq2")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maw8l"]
+atlas = ExtResource("1_tuxq2")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oy0pm"]
+atlas = ExtResource("1_tuxq2")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t3hnu"]
+atlas = ExtResource("1_tuxq2")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ycil5"]
+atlas = ExtResource("1_tuxq2")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cjaud"]
+atlas = ExtResource("1_tuxq2")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yhn52"]
+atlas = ExtResource("1_tuxq2")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lv0f7"]
+atlas = ExtResource("1_tuxq2")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0iuro")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_maw8l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oy0pm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t3hnu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ycil5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cjaud")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yhn52")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lv0f7")
+}],
+"loop": 0,
+"name": &"hit-spark-spirit",
+"speed": 12.5
+}]

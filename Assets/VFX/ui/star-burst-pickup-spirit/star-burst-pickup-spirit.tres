@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/ui/star-burst-pickup-spirit/sprite-sheet.png" id="1_r68r8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0fnst"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(0, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l5v2b"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(40, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o5mus"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(80, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m8d3e"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(120, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wrcrv"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(160, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wwyn5"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(200, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6jqxd"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(240, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d37ia"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(280, 0, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hj6f8"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(0, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rs7cc"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(40, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ltqo5"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(80, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_funuy"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(120, 40, 40, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q18c8"]
+atlas = ExtResource("1_r68r8")
+region = Rect2(160, 40, 40, 40)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0fnst")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l5v2b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o5mus")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m8d3e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wrcrv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wwyn5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6jqxd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d37ia")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hj6f8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rs7cc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ltqo5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_funuy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q18c8")
+}],
+"loop": 0,
+"name": &"star-burst-pickup-spirit",
+"speed": 16.666666666666668
+}]

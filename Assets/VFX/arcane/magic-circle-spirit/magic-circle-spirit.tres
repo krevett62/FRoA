@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/magic-circle-spirit/sprite-sheet.png" id="1_82xne"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1qc0"]
+atlas = ExtResource("1_82xne")
+region = Rect2(0, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3jh81"]
+atlas = ExtResource("1_82xne")
+region = Rect2(96, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lsqnk"]
+atlas = ExtResource("1_82xne")
+region = Rect2(192, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6dfq"]
+atlas = ExtResource("1_82xne")
+region = Rect2(288, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n1aea"]
+atlas = ExtResource("1_82xne")
+region = Rect2(384, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wdcsx"]
+atlas = ExtResource("1_82xne")
+region = Rect2(480, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iiisn"]
+atlas = ExtResource("1_82xne")
+region = Rect2(576, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5p3xo"]
+atlas = ExtResource("1_82xne")
+region = Rect2(672, 0, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wigs1"]
+atlas = ExtResource("1_82xne")
+region = Rect2(0, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fjg8g"]
+atlas = ExtResource("1_82xne")
+region = Rect2(96, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kk7u"]
+atlas = ExtResource("1_82xne")
+region = Rect2(192, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y23ab"]
+atlas = ExtResource("1_82xne")
+region = Rect2(288, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a21gp"]
+atlas = ExtResource("1_82xne")
+region = Rect2(384, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_an0hy"]
+atlas = ExtResource("1_82xne")
+region = Rect2(480, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tfu11"]
+atlas = ExtResource("1_82xne")
+region = Rect2(576, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2jp8r"]
+atlas = ExtResource("1_82xne")
+region = Rect2(672, 64, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_upvvm"]
+atlas = ExtResource("1_82xne")
+region = Rect2(0, 128, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kerte"]
+atlas = ExtResource("1_82xne")
+region = Rect2(96, 128, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dpdlf"]
+atlas = ExtResource("1_82xne")
+region = Rect2(192, 128, 96, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rcxs8"]
+atlas = ExtResource("1_82xne")
+region = Rect2(288, 128, 96, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g1qc0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3jh81")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lsqnk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p6dfq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n1aea")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wdcsx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iiisn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5p3xo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wigs1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fjg8g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8kk7u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y23ab")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a21gp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_an0hy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tfu11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2jp8r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_upvvm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kerte")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dpdlf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rcxs8")
+}],
+"loop": 0,
+"name": &"magic-circle-spirit",
+"speed": 12.5
+}]

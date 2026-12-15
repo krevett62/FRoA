@@ -1,0 +1,3 @@
+Planche : 30 images de 48 x 53 px, pas de 50, marge de 2.
+Formule (script ffmpeg de l'auteur) : largeur = 2 + images x pas.
+Verifie : 2 + 30 x 50 = 1502, planche de 1502 px.

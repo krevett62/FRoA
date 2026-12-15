@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/air-dash-burst-emerald/sprite-sheet.png" id="1_afwk7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nihgo"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(0, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hy3s8"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(76, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e8g5s"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(152, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aoorq"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(228, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rqxc6"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(304, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wj757"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(380, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cn8a0"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(456, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_30ixb"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(532, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a1ine"]
+atlas = ExtResource("1_afwk7")
+region = Rect2(0, 56, 76, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nihgo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hy3s8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e8g5s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aoorq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rqxc6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wj757")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cn8a0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_30ixb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a1ine")
+}],
+"loop": 0,
+"name": &"air-dash-burst-emerald",
+"speed": 16.666666666666668
+}]

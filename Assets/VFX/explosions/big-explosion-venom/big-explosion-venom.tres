@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/explosions/big-explosion-venom/sprite-sheet.png" id="1_4u6ux"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nvidb"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(0, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hjhql"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(128, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_exlvh"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(256, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmta8"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(384, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_56yee"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(512, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v7j1o"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(640, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n4d7x"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(768, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dy00e"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(896, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vrg73"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(0, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_03oqm"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(128, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rwenq"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(256, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_617py"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(384, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lmpo7"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(512, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ilkdv"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(640, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e80fb"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(768, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r6utu"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(896, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wmwyl"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(0, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2rc7t"]
+atlas = ExtResource("1_4u6ux")
+region = Rect2(128, 256, 128, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nvidb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hjhql")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_exlvh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bmta8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_56yee")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v7j1o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n4d7x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dy00e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vrg73")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_03oqm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rwenq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_617py")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lmpo7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ilkdv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e80fb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r6utu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wmwyl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2rc7t")
+}],
+"loop": 0,
+"name": &"big-explosion-venom",
+"speed": 14.285714285714286
+}]

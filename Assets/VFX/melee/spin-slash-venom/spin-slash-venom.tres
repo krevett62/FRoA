@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/melee/spin-slash-venom/sprite-sheet.png" id="1_p5r2e"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lnumb"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(0, 0, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ndb4w"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(120, 0, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vj0bh"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(240, 0, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ph7hd"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(360, 0, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jqc5y"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(480, 0, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_myu2n"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(600, 0, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73h0u"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(720, 0, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h7p6c"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(840, 0, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ahw08"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(0, 72, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vthwe"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(120, 72, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ahhmj"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(240, 72, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ghm74"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(360, 72, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8w02g"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(480, 72, 120, 72)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e4jc7"]
+atlas = ExtResource("1_p5r2e")
+region = Rect2(600, 72, 120, 72)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lnumb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ndb4w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vj0bh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ph7hd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jqc5y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_myu2n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73h0u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h7p6c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ahw08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vthwe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ahhmj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ghm74")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8w02g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e4jc7")
+}],
+"loop": 0,
+"name": &"spin-slash-venom",
+"speed": 16.666666666666668
+}]

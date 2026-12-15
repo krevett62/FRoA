@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/shield-hit-ember/sprite-sheet.png" id="1_ck8m1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_raqvh"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(0, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ryi3e"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(88, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1g6rn"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(176, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_msidq"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(264, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uywqm"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(352, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_garvb"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(440, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4m5qh"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(528, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kxg78"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(616, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_334qf"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(0, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aqa13"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(88, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p0p2n"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(176, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mq1ip"]
+atlas = ExtResource("1_ck8m1")
+region = Rect2(264, 64, 88, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_raqvh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ryi3e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1g6rn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_msidq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uywqm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_garvb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4m5qh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kxg78")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_334qf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aqa13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p0p2n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mq1ip")
+}],
+"loop": 0,
+"name": &"shield-hit-ember",
+"speed": 16.666666666666668
+}]

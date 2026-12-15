@@ -1,0 +1,3 @@
+Planche : 11 images de 67 x 179 px, pas de 69, marge de 2.
+Formule (script ffmpeg de l'auteur) : largeur = 2 + images x pas.
+Verifie : 2 + 11 x 69 = 761, planche de 761 px.

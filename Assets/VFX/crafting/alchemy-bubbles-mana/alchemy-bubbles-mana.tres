@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/alchemy-bubbles-mana/sprite-sheet.png" id="1_a47aa"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r3s37"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(0, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b23fr"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(48, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wctu5"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(96, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0vslt"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(144, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_onl4s"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(192, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ued71"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(240, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7e10x"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(288, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c8rgf"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(336, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lyflf"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(0, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5oose"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(48, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hvat0"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(96, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3gfds"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(144, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0xy8d"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(192, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mcn4g"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(240, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_whukx"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(288, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vf1e1"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(336, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iyluj"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(0, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sg6l1"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(48, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sqiq5"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(96, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2hfh4"]
+atlas = ExtResource("1_a47aa")
+region = Rect2(144, 104, 48, 52)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r3s37")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b23fr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wctu5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0vslt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_onl4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ued71")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7e10x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c8rgf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lyflf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5oose")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hvat0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3gfds")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0xy8d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mcn4g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_whukx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vf1e1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iyluj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sg6l1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sqiq5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2hfh4")
+}],
+"loop": 1,
+"name": &"alchemy-bubbles-mana",
+"speed": 12.5
+}]

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/shield-hit-solar/sprite-sheet.png" id="1_apaqg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e6t4w"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(0, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pw11a"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(88, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kmwpl"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(176, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_io76t"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(264, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_thja3"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(352, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b1poa"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(440, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7dhli"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(528, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vmr3c"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(616, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11ja3"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(0, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qlb7u"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(88, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sfvm2"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(176, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d820l"]
+atlas = ExtResource("1_apaqg")
+region = Rect2(264, 64, 88, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e6t4w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pw11a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kmwpl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_io76t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_thja3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b1poa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7dhli")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vmr3c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_11ja3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qlb7u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sfvm2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d820l")
+}],
+"loop": 0,
+"name": &"shield-hit-solar",
+"speed": 16.666666666666668
+}]

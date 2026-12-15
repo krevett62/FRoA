@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/plasma-impact-venom/sprite-sheet.png" id="1_qm7du"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70qp6"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(0, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mb88b"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(88, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e865b"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(176, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bryou"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(264, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vo703"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(352, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d1n06"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(440, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_prg0f"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(528, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_430mj"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(616, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fcbq6"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(0, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3mhs8"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(88, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_827nx"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(176, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ujb0r"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(264, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iorp6"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(352, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n1nto"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(440, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jakc4"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(528, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0e3yc"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(616, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5m2mw"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(0, 128, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c02id"]
+atlas = ExtResource("1_qm7du")
+region = Rect2(88, 128, 88, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_70qp6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mb88b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e865b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bryou")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vo703")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d1n06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_prg0f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_430mj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fcbq6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3mhs8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_827nx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ujb0r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iorp6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n1nto")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jakc4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0e3yc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5m2mw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c02id")
+}],
+"loop": 0,
+"name": &"plasma-impact-venom",
+"speed": 16.666666666666668
+}]

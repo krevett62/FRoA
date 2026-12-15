@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/status/power-up-aura-frost/sprite-sheet.png" id="1_4auqa"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2wplp"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(0, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tjlsc"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(56, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41w2o"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(112, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5kr3g"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(168, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rmea7"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(224, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tnm8s"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(280, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m5e4e"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(336, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5by1j"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(392, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h34xm"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(0, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d1tgv"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(56, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vf42v"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(112, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6t0hj"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(168, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y2fi8"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(224, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dlpci"]
+atlas = ExtResource("1_4auqa")
+region = Rect2(280, 56, 56, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2wplp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tjlsc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41w2o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5kr3g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rmea7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tnm8s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m5e4e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5by1j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h34xm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d1tgv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vf42v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6t0hj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y2fi8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dlpci")
+}],
+"loop": 1,
+"name": &"power-up-aura-frost",
+"speed": 14.285714285714286
+}]

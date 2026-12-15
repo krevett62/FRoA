@@ -1,0 +1,171 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/crafting/alchemy-bubbles-health/sprite-sheet.png" id="1_lk5vg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gyno7"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(0, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lb2i6"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(48, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rlmq8"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(96, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gkyws"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(144, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gke68"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(192, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_47680"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(240, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tybw2"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(288, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xyqxg"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(336, 0, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mqnv4"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(0, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rnl3a"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(48, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ttc5y"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(96, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wavun"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(144, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4mjmb"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(192, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uhltx"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(240, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5b0ts"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(288, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yhius"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(336, 52, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jco1o"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(0, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6su6j"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(48, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b3ayq"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(96, 104, 48, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eql23"]
+atlas = ExtResource("1_lk5vg")
+region = Rect2(144, 104, 48, 52)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gyno7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lb2i6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rlmq8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gkyws")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gke68")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_47680")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tybw2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xyqxg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mqnv4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rnl3a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ttc5y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wavun")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4mjmb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uhltx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5b0ts")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yhius")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jco1o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6su6j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b3ayq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eql23")
+}],
+"loop": 1,
+"name": &"alchemy-bubbles-health",
+"speed": 12.5
+}]

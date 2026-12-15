@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://Assets/VFX/scifi/plasma-impact-venom/plasma-impact-venom.tres" id="1_images"]
+
+[node name="PlasmaImpactVenom" type="AnimatedSprite2D"]
+texture_filter = 1
+offset = Vector2(-10.0, 0.0)
+sprite_frames = ExtResource("1_images")
+autoplay = &"plasma-impact-venom"

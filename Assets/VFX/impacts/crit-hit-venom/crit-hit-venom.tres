@@ -1,0 +1,99 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/impacts/crit-hit-venom/sprite-sheet.png" id="1_adio3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d1d30"]
+atlas = ExtResource("1_adio3")
+region = Rect2(0, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jh4me"]
+atlas = ExtResource("1_adio3")
+region = Rect2(96, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4jt7n"]
+atlas = ExtResource("1_adio3")
+region = Rect2(192, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ttnpu"]
+atlas = ExtResource("1_adio3")
+region = Rect2(288, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gexl5"]
+atlas = ExtResource("1_adio3")
+region = Rect2(384, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ulll"]
+atlas = ExtResource("1_adio3")
+region = Rect2(480, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sgr3u"]
+atlas = ExtResource("1_adio3")
+region = Rect2(576, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b13gi"]
+atlas = ExtResource("1_adio3")
+region = Rect2(672, 0, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7hjo2"]
+atlas = ExtResource("1_adio3")
+region = Rect2(0, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nqnde"]
+atlas = ExtResource("1_adio3")
+region = Rect2(96, 80, 96, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pmf8k"]
+atlas = ExtResource("1_adio3")
+region = Rect2(192, 80, 96, 80)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d1d30")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jh4me")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4jt7n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ttnpu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gexl5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ulll")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sgr3u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b13gi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7hjo2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nqnde")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pmf8k")
+}],
+"loop": 0,
+"name": &"crit-hit-venom",
+"speed": 14.285714285714286
+}]

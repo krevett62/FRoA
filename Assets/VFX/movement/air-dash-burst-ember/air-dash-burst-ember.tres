@@ -1,0 +1,83 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/movement/air-dash-burst-ember/sprite-sheet.png" id="1_dd6bd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hvxkw"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(0, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_awhy5"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(76, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41fhg"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(152, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wh1eo"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(228, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_assvc"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(304, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mj2tg"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(380, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ervl"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(456, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trjxc"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(532, 0, 76, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bbwqa"]
+atlas = ExtResource("1_dd6bd")
+region = Rect2(0, 56, 76, 56)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hvxkw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_awhy5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_41fhg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wh1eo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_assvc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mj2tg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ervl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trjxc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bbwqa")
+}],
+"loop": 0,
+"name": &"air-dash-burst-ember",
+"speed": 16.666666666666668
+}]

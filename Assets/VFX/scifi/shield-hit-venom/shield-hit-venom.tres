@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/shield-hit-venom/sprite-sheet.png" id="1_mkhsk"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sxix3"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(0, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x1aig"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(88, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_48jsc"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(176, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1rm5g"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(264, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7qt3s"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(352, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2iojb"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(440, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1bwax"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(528, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uxrk6"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(616, 0, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63n4c"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(0, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vuqkv"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(88, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wukuf"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(176, 64, 88, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2yyma"]
+atlas = ExtResource("1_mkhsk")
+region = Rect2(264, 64, 88, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sxix3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x1aig")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_48jsc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1rm5g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7qt3s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2iojb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1bwax")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uxrk6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63n4c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vuqkv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wukuf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2yyma")
+}],
+"loop": 0,
+"name": &"shield-hit-venom",
+"speed": 16.666666666666668
+}]

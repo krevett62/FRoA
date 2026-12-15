@@ -1,0 +1,235 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/projectiles/magic-missile-solar/sprite-sheet.png" id="1_3lu7g"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2w26u"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(0, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gvnuy"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(156, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m5kpg"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(312, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k84lh"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(468, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c7g2q"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(624, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v1n3h"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(780, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ucclr"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(936, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_skekp"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(1092, 0, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b7xco"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(0, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ptsa5"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(156, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gngfa"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(312, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rs0m1"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(468, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ukwc4"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(624, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7fepn"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(780, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e6oqj"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(936, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ottx2"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(1092, 60, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5snub"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(0, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_846si"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(156, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_75fnp"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(312, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cp6wf"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(468, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k2gmn"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(624, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3mam"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(780, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_topa7"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(936, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f6d04"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(1092, 120, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t7s7s"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(0, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18bup"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(156, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_37lq0"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(312, 180, 156, 60)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdl6q"]
+atlas = ExtResource("1_3lu7g")
+region = Rect2(468, 180, 156, 60)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2w26u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gvnuy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m5kpg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k84lh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c7g2q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v1n3h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ucclr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_skekp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b7xco")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ptsa5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gngfa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rs0m1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ukwc4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7fepn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e6oqj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ottx2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5snub")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_846si")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_75fnp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cp6wf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k2gmn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3mam")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_topa7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f6d04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t7s7s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_18bup")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_37lq0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hdl6q")
+}],
+"loop": 0,
+"name": &"magic-missile-solar",
+"speed": 14.285714285714286
+}]

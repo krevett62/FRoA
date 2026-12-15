@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/VFX/explosions/small-explosion-frost/sprite-sheet.png" id="1_tn73x"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1trnt"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eyy7r"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3xklt"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eu10x"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qy70p"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vofc1"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ck2yy"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ja135"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dq1bt"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(0, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_etw8k"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(64, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f4fay"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(128, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bkaw4"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(192, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j23bm"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(256, 64, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q2ahr"]
+atlas = ExtResource("1_tn73x")
+region = Rect2(320, 64, 64, 64)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1trnt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eyy7r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3xklt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eu10x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qy70p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vofc1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ck2yy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ja135")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dq1bt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_etw8k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f4fay")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bkaw4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j23bm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q2ahr")
+}],
+"loop": 0,
+"name": &"small-explosion-frost",
+"speed": 16.666666666666668
+}]
