@@ -11,4 +11,5 @@ dossier_classes = "res://Resources/Classes/d20_custom"
 dossier_races = "res://Resources/Races/d20_custom"
 roster_de_depart = "res://Resources/Characters/Roster_d20"
 dossier_monstres = "res://Resources/Monsters/d20_edited/"
+dossier_rencontres = "res://Resources/Encounters/d20_custom/"
 combat_sur_le_plateau = false

@@ -102,25 +102,24 @@ func _ready() -> void:
 		_configuration_mise_de_cote = ConfigurationPartie.active
 	_construire_interface()
 	_remplir_systemes()
-	# ⭐⭐⭐ LA CONFIGURATION S'APPLIQUE AVANT QUE LES LISTES NE SE GARNISSENT (correctif du 15 déc.
-	# 2026 : « je n'ai plus que les personnages du d20 dans la sélection »). La liste des joueurs lit le
-	# roster de la configuration ACTIVE : si on la remplit avant d'appliquer, elle lit encore celle de
-	# la partie — et c'est le d20 qui gagne.
+	# ⭐⭐⭐ LA CONFIGURATION S'APPLIQUE AVANT QUE LES LISTES NE SE GARNISSENT (15 déc. 2026). La liste des
+	# joueurs lit le roster de la configuration ACTIVE : garnie avant, elle lit encore celle de la partie.
 	_appliquer_la_configuration_choisie()
+	_remplir_joueurs()
 	_remplir_tables()
 	_remplir_monstres()
-	# ⭐ Le PLUS TARD possible : la reprise a besoin de toutes les listes garnies — le système retenu
-	# décide quels monstres la liste propose, et la rencontre se relit dans la table retenue.
+	# ⭐⭐⭐ LA REPRISE VIENT EN DERNIER, ET C'EST ELLE QUI COMMANDE : elle repose les choix de l'auteur sur
+	# des listes DÉJÀ GARNIES. ⚠️⚠️ Ne rien regarnir après elle : `_remplir_*` VIDE sa liste avant de la
+	# remplir, donc un appel tardif efface ce que la reprise vient de reposer — c'est exactement le bug du
+	# 15 déc. 2026 (« mes choix précédents ne reviennent pas »), causé par un `_remplir_joueurs()` déplacé
+	# après cette ligne.
 	if restaurer_les_choix():
 		_message.text = "Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez."
 	else:
 		_message.text = "Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici."
-	# ⭐ Le PLUS TARD, donc : c'est la reprise qui a pu changer le sélecteur, et c'est le sélecteur qui
-	# décide dans quel système l'arène LIT ses fiches (voir _ecrire_le_systeme_de_l_ecran).
+	# ⭐ Et la configuration FINALE, celle que la reprise a pu changer : c'est elle qui décide dans quel
+	# système l'arène lit ses fiches (voir _ecrire_le_systeme_de_l_ecran).
 	_ecrire_le_systeme_de_l_ecran()
-	# ⭐⭐ ET LA LISTE DES JOUEURS EN DERNIER : elle dépend du roster de la configuration retenue, donc
-	# du choix final du sélecteur — reprise comprise.
-	_remplir_joueurs()
 
 
 ## ==============================================================================
@@ -175,14 +174,14 @@ func _construire_interface() -> void:
 	colonnes.add_child(droite)
 
 	_titre(gauche, "CONFIGURATION (système, classes, races, roster, monstres)")
-	_choix_systeme = _liste(gauche, 200.0)
+	_choix_systeme = _liste(gauche, 250.0)
 
 	_titre(gauche, "RENCONTRE (garnit les cinq emplacements d'un coup)")
 	var ligne_rencontre := HBoxContainer.new()
 	ligne_rencontre.add_theme_constant_override("separation", 6)
 	gauche.add_child(ligne_rencontre)
-	_choix_table = _liste(ligne_rencontre, 150.0)
-	_choix_entree = _liste(ligne_rencontre, 210.0)
+	_choix_table = _liste(ligne_rencontre, 345.0)
+	_choix_entree = _liste(ligne_rencontre, 455.0)
 
 	_titre(gauche, "ÉQUIPE (six emplacements)")
 	for i in range(NB_JOUEURS):
@@ -193,7 +192,7 @@ func _construire_interface() -> void:
 		numero.text = "%d." % (i + 1)
 		numero.custom_minimum_size = Vector2(18, 0)
 		ligne.add_child(numero)
-		var liste := _liste(ligne, 250.0)
+		var liste := _liste(ligne, 330.0)
 		_choix_joueur.append(liste)
 		_bouton_fiche(ligne, liste)
 		_bouton_atelier(ligne, liste)
@@ -463,7 +462,7 @@ func _ligne_monstre(parent: Node, index: int) -> void:
 	numero.custom_minimum_size = Vector2(18, 0)
 	ligne.add_child(numero)
 
-	_choix_monstre.append(_liste(ligne, 280.0))
+	_choix_monstre.append(_liste(ligne, 340.0))
 	_bouton_fiche(ligne, _choix_monstre.back())
 	_bouton_atelier(ligne, _choix_monstre.back())
 
@@ -475,7 +474,7 @@ func _ligne_monstre(parent: Node, index: int) -> void:
 	_quantites.append(quantite)
 	ligne.add_child(quantite)
 
-	var distance := _liste(ligne, 110.0)
+	var distance := _liste(ligne, 150.0)
 	_distances.append(distance)
 	_remplir_distances(distance)
 
@@ -737,9 +736,21 @@ func _sur_systeme_change(index: int) -> void:
 	# ⚠️ Une partie réelle n'en change jamais, et une configuration ne réécrit aucun fichier.
 	if index < 0 or index >= _configurations.size():
 		return
+	# ⚠️⚠️ ON SE SERT DU PARAMÈTRE, ET CE N'EST PAS COSMÉTIQUE : `_appliquer_la_configuration_choisie` lit
+	# `_choix_systeme.selected`, jamais l'index reçu. Le widget, lui, met `selected` à jour AVANT d'émettre —
+	# mais un appel qui passe l'index sans y toucher ne changeait donc RIEN, et c'est exactement ce qu'a attrapé
+	# `test_un_essai_ne_laisse_pas_son_systeme_a_la_partie` : le sélecteur semblait changer de système, et la
+	# partie gardait le sien. On synchronise donc la liste sur ce qu'on nous dit d'appliquer.
+	if _choix_systeme.selected != index:
+		_choix_systeme.selected = index
 	_appliquer_la_configuration_choisie()
 	# ⭐⭐ LES JOUEURS SUIVENT : le roster vient de la configuration, donc la liste change avec elle.
 	_remplir_joueurs()
+	# ⭐⭐ ET LES RENCONTRES AUSSI (correctif du 15 déc. 2026 : « je n'ai que celles du d100 quel que
+	# soit le fichier de config choisi ») : leur dossier vient lui aussi de la configuration, et
+	# `_remplir_tables` regarnit les entrées dans la foulée. Sans cet appel, changer de configuration
+	# laissait la liste des rencontres de la précédente.
+	_remplir_tables()
 
 
 func _sur_table_choisie(_index: int) -> void:
@@ -1035,6 +1046,15 @@ func _libelle_de(chemin: String) -> String:
 ## nom stable, on la relit donc dans la table retenue, avec la même liste qu'au moment du choix.
 
 
+## Le CHEMIN de la configuration que le sélecteur montre, ou vide s'il n'y en a pas : c'est ce que la
+## mémoire de l'arène retient (voir memoriser_les_choix). ⚠️ Une seule définition, comme partout : un index
+## se décalerait dès qu'un fichier de configuration s'ajoute, et c'est le bug qu'on vient de corriger.
+func _chemin_de_la_configuration(index: int) -> String:
+	if index < 0 or index >= _configurations.size():
+		return ""
+	return _configurations[index]
+
+
 ## Ce que l'arène retient en quittant l'écran (voir _exit_tree : on part lancer un essai, ou on rentre
 ## au hub — les deux passent par là).
 func memoriser_les_choix() -> void:
@@ -1044,6 +1064,12 @@ func memoriser_les_choix() -> void:
 		table = _tables[index_table].resource_path
 	_memoire = {
 		"systeme": int(_choix_systeme.get_item_metadata(_choix_systeme.selected)),
+		# ⭐⭐⭐ LA CONFIGURATION PAR SON CHEMIN (correctif du 15 déc. 2026 : « quand le combat se termine
+		# en arène il me charge une configuration différente »). Le SYSTÈME ne suffit plus : depuis que
+		# le sélecteur liste des FICHIERS, deux configurations peuvent porter le même système (« defaut »
+		# et « defaut_d20 » sont toutes deux d20) — restaurer le système retombait donc sur l'autre.
+		# Même règle que la rencontre, juste en dessous : on retient le chemin, pas un index ni un code.
+		"configuration": _chemin_de_la_configuration(_choix_systeme.selected),
 		"table": table,
 		"entree": _choix_entree.selected,
 		"joueurs": _chemins_des(_choix_joueur),
@@ -1067,10 +1093,23 @@ func memoriser_les_choix() -> void:
 func restaurer_les_choix() -> bool:
 	if _memoire.is_empty():
 		return false
-	# Le système d'abord : c'est lui qui filtre la liste des monstres.
-	var systeme: int = int(_memoire.get("systeme", -1))
-	if systeme >= 0 and systeme != int(_choix_systeme.get_item_metadata(_choix_systeme.selected)):
-		_selectionner_valeur(_choix_systeme, systeme)
+	# ⭐⭐⭐ LA CONFIGURATION D'ABORD, PAR SON CHEMIN (correctif du 15 déc. 2026). Avant elle, on restaurait
+	# le SYSTÈME : deux configurations du même système existant, la reprise retombait sur l'autre fichier.
+	# ⚠️ Le repli sur le système reste, pour une mémoire écrite par une version antérieure.
+	var configuration := str(_memoire.get("configuration", ""))
+	var retrouvee := false
+	if not configuration.is_empty():
+		for i in range(_configurations.size()):
+			if _configurations[i] == configuration:
+				_choix_systeme.selected = i
+				retrouvee = true
+				break
+	if not retrouvee:
+		var systeme: int = int(_memoire.get("systeme", -1))
+		if systeme >= 0 and systeme != int(_choix_systeme.get_item_metadata(_choix_systeme.selected)):
+			_selectionner_valeur(_choix_systeme, systeme)
+	if _choix_systeme.selected != int(_memoire.get("systeme", -1)) or retrouvee:
+		# Le système d'abord : c'est lui qui filtre la liste des monstres.
 		_remplir_monstres()
 	# La rencontre, par le CHEMIN de sa table : un index bougerait si un fichier s'ajoutait.
 	var table := str(_memoire.get("table", ""))

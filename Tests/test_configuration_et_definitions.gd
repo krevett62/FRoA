@@ -22,12 +22,16 @@ var _reussis: int = 0
 ## Le dossier temporaire de l'essai : ses propres classes, jamais celles de l'auteur.
 const DOSSIER_ESSAI := "user://test_tmp/classes_configuration"
 
+## ⭐ Un dossier RÉEL mais VIDE : c'est ainsi qu'on demande « le disque n'a rien à dire » sans tomber
+## sur le repli du moteur (voir test_sans_dossier_le_code_gagne).
+const DOSSIER_VIDE := "user://test_tmp/classes_vides"
+
 
 func _init() -> void:
 	_preparer_le_dossier_d_essai()
 	test_le_dossier_de_la_configuration_est_lu()
 	test_un_dossier_inexistant_ne_donne_rien()
-	test_sans_configuration_le_code_gagne()
+	test_sans_dossier_le_code_gagne()
 	_rapport()
 
 
@@ -60,17 +64,22 @@ func test_un_dossier_inexistant_ne_donne_rien() -> void:
 	_rendre_les_dossiers(avant)
 
 
-## ⭐⭐ LA PREUVE DU ROUGE : sans dossier nommé, c'est le CODE qui fournit la classe — celle que
-## l'arène utilisait sans le savoir. Si cet essai devenait faux, c'est que les fabriques en code
-## auraient disparu (ce que l'auteur a demandé pour plus tard) et ce test devrait être revu.
-func test_sans_configuration_le_code_gagne() -> void:
+## ⭐⭐ LA PREUVE DU ROUGE : avec un dossier de jeu RÉEL MAIS VIDE, le disque n'a rien à donner et
+## c'est le CODE qui fournit la définition — celle que l'arène utilisait sans le savoir.
+##
+## ⚠️⚠️ ET SURTOUT PAS DES DOSSIERS VIDES AU SENS « chaîne vide » : `definitions_personnage.gd:903`
+## retombe alors sur `dossier_classes` (le catalogue du MOTEUR), le disque gagne quand même, et
+## l'assertion est fausse — c'est l'erreur que cet essai a attrapée au premier passage (2/3).
+func test_sans_dossier_le_code_gagne() -> void:
+	_preparer_le_dossier_vide()
 	var avant := _dossiers_actuels()
-	DefinitionsPersonnage.definir_dossiers_du_jeu("", "")
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_VIDE, DOSSIER_VIDE)
 	var fiche := _classe_d_essai()
 	_verifier(
-		fiche.capacites.has(9) and not fiche.capacites.has(7),
-		"Sans dossier nommé, la classe vient du CODE (niveau 9, pas le 7 du fichier)"
+		not _niveau_7_contient(fiche, "du_fichier"),
+		"Sans rien sur le disque, la classe vient du CODE, pas du dossier d'essai"
 	)
+	_verifier(fiche.capacites.has(7), "…et la classe du code a bien un niveau 7")
 	_rendre_les_dossiers(avant)
 
 
@@ -83,6 +92,7 @@ func _classe_d_essai() -> DefinitionClasse:
 ## Deux dossiers et une classe, écrits par l'essai lui-même : le MÉCANISME se vérifie sans toucher aux
 ## données de l'auteur.
 func _preparer_le_dossier_d_essai() -> void:
+	DirAccess.make_dir_recursive_absolute(DOSSIER_VIDE)
 	var racine := DirAccess.make_dir_recursive_absolute(DOSSIER_ESSAI)
 	if racine != OK and not DirAccess.dir_exists_absolute(DOSSIER_ESSAI):
 		push_error("ECHEC : dossier d'essai impossible (%s)" % error_string(racine))
@@ -96,6 +106,20 @@ func _preparer_le_dossier_d_essai() -> void:
 	# ⚠️ Une COPIE : l'essai écrit sa propre classe, jamais celle de l'auteur.
 	if ResourceSaver.save(classe, sortie) != OK:
 		push_error("ECHEC : la classe d'essai ne s'écrit pas (%s)" % sortie)
+
+
+## ⭐⭐ LE SEUL DISCRIMINANT QUI NE DÉPEND D'AUCUNE DONNÉE DE L'AUTEUR : la classe d'essai porte la
+## valeur « du_fichier » au niveau 7, le code porte la sienne. Comparer les NIVEAUX ne dit rien — les
+## deux jeux de niveaux sont identiques (constaté le 15 déc. 2026 : `[1,7,8,9,13,15,18,26,29]` des deux
+## côtés). On regarde donc le CONTENU, et seulement s'il vient de l'essai.
+func _niveau_7_contient(fiche: DefinitionClasse, marqueur: String) -> bool:
+	return fiche.capacites.has(7) and str(fiche.capacites[7]).contains(marqueur)
+
+
+## Le dossier VIDE de l'essai : créé au besoin, jamais rempli.
+func _preparer_le_dossier_vide() -> void:
+	if not DirAccess.dir_exists_absolute(DOSSIER_VIDE):
+		DirAccess.make_dir_recursive_absolute(DOSSIER_VIDE)
 
 
 func _rendre_les_dossiers(avant: Array) -> void:
