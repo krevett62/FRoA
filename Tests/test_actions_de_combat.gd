@@ -853,10 +853,16 @@ func test_les_noms_de_statistiques_se_choisissent_dans_une_liste() -> void:
 	_debut("Les six colonnes de statistiques : une liste de choix, dont chaque mot est connu de la fiche")
 	var fiche := FicheEntite.new()
 	var proposes := ParametresD100.NOMS_DES_STATISTIQUES.split(",")
-	_egal(proposes[0], "", "Le premier choix est VIDE : c'est le « Nul » du classeur, aucun apport")
+	# ⚠️⚠️ LE PREMIER CHOIX PORTE UN MOT, ET NON DU VIDE — la mesure de l'auteur (19 déc. 2026) :
+	# « si on en a une en place on ne peut pas l'enlever pour mettre une chaîne vide ». Une entrée vide
+	# dans une liste déroulante ne se choisit pas : la statistique posée devenait donc irretirable.
+	_egal(proposes[0], "aucun", "Le premier choix s'appelle « aucun » : c'est le « Nul » du classeur")
+	# ⭐ ET LES DEUX ORTHOGRAPHES VEULENT EXACTEMENT LA MÊME CHOSE : le vide, que les .tres déjà écrits
+	# portent (le classeur y écrit « Nul »), et le mot que l'on choisit maintenant.
+	_egal(fiche.get_stat_totale(""), 0, "La chaîne vide ne lit aucune statistique")
+	_egal(fiche.get_stat_totale("aucun"), 0, "…et le mot « aucun » non plus")
 	for nom: String in proposes:
-		if nom.is_empty():
-			_egal(fiche.get_stat_totale(nom), 0, "…et ce choix-là ne lit aucune statistique")
+		if nom == "aucun":
 			continue
 		_verifier(
 			fiche._string_vers_effect_target(nom) != GameConstants.EffectTarget.HP,

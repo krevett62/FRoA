@@ -22,19 +22,23 @@ extends Resource
 ## nommer dans ses colonnes de statistiques : les six caractéristiques, et les quatre DÉRIVÉES du d100
 ## (« Att », « Def », « Mag », « Mdf » — voir GameConstants.STATS_DERIVEES_D100).
 ##
-## ⚠️⚠️ LA PREMIÈRE ENTRÉE EST VIDE, ET C'EST LE « NUL » DU CLASSEUR : une colonne vide n'apporte aucune
-## statistique, et la valeur du pouvoir ne vient alors que de sa colonne de valeur fixe (« DamVal »,
+## ⚠️⚠️ LA PREMIÈRE ENTRÉE EST « aucun », ET C'EST LE « Nul » DU CLASSEUR : une colonne qui n'apporte
+## aucune statistique, la valeur du pouvoir ne venant alors que de sa colonne de valeur fixe (« DamVal »,
 ## « EffBon »). C'est l'état de la grande majorité des colonnes du classeur.
+## ⭐⭐ ELLE PORTE UN MOT ET NON DU VIDE, ET C'EST UNE MESURE DE L'AUTEUR (19 déc. 2026) : « si on en a
+## une en place on ne peut pas l'enlever pour mettre une chaîne vide » — une entrée vide dans une liste
+## déroulante ne se choisit pas. Les deux orthographes restent acceptées (`""` dans les .tres déjà
+## écrits, « aucun » dans ceux qu'on vide à la main) et veulent exactement la même chose.
 ##
-## ⭐ ELLE SERT DE LISTE DÉROULANTE aux six champs ci-dessous (`@export_enum`) : l'auteur ne tape plus
+## ⭐ ELLE SERT DE LISTE DÉROULANTE aux six champs ci-dessous (`@export_custom`) : l'auteur ne tape plus
 ## jamais un nom — « auraient dû proposer un enum, ça aurait fait plus propre, là c'est vraiment propice
-## aux erreurs d'entrées » (19 déc. 2026). Un mot comme « magi » ne peut plus exister.
+## aux erreurs d'entrées ». Un mot comme « magi » ne peut plus exister.
 ##
-## ⚠️ POURQUOI UNE LISTE DE MOTS ET NON UN MEMBRE D'ÉNUMÉRATION : le nom qui en sort est celui que
+## ⚠️ POURQUOI UNE LISTE DE MOTS ET NON UN MEMBRE D'ÉNUMÉRATION SEUL : le nom qui en sort est celui que
 ## `FicheEntite.get_stat_totale` attend, et les .tres de l'auteur stockent déjà ces mots — passer à des
 ## numéros aurait obligé à en réécrire 597, dans 179 fichiers. La liste donne le même confort sans
 ## toucher à une seule donnée. ⚠️ Ajouter une statistique ici ne demande qu'un mot de plus.
-const NOMS_DES_STATISTIQUES := ",force,constitution,dexterite,agilite,intelligence,mental,attaque,magie,defense,mdf"
+const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intelligence,mental,attaque,magie,defense,mdf"
 
 @export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_attaque: String = "attaque"
 ## Expression de dés ajoutée à la statistique d'attaque (« 1d6 », « 2 », vide pour rien)

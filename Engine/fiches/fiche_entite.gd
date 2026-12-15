@@ -2760,6 +2760,12 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		"sp_max": return GameConstants.EffectTarget.SP_MAX
 		# ⚠️ « emplacements_sorts » n'est PAS ici, volontairement : un total n'a pas de niveau,
 		# et c'est le niveau qui décide (get_slots_max(niveau) lit les modificateurs lui-même).
+		# ⭐⭐ « AUCUN APPORT » A DEUX ORTHOGRAPHES, ET LES DEUX MÈNENT ICI : la chaîne VIDE (ce que les
+		# .tres déjà écrits portent quand une colonne du classeur est à « Nul ») et le mot « aucun » (ce
+		# que l'auteur choisit maintenant dans la liste déroulante — une entrée vide n'étant pas
+		# sélectionnable, il ne pouvait plus RETIRER une statistique une fois posée : sa mesure du
+		# 19 déc. 2026). AUCUN ne lit aucune statistique : `get_stat_totale` rend 0.
+		"", "aucun": return GameConstants.EffectTarget.AUCUN
 		_: return GameConstants.EffectTarget.HP # Valeur neutre par défaut (statistique inconnue)
 
 func _est_caracteristique(cible: GameConstants.EffectTarget) -> bool:

@@ -1790,7 +1790,18 @@ enum EffectTarget {
 	## rate ses sorts comme ses coups d'épée.
 	## Ajoutée en FIN d'énumération comme toutes les précédentes — jamais au milieu, les .tres et les
 	## parties sauvegardent cet index.
-	ATTAQUE_SORT
+	ATTAQUE_SORT,
+	## ⭐⭐ AUCUN APPORT — le « Nul » du classeur, et une VRAIE valeur depuis le 19 déc. 2026 : l'auteur
+	## a mesuré qu'une entrée VIDE dans une liste déroulante n'est pas sélectionnable, donc on ne pouvait
+	## plus RETIRER une statistique une fois posée. Il fallait un choix nommé.
+	##
+	## ⚠️ DEUX ORTHOGRAPHES POUR LA MÊME CHOSE, ET C'EST VOULU : les .tres déjà écrits portent la chaîne
+	## VIDE quand une colonne n'apporte rien (le classeur écrit « Nul »), et ceux qu'on videra à la main
+	## porteront « aucun ». `FicheEntite._string_vers_effect_target` traduit les DEUX vers ce membre, qui
+	## ne lit aucune statistique — rien n'est donc à reconvertir.
+	## ⚠️ Ajouté en FIN d'énumération comme tous les autres : les .tres et les parties sauvegardent cet
+	## index, un décalage au milieu rebrancherait tous les effets existants.
+	AUCUN
 }
 
 ## ==============================================================================
