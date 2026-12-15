@@ -719,7 +719,7 @@ func _on_equiper() -> void:
 	_equipement_modifie = false
 	_dire(
 		"Équipement de %s : chaque objet changé coûtera l'action du tour, le déplacement reste ouvert."
-		% unite_active.nom
+		% _nom_colore(unite_active)
 	)
 	popup_fiche_perso.ouvrir(unite_active, false, true)
 
@@ -1151,7 +1151,7 @@ func _on_cacher() -> void:
 	if action_prise or unite_active == null or not _est_un_heros(unite_active):
 		return
 	if Discretion.est_cache(unite_active):
-		_dire("%s est déjà dans l'ombre." % unite_active.nom)
+		_dire("%s est déjà dans l'ombre." % _nom_colore(unite_active))
 		return
 	var adversaires: Array = []
 	for combattant in plateaux_occupants():
@@ -1521,7 +1521,7 @@ func _on_attaquer() -> void:
 	rotation_du_mur = 0
 	attaque_armee = true
 	cibles_possibles = _cibles_a_portee(unite_active)
-	_dire("%s se prépare à frapper : cliquez une créature à portée." % unite_active.nom)
+	_dire("%s se prépare à frapper : cliquez une créature à portée." % _nom_colore(unite_active))
 	carte.queue_redraw()
 
 
@@ -1529,7 +1529,7 @@ func _on_pouvoirs() -> void:
 	if action_prise or unite_active == null or not _est_un_heros(unite_active):
 		return
 	if _remplir_le_menu_des_pouvoirs().is_empty():
-		_dire("%s n'a aucun sort à lancer." % unite_active.nom)
+		_dire("%s n'a aucun sort à lancer." % _nom_colore(unite_active))
 		return
 	if menu_pouvoirs != null:
 		menu_pouvoirs.position = (
@@ -1548,7 +1548,7 @@ func _on_objet() -> void:
 	if action_prise or unite_active == null or not _est_un_heros(unite_active):
 		return
 	if _remplir_le_menu_des_pouvoirs(ActionsDeCombat.OBJET).is_empty():
-		_dire("%s n'a aucun objet utilisable." % unite_active.nom)
+		_dire("%s n'a aucun objet utilisable." % _nom_colore(unite_active))
 		return
 	if menu_pouvoirs != null:
 		menu_pouvoirs.position = (
@@ -1639,7 +1639,9 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 	if not bool(rapport["valide"]):
 		# ⭐⚠️⚠️ UN REFUS DOIT S'EXPLIQUER (la leçon du 13 déc. : le silence fait croire à un jeu bloqué). On le
 		# dit, on oublie le pouvoir choisi, et le joueur GARDE son tour : il n'a rien dépensé.
-		_dire("%s ne peut pas lancer « %s » : %s." % [unite_active.nom, cap.nom, str(rapport["raison"])])
+		_dire("%s ne peut pas lancer %s : %s." % [
+			_nom_colore(unite_active), JournalDeCombat.nom_de_capacite(cap.nom), str(rapport["raison"])
+		])
 		pouvoir_choisi = {}
 		cibles_possibles = _cibles_a_portee(unite_active)
 		carte.queue_redraw()
@@ -1666,13 +1668,27 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 			ECHELLE_DES_EFFETS
 		)
 
-	_dire("%s lance « %s » sur %s." % [unite_active.nom, cap.nom, _qui_est_pris(prises)])
-	for phrase in rapport["phrases"]:
-		_dire(str(phrase))
-	# ⭐ UNE ZONE PEUT FAIRE TOMBER PLUSIEURS CRÉATURES : on retire chacune, et on le dit pour chacune.
+	# ⭐⭐⭐ LA LIGNE DU POUVOIR EST CELLE DU JOURNAL PARTAGÉ (voir JournalDeCombat.ligne_de_capacite) : les deux noms
+	# colorés, le nom du sort dans sa couleur, « sur … », puis les bilans après la flèche — la ligne que le combat
+	# classique écrit depuis toujours. Le plateau avait la sienne (« Aarakocra A lance « Talon » sur Héros B. ») et
+	# poussait ensuite une phrase par ligne : deux vérités, et une correction à faire deux fois.
+	#
+	# ⚠️ ON NE LUI PASSE QUE CE QU'IL EST SEUL À SAVOIR : la fonction qui colore un nom (`_nom_colore`), le VERBE
+	# (un héros utilise, une créature lance — c'est `_est_un_heros` qui le dit) et les prises, qui nomment la victime.
+	_dire(JournalDeCombat.ligne_de_capacite(
+		unite_active,
+		cap,
+		JournalDeCombat.bilans_de_capacite(_les_bilans_du_rapport(rapport)),
+		JournalDeCombat.verbe_de_capacite(_est_un_heros(unite_active)),
+		prises,
+		_nom_colore
+	))
+	# ⚠️ CHAQUE CRÉATURE QUI TOMBE QUITTE LE PLATEAU, ET ON LE DIT POUR CHACUNE : le bilan du journal dit « (mort) »,
+	# mais c'est LE PLATEAU qui change ensuite — le pion quitte sa case et son image se grise. Rien dans la mise en
+	# scène partagée ne parle des pions.
 	for prise in prises:
 		if prise != null and not prise.est_vivant():
-			_dire("%s s'effondre." % prise.nom)
+			_dire("%s s'effondre." % _nom_colore(prise))
 			_retirer_du_plateau(prise)
 	_rafraichir_les_etiquettes()
 	_depenser_l_action()
@@ -1733,8 +1749,8 @@ func _poser_la_zone(origine: Vector2i) -> void:
 	var ecart := plateau.distance(mienne, origine)
 	if ecart > portee:
 		_dire(
-			"Cette case est à %d et « %s » ne porte qu'à %d : rien n'est dépensé."
-			% [ecart, cap.nom, portee]
+			"Cette case est à %d et %s ne porte qu'à %d : rien n'est dépensé."
+			% [ecart, JournalDeCombat.nom_de_capacite(cap.nom), portee]
 		)
 		return
 
@@ -1801,14 +1817,21 @@ func _poser_la_zone(origine: Vector2i) -> void:
 	_lancer_sur(prises)
 
 
-## ⭐ SUR QUI LE POUVOIR EST TOMBÉ : celui qui ne prend qu'UNE créature la NOMME ; celui qui en prend plusieurs
-## le dit en nombre. Le journal, lui, nomme déjà chacun d'eux dans les phrases que la couche a rendues.
-func _qui_est_pris(prises: Array[FicheEntite]) -> String:
-	if prises.is_empty():
-		return "personne"
-	if prises.size() == 1:
-		return prises[0].nom
-	return "%d créatures" % prises.size()
+## ⭐⭐⭐ CE QUE LA COUCHE A RÉELLEMENT FAIT, remis dans la forme que le journal partagé attend : une phrase, et la
+## cible qu'elle concerne. Tout est DÉJÀ là (voir ActionsDeCombat.lancer_une_capacite, qui documente champ par
+## champ) — on relit, on ne recalcule rien, et on ne dit rien deux fois.
+##
+## ⚠️ C'est ce qui remplace les phrases brutes que l'écran poussait une par une : le journal, lui, les rassemble en
+## UNE ligne — « Aarakocra A lance Talon sur Héros B !  →  Héros B subit 6 dégâts (1d4+2) · … ».
+func _les_bilans_du_rapport(rapport: Dictionary) -> Array[Dictionary]:
+	var bilans: Array[Dictionary] = []
+	for entree in (rapport["par_cible"] as Array):
+		var detail: Dictionary = entree
+		var cible: FicheEntite = detail["cible"]
+		for phrase in (detail["phrases"] as Array):
+			if not str(phrase).is_empty():
+				bilans.append({ "cible": cible, "texte": str(phrase) })
+	return bilans
 
 
 ## ⭐⭐⭐ QUAND ON CLIQUE UNE CRÉATURE QUE LE POUVOIR CHOISI NE PEUT PAS PRENDRE, on le DIT. Le ciblage et la
@@ -1819,12 +1842,12 @@ func _expliquer_le_refus_du_pouvoir(vise: FicheEntite) -> void:
 	if cap == null or unite_active == null:
 		return
 	if not vise.est_vivant():
-		_dire("%s ne bouge plus." % vise.nom)
+		_dire("%s ne bouge plus." % _nom_colore(vise))
 		return
 	if not _le_pouvoir_peut_viser(cap, unite_active, vise):
 		_dire(
-			"« %s » ne peut pas prendre %s : ce n'est pas une cible de ce pouvoir."
-			% [cap.nom, vise.nom]
+			"%s ne peut pas prendre %s : ce n'est pas une cible de ce pouvoir."
+			% [JournalDeCombat.nom_de_capacite(cap.nom), _nom_colore(vise)]
 		)
 		return
 	var ecart := plateau.distance_des_corps(
@@ -1832,8 +1855,8 @@ func _expliquer_le_refus_du_pouvoir(vise: FicheEntite) -> void:
 		plateau.origine_de(vise), plateau.taille_de(vise)
 	)
 	_dire(
-		"%s est à %d case(s) et « %s » ne porte qu'à %d : approchez-vous par une case bleue."
-		% [vise.nom, ecart, cap.nom, _portee_d_un_pouvoir(cap)]
+		"%s est à %d case(s) et %s ne porte qu'à %d : approchez-vous par une case bleue."
+		% [_nom_colore(vise), ecart, JournalDeCombat.nom_de_capacite(cap.nom), _portee_d_un_pouvoir(cap)]
 	)
 
 
@@ -1919,8 +1942,12 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			# ⚠️ AUCUNE CIBLE À SA PORTÉE DEPUIS ICI : on le DIT (leçon du 13 déc. : le silence fait croire à un
 			# jeu bloqué), et on ne dépense rien — la créature frappera si elle est au contact.
 			_dire(
-				"%s garde « %s » pour plus tard : aucune cible à %d cases ou moins."
-				% [monstre.nom, pouvoir.nom, _portee_d_un_pouvoir(pouvoir)]
+				"%s garde %s pour plus tard : aucune cible à %d cases ou moins."
+				% [
+					_nom_colore(monstre),
+					JournalDeCombat.nom_de_capacite(pouvoir.nom),
+					_portee_d_un_pouvoir(pouvoir)
+				]
 			)
 			pouvoir_choisi = {}
 		else:
@@ -1932,7 +1959,7 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			return
 		pouvoir_choisi = {}
 	elif not _cibles_a_portee(monstre).has(cible):
-		_dire("%s avance vers %s." % [monstre.nom, cible.nom])
+		_dire("%s avance vers %s." % [_nom_colore(monstre), _nom_colore(cible)])
 
 	if _cibles_a_portee(monstre).has(cible):
 		_frapper(monstre, cible)
@@ -2420,10 +2447,13 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 ## message dit quoi faire (approcher par une case bleue).
 func _expliquer_le_refus(vise: FicheEntite) -> void:
 	if not vise.est_vivant():
-		_dire("%s ne bouge plus." % vise.nom)
+		_dire("%s ne bouge plus." % _nom_colore(vise))
 		return
 	if plateau.camp_de(vise) == plateau.camp_de(unite_active):
-		_dire("%s est des vôtres : c'est une créature du camp d'en face qu'il faut viser." % vise.nom)
+		_dire(
+			"%s est des vôtres : c'est une créature du camp d'en face qu'il faut viser."
+			% _nom_colore(vise)
+		)
 		return
 	var portee := _portee_de(unite_active)
 	var ecart := plateau.distance_des_corps(
@@ -2432,7 +2462,7 @@ func _expliquer_le_refus(vise: FicheEntite) -> void:
 	)
 	_dire(
 		"%s est à %d case(s) et votre allonge en fait %d : approchez-vous par une case bleue, puis frappez."
-		% [vise.nom, ecart, portee]
+		% [_nom_colore(vise), ecart, portee]
 	)
 
 
@@ -2789,7 +2819,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if vise == null:
 			_dire("L'action est prise pour ce tour ; il vous reste le déplacement.")
 		else:
-			_dire("L'action est prise pour ce tour : %s ne peut plus être visé." % vise.nom)
+			_dire("L'action est prise pour ce tour : %s ne peut plus être visé." % _nom_colore(vise))
 		return
 	# ⭐⭐⭐ UN POUVOIR DE ZONE SE POSE SUR UNE CASE, ET AVANT TOUTE AUTRE CHOSE : c'est l'endroit cliqué qui décide
 	# de qui la zone prend, et non la créature qui s'y trouve — le pouvoir n'est donc pas lancé ici, il est POSÉ

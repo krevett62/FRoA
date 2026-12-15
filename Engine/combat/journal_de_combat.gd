@@ -46,8 +46,12 @@ static func nom_de(nom: String, est_heros: bool, connu: bool = true) -> String:
 	return GameConstants.colorer_un_nom(nom, est_heros)
 
 
-## Le nom d'une capacités citée dans le journal (« Rune lance [Foi] »).
+## Le nom d'une capacité citée dans le journal (« Rune lance [Foi] »). ⚠️ Sans nom, on garde le mot de toujours —
+## « une capacité inconnue » —, écrit SANS couleur : c'est ce que l'écran classique disait déjà, et ce n'est pas une
+## capacité qu'on nomme, c'est un aveu.
 static func nom_de_capacite(nom: String) -> String:
+	if nom.is_empty():
+		return "une capacité inconnue"
 	return GameConstants.colorer_une_ligne(nom, GameConstants.COULEUR_NOM_CAPACITE)
 
 
@@ -145,3 +149,95 @@ static func ligne_attaque(
 		attaquant, nom_defenseur, ligne_jet, GameConstants.get_nom_defense(), defense,
 		colore(bilan, couleur_bilan), marque
 	]
+
+
+## ==============================================================================
+## LA CAPACITÉ
+## ==============================================================================
+##
+## Même partage que l'attaque : le journal met en scène, et les écrans ne lui passent que ce qu'il est seul à
+## savoir. Ici, ce qu'il ignore, c'est QUI est un héros — c'est pourquoi on lui DONNE la fonction qui colore un nom
+## (`nom_colore`, voir `nom_de`) au lieu de le laisser deviner.
+
+## ⭐⭐⭐ LE VERBE EST LE SEUL MOT QUI CHANGE SELON QUI AGIT : un héros UTILISE un pouvoir, une créature le LANCE.
+## C'est la règle du journal classique depuis toujours, et elle descend ici telle quelle — deux constantes, pour
+## qu'un écran ne puisse pas s'en inventer un troisième.
+const VERBE_DU_HEROS: String = "utilise"
+const VERBE_DU_MONSTRE: String = "lance"
+
+
+## Le verbe d'une capacité, selon qui agit (voir les deux constantes ci-dessus).
+static func verbe_de_capacite(est_heros: bool) -> String:
+	return VERBE_DU_HEROS if est_heros else VERBE_DU_MONSTRE
+
+
+## SUR QUI LE POUVOIR EST TOMBÉ — demande de l'auteur : « quand un ennemi attaque avec une capacité peux-tu
+## préciser la cible (si elle ne cible qu'un personnage) ou alors préciser « sur le groupe » pour un pouvoir
+## global ? ». Un pouvoir qui ne prend QU'UN personnage le NOMME ; plusieurs disent « sur le groupe » — le bilan,
+## lui, nomme chacun d'eux (voir `bilans_de_capacite`) —, et lancé sur soi, « sur lui-même » : « le kobold lance
+## Rage sur le kobold » serait ridicule.
+##
+## ⚠️⚠️ `nom_colore` EST LA FONCTION DE L'ÉCRAN QUI COLORERA UN NOM (voir `nom_de`), et elle est DEMANDÉE, jamais
+## devinée : le journal ne connaît aucun camp, c'est l'écran qui les connaît — c'est exactement le partage posé
+## par l'auteur. ⚠️ Et la déduplication se fait sur les CRÉATURES, jamais sur les textes : deux créatures qui
+## porteraient le même nom restent deux prises, et le « groupe » se dit quand il y en a vraiment deux.
+static func sur_qui(acteur: FicheEntite, cibles: Array[FicheEntite], nom_colore: Callable) -> String:
+	var prises: Array[FicheEntite] = []
+	for cible in cibles:
+		if cible != null and not prises.has(cible):
+			prises.append(cible)
+	if prises.is_empty():
+		return ""
+	if prises.size() > 1:
+		return " sur le groupe"
+	if prises[0] == acteur:
+		return " sur lui-même"
+	return " sur %s" % nom_colore.call(prises[0])
+
+
+## LA LIGNE DU JOURNAL d'une capacité : « Alys utilise Foi sur Guerrier1 !  →  35 dégâts de feu ». ⭐ `cibles`
+## NOMME LA VICTIME (voir `sur_qui`) : « le kobold lance Coup de gourdin ! » ne disait pas sur QUI, et le joueur ne
+## pouvait pas relire qui avait pris le coup. ⭐⭐ Et une capacité qui n'a rien produit garde sa seule ligne — on ne
+## fait pas cliquer le joueur pour lire un vide.
+##
+## ⚠️ `verbe` est fourni par l'écran, qui seul sait qui agit : voir `verbe_de_capacite`.
+static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: Array[String], verbe: String,
+		cibles: Array[FicheEntite], nom_colore: Callable) -> String:
+	var nom_du_sort := "" if cap == null else cap.nom
+	var ligne := "%s %s %s%s !" % [
+		nom_colore.call(acteur), verbe, nom_de_capacite(nom_du_sort), sur_qui(acteur, cibles, nom_colore)
+	]
+	if bilans.is_empty():
+		return ligne
+	return "%s  →  %s" % [ligne, " · ".join(bilans)]
+
+
+## LES PHRASES D'UN BILAN DE CAPACITÉ, prêtes pour le journal. ⚠️ DEUX NOMS DIFFÉRENTS, ET LES DEUX SONT VOULUS :
+## le MODULE nomme la cible DANS sa phrase (« La blessée récupère 6 PV », « Le yéti subit 12 dégâts de feu ») —
+## c'est un nom de COULEUR, qui dit de quel camp elle est. Ici, l'écran ajoute l'IDENTITÉ quand elle est
+## nécessaire : « Yéti A » et « Yéti B » sont deux créatures différentes, et la phrase du module ne les distingue
+## pas. Les deux ensemble se lisent « Yéti A : Le yéti subit 12 dégâts de feu » — redondant à l'œil, sans ambiguïté
+## à l'usage.
+##
+## Le nom ne s'ajoute donc que s'il y a PLUSIEURS cibles : « 12 dégâts de feu » se lit tout seul sur un sort à
+## cible unique, tandis que « Yéti A : 12 dégâts de feu · Yéti B : 8 dégâts de feu » dit qui a pris quoi.
+##
+## Chaque bilan est un dictionnaire `{ "cible": FicheEntite, "texte": String }` — la cible et ce qui lui est arrivé.
+static func bilans_de_capacite(bilans: Array[Dictionary]) -> Array[String]:
+	var cibles: Array[FicheEntite] = []
+	for bilan in bilans:
+		var cible: FicheEntite = bilan["cible"]
+		if not cibles.has(cible):
+			cibles.append(cible)
+	var plusieurs := cibles.size() > 1
+
+	var phrases: Array[String] = []
+	for bilan in bilans:
+		var cible: FicheEntite = bilan["cible"]
+		var texte: String = bilan["texte"]
+		# ⭐ Le même mot que sur une attaque d'arme : ce bilan a ACHÉVÉ sa cible. On ne le met que sur un bilan de
+		# DÉGÂTS — « Ragnar : +8 PV (mort) » n'aurait aucun sens.
+		if cible != null and not cible.est_vivant() and texte.contains("dégât"):
+			texte += " (mort)"
+		phrases.append("%s : %s" % [cible.nom, texte] if plusieurs else texte)
+	return phrases

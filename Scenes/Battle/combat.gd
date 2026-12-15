@@ -1127,7 +1127,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		return [] as Array[String]
 
 	# Construction de la liste finale des cibles — ⭐ UNE SEULE DÉFINITION, et le journal la RELIT (voir
-	# _sur_qui) : il ne se refait pas une idée de qui le pouvoir a pris.
+	# JournalDeCombat.sur_qui) : il ne se refait pas une idée de qui le pouvoir a pris.
 	var cibles := _cibles_effectives(cap, cibles_directes, groupe_cible)
 
 	# ⭐ L'ANIMATION DE LA CAPACITÉ (voir FicheCapacite.effet_visuel), cible par cible ET AVANT LA RÉSOLUTION :
@@ -1281,21 +1281,22 @@ func _noter_bilan(bilans: Array[Dictionary], cible: FicheEntite, texte: String) 
 ## LA LIGNE DU JOURNAL d'une capacité : « Alys utilise Foi sur Guerrier1 !  →  35 dégâts de feu ». Le VERBE
 ## est le seul mot qui change selon qui agit — un héros UTILISE, un monstre LANCE — et une capacité
 ## qui n'a rien produit garde sa seule ligne : on ne fait pas cliquer le joueur pour lire un vide.
-## ⭐ `cibles` NOMME LA VICTIME (voir _sur_qui) : c'est ce qui manquait — « le kobold lance Coup de
-## gourdin ! » ne disait pas sur QUI, et le joueur ne pouvait pas relire qui avait pris le coup.
+## ⭐ `cibles` NOMME LA VICTIME (voir JournalDeCombat.sur_qui) : c'est ce qui manquait — « le kobold lance Coup de
+## gourdin ! » ne disait pas sur QUI, et le joueur ne pouvait pas relire qui avait pris le coup. C'est là aussi que
+## se lisent « sur le groupe » et « sur lui-même ».
+##
+## ⭐⭐⭐ LA MISE EN SCÈNE VIT DANS `JournalDeCombat` (voir Engine/combat/journal_de_combat.gd), PARTAGÉE AVEC
+## L'ÉCRAN TACTIQUE : le plateau écrivait ses propres phrases de pouvoir (« Aarakocra A lance « Talon » sur Héros B »),
+## donc les deux écrans disaient la même chose de deux façons. Ici, on ne fait plus que lui passer ce qu'il ne peut
+## pas savoir : les noms, déjà colorés par cet écran (voir _nom_colore), et les cibles, qui nomment la victime.
 func _ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: Array[String], verbe: String,
 		cibles: Array[FicheEntite] = [] as Array[FicheEntite]) -> String:
-	var ligne := "%s %s %s%s !" % [
-		_nom_colore(acteur), verbe, _capacite_coloree(cap), _sur_qui(acteur, cibles)
-	]
-	if bilans.is_empty():
-		return ligne
-	return "%s  →  %s" % [ligne, " · ".join(bilans)]
+	return JournalDeCombat.ligne_de_capacite(acteur, cap, bilans, verbe, cibles, _nom_colore)
 
 
 ## LES CIBLES QU'UNE CAPACITÉ PREND VRAIMENT : celles qu'on lui donne (les vivantes), ou tout le groupe
 ## visé quand elle prend un groupe. ⭐ ELLE SERT DEUX FOIS — au calcul (`executer_capacite`) et au journal
-## (`_sur_qui`) — et c'est voulu : le journal ne se refait pas une idée de qui a été pris, il relit la
+## (`JournalDeCombat.sur_qui`) — et c'est voulu : le journal ne se refait pas une idée de qui a été pris, il relit la
 ## MÊME liste. Une seconde définition pourrait dire « sur le groupe » d'un pouvoir qui n'a touché qu'un
 ## monstre, ou l'inverse.
 func _cibles_effectives(cap: FicheCapacite, cibles_directes: Array,
@@ -1318,53 +1319,14 @@ func _cibles_effectives(cap: FicheCapacite, cibles_directes: Array,
 	return cibles
 
 
-## ⭐ SUR QUI LE POUVOIR EST TOMBÉ : demande de l'auteur — « quand un ennemi attaque avec une capacité
-## peux-tu préciser la cible (si elle ne cible qu'un personnage) ou alors préciser « sur le groupe » pour
-## un pouvoir global ? ». Un pouvoir qui ne prend QU'UN personnage le NOMME ; un pouvoir qui en prend
-## plusieurs dit « sur le groupe » (et le bilan, lui, nomme déjà chacun d'eux : voir
-## _formater_bilans_de_capacite). Un pouvoir lancé sur soi se lit « sur lui-même » — « le kobold lance
-## Rage sur le kobold » serait ridicule.
-func _sur_qui(acteur: FicheEntite, cibles: Array[FicheEntite]) -> String:
-	var prises: Array[FicheEntite] = []
-	for cible in cibles:
-		if cible != null and not prises.has(cible):
-			prises.append(cible)
-	if prises.is_empty():
-		return ""
-	if prises.size() > 1:
-		return " sur le groupe"
-	if prises[0] == acteur:
-		return " sur lui-même"
-	return " sur %s" % _nom_colore(prises[0])
-
-
-## Les phrases du bilan, prêtes pour le journal. ⚠️ DEUX NOMS DIFFÉRENTS, ET LES DEUX SONT VOULUS (14 déc.
-## 2026) : le MODULE nomme la cible DANS sa phrase (« La blessée récupère 6 PV », « Le yéti subit 12 dégâts
-## de feu ») — c'est un nom de COULEUR, qui dit de quel camp elle est. Ici, l'écran ajoute l'IDENTITÉ quand
-## elle est nécessaire : « Yéti A » et « Yéti B » sont deux créatures différentes, et la phrase du module ne
-## les distingue pas. Les deux ensemble se lisent « Yéti A : Le yéti subit 12 dégâts de feu » — redondant à
-## l'œil, sans ambiguïté à l'usage.
+## Les phrases du bilan, prêtes pour le journal.
 ##
-## Le nom ne s'ajoute donc que s'il y a PLUSIEURS cibles : « 12 dégâts de feu » se lit tout seul sur un sort
-## à cible unique, tandis que « Yéti A : 12 dégâts de feu · Yéti B : 8 dégâts de feu » dit qui a pris quoi.
+## ⭐⭐⭐ ELLE VIT DANS `JournalDeCombat.bilans_de_capacite` — le plateau tactique écrit la même ligne, donc les
+## mêmes bilans, et deux noms de cible n'y sont pas dits de deux façons. La règle de l'identité ajoutée quand il y a
+## plusieurs cibles est expliquée là-bas, avec celles du monde qui nomme :
+## voir Engine/combat/journal_de_combat.gd, `bilans_de_capacite`.
 func _formater_bilans_de_capacite(bilans: Array[Dictionary]) -> Array[String]:
-	var cibles: Array[FicheEntite] = []
-	for bilan in bilans:
-		var cible: FicheEntite = bilan["cible"]
-		if not cibles.has(cible):
-			cibles.append(cible)
-	var plusieurs := cibles.size() > 1
-
-	var phrases: Array[String] = []
-	for bilan in bilans:
-		var cible: FicheEntite = bilan["cible"]
-		var texte: String = bilan["texte"]
-		# ⭐ Le même mot que sur une attaque d'arme : ce bilan a ACHÉVÉ sa cible. On ne le met que
-		# sur un bilan de DÉGÂTS — « Ragnar : +8 PV (mort) » n'aurait aucun sens.
-		if cible != null and not cible.est_vivant() and texte.contains("dégât"):
-			texte += " (mort)"
-		phrases.append("%s : %s" % [cible.nom, texte] if plusieurs else texte)
-	return phrases
+	return JournalDeCombat.bilans_de_capacite(bilans)
 
 
 ## LE BILAN D'UN COUP DE POUVOIR : « 35 dégâts de feu », « CRITIQUE : 52 dégâts de feu », « raté »,
@@ -2171,12 +2133,13 @@ func _est_un_monstre(entite: FicheEntite) -> bool:
 			return true
 	return false
 
-## Renvoie le nom d'une capacité (sort, compétence, don) coloré pour le journal
+## Renvoie le nom d'une capacité (sort, compétence, don) coloré pour le journal.
+##
+## ⭐⭐⭐ LE NOM VIENT DE `JournalDeCombat.nom_de_capacite` : c'est lui qui porte la couleur de la palette et le mot
+## de toujours quand la capacité n'a pas de nom (« une capacité inconnue »). Le plateau tactique nomme donc les
+## pouvoirs de la même façon, sans une deuxième définition.
 func _capacite_coloree(cap: FicheCapacite) -> String:
-	if cap == null or cap.nom.is_empty():
-		return "une capacité inconnue"
-	# ⭐ Même palette, même vocabulaire : le nom d'un sort s'écrit comme celui d'un pouvoir de piège.
-	return GameConstants.colorer_une_capacite(cap.nom)
+	return JournalDeCombat.nom_de_capacite("" if cap == null else cap.nom)
 
 ## Journal de combat : ajoute une ligne à l'historique (RichTextLabel).
 ## Le message peut déjà contenir ses propres balises BBCode, on l'enveloppe

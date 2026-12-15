@@ -770,6 +770,108 @@ func test_le_journal_d_un_coup_est_celui_du_combat_classique() -> void:
 
 
 ## ==============================================================================
+## 4 ter. LE JOURNAL D'UN POUVOIR EST CELUI DU COMBAT CLASSIQUE
+## ==============================================================================
+
+## ⭐⭐⭐ LA LIGNE D'UN POUVOIR VIENT DU JOURNAL PARTAGÉ (18 déc. 2026, point D du chantier). Le plateau écrivait la
+## sienne — « Aarakocra A lance « Talon » sur Héros B. » — puis poussait UNE LIGNE PAR PHRASE rendue par la couche :
+## deux vérités à corriger séparément. La ligne partagée dit la même chose en UNE fois — le nom coloré du lanceur, le
+## VERBE de son camp, le nom du sort dans sa couleur, « sur … », puis les bilans après la flèche.
+##
+## ⚠️⚠️ LES DEUX FACES SONT ÉPROUVÉES, ET LA SECONDE EST CELLE QUI MORD : un héros UTILISE, une créature LANCE. Un
+## écran qui passerait toujours le même verbe passerait au vert avec une seule face — et mentirait sur la moitié des
+## lignes d'un combat. ⭐ La face de la créature passe par le MÊME chemin que l'IA : `_jouer_le_monstre` met l'unité
+## active sur la créature avant de lancer son pouvoir, et c'est exactement ce que fait cet essai.
+##
+## ⚠️ RIEN N'EST RECOPIÉ : le verbe, les noms, la couleur du sort et la flèche sont DEMANDÉS au journal partagé, comme
+## l'écran les lui demande. Écrire « utilise » ou « → » en dur ferait rougir l'essai le jour où l'auteur change la
+## formule — et ce n'est pas ce qu'on veut savoir.
+func test_la_ligne_d_un_pouvoir_est_celle_du_combat_classique() -> void:
+	var nom := "La ligne d'un pouvoir vient du journal partagé, et le verbe suit le camp qui agit"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran.groupes[1].get_premier_vivant()
+	_verifier(monstre != null, "L'essai a bien un monstre éloigné")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ ASSEZ DE POINTS DE VIE POUR SURVIVRE AU POUVOIR, DES DEUX CÔTÉS : on éprouve la ligne du pouvoir, pas celle
+	# d'une créature qui s'effondre — une mort ajouterait sa propre ligne et fausserait le compte.
+	monstre.pv_max = 9999
+	monstre.pv_actuels = 9999
+	heros.pv_max = 9999
+	heros.pv_actuels = 9999
+
+	# --- PREMIÈRE FACE : un HÉROS lance son pouvoir sur un monstre ---
+	_au_tour_de(ecran, heros)
+	var pouvoir := _un_pouvoir_de_degats(40)
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": pouvoir,
+		"objet": null,
+		"utilisable": true,
+	})
+	ecran.label_journal.text = ""
+	_clic(ecran, ecran.plateau.origine_de(monstre))
+
+	var du_heros: String = ecran.label_journal.text
+	print("   héros   : ", du_heros.replace("\n", " / "))
+	_verifier(
+		du_heros.contains("%s %s" % [
+			JournalDeCombat.nom_de(heros.nom, true), JournalDeCombat.verbe_de_capacite(true)
+		]),
+		"Le héros UTILISE son pouvoir, sous sa couleur de héros : « %s »" % du_heros
+	)
+	_verifier(
+		du_heros.contains(JournalDeCombat.nom_de_capacite(pouvoir.nom)),
+		"Le nom du sort porte la couleur des capacités : « %s »" % du_heros
+	)
+	_verifier(
+		du_heros.contains(" sur %s" % JournalDeCombat.nom_de(monstre.nom, false)),
+		"…et la victime est NOMMÉE, sous la couleur du camp d'en face : « %s »" % du_heros
+	)
+
+	# --- SECONDE FACE : une CRÉATURE lance ce même pouvoir sur un héros ---
+	ecran.action_prise = false
+	ecran.pouvoir_choisi = { "capacite": pouvoir, "objet": null }
+	ecran.unite_active = monstre
+	ecran.label_journal.text = ""
+	ecran._lancer_sur([heros] as Array[FicheEntite])
+
+	var du_monstre: String = ecran.label_journal.text
+	print("   créature : ", du_monstre.replace("\n", " / "))
+	_verifier(
+		du_monstre.contains("%s %s" % [
+			JournalDeCombat.nom_de(monstre.nom, false), JournalDeCombat.verbe_de_capacite(false)
+		]),
+		"Une créature LANCE le sien, sous sa couleur d'adversaire : « %s »" % du_monstre
+	)
+	_verifier(
+		JournalDeCombat.verbe_de_capacite(true) != JournalDeCombat.verbe_de_capacite(false),
+		"…et les deux verbes diffèrent : sans cela, le journal ne dirait rien du camp qui agit"
+	)
+
+	# ⭐⭐ LE BILAN SUIT LA FLÈCHE, ET LE JOURNAL NE LE LAISSE PAS VIDE : c'est ce que la ligne partagée promet — une
+	# seule ligne, avec ce qui s'est passé au bout. ⭐⭐ ET C'EST BIEN UNE SEULE LIGNE : les phrases de la couche
+	# étaient poussées une par une avant ce chantier, et c'est ce que cet essai compte.
+	var morceaux := du_monstre.split("\n")
+	_egal(morceaux.size(), 1, "La ligne du pouvoir tient en UNE ligne, bilans compris")
+	var apres_la_fleche := du_monstre.split("→")
+	_egal(apres_la_fleche.size(), 2, "Les bilans suivent la flèche du journal partagé : « %s »" % du_monstre)
+	if apres_la_fleche.size() == 2:
+		_verifier(
+			not str(apres_la_fleche[1]).strip_edges().is_empty(),
+			"…et la flèche ne mène pas au vide : « %s »" % du_monstre
+		)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
 ## 5. LE DERNIER ENNEMI TOMBE
 ## ==============================================================================
 
