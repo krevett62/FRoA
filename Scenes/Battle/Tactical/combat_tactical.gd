@@ -1859,14 +1859,28 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	var pouvoir := _pouvoir_que_le_monstre_lance(monstre)
 	if pouvoir != null:
 		pouvoir_choisi = {"capacite": pouvoir}
-		_lancer_sur([cible] as Array[FicheEntite])
-		await get_tree().create_timer(PAUSE_DE_L_IA).timeout
-		if is_instance_valid(self) and not combat_fini:
-			_tour_suivant()
-		return
-
-	if _cibles_a_portee(monstre).has(cible):
-		_frapper(monstre, cible)
+		var ancre := Vector2i(-1, -1)
+		if _le_pouvoir_vise_une_zone(pouvoir):
+			# ⭐⭐⭐ UNE ZONE SE POSE SUR UNE CASE, et c'est `_poser_la_zone` — donc `_lancer_sur` — qui fait tout
+			# le reste : c'est le chemin du joueur, à la ligne près. L'ancre vient de la règle qui rentabilise
+			# (le plus d'ennemis, sans sacrifier les siens).
+			ancre = _placement_de_zone(monstre, pouvoir)
+			if ancre == Vector2i(-1, -1):
+				pouvoir_choisi = {}
+			else:
+				_poser_la_zone(ancre)
+		if pouvoir_choisi.is_empty():
+			# Aucun placement ne valait le coup : elle garde son tour et frappera si elle est à portée.
+			pass
+		else:
+			await get_tree().create_timer(PAUSE_DE_L_IA).timeout
+			if is_instance_valid(self) and not combat_fini:
+				_tour_suivant()
+			return
+		pouvoir_choisi = {}
+	else:
+		if _cibles_a_portee(monstre).has(cible):
+			_frapper(monstre, cible)
 
 	await get_tree().create_timer(PAUSE_DE_L_IA).timeout
 	if is_instance_valid(self) and not combat_fini:
@@ -1877,19 +1891,26 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 ## dont la portée couvre au moins une créature du camp adverse. Le poids est celui que l'auteur règle sur la
 ## capacité, corrigé par celui de la créature (voir FicheEntite.get_poids_ia).
 ##
-## ⚠️ LES POUVOIRS DE ZONE NE SONT PAS ENCORE JOUÉS PAR L'IA : il faut choisir OÙ poser la zone, et ce choix
-## mérite sa propre règle (la place qui prend le plus d'ennemis — `ChoixDesPouvoirs` sait déjà dire si la zone
-## vaut le coup). En attendant, ils sont écartés ici plutôt que mal posés.
+## ⭐⭐ LES ZONES SONT MAINTENANT DU LOT, mais seulement les CENTRÉES (`BURST`, `EXPLOSION`) : ce sont les seules
+## dont la case visée est TOUT le choix (voir `_placement_de_zone`). Les formes DIRECTIONNELLES (cône, ligne,
+## mur, blast) demandent une ORIENTATION, que le joueur donne à la souris et à la touche R — l'IA n'a pas encore
+## de viseur : elles sont donc écartées plutôt que tirées au hasard.
 ## ⚠️ Un pouvoir sans cible atteignable ne compte pas, même à poids 100 : la créature avancera et frappera.
 func _pouvoir_que_le_monstre_lance(monstre: FicheEntite) -> FicheCapacite:
 	var meilleure: FicheCapacite = null
 	var meilleur_poids := 0
 	var mienne := plateau.origine_de(monstre)
 	for capacite in monstre.get_capacites_a_proposer_en_combat():
-		if capacite == null or _le_pouvoir_vise_une_zone(capacite):
+		if capacite == null:
 			continue
 		var poids := maxi(0, monstre.get_poids_ia(capacite))
 		if poids <= 0 or poids <= meilleur_poids:
+			continue
+		if _le_pouvoir_vise_une_zone(capacite):
+			if not _est_une_zone_centree(capacite) or _placement_de_zone(monstre, capacite) == Vector2i(-1, -1):
+				continue
+			meilleur_poids = poids
+			meilleure = capacite
 			continue
 		var portee := _portee_d_un_pouvoir(capacite)
 		var atteignable := false
@@ -1906,6 +1927,64 @@ func _pouvoir_que_le_monstre_lance(monstre: FicheEntite) -> FicheCapacite:
 		meilleur_poids = poids
 		meilleure = capacite
 	return meilleure
+
+
+## ⭐⭐ LES FORMES DONT LA CASE VISÉE EST TOUT LE CHOIX : celles qui se posent AUTOUR d'un point. Le cône, la ligne,
+## le mur et le blast partent du LANCEUR et se dirigent vers la case visée : leur orientation est une seconde
+## décision, et elle n'est pas encore donnée à l'IA.
+static func _est_une_zone_centree(cap: FicheCapacite) -> bool:
+	if cap == null or cap.taille_de_zone <= 0:
+		return false
+	return (
+		cap.forme_de_zone == GameConstants.FormeDeZone.BURST
+		or cap.forme_de_zone == GameConstants.FormeDeZone.EXPLOSION
+	)
+
+
+## ⭐⭐⭐ OÙ POSER LA ZONE : LA CASE QUI RENTABILISE LE PLUS (demande de l'auteur : « on cherche à cibler le
+## maximum d'ennemis pour rentabiliser »). On essaie TOUTES les cases que le pouvoir peut atteindre, on compte
+## ce que chacune prendrait, et c'est `ChoixDesPouvoirs.meilleure_zone` qui tranche — le plus d'ennemis, puis le
+## moins d'alliés, et le refus net si rien ne vaut le coup.
+##
+## ⚠️ Les alliés RÉSISTANTS sont comptés à 0 pour l'instant : aucune fiche ne déclare encore ce qu'elle absorbe
+## (la règle les attend, elle est déjà écrite et éprouvée — voir ChoixDesPouvoirs). Le jour où les fiches sauront
+## le dire, c'est `vaut_la_peine_pour` qu'il faudra appeler ici, et rien d'autre ne changera.
+## Rend Vector2i(-1, -1) quand aucun placement ne vaut le coup — la créature renonce et garde son tour.
+func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
+	if not _est_une_zone_centree(cap):
+		return Vector2i(-1, -1)
+	var mienne := plateau.origine_de(monstre)
+	if mienne == Vector2i(-1, -1):
+		return Vector2i(-1, -1)
+	var portee := _portee_d_un_pouvoir(cap)
+	var candidats: Array = []
+	for x in range(plateau.largeur):
+		for y in range(plateau.hauteur):
+			var ancre := Vector2i(x, y)
+			if plateau.distance(mienne, ancre) > portee:
+				continue
+			var cases := ReglesTactiques.cases_d_une_forme(
+				cap.forme_de_zone, cap.taille_de_zone, ancre, mienne, Vector2i.ZERO
+			)
+			var ennemis := 0
+			var allies := 0
+			for cellule in cases:
+				if not plateau.est_dans_la_carte(cellule):
+					continue
+				for autre in plateaux_occupants():
+					if autre == null or not autre.est_vivant() or plateau.origine_de(autre) != cellule:
+						continue
+					if autre == monstre or plateau.camp_de(autre) == plateau.camp_de(monstre):
+						allies += 1
+					else:
+						ennemis += 1
+			candidats.append(
+				{"origine": ancre, "ennemis": ennemis, "allies": allies, "allies_resistants": 0}
+			)
+	var choisi := ChoixDesPouvoirs.meilleure_zone(candidats)
+	if choisi < 0:
+		return Vector2i(-1, -1)
+	return candidats[choisi]["origine"]
 
 
 func _cible_la_plus_proche(attaquant: FicheEntite) -> FicheEntite:
