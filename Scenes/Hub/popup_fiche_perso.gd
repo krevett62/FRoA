@@ -2178,8 +2178,56 @@ func _rafraichir_sorts_de_camp() -> void:
 		liste_sorts_hc.add_child(aucun)
 		return
 
-	for cap in sorts:
-		_ajouter_lignes_sort_de_camp(cap)
+	# ⭐⭐⭐ UNE SECTION PAR CATÉGORIE (demande de l'auteur, 19 déc. 2026 : « sur la feuille de personnage tu peux
+	# ordonner la liste des sorts & capacités en séparant dans la liste ceux de différentes catégories — ceux qui
+	# coûtent des TP, ceux qui ont des utilisations par rencontre, par jour, et enfin les slots » ; puis « j'ai
+	# oublié les sorts at will »). L'ordre est celui de SECTIONS_DES_SORTS, et la catégorie vient de la CAPACITÉ
+	# elle-même (`cost`, l'énuméré AbilityCost : Atwill / Mp / Sp / Slot / Encounter / Daily / Recharge).
+	# ⚠️ ON NE TRIE PAS LA LISTE, ON LA FILTRE SECTION PAR SECTION : un tri par catégorie ne garantit pas l'ordre
+	# à l'intérieur d'une section, et le hasard n'a rien à faire dans une feuille de personnage. Ici, chaque
+	# section garde l'ordre que la fiche a rendu.
+	for section in SECTIONS_DES_SORTS:
+		var ceux_de_la_section: Array[FicheCapacite] = []
+		for cap in sorts:
+			if (section["costs"] as Array).has(_cost_de(cap)):
+				ceux_de_la_section.append(cap)
+		if ceux_de_la_section.is_empty():
+			continue
+		var titre_section := Label.new()
+		titre_section.text = str(section["titre"])
+		titre_section.modulate = COULEUR_INFOS
+		liste_sorts_hc.add_child(titre_section)
+		for cap in ceux_de_la_section:
+			_ajouter_lignes_sort_de_camp(cap)
+
+
+## ⭐⭐⭐ LES SECTIONS DE LA LISTE DES SORTS, DANS L'ORDRE DEMANDÉ PAR L'AUTEUR. `None` est en DERNIER parce que
+## « aucune catégorie » ne se range nulle part ailleurs : ce qui n'est ni gratuit, ni à ressources, ni à
+## emplacements, ni à usages limités finit là — et il figure pour qu'une capacité ne PUISSE PAS disparaître de
+## la feuille : toute capacité a une section.
+## ⚠️ `costs` est une LISTE : `Mp` et `Sp` sont la même catégorie pour l'auteur (« ceux qui coûtent des TP »),
+## et deux sections qui porteraient le même titre seraient une faute d'affichage. `Recharge` vient après
+## `Daily` : c'est un usage limité, comme elle, mais qui se recharge à sa façon.
+const SECTIONS_DES_SORTS: Array[Dictionary] = [
+	{ "costs": [GameConstants.AbilityCost.ATWILL], "titre": "— À VOLONTÉ —" },
+	{
+		"costs": [GameConstants.AbilityCost.MP, GameConstants.AbilityCost.SP],
+		"titre": "— COÛTENT DES TP —",
+	},
+	{ "costs": [GameConstants.AbilityCost.ENCOUNTER], "titre": "— UTILISATIONS PAR RENCONTRE —" },
+	{ "costs": [GameConstants.AbilityCost.DAILY], "titre": "— UTILISATIONS PAR JOUR —" },
+	{ "costs": [GameConstants.AbilityCost.RECHARGE], "titre": "— À RECHARGER —" },
+	{ "costs": [GameConstants.AbilityCost.SLOT], "titre": "— EMPLACEMENTS DE SORTS —" },
+	{ "costs": [GameConstants.AbilityCost.NONE], "titre": "— SANS COÛT PARTICULIER —" },
+]
+
+
+## La catégorie d'une capacité, telle qu'elle la déclare. Rend `NONE` quand rien n'est renseigné : la capacité
+## tombe alors dans la dernière section, jamais hors de la liste.
+func _cost_de(cap: FicheCapacite) -> int:
+	if cap == null:
+		return int(GameConstants.AbilityCost.NONE)
+	return int(cap.cost)
 
 
 ## ⭐⭐⭐ LES CIBLES D'UN SORT DE CAMP N'APPARAISSENT QU'UNE FOIS LE SORT CHOISI (demande de l'auteur,
