@@ -119,6 +119,18 @@ extends Resource
 ## confondre avec `element` ni avec `element_touche`).
 @export var element_effet: GameConstants.TypeDegats = GameConstants.TypeDegats.AUCUN
 
+## ⭐⭐⭐ LE TYPE DU SECOND EFFET — la colonne 22 du classeur (« EffType »), et le mot y est gardé TEL QUEL.
+##
+## ⚠️⚠️ CE N'EST PAS `FicheCapacite.statut_inflige` QUI DIT CELA : « statut_inflige est pour le d20 »
+## (l'auteur, 19 déc. 2026 — l'importeur y écrivait l'EffType, et l'auteur l'a vu tout de suite).
+## C'est bien ce champ-ci le groupe du d100, comme ses six voisins ci-dessus.
+##
+## Le classeur y écrit : « Cure status » — le masque d'états de la cible RETOMBE À ZÉRO, tout d'un coup
+## (le VBA : `Cells(defpos, GetCol("Status")).Value2 = 0`) —, « Death », ou l'un de ses états (Poison,
+## Disease, Paralysis, Sleep, Seals). Sa colonne « Target », elle, ne dit PAS l'état : elle dit sur quoi
+## le pouvoir agit (« HP »), ce pourquoi la lire pour connaître l'état à lever donnait une liste VIDE.
+@export var type_effet_secondaire: String = ""
+
 @export_group("Options (les bits P_* du VBA)")
 ## Sans cette option, la capacité ne fait jamais de critique et ne rate jamais tout à fait :
 ## le VBA ramène alors 1,5 à 1 et 0 à 0,5 (c'est le cas des sorts de soin).

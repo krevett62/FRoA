@@ -425,3 +425,56 @@ func test_les_pouvoirs_se_lancent() -> void:
 	print("  %d pouvoir(s) résolu(s)" % resolus)
 	_verifier(resolus >= 50, "Le catalogue a bien été passé en revue (%d résolus)" % resolus)
 	_fin("Les règles du d100 savent résoudre tout le catalogue")
+
+
+## ⭐⭐⭐ LA COLONNE 22 DU CLASSEUR (« EffType ») EST LE TYPE DU SECOND EFFET — et « Cure status » LÈVE TOUT.
+##
+## Le classeur a DEUX façons de dire qu'un pouvoir défait un état, et la même branche de l'importeur les
+## confondait : « Cure status » (un EffType — le masque d'états de la cible RETOMBE À ZÉRO, le VBA écrit
+## `Cells(defpos, GetCol("Status")).Value2 = 0`) et un pouvoir de Type « Dispel » (dont la colonne Target,
+## elle, NOMME l'état à lever). Or la Target de « Cure status » vaut « HP » : la lire donnait une liste
+## VIDE, et le cure ne partait jamais — Regen (« Ressurect and cure all status ») portait
+## `statuts_soignes = []` (mesure du 19 déc. 2026, à partir du VBA collé par l'auteur).
+##
+## ⚠️ LA CONTRE-ÉPREUVE, CE SONT LES DEUX RÉVEILS : la feuille donne à MoonDew et SolDew la MÊME ligne,
+## alors que l'un ne lève que « dead » et l'autre tout (« mon MoonDew et SolDew sont tous deux des réveils
+## mais soignant également d'ailleurs ; SolDew soigne tout statut, MoonDew ne soigne que « dead » »,
+## l'auteur). Un « lève tout » posé à la volée les aurait confondus.
+##
+## ⚠️ Les lignes du classeur sont montées ICI, à la main : aucun fichier du catalogue n'est ouvert.
+func test_la_colonne_efftype_dit_ce_que_le_second_effet_fait() -> void:
+	_debut("La colonne « EffType » : « Cure status » lève tout, un état nommé s'inflige, et les deux réveils gardent leur règle")
+	var regen := _une_ligne_du_classeur("regen", "Cure status")
+	_verifier(regen.soigne_tous_les_statuts, "« Cure status » lève TOUS les états — sa Target (« HP ») n'en nomme aucun")
+	_verifier(regen.statuts_soignes.is_empty(), "…et n'en nomme donc aucun")
+
+	var lune := _une_ligne_du_classeur("moondew", "Cure status")
+	_verifier(not lune.soigne_tous_les_statuts, "MoonDew, lui, ne lève PAS tout")
+	_egal(lune.statuts_soignes, PackedStringArray(["dead"]), "…il ne lève que « dead »")
+
+	var soleil := _une_ligne_du_classeur("soldew", "Cure status")
+	_verifier(soleil.soigne_tous_les_statuts, "SolDew lève tout, comme le classeur le dit de lui")
+
+	var araignee := _une_ligne_du_classeur("araignee", "Poison")
+	_egal(araignee.statut_inflige, "poison", "Un EffType qui NOMME un état l'inflige, comme avant")
+
+	_fin("La colonne « EffType » : « Cure status » lève tout, un état nommé s'inflige, et les deux réveils gardent leur règle")
+
+
+## Une ligne du classeur telle que l'importeur la reçoit, réduite à ce que cette question regarde.
+func _une_ligne_du_classeur(identifiant: String, efftype: String) -> FicheCapacite:
+	var fiche := FicheCapacite.new()
+	fiche.id = identifiant
+	fiche.nom = identifiant
+	var ligne := {
+		"Type": "Boost",
+		"Target": "HP",
+		"EffType": efftype,
+		"DamElem": "Healing",
+		"SecElem": "Healing",
+		"HitElem": "None",
+	}
+	(load("res://Docs/VBA/pouvoirs_vers_tres.gd") as GDScript)._enrichir_effets(
+		fiche, ligne, GameConstants.TypeDegats.SOIN, PackedStringArray(), {}
+	)
+	return fiche
