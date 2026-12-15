@@ -2696,20 +2696,28 @@ func test_le_menu_se_partage_entre_pouvoirs_et_objets() -> void:
 	# capacité, et un objet qui porte lui aussi une capacité — c'est la forme exacte d'`actions_possibles`.
 	var une_capacite := FicheCapacite.new()
 	une_capacite.nom = "Éclat de l'essai"
+	# ⭐⭐ ET UNE CAPACITÉ QUE NULLE OBJET NE SERT : c'est l'autre moitié de la règle (« un pouvoir porté par un
+	# objet équipé remonte par deux chemins » — celui-ci n'en prend qu'un, il doit donc rester sous « Pouvoirs »).
+	var une_capacite_libre := FicheCapacite.new()
+	une_capacite_libre.nom = "Éclat libre de l'essai"
 	var un_objet := FicheItem.new()
 	un_objet.nom = "Parchemin de l'essai"
 	var proposees: Array = [
 		{ "type": ActionsDeCombat.ATTAQUE, "capacite": null, "objet": null, "utilisable": true },
 		{ "type": ActionsDeCombat.CAPACITE, "capacite": une_capacite, "objet": null, "utilisable": true },
+		{ "type": ActionsDeCombat.CAPACITE, "capacite": une_capacite_libre, "objet": null, "utilisable": true },
 		{ "type": ActionsDeCombat.OBJET, "capacite": une_capacite, "objet": un_objet, "utilisable": true },
 	]
 
 	var capacites: Array = ecran._les_entrees_du_type(proposees, ActionsDeCombat.CAPACITE)
 	var objets: Array = ecran._les_entrees_du_type(proposees, ActionsDeCombat.OBJET)
 
-	_egal(capacites.size(), 1, "Le partage garde la capacité, et elle seule")
-	_egal(objets.size(), 1, "Le partage garde l'objet, et lui seul")
+	# ⚠️⚠️ UN POUVOIR QU'UN OBJET SERT NE SE LISTE PAS AUSSI SOUS « POUVOIRS » (retour de l'auteur, 19 déc. 2026 :
+	# « les objets utilisables apparaissent dans la liste des pouvoirs et des objets », son bâton WoodCane, qui
+	# soigne par un pouvoir ET s'utilise comme objet). Il est proposé par le menu des objets, et c'est tout.
+	_egal(capacites.size(), 1, "Le partage ne garde que la capacité qu'aucun objet ne sert")
 	if capacites.size() == 1:
+		_egal(str(capacites[0]["capacite"].nom), "Éclat libre de l'essai", "…et c'est bien la capacité LIBRE")
 		_egal(str(capacites[0]["type"]), ActionsDeCombat.CAPACITE, "…et ce qu'il garde est bien une CAPACITÉ")
 		_verifier(capacites[0]["objet"] == null, "…sans l'objet, qui a son propre bouton")
 	if objets.size() == 1:

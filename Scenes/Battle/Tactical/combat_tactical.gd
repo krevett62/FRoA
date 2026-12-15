@@ -1371,11 +1371,30 @@ func _remplir_le_menu_des_pouvoirs(
 ## ⚠️ Une entrée sans pouvoir (`capacite` nulle) est ÉCARTÉE : ce sont les actions de base (ATTAQUE, DEFENSE,
 ## CACHETTE), que la règle propose à tout le monde mais qui n'ont rien à lancer — le menu ne les a jamais listées.
 func _les_entrees_du_type(actions: Array, type_voulu: String) -> Array:
+	# ⚠️⚠️ UN POUVOIR PORTÉ PAR UN OBJET ÉQUIPÉ REMONTE PAR DEUX CHEMINS (voir ActionsDeCombat.actions_possibles) :
+	# la créature le PROPOSE comme capacité, et son objet le propose comme utilisation — deux actions distinctes
+	# pour le même pouvoir. Sous « Pouvoirs », il ferait donc doublon avec le menu des objets, ce que l'auteur a
+	# vu (« les objets utilisables apparaissent dans la liste des pouvoirs et des objets » — son bâton WoodCane,
+	# qui soigne par un pouvoir ET s'utilise comme objet).
+	# ⭐ On ne garde donc, sous CAPACITÉ, que les pouvoirs qu'AUCUN objet ne sert : l'objet reste proposé par son
+	# propre menu, et rien n'est perdu. La comparaison se fait sur le NOM : dans les données de l'auteur (venues du
+	# classeur), un pouvoir qui porte le nom d'un objet EST ce pouvoir-là.
+	var servies_par_un_objet: Array[String] = []
+	if type_voulu == ActionsDeCombat.CAPACITE:
+		for action in actions:
+			if str(action["type"]) != ActionsDeCombat.OBJET or action["objet"] == null:
+				continue
+			var cap: FicheCapacite = action["capacite"]
+			if cap != null:
+				servies_par_un_objet.append(cap.nom)
 	var gardees: Array = []
 	for action in actions:
 		if str(action["type"]) != type_voulu:
 			continue
 		if action["capacite"] == null:
+			continue
+		var capacite: FicheCapacite = action["capacite"]
+		if servies_par_un_objet.has(capacite.nom):
 			continue
 		gardees.append(action)
 	return gardees
