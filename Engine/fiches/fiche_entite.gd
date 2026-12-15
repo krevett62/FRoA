@@ -3695,7 +3695,13 @@ func get_cout_texte(cap: FicheCapacite) -> String:
 			# ⚠️ « %% » : le pour cent LITTÉRAL dans une chaîne de format.
 			return "recharge %d %%" % cap.recharge_rate
 		GameConstants.AbilityCost.DAILY:
-			return "%d/jour" % _get_usages_max(cap)
+			# ⭐⭐⭐ « X/Y » ET NON « X/jour » (demande de l'auteur, 20 déc. 2026 : « si tu peux afficher les
+			# capacités en X/Y au lieu de X/jour dans le sous menu »). ⚠️ C'est la convention de la RÉSERVE
+			# (voir get_reserve_texte : « 12/15 MP ») — ce qu'il RESTE devant, le MAXIMUM derrière — et le
+			# sous-menu l'affiche tel quel (« Hijammer (2/2) », « Barrier (1/1) »). Un personnage voit donc
+			# d'un coup d'œil où il en est, sans compter ses tours : « 2/jour » disait le plafond et taisait
+			# ce qui restait, exactement l'inverse de ce qu'on veut lire avant de lancer.
+			return "%d/%d" % [maxi(0, _get_usages_max(cap) - _get_usages(cap, true)), _get_usages_max(cap)]
 		_:
 			return "gratuit"
 

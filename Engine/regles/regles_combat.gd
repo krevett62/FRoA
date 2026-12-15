@@ -163,6 +163,40 @@ func est_renfort(cap: FicheCapacite) -> bool:
 	return contient_un_effet(cap, GameConstants.Effect.BOOST)
 
 
+## ⭐⭐⭐ CE POUVOIR S'EN PREND-IL AU CAMP D'EN FACE ? — la question que pose l'IA d'un monstre quand elle
+## CHOISIT ce qu'elle lance, et ce n'est PAS « est-offensive ».
+##
+## ⚠️⚠️ POURQUOI LES DEUX EXISTENT : `est_offensive` répond « est-ce une ATTAQUE ? », et elle exige une VALEUR
+## — c'est le sens qu'elle a pour la dissimulation (voir `ReglesD100._est_une_attaque`), et il est juste : un
+## pouvoir de sommeil ou de mort subite ne frappe personne. Mais l'IA, elle, a besoin d'une autre question,
+## parce qu'un pouvoir qui ne frappe pas peut être EXACTEMENT celui qu'un boss doit lancer.
+##
+## ⚠️⚠️ MESURÉE SUR LE LASHIEC DE L'AUTEUR (20 déc. 2026 : « il n'a utilisé qu'une seule attaque: thunder
+## halbert (alors qu'il est censé en avoir d'autres) ») : son `.tres` de monstre est fidèle au classeur, mais
+## `est_offensive` ne laissait QUE DEUX de ses cinq pouvoirs à l'IA — « Possession » (Effect → Sleep) et
+## « DeathSpell » (Death) ne portent aucune valeur, et ne pouvaient donc JAMAIS sortir, quel que soit le jet.
+## Un boss qui ne peut pas lancer sa mort subite n'est pas un boss.
+##
+## ⚠️ ET IL FAUT QU'IL FASSE QUELQUE CHOSE (voir `_fait_quelque_chose`) : une donnée vide ne doit pas coûter
+## son tour à une créature, sans quoi « hostile » deviendrait un mot pour rien.
+func est_hostile(cap: FicheCapacite) -> bool:
+	if cap == null or est_soin(cap) or est_renfort(cap):
+		return false
+	if est_offensive(cap):
+		return true
+	return ActionsDeCombat.le_ciblage_est_hostile(cap.cible) and _fait_quelque_chose(cap)
+
+
+## Le pouvoir A-T-IL QUELQUE CHOSE À FAIRE ? C'est le garde-fou d'`est_hostile`, et il lit ce que le socle
+## connaît des DEUX systèmes : les effets écrits sur la capacité, et l'état qu'elle déclare poser.
+## ⚠️ Le d100 le COMPLÈTE de ses colonnes de classeur, qui ne sont pas des effets (voir ReglesD100) : sans
+## quoi un pouvoir dont tout le propos vit dans « Paramètres d100 » passerait pour vide.
+func _fait_quelque_chose(cap: FicheCapacite) -> bool:
+	if cap == null:
+		return false
+	return not cap.effets.is_empty() or not cap.statut_inflige.is_empty()
+
+
 ## La capacité porte-t-elle un effet de ce type ? C'est la lecture du d20, et le socle dont le d100
 ## se sert pour ne rien perdre d'une capacité à qui on aurait écrit un effet à la main.
 func contient_un_effet(cap: FicheCapacite, type_recherche: GameConstants.Effect) -> bool:

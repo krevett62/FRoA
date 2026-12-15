@@ -853,6 +853,88 @@ func test_l_ia_reconnait_ce_que_fait_un_pouvoir() -> void:
 	_fin("L'IA reconnaît les dégâts, les soins et les renforts d'un pouvoir du classeur")
 
 
+## ⭐⭐⭐ CE QUE L'IA D'UN MONSTRE PEUT LANCER SUR UN ENNEMI — la question de l'auteur (20 déc. 2026) :
+## « j'aimerais aussi que tu checkes Lashiec s'il n'a pas d'erreur dans le tres du monstre pour toi car il n'a
+## utilisé qu'une seule attaque: thunder halbert (alors qu'il est censé en avoir d'autres) ».
+##
+## MESURÉ : son `.tres` de monstre est fidèle au classeur et ses cinq pouvoirs sont utilisables, mais
+## `est_offensive` — qui exige une VALEUR — n'en laissait que deux à l'IA : « Possession » (Effect → Sleep) et
+## « DeathSpell » (Death) n'en portent aucune, et ne pouvaient donc JAMAIS sortir, quel que soit le jet de
+## `ai_bit`. `est_hostile` est la question de l'IA : ce pouvoir s'en prend-il au camp d'en face, et fait-il
+## quelque chose ? — et ce sont ici des pouvoirs MONTÉS À LA MAIN, pas des entrées du catalogue.
+func test_l_ia_peut_lancer_un_pouvoir_qui_ne_frappe_pas() -> void:
+	_debut("L'IA peut lancer un sommeil ou une mort subite, pas seulement un coup")
+
+	var regles := ReglesD100.new()
+
+	# UN SOMMEIL, monté comme « Possession » du classeur : « Effect » → Sleep, aucune valeur.
+	var sommeil := FicheCapacite.new()
+	sommeil.nom = "Possession"
+	sommeil.cible = GameConstants.Target.ENEMY
+	sommeil.cost = GameConstants.AbilityCost.ATWILL
+	sommeil.statut_inflige = "sleep"
+	var params_sommeil := ParametresD100.normaux()
+	params_sommeil.porte_une_valeur = false
+	params_sommeil.statut_principal = GameConstants.EffetDuClasseur.SOMMEIL
+	sommeil.parametres_d100 = params_sommeil
+	_verifier(
+		not regles.est_offensive(sommeil),
+		"Un pouvoir de sommeil n'est pas une ATTAQUE : il ne frappe pas"
+	)
+	_verifier(regles.est_hostile(sommeil), "…mais l'IA peut le lancer : il vise l'ennemi et il endort")
+
+	# UNE MORT SUBITE, montée comme « DeathSpell » : « Death », aucune valeur non plus — mais un EFFET.
+	var mort := FicheCapacite.new()
+	mort.nom = "DeathSpell"
+	mort.cible = GameConstants.Target.ENEMY
+	mort.cost = GameConstants.AbilityCost.ATWILL
+	var params_mort := ParametresD100.normaux()
+	params_mort.porte_une_valeur = false
+	params_mort.type_effet = GameConstants.Effect.EXECUTION
+	mort.parametres_d100 = params_mort
+	var execution := EffetCapacite.new()
+	execution.type = GameConstants.Effect.EXECUTION
+	mort.effets.append(execution)
+	_verifier(
+		not regles.est_offensive(mort),
+		"Une mort subite sans valeur n'est pas une attaque non plus"
+	)
+	_verifier(regles.est_hostile(mort), "…et elle est hostile : l'IA doit pouvoir la lancer")
+
+	# LA FICHE QUI LES PORTE : les trois pouvoirs sont bien dans ce que l'IA peut tirer.
+	var coup := _pouvoir(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "Coup de hallebarde")
+	coup.cible = GameConstants.Target.ENEMY
+	coup.cost = GameConstants.AbilityCost.ATWILL
+	var monstre := FicheEntite.new()
+	monstre.nom = "Un boss"
+	monstre.capacites_innées.assign([sommeil, mort, coup])
+	var tirables: Array[FicheCapacite] = []
+	for cap: FicheCapacite in monstre.get_capacites_utilisables():
+		if regles.est_hostile(cap):
+			tirables.append(cap)
+	_egal(tirables.size(), 3, "Les trois pouvoirs du boss sont tirables par l'IA")
+
+	# ⚠️ CE QUI NE DOIT PAS PASSER POUR AUTANT : un soin n'est jamais hostile, même si sa cible dit le
+	# contraire, et un pouvoir VIDE (rien à faire, donc rien à lancer) ne mérite pas un tour.
+	var soin := _pouvoir(GameConstants.Effect.HEAL, GameConstants.EffectTarget.HP, "Res")
+	soin.cible = GameConstants.Target.ENEMY
+	_verifier(
+		not regles.est_hostile(soin),
+		"Un soin n'est pas hostile, même quand sa cible prétend le contraire"
+	)
+
+	var vide := FicheCapacite.new()
+	vide.nom = "Rien"
+	vide.cible = GameConstants.Target.ENEMY
+	vide.cost = GameConstants.AbilityCost.ATWILL
+	var params_vide := ParametresD100.normaux()
+	params_vide.porte_une_valeur = false
+	vide.parametres_d100 = params_vide
+	_verifier(not regles.est_hostile(vide), "Un pouvoir qui ne fait rien ne mérite pas un tour")
+
+	_fin("L'IA peut lancer un sommeil ou une mort subite, pas seulement un coup")
+
+
 ## ⭐⭐⭐ UNE SEULE VALEUR POUR UNE SEULE RÈGLE (nettoyage du 10 déc. 2026) : le facteur de coup critique
 ## vivait DEUX FOIS — `GameConstants.BASE_CRIT_MULTIPLIER` (celui que le d20 lit, regles_d20.gd) et une
 ## constante locale `CRITICAL_VALUE` dans ce fichier, avec le même 1,5 recopié. Il ne reste que celle du

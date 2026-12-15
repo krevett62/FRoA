@@ -206,8 +206,12 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 
 	# ⚠️ LES QUATRE BOUTONS HABILLÉS, puis ceux dont l'auteur a ANNONCÉ une image, puis celui dont il n'en a
 	# jamais parlé : le compte est lu ici, jamais recopié d'ailleurs.
-	var habitues := ["BtnAttaquer", "BtnDefense", "BtnCacher", "BtnMagie"]
-	var image_annoncee := ["BtnObjet", "BtnEquiper", "BtnFuir"]
+	# ⭐⭐⭐ L'ÉQUIPER EST PASSÉ DANS LES HABILLÉS (20 déc. 2026 : « en mode classique le bouton "equiper" n'a pas
+	# d'icône »). ⚠️ Le fichier `icon-equip.png` EXISTAIT et la table des icônes connaissait l'action : c'est cet
+	# écran-ci qui oubliait de la POSER, et aucune icône posée à la main ne le lui aurait appris — cet essai-là,
+	# si : il exigeait seulement que le bouton ne soit pas MUET, et son mot « Équiper » le sauvaient.
+	var habitues := ["BtnAttaquer", "BtnDefense", "BtnCacher", "BtnMagie", "BtnEquiper"]
+	var image_annoncee := ["BtnObjet", "BtnFuir"]
 	var sans_icone := ["BtnRetour"]
 
 	var fichiers := {}
@@ -220,8 +224,8 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 		if bouton.icon != null:
 			fichiers[bouton.icon.resource_path] = true
 	_egal(
-		fichiers.size(), 4,
-		"Les quatre icônes sont quatre fichiers différents : %s" % [fichiers.keys()]
+		fichiers.size(), 5,
+		"Les cinq icônes sont cinq fichiers différents : %s" % [fichiers.keys()]
 	)
 	# ⭐⭐⭐ JAMAIS MUET : l'auteur pose ses images une à une, donc on exige l'UN OU L'AUTRE — et jamais rien.
 	# ⚠️ Le mot doit être LÀ quand l'icône manque : sinon le bouton serait une case blanche, et personne ne

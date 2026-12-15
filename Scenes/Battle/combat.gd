@@ -239,6 +239,10 @@ func _poser_les_icones_des_actions() -> void:
 	# il garde donc son mot « Objet », et l'écran ne devient jamais muet. Le jour où le fichier arrive, l'icône
 	# prend sa place sans qu'une ligne de code change — c'est `charger` qui vérifie l'existence du fichier.
 	IconesDesActionsDeCombat.poser_sur(btn_objet, "objet")
+	# ⭐⭐⭐ L'ÉQUIPER AUSSI (20 déc. 2026 : « en mode classique le bouton "equiper" n'a pas d'icône »).
+	# ⚠️ LA TABLE CONNAISSAIT DÉJÀ L'ACTION ET LE FICHIER EXISTAIT (`icon-equip.png`, voir la classe) : c'est
+	# cet écran-là qui oubliait de la POSER. Le plateau tactique, lui, l'habille par `_habiller_une_action`.
+	IconesDesActionsDeCombat.poser_sur(btn_equiper, "equiper")
 
 
 ## ==============================================================================
@@ -1739,7 +1743,13 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 		# ⚠️ Les ATTAQUES DE BASE sont écartées d'ici : ce ne sont pas des pouvoirs, mais les coups
 		# du repli (point 4), que la créature enchaîne TOUS dans une salve. Lancée comme un pouvoir,
 		# la morsure du pit fiend ne porterait qu'un seul coup au lieu de trois.
-		return not monstre.est_attaque_de_base(c) and regles.est_offensive(c) and c.atteint(distance_monstre)
+		# ⭐⭐⭐ « EST_HOSTILE » ET NON « EST_OFFENSIVE » (20 déc. 2026 — le Lashiec de l'auteur : « il n'a utilisé
+		# qu'une seule attaque: thunder halbert (alors qu'il est censé en avoir d'autres) »). `est_offensive`
+		# demande « ce pouvoir est-il une ATTAQUE ? » et exige une VALEUR : les deux pouvoirs de Lashiec qui n'en
+		# portent aucune — Possession (Effect → Sleep) et DeathSpell (Death) — n'auraient JAMAIS pu sortir, quel
+		# que soit le jet. `est_hostile` demande ce dont l'IA a vraiment besoin : ce pouvoir s'en prend-il au camp
+		# d'en face, et fait-il quelque chose ? (voir ReglesCombat.est_hostile)
+		return not monstre.est_attaque_de_base(c) and regles.est_hostile(c) and c.atteint(distance_monstre)
 	)
 	if not sorts_offensifs.is_empty() and DiceUtils.random_int(1, 100) <= monstre.ai_bit:
 		var cap: FicheCapacite = tirer_selon_poids(sorts_offensifs, monstre)

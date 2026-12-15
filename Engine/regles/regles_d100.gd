@@ -87,6 +87,24 @@ func est_renfort(cap: FicheCapacite) -> bool:
 	return _selon_le_classeur(cap, GameConstants.Effect.BOOST) or super(cap)
 
 
+## ⭐⭐⭐ CE QUE LE POUVOIR A À FAIRE, VU DU CLASSEUR : ses colonnes ne sont pas des EFFETS (voir
+## ParametresD100), donc `ReglesCombat._fait_quelque_chose` ne les voit pas. On ajoute ici ce qu'un pouvoir
+## d100 promet vraiment — une valeur, l'ÉTAT qu'il pose (sa colonne « Target », posée à la main dans
+## `statut_principal`), ou le SECOND effet de sa colonne « EffType » (`type_effet_secondaire`).
+##
+## ⚠️ C'est ce qui rend `est_hostile` VRAI pour un pouvoir du classeur qui ne se décrit que par ses colonnes,
+## et c'est la moitié de la réponse à la question de l'auteur sur Lashiec.
+func _fait_quelque_chose(cap: FicheCapacite) -> bool:
+	if super(cap):
+		return true
+	if cap == null or cap.parametres_d100 == null:
+		return false
+	var params: ParametresD100 = cap.parametres_d100
+	return params.porte_une_valeur \
+		or params.statut_principal != GameConstants.EffetDuClasseur.AUCUN \
+		or params.type_effet_secondaire != GameConstants.EffetDuClasseur.AUCUN
+
+
 ## Le pouvoir du classeur FAIT-IL ce genre de chose ? Sa colonne « Type », traduite avec sa colonne
 ## « Target » (voir ParametresD100.type_effet), vaut alors exactement ce que le moteur appelle un
 ## effet — DAMAGE, CURSE (« Damage » sur une statistique), HEAL (« Boost » sur les PV) ou BOOST.

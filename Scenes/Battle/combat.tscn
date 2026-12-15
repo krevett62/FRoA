@@ -211,8 +211,8 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = -361.0
-offset_top = -120.0
-offset_bottom = 420.0
+offset_top = -440.0
+offset_bottom = 440.0
 grow_horizontal = 0
 grow_vertical = 2
 
@@ -263,8 +263,9 @@ text = "Fuite"
 [node name="ListeSorts" type="ScrollContainer" parent="InterfaceActions/VBoxContainer" unique_id=1971520422]
 visible = false
 custom_minimum_size = Vector2(420, 60)
-custom_maximum_size = Vector2(420, 140)
+custom_maximum_size = Vector2(420, 286)
 layout_mode = 2
+size_flags_vertical = 3
 vertical_scroll_mode = 5
 
 [node name="VBoxSorts" type="VBoxContainer" parent="InterfaceActions/VBoxContainer/ListeSorts" unique_id=321347184]
