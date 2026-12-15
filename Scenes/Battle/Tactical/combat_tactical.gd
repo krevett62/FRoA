@@ -638,7 +638,12 @@ func _construire_le_panneau_de_droite() -> void:
 	# la dernière ligne, sinon on ne verrait jamais les messages récents.
 	label_journal = RichTextLabel.new()
 	label_journal.name = "Journal"
-	label_journal.bbcode_enabled = false
+	# ⭐⭐⭐ LE JOURNAL INTERPRÈTE SES COULEURS (19 déc. 2026, retour de l'auteur : « pas de coloration des noms
+	# dans le journal, on n'est pas comme en mode classique pour les infos affichées »). Les messages des règles
+	# arrivent DÉJÀ balisés — « [color=#6be673]Rune[/color] récupère 19 PV » — parce que le classique les écrit
+	# ainsi (voir combat.gd::_log, qui enrobe toute la ligne). Ici on se contentait de les AFFICHER en clair :
+	# les balises se voyaient à l'écran. C'est la même source, donc la même couleur, il ne manquait que cela.
+	label_journal.bbcode_enabled = true
 	label_journal.scroll_active = true
 	label_journal.scroll_following = true
 	label_journal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
