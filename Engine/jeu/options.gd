@@ -69,6 +69,13 @@ const CLE_SIGNES_DE_CHANCE: String = "signes_de_chance"
 const CLE_METHODE_CREATION: String = "methode_creation"
 const CLE_PUISSANCE_CREATION: String = "puissance_creation"
 
+## ⭐⭐⭐ QUEL ÉCRAN DE COMBAT LA PARTIE OUVRE : le plateau tactique, ou l'écran d'origine (demande de l'auteur,
+## 19 déc. 2026 : « mettre le choix classique/tactique dans le fichier de configuration pour ne pas avoir à
+## éditer constants à chaque test »). ⚠️ Le DÉFAUT reste `GameConstants.COMBAT_SUR_LE_PLATEAU`, qui n'est donc
+## plus un réglage mais une valeur de départ : un joueur qui n'écrit jamais cette clé joue exactement comme
+## avant, et l'auteur garde son fichier de constantes comme il l'entend.
+const CLE_COMBAT_TACTIQUE: String = "combat_tactique"
+
 ## Le fichier des options. ⚠️ Modifiable, comme `GameState.dossier_sauvegardes` : c'est ainsi qu'un test
 ## écrit dans SON fichier au lieu de celui du joueur (voir Tests/test_modes_de_sauvegarde.gd).
 static var chemin: String = CHEMIN_DEFAUT
@@ -208,3 +215,24 @@ static func set_puissance_creation(puissance: GameConstants.PuissanceCaracterist
 ## jamais l'écran d'options.
 static func a_une_puissance_choisie() -> bool:
 	return _lire().has_section_key(SECTION, CLE_PUISSANCE_CREATION)
+
+
+## ⭐⭐⭐ LE COMBAT SE JOUE-T-IL SUR LE PLATEAU TACTIQUE ? ⚠️ SANS FICHIER D'OPTIONS, c'est la CONSTANTE de
+## l'auteur qui répond (`GameConstants.COMBAT_SUR_LE_PLATEAU`) : ce réglage ne remplace pas son choix, il le
+## RECOUVRE quand le joueur — ou l'auteur, pour un essai — l'a écrit. C'est le seul lecteur du réglage.
+static func get_combat_tactique() -> bool:
+	return bool(_lire().get_value(SECTION, CLE_COMBAT_TACTIQUE, GameConstants.COMBAT_SUR_LE_PLATEAU))
+
+
+static func set_combat_tactique(actif: bool) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_COMBAT_TACTIQUE, actif)
+	_ecrire(config)
+
+
+## ⭐⭐⭐ L'ÉCRAN DE COMBAT DE LA PARTIE, selon le réglage ci-dessus. ⭐⭐ UN SEUL ENDROIT DÉCIDE : le donjon, la
+## carte du monde et l'écran de mise au point passent tous par `GameState.lancer_combat`, qui demande ici.
+## ⚠️ Les deux CHEMINS de scène restent les constantes de l'auteur (`GameConstants.BATTLE_SCREEN{,_TACTIQUE}`) ;
+## seule la question « laquelle des deux ? » a quitté le fichier des constantes.
+static func ecran_de_combat() -> String:
+	return GameConstants.BATTLE_SCREEN_TACTIQUE if get_combat_tactique() else GameConstants.BATTLE_SCREEN

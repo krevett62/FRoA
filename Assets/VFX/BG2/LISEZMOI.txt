@@ -1,0 +1,31 @@
+PLANCHES BG2 — LA RECETTE, POUR NE PAS LA REDÉCOUVRIR
+=====================================================
+
+Ces planches sont fabriquées par un script ffmpeg (de l'auteur) qui :
+  • centre chaque image dans un canevas de la taille MAXIMALE des sources (pad) ;
+  • les range en UNE SEULE rangée (tile=nx1) ;
+  • avec un PADDING de 2 px ENTRE les images et une MARGE de 2 px autour.
+
+D'où, pour toute planche du même calibre :
+
+    largeur de la planche = 2 + n x (W + 2)      donc      W = (largeur - 2) / n - 2
+
+et l'image k commence à x = 2 + k x (W + 2). Le « pas » vaut donc W + 2.
+
+    fireball-impact : 22 images de 208 x 221, pas de 210   (2 + 22 x 210 = 4622)
+    fireball-proj   : 30 images de  48 x  53, pas de  50   (2 + 30 x  50 = 1502)
+    flamestrike     : 11 images de  67 x 179, pas de  69   (2 + 11 x  69 =  761)
+
+⚠️⚠️ LE FOND EST VERT CHROMA, PAS TRANSPARENT. Ces planches ne sont pas découpables
+telles quelles : il faut d'abord extraire le vert (par DOMINANCE du vert, jamais par
+couleur exacte — les bords antialiasés sont plus sombres), avec DÉSANGLAGE des bords
+sinon une frange verte reste autour de la flamme. Une colonne vide n'existe donc pas
+avant cette étape, et c'est ce qui m'a fait tourner en rond.
+
+⚠️⚠️ LES IMAGES SONT CENTRÉES VERTICALEMENT dans leur case. Pour un effet qui se pose
+sur sa base (un pilier de flammes), le pivot se règle par l'`offset` du nœud : le
+flamestrike porte offset = Vector2(0, -89.5), soit le bas centre de sa case.
+
+⭐ POUR UNE PLANCHE À VENIR : les deux seuls chiffres à me donner sont le NOMBRE
+d'images et la LARGEUR de la planche. Le reste se calcule, et je construis le .tres
+et le .tscn comme les trois autres.
