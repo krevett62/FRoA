@@ -427,26 +427,34 @@ func test_les_pouvoirs_se_lancent() -> void:
 	_fin("Les règles du d100 savent résoudre tout le catalogue")
 
 
-## ⭐⭐⭐ LA COLONNE 22 DU CLASSEUR (« EffType ») EST LE TYPE DU SECOND EFFET — et « Cure status » LÈVE TOUT.
+## ⭐⭐⭐ LA COLONNE 22 DU CLASSEUR (« EffType ») DEVIENT UN MEMBRE D'ENUM — la demande de l'auteur du
+## 19 déc. 2026 : « mets les EffType en enum plutôt qu'en string pure, comme ça je les place
+## manuellement dans les pouvoirs qui le demandent (et si plus tard on veut rajouter un effet on
+## agrandit l'enum, ça fait plus propre qu'une string qui est sujette aux erreurs de frappe) ».
 ##
-## Le classeur a DEUX façons de dire qu'un pouvoir défait un état, et la même branche de l'importeur les
-## confondait : « Cure status » (un EffType — le masque d'états de la cible RETOMBE À ZÉRO, le VBA écrit
-## `Cells(defpos, GetCol("Status")).Value2 = 0`) et un pouvoir de Type « Dispel » (dont la colonne Target,
-## elle, NOMME l'état à lever). Or la Target de « Cure status » vaut « HP » : la lire donnait une liste
-## VIDE, et le cure ne partait jamais — Regen (« Ressurect and cure all status ») portait
-## `statuts_soignes = []` (mesure du 19 déc. 2026, à partir du VBA collé par l'auteur).
+## ⚠️ La table de correspondance vit dans l'importeur, mais RIEN N'EST IMPORTÉ : elle ne sert qu'à lire
+## sa colonne le jour où il le demanderait, et tout mot que le VBA ne nommait pas devient `AUCUN` — chez
+## lui, tout ce que son `Select Case secondary` ignorait retombait sur une simple phrase.
 ##
 ## ⚠️ LA CONTRE-ÉPREUVE, CE SONT LES DEUX RÉVEILS : la feuille donne à MoonDew et SolDew la MÊME ligne,
-## alors que l'un ne lève que « dead » et l'autre tout (« mon MoonDew et SolDew sont tous deux des réveils
-## mais soignant également d'ailleurs ; SolDew soigne tout statut, MoonDew ne soigne que « dead » »,
-## l'auteur). Un « lève tout » posé à la volée les aurait confondus.
+## alors que l'un ne lève que « dead » et l'autre tout (« SolDew soigne tout statut, MoonDew ne soigne
+## que « dead » », l'auteur). Un « lève tout » posé à la volée les aurait confondus.
 ##
 ## ⚠️ Les lignes du classeur sont montées ICI, à la main : aucun fichier du catalogue n'est ouvert.
-func test_la_colonne_efftype_dit_ce_que_le_second_effet_fait() -> void:
-	_debut("La colonne « EffType » : « Cure status » lève tout, un état nommé s'inflige, et les deux réveils gardent leur règle")
-	var regen := _une_ligne_du_classeur("regen", "Cure status")
-	_verifier(regen.soigne_tous_les_statuts, "« Cure status » lève TOUS les états — sa Target (« HP ») n'en nomme aucun")
-	_verifier(regen.statuts_soignes.is_empty(), "…et n'en nomme donc aucun")
+func test_la_colonne_efftype_du_classeur_devient_un_membre_d_enum() -> void:
+	_debut("La colonne « EffType » : chaque mot du VBA a son membre d'enum, et les deux réveils gardent leur règle")
+	var table: Dictionary = (load("res://Docs/VBA/pouvoirs_vers_tres.gd") as GDScript).EFFETS_SECONDAIRES
+	var attendus := {
+		"Death": GameConstants.EffetSecondaire.MORT,
+		"Poison": GameConstants.EffetSecondaire.POISON,
+		"Disease": GameConstants.EffetSecondaire.MALADIE,
+		"Paralysis": GameConstants.EffetSecondaire.PARALYSIE,
+		"Sleep": GameConstants.EffetSecondaire.SOMMEIL,
+		"Seals": GameConstants.EffetSecondaire.SCEAUX,
+		"Cure status": GameConstants.EffetSecondaire.SOIGNER_TOUT,
+	}
+	for mot: String in attendus:
+		_egal(table.get(mot, -1), attendus[mot], "« %s » a son membre d'enum" % mot)
 
 	var lune := _une_ligne_du_classeur("moondew", "Cure status")
 	_verifier(not lune.soigne_tous_les_statuts, "MoonDew, lui, ne lève PAS tout")
@@ -458,7 +466,7 @@ func test_la_colonne_efftype_dit_ce_que_le_second_effet_fait() -> void:
 	var araignee := _une_ligne_du_classeur("araignee", "Poison")
 	_egal(araignee.statut_inflige, "poison", "Un EffType qui NOMME un état l'inflige, comme avant")
 
-	_fin("La colonne « EffType » : « Cure status » lève tout, un état nommé s'inflige, et les deux réveils gardent leur règle")
+	_fin("La colonne « EffType » : chaque mot du VBA a son membre d'enum, et les deux réveils gardent leur règle")
 
 
 ## Une ligne du classeur telle que l'importeur la reçoit, réduite à ce que cette question regarde.

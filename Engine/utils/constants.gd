@@ -1573,6 +1573,29 @@ enum AbilityCost {
 	RECHARGE
 }
 
+## ⭐⭐⭐ LE SECOND EFFET d'un pouvoir du classeur — sa colonne 22 (« EffType »), pour le d100.
+##
+## Le VBA le lit comme un MOT et le compare dans un `Select Case secondary` : « Death », « Poison »,
+## « Disease », « Paralysis », « Sleep », « Seals », « Cure status » — et tout le reste retombait chez
+## lui sur une simple phrase (« X is affected by secondary effect from action! »).
+##
+## ⭐ L'auteur l'a voulu en ENUM et non en chaîne : « ça fait plus propre qu'une string qui est sujette
+## aux erreurs de frappe », et pour ajouter un effet un jour, on AGRANDIT la liste — ⚠️ EN FIN, comme
+## pour `Effect` : ces valeurs sont des indices, on n'insère jamais au milieu.
+##
+## ⚠️⚠️ IL SE POSE À LA MAIN dans les pouvoirs du d100 (`ParametresD100.type_effet_secondaire`) : les
+## pouvoirs déjà importés portent les animations que l'auteur y a mises, et il ne veut plus d'import.
+enum EffetSecondaire {
+	AUCUN,          ## Rien — le défaut, et ce que devient tout mot que le classeur ne nomme pas.
+	MORT,           ## « Death » : tout ce que la cible a en PV lui est retiré.
+	POISON,         ## « Poison »
+	MALADIE,        ## « Disease »
+	PARALYSIE,      ## « Paralysis »
+	SOMMEIL,        ## « Sleep »
+	SCEAUX,         ## « Seals »
+	SOIGNER_TOUT,   ## « Cure status » : le masque d'états de la cible RETOMBE À ZÉRO, tout d'un coup.
+}
+
 ## Ce que fait un effet. ⚠️ WEAPON_DAMAGE est AJOUTÉ EN FIN : ces valeurs sont des indices, on
 ## n'insère jamais au milieu.
 enum Effect {

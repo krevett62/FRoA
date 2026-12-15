@@ -670,8 +670,57 @@ static func lancer_une_capacite(
 					# deviner en comptant les phrases). Il ne peut être vrai ici, dans la branche où l'état se
 					# pose : c'est là que la décision est prise, et nulle part ailleurs.
 					detail["etat_pose"] = true
+		# ⭐⭐⭐ LE SECOND EFFET DU CLASSEUR (sa colonne 22, « EffType » — l'auteur le pose À LA MAIN dans
+		# `ParametresD100.type_effet_secondaire`, en ENUM, et aucun import n'est nécessaire) : poser un
+		# état, ou retirer tout ce que la cible a. C'est le PENDANT du « les lever tous », qui vit dans
+		# la FICHE (`get_statuts_a_lever`) pour que le camp en fasse exactement autant.
+		# ⚠️ IL NE DÉPEND PAS de l'état principal de la capacité (`statut_inflige`, ci-dessus) : ce sont
+		# deux colonnes différentes du classeur, et son VBA les applique l'une après l'autre.
+		if touche and cible.est_vivant() and secondaire_reussi:
+			for phrase_secondaire: String in appliquer_le_second_effet_du_classeur(cap, cible):
+				detail["phrases"].append(phrase_secondaire)
+				phrases.append(phrase_secondaire)
 		par_cible.append(detail)
 
 	rapport["par_cible"] = par_cible
 	rapport["phrases"] = phrases
 	return rapport
+
+
+## ⭐⭐⭐ CE QUE LE SECOND JET DU CLASSEUR FAIT, quand il réussit : sa colonne 22 (« EffType »), que
+## l'auteur pose À LA MAIN dans `ParametresD100.type_effet_secondaire` — en enum, pour qu'une faute de
+## frappe soit impossible (et sans import : ses pouvoirs déjà importés gardent leurs animations).
+##
+## ⚠️⚠️ IL NE POSE QUE LES ÉTATS, ET LA MORT. Le membre le plus large, `SOIGNER_TOUT` (« Cure status »),
+## LÈVE au lieu de poser : sa règle vit dans la FICHE (`FicheCapacite.get_statuts_a_lever`), parce que le
+## CAMP applique la même chose et que les deux clients doivent s'accorder sans se connaître.
+##
+## ⚠️ IL EST INDÉPENDANT DE L'ÉTAT PRINCIPAL de la capacité (`statut_inflige`) : deux colonnes
+## différentes du classeur, que son VBA applique l'une après l'autre.
+##
+## Rend les phrases à dire — l'écran les écrit, il ne les compose pas — et rien du tout quand il n'y a
+## rien à faire : un pouvoir sans second effet ne dit pas un mot de plus.
+static func appliquer_le_second_effet_du_classeur(
+	cap: FicheCapacite, cible: FicheEntite
+) -> PackedStringArray:
+	var phrases := PackedStringArray()
+	if cap == null or cible == null or cap.parametres_d100 == null or not cible.est_vivant():
+		return phrases
+	var effet: GameConstants.EffetSecondaire = cap.parametres_d100.type_effet_secondaire
+	if effet == GameConstants.EffetSecondaire.AUCUN:
+		return phrases
+	# « Death » : le VBA retire à la cible TOUT ce qu'elle a (« ApplyDamage(defpos, HP, HP, 0) »).
+	if effet == GameConstants.EffetSecondaire.MORT:
+		cible.subir_degats(cible.pv_actuels)
+		phrases.append("%s succombe au second effet de %s !" % [cible.nom, cap.nom])
+		return phrases
+	# Les états du classeur : leur identifiant vient de `Statuts`, jamais d'un mot écrit ici.
+	var identifiant := Statuts.id_de_l_effet_secondaire(effet)
+	if identifiant.is_empty():
+		return phrases
+	var phrase := appliquer_un_etat(
+		cible, identifiant, cap.nom, cap.get_source_de_l_etat(), cap.niveau_effet
+	)
+	if not phrase.is_empty():
+		phrases.append(phrase)
+	return phrases

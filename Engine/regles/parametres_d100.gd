@@ -119,7 +119,7 @@ extends Resource
 ## confondre avec `element` ni avec `element_touche`).
 @export var element_effet: GameConstants.TypeDegats = GameConstants.TypeDegats.AUCUN
 
-## ⭐⭐⭐ LE TYPE DU SECOND EFFET — la colonne 22 du classeur (« EffType »), et le mot y est gardé TEL QUEL.
+## ⭐⭐⭐ LE TYPE DU SECOND EFFET — la colonne 22 du classeur (« EffType »), et il se pose À LA MAIN.
 ##
 ## ⚠️⚠️ CE N'EST PAS `FicheCapacite.statut_inflige` QUI DIT CELA : « statut_inflige est pour le d20 »
 ## (l'auteur, 19 déc. 2026 — l'importeur y écrivait l'EffType, et l'auteur l'a vu tout de suite).
@@ -127,9 +127,14 @@ extends Resource
 ##
 ## Le classeur y écrit : « Cure status » — le masque d'états de la cible RETOMBE À ZÉRO, tout d'un coup
 ## (le VBA : `Cells(defpos, GetCol("Status")).Value2 = 0`) —, « Death », ou l'un de ses états (Poison,
-## Disease, Paralysis, Sleep, Seals). Sa colonne « Target », elle, ne dit PAS l'état : elle dit sur quoi
-## le pouvoir agit (« HP »), ce pourquoi la lire pour connaître l'état à lever donnait une liste VIDE.
-@export var type_effet_secondaire: String = ""
+## Disease, Paralysis, Sleep, Seals). ⚠️ Sa colonne « Target », elle, ne dit PAS l'état : elle dit sur
+## quoi le pouvoir agit (« HP »), ce pourquoi la lire pour connaître l'état à lever donnait une liste VIDE.
+##
+## ⭐⭐ UN ENUM, ET NON LE MOT DU CLASSEUR : l'auteur le pose à la main, un ajout se fait EN FIN de
+## `GameConstants.EffetSecondaire`, et une faute de frappe devient impossible. C'est le MOTEUR qui le
+## lit, au moment où le second jet du pouvoir réussit — en combat (`ActionsDeCombat`) comme au camp,
+## où les états levés passent par `FicheCapacite.get_statuts_a_lever` — voir `Statuts`.
+@export var type_effet_secondaire: GameConstants.EffetSecondaire = GameConstants.EffetSecondaire.AUCUN
 
 @export_group("Options (les bits P_* du VBA)")
 ## Sans cette option, la capacité ne fait jamais de critique et ne rate jamais tout à fait :

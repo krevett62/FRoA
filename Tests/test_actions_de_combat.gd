@@ -721,3 +721,77 @@ func _un_pouvoir_du_classeur(type_effet: GameConstants.Effect, valeur: String) -
 	cap.nom = "Le pouvoir de l'essai"
 	cap.parametres_d100 = params
 	return cap
+
+
+## ⭐⭐⭐ LE SECOND EFFET DU CLASSEUR, POSÉ À LA MAIN ET LU PAR LE MOTEUR — la demande de l'auteur du
+## 19 déc. 2026 : « mets les EffType en enum plutôt qu'en string pure, comme ça je les place
+## manuellement dans les pouvoirs qui le demandent ».
+##
+## Le classeur écrit sa colonne 22 en MOTS ; le moteur, lui, ne compare que des membres
+## (`GameConstants.EffetSecondaire`), et `Statuts` porte la seule correspondance entre les deux. Ce que
+## le second jet FAIT quand il réussit : poser l'état nommé, ou retirer à la cible tout ce qu'elle a
+## (« Death » — le VBA : `ApplyDamage(defpos, HP, HP, 0)`).
+##
+## ⚠️ Le plus large des membres, « Cure status », ne pose rien : il LÈVE tout, et sa règle vit dans la
+## fiche (l'essai suivant la vérifie là où le CAMP la lit aussi). ⚠️ Le pouvoir est monté à la main.
+func test_le_second_effet_du_classeur_pose_son_etat_ou_retire_tout() -> void:
+	_debut("Le second effet du classeur : il pose l'état de son enum, ou retire tout ce que la cible a")
+	var poison := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, "10")
+	poison.parametres_d100.secondaire = true
+	poison.parametres_d100.type_effet_secondaire = GameConstants.EffetSecondaire.POISON
+	var victime := _un_combattant("Gobelin", 100)
+	_verifier(not victime.get_statuts_actifs().has("poison"), "Le gobelin n'est pas empoisonné au départ")
+	_verifier(
+		not ActionsDeCombat.appliquer_le_second_effet_du_classeur(poison, victime).is_empty(),
+		"Un second effet qui pose un état le DIT"
+	)
+	_verifier(victime.get_statuts_actifs().has("poison"), "…et l'état est bien posé sur la fiche")
+
+	var mortel := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, "10")
+	mortel.parametres_d100.secondaire = true
+	mortel.parametres_d100.type_effet_secondaire = GameConstants.EffetSecondaire.MORT
+	var condamne := _un_combattant("Brigand", 100)
+	ActionsDeCombat.appliquer_le_second_effet_du_classeur(mortel, condamne)
+	_egal(condamne.pv_actuels, 0, "« Death » retire à la cible TOUT ce qu'elle a")
+	_verifier(not condamne.est_vivant(), "…et elle en meurt")
+
+	var muet := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, "10")
+	muet.parametres_d100.secondaire = true
+	var epargne := _un_combattant("Paysan", 100)
+	_verifier(
+		ActionsDeCombat.appliquer_le_second_effet_du_classeur(muet, epargne).is_empty(),
+		"Sans effet secondaire, il n'y a rien à dire"
+	)
+	_egal(epargne.pv_actuels, 100, "…et rien n'est touché")
+
+	_fin("Le second effet du classeur : il pose l'état de son enum, ou retire tout ce que la cible a")
+
+
+## ⭐⭐⭐ « CURE STATUS » LÈVE TOUT, ET C'EST LA FICHE QUI LE DIT — pour que le COMBAT et le CAMP
+## s'accordent sans se connaître : le membre `SOIGNER_TOUT` rejoint le drapeau le plus large de la fiche
+## (`soigne_tous_les_statuts`, la SolDew), et `get_statuts_a_lever` est le seul endroit qui les réunit.
+## Le VBA, lui, met le masque d'états de la cible à zéro : `Cells(defpos, GetCol("Status")).Value2 = 0`.
+func test_le_second_effet_qui_cure_leve_tous_les_etats() -> void:
+	_debut("« Cure status », posé à la main dans les paramètres d100, lève tous les états de la cible")
+	var cap := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "50")
+	cap.parametres_d100.type_effet_secondaire = GameConstants.EffetSecondaire.SOIGNER_TOUT
+	_verifier(
+		not cap.get_statuts_a_lever(PackedStringArray(["poison"])).is_empty(),
+		"Il lève ce que la cible porte"
+	)
+
+	var malade := _un_combattant("Chaz", 100)
+	malade.appliquer_statut("poison", 5, "essai")
+	malade.appliquer_statut("sleep", 5, "essai")
+	_egal(malade.get_statuts_actifs().size(), 2, "Chaz porte deux états avant")
+	for statut: String in cap.get_statuts_a_lever(malade.get_statuts_actifs()):
+		malade.retirer_statut(statut)
+	_egal(malade.get_statuts_actifs().size(), 0, "…et plus aucun après : ils ont TOUS été levés")
+
+	var ordinaire := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "50")
+	_verifier(
+		ordinaire.get_statuts_a_lever(PackedStringArray(["poison"])).is_empty(),
+		"Un pouvoir ordinaire, lui, ne lève rien"
+	)
+
+	_fin("« Cure status », posé à la main dans les paramètres d100, lève tous les états de la cible")

@@ -388,6 +388,19 @@ func get_statuts_soignes() -> PackedStringArray:
 	return liste
 
 
+## ⭐⭐⭐ LE SECOND EFFET DU CLASSEUR LÈVE-T-IL TOUT ? — la colonne 22 du classeur, gardée en enum dans
+## `ParametresD100.type_effet_secondaire`, y répond par `SOIGNER_TOUT` (« Cure status »). Le VBA met
+## alors le masque d'états de la cible À ZÉRO, tout d'un coup (`Cells(defpos, GetCol("Status")).Value2 = 0`).
+##
+## ⚠️ C'est LA MÊME CHOSE que le drapeau le plus large de la fiche (`soigne_tous_les_statuts`, la
+## SolDew) et c'est pour ça que les deux se rejoignent ici : la fiche est lue par le COMBAT et par le
+## CAMP, et aucun des deux n'a à connaître la forme de l'autre. L'auteur pose ce champ à la main,
+## pouvoir par pouvoir, sans passer par un import.
+func _le_second_effet_leve_tout() -> bool:
+	return parametres_d100 != null \
+		and parametres_d100.type_effet_secondaire == GameConstants.EffetSecondaire.SOIGNER_TOUT
+
+
 ## ⭐ CE QUE LA CAPACITÉ LÈVE, sur les états qu'une cible PORTE (`FicheEntite.get_statuts_actifs`) —
 ## la règle complète, en un seul endroit : la liste `statuts_soignes`, sa forme ancienne
 ## `statut_soigne`, ses deux sentinelles (« tout », « tout sauf ce qui appartient aux morts ») et le
@@ -397,8 +410,8 @@ func get_statuts_soignes() -> PackedStringArray:
 ## vraiment** : un état nommé mais absent ne se dit pas, et un état inconnu du catalogue ne lève rien.
 func get_statuts_a_lever(portes: PackedStringArray) -> PackedStringArray:
 	var nommes := get_statuts_soignes()
-	# Le plus large gagne : tout, sans exception (la SolDew, qui relève un mort).
-	if soigne_tous_les_statuts or nommes.has(TOUS_LES_STATUTS):
+	# Le plus large gagne : tout, sans exception (la SolDew, qui relève un mort, comme « Cure status »).
+	if soigne_tous_les_statuts or nommes.has(TOUS_LES_STATUTS) or _le_second_effet_leve_tout():
 		return portes.duplicate()
 	var des_vivants := nommes.has(TOUS_LES_STATUTS_DES_VIVANTS)
 	var a_lever := PackedStringArray()
