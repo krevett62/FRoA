@@ -71,6 +71,13 @@ const TELEGRAPH_DU_CONE := "res://Assets/VFX/telegraphs/aoe-cone-warn/aoe-cone-w
 const TELEGRAPH_DE_LA_LIGNE := "res://Assets/VFX/telegraphs/aoe-line-warn/aoe-line-warn.tscn"
 const TELEGRAPH_DU_CERCLE := "res://Assets/VFX/telegraphs/aoe-circle-warn/aoe-circle-warn.tscn"
 const TELEGRAPH_DE_L_ANNEAU := "res://Assets/VFX/telegraphs/aoe-ring-donut/aoe-ring-donut.tscn"
+## ⭐⭐⭐ UNE ZONE CARRÉE N'EST PAS UN CERCLE (18 déc. 2026, correction de l'auteur : « mes zones blast et burst
+## sont de formes CARRÉ, vs explosion ou cône »). ⚠️⚠️ LE PACK N'A PAS DE TELEGRAPH CARRÉ : sa famille « telegraphs »
+## ne contient que des cercles, un cône, une ligne, un anneau et une croix — vérifié à l'image sur les candidats (le
+## rune-trap d'arcane, qui semblait pouvoir l'être, est un rune circulaire). La CROIX est donc retenue : elle ne
+## dessine pas un carré, mais elle ne ment pas sur la forme autant qu'un cercle le ferait. ⭐⭐ LE JOUR OÙ L'AUTEUR A
+## UN CARRÉ — le sien, ou un que je génère — C'EST CETTE SEULE LIGNE QUI CHANGE, et rien d'autre.
+const TELEGRAPH_DU_CARRE := "res://Assets/VFX/telegraphs/aoe-cross-warn/aoe-cross-warn.tscn"
 ## Le nombre maximum de lignes gardées dans le journal — le même esprit que le journal du combat classique
 ## (`combat.gd::LOG_LIGNES_MAX`) : sans ce plafond, un long combat ferait grossir le texte sans fin.
 const LIGNES_JOURNAL_MAX: int = 200
@@ -166,6 +173,11 @@ var bouton_cacher: Button = null
 ## _mettre_les_boutons_a_jour ne connaissait pas : il restait allumé après la frappe. Un bouton allumé qui ne fait
 ## plus rien est un mensonge à l'écran, même s'il ne permet pas une seconde frappe.
 var bouton_attaquer: Button = null
+## ⭐⭐ LE MÊME NŒUD POUR LE TELEGRAPH QUI SUIT LA VISÉE, et la rotation naturelle de sa scène, retenue à la
+## création pour pouvoir la réappliquer à chaque déplacement (voir _suivre_la_zone_du_regard).
+var telegraph_survole: Node = null
+var telegraph_rotation_naturelle: float = 0.0
+
 ## ⭐⭐ LA FICHE D'UN ADVERSAIRE, bâtie à la première demande puis RÉUTILISÉE — la règle de tous les panneaux de ce
 ## jeu (voir l'écran classique). ⚠️ `PopupFicheAdversaire` est une CLASSE QUI SE BÂTIT ELLE-MÊME (`.new()`) : elle
 ## n'a pas de scène, contrairement à PopupFichePerso dont le `_ready` a besoin des nœuds de la sienne.
@@ -1697,35 +1709,10 @@ func _poser_la_zone(origine: Vector2i) -> void:
 	# donc sur le lanceur et on les TOURNE vers la case visée, sinon elles partent vers la droite en travers du
 	# plateau. Le mur se tourne avec sa propre direction (la touche R). Une zone CENTRÉE (cercle, anneau) se pose
 	# au milieu de ses cases et ne se tourne JAMAIS : elle n'a pas de direction.
-	var telegraph := _le_telegraph_d_une_forme(cap.forme_de_zone)
-	if telegraph != null:
-		var directionnelle := (
-			cap.forme_de_zone == GameConstants.FormeDeZone.CONE
-			or cap.forme_de_zone == GameConstants.FormeDeZone.LINE
-			or cap.forme_de_zone == GameConstants.FormeDeZone.WALL
-		)
-		if directionnelle and cap.forme_de_zone == GameConstants.FormeDeZone.WALL:
-			var mur: Variant = _direction_du_mur()
-			EffetsVisuels.jouer(
-				self,
-				telegraph,
-				_centre_en_pixels(unite_active),
-				Vector2(mur.x, mur.y),
-				ECHELLE_DES_EFFETS
-			)
-		elif directionnelle:
-			EffetsVisuels.jouer(
-				self,
-				telegraph,
-				_centre_en_pixels(unite_active),
-				_centre_des_cases(cases) - _centre_en_pixels(unite_active),
-				ECHELLE_DES_EFFETS
-			)
-		else:
-			EffetsVisuels.jouer(
-				self, telegraph, _centre_des_cases(cases), Vector2.ZERO, ECHELLE_DES_EFFETS
-			)
-
+	# ⭐⭐⭐ LE TELEGRAPH N'EST PLUS ICI (18 déc. 2026) : l'auteur a choisi « le telegraph PENDANT la visée, l'impact
+	# quand ça tombe ». Il vit désormais dans _suivre_la_zone_du_regard, qui le fait suivre la case survolée. C'est
+	# d'ailleurs plus juste ainsi : l'avertissement d'une zone se donne quand on vise, pas quand on frappe. Ce qui
+	# reste ici, c'est ce qui TOMBE.
 	# ⭐⭐⭐ L'IMPACT TOMBE SUR LA ZONE, ET IL GRANDIT AVEC ELLE (18 déc. 2026, réponse de l'auteur : « oui, il
 	# s'adapte à la taille de la zone », avec sa nuance pour la boule de feu — un projectile PUIS une explosion de
 	# rayon X, tandis qu'un souffle met tout son visuel dans le projectile). ⚠️ Le projectile, quand le pouvoir en
@@ -2028,6 +2015,53 @@ func _ouvrir_la_fiche_sous_la_souris(position_pixels: Vector2) -> bool:
 	return true
 
 
+## ⭐⭐⭐ LE TELEGRAPH D'UNE ZONE SUIT LA VISÉE (18 déc. 2026, demande de l'auteur) : il apparaît PENDANT qu'on
+## survole, et non plus au moment où la zone tombe — c'est exactement ce pour quoi le pack a une famille
+## « telegraphs » distincte des « impacts », et c'est le choix que l'auteur a fait.
+##
+## ⚠️⚠️ ON DÉPLACE LE MÊME NŒUD au lieu d'en poser un neuf à chaque case : un mouvement de souris arrive des
+## dizaines de fois par seconde, et viser une grande zone empilerait cinquante telegraphs. ⭐⭐ Et l'orientation est
+## AJOUTÉE à celle que la scène porte déjà, comme partout ailleurs : on retient la rotation naturelle à la première
+## pose, sinon un effet qui pointe à droite par sa scène se retrouverait le nez de travers dès le deuxième survol.
+##
+## ⭐⭐⭐ C'EST LA MÊME RÈGLE QUE LA POSE : la FORME vient du pouvoir (`forme_de_zone`), l'ORIENTATION vient du geste
+## — au PIED DU LANCEUR pour un cône, une ligne ou un mur, dont le pivot est justement la pointe —, et AU MILIEU DES
+## CASES pour un carré ou un anneau, qui n'ont pas de direction et ne se tournent donc jamais.
+func _suivre_la_zone_du_regard(cap: FicheCapacite) -> void:
+	if cap == null or plateau == null or unite_active == null or case_survolee.x < 0:
+		return
+	var cases := ReglesTactiques.cases_d_une_forme(
+		cap.forme_de_zone, cap.taille_de_zone, case_survolee, plateau.origine_de(unite_active),
+		_direction_du_mur()
+	)
+	var au_pied := (
+		cap.forme_de_zone == GameConstants.FormeDeZone.CONE
+		or cap.forme_de_zone == GameConstants.FormeDeZone.LINE
+		or cap.forme_de_zone == GameConstants.FormeDeZone.WALL
+	)
+	var ou := _centre_en_pixels(unite_active) if au_pied else _centre_des_cases(cases)
+	var direction := Vector2.ZERO
+	if au_pied:
+		var mur: Variant = _direction_du_mur()
+		direction = (
+			Vector2(mur.x, mur.y) if cap.forme_de_zone == GameConstants.FormeDeZone.WALL
+			else _centre_des_cases(cases) - _centre_en_pixels(unite_active)
+		)
+	if is_instance_valid(telegraph_survole):
+		var corps := telegraph_survole as Node2D
+		corps.global_position = ou
+		corps.rotation = telegraph_rotation_naturelle + direction.angle()
+		return
+	var telegraph := _le_telegraph_d_une_forme(cap.forme_de_zone)
+	if telegraph == null:
+		return
+	# ⚠️ `jouer` AJOUTE l'angle à la rotation de la scène : on défait cette addition une fois pour la retenir.
+	var premier := EffetsVisuels.jouer(self, telegraph, ou, direction, ECHELLE_DES_EFFETS)
+	if premier is Node2D:
+		telegraph_rotation_naturelle = (premier as Node2D).rotation - direction.angle()
+	telegraph_survole = premier
+
+
 ## ⭐⭐⭐ LE TELEGRAPH D'UNE FORME DE ZONE : la forme est LUE (GameConstants.FormeDeZone), jamais recopiée dans
 ## une donnée. Rend `null` pour une forme qui ne se joue pas au sol (une cible unique n'est pas une zone).
 ## ⚠️ Un `load` de scène absente rend `null` sans casser : ce n'est pas parce qu'un telegraph manque que le tour
@@ -2039,8 +2073,10 @@ func _le_telegraph_d_une_forme(forme: GameConstants.FormeDeZone) -> PackedScene:
 			chemin = TELEGRAPH_DU_CONE
 		GameConstants.FormeDeZone.LINE, GameConstants.FormeDeZone.WALL:
 			chemin = TELEGRAPH_DE_LA_LIGNE
+		# ⚠️⚠️ BLAST ET BURST SONT DES CARRÉS, PAS DES CERCLES (correction de l'auteur, 18 déc. 2026) : ils
+		# n'ont donc pas le telegraph du cercle — voir TELEGRAPH_DU_CARRE, où vit tout ce qu'il y a à savoir.
 		GameConstants.FormeDeZone.BLAST, GameConstants.FormeDeZone.BURST:
-			chemin = TELEGRAPH_DU_CERCLE
+			chemin = TELEGRAPH_DU_CARRE
 		GameConstants.FormeDeZone.EXPLOSION:
 			chemin = TELEGRAPH_DE_L_ANNEAU
 		_:
@@ -2443,6 +2479,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if survolee != case_survolee:
 				# ⚠️ Hors du plateau, case_de_pixels peut rendre n'importe quoi : on ne garde que du vrai.
 				case_survolee = survolee if plateau.est_dans_la_carte(survolee) else Vector2i(-1, -1)
+				# ⭐⭐⭐ LE TELEGRAPH APPARAÎT PENDANT LA VISÉE (18 déc. 2026, demande de l'auteur) : il suit la
+				# case survolée et se tourne comme la zone se posera — voir _suivre_la_zone_du_regard, qui tient
+				# TOUTE la règle (forme lue du pouvoir, position et orientation décidées une seule fois).
+				_suivre_la_zone_du_regard(cap_survole)
 				carte.queue_redraw()
 
 	if event is InputEventMouseButton:

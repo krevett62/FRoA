@@ -1097,7 +1097,11 @@ func test_une_zone_joue_le_telegraph_de_sa_forme_au_pied_du_lanceur() -> void:
 	ecran.pouvoir_choisi = { "capacite": cap, "objet": null }
 
 	var mienne: Vector2i = ecran.plateau.origine_de(heros)
-	ecran._poser_la_zone(mienne + Vector2i(1, 1))
+	# ⭐⭐ LE TELEGRAPH SUIT LA VISÉE (18 déc. 2026, demande de l'auteur) : il n'y a plus de POSE, il y a un
+	# SURVOL. On donne la case survolée comme la souris le ferait, puis on demande à l'écran de suivre — c'est la
+	# même porte que celle du jeu.
+	ecran.case_survolee = mienne + Vector2i(1, 1)
+	ecran._suivre_la_zone_du_regard(cap)
 
 	var jouee: AnimatedSprite2D = null
 	for enfant in ecran.get_children():
@@ -1117,6 +1121,17 @@ func test_une_zone_joue_le_telegraph_de_sa_forme_au_pied_du_lanceur() -> void:
 			not is_zero_approx(jouee.rotation),
 			"…et TOURNÉ vers la case visée, pas laissé vers la droite"
 		)
+
+	# ⭐⭐ UN SEUL NŒUD, DÉPLACÉ : on survole une AUTRE case et le telegraph doit SUIVRE, pas s'empiler. ⚠️ C'est la
+	# règle qui compte pour le joueur : un mouvement de souris arrive des dizaines de fois par seconde, et viser une
+	# grande zone empilerait cinquante telegraphs si chaque case survolée en posait un neuf.
+	var premier_noeud: Variant = jouee
+	ecran.case_survolee = mienne + Vector2i(0, 1)
+	ecran._suivre_la_zone_du_regard(cap)
+	_verifier(
+		is_instance_valid(ecran.telegraph_survole) and ecran.telegraph_survole == premier_noeud,
+		"Un deuxième survol DÉPLACE le même telegraph au lieu d'en empiler un second"
+	)
 
 	ecran.queue_free()
 	_fin(nom)
