@@ -263,6 +263,8 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 	# moteur) ; le d100 fait basculer d'un coup l'attaque, les sauvegardes, la RM, la mitigation
 	# et l'initiative — c'est le seul endroit qui décide.
 	regles = _regles_de_la_partie()
+	# ⭐ Les diagnostics de pouvoir ne se répètent pas d'un combat à l'autre (voir _pouvoirs_signales).
+	_pouvoirs_signales.clear()
 
 	# Nouveau combat : les capacités à coût « par rencontre » redeviennent disponibles — pour
 	# TOUT LE MONDE, monstres compris : voir remettre_les_usages_a_neuf.
@@ -687,6 +689,12 @@ func _resoudre_action_joueur(joueur: FicheEntite) -> void:
 			await _log_et_attendre("%s change d'équipement et perd son tour." % _nom_colore(joueur))
 
 
+## Les créatures dont on a DÉJÀ dit qu'un pouvoir ne pouvait pas partir (voir _resoudre_action_monstre) :
+## une fois par bête et par combat, jamais à chaque tour — c'est un diagnostic, pas un bavardage.
+## ⚠️ Vidé au début de chaque combat (voir initialiser_combat).
+var _pouvoirs_signales: Dictionary = {}
+
+
 func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) -> void:
 	var dist := _get_distance_monstre(monstre)
 
@@ -711,6 +719,18 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 	
 	match action.type:
 		"ATTAQUE":
+			# ⭐⭐⭐ ELLE FRAPPE FAUTE DE POUVOIR : on LE DIT, une fois par créature (voir _pouvoirs_ecartes).
+			# ⚠️ LES TROIS RAISONS, dans l'ordre où l'IA les applique : le pouvoir ne vise pas l'ennemi (il
+			# faudrait que son système lui donne de quoi le faire — voir ReglesCombat.est_hostile), ou il ne
+			# porte pas jusqu'ici. C'est ce que l'auteur cherchait le 20 déc. 2026 devant un Lashiec qui ne
+			# sortait que sa hallebarde : sans cette ligne, on regarde le journal et on ne voit rien.
+			var ecartes: Array = action.get("pouvoirs_ecartes", [])
+			if not ecartes.is_empty() and not _pouvoirs_signales.has(monstre.get_instance_id()):
+				_pouvoirs_signales[monstre.get_instance_id()] = true
+				_log("%s : %s ne peu%s pas partir d'ici — il faut viser l'ennemi et être à portée. %s frappe de son attaque de base." % [
+					_nom_colore(monstre), ", ".join(ecartes.map(func(n): return "« %s »" % n)),
+					"t" if ecartes.size() == 1 else "vent", _nom_colore(monstre)
+				], COULEUR_BUFF)
 			var cible: FicheEntite = action.cibles[0]
 			if cible != null and cible.est_vivant():
 				# Un monstre aussi peut frapper plusieurs fois : sa fiche le dit (deux
@@ -1769,6 +1789,20 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 	# attaques naturelles restent alors à sa fiche sans servir), et une attaque de base ne compte que
 	# si elle PORTE jusqu'au groupe du joueur — hors de portée, la créature attend.
 	var arme: FicheItem = monstre.equipement.get(GameConstants.SlotType.MAIN_D)
+	# ⭐⭐⭐ CE QU'ELLE AURAIT PU LANCER ET QU'ELLE NE PEUT PAS — pour le DIRE (voir _resoudre_action_monstre).
+	# ⚠️⚠️ POURQUOI CE VOYAGE JUSQU'À L'ÉCRAN : mesuré le 20 déc. 2026 sur le Lashiec de l'auteur, deux essais
+	# de suite « il n'a utilisé que son pouvoir de repli », sans que RIEN ne dise pourquoi. Un pouvoir écarté
+	# ici l'est pour une des trois raisons qu'on ne voit pas à l'écran — il ne vise pas l'ennemi (est_hostile,
+	# qui exige que le pouvoir FASSE quelque chose sous le système de CETTE partie), il est hors de portée, ou
+	# l'IA l'a jugé impropre. L'écran l'annoncera une fois par créature, et le prochain mystère durera cinq
+	# secondes : c'est la leçon du plateau tactique (« aucun pouvoir lançable d'ici », combat_tactical.gd), un
+	# refus silencieux fait croire à un jeu bloqué.
+	var pouvoirs_ecartes: Array[String] = []
+	for c: FicheCapacite in caps_dispo:
+		if monstre.est_attaque_de_base(c):
+			continue
+		if not regles.est_hostile(c) or not c.atteint(distance_monstre):
+			pouvoirs_ecartes.append(c.nom)
 	var attaques_de_base: Array[FicheCapacite] = []
 	if arme == null:
 		var qui_portent: Array[FicheCapacite] = monstre.get_attaques_de_base()
@@ -1783,7 +1817,10 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 		if visibles.is_empty():
 			return { "type": "ATTENDRE", "cibles": [] }
 		var cible_choisie := choisir_cible_equipe_ponderee(visibles, monstre.type_effet)
-		return { "type": "ATTAQUE", "cibles": [cible_choisie], "attaques_de_base": attaques_de_base }
+		return {
+			"type": "ATTAQUE", "cibles": [cible_choisie], "attaques_de_base": attaques_de_base,
+			"pouvoirs_ecartes": pouvoirs_ecartes,
+		}
 
 	var portee_arme := monstre.portee
 	if arme != null:
@@ -1796,7 +1833,7 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 		if visibles_a_portee.is_empty():
 			return { "type": "ATTENDRE", "cibles": [] }
 		var cible := choisir_cible_equipe_ponderee(visibles_a_portee, monstre.type_effet)
-		return { "type": "ATTAQUE", "cibles": [cible] }
+		return { "type": "ATTAQUE", "cibles": [cible], "pouvoirs_ecartes": pouvoirs_ecartes }
 	else:
 		return { "type": "ATTENDRE", "cibles": [] }
 

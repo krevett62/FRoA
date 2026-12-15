@@ -94,6 +94,45 @@ func _monstre(chance: int, pouvoirs: Array[FicheCapacite] = []) -> FicheEntite:
 	return fiche
 
 
+## ⭐⭐⭐ CE QUE L'IA DIT QUAND ELLE FRAPPE FAUTE DE POUVOIR — la question de l'auteur (20 déc. 2026) : « encore
+## une fois il n'a utilisé que son pouvoir de repli », DEUX essais de suite, sans que rien nulle part ne dise
+## pourquoi. L'écran l'annonce désormais une fois par créature (voir Combat._resoudre_action_monstre) : ce que
+## l'IA écarte, elle le NOMME. ⚠️ Et la distinction qui compte est celle-ci : un pouvoir qui NE PEUT PAS partir
+## est une anomalie qu'on signale, un pouvoir qui pouvait partir mais que le sort n'a pas choisi n'en est pas une
+## — la ligne ne doit donc apparaître que dans le premier cas, sinon elle devient du bruit à chaque tour.
+func test_l_ia_nomme_les_pouvoirs_qu_elle_ecarte() -> void:
+	_debut("L'IA dit quels pouvoirs ne peuvent pas partir quand elle frappe faute de mieux")
+
+	var combat: Node = (load(CHEMIN_COMBAT) as PackedScene).instantiate()
+	combat.equipe_joueurs = [_heros()] as Array[FicheEntite]
+	combat.regles = ReglesD100.new()
+
+	# Un SOIN SUR SOI : il ne s'en prend à personne, quelle que soit la fiche qui le porte. Avec une attaque
+	# de base à côté (donc un repli), l'IA frappe — et elle doit NOMMER ce qu'elle a dû écarter.
+	var soin := _pouvoir("Res", GameConstants.Effect.HEAL)
+	soin.cible = GameConstants.Target.SELF
+	var attaque := _pouvoir("Coup", GameConstants.Effect.DAMAGE)
+	attaque.basic_attack = true
+	var bete := _monstre(0, [soin, attaque])
+	var action: Dictionary = combat.calculer_action_ia(bete, GameConstants.Distance.CLOSE)
+	_egal(str(action.get("type", "")), "ATTAQUE", "Sans pouvoir hostile, la bête frappe")
+	_egal(action.get("pouvoirs_ecartes", []), ["Res"], "…et elle NOMME le pouvoir qu'elle a dû écarter")
+
+	# ⚠️ ET RIEN À DIRE QUAND LE POUVOIR ÉTAIT LANÇABLE : celui-ci vise l'ennemi et fait mal, il pouvait donc
+	# partir — c'est SEULEMENT le tirage qui ne l'a pas choisi (chance 0). Rien à signaler.
+	var mordeuse := _monstre(0, [_pouvoir("Morsure", GameConstants.Effect.DAMAGE)])
+	mordeuse.capacites_innées[0].basic_attack = true
+	var repli: Dictionary = combat.calculer_action_ia(mordeuse, GameConstants.Distance.CLOSE)
+	_egal(str(repli.get("type", "")), "ATTAQUE", "Un pouvoir hostile non tiré laisse la bête frapper")
+	_verifier(
+		(repli.get("pouvoirs_ecartes", []) as Array).is_empty(),
+		"…sans rien écarter : il ÉTAIT lançable, le sort ne l'a pas choisi"
+	)
+
+	combat.free()
+	_fin("L'IA dit quels pouvoirs ne peuvent pas partir quand elle frappe faute de mieux")
+
+
 ## Ce que l'IA choisit sur `tours` tours, compté par action.
 func _mesurer(monstre: FicheEntite, tours: int = TOURS) -> Dictionary:
 	var combat: Node = (load(CHEMIN_COMBAT) as PackedScene).instantiate()
