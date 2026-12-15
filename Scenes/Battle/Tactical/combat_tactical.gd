@@ -1968,6 +1968,7 @@ func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 			)
 			var ennemis := 0
 			var allies := 0
+			var allies_resistants := 0
 			for cellule in cases:
 				if not plateau.est_dans_la_carte(cellule):
 					continue
@@ -1976,10 +1977,20 @@ func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 						continue
 					if autre == monstre or plateau.camp_de(autre) == plateau.camp_de(monstre):
 						allies += 1
+						# ⭐⭐ UN ALLIÉ QUI RÉSISTE AU TYPE DE DÉGÂTS DU POUVOIR NE PÈSE PAS CONTRE (règle de
+						# l'auteur : « encore plus si jamais ses alliés sont résistants aux dégâts de ce
+						# pouvoir »). La résistance vit dans le dictionnaire de la fiche — voir FicheEntite.
+						if ChoixDesPouvoirs.resiste_un_allie(autre, cap.type_degat):
+							allies_resistants += 1
 					else:
 						ennemis += 1
 			candidats.append(
-				{"origine": ancre, "ennemis": ennemis, "allies": allies, "allies_resistants": 0}
+				{
+					"origine": ancre,
+					"ennemis": ennemis,
+					"allies": allies,
+					"allies_resistants": allies_resistants,
+				}
 			)
 	var choisi := ChoixDesPouvoirs.meilleure_zone(candidats)
 	if choisi < 0:

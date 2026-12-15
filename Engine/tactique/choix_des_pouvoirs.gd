@@ -50,20 +50,29 @@ static func part_ennemie(ennemis_touches: int, allies_touches: int, allies_resis
 static func vaut_la_peine_pour(ennemis: Array[FicheEntite], allies: Array[FicheEntite], type_degat: GameConstants.TypeDegats) -> bool:
 	var resistants := 0
 	for allie in allies:
-		if allie != null and _resiste_a(allie, type_degat):
+		if allie != null and resiste_un_allie(allie, type_degat):
 			resistants += 1
 	return vaut_la_peine(ennemis.size(), allies.size(), resistants)
 
 
-## ⚠️ LA RÉSISTANCE SE DEMANDE À LA FICHE, jamais à une table locale : c'est elle qui sait ce qu'elle absorbe,
-## et une immunité n'est jamais comptée deux fois. Tant que les fiches n'en déclarent pas, personne ne résiste
-## et la règle dégénère proprement en « 75 % d'ennemis ».
-static func _resiste_a(cible: FicheEntite, type_degat: GameConstants.TypeDegats) -> bool:
+## ⚠️ LA RÉSISTANCE SE LIT SUR LA FICHE, dans son dictionnaire `resistances` : la CLÉ est un `TypeDegats`, la
+## VALEUR un POUR CENT (voir FicheEntite : « 50 = la moitié encaissée »). Un allié RÉSISTANT est donc celui qui
+## en prend MOINS que les autres — toute valeur strictement positive ; 100 ou plus est une immunité, et les
+## valeurs négatives sont des VULNÉRABILITÉS (elles ne protègent de rien, bien au contraire).
+## ⚠️ Les clés sont écrites en ENTIERS dans les .tres et l'énuméré l'est aussi à l'exécution : on interroge donc
+## les deux formes, sans jamais supposer laquelle répond.
+static func resiste_un_allie(cible: FicheEntite, type_degat: GameConstants.TypeDegats) -> bool:
 	if cible == null:
 		return false
-	if cible.has_method("resiste_a"):
-		return bool(cible.call("resiste_a", type_degat))
-	return false
+	var table: Dictionary = cible.resistances
+	if table.is_empty():
+		return false
+	var part := 0
+	if table.has(type_degat):
+		part = int(table[type_degat])
+	elif table.has(int(type_degat)):
+		part = int(table[int(type_degat)])
+	return part > 0
 
 
 ## ⭐⭐⭐ OÙ POSER LA ZONE : LA CASE QUI RENTABILISE LE PLUS (demande de l'auteur, 19 déc. 2026 : « on cherche à
