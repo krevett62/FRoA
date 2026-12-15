@@ -27,10 +27,13 @@ enum Posture {
 	A_DISTANCE,   ## la majorité de son poids porte au-delà de la case voisine : elle reste à distance
 }
 
-## Le poids, en pour cent, à partir duquel on bascule d'une posture à l'autre. ⚠️ 75 / 25 : il faut une vraie
-## majorité (trois quarts du poids) pour trancher, sinon on considère que la créature est à l'aise des deux
-## façons — c'est le « environ 50/50 » de l'auteur, élargi à sa mesure.
-const SEUIL_DE_MAJORITE: float = 75.0
+## Le poids, en pour cent, à partir duquel on bascule d'une posture à l'autre : 60 / 40. ⚠️ MESURÉ SUR LES 156
+## MONSTRES DE L'AUTEUR (19 déc. 2026) : à 75 / 25, son « tech-user » (contact 3 / distance 6)
+
+## sortait MÉLANGÉE alors qu'il l'attend, lui, À DISTANCE — « majorité » veut dire plus de la moitié, et
+## « environ 50/50 » ne couvre que la bande du milieu. Entre 40 et 60 % de poids au contact, la créature est
+## donc MÉLANGÉE ; au-delà de 60 % elle vient au corps à corps ; en deçà de 40 % elle reste à distance.
+const SEUIL_DE_MAJORITE: float = 60.0
 
 
 ## LA PORTÉE D'UNE CAPACITÉ, EN CASES. ⚠️ 0 veut dire « l'auteur n'a rien renseigné » : on la compte comme du
