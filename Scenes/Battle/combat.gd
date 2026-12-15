@@ -1976,6 +1976,15 @@ func jouer_effet_visuel(cible: FicheEntite, cap: FicheCapacite) -> Node:
 	add_child(animation)
 	if animation is CanvasItem:
 		(animation as CanvasItem).z_index = 100
+		# ⭐⭐⭐ L'ÉCHELLE (20 déc. 2026, demande de l'auteur : « les animations en mode classique il faut les
+		# grossir … un facteur x3 me semble pertinent »). Cet écran posait ses effets à leur taille native, là où
+		# le plateau multiplie les siens (`ECHELLE_DES_EFFETS`) : d'où des impacts minuscules dans le corridor.
+		# Le réglage vit dans GameConstants, avec le reste.
+		# ⚠️ On MULTIPLIE la scale de la scène, on ne la remplace pas — c'est la façon dont le plateau fait la
+		# sienne (`EffetsVisuels` : « noeud.scale *= Vector2(echelle, echelle) »), et un effet qui se donne déjà
+		# une taille garde donc la sienne, proportionnellement.
+		if not is_equal_approx(GameConstants.ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE, 1.0):
+			(animation as CanvasItem).scale *= Vector2.ONE * GameConstants.ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE
 	var centre := support_visuel.global_position + (support_visuel.size / 2.0)
 	if animation is Node2D:
 		(animation as Node2D).global_position = centre

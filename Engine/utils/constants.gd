@@ -31,6 +31,16 @@ const BONUS_DEGATS_DEUX_MAINS: float = 0.5
 ## appuyée que celle de la main forte.
 const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 
+## ⭐⭐⭐ L'ÉCHELLE DES ANIMATIONS DE L'ÉCRAN DE COMBAT CLASSIQUE (20 déc. 2026, demande de l'auteur : « les
+## animations en mode classique il faut les grossir … un facteur x3 me semble pertinent »).
+##
+## Le plateau a la sienne et vaut 2 (`ECHELLE_DES_EFFETS`, dans combat_tactical.gd) : un effet y prend la taille
+## d'une case, ce qui est sa raison d'être. Le corridor, lui, n'a pas de cases — ses effets sortaient donc à
+## leur taille native, et l'écart se voyait à l'œil : des impacts minuscules à côté des portraits.
+##
+## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de la taille d'un effet dans cet écran.
+const ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE: float = 3.0
+
 # ⭐⭐⭐ LA SURPRISE D'UN COMBAT — LES QUATRE SEUILS, ET DEUX FAÇONS DE LA JET. C'est ICI qu'on les règle.
 #
 # HORS D'UN DONJON (la route, un lieu, un événement) — demande de l'auteur, 10 déc. 2026, mot pour mot :
