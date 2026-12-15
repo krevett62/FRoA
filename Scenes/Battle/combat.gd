@@ -1332,43 +1332,26 @@ func _formater_bilans_de_capacite(bilans: Array[Dictionary]) -> Array[String]:
 ## LE BILAN D'UN COUP DE POUVOIR : « 35 dégâts de feu », « CRITIQUE : 52 dégâts de feu », « raté »,
 ## « absorbe 12 ». Le chiffre est celui que les règles ont décidé, jamais un calcul refait ici.
 func _phrase_du_coup(resultat: ResultatAttaque, element: GameConstants.TypeDegats) -> String:
-	var morceaux := PackedStringArray()
-	if resultat.est_critique():
-		morceaux.append("CRITIQUE")
-	if resultat.degats > 0:
-		morceaux.append(_phrase_degats(resultat.degats, element))
-	elif resultat.soins <= 0:
-		var mot := _phrase_issue(resultat)
-		if not mot.is_empty():
-			morceaux.append(mot)
-	if resultat.soins > 0:
-		morceaux.append("absorbe %d" % resultat.soins)
-	return " · ".join(morceaux)
+	# ⭐⭐⭐ LES MOTS D'UN COUP ONT DÉMÉNAGÉ DANS LE MODULE PARTAGÉ (19 déc. 2026, demande de l'auteur : « pareil sur
+	# les capacités j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »). Le
+	# plateau tactique raconte la MÊME résolution que cet écran, donc il doit dire les mêmes mots — « CRITIQUE »,
+	# « 12 dégâts de feu », « raté », « effleuré », « absorbe 4 ». Ces phrases vivaient ici, seules ; elles vivent
+	# maintenant dans JournalDeCombat, et les deux écrans les lisent. ⚠️ CET ÉCRAN GARDE SON MOT POUR MOT : la
+	# délégation rend exactement ce que la fonction rendait.
+	return JournalDeCombat.phrase_du_coup(resultat, element)
 
 
 ## LE MOT DE L'ISSUE quand le coup n'a rien donné : « raté », « effleuré », « échec critique ».
-## Vide pour une touche normale — là, ce sont les dégâts qui parlent.
+## ⚠️ La règle est dans le module partagé (voir JournalDeCombat.phrase_de_l_issue) ; ici on ne fait que la lire.
 func _phrase_issue(resultat: ResultatAttaque) -> String:
-	match resultat.issue:
-		ResultatAttaque.Issue.RATE:
-			# Le coup perdu AVANT le dé (dissimulation) se dit, sinon le joueur croit à un mauvais
-			# jet de sa part (voir FicheEntite.dissimulation).
-			return "raté (dissimulé)" if resultat.dissimule else "raté"
-		ResultatAttaque.Issue.EFFLEURE:
-			return "effleuré"
-		ResultatAttaque.Issue.ECHEC_CRITIQUE:
-			return "échec critique"
-	return ""
+	return JournalDeCombat.phrase_de_l_issue(resultat)
 
 
 ## LE BILAN DES DÉGÂTS : « 12 dégâts de feu ». C'est ce que la cible a RÉELLEMENT encaissé — les
 ## résistances et les réductions sont déjà passées — donc le même chiffre que le mot flottant.
 func _phrase_degats(degats: int, type_degats: GameConstants.TypeDegats) -> String:
-	var mot := "dégât" if degats <= 1 else "dégâts"
-	var element := ""
-	if type_degats != GameConstants.TypeDegats.AUCUN:
-		element = _avec_de(GameConstants.get_nom_type_degats(type_degats).to_lower())
-	return "%d %s%s" % [degats, mot, element]
+	# ⚠️ Même déménagement que _phrase_du_coup : la règle des mots vit dans le module partagé.
+	return JournalDeCombat.phrase_de_degats(degats, type_degats)
 
 
 ## LE BILAN D'UN SOIN : « +8 PV », « +8 mana ». La réserve visée est nommée par la table du jeu,
@@ -1395,12 +1378,8 @@ func _phrase_modificateur(cible_stat: GameConstants.EffectTarget, valeur: int) -
 ## française devant une voyelle, sans quoi on lirait « dégâtsde feu ». Les noms de types du jeu
 ## sont écrits pour une LISTE (« Feu »), pas pour une phrase.
 static func _avec_de(mot: String) -> String:
-	if mot.is_empty():
-		return ""
-	var premiere := mot.substr(0, 1)
-	if premiere in ["a", "e", "i", "o", "u", "é", "è", "ê", "à"]:
-		return " d'" + mot
-	return " de " + mot
+	# ⚠️ Déménagé aussi : l'élision française sert les deux écrans (voir JournalDeCombat.avec_de).
+	return JournalDeCombat.avec_de(mot)
 
 
 ## La mitigation (résistance > 100 % = absorption, sinon absorption explicite puis réduction puis

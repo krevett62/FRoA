@@ -3295,3 +3295,319 @@ func test_seul_le_tour_d_un_monstre_ralentit_les_animations() -> void:
 
 	ecran.queue_free()
 	_fin(nom)
+
+
+## ==============================================================================
+## LE RETOUR DE L'AUTEUR DU 19 DÉC. 2026 (six points d'un coup)
+## ==============================================================================
+
+## ⭐⭐⭐ L'IMPACT D'UN POUVOIR EST SON ANIMATION TACTIQUE (retour de l'auteur : « les animations d'impact ne sont pas
+## jouées »).
+##
+## ⚠️⚠️ LA MESURE EST LA PREUVE, et elle est sans appel : sur les 200 pouvoirs de l'auteur, AUCUN ne remplit
+## `effet_visuel` — le seul champ que le plateau lisait — et SIX remplissent `anim_tactical`, celui que la fiche de
+## capacité destine à CET écran. Les projectiles partaient donc (leur champ, lui, était lu) et les impacts
+## n'arrivaient jamais, sans qu'aucune erreur ne le dise.
+##
+## ⭐ LE REPLI GARDE SON SENS : un pouvoir qui n'a que l'animation de l'autre écran joue celle-là. La correction ne
+## peut donc qu'AJOUTER un effet là où il n'y en avait aucun, jamais en retirer un.
+func test_l_impact_d_un_pouvoir_est_son_animation_tactique() -> void:
+	var nom := "Un pouvoir joue l'animation tactique de son impact, et retombe sur celle de l'autre écran"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var tactique := PackedScene.new()
+	var classique := PackedScene.new()
+
+	var cap := FicheCapacite.new()
+	cap.nom = "Impact de l'essai"
+	cap.effet_visuel = classique
+	cap.anim_tactical = tactique
+	_egal(
+		ecran._l_effet_d_un_pouvoir(cap), tactique,
+		"Le plateau joue l'animation que la fiche destine à SON écran"
+	)
+
+	# ⚠️ SANS ELLE, LE REPLI : c'est le seul cas que le plateau lisait avant, et il doit continuer de marcher.
+	cap.anim_tactical = null
+	_egal(
+		ecran._l_effet_d_un_pouvoir(cap), classique,
+		"Sans animation tactique, celle de l'autre écran se joue"
+	)
+
+	cap.anim_tactical = tactique
+	_egal(ecran._l_effet_d_un_pouvoir(cap), tactique, "Quand les deux sont écrites, la tactique l'emporte")
+	_egal(ecran._l_effet_d_un_pouvoir(null), null, "Un pouvoir absent n'a aucune animation")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ LE MENU D'UN POUVOIR DIT SON COÛT, ET CE QU'IL EN RESTAIT (retour de l'auteur : « la liste de sélection des
+## sorts ne donne pas les coûts ou usages restants comme en classique »).
+##
+## ⚠️⚠️ LES MOTS NE SONT PAS RECOPIÉS ICI : ils viennent de `FicheEntite.get_cout_texte` et `get_reserve_texte`, la
+## règle partagée que l'écran classique lit déjà pour habiller ses propres boutons (« Nom (coût) »). L'essai vérifie
+## donc que le libellé PORTE ce que la fiche annonce — pas qu'il dit un mot que l'auteur peut changer demain.
+func test_le_menu_d_un_pouvoir_dit_son_cout_et_ce_qu_il_restait() -> void:
+	var nom := "Le menu d'un pouvoir dit son coût et ce qu'il restait de sa réserve"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	ecran.unite_active = heros
+	# ⚠️ DE QUOI PAYER : sans réserve, la couche écarte le sort de ses propositions (elle ne montre que du possible),
+	# et l'essai ne verrait alors jamais la vraie entrée du menu.
+	heros.mp_max = 10
+	heros.mp_actuels = 10
+
+	var cap := FicheCapacite.new()
+	cap.nom = "Sort de l'essai"
+	cap.description = "Un sort qui ne sert à rien, sinon à être lu."
+	cap.cost = GameConstants.AbilityCost.MP
+	cap.cout_mana = 5
+	heros.capacites_innées.append(cap)
+
+	var cout := heros.get_cout_texte(cap)
+	_verifier(not cout.is_empty(), "L'essai a un coût à dire (sinon il ne prouve rien)")
+
+	# ⚠️ L'ENTRÉE VIENT DE LA COUCHE ELLE-MÊME (`ActionsDeCombat.actions_possibles`) : c'est celle que l'écran
+	# habille, avec ses clés et son verdict d'utilisabilité. Un dictionnaire monté à la main ici pourrait oublier un
+	# champ que l'écran lit, et l'essai ne prouverait alors plus rien du chemin réel.
+	var action := {}
+	for proposition in ActionsDeCombat.actions_possibles(heros):
+		if proposition["capacite"] == cap:
+			action = proposition
+			break
+	_verifier(not action.is_empty(), "La couche propose bien ce pouvoir (sinon l'essai ne prouve rien)")
+
+	var libelle: String = ecran._libelle_du_pouvoir(action)
+	_verifier(libelle.begins_with(cap.nom), "Le libellé commence par le nom du pouvoir : « %s »" % libelle)
+	_verifier(
+		libelle.contains(cout),
+		"…et porte le coût que la fiche annonce (« %s ») : obtenu « %s »" % [cout, libelle]
+	)
+
+	var infobulle: String = ecran._infobulle_du_pouvoir(action)
+	_verifier(
+		infobulle.contains(cap.description),
+		"Au survol, la description du pouvoir : obtenu « %s »" % infobulle
+	)
+	var reserve := heros.get_reserve_texte(cap)
+	_verifier(not reserve.is_empty(), "L'essai a une réserve à dire (sinon il ne prouve rien)")
+	_verifier(
+		infobulle.contains(reserve),
+		"…et ce qu'il en reste (« %s ») : obtenu « %s »" % [reserve, infobulle]
+	)
+
+	# ⚠️ SANS UNITÉ ACTIVE, PERSONNE NE PAIE : l'écran n'invente aucun coût.
+	ecran.unite_active = null
+	_egal(ecran._libelle_du_pouvoir(action), cap.nom, "Sans unité active, le libellé reste le seul nom")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ UN POUVOIR QUI VISE LES MORTS TROUVE LE CADAVRE (retour de l'auteur : « les sorts permettant de cibler un
+## mort ne fonctionnent pas »).
+##
+## ⚠️⚠️ DEUX VERROUS POUR UN SEUL DÉFAUT, ET LES DEUX SONT ICI : le plateau ÉCARTAIT tout mort sans rien demander à
+## personne (`cible_les_morts` — le P_DEAD du classeur — n'était jamais lu), et il RETIRAIT le corps de sa case, donc
+## il n'y avait même plus rien à cliquer. La question est de la couche : `LancementsDeCamp.peut_viser_un_mort` est la
+## porte que les deux systèmes interrogent déjà.
+func test_un_pouvoir_qui_vise_les_morts_trouve_le_cadavre() -> void:
+	var nom := "Un pouvoir qui vise les morts trouve le cadavre, et le corps reste sur sa case"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var tombe: FicheEntite = ecran.equipe[1]
+	ecran.unite_active = heros
+
+	# Le camarade tombe : le corps RESTE à sa case (c'est ce qui rend la chose cliquable du tout).
+	tombe.pv_actuels = 0
+	ecran._laisser_le_corps(tombe)
+	_verifier(not tombe.est_vivant(), "Le camarade est bien mort")
+	_verifier(
+		ecran.plateau.est_posee(tombe),
+		"…et son corps reste sur le plateau (sans quoi aucun pouvoir ne pourrait le viser)"
+	)
+
+	var rappel := FicheCapacite.new()
+	rappel.nom = "Rappel de l'essai"
+	rappel.cible_plateau = GameConstants.Target.ALLY
+	rappel.range_squares = 40
+	rappel.cible_les_morts = true
+	_verifier(
+		LancementsDeCamp.peut_viser_un_mort(rappel),
+		"L'essai a bien un pouvoir qui vise les morts (sinon il ne prouve rien)"
+	)
+	_verifier(
+		ecran._cibles_du_pouvoir(rappel).has(tombe),
+		"Le cadavre se laisse viser par un pouvoir qui le permet"
+	)
+
+	# ⚠️ ET LE CONTRAIRE, SINON L'ESSAI NE PROUVERAIT RIEN : un pouvoir ordinaire ne prend pas un corps.
+	var ordinaire := FicheCapacite.new()
+	ordinaire.nom = "Coup de l'essai"
+	ordinaire.cible_plateau = GameConstants.Target.ALLY
+	ordinaire.range_squares = 40
+	_verifier(
+		not ecran._cibles_du_pouvoir(ordinaire).has(tombe),
+		"Sans le drapeau, un corps ne se vise pas"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ UN POUVOIR SE MESURE AU CORPS DE LA CRÉATURE, PAS AU COIN DE SA CASE (passe de l'auteur sur les choix de
+## l'IA : « j'ai fait un test avec Lashiec et il y a eu un tour où il n'a rien fait »).
+##
+## ⚠️⚠️ L'ABERRATION, MESURÉE : le plateau comptait de COIN À COIN (`plateau.distance` sur les origines) pour savoir
+## si un pouvoir portait, alors que la mêlée (`_cibles_a_portee`), le ciblage du joueur (`_cibles_du_pouvoir`) et le
+## refus expliqué comptent déjà de CORPS À CORPS (`distance_des_corps`). Pour une créature de plusieurs cases, la
+## cible collée à son flanc était donc comptée une ou deux cases plus loin qu'elle ne l'est : le monstre croyait son
+## pouvoir hors de portée et ne lançait rien.
+func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
+	var nom := "Un pouvoir se mesure au corps de la créature, pas au coin de sa case"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	var heros: FicheEntite = ecran.equipe[0]
+	_verifier(monstre != null, "L'essai a un monstre posé (sinon il ne prouve rien)")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# ⚠️ UNE SEULE PAIRE SUR LE PLATEAU : tout le reste est écarté, sans quoi un autre combattant pourrait rendre le
+	# pouvoir « atteignable » pour une raison qui n'a rien à voir avec ce que l'on regarde.
+	for occupant in ecran.plateaux_occupants():
+		if occupant != monstre and occupant != heros:
+			ecran.plateau.retirer(occupant)
+
+	# Un GRAND corps (deux cases sur deux) et une cible collée à son flanc.
+	# ⚠️ LES CAMPS SE LISENT AVANT DE RETIRER : `camp_de` ne répond plus une fois l'unité enlevée du plateau, et
+	# deux camps « aucun » se ressembleraient — la cible passerait alors pour une alliée, et l'essai ne prouverait
+	# plus rien de la distance.
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_du_heros: int = ecran.plateau.camp_de(heros)
+	ecran.plateau.retirer(monstre)
+	ecran.plateau.retirer(heros)
+	ecran.plateau.poser(monstre, Vector2i(5, 5), camp_du_monstre, Vector2i(2, 2))
+	ecran.plateau.poser(heros, Vector2i(6, 7), camp_du_heros, Vector2i(1, 1))
+
+	var cap := FicheCapacite.new()
+	cap.nom = "Souffle de l'essai"
+	cap.type = GameConstants.TypeCapacite.ACTIF
+	# ⚠️ LE COÛT SE DIT, SINON RIEN NE PASSE : le défaut d'une fiche neuve est un EMPLACEMENT de sort (SLOT), que
+	# cette créature n'a pas — la couche écarterait donc le pouvoir avant même que l'IA le regarde, et l'essai ne
+	# prouverait plus rien de la distance.
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.range_squares = 1
+	cap.poids_ia = 9
+	monstre.capacites_innées.append(cap)
+	_verifier(
+		monstre.get_capacites_a_proposer_en_combat().has(cap),
+		"Le pouvoir est bien proposé à l'IA (sinon l'essai ne prouve rien)"
+	)
+
+	# ⚠️⚠️ L'ÉCART DOIT ÊTRE RÉEL, SINON L'ESSAI NE PROUVE RIEN : de coin à coin, la cible est HORS de portée, alors
+	# que son corps la touche. C'est exactement la situation où l'IA perdait son tour.
+	var portee: int = ecran._portee_d_un_pouvoir(cap)
+	var coin_a_coin := PlateauTactique.distance(
+		ecran.plateau.origine_de(monstre), ecran.plateau.origine_de(heros)
+	)
+	_verifier(
+		coin_a_coin > portee,
+		"De coin à coin, la cible est hors de portée (%d > %d) : c'est là que l'IA se trompait"
+			% [coin_a_coin, portee]
+	)
+	var corps: int = ecran.plateau.distance_des_corps(
+		ecran.plateau.origine_de(monstre), ecran.plateau.taille_de(monstre),
+		ecran.plateau.origine_de(heros), ecran.plateau.taille_de(heros)
+	)
+	_verifier(corps <= portee, "…alors que les deux corps se touchent (%d cases)" % corps)
+
+	_verifier(
+		ecran._cibles_a_portee_par_le_pouvoir(monstre, cap).has(heros),
+		"Le pouvoir est jugé à portée, et la cible est dedans"
+	)
+	_egal(
+		ecran._pouvoir_que_le_monstre_lance(monstre), cap,
+		"…et l'IA le CHOISIT, au lieu de laisser passer son tour"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ UN ÉTAT QUI BLOQUE L'ACTION EST TRAITÉ AU DÉBUT DU TOUR (retour de l'auteur : « Rune a été endormi par une
+## possession […] il y a un gros problème avec la gestion des tours »).
+##
+## ⚠️⚠️ CE QUI MANQUAIT, C'EST UNE SÉQUENCE ENTIÈRE : l'écran classique fait `traiter_debut_tour` → les recharges →
+## `tenter_sauvegardes_d_etats` → `est_incapable_d_agir`, et le plateau ne faisait AUCUNE des quatre. Un héros
+## endormi jouait donc normalement, et un sommeil qu'on venait de lui jeter ne se terminait jamais.
+##
+## ⚠️ L'ESSAI NE PARIE PAS SUR LES DÉS : le catalogue donne à ses états un seuil qui les libère, donc l'état peut
+## disparaître dès ce tour-ci. Les DEUX issues prouvent la même chose — la séquence tourne, elle qui ne tournait
+## jamais — et c'est le nom de l'état dans le journal qui en porte la trace.
+func test_un_etat_qui_bloque_l_action_est_traite_au_debut_du_tour() -> void:
+	var nom := "Un état qui bloque l'action se dit au début du tour, et le tour est perdu"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+
+	# ⚠️ L'ÉTAT SE CHERCHE PAR SA PROPRIÉTÉ : c'est le catalogue qui dit lesquels bloquent l'action, jamais un nom
+	# écrit ici (l'auteur renomme et rééquilibre ses données).
+	var bloquants := Statuts.get_bloquants()
+	_verifier(not bloquants.is_empty(), "Le catalogue a au moins un état qui bloque l'action")
+	if bloquants.is_empty():
+		ecran.queue_free()
+		_fin(nom)
+		return
+	var statut: Statut = bloquants[0]
+
+	# ⚠️⚠️ L'ÉTAT AVANT LE TOUR, ET LE TOUR PAR LA VRAIE PORTE : c'est ainsi qu'il arrive en jeu (un état se pose
+	# pendant le tour d'un autre), et c'est `_commencer_le_tour` — donc `_ouvrir_le_tour` — qui le traite. On
+	# n'appelle donc PAS `_ouvrir_le_tour` une seconde fois : deux tours lancés en parallèle sur la même unité
+	# feraient n'importe quoi.
+	heros.appliquer_statut(statut.id, 5, "essai")
+	_verifier(
+		heros.est_incapable_d_agir(),
+		"L'essai a bien posé un état qui bloque (sinon il ne prouve rien)"
+	)
+	_au_tour_de(ecran, heros)
+
+	# On déroule le tour comme le ferait un joueur : un clic à chaque fois que l'écran le demande.
+	var attentes := 0
+	for _trame in range(600):
+		await get_tree().process_frame
+		if ecran == null or not is_instance_valid(ecran):
+			break
+		if ecran.en_attente_validation:
+			attentes += 1
+			ecran.validation_log_recue.emit()
+		if ecran.unite_active != heros:
+			break
+
+	_verifier(
+		attentes >= 1,
+		"Le tour s'ARRÊTE pour dire ce qui arrive à %s (attentes : %d)" % [heros.nom, attentes]
+	)
+	_verifier(
+		ecran.label_journal.text.contains(statut.nom),
+		"…et le journal nomme l'état qui le tient (« %s ») : obtenu « %s »"
+			% [statut.nom, ecran.label_journal.text]
+	)
+	if heros.est_incapable_d_agir():
+		_verifier(
+			ecran.unite_active != heros,
+			"…et un combattant qui ne peut pas agir PASSE son tour (il est encore « %s »)" % statut.nom
+		)
+
+	ecran.queue_free()
+	_fin(nom)

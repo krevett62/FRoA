@@ -223,6 +223,131 @@ static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: A
 ## cible unique, tandis que « Yéti A : 12 dégâts de feu · Yéti B : 8 dégâts de feu » dit qui a pris quoi.
 ##
 ## Chaque bilan est un dictionnaire `{ "cible": FicheEntite, "texte": String }` — la cible et ce qui lui est arrivé.
+## ⭐⭐⭐ LES MOTS D'UN COUP, ET CE QU'UNE CAPACITÉ A FAIT (19 déc. 2026 — demande de l'auteur : « pareil sur les
+## capacités j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »).
+##
+## ⚠️⚠️ CES PHRASES VIVAIENT DANS L'ÉCRAN CLASSIQUE SEUL (`combat.gd::_phrase_du_coup` et ses sœurs), et le plateau
+## se contentait des phrases brutes de la couche : il annonçait « X subit 12 dégâts » là où l'autre écran écrit
+## « 12 dégâts de feu », et il ne disait RIEN du jet de touche, du critique, du raté ni d'une résistance. ⭐ C'est
+## pourtant la MÊME résolution (le même rapport de la couche) : les mêmes faits se disent donc avec les mêmes mots,
+## écrits une seule fois — ici, comme le reste de la mise en scène.
+static func phrase_du_coup(resultat: ResultatAttaque, element: GameConstants.TypeDegats) -> String:
+	var morceaux := PackedStringArray()
+	if resultat.est_critique():
+		morceaux.append("CRITIQUE")
+	if resultat.degats > 0:
+		morceaux.append(phrase_de_degats(resultat.degats, element))
+	elif resultat.soins <= 0:
+		var mot := phrase_de_l_issue(resultat)
+		if not mot.is_empty():
+			morceaux.append(mot)
+	if resultat.soins > 0:
+		morceaux.append("absorbe %d" % resultat.soins)
+	return " · ".join(morceaux)
+
+
+## LE MOT DE L'ISSUE quand le coup n'a rien donné : « raté », « effleuré », « échec critique ».
+## Vide pour une touche normale — là, ce sont les dégâts qui parlent.
+static func phrase_de_l_issue(resultat: ResultatAttaque) -> String:
+	match resultat.issue:
+		ResultatAttaque.Issue.RATE:
+			# Le coup perdu AVANT le dé (dissimulation) se dit, sinon le joueur croit à un mauvais jet de sa part
+			# (voir FicheEntite.dissimulation).
+			return "raté (dissimulé)" if resultat.dissimule else "raté"
+		ResultatAttaque.Issue.EFFLEURE:
+			return "effleuré"
+		ResultatAttaque.Issue.ECHEC_CRITIQUE:
+			return "échec critique"
+	return ""
+
+
+## LE BILAN DES DÉGÂTS : « 12 dégâts de feu ». C'est ce que la cible a RÉELLEMENT encaissé — les résistances et les
+## réductions sont déjà passées — donc le même chiffre que le mot flottant.
+static func phrase_de_degats(degats: int, type_degats: GameConstants.TypeDegats) -> String:
+	var mot := "dégât" if degats <= 1 else "dégâts"
+	var element := ""
+	if type_degats != GameConstants.TypeDegats.AUCUN:
+		element = avec_de(GameConstants.get_nom_type_degats(type_degats).to_lower())
+	return "%d %s%s" % [degats, mot, element]
+
+
+## « de feu », « d'acide » : ce qui se colle APRÈS un mot — l'espace compris, et l'élision française devant une
+## voyelle, sans quoi on lirait « dégâtsde feu ». Les noms de types du jeu sont écrits pour une LISTE (« Feu »), pas
+## pour une phrase.
+static func avec_de(mot: String) -> String:
+	if mot.is_empty():
+		return ""
+	var premiere := mot.substr(0, 1)
+	if premiere in ["a", "e", "i", "o", "u", "é", "è", "ê", "à"]:
+		return " d'" + mot
+	return " de " + mot
+
+
+## ⭐⭐⭐ TOUT CE QU'UNE CAPACITÉ A FAIT, CIBLE PAR CIBLE, DANS L'ORDRE OÙ ELLE L'A FAIT : les mêmes faits que
+## l'écran classique raconte ligne à ligne, assemblés ici pour l'écran qui n'en écrit qu'UNE (le plateau, après sa
+## flèche).
+##
+## ⚠️⚠️ L'ORDRE EST CELUI DE L'ÉCRAN CLASSIQUE (voir combat.gd::executer_capacite), ET C'EST LUI QUI COMPTE : la
+## résistance d'abord, puis LE COUP (le jet, le critique, le raté, les dégâts de l'élément), puis les effets un par
+## un, puis l'état — posé, ou refusé par sa sauvegarde. Un écran qui lirait `detail["phrases"]` en bloc (ce que le
+## plateau faisait) n'aurait ni le jet ni le mot de l'élément, et il annoncerait « subit 12 dégâts » deux fois.
+##
+## ⚠️ `nom_colore` vient de l'écran : c'est LUI qui sait qui est un héros (voir `nom_de`), et le module ne le
+## devine pas. `cap` sert à nommer la capacité dans les deux refus (« résiste à Foi », « résiste à l'état de »).
+static func bilans_du_rapport(
+	rapport: Dictionary, cap: FicheCapacite, nom_colore: Callable
+) -> Array[Dictionary]:
+	var bilans: Array[Dictionary] = []
+	for entree in (rapport.get("par_cible", []) as Array):
+		var detail: Dictionary = entree
+		var cible: FicheEntite = detail["cible"]
+		if cible == null:
+			continue
+		# LA RÉSISTANCE, AVANT TOUT LE RESTE : une cible qui résiste n'est jamais atteinte, et les autres cibles de
+		# la capacité ne sont pas concernées.
+		if bool(detail.get("resiste", false)):
+			bilans.append({
+				"cible": cible,
+				"texte": "%s résiste à %s." % [
+					nom_colore.call(cible), nom_de_capacite(cap.nom if cap != null else "")
+				],
+			})
+			continue
+
+		# LE COUP, quand il y en a un : c'est LUI qui porte le jet (« CRITIQUE », « 12 dégâts de feu », « raté »).
+		var resultat: ResultatAttaque = detail.get("resultat", null)
+		if resultat != null:
+			_noter(bilans, cible, phrase_du_coup(resultat, detail.get("element", GameConstants.TypeDegats.MAGIQUE)))
+
+		# LES EFFETS, un par un, avec les phrases que la couche a mesurées pour chacun.
+		for ligne in (detail.get("lignes", []) as Array):
+			var concernee: FicheEntite = ligne["cible"]
+			if concernee == null:
+				concernee = cible
+			for phrase in (ligne["phrases"] as Array):
+				_noter(bilans, concernee, str(phrase).strip_edges())
+
+		# L'ÉTAT ENFIN : posé, sa phrase est la DERNIÈRE que la couche a écrite ; refusé, on le DIT — c'est ce qui
+		# manquait le plus au plateau, où un sommeil raté ne laissait aucune trace.
+		if bool(detail.get("etat_pose", false)):
+			var phrases: Array = detail.get("phrases", [])
+			if not phrases.is_empty():
+				_noter(bilans, cible, str(phrases[phrases.size() - 1]).strip_edges())
+		elif cible.est_vivant() and cap != null and not cap.statut_inflige.is_empty():
+			_noter(bilans, cible, "%s résiste à l'état de %s." % [
+				nom_colore.call(cible), nom_de_capacite(cap.nom)
+			])
+	return bilans
+
+
+## Une phrase de plus, et jamais une phrase vide : les fonctions du dessus en rendent souvent (un coup normal n'a
+## pas de mot d'issue, un effet sans phrase n'en a pas non plus).
+static func _noter(bilans: Array[Dictionary], cible: FicheEntite, texte: String) -> void:
+	if texte.is_empty():
+		return
+	bilans.append({ "cible": cible, "texte": texte })
+
+
 static func bilans_de_capacite(bilans: Array[Dictionary]) -> Array[String]:
 	var cibles: Array[FicheEntite] = []
 	for bilan in bilans:

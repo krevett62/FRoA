@@ -636,7 +636,17 @@ static func lancer_une_capacite(
 		# un mort, et pas s'il a été refusé par la sauvegarde de ses effets ni si le second jet du classeur a
 		# échoué. ⚠️ LA RÈGLE EST DANS LA COUCHE (`appliquer_un_etat`) : l'écran d'origine ne fait que lui
 		# transmettre la source de l'état, et c'est exactement ce qu'on fait ici — une seule règle, deux clients.
-		if cible.est_vivant() and not etat_refuse and secondaire_reussi:
+		#
+		# ⭐⭐⭐ ET LE JET DE TOUCHE COMMANDE AUSSI (19 déc. 2026 — défaut signalé par l'auteur : « Rune a
+		# apparemment été endormi par possession, ce qui en théorie ne peut statistiquement pas arriver au niveau 100
+		# vs Lashiec »). ⚠️⚠️ LA MESURE A DONNÉ LA CAUSE : l'état se posait même quand le jet de touche avait RATÉ.
+		# Un pouvoir comme Possession n'a AUCUN effet qui juge son état — sa sauvegarde EST son seuil de touche, lu
+		# sur la défense mentale de la cible — donc `etat_refuse` restait faux et le sommeil partait sur le premier
+		# venu, quelle que soit la défense d'en face. ⭐ TOUCHER EST LA PORTE DE L'ÉTAT, comme il l'est des dégâts :
+		# les deux systèmes et les deux branches (le coup du classeur, le jet de touche du d20) l'ont déjà écrit
+		# dans `touche`, et personne ne le lisait.
+		# ⚠️ Un pouvoir SANS jet de touche garde `touche` à vrai : rien ne change pour lui.
+		if touche and cible.est_vivant() and not etat_refuse and secondaire_reussi:
 			if not cap.statut_inflige.is_empty():
 				var phrase_etat := appliquer_un_etat(
 					cible, cap.statut_inflige, cap.nom, cap.get_source_de_l_etat(), cap.niveau_effet

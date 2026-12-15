@@ -1025,8 +1025,23 @@ func _rafraichir_les_etiquettes() -> void:
 
 ## ⚠️ LA CRÉATURE TOMBÉE QUITTE LE PLATEAU : elle ne bloque plus les vivants et ne se vise plus. Une image
 ## grisée reste à sa place, pour que le joueur voie ce qu'il a abattu.
-func _retirer_du_plateau(combattant: FicheEntite) -> void:
-	plateau.retirer(combattant)
+## ⭐⭐⭐ LE CORPS RESTE OÙ IL EST TOMBÉ (19 déc. 2026, demande de l'auteur : « les sorts permettant de cibler un
+## mort ne fonctionnent pas »).
+##
+## ⚠️⚠️ C'EST ICI QUE TOUT SE JOUAIT, ET LE DÉFAUT N'ÉTAIT PAS DANS LES RÈGLES : `plateau.retirer()` effaçait la
+## créature de la GRILLE — plus aucune case ne la portait, donc plus aucun clic ne pouvait la désigner, et un sort
+## de résurrection n'avait littéralement aucune cible possible. Les règles, elles, savaient déjà tout : le drapeau
+## `cible_les_morts` de la fiche (le P_DEAD du classeur) est lu par les DEUX systèmes depuis toujours (voir
+## LancementsDeCamp.peut_viser_un_mort).
+##
+## ⭐ ON GARDE DONC LE CORPS, ET ON SE CONTENTE DE GRISER SON IMAGE : c'est `est_vivant()` qui dit la mort, partout
+## ailleurs — l'IA ne le visera plus (`_cible_la_plus_proche` écarte les morts), la nappe de menace non plus, et la
+## liste d'ordre le grise depuis toujours.
+##
+## ⚠️ CONSÉQUENCE VOULUE, ET À DIRE : un corps OCCUPE ses cases — on ne marche pas sur un mort. C'est le prix de le
+## pouvoir viser, et l'auteur tranchera s'il préfère l'inverse (il suffirait de rendre ses cases libres au
+## déplacement sans le retirer de la grille).
+func _laisser_le_corps(combattant: FicheEntite) -> void:
 	if sprites.has(combattant):
 		var sprite: Sprite2D = sprites[combattant]
 		sprite.modulate = Color(0.45, 0.45, 0.5, 0.75)
@@ -1055,6 +1070,79 @@ func _commencer_le_tour() -> void:
 	label_tour.text = "Au tour de %s" % unite_active.nom
 	label_ordre.text = "Ordre : %s" % _l_ordre_en_rich()
 
+	# ⭐⭐⭐ CE QUI SE PASSE AVANT QUE LA MAIN S'OUVRE (19 déc. 2026) : les états du combattant, puis sa main.
+	# Voir `_ouvrir_le_tour`, qui porte toute la règle — et qui reste synchrone pour un combattant sans état.
+	_ouvrir_le_tour()
+
+
+## ⭐⭐⭐ LES ÉTATS D'UN COMBATTANT, AU DÉBUT DE SON TOUR (19 déc. 2026 — retour de l'auteur : « Rune a
+## apparemment été endormi par possession […] et cela m'a aussi permis de voir que les status n'affectent pas les
+## actions comme en classique (il y a donc un gros problème sur la gestion du tour en global) »).
+##
+## ⚠️⚠️ LE PLATEAU NE FAISAIT RIEN DE TOUT CECI, ET C'ÉTAIT LE DÉFAUT — pas le sommeil. L'écran classique, lui,
+## ouvre chaque tour par cette séquence (voir Scenes/Battle/combat.gd::executer_tour_complet, points 1 et 2) :
+## LES DÉGÂTS PAR TOUR, LES RECHARGES, LE JET QUI LIBÈRE UN ÉTAT, ET LE TOUR PERDU si un état bloque l'action. Le
+## plateau sautait les quatre : un personnage endormi ou paralysé jouait normalement, un poison ne mordait
+## personne, et rien ne se réveillait jamais. C'est vrai des héros COMME des monstres.
+##
+## ⚠️⚠️ LES PORTES SONT CELLES DE LA FICHE, PAS DES RÈGLES RECOPIÉES : `traiter_debut_tour`, `tenter_recharges`,
+## `tenter_sauvegardes_d_etats` et `est_incapable_d_agir` sont exactement ce que l'autre écran appelle, dans le même
+## ordre, et c'est `bloque_action` du catalogue des états qui décide du tour perdu (Sommeil, Paralysie,
+## Étourdissement). Une seule règle, deux écrans — et l'état vit dans les données, pas ici.
+##
+## ⚠️ CHAQUE PHRASE ATTEND SON CLIC, comme les actions d'un monstre : c'est ce qui laisse LIRE ce qui vient
+## d'arriver au personnage avant que la main passe.
+##
+## ⚠️⚠️ ET LA FONCTION RESTE SYNCHRONE POUR UN COMBATTANT SANS AUCUN ÉTAT — le cas ordinaire, et ce qui garde les
+## essais du tour synchrones : sans phrase à écrire, aucun `await` n'est atteint, et la main s'ouvre dans la même
+## trame.
+func _ouvrir_le_tour() -> void:
+	# 1. LES DÉGÂTS PAR TOUR, les régénérations et les expirations : ils parlent d'eux-mêmes (la phrase vient de
+	#    la fiche, comme dans l'autre écran). ⚠️ On s'arrête si le combattant y succombe — un mort ne joue pas.
+	for phrase in unite_active.traiter_debut_tour():
+		_dire(phrase)
+		await _attendre_le_clic()
+	if combat_fini or not is_instance_valid(self):
+		return
+	if not unite_active.est_vivant():
+		_verifier_la_fin()
+		_tour_suivant()
+		return
+
+	# 2. LES RECHARGES : une capacité qui s'use se regagne au fil des tours — le souffle du dragon ne sort pas deux
+	#    tours de suite, et le joueur doit le savoir quand il revient.
+	for capacite: FicheCapacite in unite_active.tenter_recharges():
+		_dire("%s : %s est de nouveau prêt." % [
+			_nom_colore(unite_active), JournalDeCombat.nom_de_capacite(capacite.nom)
+		])
+		await _attendre_le_clic()
+
+	# 3. LE JET QUI LIBÈRE : le catalogue donne un seuil aux états qui se dissipent au début du tour de leur
+	#    victime — c'est ce qui RÉVEILLE un sommeil (« Mental contre 70 » dans le classeur) ou délie une paralysie.
+	#    ⚠️ C'est la phrase qui manquait le plus : sans elle, un état ne se terminait jamais.
+	for phrase in unite_active.tenter_sauvegardes_d_etats(regles):
+		_dire(phrase)
+		await _attendre_le_clic()
+	if combat_fini or not is_instance_valid(self):
+		return
+
+	# 4. LE TOUR PERDU : un état qui bloque l'action fait passer la main, et on le DIT (un tour qui disparaît sans
+	#    un mot ferait croire à un jeu bloqué — c'est la leçon du 13 déc., et elle vaut pour un héros endormi).
+	if unite_active.est_incapable_d_agir():
+		_dire("%s ne peut pas agir : %s." % [_nom_colore(unite_active), unite_active.get_raison_blocage()])
+		await _attendre_le_clic()
+		if combat_fini or not is_instance_valid(self):
+			return
+		_tour_suivant()
+		return
+
+	# 5. ET ALORS SEULEMENT, LA MAIN S'OUVRE : les boutons pour un héros, l'IA pour une créature.
+	_ouvrir_la_main()
+
+
+## ⭐⭐ LA MAIN DU COMBATTANT ACTIF : tout ce que `_commencer_le_tour` faisait d'un bloc avant le 19 déc. 2026,
+## déplacé ici pour que le tour ne s'ouvre qu'APRÈS la séquence des états.
+func _ouvrir_la_main() -> void:
 	if _est_un_heros(unite_active):
 		_montrer_ce_qu_il_peut_faire()
 		label_aide.text = (
@@ -1345,8 +1433,15 @@ func _cibles_du_pouvoir(cap: FicheCapacite) -> Array[FicheEntite]:
 	if cap == null or unite_active == null:
 		return cibles
 	var portee := _portee_d_un_pouvoir(cap)
+	# ⭐⭐⭐ LE MORT SE LAISSE VISER QUAND SA CAPACITÉ LE DIT (19 déc. 2026, demande de l'auteur : « les sorts
+	# permettant de cibler un mort ne fonctionnent pas »). ⚠️⚠️ LA QUESTION EST DE LA COUCHE, PAS DE L'ÉCRAN :
+	# `LancementsDeCamp.peut_viser_un_mort` lit le drapeau `cible_les_morts` de la fiche (le P_DEAD du classeur), et
+	# c'est LUI que les deux systèmes interrogent déjà pour accepter un cadavre. Le plateau, lui, écartait TOUT mort
+	# sans rien demander à personne — une résurrection, une parole sur un corps, un rappel des morts n'avaient donc
+	# aucune cible possible, même avec un cadavre sous la souris (voir `_laisser_le_corps`).
+	# ⭐ ET LE CORPS EST TOUJOURS SUR SA CASE : c'est ce qui rend la chose cliquable du tout.
 	for combattant in plateaux_occupants():
-		if not combattant.est_vivant():
+		if not combattant.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(cap):
 			continue
 		if not _le_pouvoir_peut_viser(cap, unite_active, combattant):
 			continue
@@ -1396,12 +1491,46 @@ func _a_une_entree_utilisable(acteur: FicheEntite, type_voulu: String) -> bool:
 func _libelle_du_pouvoir(action: Dictionary) -> String:
 	var cap: FicheCapacite = action["capacite"]
 	var texte: String = cap.nom if cap != null else "Pouvoir sans nom"
+	# ⭐⭐⭐ LE COÛT, COMME L'ÉCRAN CLASSIQUE (19 déc. 2026, demande de l'auteur : « la liste de sélection des sorts
+	# ne donne pas les coûts ou usages restants comme en classique »).
+	#
+	# ⚠️⚠️ C'EST LA MÊME PORTE QUI RÉPOND, ET C'EST TOUT L'INTÉRÊT : `FicheEntite.get_cout_texte` est la règle
+	# partagée du projet — elle écrit « 5 TP », « slot n2 », « à volonté », « 1/jour », « recharge 15 % », et
+	# « hors règles » pour une capacité qui n'en suit aucune. L'écran classique l'appelle pour habiller ses boutons
+	# (« Nom (coût) », voir combat.gd::_remplir_liste_sorts) ; le plateau habille donc ses entrées du même mot,
+	# sans recopier une seule de ces phrases.
+	# ⚠️ Sans unité active, il n'y a personne pour payer : on n'invente pas un coût (l'écran ne s'ouvre de toute
+	# façon que pour l'unité active).
+	if cap != null and unite_active != null:
+		var cout := unite_active.get_cout_texte(cap)
+		if not cout.is_empty():
+			texte = "%s (%s)" % [texte, cout]
 	var objet: FicheItem = action["objet"]
 	if objet != null:
 		texte = "%s (%s)" % [texte, objet.nom]
 	if not bool(action["utilisable"]):
 		texte += " — indisponible"
 	return texte
+
+
+## ⭐⭐ CE QU'ON LIT EN PASSANT LA SOURIS SUR UNE ENTRÉE : la description de la capacité, puis ce qu'il RESTE de
+## sa réserve — « 12/15 TP », « 1 slot n1 restant(s) », « 1/2 ce combat ». C'est exactement l'infobulle de l'écran
+## classique (voir combat.gd::_remplir_liste_sorts), lue sur la même porte (`get_reserve_texte`) : la question
+## « combien il m'en reste » a la même réponse des deux côtés.
+##
+## ⚠️ POURQUOI LÀ ET PAS DANS LE TEXTE DE L'ENTRÉE : c'est le partage de l'écran d'origine — le COÛT dans le libellé
+## (on le compare d'un coup d'œil entre deux sorts), la RÉSERVE au survol (elle change à chaque lancement). Un
+## libellé qui porterait les deux deviendrait illisible sur un menu de dix entrées.
+func _infobulle_du_pouvoir(action: Dictionary) -> String:
+	var cap: FicheCapacite = action["capacite"]
+	var objet: FicheItem = action["objet"]
+	if cap == null and objet == null:
+		return ""
+	if unite_active == null:
+		return ""
+	if cap == null:
+		return objet.nom
+	return "%s\n%s" % [cap.description, unite_active.get_reserve_texte(cap)]
 
 
 ## ⭐⭐ LA LISTE SE REMPLIT À CHAQUE OUVERTURE, jamais à la construction : c'est ce qui garantit qu'elle dit la
@@ -1431,6 +1560,9 @@ func _remplir_le_menu_des_pouvoirs(
 		if menu_pouvoirs != null:
 			menu_pouvoirs.add_item(_libelle_du_pouvoir(action), index)
 			menu_pouvoirs.set_item_disabled(index, not bool(action["utilisable"]))
+			# ⚠️ L'INFOBULLE PORTE CE QU'IL RESTE (voir `_infobulle_du_pouvoir`) : c'est le second mot de l'écran
+			# classique, et sans lui le joueur ne sait pas s'il lui reste un lancer ou dix.
+			menu_pouvoirs.set_item_tooltip(index, _infobulle_du_pouvoir(action))
 		entrees_du_menu.append(action)
 	return entrees_du_menu
 
@@ -1742,18 +1874,19 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 	_dire(JournalDeCombat.ligne_de_capacite(
 		unite_active,
 		cap,
-		JournalDeCombat.bilans_de_capacite(_les_bilans_du_rapport(rapport)),
+		JournalDeCombat.bilans_de_capacite(_les_bilans_du_rapport(rapport, cap)),
 		JournalDeCombat.verbe_de_capacite(_est_un_heros(unite_active)),
 		prises,
 		_nom_colore
 	))
-	# ⚠️ CHAQUE CRÉATURE QUI TOMBE QUITTE LE PLATEAU, ET ON LE DIT POUR CHACUNE : le bilan du journal dit « (mort) »,
-	# mais c'est LE PLATEAU qui change ensuite — le pion quitte sa case et son image se grise. Rien dans la mise en
-	# scène partagée ne parle des pions.
+	# ⚠️ CHAQUE CRÉATURE QUI TOMBE CHANGE DE VISAGE, ET ON LE DIT POUR CHACUNE : le bilan du journal dit « (mort) »,
+	# mais c'est LE PLATEAU qui change ensuite — l'image se grise, et le corps RESTE sur sa case (voir
+	# `_laisser_le_corps`, qui explique pourquoi il ne la quitte plus). Rien dans la mise en scène partagée ne
+	# parle des pions.
 	for prise in prises:
 		if prise != null and not prise.est_vivant():
 			_dire("%s s'effondre." % _nom_colore(prise))
-			_retirer_du_plateau(prise)
+			_laisser_le_corps(prise)
 	_rafraichir_les_etiquettes()
 	_depenser_l_action()
 	_verifier_la_fin()
@@ -1888,15 +2021,16 @@ func _poser_la_zone(origine: Vector2i) -> void:
 ##
 ## ⚠️ C'est ce qui remplace les phrases brutes que l'écran poussait une par une : le journal, lui, les rassemble en
 ## UNE ligne — « Aarakocra A lance Talon sur Héros B !  →  Héros B subit 6 dégâts (1d4+2) · … ».
-func _les_bilans_du_rapport(rapport: Dictionary) -> Array[Dictionary]:
-	var bilans: Array[Dictionary] = []
-	for entree in (rapport["par_cible"] as Array):
-		var detail: Dictionary = entree
-		var cible: FicheEntite = detail["cible"]
-		for phrase in (detail["phrases"] as Array):
-			if not str(phrase).is_empty():
-				bilans.append({ "cible": cible, "texte": str(phrase) })
-	return bilans
+## ⭐⭐⭐ CE QU'UNE CAPACITÉ A FAIT, POUR LA LIGNE DU JOURNAL (19 déc. 2026, demande de l'auteur : « pareil sur les
+## capacités j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »).
+##
+## ⚠️⚠️ LA FONCTION NE COMPOSE PLUS RIEN ELLE-MÊME, ET C'EST TOUT LE POINT : elle lisait `detail["phrases"]` en bloc,
+## donc elle ratait LE JET (c'est le COUP qui porte « 12 dégâts de feu », « CRITIQUE », « raté »), la RÉSISTANCE, et
+## le refus d'un état par sa sauvegarde — et elle annonçait « X subit 12 dégâts » là où l'écran classique écrit
+## « 12 dégâts de feu ». La composition vit maintenant dans le module partagé, à l'ordre près de l'autre écran
+## (voir JournalDeCombat.bilans_du_rapport) : les deux disent les mêmes mots des mêmes faits.
+func _les_bilans_du_rapport(rapport: Dictionary, cap: FicheCapacite) -> Array[Dictionary]:
+	return JournalDeCombat.bilans_du_rapport(rapport, cap, _nom_colore)
 
 
 ## ⭐⭐⭐ QUAND ON CLIQUE UNE CRÉATURE QUE LE POUVOIR CHOISI NE PEUT PAS PRENDRE, on le DIT. Le ciblage et la
@@ -2005,6 +2139,17 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			# (le plus d'ennemis, sans sacrifier les siens).
 			ancre = _placement_de_zone(monstre, pouvoir)
 			if ancre == Vector2i(-1, -1):
+				# ⭐⭐⭐ ON LE DIT (19 déc. 2026 — passe de l'auteur sur les choix de l'IA : « j'ai fait un test avec
+				# Lashiec et il y a eu un tour où il n'a rien fait »). ⚠️⚠️ VOICI LE TOUR SILENCIEUX, ET IL EST
+				# MESURÉ : le pouvoir a été choisi AVANT le déplacement (c'est sa portée qui dit jusqu'où aller),
+				# et depuis la NOUVELLE case sa zone ne se pose plus nulle part — un allié dedans, le relief, ou
+				# simplement la fin de sa course. Le pouvoir s'oubliait alors en silence et la créature perdait
+				# son tour sans un mot, ce qui fait croire à un jeu bloqué (la leçon du 13 déc., redite ici).
+				# ⭐ La phrase est celle du refus voisin, mot pour mot : les deux disent la même chose.
+				_dire(
+					"%s garde %s pour plus tard : aucune case ne prend sa zone d'ici."
+					% [_nom_colore(monstre), JournalDeCombat.nom_de_capacite(pouvoir.nom)]
+				)
 				pouvoir_choisi = {}
 			else:
 				_poser_la_zone(ancre)
@@ -2057,7 +2202,13 @@ func _tracer_la_decision(
 			% [monstre.nom, posture, portee_voulue]
 		)
 		return
-	var ecart := plateau.distance(plateau.origine_de(monstre), plateau.origine_de(cible))
+	# ⚠️ LA MÊME MESURE QUE LA DÉCISION (19 déc. 2026) : ce relevé se lisait de COIN À COIN, et il annonçait donc
+	# une distance plus grande que celle que l'IA venait de juger (« cible à 3 cases » alors qu'elle la touchait) —
+	# un relevé qu'on croit est un relevé qui mesure comme la décision qu'il raconte.
+	var ecart := plateau.distance_des_corps(
+		plateau.origine_de(monstre), plateau.taille_de(monstre),
+		plateau.origine_de(cible), plateau.taille_de(cible)
+	)
 	var prises := _cibles_a_portee_par_le_pouvoir(monstre, pouvoir)
 	print(
 		"[IA] %s (%s) : « %s » (poids %d, portée %d), cible %s à %d cases, %d cible(s) à portée."
@@ -2088,7 +2239,13 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 			continue
 		if plateau.camp_de(autre) == plateau.camp_de(monstre):
 			continue
-		if plateau.distance(mienne, plateau.origine_de(autre)) <= portee:
+		# ⚠️⚠️ LA DISTANCE DES CORPS, PAS CELLE DES ORIGINES (19 déc. 2026 — voir la même correction dans
+		# `_pouvoir_que_le_monstre_lance`, qui portait l'aberration identique) : de coin à coin, un grand corps
+		# croyait sa cible plus loin qu'elle ne l'est.
+		var ecart := plateau.distance_des_corps(
+			mienne, plateau.taille_de(monstre), plateau.origine_de(autre), plateau.taille_de(autre)
+		)
+		if ecart >= 1 and ecart <= portee:
 			prises.append(autre)
 	return prises
 
@@ -2109,6 +2266,14 @@ func _pouvoir_que_le_monstre_lance(monstre: FicheEntite) -> FicheCapacite:
 	for capacite in monstre.get_capacites_a_proposer_en_combat():
 		if capacite == null:
 			continue
+		# ⭐⭐⭐ ON NE CHOISIT QUE CE QU'ON PEUT PAYER (19 déc. 2026 — passe de l'auteur sur les choix de l'IA).
+		# ⚠️⚠️ C'EST LA PORTE DE LA FICHE, et sa documentation dit déjà qu'elle écarte une capacité « du menu de
+		# magie, de la liste des capacités utilisables, des attaques de base ET DE L'IA » : le plateau ne la lisait
+		# pas. La liste ci-dessus la lit, elle… tant que `GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES` reste
+		# faux — et ce réglage-là est un choix d'AFFICHAGE pour le joueur. Le jour où l'auteur l'allume, l'IA
+		# choisirait sans lui un sort qu'elle ne peut pas payer, et perdrait son tour sur un refus.
+		if not monstre.peut_lancer(capacite):
+			continue
 		var poids := maxi(0, monstre.get_poids_ia(capacite))
 		if poids <= 0 or poids <= meilleur_poids:
 			continue
@@ -2125,7 +2290,16 @@ func _pouvoir_que_le_monstre_lance(monstre: FicheEntite) -> FicheCapacite:
 				continue
 			if plateau.camp_de(autre) == plateau.camp_de(monstre):
 				continue
-			if plateau.distance(mienne, plateau.origine_de(autre)) <= portee:
+			# ⚠️⚠️ LA DISTANCE EST CELLE DES CORPS, PAS CELLE DES ORIGINES (19 déc. 2026 — ABERRATION MESURÉE, et
+			# c'est elle qui faisait perdre un tour au boss). `plateau.distance` compte de COIN À COIN : pour une
+			# créature de plusieurs cases (Lashiec), la cible collée à son flanc était comptée une ou deux cases plus
+			# loin qu'elle ne l'est, donc la créature croyait son pouvoir hors de portée et ne lançait rien — alors
+			# que son CORPS la touchait. ⭐ C'est exactement la mesure que prennent la mêlée (`_cibles_a_portee`), le
+			# ciblage du joueur (`_cibles_du_pouvoir`) et le refus expliqué : une seule façon de mesurer, partout.
+			var ecart := plateau.distance_des_corps(
+				mienne, plateau.taille_de(monstre), plateau.origine_de(autre), plateau.taille_de(autre)
+			)
+			if ecart >= 1 and ecart <= portee:
 				atteignable = true
 				break
 		if not atteignable:
@@ -2332,14 +2506,28 @@ func _l_animation_d_un_coup(attaquant: FicheEntite) -> PackedScene:
 	return attaquant.anim_tactical
 
 
-## ⭐⭐⭐ L'EFFET VISUEL D'UN POUVOIR (18 déc. 2026). Le champ s'appelle `effet_visuel` et sa propre
-## documentation dit tout : « elle est posée sur la CIBLE » — c'est le champ que l'écran classique joue déjà par
-## `Combat.jouer_effet_visuel`, et le plateau fait exactement la même chose du même champ. Une seule règle, deux
-## écrans ; ⭐ `anim_tactical` n'est PAS lu ici, et c'est volontaire : sa documentation ne dit pas si c'est l'effet
-## sur la cible ou le geste du LANCEUR, et on ne devine pas à la place de l'auteur.
+## ⭐⭐⭐ L'ANIMATION D'UN POUVOIR SUR LE PLATEAU (19 déc. 2026 — CORRIGÉ, et le défaut était mesuré).
+##
+## Ce qu'a vu l'auteur : « les animations d'impact ne jouent pas (j'ai bien les projectiles en revanche) ».
+## ⚠️⚠️ LA MESURE EXPLIQUE TOUT, ET ELLE EST SANS APPEL : sur ses 200 pouvoirs, **AUCUN** ne remplit
+## `effet_visuel` — le champ que cette fonction lisait — tandis que **SIX remplissent `anim_tactical`**
+## (Airslash, Deban, Foi, Gifoi, Nafoi, Saner, dont quatre portent AUSSI un projectile). Or `anim_tactical` est
+## écrit noir sur blanc pour CET écran : « LA MÊME ANIMATION, POUR L'ÉCRAN TACTIQUE […] `effet_visuel` joue le rôle
+## de l'animation dite « standard » — deux noms pour deux écrans » (voir FicheCapacite.anim_tactical). Le projectile
+## partait donc (son champ est lu) et l'impact n'arrivait jamais (son champ ne l'était pas).
+##
+## ⭐⭐ LA LECTURE EST DONC CELLE DE LA FICHE, ET ELLE EN A DEUX TEMPS : l'animation TACTIQUE d'abord, celle de
+## l'autre écran ensuite. ⚠️ Le repli n'est pas un caprice : c'est le même esprit que « l'arme tenue l'emporte, la
+## créature parle à défaut » (voir `_l_animation_d_un_coup`) — il ne peut QUE faire jouer quelque chose là où rien
+## ne se jouait, jamais l'inverse, et un pouvoir qui ne déclare que la scène standard se voit donc dans les deux
+## écrans. L'ÉCHELLE est de toute façon celle du plateau (`ECHELLE_DES_EFFETS`), pas celle de la scène.
+##
+## ⚠️ ET ON NE TOUCHE PAS À L'ÉCRAN CLASSIQUE : c'est lui le témoin, et il continue de lire `effet_visuel` seul.
 func _l_effet_d_un_pouvoir(cap: FicheCapacite) -> PackedScene:
 	if cap == null:
 		return null
+	if cap.anim_tactical != null:
+		return cap.anim_tactical
 	return cap.effet_visuel
 
 
@@ -2532,11 +2720,11 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 			_dire(phrase_etat)
 
 	# ⚠️ CETTE LIGNE RESTE, ET ELLE N'EST PAS UN DOUBLON DU JOURNAL : le journal dit « (mort) » dans la ligne du
-	# coup, mais c'est LE PLATEAU qui change ensuite — la créature quitte sa case et son image se grise (voir
-	# `_retirer_du_plateau`). Rien dans la mise en scène partagée ne parle des pions.
+	# coup, mais c'est LE PLATEAU qui change ensuite — l'image se grise et le corps reste sur sa case (voir
+	# `_laisser_le_corps`). Rien dans la mise en scène partagée ne parle des pions.
 	if bool(coup["tombe"]):
 		_dire("%s s'effondre." % _nom_colore(defenseur))
-		_retirer_du_plateau(defenseur)
+		_laisser_le_corps(defenseur)
 	_rafraichir_les_etiquettes()
 
 

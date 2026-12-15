@@ -561,3 +561,66 @@ func test_les_ciblages_de_masse_sont_reconnus() -> void:
 		)
 
 	_fin("Le ciblage de masse se distingue du ciblage d'une seule créature")
+
+
+## ⭐⭐⭐ UN ÉTAT NE SE POSE PAS SUR UN COUP RATÉ (19 déc. 2026). L'auteur a vu Rune s'endormir sur une possession de
+## Lashiec, statistiquement impossible à son niveau — et pour cause : la couche posait l'état sans jamais regarder si
+## le coup avait TOUCHÉ. ⚠️⚠️ Toucher est la porte de l'état comme il est celle des dégâts ; sans elle, le jeu
+## récompense le hasard à l'envers — un coup manqué qui endort quand même.
+##
+## ⚠️ LE RATÉ EST ICI CERTAIN, ET CE N'EST PAS UN DÉ : la cible est TOTALEMENT DISSIMULÉE, et la dissimulation fait
+## perdre le coup AVANT tout jet (voir ReglesCombat.dissimule — à 100 %, elle ne peut pas échouer). L'essai ne parie
+## donc sur rien, et la vérification reste juste le jour où la formule change.
+func test_un_etat_ne_se_pose_pas_sur_un_coup_rate() -> void:
+	_debut("Un état ne se pose pas quand le coup rate")
+
+	# ⚠️ LE CLASSEUR d100 EST DEMANDÉ EXPLICITEMENT, comme dans l'essai voisin : c'est LUI qui juge la dissimulation
+	# avant le dé (voir ReglesD100.resoudre_capacite), et `GameState.get_regles()` dépend de la partie en cours.
+	var regles: ReglesCombat = ReglesD100.new()
+	# ⚠️ L'ÉTAT SE CHERCHE PAR SA PROPRIÉTÉ — le catalogue dit lesquels bloquent l'action — jamais par un nom écrit
+	# ici : « sleep » ou « paralysis » seraient deux mots à recopier, que l'auteur peut renommer demain.
+	var bloquants := Statuts.get_bloquants()
+	_verifier(not bloquants.is_empty(), "Le catalogue a au moins un état qui bloque l'action")
+	if bloquants.is_empty():
+		_fin("Un état ne se pose pas quand le coup rate")
+		return
+	var statut: Statut = bloquants[0]
+
+	var lanceur := _un_combattant("Le lanceur", 20)
+	var cible := _un_combattant("L'intouchable", 40)
+	# ⭐ 100 % de dissimulation : le coup est perdu avant le dé, donc le raté est certain.
+	cible.dissimulation = 100
+
+	var cap := _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite])
+	# ⚠️ UNE ATTAQUE DE BASE, parce que c'est ce qui fait passer le coup par le CLASSEUR : un pouvoir écrit à la main
+	# sans colonnes ne vit que de ses effets et ne tire aucun dé de touche (voir le test des effets écrits à la main
+	# plus haut) — il n'y aurait donc aucun raté à observer, et l'essai ne prouverait rien.
+	cap.basic_attack = true
+	cap.statut_inflige = statut.id
+
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [cible])
+
+	_egal(rapport["valide"], true, "Le pouvoir part : ce n'est pas lui qui est refusé, c'est le coup qui rate")
+	_egal((rapport["par_cible"] as Array).size(), 1, "Une cible, un bilan")
+	if (rapport["par_cible"] as Array).is_empty():
+		_fin("Un état ne se pose pas quand le coup rate")
+		return
+	var detail: Dictionary = (rapport["par_cible"] as Array)[0]
+	var resultat: ResultatAttaque = detail["resultat"]
+	_verifier(resultat != null, "L'essai a bien un coup à regarder (sinon il ne prouve rien)")
+	if resultat != null:
+		_egal(resultat.issue, ResultatAttaque.Issue.RATE, "Le coup est raté")
+		_verifier(resultat.dissimule, "…parce que la cible est dissimulée, et non sur un mauvais dé")
+	# ⚠️ ON NE DIT RIEN DES DÉGÂTS ICI : ce pouvoir d'essai porte À LA FOIS l'attaque du classeur (qui rate) et un
+	# effet écrit à la main (qui, lui, s'applique toujours — c'est le contrat des pouvoirs écrits à la main, et ce
+	# mélange n'existe pas dans les données de l'auteur). Le sujet de cet essai est L'ÉTAT, pas les dégâts.
+	_verifier(
+		not cible.est_incapable_d_agir(),
+		"…et l'état ne s'est PAS posé : un coup raté n'endort personne"
+	)
+	_verifier(
+		not cible.get_statuts_actifs().has(statut.id),
+		"…et sa fiche le confirme : elle ne porte pas « %s »" % statut.nom
+	)
+
+	_fin("Un état ne se pose pas quand le coup rate")
