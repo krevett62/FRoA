@@ -64,7 +64,16 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## c'est-à-dire une résistance nulle pour tout le monde — une créature immunisée au feu reste
 ## donc touchable par un sort de feu, et ne subit simplement aucun dégât. Mettre ici
 ## l'élément des dégâts pour qu'une résistance rende vraiment la cible difficile à toucher.
-@export var element_touche: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+## ⭐⭐⭐ L'ÉLÉMENT DU JET DE TOUCHE, ET LA RÈGLE DU CLASSEUR (GameScripts.bas:492, vérifiée le 20 déc. 2026).
+## Le facteur de touche est `Cells(j, elt) * facteur du pouvoir` : la cellule de la CIBLE dans la colonne de
+## l'élément du pouvoir (« HitElem »). `DoAttack` ramène un facteur négatif à 0 et refuse JUSQU'AU COUP NATUREL
+## quand il vaut 0 — une cible résistante à 100 % à cet élément est donc intouchable, sans qu'il soit question
+## de dégâts (mesuré : deathspell.tres, élément Bio, contre 100 % de résistance au Bio = 0 touche sur 300).
+## ⚠️⚠️ ET QUAND LE CLASSEUR N'ÉCRIT AUCUN ÉLÉMENT, il lit la colonne « None » — c'est-à-dire AUCUNE RÉSISTANCE.
+## Le défaut ne doit donc pas être un élément réel : un pouvoir qui ne choisit pas son élément de touche serait
+## arrêté par la résistance au tranchant de sa cible, ce que le classeur ne fait jamais. (Même règle que le
+## jumeau `element_effet`, qui vaut AUCUN depuis toujours.)
+@export var element_touche: GameConstants.TypeDegats = GameConstants.TypeDegats.AUCUN
 ## Facteur du jet de touche, en plus de la résistance de la cible
 @export var facteur_touche: float = 1.0
 

@@ -181,8 +181,15 @@ func test_resistance_elementaire() -> void:
 	_egal(regles.facteur_touche(cible, element, cap), 1.5, "Une faiblesse augmente le facteur")
 
 	# Immunité : facteur 0, donc intouchable — même avec un dé de 100
+	# ⚠️⚠️ IL FAUT LE DIRE : le classeur a DEUX colonnes d'élément, celle des dégâts (« DamElem », `element`)
+	# et celle du jet de touche (« HitElem », `element_touche`), et ce sont deux éléments DIFFÉRENTS en général
+	# (139 des 180 pouvoirs du classeur ne choisissent AUCUN élément de touche). Ce test portait l'immunité sur
+	# la colonne des dégâts et ne fonctionnait que parce que les DEUX champs partageaient le même défaut, par
+	# accident : `element_touche` vaut désormais AUCUN, comme la colonne « None » du classeur. Le sujet d'ici est
+	# le facteur de TOUCHE, donc on nomme l'élément qu'on mesure.
 	cible.resistances[element] = 100
 	_egal(regles.facteur_touche(cible, element, cap), 0.0, "100 % de résistance : facteur 0")
+	cap.parametres_d100.element_touche = element
 	var immunise := _resoudre_avec_jet(regles, attaquant, cible, cap, 100)
 	_egal(immunise.issue, ResultatAttaque.Issue.RATE, "Une cible immunisée ne peut pas être touchée")
 	_egal(immunise.degats, 0, "Et ne subit rien")
@@ -473,9 +480,9 @@ func test_immunite_elementaire() -> void:
 	var cap := _creer_capacite("100", "200")
 
 	# Dégâts de feu, mais un jet de touche qui ne dépend pas de l'élément : c'est le cas
-	# général des données d'origine, où « HitElem » vaut « None »
+	# général des données d'origine, où « HitElem » vaut « None » (⇒ AUCUN, donc aucune résistance)
 	cap.parametres_d100.element = GameConstants.TypeDegats.FEU
-	cap.parametres_d100.element_touche = GameConstants.TypeDegats.TRANCHANT
+	cap.parametres_d100.element_touche = GameConstants.TypeDegats.AUCUN
 	cible.resistances[GameConstants.TypeDegats.FEU] = 100
 
 	var resultat := _resoudre_avec_jet(regles, attaquant, cible, cap, 60)
@@ -490,12 +497,53 @@ func test_immunite_elementaire() -> void:
 
 	# Une faiblesse (résistance négative) augmente les dégâts
 	cap.parametres_d100.element = GameConstants.TypeDegats.FROID
-	cap.parametres_d100.element_touche = GameConstants.TypeDegats.TRANCHANT
+	cap.parametres_d100.element_touche = GameConstants.TypeDegats.AUCUN
 	cible.resistances[GameConstants.TypeDegats.FROID] = -50
 	var faible := _resoudre_avec_jet(regles, attaquant, cible, cap, 60)
 	_verifier(faible.degats > 0, "Une faiblesse élémentaire laisse passer les dégâts")
 
 	_fin("Immunité élémentaire : touché mais sans dégât")
+
+
+## ⭐⭐⭐ CE QUE L'AUTEUR A DEMANDÉ DE VÉRIFIER (20 déc. 2026) : « vérifie bien que l'effet element touche prend
+## en compte la résistance dans le calcul (exemple deathspell a element Bio, un personnage résistant à 100 % au
+## bio ne peut être touché par ce sort, là il ne s'agit pas d'une résistance aux dégâts mais ce facteur est pris
+## en compte dans le calcul des macros du classeur) ».
+##
+## La réponse est OUI, et elle est mesurée sur ses vraies données : `deathspell.tres` (élément de touche Bio) ne
+## touche pas une cible résistante à 100 % au Bio (0 sur 300), tandis qu'une résistance au TRANCHANT ne la
+## protège pas. La macro du classeur le dit en une ligne (GameScripts.bas:492) :
+##
+##     att = DoAttack(..., Cells(j, elt).Value2 * CSng(power(1, k+3)), ...)
+##
+## `elt` est la colonne de l'élément du pouvoir (« HitElem », k+22 avec k = 3), donc la CELLULE DE LA CIBLE
+## dans cette colonne — sa résistance — multiplie le facteur de touche. Et `DoAttack` (SpecificFunctions.bas:322)
+## ramène un facteur négatif à 0, puis refuse le coup naturel lui-même quand le facteur vaut 0
+## (`If ... And factor <> 0 Then`), ce que `_issue_de_touche` fait à l'identique. « Ne peut pas être touché »
+## est donc bien la règle, et pas seulement « ne subit pas de dégâts ».
+##
+## ⚠️⚠️ CE QUI RESTAIT À CORRIGER, ET QUI EST LE VRAI PIÈGE : le DÉFAUT de `element_touche`. Le classeur, quand
+## il n'écrit aucun élément, lit la colonne « None » — aucune résistance. Un défaut qui vaudrait TRANCHANT ferait
+## donc qu'un pouvoir n'ayant choisi aucun élément serait arrêté par la résistance au tranchant de sa cible,
+## ce que le classeur ne fait jamais. Le test ci-dessous est le garde-fou de ce défaut.
+func test_un_pouvoir_sans_element_de_touche_ne_subit_aucune_resistance() -> void:
+	_debut("Un pouvoir qui n'écrit pas d'élément de touche n'en subit aucune résistance")
+
+	var regles := ReglesD100.new()
+	var attaquant := _creer_combattant("Ragnar", 40, 0)
+	var cible := _creer_combattant("Golem", 0, 0)
+	var cap := _creer_capacite("100", "200")
+
+	_egal(cap.parametres_d100.element_touche, GameConstants.TypeDegats.AUCUN,
+		"Des paramètres neufs ne choisissent aucun élément de touche, comme la colonne « None » du classeur")
+
+	# La cible est cuirassée contre le tranchant : sans élément choisi, cela ne doit RIEN changer.
+	cible.resistances[GameConstants.TypeDegats.TRANCHANT] = 100
+	var resultat := _resoudre_avec_jet(regles, attaquant, cible, cap, 60)
+	_verifier(resultat.a_touche(),
+		"Une résistance au tranchant n'arrête pas un pouvoir qui n'a pas choisi cet élément")
+
+	_fin("Un pouvoir qui n'écrit pas d'élément de touche n'en subit aucune résistance")
 
 
 ## ⚠️ LE BUG DES « 1 DÉGÂT » : `valeurs_degats` prenait les dés de l'ARME pour socle, et
