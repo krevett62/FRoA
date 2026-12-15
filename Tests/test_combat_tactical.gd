@@ -1996,6 +1996,22 @@ func _une_case_vide_autour_de(ecran: Variant, ou: Vector2i) -> Vector2i:
 	return ou
 
 
+## ⭐ UNE CASE LIBRE ASSEZ LOIN D'UN POINT : c'est ce qu'il faut pour ÉCARTER une créature d'une zone qu'on veut
+## éprouver. On balaie la carte dans un ordre FIXE — donc deux essais identiques trouvent la même case — et on
+## rend la première qui convient. Rend (-1, -1) s'il n'y en a pas : c'est à l'appelant de le dire, jamais à cette
+## fonction de mentir sur ce qu'elle a trouvé.
+func _une_case_libre_loin_de(ecran: Variant, point: Vector2i, distance_minimale: int) -> Vector2i:
+	for y in range(ecran.plateau.hauteur):
+		for x in range(ecran.plateau.largeur):
+			var case_visee := Vector2i(x, y)
+			if not ecran.plateau.est_libre_pour(case_visee):
+				continue
+			if PlateauTactique.distance(case_visee, point) < distance_minimale:
+				continue
+			return case_visee
+	return Vector2i(-1, -1)
+
+
 ## ⭐⭐⭐ UNE ZONE S'ÉTEND AUTOUR DE LA CASE CLIQUÉE : on clique une case VIDE à côté d'un ennemi, et il doit
 ## encaisser quand même. C'est la seule façon de prouver qu'il y a une zone — cliquer la créature elle-même
 ## passerait aussi bien si le sort ne prenait qu'une case. Et l'ennemi qui est ailleurs dans la salle doit être
@@ -2041,6 +2057,74 @@ func test_une_zone_prend_ce_qui_s_y_trouve() -> void:
 
 	ecran.queue_free()
 	_fin("Une zone s'étend autour de la case cliquée, et laisse le reste de la salle")
+
+
+## ⭐⭐⭐ LE PLANTAGE VU PAR L'AUTEUR EN PLEIN ESSAI (15 déc. 2026, en d100) : « Invalid access to property or key
+## 'type_degat' on a base object of type 'Resource (FicheCapacite)' ». Le placement d'une zone demandait à la fiche
+## un champ qui n'existe sur AUCUNE fiche ; il demande maintenant `FicheCapacite.get_element_declare`, dont la
+## lecture est éprouvée à part (voir Tests/test_element_des_pouvoirs.gd).
+##
+## ⚠️⚠️ CE QU'IL FAUT COMPRENDRE AVANT DE TOUCHER À CET ESSAI : une fonction GDScript qui tombe sur une lecture
+## invalide S'ARRÊTE LÀ et rend la valeur par DÉFAUT de son type — mesuré : `Vector2i(0, 0)` — au lieu du
+## `Vector2i(-1, -1)` du renoncement. La créature « posait » donc sa zone au coin de la carte, et l'écran lui
+## répondait ensuite que la case était hors de portée. C'est ce (0,0) que l'essai refuse, en montant la situation
+## où la SEULE réponse juste est le renoncement.
+##
+## ⚠️ LA SITUATION EST MONTÉE À LA MAIN, PARCE QUE LE DÉFAUT NE SE VOYAIT QUE LÀ : il fallait une créature du CAMP
+## du lanceur sur une case de la zone possible — sans allié dedans, la ligne fautive n'était jamais atteinte. On
+## colle donc l'allié au contact, on écarte les héros, et le pouvoir ne porte que sur la case du lanceur (portée 0,
+## taille 1) : dedans, il n'y a que des alliés — donc il n'y a rien à faire.
+func test_le_placement_de_zone_ne_plante_pas_sur_un_allie() -> void:
+	var nom := "Le placement de zone lit l'élément sur la fiche, et renonce au lieu de planter sur un allié"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = ecran.groupes[0].get_premier_vivant()
+	var allie: FicheEntite = ecran.groupes[1].get_premier_vivant()
+	# ⚠️ TOUS LES MONSTRES SONT DU MÊME CAMP (GameConstants.CampTactique.ENNEMIS, voir DeploiementTactique) : le
+	# second groupe est donc bien un allié du premier, et c'est ce que la ligne fautive cherchait à reconnaître.
+	_verifier(monstre != null and allie != null, "L'essai a deux monstres : le premier a donc un allié")
+	if monstre == null or allie == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ L'ALLIÉ N'EST PAS RÉSISTANT : c'est le cas ordinaire, celui où il PÈSE contre — donc celui où l'écran doit
+	# lire son élément pour de vrai (voir ChoixDesPouvoirs.resiste_un_allie).
+	allie.resistances = {}
+
+	var cap := _un_pouvoir_de_zone(GameConstants.FormeDeZone.BURST, 1)
+	# ⭐ LA ZONE NE PORTE QUE SUR LA CASE DU LANCEUR : à portée 0, aucune autre case n'est candidate, et ce qu'elle
+	# prend est donc exactement ce qui l'entoure. C'est la règle du zéro de l'auteur, éprouvée ailleurs.
+	cap.range_squares = 0
+
+	var sienne: Vector2i = ecran.plateau.origine_de(monstre)
+	var voisine := _case_libre_voisine(ecran, monstre)
+	_verifier(voisine != Vector2i(-1, -1), "Il y a une case libre à côté du monstre, pour y poser son allié")
+	if voisine == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin(nom)
+		return
+	ecran._deplacer(allie, voisine)
+	ecran._on_mouvement_termine()
+	_egal(ecran.plateau.origine_de(allie), voisine, "L'allié est au contact du monstre, donc dans sa zone")
+
+	# …et les héros, tous, assez loin pour n'entrer dans aucune zone possible.
+	for heros in ecran.equipe:
+		var loin := _une_case_libre_loin_de(ecran, sienne, 4)
+		_verifier(loin != Vector2i(-1, -1), "L'essai trouve de quoi écarter %s" % heros.nom)
+		if loin == Vector2i(-1, -1):
+			continue
+		ecran._deplacer(heros, loin)
+		ecran._on_mouvement_termine()
+
+	var ancre: Vector2i = ecran._placement_de_zone(monstre, cap)
+	_egal(
+		ancre, Vector2i(-1, -1),
+		"Personne à prendre, un allié dans la zone : elle RENONCE — jamais une case qu'elle n'a pas choisie"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
 
 
 ## ==============================================================================

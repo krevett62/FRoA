@@ -2078,9 +2078,15 @@ static func _est_une_zone_centree(cap: FicheCapacite) -> bool:
 ## ce que chacune prendrait, et c'est `ChoixDesPouvoirs.meilleure_zone` qui tranche — le plus d'ennemis, puis le
 ## moins d'alliés, et le refus net si rien ne vaut le coup.
 ##
-## ⚠️ Les alliés RÉSISTANTS sont comptés à 0 pour l'instant : aucune fiche ne déclare encore ce qu'elle absorbe
-## (la règle les attend, elle est déjà écrite et éprouvée — voir ChoixDesPouvoirs). Le jour où les fiches sauront
-## le dire, c'est `vaut_la_peine_pour` qu'il faudra appeler ici, et rien d'autre ne changera.
+## ⭐⭐ LES ALLIÉS RÉSISTANTS NE PÈSENT PAS CONTRE (règle de l'auteur : « encore plus si jamais ses alliés sont
+## résistants aux dégâts de ce pouvoir ») : c'est `ChoixDesPouvoirs.resiste_un_allie` qui le dit, sur le
+## dictionnaire `resistances` de la fiche, et c'est la RÈGLE qui tranche avec les trois comptes (ennemis, alliés,
+## alliés résistants) — voir `meilleure_zone`.
+##
+## ⚠️⚠️ LE TYPE DE DÉGÂTS DU POUVOIR SE LIT SUR SA FICHE (`FicheCapacite.get_element_declare`), et surtout PAS
+## par les règles du d100 : `element_effectif` d'un pouvoir qui porte l'élément de l'arme passe par
+## `attaquer_avec_arme()`, qui LANCE LES DÉS. Une décision de placement ne doit pas décaler la suite des tirages
+## — c'est le piège de la portée, et la raison d'être de ce lecteur-là.
 ## Rend Vector2i(-1, -1) quand aucun placement ne vaut le coup — la créature renonce et garde son tour.
 func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 	if not _est_une_zone_centree(cap):
@@ -2088,6 +2094,8 @@ func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 	var mienne := plateau.origine_de(monstre)
 	if mienne == Vector2i(-1, -1):
 		return Vector2i(-1, -1)
+	# ⚠️ LU UNE SEULE FOIS, avant les boucles : c'est le même élément pour toutes les cases et tous les alliés.
+	var element: GameConstants.TypeDegats = cap.get_element_declare(monstre)
 	var portee := _portee_d_un_pouvoir(cap)
 	var candidats: Array = []
 	for x in range(plateau.largeur):
@@ -2112,7 +2120,7 @@ func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 						# ⭐⭐ UN ALLIÉ QUI RÉSISTE AU TYPE DE DÉGÂTS DU POUVOIR NE PÈSE PAS CONTRE (règle de
 						# l'auteur : « encore plus si jamais ses alliés sont résistants aux dégâts de ce
 						# pouvoir »). La résistance vit dans le dictionnaire de la fiche — voir FicheEntite.
-						if ChoixDesPouvoirs.resiste_un_allie(autre, cap.type_degat):
+						if ChoixDesPouvoirs.resiste_un_allie(autre, element):
 							allies_resistants += 1
 					else:
 						ennemis += 1

@@ -445,6 +445,40 @@ func get_effets_pour(a_touche: bool) -> Array[EffetCapacite]:
 	return liste
 
 
+## ⭐⭐⭐ LE TYPE DE DÉGÂTS QUE CETTE CAPACITÉ INFLIGE, TEL QUE SA FICHE LE DÉCLARE — LU, JAMAIS TIRÉ.
+##
+## ⚠️⚠️ POURQUOI ELLE EXISTE, ET CE QU'ELLE NE FAIT SURTOUT PAS : `ReglesD100.element_effectif` répond la même
+## chose pour un pouvoir du classeur, mais il passe par `attaquer_avec_arme()` quand le pouvoir porte l'élément
+## de l'arme — et CETTE fonction-là lance les dés de dégâts. Une décision qui n'est pas un coup (l'IA qui
+## cherche où poser sa zone, une infobulle) ne doit pas décaler la suite des tirages : ici on LIT la fiche de
+## l'arme tenue (`FicheItem.effet_type`), on ne la fait pas frapper. C'est le même piège que la portée de
+## l'attaque, lue sur l'arme tenue et jamais par `attaquer_avec_arme()`.
+##
+## D'OÙ VIENT L'ÉLÉMENT, et les deux systèmes ne le rangent pas au même endroit :
+##   • d100 : dans les COLONNES du pouvoir (`ParametresD100.element`) — ou l'élément de l'ARME TENUE quand le
+##     mot-clé « Weapon » le demande (`element_de_l_arme`) ;
+##   • d20 : sur l'EFFET qui frappe (`EffetCapacite.type_degats`), qui est ce qui décide de la résistance.
+##
+## ⚠️ `TypeDegats.AUCUN` QUAND RIEN NE FRAPPE : un renfort, une malédiction ou un soin ne résiste à rien, et
+## personne n'y résiste — c'est la réponse honnête, et elle vaut mieux qu'un élément inventé.
+func get_element_declare(porteur: FicheEntite = null) -> GameConstants.TypeDegats:
+	var params := parametres_d100
+	if params != null:
+		if not params.element_de_l_arme:
+			return params.element
+		# « Weapon » : l'élément vient de ce qui frappe RÉELLEMENT — l'arme tenue, ou l'attaque NATURELLE de la
+		# créature quand elle n'en tient aucune. C'est exactement la lecture d'`attaquer_avec_arme()`, sans son
+		# jet de dés. Sans porteur, la colonne du pouvoir reste la seule réponse honnête.
+		if porteur != null:
+			var arme := porteur.get_arme_equipee()
+			return arme.effet_type if arme != null else porteur.type_effet
+		return params.element
+	for effet in get_effets_pour(true):
+		if effet != null and effet.type == GameConstants.Effect.DAMAGE:
+			return effet.type_degats
+	return GameConstants.TypeDegats.AUCUN
+
+
 ## L'EFFET QUI JUGE L'ÉTAT : celui qui porte la sauvegarde décidant du sort de `statut_inflige`.
 ## C'est lui que le combat transmet à la fiche au moment où l'état tombe, pour que l'entrée d'état
 ## garde la DIFFICULTÉ ÉCRITE du compendium (« DC 14 »), la caractéristique, la DURÉE annoncée
