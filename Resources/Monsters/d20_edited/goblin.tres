@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_66qvm"]
 [ext_resource type="Texture2D" uid="uid://qu8nkuhmvhwl" path="res://Assets/Sprites/Monsters/DnD/Goblin.png" id="5_5x8j2"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_bontf"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="6_tlcty"]
 
 [sub_resource type="Resource" id="Resource_n7gf0"]
 script = ExtResource("2_jv8y1")

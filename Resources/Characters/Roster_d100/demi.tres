@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dcomgq2e6jpi7"]
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_f2q5g"]
-[ext_resource type="Resource" uid="uid://haada2nv35f3" path="res://Resources/Powers/d100_ps4/recover.tres" id="2_cw5ad"]
-[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_rqwbs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f2q5g"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/recover.tres" id="2_cw5ad"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rqwbs"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/shotgun_2h.tres" id="3_0rk6j"]
-[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_us26h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_us26h"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/body_armor.tres" id="4_ingg8"]
-[ext_resource type="Texture2D" uid="uid://crhaffovp7xec" path="res://Assets/Portraits/PSIV/Demi_mini.png" id="5_0rk6j"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Demi_mini.png" id="5_0rk6j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="8_ingg8"]
 
 [resource]
 script = ExtResource("3_us26h")

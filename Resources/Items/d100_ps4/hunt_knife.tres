@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="FicheItem" format=3]
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://snm4upmvfhuj"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_aivj0"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_agqms"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/melee/dagger-slash/dagger-slash.tscn" id="1_agqms"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_aivj0"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_agqms"]
 
 [resource]
 script = ExtResource("2_agqms")
@@ -15,3 +16,5 @@ classes_autorisees = Array[int]([16, 19, 22])
 effet_type = 13
 effet_value = "0"
 bonus_attaque = 5
+anim_standard = ExtResource("1_agqms")
+anim_tactical = ExtResource("1_agqms")

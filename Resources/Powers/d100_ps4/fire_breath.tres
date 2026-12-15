@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://b1dfnydnuxmof"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_y6u06"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_s67bl"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_pjdfp"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/fire/fire-breath/fire-breath.tscn" id="1_s67bl"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_y6u06"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_s67bl"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_pjdfp"]
 
 [sub_resource type="Resource" id="Resource_4c4ci"]
 script = ExtResource("2_s67bl")
@@ -31,5 +32,7 @@ systeme = 1
 cout_mana = 0
 cible = 2
 poids_ia = 2
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_4c4ci")
+effet_de_projectile = ExtResource("1_s67bl")
+forme_de_zone = 6
+taille_de_zone = 5

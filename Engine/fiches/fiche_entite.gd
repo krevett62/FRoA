@@ -6225,7 +6225,10 @@ func augmenter_niveau() -> Array[String]:
 	#
 	# ⚠️ AVANT les capacités apprises à ce niveau, et c'est voulu : un pouvoir qu'on vient
 	# d'apprendre démarre à UNE utilisation, il ne tente pas son pourcentage le jour même.
-	var apprises_maintenant := def_classe.get_ids_capacites(level)
+	# ⭐⭐⭐ TOUS LES NIVEAUX FRANCHIS, pas seulement celui d'arrivée : une montée peut en donner
+	# plusieurs d'un coup (centre d'entraînement, tables d'XP), et un pouvoir du niveau sauté doit
+	# arriver quand même — voir DefinitionClasse.get_ids_capacites_entre.
+	var apprises_maintenant := def_classe.get_ids_capacites_entre(niveau_precedent + 1, level)
 	for cap in get_capacites_connues():
 		if cap == null or get_cout_effectif(cap) != GameConstants.AbilityCost.DAILY:
 			continue
@@ -6241,7 +6244,11 @@ func augmenter_niveau() -> Array[String]:
 
 	# 6. Capacités gagnées : la classe donne des IDENTIFIANTS, le catalogue les résout (voir
 	# CatalogueCapacites) et la CATÉGORIE de chacune dit où la ranger.
-	for id_cap in def_classe.get_ids_capacites(level):
+	#
+	# ⭐⭐⭐ TOUS LES NIVEAUX FRANCHIS (correctif du 15 déc. 2026, bug joué par l'auteur : « Kyra ne
+	# semble pas gagner gires au 13 ») : demander le seul niveau d'arrivée sautait les niveaux
+	# intermédiaires d'une montée de deux niveaux et plus.
+	for id_cap in def_classe.get_ids_capacites_entre(niveau_precedent + 1, level):
 		var apprise := apprendre_capacite(id_cap)
 		if apprise == null:
 			logs.append("Capacité introuvable : %s" % id_cap)

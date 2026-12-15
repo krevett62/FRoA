@@ -14,7 +14,7 @@ Une ligne par chose gérée, classée par objet. Aucun détail de formule : pour
 ## Les trois règles d'or du dossier
 
 - **Une règle = un seul endroit** qui la décide ; l'écran ne fait qu'afficher et appeler.
-- **`GameConstants` porte le vocabulaire ET les réglages** (1715 lignes, 30 énumérés) : c'est le fichier qu'on édite pour régler le jeu.
+- **`GameConstants` porte le vocabulaire ET les réglages** : c'est le fichier qu'on édite pour régler le jeu.
 - **Les valeurs sauvegardées sont des INDEX d'énuméré** : on n'insère jamais un membre au milieu d'un énuméré.
 
 ---
@@ -27,7 +27,8 @@ Une ligne par chose gérée, classée par objet. Aucun détail de formule : pour
 - `ParametresD100` — les paramètres d'un pouvoir dans le d100, **ignorés** par le d20 (une capacité peut porter les deux jeux).
 - `ProgressionD100` — courbe de montée A·n² + B·n + C × un tirage, et la croissance des PV.
 - `ResultatAttaque`, `ResultatCompetence`, `ResultatDefenses` — les **résultats neutres** : les règles calculent, l'affichage s'en sert sans connaître une seule formule.
-- Trois **éditions du d20** gérées : 3e (tables et points de compétence), 4e (+niveau/2 partout), 5e (+bonus de maîtrise).
+- Trois **éditions du d20** gérées (uniquement les bases, les règles sont groso-modo adaptées de la 5e): 3e (tables et points de compétence), 4e (+niveau/2 partout), 5e (+bonus de maîtrise).
+- Deux styles de combat "Classique" tour par tour vue à la première personne ou "Tactique" tour par tour avec déplacements sur une grille
 
 ## 2. Le personnage (`FicheEntite`)
 
@@ -45,6 +46,7 @@ Une ligne par chose gérée, classée par objet. Aucun détail de formule : pour
 - XP et montée — XP courante, autorisation de monter, choix en attente (dons, sorts, caractéristique).
 - Tout total se lit **modificateurs compris** : base + objets + états + dons + édition, avec la règle de cumul qui tranche.
 - Les objets d'une fiche sont **rendus uniques** : le `.tres` d'un objet sert de modèle partagé, jamais d'instance.
+- Animations: idle, walk, attack, hurt, cast, die, dead (possibilité de variantes: attack2, attack3, etc...)
 
 ## 3. Les classes et les races
 

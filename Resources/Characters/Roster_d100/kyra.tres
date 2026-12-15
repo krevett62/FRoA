@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dj1ejjpwqu25r"]
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_kq15b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kq15b"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/medice.tres" id="2_e54lj"]
-[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_l8k7w"]
-[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_b2kr0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_l8k7w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_b2kr0"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/boomerang.tres" id="3_m861f"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_shield.tres" id="4_gonvi"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/cotton_robe.tres" id="5_63axo"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/head_band.tres" id="6_wcr7f"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/foi.tres" id="7_o56nb"]
-[ext_resource type="Texture2D" uid="uid://cogbsvdhho8lj" path="res://Assets/Portraits/PSIV/Kyra_mini.png" id="8_m861f"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="8_63axo"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Kyra_mini.png" id="8_m861f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="12_wcr7f"]
 
 [resource]
 script = ExtResource("3_b2kr0")
@@ -31,7 +33,7 @@ mp_actuels = 26
 mp_max = 26
 systeme = 1
 "capacites_innées" = Array[ExtResource("1_kq15b")]([ExtResource("2_e54lj")])
-grimoire_sorts = Array[ExtResource("1_kq15b")]([ExtResource("7_o56nb")])
+grimoire_sorts = Array[ExtResource("1_kq15b")]([ExtResource("7_o56nb"), ExtResource("8_63axo")])
 usages_max_capacites = {
 "medice": 2
 }

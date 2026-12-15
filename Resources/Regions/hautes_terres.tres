@@ -14,7 +14,7 @@
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/marchands_ambulants.tres" id="20_ev_marchands"]
 [ext_resource type="Resource" uid="uid://dljo2jc7qqkqo" path="res://Resources/EvenementsVoyage/embuscade.tres" id="21_ev_embuscade"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/trouvaille.tres" id="22_ev_trouvaille"]
-[ext_resource type="Resource" path="res://Resources/EvenementsVoyage/pluie_battante.tres" id="23_ev_pluie"]
+[ext_resource type="Resource" uid="uid://dd6pivhd2ecod" path="res://Resources/EvenementsVoyage/pluie_battante.tres" id="23_ev_pluie"]
 [ext_resource type="Resource" path="res://Resources/EvenementsVoyage/source_claire.tres" id="24_ev_source"]
 [ext_resource type="Resource" uid="uid://dwmhc0fbmmems" path="res://Resources/EvenementsVoyage/bourse_derobee.tres" id="25_ev_bourse"]
 
@@ -33,6 +33,7 @@ id = "hautes_terres"
 nom = "Les Hautes Terres"
 description = "Au nord des Terres Oubliées, la route s'élève : forêts de sapins, neige tardive, et le vieux col où le vent ne tombe jamais."
 fond_carte = ExtResource("4_carte")
+chance_evenement_par_heure = 20
 evenements = Array[ExtResource("2_fnlw3")]([ExtResource("20_ev_marchands"), ExtResource("21_ev_embuscade"), ExtResource("22_ev_trouvaille"), ExtResource("23_ev_pluie"), ExtResource("24_ev_source"), ExtResource("25_ev_bourse")])
 backgrounds_combat = Array[Texture2D]([ExtResource("5_route"), ExtResource("7_montagnes"), ExtResource("8_collines")])
 sites = Array[ExtResource("2_site")]([ExtResource("6_site"), ExtResource("9_relais"), ExtResource("10_filon")])

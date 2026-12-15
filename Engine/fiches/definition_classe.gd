@@ -559,10 +559,26 @@ func get_competence(nom_competence: String, niveau: int = 1) -> int:
 
 ## Identifiants des capacités gagnées à ce niveau (le catalogue les résoudra en FicheCapacite)
 func get_ids_capacites(niveau: int) -> Array[String]:
+	return get_ids_capacites_entre(niveau, niveau)
+
+
+## Identifiants des capacités gagnées ENTRE DEUX NIVEAUX, bornes comprises (niveau 1 = naissance).
+##
+## ⭐⭐⭐ POURQUOI UNE PLAGE, ET PAS SEULEMENT LE NIVEAU D'ARRIVÉE (correctif du 15 déc. 2026, bug
+## joué par l'auteur : « Kyra ne semble pas gagner gires au 13 ») : une montée de niveau ne fait pas
+## toujours +1. Le centre d'entraînement et les tables d'XP en donnent plusieurs d'un coup, et
+## l'ancien appel (`get_ids_capacites(level)`, le seul niveau d'ARRIVÉE) SAUTAIT alors les niveaux
+## traversés — Kyra passait du 12 au 14 et n'apprenait jamais le « gires » du 13, pourtant bien
+## écrit dans sa fiche. La règle est ici, et une seule fois : les niveaux se lisent en ASCENDANT,
+## pour que les journaux de montée se lisent dans l'ordre où le héros les a vécus.
+func get_ids_capacites_entre(debut: int, fin: int) -> Array[String]:
 	var resultat: Array[String] = []
-	var gagnees: Array = capacites.get(niveau, [])
-	for id_cap in gagnees:
-		resultat.append(str(id_cap))
+	for niveau in range(maxi(1, mini(debut, fin)), maxi(debut, fin) + 1):
+		var gagnees: Array = capacites.get(niveau, [])
+		for id_cap in gagnees:
+			var identifiant := str(id_cap)
+			if not resultat.has(identifiant):
+				resultat.append(identifiant)
 	return resultat
 
 

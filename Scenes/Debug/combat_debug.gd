@@ -99,9 +99,14 @@ func _ready() -> void:
 		# On ENTRE dans l'arène : on met le système de la partie de côté avant que le sélecteur
 		# (ou le lancement) ne l'écrive. C'est le seul moment où il est encore intact.
 		_systeme_mis_de_cote = GameState.systeme_de_regles
+		_configuration_mise_de_cote = ConfigurationPartie.active
 	_construire_interface()
 	_remplir_systemes()
-	_remplir_joueurs()
+	# ⭐⭐⭐ LA CONFIGURATION S'APPLIQUE AVANT QUE LES LISTES NE SE GARNISSENT (correctif du 15 déc.
+	# 2026 : « je n'ai plus que les personnages du d20 dans la sélection »). La liste des joueurs lit le
+	# roster de la configuration ACTIVE : si on la remplit avant d'appliquer, elle lit encore celle de
+	# la partie — et c'est le d20 qui gagne.
+	_appliquer_la_configuration_choisie()
 	_remplir_tables()
 	_remplir_monstres()
 	# ⭐ Le PLUS TARD possible : la reprise a besoin de toutes les listes garnies — le système retenu
@@ -113,6 +118,9 @@ func _ready() -> void:
 	# ⭐ Le PLUS TARD, donc : c'est la reprise qui a pu changer le sélecteur, et c'est le sélecteur qui
 	# décide dans quel système l'arène LIT ses fiches (voir _ecrire_le_systeme_de_l_ecran).
 	_ecrire_le_systeme_de_l_ecran()
+	# ⭐⭐ ET LA LISTE DES JOUEURS EN DERNIER : elle dépend du roster de la configuration retenue, donc
+	# du choix final du sélecteur — reprise comprise.
+	_remplir_joueurs()
 
 
 ## ==============================================================================
@@ -129,6 +137,9 @@ func _exit_tree() -> void:
 	# combat, qui rendra le sien à la partie.
 	if not _essai_en_cours:
 		GameState.systeme_de_regles = _systeme_mis_de_cote
+		# ⭐⭐⭐ ET LA CONFIGURATION AVEC : l'arène applique celle qu'elle teste (`appliquer`), donc elle
+		# doit rendre la sienne à la partie. Sans cette ligne, un essai d100 resterait collé à la partie.
+		ConfigurationPartie.active = _configuration_mise_de_cote
 
 
 func _construire_interface() -> void:
@@ -163,7 +174,7 @@ func _construire_interface() -> void:
 	droite.add_theme_constant_override("separation", 4)
 	colonnes.add_child(droite)
 
-	_titre(gauche, "SYSTÈME DE RÈGLES")
+	_titre(gauche, "CONFIGURATION (système, classes, races, roster, monstres)")
 	_choix_systeme = _liste(gauche, 200.0)
 
 	_titre(gauche, "RENCONTRE (garnit les cinq emplacements d'un coup)")
@@ -498,18 +509,50 @@ func _selecteur_de_niveau(parent: Node) -> SpinBox:
 ## 2. LES LISTES (elles suivent le système choisi)
 ## ==============================================================================
 
+## ⭐⭐⭐ LES CONFIGURATIONS PROPOSÉES PAR L'ARÈNE (demande de l'auteur, 15 déc. 2026 : « on ne peut pas
+## faire sélectionner un des éléments du dossier "config" à l'arène ? »).
+##
+## ⚠️⚠️ POURQUOI C'EST LA BONNE FAÇON DE LIRE, ET PLUS SEULEMENT LE SYSTÈME : les définitions de
+## classes et de races sont lues dans les dossiers que la CONFIGURATION nomme
+## (`DefinitionsPersonnage.definir_dossiers_du_jeu`, appelé par `ConfigurationPartie.appliquer`).
+## L'arène n'écrivait que `GameState.systeme_de_regles` : elle testait donc du d100 avec les dossiers
+## d20 — et le moteur retombait sur les classes construites EN CODE (`_fabriquer_classe`), qui ne
+## suivaient pas les corrections écrites dans `Resources/Classes`. C'est ce qui faisait qu'un héros
+## paraissait « garder une vieille version » : la ressource corrigée n'était jamais lue.
+##
+## La liste est celle du disque, comme partout ailleurs : un dossier de configuration ajouté se voit
+## sans toucher à ce fichier.
+var _configurations: Array[String] = []
+
+## ⚠️⚠️ LA CONFIGURATION ACTIVE DE LA PARTIE, MISE DE CÔTÉ À L'ENTRÉE ET RENDUE À LA SORTIE. Sans
+## elle, un essai d100 laisserait la partie en d100 : `ConfigurationPartie.appliquer` fait de la
+## configuration choisie l'ACTIVE (`active = self`), et c'est elle que lisent le mode de montée et les
+## autres réglages de partie. Même contrat que `_systeme_mis_de_cote`, et pour la même raison.
+var _configuration_mise_de_cote: ConfigurationPartie = null
+
+
 func _remplir_systemes() -> void:
-	_choix_systeme.clear()
-	for systeme in GameConstants.SystemeRegles.values():
-		_choix_systeme.add_item(GameConstants.get_nom_systeme(systeme))
-		_choix_systeme.set_item_metadata(_choix_systeme.item_count - 1, systeme)
-	# ⭐⭐ L'ARÈNE S'OUVRE EN d100 (18 déc. 2026, demande de l'auteur : « moins de choses à scanner pour l'instant »).
-	# ⚠️⚠️ C'EST L'ARÈNE QUI CHOISIT, PAS LA PARTIE : le système de la partie est mis de côté à l'entrée et rendu à la
-	# sortie (voir _systeme_mis_de_cote), donc ce défaut ne déborde pas sur le jeu. Celui de la partie vit dans
-	# GameConstants.SYSTEME_DE_REGLES — le fichier de constantes de l'auteur, où je ne touche pas.
 	# ⚠️ LA RECHERCHE SE FAIT PAR LE NOM, jamais par la position dans l'énuméré : le jour où les systèmes changent
 	# d'ordre, l'arène ouvrira toujours sur le même.
-	# ⚠️ ET LA REPRISE GAGNE : un choix repris du dernier essai (restaurer_les_choix, appelé plus tard) reste le choix
+	_configurations.clear()
+	for configuration in ConfigurationPartie.charger_du_dossier("res://Resources/Configuration"):
+		if configuration == null:
+			continue
+		_configurations.append(configuration.resource_path)
+
+	_choix_systeme.clear()
+	for chemin in _configurations:
+		var configuration := ConfigurationPartie.charger(chemin)
+		if configuration == null:
+			continue
+		# ⭐ Le système reste dans les MÉTADONNÉES : c'est lui que lisent les autres listes de l'écran
+		# (les monstres, la fiche) pour se garnir. Le nom affiché, lui, est celui de la configuration.
+		_choix_systeme.add_item(configuration.nom_du_jeu)
+		_choix_systeme.set_item_metadata(
+			_choix_systeme.item_count - 1, configuration.systeme_de_regles
+		)
+
+	# ⚠️ LA REPRISE GAGNE : un choix repris du dernier essai (restaurer_les_choix, appelé plus tard) reste le choix
 	# de l'auteur — ce défaut ne s'applique donc qu'à une arène fraîche.
 	var vise: Variant = GameState.systeme_de_regles
 	for indice in _choix_systeme.item_count:
@@ -529,7 +572,22 @@ func _remplir_distances(liste: OptionButton) -> void:
 
 
 func _remplir_joueurs() -> void:
-	var chemins := _fichiers(DOSSIER_JOUEURS)
+	# ⭐⭐⭐ LE ROSTER DE LA CONFIGURATION, PAS TOUS LES PERSONNAGES DU PROJET (demande de l'auteur,
+	# 15 déc. 2026 : « le fichier de config ne charge pas le roster, j'ai aussi les personnages d20 en
+	# d100 »). L'arène listait `Resources/Characters` en entier : les quinze fiches y passaient, d20
+	# comprises. La configuration dit laquelle charger — c'est elle qui décide, et l'arène la suit.
+	#
+	# ⚠️ Repli sur le dossier général quand la configuration n'en nomme aucun : l'arène doit toujours
+	# proposer quelque chose, même avec une configuration vide ou sans roster.
+	var dossier := DOSSIER_JOUEURS
+	var configuration := ConfigurationPartie.get_active()
+	if configuration != null:
+		var sien := configuration.get_roster()
+		if not sien.is_empty():
+			# ⚠️ `get_roster` peut rendre un CHEMIN complet ou un simple NOM relatif aux
+			# personnages : c'est la convention de `lister_rosters`, et on la respecte.
+			dossier = sien if sien.begins_with("res://") else "%s/%s" % [DOSSIER_JOUEURS, sien]
+	var chemins := _fichiers(dossier)
 	chemins.sort()
 	for liste in _choix_joueur:
 		var garde: int = maxi(0, liste.selected)
@@ -544,8 +602,21 @@ func _remplir_joueurs() -> void:
 
 func _remplir_monstres() -> void:
 	var systeme: int = int(_choix_systeme.get_item_metadata(_choix_systeme.selected))
+	# ⭐⭐⭐ LE DOSSIER DE MONSTRES DE LA CONFIGURATION PASSE EN PREMIER (demande de l'auteur, 15 déc.
+	# 2026). Ce champ n'existe QUE pour l'arène : en jeu, une rencontre est une ressource qui nomme
+	# elle-même ses créatures, donc aucun dossier n'est jamais lu (voir ConfigurationPartie).
+	#
+	# ⚠️ Quand il est rempli, on le lit TEL QUEL et sans filtre : la configuration EST le système, il
+	# n'y a plus rien à trier. Sinon — le cas de toutes les configurations d'avant — on garde le
+	# comportement d'origine, qui range les monstres par le mot porté par leur chemin.
 	var du_systeme := PackedStringArray()
-	for chemin in _fichiers(DOSSIER_MONSTRES):
+	var dossier := ""
+	var configuration := ConfigurationPartie.get_active()
+	if configuration != null:
+		dossier = configuration.dossier_monstres
+	if not dossier.is_empty():
+		du_systeme = _fichiers(dossier)
+	for chemin in (PackedStringArray() if not dossier.is_empty() else _fichiers(DOSSIER_MONSTRES)):
 		# Tous les sous-dossiers sont déjà là (voir _fichiers) : ce qui range un monstre dans un
 		# système, c'est le mot que porte son CHEMIN, pas son dossier immédiat. Une fiche qui ne
 		# nomme aucun système est « non classée » et suit celui qu'on regarde — l'arène est un outil
@@ -554,7 +625,10 @@ func _remplir_monstres() -> void:
 		if sien < 0 or sien == systeme:
 			du_systeme.append(chemin)
 	if du_systeme.is_empty():
-		du_systeme = _fichiers(DOSSIER_MONSTRES) # repli : un système sans dossier dédié montre tout
+		# ⚠️ Le repli ne vaut QUE pour l'ancien chemin : une configuration qui nomme un dossier vide
+		# ne doit pas se rabattre sur tout le catalogue, sinon elle ne veut plus rien dire.
+		if dossier.is_empty():
+			du_systeme = _fichiers(DOSSIER_MONSTRES) # repli : un système sans dossier dédié montre tout
 	du_systeme.sort()
 
 	for liste in _choix_monstre:
@@ -571,16 +645,34 @@ func _remplir_monstres() -> void:
 func _remplir_tables() -> void:
 	_tables.clear()
 	_choix_table.clear()
-	for chemin in _fichiers(DOSSIER_RENCONTRES):
+	# ⭐⭐⭐ LE DOSSIER DE RENCONTRES DE LA CONFIGURATION PASSE EN PREMIER (demande de l'auteur, 15 déc.
+	# 2026). Il n'a aucun effet en jeu : c'est l'arène qui a besoin d'une liste, et elle ne doit pas
+	# proposer les rencontres d'un autre jeu. Vide, on garde le dossier général — le comportement
+	# d'avant.
+	var dossier := DOSSIER_RENCONTRES
+	var configuration := ConfigurationPartie.get_active()
+	if configuration != null and not configuration.dossier_rencontres.is_empty():
+		dossier = configuration.dossier_rencontres
+	for chemin in _fichiers(dossier):
 		var table: TableDonjon = load(chemin)
 		if table != null and not table.rencontres_possibles.is_empty():
 			_tables.append(table)
+			# ⚠️ Le dossier affiché entre parenthèses est nettoyé de son slash final : un dossier
+			# écrit « .../d100_ps4/ » donne un chemin avec un double slash, dont `get_file()` est vide.
 			_choix_table.add_item("%s  (%s)" % [
-				chemin.get_file().get_basename(), chemin.get_base_dir().get_file()
+				chemin.get_file().get_basename(), _dossier_de(chemin)
 			])
 	_choix_table.add_item(AUCUN)
 	_choix_table.selected = 0
 	_remplir_entrees()
+
+
+## Le NOM du dossier qui porte un chemin, robuste au slash final (voir _libelle_fiche).
+func _dossier_de(chemin: String) -> String:
+	var dossier := chemin.get_base_dir()
+	while dossier.ends_with("/"):
+		dossier = dossier.trim_suffix("/")
+	return dossier.get_file()
 
 
 func _remplir_entrees() -> void:
@@ -610,17 +702,44 @@ func _remplir_entrees() -> void:
 ## _restituer venait de rendre le sien à la partie. Deux choses distinctes, et c'est la seconde qui
 ## doit être vraie ici : la partie garde son système, l'OUTIL lit le sien.
 func _ecrire_le_systeme_de_l_ecran() -> void:
-	GameState.systeme_de_regles = int(
-		_choix_systeme.get_item_metadata(_choix_systeme.selected)
-	) as GameConstants.SystemeRegles
+	_appliquer_la_configuration_choisie()
+
+
+## ⭐⭐⭐ APPLIQUER LA CONFIGURATION QUE LE SÉLECTEUR MONTRE (demande de l'auteur, 15 déc. 2026).
+##
+## C'est LE geste qui manquait : poser le SYSTÈME ne suffit pas. Les dossiers de définitions (classes,
+## races) viennent de la configuration, et c'est `ConfigurationPartie.appliquer` qui les fait relire
+## par `DefinitionsPersonnage` — sans lui, le moteur garde les dossiers du jeu et retombe sur les
+## classes construites en code.
+##
+## ⚠️ `appliquer(false)` : la partie et sa guilde ne sont PAS touchées, aucun roster n'est chargé ici.
+## C'est l'arène qui garnit sa propre liste de joueurs, depuis le roster de la configuration.
+##
+## ⚠️⚠️ `appliquer` fait aussi de cette configuration l'ACTIVE (`active = self`). C'est celle que
+## lisent `get_mode_montee` et les autres réglages de partie : l'arène la met donc de côté à l'entrée et
+## la rend à la sortie (voir _configuration_mise_de_cote), exactement comme le système de la partie.
+func _appliquer_la_configuration_choisie() -> void:
+	var index := _choix_systeme.selected
+	if index < 0 or index >= _configurations.size():
+		return
+	var configuration := ConfigurationPartie.charger(_configurations[index])
+	if configuration == null:
+		return
+	configuration.appliquer(false)
+	# ⚠️ `appliquer` recopie le système de la configuration dans la partie : c'est ce que faisait
+	# l'ancien sélecteur, et les autres listes de l'écran (monstres, fiches) continuent de le lire là.
+	_remplir_monstres()
 
 
 func _sur_systeme_change(index: int) -> void:
-	# Le sélecteur ÉCRIT le système de la partie : c'est un outil d'essai, et c'est ainsi qu'on
-	# voit la fiche, les monstres et les règles basculer. Une partie réelle n'en change jamais, et
-	# comme le système est SAUVEGARDÉ, un essai ne contamine pas une sauvegarde existante.
-	GameState.systeme_de_regles = int(_choix_systeme.get_item_metadata(index)) as GameConstants.SystemeRegles
-	_remplir_monstres()
+	# Le sélecteur ÉCRIT le système de la partie ET applique la configuration : c'est un outil d'essai,
+	# et c'est ainsi qu'on voit la fiche, les monstres et les règles basculer ENSEMBLE.
+	# ⚠️ Une partie réelle n'en change jamais, et une configuration ne réécrit aucun fichier.
+	if index < 0 or index >= _configurations.size():
+		return
+	_appliquer_la_configuration_choisie()
+	# ⭐⭐ LES JOUEURS SUIVENT : le roster vient de la configuration, donc la liste change avec elle.
+	_remplir_joueurs()
 
 
 func _sur_table_choisie(_index: int) -> void:
@@ -768,6 +887,9 @@ func _mettre_de_cote() -> void:
 
 func _restituer() -> void:
 	GameState.slot_actuel = int(_slot_mis_de_cote)
+	# ⭐⭐⭐ ET LA CONFIGURATION AVEC, sur CE chemin aussi (le retour d'un essai combattu) : l'arène a
+	# appliqué la sienne avant de lancer le combat, elle rend donc la sienne à la partie.
+	ConfigurationPartie.active = _configuration_mise_de_cote
 	# Le système de la partie, rendu tel qu'il était : un essai en d100 ne laisse pas la partie
 	# en d100 (le sélecteur suit d'ailleurs tout seul, voir _remplir_systemes).
 	GameState.systeme_de_regles = _systeme_mis_de_cote
@@ -815,7 +937,16 @@ func _fichiers(dossier: String) -> PackedStringArray:
 func _libelle_fiche(chemin: String) -> String:
 	var fiche: FicheEntite = load(chemin)
 	var nom: String = fiche.nom if fiche != null else chemin.get_file().get_basename()
-	return "%s   (%s)" % [nom, chemin.get_base_dir().get_file()]
+	# ⚠️⚠️ LE DOSSIER AFFICHÉ ENTRE PARENTHÈSES, ROBUSTE AU SLASH FINAL (correctif du 15 déc. 2026 :
+	# « le dossier entre parenthèses n'affiche rien juste () »). `GameConstants.fichiers_de` colle
+	# `dossier + "/"` : un dossier écrit avec un slash final donne donc un « ...//fichier.tres », dont
+	# `get_base_dir()` garde le slash et dont `get_file()` rend une chaîne VIDE. On nettoie les DEUX
+	# avant de prendre le nom — sans toucher au fichier lu, qui reste le chemin d'origine.
+	var dossier := chemin.get_base_dir().trim_suffix("/")
+	while dossier.ends_with("/"):
+		dossier = dossier.trim_suffix("/")
+	var dossier_nom := dossier.get_file()
+	return "%s   (%s)" % [nom, dossier_nom]
 
 
 func _libelle_entree(entree: Dictionary) -> String:
@@ -856,6 +987,16 @@ func _choisir_fiche(liste: OptionButton, fiche: FicheEntite) -> void:
 ## Bascule une liste sur l'entrée dont la MÉTADONNÉE est ce chemin — une fiche de personnage ou de
 ## monstre (voir _remplir_joueurs). Un chemin vide, c'est l'entrée « — aucun — » : c'est une valeur
 ## comme une autre, et la liste revient dessus (c'est ainsi qu'on retrouve un emplacement vidé).
+## ⭐⭐⭐ UNE RENCONTRE FAIT ENTRER SES MONSTRES DANS LA LISTE (correctif du 15 déc. 2026 : « les
+## rencontres préfabriquées ne préremplissent plus aucun monstre »).
+##
+## ⚠️ LA CAUSE : depuis que la configuration peut RESTREINDRE la liste des monstres à un dossier
+## (`dossier_monstres`), une rencontre qui nomme une créature venue d'ailleurs ne trouvait plus sa
+## case — la rencontre se chargeait, mais l'emplacement restait sur « — aucun — ».
+##
+## ⭐⭐ LA RÈGLE DE L'ARÈNE S'APPLIQUE ICI AUSSI : elle ne cache jamais un fichier qu'on lui désigne.
+## Un monstre absent de la liste y est donc AJOUTÉ plutôt que perdu — c'est le seul moyen qu'une
+## rencontre se garnisse toujours, quel que soit le dossier configuré.
 func _choisir_chemin(liste: OptionButton, chemin: String) -> void:
 	if chemin.is_empty():
 		liste.selected = 0
@@ -864,7 +1005,15 @@ func _choisir_chemin(liste: OptionButton, chemin: String) -> void:
 		if str(liste.get_item_metadata(i)) == chemin:
 			liste.selected = i
 			return
-	liste.selected = 0
+	liste.add_item("   %s   (%s)" % [_libelle_de(chemin), _dossier_de(chemin)])
+	liste.set_item_metadata(liste.item_count - 1, chemin)
+	liste.selected = liste.item_count - 1
+
+
+## Le NOM d'une créature, sans son dossier : la moitié de `_libelle_fiche`, pour l'entrée ajoutée.
+func _libelle_de(chemin: String) -> String:
+	var fiche: FicheEntite = load(chemin)
+	return fiche.nom if fiche != null else chemin.get_file().get_basename()
 
 
 ## ==============================================================================

@@ -1,16 +1,17 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://biwe8virpky5n"]
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_b2xdb"]
-[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_5ulus"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_b2xdb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_5ulus"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/vision.tres" id="2_cylav"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/dagger.tres" id="3_gugmq"]
-[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_ub1ux"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_ub1ux"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_shield.tres" id="4_fenfs"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="5_rqhwi"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/head_band.tres" id="6_vqep3"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="7_l737l"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/gelun.tres" id="8_lxqgu"]
-[ext_resource type="Texture2D" uid="uid://urs8s2ptil" path="res://Assets/Portraits/PSIV/Hahn_mini.png" id="9_gugmq"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Hahn_mini.png" id="9_gugmq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="12_fenfs"]
 
 [resource]
 script = ExtResource("3_ub1ux")

@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bd6j3brgtbvc5"]
 
-[ext_resource type="Texture2D" path="res://Assets/VFX/arcane/arcane-beam/sprite-sheet.png" id="1_0f67e"]
+[ext_resource type="Texture2D" uid="uid://blv3esn1imbkh" path="res://Assets/VFX/arcane/arcane-beam/sprite-sheet.png" id="1_0f67e"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_26n61"]
 atlas = ExtResource("1_0f67e")

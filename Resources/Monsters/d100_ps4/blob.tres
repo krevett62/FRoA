@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://q21qd4gle6n8"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xjcgf"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_ru1eh"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ciq35"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_p0dd1"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Blob.png" id="5_6f62r"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_xjcgf"]
+[ext_resource type="Resource" uid="uid://d2g7iab0gon52" path="res://Resources/Powers/d100_ps4/attack.tres" id="2_ru1eh"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_ciq35"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="4_p0dd1"]
+[ext_resource type="Texture2D" uid="uid://d0ffvltoryo4q" path="res://Assets/Sprites/Monsters/PSIV/Blob.png" id="5_6f62r"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="6_ru1eh"]
 
 [resource]
 script = ExtResource("4_p0dd1")

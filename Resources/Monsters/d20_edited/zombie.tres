@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_1xuf3"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_5liiy"]
 [ext_resource type="Texture2D" uid="uid://cd8l678k0aup8" path="res://Assets/Sprites/Monsters/DnD/Zombie.png" id="5_uhev3"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="6_k48fe"]
 
 [sub_resource type="Resource" id="Resource_0wcyr"]
 script = ExtResource("2_3m607")

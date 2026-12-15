@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="EvenementVoyage" format=3]
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3 uid="uid://dd6pivhd2ecod"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_1b2hp" uid="uid://bg5wkp5ea1mna"]
-[ext_resource type="Resource" path="res://Resources/Effects/effet_degats_1d4.tres" id="2_8ed2h"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_ixq4t" uid="uid://dohakb26uyrrx"]
-[ext_resource type="Script" path="res://Engine/region/evenement_voyage.gd" id="4_b46vb" uid="uid://cfyl4vcvgwbey"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_1b2hp"]
+[ext_resource type="Resource" uid="uid://cof31alg1wh0m" path="res://Resources/Effects/effet_degats_1d4.tres" id="2_8ed2h"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_ixq4t"]
+[ext_resource type="Script" uid="uid://cfyl4vcvgwbey" path="res://Engine/region/evenement_voyage.gd" id="4_b46vb"]
 
 [resource]
 script = ExtResource("4_b46vb")

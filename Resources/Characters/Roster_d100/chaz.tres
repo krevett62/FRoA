@@ -1,14 +1,15 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dgo2wb6571e2r"]
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_8avol"]
-[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_j0xht"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8avol"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_j0xht"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/earth.tres" id="2_mvm10"]
-[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_0df3v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_0df3v"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/hunt_knife.tres" id="3_ut0e5"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="4_1d8h4"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_helm.tres" id="5_wwj8r"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="6_qchsi"]
-[ext_resource type="Texture2D" uid="uid://dhlvdn1xsxjm1" path="res://Assets/Portraits/PSIV/Chaz_mini.png" id="7_ut0e5"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Chaz_mini.png" id="7_ut0e5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="10_1d8h4"]
 
 [resource]
 script = ExtResource("3_0df3v")

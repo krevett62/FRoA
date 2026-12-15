@@ -41,10 +41,11 @@ modificateurs_stats = {
 capacites = {
 1: ["foi", "wat", "flaeli"],
 6: ["gra"],
-7: ["ryuka"],
+7: ["hinas"],
 8: ["anti"],
 9: ["arows"],
-10: ["hewn"],
+10: ["ryuka"],
+11: ["hewn"],
 14: ["gifoi"],
 15: ["giwat"],
 20: ["seals"],

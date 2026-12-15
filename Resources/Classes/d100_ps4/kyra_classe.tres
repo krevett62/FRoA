@@ -19,8 +19,8 @@ script = ExtResource("2_etupo")
 id = 23
 nom = "Kyra (ensorceleur)"
 de_vie = "1d6+2"
-attaque = Array[int]([])
-attaques = Array[int]([1])
+attaque = []
+attaques = [1]
 sauvegardes = {
 "reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
 "vigueur": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3]),
@@ -39,13 +39,16 @@ modificateurs_stats = {
 "mental": 1
 }
 capacites = {
-1: ["foi", "medice"],
+1: ["res", "foi", "medice"],
 3: ["telele"],
+4: ["anti"],
 5: ["flaeli"],
 7: ["gra"],
 8: ["bindwa"],
 10: ["saner"],
-12: ["rimit", "hewn"],
+11: ["rimpa"],
+12: ["hewn"],
+13: ["gires"],
 14: ["warla"],
 15: ["gifoi"],
 24: ["gigra"],

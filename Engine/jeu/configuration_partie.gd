@@ -96,6 +96,29 @@ extends Resource
 ## (« Roster_d20 » / « Roster_d100 »). Voir `lister_rosters()` pour les connaître.
 @export var roster_de_depart: String = ""
 
+## ⭐⭐⭐ LE DOSSIER DES MONSTRES — UNIQUEMENT POUR L'ARÈNE DE MISE AU POINT (demande de l'auteur,
+## 15 déc. 2026 : « spécifiquement pour l'arène j'aimerais ajouter dans le fichier config le dossier
+## des monstres à charger »).
+##
+## ⚠️⚠️ IL N'A AUCUN EFFET EN JEU, et c'est voulu : une partie ne lit jamais un dossier de monstres.
+## Ses rencontres sont des RESSOURCES (`Resources/Encounters`) qui nomment elles-mêmes les `.tres`
+## de leurs créatures — il n'y a donc rien à chercher, et donc rien à restreindre. Seul l'écran de
+## mise au point liste un dossier pour se garnir, parce qu'il lui faut bien proposer quelque chose.
+##
+## Vide = l'arène garde son comportement d'avant (elle liste le dossier du système).
+@export var dossier_monstres: String = ""
+
+## ⭐⭐⭐ LE DOSSIER DES RENCONTRES — LUI AUSSI POUR L'ARÈNE (demande de l'auteur, 15 déc. 2026 : « voir
+## si on ne fait pas pareil pour garnir l'arène assigner un dossier à la configuration contenant les
+## rencontres (vu qu'on filtre les monstres) »).
+##
+## ⚠️ Comme `dossier_monstres`, il n'a AUCUN effet en jeu : une partie ne cherche pas ses rencontres
+## dans un dossier, elle les lit là où son donjon les nomme. C'est l'écran de mise au point qui a
+## besoin d'une liste à proposer — et il ne doit pas proposer les rencontres d'un autre jeu.
+##
+## Vide = repli sur `Resources/Encounters`, le comportement d'avant.
+@export var dossier_rencontres: String = ""
+
 ## ⭐⭐⭐ QUEL ÉCRAN DE COMBAT CETTE CONFIGURATION OUVRE (demande de l'auteur, 19 déc. 2026 : « mettre le choix
 ## classique/tactique dans la configuration pour ne pas avoir à éditer constants à chaque test »).
 ## ⚠️ Le DÉFAUT est la constante de l'auteur (`GameConstants.COMBAT_SUR_LE_PLATEAU`) : un .tres qui ne parle

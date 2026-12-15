@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dfgq6xqnn0qns"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_5gyee"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_opm0x"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_wgptc"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_5gyee"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_opm0x"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_wgptc"]
 
 [sub_resource type="Resource" id="Resource_rkio6"]
 script = ExtResource("1_5gyee")
 type = 6
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_b76xg"]
 script = ExtResource("2_opm0x")
@@ -38,5 +39,5 @@ cout_mana = 0
 cible = 2
 poids_ia = 3
 effets = Array[ExtResource("1_5gyee")]([SubResource("Resource_rkio6")])
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_b76xg")
+range_squares = 8
