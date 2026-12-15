@@ -246,12 +246,46 @@ func test_la_branche_d_un_pouvoir_du_classeur() -> void:
 	)
 
 	# 5. ⭐⭐ ET SANS VALEUR, RIEN DU TOUT : ses colonnes n'ont jamais parlé, il n'y a donc rien à lancer.
+	# ⚠️ « JAMAIS PARLÉ » SE LIT ICI À LA LETTRE : ni valeur, ni jet de touche. C'est le cas d'une délivrance ou
+	# d'un pouvoir écrit à la main — pas celui d'une mort subite (voir 5bis).
 	var sans_valeur := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP)
-	(sans_valeur.parametres_d100 as ParametresD100).porte_une_valeur = false
+	var params_sans_valeur := sans_valeur.parametres_d100 as ParametresD100
+	params_sans_valeur.porte_une_valeur = false
+	params_sans_valeur.stat_attaque = ""
+	params_sans_valeur.stat_defense = ""
+	params_sans_valeur.seuil_touche = "0"
 	sans_valeur.cible = GameConstants.Target.ENEMY
 	_egal(
 		regles.genre_de_pouvoir(lanceur, sans_valeur, cible),
 		GameConstants.GenreDePouvoir.AUCUN, "Sans valeur, aucun chemin : ni coup, ni effet"
+	)
+
+	# 5bis. ⭐⭐⭐ MAIS UN POUVOIR SANS VALEUR N'EST PAS UN POUVOIR SANS DÉFENSE : quand le classeur lui a écrit un
+	# JET DE TOUCHE, c'est LUI qui décide — et c'est tout ce qui protège la cible d'une exécution gratuite.
+	#
+	# ⚠️⚠️ MESURÉ LE 20 DÉC. 2026, sur le DeathSpell de Lashiec : « Int contre Men, seuil 45 » sont écrits dans son
+	# `.tres`, et le pouvoir ne les lisait jamais — il ne portait aucune valeur, donc le moteur le renvoyait AVANT.
+	# L'auteur : « avec Rune niveau 100 et 138 en mental c'est littéralement impossible... et je n'ai aucun jet de dés
+	# sur le deathspell ».
+	var mort_subite := _un_pouvoir_du_classeur(GameConstants.Effect.EXECUTION, GameConstants.EffectTarget.HP)
+	var params_mort := mort_subite.parametres_d100 as ParametresD100
+	params_mort.porte_une_valeur = false
+	params_mort.stat_attaque = "intelligence"
+	params_mort.stat_defense = "mental"
+	params_mort.seuil_touche = "45"
+	mort_subite.cible = GameConstants.Target.ENEMY
+	_egal(
+		regles.genre_de_pouvoir(lanceur, mort_subite, cible),
+		GameConstants.GenreDePouvoir.COUP_HOSTILE,
+		"Un pouvoir sans valeur MAIS avec un jet de touche le lance : le dé est ce qui protège la cible"
+	)
+
+	# ⚠️ ET LE MÊME, SUR UN ALLIÉ, NE DEVIENT PAS UN COUP : c'est la règle du ciblage, qui ne bouge pas.
+	mort_subite.cible = GameConstants.Target.ALLY
+	_egal(
+		regles.genre_de_pouvoir(lanceur, mort_subite, cible),
+		GameConstants.GenreDePouvoir.AUCUN,
+		"…et viser un allié n'en fait pas un coup pour autant"
 	)
 
 	_fin("La branche d'un pouvoir du classeur : l'effet d'abord, le coup ensuite, rien sans valeur")

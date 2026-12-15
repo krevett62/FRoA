@@ -382,6 +382,15 @@ func genre_de_pouvoir(
 	if capacite != null and capacite.parametres_d100 == null and not capacite.basic_attack:
 		return GameConstants.GenreDePouvoir.AUCUN
 	if not params.porte_une_valeur:
+		# ⭐⭐⭐ SAUF QUAND LE CLASSEUR LUI A ÉCRIT UN JET DE TOUCHE — et c'est le cas des pouvoirs qui ne
+		# s'expriment pas en points de vie : « DeathSpell » (« Int contre Men, seuil 45 »), « Possession »
+		# (« Int contre Men, seuil 40 »). ⚠️⚠️ MESURÉ LE 20 DÉC. 2026 : la mort subite tombait SANS AUCUN DÉ, même
+		# sur une cible à 138 de Mental — « c'est littéralement impossible... et je n'ai aucun jet de dés sur le
+		# deathspell ». Le dé est tout ce qui protège la cible : sans lui, un pouvoir sans valeur est une
+		# exécution gratuite.
+		if capacite != null and params.declare_une_touche() \
+				and ActionsDeCombat.le_ciblage_est_hostile(capacite.cible):
+			return GameConstants.GenreDePouvoir.COUP_HOSTILE
 		return GameConstants.GenreDePouvoir.AUCUN
 	if params.agit_autrement_que_des_degats():
 		return GameConstants.GenreDePouvoir.EFFET_DU_CLASSEUR

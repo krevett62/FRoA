@@ -1203,6 +1203,20 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		var detail: Dictionary = entree
 		var cible: FicheEntite = detail["cible"]
 
+		# ⭐⭐⭐ LE JET DE TOUCHE SE DIT AVANT TOUT LE RESTE (20 déc. 2026, l'auteur : « je n'ai aucun jet de dés sur
+		# le deathspell »). ⚠️⚠️ LE PLATEAU LE FAISAIT DÉJÀ depuis le 19 déc. (« Jet 14 | Att 67 (seuil 40) | Déf 62
+		# | Raté »), l'écran classique NON : le joueur lisait donc un effet sans savoir sur quoi il avait été obtenu —
+		# et c'est cette absence qui a fait croire que la mort subite ne tirait rien. Un pouvoir qui ne lance aucun dé
+		# de touche (un soin écrit à la main, un pouvoir de camp, un effet de zone) rend une ligne VIDE : on ne lui en
+		# invente pas, et on n'attend pas pour rien.
+		var ligne_du_jet := JournalDeCombat.ligne_du_jet_de_pouvoir(
+			_nom_colore(lanceur), _nom_colore(cible), detail.get("resultat", null),
+			str(cap.parametres_d100.seuil_touche) if cap.parametres_d100 != null else "",
+			regles.texte_attaque(lanceur)
+		)
+		if not ligne_du_jet.is_empty():
+			await _log_et_attendre(ligne_du_jet)
+
 		# LA RÉSISTANCE, AVANT TOUT LE RESTE et cible par cible : une cible qui résiste n'est jamais atteinte, et
 		# les autres cibles de la capacité ne sont pas concernées. La couche l'a jugée (RM puis SR) et l'a dit.
 		if bool(detail["resiste"]):

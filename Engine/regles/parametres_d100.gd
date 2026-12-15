@@ -220,6 +220,24 @@ static func normaux() -> ParametresD100:
 	return ParametresD100.new()
 
 
+## ⭐⭐⭐ LE POUVOIR DÉCLARE-T-IL UN JET DE TOUCHE ? Ses colonnes « HitAtt »/« HitDef » et son seuil (« Hit TV ») :
+## c'est ainsi que le classeur protège une cible d'une MORT SUBITE — « DeathSpell » porte « Int contre Men, seuil
+## 45 », « Possession » « Int contre Men, seuil 40 ».
+##
+## ⚠️⚠️ POURQUOI CE N'EST PAS « porte_une_valeur » : un pouvoir de mort ou de sommeil ne porte AUCUNE valeur (on
+## ne lui retire pas des PV, on le tue ou on l'endort), et le moteur en concluait qu'il n'avait rien à lancer —
+## donc AUCUN jet. Mesuré le 20 déc. 2026 par l'auteur : « avec Rune niveau 100 et 138 en mental c'est littéralement
+## impossible... et je n'ai aucun jet de dés sur le deathspell ». Ces colonnes n'ont de sens que LUES : un pouvoir
+## sans valeur n'est pas un pouvoir sans défense.
+##
+## ⚠️ Un seuil nul ou absent ne déclare rien : une délivrance (« Canceling »), un soin, un pouvoir écrit à la main
+## gardent donc leur chemin d'effet, sans dé à lancer.
+func declare_une_touche() -> bool:
+	if stat_attaque.strip_edges().is_empty() and stat_defense.strip_edges().is_empty():
+		return false
+	return float(seuil_touche) > 0.0
+
+
 ## Le pouvoir fait-il autre chose qu'un simple coup sur les points de vie ? Si oui, sa valeur est
 ## un SOIN, un RENFORT, un AFFAIBLISSEMENT ou un drainage : elle vient toujours des mêmes colonnes,
 ## mais elle ne se pose pas sur les PV de la cible (voir combat.gd).

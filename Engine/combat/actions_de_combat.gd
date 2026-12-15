@@ -600,7 +600,26 @@ static func lancer_une_capacite(
 		# ⚠️ L'ORDRE DES DÉS NE DOIT PAS BOUGER pour autant : Tests/test_ordre_des_des.gd est le garde-fou de ce
 		# déplacement, et il doit rester vert SANS être modifié. Tout paramètre nouveau s'ajoute à la FIN et en
 		# OPTIONNEL (le premier sera `les_heros`, la liste que le module lit pour colorer les héros).
-		var effets := cap.get_effets_pour(touche)
+		var effets: Array[EffetCapacite] = []
+		# ⭐⭐⭐ SUR UN POUVOIR DU CLASSEUR QUI DÉCLARE UN JET DE TOUCHE, LE JET COMMANDE TOUT (20 déc. 2026,
+		# mesure de l'auteur : « avec Rune niveau 100 et 138 en mental c'est littéralement impossible... et je n'ai
+		# aucun jet de dés sur le deathspell »). ⚠️⚠️ MESURÉ APRÈS AVOIR RENDU SON JET VISIBLE : « Jet 40 | Attaque 2
+		# (seuil 45) | CA 138 | Raté » — et Rune mourait quand même 300 fois sur 300.
+		#
+		# ⚠️⚠️ LA CAUSE : l'effet de mort du classeur (« Death ») vit dans les EFFETS DE BASE de la fiche, et ceux-là
+		# s'appliquent TOUJOURS — « toujours ceux de base, plus ceux de touche ou de raté » (voir get_effets_pour).
+		# C'est vrai d'une capacité du d20, dont l'effet ne dépend d'aucun jet ; ça ne l'est pas d'un pouvoir du
+		# classeur, où TOUT — dégâts, état, mort — dépend de son seuil de touche. Toucher est la porte, exactement
+		# comme pour l'état (voir le pas 4 de cette fonction, corrigé le 19 déc. pour « Possession »).
+		#
+		# ⭐ Seuls les effets de RATÉ gardent leur place — ils sont écrits pour ça — et un pouvoir qui ne déclare
+		# aucun jet de touche ne change pas d'un iota.
+		var le_classeur_le_fait_tirer := cap.parametres_d100 != null \
+			and cap.parametres_d100.declare_une_touche()
+		if not touche and le_classeur_le_fait_tirer:
+			effets = cap.effets_miss.duplicate()
+		else:
+			effets = cap.get_effets_pour(touche)
 		# ⭐⭐⭐ LES EFFETS DU CLASSEUR VIENNENT APRÈS LES SIENS (d100) : ce que la capacité a VU écrire passe
 		# d'abord, et ce que ses colonnes ajoutent en plus vient ensuite. C'est l'ordre de l'écran d'origine.
 		effets.append_array(effets_du_classeur)
