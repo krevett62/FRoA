@@ -325,6 +325,20 @@ func _est_un_heros(combattant: FicheEntite) -> bool:
 	return equipe.has(combattant)
 
 
+## ⭐⭐⭐ LE NOM D'UN COMBATTANT, COLORÉ PAR LE VOCABULAIRE DU JOURNAL PARTAGÉ (voir JournalDeCombat.nom_de).
+##
+## ⚠️ C'EST ICI QUE VIT LA SEULE CHOSE QUE LE JOURNAL NE PEUT PAS DEVINER (décision de l'auteur : « les écrans ne
+## passent au journal que ce qu'il ne peut pas savoir lui-même ») : QUI cet écran a mis d'un côté ou de l'autre. Le
+## plateau ne reçoit que des héros et des membres de ses groupes, donc « pas un héros » veut dire « une créature du
+## camp d'en face » — et c'est tout ce que le journal a besoin de savoir pour choisir la teinte.
+##
+## ⚠️ C'est le pendant exact de `combat.gd::_nom_colore` : même partage, même couleur, une seule palette.
+func _nom_colore(entite: FicheEntite) -> String:
+	if entite == null:
+		return "quelqu'un"
+	return JournalDeCombat.nom_de(entite.nom, _est_un_heros(entite))
+
+
 ## ⭐⭐⭐ LA PORTÉE DE L'ATTAQUE, C'EST NOTRE RÈGLE : c'est L'ARME TENUE qui décide de l'allonge, et la portée
 ## naturelle de la créature ne sert qu'à défaut — un archer sans arc frappe au contact, un porteur de pique
 ## frappe à deux cases. L'écran de combat fait exactement ceci (combat.gd : la portée du monstre, puis celle de
@@ -2350,7 +2364,7 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	var resultat: Variant = coup["resultat"]
 
 	if not bool(coup["valide"]):
-		_dire("%s ne peut rien faire à %s." % [attaquant.nom, defenseur.nom])
+		_dire("%s ne peut rien faire à %s." % [_nom_colore(attaquant), _nom_colore(defenseur)])
 		return
 
 	# ⭐⭐⭐ LE COUP SE VOIT AVANT DE SE LIRE (18 déc. 2026, demande de l'auteur : « j'ai branché une animation sur
@@ -2366,32 +2380,35 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		ECHELLE_DES_EFFETS
 	)
 
+	# ⭐⭐⭐ LA LIGNE DU COUP EST CELLE DU JOURNAL PARTAGÉ (voir JournalDeCombat.ligne_attaque) : le DÉ, les
+	# étiquettes du système, le bilan coloré et la marque « (mort) » s'écrivent désormais ici exactement comme dans
+	# le combat classique. C'est ce qui donne au plateau ses JETS DE DÉS et ses COULEURS — et une seule correction
+	# vaudra pour les deux écrans, plus une phrase recopiée.
+	#
+	# ⚠️ L'ÉCRAN NE LUI PASSE QUE CE QU'IL EST SEUL À SAVOIR (décision de l'auteur) : les noms DÉJÀ COLORÉS par cet
+	# écran (voir `_nom_colore`), et l'état de la cible — relu APRÈS les dégâts, que `resoudre_un_coup` vient
+	# d'appliquer, sans quoi la marque « (mort) » n'arriverait jamais à temps.
+	_dire(JournalDeCombat.ligne_attaque(
+		_nom_colore(attaquant),
+		_nom_colore(defenseur),
+		resultat,
+		regles.texte_attaque(attaquant),
+		defenseur.est_vivant()
+	))
+
 	if bool(coup["touche"]):
-		var degats := int(coup["degats"])
-		if degats > 0:
-			_dire("%s touche %s : %d dégâts%s." % [
-				attaquant.nom, defenseur.nom, degats,
-				" (critique)" if bool(coup["critique"]) else ""
-			])
-		else:
-			_dire("%s touche %s, sans lui faire de mal." % [attaquant.nom, defenseur.nom])
-		if int(coup["soins"]) > 0:
-			_dire("%s absorbe %d." % [defenseur.nom, int(coup["soins"])])
 		# ⭐⭐⭐ L'ÉTAT QU'UNE ARME INFLIGE — l'épée empoisonnée, les crocs venimeux, la morsure glaciale : la même
 		# règle que l'écran de combat d'origine, appelée de la même façon, par la couche partagée. Le plateau
 		# l'ignorait ; il la connaît maintenant, sans qu'une ligne ait été écrite deux fois.
 		var phrase_etat := ActionsDeCombat.appliquer_l_etat_de_l_attaque(attaquant, defenseur, resultat)
 		if not phrase_etat.is_empty():
 			_dire(phrase_etat)
-	elif resultat != null and resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
-		_dire("%s manque son coup de loin (échec critique)." % attaquant.nom)
-	elif resultat != null and resultat.dissimule:
-		_dire("%s frappe dans le vide : %s s'est dérobé." % [attaquant.nom, defenseur.nom])
-	else:
-		_dire("%s rate %s." % [attaquant.nom, defenseur.nom])
 
+	# ⚠️ CETTE LIGNE RESTE, ET ELLE N'EST PAS UN DOUBLON DU JOURNAL : le journal dit « (mort) » dans la ligne du
+	# coup, mais c'est LE PLATEAU qui change ensuite — la créature quitte sa case et son image se grise (voir
+	# `_retirer_du_plateau`). Rien dans la mise en scène partagée ne parle des pions.
 	if bool(coup["tombe"]):
-		_dire("%s s'effondre." % defenseur.nom)
+		_dire("%s s'effondre." % _nom_colore(defenseur))
 		_retirer_du_plateau(defenseur)
 	_rafraichir_les_etiquettes()
 

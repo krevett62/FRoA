@@ -646,10 +646,11 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 	_clic(ecran, ecran.plateau.origine_de(monstre))
 
 	_verifier(ecran.label_journal.text != journal_avant, "L'écran annonce quelque chose après le coup")
-	# ⚠️ ON N'EXIGE PAS QUE LE JOURNAL NOMME LA CIBLE : selon le jet, nos règles disent « touche »,
-	# « rate », « se dérobé » ou même « manque son coup de loin (échec critique) » — et ce dernier message
-	# ne nomme que l'attaquant. Exiger un mot précis ferait tomber le test pour un jet malheureux, pas pour
-	# un défaut de l'écran : c'est la leçon des données de l'auteur, appliquée au texte d'un écran.
+	# ⚠️ ON N'EXIGE PAS QUE LE JOURNAL NOMME LA CIBLE : selon le jet, la ligne partagée peut dire « Raté » comme
+	# « Échec critique » ou « CRITIQUE : 6 dégâts » — et le raté nomme l'attaquant sans rien dire de la cible.
+	# Exiger un mot précis ferait tomber le test pour un jet malheureux, pas pour un défaut de l'écran : c'est la
+	# leçon des données de l'auteur, appliquée au texte d'un écran. ⭐ C'est la FORME de cette ligne qui est éprouvée,
+	# et à tous les coups : voir test_le_journal_d_un_coup_est_celui_du_combat_classique.
 	_verifier(ecran.cibles_possibles.is_empty(), "L'action est dépensée : plus aucune cible cliquable")
 	# ⭐⭐ ET LE DÉPLACEMENT, LUI, RESTE OUVERT (décision de l'auteur, 18 déc. 2026 : « on peut agir et se déplacer
 	# ensuite »). ⚠️⚠️ CETTE VÉRIFICATION DISAIT EXACTEMENT LE CONTRAIRE jusqu'à ce jour : elle exigeait que
@@ -669,6 +670,103 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 
 	ecran.queue_free()
 	_fin("Un clic sur un ennemi à portée frappe — une fois, et pas deux")
+
+
+## ==============================================================================
+## 4 bis. LE JOURNAL D'UN COUP EST CELUI DU COMBAT CLASSIQUE
+## ==============================================================================
+
+## ⭐⭐⭐ LES JETS DE DÉS ET LES COULEURS ARRIVENT SUR LE PLATEAU (18 déc. 2026, point A du chantier) : la ligne d'un
+## coup vient de `JournalDeCombat.ligne_attaque`, la MÊME que celle du crawler. Avant elle, le plateau écrivait ses
+## propres phrases — « Alpha touche Griffu : 4 dégâts. » — et le joueur n'y voyait NI le dé, NI la couleur du bilan.
+##
+## ⚠️⚠️ ON LIT LES ÉTIQUETTES SUR `GameConstants`, JAMAIS EN DUR : le journal parle la langue du système affiché
+## (« Attaque +3 | CA 14 » en d20, « Att 42 | Déf 30 » en d100), et c'est LUI qui la porte. Recopier « CA » ferait
+## rougir cet essai le jour où l'auteur bascule le jeu en d100 — c'est déjà arrivé à un essai de ce projet.
+##
+## ⚠️⚠️ ON N'ÉPROUVE AUCUN RÉSULTAT DU COUP, ET C'EST VOULU : le dé est un vrai dé, non semé, donc la ligne peut
+## dire « Raté » comme « CRITIQUE ». Ce qui est vrai À TOUS LES COUPS, et qui est donc éprouvable ici : la FORME de
+## la ligne (le dé, les deux étiquettes, une couleur) et les deux camps qui ne s'écrivent pas de la même couleur.
+## Exiger « 8 dégâts » ferait rougir l'essai pour un jet malheureux, pas pour un défaut de l'écran.
+func test_le_journal_d_un_coup_est_celui_du_combat_classique() -> void:
+	var nom := "Le journal du plateau écrit la ligne partagée : le dé, les étiquettes du système et les couleurs"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ ASSEZ DE POINTS DE VIE POUR SURVIVRE AU COUP : on veut UNE entrée de journal — celle du coup —, pas la
+	# ligne « s'effondre » qu'un coup mortel ajouterait derrière. C'est un objet de l'essai, jamais une donnée du jeu.
+	monstre.pv_max = 9999
+	monstre.pv_actuels = 9999
+	_au_tour_de(ecran, heros)
+
+	# On vide ce que le début du tour a pu dire : ce qui suit ne parle que du coup.
+	ecran.label_journal.text = ""
+	ecran._frapper(heros, monstre)
+
+	var ligne: String = ecran.label_journal.text
+	print("   ", ligne.replace("\n", " / "))
+
+	# ⭐ LA LIGNE PARTAGÉE EST EN DEUX TEMPS : la phrase, puis les chiffres. C'est cette structure que le joueur lit
+	# dans les deux écrans, et c'est la première chose qu'un retour à des phrases maison ferait disparaître.
+	var morceaux := ligne.split("\n")
+	_egal(morceaux.size(), 2, "La ligne du coup a deux temps (l'annonce, puis les chiffres)")
+	if morceaux.size() != 2:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	var chiffres := str(morceaux[1]).split(" | ")
+	_egal(chiffres.size(), 4, "…et les chiffres se lisent en quatre temps (jet, attaque, défense, bilan)")
+	if chiffres.size() != 4:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# ⭐⭐⭐ LE CŒUR DE LA DEMANDE DE L'AUTEUR : LE DÉ. Sans lui, le joueur ne sait pas sur quoi son coup s'est joué.
+	_verifier(
+		str(chiffres[0]).begins_with("%s " % JournalDeCombat.MOT_DU_JET),
+		"Le DÉ est écrit dans le journal (« %s »)" % chiffres[0]
+	)
+	_verifier(
+		str(chiffres[0]).replace("%s " % JournalDeCombat.MOT_DU_JET, "").is_valid_int(),
+		"…et c'est bien un nombre (« %s »)" % chiffres[0]
+	)
+	# ⭐ LES DEUX ÉTIQUETTES VIENNENT DU SYSTÈME DE RÈGLES : c'est ce qui fait que la ligne du plateau dit
+	# exactement ce que dit celle du crawler, quel que soit le système que l'auteur a choisi.
+	_verifier(
+		str(chiffres[1]).begins_with(GameConstants.get_nom_attaque()),
+		"Ce qui attaque porte l'étiquette du système (« %s »)" % GameConstants.get_nom_attaque()
+	)
+	_verifier(
+		str(chiffres[2]).begins_with(GameConstants.get_nom_defense()),
+		"Ce qui défend porte la sienne (« %s »)" % GameConstants.get_nom_defense()
+	)
+	# ⭐ LE BILAN EST COLORÉ : c'est sa couleur qui fait sauter les dégâts aux yeux, et c'est ce que le plateau
+	# n'avait pas. On éprouve la BALISE, jamais une teinte recopiée (voir Tests/test_journal_colore.gd).
+	_verifier(
+		str(chiffres[3]).contains("[color=#") and str(chiffres[3]).contains("[/color]"),
+		"Le bilan du coup est coloré (« %s »)" % chiffres[3]
+	)
+	# ⭐⭐ ET LES DEUX CAMPS NE S'ÉCRIVENT PAS DE LA MÊME COULEUR : c'est la seule chose que le journal ne peut pas
+	# deviner, et c'est donc l'écran qui la lui donne (voir _nom_colore). On la vérifie sur la VRAIE ligne du journal.
+	var heros_ecrit := JournalDeCombat.nom_de(heros.nom, true)
+	var monstre_ecrit := JournalDeCombat.nom_de(monstre.nom, false)
+	_verifier(ligne.contains(heros_ecrit), "Le nom du héros est coloré comme un héros (« %s »)" % heros_ecrit)
+	_verifier(ligne.contains(monstre_ecrit), "…et celui du monstre comme un monstre (« %s »)" % monstre_ecrit)
+	_verifier(
+		heros_ecrit != monstre_ecrit,
+		"…deux teintes différentes, sans quoi rien ne distingue les deux camps dans le journal"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
 
 
 ## ==============================================================================

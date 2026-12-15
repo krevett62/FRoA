@@ -1086,68 +1086,23 @@ func _annoncer_statut_d_attaque(attaquant: FicheEntite, cible: FicheEntite, resu
 ## (get_nom_attaque et get_nom_defense) : le journal parle la langue de la fiche.
 func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resultat: ResultatAttaque,
 		main_secondaire: bool = false) -> String:
-	var nom_attaquant := _nom_colore(attaquant)
-	if main_secondaire:
-		nom_attaquant += " (%s)" % GameConstants.get_nom_slot(GameConstants.SlotType.MAIN_G)
-	if not resultat.valide:
-		return "%s n'a plus de cible valide !" % nom_attaquant
-		
-	var jet: int = resultat.jet        # Dé brut, quelle que soit sa taille (1d20 ou 1d100)
-	var total: int = resultat.attaque  # Ce qui attaque : total d20, ou la valeur d'attaque en d100
-	var defense: int = resultat.defense # Ce qui défend : la CA en d20, la Défense en d100
-	var degats: int = resultat.degats  # Dégâts réellement encaissés après défenses
-	
-	var bilan := ""
-	var couleur_bilan: Color = COULEUR_MISS
-	var mot_degats := "dégât" if degats <= 1 else "dégâts"
-	# Le bilan suit l'issue décidée par les règles, pas une formule relue ici
-	match resultat.issue:
-		ResultatAttaque.Issue.ECHEC_CRITIQUE:
-			bilan = "Échec critique"
-		ResultatAttaque.Issue.CRITIQUE:
-			bilan = "CRITIQUE : %d %s" % [degats, mot_degats]
-			couleur_bilan = Color.GOLD
-		ResultatAttaque.Issue.TOUCHE:
-			# Touché, mais les résistances / réductions de dégâts peuvent tout annuler
-			if degats > 0:
-				bilan = "%d %s" % [degats, mot_degats]
-				couleur_bilan = COULEUR_DEGATS
-			else:
-				bilan = "Touché, mais aucun dégât"
-		ResultatAttaque.Issue.EFFLEURE:
-			bilan = "Effleuré"
-		_:
-			# ⭐ Un raté DISSIMULÉ n'est pas un raté ordinaire : le dé n'a jamais été lancé, la
-			# cible s'est dérobée (voir FicheEntite.dissimulation). Le joueur doit le lire.
-			bilan = "Raté (dissimulé)" if resultat.dissimule else "Raté"
-		
-	# L'absorption raconte le coup mieux que les dégâts : on la dit toujours.
-	if resultat.soins > 0:
-		var mention := "absorbe %d" % resultat.soins
-		bilan = mention if degats <= 0 else "%s · %s" % [bilan, mention]
-		couleur_bilan = COULEUR_SOIN
-
-	# ⭐ LA LIGNE DU JET, dans l'ordre où on la lit : le DÉ brut, ce qui ATTAQUE, ce qui DÉFEND, puis
-	# le bilan. « Jet » est le seul mot commun aux deux systèmes ; les deux étiquettes viennent du
-	# système affiché (GameConstants), et leur NOMBRE vient des règles : le bonus total du d20 — la
-	# seule caractéristique ne dirait pas ce que la maîtrise et l'arme magique y ajoutent —, ou la
-	# valeur d'attaque du d100, qui est déjà un tout.
-	var ce_qui_attaque := regles.texte_attaque(attaquant)
-	if ce_qui_attaque.is_empty():
-		ce_qui_attaque = str(total) # système sans vocabulaire : la valeur brute, telle quelle
-	var ligne_jet := "Jet %d | %s %s" % [jet, GameConstants.get_nom_attaque(), ce_qui_attaque]
-
-	var nom_cible := _nom_colore(defenseur)
-	# ⭐ LE MOT QUI SAUTE AUX YEUX : un coup qui ACHÈVE sa cible le dit, tout de suite après les
-	# dégâts — « … | 12 dégâts (mort) ». Un groupe de cinq monstres identiques montre bien son sprite,
-	# sa pile et son compteur, mais rien n'y crie qu'il en est tombé un.
-	var marque := ""
-	if not defenseur.est_vivant():
-		marque = " [color=#%s](mort)[/color]" % COULEUR_DEGATS.to_html(false)
-	return "%s attaque %s !\n%s | %s %d | [color=#%s]%s[/color]%s" % [
-		nom_attaquant, nom_cible, ligne_jet, GameConstants.get_nom_defense(), defense,
-		couleur_bilan.to_html(false), bilan, marque
-	]
+	# ⭐⭐⭐ LA MISE EN SCÈNE VIT DANS `JournalDeCombat` (voir Engine/combat/journal_de_combat.gd), PARTAGÉE
+	# AVEC L'ÉCRAN TACTIQUE : c'est ce qui garantit que les deux journaux disent la même chose et qu'une
+	# correction n'est à faire qu'une fois. Ici, on ne fait plus que lui passer ce qu'il ne peut pas savoir :
+	# les NOMS, déjà colorés par cet écran, et l'ÉTAT de la cible.
+	#
+	# ⚠️ La ligne produite est IDENTIQUE à celle d'avant, au mot près : ce déplacement ne change rien pour
+	# l'écran classique, il prépare seulement l'autre.
+	var nom_slot := GameConstants.get_nom_slot(GameConstants.SlotType.MAIN_G) if main_secondaire else ""
+	return JournalDeCombat.ligne_attaque(
+		_nom_colore(attaquant),
+		_nom_colore(defenseur),
+		resultat,
+		regles.texte_attaque(attaquant),
+		defenseur != null and defenseur.est_vivant(),
+		main_secondaire,
+		nom_slot
+	)
 
 ## UNE CAPACITÉ LANCÉE SUR SES CIBLES, ET L'ÉCRAN QUI EN FAIT LE RÉCIT.
 ##
