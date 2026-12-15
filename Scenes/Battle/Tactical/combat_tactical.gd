@@ -1808,12 +1808,26 @@ func plateaux_occupants() -> Array[FicheEntite]:
 	return poses
 
 
-## LE TOUR D'UN MONSTRE : il vise le héros le plus proche, se place avec `IaTactique` (la règle qui manquait à
-## notre IA), puis frappe s'il est à portée. Le raisonnement est ailleurs ; ici, on ne fait que l'appliquer.
+## LE TOUR D'UN MONSTRE : ⭐⭐⭐ IL JOUE COMME UN HÉROS (19 déc. 2026, demande de l'auteur : « l'ia des ennemis
+## n'est pas implémentée pour leurs capacités spéciales… en classique ils les utilisent mais en tactique ils se
+## contentent juste d'avancer et d'attaquer »).
+##
+## Deux décisions, prises AILLEURS et seulement appliquées ici :
+##   • OÙ SE PLACER — `PosturesDeCombat` lit le KIT de la créature (le poids de ses pouvoirs, leur portée) et
+##     dit si elle est À DISTANCE (elle tient alors 2 cases au moins), MÉLANGÉE ou AU CORPS À CORPS. C'est
+##     `IaTactique.case_pour_attaquer` qui trouve la case, avec cette portée voulue pour minimum.
+##   • CE QU'ELLE LANCE — `_pouvoir_que_le_monstre_lance` prend le plus fort POIDS D'IA parmi ses pouvoirs
+##     lançables D'ICI ; `ChoixDesPouvoirs` écartera ceux dont la zone prendrait ses alliés.
+##
+## ⚠️⚠️ ON PASSE PAR LE CHEMIN DU JOUEUR (`pouvoir_choisi` puis `_lancer_sur`), jamais par un raccourci : la
+## garde, les phrases, l'effet visuel, la dépense de l'action et la fin du combat sont donc EXACTEMENT les
+## mêmes que quand un héros lance ce pouvoir. Une règle écrite deux fois finit toujours par diverger.
+## ⚠️ `unite_active` est la créature pendant son tour : c'est le contrat de `_lancer_sur`, qui lance POUR elle.
 func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	await get_tree().create_timer(PAUSE_DE_L_IA).timeout
 	if combat_fini or not is_instance_valid(self):
 		return
+	unite_active = monstre
 
 	var cible := _cible_la_plus_proche(monstre)
 	if cible == null:
@@ -1821,8 +1835,13 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		return
 
 	var points := ReglesTactiques.points_de_mouvement(monstre)
+	# ⚠️⚠️ L'ORDRE DES DEUX PORTÉES EST (MAX, MIN) — `IaTactique.case_pour_attaquer(…, portee_max, portee_min,
+	# points)`, et la signature le dit dans ce sens-là. Le MAXIMUM est l'ALLONGE de la créature (jusqu'où elle
+	# sait frapper, comme avant) ; le MINIMUM est ce que sa POSTURE veut tenir : 1 pour une créature de contact,
+	# 2 et plus pour une créature à distance, qui ne doit donc pas coller sa cible. Inverser les deux ferait
+	# tenir un technicien à 8 cases sans jamais pouvoir lancer.
 	var ou := IaTactique.case_pour_attaquer(
-		plateau, monstre, cible, _portee_de(monstre), 1, points
+		plateau, monstre, cible, _portee_de(monstre), PosturesDeCombat.portee_voulue(monstre), points
 	)
 	if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
 		_deplacer(monstre, ou)
@@ -1835,12 +1854,58 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		if combat_fini:
 			return
 
+	# ⭐⭐⭐ SON POUVOIR AVANT SON COUP : c'est tout ce qui manquait. `_lancer_sur` fait le reste (garde, phrases,
+	# effet visuel, dépense de l'action, fin du combat) et ne fait PAS passer le tour : on s'en charge après.
+	var pouvoir := _pouvoir_que_le_monstre_lance(monstre)
+	if pouvoir != null:
+		pouvoir_choisi = {"capacite": pouvoir}
+		_lancer_sur([cible] as Array[FicheEntite])
+		await get_tree().create_timer(PAUSE_DE_L_IA).timeout
+		if is_instance_valid(self) and not combat_fini:
+			_tour_suivant()
+		return
+
 	if _cibles_a_portee(monstre).has(cible):
 		_frapper(monstre, cible)
 
 	await get_tree().create_timer(PAUSE_DE_L_IA).timeout
 	if is_instance_valid(self) and not combat_fini:
 		_tour_suivant()
+
+
+## ⭐⭐⭐ LE POUVOIR QU'ELLE LANCE : le plus fort POIDS D'IA parmi ceux qu'elle peut VRAIMENT lancer d'ici — donc
+## dont la portée couvre au moins une créature du camp adverse. Le poids est celui que l'auteur règle sur la
+## capacité, corrigé par celui de la créature (voir FicheEntite.get_poids_ia).
+##
+## ⚠️ LES POUVOIRS DE ZONE NE SONT PAS ENCORE JOUÉS PAR L'IA : il faut choisir OÙ poser la zone, et ce choix
+## mérite sa propre règle (la place qui prend le plus d'ennemis — `ChoixDesPouvoirs` sait déjà dire si la zone
+## vaut le coup). En attendant, ils sont écartés ici plutôt que mal posés.
+## ⚠️ Un pouvoir sans cible atteignable ne compte pas, même à poids 100 : la créature avancera et frappera.
+func _pouvoir_que_le_monstre_lance(monstre: FicheEntite) -> FicheCapacite:
+	var meilleure: FicheCapacite = null
+	var meilleur_poids := 0
+	var mienne := plateau.origine_de(monstre)
+	for capacite in monstre.get_capacites_a_proposer_en_combat():
+		if capacite == null or _le_pouvoir_vise_une_zone(capacite):
+			continue
+		var poids := maxi(0, monstre.get_poids_ia(capacite))
+		if poids <= 0 or poids <= meilleur_poids:
+			continue
+		var portee := _portee_d_un_pouvoir(capacite)
+		var atteignable := false
+		for autre in plateaux_occupants():
+			if autre == null or autre == monstre or not autre.est_vivant():
+				continue
+			if plateau.camp_de(autre) == plateau.camp_de(monstre):
+				continue
+			if plateau.distance(mienne, plateau.origine_de(autre)) <= portee:
+				atteignable = true
+				break
+		if not atteignable:
+			continue
+		meilleur_poids = poids
+		meilleure = capacite
+	return meilleure
 
 
 func _cible_la_plus_proche(attaquant: FicheEntite) -> FicheEntite:
