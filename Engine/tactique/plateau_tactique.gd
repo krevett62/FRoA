@@ -601,6 +601,27 @@ func _peut_occuper(
 ## Le prix d'un pas : les cases que le corps GAGNE en passant de `ancienne` à `nouvelle`. Pour une créature
 ## d'une case, c'est le prix de la case où elle entre — et pour un corps de 2×2 qui avance, c'est le prix des
 ## deux cases qu'il ajoute, jamais celui des deux qu'il occupait déjà.
+## ⭐⭐⭐ LE PRIX RÉEL D'UN CHEMIN, DANS L'UNITÉ DU DÉPLACEMENT (18 déc. 2026, bug signalé par l'auteur : « si je me
+## déplace au maximum dans ma diagonale, une fois arrivé le calcul me laisse encore une case »).
+##
+## ⚠️⚠️ LA RÈGLE EXISTAIT DÉJÀ — un pas droit vaut 2, une diagonale 3 (voir _cout_d_un_pas) — mais elle n'était PAS
+## APPLIQUÉE au moment de payer : l'écran additionnait le prix d'ENTRÉE de chaque case du chemin, ce qui vaut 1 par
+## case. Deux fautes en une : la demi-case des diagonales était perdue, et la case de DÉPART était payée alors
+## qu'on ne la parcourt pas. Mesuré sur une avance de quatre diagonales : la règle dit 12, l'écran en dépensait 5,
+## et le joueur voyait donc un reste de mouvement qu'il avait déjà marché.
+##
+## ⭐⭐⭐ ELLE EST ICI, ET PAS DANS L'ÉCRAN : c'est la même fonction de pas que le Dijkstra (voir _explorer), donc le
+## prix payé et la zone atteignable parlent enfin la même langue — c'était tout le problème.
+## ⚠️ ON PART DE L'INDICE 1 : le premier élément d'un chemin est la case de DÉPART. La boucle qui anime le
+## déplacement fait exactement pareil, et les deux lisent maintenant le même chemin de la même façon.
+func prix_du_chemin(chemin: Array[Vector2i], meneur: Variant = null) -> int:
+	var taille := taille_de(meneur)
+	var total := 0
+	for i in range(1, chemin.size()):
+		total += _cout_d_un_pas(chemin[i - 1], chemin[i], taille)
+	return total
+
+
 func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) -> int:
 	var deja_occupées := cellules_du_corps(ancienne, taille)
 	var total: int = 0

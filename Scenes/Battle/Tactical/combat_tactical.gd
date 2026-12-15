@@ -2539,10 +2539,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		# mouvement est dépensé : l'unité peut encore frapper, mais pas avancer une seconde fois ». Un combattant
 		# peut désormais avancer en plusieurs fois tant qu'il lui reste des points — c'est ce que l'auteur a
 		# demandé, et c'est la seule chose qui change : l'action, elle, se dépense toujours de la même façon.
-		# ⚠️ Le coût est celui du CHEMIN RÉELLEMENT PARCOURU (dernier_chemin, établi par _deplacer juste avant),
-		# additionné case par case : le terrain difficile compte.
-		for case_du_chemin in dernier_chemin:
-			deplacement_depense += plateau.cout_de(case_du_chemin)
+		# ⚠️ Le coût est celui du CHEMIN RÉELLEMENT PARCOURU (dernier_chemin, établi par _deplacer juste avant).
+		# ⚠️⚠️ ET IL SE LIT AVEC LA RÈGLE DU PLATEAU, PAS EN ADDITIONNANT DES CASES (18 déc. 2026, bug signalé par
+		# l'auteur : « si je me déplace au maximum dans ma diagonale, une fois arrivé, il me reste encore une case »).
+		# L'écran faisait ici `deplacement_depense += cout_de(case)` pour chaque case du chemin : 1 par case, donc la
+		# demi-case des diagonales était perdue (un pas en diagonale vaut 3, pas 2) et la case de DÉPART était payée
+		# alors qu'on ne la parcourt pas. Une avance de quatre diagonales coûtait 12 et n'en dépensait que 5.
+		# ⭐⭐ `prix_du_chemin` est la règle du déplacement, elle vit dans le plateau et se sert de la MÊME fonction
+		# de pas que le calcul de la zone bleue : le prix payé et la zone atteignable ne peuvent plus diverger.
+		deplacement_depense += plateau.prix_du_chemin(dernier_chemin, unite_active)
 		# ⚠️ La règle des points reste dans ReglesTactiques : l'écran ne fait que lui en passer moins.
 		var reste := maxi(0, ReglesTactiques.points_de_mouvement(unite_active) - deplacement_depense)
 		positions_atteignables = plateau.cases_accessibles(

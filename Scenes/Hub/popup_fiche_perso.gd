@@ -600,6 +600,14 @@ func _titre_de_choix(texte: String) -> void:
 func _rafraichir_le_portrait() -> void:
 	if btn_portrait == null or perso_actuel == null:
 		return
+	# ⭐⭐⭐ EN LECTURE SEULE, LE PORTRAIT NE SE CHANGE PAS (18 déc. 2026, défaut signalé par l'auteur : « quand on
+	# ouvre la feuille en lecture seule on a quand même la possibilité de changer le portrait »). ⚠️⚠️ CE N'ÉTAIT PAS
+	# QU'UN DÉFAUT D'ÉCRAN : changer le portrait ÉCRIT sur la fiche, donc le signal `fiche_modifiee` partait — et en
+	# combat tactique, ce signal fait PAYER L'ACTION au héros (voir _sur_equipement_modifie). Regarder la fiche d'un
+	# personnage pouvait donc lui coûter son tour, et c'est la vraie gravité de cette histoire.
+	# ⭐ Le bouton RESTE VISIBLE — il MONTRE le portrait, ce qui est justement l'intérêt d'une fiche en lecture seule
+	# — mais il est éteint, et un bouton éteint n'émet aucun `pressed` : la porte est fermée là où elle s'ouvre.
+	btn_portrait.disabled = mode_lecture_seule
 	# ⚠️ Typé : `:=` ne peut rien inférer d'une méthode appelée sur une fiche.
 	var portrait: Texture2D = perso_actuel.get_portrait()
 	btn_portrait.icon = portrait

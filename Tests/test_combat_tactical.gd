@@ -1268,6 +1268,60 @@ func test_le_clic_droit_ouvre_la_fiche_du_combattant_sous_la_souris() -> void:
 	_fin(nom)
 
 
+## ⭐⭐⭐ DEUX BUGS SIGNALÉS PAR L'AUTEUR, ET LEURS DEUX CAUSES RÉELLES (18 déc. 2026).
+##
+## ① LE DÉPLACEMENT EN DIAGONALE LAISSAIT UNE CASE, et ce n'était PAS un arrondi : l'écran payait chaque case du
+## chemin à 1 (son prix d'ENTRÉE) alors que la règle du plateau compte un pas droit 2 et une diagonale 3 — et il
+## payait en plus la case de DÉPART. ⭐⭐ ON ÉPROUVE LA RÈGLE À SA SOURCE : `prix_du_chemin` doit rendre 0 pour un
+## chemin d'une seule case, 2 pour un pas droit, 3 pour une diagonale.
+##
+## ② LA FICHE EN LECTURE SEULE LAISSAIT CHANGER LE PORTRAIT — et c'était plus grave qu'un défaut d'affichage :
+## changer le portrait ÉCRIT sur la fiche, donc le signal de modification part, et en tactique ce signal fait payer
+## l'action au héros. Regarder une fiche pouvait coûter un tour. ⭐⭐ ON ÉPROUVE LE BOUTON, pas le drapeau, et dans
+## LES DEUX SENS : éteint en lecture seule, rallumé quand la fiche passe en écriture.
+func test_le_diagonal_se_paie_juste_et_la_fiche_en_lecture_seule_ferme_le_portrait() -> void:
+	var nom := "Le pas diagonal se paie 3, et une fiche en lecture seule ne laisse pas changer le portrait"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	# ① LA RÈGLE DU DÉPLACEMENT. ⭐ Les chiffres sont ceux que la règle du plateau ÉCRIT (pas droit 2, diagonale 3,
+	# en unités doublées), et un chemin d'une seule case vaut 0 : c'est le départ, on ne le parcourt pas.
+	var seule: Array[Vector2i] = [Vector2i.ZERO]
+	var droit: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 0)]
+	var diagonale: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 1)]
+	_egal(
+		ecran.plateau.prix_du_chemin(seule, heros), 0,
+		"Un chemin d'une seule case ne paie rien : c'est la case de départ"
+	)
+	_egal(ecran.plateau.prix_du_chemin(droit, heros), 2, "Un pas droit vaut 2")
+	_egal(
+		ecran.plateau.prix_du_chemin(diagonale, heros), 3,
+		"Une diagonale vaut 3 — la case et demie de l'auteur"
+	)
+
+	# ② LA FICHE EN LECTURE SEULE. ⭐⭐ Le BOUTON décide si un clic passe : c'est lui qu'on interroge.
+	ecran.popup_fiche_perso.ouvrir(heros, true)
+	_verifier(
+		ecran.popup_fiche_perso.btn_portrait.disabled,
+		"En LECTURE SEULE, le bouton du portrait est éteint : on ne modifie pas ce qu'on vient consulter"
+	)
+	_verifier(
+		ecran.popup_fiche_perso.btn_portrait.visible,
+		"…mais il reste VISIBLE, parce qu'il MONTRE le portrait — c'est l'intérêt d'une fiche"
+	)
+	ecran.popup_fiche_perso.ouvrir(heros, false)
+	_verifier(
+		not ecran.popup_fiche_perso.btn_portrait.disabled,
+		"En écriture (la taverne), le bouton du portrait se rallume"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 ## ⭐⭐⭐ SE CACHER PASSE PAR LA MÊME COUCHE QUE L'ÉCRAN D'ORIGINE (ActionsDeCombat), et le plateau n'y ajoute
 ## que le ciblage : ce sont les adversaires POSÉS SUR LE PLATEAU qui peuvent le repérer.
 func test_se_cacher_paie_l_action_et_le_dit() -> void:
