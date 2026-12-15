@@ -443,15 +443,15 @@ func test_les_pouvoirs_se_lancent() -> void:
 ## ⚠️ Les lignes du classeur sont montées ICI, à la main : aucun fichier du catalogue n'est ouvert.
 func test_la_colonne_efftype_du_classeur_devient_un_membre_d_enum() -> void:
 	_debut("La colonne « EffType » : chaque mot du VBA a son membre d'enum, et les deux réveils gardent leur règle")
-	var table: Dictionary = (load("res://Docs/VBA/pouvoirs_vers_tres.gd") as GDScript).EFFETS_SECONDAIRES
+	var table: Dictionary = (load("res://Docs/VBA/pouvoirs_vers_tres.gd") as GDScript).EFFETS_DU_CLASSEUR
 	var attendus := {
-		"Death": GameConstants.EffetSecondaire.MORT,
-		"Poison": GameConstants.EffetSecondaire.POISON,
-		"Disease": GameConstants.EffetSecondaire.MALADIE,
-		"Paralysis": GameConstants.EffetSecondaire.PARALYSIE,
-		"Sleep": GameConstants.EffetSecondaire.SOMMEIL,
-		"Seals": GameConstants.EffetSecondaire.SCEAUX,
-		"Cure status": GameConstants.EffetSecondaire.SOIGNER_TOUT,
+		"Death": GameConstants.EffetDuClasseur.MORT,
+		"Poison": GameConstants.EffetDuClasseur.POISON,
+		"Disease": GameConstants.EffetDuClasseur.MALADIE,
+		"Paralysis": GameConstants.EffetDuClasseur.PARALYSIE,
+		"Sleep": GameConstants.EffetDuClasseur.SOMMEIL,
+		"Seals": GameConstants.EffetDuClasseur.SCEAUX,
+		"Cure status": GameConstants.EffetDuClasseur.SOIGNER_TOUT,
 	}
 	for mot: String in attendus:
 		_egal(table.get(mot, -1), attendus[mot], "« %s » a son membre d'enum" % mot)

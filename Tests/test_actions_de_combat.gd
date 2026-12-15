@@ -728,7 +728,7 @@ func _un_pouvoir_du_classeur(type_effet: GameConstants.Effect, valeur: String) -
 ## manuellement dans les pouvoirs qui le demandent ».
 ##
 ## Le classeur écrit sa colonne 22 en MOTS ; le moteur, lui, ne compare que des membres
-## (`GameConstants.EffetSecondaire`), et `Statuts` porte la seule correspondance entre les deux. Ce que
+## (`GameConstants.EffetDuClasseur`), et `Statuts` porte la seule correspondance entre les deux. Ce que
 ## le second jet FAIT quand il réussit : poser l'état nommé, ou retirer à la cible tout ce qu'elle a
 ## (« Death » — le VBA : `ApplyDamage(defpos, HP, HP, 0)`).
 ##
@@ -738,7 +738,7 @@ func test_le_second_effet_du_classeur_pose_son_etat_ou_retire_tout() -> void:
 	_debut("Le second effet du classeur : il pose l'état de son enum, ou retire tout ce que la cible a")
 	var poison := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, "10")
 	poison.parametres_d100.secondaire = true
-	poison.parametres_d100.type_effet_secondaire = GameConstants.EffetSecondaire.POISON
+	poison.parametres_d100.type_effet_secondaire = GameConstants.EffetDuClasseur.POISON
 	var victime := _un_combattant("Gobelin", 100)
 	_verifier(not victime.get_statuts_actifs().has("poison"), "Le gobelin n'est pas empoisonné au départ")
 	_verifier(
@@ -749,7 +749,7 @@ func test_le_second_effet_du_classeur_pose_son_etat_ou_retire_tout() -> void:
 
 	var mortel := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, "10")
 	mortel.parametres_d100.secondaire = true
-	mortel.parametres_d100.type_effet_secondaire = GameConstants.EffetSecondaire.MORT
+	mortel.parametres_d100.type_effet_secondaire = GameConstants.EffetDuClasseur.MORT
 	var condamne := _un_combattant("Brigand", 100)
 	ActionsDeCombat.appliquer_le_second_effet_du_classeur(mortel, condamne)
 	_egal(condamne.pv_actuels, 0, "« Death » retire à la cible TOUT ce qu'elle a")
@@ -774,7 +774,7 @@ func test_le_second_effet_du_classeur_pose_son_etat_ou_retire_tout() -> void:
 func test_le_second_effet_qui_cure_leve_tous_les_etats() -> void:
 	_debut("« Cure status », posé à la main dans les paramètres d100, lève tous les états de la cible")
 	var cap := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "50")
-	cap.parametres_d100.type_effet_secondaire = GameConstants.EffetSecondaire.SOIGNER_TOUT
+	cap.parametres_d100.type_effet_secondaire = GameConstants.EffetDuClasseur.SOIGNER_TOUT
 	_verifier(
 		not cap.get_statuts_a_lever(PackedStringArray(["poison"])).is_empty(),
 		"Il lève ce que la cible porte"
@@ -795,3 +795,42 @@ func test_le_second_effet_qui_cure_leve_tous_les_etats() -> void:
 	)
 
 	_fin("« Cure status », posé à la main dans les paramètres d100, lève tous les états de la cible")
+
+
+## ⭐⭐⭐ L'ÉTAT PRINCIPAL D'UN POUVOIR D100 VIT DANS « Paramètres d100 » — la décision de l'auteur du
+## 19 déc. 2026 : « tout ce qui est d100 pour les capacités on le retrouve dans la capacité d100, bien
+## séparée du d20 comme ça aucune confusion ». C'est sa colonne 16 (« Target », quand son « Type » vaut
+## « Effect », « Dispel » ou « Death ») : un souffle empoisonné empoisonne, un regard endort.
+##
+## ⚠️⚠️ LA CONTRE-ÉPREUVE EST DANS LE MÊME ESSAI, et elle compte : vingt-deux pouvoirs DÉJÀ IMPORTÉS
+## portent encore leur état dans le champ du d20 (`FicheCapacite.statut_inflige`) — douze paralysie, six
+## sommeil, trois poison, un sceaux. Leur état ne doit pas disparaître parce que le champ a déménagé :
+## `_statut_pose_par` lit donc SON groupe d'abord, puis l'ancien champ, et l'essai vérifie LES DEUX.
+func test_l_etat_principal_du_d100_vit_dans_ses_parametres() -> void:
+	_debut("L'état principal d'un pouvoir d100 : son propre groupe d'abord, l'ancien champ du d20 en secours")
+	var cap := _un_pouvoir_du_classeur(GameConstants.Effect.CURSE, "0")
+	cap.parametres_d100.statut_principal = GameConstants.EffetDuClasseur.PARALYSIE
+	_egal(
+		ActionsDeCombat._statut_pose_par(cap), "paralysis",
+		"Un pouvoir d100 pose l'état de SON groupe (`statut_principal`)"
+	)
+
+	cap.parametres_d100.statut_principal = GameConstants.EffetDuClasseur.AUCUN
+	cap.statut_inflige = "sleep"
+	_egal(
+		ActionsDeCombat._statut_pose_par(cap), "sleep",
+		"…et tant qu'il n'y est pas reposé, l'ancien champ du d20 est encore lu"
+	)
+
+	var net := _un_pouvoir_du_classeur(GameConstants.Effect.CURSE, "0")
+	net.parametres_d100.statut_principal = GameConstants.EffetDuClasseur.SOMMEIL
+	net.statut_inflige = "poison"
+	_egal(
+		ActionsDeCombat._statut_pose_par(net), "sleep",
+		"Quand les deux parlent, c'est le GROUPE DU d100 qui gagne"
+	)
+
+	var nu := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, "10")
+	_egal(ActionsDeCombat._statut_pose_par(nu), "", "Un pouvoir sans aucun des deux ne pose rien")
+
+	_fin("L'état principal d'un pouvoir d100 : son propre groupe d'abord, l'ancien champ du d20 en secours")

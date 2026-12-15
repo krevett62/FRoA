@@ -398,7 +398,7 @@ func get_statuts_soignes() -> PackedStringArray:
 ## pouvoir par pouvoir, sans passer par un import.
 func _le_second_effet_leve_tout() -> bool:
 	return parametres_d100 != null \
-		and parametres_d100.type_effet_secondaire == GameConstants.EffetSecondaire.SOIGNER_TOUT
+		and parametres_d100.type_effet_secondaire == GameConstants.EffetDuClasseur.SOIGNER_TOUT
 
 
 ## ⭐ CE QUE LA CAPACITÉ LÈVE, sur les états qu'une cible PORTE (`FicheEntite.get_statuts_actifs`) —

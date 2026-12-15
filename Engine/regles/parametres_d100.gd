@@ -92,6 +92,16 @@ extends Resource
 ## afficherait un « 1 dégât » que le classeur n'a jamais écrit.
 @export var porte_une_valeur: bool = true
 
+## ⭐⭐⭐ L'ÉTAT QUE LE POUVOIR POSE PAR SON ACTION MÊME — la colonne 16 du classeur (« Target ») quand
+## son « Type » vaut « Effect » (un souffle empoisonné, un regard qui endort), « Dispel » (il défait) ou
+## « Death ». C'est le pendant PRINCIPAL de `type_effet_secondaire` : l'un se joue sur le jet de touche,
+## l'autre sur le second jet du classeur, et le VBA les applique l'un après l'autre.
+##
+## ⚠️⚠️ C'EST LE CHAMP DU d100, ET NON `FicheCapacite.statut_inflige` — celui-là est celui du d20 :
+## « tout ce qui est d100 pour les capacités on le retrouve dans la capacité d100, bien séparée du d20
+## comme ça aucune confusion » (l'auteur, 19 déc. 2026). Il se pose à la main, en enum, sans import.
+@export var statut_principal: GameConstants.EffetDuClasseur = GameConstants.EffetDuClasseur.AUCUN
+
 @export_group("Effet secondaire (les colonnes « Eff* » du classeur)")
 ## ⭐ UN POUVOIR DU CLASSEUR A DEUX JETS, PAS UN SEUL. Le premier (les colonnes « Hit* ») dit si
 ## l'action PORTE ; le second — `DoEffect` du classeur — dit si son EFFET s'applique. Une attaque
@@ -131,10 +141,10 @@ extends Resource
 ## quoi le pouvoir agit (« HP »), ce pourquoi la lire pour connaître l'état à lever donnait une liste VIDE.
 ##
 ## ⭐⭐ UN ENUM, ET NON LE MOT DU CLASSEUR : l'auteur le pose à la main, un ajout se fait EN FIN de
-## `GameConstants.EffetSecondaire`, et une faute de frappe devient impossible. C'est le MOTEUR qui le
+## `GameConstants.EffetDuClasseur`, et une faute de frappe devient impossible. C'est le MOTEUR qui le
 ## lit, au moment où le second jet du pouvoir réussit — en combat (`ActionsDeCombat`) comme au camp,
 ## où les états levés passent par `FicheCapacite.get_statuts_a_lever` — voir `Statuts`.
-@export var type_effet_secondaire: GameConstants.EffetSecondaire = GameConstants.EffetSecondaire.AUCUN
+@export var type_effet_secondaire: GameConstants.EffetDuClasseur = GameConstants.EffetDuClasseur.AUCUN
 
 @export_group("Options (les bits P_* du VBA)")
 ## Sans cette option, la capacité ne fait jamais de critique et ne rate jamais tout à fait :

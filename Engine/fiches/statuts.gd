@@ -43,27 +43,28 @@ static var _construit: bool = false
 ## ⭐ LE DOSSIER DU CATALOGUE : c'est de là que viennent les états, maintenant. Un `.tres` par état
 ## (`disease.tres`, `poison.tres`…), et autant de variantes qu'on veut tant qu'elles déclarent leur
 ## famille. Le nom du fichier n'importe pas — c'est `Statut.id` qui fait foi.
-## ⭐⭐⭐ L'ÉTAT QUE POSE UN SECOND EFFET DU CLASSEUR — sa colonne 22 « EffType » (voir
-## `GameConstants.EffetSecondaire`) traduite dans le vocabulaire des états du catalogue. La
-## correspondance vit ICI, avec les identifiants : le moteur ne compare donc jamais un mot du classeur.
+## ⭐⭐⭐ L'ÉTAT QUE POSE UN EFFET DU CLASSEUR — ses colonnes 16 (« Target », l'action principale) et 22
+## (« EffType », le second effet), toutes deux dans `GameConstants.EffetDuClasseur`, traduites dans le
+## vocabulaire des états du catalogue. La correspondance vit ICI, avec les identifiants : le moteur ne
+## compare donc jamais un mot du classeur.
 ##
 ## ⚠️ Deux membres n'y figurent pas, et c'est voulu : `AUCUN` ne pose rien, et `SOIGNER_TOUT`
 ## (« Cure status ») ne pose pas un état — il les LÈVE TOUS (voir `FicheCapacite.get_statuts_a_lever`).
 ## Les autres sont les identifiants des fichiers de `Resources/Statuts` : « disease » est celui de
 ## `disease_for.tres`, le catalogue portant deux variantes de maladie sous ce mot.
-const ETAT_DE_L_EFFET_SECONDAIRE := {
-	GameConstants.EffetSecondaire.POISON: "poison",
-	GameConstants.EffetSecondaire.MALADIE: "disease",
-	GameConstants.EffetSecondaire.PARALYSIE: "paralysis",
-	GameConstants.EffetSecondaire.SOMMEIL: "sleep",
-	GameConstants.EffetSecondaire.SCEAUX: "sealed",
+const ETAT_DE_L_EFFET_DU_CLASSEUR := {
+	GameConstants.EffetDuClasseur.POISON: "poison",
+	GameConstants.EffetDuClasseur.MALADIE: "disease",
+	GameConstants.EffetDuClasseur.PARALYSIE: "paralysis",
+	GameConstants.EffetDuClasseur.SOMMEIL: "sleep",
+	GameConstants.EffetDuClasseur.SCEAUX: "sealed",
 }
 
 
-## L'identifiant de l'état que cet effet secondaire POSE — ou une chaîne VIDE quand il n'en pose aucun,
+## L'identifiant de l'état que cet effet du classeur POSE — ou une chaîne VIDE quand il n'en pose aucun,
 ## ce qui est le cas de `AUCUN` et de `SOIGNER_TOUT` (celui-là lève, il ne pose pas).
-static func id_de_l_effet_secondaire(effet: GameConstants.EffetSecondaire) -> String:
-	return str(ETAT_DE_L_EFFET_SECONDAIRE.get(effet, ""))
+static func id_de_l_effet_du_classeur(effet: GameConstants.EffetDuClasseur) -> String:
+	return str(ETAT_DE_L_EFFET_DU_CLASSEUR.get(effet, ""))
 
 
 const DOSSIER_STATUTS := "res://Resources/Statuts"

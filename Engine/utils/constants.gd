@@ -1573,19 +1573,22 @@ enum AbilityCost {
 	RECHARGE
 }
 
-## ⭐⭐⭐ LE SECOND EFFET d'un pouvoir du classeur — sa colonne 22 (« EffType »), pour le d100.
-##
-## Le VBA le lit comme un MOT et le compare dans un `Select Case secondary` : « Death », « Poison »,
-## « Disease », « Paralysis », « Sleep », « Seals », « Cure status » — et tout le reste retombait chez
-## lui sur une simple phrase (« X is affected by secondary effect from action! »).
+## ⭐⭐⭐ L'EFFET D'UN POUVOIR DU CLASSEUR — l'état qu'il POSE, ou les deux cas particuliers qui n'en
+## posent aucun. Deux colonnes du classeur parlent ce vocabulaire, et il sert donc aux DEUX :
+##   • sa colonne 16, « Target », quand le « Type » vaut « Effect », « Dispel » ou « Death » —
+##     c'est l'action PRINCIPALE du pouvoir, et l'auteur la pose dans `ParametresD100.statut_principal` ;
+##   • sa colonne 22, « EffType » — le SECOND effet, dans `ParametresD100.type_effet_secondaire`.
+## Le VBA les compare toutes les deux dans des `Select Case` : « Poison », « Disease », « Paralysis »,
+## « Sleep », « Seals », « Death », « Cure status » — et tout le reste retombait chez lui sur une simple
+## phrase (« X is affected by secondary effect from action! »).
 ##
 ## ⭐ L'auteur l'a voulu en ENUM et non en chaîne : « ça fait plus propre qu'une string qui est sujette
 ## aux erreurs de frappe », et pour ajouter un effet un jour, on AGRANDIT la liste — ⚠️ EN FIN, comme
 ## pour `Effect` : ces valeurs sont des indices, on n'insère jamais au milieu.
 ##
-## ⚠️⚠️ IL SE POSE À LA MAIN dans les pouvoirs du d100 (`ParametresD100.type_effet_secondaire`) : les
-## pouvoirs déjà importés portent les animations que l'auteur y a mises, et il ne veut plus d'import.
-enum EffetSecondaire {
+## ⚠️⚠️ TOUT SE POSE À LA MAIN dans « Paramètres d100 » du pouvoir : les pouvoirs déjà importés portent
+## les animations que l'auteur y a mises, et il ne veut plus d'import.
+enum EffetDuClasseur {
 	AUCUN,          ## Rien — le défaut, et ce que devient tout mot que le classeur ne nomme pas.
 	MORT,           ## « Death » : tout ce que la cible a en PV lui est retiré.
 	POISON,         ## « Poison »

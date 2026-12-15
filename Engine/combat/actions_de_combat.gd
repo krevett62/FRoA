@@ -659,9 +659,14 @@ static func lancer_une_capacite(
 		# dans `touche`, et personne ne le lisait.
 		# ⚠️ Un pouvoir SANS jet de touche garde `touche` à vrai : rien ne change pour lui.
 		if touche and cible.est_vivant() and not etat_refuse and secondaire_reussi:
-			if not cap.statut_inflige.is_empty():
+			# ⭐⭐⭐ QUEL ÉTAT LA CAPACITÉ POSE — et LA question n'est posée qu'une fois (`_statut_pose_par`) :
+			# le d100 répond par SON groupe (`ParametresD100.statut_principal`), le d20 par sa fiche
+			# (`statut_inflige`). L'auteur l'a demandé ainsi (19 déc. 2026) : « tout ce qui est d100 pour les
+			# capacités on le retrouve dans la capacité d100, bien séparée du d20 comme ça aucune confusion ».
+			var statut := _statut_pose_par(cap)
+			if not statut.is_empty():
 				var phrase_etat := appliquer_un_etat(
-					cible, cap.statut_inflige, cap.nom, cap.get_source_de_l_etat(), cap.niveau_effet
+					cible, statut, cap.nom, cap.get_source_de_l_etat(), cap.niveau_effet
 				)
 				if not phrase_etat.is_empty():
 					detail["phrases"].append(phrase_etat)
@@ -687,6 +692,26 @@ static func lancer_une_capacite(
 	return rapport
 
 
+## ⭐⭐⭐ L'ÉTAT QU'UNE CAPACITÉ POSE — sa SEULE question, et chaque système y répond chez soi : le d100
+## par SON groupe (`ParametresD100.statut_principal` : la colonne « Target » du classeur quand son
+## « Type » vaut « Effect », « Dispel » ou « Death »), le d20 par sa fiche (`statut_inflige`).
+## L'auteur l'a demandé ainsi (19 déc. 2026) : « tout ce qui est d100 pour les capacités on le retrouve
+## dans la capacité d100, bien séparée du d20 comme ça aucune confusion ».
+##
+## ⚠️⚠️ LE CHAMP DU d20 EST ENCORE LU EN SECOND, ET C'EST VOLONTAIRE : vingt-deux pouvoirs déjà importés
+## le portent (douze paralysie, six sommeil, trois poison, un sceaux) et leur état ne doit pas
+## disparaître parce que le champ a déménagé. Le jour où l'auteur les aura tous reposés à la main dans
+## leur « Paramètres d100 », cette relecture ne trouvera plus rien — et tombera d'elle-même.
+static func _statut_pose_par(cap: FicheCapacite) -> String:
+	if cap == null:
+		return ""
+	if cap.parametres_d100 != null:
+		var principal: String = Statuts.id_de_l_effet_du_classeur(cap.parametres_d100.statut_principal)
+		if not principal.is_empty():
+			return principal
+	return cap.statut_inflige
+
+
 ## ⭐⭐⭐ CE QUE LE SECOND JET DU CLASSEUR FAIT, quand il réussit : sa colonne 22 (« EffType »), que
 ## l'auteur pose À LA MAIN dans `ParametresD100.type_effet_secondaire` — en enum, pour qu'une faute de
 ## frappe soit impossible (et sans import : ses pouvoirs déjà importés gardent leurs animations).
@@ -695,8 +720,8 @@ static func lancer_une_capacite(
 ## LÈVE au lieu de poser : sa règle vit dans la FICHE (`FicheCapacite.get_statuts_a_lever`), parce que le
 ## CAMP applique la même chose et que les deux clients doivent s'accorder sans se connaître.
 ##
-## ⚠️ IL EST INDÉPENDANT DE L'ÉTAT PRINCIPAL de la capacité (`statut_inflige`) : deux colonnes
-## différentes du classeur, que son VBA applique l'une après l'autre.
+## ⚠️ IL EST INDÉPENDANT DE L'ÉTAT PRINCIPAL de la capacité (`_statut_pose_par`, ci-dessus) : deux
+## colonnes différentes du classeur, que son VBA applique l'une après l'autre.
 ##
 ## Rend les phrases à dire — l'écran les écrit, il ne les compose pas — et rien du tout quand il n'y a
 ## rien à faire : un pouvoir sans second effet ne dit pas un mot de plus.
@@ -706,16 +731,16 @@ static func appliquer_le_second_effet_du_classeur(
 	var phrases := PackedStringArray()
 	if cap == null or cible == null or cap.parametres_d100 == null or not cible.est_vivant():
 		return phrases
-	var effet: GameConstants.EffetSecondaire = cap.parametres_d100.type_effet_secondaire
-	if effet == GameConstants.EffetSecondaire.AUCUN:
+	var effet: GameConstants.EffetDuClasseur = cap.parametres_d100.type_effet_secondaire
+	if effet == GameConstants.EffetDuClasseur.AUCUN:
 		return phrases
 	# « Death » : le VBA retire à la cible TOUT ce qu'elle a (« ApplyDamage(defpos, HP, HP, 0) »).
-	if effet == GameConstants.EffetSecondaire.MORT:
+	if effet == GameConstants.EffetDuClasseur.MORT:
 		cible.subir_degats(cible.pv_actuels)
 		phrases.append("%s succombe au second effet de %s !" % [cible.nom, cap.nom])
 		return phrases
 	# Les états du classeur : leur identifiant vient de `Statuts`, jamais d'un mot écrit ici.
-	var identifiant := Statuts.id_de_l_effet_secondaire(effet)
+	var identifiant := Statuts.id_de_l_effet_du_classeur(effet)
 	if identifiant.is_empty():
 		return phrases
 	var phrase := appliquer_un_etat(
