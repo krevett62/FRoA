@@ -150,8 +150,12 @@ func _construire_interface() -> void:
 	colonnes.add_theme_constant_override("separation", 28)
 	marge.add_child(colonnes)
 
+	# ⭐⭐ LA COLONNE DE GAUCHE EST RESSERRÉE (18 déc. 2026, demande de l'auteur) : elle poussait celle des monstres
+	# hors de la fenêtre. ⚠️⚠️ C'ÉTAIT VRAI MÊME AVANT que les listes ne changent de largeur : une colonne coûte la
+	# SOMME de ses contrôles (numéro + liste + Fiche + Préparer + niveau), et 470 était donc un minimum théorique que
+	# le contenu dépassait largement. Les largeurs sont maintenant des largeurs (voir _liste) et ce minimum les suit.
 	var gauche := VBoxContainer.new()
-	gauche.custom_minimum_size = Vector2(470, 0)
+	gauche.custom_minimum_size = Vector2(600, 0)
 	gauche.add_theme_constant_override("separation", 4)
 	colonnes.add_child(gauche)
 
@@ -160,14 +164,14 @@ func _construire_interface() -> void:
 	colonnes.add_child(droite)
 
 	_titre(gauche, "SYSTÈME DE RÈGLES")
-	_choix_systeme = _liste(gauche, 260.0)
+	_choix_systeme = _liste(gauche, 200.0)
 
 	_titre(gauche, "RENCONTRE (garnit les cinq emplacements d'un coup)")
 	var ligne_rencontre := HBoxContainer.new()
 	ligne_rencontre.add_theme_constant_override("separation", 6)
 	gauche.add_child(ligne_rencontre)
-	_choix_table = _liste(ligne_rencontre, 170.0)
-	_choix_entree = _liste(ligne_rencontre, 290.0)
+	_choix_table = _liste(ligne_rencontre, 150.0)
+	_choix_entree = _liste(ligne_rencontre, 210.0)
 
 	_titre(gauche, "ÉQUIPE (six emplacements)")
 	for i in range(NB_JOUEURS):
@@ -178,7 +182,7 @@ func _construire_interface() -> void:
 		numero.text = "%d." % (i + 1)
 		numero.custom_minimum_size = Vector2(18, 0)
 		ligne.add_child(numero)
-		var liste := _liste(ligne, 340.0)
+		var liste := _liste(ligne, 250.0)
 		_choix_joueur.append(liste)
 		_bouton_fiche(ligne, liste)
 		_bouton_atelier(ligne, liste)
@@ -421,10 +425,19 @@ func _titre(parent: Node, texte: String) -> void:
 	parent.add_child(label)
 
 
+## ⭐⭐⭐ LA FABRIQUE DE TOUTES LES LISTES DE L'ARÈNE (18 déc. 2026). ⚠️⚠️ `custom_minimum_size` EST UN MINIMUM, PAS
+## UNE TAILLE : un `OptionButton` de Godot calcule son minimum sur son PLUS LONG ÉLÉMENT (`fit_to_longest_item`,
+## vrai par défaut), donc la liste s'élargissait toute seule dès qu'une fiche portait un nom long — MESURÉ sur la
+## capture de l'auteur : 290 px demandés, 545 px obtenus — et elle poussait la colonne des monstres hors de l'écran.
+## ⭐⭐ LES DEUX PROPRIÉTÉS VONT ENSEMBLE : `fit_to_longest_item = false` empêche le minimum de suivre le contenu, et
+## `clip_text = true` (déjà là) rogne le texte trop long. La largeur demandée devient donc LA largeur, fixe — c'est
+## ce que l'auteur demandait : « que les menus déroulants ne changent pas de largeur ».
+## ⚠️ ET ON NE RÉDUIT PAS LA POLICE POUR AUTANT : on resserre les contrôles, jamais le texte.
 func _liste(parent: Node, largeur: float) -> OptionButton:
 	var liste := OptionButton.new()
 	liste.custom_minimum_size = Vector2(largeur, 26)
 	liste.clip_text = true
+	liste.fit_to_longest_item = false
 	parent.add_child(liste)
 	return liste
 
@@ -490,7 +503,20 @@ func _remplir_systemes() -> void:
 	for systeme in GameConstants.SystemeRegles.values():
 		_choix_systeme.add_item(GameConstants.get_nom_systeme(systeme))
 		_choix_systeme.set_item_metadata(_choix_systeme.item_count - 1, systeme)
-	_selectionner_valeur(_choix_systeme, GameState.systeme_de_regles)
+	# ⭐⭐ L'ARÈNE S'OUVRE EN d100 (18 déc. 2026, demande de l'auteur : « moins de choses à scanner pour l'instant »).
+	# ⚠️⚠️ C'EST L'ARÈNE QUI CHOISIT, PAS LA PARTIE : le système de la partie est mis de côté à l'entrée et rendu à la
+	# sortie (voir _systeme_mis_de_cote), donc ce défaut ne déborde pas sur le jeu. Celui de la partie vit dans
+	# GameConstants.SYSTEME_DE_REGLES — le fichier de constantes de l'auteur, où je ne touche pas.
+	# ⚠️ LA RECHERCHE SE FAIT PAR LE NOM, jamais par la position dans l'énuméré : le jour où les systèmes changent
+	# d'ordre, l'arène ouvrira toujours sur le même.
+	# ⚠️ ET LA REPRISE GAGNE : un choix repris du dernier essai (restaurer_les_choix, appelé plus tard) reste le choix
+	# de l'auteur — ce défaut ne s'applique donc qu'à une arène fraîche.
+	var vise: Variant = GameState.systeme_de_regles
+	for indice in _choix_systeme.item_count:
+		if str(GameConstants.get_nom_systeme(_choix_systeme.get_item_metadata(indice))).to_lower().contains("d100"):
+			vise = _choix_systeme.get_item_metadata(indice)
+			break
+	_selectionner_valeur(_choix_systeme, vise)
 
 
 func _remplir_distances(liste: OptionButton) -> void:
