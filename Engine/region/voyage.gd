@@ -314,11 +314,18 @@ static func tirer_evenements(heures: float, region: FicheRegion, temps: TempsJeu
 	var venus: Array[EvenementVoyage] = []
 	if region == null or heures <= 0.0:
 		return venus
-	var nb_jets := maxi(1, int(ceil(heures)))
+	# ⚠️⚠️ UN JET PAR CRÉNEAU, PAS PAR HEURE (correction du 19 déc. 2026, bug vu par l'auteur : « deux
+	# évènements qui se sont déclenchés simultanément sur la même étape »). Le compte se faisait en heures
+	# (`ceil(heures)`) : une étape de 4 h jugeait donc QUATRE fois, et deux dés pouvaient sortir — c'est la
+	# simultanéité que l'auteur a vue. Sa règle : « un évènement toutes les HEURES_PAR_ETAPE maximum », la
+	# constante qui règle AUSSI la longueur d'une étape (`worldmap.gd` passe minf(HEURES_PAR_ETAPE, restant)).
+	var nb_jets := maxi(1, int(round(heures / GameConstants.HEURES_PAR_ETAPE)))
 	for i in range(nb_jets):
 		var la_nuit := false
 		if temps != null:
-			la_nuit = temps.dupliquer_decale(float(i)).est_nuit()
+			# ⚠️ Le décalage se compte en HEURES, comme le créneau qu'il désigne : c'est à l'heure où l'on
+			# entre dans ce créneau-là qu'on juge, pas à i heures du départ.
+			la_nuit = temps.dupliquer_decale(float(i) * GameConstants.HEURES_PAR_ETAPE).est_nuit()
 		var table := region.get_evenements_du_moment(la_nuit)
 		if table.is_empty():
 			continue

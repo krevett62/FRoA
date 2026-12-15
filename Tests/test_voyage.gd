@@ -285,8 +285,13 @@ func test_rythme_des_evenements() -> void:
 
 	var toujours: FicheRegion = region.duplicate()
 	toujours.chance_evenement_par_heure = 100
-	_egal(Voyage.tirer_evenements(3.0, toujours).size(), 3, "À 100 %, chaque heure de marche amène un événement")
-	_egal(Voyage.tirer_evenements(8.0, toujours).size(), 8, "Huit heures, huit événements")
+	# ⭐⭐⭐ LE RYTHME SE COMPTE EN ÉTAPES, PAS EN HEURES (règle de l'auteur, 19 déc. 2026 : « on ne doit avoir
+	# qu'un évènement toutes les HEURES_PAR_ETAPE maximum »). Les durées sont donc données en étapes, et la
+	# constante est LUE : la régler sur 2 ne doublera pas le nombre d'événements par étape, ça raccourcira
+	# l'étape. C'est cet essai qui gardait l'ancien compte (une heure = un jet), d'où les deux rouges du 19 déc.
+	var une_etape := GameConstants.HEURES_PAR_ETAPE
+	_egal(Voyage.tirer_evenements(une_etape, toujours).size(), 1, "À 100 %, une étape amène un événement")
+	_egal(Voyage.tirer_evenements(une_etape * 2.0, toujours).size(), 2, "Deux étapes, deux événements")
 	_egal(Voyage.tirer_evenements(0.4, toujours).size(), 1, "Même un trajet d'une demi-heure se jette une fois")
 
 	_fin("Plus la route est longue, plus on croise de choses")
@@ -999,12 +1004,15 @@ func test_la_table_de_la_nuit() -> void:
 	region.evenements = [du_jour] as Array[EvenementVoyage]
 
 	var trois_heures := 3.0
+	# ⚠️ Le nombre d'événements se compte en CRÉNEAUX d'une étape, jamais en heures (« un évènement toutes les
+	# HEURES_PAR_ETAPE maximum », règle de l'auteur du 19 déc. 2026) — et la constante est LUE, pas recopiée.
+	var creneaux := int(round(trois_heures / GameConstants.HEURES_PAR_ETAPE))
 	var midi := TempsJeu.new(1, 12.0)
 	var minuit := TempsJeu.new(1, 23.0)
 
 	# ⚠️ LA PRÉMISSE : sans table de nuit, la nuit se comporte EXACTEMENT comme le jour.
 	var veille := Voyage.tirer_evenements(trois_heures, region, minuit)
-	_egal(veille.size(), 3, "La chance est à 100 : chaque heure a son événement")
+	_egal(veille.size(), creneaux, "La chance est à 100 : chaque créneau a son événement")
 	for evenement in veille:
 		_egal(evenement.id, "du_jour", "Sans table de nuit, la nuit tire la table du jour")
 
@@ -1028,7 +1036,9 @@ func test_la_table_de_la_nuit() -> void:
 	region.chance_evenement_par_heure = 0
 	region.multiplicateur_nuit = 1.0
 	region.chance_evenement_par_heure_nuit = 100
-	_egal(Voyage.tirer_evenements(trois_heures, region, minuit).size(), 3, "La chance de nuit est ABSOLUE")
+	# ⚠️ Le NOMBRE d'événements n'est pas le sujet ici : c'est la TABLE et la CHANCE de nuit (le compte vit
+	# plus haut, dans `creneaux`).
+	_egal(Voyage.tirer_evenements(trois_heures, region, minuit).size(), creneaux, "La chance de nuit est ABSOLUE")
 	_egal(Voyage.tirer_evenements(trois_heures, region, midi).size(), 0, "…et elle ne touche pas au jour")
 	region.chance_evenement_par_heure_nuit = 0
 	_egal(
@@ -1043,7 +1053,7 @@ func test_la_table_de_la_nuit() -> void:
 	nocturne.chance_evenement_par_heure = 100
 	nocturne.evenements_nuit = [de_nuit] as Array[EvenementVoyage]
 	_egal(
-		Voyage.tirer_evenements(trois_heures, nocturne, minuit).size(), 3,
+		Voyage.tirer_evenements(trois_heures, nocturne, minuit).size(), creneaux,
 		"Une région qui n'a que des événements de nuit les tire la nuit"
 	)
 	_egal(Voyage.tirer_evenements(trois_heures, nocturne, midi).size(), 0, "…et n'a rien le jour")
