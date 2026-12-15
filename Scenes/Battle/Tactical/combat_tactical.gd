@@ -2549,7 +2549,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		# de pas que le calcul de la zone bleue : le prix payé et la zone atteignable ne peuvent plus diverger.
 		deplacement_depense += plateau.prix_du_chemin(dernier_chemin, unite_active)
 		# ⚠️ La règle des points reste dans ReglesTactiques : l'écran ne fait que lui en passer moins.
-		var reste := maxi(0, ReglesTactiques.points_de_mouvement(unite_active) - deplacement_depense)
+		# ⭐⭐⭐ ON REPASSE DANS L'UNITÉ DE LA ZONE (18 déc. 2026) : DEUX unités cohabitent dans le déplacement, et
+		# c'est là que l'auteur a vu le bug DEUX fois, dans les deux sens.
+		#   • le BUDGET et la ZONE comptent en CASES, avec l'alternance 1-2-1-2 des diagonales (deux pas en diagonale
+		#     coûtent 1 puis 2, soit une case et demie en moyenne — c'est la règle que l'auteur a demandée) ;
+		#   • le PRIX d'un chemin se compte en DEMI-CASES (voir PlateauTactique._cout_d_un_pas : droit 2, diagonale 3).
+		# ⚠️ Soustraire un prix en demi-cases d'un budget en cases ne donne pas seulement un reste faux : cela VOLE une
+		# case à chaque pas diagonal. Mesuré sur une vraie partie : l'auteur avait 4 cases en diagonale au départ, un
+		# seul pas lui en laissait 2, et le second plus aucune.
+		# ⭐⭐ ET C'EST LA MÊME DIVISION ENTIÈRE QUE LE CALCUL DE LA ZONE qui ramène en cases — sinon les deux
+		# redivergent, et l'invariant « parcourues + atteignables = disponibles » retombe.
+		var reste := maxi(
+			0, ReglesTactiques.points_de_mouvement(unite_active) * 2 - deplacement_depense
+		) / 2
 		positions_atteignables = plateau.cases_accessibles(
 			plateau.origine_de(unite_active), reste, [] as Array[Vector2i], unite_active
 		)

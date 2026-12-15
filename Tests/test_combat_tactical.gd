@@ -554,7 +554,13 @@ func test_un_clic_sur_une_case_bleue_deplace_le_heros() -> void:
 	_egal(ecran.deplacement_depense, cout_du_pas, "Ce qui a été dépensé est le prix du chemin parcouru")
 	# ⭐ ET LE RESTE EST TOMBÉ DANS LA ZONE BLEUE : on redemande la même chose au plateau avec ce qui reste. Si
 	# l'écran vidait encore sa zone, la comparaison rougirait.
-	var reste := maxi(0, ReglesTactiques.points_de_mouvement(heros) - ecran.deplacement_depense)
+	# ⚠️⚠️ LA MÊME CONVERSION D'UNITÉ QUE L'ÉCRAN (18 déc. 2026) : le budget et la zone comptent en CASES, le prix
+	# d'un chemin en DEMI-CASES. Cet essai recopiait l'ancienne soustraction directe — il affirmait donc un reste faux,
+	# et c'est très exactement pourquoi il a rougi le jour où l'écran, lui, a été corrigé. Il lit maintenant le prix du
+	# chemin (la règle) et refait la conversion comme l'écran la fait : les deux doivent dire la même chose.
+	var reste := maxi(
+		0, ReglesTactiques.points_de_mouvement(heros) * 2 - cout_du_pas
+	) / 2
 	var attendues: Dictionary = ecran.plateau.cases_accessibles(
 		ecran.plateau.origine_de(heros), reste, [] as Array[Vector2i], heros
 	)
@@ -1268,7 +1274,69 @@ func test_le_clic_droit_ouvre_la_fiche_du_combattant_sous_la_souris() -> void:
 	_fin(nom)
 
 
+## ⭐⭐⭐ LE DÉPLACEMENT EN DIAGONALE — ET CE N'ÉTAIT PAS UN ARRONDI (18 déc. 2026, DEUX signalements de l'auteur :
+## d'abord « il me reste encore une case », puis, après ma correction, « il ne m'en reste plus que 2 »).
+##
+## ⚠️⚠️ IL Y A DEUX UNITÉS, ET C'EST TOUT LE PIÈGE : le BUDGET et la ZONE comptent en CASES — avec l'alternance
+## 1-2-1-2 des diagonales, celle que l'auteur a demandée —, tandis que le PRIX d'un chemin se compte en DEMI-CASES
+## (un pas droit vaut 2, une diagonale 3, voir PlateauTactique._cout_d_un_pas). Soustraire l'un de l'autre donne un
+## reste faux, dans un sens comme dans l'autre : c'est ce que l'auteur a vu deux fois de suite.
+##
+## ⭐⭐⭐ L'INVARIANT EST CELUI QU'IL A ÉNONCÉ LUI-MÊME : « si j'ai 4 cases de déplacement en diagonale à
+## l'origine ». Les cases parcourues en diagonale, ajoutées à celles qui restent atteignables en diagonale, doivent
+## donc toujours faire QUATRE — à chaque pas, et pas seulement au départ. ⭐ Mesuré le 18 déc. (execute_script sur
+## une vraie partie) : budget 6 cases, pas droit 2 demi-cases, diagonale 3, et 4 diagonales atteignables au départ.
+func test_la_diagonale_disponible_ne_se_perd_pas_en_chemin() -> void:
+	var nom := "Le total des cases atteignables en diagonale ne change pas quand on en parcourt une partie"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	# ⭐ LE DÉPART : combien de cases en diagonale la zone calculée par l'écran laisse-t-elle atteindre ?
+	var disponibles := _diagonale_max(ecran, ecran.plateau.origine_de(heros))
+	_verifier(disponibles > 1, "Au départ, plusieurs cases sont atteignables en diagonale")
+	var faites := 0
+
+	# ⭐⭐ PAS À PAS, ET L'INVARIANT DOIT TENIR À CHAQUE FOIS : parcourues + encore atteignables = disponibles.
+	while faites < disponibles:
+		var avant: Vector2i = ecran.plateau.origine_de(heros)
+		_click_sur_case(ecran, avant + Vector2i(1, 1))
+		# ⚠️ On ne compte un pas que si le héros a VRAIMENT bougé : un clic refusé ne doit pas fausser l'invariant.
+		if ecran.plateau.origine_de(heros) == avant:
+			break
+		faites += 1
+		var restantes := _diagonale_max(ecran, ecran.plateau.origine_de(heros))
+		_egal(
+			faites + restantes, disponibles,
+			"Après %d case(s) en diagonale il en reste %d : le total ne doit pas bouger" % [faites, restantes]
+		)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 ## ⭐⭐⭐ DEUX BUGS SIGNALÉS PAR L'AUTEUR, ET LEURS DEUX CAUSES RÉELLES (18 déc. 2026).
+
+
+func _diagonale_max(ecran: Variant, depuis: Vector2i) -> int:
+	var loin := 0
+	for etape in range(1, 8):
+		if ecran.positions_atteignables.has(depuis + Vector2i(etape, etape)):
+			loin = etape
+	return loin
+
+
+func _click_sur_case(ecran: Variant, cellule: Vector2i) -> void:
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.pressed = true
+	var coin: Vector2 = Vector2(ecran.carte.position)
+	clic.position = coin + (
+		Vector2(cellule) + Vector2(0.5, 0.5)
+	) * float(GameConstants.PIXELS_PAR_CASE)
+	ecran._unhandled_input(clic)
 ##
 ## ① LE DÉPLACEMENT EN DIAGONALE LAISSAIT UNE CASE, et ce n'était PAS un arrondi : l'écran payait chaque case du
 ## chemin à 1 (son prix d'ENTRÉE) alors que la règle du plateau compte un pas droit 2 et une diagonale 3 — et il
