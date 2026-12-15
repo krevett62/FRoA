@@ -624,3 +624,100 @@ func test_un_etat_ne_se_pose_pas_sur_un_coup_rate() -> void:
 	)
 
 	_fin("Un état ne se pose pas quand le coup rate")
+
+
+## ⭐⭐⭐ CE QUE VAUT LE CHIFFRE DU CLASSEUR, ET OÙ IL VA — la leçon du 19 déc. 2026.
+##
+## Le classeur met dans SES MÊMES COLONNES de dégâts ce qu'il faut FAIRE du nombre : ses colonnes
+## « Type » et « Target » en décident (« Damage » sur les PV le RETIRE, « Boost » sur les PV le REND,
+## voir ParametresD100.type_effet). C'est ainsi que Regen rend ses 9999 PV — et le moteur les
+## RETIRAIT : au blessé il retirait ce qu'il venait lui rendre, et sur un cadavre « ça n'a rien fait »
+## (l'auteur).
+##
+## ⚠️⚠️ LES DEUX POUVOIRS SONT MONTÉS ICI, À LA MAIN, ET NE DIFFÈRENT QUE PAR CETTE COLONNE : même
+## valeur, même masque, même cible. Aucun fichier du catalogue n'est ouvert (l'auteur règle son
+## équilibrage quand il veut), et le hasard est neutralisé — le masque P_ALWAYS empêche le raté, la
+## variance est nulle — pour que les nombres vérifiés soient ceux de la RÈGLE, pas ceux d'un dé.
+func test_le_chiffre_du_classeur_va_du_bon_cote() -> void:
+	_debut("Le chiffre du classeur va du bon côté : un soin REND des PV, une attaque les retire")
+	var regles := ReglesD100.new()
+	var lanceur := _un_combattant("Raja", 100)
+
+	var blesse := _un_combattant("Chaz", 100)
+	blesse.pv_actuels = 30
+	var soin := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "50")
+	var rapport := ActionsDeCombat.frapper_par_le_classeur(regles, lanceur, soin, blesse)
+	_egal(blesse.pv_actuels, 80, "Un pouvoir « Boost » sur les PV REND sa valeur (30 + 50)")
+	_egal(rapport["soins"], 50, "…et le rapport le dit en soins")
+	_egal(rapport["degats"], 0, "…sans un seul point de dégâts")
+
+	var victime := _un_combattant("Gobelin", 100)
+	var coup := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, "50")
+	rapport = ActionsDeCombat.frapper_par_le_classeur(regles, lanceur, coup, victime)
+	_egal(victime.pv_actuels, 50, "Un pouvoir « Damage » sur les PV RETIRE sa valeur (100 - 50)")
+	_egal(rapport["degats"], 50, "…et le rapport le dit en dégâts")
+	_egal(rapport["soins"], 0, "…et ne rend rien")
+
+	_fin("Le chiffre du classeur va du bon côté : un soin REND des PV, une attaque les retire")
+
+
+## ⭐⭐⭐ LE POUVOIR QUI RELÈVE (le masque P_DEAD du classeur) — Regen encore, et c'est sa raison
+## d'être : sa ligne du classeur dit « Ressurect and cure all status ». Il ne se contente donc pas de
+## soigner un vivant, il RAMÈNE un mort : les PV repassent au-dessus de zéro, et c'est `rendre_pv`
+## qui s'en charge (voir FicheEntite.revenir_si_releve).
+##
+## ⚠️ LA CONTRE-ÉPREUVE EST DANS LE MÊME ESSAI : le MÊME pouvoir sans ce masque est refusé sur un
+## cadavre — le moteur annule l'action (`valide = false`), comme le VBA l'écrit en toutes lettres
+## (« If Not P_DEAD And hp <= 0 Then att = -1 »). Sans elle, « il relève » ne prouverait rien.
+func test_un_pouvoir_qui_releve_ramene_un_mort() -> void:
+	_debut("Un pouvoir marqué P_DEAD ramène un mort, un autre est refusé sur un cadavre")
+	var regles := ReglesD100.new()
+	var lanceur := _un_combattant("Raja", 100)
+
+	var mort := _un_combattant("Chaz", 100)
+	mort.pv_actuels = -5
+	_verifier(not mort.est_vivant(), "Chaz est mort avant que le pouvoir ne parte")
+
+	var releve := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "50")
+	releve.parametres_d100.affecte_les_morts = true # le bit P_DEAD du masque
+	releve.cible_les_morts = true # …et son reflet sur la fiche, que lit le d20
+	var rapport := ActionsDeCombat.frapper_par_le_classeur(regles, lanceur, releve, mort)
+	_verifier(rapport["valide"], "Le pouvoir qui relève n'est pas annulé sur un cadavre")
+	_verifier(mort.est_vivant(), "…et Chaz se relève : ses PV sont repassés au-dessus de zéro")
+	_egal(mort.pv_actuels, 45, "…du montant rendu et de rien d'autre (-5 + 50)")
+
+	var ordinaire := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "50")
+	var autre_mort := _un_combattant("Lashiec", 100)
+	autre_mort.pv_actuels = -5
+	rapport = ActionsDeCombat.frapper_par_le_classeur(regles, lanceur, ordinaire, autre_mort)
+	_verifier(not rapport["valide"], "Sans le bit, un soin est refusé sur un cadavre")
+	_egal(autre_mort.pv_actuels, -5, "…et ce mort-là reste mort")
+
+	_fin("Un pouvoir marqué P_DEAD ramène un mort, un autre est refusé sur un cadavre")
+
+
+## Le pouvoir d'essai : les colonnes du classeur montées à la main, tout le reste neutralisé.
+## `valeur` va dans la colonne « DamVal » (ce que le classeur appelle la valeur du pouvoir), et
+## `type_effet` dans « Type » — la SEULE colonne qui décide du SENS du nombre (voir ParametresD100).
+func _un_pouvoir_du_classeur(type_effet: GameConstants.Effect, valeur: String) -> FicheCapacite:
+	var params := ParametresD100.new()
+	params.stat_attaque = "" # « Nul » : le classeur n'ajoute ici aucune statistique
+	params.stat_defense = ""
+	params.seuil_touche = "0" # « Hit TV » à 0 : touche tant que le dé n'est pas 1
+	params.seuil_critique = "0"
+	params.facteur_touche = 1.0
+	params.touche_toujours = true # le masque P_ALWAYS : ce pouvoir ne rate jamais
+	params.autorise_critique = false # …ni ne critique : un seul résultat possible
+	params.stat_degats = ""
+	params.modificateur_degats = valeur # « DamVal »
+	params.stat_defense_degats = ""
+	params.facteur_degats = 1.0
+	params.variance_degats = 0.0 # bornes exactes : le montant est celui de la règle
+	params.type_effet = type_effet
+	params.cible_effet = GameConstants.EffectTarget.HP
+	params.porte_une_valeur = true
+
+	var cap := FicheCapacite.new()
+	cap.nom = "Le pouvoir de l'essai"
+	cap.parametres_d100 = params
+	return cap

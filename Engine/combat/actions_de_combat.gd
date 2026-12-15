@@ -181,11 +181,23 @@ static func frapper_par_le_classeur(
 	if not resultat.valide:
 		return rapport
 	rapport["touche"] = resultat.a_touche()
+	# ⭐⭐⭐ CE QUE VAUT LE CHIFFRE — et c'est le SYSTÈME qui le dit. Le classeur met indifféremment
+	# dans ses colonnes de dégâts ce qu'il FAUT FAIRE de ce nombre : ses colonnes « Type » et
+	# « Target » en décident (voir ParametresD100.type_effet), « Damage » sur les PV le RETIRE,
+	# « Boost » sur les PV le REND. Un soin du d100 arrive donc ici dans `resultat.degats` — Regen
+	# (« Boost » + « HP », 9999) rendait bel et bien 9999 PV de dégâts à son propre blessé, ce que
+	# l'auteur a vu le 19 déc. 2026 : « j'ai pu cibler un mort avec Regen mais ça n'a rien fait ».
+	# `est_soin` lit la colonne « Type » pour le d100 et les effets écrits pour le d20 : les deux
+	# systèmes répondent à la même question, et la règle ne vit qu'ici.
+	var soigne: bool = regles.est_soin(cap)
 	if resultat.degats > 0:
-		cible.subir_degats(resultat.degats)
-		rapport["degats"] = resultat.degats
+		if soigne:
+			rapport["soins"] = int(rapport["soins"]) + cible.rendre_pv(resultat.degats)
+		else:
+			cible.subir_degats(resultat.degats)
+			rapport["degats"] = resultat.degats
 	if resultat.soins > 0:
-		rapport["soins"] = cible.rendre_pv(resultat.soins)
+		rapport["soins"] = int(rapport["soins"]) + cible.rendre_pv(resultat.soins)
 	rapport["tombe"] = not cible.est_vivant()
 	return rapport
 
