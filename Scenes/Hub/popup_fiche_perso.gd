@@ -1133,8 +1133,13 @@ func _texte_onglet_sorts() -> String:
 	# DD = 13 + niveau du sort » y passait à la ligne en coupant le dernier mot — mesuré à l'écran
 	# (voir le harnais Tests/vue_entete_sorts.tscn).
 	lignes.append("")
-	lignes.append("[b]Attaque magique %s[/b]" % GameConstants.formater_modificateur(p.get_attaque_magique()))
-	lignes.append("[b]DD = %d[/b] + niveau du sort" % p.get_dd_de_base())
+	# ⚠️⚠️ CET EN-TÊTE N'EXISTE QU'EN d20 (demande de l'auteur, 19 déc. 2026 : « en d100 tu peux retirer les
+	# mentions attaque magique +XXX et DD = XX + niveau du sort, elles ne servent à rien »). C'est juste : le
+	# d100 ne jette pas d'attaque magique contre une défense, et son DD n'a pas cette forme-là — deux nombres
+	# qui n'y décident rien n'ont rien à faire en tête de la liste.
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
+		lignes.append("[b]Attaque magique %s[/b]" % GameConstants.formater_modificateur(p.get_attaque_magique()))
+		lignes.append("[b]DD = %d[/b] + niveau du sort" % p.get_dd_de_base())
 	# ⭐⭐⭐ CE QU'IL RESTE À LANCER, juste sous le DD (demande de l'auteur, 8 déc. 2026 : « une ligne
 	# indiquant les emplacements si un lanceur en a, sous la forme N1 : X/Y, N2 : X/Y »). Elle est là
 	# parce que c'est la question qu'on se pose AVANT de choisir un sort, et parce qu'elle ne dépend
@@ -1155,7 +1160,6 @@ func _texte_onglet_sorts() -> String:
 			MARQUE_PREPARE.strip_edges(), MARQUE_A_PREPARER.strip_edges()
 		])
 
-	var a_emplacement := false
 	for niveau in range(NB_NIVEAUX_EMPLACEMENT):
 		var du_niveau: Array[FicheCapacite] = []
 		for cap in sorts:
@@ -1163,7 +1167,6 @@ func _texte_onglet_sorts() -> String:
 				du_niveau.append(cap)
 		if du_niveau.is_empty():
 			continue
-		a_emplacement = true
 		lignes.append("")
 		lignes.append("[b]NIVEAU %d[/b]" % niveau)
 		for cap in du_niveau:
@@ -1171,16 +1174,30 @@ func _texte_onglet_sorts() -> String:
 				_marque_de_preparation(p, cap), _nom_avec_sa_description(cap), p.get_cout_texte(cap)
 			])
 
-	# Ceux qui ne coûtent pas d'emplacement : ils n'ont pas de niveau, on les écrit à la suite.
+	# ⭐⭐⭐ CEUX QUI NE COÛTENT PAS D'EMPLACEMENT SONT RANGÉS PAR CATÉGORIE (demande de l'auteur, 19 déc. 2026 :
+	# « ordonner la liste des sorts & capacités en séparant dans la liste ceux de différentes catégories »).
+	# ⚠️ Avant, ils tombaient tous dans un seul bloc « AUTRES », dans l'ordre où la fiche les rendait — donc
+	# alphabétique, et l'auteur s'y perdait (« on est toujours mélangé »). Les niveaux d'emplacement gardent leur
+	# présentation : c'est la même liste, sectionnée deux fois selon deux critères qui ne se recouvrent pas (un
+	# sort à emplacement n'a pas d'autre coût, et l'énuméré le dit).
 	var autres: Array[FicheCapacite] = []
 	for cap in sorts:
 		if not _est_a_emplacement(p, cap):
 			autres.append(cap)
-	if not autres.is_empty():
-		if a_emplacement:
-			lignes.append("")
-			lignes.append("[b]AUTRES[/b]")
+	# ⚠️ ON FILTRE SECTION PAR SECTION, on ne trie pas : c'est ce qui garde l'ordre de la fiche À L'INTÉRIEUR
+	# d'une section. Et la section `None` existe pour qu'aucune capacité ne disparaisse de la liste.
+	for section in SECTIONS_DES_SORTS:
+		if (section["costs"] as Array).has(GameConstants.AbilityCost.SLOT):
+			continue
+		var de_la_section: Array[FicheCapacite] = []
 		for cap in autres:
+			if (section["costs"] as Array).has(_cost_de(cap)):
+				de_la_section.append(cap)
+		if de_la_section.is_empty():
+			continue
+		lignes.append("")
+		lignes.append("[b]%s[/b]" % str(section["titre"]).strip_edges().trim_prefix("— ").trim_suffix(" —"))
+		for cap in de_la_section:
 			lignes.append("%s%s  ·  [b]%s[/b]" % [
 				_marque_de_preparation(p, cap), _nom_avec_sa_description(cap), p.get_cout_texte(cap)
 			])
