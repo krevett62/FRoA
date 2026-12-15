@@ -223,6 +223,59 @@ static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: A
 ## cible unique, tandis que « Yéti A : 12 dégâts de feu · Yéti B : 8 dégâts de feu » dit qui a pris quoi.
 ##
 ## Chaque bilan est un dictionnaire `{ "cible": FicheEntite, "texte": String }` — la cible et ce qui lui est arrivé.
+## ⭐⭐⭐ LE JET DE TOUCHE D'UN POUVOIR (19 déc. 2026, retour de l'auteur : « toujours aucune info dans le journal sur
+## les capacités spéciales, pas de jets de dés ou de sauvegarde affichés ni de seuil/DD »).
+##
+## ⚠️⚠️ C'EST LA LIGNE D'UNE ATTAQUE, À UNE CHOSE PRÈS : LE SEUIL DU CLASSEUR, écrit à côté de la valeur d'attaque —
+## « Jet 14 | Att 67 (seuil 40) | Déf 62 | Raté ». C'est le « DD » du d100 : sans lui, le joueur lit un raté sans
+## savoir contre quoi il luttait. Le seuil est passé en TEXTE, tel que le classeur l'écrit (« 40 », ou le nom d'une
+## stat quand sa colonne en porte un).
+##
+## ⚠️ RIEN N'EST RECOPIÉ ICI : `ligne_attaque` compose la ligne (le dé, les étiquettes du système, le bilan coloré,
+## la marque des morts) ; on ne fait qu'habiller la valeur d'attaque.
+static func ligne_du_jet_de_pouvoir(
+	nom_lanceur: String, nom_cible: String, resultat: ResultatAttaque, seuil: String = "",
+	texte_attaque: String = ""
+) -> String:
+	if resultat == null:
+		return ""
+	# ⚠️ La valeur vient de l'écran quand il en a un mot (`regles.texte_attaque` : le bonus du d20, la valeur
+	# d'attaque du d100), et de la brute sinon — exactement la règle de `ligne_attaque`.
+	var attaque := texte_attaque
+	if attaque.is_empty():
+		attaque = str(resultat.attaque)
+	if not seuil.strip_edges().is_empty():
+		attaque = "%s (seuil %s)" % [attaque, seuil.strip_edges()]
+	return ligne_attaque(nom_lanceur, nom_cible, resultat, attaque)
+
+
+## ⭐⭐⭐ LA SAUVEGARDE D'UN EFFET SECONDAIRE, DITE COMME UN JET : la stat qui défend, SA VALEUR, le seuil du
+## classeur, et le verdict — « Sauvegarde de Chaz : Mental 12 contre 40 : raté ».
+##
+## ⚠️⚠️ LES VALEURS SONT CELLES DU JET, PAS UNE REDITE : ce sont exactement celles que
+## `ReglesD100.resoudre_effet_secondaire` vient d'opposer — il lit la stat par `get_stat_totale` et compare la valeur
+## à `DiceUtils.get_value(seuil_effet)`. Un écran qui les recalculerait finirait par dire autre chose que les dés.
+##
+## ⚠️ LE DÉ N'EST PAS ICI, ET C'EST LA RÈGLE QUI LE VEUT : `resoudre_effet_secondaire` ne rend qu'un VERDICT (un
+## bool). Le jour où l'auteur veut lire le dé de sauvegarde au journal, c'est cette règle qu'il faudra faire parler —
+## pas l'écran, qui ne tire rien.
+static func ligne_de_sauvegarde(
+	nom_cible: String, stat: String, valeur: int, seuil: String, reussi: bool
+) -> String:
+	var mot := "réussi" if reussi else "raté"
+	var couleur: Color = GameConstants.COULEUR_SOIN if reussi else GameConstants.COULEUR_MISS
+	var stat_dite := stat.strip_edges()
+	if stat_dite.is_empty():
+		stat_dite = "sans stat"
+	var seuil_dit := seuil.strip_edges()
+	if seuil_dit.is_empty():
+		seuil_dit = "sans seuil"
+	return colore(
+		"Sauvegarde de %s : %s %d contre %s : %s" % [nom_cible, stat_dite, valeur, seuil_dit, mot],
+		couleur
+	)
+
+
 ## ⭐⭐⭐ LES MOTS D'UN COUP, ET CE QU'UNE CAPACITÉ A FAIT (19 déc. 2026 — demande de l'auteur : « pareil sur les
 ## capacités j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »).
 ##

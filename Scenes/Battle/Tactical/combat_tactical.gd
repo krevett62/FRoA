@@ -1829,6 +1829,14 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 	if cap == null or unite_active == null:
 		return
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
+	# ⚠️⚠️ QUI ÉTAIT VIVANT AVANT L'ACTION (19 déc. 2026, retour de l'auteur : « j'ai pu cibler un mort avec regen
+	# mais ça n'a rien fait ») : depuis que le corps RESTE sur sa case et qu'un pouvoir peut le viser, une cible peut
+	# être morte AVANT même que le pouvoir parte — et la boucle qui annonce les chutes annonçait alors « s'effondre »
+	# pour un corps déjà à terre. On note l'état d'avant, et on ne parle que de ceux qui viennent de tomber.
+	var vivaient_avant := {}
+	for prise in prises:
+		if prise != null and prise.est_vivant():
+			vivaient_avant[prise] = true
 	var rapport := ActionsDeCombat.lancer_une_capacite(regles, unite_active, cap, prises, 0, objet, equipe)
 
 	if not bool(rapport["valide"]):
@@ -1864,6 +1872,26 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 			_vitesse_des_effets()
 		)
 
+	# ⭐⭐⭐ LE JET DE TOUCHE SE DIT AVANT LA LIGNE DU POUVOIR (19 déc. 2026, retour de l'auteur : « toujours aucune
+	# info dans le journal sur les capacités spéciales, pas de jets de dés ou de sauvegarde affichés ni de seuil/DD »).
+	# ⚠️⚠️ C'EST LA MOITIÉ DU DÉFAUT QU'IL SIGNALE : le plateau écrivait la ligne du pouvoir et son bilan, mais JAMAIS
+	# le jet qui l'a décidé — le joueur lisait donc un effet sans savoir sur quoi il avait été obtenu. ⭐ La ligne est
+	# celle de l'écran classique, seuil du classeur compris (« Jet 14 | Att 67 (seuil 40) | Déf 62 | Raté »).
+	# ⚠️ Un pouvoir qui ne tire aucun dé de touche (`resultat` absent : un soin écrit à la main, un pouvoir de camp)
+	# n'a rien à dire ici, et on ne lui en invente pas — c'est exactement ce que renvoie `ligne_du_jet_de_pouvoir`.
+	for entree_du_jet in (rapport["par_cible"] as Array):
+		var detail_du_jet: Dictionary = entree_du_jet
+		var visee: FicheEntite = detail_du_jet["cible"]
+		if visee == null:
+			continue
+		_dire(JournalDeCombat.ligne_du_jet_de_pouvoir(
+			_nom_colore(unite_active),
+			_nom_colore(visee),
+			detail_du_jet.get("resultat", null),
+			_seuil_de_touche(cap),
+			regles.texte_attaque(unite_active)
+		))
+
 	# ⭐⭐⭐ LA LIGNE DU POUVOIR EST CELLE DU JOURNAL PARTAGÉ (voir JournalDeCombat.ligne_de_capacite) : les deux noms
 	# colorés, le nom du sort dans sa couleur, « sur … », puis les bilans après la flèche — la ligne que le combat
 	# classique écrit depuis toujours. Le plateau avait la sienne (« Aarakocra A lance « Talon » sur Héros B. ») et
@@ -1879,17 +1907,56 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 		prises,
 		_nom_colore
 	))
+
+	# ⭐⭐⭐ ET LA SAUVEGARDE, AVEC SON SEUIL — la seconde moitié de ce qu'il réclame. ⚠️ La QUESTION est au classeur
+	# (`ParametresD100.secondaire`, les colonnes « Eff* ») et la RÉPONSE est déjà rendue par la COUCHE
+	# (`detail["secondaire_reussi"]`, calculé pendant la résolution, jamais par l'écran) : l'écran ne juge rien, il dit
+	# la stat qui défendait, sa valeur et le seuil. ⭐ Les trois valeurs sont EXACTEMENT celles du jet
+	# (voir ReglesD100.resoudre_effet_secondaire).
+	if regles is ReglesD100:
+		var params_du_secondaire: ParametresD100 = (regles as ReglesD100).parametres_de(cap)
+		if params_du_secondaire != null and params_du_secondaire.secondaire:
+			for entree_du_secondaire in (rapport["par_cible"] as Array):
+				var detail: Dictionary = entree_du_secondaire
+				var visee: FicheEntite = detail["cible"]
+				if visee == null:
+					continue
+				_dire(JournalDeCombat.ligne_de_sauvegarde(
+					_nom_colore(visee),
+					params_du_secondaire.stat_defense_effet,
+					visee.get_stat_totale(params_du_secondaire.stat_defense_effet),
+					params_du_secondaire.seuil_effet,
+					bool(detail.get("secondaire_reussi", true))
+				))
+
 	# ⚠️ CHAQUE CRÉATURE QUI TOMBE CHANGE DE VISAGE, ET ON LE DIT POUR CHACUNE : le bilan du journal dit « (mort) »,
 	# mais c'est LE PLATEAU qui change ensuite — l'image se grise, et le corps RESTE sur sa case (voir
 	# `_laisser_le_corps`, qui explique pourquoi il ne la quitte plus). Rien dans la mise en scène partagée ne
 	# parle des pions.
+	# ⚠️⚠️ ET SEULEMENT CELLES QUI VIENNENT DE TOMBER (voir `vivaient_avant`) : un pouvoir peut viser un corps déjà à
+	# terre, et le plateau annonçait alors « s'effondre » pour un cadavre.
 	for prise in prises:
-		if prise != null and not prise.est_vivant():
+		if prise != null and not prise.est_vivant() and vivaient_avant.has(prise):
 			_dire("%s s'effondre." % _nom_colore(prise))
 			_laisser_le_corps(prise)
 	_rafraichir_les_etiquettes()
 	_depenser_l_action()
 	_verifier_la_fin()
+
+
+## LE SEUIL DE TOUCHE QUE LE CLASSEUR DEMANDE — le « DD » du d100, écrit à côté de la valeur d'attaque : c'est ce
+## que l'auteur réclame (« pas de jets de dés ou de sauvegarde affichés ni de seuil/DD », 19 déc. 2026).
+##
+## ⚠️⚠️ ON NE LE CALCULE PAS : `parametres_de(cap)` rend ce que le classeur a écrit (la colonne du seuil de touche du
+## pouvoir). Vide pour tout autre système, et pour un pouvoir sans colonnes : le d20 écrit sa défense dans la ligne
+## du jet (« CA 14 ») et n'a pas de seuil à côté.
+func _seuil_de_touche(cap: FicheCapacite) -> String:
+	if cap == null or not (regles is ReglesD100):
+		return ""
+	var params: ParametresD100 = (regles as ReglesD100).parametres_de(cap)
+	if params == null:
+		return ""
+	return params.seuil_touche
 
 
 ## ⭐⭐⭐ CE POUVOIR SE POSE-T-IL SUR UNE CASE ? Oui quand il déclare une FORME et qu'elle a une TAILLE : c'est la

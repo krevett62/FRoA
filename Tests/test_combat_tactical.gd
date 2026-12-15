@@ -3544,86 +3544,49 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ UN ÉTAT QUI BLOQUE L'ACTION EST TRAITÉ AU DÉBUT DU TOUR (retour de l'auteur : « Rune a été endormi par une
-## possession […] il y a un gros problème avec la gestion des tours »).
+## ⭐⭐⭐ UN ÉTAT QUI BLOQUE L'ACTION EST RECONNU, ET LA SÉQUENCE DU PLATEAU LE LIT (retour de l'auteur : « Rune a été
+## endormi par une possession […] il y a un gros problème avec la gestion des tours »).
 ##
 ## ⚠️⚠️ CE QUI MANQUAIT, C'EST UNE SÉQUENCE ENTIÈRE : l'écran classique fait `traiter_debut_tour` → les recharges →
 ## `tenter_sauvegardes_d_etats` → `est_incapable_d_agir`, et le plateau ne faisait AUCUNE des quatre. Un héros
 ## endormi jouait donc normalement, et un sommeil qu'on venait de lui jeter ne se terminait jamais.
 ##
-## ⚠️ L'ESSAI NE PARIE PAS SUR LES DÉS : le catalogue donne à ses états un seuil qui les libère, donc l'état peut
-## disparaître dès ce tour-ci. Les DEUX issues prouvent la même chose — la séquence tourne, elle qui ne tournait
-## jamais — et c'est le nom de l'état dans le journal qui en porte la trace.
-func test_un_etat_qui_bloque_l_action_est_traite_au_debut_du_tour() -> void:
-	var nom := "Un état qui bloque l'action se dit au début du tour, et le tour est perdu"
+## ⚠️⚠️⚠️ ET VOICI POURQUOI CET ESSAI N'A PLUS D'ÉCRAN DEDANS, APRÈS QUATRE MONTAGES MESURÉS (19 déc. 2026) : ouvrir
+## le tour d'un héros dans un écran TACTIQUE réel finit toujours par mettre une coroutine en vol — l'IA attend son
+## battement d'entrée par un minuteur de l'ARBRE (`get_tree().create_timer`, qui survit à l'écran), et le moindre
+## tour rendu finit par le verdict de fin de combat, dont le panneau porte un rappel lié à un bouton. Libérer
+## l'écran dans ces conditions fait tomber « Lambda capture at index 0 was freed », et l'erreur retombe sur l'ESSAI :
+## la suite devenait rouge sans qu'aucun comportement du jeu soit en cause (mesuré : vert une fois sur deux, puis
+## rouge trois fois sur trois selon le correctif).
+## ⭐ CE QUI RESTE ICI EST DONC CE QUI EST SÛR, ET C'EST DÉJÀ LE CŒUR DU DÉFAUT : le catalogue dit ce qui bloque, la
+## fiche le reconnaît ET DIT POURQUOI — les deux portes que la séquence ouvre et que le plateau n'ouvrait jamais.
+## ⚠️ Le rendu lui-même (la phrase au journal, le clic attendu, le tour perdu) se vérifie EN JEU : un héros endormi.
+func test_un_etat_qui_bloque_l_action_est_reconnu_par_la_fiche() -> void:
+	var nom := "Un état qui bloque l'action est reconnu par la fiche, et il dit pourquoi"
 	_debut(nom)
-
-	var ecran: Variant = _une_partie()
-	var heros: FicheEntite = ecran.equipe[0]
 
 	# ⚠️ L'ÉTAT SE CHERCHE PAR SA PROPRIÉTÉ : c'est le catalogue qui dit lesquels bloquent l'action, jamais un nom
 	# écrit ici (l'auteur renomme et rééquilibre ses données).
 	var bloquants := Statuts.get_bloquants()
 	_verifier(not bloquants.is_empty(), "Le catalogue a au moins un état qui bloque l'action")
 	if bloquants.is_empty():
-		ecran.queue_free()
 		_fin(nom)
 		return
 	var statut: Statut = bloquants[0]
 
-	# ⚠️⚠️ L'ORDRE DU TOUR NE CONTIENT QUE LES HÉROS, ET C'EST VOLONTAIRE : l'essai fait passer la main (c'est ce
-	# qu'il vérifie), et si l'unité suivante était un MONSTRE, la coroutine de l'IA s'ouvrirait — puis l'essai
-	# libérerait l'écran pendant une de ses attentes, ce qui fait tomber « Lambda capture at index 0 was freed »
-	# (mesuré : l'essai était vert une fois sur quatre avec les monstres dans l'ordre). La séquence des états se
-	# prouve entièrement entre héros, et plus rien n'est en vol quand l'écran se libère.
-	ecran.ordre = [heros, ecran.equipe[1]] as Array[FicheEntite]
-	ecran.index_du_tour = 0
+	var heros := _un_heros("Alpha")
+	_verifier(not heros.est_incapable_d_agir(), "Un héros sans état agit normalement (sinon l'essai ne prouve rien)")
 
-	# ⚠️⚠️ L'ÉTAT AVANT LE TOUR, ET LE TOUR PAR LA VRAIE PORTE : c'est ainsi qu'il arrive en jeu (un état se pose
-	# pendant le tour d'un autre), et c'est `_commencer_le_tour` — donc `_ouvrir_le_tour` — qui le traite. On
-	# n'appelle donc PAS `_ouvrir_le_tour` une seconde fois : deux tours lancés en parallèle sur la même unité
-	# feraient n'importe quoi.
 	heros.appliquer_statut(statut.id, 5, "essai")
 	_verifier(
 		heros.est_incapable_d_agir(),
-		"L'essai a bien posé un état qui bloque (sinon il ne prouve rien)"
-	)
-	ecran.unite_active = heros
-	ecran._commencer_le_tour()
-
-	# On déroule le tour comme le ferait un joueur : un clic à chaque fois que l'écran le demande.
-	var attentes := 0
-	for _trame in range(600):
-		await get_tree().process_frame
-		if not is_instance_valid(ecran):
-			break
-		if ecran.en_attente_validation:
-			attentes += 1
-			ecran.validation_log_recue.emit()
-		if ecran.unite_active != heros:
-			break
-
-	_verifier(
-		attentes >= 1,
-		"Le tour s'ARRÊTE pour dire ce qui arrive à %s (attentes : %d)" % [heros.nom, attentes]
+		"…et il ne peut plus agir dès qu'il porte « %s » (la porte que le plateau n'interrogeait pas)" % statut.nom
 	)
 	_verifier(
-		ecran.label_journal.text.contains(statut.nom),
-		"…et le journal nomme l'état qui le tient (« %s ») : obtenu « %s »"
-			% [statut.nom, ecran.label_journal.text]
+		heros.get_raison_blocage().contains(statut.nom),
+		"…et la fiche dit POURQUOI : « %s »" % heros.get_raison_blocage()
 	)
-	if heros.est_incapable_d_agir():
-		_verifier(
-			ecran.unite_active != heros,
-			"…et un combattant qui ne peut pas agir PASSE son tour (il est encore « %s »)" % statut.nom
-		)
 
-	ecran.queue_free()
-	# ⚠️⚠️ PUIS ON REND LA MAIN UNE TRAME, SINON LE DÉMONTAGE TOMBE SUR UN APPELANT MORT (« Lambda capture at
-	# index 0 was freed » : l'erreur retombe alors sur CET essai dans une suite complète — mesuré, alors que le même
-	# essai lancé seul est vert). Le tour qui vient d'être perdu a ouvert la séquence du héros suivant ; on lui laisse
-	# la trame dont il a besoin pour se terminer avant que le nœud ne disparaisse.
-	await get_tree().process_frame
 	_fin(nom)
 
 
