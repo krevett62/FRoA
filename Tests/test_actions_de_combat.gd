@@ -794,6 +794,29 @@ func test_le_second_effet_qui_cure_leve_tous_les_etats() -> void:
 		"Un pouvoir ordinaire, lui, ne lève rien"
 	)
 
+	# ⭐⭐⭐ LE STATUT QUE LE POUVOIR LÈVE, ET LUI SEUL — la question de l'auteur (19 déc. 2026) :
+	# « comment on leur assigne le statut qu'ils soignent (ils n'infligent pas et ils ne dispel pas tout,
+	# seulement ces statuts spécifiques) ». « Antidote » est un Dispel → Poison, « Curepara » un
+	# Dispel → Paralysis : ils ont leur champ dans le groupe d100 (`statut_leve`), et il ne lève QUE lui.
+	var curepara := _un_pouvoir_du_classeur(GameConstants.Effect.CURSE, "0")
+	curepara.parametres_d100.statut_leve = GameConstants.States.PARALYSIS
+	var porteuse := _un_combattant("Rune", 100)
+	porteuse.appliquer_statut("poison", 5, "essai")
+	porteuse.appliquer_statut("paralysis", 5, "essai")
+	_egal(
+		curepara.get_statuts_a_lever(porteuse.get_statuts_actifs()), PackedStringArray(["paralysis"]),
+		"Un remède qui vise la paralysie lève la paralysie, et RIEN d'autre"
+	)
+	_verifier(
+		_un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "50").parametres_d100.statut_leve
+			== GameConstants.States.NONE,
+		"Sans état à lever, le champ dit NONE"
+	)
+	_egal(
+		Statuts.id_du_statut(GameConstants.States.PARALYSIS), "paralysis",
+		"…et le membre d'énum porte le même nom que l'identifiant du catalogue"
+	)
+
 	_fin("« Cure status », posé à la main dans les paramètres d100, lève tous les états de la cible")
 
 

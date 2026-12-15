@@ -410,6 +410,15 @@ func _le_second_effet_leve_tout() -> bool:
 ## vraiment** : un état nommé mais absent ne se dit pas, et un état inconnu du catalogue ne lève rien.
 func get_statuts_a_lever(portes: PackedStringArray) -> PackedStringArray:
 	var nommes := get_statuts_soignes()
+	# ⭐⭐⭐ ET LE STATUT QUE LE POUVOIR LÈVE, DANS SON GROUPE d100 (`ParametresD100.statut_leve`) : c'est
+	# la colonne « Target » d'un pouvoir de Type « Dispel » (« Antidote » : Dispel → Poison). Il rejoint
+	# la même liste que celle de la fiche, ce qui fait de cette fonction le SEUL endroit où le combat et
+	# le camp apprennent ce qu'une capacité lève — sans quoi un pouvoir sauvage dans un écran serait
+	# muet dans l'autre (défaut mesuré le 19 déc. 2026 : le camp levait les états, le combat non).
+	if parametres_d100 != null:
+		var leve := Statuts.id_du_statut(parametres_d100.statut_leve)
+		if not leve.is_empty() and not nommes.has(leve):
+			nommes.append(leve)
 	# Le plus large gagne : tout, sans exception (la SolDew, qui relève un mort, comme « Cure status »).
 	if soigne_tous_les_statuts or nommes.has(TOUS_LES_STATUTS) or _le_second_effet_leve_tout():
 		return portes.duplicate()

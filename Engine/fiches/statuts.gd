@@ -67,6 +67,24 @@ static func id_de_l_effet_du_classeur(effet: GameConstants.EffetDuClasseur) -> S
 	return str(ETAT_DE_L_EFFET_DU_CLASSEUR.get(effet, ""))
 
 
+## ⭐⭐⭐ L'IDENTIFIANT DU CATALOGUE D'UN ÉTAT DE `GameConstants.States` — le seul enum des états, celui
+## qui porte ceux des DEUX systèmes (l'auteur : « il inclut ceux du d20 donc il est plus conséquent mais
+## néanmoins l'ensemble des statuts du classeur sont dedans aussi »).
+##
+## ⚠️⚠️ AUCUNE TABLE À TENIR : les membres sont nommés exactement comme les identifiants du catalogue,
+## en minuscules (`POISON` → « poison », `SEALED` → « sealed », `DISEASE` → « disease »). On s'en sert
+## donc directement — et `existe` garantit qu'un membre sans fichier (un état prévu, ou `NONE`) ne
+## produit rien plutôt qu'un identifiant fantôme.
+static func id_du_statut(etat: GameConstants.States) -> String:
+	if etat == GameConstants.States.NONE:
+		return ""
+	var noms := GameConstants.States.keys()
+	if etat < 0 or etat >= noms.size():
+		return ""
+	var identifiant := str(noms[etat]).to_lower()
+	return identifiant if existe(identifiant) else ""
+
+
 const DOSSIER_STATUTS := "res://Resources/Statuts"
 
 

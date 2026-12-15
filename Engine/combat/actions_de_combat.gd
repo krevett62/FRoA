@@ -675,7 +675,19 @@ static func lancer_une_capacite(
 					# deviner en comptant les phrases). Il ne peut être vrai ici, dans la branche où l'état se
 					# pose : c'est là que la décision est prise, et nulle part ailleurs.
 					detail["etat_pose"] = true
-		# ⭐⭐⭐ LE SECOND EFFET DU CLASSEUR (sa colonne 22, « EffType » — l'auteur le pose À LA MAIN dans
+		# ⭐⭐⭐ LES ÉTATS QUE LA CAPACITÉ LÈVE — les guérisons (« Antidote » lève le poison, « Curepara » la
+		# paralysie, « Canceling » tout, « Cure status » tout). ⚠️⚠️ MESURÉ LE 19 DÉC. 2026 : cette liste
+		# n'était lue QUE par le camp (`LancementsDeCamp`) — en COMBAT, un « Dispel Paralysis » ne levait
+		# donc RIEN. La règle vit dans la FICHE (`FicheCapacite.get_statuts_a_lever`, un seul endroit qui
+		# réunit la liste `statuts_soignes`, ses sentinelles, le drapeau « tout » et le statut du groupe
+		# d100) : ici, on la questionne et on retire, comme le camp le fait déjà.
+		if touche and cible.est_vivant():
+			for leve: String in cap.get_statuts_a_lever(cible.get_statuts_actifs()):
+				cible.retirer_statut(leve)
+				var phrase_levee := "%s n'a plus « %s »" % [cible.nom, Statuts.get_nom(leve)]
+				detail["phrases"].append(phrase_levee)
+				phrases.append(phrase_levee)
+			# ⭐⭐⭐ LE SECOND EFFET DU CLASSEUR (sa colonne 22, « EffType » — l'auteur le pose À LA MAIN dans
 		# `ParametresD100.type_effet_secondaire`, en ENUM, et aucun import n'est nécessaire) : poser un
 		# état, ou retirer tout ce que la cible a. C'est le PENDANT du « les lever tous », qui vit dans
 		# la FICHE (`get_statuts_a_lever`) pour que le camp en fasse exactement autant.

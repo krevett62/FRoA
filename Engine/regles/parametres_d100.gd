@@ -124,6 +124,19 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## comme ça aucune confusion » (l'auteur, 19 déc. 2026). Il se pose à la main, en enum, sans import.
 @export var statut_principal: GameConstants.EffetDuClasseur = GameConstants.EffetDuClasseur.AUCUN
 
+## ⭐⭐⭐ L'ÉTAT QUE LE POUVOIR LÈVE — la colonne 16 du classeur (« Target ») quand son « Type » vaut
+## « Dispel » : « Antidote » est un Dispel → Poison, « Curepara » un Dispel → Paralysis, et ils ne
+## lèvent QUE celui-là (à la différence de « Canceling », un Dispel → All stats, qui passe par la liste
+## de la fiche). L'auteur (19 déc. 2026) : « comment on leur assigne le statut qu'ils soignent (ils
+## n'infligent pas et ils ne dispel pas tout, seulement ces statuts spécifiques) ».
+##
+## ⚠️⚠️ C'EST LE VRAI ENUM DES ÉTATS — `GameConstants.States`, celui qui porte les états des DEUX
+## systèmes (« il inclut ceux du d20 donc il est plus conséquent mais néanmoins l'ensemble des statuts
+## du classeur sont dedans aussi »). Les membres y sont nommés exactement comme les identifiants du
+## catalogue en minuscules (`POISON` → « poison », `SEALED` → « sealed »), ce que `Statuts.id_du_statut`
+## met à profit — sans aucune table à tenir à jour.
+@export var statut_leve: GameConstants.States = GameConstants.States.NONE
+
 @export_group("Effet secondaire (les colonnes « Eff* » du classeur)")
 ## ⭐ UN POUVOIR DU CLASSEUR A DEUX JETS, PAS UN SEUL. Le premier (les colonnes « Hit* ») dit si
 ## l'action PORTE ; le second — `DoEffect` du classeur — dit si son EFFET s'applique. Une attaque
