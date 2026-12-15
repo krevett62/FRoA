@@ -1331,11 +1331,11 @@ func lancer_combat(rencontre: Array[Dictionary], scene_retour: String, table_loo
 	fuite_enabled = fuite_possible
 	table_donjon_active = table_loot
 	# ⭐⭐⭐ L'ÉCRAN DE COMBAT SE CHOISIT ICI, ET NULLE PART AILLEURS : le donjon, la carte du monde et l'écran de
-	# mise au point passent tous par cette fonction. Laquelle des deux scènes s'ouvre est un RÉGLAGE du fichier
-	# d'options (`Options.get_combat_tactique`), dont le DÉFAUT est la constante de l'auteur
-	# (GameConstants.COMBAT_SUR_LE_PLATEAU) : on n'édite plus le fichier des constantes pour essayer l'autre
-	# écran, on écrit la clé dans les options.
-	get_tree().change_scene_to_file(Options.ecran_de_combat())
+	# mise au point passent tous par cette fonction. Laquelle des deux scènes s'ouvre est un champ de la
+	# CONFIGURATION DU JEU (`ConfigurationPartie.combat_sur_le_plateau`), dont le défaut est la constante de
+	# l'auteur (GameConstants.COMBAT_SUR_LE_PLATEAU) : on n'édite plus le fichier des constantes pour essayer
+	# l'autre écran, on coche la case dans Resources/Configuration.
+	get_tree().change_scene_to_file(ConfigurationPartie.get_active().ecran_de_combat())
 
 
 ## ⭐⭐⭐ OÙ SE DÉROULE LE COMBAT EN COURS : dans un DONJON, ou ailleurs (la route, un lieu, un camp, un

@@ -96,6 +96,13 @@ extends Resource
 ## (« Roster_d20 » / « Roster_d100 »). Voir `lister_rosters()` pour les connaître.
 @export var roster_de_depart: String = ""
 
+## ⭐⭐⭐ QUEL ÉCRAN DE COMBAT CETTE CONFIGURATION OUVRE (demande de l'auteur, 19 déc. 2026 : « mettre le choix
+## classique/tactique dans la configuration pour ne pas avoir à éditer constants à chaque test »).
+## ⚠️ Le DÉFAUT est la constante de l'auteur (`GameConstants.COMBAT_SUR_LE_PLATEAU`) : un .tres qui ne parle
+## pas de ce champ se comporte donc exactement comme avant, et AUCUN fichier de configuration n'a eu à être
+## ouvert ni réenregistré. C'est un jeu qui choisit, une fois pour toutes, en cochant la case.
+@export var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
+
 
 ## ==============================================================================
 ## LA CONFIGURATION ACTIVE
@@ -232,6 +239,13 @@ func appliquer(avec_le_roster: bool = true) -> Array[String]:
 		var charges := GameState.charger_guilde_initiale(roster)
 		journal.append("Roster « %s » : %d personnage(s)" % [roster, charges])
 	return journal
+
+
+## ⭐⭐⭐ L'ÉCRAN DE COMBAT DE CETTE CONFIGURATION : le plateau tactique, ou l'écran d'origine. C'est ICI, et
+## nulle part ailleurs, que la question se tranche — `GameState.lancer_combat` en est le SEUL appelant, par où
+## passent le donjon, la carte du monde et l'écran de mise au point.
+func ecran_de_combat() -> String:
+	return GameConstants.BATTLE_SCREEN_TACTIQUE if combat_sur_le_plateau else GameConstants.BATTLE_SCREEN
 
 
 ## Ce que les dossiers ont donné, MESURÉ après relecture : c'est ainsi qu'un chemin mal orthographié
