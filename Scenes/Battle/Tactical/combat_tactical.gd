@@ -166,6 +166,11 @@ var bouton_cacher: Button = null
 ## _mettre_les_boutons_a_jour ne connaissait pas : il restait allumé après la frappe. Un bouton allumé qui ne fait
 ## plus rien est un mensonge à l'écran, même s'il ne permet pas une seconde frappe.
 var bouton_attaquer: Button = null
+## ⭐⭐ LA FICHE D'UN ADVERSAIRE, bâtie à la première demande puis RÉUTILISÉE — la règle de tous les panneaux de ce
+## jeu (voir l'écran classique). ⚠️ `PopupFicheAdversaire` est une CLASSE QUI SE BÂTIT ELLE-MÊME (`.new()`) : elle
+## n'a pas de scène, contrairement à PopupFichePerso dont le `_ready` a besoin des nœuds de la sienne.
+var _fiche_adversaire: PopupFicheAdversaire = null
+
 var sprites: Dictionary = {}
 var etiquettes: Dictionary = {}
 
@@ -1982,6 +1987,47 @@ func _l_effet_d_un_pouvoir(cap: FicheCapacite) -> PackedScene:
 	return cap.effet_visuel
 
 
+## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE, COMME DANS LE COMBAT CLASSIQUE (18 déc. 2026, demande de
+## l'auteur : « pourrais-tu faire comme en mode classique quand on clique droit sur un personnage ou un ennemi ? »).
+##
+## ⭐⭐ LA RÈGLE N'EST PAS RECOPIÉE, ELLE EST REPRISE : un héros ouvre LA MÊME fiche que la taverne, EN LECTURE
+## SEULE (`PopupFichePerso.ouvrir(perso, true)` — littéralement l'appel de l'écran classique) ; une créature ouvre
+## `PopupFicheAdversaire`, qui décide LUI-MÊME de ce qu'il dit : il lit la mémoire de la partie
+## (`Identification.get_rang_connu`) et couvre de « ??? » ce que le groupe n'a pas identifié. ⚠️ On ne lui passe
+## donc AUCUN rang — c'est son défaut, et la règle du savoir reste à un seul endroit.
+##
+## ⚠️ Rien sous la souris, une case vide ou un décor : on rend `false`, et l'appelant fait alors ce qu'il faisait
+## déjà — annuler la sélection. Le clic droit sur le plateau ne perd donc rien de ce qu'il savait faire.
+func _ouvrir_la_fiche_sous_la_souris(position_pixels: Vector2) -> bool:
+	if plateau == null:
+		return false
+	var cellule := plateau.case_de_pixels(position_pixels - carte.position)
+	# ⚠️ `case_de_pixels` peut rendre n'importe quoi hors du plateau : on ne garde que du vrai.
+	if not plateau.est_dans_la_carte(cellule):
+		return false
+	var occupe: Variant = plateau.unite_sur(cellule)
+	if not (occupe is FicheEntite):
+		return false
+	var vise: FicheEntite = occupe
+
+	# ⭐ ÊTRE DE MON CAMP SE LIT SUR L'ÉQUIPE, comme partout ailleurs dans cet écran : aucune règle nouvelle.
+	if equipe.has(vise):
+		if popup_fiche_perso == null:
+			return false
+		# ⚠️ `true` = LECTURE SEULE : on lit la fiche d'un héros, on ne l'équipe pas en plein combat.
+		popup_fiche_perso.ouvrir(vise, true)
+		return true
+
+	if _fiche_adversaire == null:
+		_fiche_adversaire = PopupFicheAdversaire.new()
+		add_child(_fiche_adversaire)
+		_fiche_adversaire.z_index = 100
+	# ⚠️ ON L'AJOUTE AVANT DE L'OUVRIR : son `ouvrir` se recentre sur la taille de son hôte, et un panneau qui n'est
+	# pas encore dans l'arbre n'a pas d'hôte à mesurer — il se collerait dans un coin.
+	_fiche_adversaire.ouvrir(vise)
+	return true
+
+
 ## ⭐⭐⭐ LE TELEGRAPH D'UNE FORME DE ZONE : la forme est LUE (GameConstants.FormeDeZone), jamais recopiée dans
 ## une donnée. Rend `null` pour une forme qui ne se joue pas au sol (une cible unique n'est pas une zone).
 ## ⚠️ Un `load` de scène absente rend `null` sans casser : ce n'est pas parce qu'un telegraph manque que le tour
@@ -2379,6 +2425,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var droit := event as InputEventMouseButton
 		if droit.pressed and droit.button_index == MOUSE_BUTTON_RIGHT:
+			# ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE (18 déc. 2026, demande de l'auteur), avant de
+			# retomber sur l'annulation — voir `_ouvrir_la_fiche_sous_la_souris`, qui reprend la fiche du héros en
+			# LECTURE SEULE et celle de la créature avec ses « ??? ».
+			# ⚠️⚠️ L'ANNULATION GARDE LA PRIORITÉ QUAND UN POUVOIR EST EN COURS, et c'est la règle du classique :
+			# là-bas, le clic droit annule dès qu'un sous-menu est ouvert et n'ouvre une fiche qu'au menu
+			# principal. Interrompre une visée par une fiche, ce serait perdre un geste pour lire un portrait.
+			if pouvoir_choisi.is_empty() and _ouvrir_la_fiche_sous_la_souris(droit.position):
+				return
 			_annuler_la_selection()
 			return
 

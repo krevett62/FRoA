@@ -1203,6 +1203,71 @@ func test_un_projectile_part_du_lanceur_et_un_impact_sans_projectile_se_pose_a_l
 	_fin(nom)
 
 
+## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE (18 déc. 2026, demande de l'auteur : « comme en mode
+## classique ») : un héros en LECTURE SEULE, une créature avec ses « ??? ».
+##
+## ⭐⭐ CE QU'ON ÉPROUVE, ET C'EST LE GESTE COMPLET : l'événement part par la VRAIE route (`_unhandled_input`, comme
+## la souris l'emporte), il tombe SUR un combattant désigné par sa position à l'écran, et la bonne fiche s'ouvre.
+## ⚠️⚠️ ET LES DEUX GARDES SONT ÉPROUVÉS AUSSI : sur de la case vide la fiche ne s'ouvre pas (c'est l'annulation
+## qui reprend la main), et PENDANT UNE VISÉE non plus — c'est littéralement la règle du classique, où le clic
+## droit annule dès qu'un sous-menu est ouvert et n'ouvre une fiche qu'au menu principal.
+func test_le_clic_droit_ouvre_la_fiche_du_combattant_sous_la_souris() -> void:
+	var nom := "Le clic droit ouvre la fiche du combattant sous la souris — sauf case vide, et sauf pendant une visée"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	# ⭐⭐ LA POSITION N'EST PAS RECOPIÉE : elle se lit à l'écran, au centre en pixels de l'empreinte du héros.
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_RIGHT
+	clic.pressed = true
+	clic.position = ecran._centre_en_pixels(heros)
+
+	ecran._unhandled_input(clic)
+	_verifier(ecran.popup_fiche_perso.visible, "Le clic droit sur un héros ouvre SA fiche")
+	ecran.popup_fiche_perso.hide()
+
+	# ⭐ UNE CRÉATURE : la fiche de l'adversaire — celle qui couvre de « ??? » ce que le groupe n'a pas identifié.
+	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
+	if monstre != null:
+		var clic_ennemi := InputEventMouseButton.new()
+		clic_ennemi.button_index = MOUSE_BUTTON_RIGHT
+		clic_ennemi.pressed = true
+		clic_ennemi.position = ecran._centre_en_pixels(monstre)
+		ecran._unhandled_input(clic_ennemi)
+		_verifier(
+			ecran._fiche_adversaire != null and ecran._fiche_adversaire.visible,
+			"…et sur une créature, c'est la sienne qui s'ouvre"
+		)
+	if ecran._fiche_adversaire != null:
+		ecran._fiche_adversaire.hide()
+
+	# ⚠️⚠️ PREMIER GARDE : sur de la case vide, aucune fiche — c'est l'annulation qui reprend la main.
+	var vide := InputEventMouseButton.new()
+	vide.button_index = MOUSE_BUTTON_RIGHT
+	vide.pressed = true
+	vide.position = Vector2(1.0, 1.0)
+	ecran._unhandled_input(vide)
+	_verifier(not ecran.popup_fiche_perso.visible, "Sur de la case vide, aucune fiche ne s'ouvre")
+
+	# ⚠️⚠️ SECOND GARDE : pendant une visée, le clic droit annule et n'ouvre rien. C'est le geste qui compte — une
+	# fiche ouverte au milieu d'une visée ferait perdre le choix en cours pour lire un portrait.
+	var cap := FicheCapacite.new()
+	ecran.pouvoir_choisi = { "capacite": cap, "objet": null }
+	ecran._unhandled_input(clic)
+	_verifier(
+		not ecran.popup_fiche_perso.visible,
+		"Pendant une visée, le clic droit annule sans ouvrir de fiche"
+	)
+	_verifier(ecran.pouvoir_choisi.is_empty(), "…et la visée est bien annulée")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 ## ⭐⭐⭐ SE CACHER PASSE PAR LA MÊME COUCHE QUE L'ÉCRAN D'ORIGINE (ActionsDeCombat), et le plateau n'y ajoute
 ## que le ciblage : ce sont les adversaires POSÉS SUR LE PLATEAU qui peuvent le repérer.
 func test_se_cacher_paie_l_action_et_le_dit() -> void:
