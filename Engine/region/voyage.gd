@@ -5,8 +5,10 @@ class_name Voyage
 ## Tout est piloté par les données de la région (FicheRegion), donc rien n'est codé en dur :
 ##   - l'ÉCHELLE (pixels_par_heure) transforme une distance en heures de marche ;
 ##   - la TABLE d'événements (EvenementVoyage, avec leur poids) décide de ce qui arrive ;
-##   - la FRÉQUENCE (chance_evenement_par_heure) est un jet par heure de marche, si bien
-##     qu'un long trajet est plus risqué qu'un saut de puce, sans table par distance.
+##   - la FRÉQUENCE (chance_evenement_par_heure — ⚠️ « par heure » est le NOM du champ, pas l'unité du jet)
+##     se juge UNE FOIS PAR CRÉNEAU D'UNE ÉTAPE, si bien qu'un long trajet est plus risqué qu'un saut de puce,
+##     sans table par distance. ⚠️⚠️ Un jet par heure — l'ancien compte — faisait tomber deux événements sur la
+##     même étape : voir `tirer_evenements`, qui compte les créneaux.
 ##
 ## Ajouter un événement = déposer une ressource dans la table de la région. Aucun code.
 ##
@@ -296,8 +298,9 @@ static func get_texte_duree(heures: float) -> String:
 	return "%d h" % heures_totales
 
 
-## Les événements qui surviennent pendant un trajet de `heures` heures : un jet par heure
-## entamée, avec la chance par heure inscrite dans la région. Si on lui donne l'horloge,
+## Les événements qui surviennent pendant un trajet de `heures` heures : ⚠️ UN JET PAR CRÉNEAU D'UNE ÉTAPE
+## (une étape vaut GameConstants.HEURES_PAR_ETAPE heures — c'est cette constante qui règle la longueur du pas),
+## avec la chance par étape inscrite dans la région. Si on lui donne l'horloge,
 ## chaque heure est jugée À SON MOMENT DU JOUR : la nuit, la chance est multipliée par
 ## `région.multiplicateur_nuit`. L'horloge n'est pas modifiée — c'est l'appelant qui fait
 ## avancer le temps (GameState.avancer_le_temps).

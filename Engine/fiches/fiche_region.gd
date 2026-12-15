@@ -32,9 +32,12 @@ extends Resource
 @export_range(1.0, 500.0, 1.0) var pixels_par_heure: float = GameConstants.REGION_PIXELS_PAR_HEURE
 
 @export_group("Événements de voyage")
-## Chances sur 100 qu'il arrive quelque chose pendant UNE heure de marche. Plus le trajet
-## est long, plus on a de jets : les longs voyages sont donc plus risqués, sans qu'il y ait
-## besoin d'une table par distance.
+## Chances sur 100 qu'il arrive quelque chose pendant UNE ÉTAPE de marche (une étape vaut
+## GameConstants.HEURES_PAR_ETAPE heures : c'est cette constante qui règle la longueur du pas, pas ce champ).
+## ⚠️⚠️ LE NOM DU CHAMP RESTE « par heure » POUR NE PAS PERDRE LES VALEURS DES .tres (renommer un @export fait
+## oublier la clé qui y est écrite, silencieusement) : c'est bien PAR ÉTAPE qu'il se lit — Voyage.tirer_evenements
+## juge une fois par créneau d'une étape, et jamais une fois par heure. Plus le trajet est long, plus on a de
+## créneaux : les longs voyages sont donc plus risqués, sans qu'il y ait besoin d'une table par distance.
 @export_range(0, 100) var chance_evenement_par_heure: int = 6
 ## Ce que devient cette chance LA NUIT (21 h → 6 h) : 2.0 = deux fois plus de rencontres.
 ## C'est le seul réglage à toucher pour rendre une région plus ou moins dangereux de nuit.
@@ -43,6 +46,8 @@ extends Resource
 ## jour multipliée par `multiplicateur_nuit` s'applique alors, exactement comme avant, et rien ne bouge tant
 ## qu'on n'y touche pas. Renseigner cette valeur donne une chance ABSOLUE : la nuit, c'est elle qui décide, et
 ## le multiplicateur n'est plus lu.
+## ⚠️ Comme celle du jour, elle se lit PAR ÉTAPE : le mot « heure » de son nom est le nom du champ, pas l'unité
+## du jet (voir `chance_evenement_par_heure`).
 @export_range(0, 100) var chance_evenement_par_heure_nuit: int = 0
 ## La table des événements possibles, avec leur poids (fréquence relative).
 ## Poids 0 = jamais tiré (pratique pour désactiver sans supprimer).
