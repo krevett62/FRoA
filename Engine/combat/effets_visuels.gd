@@ -125,13 +125,15 @@ static func lancer(
 ) -> Node:
 	if parent == null:
 		return null
-	# ⚠️ Rien à faire voyager (ou scène vide) : l'impact se pose là où il doit tomber.
+	# ⭐⭐ LA DIRECTION DU GESTE EST CALCULÉE ICI, UNE SEULE FOIS, PARCE QUE L'IMPACT EN A BESOIN AUSSI (voir
+	# _poser_l_impact) : le projectile s'en sert pour se tourner, et l'impact pour se poser dans le même sens.
+	var direction := jusqu_a - depuis
+	# ⚠️ Rien à faire voyager (ou scène vide) : l'impact se pose là où il doit tomber — mais ORIENTÉ.
 	var vol: Node = projectile.instantiate() if projectile != null else null
 	if vol == null:
-		return jouer(parent, impact, jusqu_a, Vector2.ZERO, echelle)
+		return _poser_l_impact(parent, impact, jusqu_a, direction, echelle)
 
 	parent.add_child(vol)
-	var direction := jusqu_a - depuis
 	if vol is CanvasItem:
 		(vol as CanvasItem).z_index = 100
 	if vol is Node2D:
@@ -187,9 +189,25 @@ static func lancer(
 		# ennemi tombe, l'écran s'en va, l'effet avec). Un Tween vit dans l'arbre, pas dans le nœud : il finit sa
 		# course et rappellerait une porte sur un parent libéré. Le test a vu ce cas.
 		if is_instance_valid(parent):
-			jouer(parent, impact, jusqu_a, Vector2.ZERO, echelle)
+			_poser_l_impact(parent, impact, jusqu_a, direction, echelle)
 	)
 	return vol
+
+
+## ⭐⭐⭐ L'IMPACT SE TOURNE COMME LE PROJECTILE (18 déc. 2026, demande de l'auteur : « l'animation d'impact ne
+## s'oriente plus dans le sens de l'attaque, il faudrait l'orienter de la même façon que le projectile — la plupart
+## des impacts sont symétriques, mais ce n'est pas toujours le cas »). ⚠️ C'est vrai : un éclat de glace ou un
+## souffle ont un sens, une explosion n'en a pas — et la convention du projet est de TOUJOURS transmettre la
+## direction, en laissant la scène symétrique s'en moquer toute seule.
+##
+## ⚠️⚠️ UN SEUL ENDROIT, PARCE QU'IL Y A DEUX CHEMINS VERS L'IMPACT : celui d'un pouvoir SANS projectile (l'impact
+## se pose tout de suite) et celui d'un projectile QUI VIENT D'ARRIVER. Les deux passaient `Vector2.ZERO`, donc
+## l'impact restait droit vers la droite quoi qu'il arrive — mesuré par l'essai avant correction : rotation 0,0 au
+## lieu de -0,559. Les deux appellent maintenant ce seul endroit.
+static func _poser_l_impact(
+	parent: Node, impact: PackedScene, ou: Vector2, direction: Vector2, echelle: float
+) -> Node:
+	return jouer(parent, impact, ou, direction, echelle)
 
 
 ## La durée réelle d'une animation, en secondes : la somme de ses images. ⚠️ Une animation qui boucle rend

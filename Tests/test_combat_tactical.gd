@@ -1204,6 +1204,15 @@ func test_un_projectile_part_du_lanceur_et_un_impact_sans_projectile_se_pose_a_l
 	_verifier(pose != null, "Sans projectile, l'impact se joue quand même")
 	if pose != null:
 		_egal(pose.global_position, jusqu_a, "…À L'ARRIVÉE, pas au départ du lanceur")
+		# ⭐⭐⭐ L'IMPACT AUSSI SE TOURNE (18 déc. 2026, demande de l'auteur : « l'animation d'impact ne s'oriente
+		# plus dans le sens de l'attaque — la plupart des impacts sont symétriques, mais ce n'est pas toujours le
+		# cas »). ⚠️⚠️ IL Y A DEUX CHEMINS VERS L'IMPACT — un pouvoir SANS projectile, et un projectile qui vient
+		# d'arriver — et les deux passaient une direction NULLE : l'impact restait donc droit vers la droite.
+		# Celui-ci est le premier; il passe par la même porte que le second (voir _poser_l_impact).
+		_egal(
+			(pose as Node2D).rotation, (jusqu_a - depuis).angle(),
+			"…et l'IMPACT est orienté comme le projectile, pas laissé vers la droite"
+		)
 
 	ecran.queue_free()
 	_fin(nom)
