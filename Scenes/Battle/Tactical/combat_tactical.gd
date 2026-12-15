@@ -1834,15 +1834,18 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		_tour_suivant()
 		return
 
+	# ⭐⭐⭐ LE POUVOIR SE CHOISIT AVANT DE SE PLACER : c'est SA portée qui dit jusqu'où la créature a le droit
+	# de s'éloigner. L'ancien appel passait l'allonge de contact en maximum ET la portée voulue en minimum — un
+	# maximum PLUS PETIT que le minimum, donc AUCUNE case « à portée » : la créature fonçait au contact et ne
+	# lançait jamais rien (bug vu par l'auteur : « les tech-user ont juste avancé et utilisé aucune capacité »).
+	var pouvoir := _pouvoir_que_le_monstre_lance(monstre)
+	var portee_utilisable := _portee_de(monstre)
+	if pouvoir != null:
+		portee_utilisable = maxi(portee_utilisable, _portee_d_un_pouvoir(pouvoir))
+
 	var points := ReglesTactiques.points_de_mouvement(monstre)
-	# ⚠️⚠️ L'ORDRE DES DEUX PORTÉES EST (MAX, MIN) — `IaTactique.case_pour_attaquer(…, portee_max, portee_min,
-	# points)`, et la signature le dit dans ce sens-là. Le MAXIMUM est l'ALLONGE de la créature (jusqu'où elle
-	# sait frapper, comme avant) ; le MINIMUM est ce que sa POSTURE veut tenir : 1 pour une créature de contact,
-	# 2 et plus pour une créature à distance, qui ne doit donc pas coller sa cible. Inverser les deux ferait
-	# tenir un technicien à 8 cases sans jamais pouvoir lancer.
-	var ou := IaTactique.case_pour_attaquer(
-		plateau, monstre, cible, _portee_de(monstre), PosturesDeCombat.portee_voulue(monstre), points
-	)
+	var voulue := PosturesDeCombat.portee_voulue(monstre)
+	var ou := IaTactique.case_pour_attaquer(plateau, monstre, cible, portee_utilisable, voulue, points)
 	if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
 		_deplacer(monstre, ou)
 		carte.queue_redraw()
@@ -1854,9 +1857,14 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		if combat_fini:
 			return
 
-	# ⭐⭐⭐ SON POUVOIR AVANT SON COUP : c'est tout ce qui manquait. `_lancer_sur` fait le reste (garde, phrases,
-	# effet visuel, dépense de l'action, fin du combat) et ne fait PAS passer le tour : on s'en charge après.
-	var pouvoir := _pouvoir_que_le_monstre_lance(monstre)
+	# ⚠️ APRÈS LE DÉPLACEMENT, ON REDEMANDE : une position plus proche peut ouvrir une capacité plus forte, et
+	# une position choisie pour un pouvoir à longue portée peut en fermer une. Le choix appartient au lieu où
+	# l'on est, jamais à celui d'où l'on vient.
+	pouvoir = _pouvoir_que_le_monstre_lance(monstre)
+	_tracer_la_decision(monstre, cible, pouvoir, voulue)
+
+	# ⭐⭐⭐ SON POUVOIR AVANT SON COUP : `_lancer_sur` fait le reste (garde, phrases, effet visuel, dépense de
+	# l'action, fin du combat) et ne fait PAS passer le tour : on s'en charge après.
 	if pouvoir != null:
 		pouvoir_choisi = {"capacite": pouvoir}
 		var ancre := Vector2i(-1, -1)
@@ -1869,22 +1877,81 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 				pouvoir_choisi = {}
 			else:
 				_poser_la_zone(ancre)
-		if pouvoir_choisi.is_empty():
-			# Aucun placement ne valait le coup : elle garde son tour et frappera si elle est à portée.
-			pass
+		elif _cibles_a_portee_par_le_pouvoir(monstre, pouvoir).is_empty():
+			# ⚠️ AUCUNE CIBLE À SA PORTÉE DEPUIS ICI : on le DIT (leçon du 13 déc. : le silence fait croire à un
+			# jeu bloqué), et on ne dépense rien — la créature frappera si elle est au contact.
+			_dire(
+				"%s garde « %s » pour plus tard : aucune cible à %d cases ou moins."
+				% [monstre.nom, pouvoir.nom, _portee_d_un_pouvoir(pouvoir)]
+			)
+			pouvoir_choisi = {}
 		else:
+			_lancer_sur([cible] as Array[FicheEntite])
+		if not pouvoir_choisi.is_empty():
 			await get_tree().create_timer(PAUSE_DE_L_IA).timeout
 			if is_instance_valid(self) and not combat_fini:
 				_tour_suivant()
 			return
 		pouvoir_choisi = {}
-	else:
-		if _cibles_a_portee(monstre).has(cible):
-			_frapper(monstre, cible)
+	elif not _cibles_a_portee(monstre).has(cible):
+		_dire("%s avance vers %s." % [monstre.nom, cible.nom])
+
+	if _cibles_a_portee(monstre).has(cible):
+		_frapper(monstre, cible)
 
 	await get_tree().create_timer(PAUSE_DE_L_IA).timeout
 	if is_instance_valid(self) and not combat_fini:
 		_tour_suivant()
+
+
+## ⭐⭐⭐ POURQUOI LA CRÉATURE FAIT CE QU'ELLE FAIT (demande de l'auteur : « il n'y a eu aucun message dans la
+## console »). C'est la leçon du 13 déc. appliquée à l'IA : un refus silencieux fait croire à un jeu bloqué, et
+## un monstre qui avance sans rien lancer est exactement ce silence-là. La ligne part donc dans le journal ET
+## dans la console, avec tout ce qui a servi à décider.
+func _tracer_la_decision(
+	monstre: FicheEntite, cible: FicheEntite, pouvoir: FicheCapacite, portee_voulue: int
+) -> void:
+	var posture := str(PosturesDeCombat.Posture.keys()[PosturesDeCombat.posture_de(monstre)])
+	if pouvoir == null:
+		print(
+			"[IA] %s (%s, portée voulue %d) : aucun pouvoir lançable d'ici — il avancera et frappera s'il peut."
+			% [monstre.nom, posture, portee_voulue]
+		)
+		return
+	var ecart := plateau.distance(plateau.origine_de(monstre), plateau.origine_de(cible))
+	var prises := _cibles_a_portee_par_le_pouvoir(monstre, pouvoir)
+	print(
+		"[IA] %s (%s) : « %s » (poids %d, portée %d), cible %s à %d cases, %d cible(s) à portée."
+		% [
+			monstre.nom,
+			posture,
+			pouvoir.nom,
+			monstre.get_poids_ia(pouvoir),
+			_portee_d_un_pouvoir(pouvoir),
+			cible.nom,
+			ecart,
+			prises.size(),
+		]
+	)
+
+
+## ⭐⭐⭐ QUI CE POUVOIR PEUT PRENDRE DEPUIS LÀ OÙ LA CRÉATURE SE TROUVE — le pendant exact de ce que l'écran fait
+## pour le joueur, mais sans passer par une sélection à la souris : on regarde les occupants du plateau et on
+## garde ceux du camp adverse, vivants, à portée du pouvoir.
+func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -> Array[FicheEntite]:
+	var prises: Array[FicheEntite] = []
+	if cap == null:
+		return prises
+	var mienne := plateau.origine_de(monstre)
+	var portee := _portee_d_un_pouvoir(cap)
+	for autre in plateaux_occupants():
+		if autre == null or autre == monstre or not autre.est_vivant():
+			continue
+		if plateau.camp_de(autre) == plateau.camp_de(monstre):
+			continue
+		if plateau.distance(mienne, plateau.origine_de(autre)) <= portee:
+			prises.append(autre)
+	return prises
 
 
 ## ⭐⭐⭐ LE POUVOIR QU'ELLE LANCE : le plus fort POIDS D'IA parmi ceux qu'elle peut VRAIMENT lancer d'ici — donc
