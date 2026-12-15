@@ -55,6 +55,13 @@ const HAUTEUR_BOUTON_D_ACTION: float = 72.0
 ## grand ou trop petit : c'est celui-ci, et il vaut pour tous les effets du plateau à la fois.
 const ECHELLE_DES_EFFETS: float = 2.0
 
+## ⭐⭐ L'IMPACT D'UNE ZONE GRANDIT AVEC ELLE (18 déc. 2026, réponse de l'auteur à « l'impact doit-il s'adapter à
+## la taille de la zone ? » : oui). ⚠️ UNE ZONE D'UNE OU DEUX CASES GARDE L'ÉCHELLE NORMALE DU PLATEAU ; ensuite
+## chaque case de plus élargit l'impact d'un demi-cran, et jamais en dessous de la normale — un impact de contact
+## ne doit pas rapetisser. Un cran ENTIER par case ferait des explosions de six fois la taille au rayon 5 :
+## illisible, et ça sortirait de l'écran. ⭐⭐ LE DEUXIÈME NOMBRE À TOURNER, avec ECHELLE_DES_EFFETS.
+const CROISSANCE_DE_L_IMPACT_PAR_CASE: float = 0.5
+
 ## ⭐⭐⭐ LE TELEGRAPH D'UNE ZONE SE DÉDUIT DE SA FORME, ET C'EST LA FORME QUI PARLE (18 déc. 2026). Une zone
 ## n'est pas « une animation » : c'est un CONE, une LIGNE, un CERCLE, un ANNEAU. Le pouvoir dit sa forme
 ## (`forme_de_zone`, la seule règle), et l'écran choisit l'avertissement au sol qui va avec — exactement comme il
@@ -1592,11 +1599,15 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 	# le répéter sur chacune — huit fois la même image ferait clignoter l'écran.
 	if not prises.is_empty():
 		var cible: FicheEntite = prises[0]
-		EffetsVisuels.jouer(
+		# ⭐⭐⭐ LE PROJECTILE PART DU LANCEUR ET L'IMPACT TOMBE SUR LA CIBLE (18 déc. 2026, demande de l'auteur).
+		# ⚠️ Le trajet dure la durée du clip du projectile : une boule de feu file, un souffle prend son temps.
+		# Sans projectile déclaré, l'impact se joue sur place — les pouvoirs d'aujourd'hui ne changent pas.
+		EffetsVisuels.lancer(
 			self,
+			cap.effet_de_projectile,
 			_l_effet_d_un_pouvoir(cap),
+			_centre_en_pixels(unite_active),
 			_centre_en_pixels(cible),
-			_centre_en_pixels(cible) - _centre_en_pixels(unite_active),
 			ECHELLE_DES_EFFETS
 		)
 
@@ -1709,6 +1720,34 @@ func _poser_la_zone(origine: Vector2i) -> void:
 			EffetsVisuels.jouer(
 				self, telegraph, _centre_des_cases(cases), Vector2.ZERO, ECHELLE_DES_EFFETS
 			)
+
+	# ⭐⭐⭐ L'IMPACT TOMBE SUR LA ZONE, ET IL GRANDIT AVEC ELLE (18 déc. 2026, réponse de l'auteur : « oui, il
+	# s'adapte à la taille de la zone », avec sa nuance pour la boule de feu — un projectile PUIS une explosion de
+	# rayon X, tandis qu'un souffle met tout son visuel dans le projectile). ⚠️ Le projectile, quand le pouvoir en
+	# déclare un, part du LANCEUR et vient jusqu'à la zone ; sans projectile, l'explosion se joue sur place.
+	# ⚠️⚠️ LE CÔTÉ DE LA ZONE EST LU SUR SES CASES, jamais sur `taille_de_zone` : c'est la règle
+	# (ReglesTactiques.cases_d_une_forme) qui décide de la forme rendue, et un mur peut en couvrir plus long.
+	var cote := 1
+	if not cases.is_empty():
+		var coin_min: Vector2i = cases[0]
+		var coin_max: Vector2i = cases[0]
+		for cellule in cases:
+			coin_min.x = coin_min.x if coin_min.x < cellule.x else cellule.x
+			coin_min.y = coin_min.y if coin_min.y < cellule.y else cellule.y
+			coin_max.x = coin_max.x if coin_max.x > cellule.x else cellule.x
+			coin_max.y = coin_max.y if coin_max.y > cellule.y else cellule.y
+		cote = maxi(coin_max.x - coin_min.x, coin_max.y - coin_min.y) + 1
+	var echelle_impact := ECHELLE_DES_EFFETS * maxf(
+		1.0, CROISSANCE_DE_L_IMPACT_PAR_CASE * float(cote)
+	)
+	EffetsVisuels.lancer(
+		self,
+		cap.effet_de_projectile,
+		_l_effet_d_un_pouvoir(cap),
+		_centre_en_pixels(unite_active),
+		_centre_des_cases(cases),
+		echelle_impact
+	)
 	var prises: Array[FicheEntite] = []
 	for cellule in cases:
 		# ⚠️ LA RÈGLE REND LA FORME ENTIÈRE, MÊME CE QUI DÉBORDE : c'est l'écran, qui connaît la carte, qui garde

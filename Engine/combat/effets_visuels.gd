@@ -25,6 +25,11 @@ extends RefCounted
 ## jour. Quatre secondes : assez pour être vue, assez court pour ne pas s'empiler sur un long combat.
 const DUREE_D_UNE_BOUCLE: float = 4.0
 
+## ⚠️⚠️ LA SEULE VITESSE ÉCRITE DU SYSTÈME, et elle ne sert QUE de secours : un projectile dont le clip BOUCLE
+## n'a pas de fin, donc son temps de vol ne peut pas être lu sur son animation. Dans tous les autres cas, c'est le
+## clip qui décide (voir `lancer`). En pixels par seconde : à 64 px la case, 1400 traverse une case en 45 ms.
+const VITESSE_D_UN_PROJECTILE: float = 1400.0
+
 
 static func jouer(
 	parent: Node,
@@ -98,6 +103,93 @@ static func jouer(
 				animation.queue_free()
 		)
 	return animation
+
+
+## ⭐⭐⭐ UN PROJECTILE QUI PART DU LANCEUR, PUIS L'IMPACT À L'ARRIVÉE (18 déc. 2026, demande de l'auteur :
+## « on peut avoir 1 animation de projectile — qui part depuis le lanceur — + 1 animation à l'impact »).
+##
+## ⭐⭐⭐ LE TRAJET DURE EXACTEMENT LE CLIP DU PROJECTILE, et c'est la règle que l'auteur a demandée : une boule de
+## feu (clip court) file et explose, tandis qu'un SOUFFLE (clip long, dont le visuel EST le projectile) prend tout
+## son temps pour atteindre sa victime. ⚠️ Aucune vitesse n'est donc écrite nulle part, sauf pour un clip qui
+## BOUCLE — il n'a pas de fin, et c'est le seul cas où VITESSE_D_UN_PROJECTILE décide.
+##
+## ⚠️⚠️ SANS PROJECTILE, L'IMPACT SE JOUE SUR PLACE, au point d'arrivée : c'est ce qui fait qu'un pouvoir qui n'a
+## qu'un `effet_visuel` (tous ceux d'aujourd'hui) continue de marcher exactement comme avant.
+static func lancer(
+	parent: Node,
+	projectile: PackedScene,
+	impact: PackedScene,
+	depuis: Vector2,
+	jusqu_a: Vector2,
+	echelle: float = 1.0
+) -> Node:
+	if parent == null:
+		return null
+	# ⚠️ Rien à faire voyager (ou scène vide) : l'impact se pose là où il doit tomber.
+	var vol: Node = projectile.instantiate() if projectile != null else null
+	if vol == null:
+		return jouer(parent, impact, jusqu_a, Vector2.ZERO, echelle)
+
+	parent.add_child(vol)
+	var direction := jusqu_a - depuis
+	if vol is CanvasItem:
+		(vol as CanvasItem).z_index = 100
+	if vol is Node2D:
+		var corps := vol as Node2D
+		if not is_equal_approx(echelle, 1.0):
+			corps.scale *= Vector2(echelle, echelle)
+		corps.global_position = depuis
+		# ⭐ MÊME CONVENTION QUE PARTOUT : la scène porte sa direction naturelle (droite = 0) et on AJOUTE l'angle
+		# du trajet. Un projectile dessiné vers le haut n'a donc rien à écrire dans les données de l'auteur.
+		if not direction.is_zero_approx():
+			corps.rotation += direction.angle()
+
+	# ⭐⭐⭐ LE TEMPS DE VOL EST LA DURÉE DU CLIP, lue sur le SpriteFrames (la même lecture que partout ailleurs).
+	var duree := DUREE_D_UNE_BOUCLE
+	if vol is AnimatedSprite2D:
+		var images := vol as AnimatedSprite2D
+		if images.sprite_frames != null:
+			var noms := images.sprite_frames.get_animation_names()
+			if noms.size() > 0:
+				images.play(noms[0])
+				duree = _duree_de(images, noms[0])
+	elif vol is AnimationPlayer:
+		var lecteur := vol as AnimationPlayer
+		var animations := lecteur.get_animation_list()
+		if animations.size() > 0 and not lecteur.is_playing():
+			lecteur.play(animations[0])
+		if lecteur.current_animation_length > 0.0:
+			duree = lecteur.current_animation_length
+
+	var arbre := parent.get_tree()
+	if arbre == null:
+		return vol
+	# ⚠️ UN CLIP QUI BOUCLE N'A PAS DE FIN : DUREE_D_UNE_BOUCLE veut dire « il ne finira pas tout seul », donc
+	# pour lui seul c'est la distance qui décide du temps de vol.
+	if is_equal_approx(duree, DUREE_D_UNE_BOUCLE):
+		duree = maxf(direction.length() / VITESSE_D_UN_PROJECTILE, 0.05)
+
+	# ⚠️⚠️ LE TWEEN EST LIÉ AU PROJECTILE (`bind_node`), ET C'EST INDISPENSABLE : s'il meurt, le vol s'arrête avec
+	# lui et le rappel n'est JAMAIS appelé. Ce n'est pas une précaution de confort : un `lambda` qui capture un
+	# nœud libéré fait sortir une ERREUR dans la console du joueur (« Lambda capture at index 0 was freed »), même
+	# si le corps du rappel commence par tester `is_instance_valid` — c'est la CAPTURE qui est invalidée, pas le
+	# nœud qu'on lit. L'essai a vu cette erreur, et c'est exactement ce qui arrive quand un combat se termine
+	# pendant qu'un projectile est en vol : l'écran s'en va, l'effet avec, et le vol mourait en criant.
+	var arrivee := arbre.create_tween().bind_node(vol)
+	arrivee.tween_property(vol, "global_position", jusqu_a, duree)
+	# ⭐ L'IMPACT TOMBE QUAND LE PROJECTILE ARRIVE, et le projectile disparaît avec lui : c'est le même geste, à la
+	# suite l'un de l'autre. ⚠️ `is_instance_valid` parce qu'un combat peut se terminer pendant le vol (l'écran
+	# s'en va, l'effet avec) — un callback qui touche un nœud libéré ferait une erreur à l'écran du joueur.
+	arrivee.finished.connect(func() -> void:
+		if is_instance_valid(vol):
+			vol.queue_free()
+		# ⚠️⚠️ ET L'ÉCRAN AUSSI PEUT AVOIR DISPARU : un combat se termine souvent pendant le vol (le dernier
+		# ennemi tombe, l'écran s'en va, l'effet avec). Un Tween vit dans l'arbre, pas dans le nœud : il finit sa
+		# course et rappellerait une porte sur un parent libéré. Le test a vu ce cas.
+		if is_instance_valid(parent):
+			jouer(parent, impact, jusqu_a, Vector2.ZERO, echelle)
+	)
+	return vol
 
 
 ## La durée réelle d'une animation, en secondes : la somme de ses images. ⚠️ Une animation qui boucle rend

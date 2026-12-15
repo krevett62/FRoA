@@ -1156,6 +1156,53 @@ func test_les_formes_de_zone_ont_un_telegraph_qui_existe() -> void:
 	_fin(nom)
 
 
+## ⭐⭐⭐ UN PROJECTILE PART DU LANCEUR ET L'IMPACT TOMBE À L'AUTRE BOUT (18 déc. 2026, demande de l'auteur).
+## C'est la porte `EffetsVisuels.lancer` qui est éprouvée ici, directement : elle ne dépend d'aucune donnée, et
+## c'est elle qui porte la règle du trajet (sa durée est celle du clip du projectile, pas une vitesse écrite).
+##
+## ⭐⭐ CE QUI MORD : le projectile doit être À L'ENDROIT DU LANCEUR au premier instant — le mutant qui le pose
+## directement sur la cible est attrapé ici — il doit être TOURNÉ vers elle, et un Tween doit être en route. Puis
+## le cas SANS PROJECTILE : l'impact doit se jouer À L'ARRIVÉE, jamais au départ.
+##
+## ⚠️ L'ESSAI PREND UNE SEULE SCÈNE POUR LES DEUX RÔLES (le même effet sert de projectile et d'impact) : c'est
+## volontaire, la porte ne se soucie pas de l'art — et ça évite de dépendre du nom d'un fichier du pack.
+func test_un_projectile_part_du_lanceur_et_un_impact_sans_projectile_se_pose_a_l_arrivee() -> void:
+	var nom := "Un projectile part du lanceur, tourné vers sa cible — et sans projectile, l'impact tombe à l'arrivée"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var effet: PackedScene = load(
+		"res://Assets/VFX/melee/dagger-slash/dagger-slash.tscn"
+	) as PackedScene
+	_verifier(effet != null, "L'effet monté par l'essai se charge")
+
+	var depuis := Vector2(200.0, 800.0)
+	var jusqu_a := Vector2(520.0, 600.0)
+	var projectile: Node = EffetsVisuels.lancer(ecran, effet, effet, depuis, jusqu_a, 2.0)
+	_verifier(projectile != null, "Un projectile a été lancé")
+	if projectile != null:
+		_egal(projectile.global_position, depuis, "…il part DU LANCEUR, pas de la cible")
+		_egal((projectile as Node2D).scale, Vector2(2.0, 2.0), "…à l'échelle de l'écran")
+		_egal(
+			(projectile as Node2D).rotation, (jusqu_a - depuis).angle(),
+			"…et il est TOURNÉ vers sa cible"
+		)
+		_verifier(
+			not ecran.get_tree().get_processed_tweens().is_empty(),
+			"…et il est bien en route : un Tween tourne"
+		)
+
+	# ⭐⭐ SANS PROJECTILE : rien ne voyage, et l'impact se pose LÀ OÙ IL DOIT TOMBER. C'est ce chemin qui fait que
+	# tous les pouvoirs d'aujourd'hui (un `effet_visuel` et rien d'autre) gardent leur comportement.
+	var pose: Node = EffetsVisuels.lancer(ecran, null, effet, depuis, jusqu_a)
+	_verifier(pose != null, "Sans projectile, l'impact se joue quand même")
+	if pose != null:
+		_egal(pose.global_position, jusqu_a, "…À L'ARRIVÉE, pas au départ du lanceur")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 ## ⭐⭐⭐ SE CACHER PASSE PAR LA MÊME COUCHE QUE L'ÉCRAN D'ORIGINE (ActionsDeCombat), et le plateau n'y ajoute
 ## que le ciblage : ce sont les adversaires POSÉS SUR LE PLATEAU qui peuvent le repérer.
 func test_se_cacher_paie_l_action_et_le_dit() -> void:

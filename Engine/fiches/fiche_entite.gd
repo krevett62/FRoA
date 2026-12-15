@@ -42,6 +42,22 @@ extends Resource
 @export var chemin_du_portrait: String = ""
 @export var sprite: Texture2D
 
+## ⭐⭐⭐ LA SÉRIE D'ANIMATIONS DE CETTE CRÉATURE SUR LE PLATEAU (18 déc. 2026, trou de schéma signalé par
+## l'auteur : « on a aucun moyen d'assigner potentiellement une série d'animations au sprite2D »). Un `Sprite2D`
+## ne sait pas animer — une série d'animations NAMMÉES, dans Godot, c'est un `SpriteFrames` — et le plateau
+## fabrique alors un `AnimatedSprite2D` au lieu du `Sprite2D` d'aujourd'hui.
+##
+## ⭐⭐ LES ÉTATS SE CHERCHENT PAR LEUR NOM, avec tolérance, et chacun accepte des VARIANTES :
+##   • le nom de base d'abord — `idle` / `repos`, `walk` / `marche`, `attack` / `attaque`, `hurt` / `touche` /
+##     `blesse`, `cast` / `incantation` / `sort`, `die` / `mort` / `dead` — pour qu'un clip précis ait la priorité ;
+##   • sinon n'importe quelle variante de la famille (`attack2`, `attack3`, `attack_griffes`…), TIRÉE AU HASARD à
+##     chaque fois : trois attaques déclarées font trois coups différents, sans une ligne à écrire ;
+##   • sinon la PREMIÈRE animation de la série : une créature à un seul clip s'anime quand même.
+##
+## ⚠️⚠️ VIDE, ELLE NE CHANGE RIEN : le plateau dessine exactement le `Sprite2D` d'avant. Aucun `.tres` existant
+## n'a à être touché, et une créature sans animations ne perd rien.
+@export var animations_tactiques: SpriteFrames = null
+
 
 ## ⭐⭐ LE PORTRAIT À MONTRER (demande de l'auteur, 7 déc. 2026) : le chemin choisi EN JEU d'abord
 ## (`chemin_du_portrait`, celui que l'écran de choix range), l'icône écrite dans la fiche ensuite

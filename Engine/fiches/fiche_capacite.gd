@@ -263,6 +263,19 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## ⚠️ RIEN NE LIT CELUI-CI ENCORE, et c'est voulu : le branchement viendra dans l'écran tactique
 ## (Scenes/Battle/Tactical/combat_tactical.gd — _frapper pour un coup, _lancer_sur pour un pouvoir), quand
 ## l'auteur aura des scènes à y mettre. Un champ vide ne joue rien.
+## ⭐⭐⭐ L'ANIMATION DU TRAJET, POUR UN POUVOIR QUI ENVOIE QUELQUE CHOSE (18 déc. 2026, demande de l'auteur :
+## « on peut avoir 1 animation de projectile — flèche, rayon, boule — + 1 animation à l'impact »). Elle PART DU
+## LANCEUR, tournée vers sa cible, et `effet_visuel` reste ce qu'il a toujours été : l'IMPACT posé à l'arrivée.
+##
+## ⭐⭐⭐ LE TRAJET DURE EXACTEMENT LA DURÉE DU CLIP DE CE PROJECTILE, et c'est tout l'intérêt : une boule de feu
+## (clip court) file et explose, tandis qu'un SOUFFLE (clip long, dont le visuel EST le projectile) prend tout son
+## temps pour atteindre sa victime — c'est l'auteur qui l'a demandé ainsi, et ça évite d'écrire une vitesse.
+##
+## ⚠️⚠️ LAISSER CETTE CASE VIDE EST NORMAL ET SANS RISQUE : sans projectile, l'impact se joue sur place, comme
+## avant ce champ. Aucun des `.tres` existants n'a à être touché.
+@export var effet_de_projectile: PackedScene = null
+
+
 @export var anim_tactical: PackedScene = null
 
 
