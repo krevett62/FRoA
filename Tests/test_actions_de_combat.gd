@@ -834,3 +834,33 @@ func test_l_etat_principal_du_d100_vit_dans_ses_parametres() -> void:
 	_egal(ActionsDeCombat._statut_pose_par(nu), "", "Un pouvoir sans aucun des deux ne pose rien")
 
 	_fin("L'état principal d'un pouvoir d100 : son propre groupe d'abord, l'ancien champ du d20 en secours")
+
+
+## ⭐⭐⭐ LES NOMS DES SIX COLONNES DE STATISTIQUES SE CHOISISSENT DANS UNE LISTE — la réponse à l'auteur
+## du 19 déc. 2026 : « auraient dû proposer un enum, ça aurait fait plus propre, là c'est vraiment
+## propice aux erreurs d'entrées ».
+##
+## ⚠️⚠️ UNE LISTE DÉROULANTE SUR UN CHAMP TEXTE, ET NON UN NUMÉRO : `@export_custom(PROPERTY_HINT_ENUM)`
+## laisse le champ stocker le MOT (« magie »), ce que les 179 pouvoirs de l'auteur portent déjà — un
+## membre d'énumération aurait obligé à réécrire 597 de leurs lignes, dans 179 fichiers. L'inspecteur ne
+## propose plus que ces mots : « magi » ne peut plus exister.
+##
+## ⚠️⚠️ ET L'ESSAI VÉRIFIE QUE CHAQUE MOT PROPOSÉ EST UN MOT QUE LA FICHE CONNAÎT : `_string_vers_effect_target`
+## rend « HP », sa valeur neutre, pour tout ce qu'elle ignore — un nom mal orthographié DANS LA LISTE se
+## lirait donc comme des points de vie au lieu d'une caractéristique, sans que rien ne le dise. C'est le
+## seul endroit du projet qui peut l'attraper.
+func test_les_noms_de_statistiques_se_choisissent_dans_une_liste() -> void:
+	_debut("Les six colonnes de statistiques : une liste de choix, dont chaque mot est connu de la fiche")
+	var fiche := FicheEntite.new()
+	var proposes := ParametresD100.NOMS_DES_STATISTIQUES.split(",")
+	_egal(proposes[0], "", "Le premier choix est VIDE : c'est le « Nul » du classeur, aucun apport")
+	for nom: String in proposes:
+		if nom.is_empty():
+			_egal(fiche.get_stat_totale(nom), 0, "…et ce choix-là ne lit aucune statistique")
+			continue
+		_verifier(
+			fiche._string_vers_effect_target(nom) != GameConstants.EffectTarget.HP,
+			"« %s » est un nom que la fiche connaît" % nom
+		)
+
+	_fin("Les six colonnes de statistiques : une liste de choix, dont chaque mot est connu de la fiche")

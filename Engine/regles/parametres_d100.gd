@@ -18,13 +18,31 @@ extends Resource
 
 @export_group("Jet de touche")
 ## Statistique qui attaque (« attaque », « force », « dexterite »…)
-@export var stat_attaque: String = "attaque"
+## ⭐⭐⭐ LES NOMS QUE CES CHAMPS PEUVENT PRENDRE — les dix statistiques que le classeur lui-même peut
+## nommer dans ses colonnes de statistiques : les six caractéristiques, et les quatre DÉRIVÉES du d100
+## (« Att », « Def », « Mag », « Mdf » — voir GameConstants.STATS_DERIVEES_D100).
+##
+## ⚠️⚠️ LA PREMIÈRE ENTRÉE EST VIDE, ET C'EST LE « NUL » DU CLASSEUR : une colonne vide n'apporte aucune
+## statistique, et la valeur du pouvoir ne vient alors que de sa colonne de valeur fixe (« DamVal »,
+## « EffBon »). C'est l'état de la grande majorité des colonnes du classeur.
+##
+## ⭐ ELLE SERT DE LISTE DÉROULANTE aux six champs ci-dessous (`@export_enum`) : l'auteur ne tape plus
+## jamais un nom — « auraient dû proposer un enum, ça aurait fait plus propre, là c'est vraiment propice
+## aux erreurs d'entrées » (19 déc. 2026). Un mot comme « magi » ne peut plus exister.
+##
+## ⚠️ POURQUOI UNE LISTE DE MOTS ET NON UN MEMBRE D'ÉNUMÉRATION : le nom qui en sort est celui que
+## `FicheEntite.get_stat_totale` attend, et les .tres de l'auteur stockent déjà ces mots — passer à des
+## numéros aurait obligé à en réécrire 597, dans 179 fichiers. La liste donne le même confort sans
+## toucher à une seule donnée. ⚠️ Ajouter une statistique ici ne demande qu'un mot de plus.
+const NOMS_DES_STATISTIQUES := ",force,constitution,dexterite,agilite,intelligence,mental,attaque,magie,defense,mdf"
+
+@export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_attaque: String = "attaque"
 ## Expression de dés ajoutée à la statistique d'attaque (« 1d6 », « 2 », vide pour rien)
 @export var modificateur_touche: String = ""
 ## Statistique qui défend, sur la cible. En d100 c'est la DÉFENSE (Constitution + équipement) :
 ## il n'y a pas de classe d'armure dans ce système. Une capacité peut en désigner une autre
 ## (« agilite », « mdf »…) : c'est le choix que le classeur fait colonne par colonne.
-@export var stat_defense: String = "defense"
+@export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_defense: String = "defense"
 ## Seuil de réussite, expression acceptée (« 50 », « 2d6+30 »…). Plus il est bas, plus on touche.
 ##
 ## ⚠️ Le classeur appelle cette valeur « Hit TV » (Target Value) et la porte POUVOIR PAR POUVOIR.
@@ -48,11 +66,11 @@ extends Resource
 
 @export_group("Dégâts")
 ## Statistique de dégâts (le plus souvent la même que l'attaque)
-@export var stat_degats: String = "attaque"
+@export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_degats: String = "attaque"
 ## Dés de dégâts : ceux de l'arme s'écrivent ici (« 1d8+2 »)
 @export var modificateur_degats: String = ""
 ## Statistique qui défend contre les dégâts. Vide = la même que stat_defense.
-@export var stat_defense_degats: String = ""
+@export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_defense_degats: String = ""
 ## Facteur des dégâts, en plus de la résistance de la cible
 @export var facteur_degats: float = 1.0
 ## Variance des dégâts en pourcentage : 12,5 = ± 12,5 % (tirage uniforme entre les deux
@@ -115,11 +133,11 @@ extends Resource
 ## L'effet secondaire lui-même est la colonne `EffType` (Poison, Sleep, Death, Cure status…) : c'est
 ## `FicheCapacite.statut_inflige` / `statut_soigne`, ou un effet marqué `EffetCapacite.secondaire`.
 ## Statistique qui attaque pour l'effet (« EffAtt » ; « Nul » ⇒ la chaîne vide, aucun apport)
-@export var stat_attaque_effet: String = ""
+@export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_attaque_effet: String = ""
 ## Expression de dés ajoutée à cette statistique (« EffBon »)
 @export var modificateur_effet: String = ""
 ## Statistique qui défend contre l'effet (« EffDef »)
-@export var stat_defense_effet: String = ""
+@export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_defense_effet: String = ""
 ## Facteur de ce jet (« EffFactor »), en plus de la résistance à `element_effet`
 @export var facteur_effet: float = 1.0
 ## Le seuil à atteindre (« Eff TV », la valeur que le classeur appelle Target) : 0 veut dire
