@@ -64,3 +64,42 @@ static func _resiste_a(cible: FicheEntite, type_degat: GameConstants.TypeDegats)
 	if cible.has_method("resiste_a"):
 		return bool(cible.call("resiste_a", type_degat))
 	return false
+
+
+## ⭐⭐⭐ OÙ POSER LA ZONE : LA CASE QUI RENTABILISE LE PLUS (demande de l'auteur, 19 déc. 2026 : « on cherche à
+## cibler le maximum d'ennemis pour rentabiliser »). Il rappelle d'ailleurs que dans l'écran classique ces
+## pouvoirs prenaient le groupe ENTIER : viser large est donc fidèle à l'esprit du jeu, pas une faveur faite au
+## monstre.
+##
+## `candidats` est ce que l'écran a le droit de proposer — une entrée par zone POSSIBLE (voir la forme et sa
+## taille : `ReglesTactiques.cases_d_une_forme`), chacune comptant ce qu'elle toucherait : ses ennemis, ses
+## alliés, et parmi ces alliés ceux qui RÉSISTENT au type de dégâts du pouvoir.
+##
+## LE CHOIX, DANS CET ORDRE, et il est strictement déterministe (aucun hasard : deux parties identiques donnent
+## la même décision) :
+##   1. le PLUS D'ENNEMIS touchés — c'est la rentabilité que l'auteur demande ;
+##   2. à égalité, le MOINS D'ALLIÉS qui comptent (un allié résistant ne compte pas : il encaisse) ;
+##   3. à égalité parfaite, le PREMIER candidat — l'écran les propose dans un ordre fixe.
+## Rend -1 quand AUCUN placement ne vaut le coup : la créature ne lance pas sa zone dans le vide, et ne la pose
+## pas sur les siens.
+static func meilleure_zone(candidats: Array) -> int:
+	var meilleur := -1
+	var meilleurs_ennemis := 0
+	var moins_d_allies := 0
+	for i in range(candidats.size()):
+		var candidat: Dictionary = candidats[i]
+		var ennemis := int(candidat.get("ennemis", 0))
+		var allies := int(candidat.get("allies", 0))
+		var resistants := int(candidat.get("allies_resistants", 0))
+		if not vaut_la_peine(ennemis, allies, resistants):
+			continue
+		var allies_qui_comptent := maxi(0, allies - maxi(0, resistants))
+		if meilleur == -1 or ennemis > meilleurs_ennemis:
+			meilleur = i
+			meilleurs_ennemis = ennemis
+			moins_d_allies = allies_qui_comptent
+			continue
+		if ennemis == meilleurs_ennemis and allies_qui_comptent < moins_d_allies:
+			meilleur = i
+			moins_d_allies = allies_qui_comptent
+	return meilleur

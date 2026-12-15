@@ -90,3 +90,60 @@ func test_rien_a_toucher_rien_a_faire() -> void:
 	_egal(ChoixDesPouvoirs.part_ennemie(0, 0), -1.0, "aucun touché : il n'y a pas de ratio")
 	_egal(ChoixDesPouvoirs.part_ennemie(0, 2), 0.0, "que des alliés : 0 % d'ennemis")
 	_fin("rien à toucher, rien à faire")
+
+
+## ==============================================================================
+## OÙ POSER LA ZONE (l'écran propose, la règle choisit)
+## ==============================================================================
+
+func _candidat(ennemis: int, allies: int, allies_resistants: int = 0) -> Dictionary:
+	return {"ennemis": ennemis, "allies": allies, "allies_resistants": allies_resistants}
+
+
+## ⭐⭐⭐ « ON CHERCHE À CIBLER LE MAXIMUM D'ENNEMIS POUR RENTABILISER » : entre plusieurs placements possibles,
+## c'est celui qui prend le plus d'ennemis — même s'il en prend aussi un de plus.
+func test_la_zone_la_plus_rentable() -> void:
+	_debut("la zone la plus rentable")
+	var candidats: Array = [_candidat(1, 0), _candidat(4, 0), _candidat(2, 0)]
+	_egal(ChoixDesPouvoirs.meilleure_zone(candidats), 1, "elle prend le placement qui touche 4 ennemis")
+	_egal(ChoixDesPouvoirs.meilleure_zone([_candidat(0, 0), _candidat(3, 0)]), 1, "…et 3 vaut mieux que rien")
+	_fin("la zone la plus rentable")
+
+
+## ⚠️⚠️ LA RÈGLE PASSE AVANT LA GOURMANDISE : un placement qui touche 5 ennemis mais 4 alliés est REFUSÉ
+## (55 %), même s'il est le plus gros — c'est celui qui touche un peu moins d'ennemis qui est choisi.
+func test_la_regle_passe_avant_la_gourmandise() -> void:
+	_debut("la règle passe avant la gourmandise")
+	var gros_mais_laid: Array = [_candidat(4, 0), _candidat(5, 4)]
+	_egal(ChoixDesPouvoirs.meilleure_zone(gros_mais_laid), 0,
+		"5 ennemis avec 4 alliés (55 %) est refusé : elle prend le placement propre")
+	var juste_assez: Array = [_candidat(2, 0), _candidat(6, 2)]
+	_egal(ChoixDesPouvoirs.meilleure_zone(juste_assez), 1,
+		"6 ennemis pour 2 alliés, c'est 75 % : celui-là passe")
+	_fin("la règle passe avant la gourmandise")
+
+
+## ⚠️ AUCUN PLACEMENT QUI VAUT LE COUP : elle renonce (rend -1) au lieu de viser les siens.
+func test_elle_renonce_si_rien_ne_vaut_le_coup() -> void:
+	_debut("elle renonce si rien ne vaut le coup")
+	_egal(ChoixDesPouvoirs.meilleure_zone([]), -1, "aucun placement proposé : elle renonce")
+	_egal(ChoixDesPouvoirs.meilleure_zone([_candidat(0, 0), _candidat(0, 3)]), -1,
+		"que du vide et que des alliés : elle renonce")
+	_egal(ChoixDesPouvoirs.meilleure_zone([_candidat(1, 3)]), -1,
+		"un ennemi pour trois alliés (25 %) : elle renonce")
+	_fin("elle renonce si rien ne vaut le coup")
+
+
+## ⭐⭐ À ÉGALITÉ D'ENNEMIS, LE MOINS D'ALLIÉS QUI COMPTENT — et un allié RÉSISTANT ne compte pas. À égalité
+## parfaite, le PREMIER placement proposé l'emporte : deux parties identiques donnent la même décision.
+func test_a_egalite_le_moins_d_allies() -> void:
+	_debut("à égalité, le moins d'alliés")
+	var resistant: Array = [_candidat(3, 1), _candidat(3, 0)]
+	_egal(ChoixDesPouvoirs.meilleure_zone(resistant), 1,
+		"trois ennemis des deux côtés : elle préfère celui qui ne touche aucun allié")
+	var meme_nombre: Array = [_candidat(3, 1), _candidat(3, 1)]
+	_egal(ChoixDesPouvoirs.meilleure_zone(meme_nombre), 0, "à égalité parfaite, le premier proposé")
+	var avec_resistant: Array = [_candidat(4, 2, 0), _candidat(4, 2, 2)]
+	_egal(ChoixDesPouvoirs.meilleure_zone(avec_resistant), 1,
+		"même nombre d'ennemis, mais deux alliés qui RÉSISTENT : ceux-là ne pèsent pas")
+	_fin("à égalité, le moins d'alliés")
