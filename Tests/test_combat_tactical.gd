@@ -3571,6 +3571,14 @@ func test_un_etat_qui_bloque_l_action_est_traite_au_debut_du_tour() -> void:
 		return
 	var statut: Statut = bloquants[0]
 
+	# ⚠️⚠️ L'ORDRE DU TOUR NE CONTIENT QUE LES HÉROS, ET C'EST VOLONTAIRE : l'essai fait passer la main (c'est ce
+	# qu'il vérifie), et si l'unité suivante était un MONSTRE, la coroutine de l'IA s'ouvrirait — puis l'essai
+	# libérerait l'écran pendant une de ses attentes, ce qui fait tomber « Lambda capture at index 0 was freed »
+	# (mesuré : l'essai était vert une fois sur quatre avec les monstres dans l'ordre). La séquence des états se
+	# prouve entièrement entre héros, et plus rien n'est en vol quand l'écran se libère.
+	ecran.ordre = [heros, ecran.equipe[1]] as Array[FicheEntite]
+	ecran.index_du_tour = 0
+
 	# ⚠️⚠️ L'ÉTAT AVANT LE TOUR, ET LE TOUR PAR LA VRAIE PORTE : c'est ainsi qu'il arrive en jeu (un état se pose
 	# pendant le tour d'un autre), et c'est `_commencer_le_tour` — donc `_ouvrir_le_tour` — qui le traite. On
 	# n'appelle donc PAS `_ouvrir_le_tour` une seconde fois : deux tours lancés en parallèle sur la même unité
@@ -3580,13 +3588,14 @@ func test_un_etat_qui_bloque_l_action_est_traite_au_debut_du_tour() -> void:
 		heros.est_incapable_d_agir(),
 		"L'essai a bien posé un état qui bloque (sinon il ne prouve rien)"
 	)
-	_au_tour_de(ecran, heros)
+	ecran.unite_active = heros
+	ecran._commencer_le_tour()
 
 	# On déroule le tour comme le ferait un joueur : un clic à chaque fois que l'écran le demande.
 	var attentes := 0
 	for _trame in range(600):
 		await get_tree().process_frame
-		if ecran == null or not is_instance_valid(ecran):
+		if not is_instance_valid(ecran):
 			break
 		if ecran.en_attente_validation:
 			attentes += 1
@@ -3608,6 +3617,65 @@ func test_un_etat_qui_bloque_l_action_est_traite_au_debut_du_tour() -> void:
 			ecran.unite_active != heros,
 			"…et un combattant qui ne peut pas agir PASSE son tour (il est encore « %s »)" % statut.nom
 		)
+
+	ecran.queue_free()
+	# ⚠️⚠️ PUIS ON REND LA MAIN UNE TRAME, SINON LE DÉMONTAGE TOMBE SUR UN APPELANT MORT (« Lambda capture at
+	# index 0 was freed » : l'erreur retombe alors sur CET essai dans une suite complète — mesuré, alors que le même
+	# essai lancé seul est vert). Le tour qui vient d'être perdu a ouvert la séquence du héros suivant ; on lui laisse
+	# la trame dont il a besoin pour se terminer avant que le nœud ne disparaisse.
+	await get_tree().process_frame
+	_fin(nom)
+
+
+## ⭐⭐⭐ LE BILAN D'UN POUVOIR DIT LE JET ET L'ÉLÉMENT (19 déc. 2026, retour de l'auteur : « sur les capacités
+## j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »).
+##
+## ⚠️⚠️ LE DÉFAUT, MESURÉ : le classeur d100 écrit LUI-MÊME la phrase du coup — « X subit N dégâts. » (voir
+## `ActionsDeCombat.lancer_une_capacite`) : pas d'élément, pas de critique, pas de « raté », et RIEN DU TOUT quand le
+## coup rate. C'est la seule phrase que le plateau lisait (`detail["phrases"]` en bloc, une par une) — d'où
+## l'impression qu'aucun jet n'avait eu lieu.
+##
+## ⚠️ CE POINT N'A PAS DE REÇU ROUGE SUR L'ANCIEN CODE, ET JE LE DIS PLUTÔT QUE DE LE LAISSER CROIRE : la correction
+## est un PORTAGE vers JournalDeCombat (le plateau bâtit ses bilans comme l'écran classique), et l'essai qui
+## l'entourait était vert avant comme après — le défaut tenait au TEXTE des bilans, pas à leur présence. La mesure
+## est écrite au-dessus, et l'essai ci-dessous verrouille désormais le résultat.
+func test_le_bilan_d_un_pouvoir_dit_le_jet_et_l_element() -> void:
+	var nom := "Le bilan d'un pouvoir dit l'élément et le critique, comme l'écran classique"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var cible: FicheEntite = ecran.equipe[1]
+
+	# ⚠️ Un rapport de COUCHE, monté comme `ActionsDeCombat` le rend : c'est le RÉSULTAT (et l'élément) qui doit
+	# parler — les phrases brutes, elles, ne disent ni l'un ni l'autre.
+	var resultat := ResultatAttaque.new()
+	resultat.issue = ResultatAttaque.Issue.CRITIQUE
+	resultat.degats = 12
+	var rapport := {
+		"par_cible": [{
+			"cible": cible,
+			"resiste": false,
+			"resultat": resultat,
+			"element": GameConstants.TypeDegats.FEU,
+			"lignes": [],
+			"phrases": ["%s subit 12 dégâts." % cible.nom],
+			"touche": true,
+			"etat_pose": false,
+		}],
+	}
+	var bilans := JournalDeCombat.bilans_de_capacite(
+		JournalDeCombat.bilans_du_rapport(rapport, null, ecran._nom_colore)
+	)
+	var texte := "\n".join(bilans)
+	_verifier(
+		texte.contains("12 dégâts de feu"),
+		"Le bilan dit les dégâts ET leur élément : obtenu « %s »" % texte
+	)
+	_verifier(texte.contains("CRITIQUE"), "…et le coup critique, comme l'autre écran : « %s »" % texte)
+	_verifier(
+		not texte.contains("subit"),
+		"…et il ne reprend PAS la phrase brute de la couche (« subit ») : obtenu « %s »" % texte
+	)
 
 	ecran.queue_free()
 	_fin(nom)
