@@ -423,6 +423,7 @@ func _passer_au_joueur_suivant_a_planifier() -> void:
 		if _peut_planifier(perso):
 			_mettre_a_jour_surbrillance_hero_actif(index_joueur_en_saisie)
 			_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
+			_regler_l_attaque_de(perso)
 			_log("Choisir l'action de %s" % _nom_colore(perso))
 			return
 		index_joueur_en_saisie += 1
@@ -443,6 +444,22 @@ func _changer_mode_ui(nouveau_mode: ModeUI) -> void:
 		liste_sorts.visible = (nouveau_mode in [ModeUI.CHOIX_SORT, ModeUI.CHOIX_OBJET])
 	if btn_retour != null:
 		btn_retour.disabled = (index_joueur_en_saisie <= 0 and nouveau_mode == ModeUI.MENU_PRINCIPAL)
+
+## ⭐⭐⭐ L'ATTAQUE DE BASE EST-ELLE SEULEMENT POSSIBLE, POUR CE COMBATTANT ? (20 déc. 2026, règle du classeur :
+## « en d100 on est capable normalement d'équiper deux boucliers (un dans chaque main) pour augmenter d'autant plus
+## sa défense, en contrepartie l'attaque de base devient indisponible (bouton grisé) »).
+##
+## ⚠️⚠️ LA RÈGLE VIT SUR LA FICHE (`FicheEntite.porte_deux_boucliers`) et nulle part ailleurs : cet écran ne
+## recompte pas ce que les mains portent, il pose la question. Le plateau tactique la pose aussi, pour son propre
+## bouton — deux écrans, une vérité.
+##
+## ⚠️ ELLE SE POSE À CHAQUE FOIS QUE LE MENU S'OUVRE, et dans les DEUX SENS : sans le réglage inverse, le héros
+## suivant héritait du bouton éteint du précédent.
+func _regler_l_attaque_de(perso: FicheEntite) -> void:
+	if btn_attaquer == null:
+		return
+	btn_attaquer.disabled = perso != null and perso.porte_deux_boucliers()
+
 
 func _cacher_toute_ui_commande() -> void:
 	if menu_commandes != null: menu_commandes.visible = false

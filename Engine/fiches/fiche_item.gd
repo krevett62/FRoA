@@ -751,6 +751,21 @@ func peut_aller_dans(slot: GameConstants.SlotType) -> bool:
 		if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
 			return true
 		return possede_propriete(GameConstants.ProprieteArme.LEGERE)
+	# ⭐⭐⭐ UN BOUCLIER SE PORTE AUSSI DANS LA DROITE, EN d100 (20 déc. 2026, demande de l'auteur : « en d100 on
+	# est capable normalement d'équiper deux boucliers (un dans chaque main) pour augmenter d'autant plus sa
+	# défense, en contrepartie l'attaque de base devient indisponible (bouton grisé) hors pour le moment on ne
+	# peut pas le faire »).
+	#
+	# ⚠️⚠️ LE DÉFAUT MESURÉ : cette fonction n'ouvrait la gauche qu'à une ARME, et le bouclier — déclaré MAIN_G —
+	# restait enfermé dans SA main. Le second ne s'ajoutait donc pas au premier : il le REMPLAÇAIT, et la fiche ne
+	# pouvait pas en porter deux.
+	#
+	# ⚠️ C'EST LA MÊME FRONTIÈRE DE SYSTÈME QUE LA DEUXIÈME ARME JUSTE AU-DESSUS, et pour la même raison : c'est
+	# une règle du classeur (le d100), là où le d20 ne fait rien d'un second bouclier.
+	if slot == GameConstants.SlotType.MAIN_D and emplacement == GameConstants.SlotType.MAIN_G:
+		if type != GameConstants.TypeItem.BOUCLIER:
+			return false
+		return GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20
 	# ⭐⭐ UN ANNEAU SE PORTE AUX DEUX DOIGTS, pour la même raison que l'arme à une main se porte aux deux
 	# mains : aucun des deux jeux n'a plus d'un emplacement d'anneau. Le classeur écrit « ITEM_RING » et le
 	# mappe sur ANNEAU_G, l'import du compendium fait pareil (le code « RG »), et le catalogue du d100, lui,

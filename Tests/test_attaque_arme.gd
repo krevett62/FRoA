@@ -199,7 +199,16 @@ func test_deux_armes_a_une_main() -> void:
 	_verifier(deux_mains.peut_aller_dans(GameConstants.SlotType.MAIN_D), "Une arme à deux mains va dans la droite")
 	_verifier(not deux_mains.peut_aller_dans(GameConstants.SlotType.MAIN_G), "…mais pas dans la gauche")
 	_verifier(bouclier.peut_aller_dans(GameConstants.SlotType.MAIN_G), "Un bouclier va dans la gauche")
-	_verifier(not bouclier.peut_aller_dans(GameConstants.SlotType.MAIN_D), "…et pas dans la droite")
+	# ⭐⭐⭐ ET DANS LA DROITE, EN d100 (20 déc. 2026, demande de l'auteur : « en d100 on est capable normalement
+	# d'équiper deux boucliers (un dans chaque main) pour augmenter d'autant plus sa défense, en contrepartie
+	# l'attaque de base devient indisponible (bouton grisé) hors pour le moment on ne peut pas le faire »).
+	# ⚠️ La ligne d'avant exigeait le contraire, et elle avait raison de le faire : c'est une règle du CLASSEUR,
+	# donc c'est la même frontière de système que la deuxième arme juste en dessous — le d20 ne fait rien d'un
+	# second bouclier.
+	_egal(
+		bouclier.peut_aller_dans(GameConstants.SlotType.MAIN_D), not d20,
+		"Un bouclier va AUSSI dans la droite en d100 (deux boucliers, un par main) — et jamais en d20"
+	)
 
 	# ⭐ « ON NE PEUT PAS Y ÉQUIPER TOUTES LES ARMES À UNE MAIN » : au d20, il faut qu'elle soit
 	# LÉGÈRE ; en d100, la propriété ne compte pas (une deuxième arme y renforce l'ATTAQUE).
@@ -634,6 +643,63 @@ func test_attaques_de_la_main_secondaire() -> void:
 	_egal(perso.get_attaques_de_la_main_secondaire(), 0, "Un bouclier ne donne aucune attaque secondaire")
 
 	_fin("La main secondaire frappe en plus, à moitié modificateur")
+
+
+## ⭐⭐⭐ DEUX BOUCLIERS, UN DANS CHAQUE MAIN — tout est monté ici, aucune entrée du catalogue. La règle est celle
+## du CLASSEUR, donc on met la partie en d100 le temps de l'essai et on la rend.
+##
+## ⚠️⚠️ LE DÉFAUT MESURÉ : `peut_aller_dans` n'ouvrait la GAUCHE qu'à une ARME, et un bouclier — déclaré MAIN_G —
+## restait enfermé dans SA main. Le second ne s'ajoutait donc pas au premier : il le REMPLAÇAIT.
+## ⚠️ Et la contrepartie se lit sur la fiche (`porte_deux_boucliers`), pas dans un écran : c'est elle que les
+## deux boutons d'attaque interrogent pour s'éteindre.
+func test_deux_boucliers_ajoutent_leur_defense_et_ferment_l_attaque() -> void:
+	_debut("Deux boucliers (un par main) empilent leur défense et ferment l'attaque de base")
+
+	var systeme_d_avant: GameConstants.SystemeRegles = GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
+
+	var perso := _creer_entite(12, 12)
+	var gauche := FicheItem.new()
+	gauche.nom = "Écu de bois"
+	gauche.type = GameConstants.TypeItem.BOUCLIER
+	gauche.emplacement = GameConstants.SlotType.MAIN_G
+	gauche.bonus_classe_armure = 5
+	var droite := FicheItem.new()
+	droite.nom = "Écu de fer"
+	droite.type = GameConstants.TypeItem.BOUCLIER
+	droite.emplacement = GameConstants.SlotType.MAIN_G
+	droite.bonus_classe_armure = 7
+
+	var defense_nue := perso.get_stat_totale("defense")
+	perso.inventaire.append(gauche)
+	_verifier(perso.equiper_item(gauche).succes, "Le premier bouclier s'équipe")
+	_egal(
+		perso.equipement.get(GameConstants.SlotType.MAIN_G), gauche,
+		"…dans la main GAUCHE, celle qu'il déclare"
+	)
+	_egal(perso.get_stat_totale("defense"), defense_nue + 5, "Il ajoute ses 5 points de défense")
+	_verifier(not perso.porte_deux_boucliers(), "Un seul bouclier : rien n'est fermé")
+
+	perso.inventaire.append(droite)
+	_verifier(perso.equiper_item(droite).succes, "Le SECOND bouclier s'équipe AUSSI")
+	_egal(
+		perso.equipement.get(GameConstants.SlotType.MAIN_D), droite,
+		"…et il a pris la main DROITE : c'est ce qui en fait deux"
+	)
+	_egal(perso.get_stat_totale("defense"), defense_nue + 12, "Les deux défenses s'ADDITIONNENT")
+	_verifier(perso.porte_deux_boucliers(), "La fiche sait que ses deux mains sont prises par sa défense")
+	_verifier(
+		perso.get_arme_equipee() == null,
+		"…et elle ne tient AUCUNE arme : un bouclier n'en est pas une"
+	)
+
+	# ⚠️ ET LE RETOUR EN ARRIÈRE COMPTE AUSSI : un seul bouclier rend l'attaque, sans quoi le bouton resterait
+	# éteint pour de bon.
+	perso.desequiper_slot(GameConstants.SlotType.MAIN_D)
+	_verifier(not perso.porte_deux_boucliers(), "Un bouclier retiré, et l'attaque revient")
+
+	GameState.systeme_de_regles = systeme_d_avant
+	_fin("Deux boucliers (un par main) empilent leur défense et ferment l'attaque de base")
 
 
 ## ⭐⭐⭐ UN MODIFICATEUR NÉGATIF PASSE TEL QUEL À LA MAIN SECONDAIRE (décision de l'auteur, 10 déc. 2026 :

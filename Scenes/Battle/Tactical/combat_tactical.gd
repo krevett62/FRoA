@@ -1256,7 +1256,12 @@ func _mettre_les_boutons_a_jour() -> void:
 	# ⭐⭐ LE BOUTON D'ATTAQUE S'ÉTEINT COMME LES AUTRES (15 déc. 2026) : il suit exactement la même règle que la
 	# défense et la cachette — allumé tant que l'unité peut agir, éteint dès que l'action est prise.
 	if bouton_attaquer != null:
-		bouton_attaquer.disabled = not peut_agir
+		# ⭐⭐⭐ ET DEUX BOUCLIERS L'ÉTEIGNENT (20 déc. 2026, règle du classeur : « en d100 on est capable
+		# normalement d'équiper deux boucliers (un dans chaque main) [...] en contrepartie l'attaque de base devient
+		# indisponible (bouton grisé) »). ⚠️ La question vit sur la fiche (`porte_deux_boucliers`) : le plateau
+		# l'appelle comme l'écran classique, il ne recompte pas ce que les mains portent.
+		bouton_attaquer.disabled = not peut_agir \
+			or (unite_active != null and unite_active.porte_deux_boucliers())
 	if bouton_defense != null:
 		bouton_defense.disabled = not peut_agir
 	if bouton_cacher != null:
@@ -2330,8 +2335,23 @@ func _pouvoir_que_le_monstre_lance(monstre: FicheEntite) -> FicheCapacite:
 	var meilleure: FicheCapacite = null
 	var meilleur_poids := 0
 	var mienne := plateau.origine_de(monstre)
+	# ⭐⭐⭐ L'AI-BIT SE TIRE ICI AUSSI (20 déc. 2026, demande de l'auteur : « oui utilise l'AIbit en plateau
+	# également pour le d100 ça fait partie de l'IA des monstres »).
+	#
+	# ⚠️⚠️ MESURÉ AVANT : cette fonction ne lisait `ai_bit` NULLE PART — elle prenait le plus fort poids, à chaque
+	# tour. Le MÊME Lashiec lançait donc un pouvoir tous les tours sur le plateau et un tour sur trois dans le
+	# corridor (124 capacités sur 400 tours à 30), et l'auteur l'a vu tout de suite : « c'est marrant en mode
+	# tactique il utilisait direct ses pouvoirs ». Un monstre à `ai_bit = 0` — ils sont des dizaines dans le
+	# catalogue, « les monstres muets » — n'en lançait pas moins, ce qui contredisait sa propre fiche.
+	#
+	# ⚠️ UN SOIN OU UN RENFORT RESTE POSSIBLE MÊME QUAND LE SORT EST DÉFAVORABLE, comme dans l'écran classique
+	# (« un monstre qui ne lance rien peut quand même sauver un allié mourant », voir combat.gd::calculer_action_ia).
+	var lance_un_pouvoir := DiceUtils.random_int(1, 100) <= monstre.ai_bit
 	for capacite in monstre.get_capacites_a_proposer_en_combat():
 		if capacite == null:
+			continue
+		if not lance_un_pouvoir \
+				and not regles.est_soin(capacite) and not regles.est_renfort(capacite):
 			continue
 		# ⭐⭐⭐ ON NE CHOISIT QUE CE QU'ON PEUT PAYER (19 déc. 2026 — passe de l'auteur sur les choix de l'IA).
 		# ⚠️⚠️ C'EST LA PORTE DE LA FICHE, et sa documentation dit déjà qu'elle écarte une capacité « du menu de

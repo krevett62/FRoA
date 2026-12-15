@@ -1536,6 +1536,16 @@ func _emplacement_pour(item: FicheItem) -> GameConstants.SlotType:
 		if equipement.get(GameConstants.SlotType.ANNEAU_G) == null:
 			return GameConstants.SlotType.ANNEAU_G
 		return GameConstants.SlotType.ANNEAU_D # les deux doigts pris : le deuxième remplace, comme avant
+	# ⭐⭐⭐ UN BOUCLIER PREND LA MAIN LIBRE, comme une arme à une main (20 déc. 2026, « deux boucliers, un dans
+	# chaque main »). ⚠️ SA MAIN DÉCLARÉE D'ABORD (la gauche), puis l'autre : c'est ainsi qu'un bouclier
+	# s'AJOUTE au premier au lieu de le remplacer — le défaut qu'a vu l'auteur. Les deux prises sont occupées, il
+	# reprend la gauche : là, il remplace, comme avant (voir FicheItem.peut_aller_dans, qui autorise ce geste).
+	if item.emplacement == GameConstants.SlotType.MAIN_G and item.type == GameConstants.TypeItem.BOUCLIER:
+		if equipement.get(GameConstants.SlotType.MAIN_G) == null:
+			return GameConstants.SlotType.MAIN_G
+		if equipement.get(GameConstants.SlotType.MAIN_D) == null:
+			return GameConstants.SlotType.MAIN_D
+		return GameConstants.SlotType.MAIN_G
 	if item.emplacement != GameConstants.SlotType.MAIN_D or not item.est_une_arme():
 		return item.emplacement
 	if equipement.get(GameConstants.SlotType.MAIN_D) == null:
@@ -4426,7 +4436,34 @@ func get_modificateur(nom_stat: String) -> int:
 ## Arme tenue en main. Une arme à deux mains occupe aussi la main droite (voir equiper_item)
 func get_arme_equipee() -> FicheItem:
 	var arme: FicheItem = equipement.get(GameConstants.SlotType.MAIN_D)
+	# ⭐⭐⭐ UN BOUCLIER N'EST PAS UNE ARME, ET LA MAIN DROITE NE LE DIT PAS (20 déc. 2026, avec les deux
+	# boucliers) : cette fonction rendait ce qu'elle trouvait, si bien qu'un bouclier à droite aurait frappé avec
+	# les dés d'un bouclier. C'est exactement ce que `get_arme_secondaire` vérifie déjà pour la gauche — les deux
+	# mains se lisent donc maintenant de la même façon.
+	# ⚠️ SANS ARME, on frappe des DÉGÂTS NATURELS (voir attaquer_avec_arme) : ce n'est pas un refus, et c'est
+	# `porte_deux_boucliers` qui dit, lui, quand la fiche a les deux mains prises par sa défense.
+	if arme == null or not arme.est_une_arme():
+		return null
 	return arme
+
+
+## ⭐⭐⭐ LES DEUX MAINS SONT-ELLES PRISES PAR DES BOUCLIERS ? (20 déc. 2026, règle du classeur : « en d100 on est
+## capable normalement d'équiper deux boucliers (un dans chaque main) pour augmenter d'autant plus sa défense, en
+## contrepartie l'attaque de base devient indisponible (bouton grisé) »).
+##
+## ⚠️⚠️ C'EST LA CONTREPARTIE DU PRIVILÈGE, et elle se lit d'un seul endroit : la fiche est derrière DEUX mains
+## occupées par leur défense, donc il n'y a plus de bras pour frapper. Les écrans posent cette question-là pour
+## éteindre leur bouton d'attaque (voir combat.gd::_regler_l_attaque_de et combat_tactical.gd) — aucun des deux
+## ne recompte ce que les mains portent.
+##
+## ⚠️ Et ce n'est pas « aucune arme » : un héros aux mains vides frappe des poings (voir attaquer_avec_arme), un
+## monstre griffe. Seule la paire de boucliers ferme l'attaque.
+func porte_deux_boucliers() -> bool:
+	var droite: FicheItem = equipement.get(GameConstants.SlotType.MAIN_D)
+	var gauche: FicheItem = equipement.get(GameConstants.SlotType.MAIN_G)
+	return droite != null and gauche != null \
+		and droite.type == GameConstants.TypeItem.BOUCLIER \
+		and gauche.type == GameConstants.TypeItem.BOUCLIER
 
 ## Caractéristique qui alimente réellement l'arme tenue, propriétés comprises :
 ## - Finesse : on garde le meilleur modificateur entre Force et Dextérité
