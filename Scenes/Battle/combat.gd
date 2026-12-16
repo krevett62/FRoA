@@ -948,13 +948,21 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 		# Une attaque épuisée (recharge tombée) ou impossible à payer à cet instant rend la main à
 		# l'attaque par défaut de la fiche : le coup part quand même.
 		if attaque != null and attaquant.peut_lancer(attaque):
-			for cible in cibles:
-				var bilans: Array[String] = await executer_capacite(attaquant, attaque, [cible])
-				_mettre_a_jour_affichage_monstres()
-				_mettre_a_jour_affichage_equipe()
-				await _log_et_attendre(_ligne_de_capacite(
-										attaquant, attaque, bilans, "attaque avec", _cibles_effectives(attaque, [cible], null, true)
-				))
+			# ⭐⭐⭐ TOUTE LA VOLÉE D'UN BLOC (retour de l'auteur, 20 déc. 2026, ses mots) : « lors d'une attaque multiple
+			# (thunder halbert par exemple), il faut cliquer pour chaque cible — c'est possible de faire comme les
+			# capacités là dessus ? »
+			# ⚠️⚠️ LE DÉFAUT ÉTAIT ICI : la capacité était lancée UNE FOIS PAR CIBLE, chacune suivie de son
+			# `_log_et_attendre` — donc cinq lignes et cinq clics pour une attaque qui prend cinq ennemis. Or le chemin
+			# d'une CAPACITÉ de groupe (celui qu'il trouve bon) passe TOUTES ses cibles d'un seul appel et n'écrit qu'UNE
+			# ligne, « attaque avec … sur le groupe ». C'est le même appel, avec la même mise en forme : une volée, une
+			# ligne, un clic. Les cibles ont été relues VIVANTES juste au-dessus (voir `cibles`), et la couche qui résout
+			# la capacité saute d'elle-même celles qui ne le sont plus.
+			var bilans: Array[String] = await executer_capacite(attaquant, attaque, cibles)
+			_mettre_a_jour_affichage_monstres()
+			_mettre_a_jour_affichage_equipe()
+			await _log_et_attendre(_ligne_de_capacite(
+				attaquant, attaque, bilans, "attaque avec", _cibles_effectives(attaque, cibles, null, true)
+			))
 			continue
 		for cible in cibles:
 			var resultat := executer_attaque_arme(attaquant, cible, main_secondaire)
@@ -2777,7 +2785,13 @@ func _on_hero_portrait_pressed(index_hero: int) -> void:
 	if index_hero >= equipe_joueurs.size() or equipe_joueurs[index_hero] == null:
 		return
 	var cible := equipe_joueurs[index_hero]
-	if not cible.est_vivant():
+	# ⭐⭐⭐ UN MORT SE CIBLE QUAND LE POUVOIR LE DIT (20 déc. 2026, retour de l'auteur : « Impossible de cibler un
+	# mort avec un sort le permettant (rever) »).
+	# ⚠️⚠️ CE REFUS ÉTAIT NU : `if not cible.est_vivant(): return`, quel que soit le pouvoir — donc « Rever », qui
+	# RESSUSCITE (cible_les_morts = true, le P_DEAD du classeur), ne pouvait pas viser celui qu'il devait relever.
+	# ⭐ La règle est celle du PLATEAU et du CAMP, écrite une seule fois : LancementsDeCamp.peut_viser_un_mort lit le
+	# drapeau de la fiche ET, pour un pouvoir du d100, celui de ses paramètres.
+	if not cible.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage):
 		return
 	enregistrer_ordre_joueur({
 		"type": "CAPACITE",
@@ -2799,9 +2813,14 @@ func _surligner_groupes_ciblables(portee_max: int) -> void:
 
 
 func _surligner_allies_ciblables() -> void:
+	# ⭐⭐⭐ UN CADAVRE AUSSI, QUAND LE POUVOIR LE VISE (20 déc. 2026) : « Rever » relève un mort, et un mort qu'on
+	# ne peut pas cliquer ne se relève jamais. ⚠️ Même règle que le clic, lue au même endroit — sinon on montre
+	# cliquable ce qu'on refuse, ou l'inverse (voir _on_hero_portrait_pressed).
+	var on_peut_viser_les_morts := LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage)
 	for i in range(portraits_joueurs.size()):
-		if i < equipe_joueurs.size() and equipe_joueurs[i] != null and equipe_joueurs[i].est_vivant():
-			portraits_joueurs[i].modulate = Color(1.0, 1.3, 1.0)
+		if i < equipe_joueurs.size() and equipe_joueurs[i] != null:
+			if equipe_joueurs[i].est_vivant() or on_peut_viser_les_morts:
+				portraits_joueurs[i].modulate = Color(1.0, 1.3, 1.0)
 
 
 func _reinitialiser_surbrillance_cibles() -> void:
