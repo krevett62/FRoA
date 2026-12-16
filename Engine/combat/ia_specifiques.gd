@@ -69,6 +69,8 @@ static func a_joue(combat: Node, monstre: FicheEntite) -> bool:
 		#   "SC_Juza":   return await _juza(combat, monstre)      # GameScripts.bas:1248
 		#   "SC_Zio":    return await _zio(combat, monstre)       # GameScripts.bas:1263
 		# ---------------------------------------------------------------------------------------
+		"SC_Lashiec":
+			return await _lashiec(combat, monstre)
 		_:
 			if not _signales.has(script):
 				_signales[script] = true
@@ -266,4 +268,42 @@ static func _drapeau_valide(monstre: FicheEntite, numero: int) -> bool:
 	if numero != 1 and numero != 2:
 		push_warning("Patron d'IA : le drapeau n°%d n'existe pas (1 ou 2, voir STATE_SCRIPT_1/2)." % numero)
 		return false
+	return true
+
+
+## ==============================================================================
+## 4. LES PATRONS
+## ==============================================================================
+##
+## Un patron par fonction, avec la ligne du classeur au-dessus — c'est ce qui permet de les relire côte à
+## côte dans deux ans (voir l'un des principes de l'en-tête de ce fichier).
+
+## GameScripts.bas:1314 — « <nom> is using Reinforce on himself! ».
+##
+##     SC_Lashiec = False
+##     If Not GetStatus(i, STATE_SCRIPT_1) Then
+##         j = GetHPPercent(i, wksheet)
+##         If j <= 25 Then
+##             Call SetBattleLabel(... & " is using Reinforce on himself!", ...)
+##             Call ApplyPower(i, i, GetPowerData("Reinforce"))
+##             Call ApplyStatus(i, STATE_SCRIPT_1)
+##             SC_Lashiec = True
+##         End If
+##     End If
+##
+## Autrement dit : Lashiec ne fait qu'UNE chose de tout son script — se renforcer quand il tombe à 25 % de
+## PV ou moins, et UNE SEULE FOIS de la rencontre (le drapeau est ce qui l'en empêche ensuite). Le reste du
+## temps il rend « faux » et l'IA par défaut joue, exactement comme les autres monstres.
+##
+## ⚠️ C'est le drapeau qui décide, pas les PV : un Lashiec soigné au-dessus du seuil, puis redescendu, ne
+## se renforce pas deux fois — c'est le « If Not GetStatus(i, STATE_SCRIPT_1) » du classeur.
+static func _lashiec(combat: Node, monstre: FicheEntite) -> bool:
+	if a_le_drapeau(monstre, 1):
+		return false
+	if pourcentage_de_pv(monstre) > 25:
+		return false
+	await dire(combat, "%s utilise Renforce sur lui-même !" % monstre.nom)
+	# ⚠️ « ApplyPower(i, i, …) » : la cible, c'est LUI (le patron se renforce, il ne frappe personne).
+	await lancer_pouvoir(combat, monstre, "Reinforce", [monstre] as Array[FicheEntite])
+	poser_le_drapeau(monstre, 1)
 	return true

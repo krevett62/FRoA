@@ -305,3 +305,63 @@ func test_les_yeux_du_patron() -> void:
 	_egal(IaSpecifiques.les_joueurs(combat).size(), 1, "L'équipe compte un vivant")
 	combat.free()
 	_fin("Un patron lit le pourcentage de PV, les vivants, son groupe et une cible")
+
+
+## ==============================================================================
+## 5. LE PREMIER PATRON ÉCRIT : LASHIEC
+## ==============================================================================
+
+## ⭐⭐⭐ RETOUR DE L'AUTEUR (20 déc. 2026, ses mots) : « En mode tactique, Lashiec agit bizzarement premier tour il
+## s'est juste avancé, et deuxième tour il a attaqué deux fois (dont une attaque vraiment basique qu'il n'est même
+## pas censé utiliser) ».
+##
+## ⚠️⚠️ CE QUI SE PASSAIT : `IaSpecifiques.a_joue` ne connaissait AUCUN patron — son `match` n'avait que le cas par
+## défaut, qui signale le nom et rend « faux ». Lashiec jouait donc l'IA NORMALE, comme n'importe quel monstre sans
+## script : c'est elle qui l'a fait avancer, puis frapper — et c'est aussi elle qui sort ses attaques de base.
+## Le journal le disait déjà, noir sur blanc : « IA spécifique inconnue : SC_Lashiec (Lashiec) — son tour est joué
+## par l'IA normale. »
+##
+## ⚠️ CE QUE SON SCRIPT FAIT, ET RIEN DE PLUS : il se renforce (Reinforce) quand il tombe à 25 % de PV ou moins, UNE
+## SEULE FOIS de la rencontre (le drapeau STATE_SCRIPT_1) — c'est GameScripts.bas:1314, recopié dans `_lashiec` avec
+## sa ligne d'origine au-dessus. Le reste du temps il rend « faux » et l'IA normale joue : c'est le classeur, pas un
+## oubli de notre part.
+##
+## ⚠️⚠️ CE QUE CET ESSAI NE PEUT PAS FAIRE, et il faut le savoir : déclencher le renforcement. Il écrit au journal,
+## et le journal attend qu'un JOUEUR valide (voir l'en-tête de cette suite, et `_log_et_attendre`). On éprouve donc
+## ce qui doit être vrai de toute façon — le patron est RECONNU, il ne fait rien au-dessus du seuil, et une fois le
+## drapeau posé il ne recommence pas. Le renforcement lui-même se voit dans l'arène.
+func test_le_patron_de_lashiec_est_ecrit() -> void:
+	_debut("Le patron de Lashiec est reconnu, et il ne se renforce qu'une fois")
+
+	var combat := _combat()
+	var lashiec := _bete("Lashiec", 100)
+	lashiec.script_ia = "SC_Lashiec"
+	IaSpecifiques._signales.clear()
+
+	_egal(
+		await IaSpecifiques.a_joue(combat, lashiec), false,
+		"Bien vivant, Lashiec laisse jouer l'IA normale"
+	)
+	_egal(
+		IaSpecifiques._signales.has("SC_Lashiec"), false,
+		"…et son nom n'est plus signalé comme inconnu : le patron existe"
+	)
+
+	# ⭐ C'EST LE DRAPEAU QUI FAIT FOI, PAS LES PV : une fois renforcé, il ne recommence pas, même redescendu au seuil
+	# (« If Not GetStatus(i, STATE_SCRIPT_1) »). ⚠️ C'est aussi ce qui empêche cet essai de partir dans le journal.
+	lashiec.pv_actuels = 10
+	IaSpecifiques.poser_le_drapeau(lashiec, 1)
+	_egal(await IaSpecifiques.a_joue(combat, lashiec), false, "Le drapeau posé, il ne tente plus rien")
+	_verifier(
+		IaSpecifiques.a_le_drapeau(lashiec, 1),
+		"…et le drapeau est toujours là : rien ne le lève avant la fin de la rencontre"
+	)
+
+	# ⭐⭐ ET UN PATRON QUI N'EXISTE PAS CONTINUE DE SE SIGNALER, UNE SEULE FOIS : c'est ce qui dit lesquels restent à
+	# écrire — et aujourd'hui, dix-neuf monstres du catalogue en portent un.
+	lashiec.script_ia = "SC_PasEncoreEcrit"
+	_egal(await IaSpecifiques.a_joue(combat, lashiec), false, "Un patron inconnu rend « faux », comme avant")
+	_verifier(IaSpecifiques._signales.has("SC_PasEncoreEcrit"), "…et il se signale, une fois, pour qu'on le sache")
+
+	combat.free()
+	_fin("Le patron de Lashiec est reconnu, et il ne se renforce qu'une fois")
