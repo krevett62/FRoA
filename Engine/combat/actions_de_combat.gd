@@ -527,7 +527,17 @@ static func lancer_une_capacite(
 		if regles is ReglesD100:
 			var params_du_classeur: ParametresD100 = (regles as ReglesD100).parametres_de(cap)
 			if params_du_classeur != null and params_du_classeur.secondaire:
-				secondaire_reussi = (regles as ReglesD100).resoudre_effet_secondaire(lanceur, cible, cap)
+				# ⭐⭐⭐ UN SEUL JET, ET TOUT CE QU'IL A MESURÉ EST GARDÉ (20 déc. 2026, demande de l'auteur : « il te
+				# suffit de modifier ce que rend resoudre_effet_secondaire en supplément d'un true/false »). Le
+				# verdict fait agir (voir plus bas, `secondaire_reussi`), et les détails descendent au JOURNAL par le
+				# rapport — c'est lui qui écrit « jet vs seuil comme pour l'attaque avec les détails ».
+				# ⚠️⚠️ JAMAIS DEUX FOIS : relancer ce jet donnerait à la cible une seconde chance de résister, et
+				# consommerait un dé de plus — donc décalerait toute la suite du combat.
+				var details_du_secondaire: Dictionary = (
+					(regles as ReglesD100).details_effet_secondaire(lanceur, cible, cap)
+				)
+				secondaire_reussi = bool(details_du_secondaire["reussi"])
+				detail["effet_secondaire"] = details_du_secondaire
 		# ⭐ L'ÉCRAN LIRA CE VERDICT : un second jet raté refuse l'état de la capacité, exactement comme dans
 		# l'ancienne version — il n'a donc plus à le deviner (voir combat.gd, le pas 4).
 		detail["secondaire_reussi"] = secondaire_reussi

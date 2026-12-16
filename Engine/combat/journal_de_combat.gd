@@ -414,6 +414,44 @@ static func ligne_de_sauvegarde(
 	)
 
 
+## ⭐⭐⭐ LE JET DE L'EFFET SECONDAIRE, DIT COMME CELUI DE LA TOUCHE (20 déc. 2026, dernière clause de la phrase de
+## l'auteur : « et si effet secondaire : jet vs seuil comme pour l'attaque avec les détails ») :
+##
+##     effet secondaire : Jet 45 | mental 8 | mdf 12 [seuil 30] : raté
+##
+## ⚠️⚠️ LE DÉ VIENT DE LA RÈGLE, JAMAIS D'ICI : `ReglesD100.details_effet_secondaire` l'a lancé une fois, pour la
+## résolution, et rend tout ce qu'il a mesuré (voir `ActionsDeCombat`). Le journal RECOPIE — il ne relance rien :
+## un second tirage donnerait à la cible une seconde chance de résister, et décalerait toute la suite du combat.
+##
+## ⚠️ « TOUJOURS RÉUSSI » SE DIT, et ne montre aucun dé : quand l'option `touche_toujours` du classeur est allumée,
+## le VBA l'écrit en toutes lettres (« if action always success, secondary too ») et la règle ne tire RIEN — le même
+## mot que sur la touche, donc, plutôt qu'un « Jet 0 » qui n'a jamais existé.
+##
+## ⚠️ Le VERDICT GARDE SA COULEUR (vert réussi, rouge raté) : c'est la seule chose que l'ancienne ligne séparée
+## apportait, et elle ne doit pas se perdre en rejoignant la parenthèse.
+static func detail_de_l_effet_secondaire(details: Dictionary) -> String:
+	if details.is_empty():
+		return ""
+	if bool(details.get("touche_toujours", false)):
+		return "effet secondaire : %s" % MOT_DU_TOUCHER_AUTO
+	var attaque := _nom_de_stat(str(details.get("stat_attaque", "")), GameConstants.get_nom_attaque())
+	var defense := _nom_de_stat(str(details.get("stat_defense", "")), GameConstants.get_nom_defense())
+	var bloc := "%s %d | %s %d | %s %d [seuil %d]" % [
+		MOT_DU_JET, int(details.get("jet", 0)),
+		attaque, int(details.get("valeur_attaque", 0)),
+		defense, int(details.get("valeur_defense", 0)),
+		int(details.get("seuil", 0)),
+	]
+	var reussi := bool(details.get("reussi", false))
+	var verdict := colore(
+		"réussi" if reussi else "raté",
+		GameConstants.COULEUR_SOIN if reussi else GameConstants.COULEUR_MISS
+	)
+	# ⭐ Le mot « effet secondaire » en tête : la parenthèse porte DÉJÀ un jet (celui de la touche), et deux jets nus
+	# côte à côte ne diraient pas lequel juge quoi.
+	return "effet secondaire : %s : %s" % [bloc, verdict]
+
+
 ## ⭐⭐⭐ LES MOTS D'UN COUP, ET CE QU'UNE CAPACITÉ A FAIT (19 déc. 2026 — demande de l'auteur : « pareil sur les
 ## capacités j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »).
 ##
@@ -518,6 +556,13 @@ static func bilans_du_rapport(
 				resultat, seuil, texte_attaque, detail.get("element", GameConstants.TypeDegats.MAGIQUE),
 				params_d100
 			))
+
+		# ⭐⭐⭐ L'EFFET SECONDAIRE, JUSTE APRÈS LE COUP : son propre jet, dit comme celui de la touche (voir
+		# `detail_de_l_effet_secondaire`). ⚠️ La couche l'a résolu UNE fois et l'a mis dans le rapport — le journal ne
+		# relance rien, et l'écran non plus (voir ActionsDeCombat, `detail["effet_secondaire"]`).
+		var secondaire: Dictionary = detail.get("effet_secondaire", {})
+		if not secondaire.is_empty():
+			_noter(bilans, cible, detail_de_l_effet_secondaire(secondaire))
 
 		# LES EFFETS, un par un, avec les phrases que la couche a mesurées pour chacun.
 		for ligne in (detail.get("lignes", []) as Array):

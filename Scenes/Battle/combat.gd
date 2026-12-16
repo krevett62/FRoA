@@ -1259,6 +1259,14 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 				cap.parametres_d100
 			))
 
+		# ⭐⭐⭐ L'EFFET SECONDAIRE, JUSTE APRÈS LE COUP, ET AVEC LES MÊMES MOTS QUE LE PLATEAU (20 déc. 2026,
+		# dernière clause de la demande de l'auteur : « et si effet secondaire : jet vs seuil comme pour l'attaque
+		# avec les détails »). ⚠️ C'est la COUCHE qui a lancé ce dé, une fois (voir ActionsDeCombat), et le rapport le
+		# porte : l'écran ne relance RIEN — un second tirage donnerait à la cible une seconde chance de résister.
+		var secondaire: Dictionary = detail.get("effet_secondaire", {})
+		if not secondaire.is_empty():
+			_noter_bilan(bilans, cible, JournalDeCombat.detail_de_l_effet_secondaire(secondaire))
+
 		# LES EFFETS, un par un : leurs phrases viennent des LIGNES que le module a mesurées (champ `lignes`), et
 		# leurs mots flottants se déduisent du TYPE de l'effet ou des chiffres qu'il a mesurés.
 		for ligne in (detail["lignes"] as Array):

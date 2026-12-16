@@ -1905,26 +1905,18 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> voi
 		_nom_colore
 	))
 
-	# ⭐⭐⭐ ET LA SAUVEGARDE, AVEC SON SEUIL — la seconde moitié de ce qu'il réclame. ⚠️ La QUESTION est au classeur
-	# (`ParametresD100.secondaire`, les colonnes « Eff* ») et la RÉPONSE est déjà rendue par la COUCHE
-	# (`detail["secondaire_reussi"]`, calculé pendant la résolution, jamais par l'écran) : l'écran ne juge rien, il dit
-	# la stat qui défendait, sa valeur et le seuil. ⭐ Les trois valeurs sont EXACTEMENT celles du jet
-	# (voir ReglesD100.resoudre_effet_secondaire).
-	if regles is ReglesD100:
-		var params_du_secondaire: ParametresD100 = (regles as ReglesD100).parametres_de(cap)
-		if params_du_secondaire != null and params_du_secondaire.secondaire:
-			for entree_du_secondaire in (rapport["par_cible"] as Array):
-				var detail: Dictionary = entree_du_secondaire
-				var visee: FicheEntite = detail["cible"]
-				if visee == null:
-					continue
-				_dire(JournalDeCombat.ligne_de_sauvegarde(
-					_nom_colore(visee),
-					params_du_secondaire.stat_defense_effet,
-					visee.get_stat_totale(params_du_secondaire.stat_defense_effet),
-					params_du_secondaire.seuil_effet,
-					bool(detail.get("secondaire_reussi", true))
-				))
+	# ⭐⭐⭐ ET LA SAUVEGARDE DE L'EFFET SECONDAIRE EST PASSÉE DANS LA PARENTHÈSE (20 déc. 2026, dernière clause de la
+	# demande de l'auteur : « et si effet secondaire : jet vs seuil comme pour l'attaque avec les détails »).
+	#
+	# ⚠️⚠️ ELLE ÉTAIT ICI, SUR SA PROPRE LIGNE (« Sauvegarde de X : mdf 12 contre 30 : raté »), et elle est
+	# maintenant écrite par le journal, À L'INTÉRIEUR de la parenthèse du pouvoir, juste après les dégâts — la même
+	# ligne sur les deux écrans, comme tout le reste (voir JournalDeCombat.detail_de_l_effet_secondaire, appelé par
+	# `bilans_du_rapport`). ⭐ Et avec un vrai JET : le dé existait depuis toujours dans la règle
+	# (ReglesD100.details_effet_secondaire), il n'était simplement pas remonté jusqu'ici.
+	#
+	# ⚠️ L'ÉCRAN NE JUGE TOUJOURS RIEN : la couche a résolu ce jet une fois et l'a mis dans le rapport
+	# (`detail["effet_secondaire"]`), le journal le recopie. Relancer le dé ici donnerait à la cible une seconde
+	# chance de résister, et décalerait toute la suite du combat.
 
 	# ⚠️ CHAQUE CRÉATURE QUI TOMBE CHANGE DE VISAGE, ET ON LE DIT POUR CHACUNE : le bilan du journal dit « (mort) »,
 	# mais c'est LE PLATEAU qui change ensuite — l'image se grise, et le corps RESTE sur sa case (voir

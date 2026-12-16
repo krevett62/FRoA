@@ -296,24 +296,70 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 ## n'a que deux issues — réussi ou raté. Pas de critique, pas d'effleurement, et un seuil de 0
 ## (« Eff TV ») veut dire « réussit toujours ».
 func resoudre_effet_secondaire(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null) -> bool:
+	return bool(details_effet_secondaire(attaquant, cible, capacite).get("reussi", false))
+
+
+## ⭐⭐⭐ LE MÊME JET, AVEC TOUT CE QU'IL A MESURÉ (20 déc. 2026, demande de l'auteur : « il te suffit de modifier ce
+## que rend resoudre_effet_secondaire en supplément d'un true/false »). Le journal peut donc écrire « jet vs seuil
+## comme pour l'attaque avec les détails » — le dé, ce qui attaque, ce qui défend, le seuil — SANS JAMAIS RELANCER
+## LE DÉ : celui d'ici est le seul, et il est rendu.
+##
+## ⚠️⚠️ L'ORDRE DES TIRAGES NE CHANGE PAS D'UN DÉ (voir le commentaire de `resoudre_effet_secondaire` : deux jets
+## par pouvoir, et leur ordre déplace toute la suite d'un combat) : le facteur, PUIS le dé, puis les lectures qui ne
+## tirent rien, puis le seuil. Un pouvoir qui échoue à cause d'un facteur nul a donc exactement les mêmes valeurs
+## qu'avant.
+##
+## Rend un dictionnaire dont `reussi` est le verdict de toujours : `resoudre_effet_secondaire` ne fait plus que le
+## lire. ⚠️ `tire` dit si un dé a été lancé du tout — « toujours réussi » (l'option `touche_toujours`, que le VBA
+## écrit en toutes lettres : « if action always success, secondary too ») ne tire RIEN, et le journal doit le dire
+## plutôt que d'afficher un dé qui n'existe pas.
+func details_effet_secondaire(
+	attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null
+) -> Dictionary:
 	var params: ParametresD100 = parametres_de(capacite)
-	if attaquant == null or cible == null or not params.secondaire:
-		return false
+	var details := {
+		"reussi": false,
+		"tire": false,
+		"touche_toujours": false,
+		"jet": 0,
+		"valeur": 0,
+		"seuil": 0,
+		"valeur_attaque": 0,
+		"valeur_defense": 0,
+		"stat_attaque": "",
+		"stat_defense": "",
+		"facteur": 1.0,
+	}
+	if attaquant == null or cible == null or params == null or not params.secondaire:
+		return details
+	details["stat_attaque"] = params.stat_attaque_effet
+	details["stat_defense"] = params.stat_defense_effet
+
 	# « If action always success, secondary effect too »
 	if params.touche_toujours:
-		return true
+		details["touche_toujours"] = true
+		details["reussi"] = true
+		return details
 
 	var facteur := _facteur(cible, params.element_effet, params.facteur_effet)
 	var jet := DiceUtils.random_int(1, DICE_BASE)
-	var val := roundi(float(
-		attaquant.get_stat_totale(params.stat_attaque_effet)
-		+ DiceUtils.get_value(params.modificateur_effet)
-		- cible.get_stat_totale(params.stat_defense_effet)
-		+ jet
-	) * facteur)
+	# ⚠️ CHAQUE LECTURE UNE SEULE FOIS, ET DANS L'ORDRE DE LA FORMULE D'ORIGINE (la stat d'attaque, le
+	# modificateur, la stat de défense, le dé) : le total est le même, et les tirages aussi.
+	var valeur_attaque := attaquant.get_stat_totale(params.stat_attaque_effet)
+	var modificateur := DiceUtils.get_value(params.modificateur_effet)
+	var valeur_defense := cible.get_stat_totale(params.stat_defense_effet)
+	var val := roundi(float(valeur_attaque + modificateur - valeur_defense + jet) * facteur)
 	var seuil := DiceUtils.get_value(params.seuil_effet)
-	return facteur != 0.0 and jet > CRITICAL_FAILURE \
+	details["facteur"] = facteur
+	details["jet"] = jet
+	details["valeur"] = val
+	details["seuil"] = seuil
+	details["valeur_attaque"] = valeur_attaque
+	details["valeur_defense"] = valeur_defense
+	details["tire"] = true
+	details["reussi"] = facteur != 0.0 and jet > CRITICAL_FAILURE \
 		and (val >= seuil or jet >= CRITICAL_SUCCESS)
+	return details
 
 
 ## ⭐⭐⭐ CE QUE VAUT UN POUVOIR DU CLASSEUR QUAND IL PORTE — l'EFFET qu'il produit — et `null` quand il ne

@@ -46,9 +46,15 @@ class ReglesEspionnes extends ReglesD100:
 		appels.append("resoudre_capacite")
 		return super(attaquant, cible, capacite, defense_active)
 
-	func resoudre_effet_secondaire(
+	## ⚠️⚠️ C'EST `details_effet_secondaire` QU'IL FAUT ESPIONNER DEPUIS LE 20 DÉCEMBRE 2026 : la règle rend
+	## maintenant TOUT ce que son jet a mesuré (le dé, les valeurs, le seuil, le verdict) — demande de l'auteur : « il
+	## te suffit de modifier ce que rend resoudre_effet_secondaire en supplément d'un true/false » —, et le oui/non
+	## n'en est plus qu'un champ. ⚠️ La couche appelle donc CE nom-là : garder l'espion sur l'ancien ne verrait plus
+	## aucun appel, et l'essai d'ordre passerait en croyant que le second jet n'existe pas.
+	## ⭐ Le nom enregistré ne change pas (`resoudre_effet_secondaire`) : c'est le jet dont parlent les assertions.
+	func details_effet_secondaire(
 		attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null
-	) -> bool:
+	) -> Dictionary:
 		appels.append("resoudre_effet_secondaire")
 		return super(attaquant, cible, capacite)
 

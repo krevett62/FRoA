@@ -164,3 +164,58 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 	)
 
 	_fin("La parenthèse d'une capacité du d100 suit la forme dictée par l'auteur")
+
+
+## ⭐⭐⭐ LE JET DE L'EFFET SECONDAIRE, DIT COMME CELUI DE LA TOUCHE (20 déc. 2026, dernière clause de la phrase de
+## l'auteur : « et si effet secondaire : jet vs seuil comme pour l'attaque avec les détails »).
+##
+## ⚠️⚠️ CE QUI ÉTAIT FAUX AVANT : l'effet secondaire s'affichait sur sa PROPRE ligne — « Sauvegarde de X : mdf 12
+## contre 30 : raté » —, sans son DÉ, alors que la règle en lance un depuis toujours
+## (`ReglesD100.resoudre_effet_secondaire` : `DiceUtils.random_int(1, DICE_BASE)`). Le dé ne remontait simplement pas
+## jusqu'au journal : la règle ne rendait qu'un oui/non.
+##
+## ⚠️ L'ESSAI MONTE SES VALEURS (aucune donnée du catalogue) : il éprouve la FORME — le dé, ce qui attaque, ce qui
+## défend, le seuil, le verdict — et les deux cas que la règle distingue.
+func test_le_jet_de_l_effet_secondaire_se_dit_comme_celui_de_la_touche() -> void:
+	_debut("Le jet de l'effet secondaire se dit comme celui de la touche")
+
+	# Ce que la règle rend d'un jet ordinaire (voir ReglesD100.details_effet_secondaire) : tout est déjà mesuré.
+	var details := {
+		"reussi": false,
+		"tire": true,
+		"touche_toujours": false,
+		"jet": 45,
+		"valeur": 41,
+		"seuil": 30,
+		"valeur_attaque": 8,
+		"valeur_defense": 12,
+		"stat_attaque": "mental",
+		"stat_defense": "mdf",
+	}
+	var ligne: String = JournalDeCombat.detail_de_l_effet_secondaire(details)
+	_verifier(ligne.contains(JournalDeCombat.MOT_DU_JET), "L'effet secondaire porte son jet : « %s »" % ligne)
+	_verifier(ligne.contains("45"), "…avec le dé que la RÈGLE a lancé (pas un dé relancé ici)")
+	_verifier(ligne.contains("mental"), "…et la stat qui attaque, nommée par le classeur")
+	_verifier(ligne.contains("mdf"), "…et celle qui défend")
+	_verifier(ligne.contains("30"), "…et le seuil, comme sur une attaque")
+	_verifier(ligne.contains("raté"), "…et le verdict, que le joueur doit pouvoir lire")
+
+	# « Toujours réussi » (l'option du classeur) ne tire AUCUN dé : on le dit, plutôt qu'un « Jet 0 » inventé.
+	details["touche_toujours"] = true
+	details["reussi"] = true
+	details["tire"] = false
+	details["jet"] = 0
+	var toujours: String = JournalDeCombat.detail_de_l_effet_secondaire(details)
+	_verifier(
+		toujours.contains(JournalDeCombat.MOT_DU_TOUCHER_AUTO),
+		"Un effet secondaire toujours réussi dit « %s » : « %s »" % [JournalDeCombat.MOT_DU_TOUCHER_AUTO, toujours]
+	)
+	_verifier(not toujours.contains(JournalDeCombat.MOT_DU_JET), "…et n'affiche aucun dé")
+
+	# Un système sans colonnes de classeur n'a rien à dire : c'est le d20, et sa ligne ne change pas d'un mot.
+	_egal(
+		JournalDeCombat.detail_de_l_effet_secondaire({}), "",
+		"Sans les valeurs du classeur, le journal se tait (le d20 garde sa ligne)"
+	)
+
+	_fin("Le jet de l'effet secondaire se dit comme celui de la touche")
