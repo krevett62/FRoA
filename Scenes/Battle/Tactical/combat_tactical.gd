@@ -1845,10 +1845,17 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 ## ⚠️ `cases` EST OPTIONNEL ET ARRIVE EN DERNIER (convention du projet) : une ZONE le passe — c'est la forme
 ## qu'elle a réellement couverte, et c'est d'elle que se déduit la taille d'un impact global. Un clic sur une
 ## créature n'en passe pas, et rien ne change pour lui.
-func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> void:
+##
+## ⭐⭐⭐ ELLE REND VRAI QUAND L'ACTION A ÉTÉ DÉPENSÉE (20 déc. 2026, et ce n'est pas du confort : c'est un DÉFAUT
+## CORRIGÉ). Elle vide `pouvoir_choisi` par `_depenser_l_action`, comme tout pouvoir lancé — si bien que l'appelant
+## qui guettait `pouvoir_choisi.is_empty()` pour savoir si un pouvoir était « parti » lisait VRAI dans les deux cas,
+## lancé comme refusé. Le tour d'un monstre retombait alors sur ses coups, APRÈS son pouvoir : DEUX ACTIONS DANS LE
+## MÊME TOUR (vu par l'auteur le 20 déc. 2026 — « Legeon sur le groupe » suivi de « Thunder halbert sur Chaz »).
+## La question « ai-je agi ? » a donc UNE réponse, et elle vient d'ici.
+func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> bool:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
-		return
+		return false
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
 	# ⚠️⚠️ QUI ÉTAIT VIVANT AVANT L'ACTION (19 déc. 2026, retour de l'auteur : « j'ai pu cibler un mort avec regen
 	# mais ça n'a rien fait ») : depuis que le corps RESTE sur sa case et qu'un pouvoir peut le viser, une cible peut
@@ -1870,7 +1877,7 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> voi
 		cibles_possibles = _cibles_a_portee(unite_active)
 		carte.queue_redraw()
 		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
-		return
+		return false
 
 	# ⭐⭐⭐ LES EFFETS SE POSENT ICI, ET NULLE PART AILLEURS (20 déc. 2026, demande de l'auteur : « les impacts
 	# devraient se jouer sur les cibles touchées, pas sur la zone entière »). ⚠️ SEUL ENDROIT QUI EN DÉCIDE : un
@@ -1931,6 +1938,7 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> voi
 	_rafraichir_les_etiquettes()
 	_depenser_l_action()
 	_verifier_la_fin()
+	return true
 
 
 ## LE SEUIL DE TOUCHE QUE LE CLASSEUR DEMANDE — le « DD » du d100, écrit à côté de la valeur d'attaque : c'est ce
@@ -1993,10 +2001,10 @@ func _la_forme_visee() -> Array[Vector2i]:
 ##
 ## ⚠️⚠️ UNE ZONE QUI NE PREND PERSONNE N'EST PAS LANCÉE : le joueur garde son tour ET son coût, et l'écran le dit.
 ## C'est la même règle que pour une créature hors d'atteinte — un pouvoir refusé ne doit jamais rien coûter.
-func _poser_la_zone(origine: Vector2i) -> void:
+func _poser_la_zone(origine: Vector2i) -> bool:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
-		return
+		return false
 	var portee := _portee_du_pouvoir_choisi()
 	var mienne := plateau.origine_de(unite_active)
 	var ecart := plateau.distance(mienne, origine)
@@ -2005,7 +2013,7 @@ func _poser_la_zone(origine: Vector2i) -> void:
 			"Cette case est à %d et %s ne porte qu'à %d : rien n'est dépensé."
 			% [ecart, JournalDeCombat.nom_de_capacite(cap.nom), portee]
 		)
-		return
+		return false
 
 	var cases := ReglesTactiques.cases_d_une_forme(
 		cap.forme_de_zone, cap.taille_de_zone, origine, mienne, _direction_du_mur()
@@ -2043,8 +2051,8 @@ func _poser_la_zone(origine: Vector2i) -> void:
 
 	if prises.is_empty():
 		_dire("La zone ne prend personne : rien n'est dépensé, visez ailleurs ou choisissez autre chose.")
-		return
-	_lancer_sur(prises, cases)
+		return false
+	return _lancer_sur(prises, cases)
 
 
 ## ⭐⭐⭐ CE QUE LA COUCHE A RÉELLEMENT FAIT, remis dans la forme que le journal partagé attend : une phrase, et la
@@ -2177,6 +2185,13 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	# l'action, fin du combat) et ne fait PAS passer le tour : on s'en charge après.
 	if pouvoir != null:
 		pouvoir_choisi = {"capacite": pouvoir}
+		# ⭐⭐⭐ « EST-CE QUE J'AI AGI ? » — LA SEULE QUESTION QUI DÉCIDE SI LE TOUR S'ARRÊTE LÀ (20 déc. 2026).
+		# ⚠️⚠️ ELLE SE LIT SUR CE QUE L'ÉCRAN RÉPOND, jamais sur `pouvoir_choisi` : celui-ci est vidé par la DÉPENSE
+		# de l'action, donc il est aussi vide après un pouvoir LANCÉ qu'après un pouvoir REFUSÉ. L'ancien garde
+		# croyait donc qu'aucun pouvoir n'était parti — y compris quand un l'était — et la créature retombait sur
+		# ses coups APRÈS son pouvoir : DEUX ACTIONS DANS LE MÊME TOUR, ce que l'auteur a vu (« Legeon sur le groupe »,
+		# puis « Thunder halbert sur Chaz »).
+		var parti := false
 		var ancre := Vector2i(-1, -1)
 		if _le_pouvoir_vise_une_zone(pouvoir):
 			# ⭐⭐⭐ UNE ZONE SE POSE SUR UNE CASE, et c'est `_poser_la_zone` — donc `_lancer_sur` — qui fait tout
@@ -2197,7 +2212,7 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 				)
 				pouvoir_choisi = {}
 			else:
-				_poser_la_zone(ancre)
+				parti = _poser_la_zone(ancre)
 		elif _cibles_a_portee_par_le_pouvoir(monstre, pouvoir).is_empty():
 			# ⚠️ AUCUNE CIBLE À SA PORTÉE DEPUIS ICI : on le DIT (leçon du 13 déc. : le silence fait croire à un
 			# jeu bloqué), et on ne dépense rien — la créature frappera si elle est au contact.
@@ -2218,10 +2233,12 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			# règle du couloir (« un monstre qui ne lance rien peut quand même sauver un allié mourant ») ne pouvait
 			# pas s'appliquer ici.
 			var vise: Array[FicheEntite] = choix.get("cibles", [])
-			_lancer_sur(vise if bool(choix.get("sur_allie", false)) else ([cible] as Array[FicheEntite]))
-		if not pouvoir_choisi.is_empty():
+			parti = _lancer_sur(vise if bool(choix.get("sur_allie", false)) else ([cible] as Array[FicheEntite]))
+		pouvoir_choisi = {}
+		if parti:
 			# ⭐⭐⭐ SON POUVOIR VIENT D'ÊTRE LANCÉ ET SA LIGNE EST AU JOURNAL : l'attente laisse au joueur le temps de
 			# la lire avant que la main passe — c'est exactement le « cliquer entre chaque action » demandé.
+			# ⚠️ ET C'EST ICI QUE LE TOUR S'ARRÊTE : « une action par tour », la règle que le couloir applique aussi.
 			await _attendre_le_clic()
 			if is_instance_valid(self) and not combat_fini:
 				_tour_suivant()
@@ -2878,8 +2895,21 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 			# Une attaque épuisée rend la main à l'attaque par défaut de la fiche : le coup part quand même.
 			_frapper(monstre, cible)
 			continue
+		# ⭐⭐⭐ CE COUP PREND-IL TOUT LE GROUPE ? (20 déc. 2026, retour de l'auteur : « à chaque fois qu'il utilise
+		# thunder halbert il n'attaque qu'un seul personnage (alors que c'est une attaque qui cible le groupe) »).
+		# ⚠️⚠️ LA RÈGLE EST CELLE DU COULOIR, et elle se DEMANDE à la couche partagée — jamais réécrite ici :
+		# `ActionsDeCombat.le_coup_prend_le_groupe` lit la cible de la CAPACITÉ (« le classeur dit que Thunder halbert
+		# vise le groupe »), puis celle de l'ARME. Le couloir l'applique depuis le même correctif ; cet écran, lui,
+		# passait `[cible]` en dur, quel que soit le pouvoir.
+		# ⚠️ ELLE EST REDEMANDÉE À CHAQUE COUP, et non une fois pour la salve : une créature qui enchaîne peut changer
+		# d'attaque, et donc de cibles, d'un coup à l'autre.
+		var cibles: Array[FicheEntite] = [cible]
+		if ActionsDeCombat.le_coup_prend_le_groupe(arme, attaque):
+			var tous: Array[FicheEntite] = _cibles_a_portee_par_le_pouvoir(monstre, attaque)
+			if not tous.is_empty():
+				cibles = tous
 		pouvoir_choisi = { "capacite": attaque }
-		_lancer_sur([cible] as Array[FicheEntite])
+		_lancer_sur(cibles)
 		pouvoir_choisi = {}
 	# ⭐ ON LAISSE LIRE LA SALVE AVANT QUE LA MAIN PASSE : c'est l'attente du tour, et elle sert aussi à séparer deux
 	# monstres qui jouent d'affilée (voir la fin de _jouer_le_monstre).

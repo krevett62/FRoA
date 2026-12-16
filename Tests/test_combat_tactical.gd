@@ -3171,6 +3171,12 @@ func test_un_monstre_frappe_de_ses_attaques_de_base() -> void:
 			if not is_instance_valid(ecran):
 				return
 			await get_tree().process_frame
+			# ⚠️⚠️ ELLE SE VÉRIFIE AUSSI APRÈS L'ATTENTE (20 déc. 2026) : la trame rend la main au moteur, qui peut
+			# libérer l'écran entre les deux — et l'essai lève alors « Invalid access to property ... on a base object
+			# of type 'previously freed' ». ⚠️ Le défaut ne se voit QU'EN SUITE COMPLÈTE : face seule, la libération
+			# tombe après la dernière trame. Il ne dit donc rien de ce que l'essai éprouve.
+			if not is_instance_valid(ecran):
+				return
 			if ecran.en_attente_validation:
 				ecran.validation_log_recue.emit()
 	cliquer.call()
@@ -3190,7 +3196,181 @@ func test_un_monstre_frappe_de_ses_attaques_de_base() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ LE PLATEAU JUGE COMME LE COULOIR : LE SOIN PASSE AVANT, MÊME CONTRE UN POUVOIR PLUS FORT (20 déc. 2026).
+## ⭐⭐⭐ UN POUVOIR, PUIS SES COUPS ? NON — UNE ACTION PAR TOUR (20 déc. 2026, vu par l'auteur : « il a encore
+## effectué deux actions dans le même tour », le journal montrant « Legeon sur le groupe » suivi de « Thunder halbert
+## sur Chaz »).
+##
+## ⚠️⚠️ LA CAUSE ÉTAIT UN GARDE QUI LISAIT `pouvoir_choisi` : l'écran le VIDE en dépensant l'action (voir
+## `_depenser_l_action`), donc il est vide après un pouvoir LANCÉ comme après un pouvoir REFUSÉ. Le tour croyait donc
+## n'avoir rien lancé, et retombait sur ses coups. La question « ai-je agi ? » se lit maintenant sur ce que
+## `_lancer_sur` RÉPOND — c'est tout ce que ce correctif change.
+##
+## ⭐ LE TÉMOIN EST LA DÉPENSE, comme pour l'attaque de base : l'attaque de base de l'essai coûte un usage par
+## rencontre. Si le tour ne fait qu'UNE action, elle reste intacte (le pouvoir part, elle non) ; s'il en fait deux,
+## elle est consommée — et l'essai le dit.
+func test_un_monstre_qui_lance_un_pouvoir_ne_frappe_pas_en_plus() -> void:
+	var nom := "Un monstre qui lance un pouvoir ne frappe pas en plus"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	_verifier(monstre != null, "L'essai a un monstre posé (sinon il ne prouve rien)")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# ⚠️ LES HÉROS NE DOIVENT PAS MOURIR DU POUVOIR : une victoire terminerait le combat avant la seconde action, et
+	# l'essai passerait sans rien prouver. On leur donne de quoi encaisser, quel que soit le système de règles.
+	for heros in ecran.equipe:
+		if heros != null:
+			heros.pv_max = 9999
+			heros.pv_actuels = 9999
+
+	# ⚠️⚠️ ET IL DOIT ÊTRE AU CONTACT, exactement comme le Lashiec de l'auteur : c'est par là que passait la SECONDE
+	# action (le tour retombait sur la mêlée si elle était à sa portée). Un monstre resté à distance ne frapperait
+	# pas en plus, même avec le défaut — et l'essai passerait alors sans rien prouver.
+	var cible: FicheEntite = ecran.equipe[0]
+	for occupant in ecran.plateaux_occupants():
+		if occupant != monstre and occupant != cible:
+			ecran.plateau.retirer(occupant)
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_de_la_cible: int = ecran.plateau.camp_de(cible)
+	for pose in [monstre, cible]:
+		if ecran.plateau.est_posee(pose):
+			ecran.plateau.retirer(pose)
+	ecran.plateau.poser(monstre, Vector2i(5, 5), camp_du_monstre, Vector2i(1, 1))
+	ecran.plateau.poser(cible, Vector2i(4, 5), camp_de_la_cible, Vector2i(1, 1))
+	ecran.carte.queue_redraw()
+	_verifier(
+		ecran._cibles_a_portee(monstre).has(cible),
+		"Le monstre est au contact de sa cible (sinon la seconde action ne pourrait pas se produire)"
+	)
+
+	# LE POUVOIR DU TOUR : hostile, payable, à grande portée — et il sortira (ai_bit au maximum).
+	var pouvoir := _un_pouvoir_de_degats(12)
+	pouvoir.nom = "Le pouvoir du tour de l'essai"
+	pouvoir.poids_ia = 9
+	monstre.capacites_innées.append(pouvoir)
+	# L'ATTAQUE DE BASE TÉMOIN : déclarée comme telle, payable, à un seul usage — c'est elle qui dira si le tour a
+	# joué une action ou deux.
+	var attaque := _un_pouvoir_de_degats(1)
+	attaque.nom = "Attaque de base témoin"
+	attaque.basic_attack = true
+	attaque.cost = GameConstants.AbilityCost.ENCOUNTER
+	attaque.usages_max = 1
+	monstre.capacites_innées.append(attaque)
+	monstre.ai_bit = 100
+	_verifier(monstre.peut_lancer(attaque), "L'attaque témoin est payable au départ")
+
+	# ⭐ ON LUI DONNE LA MAIN SUR SON INDEX (l'initiative est un vrai jet, on ne parie donc pas sur un ordre), et on
+	# joue le joueur pendant tout le tour : l'IA attend un clic pour chaque ligne qu'elle écrit.
+	var index: int = ecran.ordre.find(monstre)
+	_verifier(index >= 0, "Le monstre est bien dans l'ordre du tour")
+	ecran.index_du_tour = index
+	var cliquer := func() -> void:
+		for _trame in range(900):
+			if not is_instance_valid(ecran):
+				return
+			await get_tree().process_frame
+			if not is_instance_valid(ecran):
+				return
+			if ecran.en_attente_validation:
+				ecran.validation_log_recue.emit()
+	cliquer.call()
+	ecran._commencer_le_tour()
+	for _trame in range(900):
+		if not is_instance_valid(ecran) or ecran.combat_fini or ecran.unite_active != monstre:
+			break
+		await get_tree().process_frame
+
+	var ecrit: String = ecran.label_journal.text
+	_verifier(
+		ecrit.contains(pouvoir.nom),
+		"Le monstre a bien lancé son pouvoir (sinon l'essai ne prouve rien) : « %s »" % ecrit.replace("\n", " | ")
+	)
+	_verifier(
+		monstre.peut_lancer(attaque),
+		"…et il n'a PAS frappé en plus : l'attaque témoin est intacte, donc une seule action a été jouée"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ UNE ATTAQUE DE BASE QUI VISE LE GROUPE PREND TOUT LE GROUPE (20 déc. 2026, retour de l'auteur : « à chaque
+## fois qu'il utilise thunder halbert il n'attaque qu'un seul personnage (alors que c'est une attaque qui cible le
+## groupe) »).
+##
+## ⚠️⚠️ LA RÈGLE EST CELLE DU COULOIR, et elle n'est PAS recopiée ici : `ActionsDeCombat.le_coup_prend_le_groupe` lit
+## la cible de la CAPACITÉ (le classeur dit que Thunder halbert vise le groupe), puis celle de l'ARME. Le couloir
+## l'applique depuis le même correctif ; cet écran, lui, passait `[cible]` en dur, quel que soit le pouvoir.
+func test_une_attaque_de_base_de_groupe_prend_tout_le_groupe() -> void:
+	var nom := "Une attaque de base qui vise le groupe prend tout le groupe"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	_verifier(
+		monstre != null and ecran.equipe.size() >= 2,
+		"L'essai a un monstre et deux héros (sinon il ne prouve rien)"
+	)
+	if monstre == null or ecran.equipe.size() < 2:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	var un: FicheEntite = ecran.equipe[0]
+	var autre: FicheEntite = ecran.equipe[1]
+
+	# ⚠️ ON LES COLLE AU MONSTRE, ET ON ÉCARTE TOUT LE RESTE : c'est là que la règle se voit, et le compte des dégâts
+	# ne doit parler que des deux héros regardés.
+	for occupant in ecran.plateaux_occupants():
+		if occupant != monstre and occupant != un and occupant != autre:
+			ecran.plateau.retirer(occupant)
+	# ⚠️ LES CAMPS SE LISENT AVANT DE RETIRER : `camp_de` ne répond plus une fois l'unité enlevée du plateau.
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_des_heros: int = ecran.plateau.camp_de(un)
+	for pose in [monstre, un, autre]:
+		if ecran.plateau.est_posee(pose):
+			ecran.plateau.retirer(pose)
+	ecran.plateau.poser(monstre, Vector2i(5, 5), camp_du_monstre, Vector2i(1, 1))
+	ecran.plateau.poser(un, Vector2i(4, 5), camp_des_heros, Vector2i(1, 1))
+	ecran.plateau.poser(autre, Vector2i(5, 4), camp_des_heros, Vector2i(1, 1))
+	ecran.carte.queue_redraw()
+
+	var attaque := _un_pouvoir_de_degats(1)
+	attaque.nom = "Attaque de groupe de l'essai"
+	attaque.basic_attack = true
+	attaque.cible = GameConstants.Target.ALL_ENEMY
+	monstre.capacites_innées.append(attaque)
+	_verifier(
+		ActionsDeCombat.le_coup_prend_le_groupe(monstre.get_arme_equipee(), attaque),
+		"La règle du couloir dit bien que ce coup prend le groupe (sinon l'essai ne prouve rien)"
+	)
+
+	ecran.unite_active = monstre
+	var avant_un: int = un.pv_actuels
+	var avant_autre: int = autre.pv_actuels
+	var cliquer := func() -> void:
+		for _trame in range(600):
+			if not is_instance_valid(ecran):
+				return
+			await get_tree().process_frame
+			if not is_instance_valid(ecran):
+				return
+			if ecran.en_attente_validation:
+				ecran.validation_log_recue.emit()
+	cliquer.call()
+	await ecran._porter_ses_coups(monstre, un)
+
+	_verifier(un.pv_actuels < avant_un, "La cible visée est touchée")
+	_verifier(
+		autre.pv_actuels < avant_autre,
+		"…et l'AUTRE héros aussi : le groupe est pris d'un seul coup, comme dans le couloir"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
 ##
 ## Doctrine de l'auteur, ses mots : « la sélection des pouvoirs et les déplacements de l'IA sont les seules choses qui
 ## changent en mode tactique […] mais les modes de calculs/limitations etc n'ont aucune raison d'être différents ! »
