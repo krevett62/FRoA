@@ -1432,18 +1432,28 @@ func test_un_projectile_part_du_lanceur_et_un_impact_sans_projectile_se_pose_a_l
 
 	# ⭐⭐ SANS PROJECTILE : rien ne voyage, et l'impact se pose LÀ OÙ IL DOIT TOMBER. C'est ce chemin qui fait que
 	# tous les pouvoirs d'aujourd'hui (un `effet_visuel` et rien d'autre) gardent leur comportement.
+	# ⭐⭐⭐ ET L'ORIENTATION DE L'IMPACT EST MAINTENANT LE CHOIX DE L'APPELANT (20 déc. 2026, demande de l'auteur :
+	# « En mode tactique appliquer l'animation d'impact sans orientation (laisser l'orientation sur l'animation de
+	# projectile) »). ⚠️⚠️ LES DEUX CAS SONT ICI, parce qu'ils coexistent : le GESTE d'un coup d'arme garde son sens
+	# (une entaille part du bon côté, règle du 18 déc. 2026), l'ATTERRISSAGE d'un pouvoir se pose tel quel — le
+	# projectile, lui, a dit d'où venait le coup.
 	var pose: Node = EffetsVisuels.lancer(ecran, null, effet, depuis, jusqu_a)
 	_verifier(pose != null, "Sans projectile, l'impact se joue quand même")
 	if pose != null:
 		_egal(pose.global_position, jusqu_a, "…À L'ARRIVÉE, pas au départ du lanceur")
-		# ⭐⭐⭐ L'IMPACT AUSSI SE TOURNE (18 déc. 2026, demande de l'auteur : « l'animation d'impact ne s'oriente
-		# plus dans le sens de l'attaque — la plupart des impacts sont symétriques, mais ce n'est pas toujours le
-		# cas »). ⚠️⚠️ IL Y A DEUX CHEMINS VERS L'IMPACT — un pouvoir SANS projectile, et un projectile qui vient
-		# d'arriver — et les deux passaient une direction NULLE : l'impact restait donc droit vers la droite.
-		# Celui-ci est le premier; il passe par la même porte que le second (voir _poser_l_impact).
 		_egal(
 			(pose as Node2D).rotation, (jusqu_a - depuis).angle(),
-			"…et l'IMPACT est orienté comme le projectile, pas laissé vers la droite"
+			"…et par DÉFAUT il est orienté : c'est le geste d'un coup d'arme, qui a un sens"
+		)
+
+	var pose_sans_orientation: Node = EffetsVisuels.lancer(
+		ecran, null, effet, depuis, jusqu_a, 1.0, 1.0, false
+	)
+	_verifier(pose_sans_orientation != null, "…et il se joue aussi sans orientation")
+	if pose_sans_orientation != null:
+		_egal(
+			(pose_sans_orientation as Node2D).rotation, 0.0,
+			"…tourné à ZÉRO quand l'appelant le demande : l'impact d'un pouvoir se pose tel qu'il est dessiné"
 		)
 
 	ecran.queue_free()

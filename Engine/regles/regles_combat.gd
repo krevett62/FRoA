@@ -199,6 +199,37 @@ func _fait_quelque_chose(cap: FicheCapacite) -> bool:
 
 ## La capacité porte-t-elle un effet de ce type ? C'est la lecture du d20, et le socle dont le d100
 ## se sert pour ne rien perdre d'une capacité à qui on aurait écrit un effet à la main.
+## ⭐⭐⭐ L'ÉLÉMENT QUI DÉCIDE SI L'ON PEUT TOUCHER CETTE CIBLE — l'élément du JET DE TOUCHE, et NON celui des
+## dégâts. Les deux se confondent en d20 (l'attaque passe par la défense de la cible, sans élément), et ce sont donc
+## les dégâts qui font foi ici, comme avant. Le d100, lui, a un véritable élément de touche, et le redéfinit
+## (voir ReglesD100.element_touche, et ParametresD100 qui explique la colonne « HitElem » du classeur).
+func element_touche(_attaquant: FicheEntite, capacite: FicheCapacite = null) -> GameConstants.TypeDegats:
+	if capacite == null or capacite.effets.is_empty():
+		return GameConstants.TypeDegats.AUCUN
+	return capacite.effets[0].type_degats
+
+
+## ⭐⭐⭐ CETTE CIBLE RÉPOND-ELLE À CE POUVOIR ? — la règle du CLASSEUR, écrite dans ses fonctions de ciblage
+## (`GameScripts.bas` : GetDamageTarget, GetStatusTarget, GetDebuffTarget, GetDeathspellTarget) : chacune ne retient
+## que les cibles dont `Cells(party, HitElem) >= 0.5`, c'est-à-dire celles qui encaissent AU MOINS LA MOITIÉ. Aucune
+## ne vise jamais une créature immunisée — et quand la liste reste vide, l'IA repart à « PowerSelection », donc elle
+## essaie un autre pouvoir.
+##
+## ⚠️⚠️ L'ÉLÉMENT DE TOUCHE, PAS L'ÉLÉMENT DES DÉGÂTS : DeathSpell touche par le BIO alors que son effet est une
+## MORT. Lire les dégâts laissait donc l'IA viser une créature insensible au sort — c'est le bug de ciblage signalé
+## par l'auteur le 20 déc. 2026 (un DeathSpell lancé sur un personnage immunisé).
+##
+## ⚠️ AUCUN élément (« None » dans le classeur) veut dire AUCUNE RÉSISTANCE : tout le monde répond, comme le dit
+## ParametresD100 (« une créature immunisée au feu reste touchable par un sort de feu »).
+func la_cible_repond_au_pouvoir(attaquant: FicheEntite, capacite: FicheCapacite, cible: FicheEntite) -> bool:
+	if cible == null:
+		return false
+	var element := element_touche(attaquant, capacite)
+	if element == GameConstants.TypeDegats.AUCUN:
+		return true
+	return cible.get_resistance_totale(element) <= GameConstants.RESISTANCE_QUI_ECARTE_UNE_CIBLE
+
+
 func contient_un_effet(cap: FicheCapacite, type_recherche: GameConstants.Effect) -> bool:
 	if cap == null:
 		return false

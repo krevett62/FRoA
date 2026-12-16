@@ -140,6 +140,17 @@ const PAUSE_DE_L_IA: float = 0.45
 ## temps mort de plus. Mettre 1 ici rend la vitesse d'origine aux monstres aussi.
 const VITESSE_DES_EFFETS_DE_L_IA: float = 0.65
 
+## ⭐⭐⭐ CE QUI REND UNE CIBLE INDIGNE D'UN POUVOIR, POUR L'IA : sa résistance à l'ÉLÉMENT DE TOUCHE du pouvoir, en
+## POUR CENT. Le classeur écrit la même règle dans ses fonctions de ciblage (`GameScripts.bas` : GetDamageTarget,
+## GetStatusTarget, GetDebuffTarget, GetDeathspellTarget) — la cible n'est RETENUE que si
+## `Cells(party, HitElem) >= 0.5`, c'est-à-dire si elle encaisse AU MOINS LA MOITIÉ de ce que le pouvoir lui envoie.
+## Au-delà, l'IA ne la vise JAMAIS : et s'il ne reste alors personne dans toute l'équipe, elle repart à
+## « PowerSelection », donc elle essaie un AUTRE pouvoir (voir IaDeMonstre.pouvoir_du_tour).
+##
+## ⚠️ 50 est la règle du classeur, mot pour mot (son « 0.5 »). Un nombre plus GRAND rend l'IA moins difficile ; à
+## 100 elle ne refuserait plus que les immunités franches, ce que le classeur ne fait pas.
+const RESISTANCE_QUI_ECARTE_UNE_CIBLE: int = 50
+
 # ==============================================================================
 # LES FORMES DE ZONE — DE COMBIEN L'EXPLOSION SE RESSERRE
 # ==============================================================================

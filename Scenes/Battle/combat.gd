@@ -1837,7 +1837,17 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 		func() -> FicheEntite: return _trouver_monstre_blesse(0.40),
 		func(c: FicheCapacite) -> Array:
 			var elem := c.effets[0].type_degats if not c.effets.is_empty() else GameConstants.TypeDegats.MAGIQUE
-			return _resoudre_cibles_pour_monstre(c.cible, monstre, elem)
+			var cibles := _resoudre_cibles_pour_monstre(c.cible, monstre, elem)
+			# ⭐⭐⭐ ON ÉCARTE CE QUI NE RÉPOND PAS AU POUVOIR (20 déc. 2026, bug de ciblage signalé par l'auteur :
+			# « il a tenté un deathspell sur un personnage immunisé (alors que dans mon code vba il ne tente jamais
+			# une capacité sur un personnage immunisé) »).
+			# ⚠️ LA RÈGLE EST CELLE DU CLASSEUR, et elle vit dans la couche partagée : voir
+			# ReglesCombat.la_cible_repond_au_pouvoir, qui interroge l'ÉLÉMENT DE TOUCHE — PAS celui des dégâts.
+			# ⭐ Et s'il ne reste plus personne, `IaDeMonstre` essaie un AUTRE pouvoir : c'est son
+			# « GoTo PowerSelection » du classeur, qui ne se satisfait pas d'une cible vide.
+			return cibles.filter(
+				func(x: FicheEntite) -> bool: return regles.la_cible_repond_au_pouvoir(monstre, c, x)
+			)
 	)
 	if not choix.is_empty():
 		return { "type": "CAPACITE", "capacite": choix["capacite"], "cibles": choix["cibles"] }

@@ -108,15 +108,24 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 		offensifs.append(c)
 	if offensifs.is_empty() or DiceUtils.random_int(1, 100) > monstre.ai_bit:
 		return {}
-	var cap := tirer_selon_poids(offensifs, monstre)
-	if cap == null:
-		return {}
-	# ⚠️ LE TIRAGE DE LA CIBLE A LIEU ICI, ET UNE SEULE FOIS : la liste rendue est celle qu'on lance, on ne la
-	# recalcule pas. ⚠️ UNE CAPACITÉ QUI NE PRENDRAIT PERSONNE N'EST PAS UN CHOIX : on rend la main au repli.
-	var cibles: Array = cibles_du_pouvoir.call(cap)
-	if cibles.is_empty():
-		return {}
-	return { "capacite": cap, "cibles": cibles, "sur_allie": false }
+	# ⭐⭐⭐ ELLE ESSAIE UN AUTRE POUVOIR QUAND CELUI-CI NE PREND PERSONNE (20 déc. 2026, règle du classeur). Dans
+	# `GameScripts.bas`, chaque fonction de ciblage rend 0 quand plus personne ne répond, et l'IA repart alors à
+	# « PowerSelection » : elle RETIRE la capacité de la liste et en tire une autre — elle ne se rabat pas sur son
+	# attaque de base du premier coup.
+	# ⚠️⚠️ C'EST CE QUI DONNE SON EFFET À `la_cible_repond_au_pouvoir` (voir ReglesCombat) : une créature immunisée
+	# à l'élément de touche du pouvoir n'est jamais visée, et un monstre qui n'a QUE ce pouvoir finira par frapper.
+	# ⚠️ L'ORDRE DES TIRAGES NE BOUGE PAS DANS LE CAS NORMAL : le premier tirage a lieu sur exactement la même liste
+	# qu'avant, et il n'y a de tirages supplémentaires que quand le pouvoir tiré n'avait personne à prendre.
+	var restants: Array[FicheCapacite] = offensifs.duplicate()
+	while not restants.is_empty():
+		var cap := tirer_selon_poids(restants, monstre)
+		if cap == null:
+			return {}
+		var cibles: Array = cibles_du_pouvoir.call(cap)
+		if not cibles.is_empty():
+			return { "capacite": cap, "cibles": cibles, "sur_allie": false }
+		restants.erase(cap)
+	return {}
 
 ## ⭐⭐ LE TIRAGE AU POIDS — le cœur de « les monstres ne lancent pas toujours la même chose » : un pouvoir réglé à 5
 ## sort plus souvent qu'un pouvoir à 1 de la même créature, et un poids de 0 l'écarte du tirage (la table du porteur

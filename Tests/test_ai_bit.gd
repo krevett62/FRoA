@@ -94,6 +94,68 @@ func _monstre(chance: int, pouvoirs: Array[FicheCapacite] = []) -> FicheEntite:
 	return fiche
 
 
+## ⭐⭐⭐ L'IA NE VISE JAMAIS UNE CRÉATURE QUI NE RÉPOND PAS À SON POUVOIR (20 déc. 2026, bug de ciblage signalé par
+## l'auteur : « il a tenté un deathspell sur un personnage immunisé (alors que dans mon code vba il ne tente jamais
+## une capacité sur un personnage immunisé) »).
+##
+## ⚠️⚠️ CE QUE L'ESSAI MESURE, ET C'EST TOUT LE DÉFAUT : la résistance qui compte est celle de l'ÉLÉMENT DE TOUCHE du
+## pouvoir (`ParametresD100.element_touche`, la colonne « HitElem » du classeur), PAS celle de ses DÉGÂTS. DeathSpell
+## touche par le Bio alors que son effet est une mort : lire les dégâts laissait donc l'IA viser une créature
+## insensible au sort. Le pouvoir d'essai porte donc un élément de touche (BIO) DIFFÉRENT de son élément de dégâts
+## (MAGIQUE), et le premier héros 100 % de résistance au seul Bio — l'ancien code le visait, le nouveau jamais.
+##
+## ⭐ ET LA RÈGLE EST CELLE DU CLASSEUR (`GameScripts.bas`, functions de ciblage) : la cible n'est retenue que si elle
+## encaisse au moins la moitié (`Cells(party, HitElem) >= 0.5`) ; s'il ne reste personne, l'IA repart à
+## « PowerSelection » et essaie un AUTRE pouvoir — ici elle n'en a qu'un, elle frappera donc.
+func test_l_ia_ne_vise_pas_une_creature_insensible_au_pouvoir() -> void:
+	_debut("L'IA ne vise jamais une créature insensible à l'élément de TOUCHE de son pouvoir")
+
+	var combat: Node = (load(CHEMIN_COMBAT) as PackedScene).instantiate()
+	combat.regles = ReglesD100.new()
+
+	var insensible := _heros()
+	insensible.nom = "Insensible"
+	insensible.resistances = { GameConstants.TypeDegats.BIO: 100 }
+	var ordinaire := _heros()
+	ordinaire.nom = "Ordinaire"
+	combat.equipe_joueurs = [insensible, ordinaire] as Array[FicheEntite]
+
+	var sort := _pouvoir("Sort de l'essai", GameConstants.Effect.DAMAGE)
+	# ⚠️ LES DEUX ÉLÉMENTS SONT DIFFÉRENTS, ET C'EST VOULU : les dégâts restent MAGIQUE (le héros n'y résiste pas,
+	# donc l'ancienne lecture le trouvait parfaitement ciblable), et c'est le TOUCHE qui décide.
+	sort.effets[0].type_degats = GameConstants.TypeDegats.MAGIQUE
+	var params := ParametresD100.new()
+	params.element_touche = GameConstants.TypeDegats.BIO
+	sort.parametres_d100 = params
+
+	var bete := _monstre(100, [sort])
+	_verifier(
+		not combat.regles.la_cible_repond_au_pouvoir(bete, sort, insensible),
+		"La règle écarte la créature insensible à l'élément de TOUCHE (100 % de résistance au Bio)"
+	)
+	_verifier(
+		combat.regles.la_cible_repond_au_pouvoir(bete, sort, ordinaire),
+		"…et elle garde l'autre (sinon l'essai ne prouverait rien)"
+	)
+
+	var ciblages := 0
+	var lancements := 0
+	for i in range(40):
+		var action: Dictionary = combat.calculer_action_ia(bete, GameConstants.Distance.CLOSE)
+		if str(action.get("type", "")) != "CAPACITE":
+			continue
+		lancements += 1
+		for cible in action.get("cibles", []):
+			if cible == insensible:
+				ciblages += 1
+	print("  sur 40 tours : %d lancement(s), dont %d sur la créature insensible" % [lancements, ciblages])
+	_egal(
+		ciblages, 0,
+		"…et l'IA ne la cible JAMAIS : le classeur essaie un autre pouvoir, il ne vise pas un insensible"
+	)
+
+	combat.queue_free()
+	_fin("L'IA ne vise jamais une créature insensible à l'élément de TOUCHE de son pouvoir")
 ## ⭐⭐⭐ CE QUE L'IA DIT QUAND ELLE FRAPPE FAUTE DE POUVOIR — la question de l'auteur (20 déc. 2026) : « encore
 ## une fois il n'a utilisé que son pouvoir de repli », DEUX essais de suite, sans que rien nulle part ne dise
 ## pourquoi. L'écran l'annonce désormais une fois par créature (voir Combat._resoudre_action_monstre) : ce que

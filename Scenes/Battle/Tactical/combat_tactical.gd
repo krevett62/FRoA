@@ -2339,8 +2339,18 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 		var ecart := plateau.distance_des_corps(
 			mienne, plateau.taille_de(monstre), plateau.origine_de(autre), plateau.taille_de(autre)
 		)
-		if ecart >= 1 and ecart <= portee:
-			prises.append(autre)
+		if ecart < 1 or ecart > portee:
+			continue
+		# ⭐⭐⭐ ON N'Y MET PAS CE QUI NE RÉPOND PAS AU POUVOIR (20 déc. 2026, bug de ciblage signalé par l'auteur :
+		# « il a tenté un deathspell sur un personnage immunisé »). ⚠️ LA RÈGLE EST CELLE DU CLASSEUR, et elle se
+		# DEMANDE à la couche partagée : `ReglesCombat.la_cible_repond_au_pouvoir` interroge l'ÉLÉMENT DE TOUCHE du
+		# pouvoir (celui du jet), jamais celui de ses dégâts — DeathSpell touche par le Bio alors que son effet est
+		# une mort.
+		# ⭐ Cette fonction est celle de l'IA (voir `_choix_du_pouvoir`) : une créature insensible ne compte donc pas
+		# comme une cible, et « aucune cible » veut dire ce qu'il dit.
+		if not regles.la_cible_repond_au_pouvoir(monstre, cap, autre):
+			continue
+		prises.append(autre)
 	return prises
 
 
@@ -2703,7 +2713,13 @@ func _poser_les_effets(cap: FicheCapacite, prises: Array[FicheEntite], cases: Ar
 		for _i in range(repetitions):
 			if poses >= EFFETS_SIMULTANES_MAX:
 				return
-			_poser_un_effet(depuis, ou, projectile, impact, echelle, vitesse, delai)
+			# ⭐⭐⭐ L'IMPACT D'UN POUVOIR NE SE TOURNE PAS (20 déc. 2026, demande de l'auteur : « En mode tactique
+			# appliquer l'animation d'impact sans orientation (laisser l'orientation sur l'animation de projectile) »).
+			# C'est le PROJECTILE qui porte le geste : il part du lanceur, tourné vers sa cible. L'impact se pose tel
+			# qu'il a été dessiné. ⚠️⚠️ LE COUP D'ARME, LUI, GARDE SON ORIENTATION (voir `_frapper`) : une entaille a
+			# un sens, et l'auteur l'avait demandée le 18 déc. 2026 — la distinction est donc celle du GESTE (un coup)
+			# contre l'ATTERRISSAGE (un sort).
+			_poser_un_effet(depuis, ou, projectile, impact, echelle, vitesse, delai, false)
 			delai += DECALAGE_ENTRE_LES_EFFETS
 			poses += 1
 
@@ -2716,15 +2732,15 @@ func _poser_les_effets(cap: FicheCapacite, prises: Array[FicheEntite], cases: Ar
 ## son tween à son projectile pour la même raison) : la première version de ce code a produit QUATRE de ces erreurs
 ## dans la console de l'essai.
 func _poser_un_effet(depuis: Vector2, jusqu_a: Vector2, projectile: PackedScene, impact: PackedScene,
-		echelle: float, vitesse: float, delai: float) -> void:
+		echelle: float, vitesse: float, delai: float, orienter_l_impact: bool) -> void:
 	if delai <= 0.0:
-		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse)
+		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse, orienter_l_impact)
 		return
 	var attente := create_tween()
 	attente.bind_node(self)
 	attente.tween_interval(delai)
 	attente.tween_callback(func() -> void:
-		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse)
+		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse, orienter_l_impact)
 	)
 
 
@@ -2993,7 +3009,12 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 			_l_animation_d_un_coup(attaquant),
 			ECHELLE_DES_EFFETS,
 			_vitesse_des_effets(),
-			delai
+			delai,
+			# ⭐⭐⭐ LE COUP GARDE SON ORIENTATION (18 déc. 2026 : « l'animation d'impact ne s'oriente plus dans le
+			# sens de l'attaque » — une entaille part du bon côté). C'est le seul endroit qui la demande encore : un
+			# IMPACT DE POUVOIR, lui, se pose sans orientation, puisque le projectile porte le geste (voir
+			# `_poser_les_effets`, et EffetsVisuels.lancer::orienter_l_impact).
+			true
 		)
 		delai += DECALAGE_ENTRE_LES_EFFETS
 

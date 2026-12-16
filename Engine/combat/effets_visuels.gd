@@ -147,17 +147,26 @@ static func lancer(
 	depuis: Vector2,
 	jusqu_a: Vector2,
 	echelle: float = 1.0,
-	vitesse: float = 1.0
+	vitesse: float = 1.0,
+	orienter_l_impact: bool = true
 ) -> Node:
 	if parent == null:
 		return null
-	# ⭐⭐ LA DIRECTION DU GESTE EST CALCULÉE ICI, UNE SEULE FOIS, PARCE QUE L'IMPACT EN A BESOIN AUSSI (voir
-	# _poser_l_impact) : le projectile s'en sert pour se tourner, et l'impact pour se poser dans le même sens.
+	# ⭐⭐ LA DIRECTION DU GESTE EST CALCULÉE ICI, UNE SEULE FOIS, POUR LE PROJECTILE : c'est lui qui part du lanceur
+	# et se tourne vers sa cible, donc lui qui dit d'où vient le coup.
+	# ⭐⭐⭐ ET L'IMPACT ? C'EST L'APPELANT QUI LE DIT (20 déc. 2026, demande de l'auteur : « En mode tactique appliquer
+	# l'animation d'impact sans orientation (laisser l'orientation sur l'animation de projectile) » —
+	# `orienter_l_impact` à FAUX pour l'impact d'un POUVOIR, qui n'a pas de geste à montrer : le projectile s'en
+	# charge. ⚠️ On le GARDE à vrai pour le COUP D'ARME, et c'est l'auteur qui l'avait demandé le 18 déc. 2026 : une
+	# entaille a un sens, elle doit partir du bon côté.
+	# ⚠️⚠️ Cet écran est le seul à porter des projectiles : l'écran classique, lui, passe par `jouer` et garde son
+	# geste orienté.
 	var direction := jusqu_a - depuis
-	# ⚠️ Rien à faire voyager (ou scène vide) : l'impact se pose là où il doit tomber — mais ORIENTÉ.
+	var direction_de_l_impact := direction if orienter_l_impact else Vector2.ZERO
+	# ⚠️ Rien à faire voyager (ou scène vide) : l'impact se pose là où il doit tomber.
 	var vol: Node = projectile.instantiate() if projectile != null else null
 	if vol == null:
-		return _poser_l_impact(parent, impact, jusqu_a, direction, echelle, vitesse)
+		return _poser_l_impact(parent, impact, jusqu_a, direction_de_l_impact, echelle, vitesse)
 
 	parent.add_child(vol)
 	if vol is CanvasItem:
@@ -222,7 +231,8 @@ static func lancer(
 		# ennemi tombe, l'écran s'en va, l'effet avec). Un Tween vit dans l'arbre, pas dans le nœud : il finit sa
 		# course et rappellerait une porte sur un parent libéré. Le test a vu ce cas.
 		if is_instance_valid(parent):
-			_poser_l_impact(parent, impact, jusqu_a, direction, echelle, vitesse)
+			# ⚠️ MÊME RÈGLE QUE SANS PROJECTILE (voir `orienter_l_impact` en tête de `lancer`).
+			_poser_l_impact(parent, impact, jusqu_a, direction_de_l_impact, echelle, vitesse)
 	)
 	return vol
 
