@@ -524,6 +524,19 @@ func test_le_detail_d_un_jet_de_sauvegarde_d20_dit_les_nombres() -> void:
 	_debut("Le détail du jet de sauvegarde du d20 dit le dé, la valeur de la fiche et le DD")
 
 	var cible := _une_fiche("La victime", 40)
+	# ⭐⭐⭐ LA FICHE EST CONSTRUITE COMME LE JEU LA CONSTRUIT (16 déc. 2026). Sans `appliquer_race()` puis
+	# `appliquer_definition_classe()`, les champs de sauvegarde d'une fiche montée à la main restent à ZÉRO :
+	# elle affiche alors « Vigueur +0 » alors que RIEN n'est cassé. ⚠️ C'est ce demi-personnage qui m'a fait
+	# accuser à tort le jet de sauvegarde d'un bug devant l'auteur — il m'a montré la capture du match de
+	# `get_stat_totale`, où vigueur, reflexe et volonte sont bien listés. Cet essai ne doit plus pouvoir
+	# retomber dedans : il monte un personnage complet, et il éprouve la COMPOSITION du total.
+	cible.classe = GameConstants.Classes.CLERC
+	cible.race = GameConstants.Races.HUMAIN
+	cible.level = 1
+	cible.edition = GameConstants.EditionD20.EDITION_5
+	cible.sagesse = 16
+	cible.appliquer_race()
+	cible.appliquer_definition_classe()
 	var regles := ReglesD20.new()
 	var effet := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "7")
 	effet.sauvegarde = GameConstants.TypeSauvegarde.VIGUEUR
@@ -537,6 +550,12 @@ func test_le_detail_d_un_jet_de_sauvegarde_d20_dit_les_nombres() -> void:
 	_egal(
 		details["valeur"], cible.get_stat_totale("vigueur"),
 		"La valeur lue est celle de la fiche (déduite ici, jamais écrite en dur)"
+	)
+	# ⭐⭐ ET ELLE PART DU CHAMP DE LA FICHE, qui n'existe que sur un personnage complet : c'est le piège du
+	# 16 déc. 2026, où une fiche à moitié montée donnait « Vigueur +0 » sans que le jet ait rien de faux.
+	_verifier(
+		int(details["valeur"]) >= cible.vigueur,
+		"Le total de la sauvegarde part du CHAMP de la fiche (la maîtrise, elle, est déjà dedans)"
 	)
 	_egal(
 		details["reussi"], int(details["jet"]) + int(details["valeur"]) >= dd,
