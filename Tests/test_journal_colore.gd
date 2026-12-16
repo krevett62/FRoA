@@ -218,4 +218,30 @@ func test_le_jet_de_l_effet_secondaire_se_dit_comme_celui_de_la_touche() -> void
 		"Sans les valeurs du classeur, le journal se tait (le d20 garde sa ligne)"
 	)
 
+	# ⭐⭐⭐ UN SEUIL DE 0 (« Eff TV » du classeur : « réussit toujours ») REÇOIT LE MÊME TRAITEMENT QUE L'OPTION DITE
+	# « TOUCHE TOUJOURS » (accord de l'auteur, 20 déc. 2026 : « même traitement en effet bien vu ») : le dé ne décide
+	# rien, il ne s'affiche pas.
+	var seuil_nul := {
+		"reussi": true, "tire": true, "touche_toujours": false,
+		"jet": 45, "valeur": 41, "seuil": 0,
+		"valeur_attaque": 8, "valeur_defense": 12,
+		"stat_attaque": "", "stat_defense": "",
+	}
+	var nul: String = JournalDeCombat.detail_de_l_effet_secondaire(seuil_nul)
+	_verifier(
+		nul.contains(JournalDeCombat.MOT_DU_TOUCHER_AUTO),
+		"Un seuil de 0 dit « %s » comme la touche : « %s »" % [JournalDeCombat.MOT_DU_TOUCHER_AUTO, nul]
+	)
+
+	# ⚠️⚠️ MAIS LE SEUIL DE 0 N'EST PAS UN MENSONGE : un ÉCHEC CRITIQUE le rate quand même (voir
+	# ReglesD100.details_effet_secondaire) — et là le dé COMPTE, donc on le montre.
+	seuil_nul["reussi"] = false
+	seuil_nul["jet"] = 3
+	var nul_rate: String = JournalDeCombat.detail_de_l_effet_secondaire(seuil_nul)
+	_verifier(
+		nul_rate.contains(JournalDeCombat.MOT_DU_JET),
+		"Un seuil de 0 raté MONTRE son dé (l'échec critique l'a bien manqué) : « %s »" % nul_rate
+	)
+	_verifier(not nul_rate.contains(JournalDeCombat.MOT_DU_TOUCHER_AUTO), "…et ne prétend pas que la touche était sûre")
+
 	_fin("Le jet de l'effet secondaire se dit comme celui de la touche")

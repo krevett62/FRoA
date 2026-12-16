@@ -413,7 +413,18 @@ static func _formule_des_degats(params: ParametresD100) -> String:
 static func detail_de_l_effet_secondaire(details: Dictionary) -> String:
 	if details.is_empty():
 		return ""
-	if bool(details.get("touche_toujours", false)):
+	# ⭐⭐⭐ UN SEUIL DE 0 (« Eff TV » du classeur, que le VBA commente « réussit toujours ») REÇOIT LE MÊME
+	# TRAITEMENT QUE L'OPTION « TOUCHE TOUJOURS » — accord de l'auteur (20 déc. 2026 : « même traitement en effet
+	# bien vu »). ⚠️ La règle TIRE quand même son dé (elle ne peut pas s'en passer : le retirer décalerait toute la
+	# suite du combat), mais il ne décide rien quand ça réussit : le montrer ferait douter d'un résultat acquis.
+	#
+	# ⚠️⚠️ SAUF QUAND ÇA RATE, ET C'EST LE SEUL CAS : un seuil de 0 ne peut être manqué que par un ÉCHEC CRITIQUE
+	# (voir ReglesD100.details_effet_secondaire, la borne `CRITICAL_FAILURE`) — et là le dé COMPTE, donc on le montre.
+	# Annoncer « toucher auto » sur un effet refusé serait un mensonge, et c'est la faute qu'on vient de corriger sur
+	# la touche.
+	if bool(details.get("touche_toujours", false)) or (
+		int(details.get("seuil", 0)) <= 0 and bool(details.get("reussi", false))
+	):
 		return "effet secondaire : %s" % MOT_DU_TOUCHER_AUTO
 	var attaque := _nom_de_stat(str(details.get("stat_attaque", "")), GameConstants.get_nom_attaque())
 	var defense := _nom_de_stat(str(details.get("stat_defense", "")), GameConstants.get_nom_defense())
