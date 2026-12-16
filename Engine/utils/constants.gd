@@ -41,6 +41,18 @@ const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de la taille d'un effet dans cet écran.
 const ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE: float = 3.0
 
+## ⭐⭐⭐ LE DÉLAI ENTRE DEUX IMPACTS D'UN MÊME SORT (20 déc. 2026, demande de l'auteur : « j'aimerais en mode
+## classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts »).
+##
+## Un pouvoir qui déclare `FicheCapacite.nombre_d_impacts` > 1 pose le MÊME effet plusieurs fois de suite, à cette
+## cadence : une pluie de météores, une volée d'éclairs.
+##
+## ⚠️⚠️ PUREMENT VISUEL, comme `projectiles_par_cible` sur le plateau : ce délai ne change AUCUNE règle — ni les
+## coups portés, ni les jets, ni les dégâts. Seul l'œil les compte.
+##
+## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur cadence.
+const DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 0.15
+
 # ⭐⭐⭐ LA SURPRISE D'UN COMBAT — LES QUATRE SEUILS, ET DEUX FAÇONS DE LA JET. C'est ICI qu'on les règle.
 #
 # HORS D'UN DONJON (la route, un lieu, un événement) — demande de l'auteur, 10 déc. 2026, mot pour mot :

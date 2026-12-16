@@ -2050,7 +2050,34 @@ func afficher_texte_flottant(cible: FicheEntite, texte: String, couleur: Color) 
 func jouer_effet_visuel(cible: FicheEntite, cap: FicheCapacite) -> Node:
 	if cap == null:
 		return null
-	return jouer_une_animation(cible, cap.effet_visuel)
+	var premier: Node = jouer_une_animation(cible, cap.effet_visuel)
+	# ⭐⭐⭐ PLUSIEURS IMPACTS POUR UN MÊME SORT (20 déc. 2026, demande de l'auteur, ses mots : « Ajout d'un champ
+	# int dans animation sous effet visuel (qui concerne le mode classique) -> nombre d'impacts (j'aimerais en mode
+	# classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts) -> défaut à 1
+	# purement visuel bien sûr (un peu comme le nombre de projectiles en tactique) »).
+	# ⚠️⚠️ PUREMENT VISUEL, ET IL FAUT QUE ÇA LE RESTE : le coup est DÉJÀ résolu quand on pose l'effet (les jets,
+	# les dégâts et les états sont faits) — on ne fait donc que REJOUER la même scène, sans rien recompter. C'est le
+	# pendant exact de `FicheCapacite.projectiles_par_cible`, que seul le plateau lit.
+	# ⭐ ON REND LE PREMIER IMPACT, comme avant ce champ : c'est lui que l'appelant tient (et ce que les essais
+	# mesurent), et un pouvoir à un seul impact ne change pas d'un iota.
+	if cap.nombre_d_impacts > 1:
+		_rejouer_les_impacts(cible, cap.effet_visuel, cap.nombre_d_impacts)
+	return premier
+
+
+## ⭐⭐ LA SUITE D'UN EFFET À PLUSIEURS IMPACTS — lancée SANS être attendue : un effet visuel ne doit retarder ni la
+## résolution du coup, ni le texte qui l'annonce (voir `jouer_effet_visuel`, qui vient de poser le premier).
+## ⚠️ Le premier impact est déjà posé : on n'en rejoue que `nombre - 1`.
+## ⚠️⚠️ ON S'ARRÊTE SI L'ÉCRAN EST PARTI (`is_inside_tree`) : la coroutine survit à sa scène, et reposerait un effet
+## sur un écran libéré — c'est par l'arbre, du reste, que passe le délai.
+func _rejouer_les_impacts(cible: FicheEntite, scene: PackedScene, nombre: int) -> void:
+	if scene == null or cible == null or not is_inside_tree():
+		return
+	for i in range(nombre - 1):
+		await get_tree().create_timer(GameConstants.DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE).timeout
+		if not is_inside_tree() or cible == null:
+			return
+		jouer_une_animation(cible, scene)
 
 
 ## ⭐⭐⭐ POSER UNE ANIMATION SUR UNE CIBLE, QUELLE QU'ELLE SOIT (20 déc. 2026) : c'est le corps de

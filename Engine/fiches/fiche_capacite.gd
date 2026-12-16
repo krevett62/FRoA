@@ -252,6 +252,21 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## `effet_de_projectile` ne concerne que le plateau.
 @export var effet_visuel: PackedScene = null
 
+## ⭐⭐⭐ COMBIEN D'IMPACTS POUR UN MÊME SORT, DANS L'ÉCRAN CLASSIQUE (20 déc. 2026, demande de l'auteur, ses mots :
+## « Ajout d'un champ int dans animation sous effet visuel (qui concerne le mode classique) -> nombre d'impacts
+## (j'aimerais en mode classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains
+## sorts) -> défaut à 1 purement visuel bien sûr (un peu comme le nombre de projectiles en tactique) »).
+##
+## 1 par défaut : un seul impact, exactement comme avant ce champ. 3 montre le MÊME effet trois fois de suite,
+## espacées de `GameConstants.DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE` — une pluie de météores, une volée d'éclairs,
+## un sort qui frappe plusieurs fois.
+##
+## ⚠️⚠️ PUREMENT VISUEL, ET ÇA DOIT LE RESTER : ce nombre ne change AUCUNE règle. Le nombre de coups portés, les
+## jets, les dégâts et les états sont déjà réglés quand l'effet se pose — ne jamais s'en servir pour compter quoi
+## que ce soit. C'est le pendant exact de `projectiles_par_cible` (juste en bas), que seul le plateau lit.
+## ⚠️ Sans objet hors du combat classique : c'est le SEUL écran qui joue `effet_visuel`.
+@export_range(1, 10) var nombre_d_impacts: int = 1
+
 ## ⭐⭐⭐ L'IMPACT EN COMBAT TACTIQUE (le plateau) : la même intention, posée sur une CASE au lieu d'un portrait.
 ##
 ## Le combat standard aligne des portraits dans un couloir, le combat tactique pose des sprites sur une grille : un

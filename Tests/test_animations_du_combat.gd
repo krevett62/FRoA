@@ -205,3 +205,65 @@ func test_le_coup_d_arme_joue_l_animation_de_l_objet() -> void:
 
 	ecran.queue_free()
 	_fin(nom)
+
+
+## ⭐⭐⭐ PLUSIEURS IMPACTS POUR UN MÊME SORT (20 déc. 2026, demande de l'auteur, ses mots) : « Ajout d'un champ int
+## dans animation sous effet visuel (qui concerne le mode classique) -> nombre d'impacts (j'aimerais en mode
+## classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts) -> défaut à 1,
+## purement visuel bien sûr (un peu comme le nombre de projectiles en tactique) ».
+##
+## ⚠️ L'ESSAI COMPTE LES EFFETS RÉELLEMENT POSÉS, par identifiant (voir la face du coup d'arme juste au-dessus, et
+## pourquoi jamais par nom), et il attend le temps qu'il faut pour que TOUS soient là : le premier se pose tout de
+## suite, les suivants à `GameConstants.DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE` d'intervalle — c'est le RÉGLAGE qu'on
+## éprouve, jamais une valeur recopiée dans l'essai.
+## ⚠️ Il éprouve aussi le DÉFAUT : un pouvoir qui n'en déclare qu'un ne doit en poser qu'un.
+func test_un_pouvoir_a_plusieurs_impacts_les_pose_tous() -> void:
+	var nom := "Un pouvoir qui déclare plusieurs impacts les pose tous, espacés du délai réglé"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	if ecran.equipe_joueurs.is_empty():
+		_fin(nom)
+		return
+	var cible: FicheEntite = ecran.equipe_joueurs[0]
+
+	var scene := PackedScene.new()
+	var noeud := Node2D.new()
+	noeud.name = "IMPACT"
+	_egal(scene.pack(noeud), OK, "L'impact de l'essai se met en scène")
+	noeud.free()
+
+	var cap := FicheCapacite.new()
+	cap.nom = "Pluie de l'essai"
+	cap.effet_visuel = scene
+	_egal(cap.nombre_d_impacts, 1, "Le défaut est UN impact : rien ne change pour les pouvoirs déjà écrits")
+
+	# LE DÉFAUT D'ABORD : un seul impact, posé tout de suite et RENDU (c'est ce que l'appelant tient).
+	var avant := {}
+	for enfant in ecran.get_children():
+		avant[enfant.get_instance_id()] = true
+	var premier: Node = ecran.jouer_effet_visuel(cible, cap)
+	_verifier(premier != null, "Le premier impact est posé et rendu, exactement comme avant ce champ")
+	_egal(_compter_les_impacts(ecran, avant), 1, "Un pouvoir à un impact n'en pose qu'un")
+
+	# ⭐ PUIS LE RÉGLAGE : trois impacts, et le temps qu'il faut pour qu'ils soient tous là.
+	avant.clear()
+	for enfant in ecran.get_children():
+		avant[enfant.get_instance_id()] = true
+	cap.nombre_d_impacts = 3
+	ecran.jouer_effet_visuel(cible, cap)
+	await get_tree().create_timer(2.0 * GameConstants.DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE + 0.4).timeout
+	_egal(_compter_les_impacts(ecran, avant), 3, "Le pouvoir à trois impacts les pose tous les trois")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## Combien d'effets NOUVEAUX sont posés sur l'écran ? On compte par identifiant (Godot renomme un doublon en @Nom@N)
+## et on ne retient que les Node2D : un « -3 » flottant est un Control et ne fait pas partie de ce qu'on mesure.
+func _compter_les_impacts(ecran: Variant, avant: Dictionary) -> int:
+	var poses := 0
+	for enfant in ecran.get_children():
+		if not avant.has(enfant.get_instance_id()) and enfant is Node2D:
+			poses += 1
+	return poses
