@@ -3298,15 +3298,16 @@ func test_un_monstre_qui_lance_un_pouvoir_ne_frappe_pas_en_plus() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ UNE ATTAQUE DE BASE QUI VISE LE GROUPE PREND TOUT LE GROUPE (20 déc. 2026, retour de l'auteur : « à chaque
-## fois qu'il utilise thunder halbert il n'attaque qu'un seul personnage (alors que c'est une attaque qui cible le
-## groupe) »).
+## ⭐⭐⭐ SUR LE PLATEAU, CE QUI CIBLE C'EST LA ZONE — PAS LE GROUPE DU CLASSIQUE (20 déc. 2026, correction de
+## l'auteur : « sur le plateau thunder halbert normalement a une zone d'action, elle cible tout ceux qui sont dans la
+## zone pas tout le groupe. C'est la différence entre le tactique et le classique on n'utilise pas le même système de
+## ciblage »).
 ##
-## ⚠️⚠️ LA RÈGLE EST CELLE DU COULOIR, et elle n'est PAS recopiée ici : `ActionsDeCombat.le_coup_prend_le_groupe` lit
-## la cible de la CAPACITÉ (le classeur dit que Thunder halbert vise le groupe), puis celle de l'ARME. Le couloir
-## l'applique depuis le même correctif ; cet écran, lui, passait `[cible]` en dur, quel que soit le pouvoir.
-func test_une_attaque_de_base_de_groupe_prend_tout_le_groupe() -> void:
-	var nom := "Une attaque de base qui vise le groupe prend tout le groupe"
+## ⚠️⚠️ ON ÉPROUVE DONC LA LIMITE, ET C'EST ELLE QUI COMPTE : deux héros DANS la zone sont pris, un troisième tenu à
+## l'écart de la zone NE L'EST PAS. La règle du classeur (ce que j'avais posé un instant plus tôt, et qui était faux
+## ici) les prendrait tous les trois — `ENEMY_GROUP` et `ALL_ENEMY` désignent des groupes de joueurs, pas des cases.
+func test_une_attaque_de_base_de_zone_prend_ce_qui_est_dans_sa_zone() -> void:
+	var nom := "Une attaque de base de zone prend ce qui est dans sa zone, et personne d'autre"
 	_debut(nom)
 
 	var ecran: Variant = _une_partie()
@@ -3323,34 +3324,58 @@ func test_une_attaque_de_base_de_groupe_prend_tout_le_groupe() -> void:
 	var autre: FicheEntite = ecran.equipe[1]
 
 	# ⚠️ ON LES COLLE AU MONSTRE, ET ON ÉCARTE TOUT LE RESTE : c'est là que la règle se voit, et le compte des dégâts
-	# ne doit parler que des deux héros regardés.
+	# ne doit parler que des héros regardés.
+	var loin: FicheEntite = _un_heros("Gamma")
+	ecran.equipe.append(loin)
 	for occupant in ecran.plateaux_occupants():
-		if occupant != monstre and occupant != un and occupant != autre:
+		if occupant != monstre and occupant != un and occupant != autre and occupant != loin:
 			ecran.plateau.retirer(occupant)
 	# ⚠️ LES CAMPS SE LISENT AVANT DE RETIRER : `camp_de` ne répond plus une fois l'unité enlevée du plateau.
 	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
 	var camp_des_heros: int = ecran.plateau.camp_de(un)
-	for pose in [monstre, un, autre]:
+	for pose in [monstre, un, autre, loin]:
 		if ecran.plateau.est_posee(pose):
 			ecran.plateau.retirer(pose)
-	ecran.plateau.poser(monstre, Vector2i(5, 5), camp_du_monstre, Vector2i(1, 1))
-	ecran.plateau.poser(un, Vector2i(4, 5), camp_des_heros, Vector2i(1, 1))
-	ecran.plateau.poser(autre, Vector2i(5, 4), camp_des_heros, Vector2i(1, 1))
+	ecran.plateau.poser(monstre, Vector2i(1, ecran.plateau.hauteur / 2), camp_du_monstre, Vector2i(1, 1))
+	# ⚠️⚠️ LES DEUX PREMIERS SE TOUCHENT, ET LE TROISIÈME EST À L'AUTRE BOUT : une zone qui prend les deux premiers
+	# ne peut pas atteindre le dernier, et c'est exactement la limite qu'on mesure.
+	# ⚠️ ET ILS SONT À TROIS CASES DU MONSTRE, PAS À CÔTÉ : une zone centrée sur eux ne doit pas contenir le LANCEUR
+	# — sinon la règle de placement la refuse (« sans sacrifier les siens »), et l'essai ne mesurerait rien.
+	var visee := Vector2i(4, ecran.plateau.hauteur / 2)
+	ecran.plateau.poser(un, visee, camp_des_heros, Vector2i(1, 1))
+	ecran.plateau.poser(autre, visee + Vector2i(0, 1), camp_des_heros, Vector2i(1, 1))
+	ecran.plateau.poser(loin, Vector2i(ecran.plateau.largeur - 1, 0), camp_des_heros, Vector2i(1, 1))
 	ecran.carte.queue_redraw()
-
-	var attaque := _un_pouvoir_de_degats(1)
-	attaque.nom = "Attaque de groupe de l'essai"
-	attaque.basic_attack = true
-	attaque.cible = GameConstants.Target.ALL_ENEMY
-	monstre.capacites_innées.append(attaque)
 	_verifier(
-		ActionsDeCombat.le_coup_prend_le_groupe(monstre.get_arme_equipee(), attaque),
-		"La règle du couloir dit bien que ce coup prend le groupe (sinon l'essai ne prouve rien)"
+		ecran.plateau.est_posee(loin),
+		"Le témoin écarté est bien posé sur le plateau (sinon son épargne ne prouverait rien)"
+	)
+
+	var attaque := _un_pouvoir_de_degats(4)
+	attaque.nom = "Zone de l'essai"
+	attaque.basic_attack = true
+	# ⭐⭐⭐ LA ZONE, TELLE QUE LE PLATEAU LA LIT : la forme et la taille d'un côté, le filtre de l'autre
+	# (`cible_plateau` — self, ally, enemy, all). L'énuméré `cible` du classeur n'entre pas dans ce choix (voir
+	# `_le_pouvoir_peut_viser`).
+	attaque.forme_de_zone = GameConstants.FormeDeZone.BURST
+	attaque.taille_de_zone = 1
+	attaque.cible_plateau = GameConstants.Target.ENEMY
+	monstre.capacites_innées.append(attaque)
+	_verifier(ecran._le_pouvoir_vise_une_zone(attaque), "L'essai a bien affaire à un pouvoir de zone")
+	_verifier(
+		ecran.plateau.distance(ecran.plateau.origine_de(monstre), visee)
+			<= ecran._portee_de_visee_d_une_zone(attaque),
+		"La grappe de héros est à portée de visée du monstre (sinon aucun placement ne serait trouvé)"
+	)
+	_verifier(
+		ecran._placement_de_zone(monstre, attaque) != Vector2i(-1, -1),
+		"La règle de placement trouve une case (sinon il n'y a rien à éprouver ici)"
 	)
 
 	ecran.unite_active = monstre
 	var avant_un: int = un.pv_actuels
 	var avant_autre: int = autre.pv_actuels
+	var avant_loin: int = loin.pv_actuels
 	var cliquer := func() -> void:
 		for _trame in range(600):
 			if not is_instance_valid(ecran):
@@ -3363,15 +3388,100 @@ func test_une_attaque_de_base_de_groupe_prend_tout_le_groupe() -> void:
 	cliquer.call()
 	await ecran._porter_ses_coups(monstre, un)
 
-	_verifier(un.pv_actuels < avant_un, "La cible visée est touchée")
+	_verifier(un.pv_actuels < avant_un, "Le héros au contact du monstre est pris (il est dans la zone)")
+	_verifier(autre.pv_actuels < avant_autre, "…et l'autre, à un pas, l'est aussi : la zone les couvre tous les deux")
 	_verifier(
-		autre.pv_actuels < avant_autre,
-		"…et l'AUTRE héros aussi : le groupe est pris d'un seul coup, comme dans le couloir"
+		loin.pv_actuels == avant_loin,
+		"…mais celui qui se tient HORS de la zone ne l'est pas : c'est la zone qui cible, pas le groupe entier"
 	)
 
 	ecran.queue_free()
 	_fin(nom)
+
+
+## ⭐⭐⭐ ET UNE ZONE DIRECTIONNELLE SE VISE AUSSI (20 déc. 2026, le cas de Thunder halbert : « Forme De Zone : Cone,
+## Taille De Zone : 7, Cible Plateau : Enemy ») — c'était le vrai sujet de sa capture.
 ##
+## ⚠️⚠️ CET ÉCRAN ÉCARTAIT LES FORMES DIRECTIONNELLES (« l'IA n'a pas encore de viseur », disait le code) : un cône
+## n'était donc JAMAIS lancé par un monstre. ⭐ Le viseur, c'est la case visée qui le donne — pour un cône, une ligne
+## ou un blast, elle ne dit pas « où » mais « vers où » (voir ReglesTactiques.cases_d_une_forme), et
+## `_placement_de_zone` essaie donc toutes les orientations accessibles en gardant celle qui couvre le plus
+## d'ennemis. C'est la MÊME boucle que pour une zone centrée, et une seule règle de rentabilité.
+func test_une_attaque_de_base_en_cone_se_vise_et_prend_la_bonne_direction() -> void:
+	var nom := "Une attaque de base en cône se vise, et ne prend que sa direction"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	_verifier(monstre != null, "L'essai a un monstre posé (sinon il ne prouve rien)")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	var ouest_proche: FicheEntite = ecran.equipe[0]
+	var ouest_loin: FicheEntite = ecran.equipe[1]
+	# ⚠️ UN TROISIÈME TÉMOIN, DE L'AUTRE CÔTÉ : c'est lui qui prouve que le cône a une DIRECTION — s'il était pris,
+	# le cône frapperait dans tous les sens.
+	var est: FicheEntite = _un_heros("Gamma")
+	ecran.equipe.append(est)
+
+	for occupant in ecran.plateaux_occupants():
+		if occupant != monstre and occupant != ouest_proche and occupant != ouest_loin:
+			ecran.plateau.retirer(occupant)
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_des_heros: int = ecran.plateau.camp_de(ouest_proche)
+	for pose in [monstre, ouest_proche, ouest_loin]:
+		if ecran.plateau.est_posee(pose):
+			ecran.plateau.retirer(pose)
+	ecran.plateau.poser(monstre, Vector2i(5, 5), camp_du_monstre, Vector2i(1, 1))
+	ecran.plateau.poser(ouest_proche, Vector2i(4, 5), camp_des_heros, Vector2i(1, 1))
+	ecran.plateau.poser(ouest_loin, Vector2i(3, 5), camp_des_heros, Vector2i(1, 1))
+	ecran.plateau.poser(est, Vector2i(6, 5), camp_des_heros, Vector2i(1, 1))
+	ecran.carte.queue_redraw()
+
+	var cone := _un_pouvoir_de_degats(0)
+	cone.nom = "Cône de l'essai"
+	cone.basic_attack = true
+	cone.forme_de_zone = GameConstants.FormeDeZone.CONE
+	cone.taille_de_zone = 3
+	cone.cible_plateau = GameConstants.Target.ENEMY
+	monstre.capacites_innées.append(cone)
+	_verifier(ecran._le_pouvoir_vise_une_zone(cone), "L'essai a bien affaire à un pouvoir de zone")
+	_verifier(
+		ecran._le_pouvoir_part_d_ici(monstre, cone),
+		"Le cône est jugé lançable d'ici : les formes directionnelles ne sont plus écartées"
+	)
+	var ancre: Vector2i = ecran._placement_de_zone(monstre, cone)
+	_verifier(ancre != Vector2i(-1, -1), "…et la règle de placement lui trouve une orientation")
+
+	ecran.unite_active = monstre
+	var avant_proche: int = ouest_proche.pv_actuels
+	var avant_loin: int = ouest_loin.pv_actuels
+	var avant_est: int = est.pv_actuels
+	var cliquer := func() -> void:
+		for _trame in range(600):
+			if not is_instance_valid(ecran):
+				return
+			await get_tree().process_frame
+			if not is_instance_valid(ecran):
+				return
+			if ecran.en_attente_validation:
+				ecran.validation_log_recue.emit()
+	cliquer.call()
+	await ecran._porter_ses_coups(monstre, ouest_proche)
+
+	_verifier(ouest_proche.pv_actuels < avant_proche, "Le héros juste devant est pris")
+	_verifier(ouest_loin.pv_actuels < avant_loin, "…celui qui est plus loin dans le même axe aussi : le cône s'ouvre")
+	_verifier(
+		est.pv_actuels == avant_est,
+		"…et celui de l'AUTRE CÔTÉ ne l'est pas : le cône a une direction, il ne balaie pas tout autour"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ LE PLATEAU JUGE COMME LE COULOIR : LE SOIN PASSE AVANT, MÊME CONTRE UN POUVOIR PLUS FORT (20 déc. 2026).
 ## Doctrine de l'auteur, ses mots : « la sélection des pouvoirs et les déplacements de l'IA sont les seules choses qui
 ## changent en mode tactique […] mais les modes de calculs/limitations etc n'ont aucune raison d'être différents ! »
 ##

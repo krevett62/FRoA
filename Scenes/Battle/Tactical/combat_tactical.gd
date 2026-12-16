@@ -1420,6 +1420,29 @@ func _portee_d_un_pouvoir(cap: FicheCapacite) -> int:
 	return maxi(1, int(cap.portee))
 
 
+## ⭐⭐⭐ À QUELLE DISTANCE SE VISE UNE ZONE — et ce n'est PAS toujours ce que la fiche déclare (20 déc. 2026).
+##
+## ⚠️⚠️ UNE FORME DIRECTIONNELLE (cône, ligne, blast) PART DU LANCEUR : sa case visée ne donne que la DIRECTION, et
+## sa longueur vient de `taille_de_zone` — la règle des formes le dit noir sur blanc (« seuls single, burst, wall et
+## explosion s'en servent », voir ReglesTactiques.cases_d_une_forme). Lire `range_squares` pour elles était donc
+## doublement faux, et le cas de l'auteur le montre : Thunder halbert déclare « Range Squares 0, Forme De Zone Cone,
+## Taille De Zone 7 » — la visée se réduisait donc à SA PROPRE CASE, où aucune direction n'existe. Le pouvoir était
+## inutilisable, par l'IA comme par le joueur.
+## ⭐ On laisse donc deux cases de visée aux formes directionnelles : de quoi donner les HUIT directions.
+## ⚠️ Le MUR n'est pas dans le lot : il se POSE à distance (c'est `range_squares` qui le place) et il est le seul à
+## écouter une direction imposée — sa rotation.
+func _portee_de_visee_d_une_zone(cap: FicheCapacite) -> int:
+	var portee := _portee_d_un_pouvoir(cap)
+	if cap == null or not _le_pouvoir_vise_une_zone(cap):
+		return portee
+	var directionnelle := (
+		cap.forme_de_zone == GameConstants.FormeDeZone.CONE
+		or cap.forme_de_zone == GameConstants.FormeDeZone.LINE
+		or cap.forme_de_zone == GameConstants.FormeDeZone.BLAST
+	)
+	return maxi(2, portee) if directionnelle else portee
+
+
 ## ⭐⭐⭐ QUI CE POUVOIR PEUT PRENDRE : c'est le CIBLAGE de la capacité, et c'est ici — et nulle part ailleurs —
 ## que l'écran lui donne un sens sur une grille : les deux camps du plateau.
 ## ⚠️ ALL et ANY prennent tout ce qui vit : c'est ce que le projet en dit (« ALL = tout le monde », voir
@@ -1983,7 +2006,9 @@ func _la_forme_visee() -> Array[Vector2i]:
 	if not _le_pouvoir_vise_une_zone(cap):
 		return cases
 	var mienne := plateau.origine_de(unite_active)
-	if plateau.distance(mienne, case_survolee) > _portee_du_pouvoir_choisi():
+	# ⚠️ LA VISÉE D'UNE ZONE, PAS LA PORTÉE DE L'ACTION (voir `_portee_de_visee_d_une_zone`) : une forme
+	# directionnelle se vise à deux cases même quand sa fiche dit 0, sinon on ne pourrait lui donner aucune direction.
+	if plateau.distance(mienne, case_survolee) > _portee_de_visee_d_une_zone(cap):
 		return cases
 	for cellule in ReglesTactiques.cases_d_une_forme(
 		cap.forme_de_zone, cap.taille_de_zone, case_survolee, mienne, _direction_du_mur()
@@ -2005,7 +2030,7 @@ func _poser_la_zone(origine: Vector2i) -> bool:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
 		return false
-	var portee := _portee_du_pouvoir_choisi()
+	var portee := _portee_de_visee_d_une_zone(cap)
 	var mienne := plateau.origine_de(unite_active)
 	var ecart := plateau.distance(mienne, origine)
 	if ecart > portee:
@@ -2369,8 +2394,9 @@ func _le_pouvoir_part_d_ici(monstre: FicheEntite, capacite: FicheCapacite) -> bo
 	if capacite == null:
 		return false
 	if _le_pouvoir_vise_une_zone(capacite):
-		return _est_une_zone_centree(capacite) \
-			and _placement_de_zone(monstre, capacite) != Vector2i(-1, -1)
+		# ⚠️ TOUTES LES FORMES, DIRECTIONNELLES COMPRISES depuis le 20 déc. 2026 (voir `_placement_de_zone`) : un
+		# cône, une ligne ou un blast se placent aussi, puisque leur case visée donne leur orientation.
+		return _placement_de_zone(monstre, capacite) != Vector2i(-1, -1)
 	var mienne := plateau.origine_de(monstre)
 	var portee := _portee_d_un_pouvoir(capacite)
 	for autre in plateaux_occupants():
@@ -2399,18 +2425,6 @@ func _vivants_du_camp_de(monstre: FicheEntite) -> Array[FicheEntite]:
 	return camp
 
 
-## ⭐⭐ LES FORMES DONT LA CASE VISÉE EST TOUT LE CHOIX : celles qui se posent AUTOUR d'un point. Le cône, la ligne,
-## le mur et le blast partent du LANCEUR et se dirigent vers la case visée : leur orientation est une seconde
-## décision, et elle n'est pas encore donnée à l'IA.
-static func _est_une_zone_centree(cap: FicheCapacite) -> bool:
-	if cap == null or cap.taille_de_zone <= 0:
-		return false
-	return (
-		cap.forme_de_zone == GameConstants.FormeDeZone.BURST
-		or cap.forme_de_zone == GameConstants.FormeDeZone.EXPLOSION
-	)
-
-
 ## ⭐⭐⭐ OÙ POSER LA ZONE : LA CASE QUI RENTABILISE LE PLUS (demande de l'auteur : « on cherche à cibler le
 ## maximum d'ennemis pour rentabiliser »). On essaie TOUTES les cases que le pouvoir peut atteindre, on compte
 ## ce que chacune prendrait, et c'est `ChoixDesPouvoirs.meilleure_zone` qui tranche — le plus d'ennemis, puis le
@@ -2426,15 +2440,31 @@ static func _est_une_zone_centree(cap: FicheCapacite) -> bool:
 ## `attaquer_avec_arme()`, qui LANCE LES DÉS. Une décision de placement ne doit pas décaler la suite des tirages
 ## — c'est le piège de la portée, et la raison d'être de ce lecteur-là.
 ## Rend Vector2i(-1, -1) quand aucun placement ne vaut le coup — la créature renonce et garde son tour.
+##
+## ⭐⭐⭐ ELLE PLACE TOUTES LES FORMES, DIRECTIONNELLES COMPRISES (20 déc. 2026, correction de l'auteur) : « sur le
+## plateau thunder halbert normalement a une zone d'action, elle cible tout ceux qui sont dans la zone pas tout le
+## groupe. C'est la différence entre le tactique et le classique on n'utilise pas le même système de ciblage ».
+## ⚠️⚠️ LA CASE VISÉE NE VEUT PAS DIRE LA MÊME CHOSE SELON LA FAMILLE, et c'est la règle des formes qui le dit
+## (voir ReglesTactiques.cases_d_une_forme) :
+##   • une zone CENTRÉE (burst, explosion) se pose AUTOUR de la case visée — c'est son centre, et le nombre de
+##     créatures prises est tout le choix ;
+##   • une zone DIRECTIONNELLE (cône, ligne, blast) PART DU LANCEUR : la case visée ne donne que la DIRECTION. On
+##     essaie donc les cases accessibles, et chacune est une orientation possible — un cône qui vise à l'ouest ne
+##     prend pas ce qui est à l'est. Le MUR est le seul à écouter la direction imposée (sa rotation au clic droit,
+##     voir `_direction_du_mur`), parce qu'il se POSE.
+## ⚠️ C'est pour ça que cette fonction passait avant par `_est_une_zone_centree` et écartait les formes
+## directionnelles : l'IA n'avait pas de viseur pour elles. Elle en a un maintenant, et c'est cette même boucle.
 func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
-	if not _est_une_zone_centree(cap):
+	if cap == null or not _le_pouvoir_vise_une_zone(cap):
 		return Vector2i(-1, -1)
 	var mienne := plateau.origine_de(monstre)
 	if mienne == Vector2i(-1, -1):
 		return Vector2i(-1, -1)
 	# ⚠️ LU UNE SEULE FOIS, avant les boucles : c'est le même élément pour toutes les cases et tous les alliés.
 	var element: GameConstants.TypeDegats = cap.get_element_declare(monstre)
-	var portee := _portee_d_un_pouvoir(cap)
+	# ⚠️ LA VISÉE d'une zone, et non sa portée d'action (voir `_portee_de_visee_d_une_zone`) : c'est ce qui permet
+	# à un cône ou une ligne de recevoir une DIRECTION même quand la fiche déclare 0.
+	var portee := _portee_de_visee_d_une_zone(cap)
 	var candidats: Array = []
 	for x in range(plateau.largeur):
 		for y in range(plateau.hauteur):
@@ -2442,7 +2472,7 @@ func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 			if plateau.distance(mienne, ancre) > portee:
 				continue
 			var cases := ReglesTactiques.cases_d_une_forme(
-				cap.forme_de_zone, cap.taille_de_zone, ancre, mienne, Vector2i.ZERO
+				cap.forme_de_zone, cap.taille_de_zone, ancre, mienne, _direction_du_mur()
 			)
 			var ennemis := 0
 			var allies := 0
@@ -2895,21 +2925,34 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 			# Une attaque épuisée rend la main à l'attaque par défaut de la fiche : le coup part quand même.
 			_frapper(monstre, cible)
 			continue
-		# ⭐⭐⭐ CE COUP PREND-IL TOUT LE GROUPE ? (20 déc. 2026, retour de l'auteur : « à chaque fois qu'il utilise
-		# thunder halbert il n'attaque qu'un seul personnage (alors que c'est une attaque qui cible le groupe) »).
-		# ⚠️⚠️ LA RÈGLE EST CELLE DU COULOIR, et elle se DEMANDE à la couche partagée — jamais réécrite ici :
-		# `ActionsDeCombat.le_coup_prend_le_groupe` lit la cible de la CAPACITÉ (« le classeur dit que Thunder halbert
-		# vise le groupe »), puis celle de l'ARME. Le couloir l'applique depuis le même correctif ; cet écran, lui,
-		# passait `[cible]` en dur, quel que soit le pouvoir.
-		# ⚠️ ELLE EST REDEMANDÉE À CHAQUE COUP, et non une fois pour la salve : une créature qui enchaîne peut changer
-		# d'attaque, et donc de cibles, d'un coup à l'autre.
-		var cibles: Array[FicheEntite] = [cible]
-		if ActionsDeCombat.le_coup_prend_le_groupe(arme, attaque):
-			var tous: Array[FicheEntite] = _cibles_a_portee_par_le_pouvoir(monstre, attaque)
-			if not tous.is_empty():
-				cibles = tous
+		# ⭐⭐⭐ SUR LE PLATEAU, LE CIBLAGE EST LA ZONE — PAS LE GROUPE DU CLASSIQUE (20 déc. 2026, correction de
+		# l'auteur) : « sur le plateau thunder halbert normalement a une zone d'action, elle cible tout ceux qui sont
+		# dans la zone pas tout le groupe. C'est la différence entre le tactique et le classique on n'utilise pas le
+		# même système de ciblage ».
+		# ⚠️⚠️ `ActionsDeCombat.le_coup_prend_le_groupe` est une règle DU CLASSEUR (ENEMY_GROUP, ALL_ENEMY : des
+		# groupes de joueurs, pas des cases) : elle n'a rien à faire ici, et `_le_pouvoir_peut_viser` dit déjà le
+		# reste — « CE QUE LE PLATEAU PEUT PRENDRE SE LIT SUR cible_plateau, ET SURTOUT PAS SUR cible : le classeur
+		# visait un GROUPE, le plateau prend des créatures CASE PAR CASE ».
+		# ⭐⭐ LA BONNE RÈGLE EST DONC ICI, ET ELLE EXISTE DÉJÀ : la forme du pouvoir (voir `_placement_de_zone`), le
+		# filtre du plateau (self, ally, enemy, all — `cible_plateau`) et le chemin du joueur (`_poser_la_zone`, donc
+		# `_lancer_sur`). Un cône prend ce qu'il couvre, une case unique ne prend qu'une créature, et personne
+		# d'autre — c'est tout.
+		if _le_pouvoir_vise_une_zone(attaque):
+			var ancre := _placement_de_zone(monstre, attaque)
+			if ancre == Vector2i(-1, -1):
+				# La zone ne se pose nulle part d'ici (ou ne prendrait personne) : la créature frappe plutôt que
+				# de perdre son tour en silence. C'est ce que fait le pouvoir de zone juste à côté (voir
+				# _jouer_le_monstre).
+				_frapper(monstre, cible)
+				continue
+			pouvoir_choisi = { "capacite": attaque }
+			var posee := _poser_la_zone(ancre)
+			pouvoir_choisi = {}
+			if not posee:
+				_frapper(monstre, cible)
+			continue
 		pouvoir_choisi = { "capacite": attaque }
-		_lancer_sur(cibles)
+		_lancer_sur([cible] as Array[FicheEntite])
 		pouvoir_choisi = {}
 	# ⭐ ON LAISSE LIRE LA SALVE AVANT QUE LA MAIN PASSE : c'est l'attente du tour, et elle sert aussi à séparer deux
 	# monstres qui jouent d'affilée (voir la fin de _jouer_le_monstre).
