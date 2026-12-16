@@ -96,7 +96,15 @@ static func appliquer_et_rendre(
 					bool(verdict.get("resiste", false)))
 	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
 	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
+	var identifiant := statut.strip_edges()
+	var portes_par_les_effets := etats_portes_par_les_effets(effets)
 	for membre in cibles:
+		# ⚠️⚠️ PAS DE DOUBLE POSE : dès qu'un EFFET de la liste porte lui-même cet état (voir
+		# EffetCapacite.statut_inflige), c'est LUI qui le pose — avec ses chances — et le champ `statut`
+		# de la source se tait. C'est ce qui permet aux DEUX FORMES de cohabiter (une capacité qui garde
+		# son ancien champ tout en ayant l'état dans ses effets) sans que l'état tombe deux fois.
+		if portes_par_les_effets.has(identifiant):
+			continue
 		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, les_heros):
 			resultat.phrases.append(phrase)
 	return resultat
@@ -149,6 +157,17 @@ static func _appliquer_un_effet(
 	) -> Array[String]:
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
+		return logs
+
+	# 0. ⭐⭐⭐ SES CHANCES (voir EffetCapacite.chance) : le SEUL endroit où un effet de tout le moteur
+	#    décide s'il a lieu — un sort, un pouvoir du classeur, un piège, un événement et un coup d'arme
+	#    passent tous par ici. C'est ce qui permet à un coup de porter trois états à 30 %, 15 % et 5 %.
+	#    ⚠️⚠️ AUCUN DÉ N'EST TIRÉ À 100 (le défaut de tout ce qui existe) : l'ordre des tirages d'un
+	#    combat ne bouge donc pas d'un pouce tant qu'aucune donnée n'annonce de chance. Un effet qui
+	#    rate n'entraîne NI sa sauvegarde NI l'état qu'il porte : rien de lui n'a eu lieu.
+	if effet.chance <= 0:
+		return logs
+	if effet.chance < 100 and DiceUtils.random_int(1, 100) > effet.chance:
 		return logs
 
 	# 1. LA SAUVEGARDE. Elle est jouée à la difficulté de la source, avec le type que l'effet déclare
@@ -214,13 +233,18 @@ static func _appliquer_un_effet(
 	# cas d'un piège ou d'un autel, dont le comportement ne bouge donc pas d'un pouce.
 	var formule := effet.formule_effective(0, 0, niveau_de_l_effet)
 	var valeur := 0
-	if lanceur != null:
-		valeur = maxi(0, lanceur.valeur_d_un_effet(effet, lanceur.level, slots_en_plus, niveau_de_l_effet))
-		# ⚠️ La formule MONTRÉE dans le journal (les phrases ci-dessous) doit être celle qui a servi : sans
-		# cela, un sort lancé dans un emplacement supérieur s'annoncerait avec sa formule de base.
-		formule = effet.formule_effective(lanceur.level, slots_en_plus, niveau_de_l_effet)
-	else:
-		valeur = maxi(0, DiceUtils.get_value(formule))
+	# ⭐⭐⭐ UN EFFET QUI NE FAIT QUE POSER UN ÉTAT (Effect.STATUT) NE CALCULE RIEN : sa formule n'est
+	# lue par personne (c'est l'état qui porte sa force, voir FicheEntite._effet_par_tour), et tirer
+	# ses dés pour rien DÉCALERAIT la suite des tirages de tout le combat. Les autres branches, elles,
+	# lisent `valeur` et `formule` exactement comme avant — cette garde ne déplace aucun dé.
+	if effet.type != GameConstants.Effect.STATUT:
+		if lanceur != null:
+			valeur = maxi(0, lanceur.valeur_d_un_effet(effet, lanceur.level, slots_en_plus, niveau_de_l_effet))
+			# ⚠️ La formule MONTRÉE dans le journal (les phrases ci-dessous) doit être celle qui a servi : sans
+			# cela, un sort lancé dans un emplacement supérieur s'annoncerait avec sa formule de base.
+			formule = effet.formule_effective(lanceur.level, slots_en_plus, niveau_de_l_effet)
+		else:
+			valeur = maxi(0, DiceUtils.get_value(formule))
 	match effet.type:
 		GameConstants.Effect.WEAPON_DAMAGE:
 			# ⭐⭐⭐ UN COUP À N % DES DÉGÂTS D'ARME (le « coup brutal » à 300 %) : la base est l'ARME DE CELUI QUI
@@ -347,6 +371,10 @@ static func _appliquer_un_effet(
 			if levees > 0:
 				logs.append("  %s est délivré (%d état(s) levé(s))" % [_le_nom(membre, les_heros), levees])
 
+	# 3. ⭐⭐⭐ L'ÉTAT QUE CET EFFET POSE LUI-MÊME (voir EffetCapacite.statut_inflige) : c'est LÀ que
+	#    plusieurs états peuvent tomber sur le même coup, chacun avec ses chances et sa sauvegarde. Il
+	#    vient APRÈS la valeur de l'effet, jamais avant, et jamais sur un mort.
+	logs.append_array(_poser_l_etat_de_l_effet(effet, membre, nom_source, niveau_de_l_effet, les_heros, verdict))
 	return logs
 
 
@@ -357,6 +385,12 @@ static func _appliquer_un_effet(
 ## ⭐ `niveau` est le NIVEAU D'EFFET demandé par la source (voir EffetCapacite.formule_effective) : il
 ## part avec l'état et multiplie ses effets de base — un piège à dards « niveau 3 » empoisonne trois
 ## fois plus fort, avec le même « poison » du catalogue.
+##
+## ⚠️⚠️ C'EST LA FORME ANCIENNE — un état ANNONCÉ À CÔTÉ DES EFFETS (FicheCapacite.statut_inflige, le
+## `statut` d'un piège, d'un autel, d'un événement). Depuis le 18 déc. 2026, un effet peut porter le
+## sien (`EffetCapacite.statut_inflige`), et c'est `_poser_l_etat_de_l_effet` qui s'en charge, un état
+## par effet, chacun avec ses chances. Les deux formes vivent ensemble : celle-ci n'est appelée que si
+## l'état n'est porté par AUCUN effet de la liste (voir `etats_portes_par_les_effets`).
 static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[EffetCapacite],
 		membre: FicheEntite, niveau: int = 0, les_heros: Array = []) -> Array[String]:
 	var logs: Array[String] = []
@@ -376,6 +410,50 @@ static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[
 	for phrase in membre.appliquer_statut(identifiant, -1, nom_source, source, false, niveau, true):
 		logs.append("  " + phrase)
 	return logs
+
+
+## ⭐⭐⭐ L'ÉTAT QU'UN EFFET POSE LUI-MÊME (voir EffetCapacite.statut_inflige), appelé à la fin de
+## l'application de CET effet — jamais avant : ses chances ont été tirées, sa sauvegarde a été jouée, et
+## un effet annulé n'a même pas atteint ce point.
+##
+## ⚠️⚠️ DEUX GARDES, ET CE SONT CELLES DU MOTEUR TOUT ENTIER :
+##   • un effet RÉSISTÉ ne pose pas son état — exactement la règle de l'état d'une capacité (voir
+##     `etat_refuse` dans ActionsDeCombat) : la sauvegarde qui a réussi protège aussi de ce qui suit ;
+##   • l'état ne tombe que sur un VIVANT — on n'empoisonne pas un mort.
+##
+## ⭐ L'état passe ensuite par la porte ordinaire (`FicheEntite.appliquer_statut`, `resistible = vrai`) :
+## l'immunité d'abord, la résistance aux états ensuite, et ses phrases au journal. Rien de particulier
+## n'est fait pour un état porté par un effet — c'est un état comme les autres.
+static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, nom_source: String,
+		niveau: int, les_heros: Array, verdict: Dictionary) -> Array[String]:
+	var logs: Array[String] = []
+	if effet == null or membre == null or not membre.est_vivant():
+		return logs
+	if effet.statut_inflige.strip_edges().is_empty() or bool(verdict.get("resiste", false)):
+		return logs
+	# ⚠️ La source de l'état EST cet effet : c'est lui qui donne à l'état sa durée et, s'il se déclenche
+	# chaque tour, sa force et son élément (voir FicheEntite._effet_par_tour).
+	var porteurs: Array[EffetCapacite] = [effet]
+	return _appliquer_l_etat(effet.statut_inflige, nom_source, porteurs, membre, niveau, les_heros)
+
+
+## ⭐⭐⭐ LES ÉTATS QUE LES EFFETS D'UNE LISTE PORTENT EUX-MÊMES (voir EffetCapacite.statut_inflige).
+##
+## C'est ce qui permet à l'ANCIENNE forme de ne pas poser deux fois le même état : dès qu'un effet du
+## coup porte l'état, le champ `statut_inflige` de la capacité se tait. Le cas se produit dès qu'une
+## capacité garde son ancien champ alors qu'un de ses effets porte déjà le sien — une donnée mixte, qu'on
+## ne veut ni refuser ni voir doubler.
+##
+## Rend les identifiants SANS DOUBLON, dans l'ordre des effets.
+static func etats_portes_par_les_effets(effets: Array[EffetCapacite]) -> PackedStringArray:
+	var portes := PackedStringArray()
+	for effet in effets:
+		if effet == null:
+			continue
+		var identifiant := effet.statut_inflige.strip_edges()
+		if not identifiant.is_empty() and not portes.has(identifiant):
+			portes.append(identifiant)
+	return portes
 
 
 ## La sauvegarde d'un effet comme la SOURCE l'entend : l'effet déclare la sienne, et une source qui

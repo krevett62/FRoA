@@ -22,20 +22,28 @@ extends RefCounted
 ##   5. LES SORTS SE PIOCHEnt dans le catalogue d20 du NIVEAU annonce (« Spells(75%):M2 »),
 ##      en prenant ceux qui ont de VRAIS EFFETS — les placeholders du catalogue ne servent rien.
 ##      Le catalogue ne distingue pas les sorts de mage et de prêtre : il n'y a qu'une liste.
-##   6. LES ATTAQUES SPÉCIALES SE TRADUISENT AINSI :
-##      • « On hit, chance for:poison/paralyze/sleep/instant death »  → l'état du catalogue ;
-##      • « level drain »     → l'enum LEVEL_DRAINED n'a PAS de ressource : on pose la Malédiction
-##                              avec les trois effets que sa description annonce (-1 à tous les
-##                              jets, -1 au DD, -5 PV), cumulables. C'est SIGNALÉ à l'auteur ;
-##      • « armor destroyed » → Malédiction CUMULABLE de -1 en défense (jamais de dégâts aux
-##                              objets : l'auteur ne veut pas priver un joueur de ce qu'il a gagné) ;
-##      • « drain luck »      → Malédiction cumulable de -1 en Chance ;
-##      • « drain vitality »  → Malédiction cumulable de -1 en Constitution ;
+##   6. LES ATTAQUES SPÉCIALES SE TRADUISENT AINSI — et depuis le 18 déc. 2026 ELLES SONT TOUTES
+##      GARDÉES, chacune avec ses chances (voir CHANCES_DES_ETATS plus bas) :
+##      • « On hit, chance for:poison/paralyze/sleep/instant death » → l'état du catalogue, avec la
+##        chance de l'auteur pour chacun (poison 40 %, paralysie et sommeil 30 %, mort subite 5 %) ;
+##      • « level drain »     → l'état `level_drained` du catalogue (15 %), que le TEMPLE SEUL répare ;
+##      • « armor destroyed » → l'état `curse` (20 %) et une Malédiction CUMULABLE de -1 en défense
+##                              (jamais de dégâts aux objets : l'auteur ne veut pas priver un joueur
+##                              de ce qu'il a gagné) ;
+##      • « drain luck » …    → l'état `curse` (20 %) et la Malédiction cumulable de la
+##        « drain mental »       caractéristique, copiée des capacités PARTAGÉES de d20_wizardry ;
 ##      • « Regen Nhp/round » → l'état `regeneration` ;
 ##      • « Breath attack(x%, Feu) » → une capacité SANS jet de touche, de l'élément annoncé ;
 ##      • « Can steal(x%) »   → `unused_placeholder`, pour référencement seulement ;
 ##      • « Can call for help » → noté (le patron d'invocation du classeur existe déjà, mais
 ##                              aucun patron nommé ne le déclenche pour ces créatures).
+##
+## ⭐⭐⭐ PLUSIEURS ATTAQUES SPÉCIALES SUR LE MÊME COUP ÉTAIENT IMPOSSIBLES AVANT LE 18 DÉC. 2026 : le
+## moteur ne posait qu'UN état par attaque, et cet outil devait donc garder le plus grave (une table de
+## gravité), en signalant les autres. L'ÉTAT VIT MAINTENANT DANS L'EFFET QUI LE PORTE, avec ses chances
+## (`EffetCapacite.statut_inflige` et `.chance`) : la ligne du fichier est donc suivie à la lettre, et
+## « level drain(1), drain luck, sleep, poison, paralyze, instant death » (le Laughing Kettle) donne
+## SIX effets sur la même attaque, chacun avec sa chance.
 ##
 ## ⭐⭐⭐ LES DEUX CHIFFRES DE « MagicResist% » — CE QUE L'AUTEUR A CORRIGÉ LE 17 DÉC. 2026. La colonne
 ## porte « X/Y », et les deux valeurs ne disent PAS la même chose (paroles de l'auteur : « les valeurs
@@ -116,31 +124,28 @@ const DRAINS_DU_FICHIER: Dictionary = {
 	"drain mental": "drain_mental",
 }
 
-## ⭐⭐⭐ LA GRAVITÉ DES ÉTATS, ET POURQUOI IL EN FAUT UNE. Le moteur ne pose QU'UN état par attaque,
-## alors que le fichier les cumule : « On hit, chance for:level drain(1), drain luck, sleep, poison,
-## paralyze, instant death » — six sur la même ligne, et c'est le Laughing Kettle. Sans cette table,
-## c'est le DERNIER mot écrit qui gagne, ce qui revient à tirer au sort : le même genre de monstre
-## poserait la mort subite plutôt que le drain de niveau selon l'ordre de la ligne.
+## ⭐⭐⭐ LES CHANCES DES ATTAQUES SPÉCIALES, DONNÉES PAR L'AUTEUR (18 déc. 2026) : « on peut utiliser
+## pour les chiffres : poison 40 %, sommeil/paralysie 30 %, drain_stat/drain_ac (le armor destroyed
+## converti) 20 %, level_drain 15 %, instant death 5 % ».
 ##
-## ⭐ ON GARDE DONC LE PLUS GRAVE, et les autres sont SIGNALÉS (jamais perdus en silence). Un état
-## absent de cette table vaut 10 : il s'efface devant tout ce qui est nommé ici.
-const GRAVITE_DES_ETATS: Dictionary = {
-	"dead": 100,
-	"petrified": 90,
-	"level_drained": 80,
-	"paralysis": 70,
-	"stun": 65,
-	"sleep": 60,
-	"charmed": 55,
-	"confused": 50,
-	"fear": 45,
+## ⚠️⚠️ LE FICHIER DE WIZARDRY N'ÉCRIT AUCUNE CHANCE sur ses lignes « On hit, chance for:… » : ces
+## nombres sont donc la SEULE source, et ils sont les SIENS, pas une invention de l'outil. Un état
+## absent de cette table est SIGNALÉ plutôt que doté d'un nombre inventé (voir _poser_l_etat_sur_touche).
+##
+## ⭐ Et c'est ce qui remplace l'ancienne table de gravité : le moteur ne posait qu'UN état par attaque,
+## l'outil gardait donc le plus grave ; maintenant que chaque état a ses chances, ils sont TOUS gardés.
+const CHANCES_DES_ETATS: Dictionary = {
 	"poison": 40,
-	"disease": 35,
-	"disease_con": 34,
-	"blind": 30,
-	"weaken": 25,
-	"curse": 20,
+	"sleep": 30,
+	"paralysis": 30,
+	"level_drained": 15,
+	"dead": 5,
 }
+
+## Les DRAINS de caractéristique, et « armor destroyed » (qui devient un drain de DÉFENSE) : 20 %, le
+## chiffre de l'auteur — « drain_stat/drain_ac 20 % ». Les deux sont des Malédictions cumulables du
+## catalogue, pas des états : leur chance s'écrit sur les EFFETS qui les portent.
+const CHANCE_D_UN_DRAIN: int = 20
 
 ## Ce que chaque type de créature rend immunisé — la règle du d20, pas celle du fichier : un mort
 ## vivant ne dort pas, ne se charme pas, ne se paralyse pas et ne s'empoisonne pas.
@@ -471,10 +476,9 @@ static func _sur_touche(c: Dictionary, monstre: FicheEntite,
 			if not _etat_existe(identifiant):
 				erreurs.append("« %s » : l'état « %s » n'est pas au catalogue" % [monstre.nom, identifiant])
 				continue
-			var ecarte := _poser_etat(attaque, identifiant)
-			if not ecarte.is_empty():
-				notes.append("« %s » : l'état « %s » cède la place à « %s » (plus grave)" % [
-					monstre.nom, ecarte, attaque.statut_inflige])
+			# ⭐ TOUS les états de la ligne sont posés, chacun avec sa chance (18 déc. 2026) : il n'y a
+			# plus de table de gravité qui en écarte, le moteur sait en porter plusieurs sur le même coup.
+			_poser_l_etat_sur_touche(attaque, identifiant, notes)
 			recenses["états infligés sur touche"] = int(recenses.get("états infligés sur touche", 0)) + 1
 			continue
 		if cle.begins_with("level drain"):
@@ -514,31 +518,48 @@ static func _curse(monstre: FicheEntite, attaque: FicheCapacite, nom: String,
 		effet.formule = str(int(valeurs[i]))
 		effet.duree_type = GameConstants.EffectDuration.PERMANENT
 		effet.cumul = GameConstants.Cumul.CUMULABLE
+		# ⭐ SES CHANCES : 20 %, le chiffre de l'auteur (« drain_stat/drain_ac 20 % ») — « armor
+		# destroyed » EST un drain, celui de la DÉFENSE.
+		effet.chance = CHANCE_D_UN_DRAIN
+		# ⭐⭐⭐ ET LE PREMIER EFFET PORTE L'ÉTAT DU CATALOGUE (`curse`) : c'est lui qui rend la perte
+		# levable par les remèdes ordinaires et qui la fait peser sur les totaux. L'état vit DANS
+		# l'effet depuis le 18 déc. 2026 — c'est ce qui lui donne sa chance et sa place dans la liste.
+		if i == 0:
+			effet.statut_inflige = "curse"
 		effets.append(effet)
 	attaque.effets_hit = effets
-	# ⚠️ ON PASSE PAR LA TABLE DE GRAVITÉ, comme partout ailleurs : écrire « curse » ici, de but en
-	# blanc, écrasait un Drain de niveau déjà posé — et « armor destroyed » suit toujours les drains
-	# dans les lignes du fichier (LaLa Moo-Moo : « level drain(2), drain vitality, paralyze, armor
-	# destroyed »). Les EFFETS, eux, s'ajoutent quand même : seule l'étiquette de l'état est en jeu.
-	_poser_etat(attaque, "curse")
 	attaque.description = "%s\n(import Wizardry : « %s », cumulable, levable par les remèdes)" % [
 		attaque.description, nom]
 
 
-## ⭐⭐⭐ LE SEUL ENDROIT OÙ `statut_inflige` S'ÉCRIT, avec la table de gravité : le plus grave gagne,
-## et celui qui est écarté est RENDU pour que l'appelant le dise — une attaque spéciale perdue en
-## silence serait une donnée que le fichier porte et que la fiche n'a plus.
-static func _poser_etat(attaque: FicheCapacite, identifiant: String) -> String:
-	if identifiant.is_empty():
-		return ""
-	var actuel := attaque.statut_inflige
-	if actuel.is_empty():
-		attaque.statut_inflige = identifiant
-		return ""
-	if int(GRAVITE_DES_ETATS.get(identifiant, 10)) > int(GRAVITE_DES_ETATS.get(actuel, 10)):
-		attaque.statut_inflige = identifiant
-		return actuel
-	return identifiant
+## ⭐⭐⭐ LE SEUL ENDROIT OÙ UN ÉTAT DE « ON HIT » S'ÉCRIT, depuis le 18 déc. 2026 : un EFFET qui porte
+## l'état ET ses chances (voir EffetCapacite.statut_inflige et .chance), ajouté à la liste `effets_hit`
+## de l'attaque — donc posé seulement si le coup a porté, comme tous les effets de cette liste.
+##
+## ⚠️⚠️ CE QUI A DISPARU ICI, ET C'EST VOULU : la table de gravité. Elle existait parce que le moteur ne
+## savait poser QU'UN état par attaque, et elle choisissait le plus grave — le Laughing Kettle en annonce
+## six. Chaque état ayant maintenant sa chance, le fichier est suivi à la lettre, et les chances sont
+## celles de l'auteur (voir CHANCES_DES_ETATS).
+##
+## ⚠️ Un état que l'auteur n'a pas chiffré est posé à 100 % ET SIGNALÉ : c'est le défaut du moteur, et
+## l'outil ne fabrique pas un nombre d'équilibrage à sa place.
+static func _poser_l_etat_sur_touche(attaque: FicheCapacite, identifiant: String,
+	notes: PackedStringArray) -> void:
+	if attaque == null or identifiant.is_empty():
+		return
+	if not CHANCES_DES_ETATS.has(identifiant):
+		notes.append("« %s » : aucune chance annoncée pour l'état « %s » — posé à 100 %%, à régler" % [
+			attaque.nom, identifiant])
+	var effet := EffetCapacite.new()
+	# ⭐ LE TYPE EST `STATUT` : cet effet ne fait AUCUNE valeur, il pose son état — et c'est ce qui
+	# empêche le moteur de tirer des dés pour rien (il le sait, voir ApplicationEffets).
+	effet.type = GameConstants.Effect.STATUT
+	effet.formule = "0"
+	effet.statut_inflige = identifiant
+	effet.chance = int(CHANCES_DES_ETATS.get(identifiant, 100))
+	var effets: Array = attaque.effets_hit.duplicate()
+	effets.append(effet)
+	attaque.effets_hit = effets
 
 
 ## ⭐⭐ LE DRAIN DE CARACTÉRISTIQUE : on ne fabrique PAS l'effet ici, on COPIE celui de la capacité
@@ -552,25 +573,24 @@ static func _drainer(attaque: FicheCapacite, identifiant: String, notes: PackedS
 	if drain == null:
 		return false
 	var effets: Array = attaque.effets_hit.duplicate()
+	# ⭐⭐⭐ LE PREMIER EFFET COPIE PORTE L'ÉTAT du catalogue que la capacité partagée annonce (le `curse`,
+	# levable par les remèdes ordinaires — c'est toute la différence avec le Drain de niveau) : l'état
+	# vit DANS l'effet depuis le 18 déc. 2026, et c'est ce qui permet à un même coup de drainer la Force
+	# ET d'endormir. Tous prennent les chances de l'auteur pour les drains.
+	var premier := effets.size()
 	for effet in drain.effets:
 		# ⚠️⚠️ ON DUPLIQUE. `load()` met la ressource en CACHE : sans copie, les centaines de fiches
 		# qui appellent le même drain partageraient LA MÊME instance d'effet, et la moindre mutation
 		# en cours de partie contaminerait toutes les autres créatures. C'est arrivé sous les yeux de
 		# cet outil : après un import, `drain_strength` (Force, cible 8) se retrouvait porteur de la
 		# cible 5, et un « Armor Eater » qui n'a que « armor destroyed » affichait la cible d'un drain.
-		effets.append(effet.duplicate())
+		var copie: EffetCapacite = effet.duplicate()
+		copie.chance = CHANCE_D_UN_DRAIN
+		effets.append(copie)
+	if not drain.statut_inflige.is_empty() and effets.size() > premier:
+		var porteur: EffetCapacite = effets[premier]
+		porteur.statut_inflige = drain.statut_inflige
 	attaque.effets_hit = effets
-	# ⭐ La capacité pose la Malédiction du catalogue : c'est elle qui rend la perte LEVABLE par les
-	# remèdes ordinaires. Le Drain de niveau, lui, ne l'est pas — et c'est toute la différence.
-	#
-	# ⚠️⚠️ LE DRAIN DE NIVEAU GAGNE, parce que le moteur ne pose QU'UN état par attaque et que le
-	# fichier les cumule pourtant sur la même créature (« level drain(1), drain luck, sleep... », le
-	# Laughing Kettle et LaLa Moo-Moo le font tous les deux). Les effets de la caractéristique sont
-	# quand même ajoutés : la perte s'applique, et c'est le drain de niveau — le plus grave, celui
-	# que le temple doit réparer — que la fiche annonce.
-	var ecarte := _poser_etat(attaque, drain.statut_inflige)
-	if not ecarte.is_empty():
-		notes.append("le drain « %s » cède la place à « %s » (plus grave)" % [ecarte, attaque.statut_inflige])
 	attaque.description = "%s\n(import Wizardry : %s, cumulable, levable par les remèdes)" % [
 		attaque.description, drain.nom]
 	return true
@@ -587,9 +607,10 @@ static func _poser_le_drain_de_niveau(monstre: FicheEntite, attaque: FicheCapaci
 	if not _etat_existe("level_drained"):
 		notes.append("« %s » : l'état level_drained n'est pas au catalogue" % monstre.nom)
 		return false
-	var ecarte := _poser_etat(attaque, "level_drained")
-	if not ecarte.is_empty():
-		notes.append("« %s » : l'état « %s » cède la place au Drain de niveau" % [monstre.nom, ecarte])
+	# ⭐⭐⭐ Lui aussi vit DANS un effet depuis le 18 déc. 2026 : c'est ce qui lui donne sa chance
+	# (15 %, le chiffre de l'auteur) et ce qui lui permet de cohabiter avec les cinq autres attaques
+	# spéciales de la même ligne — le Laughing Kettle les empile toutes.
+	_poser_l_etat_sur_touche(attaque, "level_drained", notes)
 	attaque.description = "%s\n(import Wizardry : drain de niveau, réparable au temple seulement)" % attaque.description
 	return true
 
@@ -859,7 +880,12 @@ static func _resume(c: Dictionary) -> String:
 	var morceaux := PackedStringArray()
 	morceaux.append("Import Wizardry V : PV %s (fidèle), AC %d du fichier (convertie par 20 - AC), ToHit +%d, %d attaque(s)." % [
 		c["hp"], int(c["ac"]), int(c["tohit"]), str(c["degats"]).split(" ").size()])
-	morceaux.append("MR/DIS du fichier : %s." % c["mr_dis"])
+	# ⚠️⚠️ LA CLÉ EST `magic_resist` DEPUIS LE 17 DÉC. 2026 (le parseur écrivait `mr_dis`, un nom qui
+	# laissait croire à la dissimulation — c'était l'erreur de lecture que l'auteur a corrigée). Cette
+	# ligne est restée sur l'ancienne clé et faisait échouer CHAQUE fiche à sa description : « Invalid
+	# access to property or key 'mr_dis' ». Mesuré le 18 déc. 2026 en fabriquant les 174 fiches en
+	# mémoire — la description n'est qu'un texte, mais l'erreur arrêtait la conversion.
+	morceaux.append("MagicResist du fichier : %s (le premier chiffre est la RM, le second la résistance aux états)." % c["magic_resist"])
 	if not str(c["inconnu"]).is_empty():
 		morceaux.append("Nom d'origine non identifié : %s." % c["inconnu"])
 	if not str(c["sur_touche"]).is_empty():

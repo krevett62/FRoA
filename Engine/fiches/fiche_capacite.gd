@@ -86,8 +86,16 @@ extends Resource
 @export var effets_miss: Array[EffetCapacite] = []
 ## État du catalogue infligé à la cible quand la capacité porte (Statuts.get_ids()).
 ## Ex. : une morsure d'araignée inflige « poison », un sort de givre « etourdissement ».
-## Vide = aucun état. C'est le seul lien entre une capacité et un état : le catalogue ne
-## connaît pas les capacités, et le combat ne connaît ni l'un ni l'autre en détail.
+## Vide = aucun état.
+##
+## ⚠️⚠️ C'EST LA FORME ANCIENNE, CELLE DE L'ÉTAT UNIQUE — et elle est TOUJOURS LUE (les colonnes du
+## classeur, les pouvoirs écrits à la main). Depuis le 18 déc. 2026, un état vit AUSSI dans l'effet qui
+## le porte (`EffetCapacite.statut_inflige`) : c'est ce qui donne à chaque état SA chance, sa sauvegarde
+## et sa vie propres, et ce qui permet à un même coup d'en poser plusieurs (« paralysie 30 %, mort
+## 5 % »). ⭐ Le même état dans les deux endroits n'est posé qu'UNE fois : dès qu'un effet le porte, ce
+## champ se tait (voir ApplicationEffets.etats_portes_par_les_effets).
+##
+## ⚠️ Un pouvoir neuf écrit son état DANS SON EFFET, pas ici.
 @export var statut_inflige: String = ""
 ## ⭐⭐ LE NIVEAU D'EFFET QUE LA CAPACITÉ DONNE À CET ÉTAT (voir EffetCapacite.formule_effective) :
 ## « je pose un poison de niveau 3 » ⇒ ses effets de base comptent trois fois. 0 = aucun niveau, le cas

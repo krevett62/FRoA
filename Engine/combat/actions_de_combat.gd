@@ -734,7 +734,12 @@ static func lancer_une_capacite(
 			# (`statut_inflige`). L'auteur l'a demandé ainsi (16 déc. 2026) : « tout ce qui est d100 pour les
 			# capacités on le retrouve dans la capacité d100, bien séparée du d20 comme ça aucune confusion ».
 			var statut := _statut_pose_par(cap)
-			if not statut.is_empty():
+			# ⚠️⚠️ ET PAS DE DOUBLE POSE (18 déc. 2026) : dès qu'un EFFET du coup porte lui-même cet état
+			# (voir EffetCapacite.statut_inflige), c'est LUI qui le pose — avec ses chances — et l'ancien
+			# champ de la capacité se tait. Un coup en porte désormais autant qu'il veut, un par effet ;
+			# les deux lignes ci-dessous ne servent donc plus qu'aux capacités restées à l'ancienne forme.
+			if not statut.is_empty() \
+				and not ApplicationEffets.etats_portes_par_les_effets(effets).has(statut):
 				var phrase_etat := appliquer_un_etat(
 					cible, statut, cap.nom, cap.get_source_de_l_etat(), cap.niveau_effet
 				)
@@ -779,6 +784,12 @@ static func lancer_une_capacite(
 ## « Type » vaut « Effect », « Dispel » ou « Death »), le d20 par sa fiche (`statut_inflige`).
 ## L'auteur l'a demandé ainsi (16 déc. 2026) : « tout ce qui est d100 pour les capacités on le retrouve
 ## dans la capacité d100, bien séparée du d20 comme ça aucune confusion ».
+##
+## ⚠️⚠️ C'EST LA FORME ANCIENNE, CELLE D'UN ÉTAT UNIQUE : depuis le 18 déc. 2026, un état vit aussi
+## DANS l'effet qui le porte (`EffetCapacite.statut_inflige`), avec ses chances — c'est ce qui permet à
+## un coup d'en poser plusieurs, et c'est ce que l'import de Wizardry écrit désormais. Cette fonction
+## reste lue pour les capacités qui n'ont pas encore bougé (les colonnes du classeur, les 182 pouvoirs
+## du d20 écrits à la main), et l'appelant se tait dès qu'un effet porte le même état.
 ##
 ## ⚠️⚠️ LE CHAMP DU d20 EST ENCORE LU EN SECOND, ET C'EST VOLONTAIRE : vingt-deux pouvoirs déjà importés
 ## le portent (douze paralysie, six sommeil, trois poison, un sceaux) et leur état ne doit pas

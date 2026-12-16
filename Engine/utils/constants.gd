@@ -1695,7 +1695,19 @@ enum Effect {
 	## c'est-à-dire « retire-lui tout ce qu'il a » — donc la cible tombe à 0 PV, sans résistance, sans
 	## absorption et sans le plancher de 1 dégât de DoDamage. Le 9999 que le classeur porte ailleurs
 	## n'est qu'une valeur de formule, jamais appliquée telle quelle (voir Docs/VBA/GameScripts.bas).
-	EXECUTION
+	EXECUTION,
+	## ⭐⭐⭐ L'ÉTAT DU CATALOGUE, ET RIEN D'AUTRE : cet effet ne produit AUCUNE valeur — il POSE l'état
+	## que son `statut_inflige` nomme (voir EffetCapacite.statut_inflige). C'est lui qui donne à un état
+	## ses chances et sa place dans la liste des effets d'un coup.
+	##
+	## Demande de l'auteur (18 déc. 2026) : « on ne peut pas gérer les on hit avec plusieurs effets… le
+	## premier (les dégâts de l'attaque), le second (effet1), le troisième (effet2) » — le classeur de
+	## Wizardry empile jusqu'à six attaques spéciales sur la même ligne, et le moteur ne savait en
+	## poser qu'UNE (d'où la table de gravité de l'outil d'import, qui choisissait la plus grave).
+	##
+	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION, jamais au milieu : les .tres et les parties sauvegardent cet
+	## index, et un décalage rebrancherait tous les effets existants.
+	STATUT
 }
 
 enum EffectTarget {

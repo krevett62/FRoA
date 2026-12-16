@@ -291,38 +291,109 @@ func test_le_drain_de_niveau_ne_cède_qu_au_temple() -> void:
 	_fin("Le Drain de niveau résiste au Dispel universel, cède sur son nom, et le temple le répare")
 
 
-## ⭐⭐⭐ LE PLUS GRAVE GAGNE, ET C'EST DÉDUIT DU FICHIER. Le moteur ne pose qu'UN état par attaque
-## alors que le fichier en annonce jusqu'à six sur une ligne : ce test prend les créatures qui
-## annoncent un Drain de niveau SANS mort subite et vérifie que leur attaque porte bien
-## `level_drained`. Ceux qui annoncent les deux prennent la mort, et c'est la table de gravité qui
-## en décide — pas l'ordre de la ligne du fichier.
-func test_l_etat_le_plus_grave_gagne() -> void:
-	_debut("L'état le plus grave gagne le champ unique d'une attaque")
-	var attendus := 0
+## ⭐⭐⭐ TOUTES LES ATTAQUES SPÉCIALES SONT GARDÉES, CHACUNE AVEC SA CHANCE — et c'est DÉDUIT du fichier et
+## de l'OUTIL, jamais d'une valeur recopiée ici.
+##
+## ⚠️⚠️ AVANT LE 18 DÉC. 2026, LE MOTEUR NE POSAIT QU'UN ÉTAT PAR ATTAQUE : l'outil gardait donc le plus
+## grave (sa table de gravité) et signalait les autres. L'état vit maintenant DANS l'effet qui le porte
+## (`EffetCapacite.statut_inflige`), donc la ligne du fichier est suivie à la lettre — le Laughing Kettle
+## en annonce six, et la fiche les porte toutes.
+func test_toutes_les_attaques_speciales_sont_gardees() -> void:
+	_debut("Toutes les attaques spéciales d'une ligne sont importées, chacune avec ses chances")
+
+	# ⭐ L'ÉTAT DU DRAIN DE NIVEAU EST TROUVÉ PAR SA PROPRIÉTÉ — c'est celui que le TEMPLE répare, payé par
+	# niveau drainé (voir le test du Drain de niveau, plus haut) : son identifiant n'est pas écrit ici.
+	var service: Dictionary = ServicesDuTemple.get_service("drain")
+	var etat_du_drain := str(service.get("leve", ""))
+	_verifier(not etat_du_drain.is_empty(), "le catalogue a un état de Drain de niveau (celui du temple)")
+
 	var fautives := PackedStringArray()
+	var creatures_a_verifier := 0
+	var chances_verifiees := 0
 	for index in _creatures.size():
-		var texte := str(_creatures[index]["sur_touche"])
-		if texte.find("level drain") < 0:
+		var annonces := _etats_annonces(_creatures[index])
+		if not etat_du_drain.is_empty() and str(_creatures[index]["sur_touche"]).find("level drain") >= 0:
+			annonces.append(etat_du_drain)
+		if annonces.is_empty():
 			continue
-		if texte.find("instant death") >= 0:
-			# La mort subite est plus grave : ce n'est pas ce cas qui est vérifié ici.
-			continue
-		attendus += 1
+		creatures_a_verifier += 1
 		var chemin := _chemin(index)
 		if chemin.is_empty() or not ResourceLoader.exists(chemin):
 			continue
 		var monstre: FicheEntite = load(chemin)
 		if monstre == null:
 			continue
-		var porte := false
-		for capacite in monstre.capacites_innées:
-			if capacite != null and capacite.basic_attack and capacite.statut_inflige == "level_drained":
-				porte = true
-		if not porte:
-			fautives.append(str(_creatures[index]["nom"]))
-	_verifier(attendus > 0, "le fichier a bien des créatures à Drain de niveau sans mort subite (%d)" % attendus)
-	_egal(fautives.size(), 0, "elles portent toutes level_drained — fautives : %s" % str(fautives))
-	_fin("L'état le plus grave gagne le champ unique d'une attaque")
+		var portes := _etats_portes_par_les_effets(monstre)
+		for identifiant in annonces:
+			if not portes.has(identifiant):
+				fautives.append("%s : « %s » annoncé par le fichier, absent de la fiche" % [
+					monstre.nom, identifiant])
+		for effet in _effets_porteurs(monstre):
+			if not OUTIL.CHANCES_DES_ETATS.has(effet.statut_inflige):
+				continue
+			chances_verifiees += 1
+			var attendue: int = int(OUTIL.CHANCES_DES_ETATS[effet.statut_inflige])
+			if effet.chance != attendue:
+				fautives.append("%s : « %s » à %d %% au lieu de %d %% (la chance de l'outil)" % [
+					monstre.nom, effet.statut_inflige, effet.chance, attendue])
+
+	_verifier(
+		creatures_a_verifier > 0,
+		"le fichier a des créatures à attaques spéciales (%d)" % creatures_a_verifier
+	)
+	_egal(
+		fautives.size(), 0,
+		"chaque spécialité annoncée est importée, avec la chance de l'outil (%d chances vérifiées) — fautives : %s" % [
+			chances_verifiees, str(fautives)]
+	)
+	_fin("Toutes les attaques spéciales d'une ligne sont importées, chacune avec ses chances")
+
+
+## Les états DU CATALOGUE qu'une ligne « On hit, chance for:… » annonce, lus avec la table de l'OUTIL —
+## jamais écrits ici. Une parenthèse peut s'ouvrir sur une ligne et se fermer sur la suivante
+## (« level drain(1) »), donc on coupe sur l'ouvrante, comme l'outil le fait lui-même.
+func _etats_annonces(creature: Dictionary) -> PackedStringArray:
+	var trouves := PackedStringArray()
+	var texte := str(creature["sur_touche"])
+	if texte.is_empty():
+		return trouves
+	var morceaux := texte.split(":", true, 1)
+	if morceaux.size() < 2:
+		return trouves
+	for mot in morceaux[1].split(","):
+		var cle := mot.strip_edges().to_lower()
+		var ouvrante := cle.find("(")
+		if ouvrante > 0:
+			cle = cle.substr(0, ouvrante)
+		cle = cle.replace("(", "").replace(")", "").strip_edges()
+		if not OUTIL.ETATS_DU_FICHIER.has(cle):
+			continue
+		var identifiant: String = OUTIL.ETATS_DU_FICHIER[cle]
+		if not trouves.has(identifiant):
+			trouves.append(identifiant)
+	return trouves
+
+
+## Les effets d'attaque qui PORTENT un état (`EffetCapacite.statut_inflige`) — c'est là que les attaques
+## spéciales vivent depuis le 18 déc. 2026.
+func _effets_porteurs(monstre: FicheEntite) -> Array[EffetCapacite]:
+	var porteurs: Array[EffetCapacite] = []
+	for capacite in monstre.capacites_innées:
+		if capacite == null:
+			continue
+		for effet in capacite.effets_hit:
+			if effet != null and not effet.statut_inflige.strip_edges().is_empty():
+				porteurs.append(effet)
+	return porteurs
+
+
+## Les états DISTINCTS que les effets d'une fiche portent, sans doublon.
+func _etats_portes_par_les_effets(monstre: FicheEntite) -> PackedStringArray:
+	var portes := PackedStringArray()
+	for effet in _effets_porteurs(monstre):
+		if not portes.has(effet.statut_inflige):
+			portes.append(effet.statut_inflige)
+	return portes
 
 
 ## Le plus haut pourcentage annoncé par les notes qui donnent un POUVOIR : les sorts, les souffles et
@@ -354,11 +425,21 @@ func test_les_etats_infliges_sont_au_catalogue() -> void:
 		if monstre == null:
 			continue
 		for capacite in monstre.capacites_innées:
-			if capacite == null or capacite.statut_inflige.is_empty():
+			if capacite == null:
 				continue
-			etats_vus[capacite.statut_inflige] = true
-			if not connus.has(capacite.statut_inflige):
-				inconnus.append("%s -> %s" % [monstre.nom, capacite.statut_inflige])
+			# ⚠️ LES DEUX FORMES SONT RELUES : l'état porté par un EFFET (les attaques spéciales « on hit »
+			# depuis le 18 déc. 2026) et celui de l'ancien champ de la capacité (les souffles, la
+			# régénération). Un état écrit dans l'une ou l'autre doit être au catalogue.
+			var infliges := PackedStringArray()
+			if not capacite.statut_inflige.strip_edges().is_empty():
+				infliges.append(capacite.statut_inflige)
+			for effet in capacite.effets_hit:
+				if effet != null and not effet.statut_inflige.strip_edges().is_empty():
+					infliges.append(effet.statut_inflige)
+			for identifiant in infliges:
+				etats_vus[identifiant] = true
+				if not connus.has(identifiant):
+					inconnus.append("%s -> %s" % [monstre.nom, identifiant])
 	_egal(inconnus.size(), 0, "tous les états infligés sont au catalogue — inconnus : %s" % str(inconnus))
 	_verifier(etats_vus.size() > 0, "au moins un état est infligé par les fiches (%d)" % etats_vus.size())
 	_fin("Chaque état infligé existe au catalogue")

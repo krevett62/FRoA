@@ -6,6 +6,41 @@ extends Resource
 @export var cible_stat: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
 @export var type_degats: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
 @export var formule: String = "1d6" # Ex: "2d6+4" ou "-2" pour un malus de stat
+
+## ⭐⭐⭐ LES CHANCES QUE CET EFFET SE DÉCLENCHE, EN POUR CENT — et c'est ce qui permet à UN coup de
+## porter PLUSIEURS effets, chacun avec les siennes.
+##
+## Demande de l'auteur (18 déc. 2026) : « on ne peut pas gérer les on hit avec plusieurs effets… on
+## pourrait avoir 3 effets sur le même coup + des dégâts, les dégâts à 100 % (défaut) et chacun des
+## trois effets réglé à des chances (paralysie 30 %, mort 5 %, level drain 15 %) ». Le classeur de
+## Wizardry écrit exactement cela — « On hit, chance for:level drain(1), drain luck, sleep, poison,
+## paralyze, instant death » — et le moteur ne savait en poser qu'UN.
+##
+## ⚠️⚠️ 100 (LE DÉFAUT) NE CHANGE RIEN ET NE TIRE AUCUN DÉ : le dé n'est roulé que si la valeur est
+## strictement entre 0 et 100, et un effet raté n'entraîne NI sa sauvegarde NI son état. C'est l'ordre
+## des dés de tout le jeu qui est en jeu (voir Tests/test_ordre_des_des.gd) : tant qu'aucune donnée
+## n'annonce de chance, les combats se déroulent exactement comme avant.
+##
+## ⚠️ 0 ou moins = jamais (aucun dé non plus — il n'y a rien à tenter), 100 ou plus = toujours.
+## ⚠️ Lu à UN SEUL endroit (voir ApplicationEffets._appliquer_un_effet), donc il vaut pour un SORT, un
+## pouvoir du classeur, un PIÈGE, un événement de voyage et un coup d'arme tout ensemble.
+@export var chance: int = 100
+
+## ⭐⭐⭐ L'ÉTAT DU CATALOGUE QUE CET EFFET POSE (identifiant de `Statuts`), vide pour un effet qui ne
+## fait qu'une valeur. C'est la brique qui donne à un état SA PROPRE CHANCE, sa propre sauvegarde et sa
+## propre vie (durée, formule, élément) : plusieurs effets d'un même coup peuvent donc en poser
+## plusieurs, alors que l'ancien champ unique d'une capacité (`FicheCapacite.statut_inflige`) n'en
+## portait qu'un — c'est d'ailleurs pour cela que l'import de Wizardry devait choisir le plus grave.
+##
+## ⚠️⚠️ LE MÊME ÉTAT ÉCRIT AUX DEUX ENDROITS N'EST POSÉ QU'UNE FOIS : dès qu'un effet du coup le porte,
+## l'ancien champ se tait (voir la garde dans ActionsDeCombat et dans ApplicationEffets). C'est la
+## convention du projet pour une forme ancienne — elle reste LUE, mais la liste gagne.
+##
+## ⭐ La façon la plus simple d'écrire un effet qui ne fait QUE cela est son `type = Effect.STATUT` :
+## aucune valeur n'est alors calculée (donc aucun dé tiré pour rien), et l'état suit son CATALOGUE —
+## sa durée, sa force et ses dégâts par tour. Pour dire « Brûlure 2d4 », il faut en plus la formule et
+## `declencher_chaque_tour` : c'est _effet_par_tour qui lit l'un et l'autre (voir FicheEntite).
+@export var statut_inflige: String = ""
 ## ⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE À LA VALEUR — c'est ce qui écrit « 1d6 + Force » : l'effet porte
 ## ses dés, cette caractéristique porte le reste (son MODIFICATEUR, pas sa valeur entière).
 ##
