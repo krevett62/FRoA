@@ -932,6 +932,9 @@ static func _construire(forcer: bool = false) -> void:
 ## (voir Outils/classes_vers_tres.gd) part donc du code et REMPLACE son fichier : les tables que
 ## l'auteur y avait mises (les emplacements de sorts du mage, par exemple) sont perdues. Écrire un
 ## .tres neuf est le geste normal ; en réécrire un qui vit est un geste à faire en connaissance.
+## ⚠️⚠️ DEPUIS LE 20 DÉCEMBRE 2026, L'OUTIL NE PEUT PLUS LE FAIRE PAR ACCIDENT : un fichier déjà écrit
+## est SAUTÉ (il rend la liste « sautees »), et son usage est de garnir ce qui MANQUE. Réécrire une
+## définition qui vit demande maintenant `forcer` — un geste exprès, en connaissance de cause.
 
 const DOSSIER_CLASSES: String = "res://Resources/Classes"
 const DOSSIER_RACES: String = "res://Resources/Races"
