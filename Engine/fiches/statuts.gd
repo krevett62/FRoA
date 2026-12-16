@@ -454,6 +454,19 @@ static func est_reserve_aux_morts(id: String) -> bool:
 	return statut != null and statut.reserve_aux_morts
 
 
+## ⭐⭐⭐ CET ÉTAT ACCEPTE-T-IL D'ÊTRE LEVÉ ? C'est la promesse de `Statut.dispellable`, lue au même titre
+## qu'un Dispel : « non » veut dire NON, y compris pour la sentinelle la plus large (« * », « Cure status »,
+## la SolDew). Sans ce lecteur, la levée par les REMÈDES ne consultait pas le marquage, et vidaient la
+## fiche de sa mémoire d'IA — les deux `STATE_SCRIPT` du classeur et l'Intrigue qui protège les deux
+## premières formes du Profound Darkness.
+##
+## ⚠️ Un état absent du catalogue est levable : c'est un état fabriqué en code, et c'est son EFFET qui
+## décide (`EffetCapacite.dispellable`, voir Fatigue) — jamais cette fonction seule.
+static func est_dissipable(id: String) -> bool:
+	var statut := get_statut(id)
+	return statut == null or statut.dispellable
+
+
 ## ==============================================================================
 ## FABRICATION (outils internes)
 ## ==============================================================================

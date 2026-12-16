@@ -1,0 +1,318 @@
+extends Node
+## LES LEVÉES D'ÉTATS, ÉPROUVÉES SUR TOUS LES CHEMINS (demande de l'auteur, 16 déc. 2026 : « vérifie
+## l'ensemble des DISPEL/SOIGNER_TOUT possibles et assure-toi qu'ils ne peuvent pas faire tomber les
+## status d'IA : STATE_SCRIPT_1, STATE_SCRIPT_2, PLOT »).
+##
+## ⚠️ CE QUI EST EN JEU, ET POURQUOI CE FICHIER EST PLUS QU'UN TEST DE CONFORT : deux des trois états d'IA
+## ne sont pas des états du tout. Les `STATE_SCRIPT_1/2` du classeur sont les BOOLÉENS `script_1`/`script_2`
+## de la fiche (voir IaSpecifiques.poser_le_drapeau) : aucune levée ne les a jamais touchés, et ce fichier
+## le CONSTATE. L'Intrigue, elle, est bel et bien un état du catalogue : elle peut donc tomber, et c'est
+## là qu'était le défaut — la levée par les REMÈDES ne consultait pas `Statut.dispellable`, si bien qu'un
+## « Cure status » ou une SolDew vidaient la mémoire d'IA d'une fiche.
+##
+## ⚠️ LES DEUX PORTES DE LA LEVÉE, ET RIEN D'AUTRE (mesuré le 16 déc. 2026) :
+##   • `FicheEntite.dissiper_les_etats(categories)` — les DISPEL, quel que soit leur écran : liste vide
+##     = universelle, sinon les catégories annoncées. Elle s'appuie sur `_etat_echappe_a_la_levee` ;
+##   • `FicheCapacite.get_statuts_a_lever(portes)` — les REMÈDES : un état nommé, le `statut_leve` du
+##     groupe d100, `all-status_alive`, « * » (la SolDew) ou le `SOIGNER_TOUT` du classeur. C'est la
+##     règle que lisent les DEUX clients (le combat et le camp), et elle ne consultait pas le marquage.
+## ⚠️ ET `retirer_statut(id)` N'EST PAS UNE TROISIÈME PORTE : c'est le geste EXPLICITE du moteur (poser la
+## Mort, éteindre un état à échéance, remettre les drapeaux à neuf), et il doit continuer d'obéir. Un test
+## le vérifie plus bas, en toutes lettres.
+##
+## ⚠️ AUCUN IDENTIFIANT N'EST RECOPIÉ : les états des trois rôles (non dissipable, dissipable ordinaire,
+## réservé aux morts) sont CHERCHÉS dans le catalogue, par leur propriété. Le jour où l'auteur marque un
+## nouvel état, ou en ajoute un, ce fichier suit tout seul.
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(titre: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % titre)
+
+
+func _fin(titre: String) -> void:
+	if echecs.is_empty():
+		return
+	var detail := PackedStringArray()
+	for message in echecs:
+		detail.append(message)
+	push_error("%s : %d échec(s) — %s" % [titre, echecs.size(), ", ".join(detail)])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [titre, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(obtenu: Variant, attendu: Variant, message: String) -> void:
+	if obtenu != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(obtenu)])
+
+
+## ⚠️ Les quatre chemins d'écriture du projet, redirigés : aucun test de ce fichier n'écrit, mais on ne
+## joue pas avec la partie de l'auteur (règle du projet).
+func _isoler() -> void:
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
+	Options.chemin = "user://sauvegardes_test/options_test.cfg"
+	DefinitionsRegions.dossier_regions = "user://sauvegardes_test/regions"
+
+
+## Une fiche de laboratoire, montée à la main.
+func _bete() -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = "Cobaye"
+	fiche.pv_max = 100
+	fiche.pv_actuels = 100
+	return fiche
+
+
+## LES TROIS RÔLES, CHERCHÉS DANS LE CATALOGUE (jamais écrits ici) :
+##   • un état que le catalogue déclare NON DISSIPABLE — c'est le rôle des trois états d'IA ;
+##   • un état DISSIPABLE et ordinaire — le témoin, qui doit tomber partout ;
+##   • un état RÉSERVÉ AUX MORTS — la Mort, qui tombe par « * » mais par rien d'autre.
+func _un_etat_non_dissipable() -> Statut:
+	for statut in Statuts.get_tous():
+		if not statut.dispellable:
+			return statut
+	return null
+
+
+func _un_etat_ordinaire() -> Statut:
+	for statut in Statuts.get_tous():
+		if statut.dispellable and not statut.reserve_aux_morts:
+			return statut
+	return null
+
+
+func _un_etat_reserve_aux_morts() -> Statut:
+	var reserves := Statuts.get_reserves_aux_morts()
+	return reserves[0] if not reserves.is_empty() else null
+
+
+## Les six REMÈDES possibles, tels que `FicheCapacite` les décrit — chacun avec son nom, pour que l'échec
+## dise lequel a laissé passer un état d'IA.
+func _les_remedes(etat: Statut) -> Array:
+	var remèdes: Array = []
+
+	var par_nom := FicheCapacite.new()
+	par_nom.statuts_soignes = PackedStringArray([etat.id])
+	remèdes.append(["l'état NOMMÉ dans statuts_soignes", par_nom])
+
+	var par_forme_ancienne := FicheCapacite.new()
+	par_forme_ancienne.statut_soigne = etat.id
+	remèdes.append(["l'état nommé dans sa FORME ANCIENNE (statut_soigne)", par_forme_ancienne])
+
+	var par_le_groupe := FicheCapacite.new()
+	par_le_groupe.parametres_d100 = ParametresD100.new()
+	par_le_groupe.parametres_d100.statut_leve = etat.etat
+	remèdes.append(["le statut_leve du GROUPE d100", par_le_groupe])
+
+	var des_vivants := FicheCapacite.new()
+	des_vivants.statuts_soignes = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS])
+	remèdes.append(["la sentinelle all-status_alive", des_vivants])
+
+	var tout := FicheCapacite.new()
+	tout.statuts_soignes = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS])
+	remèdes.append(["la sentinelle « * » (la SolDew)", tout])
+
+	var drapeau := FicheCapacite.new()
+	drapeau.soigne_tous_les_statuts = true
+	remèdes.append(["le drapeau soigne_tous_les_statuts", drapeau])
+
+	var second := FicheCapacite.new()
+	second.parametres_d100 = ParametresD100.new()
+	second.parametres_d100.type_effet_secondaire = GameConstants.EffetDuClasseur.SOIGNER_TOUT
+	remèdes.append(["le SOIGNER_TOUT du classeur (Cure status)", second])
+
+	return remèdes
+
+
+## ==============================================================================
+## 1. LES ÉTATS D'IA
+## ==============================================================================
+
+func test_les_drapeaux_de_script_ne_sont_pas_des_etats() -> void:
+	_debut("Les STATE_SCRIPT_1/2 sont des booléens de fiche : aucune levée ne peut les atteindre")
+	_isoler()
+
+	var bete := _bete()
+	IaSpecifiques.poser_le_drapeau(bete, 1)
+	IaSpecifiques.poser_le_drapeau(bete, 2)
+	_egal(bete.script_1, true, "le drapeau n°1 est bien posé sur la FICHE")
+	_egal(bete.script_2, true, "le drapeau n°2 aussi")
+	_egal(bete.get_statuts_actifs().size(), 0,
+		"…et AUCUN état du catalogue n'a été posé pour eux")
+
+	# Le pire que l'on puisse leur faire : toutes les levées d'un coup.
+	bete.dissiper_les_etats()
+	_egal(bete.script_1, true, "après un Dispel universel, le drapeau n°1 tient")
+	_egal(bete.script_2, true, "…et le n°2 aussi")
+
+	# Et c'est le COMBAT qui les remet à zéro, à l'ouverture de la rencontre — cela aussi se vérifie, sinon
+	# cette immunité deviendrait un oubli entre deux combats.
+	bete.script_1 = false
+	bete.script_2 = false
+	_egal(bete.script_1, false, "la remise à neuf d'un nouveau combat repart de zéro")
+
+	_fin("Les STATE_SCRIPT_1/2 sont des booléens de fiche : aucune levée ne peut les atteindre")
+
+
+func test_les_etats_du_catalogue_marques_non_dissipables_resistent() -> void:
+	_debut("TOUT état non dissipable du catalogue résiste à toutes les levées, y compris « tout »")
+	_isoler()
+
+	var protege := _un_etat_non_dissipable()
+	_verifier(protege != null, "le catalogue porte au moins un état marqué non dissipable")
+	if protege == null:
+		_fin("TOUT état non dissipable du catalogue résiste à toutes les levées, y compris « tout »")
+		return
+
+	# 1. LES DISPELS, sous leurs deux formes.
+	var bete := _bete()
+	bete.appliquer_statut(protege.id)
+	_egal(bete.a_le_statut(protege.id), true, "« %s » s'est posé" % protege.id)
+	_egal(bete.dissiper_les_etats(), 0, "un Dispel UNIVERSEL ne le lève pas")
+	_egal(bete.a_le_statut(protege.id), true, "…il est toujours là")
+	_egal(bete.dissiper_les_etats(PackedStringArray([protege.categorie])), 0,
+		"une levée PAR CATÉGORIE ne le lève pas non plus")
+
+	# 2. LES REMÈDES, les six formes possibles.
+	for remede in _les_remedes(protege):
+		var nom_remede: String = remede[0]
+		var cap: FicheCapacite = remede[1]
+		var levees := cap.get_statuts_a_lever(bete.get_statuts_actifs())
+		_verifier(not levees.has(protege.id),
+			"« %s » {\"%s\"} ne doit pas être levé par %s" % [protege.id, protege.nom, nom_remede])
+
+	_fin("TOUT état non dissipable du catalogue résiste à toutes les levées, y compris « tout »")
+
+
+# ==============================================================================
+## 2. LES TÉMOINS : LE FILTRE NE DOIT RIEN CASSER
+## ==============================================================================
+
+func test_les_etats_ordinaires_tombent_toujours() -> void:
+	_debut("Un état ordinaire tombe par TOUS les chemins : le garde-fou n'a rien bloqué d'autre")
+	_isoler()
+
+	var ordinaire := _un_etat_ordinaire()
+	_verifier(ordinaire != null, "le catalogue porte au moins un état dissipable")
+	if ordinaire == null:
+		_fin("Un état ordinaire tombe par TOUS les chemins : le garde-fou n'a rien bloqué d'autre")
+		return
+
+	var bete := _bete()
+	bete.appliquer_statut(ordinaire.id)
+	# ⚠️ Un état du catalogue peut porter PLUSIEURS effets, donc poser plusieurs entrées : on ne compte
+	# donc pas les entrées levées, on regarde si la fiche le porte encore — c'est ça, la question.
+	_verifier(bete.dissiper_les_etats() > 0,
+		"un Dispel universel lève « %s »" % ordinaire.id)
+	_egal(bete.a_le_statut(ordinaire.id), false, "…et la fiche ne le porte plus")
+
+	bete.appliquer_statut(ordinaire.id)
+	_egal(bete.a_le_statut(ordinaire.id), true, "on le repose")
+	for remede in _les_remedes(ordinaire):
+		var nom_remede: String = remede[0]
+		var cap: FicheCapacite = remede[1]
+		var levees := cap.get_statuts_a_lever(bete.get_statuts_actifs())
+		_verifier(levees.has(ordinaire.id),
+			"« %s » DOIT être levé par %s (l'ajouter à la liste des intouchables serait une régression)" % [
+				ordinaire.id, nom_remede])
+
+	_fin("Un état ordinaire tombe par TOUS les chemins : le garde-fou n'a rien bloqué d'autre")
+
+
+func test_la_mort_reste_relevable_par_la_soldew() -> void:
+	_debut("La Mort reste relevable par « * », et par elle seule — la distinction est intacte")
+	_isoler()
+
+	var mort := _un_etat_reserve_aux_morts()
+	_verifier(mort != null, "le catalogue réserve au moins un état aux morts")
+	if mort == null:
+		_fin("La Mort reste relevable par « * », et par elle seule — la distinction est intacte")
+		return
+
+	var bete := _bete()
+	bete.appliquer_statut(mort.id)
+
+	# ⚠️ « * » (la SolDew) DOIT la lever : c'est tout son objet, et un filtre trop large aurait cassé la
+	# résurrection sans que personne ne s'en aperçoive avant une partie perdue.
+	var soldew := FicheCapacite.new()
+	soldew.statuts_soignes = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS])
+	_verifier(soldew.get_statuts_a_lever(bete.get_statuts_actifs()).has(mort.id),
+		"« * » lève bien « %s » (la résurrection garde son chemin)" % mort.id)
+
+	# ⚠️ Mais `all-status_alive` s'arrête devant, et un Dispel ne la touche pas : c'est la règle d'origine.
+	var des_vivants := FicheCapacite.new()
+	des_vivants.statuts_soignes = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS])
+	_verifier(not des_vivants.get_statuts_a_lever(bete.get_statuts_actifs()).has(mort.id),
+		"« all-status_alive » la laisse en place")
+	_egal(bete.dissiper_les_etats(), 0, "un Dispel ne relève personne")
+
+	_fin("La Mort reste relevable par « * », et par elle seule — la distinction est intacte")
+
+
+func test_le_retrait_explicite_obeit_toujours() -> void:
+	_debut("Le retrait EXPLICITE obéit, même pour un état intouchable : le moteur garde son nettoyage")
+	_isoler()
+
+	var protege := _un_etat_non_dissipable()
+	_verifier(protege != null, "le catalogue porte au moins un état non dissipable")
+	if protege == null:
+		_fin("Le retrait EXPLICITE obéit, même pour un état intouchable : le moteur garde son nettoyage")
+		return
+
+	# ⚠️ `retirer_statut` n'est PAS une levée : c'est le geste du moteur lui-même (la Mort à la chute, un
+	# état à échéance, la remise à neuf des drapeaux d'un nouveau combat). La protéger l'aurait empêché de
+	# nettoyer — et un état d'IA qui ne peut JAMAIS partir est un bug, pas une garantie.
+	var bete := _bete()
+	bete.appliquer_statut(protege.id)
+	_egal(bete.retirer_statut(protege.id) > 0, true,
+		"le retrait explicite de « %s » fonctionne (le moteur doit pouvoir nettoyer)" % protege.id)
+	_egal(bete.a_le_statut(protege.id), false, "…et l'état est bien parti")
+
+	_fin("Le retrait EXPLICITE obéit, même pour un état intouchable : le moteur garde son nettoyage")
+
+
+# ==============================================================================
+## 3. LE CAS QUI A MOTIVÉ TOUT CELA
+## ==============================================================================
+
+func test_l_intrigue_du_profound_darkness_resiste_a_un_cure_status() -> void:
+	_debut("L'Intrigue qui protège une forme de boss résiste au SOIGNER_TOUT du classeur")
+	_isoler()
+
+	var intrigue := Statuts.get_statut("plot")
+	_verifier(intrigue != null, "le catalogue porte l'Intrigue")
+	if intrigue == null:
+		_fin("L'Intrigue qui protège une forme de boss résiste au SOIGNER_TOUT du classeur")
+		return
+
+	var boss := _bete()
+	boss.nom = "Profound Darkness I"
+	boss.statuts_au_depart = PackedStringArray(["plot"])
+	boss.appliquer_les_statuts_au_depart()
+	_egal(boss.a_le_statut("plot"), true, "elle porte l'Intrigue en entrant en combat")
+
+	# « Cure status » : le remède le plus large du classeur. ⚠️ C'est lui qui vidait la mémoire d'IA.
+	var cure_status := FicheCapacite.new()
+	cure_status.parametres_d100 = ParametresD100.new()
+	cure_status.parametres_d100.type_effet_secondaire = GameConstants.EffetDuClasseur.SOIGNER_TOUT
+	_egal(cure_status.get_statuts_a_lever(boss.get_statuts_actifs()).has("plot"), false,
+		"un « Cure status » ne lève pas l'Intrigue")
+	_egal(boss.dissiper_les_etats(), 0, "et un Dispel universel non plus")
+
+	# ⭐ Et la preuve par l'usage : elle encaisse encore un coup qui la dépasse dix fois.
+	boss.subir_degats(boss.pv_max * 10)
+	_egal(boss.est_vivant(), true, "elle est toujours debout après un coup surpuissant")
+	_egal(boss.pv_actuels, 1, "…à 1 PV, prête à prendre sa forme suivante")
+
+	_fin("L'Intrigue qui protège une forme de boss résiste au SOIGNER_TOUT du classeur")

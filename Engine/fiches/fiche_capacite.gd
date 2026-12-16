@@ -459,16 +459,38 @@ func get_statuts_a_lever(portes: PackedStringArray) -> PackedStringArray:
 			nommes.append(leve)
 	# Le plus large gagne : tout, sans exception (la SolDew, qui relève un mort, comme « Cure status »).
 	if soigne_tous_les_statuts or nommes.has(TOUS_LES_STATUTS) or _le_second_effet_leve_tout():
-		return portes.duplicate()
+		return _les_dissipables(portes)
 	var des_vivants := nommes.has(TOUS_LES_STATUTS_DES_VIVANTS)
 	var a_lever := PackedStringArray()
 	for statut in portes:
+		# ⭐⭐⭐ RIEN NE LÈVE UN ÉTAT QUI DIT NON (voir Statut.dispellable) : c'est la MÊME promesse que
+		# celle des Dispel (`FicheEntite._etat_echappe_a_la_levee`), et elle manquait ici. Sans ce filtre,
+		# « Cure status » et la SolDew vidaient la fiche de sa mémoire d'IA : le patron de Zio croyait sa
+		# barrière encore debout, Xe-A-Thoul oubliait sa marque de manche, et une bête que le scénario doit
+		# protéger jusqu'à sa forme suivante mourait sur un coup qu'un remède avait « soigné ».
+		# ⚠️ IL S'APPLIQUE AUX TROIS BRANCHES, y compris à un état NOMMÉ par la capacité : « non dissipable »
+		# n'a pas d'exception, sinon ce n'est pas un garde-fou mais une préférence.
+		if not Statuts.est_dissipable(statut):
+			continue
 		if des_vivants:
 			if not Statuts.est_reserve_aux_morts(statut):
 				a_lever.append(statut)
 		elif nommes.has(statut):
 			a_lever.append(statut)
 	return a_lever
+
+
+## Les identifiants d'une liste qui acceptent d'être levés, dans leur ordre.
+##
+## ⚠️ ON NE FILTRE PAS `reserve_aux_morts` ICI, et c'est ce qui distingue un REMÈDE d'un DISPEL : « * » lève
+## bien la Mort — c'est la SolDew, et c'est son métier — quand `all-status_alive` s'arrête déjà devant (voir
+## plus bas), et qu'un `dissiper_les_etats` ne la touche jamais.
+static func _les_dissipables(portes: PackedStringArray) -> PackedStringArray:
+	var gardes := PackedStringArray()
+	for statut in portes:
+		if Statuts.est_dissipable(statut):
+			gardes.append(statut)
+	return gardes
 
 
 ## La capacité atteint-elle un groupe qui se tient à cette distance ? La ligne du CONTACT est à la
