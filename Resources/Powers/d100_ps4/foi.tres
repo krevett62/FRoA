@@ -32,6 +32,7 @@ cout_mana = 3
 cible = 2
 poids_ia = 3
 parametres_d100 = SubResource("Resource_p83td")
+effet_visuel = ExtResource("2_p83td")
 anim_tactical = ExtResource("2_p83td")
 effet_de_projectile = ExtResource("2_p83td")
 range_squares = 8

@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("3_hdhj3")
+classe = 26
 nom = "Star Drone"
 sprite = ExtResource("4_v6n4g")
 gabarit = 1

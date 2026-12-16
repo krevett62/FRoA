@@ -1,27 +1,18 @@
-[gd_resource type="Resource" script_class="DefinitionRace" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DefinitionRace" format=3 uid="uid://bn7l71yp6r02e"]
 
-; Une race du d100 (Phantasy Star IV), sans modificateurs pour l'instant : à écrire à la main ici.
-; La race de Wren et Demi.
-
-[ext_resource type="Script" path="res://Engine/fiches/definition_race.gd" id="1_race"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4lrrd"]
+[ext_resource type="Script" uid="uid://dj2jol5rph6lg" path="res://Engine/fiches/definition_race.gd" id="1_race"]
 
 [resource]
 script = ExtResource("1_race")
 id = 20
 nom = "Cyborg"
 systeme = 1
-; ⭐ LES RÉSISTANCES DE LA RACE (20 déc. 2026, valeurs données par l'auteur) : des POURCENTAGES, exactement
-; comme ceux des monstres et des objets — 100 % = intouchable par cet élément, 0 = aucune résistance, et une
-; valeur NÉGATIVE est une FAIBLESSE. Clés = index de GameConstants.TypeDegats.
-; ⚠️ ELLES SE LISENT EN DIRECT au moment du coup (voir FicheEntite.get_resistance_totale) : les écrire ici
-; suffit — il n'y a RIEN à recopier sur un personnage, et un personnage déjà existant en profite aussitôt.
-; Cyborg : 100 % bio, 100 % psychique, 100 % mort-vivant, -50 % acide, -50 % électricité.
 resistances = {
-21: 100,
-20: 100,
-23: 100,
 5: -50,
-6: -50
+6: -50,
+11: 100,
+20: 100,
+21: 100,
+23: 100
 }
-niveau_max = 0
-classes_autorisees = Array[int]([])

@@ -10,6 +10,7 @@
 
 [resource]
 script = ExtResource("5_58tl8")
+classe = 26
 nom = "Fanbite"
 sprite = ExtResource("6_hvxlw")
 gabarit = 3

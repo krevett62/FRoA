@@ -13,6 +13,7 @@
 
 [resource]
 script = ExtResource("7_8bfnk")
+classe = 26
 nom = "Tech User"
 sprite = ExtResource("8_bgxyc")
 dexterite = 13

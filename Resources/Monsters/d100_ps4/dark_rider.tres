@@ -11,6 +11,7 @@
 
 [resource]
 script = ExtResource("6_u6s72")
+classe = 26
 nom = "Dark Rider"
 sprite = ExtResource("7_kmkwt")
 gabarit = 3

@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("3_urb7j")
+classe = 26
 nom = "Owltalon"
 sprite = ExtResource("4_x6rf4")
 gabarit = 1

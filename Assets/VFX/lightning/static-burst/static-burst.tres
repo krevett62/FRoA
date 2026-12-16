@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://be4g1asv0he6h"]
 
-[ext_resource type="Texture2D" path="res://Assets/VFX/lightning/static-burst/sprite-sheet.png" id="1_134a0"]
+[ext_resource type="Texture2D" uid="uid://b6a7qqadloaa3" path="res://Assets/VFX/lightning/static-burst/sprite-sheet.png" id="1_134a0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_r413h"]
 atlas = ExtResource("1_134a0")

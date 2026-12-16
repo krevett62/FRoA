@@ -11,6 +11,7 @@
 
 [resource]
 script = ExtResource("7_gxqxx")
+classe = 30
 nom = "Profound Darkness I"
 sprite = ExtResource("8_c0v8k")
 gabarit = 5

@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("3_2oreb")
+classe = 26
 nom = "Siren386"
 sprite = ExtResource("4_xy2pr")
 force = 50

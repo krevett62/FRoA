@@ -11,6 +11,7 @@
 
 [resource]
 script = ExtResource("6_8fxuq")
+classe = 26
 nom = "Chaosbringer"
 sprite = ExtResource("7_26lpt")
 gabarit = 3

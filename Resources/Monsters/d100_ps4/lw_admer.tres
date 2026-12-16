@@ -11,6 +11,7 @@
 
 [resource]
 script = ExtResource("7_l3oll")
+classe = 26
 nom = "Lw-Admer"
 sprite = ExtResource("8_8dcud")
 gabarit = 3

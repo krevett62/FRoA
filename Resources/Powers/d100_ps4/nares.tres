@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cjltjyay8ya16"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_7qohy"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/holy/holy-heal/holy-heal.tscn" id="1_k18be"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_k18be"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_vpu7u"]
 
@@ -11,7 +12,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 stat_degats = "magie"
 modificateur_degats = "240"
 element = 11
@@ -33,5 +33,7 @@ cible = 1
 poids_ia = 4
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_vac6c")
+effet_visuel = ExtResource("1_k18be")
+anim_tactical = ExtResource("1_k18be")
 range_squares = 12
 cible_plateau = 1

@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cbuo567fheqtm"]
 
-[ext_resource type="Texture2D" path="res://Assets/VFX/scifi/energy-shield-ember/sprite-sheet.png" id="1_1mxx8"]
+[ext_resource type="Texture2D" uid="uid://b8bn0uywa43ed" path="res://Assets/VFX/scifi/energy-shield-ember/sprite-sheet.png" id="1_1mxx8"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ju57f"]
 atlas = ExtResource("1_1mxx8")

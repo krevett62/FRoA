@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_8xhbk")
+classe = 26
 nom = "Wiredine"
 sprite = ExtResource("5_xrlxf")
 force = 36

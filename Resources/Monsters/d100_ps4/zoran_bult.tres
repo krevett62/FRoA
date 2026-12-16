@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_0vxbr")
+classe = 26
 nom = "Zoran Bult"
 sprite = ExtResource("5_hps0c")
 gabarit = 1

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cy1r8xmnw0e0w"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_h4b37"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_emy1j"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_g7fg0"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/scifi/energy-shield-venom/energy-shield-venom.tscn" id="1_emy1j"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_h4b37"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_emy1j"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_g7fg0"]
 
 [sub_resource type="Resource" id="Resource_hqmo3"]
 script = ExtResource("2_emy1j")
@@ -11,7 +12,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 stat_degats = "magie"
 modificateur_degats = "0"
 variance_degats = 0.0
@@ -33,5 +33,9 @@ cost = 6
 systeme = 1
 cout_mana = 0
 cible = 4
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_hqmo3")
+effet_visuel = ExtResource("1_emy1j")
+anim_tactical = ExtResource("1_emy1j")
+forme_de_zone = 2
+taille_de_zone = 9
+cible_plateau = 1

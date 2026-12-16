@@ -12,6 +12,7 @@
 
 [resource]
 script = ExtResource("7_dvgxi")
+classe = 30
 nom = "Dark Force I"
 sprite = ExtResource("8_kiyts")
 gabarit = 5

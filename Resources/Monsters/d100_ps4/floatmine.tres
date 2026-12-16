@@ -9,6 +9,7 @@
 
 [resource]
 script = ExtResource("4_18bkk")
+classe = 26
 nom = "Floatmine"
 sprite = ExtResource("5_8llsr")
 gabarit = 1

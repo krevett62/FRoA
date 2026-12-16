@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_uad5j")
+classe = 26
 nom = "Tracer"
 sprite = ExtResource("5_0x5np")
 gabarit = 1

@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_cq1cn")
+classe = 26
 nom = "Worker Pod"
 sprite = ExtResource("5_sto3u")
 force = 30

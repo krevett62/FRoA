@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("3_slr5j")
+classe = 26
 nom = "Illusionist"
 sprite = ExtResource("4_xd5lk")
 gabarit = 3

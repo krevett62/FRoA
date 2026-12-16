@@ -78,15 +78,12 @@ const ARCHETYPE_PAR_CLASSE: Dictionary = {
 	GameConstants.Classes.MINION: Archetype.MONSTRE,
 	GameConstants.Classes.ELITE: Archetype.MONSTRE,
 	GameConstants.Classes.CHAMPION: Archetype.MONSTRE,
-	GameConstants.Classes.MAGICIEN: Archetype.MONSTRE,
+	GameConstants.Classes.CASTER: Archetype.MONSTRE,
 	GameConstants.Classes.BOSS: Archetype.MONSTRE,
 	## --- Les trois monstres du d20, un par ÉDITION (voir GameConstants.EditionD20) ---
 	## Ils suivent l'archétype MONSTRE : aucune table d'attaque ni de sauvegardes (les nombres du
 	## fichier du bestiaire sont écrits), et c'est l'ÉDITION qui dit ce que le niveau ajoute. Une
 	## créature qui monte de niveau suit donc la règle de son édition, comme un personnage.
-	GameConstants.Classes.MONSTRE_3ED: Archetype.MONSTRE,
-	GameConstants.Classes.MONSTRE_4ED: Archetype.MONSTRE,
-	GameConstants.Classes.MONSTRE_5ED: Archetype.MONSTRE
 }
 
 ## Détails propres à la classe : prérequis de caractéristiques (0 = aucune exigence).
@@ -240,7 +237,7 @@ static var SYSTEMES_PAR_CLASSE: Dictionary = {
 	GameConstants.Classes.MINION: GameConstants.SystemeRegles.D100,
 	GameConstants.Classes.ELITE: GameConstants.SystemeRegles.D100,
 	GameConstants.Classes.CHAMPION: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.MAGICIEN: GameConstants.SystemeRegles.D100,
+	GameConstants.Classes.CASTER: GameConstants.SystemeRegles.D100,
 	GameConstants.Classes.BOSS: GameConstants.SystemeRegles.D100
 }
 static var SYSTEMES_PAR_RACE: Dictionary = {}
@@ -258,9 +255,6 @@ static var CLASSES_INDISPONIBLES: Dictionary = {
 	## créatures du bestiaire portent leur édition et suivent sa progression. Un monstre garde son
 	## identifiant de classe (c'est lui qui décide de ses tables), il sort seulement des listes
 	## proposées au joueur.
-	GameConstants.Classes.MONSTRE_3ED: true,
-	GameConstants.Classes.MONSTRE_4ED: true,
-	GameConstants.Classes.MONSTRE_5ED: true,
 }
 static var RACES_INDISPONIBLES: Dictionary = {}
 
@@ -290,9 +284,6 @@ const ATTAQUES_PAR_ARCHETYPE: Dictionary = {
 ## Les trois classes de monstres sont le cas particulier : leur édition est FIXE, c'est leur raison
 ## d'être (un monstre de 3e qui monte de niveau suit les règles de la 3e).
 const EDITION_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.MONSTRE_3ED: GameConstants.EditionD20.EDITION_3,
-	GameConstants.Classes.MONSTRE_4ED: GameConstants.EditionD20.EDITION_4,
-	GameConstants.Classes.MONSTRE_5ED: GameConstants.EditionD20.EDITION_5,
 }
 
 const ATTAQUES_PAR_CLASSE: Dictionary = {}
@@ -361,23 +352,23 @@ const CROISSANCE_D100_PAR_CLASSE: Dictionary = {
 	},
 	GameConstants.Classes.MINION: {
 		"force": [70, 5], "constitution": [50, 0], "dexterite": [70, 0], "agilite": [60, 0], "intelligence": [20, 0], "mental": [20, 0],
-		"de_vie": "1d8+1", "de_mp": "", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
+		"de_vie": "1d8", "de_mp": "1d4", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
 	},
 	GameConstants.Classes.ELITE: {
 		"force": [85, 10], "constitution": [60, 0], "dexterite": [75, 0], "agilite": [70, 0], "intelligence": [35, 0], "mental": [35, 0],
-		"de_vie": "1d8+2", "de_mp": "", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
+		"de_vie": "1d10+2", "de_mp": "1d6+2", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
 	},
 	GameConstants.Classes.CHAMPION: {
 		"force": [85, 15], "constitution": [70, 5], "dexterite": [80, 5], "agilite": [80, 5], "intelligence": [50, 0], "mental": [50, 0],
-		"de_vie": "1d8+4", "de_mp": "", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
+		"de_vie": "1d12+4", "de_mp": "1d8+2", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
 	},
-	GameConstants.Classes.MAGICIEN: {
+	GameConstants.Classes.CASTER: {
 		"force": [60, 0], "constitution": [40, 0], "dexterite": [65, 0], "agilite": [65, 0], "intelligence": [90, 0], "mental": [90, 0],
-		"de_vie": "1d6+1", "de_mp": "1d6+2", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
+		"de_vie": "1d6+2", "de_mp": "1d12+2", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
 	},
 	GameConstants.Classes.BOSS: {
 		"force": [80, 20], "constitution": [80, 10], "dexterite": [80, 5], "agilite": [80, 5], "intelligence": [80, 5], "mental": [80, 5],
-		"de_vie": "1d10+6", "de_mp": "1d8+4", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
+		"de_vie": "1d20+6", "de_mp": "1d12+4", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
 	}
 }
 

@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cjodclhx2uf8r"]
 
-[ext_resource type="Texture2D" path="res://Assets/VFX/holy/holy-cast/sprite-sheet.png" id="1_4ic2y"]
+[ext_resource type="Texture2D" uid="uid://b6626f40qnxub" path="res://Assets/VFX/holy/holy-cast/sprite-sheet.png" id="1_4ic2y"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m1ufd"]
 atlas = ExtResource("1_4ic2y")

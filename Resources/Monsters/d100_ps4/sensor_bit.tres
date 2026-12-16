@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_wo4ar")
+classe = 26
 nom = "Sensor Bit"
 sprite = ExtResource("5_wv4ef")
 gabarit = 1

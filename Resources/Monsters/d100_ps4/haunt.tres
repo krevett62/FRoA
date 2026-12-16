@@ -10,6 +10,7 @@
 
 [resource]
 script = ExtResource("6_wvfpb")
+classe = 26
 nom = "Haunt"
 sprite = ExtResource("7_s7gdv")
 force = 1

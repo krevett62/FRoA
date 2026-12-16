@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://Assets/VFX/arcane/arcane-cast/arcane-cast.tscn" id="1_2yaom"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_46k77"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/impacts/hit-spark-spirit/hit-spark-spirit.tscn" id="1_j3neo"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_2yaom"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_j3neo"]
 
@@ -30,8 +31,12 @@ categorie = "Compétence"
 cost = 6
 systeme = 1
 cout_mana = 0
+cible = 5
 poids_ia = 5
 parametres_d100 = SubResource("Resource_w071l")
+effet_visuel = ExtResource("1_j3neo")
+nombre_d_impacts = 3
+anim_tactical = ExtResource("1_j3neo")
 effet_de_projectile = ExtResource("1_2yaom")
 range_squares = 12
 forme_de_zone = 5

@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_vp312")
+classe = 26
 nom = "C-Ray tube"
 sprite = ExtResource("5_wqciw")
 gabarit = 3

@@ -17,6 +17,7 @@ script = ExtResource("8_u34e6")
 nom = "Lashiec"
 sprite = ExtResource("9_pnamu")
 gabarit = 4
+classe = 30
 force = 35
 dexterite = 46
 constitution = 37
@@ -71,6 +72,7 @@ cout_capacites = {
 attaque_de_base_capacites = {
 "thunder_halbert": true
 }
+vitesse_cases = 6.0
 xp_donnee = 29999
 goldvalue = "4257"
 tirages_de_tresor = "1"

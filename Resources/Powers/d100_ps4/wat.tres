@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://d2mie0g705t3o"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_8old7"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/ice/ice-cast/ice-cast.tscn" id="1_osayp"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_osayp"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_nx0dq"]
 
@@ -31,4 +32,7 @@ cout_mana = 4
 cible = 2
 poids_ia = 3
 parametres_d100 = SubResource("Resource_63f81")
+effet_visuel = ExtResource("1_osayp")
+anim_tactical = ExtResource("1_osayp")
+effet_de_projectile = ExtResource("1_osayp")
 range_squares = 8

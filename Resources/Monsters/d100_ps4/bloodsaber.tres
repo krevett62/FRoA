@@ -12,6 +12,7 @@
 
 [resource]
 script = ExtResource("7_pwqqv")
+classe = 26
 nom = "Bloodsaber"
 sprite = ExtResource("8_f5qta")
 force = 76

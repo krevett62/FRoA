@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dqmstpj2pwcaq"]
 
+[ext_resource type="PackedScene" path="res://Assets/VFX/holy/holy-cast/holy-cast.tscn" id="1_044vn"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_luhpe"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_044vn"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_b7yrs"]
@@ -11,7 +12,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 stat_degats = "magie"
 modificateur_degats = "48"
 stat_defense_degats = "mdf"
@@ -32,4 +32,7 @@ cout_mana = 6
 cible = 2
 poids_ia = 3
 parametres_d100 = SubResource("Resource_v48gq")
+effet_visuel = ExtResource("1_044vn")
+anim_tactical = ExtResource("1_044vn")
+effet_de_projectile = ExtResource("1_044vn")
 range_squares = 8

@@ -9,6 +9,7 @@
 
 [resource]
 script = ExtResource("5_netqq")
+classe = 26
 nom = "Blindheads"
 sprite = ExtResource("6_23och")
 gabarit = 3

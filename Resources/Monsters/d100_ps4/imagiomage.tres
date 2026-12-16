@@ -16,6 +16,7 @@
 
 [resource]
 script = ExtResource("11_3wdnx")
+classe = 26
 nom = "Imagiomage"
 sprite = ExtResource("12_o5rp6")
 gabarit = 3

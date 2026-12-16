@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_wkqui")
+classe = 26
 nom = "Crawler"
 sprite = ExtResource("5_ijxdg")
 gabarit = 1

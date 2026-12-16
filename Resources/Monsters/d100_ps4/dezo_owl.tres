@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_l7pwh")
+classe = 26
 nom = "Dezo Owl"
 sprite = ExtResource("5_drs0d")
 gabarit = 1

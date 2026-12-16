@@ -136,7 +136,7 @@ func test_la_courbe_d_xp() -> void:
 	# Les cinq archétypes de monstres n'ont ni table ni courbe : le MJ les pose au niveau qu'il veut.
 	for id_classe in [
 		GameConstants.Classes.MINION, GameConstants.Classes.ELITE, GameConstants.Classes.CHAMPION,
-		GameConstants.Classes.MAGICIEN, GameConstants.Classes.BOSS
+		GameConstants.Classes.CASTER, GameConstants.Classes.BOSS
 	]:
 		var monstre := DefinitionsPersonnage.get_classe(id_classe)
 		_egal(monstre.a_une_courbe_xp(), false, "%s n'a pas de courbe" % monstre.nom)
@@ -296,7 +296,7 @@ func test_les_archetypes_de_monstres() -> void:
 
 	for id_classe in [
 		GameConstants.Classes.MINION, GameConstants.Classes.ELITE,
-		GameConstants.Classes.CHAMPION, GameConstants.Classes.MAGICIEN,
+		GameConstants.Classes.CHAMPION, GameConstants.Classes.CASTER,
 		GameConstants.Classes.BOSS
 	]:
 		_verifier(not proposees.has(id_classe), "%s n'est pas jouable" % GameConstants.get_nom_classe(id_classe))

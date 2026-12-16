@@ -9,6 +9,7 @@
 
 [resource]
 script = ExtResource("4_j4nlf")
+classe = 26
 nom = "Meta Slug"
 sprite = ExtResource("5_rm2xp")
 gabarit = 3

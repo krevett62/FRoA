@@ -9,6 +9,7 @@
 
 [resource]
 script = ExtResource("5_aa1w7")
+classe = 26
 nom = "Loader"
 sprite = ExtResource("6_w0gcs")
 gabarit = 3

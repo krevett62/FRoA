@@ -10,7 +10,6 @@
 script = ExtResource("3_2njx1")
 nom = "Zombie"
 sprite = ExtResource("4_ydsyl")
-classe = 36
 alignement = 3
 dexterite = 8
 constitution = 13

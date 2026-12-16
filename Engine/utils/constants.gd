@@ -1436,7 +1436,7 @@ enum Classes {
 	MINION,
 	ELITE,
 	CHAMPION,
-	MAGICIEN,
+	CASTER,
 	BOSS,
 	## ==============================================================================
 	## Autres possibilités pour le d20
@@ -1451,9 +1451,27 @@ enum Classes {
 	## édition : c'est la classe qui porte la progression, comme pour un personnage — un monstre
 	## gagné par une formule ne peut pas suivre deux règles à la fois.
 	## ⚠️ Toujours en fin d'énumération : les classes sont sauvegardées par index.
-	MONSTRE_3ED,
-	MONSTRE_4ED,
-	MONSTRE_5ED
+	ABERRATION_3ED,
+	ANIMAL_3ED,
+	CONSTRUCT_3ED,
+	DRAGON_3ED,
+	ELEMENTAL_3ED,
+	FEY_3ED,
+	GIANT_3ED,
+	HUMANOID_3ED,
+	MAGICAL_BEAST_3ED,
+	MONSTROUS_HUMANOID_3ED,
+	OOZE_3ED,
+	OUTSIDER_3ED,
+	PLANT_3ED,
+	UNDEAD_3ED,
+	VERMIN_3ED,
+	ARTILLERY_4ED,
+	BRUTE_4ED,
+	CONTROLLER_4ED,
+	LURKER_4ED,
+	SKIRMISHER_4ED,
+	SOLDIER_4ED
 }
 
 enum Races {
@@ -2258,29 +2276,26 @@ const NOMS_CLASSES: Dictionary = {
 	Classes.DRUIDE: "Druide",
 	Classes.SORCIER: "Sorcier",
 	## --- Les classes du d100 (feuille « XP table » de CampaignPS4) ---
-	Classes.CHAZ: "Chaz (chasseur force)",
-	Classes.ALYS: "Alys (chasseur agilité)",
-	Classes.RIKA: "Rika (experte hybride)",
-	Classes.GRYZ: "Gryz (colosse)",
-	Classes.RUNE: "Rune (mage)",
-	Classes.RAJA: "Raja (prêtre)",
-	Classes.HAHN: "Hahn (savant)",
-	Classes.KYRA: "Kyra (ensorceleur)",
-	Classes.WREN: "Wren (machine de combat)",
-	Classes.DEMI: "Demi (androïde de support)",
-	Classes.MINION: "Créature mineure",
-	Classes.ELITE: "Créature d'élite",
+	Classes.CHAZ: "Protecteur",
+	Classes.ALYS: "Alys (Chasseur)",
+	Classes.RIKA: "Rika (Danse-lame)",
+	Classes.GRYZ: "Gryz (Colosse)",
+	Classes.RUNE: "Rune (Mage)",
+	Classes.RAJA: "Raja (Prêtre)",
+	Classes.HAHN: "Hahn (Erudit)",
+	Classes.KYRA: "Kyra (Esper)",
+	Classes.WREN: "Wren (Machine de combat)",
+	Classes.DEMI: "Demi (Androïde de support)",
+	Classes.MINION: "Minion",
+	Classes.ELITE: "Elite",
 	Classes.CHAMPION: "Champion",
-	Classes.MAGICIEN: "Magicien",
+	Classes.CASTER: "Caster",
 	Classes.BOSS: "Boss",
 	Classes.MONSTRE: "Monstre",
 	## --- Les trois monstres du d20, un par édition (voir EditionD20) ---
 	## Ils ne se proposent jamais au joueur (`CLASSES_INDISPONIBLES`), mais ils portent un nom
 	## lisible : c'est celui qu'affichent le bestiaire, la fiche et le journal quand une créature
 	## monte de niveau selon les règles de SON édition.
-	Classes.MONSTRE_3ED: "Monstre (3e édition)",
-	Classes.MONSTRE_4ED: "Monstre (4e édition)",
-	Classes.MONSTRE_5ED: "Monstre (5e édition)",
 	Classes.ALL: "Toutes les classes"
 }
 
@@ -2524,16 +2539,13 @@ const ABREGES_CLASSES: Dictionary = {
 	Classes.MINION: "Min",
 	Classes.ELITE: "Eli",
 	Classes.CHAMPION: "Cha",
-	Classes.MAGICIEN: "Mgc",
+	Classes.CASTER: "Cas",
 	Classes.BOSS: "Bos",
 	## --- Les autres possibilités du d20 ---
 	Classes.PSION: "Psi",
 	Classes.ALCHIMISTE: "Alc",
 	Classes.INGENIEUR: "Ing",
 	## --- Les monstres d'édition (la classe qui porte leur progression) ---
-	Classes.MONSTRE_3ED: "M3E",
-	Classes.MONSTRE_4ED: "M4E",
-	Classes.MONSTRE_5ED: "M5E",
 }
 
 

@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("3_vs8fg")
+classe = 26
 nom = "Protect Bit"
 sprite = ExtResource("4_6vrdl")
 gabarit = 1

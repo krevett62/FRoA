@@ -11,10 +11,9 @@
 ## Ce que c'est
 
 Le portage, en **Godot 4 (GDScript)**, d'un moteur de jeu de rôle que j'avais écrit à l'origine dans
-**Excel, en VBA** (les sources sont dans `Docs/VBA/`). La feuille de calcul savait déjà tout faire :
-lancer les dés, tenir une fiche de personnage, résoudre un combat, décrire une région. Ce projet
-reprend ces règles une par une, en les sortant du tableur pour leur donner de vraies données et une
-vraie architecture.
+**Excel, en VBA** (les sources ne sont dans `Docs/VBA/`). La feuille de calcul savait déjà tout faire :
+lancer les dés, tenir une fiche de personnage, résoudre un combat. Ce projet reprend ces règles une par une,
+en les sortant du tableur pour leur donner de vraies données et une vraie architecture.
 
 C'est pour cette raison que le mot **framework** est le bon : l'essentiel du travail est dans les
 règles, pas dans le contenu.

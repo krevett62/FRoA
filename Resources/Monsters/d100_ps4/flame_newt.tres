@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("3_nb2qd")
+classe = 26
 nom = "Flame Newt"
 sprite = ExtResource("4_3ptan")
 force = 74

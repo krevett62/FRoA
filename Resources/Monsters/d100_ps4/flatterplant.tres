@@ -10,6 +10,7 @@
 
 [resource]
 script = ExtResource("5_2mb83")
+classe = 26
 nom = "Flatterplant"
 sprite = ExtResource("6_tr6dp")
 dexterite = 8

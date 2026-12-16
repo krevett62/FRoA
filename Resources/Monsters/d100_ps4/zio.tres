@@ -14,6 +14,7 @@
 
 [resource]
 script = ExtResource("9_ag3gg")
+classe = 30
 nom = "Zio"
 sprite = ExtResource("10_mkrhj")
 force = 35

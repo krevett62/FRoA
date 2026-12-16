@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("4_mq6tx")
+classe = 26
 nom = "Infant Worm"
 sprite = ExtResource("5_thwt7")
 gabarit = 1
