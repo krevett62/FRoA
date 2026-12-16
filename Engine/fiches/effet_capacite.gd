@@ -91,6 +91,15 @@ extends Resource
 @export var level_scaling_cap: int = 0 # Nombre MAXIMUM de paliers de niveau ; 0 = aucun plafond
 @export var slot_scaling: int = 0 # 0 = aucun ; >0 = ajoute slot_strength tous les slot_scaling niveaux de slot AU-DESSUS du minimum
 @export var slot_strength: String = "1d6"
+## ⭐⭐⭐ LE NIVEAU DE CET EFFET — ET LE SPÉCIFIQUE L'EMPORTE SUR LE GÉNÉRAL (demande de l'auteur, 16 déc.
+## 2026 : « il faut l'ajouter par effet, c'est important […] s'il y a un niveau sur l'effet on ignore la
+## valeur dans capacité pour cet effet là »). Il commande DEUX choses, pour cet effet SEUL :
+##   • la multiplication de SA formule (voir `formule_effective`) ;
+##   • le NIVEAU de l'état qu'il pose lui-même (voir `statut_inflige`).
+## ⚠️ À 0 (le défaut), l'effet SUIT SON PORTEUR : le `niveau_effet` de la capacité, de l'objet, du piège,
+## du placeable ou de l'événement qui l'applique. Et si personne n'annonce rien, il part à la BASE —
+## « le niveau 1 » — puisque 0 et 1 valent la base une fois.
+@export var niveau_effet: int = 0
 
 ## ⭐⭐ LA CUMULABILITÉ DE CET EFFET (voir GameConstants.Cumul) : quand deux sources touchent la MÊME
 ## valeur de la fiche, s'ajoutent-elles, ou une seule compte-t-elle ?
@@ -315,7 +324,9 @@ func pourcentage_de_degats_d_arme() -> int:
 ## deux poisons du MÊME état d'avoir deux doses, sans dupliquer une entrée du catalogue.
 ##
 ## ⚠️ `niveau_effet` à 0 ou 1 = la base UNE fois : c'est le cas de tous les effets d'aujourd'hui,
-## donc rien ne change tant qu'on ne le demande pas.
+## donc rien ne change tant qu'on ne le demande pas. ⭐⭐ ET LE NIVEAU PEUT AUSSI S'ÉCRIRE SUR L'EFFET
+## LUI-MÊME (voir le champ `EffetCapacite.niveau_effet`, plus haut) : le spécifique l'emporte alors sur
+## le général, et c'est SON niveau qui est lu, à la place de celui du porteur.
 ## ⚠️`_termes` fait la distinction juste : un NOMBRE se multiplie (« 2 » × 3 = « 6 »), une notation
 ## de DÉS se répète (« 1d6 » × 3 = « 1d6 + 1d6 + 1d6 ») — jamais un « 3d6 », qui ne veut pas dire ça.
 ## ⚠️⚠️ LE POURCENTAGE D'ARME EST EXCLU : un `WEAPON_DAMAGE` porte dans `formule` un pourcentage

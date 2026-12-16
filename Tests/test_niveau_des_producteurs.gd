@@ -228,3 +228,52 @@ func test_un_effet_qui_porte_un_etat_recoit_le_niveau_de_sa_capacite() -> void:
 		_egal(int(proie_nue.etats_actifs[0].get("valeur", 0)), base, "…et à sa valeur de catalogue")
 
 	_fin("Un effet qui porte un état lui prête le niveau de sa capacité")
+
+
+## ==============================================================================
+## 4. LE NIVEAU ÉCRIT SUR L'EFFET — LE SPÉCIFIQUE L'EMPORTE SUR LE GÉNÉRAL
+## ==============================================================================
+
+## ⭐⭐⭐ RÈGLE DE L'AUTEUR (16 déc. 2026) : « il faut l'ajouter par effet, c'est important […] s'il y a un
+## niveau sur l'effet on ignore la valeur dans capacité pour cet effet là (spécifique l'emporte sur
+## général) ». Un effet qui écrit le sien ne regarde donc plus celui de sa capacité — ni pour sa formule,
+## ni pour le niveau de l'état qu'il pose.
+##
+## ⚠️ LE DISCRIMINANT : la capacité annonce 5 et l'effet annonce 1. Les deux nombres sont VOLONTAIREMENT
+## différents, et le niveau 1 est choisi pour que la valeur attendue soit la BASE elle-même — si le module
+## lisait encore le 5 de la capacité, le niveau serait 5 et la valeur cinq fois plus forte.
+func test_le_niveau_ecrit_sur_l_effet_l_emporte_sur_celui_de_sa_capacite() -> void:
+	_debut("Le niveau écrit sur l'effet l'emporte sur celui de sa capacité")
+	var temoin := _etat_a_effet_chiffre()
+	_verifier(temoin != null, "Le catalogue a un état dont un effet porte un nombre entier")
+	if temoin == null:
+		_fin("Le niveau écrit sur l'effet l'emporte sur celui de sa capacité")
+		return
+	var base := _valeur_sans_niveau(temoin)
+	var regles: ReglesCombat = GameState.get_regles()
+
+	# L'EFFET PORTE SON PROPRE NIVEAU : c'est LUI qui doit être lu.
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.STATUT
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "0"
+	effet.statut_inflige = temoin.id
+	effet.niveau_effet = 1
+
+	var cap := FicheCapacite.new()
+	cap.nom = "Regard du spectre"
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.niveau_effet = 5                      # LE GÉNÉRAL, que l'effet doit IGNORER
+	cap.effets = [effet] as Array[EffetCapacite]
+
+	var proie := _vivant()
+	ActionsDeCombat.lancer_une_capacite(regles, _vivant(), cap, [proie])
+	_verifier(not proie.etats_actifs.is_empty(), "L'état est posé")
+	if not proie.etats_actifs.is_empty():
+		var entree: Dictionary = proie.etats_actifs[0]
+		_egal(int(entree.get("niveau", -1)), 1,
+			"…au niveau de l'EFFET (1), et NON à celui de la capacité (5)")
+		_egal(int(entree.get("valeur", 0)), base,
+			"…et à la valeur de base : au niveau 1, rien ne se multiplie")
+
+	_fin("Le niveau écrit sur l'effet l'emporte sur celui de sa capacité")

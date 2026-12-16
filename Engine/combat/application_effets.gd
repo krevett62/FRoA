@@ -170,6 +170,17 @@ static func _appliquer_un_effet(
 	if effet.chance < 100 and DiceUtils.random_int(1, 100) > effet.chance:
 		return logs
 
+	# 0bis. ⭐⭐⭐ LE NIVEAU DE CET EFFET — LE SPÉCIFIQUE L'EMPORTE SUR LE GÉNÉRAL (règle de l'auteur, 16 déc.
+	#    2026 : « il faut l'ajouter par effet, c'est important […] s'il y a un niveau sur l'effet on ignore
+	#    la valeur dans capacité pour cet effet là »). Un effet qui écrit le sien (`EffetCapacite.niveau_effet`
+	#    > 0) s'en sert SEUL — pour SA formule comme pour le NIVEAU de l'état qu'il pose.
+	#    À 0 (le défaut), il SUIT SON PORTEUR : le `niveau_effet` de la capacité, de l'objet, du piège, du
+	#    placeable ou de l'événement, transmis ici par l'appelant. Et si personne n'annonce rien, l'effet
+	#    part à la BASE — « le niveau 1 » — puisque 0 et 1 y valent la base une fois.
+	var niveau_effectif := niveau_de_l_effet
+	if effet.niveau_effet > 0:
+		niveau_effectif = effet.niveau_effet
+
 	# 1. LA SAUVEGARDE. Elle est jouée à la difficulté de la source, avec le type que l'effet déclare
 	#    — ou celui que la source lui impose. `si_reussite` dit ce qu'un succès change.
 	# ⭐⭐⭐ LE DÉTAIL DE LA SAUVEGARDE EST MESURÉ ICI, ET LU PARTOUT (16 déc. 2026) : la règle lance le dé UNE
@@ -231,7 +242,7 @@ static func _appliquer_un_effet(
 	# emplacement dépensé et la caractéristique que l'effet nomme (voir FicheEntite.valeur_d_un_effet,
 	# le même chemin que combat.gd). Sans lanceur, c'est la formule du catalogue lue telle quelle : le
 	# cas d'un piège ou d'un autel, dont le comportement ne bouge donc pas d'un pouce.
-	var formule := effet.formule_effective(0, 0, niveau_de_l_effet)
+	var formule := effet.formule_effective(0, 0, niveau_effectif)
 	var valeur := 0
 	# ⭐⭐⭐ UN EFFET QUI NE FAIT QUE POSER UN ÉTAT (Effect.STATUT) NE CALCULE RIEN : sa formule n'est
 	# lue par personne (c'est l'état qui porte sa force, voir FicheEntite._effet_par_tour), et tirer
@@ -239,10 +250,10 @@ static func _appliquer_un_effet(
 	# lisent `valeur` et `formule` exactement comme avant — cette garde ne déplace aucun dé.
 	if effet.type != GameConstants.Effect.STATUT:
 		if lanceur != null:
-			valeur = maxi(0, lanceur.valeur_d_un_effet(effet, lanceur.level, slots_en_plus, niveau_de_l_effet))
+			valeur = maxi(0, lanceur.valeur_d_un_effet(effet, lanceur.level, slots_en_plus, niveau_effectif))
 			# ⚠️ La formule MONTRÉE dans le journal (les phrases ci-dessous) doit être celle qui a servi : sans
 			# cela, un sort lancé dans un emplacement supérieur s'annoncerait avec sa formule de base.
-			formule = effet.formule_effective(lanceur.level, slots_en_plus, niveau_de_l_effet)
+			formule = effet.formule_effective(lanceur.level, slots_en_plus, niveau_effectif)
 		else:
 			valeur = maxi(0, DiceUtils.get_value(formule))
 	match effet.type:
@@ -347,7 +358,7 @@ static func _appliquer_un_effet(
 			if effet.duree_tours > 0 or effet.duree_type == GameConstants.EffectDuration.PERMANENT:
 				var permanent := effet.duree_type == GameConstants.EffectDuration.PERMANENT
 				var nom_pose := nom_source if not nom_source.is_empty() else "Renfort"
-				membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_de_l_effet)
+				membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_effectif)
 				logs.append("  %s bénéficie de %s (%s)" % [
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(valeur)])
 
@@ -358,7 +369,7 @@ static func _appliquer_un_effet(
 			if effet.duree_tours > 0 or effet.duree_type == GameConstants.EffectDuration.PERMANENT:
 				var permanent := effet.duree_type == GameConstants.EffectDuration.PERMANENT
 				var nom_pose := nom_source if not nom_source.is_empty() else "Malédiction"
-				var mort := membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_de_l_effet)
+				var mort := membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_effectif)
 				logs.append("  %s subit %s (%s)" % [
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(-absi(valeur))])
 				if not mort.is_empty():
@@ -374,7 +385,7 @@ static func _appliquer_un_effet(
 	# 3. ⭐⭐⭐ L'ÉTAT QUE CET EFFET POSE LUI-MÊME (voir EffetCapacite.statut_inflige) : c'est LÀ que
 	#    plusieurs états peuvent tomber sur le même coup, chacun avec ses chances et sa sauvegarde. Il
 	#    vient APRÈS la valeur de l'effet, jamais avant, et jamais sur un mort.
-	logs.append_array(_poser_l_etat_de_l_effet(effet, membre, nom_source, niveau_de_l_effet, les_heros, verdict))
+	logs.append_array(_poser_l_etat_de_l_effet(effet, membre, nom_source, niveau_effectif, les_heros, verdict))
 	return logs
 
 
