@@ -393,3 +393,73 @@ func test_la_barriere_de_zio_tombe_avec_la_statistique() -> void:
 	_verifier(zio.get_stat_totale("force") < 255, "…donc le patron ne reconnaît plus sa barrière")
 
 	_fin("La barrière de Zio tombe au Dispel : la Force revient à sa base, et le patron le voit")
+
+
+# ==============================================================================
+## 6. LA LISTE DES CATÉGORIES QU'UNE LEVÉE PEUT NOMMER (question de l'auteur, 16 déc. 2026)
+## ==============================================================================
+##
+## ⭐⭐⭐ ELLE A DEUX MOITIÉS, et une seule est fermée :
+##   • LES QUATRE MOTS DU MOTEUR — ce que le GENRE de l'effet qui a posé l'état donne tout seul :
+##     `boost`, `curse`, `damage`, `heal`. C'est `GameConstants.get_categories_connues()`, et c'est ce
+##     que ce test éprouve. ⚠️ Les genres qui ne se POSENT pas (DISPEL, WEAPON_DAMAGE, EXECUTION) n'en
+##     ont AUCUNE : écrire `"dispel"` dans une liste ne lèverait jamais rien ;
+##   • LES MOTS LIBRES — ce que `Statut.categorie` écrit sur un état du catalogue (« maladie »,
+##     « type_a »…). Rien ne les liste : c'est l'auteur qui les invente, et le moteur les respecte.
+##
+## ⚠️ ET UNE LEVÉE QUI NOMME PLUSIEURS MOTS LES PREND TOUS : `["boost", "curse"]` lève les renforts ET
+## les malédictions d'un coup. Un état du catalogue peut d'ailleurs porter les DEUX moitiés à la fois —
+## sa catégorie libre, et celle du genre de ses effets — donc un Dispel `["damage"]` lève aussi un poison
+## qui aurait, en plus, une catégorie libre de maladie. C'est voulu : on cherche un genre OU un mot.
+
+## Le genre d'effet qui donne cette catégorie — cherché dans l'énumération, jamais écrit ici.
+func _le_genre_de_la_categorie(mot: String) -> int:
+	for genre in GameConstants.Effect.values():
+		if GameConstants.get_categorie_du_genre(genre) == mot:
+			return genre
+	return -1
+
+
+func test_chaque_categorie_du_moteur_est_reellement_levable() -> void:
+	_debut("Chaque catégorie que le moteur sait fabriquer lève bien l'état posé par son genre")
+	_isoler()
+
+	var connues := GameConstants.get_categories_connues()
+	_verifier(connues.size() > 0, "le moteur connaît au moins une catégorie")
+	# ⭐ Le témoin de l'autre bord : un état posé par un genre qui ne se pose pas (DISPEL) n'a AUCUNE
+	# catégorie, donc aucun des mots de la liste ne peut le désigner.
+	_egal(GameConstants.get_categorie_du_genre(GameConstants.Effect.DISPEL), "",
+		"un effet qui ne se pose pas en état n'a pas de catégorie")
+
+	for mot in connues:
+		var genre := _le_genre_de_la_categorie(mot)
+		_verifier(genre >= 0, "« %s » correspond à un genre d'effet" % mot)
+		if genre < 0:
+			continue
+
+		var bete := _bete()
+		var effet := EffetCapacite.new()
+		effet.type = genre
+		effet.cible_stat = GameConstants.EffectTarget.FOR
+		effet.duree_type = GameConstants.EffectDuration.PERMANENT
+		bete.ajouter_etat("Essai", effet, 3, -1, "", true)
+
+		# ⚠️ UNE AUTRE CATÉGORIE NE DOIT PAS LE PRENDRE (et si aucune autre n'existe, il n'y a rien à
+		# vérifier) : sans ce témoin, un état qui refuserait de se poser passerait pour un succès.
+		var autre := _une_autre_categorie(connues, mot)
+		if not autre.is_empty():
+			_egal(bete.dissiper_les_etats(PackedStringArray([autre])), 0,
+				"« %s » ne se laisse pas lever par « %s »" % [mot, autre])
+
+		_verifier(bete.dissiper_les_etats(PackedStringArray([mot])) > 0,
+			"« %s » lève bien l'état posé par son genre" % mot)
+
+	_fin("Chaque catégorie que le moteur sait fabriquer lève bien l'état posé par son genre")
+
+
+## Une catégorie de la liste, autre que celle qui nous occupe.
+func _une_autre_categorie(connues: PackedStringArray, sauf: String) -> String:
+	for mot in connues:
+		if mot != sauf:
+			return mot
+	return ""
