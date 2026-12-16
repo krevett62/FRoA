@@ -246,7 +246,7 @@ func _afficher_infos_classe(id_classe: int) -> void:
 
 	var mods := CreationPersonnage.get_texte_modificateurs_race(id_race)
 	morceaux.append("%s%s" % [
-		GameConstants.get_nom_race(id_race),
+		DefinitionsPersonnage.nom_de_race(id_race),
 		" (" + mods + ")" if not mods.is_empty() else ""
 	])
 	# Le profil que la CLASSE impose (le d100 n'a pas de répartition : c'est lui qui décide).
@@ -359,7 +359,7 @@ func _rafraichir_guilde() -> void:
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.text = "%s — %s niv. %d" % [perso.nom, GameConstants.get_nom_classe(perso.classe), perso.level]
+		btn.text = "%s — %s niv. %d" % [perso.nom, DefinitionsPersonnage.nom_de_classe(perso.classe), perso.level]
 		if perso == perso_selectionne:
 			btn.text = "▶ " + btn.text
 		btn.pressed.connect(_on_membre_selectionne.bind(perso))
@@ -424,7 +424,7 @@ func _raison_de_ne_pas_recruter(classe_valide: bool, roster_plein: bool) -> Stri
 		# ⚠️ L'ÉCRAN NE CALCULE RIEN, IL CITE : le manque vient du moteur (« il faut Intelligence 13,
 		# actuel 9 »), qui juge la classe sur les caractéristiques qu'ELLE donnera.
 		return "Aucune classe n'est ouverte à ce personnage — %s : %s" % [
-			GameConstants.get_nom_classe(id_classe),
+			DefinitionsPersonnage.nom_de_classe(id_classe),
 			CreationPersonnage.get_manque_classe(
 				id_classe, CreationPersonnage.get_stats_finales(stats_actuelles, _race_choisie(), id_classe)
 			)

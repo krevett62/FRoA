@@ -22,11 +22,16 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
-	# ⚠️ LE DOSSIER DU JEU SE FERME POUR TOUT LE FICHIER : ces tests comptent le catalogue d'un
+	# ⚠️ LE DOSSIER DE LA PARTIE SE FERME POUR TOUT LE FICHIER : ces tests comptent le catalogue d'un
 	# SYSTÈME entier, or la partie enregistrée nomme son dossier de classes et un seul dossier est
 	# lu à la fois. Sans cette ligne on ne compte plus que ses quatre classes, et deux tests
 	# tombent (« Les deux catalogues réunis font bien toutes les classes PROPOSÉES »).
-	DefinitionsPersonnage.definir_dossiers_du_jeu("", "")
+	# ⚠️⚠️ MAIS ON DÉCLARE CEUX DU MOTEUR (20 déc. 2026) : il n'y a PLUS de repli — des dossiers vides veulent
+	# désormais dire « aucune définition lue », et ces faces comptent justement le catalogue. Elles lisaient donc le
+	# catalogue des dossiers du moteur, et il faut le DIRE au lieu de compter sur un repli qui n'existe plus.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	print("--- %s ---" % nom_test)
 
 
@@ -113,16 +118,28 @@ func test_le_tri_par_systeme() -> void:
 	# Chaque définition est dans UNE et une seule liste : rien ne se perd, rien ne se double
 	# ⚠️ Sauf les classes RETIRÉES des listes (`disponible = false`) : les trois monstres du d20
 	# existent pour que le bestiaire porte son édition, mais ne se proposent jamais au joueur.
+	# ⚠️⚠️ ET LA PORTE DU DOSSIER EST MAINTENANT ACTIVE, PARCE QU'IL SE DÉCLARE (20 déc. 2026, décision de
+	# l'auteur : la configuration nomme ses dossiers, et il n'y a plus de repli). ⭐ Un jeu qui nomme son dossier ne
+	# propose QUE ce qu'il contient (voir get_classes_du_systeme) : la comparaison se fait donc entre les deux
+	# catalogues réunis et ce que ces dossiers contiennent réellement — plus avec toutes les définitions que le code
+	# sait fabriquer, dont personne ne veut plus.
+	# ⚠️ SON SENS N'A PAS CHANGÉ : il s'agit toujours de vérifier que la séparation par système NE PERD RIEN.
+	var ids_du_dossier: Array = DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier()
 	var proposees := 0
 	for def_classe in DefinitionsPersonnage.get_toutes_classes():
-		if def_classe.disponible:
+		if def_classe.disponible and ids_du_dossier.has(def_classe.id):
 			proposees += 1
 	_egal(
 		classes_d20.size() + classes_d100.size(), proposees,
-		"Les deux catalogues réunis font bien toutes les classes PROPOSÉES"
+		"Les deux catalogues réunis font bien toutes les classes PROPOSÉES (des dossiers déclarés)"
 	)
+	var ids_des_races: Array = DefinitionsPersonnage.les_ids_de_races_venus_du_dossier()
+	var races_du_dossier := 0
+	for def_race in DefinitionsPersonnage.get_toutes_races():
+		if ids_des_races.has(def_race.id):
+			races_du_dossier += 1
 	_egal(
-		races_d20.size() + races_d100.size(), DefinitionsPersonnage.get_toutes_races().size(),
+		races_d20.size() + races_d100.size(), races_du_dossier,
 		"Idem pour les races"
 	)
 
@@ -250,9 +267,12 @@ func test_une_definition_de_l_autre_systeme() -> void:
 	var contient_race := _contient_race(races_d100, race)
 	# ⚠️ On compare aux classes PROPOSÉES : les trois monstres du d20 existent (pour que le
 	# bestiaire porte son édition) mais ne sont dans aucun catalogue.
+	# ⚠️⚠️ ET SOUS LA PORTE DU DOSSIER DÉCLARÉ, comme dans test_le_tri_par_systeme : il n'y a plus de repli, donc
+	# un dossier nommé par la partie décide de ce qui existe pour elle (voir get_classes_du_systeme).
+	var ids_du_dossier: Array = DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier()
 	var proposees := 0
 	for def_classe in DefinitionsPersonnage.get_toutes_classes():
-		if def_classe.disponible:
+		if def_classe.disponible and ids_du_dossier.has(def_classe.id):
 			proposees += 1
 	var somme_ok := (
 		DefinitionsPersonnage.get_classes_du_systeme(d20).size() + en_d100.size()

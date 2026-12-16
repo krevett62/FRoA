@@ -203,7 +203,7 @@ func get_resume() -> String:
 	if degree_restriction():
 		var noms := PackedStringArray()
 		for classe in classes_autorisees:
-			noms.append(GameConstants.get_nom_classe(classe))
+			noms.append(DefinitionsPersonnage.nom_de_classe(classe))
 		morceaux.append("classes : " + ", ".join(noms))
 	if niveau_max > 0:
 		morceaux.append("niveau max %d" % niveau_max)

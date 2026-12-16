@@ -389,13 +389,17 @@ const NIVEAUX_SORTS: int = 9
 ## LECTURE DES TABLES
 ## ==============================================================================
 
-## ⭐ L'ABRÉVIATION À AFFICHER : celle du fichier de la classe si elle est écrite, sinon celle du code
-## (trois lettres, sur son identifiant — voir GameConstants.get_abrege_classe). C'est LE point de
-## passage des écrans : eux ne savent pas d'où elle vient.
+## ⭐ L'ABRÉVIATION À AFFICHER : celle que la RESSOURCE écrit, sinon les trois premières lettres de SON nom.
+## ⚠️⚠️ ELLE NE LIT PLUS AUCUNE TABLE DU CODE (20 déc. 2026, décision de l'auteur : « ça doit DEGAGER ! On utilise
+## une ressource et point ») : il n'y avait donc plus qu'une source, la donnée.
+## ⚠️ Sans nom, il n'y a pas d'abréviation à inventer : c'est `DefinitionsPersonnage.abrege_de_classe` qui répond
+## alors, et elle SIGNALE la ressource manquante (voir là-bas).
 func get_abrege() -> String:
-	if not abrege.is_empty():
-		return abrege
-	return GameConstants.get_abrege_classe(id)
+	if not abrege.strip_edges().is_empty():
+		return abrege.strip_edges()
+	if nom.strip_edges().is_empty():
+		return ""
+	return nom.strip_edges().substr(0, 3)
 
 
 ## ⭐⭐⭐ LE LECTEUR DES PROGRESSIONS, ET LE SEUL : une TABLE (index 0 = niveau 1, borné à la table), une

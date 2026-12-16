@@ -1441,7 +1441,8 @@ enum Races {
 	PARMANIAN,
 	MOTAVIAN,
 	DEZOLISIAN,
-	CYBORG
+	CYBORG,
+	ESPER
 }
 
 enum Alignements {
@@ -2425,8 +2426,19 @@ static func get_nom_groupe(groupe: GroupeRestriction) -> String:
 
 
 static func get_nom_classe(id_classe: Classes) -> String:
+	# ⚠️⚠️ AUCUN ÉCRAN NE DOIT APPELER CELLE-CI (20 déc. 2026, décision de l'auteur : « J'aimerais vraiment cesser
+	# cette confusion avec les choses écrites en dur dans le code -> ça doit DEGAGER ! On utilise une ressource et
+	# point »). ⭐ LE NOM D'UNE CLASSE VIENT DE SA RESSOURCE : DefinitionsPersonnage.nom_de_classe(id_classe), qui
+	# lit la définition et SIGNALE proprement celle qui manque.
+	# ⚠️⚠️ CE QUI S'ÉTAIT PASSÉ : l'écran de la fiche lisait cette table et affichait « Chaz (chasseur force) »
+	# pendant que la ressource de la classe disait « Protecteur » — l'auteur changeait sa donnée, et le code
+	# répondait à sa place.
+	# ⚠️ Il ne reste donc qu'un usage : les FABRIQUES du code (DefinitionsPersonnage._fabriquer_*), qui donnent un
+	# nom aux classes et races qui n'ont PAS de ressource — et l'outil qui écrit ces ressources (Outils/). Elles
+	# partiront avec les fabriques.
 	return NOMS_CLASSES.get(id_classe, "Inconnu")
 static func get_nom_race(id_race: Races) -> String:
+	# ⚠️ Même règle : voir get_nom_classe ci-dessus, et DefinitionsPersonnage.nom_de_race.
 	return NOMS_RACES.get(id_race, "Inconnue")
 
 

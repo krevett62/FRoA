@@ -63,12 +63,14 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 ## Remet le catalogue dans l'état où les tests l'attendent : les dossiers du MOTEUR (jamais ceux de
 ## la partie — une configuration enregistrée n'a rien à faire dans un test) et un dossier d'essai vide.
 func _nettoyer() -> void:
-	DefinitionsPersonnage.dossier_classes = DefinitionsPersonnage.DOSSIER_CLASSES
-	DefinitionsPersonnage.dossier_races = DefinitionsPersonnage.DOSSIER_RACES
-	# ⚠️ LE DOSSIER DU JEU. Sans cette ligne, un seul dossier lit les définitions — celui de la
-	# partie enregistrée — et il ne contient alors ni les essais de ce fichier, ni les héros du d100 :
-	# deux tests tombaient sur les définitions du code en croyant lire le disque.
-	DefinitionsPersonnage.definir_dossiers_du_jeu("", "")
+	# ⚠️⚠️ LES DOSSIERS DU MOTEUR SE DÉCLARENT DÉSORMAIS COMME CEUX D'UNE PARTIE (20 déc. 2026, décision de
+	# l'auteur : « La config contient les dossiers de classe et race à lire. Si ces dossiers sont vides c'est
+	# évidemment une erreur de l'auteur, pas de repli en code : on affiche une erreur et on quitte »).
+	# ⚠️ IL N'Y A PLUS DE REPLI : laisser les dossiers vides ferait de chaque essai de ce fichier une erreur de
+	# configuration, et il ne lirait plus AUCUNE définition — c'est exactement ce qu'on ne veut plus.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	if not DirAccess.dir_exists_absolute(DOSSIER_ESSAI):
 		return
 	for fichier in DirAccess.get_files_at(DOSSIER_ESSAI):
@@ -164,7 +166,10 @@ func test_la_ressource_remplace_le_code() -> void:
 
 	_ecrire_classe(GameConstants.Classes.GUERRIER, "Guerrier d'essai", "1d1", "guerrier")
 
-	DefinitionsPersonnage.dossier_classes = DOSSIER_ESSAI
+	# ⚠️⚠️ LE DOSSIER SE DÉCLARE (20 déc. 2026) : l'ancien champ `DefinitionsPersonnage.dossier_classes` n'est
+	# PLUS lu — il n'y a plus de repli sur les dossiers du moteur (voir _nettoyer, et la décision de l'auteur sur la
+	# configuration qui déclare ses dossiers).
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_ESSAI_RACES)
 	DefinitionsPersonnage.recharger()
 
 	var effective := DefinitionsPersonnage.get_classe(GameConstants.Classes.GUERRIER)
@@ -327,12 +332,55 @@ func test_le_drapeau_proposable() -> void:
 	_verifier(races_proposees.has(GameConstants.Races.ELFE), "Une race ordinaire se propose")
 	_verifier(not races_proposees.has(GameConstants.Races.MONSTRE), "…et la race cachée non")
 
-	# On remet le catalogue dans l'état que les autres tests attendent — les dossiers du moteur,
-	# aucun dossier de partie — et on efface NOS dossiers, jamais celui des autres.
-	DefinitionsPersonnage.dossier_classes = DefinitionsPersonnage.DOSSIER_CLASSES
-	DefinitionsPersonnage.dossier_races = DefinitionsPersonnage.DOSSIER_RACES
-	DefinitionsPersonnage.definir_dossiers_du_jeu("", "")
+	# On remet le catalogue dans l'état que les autres tests attendent — les dossiers du MOTEUR, déclarés comme le
+	# ferait une partie (voir _nettoyer : IL N'Y A PLUS DE REPLI sur ces dossiers) — et on efface NOS dossiers,
+	# jamais celui des autres.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	_effacer_le_dossier(DOSSIER_ESSAI_DRAPEAU)
 	_effacer_le_dossier(DOSSIER_ESSAI_RACES)
 
 	_fin("Une définition peut exister sans être proposée au joueur")
+
+
+## ==============================================================================
+## 6. LE NOM AFFICHÉ VIENT DE LA RESSOURCE
+## ==============================================================================
+
+## ⭐⭐⭐ CE QUE LES ÉCRANS LISENT (20 déc. 2026, décision de l'auteur : « J'aimerais vraiment cesser cette confusion
+## avec les choses écrites en dur dans le code -> ça doit DEGAGER ! On utilise une ressource et point »).
+##
+## ⚠️⚠️ LE DÉFAUT QU'ON FERME ICI : l'écran de la fiche lisait `GameConstants.get_nom_classe`, qui répondait « Chaz
+## (chasseur force) » pendant que la ressource de la classe disait « Protecteur ». DEUX vérités, et c'était celle du
+## code qui s'affichait : l'auteur changeait sa donnée, et le code répondait à sa place.
+##
+## ⚠️ L'ESSAI MONTE SA PROPRE CLASSE (son nom à lui) et interroge les PORTES DES ÉCRANS : c'est elles que la fiche,
+## le tableau de la guilde et l'écran de création appellent.
+func test_le_nom_affiche_vient_de_la_ressource() -> void:
+	_debut("Le nom et l'abréviation affichés viennent de la ressource de la classe")
+
+	_nettoyer()
+	_ecrire_classe(GameConstants.Classes.GUERRIER, "Protecteur de l'essai", "1d1", "guerrier_du_nom")
+	var ecrites := DefinitionsPersonnage.charger_classes_du_dossier(DOSSIER_ESSAI)
+	var attendu: String = str((ecrites[GameConstants.Classes.GUERRIER] as DefinitionClasse).nom)
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_ESSAI_RACES)
+	DefinitionsPersonnage.recharger()
+
+	_egal(
+		DefinitionsPersonnage.nom_de_classe(GameConstants.Classes.GUERRIER), attendu,
+		"Le nom affiché est celui du FICHIER de la classe"
+	)
+	# ⚠️ LE DISCRIMINANT : le nom du code n'est PAS celui du fichier. C'est exactement ce que l'auteur a vécu —
+	# « Chaz (chasseur force) » à l'écran, « Protecteur » dans sa ressource.
+	_verifier(
+		attendu != GameConstants.get_nom_classe(GameConstants.Classes.GUERRIER),
+		"…et ce n'est PAS celui du code (« %s »)" % GameConstants.get_nom_classe(GameConstants.Classes.GUERRIER)
+	)
+	# ⭐ SANS ABRÉVIATION ÉCRITE, elle se déduit du NOM DU FICHIER (jamais d'une table du code).
+	_egal(
+		DefinitionsPersonnage.abrege_de_classe(GameConstants.Classes.GUERRIER), attendu.substr(0, 3),
+		"L'abréviation se déduit de SON nom"
+	)
+
+	_fin("Le nom et l'abréviation affichés viennent de la ressource de la classe")

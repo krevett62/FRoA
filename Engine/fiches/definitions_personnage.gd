@@ -690,6 +690,110 @@ static func get_race(id: GameConstants.Races) -> DefinitionRace:
 	return _races.get(id)
 
 
+## ==============================================================================
+## LE NOM D'UNE CLASSE ET D'UNE RACE — LA RESSOURCE, ET RIEN D'AUTRE
+## ==============================================================================
+## ⭐⭐⭐ « J'aimerais vraiment cesser cette confusion avec les choses écrites en dur dans le code -> ça doit
+## DEGAGER ! On utilise une ressource et point » (20 déc. 2026). ⚠️⚠️ LE DÉFAUT QU'ON FERME ICI : l'écran lisait
+## `GameConstants.get_nom_classe`, qui répondait « Chaz (chasseur force) » pendant que la ressource de la classe
+## disait « Protecteur ». DEUX vérités, et c'était celle du CODE qui s'affichait — donc l'auteur changeait sa
+## ressource et ne voyait rien bouger.
+##
+## ⚠️ LE CODE N'INVENTE PLUS AUCUN NOM : ces trois fonctions lisent la définition, et s'il n'y en a pas, elles
+## SIGNALENT (une fois par identifiant, avec le dossier à corriger) puis rendent l'IDENTIFIANT de l'énuméré
+## (« CHAZ »). C'est un défaut de DONNÉES, il doit se voir — pas se rattraper en silence avec une table.
+static func nom_de_classe(id_classe: GameConstants.Classes) -> String:
+	var def_classe := get_classe(id_classe)
+	if def_classe != null and not def_classe.nom.strip_edges().is_empty():
+		_signaler_un_nom_du_code("classe", identifiant_de_classe(id_classe), _ids_du_dossier_classes.has(id_classe))
+		return def_classe.nom.strip_edges()
+	_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
+	return identifiant_de_classe(id_classe)
+
+
+static func nom_de_race(id_race: GameConstants.Races) -> String:
+	var def_race := get_race(id_race)
+	if def_race != null and not def_race.nom.strip_edges().is_empty():
+		_signaler_un_nom_du_code("race", identifiant_de_race(id_race), _ids_du_dossier_races.has(id_race))
+		return def_race.nom.strip_edges()
+	_signaler_la_definition_absente("race", identifiant_de_race(id_race), dossier_du_jeu_races)
+	return identifiant_de_race(id_race)
+
+
+## ⚠️ UNE ABRÉVIATION AUSSI VIENT DE SA RESSOURCE : celle qu'elle écrit, sinon les trois premières lettres de SON
+## nom. Sans définition, on rend les trois premières lettres de l'identifiant — jamais une table du code.
+static func abrege_de_classe(id_classe: GameConstants.Classes) -> String:
+	var def_classe := get_classe(id_classe)
+	if def_classe != null and not def_classe.get_abrege().strip_edges().is_empty():
+		_signaler_un_nom_du_code("classe", identifiant_de_classe(id_classe), _ids_du_dossier_classes.has(id_classe))
+		return def_classe.get_abrege().strip_edges()
+	_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
+	return identifiant_de_classe(id_classe).substr(0, 3)
+
+
+## ⭐ L'IDENTIFIANT D'UN ÉNUMÉRÉ, tel que le code l'écrit (« CHAZ », « PARMANIAN »). ⚠️ CE N'EST PAS UN NOM : c'est
+## le mot technique, celui qu'on montre quand aucune donnée ne dit mieux — et celui qu'on demande à l'auteur
+## d'écrire dans une ressource. Il vient de l'énuméré lui-même, donc il ne peut pas mentir sur sa propre donnée.
+static func identifiant_de_classe(id_classe: GameConstants.Classes) -> String:
+	var index: int = int(id_classe)
+	var valeurs: Array = GameConstants.Classes.values()
+	var place: int = valeurs.find(index)
+	if place < 0:
+		return "CLASSE %d" % index
+	return str(GameConstants.Classes.keys()[place])
+
+
+static func identifiant_de_race(id_race: GameConstants.Races) -> String:
+	var index: int = int(id_race)
+	var valeurs: Array = GameConstants.Races.values()
+	var place: int = valeurs.find(index)
+	if place < 0:
+		return "RACE %d" % index
+	return str(GameConstants.Races.keys()[place])
+
+
+## ⚠️ ON SIGNALE UNE FOIS PAR IDENTIFIANT, jamais à chaque image : cet appel vient d'un écran qui se redessine, et
+## vingt mille lignes identiques noieraient le vrai message. Le message NOMME le dossier à corriger, parce que
+## c'est la seule chose utile à faire ensuite.
+static var _deja_signalees: Dictionary = {}
+
+static func _signaler_la_definition_absente(genre: String, identifiant: String, dossier: String) -> void:
+	var cle := "%s:%s" % [genre, identifiant]
+	if _deja_signalees.has(cle):
+		return
+	_deja_signalees[cle] = true
+	push_error(
+		"Aucune ressource de %s pour « %s » : %s n'en contient pas. C'est un défaut de DONNÉES — le nom affiché "
+		% [genre, identifiant, dossier if not dossier.is_empty() else "(aucun dossier déclaré)"]
+		+ "est l'identifiant tant qu'aucun .tres ne le porte."
+	)
+
+
+## ⚠️⚠️ LE REPLI QUI RESTE, ET IL SE DIT (20 déc. 2026). Une CLASSE (ou une race) qui n'a PAS de ressource reçoit
+## son nom de la FABRIQUE DU CODE (`_fabriquer_*`, table `GameConstants.NOMS_*`) : l'écran affiche donc encore une
+## phrase écrite dans le code pour elle. C'est le dernier morceau de ce que l'auteur refuse — il est SIGNALÉ, une
+## fois par identifiant, pour qu'on sache quoi écrire, et il disparaîtra avec les fabriques.
+##
+## ⚠️ Le jour où toutes les classes et races auront leur .tres dans le dossier déclaré, ce message ne se taira tout
+## seul : c'est exactement lui qui dit quand le travail est fini.
+static func _signaler_un_nom_du_code(genre: String, identifiant: String, vient_du_dossier: bool) -> void:
+	if vient_du_dossier:
+		return
+	var cle := "code:%s:%s" % [genre, identifiant]
+	if _deja_signalees.has(cle):
+		return
+	_deja_signalees[cle] = true
+	# ⚠️⚠️ UN AVERTISSEMENT, PAS UNE ERREUR : c'est une situation NORMALE aujourd'hui (beaucoup de classes n'ont pas
+	# encore leur .tres), et un `push_error` ferait rougir un essai qui se contente d'OUVRIR une fiche de monstre —
+	# le harnais les compte comme des échecs. Le cri, c'est le jeu qui le pousse à l'ouverture (voir
+	# `verifier_la_configuration`).
+	push_warning(
+		"Le nom de la %s « %s » vient encore du CODE (aucune ressource ne le porte) : écris son .tres dans le dossier "
+		% [genre, identifiant]
+		+ "de %s de la partie pour qu'il vive là, comme les autres." % ("classes" if genre == "classe" else "races")
+	)
+
+
 static func get_toutes_classes() -> Array[DefinitionClasse]:
 	_construire()
 	var liste: Array[DefinitionClasse] = []
@@ -780,6 +884,9 @@ static func _construire(forcer: bool = false) -> void:
 	if not forcer and _construit and not _classes.is_empty():
 		return
 
+	# On repart d'une ardoise propre : l'erreur de configuration d'un chargement précédent ne doit pas survivre à
+	# un rechargement réussi.
+	erreur_de_configuration = ""
 	_tables_archetypes = _construire_les_tables()
 	_classes.clear()
 	_races.clear()
@@ -894,14 +1001,93 @@ static func race_est_reservee(id_race: GameConstants.Races) -> bool:
 	return _races.get(id_race) == null and not GameConstants.NOMS_RACES.has(id_race)
 
 
-## Remplace ce que le code a construit par ce qu'on trouve sur le disque : les dossiers du JEU s'il
-## en a nommé (et alors eux seuls sont lus), ceux du moteur sinon.
+## ⭐⭐⭐ LES DOSSIERS DE DÉFINITIONS VIENNENT DE LA CONFIGURATION, ET DE NULLE PART AILLEURS (20 déc. 2026,
+## décision de l'auteur : « La config contient les dossiers de classe et race à lire. Si ces dossiers sont vides
+## c'est évidemment une erreur de l'auteur, pas de repli en code : on affiche une erreur et on quitte »).
+##
+## ⚠️⚠️ IL Y AVAIT UN REPLI — `dossier_du_jeu_classes` vide retombait sur `DOSSIER_CLASSES` (et idem pour les
+## races). C'est LUI qui faisait qu'une configuration incomplète « marchait quand même » : on ne voyait donc jamais
+## qu'elle était incomplète, et une ressource qu'on croyait lue ne l'était pas. Il est parti, et c'est une ERREUR.
+static func _dossier_de_la_configuration(dossier_du_jeu: String, quoi: String) -> String:
+	var dossier := dossier_du_jeu.strip_edges()
+	if dossier.is_empty():
+		# ⚠️ ICI ON NE QUITTE PAS, ET C'EST VOULU : un dossier non déclaré veut dire qu'on lit les définitions AVANT
+		# que la partie n'ait été chargée — un défaut de CODE, pas de données. Quitter au démarrage fermerait le jeu
+		# sans rien expliquer. ⚠️ Et la suite ne rattrape rien : le dossier rendu est vide, donc aucun .tres n'est lu
+		# et l'erreur « aucune classe » ci-dessous tombera avec le message qui dit quoi faire.
+		_erreur_de_configuration(
+			"aucun dossier de %s n'est déclaré : ConfigurationPartie.dossier_%s est vide."
+			% [quoi, quoi]
+		)
+	return dossier
+
+
+## ⚠️⚠️ ON LE DIT FORT, ET CE N'EST PAS ICI QU'ON QUITTE (20 déc. 2026). Le moteur SIGNALE, et c'est le JEU qui
+## décide à l'ouverture — voir `GameState.appliquer_la_configuration_par_defaut`, qui quitte avec un message clair
+## quand la configuration ne donne rien, comme l'auteur l'a demandé (« on affiche une erreur et on quitte c'est
+## tout »).
+##
+## ⚠️⚠️ POURQUOI PAS D'ICI : un essai qui fabrique EXPRÈS une configuration fausse doit pouvoir le faire sans faire
+## mourir le processus qui l'exécute — il perdrait son rapport, et le rouge serait muet. Ce qui est refusé, c'est le
+## repli SILENCIEUX : il ferait jouer une partie avec d'autres définitions que celles qu'on croit, et c'est
+## exactement la confusion que l'auteur refuse.
+##
+## ⭐ La dernière erreur est GARDÉE dans `erreur_de_configuration` : le jeu la lit à l'ouverture, et un essai peut
+## l'éprouver (voir `verifier_la_configuration`).
+static var erreur_de_configuration: String = ""
+
+static func _erreur_de_configuration(message: String) -> void:
+	erreur_de_configuration = message
+	# ⚠️⚠️ UN AVERTISSEMENT ICI, PAS UNE ERREUR : un `push_error` fait ROUGIR un essai qui éprouve volontairement une
+	# configuration fausse (le harnais les compte comme des échecs, et ce rouge ne dit rien d'utile). Le cri, c'est le
+	# JEU qui le pousse — voir `verifier_la_configuration`, appelé à l'ouverture.
+	push_warning("DÉFINITIONS DE PERSONNAGE : %s" % message)
+
+
+## ⭐ CE QUE LE JEU DEMANDE À L'OUVERTURE : construire les tables, et rendre l'erreur s'il y en a une.
+## ⚠️ Une chaîne VIDE veut dire « tout va bien » : c'est la seule chose que l'appelant ait besoin de savoir.
+## ⚠️⚠️ C'EST ICI QUE ÇA CRIE (`push_error`) : cette porte est appelée par le JEU au démarrage, où une
+## configuration muette veut dire « on ne peut pas jouer » — alors qu'un essai, lui, la provoque exprès.
+static func verifier_la_configuration() -> String:
+	_construire(true)
+	if not erreur_de_configuration.is_empty():
+		push_error("DÉFINITIONS DE PERSONNAGE : %s" % erreur_de_configuration)
+	return erreur_de_configuration
+
+
+## ⭐ LES IDENTIFIANTS QUI VIENNENT RÉELLEMENT D'UN FICHIER DU DOSSIER DÉCLARÉ. C'est ce qui distingue « cette
+## classe est une DONNÉE » de « c'est un défaut fabriqué par le code » — `nom_de_classe` s'en sert pour signaler un
+## nom qui vient encore du code (voir `_signaler_un_nom_du_code`), et un essai peut donc l'éprouver.
+## ⚠️⚠️ DEUX FONCTIONS, JAMAIS UNE SEULE LISTE : un identifiant de CLASSE et un identifiant de RACE peuvent porter
+## le même nombre (`Classes.CHAZ` et `Races.NUMAN` valent 16 tous les deux), et une liste mêlée répondrait oui à une
+## question qu'on ne lui a pas posée.
+static func les_ids_de_classes_venus_du_dossier() -> Array:
+	_construire()
+	return _ids_du_dossier_classes.keys()
+
+
+static func les_ids_de_races_venus_du_dossier() -> Array:
+	_construire()
+	return _ids_du_dossier_races.keys()
+
+
+## Remplace ce que le code a construit par ce qu'on trouve sur le disque : le dossier que la PARTIE a déclaré, et
+## lui seul (voir `_dossier_de_la_configuration`).
 static func _charger_les_ressources() -> void:
 	_ids_du_dossier_classes.clear()
 	_ids_du_dossier_races.clear()
 
-	var dossier_c := dossier_du_jeu_classes if not dossier_du_jeu_classes.is_empty() else dossier_classes
-	var classes := charger_classes_du_dossier(dossier_c)
+	var dossier_c := _dossier_de_la_configuration(dossier_du_jeu_classes, "classes")
+	var classes := charger_classes_du_dossier(dossier_c) if not dossier_c.is_empty() else {}
+	if classes.is_empty():
+		# ⚠️⚠️ UN DOSSIER QUI NE CONTIENT RIEN EST UNE ERREUR D'AUTEUR (ses mots : « pas de repli en code »). Un
+		# dossier NON déclaré, lui, signale seulement : il n'a rien à vider, c'est qu'on a lu les définitions trop
+		# tôt — et dans les deux cas, AUCUNE définition de secours n'est fabriquée.
+		_erreur_de_configuration(
+			"aucune classe dans « %s »" % (dossier_c if not dossier_c.is_empty() else "(dossier non déclaré)")
+			+ " : la partie doit déclarer un dossier de classes qui en contient"
+			+ " (voir ConfigurationPartie.dossier_classes)."
+		)
 	for id_classe in classes:
 		# ⚠️ On garde une COPIE : les dérogations écrivent dans la
 		# définition, et Godot rend le MÊME objet depuis son cache à chaque rechargement — une
@@ -910,8 +1096,14 @@ static func _charger_les_ressources() -> void:
 		_classes[id_classe] = (classes[id_classe] as DefinitionClasse).duplicate(true)
 		_ids_du_dossier_classes[id_classe] = true
 
-	var dossier_r := dossier_du_jeu_races if not dossier_du_jeu_races.is_empty() else dossier_races
-	var races := charger_races_du_dossier(dossier_r)
+	var dossier_r := _dossier_de_la_configuration(dossier_du_jeu_races, "races")
+	var races := charger_races_du_dossier(dossier_r) if not dossier_r.is_empty() else {}
+	if races.is_empty():
+		_erreur_de_configuration(
+			"aucune race dans « %s »" % (dossier_r if not dossier_r.is_empty() else "(dossier non déclaré)")
+			+ " : la partie doit déclarer un dossier de races qui en contient"
+			+ " (voir ConfigurationPartie.dossier_races)."
+		)
 	for id_race in races:
 		_races[id_race] = (races[id_race] as DefinitionRace).duplicate(true)
 		_ids_du_dossier_races[id_race] = true
@@ -967,7 +1159,7 @@ static func charger_classes_du_dossier(dossier: String) -> Dictionary:
 		if trouvees.has(def_classe.id):
 			push_warning(
 				"Deux ressources pour la classe %s : %s remplace %s"
-				% [GameConstants.get_nom_classe(def_classe.id), chemin, chemins[def_classe.id]]
+				% [nom_de_classe(def_classe.id), chemin, chemins[def_classe.id]]
 			)
 		trouvees[def_classe.id] = def_classe
 		chemins[def_classe.id] = chemin
@@ -992,7 +1184,7 @@ static func charger_races_du_dossier(dossier: String) -> Dictionary:
 		if trouvees.has(def_race.id):
 			push_warning(
 				"Deux ressources pour la race %s : %s remplace %s"
-				% [GameConstants.get_nom_race(def_race.id), chemin, chemins[def_race.id]]
+				% [nom_de_race(def_race.id), chemin, chemins[def_race.id]]
 			)
 		trouvees[def_race.id] = def_race
 		chemins[def_race.id] = chemin
@@ -1005,7 +1197,13 @@ static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionCla
 
 	var def_classe := DefinitionClasse.new()
 	def_classe.id = id_classe
-	def_classe.nom = GameConstants.get_nom_classe(id_classe)
+	# ⚠️⚠️ LES TABLES EN DUR NE SERVENT PLUS QU'ICI, ET NULLE PART AILLEURS (20 déc. 2026, décision de l'auteur :
+	# « ça doit DEGAGER ! On utilise une ressource et point »). Cette fonction fabrique le DÉFAUT d'une classe qui
+	# n'a PAS de ressource ; les ÉCRANS, eux, lisent la définition par `nom_de_classe` / `abrege_de_classe` (plus
+	# haut), donc ils ne peuvent plus raconter autre chose que la donnée.
+	# ⚠️ Ces tables partiront avec ces fabriques, le jour où toutes les classes auront leur .tres.
+	def_classe.nom = str(GameConstants.NOMS_CLASSES.get(id_classe, ""))
+	def_classe.abrege = str(GameConstants.ABREGES_CLASSES.get(id_classe, ""))
 	def_classe.de_vie = str(table.get("de_vie", "1d8"))
 	def_classe.attaque = _copier_ints(table.get("attaque", []))
 	def_classe.attaques = _copier_ints(
@@ -1122,7 +1320,9 @@ static func _fabriquer_race(id_race: GameConstants.Races) -> DefinitionRace:
 
 	var def_race := DefinitionRace.new()
 	def_race.id = id_race
-	def_race.nom = GameConstants.get_nom_race(id_race)
+	# ⚠️ Même règle que pour les classes (voir _fabriquer_classe) : la table en dur ne sert qu'à ce défaut-ci, les
+	# écrans lisent la définition par `nom_de_race`.
+	def_race.nom = str(GameConstants.NOMS_RACES.get(id_race, ""))
 	def_race.modificateurs = details.get("modificateurs", {}).duplicate()
 	def_race.competences = details.get("competences", {}).duplicate()
 	# Le système avec lequel cette race se joue : celui du jeu, sauf dérogation déclarée plus haut.

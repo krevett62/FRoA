@@ -13,8 +13,19 @@ extends Node
 ## fichiers de l'auteur, ni de l'équilibrage de ses classes. Il vérifie le MÉCANISME : un dossier de
 ## définitions nommé par une configuration est réellement lu par le moteur.
 ##
-## ⭐⭐ LE ROUGE EST EMBARQUÉ : `test_sans_configuration_le_code_gagne()` affirme que SANS dossier
-## nommé, la définition vient du code — c'est précisément ce qui se passait dans l'arène.
+## ⭐⭐ LE ROUGE EST EMBARQUÉ : les deux dernières faces fabriquent une configuration VOLONTAIREMENT fausse et
+## éprouvent ce que le moteur en fait.
+##
+## ⭐⭐⭐ ET DEPUIS LE 20 DÉCEMBRE 2026, LE REPLI N'EXISTE PLUS (ses mots : « La config contient les dossiers de
+## classe et race à lire. Si ces dossiers sont vides c'est évidemment une erreur de l'auteur, pas de repli en code :
+## on affiche une erreur et on quitte »). ⚠️⚠️ CES DEUX FACES AFFIRMAIENT L'INVERSE — « un dossier absent laisse la
+## définition du code en place », « sans rien sur le disque, la classe vient du CODE » —, c'était le repli, et il a
+## disparu : un dossier qui ne donne rien est une ERREUR, et le code n'invente plus de définition de secours.
+##
+## ⚠️⚠️ LE CONTRÔLE QUI QUITTE EST DANS LE JEU, PAS ICI : c'est `GameState.appliquer_la_configuration_par_defaut`
+## qui affiche l'erreur et arrête tout à l'ouverture. ⭐ Le moteur, lui, se contente de la SIGNALER et de la garder
+## (`DefinitionsPersonnage.erreur_de_configuration`) — c'est ce que ces faces éprouvent, et c'est aussi ce qui
+## permet à un essai de fabriquer exprès une configuration fausse sans mourir.
 
 var _echecs: Array[String] = []
 var _reussis: int = 0
@@ -22,16 +33,20 @@ var _reussis: int = 0
 ## Le dossier temporaire de l'essai : ses propres classes, jamais celles de l'auteur.
 const DOSSIER_ESSAI := "user://test_tmp/classes_configuration"
 
-## ⭐ Un dossier RÉEL mais VIDE : c'est ainsi qu'on demande « le disque n'a rien à dire » sans tomber
-## sur le repli du moteur (voir test_sans_dossier_le_code_gagne).
+## ⭐ Un dossier RÉEL mais VIDE : c'est ainsi qu'on demande « le disque n'a rien à dire » sans se tromper de sujet
+## (voir test_un_dossier_vide_est_une_erreur).
 const DOSSIER_VIDE := "user://test_tmp/classes_vides"
+
+## Le dossier des RACES de l'essai : celui des héros du d100, déjà utilisé plus bas pour la classe témoin. Un dossier
+## qui en contient vraiment, donc : ce n'est pas le sujet de ce fichier, et il ne doit pas ajouter sa propre erreur.
+const DOSSIER_RACES_DE_L_ESSAI := "res://Resources/Races/d100_ps4"
 
 
 func _init() -> void:
 	_preparer_le_dossier_d_essai()
 	test_le_dossier_de_la_configuration_est_lu()
 	test_un_dossier_inexistant_ne_donne_rien()
-	test_sans_dossier_le_code_gagne()
+	test_un_dossier_vide_est_une_erreur()
 	_rapport()
 
 
@@ -39,7 +54,7 @@ func _init() -> void:
 ## LIT — et elle remplace ce que le code construirait.
 func test_le_dossier_de_la_configuration_est_lu() -> void:
 	var avant := _dossiers_actuels()
-	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_ESSAI)
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_RACES_DE_L_ESSAI)
 	var fiche := _classe_d_essai()
 	_verifier(
 		fiche.capacites.has(7) and str(fiche.capacites[7]).contains("du_fichier"),
@@ -52,35 +67,72 @@ func test_le_dossier_de_la_configuration_est_lu() -> void:
 	_rendre_les_dossiers(avant)
 
 
-## Un dossier qui n'existe pas ne doit RIEN donner : la définition reste celle du code, au lieu de
-## faire croire que le catalogue est vide.
+## Un dossier qui n'existe pas ne donne RIEN — et c'est une ERREUR, pas un retour au code.
+##
+## ⭐⭐⭐ CE QUE CETTE FACE DISAIT AVANT : « un dossier absent laisse la définition du code en place ». C'était le
+## REPLI, celui que l'auteur a fait disparaître : le disque n'a rien à dire, donc le moteur n'invente RIEN, il
+## SIGNALE — et la fiche ne trouve alors aucune définition du tout. ⚠️ `recharger()` est dans l'appel : sans lui,
+## les tables déjà construites resteraient en place et l'essai éprouverait le chargement précédent.
 func test_un_dossier_inexistant_ne_donne_rien() -> void:
 	var avant := _dossiers_actuels()
 	DefinitionsPersonnage.definir_dossiers_du_jeu(
-		"res://Resources/Classes/dossier_qui_n_existe_pas", ""
+		"res://Resources/Classes/dossier_qui_n_existe_pas", DOSSIER_RACES_DE_L_ESSAI
 	)
-	var fiche := _classe_d_essai()
-	_verifier(fiche != null, "Un dossier absent laisse la définition du code en place")
+	DefinitionsPersonnage.recharger()
+	_verifier(
+		not DefinitionsPersonnage.erreur_de_configuration.is_empty(),
+		"Un dossier absent est SIGNALÉ : « %s »" % DefinitionsPersonnage.erreur_de_configuration
+	)
+	_verifier(
+		not DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier().has(GameConstants.Classes.ALYS),
+		"…et la classe ne vient PAS du fichier (rien n'a été lu dans ce dossier)"
+	)
+	# ⚠️⚠️ LE DERNIER REPLI QUI RESTE, ET IL EST DIT : faute de fichier, c'est le DÉFAUT fabriqué par le code qui
+	# répond encore (voir `_fabriquer_classe`). C'est le seul morceau de « classe écrite dans le code » qui survive,
+	# il est SIGNALÉ par `nom_de_classe`, et il partira quand toutes les classes auront leur .tres.
+	_verifier(
+		_classe_repond_est_celle_du_code(GameConstants.Classes.ALYS),
+		"…mais la classe répond quand même : c'est le DÉFAUT DU CODE (le dernier repli, à retirer un jour)"
+	)
 	_rendre_les_dossiers(avant)
 
 
-## ⭐⭐ LA PREUVE DU ROUGE : avec un dossier de jeu RÉEL MAIS VIDE, le disque n'a rien à donner et
-## c'est le CODE qui fournit la définition — celle que l'arène utilisait sans le savoir.
+## ⭐⭐⭐ UN DOSSIER RÉEL MAIS VIDE EST UNE ERREUR (ses mots : « pas de repli en code : on affiche une erreur et on
+## quitte »).
 ##
-## ⚠️⚠️ ET SURTOUT PAS DES DOSSIERS VIDES AU SENS « chaîne vide » : `definitions_personnage.gd:903`
-## retombe alors sur `dossier_classes` (le catalogue du MOTEUR), le disque gagne quand même, et
-## l'assertion est fausse — c'est l'erreur que cet essai a attrapée au premier passage (2/3).
-func test_sans_dossier_le_code_gagne() -> void:
+## ⚠️⚠️ CETTE FACE AFFIRMAIT L'INVERSE — « sans rien sur le disque, la classe vient du CODE » —, et son nom disait
+## « le code gagne ». ⭐ La différence est dans le VERBE : le code ne « gagne » plus rien, il ne reste que ce qui
+## n'a pas encore de ressource, et le moteur le DIT.
+##
+## ⚠️⚠️ ELLE VISAIT AUSSI LE PIÈGE INVERSÉ DU 15 DÉCEMBRE : des dossiers vides au sens « chaîne vide » retombaient
+## sur le catalogue du MOTEUR, si bien qu'il fallait un dossier réel mais vide pour éprouver le repli. Ce repli-là
+## n'existe plus : une chaîne vide est signalée elle aussi (voir test_un_dossier_inexistant_ne_donne_rien, dont le
+## dossier n'existe pas non plus).
+func test_un_dossier_vide_est_une_erreur() -> void:
 	_preparer_le_dossier_vide()
 	var avant := _dossiers_actuels()
-	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_VIDE, DOSSIER_VIDE)
-	var fiche := _classe_d_essai()
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_VIDE, DOSSIER_RACES_DE_L_ESSAI)
+	DefinitionsPersonnage.recharger()
 	_verifier(
-		not _niveau_7_contient(fiche, "du_fichier"),
-		"Sans rien sur le disque, la classe vient du CODE, pas du dossier d'essai"
+		DefinitionsPersonnage.erreur_de_configuration.contains("aucune classe"),
+		"Un dossier vide est SIGNALÉ, et l'erreur nomme ce qui manque : « %s »"
+		% DefinitionsPersonnage.erreur_de_configuration
 	)
-	_verifier(fiche.capacites.has(7), "…et la classe du code a bien un niveau 7")
+	_verifier(
+		not DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier().has(GameConstants.Classes.ALYS),
+		"…et rien n'en vient : le dossier vide n'a rien donné"
+	)
 	_rendre_les_dossiers(avant)
+
+
+## ⭐ LA CLASSE QUI RÉPOND EST-ELLE CELLE DU CODE ? On demande les DEUX à leurs portes et on compare — aucune valeur
+## n'est recopiée. C'est la façon de dire « ce n'est pas une donnée, c'est encore le défaut du code ».
+func _classe_repond_est_celle_du_code(id: GameConstants.Classes) -> bool:
+	var repond := DefinitionsPersonnage.get_classe(id)
+	var du_code := DefinitionsPersonnage.get_classe_du_code(id)
+	if repond == null or du_code == null:
+		return false
+	return repond.id == du_code.id and repond.nom == du_code.nom
 
 
 ## Une CLASSE de l'énuméré du moteur, lue par son identifiant : c'est ainsi que les fiches de héros

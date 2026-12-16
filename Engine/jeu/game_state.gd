@@ -275,6 +275,27 @@ func appliquer_la_configuration_par_defaut() -> void:
 	for ligne in config.appliquer(false):
 		print("  ", ligne)
 
+	# ⭐⭐⭐ ET SI LA CONFIGURATION NE DONNE RIEN, LE JEU LE DIT ET S'ARRÊTE (20 déc. 2026, décision de l'auteur :
+	# « La config contient les dossiers de classe et race à lire. Si ces dossiers sont vides c'est évidemment une
+	# erreur de l'auteur, pas de repli en code : on affiche une erreur et on quitte c'est tout »).
+	# ⚠️⚠️ AVANT, UN REPLI PRENAIT LE RELAIS EN SILENCE — les dossiers du moteur, puis les définitions fabriquées par
+	# le code — si bien qu'une configuration incomplète « marchait quand même » : on ne voyait donc jamais qu'elle
+	# était incomplète, et une ressource qu'on croyait lue ne l'était pas.
+	# ⭐ LE CONTRÔLE EST ICI, À L'OUVERTURE, ET PAS DANS LE MOTEUR : un essai qui éprouve exprès une configuration
+	# fausse doit pouvoir le faire sans mourir — il perdrait son rapport (voir DefinitionsPersonnage).
+	var erreur_de_configuration := DefinitionsPersonnage.verifier_la_configuration()
+	if not erreur_de_configuration.is_empty():
+		printerr("")
+		printerr("================================================================")
+		printerr("  CONFIGURATION IMPOSSIBLE À JOUER — LE JEU S'ARRÊTE")
+		printerr("  %s" % erreur_de_configuration)
+		printerr("  À corriger dans la configuration de la partie :")
+		printerr("    dossier_classes = %s" % ConfigurationPartie.get_active().dossier_classes)
+		printerr("    dossier_races   = %s" % ConfigurationPartie.get_active().dossier_races)
+		printerr("================================================================")
+		get_tree().quit(1)
+		return
+
 ## Les rosters de départ, un par système. Les dossiers d'essai (« d20 », « d100 ») NE sont pas
 ## chargés au démarrage : ils ne servent qu'à l'arène de mise au point, qui passe son dossier.
 const DOSSIER_CHARACTERS: String = "res://Resources/Characters"

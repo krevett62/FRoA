@@ -686,7 +686,13 @@ func _actualiser_onglets() -> void:
 func _texte_onglet_caracteristiques() -> String:
 	var p := perso_actuel
 	var lignes := PackedStringArray()
-	lignes.append("%s %s" % [GameConstants.get_nom_classe(p.classe), GameConstants.get_nom_race(p.race)])
+	# ⭐⭐⭐ LE NOM DE LA CLASSE ET DE LA RACE VIENNENT DE LEURS RESSOURCES (20 déc. 2026, décision de l'auteur :
+	# « ça doit DEGAGER ! On utilise une ressource et point »). ⚠️ C'était ICI que le code parlait à la place de la
+	# donnée : la ligne affichait « Chaz (chasseur force) » — le nom écrit en dur dans constants.gd — pendant que la
+	# ressource de la classe disait « Protecteur ». L'auteur changeait sa donnée et ne voyait rien bouger.
+	lignes.append("%s %s" % [
+		DefinitionsPersonnage.nom_de_classe(p.classe), DefinitionsPersonnage.nom_de_race(p.race)
+	])
 	lignes.append("Niveau %d" % p.level)
 	# L'XP : le total ACQUIS, puis le palier du niveau suivant — une XP TOTALE, pas un reste
 	# (le classeur donne « XP totale nécessaire pour ÊTRE à ce niveau » : 300/900 se lit donc

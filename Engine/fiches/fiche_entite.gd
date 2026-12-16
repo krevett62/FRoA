@@ -6642,7 +6642,7 @@ func _ajuster_emplacements(avant: Array[int], apres: Array[int]) -> void:
 ## vient alors du code, sur son identifiant de classe.
 func get_classe_et_niveau() -> String:
 	var def_classe := get_definition_classe()
-	var abrege := GameConstants.get_abrege_classe(classe)
+	var abrege := DefinitionsPersonnage.abrege_de_classe(classe)
 	if def_classe != null:
 		abrege = def_classe.get_abrege()
 	return "%s N%d" % [abrege, level]

@@ -412,8 +412,8 @@ static func creer(
 	stats: Dictionary,
 	points_restants: int = 0
 ) -> Dictionary:
-	var nom_classe := GameConstants.get_nom_classe(id_classe)
-	var nom_race := GameConstants.get_nom_race(id_race)
+	var nom_classe := DefinitionsPersonnage.nom_de_classe(id_classe)
+	var nom_race := DefinitionsPersonnage.nom_de_race(id_race)
 
 	if not DefinitionsPersonnage.peut_embrasser(id_race, id_classe):
 		return _echec("Un %s ne peut pas embrasser la voie de %s dans ce style de jeu." % [nom_race.to_lower(), nom_classe.to_lower()])

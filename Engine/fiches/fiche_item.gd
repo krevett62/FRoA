@@ -961,13 +961,13 @@ func get_restrictions_texte() -> String:
 	if not classes_autorisees.is_empty() and not (GameConstants.Classes.ALL in classes_autorisees):
 		var noms := PackedStringArray()
 		for classe in classes_autorisees:
-			noms.append(GameConstants.get_nom_classe(classe))
+			noms.append(DefinitionsPersonnage.nom_de_classe(classe))
 		morceaux.append("Classes : " + ", ".join(noms))
 
 	if not races_autorisees.is_empty() and not (GameConstants.Races.ALL in races_autorisees):
 		var noms := PackedStringArray()
 		for race in races_autorisees:
-			noms.append(GameConstants.get_nom_race(race))
+			noms.append(DefinitionsPersonnage.nom_de_race(race))
 		morceaux.append("Races : " + ", ".join(noms))
 
 	if not alignements_autorises.is_empty() and not (GameConstants.Alignements.ALL in alignements_autorises):
