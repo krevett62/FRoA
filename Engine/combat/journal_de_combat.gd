@@ -82,22 +82,39 @@ static func colore(texte: String, couleur: Color) -> String:
 ## ⚠️ `texte_attaque` est la valeur écrite par les RÈGLES de l'écran appelant (`regles.texte_attaque`) : le
 ## bonus total du d20 — la seule caractéristique ne dirait pas ce que la maîtrise et l'arme magique y
 ## ajoutent —, ou la valeur d'attaque du d100, qui est déjà un tout. Vide, on écrit la valeur brute.
-static func ligne_attaque(
-	nom_attaquant: String, nom_defenseur: String, resultat: ResultatAttaque,
-	texte_attaque: String, cible_vivante: bool = true,
-	main_secondaire: bool = false, nom_slot: String = ""
-) -> String:
+## ⭐⭐⭐ LES CHIFFRES D'UN COUP, ET SON VERDICT — SÉPARÉS, PARCE QU'UN POUVOIR NE DIT PAS LES SIENS DE LA MÊME
+## FAÇON (20 déc. 2026, demande de l'auteur : « ce n'est pas possible d'avoir les détails de l'attaque entre
+## parenthèses après celle-ci sans une ligne XXXX attaque en plus ? et le détail des dégâts également »).
+##
+## ⚠️⚠️ LA FORME EST MAINTENANT CELLE QU'IL A ÉCRITE : les détails entre parenthèses, SUR LA MÊME LIGNE —
+## « Chaz attaque Lashiec (Jet 40 | Att 129 | Déf 0 | 203 dégâts) ». Les deux morceaux qui la composent :
+##   • `chiffres_du_coup` — le dé, ce qui attaque, ce qui défend, SANS verdict ;
+##   • `verdict_du_coup` — ce qui est arrivé, coloré (« 12 dégâts », « Raté », « CRITIQUE », « absorbe 4 »).
+## Un POUVOIR, lui, remplace le verdict par SA phrase (`phrase_du_coup`), qui seule dit l'ÉLÉMENT des dégâts
+## (« 203 dégâts de lumière » et non « 203 dégâts ») — voir `detail_du_coup_de_pouvoir`.
+static func chiffres_du_coup(resultat: ResultatAttaque, texte_attaque: String = "") -> String:
 	if resultat == null:
 		return ""
-	var attaquant := nom_attaquant
-	if main_secondaire and not nom_slot.is_empty():
-		attaquant += " (%s)" % nom_slot
-	if not resultat.valide:
-		return "%s n'a plus de cible valide !" % attaquant
-
 	var jet: int = resultat.jet        # Dé brut, quelle que soit sa taille (1d20 ou 1d100)
 	var total: int = resultat.attaque  # Ce qui attaque : total d20, ou la valeur d'attaque en d100
 	var defense: int = resultat.defense # Ce qui défend : la CA en d20, la Défense en d100
+
+	var ce_qui_attaque := texte_attaque
+	if ce_qui_attaque.is_empty():
+		ce_qui_attaque = str(total) # système sans vocabulaire : la valeur brute, telle quelle
+	return "%s %d | %s %s | %s %d" % [
+		MOT_DU_JET, jet, GameConstants.get_nom_attaque(), ce_qui_attaque,
+		GameConstants.get_nom_defense(), defense
+	]
+
+
+## LE VERDICT, COLORÉ — et la marque des morts, quand l'écran sait que sa cible est tombée.
+##
+## ⚠️ L'ÉTAT DE LA CIBLE EST UN PARAMÈTRE, pas une lecture du résultat : le journal ne devine pas l'état du monde,
+## c'est l'écran qui sait si sa cible est encore debout (voir `defenseur.est_vivant()`).
+static func verdict_du_coup(resultat: ResultatAttaque, cible_vivante: bool = true) -> String:
+	if resultat == null:
+		return ""
 	var degats: int = resultat.degats  # Dégâts réellement encaissés après défenses
 
 	var bilan := ""
@@ -130,24 +147,40 @@ static func ligne_attaque(
 		bilan = mention if degats <= 0 else "%s · %s" % [bilan, mention]
 		couleur_bilan = GameConstants.COULEUR_SOIN
 
-	var ce_qui_attaque := texte_attaque
-	if ce_qui_attaque.is_empty():
-		ce_qui_attaque = str(total) # système sans vocabulaire : la valeur brute, telle quelle
-	var ligne_jet := "%s %d | %s %s" % [
-		MOT_DU_JET, jet, GameConstants.get_nom_attaque(), ce_qui_attaque
-	]
-
 	# ⭐ LE MOT QUI SAUTE AUX YEUX : un coup qui ACHÈVE sa cible le dit, tout de suite après les dégâts —
-	# « … | 12 dégâts (mort) ». Un groupe de cinq monstres identiques montre bien son sprite, sa pile et son
+	# « 12 dégâts (mort) ». Un groupe de cinq monstres identiques montre bien son sprite, sa pile et son
 	# compteur, mais rien n'y crie qu'il en est tombé un.
-	# ⚠️ L'ÉTAT DE LA CIBLE EST UN PARAMÈTRE, pas une lecture du résultat : le journal ne devine pas l'état
-	# du monde, c'est l'écran qui sait si sa cible est encore debout (voir `defenseur.est_vivant()`).
 	var marque := ""
 	if not cible_vivante:
 		marque = colore("(mort)", GameConstants.COULEUR_DEGATS)
-	return "%s attaque %s !\n%s | %s %d | %s%s" % [
-		attaquant, nom_defenseur, ligne_jet, GameConstants.get_nom_defense(), defense,
-		colore(bilan, couleur_bilan), marque
+	return "%s%s" % [colore(bilan, couleur_bilan), marque]
+
+
+## LE CONTENU DE LA PARENTHÈSE d'une attaque d'arme : ses chiffres, puis son verdict.
+static func detail_du_coup(resultat: ResultatAttaque, texte_attaque: String = "", cible_vivante: bool = true) -> String:
+	if resultat == null:
+		return ""
+	return "%s | %s" % [chiffres_du_coup(resultat, texte_attaque), verdict_du_coup(resultat, cible_vivante)]
+
+
+## ⭐⭐⭐ L'ATTAQUE D'ARME, EN UNE SEULE LIGNE : « Ragnar attaque Kobold (Jet 14 | Att 67 | Déf 62 | 12 dégâts) ».
+## ⚠️ ELLE EN FAISAIT DEUX (l'annonce, puis les chiffres à la ligne suivante) : c'est la forme que l'auteur a
+## demandé de replier, pour que le journal ne prenne pas quatre lignes là où deux suffisent.
+static func ligne_attaque(
+	nom_attaquant: String, nom_defenseur: String, resultat: ResultatAttaque,
+	texte_attaque: String, cible_vivante: bool = true,
+	main_secondaire: bool = false, nom_slot: String = ""
+) -> String:
+	if resultat == null:
+		return ""
+	var attaquant := nom_attaquant
+	if main_secondaire and not nom_slot.is_empty():
+		attaquant += " (%s)" % nom_slot
+	if not resultat.valide:
+		return "%s n'a plus de cible valide !" % attaquant
+
+	return "%s attaque %s (%s)" % [
+		attaquant, nom_defenseur, detail_du_coup(resultat, texte_attaque, cible_vivante)
 	]
 
 
@@ -164,6 +197,13 @@ static func ligne_attaque(
 ## qu'un écran ne puisse pas s'en inventer un troisième.
 const VERBE_DU_HEROS: String = "utilise"
 const VERBE_DU_MONSTRE: String = "lance"
+
+## ⭐⭐⭐ LE MOT D'UN POUVOIR QUI NE TIRE AUCUN DÉ : « toucher auto ». Demande de l'auteur (20 déc. 2026, sa forme
+## exacte : « (toucher auto ou jet|att [seuil]|défense| 203 dégâts de lumière) »). ⭐ Il occupe la même place que les
+## chiffres d'un jet : un pouvoir qui frappe, soigne ou endort sans rien tirer le DIT, au lieu de laisser un vide que
+## le joueur prend pour un oubli. ⚠️ Un pouvoir qui ne produit RIEN garde sa seule ligne : on n'écrit pas de
+## parenthèse pour ne rien dire.
+const MOT_DU_TOUCHER_AUTO: String = "toucher auto"
 
 
 ## Le verbe d'une capacité, selon qui agit (voir les deux constantes ci-dessus).
@@ -195,10 +235,16 @@ static func sur_qui(acteur: FicheEntite, cibles: Array[FicheEntite], nom_colore:
 	return " sur %s" % nom_colore.call(prises[0])
 
 
-## LA LIGNE DU JOURNAL d'une capacité : « Alys utilise Foi sur Guerrier1 !  →  35 dégâts de feu ». ⭐ `cibles`
+## LA LIGNE DU JOURNAL d'une capacité : « Alys utilise Foi sur Guerrier1 (35 dégâts de feu) ». ⭐ `cibles`
 ## NOMME LA VICTIME (voir `sur_qui`) : « le kobold lance Coup de gourdin ! » ne disait pas sur QUI, et le joueur ne
 ## pouvait pas relire qui avait pris le coup. ⭐⭐ Et une capacité qui n'a rien produit garde sa seule ligne — on ne
 ## fait pas cliquer le joueur pour lire un vide.
+##
+## ⚠️⚠️ LE DÉTAIL SE REND DANS LA PARENTHÈSE, PLUS APRÈS UNE FLÈCHE (20 déc. 2026, demande de l'auteur : « les
+## détails de l'attaque entre parenthèses après celle-ci ») : « Chaz utilise Nathu sur Lashiec (Jet 40 | Att 129
+## (seuil 0) | Déf 0 | 203 dégâts de lumière) ». Les bilans sont donc le CONTENU de la parenthèse, joints par « · »
+## comme ils l'étaient après la flèche — et le jet, lui, arrive DÉJÀ fusionné avec la phrase de son coup (voir
+## `detail_du_coup_de_pouvoir`), parce que les deux parlent du même coup.
 ##
 ## ⚠️ `verbe` est fourni par l'écran, qui seul sait qui agit : voir `verbe_de_capacite`.
 static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: Array[String], verbe: String,
@@ -209,7 +255,7 @@ static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: A
 	]
 	if bilans.is_empty():
 		return ligne
-	return "%s  →  %s" % [ligne, " · ".join(bilans)]
+	return "%s (%s)" % [ligne, " · ".join(bilans)]
 
 
 ## LES PHRASES D'UN BILAN DE CAPACITÉ, prêtes pour le journal. ⚠️ DEUX NOMS DIFFÉRENTS, ET LES DEUX SONT VOULUS :
@@ -231,22 +277,30 @@ static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: A
 ## savoir contre quoi il luttait. Le seuil est passé en TEXTE, tel que le classeur l'écrit (« 40 », ou le nom d'une
 ## stat quand sa colonne en porte un).
 ##
-## ⚠️ RIEN N'EST RECOPIÉ ICI : `ligne_attaque` compose la ligne (le dé, les étiquettes du système, le bilan coloré,
-## la marque des morts) ; on ne fait qu'habiller la valeur d'attaque.
-static func ligne_du_jet_de_pouvoir(
-	nom_lanceur: String, nom_cible: String, resultat: ResultatAttaque, seuil: String = "",
-	texte_attaque: String = ""
+## ⭐⭐⭐ LE CONTENU DE LA PARENTHÈSE D'UN POUVOIR : ses chiffres (le seuil du classeur compris), puis SA phrase —
+## celle qui seule nomme l'ÉLÉMENT des dégâts (« 203 dégâts de lumière » et non « 203 dégâts »).
+##
+## ⚠️⚠️ C'EST ICI, ET NULLE PART AILLEURS, QUE LES DEUX SE REJOIGNENT : les deux écrans l'appellent, donc ils ne
+## peuvent pas raconter le même coup de deux façons. Avant, chacun écrivait la ligne du JET puis la ligne du
+## POUVOIR, et le joueur lisait deux fois les mêmes dégâts (« 203 dégâts » puis « 203 dégâts de lumière ») — la
+## demande de l'auteur est de n'en garder qu'une seule, repliée entre parenthèses.
+##
+## ⚠️ Le seuil est passé en TEXTE, tel que le classeur l'écrit (« 40 », ou le nom d'une stat quand sa colonne en
+## porte un) : c'est le « DD » du d100, et sans lui le joueur lit un raté sans savoir contre quoi il luttait.
+static func detail_du_coup_de_pouvoir(
+	resultat: ResultatAttaque, seuil: String = "", texte_attaque: String = "",
+	element: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
 ) -> String:
 	if resultat == null:
 		return ""
 	# ⚠️ La valeur vient de l'écran quand il en a un mot (`regles.texte_attaque` : le bonus du d20, la valeur
-	# d'attaque du d100), et de la brute sinon — exactement la règle de `ligne_attaque`.
+	# d'attaque du d100), et de la brute sinon — exactement la règle de `chiffres_du_coup`.
 	var attaque := texte_attaque
 	if attaque.is_empty():
 		attaque = str(resultat.attaque)
 	if not seuil.strip_edges().is_empty():
 		attaque = "%s (seuil %s)" % [attaque, seuil.strip_edges()]
-	return ligne_attaque(nom_lanceur, nom_cible, resultat, attaque)
+	return "%s | %s" % [chiffres_du_coup(resultat, attaque), phrase_du_coup(resultat, element)]
 
 
 ## ⭐⭐⭐ LA SAUVEGARDE D'UN EFFET SECONDAIRE, DITE COMME UN JET : la stat qui défend, SA VALEUR, le seuil du
@@ -348,7 +402,8 @@ static func avec_de(mot: String) -> String:
 ## ⚠️ `nom_colore` vient de l'écran : c'est LUI qui sait qui est un héros (voir `nom_de`), et le module ne le
 ## devine pas. `cap` sert à nommer la capacité dans les deux refus (« résiste à Foi », « résiste à l'état de »).
 static func bilans_du_rapport(
-	rapport: Dictionary, cap: FicheCapacite, nom_colore: Callable
+	rapport: Dictionary, cap: FicheCapacite, nom_colore: Callable,
+	seuil: String = "", texte_attaque: String = ""
 ) -> Array[Dictionary]:
 	var bilans: Array[Dictionary] = []
 	for entree in (rapport.get("par_cible", []) as Array):
@@ -356,6 +411,9 @@ static func bilans_du_rapport(
 		var cible: FicheEntite = detail["cible"]
 		if cible == null:
 			continue
+		# Où commence ce que CETTE cible a reçu : c'est ce qui permet de dire « toucher auto » à la fin, et
+		# seulement si le pouvoir lui a réellement fait quelque chose.
+		var a_partir_d_ici := bilans.size()
 		# LA RÉSISTANCE, AVANT TOUT LE RESTE : une cible qui résiste n'est jamais atteinte, et les autres cibles de
 		# la capacité ne sont pas concernées.
 		if bool(detail.get("resiste", false)):
@@ -367,10 +425,14 @@ static func bilans_du_rapport(
 			})
 			continue
 
-		# LE COUP, quand il y en a un : c'est LUI qui porte le jet (« CRITIQUE », « 12 dégâts de feu », « raté »).
+		# LE COUP, quand il y en a un : ⭐⭐⭐ LE JET ET LES DÉGÂTS SONT UN SEUL BILAN — « Jet 14 | Att 67 (seuil 40)
+		# | Déf 62 | 12 dégâts de feu » —, parce que les deux parlent du même coup et que la demande de l'auteur
+		# est justement de ne plus les lire sur deux lignes (voir `detail_du_coup_de_pouvoir`).
 		var resultat: ResultatAttaque = detail.get("resultat", null)
 		if resultat != null:
-			_noter(bilans, cible, phrase_du_coup(resultat, detail.get("element", GameConstants.TypeDegats.MAGIQUE)))
+			_noter(bilans, cible, detail_du_coup_de_pouvoir(
+				resultat, seuil, texte_attaque, detail.get("element", GameConstants.TypeDegats.MAGIQUE)
+			))
 
 		# LES EFFETS, un par un, avec les phrases que la couche a mesurées pour chacun.
 		for ligne in (detail.get("lignes", []) as Array):
@@ -390,6 +452,13 @@ static func bilans_du_rapport(
 			_noter(bilans, cible, "%s résiste à l'état de %s." % [
 				nom_colore.call(cible), nom_de_capacite(cap.nom)
 			])
+
+		# ⭐⭐⭐ « TOUCHER AUTO » : le pouvoir a fait quelque chose à cette cible SANS tirer un seul dé (un soin
+		# écrit à la main, un renfort, un sommeil), et il le dit à la place qu'occuperait le jet — c'est la forme
+		# demandée par l'auteur. ⚠️ SEULEMENT s'il lui a réellement fait quelque chose : un pouvoir qui ne produit
+		# rien garde sa seule ligne, sans parenthèse vide.
+		if resultat == null and bilans.size() > a_partir_d_ici:
+			bilans.insert(a_partir_d_ici, { "cible": cible, "texte": MOT_DU_TOUCHER_AUTO })
 	return bilans
 
 

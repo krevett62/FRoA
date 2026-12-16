@@ -1214,19 +1214,15 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		var detail: Dictionary = entree
 		var cible: FicheEntite = detail["cible"]
 
-		# ⭐⭐⭐ LE JET DE TOUCHE SE DIT AVANT TOUT LE RESTE (20 déc. 2026, l'auteur : « je n'ai aucun jet de dés sur
-		# le deathspell »). ⚠️⚠️ LE PLATEAU LE FAISAIT DÉJÀ depuis le 19 déc. (« Jet 14 | Att 67 (seuil 40) | Déf 62
-		# | Raté »), l'écran classique NON : le joueur lisait donc un effet sans savoir sur quoi il avait été obtenu —
-		# et c'est cette absence qui a fait croire que la mort subite ne tirait rien. Un pouvoir qui ne lance aucun dé
-		# de touche (un soin écrit à la main, un pouvoir de camp, un effet de zone) rend une ligne VIDE : on ne lui en
-		# invente pas, et on n'attend pas pour rien.
-		var ligne_du_jet := JournalDeCombat.ligne_du_jet_de_pouvoir(
-			_nom_colore(lanceur), _nom_colore(cible), detail.get("resultat", null),
-			str(cap.parametres_d100.seuil_touche) if cap.parametres_d100 != null else "",
-			regles.texte_attaque(lanceur)
-		)
-		if not ligne_du_jet.is_empty():
-			await _log_et_attendre(ligne_du_jet)
+		# ⭐⭐⭐ LE JET NE FAIT PLUS UNE LIGNE À PART (20 déc. 2026, demande de l'auteur : « les détails de l'attaque
+		# entre parenthèses après celle-ci, sans une ligne XXXX attaque en plus »). ⚠️⚠️ L'écran l'écrivait ici, tout
+		# seul, AVANT la ligne du pouvoir — et le joueur lisait donc deux fois le même coup (« Jet 40 | Att 129 |
+		# Déf 0 | 203 dégâts », puis « … → 203 dégâts de lumière »). ⭐ Il rejoint maintenant LA PARENTHÈSE de la
+		# ligne du pouvoir, fusionné avec la phrase de son coup (voir JournalDeCombat.detail_du_coup_de_pouvoir) —
+		# un seul endroit pour les deux écrans.
+		# ⚠️ `a_partir_d_ici` sert au mot « toucher auto » : on ne le dit que si le pouvoir a réellement fait quelque
+		# chose à CETTE cible (voir la fin de la boucle).
+		var a_partir_d_ici := bilans.size()
 
 		# LA RÉSISTANCE, AVANT TOUT LE RESTE et cible par cible : une cible qui résiste n'est jamais atteinte, et
 		# les autres cibles de la capacité ne sont pas concernées. La couche l'a jugée (RM puis SR) et l'a dit.
@@ -1247,7 +1243,16 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			# des tirages d'un pouvoir multi-cible. Un pouvoir d20, lui, garde le magique : la couche le met
 			# d'office dans `detail["element"]`, comme l'écran d'origine le passait lui-même.
 			var element: GameConstants.TypeDegats = detail["element"]
-			_noter_bilan(bilans, cible, _phrase_du_coup(resultat_du_coup, element))
+			# ⭐⭐⭐ LE JET ET LES DÉGÂTS SONT UN SEUL BILAN, dans la forme exacte que l'auteur a écrite :
+			# « Jet 40 | Att 129 (seuil 0) | Déf 0 | 203 dégâts de lumière ». ⚠️ C'est le JOURNAL qui les rejoint
+			# (voir detail_du_coup_de_pouvoir), donc le plateau écrit mot pour mot la même chose — et l'élément des
+			# dégâts (« de lumière ») ne peut pas se perdre en chemin.
+			_noter_bilan(bilans, cible, JournalDeCombat.detail_du_coup_de_pouvoir(
+				resultat_du_coup,
+				str(cap.parametres_d100.seuil_touche) if cap.parametres_d100 != null else "",
+				regles.texte_attaque(lanceur),
+				element
+			))
 
 		# LES EFFETS, un par un : leurs phrases viennent des LIGNES que le module a mesurées (champ `lignes`), et
 		# leurs mots flottants se déduisent du TYPE de l'effet ou des chiffres qu'il a mesurés.
@@ -1306,6 +1311,13 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			await _log_et_attendre("%s résiste à l'état de %s." % [
 				_nom_colore(cible), _capacite_coloree(cap)
 			])
+
+		# ⭐⭐⭐ « TOUCHER AUTO » — la forme demandée par l'auteur : un pouvoir qui soigne, renforce, dissipe ou endort
+		# SANS tirer un seul dé a quand même touché sa cible, et le dit à la place qu'occuperait le jet.
+		# ⚠️ SEULEMENT s'il lui a fait quelque chose : un pouvoir qui ne produit rien garde sa seule ligne, sans
+		# parenthèse vide (même règle que JournalDeCombat.bilans_du_rapport, pour le plateau).
+		if resultat_du_coup == null and bilans.size() > a_partir_d_ici:
+			bilans.insert(a_partir_d_ici, { "cible": cible, "texte": JournalDeCombat.MOT_DU_TOUCHER_AUTO })
 
 		await get_tree().create_timer(0.25).timeout
 

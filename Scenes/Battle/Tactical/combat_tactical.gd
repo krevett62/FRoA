@@ -1880,25 +1880,14 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> voi
 	# ⚠️ Et la zone lui passe ses CASES (`cases`) : c'est d'elles que se déduit la taille d'un impact global.
 	_poser_les_effets(cap, prises, cases, unite_active)
 
-	# ⭐⭐⭐ LE JET DE TOUCHE SE DIT AVANT LA LIGNE DU POUVOIR (19 déc. 2026, retour de l'auteur : « toujours aucune
-	# info dans le journal sur les capacités spéciales, pas de jets de dés ou de sauvegarde affichés ni de seuil/DD »).
-	# ⚠️⚠️ C'EST LA MOITIÉ DU DÉFAUT QU'IL SIGNALE : le plateau écrivait la ligne du pouvoir et son bilan, mais JAMAIS
-	# le jet qui l'a décidé — le joueur lisait donc un effet sans savoir sur quoi il avait été obtenu. ⭐ La ligne est
-	# celle de l'écran classique, seuil du classeur compris (« Jet 14 | Att 67 (seuil 40) | Déf 62 | Raté »).
-	# ⚠️ Un pouvoir qui ne tire aucun dé de touche (`resultat` absent : un soin écrit à la main, un pouvoir de camp)
-	# n'a rien à dire ici, et on ne lui en invente pas — c'est exactement ce que renvoie `ligne_du_jet_de_pouvoir`.
-	for entree_du_jet in (rapport["par_cible"] as Array):
-		var detail_du_jet: Dictionary = entree_du_jet
-		var visee: FicheEntite = detail_du_jet["cible"]
-		if visee == null:
-			continue
-		_dire(JournalDeCombat.ligne_du_jet_de_pouvoir(
-			_nom_colore(unite_active),
-			_nom_colore(visee),
-			detail_du_jet.get("resultat", null),
-			_seuil_de_touche(cap),
-			regles.texte_attaque(unite_active)
-		))
+	# ⭐⭐⭐ LE JET N'EST PLUS ÉCRIT À PART (20 déc. 2026, demande de l'auteur : « les détails de l'attaque entre
+	# parenthèses après celle-ci, sans une ligne XXXX attaque en plus »). ⚠️⚠️ Le plateau l'écrivait ici, cible par
+	# cible, puis la ligne du pouvoir ENCORE avec les dégâts — le joueur lisait deux fois le même coup.
+	# ⭐ Il rejoint maintenant la PARENTHÈSE de la ligne du pouvoir, fusionné avec la phrase de son coup : c'est
+	# `JournalDeCombat.detail_du_coup_de_pouvoir` qui les rejoint, appelé par `bilans_du_rapport` (voir
+	# `_les_bilans_du_rapport`, qui lui descend le seuil du classeur et la valeur d'attaque). Un seul endroit, donc
+	# les deux écrans disent le même coup de la même façon — et le mot « toucher auto » s'y ajoute tout seul pour un
+	# pouvoir qui n'a tiré aucun dé.
 
 	# ⭐⭐⭐ LA LIGNE DU POUVOIR EST CELLE DU JOURNAL PARTAGÉ (voir JournalDeCombat.ligne_de_capacite) : les deux noms
 	# colorés, le nom du sort dans sa couleur, « sur … », puis les bilans après la flèche — la ligne que le combat
@@ -2081,7 +2070,13 @@ func _poser_la_zone(origine: Vector2i) -> void:
 ## « 12 dégâts de feu ». La composition vit maintenant dans le module partagé, à l'ordre près de l'autre écran
 ## (voir JournalDeCombat.bilans_du_rapport) : les deux disent les mêmes mots des mêmes faits.
 func _les_bilans_du_rapport(rapport: Dictionary, cap: FicheCapacite) -> Array[Dictionary]:
-	return JournalDeCombat.bilans_du_rapport(rapport, cap, _nom_colore)
+	# ⭐⭐⭐ LE SEUIL DU CLASSEUR ET LA VALEUR D'ATTAQUE DESCENDENT ICI, parce que le JET fait maintenant partie du
+	# BILAN DU COUP (voir JournalDeCombat.detail_du_coup_de_pouvoir) : le plateau n'écrit plus de ligne de jet
+	# séparée, et le journal a besoin de ces deux mots pour composer la même parenthèse que l'écran classique.
+	# ⚠️ `_seuil_de_touche` rend une chaîne vide hors d100, et le journal saute alors le seuil de lui-même.
+	return JournalDeCombat.bilans_du_rapport(
+		rapport, cap, _nom_colore, _seuil_de_touche(cap), regles.texte_attaque(unite_active)
+	)
 
 
 ## ⭐⭐⭐ QUAND ON CLIQUE UNE CRÉATURE QUE LE POUVOIR CHOISI NE PEUT PAS PRENDRE, on le DIT. Le ciblage et la

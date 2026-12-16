@@ -713,16 +713,27 @@ func test_le_journal_d_un_coup_est_celui_du_combat_classique() -> void:
 	var ligne: String = ecran.label_journal.text
 	print("   ", ligne.replace("\n", " / "))
 
-	# ⭐ LA LIGNE PARTAGÉE EST EN DEUX TEMPS : la phrase, puis les chiffres. C'est cette structure que le joueur lit
-	# dans les deux écrans, et c'est la première chose qu'un retour à des phrases maison ferait disparaître.
+	# ⭐⭐⭐ LA LIGNE PARTAGÉE TIENT EN UN SEUL TEMPS (20 déc. 2026, demande de l'auteur : « les détails de l'attaque
+	# entre parenthèses après celle-ci, sans une ligne XXXX attaque en plus »). ⚠️ ELLE EN FAISAIT DEUX — l'annonce,
+	# puis les chiffres à la ligne suivante : c'est cette forme que l'essai protégeait, et c'est celle que l'auteur a
+	# demandé de replier. Ce qui reste vrai, et que l'essai continue de protéger : la ligne est UNE, elle finit par
+	# sa parenthèse, et les quatre chiffres y sont dans l'ordre.
 	var morceaux := ligne.split("\n")
-	_egal(morceaux.size(), 2, "La ligne du coup a deux temps (l'annonce, puis les chiffres)")
-	if morceaux.size() != 2:
+	_egal(morceaux.size(), 1, "La ligne du coup tient en UNE ligne (l'annonce et ses chiffres ensemble)")
+	_verifier(
+		ligne.contains("(") and ligne.ends_with(")"),
+		"…et les détails sont dans la parenthèse de la fin (« %s »)" % ligne
+	)
+	if morceaux.size() != 1:
 		ecran.queue_free()
 		_fin(nom)
 		return
 
-	var chiffres := str(morceaux[1]).split(" | ")
+	# ⚠️ On prend SOUS la PREMIÈRE parenthèse et on retire la dernière : le bilan peut en contenir lui-même (un jet
+	# de dégâts s'écrit « 3 dégâts (1d6) »), donc `split("(")` compterait trois morceaux et l'essai mentirait.
+	var interieur: String = ligne.substr(ligne.find("(") + 1)
+	interieur = interieur.substr(0, interieur.length() - 1)
+	var chiffres := interieur.split(" | ")
 	_egal(chiffres.size(), 4, "…et les chiffres se lisent en quatre temps (jet, attaque, défense, bilan)")
 	if chiffres.size() != 4:
 		ecran.queue_free()
@@ -854,17 +865,23 @@ func test_la_ligne_d_un_pouvoir_est_celle_du_combat_classique() -> void:
 		"…et les deux verbes diffèrent : sans cela, le journal ne dirait rien du camp qui agit"
 	)
 
-	# ⭐⭐ LE BILAN SUIT LA FLÈCHE, ET LE JOURNAL NE LE LAISSE PAS VIDE : c'est ce que la ligne partagée promet — une
-	# seule ligne, avec ce qui s'est passé au bout. ⭐⭐ ET C'EST BIEN UNE SEULE LIGNE : les phrases de la couche
-	# étaient poussées une par une avant ce chantier, et c'est ce que cet essai compte.
+	# ⭐⭐ LE BILAN SE REND DANS LA PARENTHÈSE, ET LE JOURNAL NE LA LAISSE PAS VIDE : c'est ce que la ligne partagée
+	# promet — une seule ligne, avec ce qui s'est passé au bout. ⭐⭐ ET C'EST BIEN UNE SEULE LIGNE : les phrases de la
+	# couche étaient poussées une par une avant ce chantier, et c'est ce que cet essai compte.
+	# ⚠️⚠️ LA FLÈCHE A DISPARU (20 déc. 2026, demande de l'auteur : les détails « entre parenthèses après celle-ci ») :
+	# la ligne se termine par sa parenthèse, et c'est là que tout se lit désormais. Ce que l'essai protège n'a pas
+	# changé — le détail ne doit pas être vide, et il ne doit pas faire une seconde ligne.
 	var morceaux := du_monstre.split("\n")
 	_egal(morceaux.size(), 1, "La ligne du pouvoir tient en UNE ligne, bilans compris")
-	var apres_la_fleche := du_monstre.split("→")
-	_egal(apres_la_fleche.size(), 2, "Les bilans suivent la flèche du journal partagé : « %s »" % du_monstre)
-	if apres_la_fleche.size() == 2:
+	_verifier(
+		du_monstre.contains("(") and du_monstre.ends_with(")"),
+		"Le détail du pouvoir se rend dans la parenthèse de la fin : « %s »" % du_monstre
+	)
+	if du_monstre.contains("("):
+		var dedans := du_monstre.substr(du_monstre.find("(") + 1)
 		_verifier(
-			not str(apres_la_fleche[1]).strip_edges().is_empty(),
-			"…et la flèche ne mène pas au vide : « %s »" % du_monstre
+			not dedans.strip_edges().is_empty(),
+			"…et la parenthèse ne mène pas au vide : « %s »" % du_monstre
 		)
 
 	ecran.queue_free()

@@ -55,6 +55,112 @@ func test_la_marque_de_mort_dans_le_journal() -> void:
 	_fin("Le journal annonce « (mort) » quand un coup achève sa cible")
 
 
+## ⭐⭐⭐ LES DÉTAILS D'UN COUP SE REPLIENT DANS LA PARENTHÈSE (20 déc. 2026, demande de l'auteur : « ce n'est pas
+## possible d'avoir les détails de l'attaque entre parenthèses après celle-ci sans une ligne XXXX attaque en plus ? et
+## le détail des dégâts également » — sa forme exacte : « Chaz utilise Nathu sur Lashiec (toucher auto ou
+## jet|att [seuil]|defense| 203 dégâts de lumière […] ) »).
+##
+## ⚠️⚠️ CE QUE CET ESSAI TIENt, ET QUI A CHANGÉ : la ligne d'un coup ÉTAIT DEUX LIGNES (l'annonce, puis les chiffres
+## à la ligne suivante), et la ligne d'un pouvoir finissait par «  →  ses bilans ». Les deux replient maintenant leurs
+## détails DANS UNE PARENTHÈSE, à la fin de la MÊME ligne — pour l'écran classique comme pour le plateau, parce que
+## c'est le journal partagé qui compose les mots (voir JournalDeCombat.detail_du_coup_de_pouvoir).
+func test_les_details_d_un_coup_se_replient_dans_la_parenthese() -> void:
+	var nom := "Les détails d'un coup se replient dans la parenthèse, sur la même ligne"
+	_debut(nom)
+
+	var ecran: Node = (load("res://Scenes/Battle/combat.gd") as GDScript).new()
+	ecran.regles = ReglesCombat.pour_systeme(GameState.get_systeme_de_regles())
+
+	var attaquant := FicheEntite.new()
+	attaquant.nom = "Hahn"
+	var cible := FicheEntite.new()
+	cible.nom = "Gobelin"
+
+	var resultat := ResultatAttaque.new()
+	resultat.valide = true
+	resultat.issue = ResultatAttaque.Issue.TOUCHE
+	resultat.jet = 15
+	resultat.attaque = 30
+	resultat.defense = 12
+	resultat.degats = 7
+
+	# 1. L'ATTAQUE D'ARME : UNE ligne, et ses quatre chiffres dans la parenthèse de la fin.
+	var coup: String = ecran._formater_log_attaque(attaquant, cible, resultat)
+	_egal(coup.split("\n").size(), 1, "L'attaque d'arme tient en UNE ligne : « %s »" % coup)
+	_verifier(coup.ends_with(")"), "…et se termine par la parenthèse de ses détails : « %s »" % coup)
+	var dedans := coup.substr(coup.find("(") + 1)
+	dedans = dedans.substr(0, dedans.length() - 1)
+	_egal(dedans.split(" | ").size(), 4, "…où les chiffres se lisent en quatre temps : « %s »" % dedans)
+	_verifier(dedans.contains("7 dégâts"), "…les dégâts compris : « %s »" % dedans)
+
+	# 2. LE POUVOIR : le dé, le seuil du classeur ET les dégâts de son ÉLÉMENT, joints dans la même parenthèse —
+	# c'est la ligne exacte que l'auteur a écrite, et c'est le journal qui la compose, donc les deux écrans la lisent.
+	# ⚠️⚠️ APPELÉ PAR SON NOM, ET PAR UNE `Callable` VALIDÉE : cet essai doit pouvoir tourner AUSSI sur le journal
+	# d'AVANT ce chantier, pour que son rouge dise la vérité (« deux lignes au lieu d'une »). Un appel direct ne
+	# COMPILERAIT même pas là-bas — et un `call` qui lève ferait mourir la face avant qu'elle ne rende ses rouges,
+	# ce qui est le pire des deux (le piège est déjà arrivé au projet).
+	var journal: GDScript = load("res://Engine/combat/journal_de_combat.gd")
+	var composeur := Callable(journal, "detail_du_coup_de_pouvoir")
+	var pouvoir: String = ""
+	if composeur.is_valid():
+		pouvoir = str(composeur.call(resultat, "40", "+9", GameConstants.TypeDegats.LUMIERE))
+	_verifier(pouvoir.contains("%s 15" % JournalDeCombat.MOT_DU_JET), "Le pouvoir dit son dé : « %s »" % pouvoir)
+	_verifier(pouvoir.contains("(seuil 40)"), "…le seuil du classeur à côté de sa valeur : « %s »" % pouvoir)
+	_verifier(
+		pouvoir.contains("de lumière"),
+		"…et les dégâts de SON élément, pas un « 7 dégâts » nu : « %s »" % pouvoir
+	)
+
+	# 3. LA LIGNE D'UN POUVOIR : ses bilans dans la parenthèse, et plus la flèche d'avant.
+	var cap := FicheCapacite.new()
+	cap.nom = "Nathu"
+	var ligne: String = ecran._ligne_de_capacite(
+		attaquant, cap, [pouvoir] as Array[String], "utilise", [cible] as Array[FicheEntite]
+	)
+	_egal(ligne.split("\n").size(), 1, "La ligne du pouvoir tient en UNE ligne : « %s »" % ligne)
+	_verifier(ligne.ends_with(")"), "…et se termine par sa parenthèse : « %s »" % ligne)
+	_verifier(not ligne.contains("→"), "…sans la flèche d'avant : « %s »" % ligne)
+	_verifier(ligne.contains(pouvoir), "…et le détail du coup s'y lit tel quel : « %s »" % ligne)
+
+	# 4. ⭐⭐ « TOUCHER AUTO » : un pouvoir qui n'a tiré AUCUN dé (un soin écrit à la main, un renfort, un sommeil)
+	# le dit à la place qu'occuperait le jet — c'est la première moitié de la forme demandée. ⚠️ Et SEULEMENT s'il a
+	# réellement fait quelque chose : un pouvoir qui ne produit rien garde sa seule ligne, sans parenthèse vide.
+	var rapport := {
+		"par_cible": [ {
+			"cible": cible,
+			"resultat": null,
+			"resiste": false,
+			"lignes": [ { "cible": cible, "phrases": ["Le gobelin subit 3 dégâts"] } ],
+		} ],
+	}
+	# ⚠️ Le mot lui-même se LIT dans le journal (jamais recopié), et par son nom pour la même raison que ci-dessus :
+	# sur le journal d'avant ce chantier, la carte des constantes ne le porte pas encore.
+	var mot_du_toucher_auto: String = str(
+		(journal.get_script_constant_map() as Dictionary).get("MOT_DU_TOUCHER_AUTO", "")
+	)
+	var bilans := JournalDeCombat.bilans_de_capacite(JournalDeCombat.bilans_du_rapport(
+		rapport, cap, func(qui: FicheEntite) -> String: return qui.nom
+	))
+	_egal(
+		bilans.size(), 2,
+		"Le pouvoir sans dé dit « %s » PUIS ce qu'il a fait : %s" % [mot_du_toucher_auto, bilans]
+	)
+	_verifier(
+		not bilans.is_empty() and bilans[0] == mot_du_toucher_auto,
+		"…et le mot vient EN PREMIER, à la place du jet : %s" % [bilans]
+	)
+
+	# ⚠️ Le pendant : un pouvoir qui ne fait RIEN à sa cible ne dit rien du tout — pas de parenthèse pour un vide.
+	var rien := JournalDeCombat.bilans_de_capacite(JournalDeCombat.bilans_du_rapport(
+		{ "par_cible": [ { "cible": cible, "resultat": null, "resiste": false, "lignes": [] } ] },
+		cap, func(qui: FicheEntite) -> String: return qui.nom
+	))
+	_egal(rien.size(), 0, "Un pouvoir qui ne produit rien ne dit RIEN : %s" % [rien])
+
+	ecran.free()
+	_fin(nom)
+
+
 ## ⭐ LA DEXTÉRITÉ MAXIMALE D'UNE ARMURE (d20) : la CA d'un héros se CALCULE — 10 plus sa Dextérité
 ## du moment (voir FicheEntite.get_stat_totale) — et le plafond de l'armure limite cette part, sans
 ## jamais toucher à la caractéristique, qui continue de servir les sauvegardes, les compétences et
