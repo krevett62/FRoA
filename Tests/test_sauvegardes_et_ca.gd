@@ -20,6 +20,15 @@ extends Node
 ##     le proficiency bonus », exactement. Ça, c'était du CODE, et c'est réparé : ouvrir un roster
 ##     recalcule ce qui découle de la classe (voir GameState.charger_guilde_initiale), comme le fait
 ##     déjà la relecture d'une sauvegarde.
+##
+## ⭐⭐⭐ ET LE 16 DÉCEMBRE 2026, DEUXIÈME SIGNALEMENT DU MÊME GENRE (« j'ai de nouveau des problèmes sur
+## le calcul des jets de sauvegardes en d20… Pourtant il me semble que tu avais déjà corrigé ça ») : la
+## fiche montrait « VIG +0 (10), REF +0 (10), VOL +0 (10) » sur un mage elfe de niveau 100. Le calcul
+## n'était PAS faux — la fiche du roster ne portait rien à calculer — mais la correction de décembre
+## avait GRAVÉ la caractéristique dans les trois champs, et c'était un défaut bien réel : « une
+## ceinture de Constitution, un buff ou une montée de niveau ne bougeaient plus jamais une sauvegarde ».
+## C'est le même bug que celui de la CA, résolu de la même façon : le champ garde la TABLE, la
+## caractéristique se lit en direct (voir get_part_de_caracteristique_de_sauvegarde).
 
 var echecs: Array[String] = []
 
@@ -156,24 +165,45 @@ func test_les_sauvegardes_d_un_clerc() -> void:
 
 	_verifier(def_classe != null, "Le clerc doit avoir sa définition de classe")
 	if def_classe != null:
-		# ⭐ LA RÈGLE : le CHAMP d'une sauvegarde vaut la table de la classe PLUS la meilleure de ses
-		# deux caractéristiques.
+		# ⭐⭐⭐ LA RÈGLE (décision de l'auteur, 16 déc. 2026) : le CHAMP d'une sauvegarde ne porte QUE
+		# la table de sa classe, et le TOTAL y ajoute la meilleure de ses deux caractéristiques —
+		# LUE EN DIRECT, exactement comme la CA lit sa Dextérité (voir get_stat_totale). Autrefois la
+		# caractéristique était GRAVÉE dans le champ à la création : une ceinture de Constitution, un
+		# buff, une montée de niveau ou un réglage d'atelier ne bougeaient donc plus jamais une
+		# sauvegarde, et l'auteur voyait « +0 (10) » sur un mage de niveau 100.
 		_egal(
-			perso.vigueur,
-			def_classe.get_sauvegarde("vigueur", 1)
-				+ maxi(perso.get_modificateur("force"), perso.get_modificateur("constitution")),
-			"Le champ « vigueur » = table de la classe + la meilleure de Force/Constitution"
+			perso.vigueur, def_classe.get_sauvegarde("vigueur", 1),
+			"Le champ « vigueur » ne porte que la TABLE de la classe"
 		)
 		_egal(
-			perso.volonte,
-			def_classe.get_sauvegarde("volonte", 1) + perso.get_modificateur("sagesse"),
-			"Le champ « volonté » = table de la classe + la Sagesse"
+			perso.volonte, def_classe.get_sauvegarde("volonte", 1),
+			"Le champ « volonté » ne porte que la TABLE de la classe"
+		)
+		_egal(
+			perso.get_stat_totale("vigueur"),
+			perso.vigueur
+				+ maxi(perso.get_modificateur("force"), perso.get_modificateur("constitution"))
+				+ perso.get_terme_edition("vigueur"),
+			"Le total = table + la meilleure de Force/Constitution + le terme de l'édition"
 		)
 		_verifier(
 			perso.get_stat_totale("volonte") > perso.get_modificateur("sagesse"),
 			"Le total affiché ajoute la MAÎTRISE au champ (%d contre %d de Sagesse)" % [
 				perso.get_stat_totale("volonte"), perso.get_modificateur("sagesse")
 			]
+		)
+		# ⭐⭐ ET LE MÉCANISME, qui est tout ce que cette correction promet : une caractéristique qui
+		# MONTE fait monter la sauvegarde, sans création ni rechargement. On monte les DEUX
+		# caractéristiques de la Vigueur du même écart, donc le maximum monte de cet écart — le test
+		# n'a besoin d'aucun nombre écrit d'avance.
+		var avant := perso.get_stat_totale("vigueur")
+		var mod_avant := maxi(perso.get_modificateur("force"), perso.get_modificateur("constitution"))
+		perso.force += 8
+		perso.constitution += 8
+		var mod_apres := maxi(perso.get_modificateur("force"), perso.get_modificateur("constitution"))
+		_egal(
+			perso.get_stat_totale("vigueur"), avant + (mod_apres - mod_avant),
+			"Une Force/Constitution qui montent font monter la Vigueur EN DIRECT (l'écart %d)" % (mod_apres - mod_avant)
 		)
 
 	GameState.systeme_de_regles = systeme_avant

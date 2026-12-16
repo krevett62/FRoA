@@ -538,10 +538,12 @@ func test_les_sauvegardes_partent_de_la_caracteristique() -> void:
 	perso.classe = GameConstants.Classes.VOLEUR
 	perso.race = GameConstants.Races.HUMAIN
 	perso.edition = GameConstants.EditionD20.EDITION_5
-	# ⭐ LA MEILLEURE DE DEUX CARACTÉRISTIQUES (règle de l'auteur), PLUS la table de la classe quand
-	# elle en a une. On donne exprès une Force PLUS FORTE que la Constitution : c'est elle qui doit
-	# porter la Vigueur. Les valeurs attendues sont LUES dans la table de la classe, jamais écrites
-	# en dur : une classe qui change de table ne casse pas ce test.
+	# ⭐⭐⭐ LA RÈGLE (décision de l'auteur, 16 déc. 2026) : le CHAMP d'une sauvegarde ne porte QUE la
+	# table de sa classe, et la MEILLEURE de ses deux caractéristiques s'ajoute au TOTAL — lue EN
+	# DIRECT, comme la CA lit sa Dextérité (voir get_part_de_caracteristique_de_sauvegarde). C'est ce
+	# qui fait qu'une ceinture de Constitution compte enfin dans la Vigueur. On donne exprès une Force
+	# PLUS FORTE que la Constitution : c'est elle qui doit porter la Vigueur. Les valeurs attendues
+	# sont LUES dans la table de la classe, jamais écrites en dur.
 	perso.force = 18         # +4 — la meilleure pour la Vigueur
 	perso.constitution = 16  # +3
 	perso.intelligence = 9   # −1
@@ -559,24 +561,37 @@ func test_les_sauvegardes_partent_de_la_caracteristique() -> void:
 	perso.appliquer_definition_classe()
 
 	for sauvegarde in ["vigueur", "reflexe", "volonte"]:
+		_egal(
+			int(perso.get(sauvegarde)), def_classe.get_sauvegarde(sauvegarde, 1),
+			"%s : le champ ne porte que la TABLE de la classe" % sauvegarde
+		)
+
+	# ⭐ Et le TOTAL ajoute la meilleure des deux caractéristiques, PUIS la maîtrise de la classe —
+	# qui s'ajoute par-dessus et UNE SEULE FOIS : jamais la caractéristique deux fois, jamais la
+	# maîtrise deux fois.
+	for sauvegarde in ["vigueur", "reflexe", "volonte"]:
 		var meilleur := -99
 		for caracteristique in GameConstants.get_caracteristiques_de_sauvegarde(sauvegarde):
 			meilleur = maxi(meilleur, perso.get_modificateur(str(caracteristique)))
-		_egal(
-			int(perso.get(sauvegarde)), def_classe.get_sauvegarde(sauvegarde, 1) + meilleur,
-			"%s = la table de la classe + la meilleure de ses deux caractéristiques" % sauvegarde
-		)
-
-	# ⭐ La maîtrise de la classe s'ajoute PAR-DESSUS, et UNE SEULE FOIS : le total vaut le champ
-	# plus le bonus d'édition de ce qui est maîtrisé, jamais le champ plus deux fois la maîtrise.
-	for sauvegarde in ["vigueur", "reflexe", "volonte"]:
 		var bonus := 0
 		if perso.sauvegardes_maitrisees.has(sauvegarde):
 			bonus = perso.get_bonus_edition()
 		_egal(
-			perso.get_stat_totale(sauvegarde), int(perso.get(sauvegarde)) + bonus,
-			"La maîtrise de « %s » s'ajoute une seule fois" % sauvegarde
+			perso.get_stat_totale(sauvegarde), int(perso.get(sauvegarde)) + meilleur + bonus,
+			"Le total de « %s » = sa table + la meilleure de ses deux caractéristiques + sa maîtrise" % sauvegarde
 		)
+
+	# ⭐⭐ ET LE MÉCANISME, qui est tout ce que la correction promet : une caractéristique qui monte
+	# fait monter la sauvegarde, sans création ni rechargement (c'est une ceinture de Constitution,
+	# un buff, une montée de niveau). La Force porte déjà la Vigueur et le restera : l'écart attendu
+	# se LIT donc sur elle, et le test n'écrit aucun nombre d'avance.
+	var total_avant := perso.get_stat_totale("vigueur")
+	var mod_avant := perso.get_modificateur("force")
+	perso.force += 8
+	_egal(
+		perso.get_stat_totale("vigueur"), total_avant + (perso.get_modificateur("force") - mod_avant),
+		"Une Force qui monte fait monter la Vigueur EN DIRECT (l'écart %d)" % (perso.get_modificateur("force") - mod_avant)
+	)
 
 	# Et le d100 ne bouge pas d'un pouce : là, c'est la FEUILLE du classeur qui donne ses nombres
 	# déjà faits (le modificateur ne s'y invite pas).

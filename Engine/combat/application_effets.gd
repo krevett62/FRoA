@@ -105,7 +105,7 @@ static func appliquer_et_rendre(
 		# son ancien champ tout en ayant l'état dans ses effets) sans que l'état tombe deux fois.
 		if portes_par_les_effets.has(identifiant):
 			continue
-		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, les_heros):
+		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet):
 			resultat.phrases.append(phrase)
 	return resultat
 
@@ -392,7 +392,7 @@ static func _appliquer_un_effet(
 ## par effet, chacun avec ses chances. Les deux formes vivent ensemble : celle-ci n'est appelée que si
 ## l'état n'est porté par AUCUN effet de la liste (voir `etats_portes_par_les_effets`).
 static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[EffetCapacite],
-		membre: FicheEntite, niveau: int = 0, les_heros: Array = []) -> Array[String]:
+		membre: FicheEntite, niveau: int = 0) -> Array[String]:
 	var logs: Array[String] = []
 	if membre == null or not membre.est_vivant():
 		return logs
@@ -434,7 +434,7 @@ static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, 
 	# ⚠️ La source de l'état EST cet effet : c'est lui qui donne à l'état sa durée et, s'il se déclenche
 	# chaque tour, sa force et son élément (voir FicheEntite._effet_par_tour).
 	var porteurs: Array[EffetCapacite] = [effet]
-	return _appliquer_l_etat(effet.statut_inflige, nom_source, porteurs, membre, niveau, les_heros)
+	return _appliquer_l_etat(effet.statut_inflige, nom_source, porteurs, membre, niveau)
 
 
 ## ⭐⭐⭐ LES ÉTATS QUE LES EFFETS D'UNE LISTE PORTENT EUX-MÊMES (voir EffetCapacite.statut_inflige).

@@ -2359,6 +2359,28 @@ func get_modificateur_de_sauvegarde(sauvegarde: String) -> int:
 	return meilleur
 
 
+## ⭐⭐⭐ LA PART DE CARACTÉRISTIQUE D'UNE SAUVEGARDE, LUE EN DIRECT, comme la CA lit sa Dextérité.
+## Le champ `vigueur` / `reflexe` / `volonte` d'une fiche ne porte QUE la table de sa classe, et la
+## meilleure de ses deux caractéristiques s'ajoute ICI (voir get_stat_totale).
+##
+## ⚠️⚠️ CE QU'ON RÉPARE (16 déc. 2026) : la caractéristique était GRAVÉE dans le champ à la
+## création, comme la CA avant elle — « un objet, un buff, une montée de niveau ou un réglage
+## d'atelier ne bougeaient donc plus jamais une sauvegarde ». C'est le même défaut, et la même
+## correction que celle de la CA quelques lignes plus bas.
+##
+## ⚠️ DEUX FICHES N'Y ONT PAS DROIT, parce que leur champ est déjà un TOTAL écrit par une source :
+##   • un MONSTRE — le fichier de son bestiaire écrit sa sauvegarde entière, caractéristique
+##     comprise, exactement comme sa CA (voir la classe d'armure dans get_stat_totale) ;
+##   • toute fiche d'une partie dont le système n'est PAS le d20 — les nombres du classeur du d100
+##     sont eux aussi des totaux, et c'est la condition sous laquelle le champ était gravé autrefois.
+func get_part_de_caracteristique_de_sauvegarde(sauvegarde: String) -> int:
+	if classe == GameConstants.Classes.MONSTRE:
+		return 0
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return 0
+	return get_modificateur_de_sauvegarde(sauvegarde)
+
+
 ## ⭐⭐ LA CIBLE PORTE-T-ELLE UNE ARMURE ? — un objet ÉQUIPÉ qui donne une défense (`bonus_classe_armure`,
 ## la colonne « E-Def » des objets du classeur comme l'armure du d20). C'est la question que se pose un
 ## effet qui refuse de se poser sur une armure : voir EffetCapacite.stack_with_armor, et get_stat_totale
@@ -2432,9 +2454,12 @@ func get_stat_totale(nom_stat: String) -> int:
 		"mental": total = mental
 		"stat_9": total = stat_9
 		"stat_10": total = stat_10
-		"vigueur": total = vigueur
-		"reflexe": total = reflexe
-		"volonte": total = volonte
+		# ⭐⭐⭐ LA TABLE DE LA CLASSE PLUS LA CARACTÉRISTIQUE, LUE EN DIRECT (voir
+		# get_part_de_caracteristique_de_sauvegarde) : c'est ce qui fait qu'une ceinture de
+		# Constitution, un buff ou une montée de caractéristique compte enfin dans la sauvegarde.
+		"vigueur": total = vigueur + get_part_de_caracteristique_de_sauvegarde("vigueur")
+		"reflexe": total = reflexe + get_part_de_caracteristique_de_sauvegarde("reflexe")
+		"volonte": total = volonte + get_part_de_caracteristique_de_sauvegarde("volonte")
 		"mr": total = mr
 		# ⭐⭐ LA RÉSISTANCE MAGIQUE AUX ÉTATS (voir le champ, tout en haut) : comme la RM, c'est un
 		# POURCENTAGE, et le champ de la fiche en est la BASE. Les objets équipés, les états et les dons
@@ -5960,19 +5985,14 @@ func appliquer_definition_classe() -> Array[String]:
 	vigueur = def_classe.get_sauvegarde("vigueur", 1)
 	reflexe = def_classe.get_sauvegarde("reflexe", 1)
 	volonte = def_classe.get_sauvegarde("volonte", 1)
-	# ⭐ EN d20, LES TROIS SAUVEGARDES PARTENT DE LA MEILLEURE DE LEURS DEUX CARACTÉRISTIQUES : la
-	# Vigueur de la Force ou de la Constitution, les Réflexes de l'Intelligence ou de la Dextérité,
-	# la Volonté de la Sagesse ou du Charisme (voir get_modificateur_de_sauvegarde). La table de la
-	# classe n'existe, elle, que pour la 3e et la 4e éditions (et pour le classeur du d100, dont les
-	# nombres sont déjà des totaux) : en 5e elle est vide, et un héros laissé à zéro n'aurait qu'un
-	# d20 nu là où une Force de 16 doit donner +3.
-	# ⚠️ La MAÎTRISE de la classe ne s'écrit PAS ici : c'est get_terme_edition qui l'ajoute, et
-	# seulement à ce qui est maîtrisé (les trois sauvegardes en 4e, celles de la liste en 5e). L'écrire
-	# aussi ici la compterait deux fois.
-	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
-		vigueur += get_modificateur_de_sauvegarde("vigueur")
-		reflexe += get_modificateur_de_sauvegarde("reflexe")
-		volonte += get_modificateur_de_sauvegarde("volonte")
+	# ⭐⭐⭐ LES TROIS CHAMPS NE PORTENT QUE LA TABLE DE LA CLASSE — rien d'autre. La CARACTÉRISTIQUE,
+	# elle, se lit EN DIRECT dans get_stat_totale (voir get_part_de_caracteristique_de_sauvegarde),
+	# comme la Dextérité de la CA : la Vigueur prend la meilleure de la Force et de la Constitution,
+	# les Réflexes de l'Intelligence et de la Dextérité, la Volonté de la Sagesse et du Charisme.
+	# ⚠️⚠️ NE PAS LA GRAVER ICI : elle serait comptée deux fois, ET figée à la création — plus rien
+	# ne la ferait suivre (ni un objet, ni un buff, ni une montée de caractéristique).
+	# ⚠️ La MAÎTRISE de la classe ne s'écrit PAS ici non plus : c'est get_terme_edition qui l'ajoute,
+	# et seulement à ce qui est maîtrisé (les trois sauvegardes en 4e, celles de la liste en 5e).
 
 	# La réserve magique du niveau 1 : une valeur FIXE d'abord (le classeur du d100 donne 16 TP à
 	# Alys), puis la table `mana`, puis le dé `de_mp` — dont on prend le MAXIMUM, comme pour le dé
