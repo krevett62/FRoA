@@ -964,12 +964,27 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 				attaquant, attaque, bilans, "attaque avec", _cibles_effectives(attaque, cibles, null, true)
 			))
 			continue
+		# ⭐⭐⭐ TOUTE LA VOLÉE D'UN BLOC, ICI AUSSI (demande de l'auteur, 20 déc. 2026 : « Oui tu peux faire pareil
+		# sur les attaques d'arme de groupe »).
+		# ⚠️⚠️ LE MÊME DÉFAUT QUE DANS LA BRANCHE DU POUVOIR : chaque cible avait SA ligne ET SON attente de
+		# validation — le boomerang d'Alys sur cinq ennemis demandait donc cinq clics. Les coups sont maintenant
+		# TOUS portés d'abord, leurs lignes écrites ensemble (un seul `_log_et_attendre`, donc UN clic), et les
+		# annonces de chaque coup viennent ensuite.
+		# ⭐ ON GARDE UNE LIGNE PAR CIBLE, et non une phrase qui les résumerait : un coup d'arme a SON jet et SES
+		# dégâts, et c'est ce que le joueur doit lire — c'est le CLIC que l'on regroupe, pas le détail.
+		var lignes: PackedStringArray = PackedStringArray()
+		var coups: Array[Dictionary] = []
 		for cible in cibles:
 			var resultat := executer_attaque_arme(attaquant, cible, main_secondaire)
 			# L'ÉCRAN AVANT LE TEXTE : les PV, les sprites et le chiffre flottant du coup qu'on va lire.
 			_mettre_a_jour_affichage_monstres()
 			_mettre_a_jour_affichage_equipe()
-			await _log_et_attendre(_formater_log_attaque(attaquant, cible, resultat, main_secondaire))
+			lignes.append(_formater_log_attaque(attaquant, cible, resultat, main_secondaire))
+			coups.append({ "cible": cible, "resultat": resultat })
+		await _log_et_attendre("\n".join(lignes))
+		for tir in coups:
+			var cible: FicheEntite = tir["cible"]
+			var resultat: ResultatAttaque = tir["resultat"]
 			await _annoncer_statut_d_attaque(attaquant, cible, resultat)
 			await _declencher_pouvoirs_sur_touche(attaquant, cible, resultat)
 			# ⭐ ET LA VICTIME RÉPOND : ses objets réactifs partent sur un coup qui PORTE, même sans dégâts

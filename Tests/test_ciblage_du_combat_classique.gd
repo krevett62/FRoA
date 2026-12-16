@@ -1,24 +1,25 @@
 extends Node
 
-## ⭐⭐⭐ DEUX RETOURS DE L'AUTEUR SUR L'ÉCRAN CLASSIQUE (20 déc. 2026), ses mots :
+## ⭐⭐⭐ LES RETOURS DE L'AUTEUR SUR L'ÉCRAN CLASSIQUE (20 déc. 2026), ses mots :
 ##   « Impossible de cibler un mort avec un sort le permettant (rever) » ;
 ##   « lors d'une attaque multiple (thunder halbert par exemple), il faut cliquer pour chaque cible —
-##    c'est possible de faire comme les capacités là dessus ? »
+##    c'est possible de faire comme les capacités là dessus ? » ;
+##   « Oui tu peux faire pareil sur les attaques d'arme de groupe ».
 ##
-## Les deux défauts étaient le même genre d'oubli : une règle qui existait ailleurs et que cet écran ne lisait pas.
+## Trois défauts du même genre : une règle qui existait ailleurs et que cet écran ne lisait pas.
 ## ① Le clic sur un portrait refusait TOUT mort (`if not cible.est_vivant(): return`), quel que soit le pouvoir —
 ##    donc « Rever », qui relève les morts, ne pouvait pas viser celui qu'il devait relever. Le plateau, lui,
 ##    applique depuis toujours LancementsDeCamp.peut_viser_un_mort.
-## ② Une attaque qui prend le groupe lançait la capacité UNE FOIS PAR CIBLE, chacune suivie de son attente de
-##    validation — cinq cibles, cinq lignes, cinq clics — alors qu'une CAPACITÉ de groupe la prend d'un seul appel
-##    et n'écrit qu'une ligne (« sur le groupe »).
+## ② Une attaque qui prend le groupe (un POUVOIR, comme « Thunder halbert ») lançait la capacité UNE FOIS PAR
+##    CIBLE, chacune suivie de son attente — cinq cibles, cinq clics — alors qu'une CAPACITÉ de groupe la prend
+##    d'un seul appel et n'écrit qu'une ligne (« sur le groupe »).
+## ③ Et la même chose pour les coups d'ARME de groupe (le boomerang d'Alys, `FicheItem.attaque_le_groupe`) : les
+##    coups sont désormais tous portés d'abord, leurs lignes écrites ensemble, UN SEUL clic pour toute la volée —
+##    mais UNE LIGNE PAR CIBLE, car un coup d'arme a son jet et ses dégâts.
 ##
 ## ⚠️⚠️ L'ESSAI MONTE LA VRAIE SCÈNE (`GameConstants.BATTLE_SCREEN`), et c'est nécessaire : ce qu'on mesure est ce
-## que l'ÉCRAN écrit au joueur et ce que ses portraits acceptent — deux choses qui n'existent pas sur un nœud nu.
-## Il CLIQUE à la place du joueur (l'écran attend `validation_log_recue` à chaque ligne), et il compte les
-## paragraphes RÉELLEMENT écrits dans le journal (`rich_log.get_paragraph_count()`), jamais une estimation.
-##
-## ⚠️ Rien n'est sauvé : les trois chemins d'écriture du projet sont redirigés avant tout le reste (convention du
+## que l'ÉCRAN écrit au joueur et ce que ses PORTRAITS acceptent — deux choses qui n'existent pas sur un nœud nu.
+## Rien n'est sauvé : les trois chemins d'écriture du projet sont redirigés avant tout le reste (convention du
 ## projet, voir les autres suites), et les objets de l'essai sont montés par l'essai — aucune donnée de l'auteur
 ## n'est lue, recopiée ni modifiée.
 
@@ -127,23 +128,74 @@ func _tous_les_monstres_vivants(ecran: Variant) -> Array[FicheEntite]:
 	return liste
 
 
-## ⭐ ON JOUE LA VOLÉE COMME LE JOUEUR : l'écran attend une validation du joueur à chaque ligne du journal
-## (`validation_log_recue`). Sans elle, l'essai attendrait un clic qui ne viendrait jamais.
+## Combien de lignes du journal portent ce motif ? Sert à compter ce que l'écran a écrit, jamais à l'estimer.
+func _compter_les_lignes(ecran: Variant, motif: String) -> int:
+	var total := 0
+	for ligne in ecran.rich_log.get_parsed_text().split("\n"):
+		if ligne.contains(motif):
+			total += 1
+	return total
+
+
+## Combien de coups d'arme ont été écrits ? La marque d'un coup est le nom de son auteur ET le mot « attaque ».
+func _compter_les_coups(ecran: Variant, attaquant: FicheEntite) -> int:
+	var total := 0
+	for ligne in ecran.rich_log.get_parsed_text().split("\n"):
+		if ligne.contains(attaquant.nom) and ligne.contains("attaque"):
+			total += 1
+	return total
+
+
+## ⭐⭐⭐ JOUER UNE VOLÉE COMME LE JOUEUR, ET COMPTER LES FOIS OÙ L'ÉCRAN A RÉCLAMÉ — c'est le nombre de clics, la
+## chose même que l'auteur demandait de ne plus avoir à faire.
+##
+## L'écran allume `indicateur_attente` quand il réclame (voir `_log_et_attendre`), puis l'éteint quand on le lui
+## donne : c'est le seul témoin honnête de l'attente. ⚠️⚠️ PAS `en_attente_validation` : ce drapeau RESTE vrai
+## après le premier arrêt (l'écran ne le redescend jamais), donc un compteur bâti dessus compte des frames — c'est
+## l'erreur qu'a faite la première version de cet essai (39 « arrêts » pour une volée !).
+## ⚠️ ET ON N'ÉMET QUE SI L'ÉCRAN RÉCLAME VRAIMENT : émettre à chaque frame laissait l'écran traverser tous ses
+## arrêts entre deux mesures, et la volée semblait n'en coûter qu'un.
 func _jouer_la_salve_en_cliquant(ecran: Variant, attaquant: FicheEntite,
-		attaques: Array[FicheCapacite], cibles: Array[FicheEntite]) -> void:
+		attaques: Array[FicheCapacite], cibles: Array[FicheEntite]) -> int:
 	var fini := [false]
+	var attentes := [0]
 	var cliquer := func() -> void:
 		while not fini[0]:
 			await get_tree().process_frame
-			ecran.validation_log_recue.emit()
+			var allume: bool = ecran.indicateur_attente != null and ecran.indicateur_attente.visible
+			if allume:
+				attentes[0] += 1
+				ecran.validation_log_recue.emit()
 	cliquer.call()
 	await ecran.executer_et_annoncer_salve(
 		attaquant,
 		func(_cap_du_coup: FicheCapacite = null) -> Array[FicheEntite]: return cibles,
 		attaques
 	)
-	fini[0] = true
+	# ⚠️ UNE FRAME DE PLUS, le temps de compter le dernier arrêt, avant de refermer la boucle.
 	await get_tree().process_frame
+	fini[0] = true
+	return attentes[0]
+
+
+## ⭐⭐⭐ UNE MESURE = UNE PARTIE NEUVE, UNE SEULE VOLÉE.
+## ⚠️⚠️ POURQUOI PAS DEUX VOLÉES DANS LA MÊME PARTIE : l'écran écrit ses propres lignes (« Round 1 », la
+## reconnaissance des monstres), et celles-là ne se répètent pas — la deuxième volée n'en a plus. En repartant de
+## zéro à chaque mesure, ces lignes sont IDENTIQUES des deux côtés et s'annulent : ce qui reste est le coût de la
+## volée elle-même, et rien d'autre. C'est l'ÉCART entre « une cible » et « trois cibles » qui parle.
+func _mesurer_une_volee(nb_cibles: int, cap: FicheCapacite) -> int:
+	var ecran: Variant = _une_partie(3)
+	await get_tree().process_frame
+	var attaquant: FicheEntite = ecran.equipe_joueurs[0]
+	var toutes: Array[FicheEntite] = _tous_les_monstres_vivants(ecran)
+	var cibles: Array[FicheEntite] = []
+	cibles.assign(toutes.slice(0, nb_cibles))
+	var attaques: Array[FicheCapacite] = []
+	if cap != null:
+		attaques.append(cap)
+	var attentes: int = await _jouer_la_salve_en_cliquant(ecran, attaquant, attaques, cibles)
+	ecran.queue_free()
+	return attentes
 
 
 ## ==============================================================================
@@ -217,47 +269,83 @@ func test_une_attaque_de_groupe_s_ecrit_en_une_seule_ligne() -> void:
 	var nom := "Une attaque qui prend le groupe s'annonce en UNE ligne, comme une capacité"
 	_debut(nom)
 
-	var ecran: Variant = _une_partie(3)
-	await get_tree().process_frame
-
-	var attaquant: FicheEntite = ecran.equipe_joueurs[0]
-	var cibles: Array[FicheEntite] = _tous_les_monstres_vivants(ecran)
-	_egal(cibles.size(), 3, "La rencontre de l'essai aligne bien trois ennemis")
-
-	# ⚠️ LE POUVOIR EST MONTÉ PAR L'ESSAI : rien du catalogue n'est lu, et sa cible est LE GROUPE — c'est elle
-	# que la salve doit lire (le cas de « Thunder halbert », dont l'auteur disait qu'il ne prenait qu'un ennemi).
-	# ⭐ IL EST GRATUIT, ET C'EST INDISPENSABLE : le coût par défaut d'une capacité est un EMPLACEMENT DE SORT,
-	# que ce héros de test n'a pas — la salve retomberait alors sur le coup d'arme, et l'essai mesurerait
-	# l'autre branche (c'est exactement ce qu'il a fait, et son journal le disait).
+	# ⚠️ LE POUVOIR EST MONTÉ PAR L'ESSAI : rien du catalogue n'est lu, et sa cible est LE GROUPE — c'est elle que
+	# la salve doit lire (le cas de « Thunder halbert », dont l'auteur disait qu'il ne prenait qu'un ennemi).
+	# ⭐ IL EST GRATUIT, ET C'EST INDISPENSABLE : le coût par défaut d'une capacité est un EMPLACEMENT DE SORT, que
+	# ce héros de test n'a pas — la salve retomberait alors sur le coup d'arme, et l'essai mesurerait l'autre
+	# branche (c'est exactement ce qu'il a fait, et son journal le disait).
 	var cap := FicheCapacite.new()
 	cap.nom = "Souffle de l'essai"
 	cap.cible = GameConstants.Target.ENEMY_GROUP
 	cap.cost = GameConstants.AbilityCost.NONE
-	_verifier(attaquant.peut_lancer(cap), "Le héros de l'essai peut bien lancer ce pouvoir gratuit")
 
-	# ⭐⭐⭐ CE QU'ON COMPTE EST CE QUE L'ÉCRAN A ÉCRIT DE CE POUVOIR : c'était une ligne ET une attente de clic PAR
-	# CIBLE (trois cibles, trois lignes, trois clics) ; c'est maintenant UNE ligne pour toute la volée, dans la
-	# forme même d'une capacité de groupe (« … attaque avec … sur le groupe ! »). ⚠️ L'écran écrit aussi son entrée
-	# de round pendant l'essai (« Round 1 », « Choisir l'action de Alpha ») : on ne compte donc QUE les lignes qui
-	# nomment le pouvoir du test, jamais le total du journal.
-	await _jouer_la_salve_en_cliquant(ecran, attaquant, [cap] as Array[FicheCapacite], cibles)
-	var lignes_du_pouvoir: PackedStringArray = PackedStringArray()
-	for ligne in ecran.rich_log.get_parsed_text().split("\n"):
-		if ligne.contains(cap.nom):
-			lignes_du_pouvoir.append(ligne.strip_edges())
+	var pour_une: int = await _mesurer_une_volee(1, cap)
+	var pour_trois: int = await _mesurer_une_volee(3, cap)
 
+	_verifier(pour_une > 0, "Le compteur des arrêts fonctionne : une volée en réclame au moins un")
 	_egal(
-		lignes_du_pouvoir.size(), 1,
-		"Une volée sur trois ennemis n'écrit qu'UNE ligne, donc ne demande qu'un clic. LE JOURNAL DIT : [ " +
-		", ".join(Array(lignes_du_pouvoir)) + " ]"
+		pour_trois, pour_une,
+		"Deux cibles de plus ne demandent AUCUN arrêt de plus (une cible : %d, trois : %d)" % [
+			pour_une, pour_trois
+		]
 	)
-	_verifier(
-		lignes_du_pouvoir.size() == 1 and lignes_du_pouvoir[0].contains("sur le groupe"),
-		"…et cette ligne dit elle-même qu'elle a pris le groupe : " + str(Array(lignes_du_pouvoir))
+
+	# ⭐⭐⭐ ET LA LIGNE ELLE-MÊME : une volée sur trois ennemis écrit UNE ligne, celle d'une capacité de groupe.
+	var ecran: Variant = _une_partie(3)
+	await get_tree().process_frame
+	var attaquant: FicheEntite = ecran.equipe_joueurs[0]
+	_verifier(attaquant.peut_lancer(cap), "Le héros de l'essai peut bien lancer ce pouvoir gratuit")
+	await _jouer_la_salve_en_cliquant(ecran, attaquant, [cap] as Array[FicheCapacite], _tous_les_monstres_vivants(ecran))
+	_egal(
+		_compter_les_lignes(ecran, cap.nom), 1,
+		"…et elle n'écrit qu'UNE ligne. LE JOURNAL DIT : [ " +
+		ecran.rich_log.get_parsed_text().replace("\n", " ] [ ").strip_edges() + " ]"
 	)
-	_verifier(
-		not ecran.rich_log.get_parsed_text().is_empty(),
-		"…et cette ligne dit quelque chose"
+	_egal(
+		_compter_les_lignes(ecran, "sur le groupe"), 1,
+		"…et cette ligne dit elle-même qu'elle a pris le groupe"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
+## 3. UNE VOLÉE D'ARME DE GROUPE AUSSI
+## ==============================================================================
+
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (20 déc. 2026, ses mots) : « Oui tu peux faire pareil sur les attaques d'arme de
+## groupe » — le boomerang d'Alys, les slashers, tout ce qui porte `FicheItem.attaque_le_groupe`.
+##
+## ⚠️ C'est L'AUTRE BRANCHE de la salve : celle du coup d'arme (`executer_attaque_arme`), qui n'était pas concernée
+## par la correction du pouvoir. Elle écrivait une ligne ET attendait un clic PAR CIBLE, elle aussi.
+## ⚠️ ET LE DÉTAIL DOIT RESTER : un coup d'arme a SON jet et SES dégâts, donc sa ligne à lui. C'est le CLIC que
+## l'on regroupe, jamais le détail — d'où les deux vérifications de cette face : UN arrêt, mais TROIS lignes.
+func test_une_volee_d_arme_de_groupe_ne_demande_qu_un_clic() -> void:
+	var nom := "Une volée d'arme de groupe ne demande qu'UN clic, et garde le détail de chaque cible"
+	_debut(nom)
+
+	# ⚠️ AUCUNE CAPACITÉ n'est passée à la salve : c'est donc bien le COUP D'ARME qui part, la branche du bas.
+	var pour_une: int = await _mesurer_une_volee(1, null)
+	var pour_trois: int = await _mesurer_une_volee(3, null)
+
+	_verifier(pour_une > 0, "Le compteur des arrêts fonctionne : une volée en réclame au moins un")
+	_egal(
+		pour_trois, pour_une,
+		"Deux cibles de plus ne demandent AUCUN arrêt de plus (une cible : %d, trois : %d)" % [
+			pour_une, pour_trois
+		]
+	)
+
+	# ⭐⭐ ET LES TROIS COUPS RESTENT ÉCRITS, un par cible : c'est le clic qu'on regroupe, pas le détail.
+	var ecran: Variant = _une_partie(3)
+	await get_tree().process_frame
+	var attaquant: FicheEntite = ecran.equipe_joueurs[0]
+	await _jouer_la_salve_en_cliquant(ecran, attaquant, [] as Array[FicheCapacite], _tous_les_monstres_vivants(ecran))
+	_egal(
+		_compter_les_coups(ecran, attaquant), 3,
+		"…et les trois coups sont bien écrits, un par cible. LE JOURNAL DIT : [ " +
+		ecran.rich_log.get_parsed_text().replace("\n", " ] [ ").strip_edges() + " ]"
 	)
 
 	ecran.queue_free()
