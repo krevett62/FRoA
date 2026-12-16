@@ -2745,6 +2745,14 @@ func _libelle_objet(perso: FicheEntite, objet: FicheItem, cap: FicheCapacite) ->
 	# un bâton à trois sorts ferait trois lignes du même nom, sans dire lequel on choisit.
 	if cap != null and not cap.nom.is_empty() and perso.get_pouvoirs_de_l_objet(objet).size() > 1:
 		texte += " : %s" % cap.nom
+	# ⭐⭐⭐ ET SON COÛT, DANS LA NOTATION DE LA LISTE DES SORTS (demande de l'auteur, 20 déc. 2026, ses mots :
+	# « "Wood cane (2H) — À VOLONTÉ" oui tu peux mettre ce genre de notation c'est parfait ») : « Wood cane (2H)
+	# — à volonté », « Parchemin — 15 mana », « Potion ×3 — 3/jour ».
+	# ⚠️ C'EST LA MÊME SOURCE QUE LA LISTE DES SORTS (`FicheEntite.get_cout_texte`) : un objet ne s'écrit donc pas
+	# autrement qu'un sort, et une correction du coût vaudra pour les DEUX listes.
+	var cout := perso.get_cout_texte(cap)
+	if not cout.is_empty():
+		texte += " — %s" % cout
 	return texte
 
 

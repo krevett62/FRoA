@@ -338,3 +338,52 @@ func test_un_pouvoir_d_objet_ne_double_plus_la_liste_des_sorts() -> void:
 	)
 
 	_fin(nom)
+
+
+## ⭐⭐⭐ ET LA LIGNE DU MENU DES OBJETS (demande de l'auteur, 20 déc. 2026, ses mots : « "Wood cane (2H) — À
+## VOLONTÉ" oui tu peux mettre ce genre de notation c'est parfait »).
+##
+## ⚠️⚠️ ELLE REPREND LA NOTATION DE LA LISTE DES SORTS, ET DE LA MÊME SOURCE (`FicheEntite.get_cout_texte`) : un
+## objet ne s'écrit donc pas autrement qu'un sort, et une correction du coût vaudra pour les deux listes.
+## ⚠️ L'essai lit le coût attendu PAR LA MÊME PORTE QUE L'ÉCRAN : il n'écrit nulle part « à volonté » ni « 15 mana ».
+## ⚠️ L'écran est monté NU (`(load(...) as GDScript).new()`) : nommer une ligne d'objet ne demande ni arbre de scène
+## ni partie en cours — seulement la fiche et l'objet.
+func test_la_ligne_d_un_objet_porte_son_cout() -> void:
+	var nom := "La ligne d'un objet dit son nom, son compte et le coût du pouvoir qu'il sert"
+	_debut(nom)
+
+	var ecran: Variant = (load("res://Scenes/Battle/combat.gd") as GDScript).new()
+	var perso := _porteur()
+	var gratuit := _pouvoir("Éclair du bâton", GameConstants.AbilityCost.ATWILL)
+	var objet := _consommable("Bâton de l'essai", gratuit)
+
+	var attendu := perso.get_cout_texte(gratuit)
+	_egal(
+		ecran._libelle_objet(perso, objet, gratuit),
+		"%s — %s" % [objet.get_nom_affiche(), attendu],
+		"La ligne est le nom de l'objet, puis le coût du pouvoir — la notation de la liste des sorts"
+	)
+
+	# ⭐⭐ PLUSIEURS EXEMPLAIRES : le compte s'intercale AVANT le coût, sinon on ne saurait plus lequel des deux
+	# nombres veut dire quoi. ⚠️ Le compte vient du SAC (voir FicheEntite.get_exemplaires_de) : on y met donc
+	# l'objet, et un second exemplaire du même identifiant.
+	perso.inventaire.append(objet)
+	perso.inventaire.append(_consommable("Bâton de l'essai", gratuit))
+	_egal(
+		ecran._libelle_objet(perso, objet, gratuit),
+		"%s ×2 — %s" % [objet.get_nom_affiche(), attendu],
+		"Deux exemplaires : le compte s'écrit avant le coût"
+	)
+
+	# ⭐⭐⭐ ET UN POUVOIR QU'ON PAIE SE DIT AUSSI : la notation n'est pas réservée au « à volonté ».
+	var cher := _pouvoir("Grosse boule", GameConstants.AbilityCost.MP)
+	cher.cout_mana = 15
+	var parchemin := _consommable("Parchemin de l'essai", cher)
+	_egal(
+		ecran._libelle_objet(perso, parchemin, cher),
+		"%s — %s" % [parchemin.get_nom_affiche(), perso.get_cout_texte(cher)],
+		"…et un objet qui coûte quelque chose le dit pareillement"
+	)
+
+	ecran.free()
+	_fin(nom)
