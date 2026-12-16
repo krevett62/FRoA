@@ -277,10 +277,42 @@ const NOMS_DE_SAUVEGARDE: Dictionary = {
 
 
 ## La sauvegarde d'un effet, version d20 : le jet de la cible contre la difficulté de l'effet.
-func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int) -> bool:
+## ⭐⭐⭐ LA SAUVEGARDE D'UN EFFET, MESURÉE ET NON PLUS SEULEMENT JUGÉE (20 déc. 2026, demande de l'auteur :
+## « j'aimerais avoir le détail des jets de sauvegarde également en d20 »). Elle lance le d20 UNE fois, ici,
+## et rend tout ce qu'elle a lu — le journal recopie, il ne relance jamais (voir
+## `JournalDeCombat.detail_de_la_sauvegarde`).
+##
+## ⚠️⚠️ LES MÊMES LECTURES, DANS LE MÊME ORDRE QUE `jet_de_sauvegarde_contre` : le nom de la sauvegarde
+## d'abord (replié sur « vigueur » s'il est inconnu — c'est ce que fait la voie ordinaire), puis le dé, puis
+## le total de la fiche. Un effet qui ne demande AUCUNE sauvegarde, ou une cible absente, ne tire donc
+## TOUJOURS RIEN : l'ordre des dés du jeu ne bouge pas d'un iota.
+func details_jet_de_sauvegarde(cible: FicheEntite, effet: EffetCapacite, difficulte: int) -> Dictionary:
+	var details := {
+		"a_sauvegarde": false, "tire": false, "jet": 0, "valeur": 0,
+		"dd": difficulte, "stat": "", "reussi": false,
+	}
 	if effet == null or effet.sauvegarde == GameConstants.TypeSauvegarde.AUCUNE:
-		return false
-	return jet_de_sauvegarde_contre(cible, str(NOMS_DE_SAUVEGARDE.get(effet.sauvegarde, "vigueur")), difficulte)
+		return details
+	details["a_sauvegarde"] = true
+	var sauvegarde := str(NOMS_DE_SAUVEGARDE.get(effet.sauvegarde, "vigueur"))
+	if not sauvegarde in DEFENSES_DE_SAUVEGARDE:
+		sauvegarde = "vigueur"
+	details["stat"] = sauvegarde
+	if cible == null:
+		# Aucun dé : la voie ordinaire refuse un défenseur absent (`jet_de_sauvegarde_contre`).
+		return details
+	var jet := DiceUtils.random_int(1, 20)
+	var valeur := cible.get_stat_totale(sauvegarde)
+	details["jet"] = jet
+	details["valeur"] = valeur
+	details["tire"] = true
+	details["reussi"] = jet + valeur >= difficulte
+	return details
+
+
+func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int) -> bool:
+	# ⭐ UNE SEULE PORTE, UN SEUL DÉ : la forme courte ne fait que LIRE ce que la longue a mesuré.
+	return bool(details_jet_de_sauvegarde(cible, effet, difficulte).get("reussi", false))
 
 
 ## ⭐ LA MARGE DE SÉCURITÉ du désamorçage, en POINTS de d20 : cinq. Un échec de cinq points ou moins

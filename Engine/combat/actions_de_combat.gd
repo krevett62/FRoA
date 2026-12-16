@@ -596,10 +596,29 @@ static func lancer_une_capacite(
 		# LE JET DE TOUCHE, s'il en faut un : une capacité qui le déclare vise une défense comme une arme
 		# (règle du d20). ⚠️ Un résultat INVALIDE arrête tout pour cette cible : c'est ce que fait l'écran
 		# d'origine, et une capacité qui ne peut pas être résolue ne doit rien poser.
+		# ⚠️⚠️⚠️ LES ATTAQUES DE BASE AUSSI, ET C'EST UN DÉFAUT QUE L'AUTEUR A REPÉRÉ (20 déc. 2026 : « les
+		# capacités des monstres importés (qui inclut leurs attaques) sont maintenant en toucher auto »).
+		#
+		# La condition ne regardait que `is_spell_attack` : le nom dit « SORT à jet d'attaque », et une
+		# attaque de monstre n'en est pas un — l'importeur écrit `basic_attack` à la place (mesuré : le
+		# Scimitar du gobelin, basic_attack true / is_spell_attack false). Le d20 se taisait donc, la
+		# couche rendait un détail SANS `resultat`, et le journal écrivait « TOUCHER AUTO » sous une
+		# attaque qui devait viser une CA.
+		#
+		# ⚠️ POURQUOI ELLE NE SE VOYAIT PAS AVANT : dans le couloir, une attaque de base part avec la
+		# SALVE (le repli de `calculer_action_ia`, qui roule par `resoudre_attaque`) ; c'est le PLATEAU,
+		# en la faisant passer par le chemin d'une capacité (`_porter_ses_coups` → `_lancer_sur`), qui a
+		# mis le cas en lumière. ⇒ Corriger ICI répare les deux écrans d'un coup.
+		#
+		# ⭐ ON DEMANDE À LA FICHE, pas au seul champ de la capacité : `FicheEntite.est_attaque_de_base`
+		# porte la règle complète — son tableau `attaque_de_base_capacites` peut déclarer une attaque de
+		# base qu'une capacité ne s'attribue pas elle-même (voir Lashiec et sa hallebarde).
+		#
 		# ⚠️ AUCUNE COLLISION POSSIBLE avec la branche du dessus : le d20 ne rend jamais COUP_HOSTILE (sa règle
 		# rend JET_DE_TOUCHE pour un sort à jet d'attaque, AUCUN sinon), et un coup déjà frappé par le classeur
 		# ne passe donc jamais deux fois par un jet de touche.
-		if cap.is_spell_attack and regles is ReglesD20:
+		if (cap.is_spell_attack or (lanceur != null and lanceur.est_attaque_de_base(cap))) \
+				and regles is ReglesD20:
 			var resultat := (regles as ReglesD20).resoudre_touche_de_capacite(lanceur, cible, cap)
 			if not resultat.valide:
 				continue

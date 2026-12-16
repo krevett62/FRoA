@@ -413,11 +413,18 @@ func test_le_resultat_rend_les_chiffres_autant_que_les_phrases() -> void:
 class ReglesQuiNotentLaDifficulte extends ReglesCombat:
 	var difficulte_vue: int = -1
 
-	func jet_de_sauvegarde_d_effet(
+	## ⭐⭐ LA PORTE A CHANGÉ DE NOM (20 déc. 2026) : la couche lit désormais
+	## `details_jet_de_sauvegarde`, qui mesure ET juge d'un seul dé (voir ReglesD20). Un espion qui ne
+	## doublerait que l'ancienne fonction ne serait plus appelé du tout — et l'essai ne prouverait plus
+	## rien, tout en restant vert. C'est le piège des doubles : ils doivent suivre la porte.
+	func details_jet_de_sauvegarde(
 		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int
-	) -> bool:
+	) -> Dictionary:
 		difficulte_vue = difficulte
-		return false
+		return {
+			"a_sauvegarde": true, "tire": true, "jet": 1, "valeur": 0,
+			"dd": difficulte, "stat": "reflexe", "reussi": false,
+		}
 
 
 func test_la_difficulte_d_une_sauvegarde_vient_de_l_effet_quand_il_y_a_une_capacite() -> void:
@@ -464,8 +471,15 @@ func test_la_difficulte_d_une_sauvegarde_vient_de_l_effet_quand_il_y_a_une_capac
 ## l'ÉTAT porté par un effet doit se poser (voir combat.gd, son `etat_refuse`). Sans ce champ, un écran qui
 ## délègue ne saurait plus qui a résisté — et il poserait l'état sur une cible qui l'a repoussé.
 class ReglesOuLaCibleResiste extends ReglesCombat:
-	func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _difficulte: int) -> bool:
-		return true
+	## ⭐⭐ La même porte que l'espion ci-dessus : elle répond « oui, elle a résisté » — avec des nombres,
+	## pour que la phrase du journal ait de quoi s'écrire (voir JournalDeCombat.detail_de_la_sauvegarde).
+	func details_jet_de_sauvegarde(
+		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int
+	) -> Dictionary:
+		return {
+			"a_sauvegarde": true, "tire": true, "jet": 20, "valeur": 0,
+			"dd": difficulte, "stat": "vigueur", "reussi": true,
+		}
 
 
 func test_le_resultat_dit_qui_a_resiste() -> void:
@@ -498,3 +512,124 @@ func test_le_resultat_dit_qui_a_resiste() -> void:
 	_verifier(int(molles.lignes[0]["degats"]) > 0, "…et l'effet a bien frappé")
 
 	_fin("Le résultat dit qui a résisté à la sauvegarde de son effet")
+
+
+## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE EN d20 (20 déc. 2026, demande de l'auteur : « j'aimerais avoir le
+## détail des jets de sauvegarde également en d20 (un peu comme les effets secondaires du d100) »).
+##
+## ⚠️ CE QU'ON ÉPROUVE EST LE MÉCANISME, PAS UNE DONNÉE : la règle lance son dé, lit la sauvegarde de la
+## fiche, compare au DD et rend le tout. Aucun chiffre n'est écrit ici — le verdict se DÉDUIT de ce qu'elle a
+## rendu. Les valeurs du catalogue (et l'équilibrage) peuvent bouger sans casser cet essai.
+func test_le_detail_d_un_jet_de_sauvegarde_d20_dit_les_nombres() -> void:
+	_debut("Le détail du jet de sauvegarde du d20 dit le dé, la valeur de la fiche et le DD")
+
+	var cible := _une_fiche("La victime", 40)
+	var regles := ReglesD20.new()
+	var effet := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "7")
+	effet.sauvegarde = GameConstants.TypeSauvegarde.VIGUEUR
+	var dd := 25
+
+	var details: Dictionary = regles.details_jet_de_sauvegarde(cible, effet, dd)
+	_verifier(details["a_sauvegarde"], "L'effet demandait bien une sauvegarde")
+	_verifier(details["tire"], "… et un dé a donc été lancé")
+	_egal(details["dd"], dd, "La difficulté rendue est celle qu'on a proposée")
+	_egal(details["stat"], "vigueur", "La sauvegarde jouée est celle que l'effet déclare")
+	_egal(
+		details["valeur"], cible.get_stat_totale("vigueur"),
+		"La valeur lue est celle de la fiche (déduite ici, jamais écrite en dur)"
+	)
+	_egal(
+		details["reussi"], int(details["jet"]) + int(details["valeur"]) >= dd,
+		"Le verdict est le dé plus la valeur, contre le DD : le mécanisme du d20, pas une donnée"
+	)
+
+	# Et la phrase, qui est ce que l'auteur LIT dans le combat.
+	var phrase := JournalDeCombat.detail_de_la_sauvegarde(details)
+	_verifier(phrase.contains(JournalDeCombat.MOT_DU_JET), "La phrase nomme le jet")
+	_verifier(phrase.contains("Vigueur"), "… la sauvegarde qui a encaissé")
+	_verifier(phrase.contains("DD"), "… et la difficulté qu'il fallait atteindre")
+	_egal(
+		phrase.contains("réussi"), bool(details["reussi"]),
+		"Le verdict écrit est bien celui que la règle a rendu"
+	)
+
+	# ⚠️ ET UN EFFET QUI NE DEMANDE RIEN : pas de dé, donc rien à raconter — le journal n'ajoute pas de
+	# parenthèse vide (c'est ce qui laisse le d100, sans cette mécanique, exactement comme avant).
+	var sans := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "7")
+	var rien: Dictionary = regles.details_jet_de_sauvegarde(cible, sans, dd)
+	_verifier(not rien["a_sauvegarde"], "Un effet sans sauvegarde n'en demande aucune")
+	_verifier(not rien["tire"], "… et ne fait donc tirer aucun dé")
+	_egal(JournalDeCombat.detail_de_la_sauvegarde(rien), "", "… et la phrase reste muette")
+
+	_fin("Le détail du jet de sauvegarde du d20 dit le dé, la valeur de la fiche et le DD")
+
+
+## ⭐⭐ LA TOURNURE QUI A FAIT MAL (20 déc. 2026). L'auteur a lu « Guerrier1 SE JETTE DE CÔTÉ : l'effet ne le
+## touche pas » sur une résistance à un POISON : « ça fait un peu maladroit comme tournure ». Une sauvegarde
+## n'est pas une esquive — et la ligne dit désormais que la cible RÉSISTE, en donnant le jet. C'est ici qu'on
+## empêche la vieille phrase de revenir.
+func test_resister_a_un_effet_ne_se_raconte_pas_comme_une_esquive() -> void:
+	_debut("Résister à un effet se dit « résiste », jamais « se jette de côté »")
+
+	var effet := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "7")
+	effet.sauvegarde = GameConstants.TypeSauvegarde.VIGUEUR
+	effet.si_reussite = GameConstants.EffetSauvegarde.ANNULE
+
+	var seule: Array[FicheEntite] = [_une_fiche("Guerrier1", 40)]
+	var un_seul: Array[EffetCapacite] = [effet]
+	var phrases := ApplicationEffets.appliquer(
+		un_seul, seule, ReglesOuLaCibleResiste.new(),
+		true, 0, "", "", GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0
+	)
+
+	_verifier(phrases.size() > 0, "La résistance s'annonce")
+	var ligne := phrases[0]
+	_verifier(ligne.contains("résiste à l'effet"), "La phrase dit que la cible RÉSISTE")
+	_verifier(
+		not ligne.contains("se jette de côté"),
+		"… et jamais qu'elle esquive : un poison ne s'esquive pas, il se subit (l'auteur, 20 déc. 2026)"
+	)
+	_verifier(
+		ligne.contains(JournalDeCombat.MOT_DU_JET),
+		"… et elle donne le jet avec ses nombres, au lieu de le taire"
+	)
+
+	_fin("Résister à un effet se dit « résiste », jamais « se jette de côté »")
+
+
+## ⭐⭐⭐ LA PORTE DE SECOURS (20 déc. 2026). Un système qui ne DÉTAILLE pas ses sauvegardes doit continuer
+## d'être jugé par la sienne : le d100 est dans ce cas, et sa sauvegarde est bien réelle —
+## `1d100 + Fix(caractéristique / 4)` contre le seuil de l'effet.
+##
+## ⚠️⚠️ QUAND LA COUCHE S'EST MISE À LIRE LE DÉTAIL, ELLE A CESSÉ D'APPELER L'ANCIENNE PORTE : sans la
+## reprise, TOUTES les résistances du d100 auraient disparu sans un bruit — personne ne l'aurait vu, sinon
+## une cible qui n'échappe plus jamais à rien. L'espion ci-dessous EST ce système-là : il ne double que
+## l'ancienne fonction, et ne détaille rien.
+class ReglesQuiNeDetaillePas extends ReglesCombat:
+	func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _difficulte: int) -> bool:
+		return true
+
+
+func test_un_systeme_qui_ne_detaille_pas_ses_sauvegardes_est_encore_juge() -> void:
+	_debut("Un système qui ne détaille pas sa sauvegarde garde la sienne (la porte de secours)")
+
+	var effet := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "7")
+	effet.sauvegarde = GameConstants.TypeSauvegarde.VIGUEUR
+	effet.si_reussite = GameConstants.EffetSauvegarde.ANNULE
+
+	var victime := _une_fiche("La victime", 40)
+	var seule: Array[FicheEntite] = [victime]
+	var un_seul: Array[EffetCapacite] = [effet]
+	var phrases := ApplicationEffets.appliquer(
+		un_seul, seule, ReglesQuiNeDetaillePas.new(),
+		true, 0, "", "", GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0
+	)
+
+	_verifier(phrases.size() > 0, "La résistance est annoncée")
+	_verifier(phrases[0].contains("résiste à l'effet"), "… par la phrase de toujours")
+	_egal(
+		victime.pv_actuels, victime.pv_max,
+		"… et la cible n'a rien encaissé : c'est bien SA sauvegarde qui a été jouée"
+	)
+
+	_fin("Un système qui ne détaille pas sa sauvegarde garde la sienne (la porte de secours)")

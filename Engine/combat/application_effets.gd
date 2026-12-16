@@ -153,7 +153,12 @@ static func _appliquer_un_effet(
 
 	# 1. LA SAUVEGARDE. Elle est jouée à la difficulté de la source, avec le type que l'effet déclare
 	#    — ou celui que la source lui impose. `si_reussite` dit ce qu'un succès change.
+	# ⭐⭐⭐ LE DÉTAIL DE LA SAUVEGARDE EST MESURÉ ICI, ET LU PARTOUT (20 déc. 2026) : la règle lance le dé UNE
+	# fois et rend tout ce qu'elle a lu (voir ReglesD20.details_jet_de_sauvegarde — et la BASE, qui ne
+	# sauvegarde rien, pour les systèmes qui jugent leurs effets autrement). Le verdict ET les phrases du
+	# journal viennent donc du MÊME dictionnaire : un second tirage serait un second dé, donc un autre combat.
 	var demi := false
+	var detail_sauvegarde := ""
 	if autorise_sauvegarde and regles != null:
 		var pour_le_jet := _effet_pour_la_sauvegarde(effet, type_d20, ability_d100)
 		# ⭐⭐⭐ LA DIFFICULTÉ D'UN EFFET DE COMBAT VIENT DE L'EFFET LUI-MÊME (14 déc. 2026) : « la base du
@@ -167,12 +172,32 @@ static func _appliquer_un_effet(
 		var dd := dd_sauvegarde
 		if capacite != null and lanceur != null:
 			dd = effet.get_dd(lanceur, capacite.niveau_slot, capacite)
-		if regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd):
+		var details_sauvegarde: Dictionary = regles.details_jet_de_sauvegarde(membre, pour_le_jet, dd)
+		detail_sauvegarde = JournalDeCombat.detail_de_la_sauvegarde(details_sauvegarde)
+		# ⭐⭐⭐ LE VERDICT, ET LA PORTE DE SECOURS (20 déc. 2026). Un système qui ne DÉTAILLE pas ses
+		# sauvegardes est jugé par SA fonction, exactement comme avant : le d100 a la sienne, et elle roule
+		# vraiment (1d100 + Fix(caractéristique / 4) contre le seuil de l'effet). Le d20, lui, a déjà tout
+		# mesuré d'un seul dé — il n'est donc pas rejoué ici.
+		# ⚠️⚠️ SANS CE SECOURS, LE d100 NE SAUVEGARDERAIT PLUS DU TOUT : la base de `details_jet_de_sauvegarde`
+		# annonce « aucune sauvegarde », et un effet résistible du d100 aurait cessé de l'être sans un bruit.
+		# Reçu du 20 déc. 2026, mesuré : sans ces deux lignes, la cible d'un effet résistible encaisse les
+		# dégâts (40 PV attendus, 33 obtenus) — voir Tests/test_application_effets.gd, la porte de secours.
+		var resiste := bool(details_sauvegarde.get("reussi", false))
+		if not bool(details_sauvegarde.get("a_sauvegarde", false)):
+			resiste = regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd)
+		if resiste:
 			# ⭐ ELLE A RÉSISTÉ : c'est le fait que l'appelant attend (voir `verdict` dans la signature).
 			verdict["resiste"] = true
 			match effet.si_reussite:
 				GameConstants.EffetSauvegarde.ANNULE:
-					logs.append("  %s se jette de côté : l'effet ne le touche pas." % _le_nom(membre, les_heros))
+					# ⭐⭐ « SE JETTE DE CÔTÉ » A DISPARU (20 déc. 2026) : l'auteur a buté sur une résistance
+					# au POISON racontée comme une esquive (« ça fait un peu maladroit comme tournure »). Une
+					# sauvegarde n'est pas un geste de sport : c'est la Vigueur, le Réflexe ou la Volonté qui
+					# encaisse, et le jet le dit maintenant en clair — son nom, son dé, son total et son DD.
+					logs.append("  %s résiste à l'effet%s." % [
+						_le_nom(membre, les_heros),
+						" (%s)" % detail_sauvegarde if not detail_sauvegarde.is_empty() else "",
+					])
 					return logs
 				GameConstants.EffetSauvegarde.DEMI_DEGATS:
 					demi = true
@@ -256,8 +281,13 @@ static func _appliquer_un_effet(
 				defenses.degats = Discretion.degats_d_un_effet(lanceur, capacite, defenses.degats)
 				if defenses.degats > 0:
 					membre.subir_degats(defenses.degats)
-					logs.append("  %s subit %d dégâts (%s%s)" % [
-						_le_nom(membre, les_heros), defenses.degats, formule, ", amortis par sa sauvegarde" if demi else ""])
+					logs.append("  %s subit %d dégâts (%s%s%s)" % [
+						_le_nom(membre, les_heros), defenses.degats, formule,
+						", amortis par sa sauvegarde" if demi else "",
+						# ⭐ ET LE JET QUI L'A AMORTI, avec ses nombres (20 déc. 2026) : « amortis par sa
+						# sauvegarde » disait le fait, le détail dit POURQUOI — et de quel jet.
+						" (%s)" % detail_sauvegarde if demi and not detail_sauvegarde.is_empty() else "",
+					])
 				else:
 					logs.append("  %s ne subit aucun dégât (%s)" % [_le_nom(membre, les_heros), formule])
 				if defenses.soins > 0:

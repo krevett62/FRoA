@@ -364,6 +364,28 @@ func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _diff
 	return false
 
 
+## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE (20 déc. 2026, demande de l'auteur : « j'aimerais avoir le détail
+## des jets de sauvegarde également en d20 (un peu comme les effets secondaires du d100) »).
+##
+## ⚠️⚠️ LE JOURNAL NE RELANCE RIEN : il recopie ce que la RÈGLE a mesuré UNE fois. C'est la règle du projet
+## depuis l'effet secondaire du d100 (voir `ReglesD100.details_effet_secondaire`), et c'est ce qui protège
+## l'ORDRE DES DÉS — un second tirage donnerait à la cible une seconde chance de résister.
+##
+## Rend : `a_sauvegarde` (cet effet en demande-t-il une ?), `tire` (un dé a-t-il été lancé), `jet` (le d20),
+## `valeur` (le total de la sauvegarde de la fiche, HORS dé), `dd`, `stat` (le nom de la sauvegarde) et
+## `reussi`. ⚠️ Le dé et le total restent SÉPARÉS : c'est ce qui permet d'écrire « Jet 14 | Vigueur 5 |
+## DD 12 », la forme que le d20 lit partout ailleurs (voir `JournalDeCombat.detail_de_la_sauvegarde`).
+##
+## ⚠️ LA BASE NE SAUVEGARDE RIEN : un système qui n'a pas cette mécanique — le d100 juge ses effets
+## autrement, par son « effet secondaire » — laisse `a_sauvegarde` faux, et le journal ne dit donc rien de
+## plus qu'avant. Seul le d20 la surcharge.
+func details_jet_de_sauvegarde(_cible: FicheEntite, _effet: EffetCapacite, difficulte: int) -> Dictionary:
+	return {
+		"a_sauvegarde": false, "tire": false, "jet": 0, "valeur": 0,
+		"dd": difficulte, "stat": "", "reussi": false,
+	}
+
+
 ## ⭐ UN ÉCHEC QUI N'EST PAS CUISANT : le test a raté, mais de si peu que RIEN ne se déclenche. C'est
 ## la règle du DÉSAMORÇAGE (voir `Piege.desamorcer`) — rater un mécanisme de deux points ne doit pas
 ## faire sauter la dalle sous les pieds de celui qui s'y est mis.

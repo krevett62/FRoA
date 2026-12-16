@@ -395,6 +395,35 @@ static func _nom_de_stat(nom_du_classeur: String, mot_du_systeme: String) -> Str
 	return dit
 
 
+## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE DU d20, tel que la RÈGLE l'a mesuré (20 déc. 2026, demande de
+## l'auteur : « j'aimerais avoir le détail des jets de sauvegarde également en d20 (un peu comme les effets
+## secondaires du d100) »). C'est le frère de `detail_de_l_effet_secondaire` : même tête, le vocabulaire du
+## système — le d20 dit « Jet 14 | Vigueur 5 | DD 12 », le d100 dit « Jet 45 | mental 8 | mdf 12 [seuil 30] ».
+##
+## ⚠️⚠️ LE DÉ VIENT DE LA RÈGLE (voir `ReglesD20.details_jet_de_sauvegarde`), JAMAIS D'ICI : un second
+## tirage décalerait toute la suite du combat, et donnerait à la cible une seconde chance de résister.
+## ⚠️ Rend "" quand l'effet ne demandait aucune sauvegarde, ou quand un système ne les détaille pas (le
+## d100, dont les effets se jugent par leur « effet secondaire ») : l'appelant n'a alors rien à ajouter.
+static func detail_de_la_sauvegarde(details: Dictionary) -> String:
+	if details.is_empty() or not bool(details.get("a_sauvegarde", false)) \
+			or not bool(details.get("tire", false)):
+		return ""
+	var bloc := "%s %d | %s %s | DD %d" % [
+		MOT_DU_JET, int(details.get("jet", 0)),
+		# ⭐ LE SIGNE : une sauvegarde du d20 est un BONUS (« Vigueur +3 »), pas un total — c'est le
+		# vocabulaire de la fiche (voir FicheEntite.get_modificateur_de_sauvegarde), et le signe le dit
+		# d'un coup d'œil. Un modificateur négatif s'écrit donc « Vigueur −1 », comme partout ailleurs.
+		str(details.get("stat", "")).capitalize(), GameConstants.formater_modificateur(int(details.get("valeur", 0))),
+		int(details.get("dd", 0)),
+	]
+	var reussi := bool(details.get("reussi", false))
+	var verdict := colore(
+		"réussi" if reussi else "raté",
+		GameConstants.COULEUR_SOIN if reussi else GameConstants.COULEUR_MISS
+	)
+	return "%s : %s" % [bloc, verdict]
+
+
 ## LA FORMULE DES DÉGÂTS, telle que le classeur l'écrit : la stat qui donne les dégâts ET SA VALEUR, ce que le
 ## POUVOIR y ajoute (sa colonne de bonus), la stat qui les défend ET LA SIENNE — puis le facteur, quand il a changé
 ## quelque chose :
