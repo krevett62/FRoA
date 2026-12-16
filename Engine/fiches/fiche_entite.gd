@@ -2641,6 +2641,20 @@ func get_sp_max_totale() -> int:
 ## donc plus autre chose que le dépasser de 100 : absorber la moitié du feu, c'est 150 %.
 func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
 	var total: int = resistances.get(type_degat, 0)
+
+	# ⭐⭐⭐ LES RÉSISTANCES DE LA RACE SE LISENT ICI, EN DIRECT (20 déc. 2026, décision de l'auteur : « à mettre sur
+	# les races »). ⚠️⚠️ ELLES ÉTAIENT RECOPIÉES DANS LA FICHE À LA CRÉATION (`appliquer_defenses_de_race`), et PLUS
+	# RIEN ne les relisait ensuite : un personnage CHARGÉ — le roster d'une partie, ou une sauvegarde — n'en avait
+	# donc AUCUNE, ce que l'auteur a constaté sur ses héros (un monstre importé, lui, les porte dans sa fiche même).
+	# ⭐ UNE SEULE SOURCE, LA RACE : ce qui vient de l'ESPÈCE se lit sur l'espèce, et le dictionnaire de la fiche reste
+	# pour ce qui lui est PERSONNEL — un don, un objet, une malédiction (voir l'équipement et `_modificateurs`).
+	#
+	# ⚠️ LA DÉFINITION EST CACHÉE, PAS RECHARGÉE : cette fonction est sur le chemin de CHAQUE coup (elle est lue par
+	# la mitigation, les éléments, l'affichage), et `DefinitionsPersonnage.get_race` refabrique ses tables quand elles
+	# sont vides. On passe donc par `_definition_de_race` (voir juste en dessous).
+	var def_race := _definition_de_race()
+	if def_race != null:
+		total += int(def_race.resistances.get(type_degat, 0))
 	
 	# Équipement
 	for item: FicheItem in equipement.values():
@@ -2672,6 +2686,24 @@ func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
 		# résistances garde ainsi UNE seule grandeur par type, en pourcentage.
 			
 	return total
+
+
+## ⭐⭐⭐ LA DÉFINITION DE LA RACE DE CETTE FICHE — ou `null` (aucune race déclarée, ou une race absente de ces
+## tables). ⚠️⚠️ ELLE EST **CACHÉE**, ET C'EST VOULU : `get_resistance_totale` l'appelle à chaque coup (mitigation,
+## éléments, affichage de la fiche), et `DefinitionsPersonnage.get_race` reconstruit ses tables quand elles sont
+## vides. Le cache se vide de lui-même si la RACE change (l'identifiant n'est plus le même).
+##
+## ⚠️ Une race inconnue des tables n'est PAS une erreur : la fonction rend `null`, et l'appelant continue sans elle.
+var _race_du_jeu: DefinitionRace = null
+var _race_du_jeu_id: int = -1
+
+func _definition_de_race() -> DefinitionRace:
+	if race == GameConstants.Races.ALL:
+		return null
+	if _race_du_jeu == null or _race_du_jeu_id != int(race):
+		_race_du_jeu = DefinitionsPersonnage.get_race(race)
+		_race_du_jeu_id = int(race)
+	return _race_du_jeu
 
 
 ## Calcule la réduction fixe de dégâts pour un type donné : des POINTS retirés au coup, jamais des
@@ -5941,14 +5973,24 @@ func appliquer_capacites_de_race(def_race: DefinitionRace) -> Array[String]:
 ## Applique les défenses de base d'une définition de race : ses résistances, par type de
 ## dégâts (une valeur au-delà de 100 % fait que la race se nourrit de l'élément). Séparé de
 ## appliquer_race() pour être vérifiable sans dépendre des tables de races du jeu.
+##
+## ⭐⭐⭐ ON NE RECOPIE PLUS RIEN DANS LA FICHE (20 déc. 2026, décision de l'auteur : ses résistances « se situent
+## dans les races du d100 »). ⚠️⚠️ LES RECOPIER ICI LES COMPTERAIT DEUX FOIS, maintenant que `get_resistance_totale`
+## lit la race EN DIRECT — et pire : la fiche d'un personnage CRÉÉ porterait la copie quand celle d'un personnage
+## CHARGÉ ne la porterait pas, donc deux comportements pour le même héros. ⭐ Une seule source, l'espèce.
+##
+## ⚠️ CE QU'ELLE GARDE, ET QUI EST LOIN D'ÊTRE RIEN : elle DIT au joueur ce que sa race lui donne — le journal de
+## création affiche ses lignes —, et elle reste appelée par `appliquer_race`, donc vérifiable seule.
 func appliquer_defenses_de_race(def_race: DefinitionRace) -> Array[String]:
 	var logs: Array[String] = []
 	if def_race == null:
 		return logs
 
-	var ajouts_resistances := _ajouter_defenses_base(def_race.resistances, resistances)
-	if not ajouts_resistances.is_empty():
-		logs.append("Résistances : %s" % ", ".join(ajouts_resistances))
+	# Un dictionnaire JETABLE comme cible : on ne veut que la MISE EN FORME des ajouts (« Mécanique +100 »), sans
+	# rien écrire dans les défenses de la fiche. Les valeurs à zéro sont ignorées, comme ailleurs.
+	var ajouts := _ajouter_defenses_base(def_race.resistances, {})
+	if not ajouts.is_empty():
+		logs.append("Résistances : %s" % ", ".join(ajouts))
 	return logs
 
 

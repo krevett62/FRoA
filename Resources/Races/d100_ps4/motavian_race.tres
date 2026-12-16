@@ -10,5 +10,17 @@ script = ExtResource("1_race")
 id = 18
 nom = "Motavien"
 systeme = 1
+; ⭐ LES RÉSISTANCES DE LA RACE (20 déc. 2026, valeurs données par l'auteur) : des POURCENTAGES, exactement
+; comme ceux des monstres et des objets — 100 % = intouchable par cet élément, 0 = aucune résistance, et une
+; valeur NÉGATIVE est une FAIBLESSE. Clés = index de GameConstants.TypeDegats.
+; ⚠️ ELLES SE LISENT EN DIRECT au moment du coup (voir FicheEntite.get_resistance_totale) : les écrire ici
+; suffit — il n'y a RIEN à recopier sur un personnage, et un personnage déjà existant en profite aussitôt.
+; Motavien : 50 % feu, -50 % glace, 100 % mécanique, 100 % mort-vivant.
+resistances = {
+3: 50,
+4: -50,
+22: 100,
+23: 100
+}
 niveau_max = 0
 classes_autorisees = Array[int]([])

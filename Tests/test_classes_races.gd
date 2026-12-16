@@ -460,3 +460,89 @@ func test_les_abreges_de_classe() -> void:
 		_egal(copie.get_abrege(), "Grr", "Une abréviation écrite dans la définition gagne")
 
 	_fin("Chaque classe a son abréviation (trois lettres), et celle du fichier gagne")
+
+
+## ==============================================================================
+## 5. LES RÉSISTANCES D'UNE RACE — LISES EN DIRECT
+## ==============================================================================
+
+## ⭐⭐⭐ UNE RACE PORTE SES RÉSISTANCES, ET LA FICHE LES LIT AU MOMENT DU COUP (20 déc. 2026, décision de l'auteur :
+## « à mettre sur les races » — Parmanien, Motavien, Dezolisien, Cyborg, Esper).
+##
+## ⚠️⚠️ CE QUE CET ESSAI TIENt, ET QUI ÉTAIT LE DÉFAUT : les résistances de la race étaient RECOPIÉES dans la fiche à
+## la CRÉATION, et plus rien ne les relisait ensuite. Un personnage CHARGÉ — le roster d'une partie, une sauvegarde —
+## n'en avait donc AUCUNE, alors que le même personnage créé à la main les avait : deux comportements pour un héros.
+## ⭐ La race est maintenant la SEULE source, et l'essai la prend par ses deux bouts.
+##
+## ⚠️ IL SE DONNE SA PROPRE RACE (une valeur à lui, 42, sur un type de son choix) : aucune donnée de l'auteur n'est ni
+## lue ni recopiée ici, et le mécanisme doit marcher pour n'importe quelle race et n'importe quel élément.
+func test_les_resistances_d_une_race_se_lisent_en_direct() -> void:
+	var nom := "Une résistance portée par la race se lit sur la fiche, sans être recopiée"
+	_debut(nom)
+
+	var type_temoin: GameConstants.TypeDegats = GameConstants.TypeDegats.FEU
+	var valeur_temoin := 42
+
+	var sa_race := DefinitionRace.new()
+	sa_race.id = GameConstants.Races.MOTAVIAN
+	sa_race.nom = "Race de l'essai"
+	sa_race.resistances = { type_temoin: valeur_temoin }
+
+	var fiche := FicheEntite.new()
+	fiche.race = sa_race.id
+
+	# ⚠️⚠️ ON POSE LA DÉFINITION DANS LE CACHE DE LA FICHE, PAR SON NOM — et SEULEMENT s'il existe : sur le code
+	# d'AVANT ce changement, ce champ n'existe pas. Un `set` sur un nom inconnu imprimerait une erreur, et l'essai
+	# ne rendrait pas le rouge qu'on veut lire (« attendu 42, obtenu 0 » : le défaut signalé par l'auteur).
+	var a_le_cache := false
+	for propriete in fiche.get_property_list():
+		if str(propriete["name"]) == "_race_du_jeu":
+			a_le_cache = true
+			break
+	if a_le_cache:
+		fiche.set("_race_du_jeu", sa_race)
+		fiche.set("_race_du_jeu_id", int(sa_race.id))
+
+	_egal(fiche.get_resistance_totale(type_temoin), valeur_temoin, "La fiche lit la résistance de sa race")
+	_verifier(
+		not fiche.resistances.has(type_temoin),
+		"…sans la recopier dans ses propres défenses (une seule source, l'espèce)"
+	)
+
+	# ⚠️⚠️ LE PIÈGE DE CE CHANGEMENT : la recopier la COMPTERAIT DEUX FOIS, et la fiche d'un personnage créé en
+	# porterait donc le double de celle d'un personnage chargé. On applique la race, et rien ne doit bouger.
+	fiche.appliquer_race()
+	_egal(
+		fiche.get_resistance_totale(type_temoin), valeur_temoin,
+		"…et appliquer_race() ne la compte pas une seconde fois"
+	)
+
+	# ⭐ SANS RACE, RIEN : une fiche neuve n'invente aucune résistance, et « ALL » ne veut pas dire « la première
+	# race venue » — c'est la valeur « aucune » de l'énuméré.
+	var vierge := FicheEntite.new()
+	_egal(vierge.get_resistance_totale(type_temoin), 0, "Une fiche sans race n'a aucune résistance")
+	vierge.race = GameConstants.Races.ALL
+	_egal(vierge.get_resistance_totale(type_temoin), 0, "…et « ALL » n'en donne aucune non plus")
+
+	# ⭐⭐ ET LE CHEMIN RÉEL, CELUI D'UNE PARTIE : la fiche va CHERCHER sa race dans les tables du jeu
+	# (DefinitionsPersonnage, dont le dossier vient de la configuration — voir ConfigurationPartie.dossier_races).
+	# ⚠️ On éprouve le RAPPORT, jamais une valeur : la définition rendue doit être celle de SON identifiant, et rien
+	# ne doit être chargé d'avance (c'est le défaut : la fiche n'allait jamais la chercher).
+	var offertes := DefinitionsPersonnage.get_toutes_races()
+	if offertes.is_empty():
+		_verifier(false, "Aucune race dans les tables du jeu : le chemin réel n'a pas pu être éprouvé")
+	else:
+		var temoin: DefinitionRace = offertes[0]
+		_verifier(temoin != null, "Les tables du jeu offrent au moins une race")
+		var autre := FicheEntite.new()
+		autre.race = temoin.id
+		_egal(autre.get("_race_du_jeu"), null, "La définition n'est pas chargée d'avance : elle se lit à la demande")
+		# ⚠️ APPELÉ PAR SON NOM (comme plus haut, et pour la même raison) : sur l'ancien code cette fonction
+		# n'existe pas, et un appel direct ferait mourir la face AVANT qu'elle ne rende ses rouges.
+		var chercher := Callable(autre, "_definition_de_race")
+		if chercher.is_valid():
+			_egal(chercher.call(), temoin, "La fiche va chercher SA race dans les tables du jeu")
+		else:
+			_verifier(false, "La fiche ne sait pas chercher sa race dans les tables du jeu")
+
+	_fin(nom)

@@ -416,13 +416,20 @@ func test_absorption_de_la_fiche() -> void:
 	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FEU), 155, "Une malédiction retire 110 au feu")
 	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FROID), 5, "…et 110 aussi au froid")
 
-	# Une race pose ses résistances : au-delà de 100 %, elle aussi se nourrit de son élément
-	# (l'élémentaire du feu, le mort-vivant nourri par la nécromancie).
+	# ⚠️⚠️ LA RACE N'ÉCRIT PLUS DANS LA FICHE (20 déc. 2026, décision de l'auteur : ses résistances « se situent
+	# dans les races du d100 ») : elles se lisent EN DIRECT au moment du coup (voir FicheEntite.get_resistance_totale),
+	# donc les RECOPIER les compterait DEUX FOIS — et pire, la fiche d'un personnage créé en porterait le double de
+	# celle d'un personnage chargé (celui du roster d'une partie). ⭐ Ce que la race fait encore, et qui est éprouvé
+	# ici : elle DIT ce qu'elle donne, et ses phrases sont celles du journal de création.
 	var race := DefinitionRace.new()
 	race.nom = "Salamandrin"
 	race.resistances = { GameConstants.TypeDegats.FEU: 50 }
+	var avant_la_race := entite.get_resistance_totale(GameConstants.TypeDegats.FEU)
 	var lignes_race := entite.appliquer_defenses_de_race(race)
-	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FEU), 205, "La race pose sa résistance")
+	_egal(
+		entite.get_resistance_totale(GameConstants.TypeDegats.FEU), avant_la_race,
+		"Une race ne recopie RIEN dans la fiche : sa résistance se lit en direct"
+	)
 	_egal(lignes_race.size(), 1, "Une phrase de journal (les résistances)")
 	_verifier(str(lignes_race).contains("Feu +50"), "Le journal nomme l'ajout : %s" % str(lignes_race))
 
