@@ -2222,7 +2222,7 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		_dire("%s avance vers %s." % [_nom_colore(monstre), _nom_colore(cible)])
 
 	if _cibles_a_portee(monstre).has(cible):
-		_frapper(monstre, cible)
+		await _porter_ses_coups(monstre, cible)
 
 	# ⭐⭐⭐ LA FIN DE SON TOUR ATTEND AUSSI : c'est ce clic-là qui SÉPARE les monstres les uns des autres. Sans lui,
 	# six créatures jouaient d'affilée et le joueur ne voyait qu'un feu d'artifice — le « sans repos » de l'auteur.
@@ -2821,6 +2821,55 @@ func _centre_des_cases(cases: Array[Vector2i]) -> Vector2:
 	return carte.position + (
 		somme / float(cases.size())
 	) * float(GameConstants.PIXELS_PAR_CASE)
+
+
+## ⭐⭐⭐ SES COUPS, CEUX DE SA FICHE (20 déc. 2026, retour de l'auteur, ses mots : « Je t'invite à relire la façon dont
+## l'IA joue en classique : en tactique on doit arriver à un résultat similaire mais avec une gestion des zones en
+## plus dans la sélection des pouvoirs (la sélection des pouvoirs et les déplacements de l'IA sont les seules choses
+## qui changent en mode tactique, ainsi que la zone d'application de ces pouvoirs, mais les modes de
+## calculs/limitations etc n'ont aucune raison d'être différents ! »).
+##
+## ⚠️⚠️ CE QUI SE PASSAIT : cet écran frappait TOUJOURS par `_frapper`, qui résout l'attaque PAR DÉFAUT de la fiche
+## (`resoudre_un_coup`) sans jamais lire ses ATTAQUES DE BASE (`FicheCapacite.basic_attack`, la colonne du classeur).
+## Lashiec, dont l'attaque de base déclarée est « Thunder halbert », frappait donc ici d'une attaque nue que le
+## couloir ne lui fait jamais jouer — « une attaque vraiment basique qu'il n'est même pas censé utiliser », ses mots.
+##
+## ⭐ LA RÈGLE EST CELLE DU COULOIR, À LA LETTRE (voir Combat.calculer_action_ia, point 4 « Repli ») :
+##   • l'ARME TENUE l'emporte : un combattant qui a un objet en main s'en sert, ses attaques naturelles restent à sa
+##     fiche sans servir ;
+##   • sinon la salve prend UNE attaque de base par coup, À TOUR DE RÔLE (`FicheEntite.get_attaque_de_base`) ;
+##   • et s'il n'en déclare aucune — ou si celle du coup n'est pas payable — l'attaque par défaut de sa fiche, comme
+##     avant ce correctif (les monstres les plus simples ne changent donc pas d'un iota).
+##
+## ⚠️ On passe par LE CHEMIN DU JOUEUR (`pouvoir_choisi` puis `_lancer_sur`), exactement comme la sélection de
+## pouvoir du tour : la garde, les phrases, l'effet visuel, la dépense de l'action et la fin du combat sont les
+## mêmes — une règle écrite deux fois finit toujours par diverger.
+func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
+	var arme: FicheItem = monstre.equipement.get(GameConstants.SlotType.MAIN_D)
+	var attaques: Array[FicheCapacite] = []
+	if arme == null:
+		attaques = monstre.get_attaques_de_base()
+	if attaques.is_empty():
+		_frapper(monstre, cible)
+		return
+	# ⚠️ LE NOMBRE DE COUPS EST CELUI DU COULOIR (Combat.executer_et_annoncer_salve) : les coups de la fiche, plus
+	# ceux de la main secondaire (d20 seulement, et zéro partout ailleurs).
+	var coups := maxi(1, monstre.get_nb_attaques()) + monstre.get_attaques_de_la_main_secondaire()
+	for coup in range(coups):
+		if combat_fini or not is_instance_valid(self) or not monstre.est_vivant() or not cible.est_vivant():
+			return
+		var attaque: FicheCapacite = attaques[posmod(coup, attaques.size())]
+		if not monstre.peut_lancer(attaque):
+			# Une attaque épuisée rend la main à l'attaque par défaut de la fiche : le coup part quand même.
+			_frapper(monstre, cible)
+			continue
+		pouvoir_choisi = { "capacite": attaque }
+		_lancer_sur([cible] as Array[FicheEntite])
+		pouvoir_choisi = {}
+	# ⭐ ON LAISSE LIRE LA SALVE AVANT QUE LA MAIN PASSE : c'est l'attente du tour, et elle sert aussi à séparer deux
+	# monstres qui jouent d'affilée (voir la fin de _jouer_le_monstre).
+	if not combat_fini and is_instance_valid(self):
+		await _attendre_le_clic()
 
 
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:

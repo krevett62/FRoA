@@ -3126,6 +3126,70 @@ func test_le_panneau_est_a_droite_et_le_journal_defile() -> void:
 
 ## LE PREMIER ADVERSAIRE POSÉ, cherché PAR LE CAMP et jamais par un nom ni par un index : c'est ce que la règle
 ## fait, et un essai qui prendrait « le deuxième » tomberait le jour où le déploiement change d'ordre.
+## ⭐⭐⭐ SES ATTAQUES DE BASE, SUR LE PLATEAU AUSSI (20 déc. 2026, retour de l'auteur, ses mots : « Je t'invite à
+## relire la façon dont l'IA joue en classique : en tactique on doit arriver à un résultat similaire mais avec une
+## gestion des zones en plus dans la sélection des pouvoirs (la sélection des pouvoirs et les déplacements de l'IA
+## sont les seules choses qui changent en mode tactique […] mais les modes de calculs/limitations etc n'ont aucune
+## raison d'être différents ! »).
+##
+## ⚠️⚠️ LE DÉFAUT QU'ON FERME : cet écran frappait TOUJOURS par `_frapper` — l'attaque PAR DÉFAUT de la fiche
+## (`resoudre_un_coup`) — sans jamais lire les ATTAQUES DE BASE de la créature. Un Lashiec qui déclare
+## « Thunder halbert » comme attaque de base frappait donc ici d'une attaque nue que le couloir ne lui fait jamais
+## jouer : « une attaque vraiment basique qu'il n'est même pas censé utiliser », ses mots.
+##
+## ⭐ LA PREUVE EST DANS LA DÉPENSE : l'attaque de l'essai coûte UN usage par rencontre, comme celle de Lashiec. Si le
+## plateau la joue, elle est dépensée et `peut_lancer` devient faux ; s'il frappe de son attaque par défaut, elle
+## reste intacte. ⚠️ C'est exactement la mesure du couloir (FicheEntite.peut_lancer), jamais une valeur recopiée.
+func test_un_monstre_frappe_de_ses_attaques_de_base() -> void:
+	var nom := "Un monstre frappe de ses attaques de base, comme dans le couloir"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	var cible: FicheEntite = ecran.equipe[0]
+
+	# L'attaque de base de l'essai : elle attaque, elle est DÉCLARÉE comme attaque de base, et elle se dépense.
+	var attaque := _un_pouvoir_de_degats(4)
+	attaque.nom = "Attaque de base de l'essai"
+	attaque.basic_attack = true
+	attaque.cost = GameConstants.AbilityCost.ENCOUNTER
+	attaque.usages_max = 1
+	monstre.capacites_innées.append(attaque)
+	_egal(monstre.get_attaques_de_base().size(), 1, "Sa fiche déclare bien une attaque de base")
+	_verifier(monstre.peut_lancer(attaque), "…et elle est payable au départ")
+
+	# ⚠️ ON LUI DONNE LA MAIN : `_lancer_sur` lance POUR l'unité active, c'est son contrat.
+	ecran.unite_active = monstre
+	# ⚠️ LA LIGNE DU JOURNAL ATTEND UN CLIC, comme dans le jeu : on joue le joueur, sinon l'essai attendrait pour
+	# rien. ⚠️ La boucle s'arrête si l'écran est libéré, sinon elle réveillerait une scène morte.
+	var cliquer := func() -> void:
+		for _trame in range(300):
+			if not is_instance_valid(ecran):
+				return
+			await get_tree().process_frame
+			if ecran.en_attente_validation:
+				ecran.validation_log_recue.emit()
+	cliquer.call()
+	await ecran._porter_ses_coups(monstre, cible)
+
+	_verifier(
+		not monstre.peut_lancer(attaque),
+		"L'attaque de base a été JOUÉE : elle est dépensée, donc ce n'est pas l'attaque par défaut qui a servi"
+	)
+	var ecrit: String = ecran.label_journal.text
+	_verifier(
+		ecrit.contains(attaque.nom),
+		"…et le journal la nomme : obtenu « %s »" % ecrit.replace("\n", " | ")
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 func _un_adversaire_pose(ecran: Variant) -> FicheEntite:
 	for combattant in ecran.plateaux_occupants():
 		if not ecran.equipe.has(combattant) and combattant.est_vivant():
