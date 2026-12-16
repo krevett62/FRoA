@@ -83,7 +83,7 @@ static func colore(texte: String, couleur: Color) -> String:
 ## bonus total du d20 — la seule caractéristique ne dirait pas ce que la maîtrise et l'arme magique y
 ## ajoutent —, ou la valeur d'attaque du d100, qui est déjà un tout. Vide, on écrit la valeur brute.
 ## ⭐⭐⭐ LES CHIFFRES D'UN COUP, ET SON VERDICT — SÉPARÉS, PARCE QU'UN POUVOIR NE DIT PAS LES SIENS DE LA MÊME
-## FAÇON (20 déc. 2026, demande de l'auteur : « ce n'est pas possible d'avoir les détails de l'attaque entre
+## FAÇON (16 déc. 2026, demande de l'auteur : « ce n'est pas possible d'avoir les détails de l'attaque entre
 ## parenthèses après celle-ci sans une ligne XXXX attaque en plus ? et le détail des dégâts également »).
 ##
 ## ⚠️⚠️ LA FORME EST MAINTENANT CELLE QU'IL A ÉCRITE : les détails entre parenthèses, SUR LA MÊME LIGNE —
@@ -159,7 +159,7 @@ static func verdict_du_coup(resultat: ResultatAttaque, cible_vivante: bool = tru
 ## LE CONTENU DE LA PARENTHÈSE d'une attaque d'arme : ses chiffres, puis son verdict — suivi, pour le d100, du
 ## MÊME détail de dégâts qu'une capacité (voir `_formule_des_degats`).
 ##
-## ⭐⭐⭐ « SUR UNE ATTAQUE JE N'AI PAS LE DÉTAIL DES DÉGÂTS (JUSTE 91) » (auteur, 20 déc. 2026) : une attaque d'arme est
+## ⭐⭐⭐ « SUR UNE ATTAQUE JE N'AI PAS LE DÉTAIL DES DÉGÂTS (JUSTE 91) » (auteur, 16 déc. 2026) : une attaque d'arme est
 ## résolue par la MÊME règle que le classeur, et ses morceaux voyagent déjà dans le résultat (`formule_degats`) — elle
 ## a donc droit au même crochet, sans que la règle recalcule rien. ⚠️ La formule arrive juste APRÈS le verdict, donc
 ## « CRITIQUE : 91 dégâts [attaque 228 | defense 62 | ×0,36] » se lit de gauche à droite : le résultat, puis de quoi
@@ -216,7 +216,7 @@ static func ligne_attaque(
 const VERBE_DU_HEROS: String = "utilise"
 const VERBE_DU_MONSTRE: String = "lance"
 
-## ⭐⭐⭐ LE MOT D'UN POUVOIR QUI NE TIRE AUCUN DÉ : « toucher auto ». Demande de l'auteur (20 déc. 2026, sa forme
+## ⭐⭐⭐ LE MOT D'UN POUVOIR QUI NE TIRE AUCUN DÉ : « toucher auto ». Demande de l'auteur (16 déc. 2026, sa forme
 ## exacte : « (toucher auto ou jet|att [seuil]|défense| 203 dégâts de lumière) »). ⭐ Il occupe la même place que les
 ## chiffres d'un jet : un pouvoir qui frappe, soigne ou endort sans rien tirer le DIT, au lieu de laisser un vide que
 ## le joueur prend pour un oubli. ⚠️ Un pouvoir qui ne produit RIEN garde sa seule ligne : on n'écrit pas de
@@ -258,7 +258,7 @@ static func sur_qui(acteur: FicheEntite, cibles: Array[FicheEntite], nom_colore:
 ## pouvait pas relire qui avait pris le coup. ⭐⭐ Et une capacité qui n'a rien produit garde sa seule ligne — on ne
 ## fait pas cliquer le joueur pour lire un vide.
 ##
-## ⚠️⚠️ LE DÉTAIL SE REND DANS LA PARENTHÈSE, PLUS APRÈS UNE FLÈCHE (20 déc. 2026, demande de l'auteur : « les
+## ⚠️⚠️ LE DÉTAIL SE REND DANS LA PARENTHÈSE, PLUS APRÈS UNE FLÈCHE (16 déc. 2026, demande de l'auteur : « les
 ## détails de l'attaque entre parenthèses après celle-ci ») : « Chaz utilise Nathu sur Lashiec (Jet 40 | Att 129
 ## (seuil 0) | Déf 0 | 203 dégâts de lumière) ». Les bilans sont donc le CONTENU de la parenthèse, joints par « · »
 ## comme ils l'étaient après la flèche — et le jet, lui, arrive DÉJÀ fusionné avec la phrase de son coup (voir
@@ -287,7 +287,7 @@ static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: A
 ## cible unique, tandis que « Yéti A : 12 dégâts de feu · Yéti B : 8 dégâts de feu » dit qui a pris quoi.
 ##
 ## Chaque bilan est un dictionnaire `{ "cible": FicheEntite, "texte": String }` — la cible et ce qui lui est arrivé.
-## ⭐⭐⭐ LE JET DE TOUCHE D'UN POUVOIR (19 déc. 2026, retour de l'auteur : « toujours aucune info dans le journal sur
+## ⭐⭐⭐ LE JET DE TOUCHE D'UN POUVOIR (16 déc. 2026, retour de l'auteur : « toujours aucune info dans le journal sur
 ## les capacités spéciales, pas de jets de dés ou de sauvegarde affichés ni de seuil/DD »).
 ##
 ## ⚠️⚠️ C'EST LA LIGNE D'UNE ATTAQUE, À UNE CHOSE PRÈS : LE SEUIL DU CLASSEUR, écrit à côté de la valeur d'attaque —
@@ -305,7 +305,7 @@ static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: A
 ##
 ## ⚠️ Le seuil est passé en TEXTE, tel que le classeur l'écrit (« 40 », ou le nom d'une stat quand sa colonne en
 ## porte un) : c'est le « DD » du d100, et sans lui le joueur lit un raté sans savoir contre quoi il luttait.
-## ⭐⭐⭐ LA FORME d100 DE LA PARENTHÈSE — ÉCRITE PAR L'AUTEUR (20 déc. 2026, ses mots : « la ligne doit se lire
+## ⭐⭐⭐ LA FORME d100 DE LA PARENTHÈSE — ÉCRITE PAR L'AUTEUR (16 déc. 2026, ses mots : « la ligne doit se lire
 ## NomA lance Capacité sur NomB (si option touche toujours -> toucher auto sinon Jet|stat attaque|stat defense
 ## [seuil], XXX dégâts de "Element" [stats dégats|effet pouvoir|stat defense degats] et si effet secondaire : jet
 ## vs seuil comme pour l'attaque avec les détails…) ») :
@@ -364,7 +364,7 @@ static func _bloc_du_jet_d100(
 		return MOT_DU_TOUCHER_AUTO
 	# ⭐⭐⭐ LES VALEURS SONT CELLES QUE LA RÈGLE A COMPARÉES (`resultat.attaque`), jamais un mot de l'écran dès que le
 	# pouvoir nomme SA stat.
-	# ⚠️⚠️ LE DÉFAUT QUE L'AUTEUR A TROUVÉ (20 déc. 2026 : « je ne vois pas d'où vient le 228 ? ») : la ligne
+	# ⚠️⚠️ LE DÉFAUT QUE L'AUTEUR A TROUVÉ (16 déc. 2026 : « je ne vois pas d'où vient le 228 ? ») : la ligne
 	# affichait la valeur d'attaque du SYSTÈME — la stat « attaque » du personnage — À CÔTÉ DU NOM DE LA STAT DU
 	# POUVOIR (« intelligence »). Deux nombres différents, et rien pour le dire : le lecteur cherchait 228 dans sa
 	# fiche, où `intelligence` vaut 91. ⭐ Le 228 est bien l'intelligence TOTALE du lanceur (base, équipement et bonus
@@ -395,7 +395,7 @@ static func _nom_de_stat(nom_du_classeur: String, mot_du_systeme: String) -> Str
 	return dit
 
 
-## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE DU d20, tel que la RÈGLE l'a mesuré (20 déc. 2026, demande de
+## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE DU d20, tel que la RÈGLE l'a mesuré (16 déc. 2026, demande de
 ## l'auteur : « j'aimerais avoir le détail des jets de sauvegarde également en d20 (un peu comme les effets
 ## secondaires du d100) »). C'est le frère de `detail_de_l_effet_secondaire` : même tête, le vocabulaire du
 ## système — le d20 dit « Jet 14 | Vigueur 5 | DD 12 », le d100 dit « Jet 45 | mental 8 | mdf 12 [seuil 30] ».
@@ -430,7 +430,7 @@ static func detail_de_la_sauvegarde(details: Dictionary) -> String:
 ##
 ##     [magie 96 | 136 | mdf 0]        [attaque 228 | defense 62 | ×0,36]
 ##
-## ⭐⭐⭐ « LA VALEUR DE CHAQUE STAT À CÔTÉ DE SON NOM » (demande de l'auteur du 20 déc. 2026 : « Sur les dégâts de la
+## ⭐⭐⭐ « LA VALEUR DE CHAQUE STAT À CÔTÉ DE SON NOM » (demande de l'auteur du 16 déc. 2026 : « Sur les dégâts de la
 ## capacité magie et mdf n'affichent pas leur valeurs à côté ») : sans ces nombres, le lecteur voit un nom de stat et
 ## un bonus, et ne peut pas savoir ce que la stat pesait. ⚠️ Les valeurs viennent TOUTES du coup résolu
 ## (`ResultatAttaque.formule_degats`, voir ReglesD100.valeurs_degats) : rien n'est recalculé ici, sinon les dés
@@ -460,14 +460,14 @@ static func _formule_des_degats(formule: Dictionary) -> String:
 
 
 ## ⚠️⚠️ ICI VIVAIT « la sauvegarde d'un effet secondaire », sur SA PROPRE LIGNE (« Sauvegarde de Chaz : Mental 12
-## contre 40 : raté »). Elle est RETIRÉE le 20 déc. 2026 : l'auteur a demandé que cet effet rejoigne la parenthèse du
+## contre 40 : raté »). Elle est RETIRÉE le 16 déc. 2026 : l'auteur a demandé que cet effet rejoigne la parenthèse du
 ## pouvoir, avec SON JET — « et si effet secondaire : jet vs seuil comme pour l'attaque avec les détails » —, et c'est
 ## `detail_de_l_effet_secondaire` qui l'écrit désormais (le dé lui vient de la règle, jamais d'ici : voir
 ## ReglesD100.details_effet_secondaire). Les valeurs qu'elle affichait étaient déjà celles du jet ; c'est le DÉ qui
 ## manquait, et il ne pouvait venir que de la règle.
 
 
-## ⭐⭐⭐ LE JET DE L'EFFET SECONDAIRE, DIT COMME CELUI DE LA TOUCHE (20 déc. 2026, dernière clause de la phrase de
+## ⭐⭐⭐ LE JET DE L'EFFET SECONDAIRE, DIT COMME CELUI DE LA TOUCHE (16 déc. 2026, dernière clause de la phrase de
 ## l'auteur : « et si effet secondaire : jet vs seuil comme pour l'attaque avec les détails ») :
 ##
 ##     effet secondaire : Jet 45 | mental 8 | mdf 12 [seuil 30] : raté
@@ -486,7 +486,7 @@ static func detail_de_l_effet_secondaire(details: Dictionary) -> String:
 	if details.is_empty():
 		return ""
 	# ⭐⭐⭐ UN SEUIL DE 0 (« Eff TV » du classeur, que le VBA commente « réussit toujours ») REÇOIT LE MÊME
-	# TRAITEMENT QUE L'OPTION « TOUCHE TOUJOURS » — accord de l'auteur (20 déc. 2026 : « même traitement en effet
+	# TRAITEMENT QUE L'OPTION « TOUCHE TOUJOURS » — accord de l'auteur (16 déc. 2026 : « même traitement en effet
 	# bien vu »). ⚠️ La règle TIRE quand même son dé (elle ne peut pas s'en passer : le retirer décalerait toute la
 	# suite du combat), mais il ne décide rien quand ça réussit : le montrer ferait douter d'un résultat acquis.
 	#
@@ -516,7 +516,7 @@ static func detail_de_l_effet_secondaire(details: Dictionary) -> String:
 	return "effet secondaire : %s : %s" % [bloc, verdict]
 
 
-## ⭐⭐⭐ LES MOTS D'UN COUP, ET CE QU'UNE CAPACITÉ A FAIT (19 déc. 2026 — demande de l'auteur : « pareil sur les
+## ⭐⭐⭐ LES MOTS D'UN COUP, ET CE QU'UNE CAPACITÉ A FAIT (16 déc. 2026 — demande de l'auteur : « pareil sur les
 ## capacités j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »).
 ##
 ## ⚠️⚠️ CES PHRASES VIVAIENT DANS L'ÉCRAN CLASSIQUE SEUL (`combat.gd::_phrase_du_coup` et ses sœurs), et le plateau

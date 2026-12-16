@@ -1,6 +1,6 @@
 class_name ChoixDesPouvoirs
 
-## ⭐⭐⭐ CE QUI DÉCIDE QU'UN MONSTRE LANCE UN POUVOIR (demande de l'auteur, 19 déc. 2026).
+## ⭐⭐⭐ CE QUI DÉCIDE QU'UN MONSTRE LANCE UN POUVOIR (demande de l'auteur, 16 déc. 2026).
 ##
 ## Deux questions, et elles sont SÉPARÉES :
 ##   ① VAUT-IL LA PEINE DE LANCER CE POUVOIR ICI ? (la règle des zones, et celle des alliés — ci-dessous) ;
@@ -75,7 +75,7 @@ static func resiste_un_allie(cible: FicheEntite, type_degat: GameConstants.TypeD
 	return part > 0
 
 
-## ⭐⭐⭐ OÙ POSER LA ZONE : LA CASE QUI RENTABILISE LE PLUS (demande de l'auteur, 19 déc. 2026 : « on cherche à
+## ⭐⭐⭐ OÙ POSER LA ZONE : LA CASE QUI RENTABILISE LE PLUS (demande de l'auteur, 16 déc. 2026 : « on cherche à
 ## cibler le maximum d'ennemis pour rentabiliser »). Il rappelle d'ailleurs que dans l'écran classique ces
 ## pouvoirs prenaient le groupe ENTIER : viser large est donc fidèle à l'esprit du jeu, pas une faveur faite au
 ## monstre.

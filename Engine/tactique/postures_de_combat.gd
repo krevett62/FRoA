@@ -1,7 +1,7 @@
 class_name PosturesDeCombat
 
 ## ⭐⭐⭐ LA POSTURE D'UNE CRÉATURE : À DISTANCE, MÊLÉE, OU AU CORPS À CORPS (demande de l'auteur,
-## 19 déc. 2026 : « ajouter au poids des pouvoirs leur portée et leur zone dans l'analyse que la créature
+## 16 déc. 2026 : « ajouter au poids des pouvoirs leur portée et leur zone dans l'analyse que la créature
 ## va en faire. Rester à distance majoritairement pour les créatures dont la plupart des pouvoirs ont une
 ## portée supérieure à 1 case, un mix pour celles dont c'est environ 50/50, et celles qui ont une majorité
 ## d'attaques au corps à corps (ou zone mais avec une portée de 0) plus de tendance à s'approcher »).
@@ -28,7 +28,7 @@ enum Posture {
 }
 
 ## Le poids, en pour cent, à partir duquel on bascule d'une posture à l'autre : 60 / 40. ⚠️ MESURÉ SUR LES 156
-## MONSTRES DE L'AUTEUR (19 déc. 2026) : à 75 / 25, son « tech-user » (contact 3 / distance 6)
+## MONSTRES DE L'AUTEUR (16 déc. 2026) : à 75 / 25, son « tech-user » (contact 3 / distance 6)
 
 ## sortait MÉLANGÉE alors qu'il l'attend, lui, À DISTANCE — « majorité » veut dire plus de la moitié, et
 ## « environ 50/50 » ne couvre que la bande du milieu. Entre 40 et 60 % de poids au contact, la créature est

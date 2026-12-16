@@ -466,7 +466,7 @@ func test_les_abreges_de_classe() -> void:
 ## 5. LES RÉSISTANCES D'UNE RACE — LISES EN DIRECT
 ## ==============================================================================
 
-## ⭐⭐⭐ UNE RACE PORTE SES RÉSISTANCES, ET LA FICHE LES LIT AU MOMENT DU COUP (20 déc. 2026, décision de l'auteur :
+## ⭐⭐⭐ UNE RACE PORTE SES RÉSISTANCES, ET LA FICHE LES LIT AU MOMENT DU COUP (16 déc. 2026, décision de l'auteur :
 ## « à mettre sur les races » — Parmanien, Motavien, Dezolisien, Cyborg, Esper).
 ##
 ## ⚠️⚠️ CE QUE CET ESSAI TIENt, ET QUI ÉTAIT LE DÉFAUT : les résistances de la race étaient RECOPIÉES dans la fiche à

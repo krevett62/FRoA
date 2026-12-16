@@ -26,7 +26,7 @@ const DOSSIER: String = "res://Assets/Icons/UI/Battle/"
 ## Fuite du combat classique — n'en reçoit aucune, et on ne va pas en chercher ailleurs. ⭐ La table ne s'allonge
 ## QUE sur sa décision, une action à la fois.
 ##
-## ⭐⭐⭐ « OBJET » ET « ÉQUIPER » SONT INSCRITS D'AVANCE (18 déc. 2026, « objet, equiper, fuir à ajouter côté
+## ⭐⭐⭐ « OBJET » ET « ÉQUIPER » SONT INSCRITS D'AVANCE (16 déc. 2026, « objet, equiper, fuir à ajouter côté
 ## tactique », puis « un bouton Objet à part ») : l'auteur a annoncé les images, elles ne sont pas encore posées.
 ## ⚠️ LES INSCRIRE MAINTENANT NE CASSE RIEN, et c'est tout l'intérêt : `charger` VÉRIFIE l'existence du fichier
 ## avant de charger, donc un fichier absent laisse simplement le bouton sans image — et `_habiller_une_action` lui

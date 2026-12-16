@@ -277,7 +277,7 @@ const NOMS_DE_SAUVEGARDE: Dictionary = {
 
 
 ## La sauvegarde d'un effet, version d20 : le jet de la cible contre la difficulté de l'effet.
-## ⭐⭐⭐ LA SAUVEGARDE D'UN EFFET, MESURÉE ET NON PLUS SEULEMENT JUGÉE (20 déc. 2026, demande de l'auteur :
+## ⭐⭐⭐ LA SAUVEGARDE D'UN EFFET, MESURÉE ET NON PLUS SEULEMENT JUGÉE (16 déc. 2026, demande de l'auteur :
 ## « j'aimerais avoir le détail des jets de sauvegarde également en d20 »). Elle lance le d20 UNE fois, ici,
 ## et rend tout ce qu'elle a lu — le journal recopie, il ne relance jamais (voir
 ## `JournalDeCombat.detail_de_la_sauvegarde`).

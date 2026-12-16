@@ -26,7 +26,7 @@ func _debut(nom_test: String) -> void:
 	# SYSTÈME entier, or la partie enregistrée nomme son dossier de classes et un seul dossier est
 	# lu à la fois. Sans cette ligne on ne compte plus que ses quatre classes, et deux tests
 	# tombent (« Les deux catalogues réunis font bien toutes les classes PROPOSÉES »).
-	# ⚠️⚠️ MAIS ON DÉCLARE CEUX DU MOTEUR (20 déc. 2026) : il n'y a PLUS de repli — des dossiers vides veulent
+	# ⚠️⚠️ MAIS ON DÉCLARE CEUX DU MOTEUR (16 déc. 2026) : il n'y a PLUS de repli — des dossiers vides veulent
 	# désormais dire « aucune définition lue », et ces faces comptent justement le catalogue. Elles lisaient donc le
 	# catalogue des dossiers du moteur, et il faut le DIRE au lieu de compter sur un repli qui n'existe plus.
 	DefinitionsPersonnage.definir_dossiers_du_jeu(
@@ -118,7 +118,7 @@ func test_le_tri_par_systeme() -> void:
 	# Chaque définition est dans UNE et une seule liste : rien ne se perd, rien ne se double
 	# ⚠️ Sauf les classes RETIRÉES des listes (`disponible = false`) : les trois monstres du d20
 	# existent pour que le bestiaire porte son édition, mais ne se proposent jamais au joueur.
-	# ⚠️⚠️ ET LA PORTE DU DOSSIER EST MAINTENANT ACTIVE, PARCE QU'IL SE DÉCLARE (20 déc. 2026, décision de
+	# ⚠️⚠️ ET LA PORTE DU DOSSIER EST MAINTENANT ACTIVE, PARCE QU'IL SE DÉCLARE (16 déc. 2026, décision de
 	# l'auteur : la configuration nomme ses dossiers, et il n'y a plus de repli). ⭐ Un jeu qui nomme son dossier ne
 	# propose QUE ce qu'il contient (voir get_classes_du_systeme) : la comparaison se fait donc entre les deux
 	# catalogues réunis et ce que ces dossiers contiennent réellement — plus avec toutes les définitions que le code

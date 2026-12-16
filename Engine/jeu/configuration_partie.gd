@@ -119,7 +119,7 @@ extends Resource
 ## Vide = repli sur `Resources/Encounters`, le comportement d'avant.
 @export var dossier_rencontres: String = ""
 
-## ⭐⭐⭐ QUEL ÉCRAN DE COMBAT CETTE CONFIGURATION OUVRE (demande de l'auteur, 19 déc. 2026 : « mettre le choix
+## ⭐⭐⭐ QUEL ÉCRAN DE COMBAT CETTE CONFIGURATION OUVRE (demande de l'auteur, 16 déc. 2026 : « mettre le choix
 ## classique/tactique dans la configuration pour ne pas avoir à éditer constants à chaque test »).
 ## ⚠️ Le DÉFAUT est la constante de l'auteur (`GameConstants.COMBAT_SUR_LE_PLATEAU`) : un .tres qui ne parle
 ## pas de ce champ se comporte donc exactement comme avant, et AUCUN fichier de configuration n'a eu à être

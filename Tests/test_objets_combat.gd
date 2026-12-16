@@ -268,7 +268,7 @@ func test_un_objet_porte_sert_ses_pouvoirs() -> void:
 ## L'OBJET N'EST PAS UN SORT : IL VIT DANS LE MENU DES OBJETS
 ## ==============================================================================
 
-## ⭐⭐⭐ RETOUR DE L'AUTEUR (20 déc. 2026, ses mots) : « Les objets apparaissent toujours dans les deux sous-menus
+## ⭐⭐⭐ RETOUR DE L'AUTEUR (16 déc. 2026, ses mots) : « Les objets apparaissent toujours dans les deux sous-menus
 ## (sorts & capacités et objets) avec des notations différentes... les objets doivent être au menu objet uniquement ».
 ##
 ## ⚠️⚠️ LE DÉFAUT QU'ON FERME : le menu « Sorts et capacités » du combat classique lit
@@ -340,7 +340,7 @@ func test_un_pouvoir_d_objet_ne_double_plus_la_liste_des_sorts() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ ET LA LIGNE DU MENU DES OBJETS (demande de l'auteur, 20 déc. 2026, ses mots : « "Wood cane (2H) — À
+## ⭐⭐⭐ ET LA LIGNE DU MENU DES OBJETS (demande de l'auteur, 16 déc. 2026, ses mots : « "Wood cane (2H) — À
 ## VOLONTÉ" oui tu peux mettre ce genre de notation c'est parfait »).
 ##
 ## ⚠️⚠️ ELLE REPREND LA NOTATION DE LA LISTE DES SORTS, ET DE LA MÊME SOURCE (`FicheEntite.get_cout_texte`) : un

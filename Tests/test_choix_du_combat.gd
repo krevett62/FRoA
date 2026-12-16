@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ LE CHOIX CLASSIQUE / TACTIQUE EST DANS LA CONFIGURATION DU JEU (demande de l'auteur, 19 déc. 2026 :
+## ⭐⭐⭐ LE CHOIX CLASSIQUE / TACTIQUE EST DANS LA CONFIGURATION DU JEU (demande de l'auteur, 16 déc. 2026 :
 ## « mettre le choix classique/tactique dans la configuration pour ne pas avoir à éditer constants à chaque
 ## test »).
 ##

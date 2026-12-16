@@ -5,7 +5,7 @@ extends RefCounted
 ## LE CHOIX D'UN MONSTRE — LA RÈGLE, ÉCRITE UNE SEULE FOIS POUR LES DEUX ÉCRANS
 ## ==============================================================================
 ##
-## ⭐⭐⭐ DEMANDE DE L'AUTEUR (20 déc. 2026), ses mots : « la sélection des pouvoirs et les déplacements de l'IA sont
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (16 déc. 2026), ses mots : « la sélection des pouvoirs et les déplacements de l'IA sont
 ## les seules choses qui changent en mode tactique, ainsi que la zone d'application de ces pouvoirs, mais les modes
 ## de calculs/limitations etc n'ont aucune raison d'être différents ! »
 ##
@@ -93,7 +93,7 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 	# créature enchaîne TOUS dans une salve. Lancée comme un pouvoir, la morsure du pit fiend ne porterait qu'un seul
 	# coup au lieu de trois.
 	#
-	# ⭐⭐⭐ « EST_HOSTILE » ET NON « EST_OFFENSIVE » (20 déc. 2026 — le Lashiec de l'auteur : « il n'a utilisé qu'une
+	# ⭐⭐⭐ « EST_HOSTILE » ET NON « EST_OFFENSIVE » (16 déc. 2026 — le Lashiec de l'auteur : « il n'a utilisé qu'une
 	# seule attaque: thunder halbert (alors qu'il est censé en avoir d'autres) »). `est_offensive` demande « ce pouvoir
 	# est-il une ATTAQUE ? » et exige une VALEUR : les deux pouvoirs de Lashiec qui n'en portent aucune — Possession
 	# (Effect → Sleep) et DeathSpell (Death) — n'auraient JAMAIS pu sortir, quel que soit le jet. `est_hostile` demande
@@ -108,7 +108,7 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 		offensifs.append(c)
 	if offensifs.is_empty() or DiceUtils.random_int(1, 100) > monstre.ai_bit:
 		return {}
-	# ⭐⭐⭐ ELLE ESSAIE UN AUTRE POUVOIR QUAND CELUI-CI NE PREND PERSONNE (20 déc. 2026, règle du classeur). Dans
+	# ⭐⭐⭐ ELLE ESSAIE UN AUTRE POUVOIR QUAND CELUI-CI NE PREND PERSONNE (16 déc. 2026, règle du classeur). Dans
 	# `GameScripts.bas`, chaque fonction de ciblage rend 0 quand plus personne ne répond, et l'IA repart alors à
 	# « PowerSelection » : elle RETIRE la capacité de la liste et en tire une autre — elle ne se rabat pas sur son
 	# attaque de base du premier coup.

@@ -19,7 +19,7 @@ extends RefCounted
 ## appelant qui lui passerait un vecteur la coucherait par terre. C'est donc à l'appelant de décider — et le
 ## défaut, `Vector2.ZERO`, veut dire « ne tourne rien ».
 ##
-## ⭐⭐ LA VITESSE VIENT DE L'ÉCRAN, COMME L'ÉCHELLE (19 déc. 2026, demande de l'auteur : « quand un ennemi agit,
+## ⭐⭐ LA VITESSE VIENT DE L'ÉCRAN, COMME L'ÉCHELLE (16 déc. 2026, demande de l'auteur : « quand un ennemi agit,
 ## j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »). `vitesse` est un multiplicateur —
 ## 1 est la vitesse d'origine, plus petit est plus lent — et il se pose sur L'ANIMATION ELLE-MÊME (les images, un
 ## AnimationPlayer, des particules) COMME sur la durée pendant laquelle l'effet vit : un effet ralenti ne se fige
@@ -59,7 +59,7 @@ static func jouer(
 	if animation is CanvasItem:
 		(animation as CanvasItem).z_index = 100
 	if animation is Node2D:
-		# ⭐⭐⭐ L'ÉCHELLE VIENT DE L'ÉCRAN, ET PAS DE L'EFFET (18 déc. 2026, décision de l'auteur : « l'animation
+		# ⭐⭐⭐ L'ÉCHELLE VIENT DE L'ÉCRAN, ET PAS DE L'EFFET (16 déc. 2026, décision de l'auteur : « l'animation
 		# part bien mais est un poil petite, x2 je pense »). ⚠️ C'est la règle que ses propres fiches écrivent au
 		# sujet des animations : « une même morsure ne se pose ni au même endroit, ni à la même échelle » selon
 		# l'écran — le plateau pose ses sprites sur des cases de 64 px, le crawler les pose sur des portraits. Un
@@ -118,7 +118,7 @@ static func jouer(
 		# sortir une ERREUR dans la console du joueur MÊME si son corps commence par tester `is_instance_valid`
 		# (c'est la CAPTURE qui est invalidée, pas le nœud qu'on lit).
 		# ⚠️⚠️ ET LE CAS N'EST PAS THÉORIQUE : un effet libéré avant la fin de sa vie — la fin d'un combat, un écran
-		# qui s'en va, un effet retiré par un essai — faisait crier la console. Mesuré le 20 déc. 2026 : quatre
+		# qui s'en va, un effet retiré par un essai — faisait crier la console. Mesuré le 16 déc. 2026 : quatre
 		# « Lambda capture at index 0 was freed » d'un coup, sur deux lancers. Le tween, lui, meurt avec son nœud :
 		# le rappel n'est jamais appelé, donc il n'y a rien à crier.
 		var vie := arbre.create_tween()
@@ -130,7 +130,7 @@ static func jouer(
 	return animation
 
 
-## ⭐⭐⭐ UN PROJECTILE QUI PART DU LANCEUR, PUIS L'IMPACT À L'ARRIVÉE (18 déc. 2026, demande de l'auteur :
+## ⭐⭐⭐ UN PROJECTILE QUI PART DU LANCEUR, PUIS L'IMPACT À L'ARRIVÉE (16 déc. 2026, demande de l'auteur :
 ## « on peut avoir 1 animation de projectile — qui part depuis le lanceur — + 1 animation à l'impact »).
 ##
 ## ⭐⭐⭐ LE TRAJET DURE EXACTEMENT LE CLIP DU PROJECTILE, et c'est la règle que l'auteur a demandée : une boule de
@@ -154,10 +154,10 @@ static func lancer(
 		return null
 	# ⭐⭐ LA DIRECTION DU GESTE EST CALCULÉE ICI, UNE SEULE FOIS, POUR LE PROJECTILE : c'est lui qui part du lanceur
 	# et se tourne vers sa cible, donc lui qui dit d'où vient le coup.
-	# ⭐⭐⭐ ET L'IMPACT ? C'EST L'APPELANT QUI LE DIT (20 déc. 2026, demande de l'auteur : « En mode tactique appliquer
+	# ⭐⭐⭐ ET L'IMPACT ? C'EST L'APPELANT QUI LE DIT (16 déc. 2026, demande de l'auteur : « En mode tactique appliquer
 	# l'animation d'impact sans orientation (laisser l'orientation sur l'animation de projectile) » —
 	# `orienter_l_impact` à FAUX pour l'impact d'un POUVOIR, qui n'a pas de geste à montrer : le projectile s'en
-	# charge. ⚠️ On le GARDE à vrai pour le COUP D'ARME, et c'est l'auteur qui l'avait demandé le 18 déc. 2026 : une
+	# charge. ⚠️ On le GARDE à vrai pour le COUP D'ARME, et c'est l'auteur qui l'avait demandé le 16 déc. 2026 : une
 	# entaille a un sens, elle doit partir du bon côté.
 	# ⚠️⚠️ Cet écran est le seul à porter des projectiles : l'écran classique, lui, passe par `jouer` et garde son
 	# geste orienté.
@@ -237,7 +237,7 @@ static func lancer(
 	return vol
 
 
-## ⭐⭐⭐ L'IMPACT SE TOURNE COMME LE PROJECTILE (18 déc. 2026, demande de l'auteur : « l'animation d'impact ne
+## ⭐⭐⭐ L'IMPACT SE TOURNE COMME LE PROJECTILE (16 déc. 2026, demande de l'auteur : « l'animation d'impact ne
 ## s'oriente plus dans le sens de l'attaque, il faudrait l'orienter de la même façon que le projectile — la plupart
 ## des impacts sont symétriques, mais ce n'est pas toujours le cas »). ⚠️ C'est vrai : un éclat de glace ou un
 ## souffle ont un sens, une explosion n'en a pas — et la convention du projet est de TOUJOURS transmettre la

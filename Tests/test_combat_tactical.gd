@@ -157,7 +157,7 @@ func test_un_pouvoir_servi_par_un_objet_se_lance_a_la_portee_de_l_objet() -> voi
 		"…tandis qu'un objet muet (portée 1, le défaut) laisse la capacité décider"
 	)
 
-	# ⭐⭐⭐ LES CASES L'EMPORTENT SUR LA BANDE (17 déc. 2026, le boomerang de l'auteur : « une portée de 6 en mode
+	# ⭐⭐⭐ LES CASES L'EMPORTENT SUR LA BANDE (16 déc. 2026, le boomerang de l'auteur : « une portée de 6 en mode
 	# tactique mais prend toujours la valeur du combat classique, long = 3 »). C'est EXACTEMENT son objet : une bande
 	# de 3 (le combat classique) et 6 CASES (la grille). Sur une grille, c'est la case qui compte — la bande ne parle
 	# qu'à défaut, quand l'objet ne dit rien en cases.
@@ -268,7 +268,7 @@ func test_la_zone_de_menace_d_un_ennemi_se_montre_au_survol() -> void:
 	_fin("La zone de menace d'un ennemi se montre au survol, et se tait dès qu'une option est armée")
 
 
-## ⭐⭐⭐ CE QUE LE MODE DE COMBAT CHANGE, ET CE QU'IL NE CHANGE PAS (17 déc. 2026, règle de l'auteur : « les
+## ⭐⭐⭐ CE QUE LE MODE DE COMBAT CHANGE, ET CE QU'IL NE CHANGE PAS (16 déc. 2026, règle de l'auteur : « les
 ## pouvoirs doivent exercer leurs effets comme c'était défini dans le combat original ; la seule chose que le mode
 ## change, ce sont les cibles affectées »).
 ##
@@ -354,7 +354,7 @@ func test_le_plateau_respecte_le_ciblage_sur_soi_et_sur_les_allies() -> void:
 	_fin("Sur le plateau, un pouvoir sur soi ne prend que son lanceur, et un soin ne prend que les alliés")
 
 
-## ⭐⭐ LE CONSEIL D'ANNULATION NE PROMET QUE CE QUI EST POSSIBLE (17 déc. 2026). Il disait « cliquez une case bleue
+## ⭐⭐ LE CONSEIL D'ANNULATION NE PROMET QUE CE QUI EST POSSIBLE (16 déc. 2026). Il disait « cliquez une case bleue
 ## pour avancer, ou Attaquer pour frapper » dans TOUTES les situations — donc il mentait à un héros qui n'avait plus
 ## de points de mouvement, ou aucune cible à portée. Le projet refuse le message trompeur autant que le silence.
 ##
@@ -554,7 +554,7 @@ func test_un_clic_sur_une_case_bleue_deplace_le_heros() -> void:
 	_egal(ecran.deplacement_depense, cout_du_pas, "Ce qui a été dépensé est le prix du chemin parcouru")
 	# ⭐ ET LE RESTE EST TOMBÉ DANS LA ZONE BLEUE : on redemande la même chose au plateau avec ce qui reste. Si
 	# l'écran vidait encore sa zone, la comparaison rougirait.
-	# ⚠️⚠️ LA MÊME CONVERSION D'UNITÉ QUE L'ÉCRAN (18 déc. 2026) : le budget et la zone comptent en CASES, le prix
+	# ⚠️⚠️ LA MÊME CONVERSION D'UNITÉ QUE L'ÉCRAN (16 déc. 2026) : le budget et la zone comptent en CASES, le prix
 	# d'un chemin en DEMI-CASES. Cet essai recopiait l'ancienne soustraction directe — il affirmait donc un reste faux,
 	# et c'est très exactement pourquoi il a rougi le jour où l'écran, lui, a été corrigé. Il lit maintenant le prix du
 	# chemin (la règle) et refait la conversion comme l'écran la fait : les deux doivent dire la même chose.
@@ -652,7 +652,7 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 	# leçon des données de l'auteur, appliquée au texte d'un écran. ⭐ C'est la FORME de cette ligne qui est éprouvée,
 	# et à tous les coups : voir test_le_journal_d_un_coup_est_celui_du_combat_classique.
 	_verifier(ecran.cibles_possibles.is_empty(), "L'action est dépensée : plus aucune cible cliquable")
-	# ⭐⭐ ET LE DÉPLACEMENT, LUI, RESTE OUVERT (décision de l'auteur, 18 déc. 2026 : « on peut agir et se déplacer
+	# ⭐⭐ ET LE DÉPLACEMENT, LUI, RESTE OUVERT (décision de l'auteur, 16 déc. 2026 : « on peut agir et se déplacer
 	# ensuite »). ⚠️⚠️ CETTE VÉRIFICATION DISAIT EXACTEMENT LE CONTRAIRE jusqu'à ce jour : elle exigeait que
 	# frapper vide AUSSI les cases bleues, ce que `_depenser_l_action` faisait en une ligne. C'est cette ligne-là
 	# qui a disparu — pas le besoin d'éprouver l'après-coup, qui devient même plus intéressant ainsi.
@@ -676,7 +676,7 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 ## 4 bis. LE JOURNAL D'UN COUP EST CELUI DU COMBAT CLASSIQUE
 ## ==============================================================================
 
-## ⭐⭐⭐ LES JETS DE DÉS ET LES COULEURS ARRIVENT SUR LE PLATEAU (18 déc. 2026, point A du chantier) : la ligne d'un
+## ⭐⭐⭐ LES JETS DE DÉS ET LES COULEURS ARRIVENT SUR LE PLATEAU (16 déc. 2026, point A du chantier) : la ligne d'un
 ## coup vient de `JournalDeCombat.ligne_attaque`, la MÊME que celle du crawler. Avant elle, le plateau écrivait ses
 ## propres phrases — « Alpha touche Griffu : 4 dégâts. » — et le joueur n'y voyait NI le dé, NI la couleur du bilan.
 ##
@@ -713,7 +713,7 @@ func test_le_journal_d_un_coup_est_celui_du_combat_classique() -> void:
 	var ligne: String = ecran.label_journal.text
 	print("   ", ligne.replace("\n", " / "))
 
-	# ⭐⭐⭐ LA LIGNE PARTAGÉE TIENT EN UN SEUL TEMPS (20 déc. 2026, demande de l'auteur : « les détails de l'attaque
+	# ⭐⭐⭐ LA LIGNE PARTAGÉE TIENT EN UN SEUL TEMPS (16 déc. 2026, demande de l'auteur : « les détails de l'attaque
 	# entre parenthèses après celle-ci, sans une ligne XXXX attaque en plus »). ⚠️ ELLE EN FAISAIT DEUX — l'annonce,
 	# puis les chiffres à la ligne suivante : c'est cette forme que l'essai protégeait, et c'est celle que l'auteur a
 	# demandé de replier. Ce qui reste vrai, et que l'essai continue de protéger : la ligne est UNE, elle finit par
@@ -784,7 +784,7 @@ func test_le_journal_d_un_coup_est_celui_du_combat_classique() -> void:
 ## 4 ter. LE JOURNAL D'UN POUVOIR EST CELUI DU COMBAT CLASSIQUE
 ## ==============================================================================
 
-## ⭐⭐⭐ LA LIGNE D'UN POUVOIR VIENT DU JOURNAL PARTAGÉ (18 déc. 2026, point D du chantier). Le plateau écrivait la
+## ⭐⭐⭐ LA LIGNE D'UN POUVOIR VIENT DU JOURNAL PARTAGÉ (16 déc. 2026, point D du chantier). Le plateau écrivait la
 ## sienne — « Aarakocra A lance « Talon » sur Héros B. » — puis poussait UNE LIGNE PAR PHRASE rendue par la couche :
 ## deux vérités à corriger séparément. La ligne partagée dit la même chose en UNE fois — le nom coloré du lanceur, le
 ## VERBE de son camp, le nom du sort dans sa couleur, « sur … », puis les bilans après la flèche.
@@ -868,7 +868,7 @@ func test_la_ligne_d_un_pouvoir_est_celle_du_combat_classique() -> void:
 	# ⭐⭐ LE BILAN SE REND DANS LA PARENTHÈSE, ET LE JOURNAL NE LA LAISSE PAS VIDE : c'est ce que la ligne partagée
 	# promet — une seule ligne, avec ce qui s'est passé au bout. ⭐⭐ ET C'EST BIEN UNE SEULE LIGNE : les phrases de la
 	# couche étaient poussées une par une avant ce chantier, et c'est ce que cet essai compte.
-	# ⚠️⚠️ LA FLÈCHE A DISPARU (20 déc. 2026, demande de l'auteur : les détails « entre parenthèses après celle-ci ») :
+	# ⚠️⚠️ LA FLÈCHE A DISPARU (16 déc. 2026, demande de l'auteur : les détails « entre parenthèses après celle-ci ») :
 	# la ligne se termine par sa parenthèse, et c'est là que tout se lit désormais. Ce que l'essai protège n'a pas
 	# changé — le détail ne doit pas être vide, et il ne doit pas faire une seconde ligne.
 	var morceaux := du_monstre.split("\n")
@@ -1109,7 +1109,7 @@ func test_l_image_contourne_les_murs() -> void:
 ## ⭐⭐ LA POSTURE DÉFENSIVE EST UNE ACTION, et une action se paie : l'état est posé sur la fiche (les règles le
 ## liront à leur tour), et les boutons du tour s'éteignent.
 ##
-## ⭐⭐⭐ MAIS ELLE NE FERME PAS LE DÉPLACEMENT (décision de l'auteur, 18 déc. 2026 : « déplacements et actions
+## ⭐⭐⭐ MAIS ELLE NE FERME PAS LE DÉPLACEMENT (décision de l'auteur, 16 déc. 2026 : « déplacements et actions
 ## doivent être bien séparés dans le code (on peut agir et se déplacer ensuite, ou encore se déplacer en partie,
 ## agir et terminer son déplacement) ») : se défendre laisse ses cases bleues, et la case qui était là avant
 ## l'action y est encore. ⚠️⚠️ Cet essai s'appelait « …et ferme le tour » jusqu'à ce jour, et il exigeait
@@ -1149,13 +1149,13 @@ func test_la_defense_se_paie_et_laisse_le_deplacement() -> void:
 	# cases : une case ne prouverait plus rien ici, puisque l'auteur veut justement qu'elle reste cliquable.
 	_verifier(ecran.bouton_defense.disabled, "Le bouton Défense s'éteint une fois l'action prise")
 	_verifier(ecran.bouton_cacher.disabled, "Le bouton Se cacher s'éteint aussi")
-	# ⚠️⚠️ TOUS LES BOUTONS D'ACTION, SANS EXCEPTION : « Objet » est arrivé après les autres (18 déc. 2026) et
+	# ⚠️⚠️ TOUS LES BOUTONS D'ACTION, SANS EXCEPTION : « Objet » est arrivé après les autres (16 déc. 2026) et
 	# personne ne l'avait inscrit dans `_mettre_les_boutons_a_jour` — il restait donc ILLUMINÉ après une action,
 	# exactement ce que l'auteur a vu en jouant. ⭐ Un bouton oublié dans cette fonction ne se voit pas dans le
 	# code : il se voit à l'écran, et seulement là — d'où cette vérification.
 	_verifier(ecran.bouton_objet.disabled, "…et le bouton Objet s'éteint comme les autres")
 
-	# ⭐⭐⭐ ET LE GESTE, PAS SEULEMENT LA LISTE (leçon du 18 déc. 2026, retour de l'auteur : « je ne peux pas me
+	# ⭐⭐⭐ ET LE GESTE, PAS SEULEMENT LA LISTE (leçon du 16 déc. 2026, retour de l'auteur : « je ne peux pas me
 	# déplacer de nouveau après avoir agi, mais la zone bleue m'indique bien un déplacement restant »). ⚠️⚠️ Les
 	# deux vérifications du dessus éprouvaient la LISTE — et la liste survivait. Un garde du clic, plus haut dans
 	# le fichier, refusait TOUT après une action : le héros ne bougeait plus d'un pouce, la zone bleue continuait
@@ -1171,7 +1171,7 @@ func test_la_defense_se_paie_et_laisse_le_deplacement() -> void:
 	_fin("La défense pose un état, et dépense l'action du tour")
 
 
-## ⭐⭐⭐ ÉQUIPER EN COMBAT TACTIQUE (demande de l'auteur, 18 déc. 2026 : « règle équiper », et « on réutilise
+## ⭐⭐⭐ ÉQUIPER EN COMBAT TACTIQUE (demande de l'auteur, 16 déc. 2026 : « règle équiper », et « on réutilise
 ## toujours le même écran d'inventaire »). Trois faces, et la troisième est celle qu'on oublierait :
 ##   • ouvrir sa fiche et la refermer SANS RIEN TOUCHER ne coûte rien — on a seulement regardé son sac ;
 ##   • y changer un objet paie l'ACTION ;
@@ -1224,7 +1224,7 @@ func test_equiper_coute_l_action_et_laisse_le_deplacement() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ UN COUP SE VOIT (18 déc. 2026, demande de l'auteur : « j'ai branché une animation sur le hunt knife que
+## ⭐⭐⭐ UN COUP SE VOIT (16 déc. 2026, demande de l'auteur : « j'ai branché une animation sur le hunt knife que
 ## Chaz utilise »). ⚠️ L'écran tactique ne jouait AUCUNE animation : les champs `anim_tactical` des fiches
 ## existaient depuis le 16 déc. 2026, les effets étaient importés, et personne ne les lisait. Le coup de mêlée est
 ## donc le premier endroit qui les joue.
@@ -1286,7 +1286,7 @@ func test_un_coup_joue_l_animation_de_l_attaquant_sur_le_defenseur() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ UNE ZONE SE VOIT AU SOL (18 déc. 2026, demande de l'auteur : brancher les pouvoirs et les zones).
+## ⭐⭐⭐ UNE ZONE SE VOIT AU SOL (16 déc. 2026, demande de l'auteur : brancher les pouvoirs et les zones).
 ## ⭐⭐ CE QU'ON ÉPROUVE, ET C'EST DU GESTE : la FORME déclarée par le pouvoir fait charger le bon telegraph, et
 ## une zone directionnelle est posée AU PIED DU LANCEUR — c'est là qu'est sa pointe — et TOURNÉE vers la case
 ## visée. ⚠️⚠️ LA DIRECTION EST LA VÉRIFICATION QUI MORD : sans elle, un cône part vers la droite quoi qu'il
@@ -1314,7 +1314,7 @@ func test_une_zone_joue_le_telegraph_de_sa_forme_au_pied_du_lanceur() -> void:
 	ecran.pouvoir_choisi = { "capacite": cap, "objet": null }
 
 	var mienne: Vector2i = ecran.plateau.origine_de(heros)
-	# ⭐⭐ LE TELEGRAPH SUIT LA VISÉE (18 déc. 2026, demande de l'auteur) : il n'y a plus de POSE, il y a un
+	# ⭐⭐ LE TELEGRAPH SUIT LA VISÉE (16 déc. 2026, demande de l'auteur) : il n'y a plus de POSE, il y a un
 	# SURVOL. On donne la case survolée comme la souris le ferait, puis on demande à l'écran de suivre — c'est la
 	# même porte que celle du jeu.
 	ecran.case_survolee = mienne + Vector2i(1, 1)
@@ -1394,7 +1394,7 @@ func test_les_formes_de_zone_ont_un_telegraph_qui_existe() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ UN PROJECTILE PART DU LANCEUR ET L'IMPACT TOMBE À L'AUTRE BOUT (18 déc. 2026, demande de l'auteur).
+## ⭐⭐⭐ UN PROJECTILE PART DU LANCEUR ET L'IMPACT TOMBE À L'AUTRE BOUT (16 déc. 2026, demande de l'auteur).
 ## C'est la porte `EffetsVisuels.lancer` qui est éprouvée ici, directement : elle ne dépend d'aucune donnée, et
 ## c'est elle qui porte la règle du trajet (sa durée est celle du clip du projectile, pas une vitesse écrite).
 ##
@@ -1432,10 +1432,10 @@ func test_un_projectile_part_du_lanceur_et_un_impact_sans_projectile_se_pose_a_l
 
 	# ⭐⭐ SANS PROJECTILE : rien ne voyage, et l'impact se pose LÀ OÙ IL DOIT TOMBER. C'est ce chemin qui fait que
 	# tous les pouvoirs d'aujourd'hui (un `effet_visuel` et rien d'autre) gardent leur comportement.
-	# ⭐⭐⭐ ET L'ORIENTATION DE L'IMPACT EST MAINTENANT LE CHOIX DE L'APPELANT (20 déc. 2026, demande de l'auteur :
+	# ⭐⭐⭐ ET L'ORIENTATION DE L'IMPACT EST MAINTENANT LE CHOIX DE L'APPELANT (16 déc. 2026, demande de l'auteur :
 	# « En mode tactique appliquer l'animation d'impact sans orientation (laisser l'orientation sur l'animation de
 	# projectile) »). ⚠️⚠️ LES DEUX CAS SONT ICI, parce qu'ils coexistent : le GESTE d'un coup d'arme garde son sens
-	# (une entaille part du bon côté, règle du 18 déc. 2026), l'ATTERRISSAGE d'un pouvoir se pose tel quel — le
+	# (une entaille part du bon côté, règle du 16 déc. 2026), l'ATTERRISSAGE d'un pouvoir se pose tel quel — le
 	# projectile, lui, a dit d'où venait le coup.
 	var pose: Node = EffetsVisuels.lancer(ecran, null, effet, depuis, jusqu_a)
 	_verifier(pose != null, "Sans projectile, l'impact se joue quand même")
@@ -1460,7 +1460,7 @@ func test_un_projectile_part_du_lanceur_et_un_impact_sans_projectile_se_pose_a_l
 	_fin(nom)
 
 
-## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE (18 déc. 2026, demande de l'auteur : « comme en mode
+## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE (16 déc. 2026, demande de l'auteur : « comme en mode
 ## classique ») : un héros en LECTURE SEULE, une créature avec ses « ??? ».
 ##
 ## ⭐⭐ CE QU'ON ÉPROUVE, ET C'EST LE GESTE COMPLET : l'événement part par la VRAIE route (`_unhandled_input`, comme
@@ -1525,7 +1525,7 @@ func test_le_clic_droit_ouvre_la_fiche_du_combattant_sous_la_souris() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ LE DÉPLACEMENT EN DIAGONALE — ET CE N'ÉTAIT PAS UN ARRONDI (18 déc. 2026, DEUX signalements de l'auteur :
+## ⭐⭐⭐ LE DÉPLACEMENT EN DIAGONALE — ET CE N'ÉTAIT PAS UN ARRONDI (16 déc. 2026, DEUX signalements de l'auteur :
 ## d'abord « il me reste encore une case », puis, après ma correction, « il ne m'en reste plus que 2 »).
 ##
 ## ⚠️⚠️ IL Y A DEUX UNITÉS, ET C'EST TOUT LE PIÈGE : le BUDGET et la ZONE comptent en CASES — avec l'alternance
@@ -1568,7 +1568,7 @@ func test_la_diagonale_disponible_ne_se_perd_pas_en_chemin() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ DEUX BUGS SIGNALÉS PAR L'AUTEUR, ET LEURS DEUX CAUSES RÉELLES (18 déc. 2026).
+## ⭐⭐⭐ DEUX BUGS SIGNALÉS PAR L'AUTEUR, ET LEURS DEUX CAUSES RÉELLES (16 déc. 2026).
 
 
 func _diagonale_max(ecran: Variant, depuis: Vector2i) -> int:
@@ -2744,7 +2744,7 @@ func test_la_vue_se_deplace_et_les_clics_suivent() -> void:
 	# plateau du jeu (24 x 14 cases = 1536 x 896 px) y tient tout entier — il n'y aurait donc RIEN à faire
 	# défiler et l'essai ne prouverait rien du défilement. Le plateau est donc monté ici (voir PlateauTactique),
 	# à la seule taille qui compte pour cet essai.
-	# ⚠️⚠️ ET IL DOIT DÉBORDER DE PLUS D'UNE CASE (18 déc. 2026) : depuis que le panneau est passé À DROITE et que
+	# ⚠️⚠️ ET IL DOIT DÉBORDER DE PLUS D'UNE CASE (16 déc. 2026) : depuis que le panneau est passé À DROITE et que
 	# la barre d'initiative a remplacé la bande du bas, la zone verticale est bien plus haute — 30 rangs ne
 	# débordaient plus que de la hauteur de la barre, et le pas d'une case (64 px) demandé plus bas aurait été
 	# RAMENÉ à ce débordement par le bornage. 40 x 40 cases débordent donc franchement, des deux côtés.
@@ -2752,7 +2752,7 @@ func test_la_vue_se_deplace_et_les_clics_suivent() -> void:
 	ecran.plateau = grand
 
 	var pas := 64.0
-	# ⚠️⚠️ LA ZONE UTILE A CHANGÉ DE FORME (18 déc. 2026) : la barre d'initiative est passée tout en haut, et le
+	# ⚠️⚠️ LA ZONE UTILE A CHANGÉ DE FORME (16 déc. 2026) : la barre d'initiative est passée tout en haut, et le
 	# panneau s'est resserré sur la droite. Le défilement maximal se calcule donc dans la MÊME zone que
 	# `_placer_la_carte` — toute la largeur à gauche du panneau, toute la hauteur sous la barre. ⭐ L'essai ne
 	# recopie ni un chiffre ni la formule : il lit les deux constantes de disposition de l'écran.
@@ -2927,7 +2927,7 @@ func test_les_cases_a_portee_disent_la_meme_chose_que_le_rouge() -> void:
 	_fin("Les cases à portée entourent l'unité active, et disent la même chose que le rouge")
 
 
-## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026 : « tu arriverais à ajouter des
+## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 16 déc. 2026 : « tu arriverais à ajouter des
 ## icônes aux menus en combat ? »). L'écran tactique bâtit ses boutons EN CODE (voir `_construire_le_panneau`) :
 ## l'essai monte donc une partie complète, comme les autres essais de ce fichier, puis lit les quatre boutons.
 ##
@@ -2980,14 +2980,14 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 
 
 ## ⭐⭐⭐ « OBJET » EST UN BOUTON À PART, ET LES DEUX LISTES SE PARTAGENT CELLES DE LA RÈGLE (demande de l'auteur,
-## 18 déc. 2026 : « objet, equiper, fuir à ajouter côté tactique », puis « un bouton Objet à part »). Harmoniser
+## 16 déc. 2026 : « objet, equiper, fuir à ajouter côté tactique », puis « un bouton Objet à part »). Harmoniser
 ## les options des deux combats veut donc dire la même chose ici : les sorts d'un côté, les objets de l'autre,
 ## comme « Magie » et « Objet » dans le crawler.
 ##
 ## ⭐⭐⭐ CE QU'ON ÉPROUVE EST LE PARTAGE, PAS LE CONTENU — le contenu est la DONNÉE de l'auteur, qui change d'un
 ## jour à l'autre. ⚠️⚠️ ET L'ESSAI MONTE DONC SES PROPRES ENTRÉES, au lieu d'interroger le menu : la partie montée
 ## ici n'arme ni capacité ni objet, si bien qu'un essai qui se contenterait de lire le menu ne verrait que du VIDE
-## et resterait vert même le filtre arraché — c'est exactement ce qui est arrivé le 18 déc. 2026, filtre retiré
+## et resterait vert même le filtre arraché — c'est exactement ce qui est arrivé le 16 déc. 2026, filtre retiré
 ## exprès. On éprouve donc le partage lui-même, sur des entrées fabriquées : ⭐ un essai monte ses objets.
 func test_le_menu_se_partage_entre_pouvoirs_et_objets() -> void:
 	var nom := "« Pouvoirs » et « Objet » se partagent les entrées de la règle sans se recouvrir"
@@ -3020,7 +3020,7 @@ func test_le_menu_se_partage_entre_pouvoirs_et_objets() -> void:
 	var capacites: Array = ecran._les_entrees_du_type(proposees, ActionsDeCombat.CAPACITE)
 	var objets: Array = ecran._les_entrees_du_type(proposees, ActionsDeCombat.OBJET)
 
-	# ⚠️⚠️ UN POUVOIR QU'UN OBJET SERT NE SE LISTE PAS AUSSI SOUS « POUVOIRS » (retour de l'auteur, 19 déc. 2026 :
+	# ⚠️⚠️ UN POUVOIR QU'UN OBJET SERT NE SE LISTE PAS AUSSI SOUS « POUVOIRS » (retour de l'auteur, 16 déc. 2026 :
 	# « les objets utilisables apparaissent dans la liste des pouvoirs et des objets », son bâton WoodCane, qui
 	# soigne par un pouvoir ET s'utilise comme objet). Il est proposé par le menu des objets, et c'est tout.
 	_egal(capacites.size(), 1, "Le partage ne garde que la capacité qu'aucun objet ne sert")
@@ -3074,7 +3074,7 @@ func test_le_menu_se_partage_entre_pouvoirs_et_objets() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ LA DISPOSITION DEMANDÉE PAR L'AUTEUR (18 déc. 2026) : « resserrer le menu sur la droite avec le journal,
+## ⭐⭐⭐ LA DISPOSITION DEMANDÉE PAR L'AUTEUR (16 déc. 2026) : « resserrer le menu sur la droite avec le journal,
 ## le tout en vertical », et « pour la barre d'initiative placée tout en haut de l'écran ». Cet essai éprouve les
 ## trois choses d'un coup, et sur les PROPRIÉTÉS QUI LES PRODUISENT — jamais sur une taille mesurée, car aucune mise
 ## en page n'a encore eu lieu au moment où l'essai regarde (les Controls se remettent en page à l'image suivante).
@@ -3136,7 +3136,7 @@ func test_le_panneau_est_a_droite_et_le_journal_defile() -> void:
 
 ## LE PREMIER ADVERSAIRE POSÉ, cherché PAR LE CAMP et jamais par un nom ni par un index : c'est ce que la règle
 ## fait, et un essai qui prendrait « le deuxième » tomberait le jour où le déploiement change d'ordre.
-## ⭐⭐⭐ SES ATTAQUES DE BASE, SUR LE PLATEAU AUSSI (20 déc. 2026, retour de l'auteur, ses mots : « Je t'invite à
+## ⭐⭐⭐ SES ATTAQUES DE BASE, SUR LE PLATEAU AUSSI (16 déc. 2026, retour de l'auteur, ses mots : « Je t'invite à
 ## relire la façon dont l'IA joue en classique : en tactique on doit arriver à un résultat similaire mais avec une
 ## gestion des zones en plus dans la sélection des pouvoirs (la sélection des pouvoirs et les déplacements de l'IA
 ## sont les seules choses qui changent en mode tactique […] mais les modes de calculs/limitations etc n'ont aucune
@@ -3181,7 +3181,7 @@ func test_un_monstre_frappe_de_ses_attaques_de_base() -> void:
 			if not is_instance_valid(ecran):
 				return
 			await get_tree().process_frame
-			# ⚠️⚠️ ELLE SE VÉRIFIE AUSSI APRÈS L'ATTENTE (20 déc. 2026) : la trame rend la main au moteur, qui peut
+			# ⚠️⚠️ ELLE SE VÉRIFIE AUSSI APRÈS L'ATTENTE (16 déc. 2026) : la trame rend la main au moteur, qui peut
 			# libérer l'écran entre les deux — et l'essai lève alors « Invalid access to property ... on a base object
 			# of type 'previously freed' ». ⚠️ Le défaut ne se voit QU'EN SUITE COMPLÈTE : face seule, la libération
 			# tombe après la dernière trame. Il ne dit donc rien de ce que l'essai éprouve.
@@ -3206,7 +3206,7 @@ func test_un_monstre_frappe_de_ses_attaques_de_base() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ UN POUVOIR, PUIS SES COUPS ? NON — UNE ACTION PAR TOUR (20 déc. 2026, vu par l'auteur : « il a encore
+## ⭐⭐⭐ UN POUVOIR, PUIS SES COUPS ? NON — UNE ACTION PAR TOUR (16 déc. 2026, vu par l'auteur : « il a encore
 ## effectué deux actions dans le même tour », le journal montrant « Legeon sur le groupe » suivi de « Thunder halbert
 ## sur Chaz »).
 ##
@@ -3308,7 +3308,7 @@ func test_un_monstre_qui_lance_un_pouvoir_ne_frappe_pas_en_plus() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ SUR LE PLATEAU, CE QUI CIBLE C'EST LA ZONE — PAS LE GROUPE DU CLASSIQUE (20 déc. 2026, correction de
+## ⭐⭐⭐ SUR LE PLATEAU, CE QUI CIBLE C'EST LA ZONE — PAS LE GROUPE DU CLASSIQUE (16 déc. 2026, correction de
 ## l'auteur : « sur le plateau thunder halbert normalement a une zone d'action, elle cible tout ceux qui sont dans la
 ## zone pas tout le groupe. C'est la différence entre le tactique et le classique on n'utilise pas le même système de
 ## ciblage »).
@@ -3409,7 +3409,7 @@ func test_une_attaque_de_base_de_zone_prend_ce_qui_est_dans_sa_zone() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ ET UNE ZONE DIRECTIONNELLE SE VISE AUSSI (20 déc. 2026, le cas de Thunder halbert : « Forme De Zone : Cone,
+## ⭐⭐⭐ ET UNE ZONE DIRECTIONNELLE SE VISE AUSSI (16 déc. 2026, le cas de Thunder halbert : « Forme De Zone : Cone,
 ## Taille De Zone : 7, Cible Plateau : Enemy ») — c'était le vrai sujet de sa capture.
 ##
 ## ⚠️⚠️ CET ÉCRAN ÉCARTAIT LES FORMES DIRECTIONNELLES (« l'IA n'a pas encore de viseur », disait le code) : un cône
@@ -3491,7 +3491,7 @@ func test_une_attaque_de_base_en_cone_se_vise_et_prend_la_bonne_direction() -> v
 	_fin(nom)
 
 
-## ⭐⭐⭐ LE PLATEAU JUGE COMME LE COULOIR : LE SOIN PASSE AVANT, MÊME CONTRE UN POUVOIR PLUS FORT (20 déc. 2026).
+## ⭐⭐⭐ LE PLATEAU JUGE COMME LE COULOIR : LE SOIN PASSE AVANT, MÊME CONTRE UN POUVOIR PLUS FORT (16 déc. 2026).
 ## Doctrine de l'auteur, ses mots : « la sélection des pouvoirs et les déplacements de l'IA sont les seules choses qui
 ## changent en mode tactique […] mais les modes de calculs/limitations etc n'ont aucune raison d'être différents ! »
 ##
@@ -3585,7 +3585,7 @@ func _un_mouvement_a_ces_pixels(position: Vector2) -> InputEventMouseMotion:
 	return bouge
 
 
-## ⭐⭐⭐ LE SURVOL SUIT VRAIMENT LA SOURIS (19 déc. 2026, retour de l'auteur).
+## ⭐⭐⭐ LE SURVOL SUIT VRAIMENT LA SOURIS (16 déc. 2026, retour de l'auteur).
 ##
 ## Ce qu'il a vu, mot pour mot : « quand je survole un ennemi avec la souris sa zone de déplacement + menace doit
 ## s'afficher en vert/jaune (et disparaître si la souris quitte cet ennemi) mais ce n'est pas le cas. Cette zone
@@ -3643,7 +3643,7 @@ func test_le_survol_de_la_souris_se_suit_et_s_eteint() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ LE TOUR D'UN MONSTRE ATTEND LE CLIC DU JOUEUR (19 déc. 2026, demande de l'auteur : « j'aimerais qu'on ait
+## ⭐⭐⭐ LE TOUR D'UN MONSTRE ATTEND LE CLIC DU JOUEUR (16 déc. 2026, demande de l'auteur : « j'aimerais qu'on ait
 ## besoin de cliquer entre chaque action (quand le log affiche le texte de l'action) comme en mode classique, pour
 ## le moment les ennemis enchaînent leurs actions sans repos »).
 ##
@@ -3707,7 +3707,7 @@ func test_le_tour_d_un_monstre_attend_le_clic_du_joueur() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ UN MONSTRE JOUE SES ANIMATIONS PLUS LENTEMENT QU'UN HÉROS (19 déc. 2026, demande de l'auteur : « quand un
+## ⭐⭐⭐ UN MONSTRE JOUE SES ANIMATIONS PLUS LENTEMENT QU'UN HÉROS (16 déc. 2026, demande de l'auteur : « quand un
 ## ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »).
 ##
 ## ⚠️⚠️ L'ESSAI NE RECOPIE PAS LE NOMBRE : il LIT celui du jeu (GameConstants.VITESSE_DES_EFFETS_DE_L_IA) et
@@ -3961,7 +3961,7 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 	cap.cost = GameConstants.AbilityCost.ATWILL
 	cap.range_squares = 1
 	cap.poids_ia = 9
-	# ⭐⭐⭐ UN POUVOIR DOIT FAIRE QUELQUE CHOSE POUR ÊTRE HOSTILE (20 déc. 2026) : l'IA du plateau exige désormais ce
+	# ⭐⭐⭐ UN POUVOIR DOIT FAIRE QUELQUE CHOSE POUR ÊTRE HOSTILE (16 déc. 2026) : l'IA du plateau exige désormais ce
 	# que le couloir exige (`ReglesCombat.est_hostile` — « ce pouvoir s'en prend-il au camp d'en face, ET FAIT-IL
 	# quelque chose ? »). ⚠️⚠️ L'ANCIEN CHOIX D'ICI SE CONTENTAIT D'UN POIDS ET D'UNE PORTÉE : un pouvoir SANS EFFET y
 	# passait donc pour un pouvoir, et la face l'a dit dès que les deux écrans ont partagé la règle (« obtenu null »).
@@ -3974,14 +3974,14 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 	cap.effets = ([effet_de_l_essai] as Array[EffetCapacite])
 	# ⚠️⚠️ LE TIRAGE DE L'AI-BIT EST ALÉATOIRE (`DiceUtils.random_int(1, 100) <= ai_bit`, et le défaut d'une fiche
 	# est 50) : sans ce réglage, CET ESSAI ROUGIT UNE FOIS SUR DEUX — et c'est arrivé, en suite complète, sans
-	# qu'aucune règle ait bougé (20 déc. 2026 : « attendu <cap>, obtenu null », alors que la face passe seule).
+	# qu'aucune règle ait bougé (16 déc. 2026 : « attendu <cap>, obtenu null », alors que la face passe seule).
 	# ⭐ LE SUJET D'ICI EST LA DISTANCE, PAS LA CHANCE : on met donc la chance de son côté en déclarant le maximum
 	# qu'une fiche puisse dire (100 = toujours). La porte de l'ai_bit a son propre filet (test_ai_bit.gd) ; cette
 	# face-ci n'a pas à la mesurer, elle a besoin d'un témoin fiable.
 	monstre.ai_bit = 100
 	monstre.capacites_innées.append(cap)
 	_verifier(
-		# ⭐⭐⭐ C'EST LA LISTE DE L'IA QUE L'ON INTERROGE (20 déc. 2026) : celle des capacités réellement lançables —
+		# ⭐⭐⭐ C'EST LA LISTE DE L'IA QUE L'ON INTERROGE (16 déc. 2026) : celle des capacités réellement lançables —
 		# sa documentation dit « du menu de magie, de la liste des capacités utilisables, des attaques de base ET DE
 		# L'IA ». L'ancienne liste d'affichage (`get_capacites_a_proposer_en_combat`, qui suit le réglage
 		# GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES) laissait passer un sort impayable.
@@ -4011,7 +4011,7 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 		"Le pouvoir est jugé à portée, et la cible est dedans"
 	)
 	_egal(
-		# ⚠️ LE CHOIX SE LIT MAINTENANT DANS UN DICTIONNAIRE (20 déc. 2026) : la décision est celle de tout le monde
+		# ⚠️ LE CHOIX SE LIT MAINTENANT DANS UN DICTIONNAIRE (16 déc. 2026) : la décision est celle de tout le monde
 		# (`IaDeMonstre.pouvoir_du_tour`), et elle rend la capacité AVEC ses cibles — au plateau de les appliquer.
 		ecran._choix_du_pouvoir(monstre).get("capacite"), cap,
 		"…et l'IA le CHOISIT, au lieu de laisser passer son tour"
@@ -4028,7 +4028,7 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 ## `tenter_sauvegardes_d_etats` → `est_incapable_d_agir`, et le plateau ne faisait AUCUNE des quatre. Un héros
 ## endormi jouait donc normalement, et un sommeil qu'on venait de lui jeter ne se terminait jamais.
 ##
-## ⚠️⚠️⚠️ ET VOICI POURQUOI CET ESSAI N'A PLUS D'ÉCRAN DEDANS, APRÈS QUATRE MONTAGES MESURÉS (19 déc. 2026) : ouvrir
+## ⚠️⚠️⚠️ ET VOICI POURQUOI CET ESSAI N'A PLUS D'ÉCRAN DEDANS, APRÈS QUATRE MONTAGES MESURÉS (16 déc. 2026) : ouvrir
 ## le tour d'un héros dans un écran TACTIQUE réel finit toujours par mettre une coroutine en vol — l'IA attend son
 ## battement d'entrée par un minuteur de l'ARBRE (`get_tree().create_timer`, qui survit à l'écran), et le moindre
 ## tour rendu finit par le verdict de fin de combat, dont le panneau porte un rappel lié à un bouton. Libérer
@@ -4067,7 +4067,7 @@ func test_un_etat_qui_bloque_l_action_est_reconnu_par_la_fiche() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ LE BILAN D'UN POUVOIR DIT LE JET ET L'ÉLÉMENT (19 déc. 2026, retour de l'auteur : « sur les capacités
+## ⭐⭐⭐ LE BILAN D'UN POUVOIR DIT LE JET ET L'ÉLÉMENT (16 déc. 2026, retour de l'auteur : « sur les capacités
 ## j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »).
 ##
 ## ⚠️⚠️ LE DÉFAUT, MESURÉ : le classeur d100 écrit LUI-MÊME la phrase du coup — « X subit N dégâts. » (voir

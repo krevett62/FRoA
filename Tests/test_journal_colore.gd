@@ -90,7 +90,7 @@ func test_une_capacite_et_une_ligne_se_colorent() -> void:
 
 
 ## ==============================================================================
-## 3. LA PARENTHÈSE D'UNE CAPACITÉ DU d100 (20 déc. 2026)
+## 3. LA PARENTHÈSE D'UNE CAPACITÉ DU d100 (16 déc. 2026)
 ## ==============================================================================
 
 ## ⭐⭐⭐ LA FORME DICTÉE PAR L'AUTEUR, ses mots : « la ligne doit se lire NomA lance Capacité sur NomB (si option
@@ -148,7 +148,7 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 		"…et LE DÉ N'Y EST PLUS : il ne décidait rien, le pouvoir touche de toute façon"
 	)
 	_verifier(avec.contains("dégâts"), "…mais les dégâts restent, avec leur élément")
-	# ⭐⭐⭐ LE NOM DE LA STAT **ET SA VALEUR** (demande de l'auteur du 20 déc. 2026 : « Sur les dégâts de la capacité
+	# ⭐⭐⭐ LE NOM DE LA STAT **ET SA VALEUR** (demande de l'auteur du 16 déc. 2026 : « Sur les dégâts de la capacité
 	# magie et mdf n'affichent pas leur valeurs à côté ») : sans le 96, le lecteur voit un nom et un bonus sans
 	# pouvoir savoir ce que la stat pesait.
 	_verifier(
@@ -195,7 +195,7 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 	_fin("La parenthèse d'une capacité du d100 suit la forme dictée par l'auteur")
 
 
-## ⭐⭐⭐ LE JET DE L'EFFET SECONDAIRE, DIT COMME CELUI DE LA TOUCHE (20 déc. 2026, dernière clause de la phrase de
+## ⭐⭐⭐ LE JET DE L'EFFET SECONDAIRE, DIT COMME CELUI DE LA TOUCHE (16 déc. 2026, dernière clause de la phrase de
 ## l'auteur : « et si effet secondaire : jet vs seuil comme pour l'attaque avec les détails »).
 ##
 ## ⚠️⚠️ CE QUI ÉTAIT FAUX AVANT : l'effet secondaire s'affichait sur sa PROPRE ligne — « Sauvegarde de X : mdf 12
@@ -248,7 +248,7 @@ func test_le_jet_de_l_effet_secondaire_se_dit_comme_celui_de_la_touche() -> void
 	)
 
 	# ⭐⭐⭐ UN SEUIL DE 0 (« Eff TV » du classeur : « réussit toujours ») REÇOIT LE MÊME TRAITEMENT QUE L'OPTION DITE
-	# « TOUCHE TOUJOURS » (accord de l'auteur, 20 déc. 2026 : « même traitement en effet bien vu ») : le dé ne décide
+	# « TOUCHE TOUJOURS » (accord de l'auteur, 16 déc. 2026 : « même traitement en effet bien vu ») : le dé ne décide
 	# rien, il ne s'affiche pas.
 	var seuil_nul := {
 		"reussi": true, "tire": true, "touche_toujours": false,

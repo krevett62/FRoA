@@ -25,7 +25,7 @@ extends Resource
 ## ⚠️⚠️ LA PREMIÈRE ENTRÉE EST « aucun », ET C'EST LE « Nul » DU CLASSEUR : une colonne qui n'apporte
 ## aucune statistique, la valeur du pouvoir ne venant alors que de sa colonne de valeur fixe (« DamVal »,
 ## « EffBon »). C'est l'état de la grande majorité des colonnes du classeur.
-## ⭐⭐ ELLE PORTE UN MOT ET NON DU VIDE, ET C'EST UNE MESURE DE L'AUTEUR (19 déc. 2026) : « si on en a
+## ⭐⭐ ELLE PORTE UN MOT ET NON DU VIDE, ET C'EST UNE MESURE DE L'AUTEUR (16 déc. 2026) : « si on en a
 ## une en place on ne peut pas l'enlever pour mettre une chaîne vide » — une entrée vide dans une liste
 ## déroulante ne se choisit pas. Les deux orthographes restent acceptées (`""` dans les .tres déjà
 ## écrits, « aucun » dans ceux qu'on vide à la main) et veulent exactement la même chose.
@@ -64,7 +64,7 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## c'est-à-dire une résistance nulle pour tout le monde — une créature immunisée au feu reste
 ## donc touchable par un sort de feu, et ne subit simplement aucun dégât. Mettre ici
 ## l'élément des dégâts pour qu'une résistance rende vraiment la cible difficile à toucher.
-## ⭐⭐⭐ L'ÉLÉMENT DU JET DE TOUCHE, ET LA RÈGLE DU CLASSEUR (GameScripts.bas:492, vérifiée le 20 déc. 2026).
+## ⭐⭐⭐ L'ÉLÉMENT DU JET DE TOUCHE, ET LA RÈGLE DU CLASSEUR (GameScripts.bas:492, vérifiée le 16 déc. 2026).
 ## Le facteur de touche est `Cells(j, elt) * facteur du pouvoir` : la cellule de la CIBLE dans la colonne de
 ## l'élément du pouvoir (« HitElem »). `DoAttack` ramène un facteur négatif à 0 et refuse JUSQU'AU COUP NATUREL
 ## quand il vaut 0 — une cible résistante à 100 % à cet élément est donc intouchable, sans qu'il soit question
@@ -130,13 +130,13 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ##
 ## ⚠️⚠️ C'EST LE CHAMP DU d100, ET NON `FicheCapacite.statut_inflige` — celui-là est celui du d20 :
 ## « tout ce qui est d100 pour les capacités on le retrouve dans la capacité d100, bien séparée du d20
-## comme ça aucune confusion » (l'auteur, 19 déc. 2026). Il se pose à la main, en enum, sans import.
+## comme ça aucune confusion » (l'auteur, 16 déc. 2026). Il se pose à la main, en enum, sans import.
 @export var statut_principal: GameConstants.EffetDuClasseur = GameConstants.EffetDuClasseur.AUCUN
 
 ## ⭐⭐⭐ L'ÉTAT QUE LE POUVOIR LÈVE — la colonne 16 du classeur (« Target ») quand son « Type » vaut
 ## « Dispel » : « Antidote » est un Dispel → Poison, « Curepara » un Dispel → Paralysis, et ils ne
 ## lèvent QUE celui-là (à la différence de « Canceling », un Dispel → All stats, qui passe par la liste
-## de la fiche). L'auteur (19 déc. 2026) : « comment on leur assigne le statut qu'ils soignent (ils
+## de la fiche). L'auteur (16 déc. 2026) : « comment on leur assigne le statut qu'ils soignent (ils
 ## n'infligent pas et ils ne dispel pas tout, seulement ces statuts spécifiques) ».
 ##
 ## ⚠️⚠️ C'EST LE VRAI ENUM DES ÉTATS — `GameConstants.States`, celui qui porte les états des DEUX
@@ -176,7 +176,7 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## ⭐⭐⭐ LE TYPE DU SECOND EFFET — la colonne 22 du classeur (« EffType »), et il se pose À LA MAIN.
 ##
 ## ⚠️⚠️ CE N'EST PAS `FicheCapacite.statut_inflige` QUI DIT CELA : « statut_inflige est pour le d20 »
-## (l'auteur, 19 déc. 2026 — l'importeur y écrivait l'EffType, et l'auteur l'a vu tout de suite).
+## (l'auteur, 16 déc. 2026 — l'importeur y écrivait l'EffType, et l'auteur l'a vu tout de suite).
 ## C'est bien ce champ-ci le groupe du d100, comme ses six voisins ci-dessus.
 ##
 ## Le classeur y écrit : « Cure status » — le masque d'états de la cible RETOMBE À ZÉRO, tout d'un coup
@@ -235,7 +235,7 @@ static func normaux() -> ParametresD100:
 ##
 ## ⚠️⚠️ POURQUOI CE N'EST PAS « porte_une_valeur » : un pouvoir de mort ou de sommeil ne porte AUCUNE valeur (on
 ## ne lui retire pas des PV, on le tue ou on l'endort), et le moteur en concluait qu'il n'avait rien à lancer —
-## donc AUCUN jet. Mesuré le 20 déc. 2026 par l'auteur : « avec Rune niveau 100 et 138 en mental c'est littéralement
+## donc AUCUN jet. Mesuré le 16 déc. 2026 par l'auteur : « avec Rune niveau 100 et 138 en mental c'est littéralement
 ## impossible... et je n'ai aucun jet de dés sur le deathspell ». Ces colonnes n'ont de sens que LUES : un pouvoir
 ## sans valeur n'est pas un pouvoir sans défense.
 ##

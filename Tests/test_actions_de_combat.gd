@@ -127,7 +127,7 @@ func test_un_coup_applique_exactement_ce_que_les_regles_annoncent() -> void:
 ## 3. LA CIBLE D'UNE CAPACITÉ DÉCIDE DE CE QUE LE COUP PREND
 ## ==============================================================================
 
-## ⭐⭐⭐ RETOUR DE L'AUTEUR (20 déc. 2026, ses mots) : « je ne comprends pas pourquoi à chaque fois qu'il utilise
+## ⭐⭐⭐ RETOUR DE L'AUTEUR (16 déc. 2026, ses mots) : « je ne comprends pas pourquoi à chaque fois qu'il utilise
 ## thunder halbert il n'attaque qu'un seul personnage (alors que c'est une attaque qui cible le groupe) -> à voir
 ## peut-être parce que le programme décide « attaque de base/repli donc une seule cible » ? Pourtant pour le
 ## boomerang d'alys qui est une attaque de base (arme) elle fonctionne bien sur un groupe entier. »
@@ -519,7 +519,7 @@ func test_un_cout_impayable_arrete_le_sort() -> void:
 	_fin("Un sort dont la réserve ne peut pas payer le coût ne fait rien du tout")
 
 
-## ⭐⭐⭐ LE CLASSEUR d100 PASSE PAR LA MÊME VOIE QUE LE d20 DEPUIS LE 17 déc. 2026. Demande de l'auteur : « je ne
+## ⭐⭐⭐ LE CLASSEUR d100 PASSE PAR LA MÊME VOIE QUE LE d20 DEPUIS LE 16 déc. 2026. Demande de l'auteur : « je ne
 ## parviens pas à lancer des pouvoirs en d100, ça bloque […] il faut laisser la possibilité même si ça n'existe pas
 ## dans le classeur à la base, ce moteur le permet ».
 ##
@@ -622,7 +622,7 @@ func test_les_ciblages_de_masse_sont_reconnus() -> void:
 	_fin("Le ciblage de masse se distingue du ciblage d'une seule créature")
 
 
-## ⭐⭐⭐ UN ÉTAT NE SE POSE PAS SUR UN COUP RATÉ (19 déc. 2026). L'auteur a vu Rune s'endormir sur une possession de
+## ⭐⭐⭐ UN ÉTAT NE SE POSE PAS SUR UN COUP RATÉ (16 déc. 2026). L'auteur a vu Rune s'endormir sur une possession de
 ## Lashiec, statistiquement impossible à son niveau — et pour cause : la couche posait l'état sans jamais regarder si
 ## le coup avait TOUCHÉ. ⚠️⚠️ Toucher est la porte de l'état comme il est celle des dégâts ; sans elle, le jeu
 ## récompense le hasard à l'envers — un coup manqué qui endort quand même.
@@ -685,7 +685,7 @@ func test_un_etat_ne_se_pose_pas_sur_un_coup_rate() -> void:
 	_fin("Un état ne se pose pas quand le coup rate")
 
 
-## ⭐⭐⭐ CE QUE VAUT LE CHIFFRE DU CLASSEUR, ET OÙ IL VA — la leçon du 19 déc. 2026.
+## ⭐⭐⭐ CE QUE VAUT LE CHIFFRE DU CLASSEUR, ET OÙ IL VA — la leçon du 16 déc. 2026.
 ##
 ## Le classeur met dans SES MÊMES COLONNES de dégâts ce qu'il faut FAIRE du nombre : ses colonnes
 ## « Type » et « Target » en décident (« Damage » sur les PV le RETIRE, « Boost » sur les PV le REND,
@@ -783,7 +783,7 @@ func _un_pouvoir_du_classeur(type_effet: GameConstants.Effect, valeur: String) -
 
 
 ## ⭐⭐⭐ LE SECOND EFFET DU CLASSEUR, POSÉ À LA MAIN ET LU PAR LE MOTEUR — la demande de l'auteur du
-## 19 déc. 2026 : « mets les EffType en enum plutôt qu'en string pure, comme ça je les place
+## 16 déc. 2026 : « mets les EffType en enum plutôt qu'en string pure, comme ça je les place
 ## manuellement dans les pouvoirs qui le demandent ».
 ##
 ## Le classeur écrit sa colonne 22 en MOTS ; le moteur, lui, ne compare que des membres
@@ -853,7 +853,7 @@ func test_le_second_effet_qui_cure_leve_tous_les_etats() -> void:
 		"Un pouvoir ordinaire, lui, ne lève rien"
 	)
 
-	# ⭐⭐⭐ LE STATUT QUE LE POUVOIR LÈVE, ET LUI SEUL — la question de l'auteur (19 déc. 2026) :
+	# ⭐⭐⭐ LE STATUT QUE LE POUVOIR LÈVE, ET LUI SEUL — la question de l'auteur (16 déc. 2026) :
 	# « comment on leur assigne le statut qu'ils soignent (ils n'infligent pas et ils ne dispel pas tout,
 	# seulement ces statuts spécifiques) ». « Antidote » est un Dispel → Poison, « Curepara » un
 	# Dispel → Paralysis : ils ont leur champ dans le groupe d100 (`statut_leve`), et il ne lève QUE lui.
@@ -880,7 +880,7 @@ func test_le_second_effet_qui_cure_leve_tous_les_etats() -> void:
 
 
 ## ⭐⭐⭐ L'ÉTAT PRINCIPAL D'UN POUVOIR D100 VIT DANS « Paramètres d100 » — la décision de l'auteur du
-## 19 déc. 2026 : « tout ce qui est d100 pour les capacités on le retrouve dans la capacité d100, bien
+## 16 déc. 2026 : « tout ce qui est d100 pour les capacités on le retrouve dans la capacité d100, bien
 ## séparée du d20 comme ça aucune confusion ». C'est sa colonne 16 (« Target », quand son « Type » vaut
 ## « Effect », « Dispel » ou « Death ») : un souffle empoisonné empoisonne, un regard endort.
 ##
@@ -919,7 +919,7 @@ func test_l_etat_principal_du_d100_vit_dans_ses_parametres() -> void:
 
 
 ## ⭐⭐⭐ LES NOMS DES SIX COLONNES DE STATISTIQUES SE CHOISISSENT DANS UNE LISTE — la réponse à l'auteur
-## du 19 déc. 2026 : « auraient dû proposer un enum, ça aurait fait plus propre, là c'est vraiment
+## du 16 déc. 2026 : « auraient dû proposer un enum, ça aurait fait plus propre, là c'est vraiment
 ## propice aux erreurs d'entrées ».
 ##
 ## ⚠️⚠️ UNE LISTE DÉROULANTE SUR UN CHAMP TEXTE, ET NON UN NUMÉRO : `@export_custom(PROPERTY_HINT_ENUM)`
@@ -935,7 +935,7 @@ func test_les_noms_de_statistiques_se_choisissent_dans_une_liste() -> void:
 	_debut("Les six colonnes de statistiques : une liste de choix, dont chaque mot est connu de la fiche")
 	var fiche := FicheEntite.new()
 	var proposes := ParametresD100.NOMS_DES_STATISTIQUES.split(",")
-	# ⚠️⚠️ LE PREMIER CHOIX PORTE UN MOT, ET NON DU VIDE — la mesure de l'auteur (19 déc. 2026) :
+	# ⚠️⚠️ LE PREMIER CHOIX PORTE UN MOT, ET NON DU VIDE — la mesure de l'auteur (16 déc. 2026) :
 	# « si on en a une en place on ne peut pas l'enlever pour mettre une chaîne vide ». Une entrée vide
 	# dans une liste déroulante ne se choisit pas : la statistique posée devenait donc irretirable.
 	_egal(proposes[0], "aucun", "Le premier choix s'appelle « aucun » : c'est le « Nul » du classeur")

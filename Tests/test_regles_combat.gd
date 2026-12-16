@@ -55,7 +55,7 @@ func test_la_marque_de_mort_dans_le_journal() -> void:
 	_fin("Le journal annonce « (mort) » quand un coup achève sa cible")
 
 
-## ⭐⭐⭐ LES DÉTAILS D'UN COUP SE REPLIENT DANS LA PARENTHÈSE (20 déc. 2026, demande de l'auteur : « ce n'est pas
+## ⭐⭐⭐ LES DÉTAILS D'UN COUP SE REPLIENT DANS LA PARENTHÈSE (16 déc. 2026, demande de l'auteur : « ce n'est pas
 ## possible d'avoir les détails de l'attaque entre parenthèses après celle-ci sans une ligne XXXX attaque en plus ? et
 ## le détail des dégâts également » — sa forme exacte : « Chaz utilise Nathu sur Lashiec (toucher auto ou
 ## jet|att [seuil]|defense| 203 dégâts de lumière […] ) »).

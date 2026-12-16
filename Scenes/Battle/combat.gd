@@ -97,7 +97,7 @@ var _fiche_adversaire: PopupFicheAdversaire = null
 var index_joueur_en_saisie: int = 0
 var ordres_joueurs: Dictionary = {}
 
-## ⭐⭐⭐ LE GÉNÉRATEUR DES DÉCALAGES D'IMPACTS (20 déc. 2026) : il ne sert qu'à écarter légèrement les impacts
+## ⭐⭐⭐ LE GÉNÉRATEUR DES DÉCALAGES D'IMPACTS (16 déc. 2026) : il ne sert qu'à écarter légèrement les impacts
 ## suivants d'un pouvoir qui en déclare plusieurs (voir `_decaler_un_impact`).
 ## ⚠️⚠️ SON PROPRE GÉNÉRATEUR, ET C'EST UNE RÈGLE : les tirages d'un combat (le d20, les jets d'un pouvoir) sont
 ## sacrés — un effet purement VISUEL n'a aucun droit de consommer la suite aléatoire globale, qui est celle des dés.
@@ -117,7 +117,7 @@ var _decalage_aleatoire := RandomNumberGenerator.new()
 ## est monté, mais la manche n'existe pas encore ». `demarrer_phase_planification` l'ouvre,
 ## `executer_tour_complet` le referme : un tour ne part donc jamais deux fois.
 var planification_ouverte: bool = false
-## ⭐⭐⭐ LA MANCHE N'EST PAS ENCORE JOUÉE, ELLE N'EST PAS ENCORE FUCIE (décision de l'auteur, 18 déc. 2026) :
+## ⭐⭐⭐ LA MANCHE N'EST PAS ENCORE JOUÉE, ELLE N'EST PAS ENCORE FUCIE (décision de l'auteur, 16 déc. 2026) :
 ## « début du tour on décide si on planifie le tour ou si on tente de fuir et on résout ».
 ##
 ## ⚠️⚠️ CE QUE CE DRAPEAU DISTINGUE : « la manche vient de naître, personne n'a encore rien décidé » de « un ordre
@@ -187,7 +187,7 @@ func _ready() -> void:
 			portrait.gui_input.connect(_on_hero_portrait_input.bind(i))
 				
 	_connecter_boutons_ui()
-	# ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026). Posées ICI, une fois, juste
+	# ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 16 déc. 2026). Posées ICI, une fois, juste
 	# après le branchement des boutons : les images sont en place AVANT que le journal d'entrée ne défile
 	# (voir `initialiser_combat`, qui attend un clic ligne à ligne), donc le premier menu que le joueur voit
 	# les porte déjà. Voir `_poser_les_icones_des_actions` pour quels boutons, et `IconesDesActionsDeCombat`
@@ -223,13 +223,13 @@ func _connecter_boutons_ui() -> void:
 	if btn_fuir != null: btn_fuir.pressed.connect(_on_btn_fuir_pressed)
 
 
-## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026 : « tu arriverais à ajouter des
+## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 16 déc. 2026 : « tu arriverais à ajouter des
 ## icônes aux menus en combat ? »). L'écran dit seulement QUEL bouton porte QUELLE action ; il ne connaît
 ## AUCUN chemin de fichier — c'est `IconesDesActionsDeCombat` qui les porte, une seule fois pour les DEUX
 ## écrans de combat (⭐ une valeur n'a qu'un seul endroit).
 ##
 ## ⚠️⚠️ LES BOUTONS DONT L'AUTEUR N'A PAS (ENCORE) FOURNI D'ICÔNE RESTENT SANS IMAGE : aujourd'hui le Retour. On
-## n'invente pas une icône, et on ne va pas en chercher une ailleurs — la décision de l'auteur, le 18 déc. 2026,
+## n'invente pas une icône, et on ne va pas en chercher une ailleurs — la décision de l'auteur, le 16 déc. 2026,
 ## est que les images qu'il dessine servent LES DEUX écrans de combat, jamais un seul.
 ##
 ## ⚠️ CHAQUE BOUTON PEUT ÊTRE `null` (cette scène en teste plusieurs, voir `_connecter_boutons_ui`) :
@@ -240,12 +240,12 @@ func _poser_les_icones_des_actions() -> void:
 	IconesDesActionsDeCombat.poser_sur(btn_defense, "defense")
 	IconesDesActionsDeCombat.poser_sur(btn_cacher, "cacher")
 	IconesDesActionsDeCombat.poser_sur(btn_magie, "pouvoirs")
-	# ⭐⭐⭐ LES OBJETS, COMME LE PLATEAU TACTIQUE (18 déc. 2026 : « l'image sera pour les deux boutons »).
+	# ⭐⭐⭐ LES OBJETS, COMME LE PLATEAU TACTIQUE (16 déc. 2026 : « l'image sera pour les deux boutons »).
 	# ⚠️ Tant que l'auteur n'a pas posé icon-item.png, `poser_sur` ne trouve rien et laisse le bouton tel quel :
 	# il garde donc son mot « Objet », et l'écran ne devient jamais muet. Le jour où le fichier arrive, l'icône
 	# prend sa place sans qu'une ligne de code change — c'est `charger` qui vérifie l'existence du fichier.
 	IconesDesActionsDeCombat.poser_sur(btn_objet, "objet")
-	# ⭐⭐⭐ L'ÉQUIPER AUSSI (20 déc. 2026 : « en mode classique le bouton "equiper" n'a pas d'icône »).
+	# ⭐⭐⭐ L'ÉQUIPER AUSSI (16 déc. 2026 : « en mode classique le bouton "equiper" n'a pas d'icône »).
 	# ⚠️ LA TABLE CONNAISSAIT DÉJÀ L'ACTION ET LE FICHIER EXISTAIT (`icon-equip.png`, voir la classe) : c'est
 	# cet écran-là qui oubliait de la POSER. Le plateau tactique, lui, l'habille par `_habiller_une_action`.
 	IconesDesActionsDeCombat.poser_sur(btn_equiper, "equiper")
@@ -451,7 +451,7 @@ func _changer_mode_ui(nouveau_mode: ModeUI) -> void:
 	if btn_retour != null:
 		btn_retour.disabled = (index_joueur_en_saisie <= 0 and nouveau_mode == ModeUI.MENU_PRINCIPAL)
 
-## ⭐⭐⭐ L'ATTAQUE DE BASE EST-ELLE SEULEMENT POSSIBLE, POUR CE COMBATTANT ? (20 déc. 2026, règle du classeur :
+## ⭐⭐⭐ L'ATTAQUE DE BASE EST-ELLE SEULEMENT POSSIBLE, POUR CE COMBATTANT ? (16 déc. 2026, règle du classeur :
 ## « en d100 on est capable normalement d'équiper deux boucliers (un dans chaque main) pour augmenter d'autant plus
 ## sa défense, en contrepartie l'attaque de base devient indisponible (bouton grisé) »).
 ##
@@ -747,7 +747,7 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 			# ⭐⭐⭐ ELLE FRAPPE FAUTE DE POUVOIR : on LE DIT, une fois par créature (voir _pouvoirs_ecartes).
 			# ⚠️ LES TROIS RAISONS, dans l'ordre où l'IA les applique : le pouvoir ne vise pas l'ennemi (il
 			# faudrait que son système lui donne de quoi le faire — voir ReglesCombat.est_hostile), ou il ne
-			# porte pas jusqu'ici. C'est ce que l'auteur cherchait le 20 déc. 2026 devant un Lashiec qui ne
+			# porte pas jusqu'ici. C'est ce que l'auteur cherchait le 16 déc. 2026 devant un Lashiec qui ne
 			# sortait que sa hallebarde : sans cette ligne, on regarde le journal et on ne voit rien.
 			var ecartes: Array = action.get("pouvoirs_ecartes", [])
 			if not ecartes.is_empty() and not _pouvoirs_signales.has(monstre.get_instance_id()):
@@ -773,7 +773,7 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 				# `.assign()` convertit, comme partout ailleurs dans ce fichier.
 				var attaques: Array[FicheCapacite] = [] as Array[FicheCapacite]
 				attaques.assign(action.get("attaques_de_base", []))
-				# ⭐⭐⭐ LE COUP DU MONSTRE SUIT ENFIN SA PROPRE RÈGLE (20 déc. 2026, retour de l'auteur : « à chaque
+				# ⭐⭐⭐ LE COUP DU MONSTRE SUIT ENFIN SA PROPRE RÈGLE (16 déc. 2026, retour de l'auteur : « à chaque
 				# fois qu'il utilise thunder halbert il n'attaque qu'un seul personnage (alors que c'est une attaque
 				# qui cible le groupe) »). ⚠️⚠️ ELLE ÉTAIT ÉCRITE EN DUR ICI — `return [cible]`, quel que soit le
 				# pouvoir : un héros suivait la règle de son arme, le plateau tactique lisait la `cible` du pouvoir,
@@ -821,7 +821,7 @@ func _regles_de_la_partie() -> ReglesCombat:
 ## Interroge les règles (le calcul lui-même vit dans ReglesD20) puis applique le
 ## résultat : c'est le seul endroit qui modifie la cible et l'affichage.
 func executer_attaque_arme(attaquant: FicheEntite, defenseur: FicheEntite, main_secondaire: bool = false) -> ResultatAttaque:
-	# ⭐⭐⭐ LE COUP D'ARME SE VOIT ENFIN DANS LE COULOIR (20 déc. 2026, demande de l'auteur : « pour un objet on a
+	# ⭐⭐⭐ LE COUP D'ARME SE VOIT ENFIN DANS LE COULOIR (16 déc. 2026, demande de l'auteur : « pour un objet on a
 	# également l'équivalent », et plus tôt « regarder si on a des paramètres pour l'animation des items »).
 	# `FicheItem.anim_standard` existait depuis le 17 déc. et AUCUN code ne le lisait : c'est le pendant exact de
 	# `_l_animation_d_un_coup` côté plateau (qui, lui, lit l'arme tenue, puis la créature qui frappe).
@@ -862,7 +862,7 @@ func executer_attaque_arme(attaquant: FicheEntite, defenseur: FicheEntite, main_
 ## C'est le pendant de executer_attaque_arme pour un POUVOIR : mêmes conséquences sur la cible
 ## (dégâts appliqués, absorption rendue), et rien d'autre — c'est l'appelant qui annonce.
 func frapper_avec_capacite(lanceur: FicheEntite, cap: FicheCapacite, cible: FicheEntite) -> ResultatAttaque:
-	# ⭐⭐⭐ LA RÈGLE A DÉMÉNAGÉ DANS LA COUCHE (17 déc. 2026, voir ActionsDeCombat.frapper_par_le_classeur) : le
+	# ⭐⭐⭐ LA RÈGLE A DÉMÉNAGÉ DANS LA COUCHE (16 déc. 2026, voir ActionsDeCombat.frapper_par_le_classeur) : le
 	# plateau tactique a eu besoin de la MÊME frappe, et la recopier ici aurait fait deux vérités qui divergent.
 	# L'écran ne garde que ce qui lui appartient : les mots flottants, et l'ordre où ils apparaissent.
 	var frappe := ActionsDeCombat.frapper_par_le_classeur(regles, lanceur, cap, cible)
@@ -942,7 +942,7 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 			if not attaques_de_base.is_empty() and not main_secondaire
 			else null
 		)
-		# ⭐⭐⭐ ET LES CIBLES SONT DEMANDÉES AVEC CE COUP-LÀ (20 déc. 2026) : la règle dépend de l'attaque — la
+		# ⭐⭐⭐ ET LES CIBLES SONT DEMANDÉES AVEC CE COUP-LÀ (16 déc. 2026) : la règle dépend de l'attaque — la
 		# `cible` de la CAPACITÉ (« Thunder halbert » vise le groupe, le classeur le dit) avant celle de l'ARME.
 		# ⚠️ On les demandait AVANT de savoir quel coup partait, donc on ne pouvait pas la lire.
 		var sur_ce_coup: Array[FicheEntite] = fournir_cibles.call(attaque)
@@ -954,7 +954,7 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 		# Une attaque épuisée (recharge tombée) ou impossible à payer à cet instant rend la main à
 		# l'attaque par défaut de la fiche : le coup part quand même.
 		if attaque != null and attaquant.peut_lancer(attaque):
-			# ⭐⭐⭐ TOUTE LA VOLÉE D'UN BLOC (retour de l'auteur, 20 déc. 2026, ses mots) : « lors d'une attaque multiple
+			# ⭐⭐⭐ TOUTE LA VOLÉE D'UN BLOC (retour de l'auteur, 16 déc. 2026, ses mots) : « lors d'une attaque multiple
 			# (thunder halbert par exemple), il faut cliquer pour chaque cible — c'est possible de faire comme les
 			# capacités là dessus ? »
 			# ⚠️⚠️ LE DÉFAUT ÉTAIT ICI : la capacité était lancée UNE FOIS PAR CIBLE, chacune suivie de son
@@ -970,7 +970,7 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 				attaquant, attaque, bilans, "attaque avec", _cibles_effectives(attaque, cibles, null, true)
 			))
 			continue
-		# ⭐⭐⭐ TOUTE LA VOLÉE D'UN BLOC, ICI AUSSI (demande de l'auteur, 20 déc. 2026 : « Oui tu peux faire pareil
+		# ⭐⭐⭐ TOUTE LA VOLÉE D'UN BLOC, ICI AUSSI (demande de l'auteur, 16 déc. 2026 : « Oui tu peux faire pareil
 		# sur les attaques d'arme de groupe »).
 		# ⚠️⚠️ LE MÊME DÉFAUT QUE DANS LA BRANCHE DU POUVOIR : chaque cible avait SA ligne ET SON attente de
 		# validation — le boomerang d'Alys sur cinq ennemis demandait donc cinq clics. Les coups sont maintenant
@@ -1205,7 +1205,7 @@ func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resul
 		defenseur != null and defenseur.est_vivant(),
 		main_secondaire,
 		nom_slot,
-		# ⭐⭐⭐ LE COUP PORTE AUSSI LE DÉTAIL DE SES DÉGÂTS QUAND LE COMBAT EST CELUI DU CLASSEUR (20 déc. 2026,
+		# ⭐⭐⭐ LE COUP PORTE AUSSI LE DÉTAIL DE SES DÉGÂTS QUAND LE COMBAT EST CELUI DU CLASSEUR (16 déc. 2026,
 		# retour de l'auteur : « Sur une attaque je n'ai pas le détail des dégâts (juste 91) »). ⚠️ Les valeurs par
 		# défaut du classeur, parce qu'une attaque d'arme n'a pas de pouvoir à elle : sa formule EST celle du
 		# classeur (voir ReglesD100.valeurs_degats). ⚠️ `null` en d20 — et là, la ligne ne bouge pas d'un mot.
@@ -1270,7 +1270,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		var detail: Dictionary = entree
 		var cible: FicheEntite = detail["cible"]
 
-		# ⭐⭐⭐ LE JET NE FAIT PLUS UNE LIGNE À PART (20 déc. 2026, demande de l'auteur : « les détails de l'attaque
+		# ⭐⭐⭐ LE JET NE FAIT PLUS UNE LIGNE À PART (16 déc. 2026, demande de l'auteur : « les détails de l'attaque
 		# entre parenthèses après celle-ci, sans une ligne XXXX attaque en plus »). ⚠️⚠️ L'écran l'écrivait ici, tout
 		# seul, AVANT la ligne du pouvoir — et le joueur lisait donc deux fois le même coup (« Jet 40 | Att 129 |
 		# Déf 0 | 203 dégâts », puis « … → 203 dégâts de lumière »). ⭐ Il rejoint maintenant LA PARENTHÈSE de la
@@ -1308,14 +1308,14 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 				str(cap.parametres_d100.seuil_touche) if cap.parametres_d100 != null else "",
 				regles.texte_attaque(lanceur),
 				element,
-				# ⭐⭐⭐ LES COLONNES DU CLASSEUR, POUR LA FORME d100 SEULEMENT (20 déc. 2026) : `null` pour un pouvoir
+				# ⭐⭐⭐ LES COLONNES DU CLASSEUR, POUR LA FORME d100 SEULEMENT (16 déc. 2026) : `null` pour un pouvoir
 				# du d20 (le champ n'existe que pour le classeur, voir FicheCapacite.parametres_d100), et le journal
 				# écrit alors EXACTEMENT la ligne d'avant, au mot près. C'est ce que l'auteur a demandé : « pour le
 				# d20 … pour l'instant tu n'y touches pas ».
 				cap.parametres_d100
 			))
 
-		# ⭐⭐⭐ L'EFFET SECONDAIRE, JUSTE APRÈS LE COUP, ET AVEC LES MÊMES MOTS QUE LE PLATEAU (20 déc. 2026,
+		# ⭐⭐⭐ L'EFFET SECONDAIRE, JUSTE APRÈS LE COUP, ET AVEC LES MÊMES MOTS QUE LE PLATEAU (16 déc. 2026,
 		# dernière clause de la demande de l'auteur : « et si effet secondaire : jet vs seuil comme pour l'attaque
 		# avec les détails »). ⚠️ C'est la COUCHE qui a lancé ce dé, une fois (voir ActionsDeCombat), et le rapport le
 		# porte : l'écran ne relance RIEN — un second tirage donnerait à la cible une seconde chance de résister.
@@ -1375,7 +1375,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		if bool(detail["etat_pose"]):
 			var phrases_du_module: Array = detail["phrases"]
 			afficher_texte_flottant(cible, Statuts.get_sigle(cap.statut_inflige), COULEUR_DEBUFF)
-			# ⭐⭐⭐ LA PHRASE DE L'ÉTAT ENTRE DANS LA LIGNE, APRÈS LE JET (20 déc. 2026, retour de l'auteur :
+			# ⭐⭐⭐ LA PHRASE DE L'ÉTAT ENTRE DANS LA LIGNE, APRÈS LE JET (16 déc. 2026, retour de l'auteur :
 			# « sur une attaque qui inflige un statut le log retourne le statut avant même les jets de l'attaque
 			# du coup ça porte à confusion »). Elle était ÉCRITE ICI, tout de suite — donc AVANT la ligne que
 			# l'appelant compose avec les bilans et qui porte le jet, les dégâts et la touche. Le lecteur
@@ -1490,7 +1490,7 @@ func _formater_bilans_de_capacite(bilans: Array[Dictionary]) -> Array[String]:
 ## LE BILAN D'UN COUP DE POUVOIR : « 35 dégâts de feu », « CRITIQUE : 52 dégâts de feu », « raté »,
 ## « absorbe 12 ». Le chiffre est celui que les règles ont décidé, jamais un calcul refait ici.
 func _phrase_du_coup(resultat: ResultatAttaque, element: GameConstants.TypeDegats) -> String:
-	# ⭐⭐⭐ LES MOTS D'UN COUP ONT DÉMÉNAGÉ DANS LE MODULE PARTAGÉ (19 déc. 2026, demande de l'auteur : « pareil sur
+	# ⭐⭐⭐ LES MOTS D'UN COUP ONT DÉMÉNAGÉ DANS LE MODULE PARTAGÉ (16 déc. 2026, demande de l'auteur : « pareil sur
 	# les capacités j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »). Le
 	# plateau tactique raconte la MÊME résolution que cet écran, donc il doit dire les mêmes mots — « CRITIQUE »,
 	# « 12 dégâts de feu », « raté », « effleuré », « absorbe 4 ». Ces phrases vivaient ici, seules ; elles vivent
@@ -1811,7 +1811,7 @@ func choisir_cible_equipe_ponderee(equipe: Array[FicheEntite], type_degat: GameC
 	return candidats[0]
 
 ## ⭐ LE TIRAGE D'UN POUVOIR PAR SON POIDS, ET LA MÉMOIRE D'UN RENFORT DÉJÀ POSÉ, VIVENT MAINTENANT DANS
-## `Engine/combat/ia_de_monstre.gd` (20 déc. 2026) : les DEUX écrans jouent la même IA, il ne peut donc plus y avoir
+## `Engine/combat/ia_de_monstre.gd` (16 déc. 2026) : les DEUX écrans jouent la même IA, il ne peut donc plus y avoir
 ## deux tirages. L'écran tactique lisait une règle recopiée d'ici — il prenait le plus fort poids au lieu de tirer,
 ## et sans les priorités du classeur.
 ##
@@ -1828,7 +1828,7 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 
 	# ----------------------------------------------------------------------------------------------
 	# LES PRIORITÉS DU CLASSEUR — SOIN, PUIS RENFORT, PUIS OFFENSIF — SONT ÉCRITES AILLEURS, ET UNE SEULE
-	# FOIS : `Engine/combat/ia_de_monstre.gd` (20 déc. 2026, demande de l'auteur : « la sélection des pouvoirs
+	# FOIS : `Engine/combat/ia_de_monstre.gd` (16 déc. 2026, demande de l'auteur : « la sélection des pouvoirs
 	# et les déplacements de l'IA sont les seules choses qui changent en mode tactique […] mais les modes de
 	# calculs/limitations etc n'ont aucune raison d'être différents ! »). L'écran tactique lisait la même règle
 	# recopiée, et elle avait déjà divergé (il prenait le plus fort poids au lieu de tirer, et sans les seuils).
@@ -1849,7 +1849,7 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 		func(c: FicheCapacite) -> Array:
 			var elem := c.effets[0].type_degats if not c.effets.is_empty() else GameConstants.TypeDegats.MAGIQUE
 			var cibles := _resoudre_cibles_pour_monstre(c.cible, monstre, elem)
-			# ⭐⭐⭐ ON ÉCARTE CE QUI NE RÉPOND PAS AU POUVOIR (20 déc. 2026, bug de ciblage signalé par l'auteur :
+			# ⭐⭐⭐ ON ÉCARTE CE QUI NE RÉPOND PAS AU POUVOIR (16 déc. 2026, bug de ciblage signalé par l'auteur :
 			# « il a tenté un deathspell sur un personnage immunisé (alors que dans mon code vba il ne tente jamais
 			# une capacité sur un personnage immunisé) »).
 			# ⚠️ LA RÈGLE EST CELLE DU CLASSEUR, et elle vit dans la couche partagée : voir
@@ -1874,7 +1874,7 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 	# si elle PORTE jusqu'au groupe du joueur — hors de portée, la créature attend.
 	var arme: FicheItem = monstre.equipement.get(GameConstants.SlotType.MAIN_D)
 	# ⭐⭐⭐ CE QU'ELLE AURAIT PU LANCER ET QU'ELLE NE PEUT PAS — pour le DIRE (voir _resoudre_action_monstre).
-	# ⚠️⚠️ POURQUOI CE VOYAGE JUSQU'À L'ÉCRAN : mesuré le 20 déc. 2026 sur le Lashiec de l'auteur, deux essais
+	# ⚠️⚠️ POURQUOI CE VOYAGE JUSQU'À L'ÉCRAN : mesuré le 16 déc. 2026 sur le Lashiec de l'auteur, deux essais
 	# de suite « il n'a utilisé que son pouvoir de repli », sans que RIEN ne dise pourquoi. Un pouvoir écarté
 	# ici l'est pour une des trois raisons qu'on ne voit pas à l'écran — il ne vise pas l'ennemi (est_hostile,
 	# qui exige que le pouvoir FASSE quelque chose sous le système de CETTE partie), il est hors de portée, ou
@@ -1922,7 +1922,7 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 		return { "type": "ATTENDRE", "cibles": [] }
 
 ## Le plus blessé des monstres sous un seuil de PV, ou null. ⭐ LA RÈGLE VIT DANS `IaDeMonstre` (`allie_le_plus_blesse`)
-## depuis le 20 déc. 2026 : le plateau soigne ses alliés de la même façon, et une règle écrite deux fois finit toujours
+## depuis le 16 déc. 2026 : le plateau soigne ses alliés de la même façon, et une règle écrite deux fois finit toujours
 ## par diverger. Ce qui reste ICI, c'est ce qui est propre au couloir — ses GROUPES d'ennemis.
 func _trouver_monstre_blesse(seuil_pct: float) -> FicheEntite:
 	var vivants: Array[FicheEntite] = []
@@ -1933,7 +1933,7 @@ func _trouver_monstre_blesse(seuil_pct: float) -> FicheEntite:
 	return IaDeMonstre.allie_le_plus_blesse(vivants, seuil_pct)
 
 ## ⚠️ LA MÉMOIRE D'UN RENFORT DÉJÀ POSÉ VIT DANS `Engine/combat/ia_de_monstre.gd::a_deja_ce_renfort` depuis que
-## les deux écrans doivent jouer la même IA (20 déc. 2026) : l'écran tactique posait un second renfort de la même
+## les deux écrans doivent jouer la même IA (16 déc. 2026) : l'écran tactique posait un second renfort de la même
 ## statistique, qui remplaçait le premier — c'est-à-dire un tour perdu, à l'écran comme dans le couloir.
 
 func _resoudre_cibles_pour_monstre(type_cible: GameConstants.Target, lanceur: FicheEntite = null, type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE) -> Array[FicheEntite]:
@@ -2017,7 +2017,7 @@ func jouer_effet_visuel(cible: FicheEntite, cap: FicheCapacite) -> Node:
 	if cap == null:
 		return null
 	var premier: Node = jouer_une_animation(cible, cap.effet_visuel)
-	# ⭐⭐⭐ PLUSIEURS IMPACTS POUR UN MÊME SORT (20 déc. 2026, demande de l'auteur, ses mots : « Ajout d'un champ
+	# ⭐⭐⭐ PLUSIEURS IMPACTS POUR UN MÊME SORT (16 déc. 2026, demande de l'auteur, ses mots : « Ajout d'un champ
 	# int dans animation sous effet visuel (qui concerne le mode classique) -> nombre d'impacts (j'aimerais en mode
 	# classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts) -> défaut à 1
 	# purement visuel bien sûr (un peu comme le nombre de projectiles en tactique) »).
@@ -2050,7 +2050,7 @@ func _rejouer_les_impacts(cible: FicheEntite, scene: PackedScene, nombre: int) -
 		_decaler_un_impact(jouer_une_animation(cible, scene))
 
 
-## ⭐⭐⭐ LE PETIT DÉCALAGE D'UN IMPACT SUIVANT (20 déc. 2026). Entre les bornes réglées dans GameConstants, un peu
+## ⭐⭐⭐ LE PETIT DÉCALAGE D'UN IMPACT SUIVANT (16 déc. 2026). Entre les bornes réglées dans GameConstants, un peu
 ## dans les deux axes, avec un signe tiré au sort — de quoi lire une salve sans que rien ne sorte du portrait.
 ##
 ## ⚠️⚠️ SON PROPRE GÉNÉRATEUR, JAMAIS `randf()` : les tirages d'un combat sont sacrés (le dé `d20`, les jets d'un
@@ -2071,7 +2071,7 @@ func _decaler_un_impact(impact: Node) -> void:
 		(impact as Control).global_position += ecart
 
 
-## ⭐⭐⭐ POSER UNE ANIMATION SUR UNE CIBLE, QUELLE QU'ELLE SOIT (20 déc. 2026) : c'est le corps de
+## ⭐⭐⭐ POSER UNE ANIMATION SUR UNE CIBLE, QUELLE QU'ELLE SOIT (16 déc. 2026) : c'est le corps de
 ## `jouer_effet_visuel`, sorti pour servir AUSSI le COUP D'ARME (voir `executer_attaque_arme`, qui lit
 ## `FicheItem.anim_standard` — ce champ existait depuis le 17 déc. et AUCUN code ne le lisait).
 ##
@@ -2097,7 +2097,7 @@ func jouer_une_animation(cible: FicheEntite, scene: PackedScene, vers: FicheEnti
 	add_child(animation)
 	if animation is CanvasItem:
 		(animation as CanvasItem).z_index = 100
-		# ⭐⭐⭐ L'ÉCHELLE (20 déc. 2026, demande de l'auteur : « les animations en mode classique il faut les
+		# ⭐⭐⭐ L'ÉCHELLE (16 déc. 2026, demande de l'auteur : « les animations en mode classique il faut les
 		# grossir … un facteur x3 me semble pertinent »). Cet écran posait ses effets à leur taille native, là où
 		# le plateau multiplie les siens (`ECHELLE_DES_EFFETS`) : d'où des impacts minuscules dans le corridor.
 		# Le réglage vit dans GameConstants, avec le reste.
@@ -2485,7 +2485,7 @@ func _on_btn_retour_pressed() -> void:
 	else:
 		annuler_dernier_ordre()
 
-## ⭐⭐⭐ LE BOUTON DE LA FUITE SUIT LA DÉCISION DE LA MANCHE (décision de l'auteur, 18 déc. 2026 : « début du tour
+## ⭐⭐⭐ LE BOUTON DE LA FUITE SUIT LA DÉCISION DE LA MANCHE (décision de l'auteur, 16 déc. 2026 : « début du tour
 ## on décide si on planifie le tour ou si on tente de fuir et on résout »).
 ##
 ## ⭐ LE BOUTON EST L'ENDROIT DE LA DÉCISION : allumé quand la manche vient de naître — le joueur voit alors, à
@@ -2632,7 +2632,7 @@ func _remplir_liste_sorts(perso: FicheEntite) -> void:
 	# les capacités ACTIVES qui se lancent en combat, et — selon `GameConstants.AFFICHER_LES_CAPACITES_
 	# INUTILISABLES` — celles qu'on ne peut pas payer, soit grisées, soit pas du tout. L'écran n'a donc plus
 	# de filtre à lui : il habille ce qu'on lui donne.
-	# ⭐⭐⭐ SAUF LES OBJETS, ET C'EST UNE DEMANDE DE L'AUTEUR (20 déc. 2026, ses mots : « Les objets apparaissent
+	# ⭐⭐⭐ SAUF LES OBJETS, ET C'EST UNE DEMANDE DE L'AUTEUR (16 déc. 2026, ses mots : « Les objets apparaissent
 	# toujours dans les deux sous-menus (sorts & capacités et objets) avec des notations différentes... les objets
 	# doivent être au menu objet uniquement »). Cet écran a DEUX listes — les capacités, et les objets utilisables
 	# (`_remplir_liste_objets`) — donc un pouvoir porté par un objet s'y trouvait deux fois, sous deux noms. Le
@@ -2705,7 +2705,7 @@ func _libelle_objet(perso: FicheEntite, objet: FicheItem, cap: FicheCapacite) ->
 	# un bâton à trois sorts ferait trois lignes du même nom, sans dire lequel on choisit.
 	if cap != null and not cap.nom.is_empty() and perso.get_pouvoirs_de_l_objet(objet).size() > 1:
 		texte += " : %s" % cap.nom
-	# ⭐⭐⭐ ET SON COÛT, DANS LA NOTATION DE LA LISTE DES SORTS (demande de l'auteur, 20 déc. 2026, ses mots :
+	# ⭐⭐⭐ ET SON COÛT, DANS LA NOTATION DE LA LISTE DES SORTS (demande de l'auteur, 16 déc. 2026, ses mots :
 	# « "Wood cane (2H) — À VOLONTÉ" oui tu peux mettre ce genre de notation c'est parfait ») : « Wood cane (2H)
 	# — à volonté », « Parchemin — 15 mana », « Potion ×3 — 3/jour ».
 	# ⚠️ C'EST LA MÊME SOURCE QUE LA LISTE DES SORTS (`FicheEntite.get_cout_texte`) : un objet ne s'écrit donc pas
@@ -2859,7 +2859,7 @@ func _on_hero_portrait_pressed(index_hero: int) -> void:
 	if index_hero >= equipe_joueurs.size() or equipe_joueurs[index_hero] == null:
 		return
 	var cible := equipe_joueurs[index_hero]
-	# ⭐⭐⭐ UN MORT SE CIBLE QUAND LE POUVOIR LE DIT (20 déc. 2026, retour de l'auteur : « Impossible de cibler un
+	# ⭐⭐⭐ UN MORT SE CIBLE QUAND LE POUVOIR LE DIT (16 déc. 2026, retour de l'auteur : « Impossible de cibler un
 	# mort avec un sort le permettant (rever) »).
 	# ⚠️⚠️ CE REFUS ÉTAIT NU : `if not cible.est_vivant(): return`, quel que soit le pouvoir — donc « Rever », qui
 	# RESSUSCITE (cible_les_morts = true, le P_DEAD du classeur), ne pouvait pas viser celui qu'il devait relever.
@@ -2887,7 +2887,7 @@ func _surligner_groupes_ciblables(portee_max: int) -> void:
 
 
 func _surligner_allies_ciblables() -> void:
-	# ⭐⭐⭐ UN CADAVRE AUSSI, QUAND LE POUVOIR LE VISE (20 déc. 2026) : « Rever » relève un mort, et un mort qu'on
+	# ⭐⭐⭐ UN CADAVRE AUSSI, QUAND LE POUVOIR LE VISE (16 déc. 2026) : « Rever » relève un mort, et un mort qu'on
 	# ne peut pas cliquer ne se relève jamais. ⚠️ Même règle que le clic, lue au même endroit — sinon on montre
 	# cliquable ce qu'on refuse, ou l'inverse (voir _on_hero_portrait_pressed).
 	var on_peut_viser_les_morts := LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage)

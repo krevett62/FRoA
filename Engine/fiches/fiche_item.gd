@@ -396,7 +396,7 @@ func difficulte_de_parchemin() -> int:
 
 
 ## ==============================================================================
-## ANIMATION (17 déc. 2026)
+## ANIMATION (16 déc. 2026)
 ## ==============================================================================
 ##
 ## ⭐⭐⭐ DEUX ANIMATIONS PAR OBJET, UNE PAR ÉCRAN (demande de l'auteur : « regarder si on a des paramètres pour
@@ -437,11 +437,11 @@ func difficulte_de_parchemin() -> int:
 ##
 ## ⚠️⚠️ LAISSER VIDE EST NORMAL ET SANS RISQUE : sans projectile, l'impact se joue sur place, exactement comme
 ## avant ce champ. Les armes de mêlée n'en ont pas besoin.
-## ⚠️⚠️ AUCUN PROJECTILE DANS LE COMBAT CLASSIQUE (décision de l'auteur, 20 déc. 2026) : ce champ ne concerne que
+## ⚠️⚠️ AUCUN PROJECTILE DANS LE COMBAT CLASSIQUE (décision de l'auteur, 16 déc. 2026) : ce champ ne concerne que
 ## le plateau.
 @export var effet_de_projectile: PackedScene = null
 
-## ⭐⭐⭐ COMBIEN DE PROJECTILES PAR COUP PORTÉ (20 déc. 2026). 1 par défaut ; 3 pour une arme qui tire une salve.
+## ⭐⭐⭐ COMBIEN DE PROJECTILES PAR COUP PORTÉ (16 déc. 2026). 1 par défaut ; 3 pour une arme qui tire une salve.
 ##
 ## ⚠️⚠️ CE NOMBRE EST PUREMENT VISUEL : il ne change AUCUNE règle. Le nombre de COUPS portés, les jets, les dégâts
 ## et les états restent l'affaire du système — ces projectiles ne sont que ce que l'œil voit.
@@ -775,7 +775,7 @@ func peut_aller_dans(slot: GameConstants.SlotType) -> bool:
 		if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
 			return true
 		return possede_propriete(GameConstants.ProprieteArme.LEGERE)
-	# ⭐⭐⭐ UN BOUCLIER SE PORTE AUSSI DANS LA DROITE, EN d100 (20 déc. 2026, demande de l'auteur : « en d100 on
+	# ⭐⭐⭐ UN BOUCLIER SE PORTE AUSSI DANS LA DROITE, EN d100 (16 déc. 2026, demande de l'auteur : « en d100 on
 	# est capable normalement d'équiper deux boucliers (un dans chaque main) pour augmenter d'autant plus sa
 	# défense, en contrepartie l'attaque de base devient indisponible (bouton grisé) hors pour le moment on ne
 	# peut pas le faire »).

@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ LA RÈGLE DES ZONES DE L'AUTEUR (19 déc. 2026), mot pour mot : « si celui-ci ne touche que les ennemis
+## ⭐⭐⭐ LA RÈGLE DES ZONES DE L'AUTEUR (16 déc. 2026), mot pour mot : « si celui-ci ne touche que les ennemis
 ## aucun problème… si celui-ci touche tout le monde elle pèse le ratio alliés/ennemis touchés s'il est
 ## favorable à 75 % pourquoi pas lancer malgré tout (encore plus si jamais ses alliés sont résistants aux
 ## dégâts de ce pouvoir !) ».

@@ -600,7 +600,7 @@ func _titre_de_choix(texte: String) -> void:
 func _rafraichir_le_portrait() -> void:
 	if btn_portrait == null or perso_actuel == null:
 		return
-	# ⭐⭐⭐ EN LECTURE SEULE, LE PORTRAIT NE SE CHANGE PAS (18 déc. 2026, défaut signalé par l'auteur : « quand on
+	# ⭐⭐⭐ EN LECTURE SEULE, LE PORTRAIT NE SE CHANGE PAS (16 déc. 2026, défaut signalé par l'auteur : « quand on
 	# ouvre la feuille en lecture seule on a quand même la possibilité de changer le portrait »). ⚠️⚠️ CE N'ÉTAIT PAS
 	# QU'UN DÉFAUT D'ÉCRAN : changer le portrait ÉCRIT sur la fiche, donc le signal `fiche_modifiee` partait — et en
 	# combat tactique, ce signal fait PAYER L'ACTION au héros (voir _sur_equipement_modifie). Regarder la fiche d'un
@@ -686,7 +686,7 @@ func _actualiser_onglets() -> void:
 func _texte_onglet_caracteristiques() -> String:
 	var p := perso_actuel
 	var lignes := PackedStringArray()
-	# ⭐⭐⭐ LE NOM DE LA CLASSE ET DE LA RACE VIENNENT DE LEURS RESSOURCES (20 déc. 2026, décision de l'auteur :
+	# ⭐⭐⭐ LE NOM DE LA CLASSE ET DE LA RACE VIENNENT DE LEURS RESSOURCES (16 déc. 2026, décision de l'auteur :
 	# « ça doit DEGAGER ! On utilise une ressource et point »). ⚠️ C'était ICI que le code parlait à la place de la
 	# donnée : la ligne affichait « Chaz (chasseur force) » — le nom écrit en dur dans constants.gd — pendant que la
 	# ressource de la classe disait « Protecteur ». L'auteur changeait sa donnée et ne voyait rien bouger.
@@ -1139,7 +1139,7 @@ func _texte_onglet_sorts() -> String:
 	# DD = 13 + niveau du sort » y passait à la ligne en coupant le dernier mot — mesuré à l'écran
 	# (voir le harnais Tests/vue_entete_sorts.tscn).
 	lignes.append("")
-	# ⚠️⚠️ CET EN-TÊTE N'EXISTE QU'EN d20 (demande de l'auteur, 19 déc. 2026 : « en d100 tu peux retirer les
+	# ⚠️⚠️ CET EN-TÊTE N'EXISTE QU'EN d20 (demande de l'auteur, 16 déc. 2026 : « en d100 tu peux retirer les
 	# mentions attaque magique +XXX et DD = XX + niveau du sort, elles ne servent à rien »). C'est juste : le
 	# d100 ne jette pas d'attaque magique contre une défense, et son DD n'a pas cette forme-là — deux nombres
 	# qui n'y décident rien n'ont rien à faire en tête de la liste.
@@ -1180,7 +1180,7 @@ func _texte_onglet_sorts() -> String:
 				_marque_de_preparation(p, cap), _nom_avec_sa_description(cap), p.get_cout_texte(cap)
 			])
 
-	# ⭐⭐⭐ CEUX QUI NE COÛTENT PAS D'EMPLACEMENT SONT RANGÉS PAR CATÉGORIE (demande de l'auteur, 19 déc. 2026 :
+	# ⭐⭐⭐ CEUX QUI NE COÛTENT PAS D'EMPLACEMENT SONT RANGÉS PAR CATÉGORIE (demande de l'auteur, 16 déc. 2026 :
 	# « ordonner la liste des sorts & capacités en séparant dans la liste ceux de différentes catégories »).
 	# ⚠️ Avant, ils tombaient tous dans un seul bloc « AUTRES », dans l'ordre où la fiche les rendait — donc
 	# alphabétique, et l'auteur s'y perdait (« on est toujours mélangé »). Les niveaux d'emplacement gardent leur
@@ -2201,7 +2201,7 @@ func _rafraichir_sorts_de_camp() -> void:
 		liste_sorts_hc.add_child(aucun)
 		return
 
-	# ⭐⭐⭐ UNE SECTION PAR CATÉGORIE (demande de l'auteur, 19 déc. 2026 : « sur la feuille de personnage tu peux
+	# ⭐⭐⭐ UNE SECTION PAR CATÉGORIE (demande de l'auteur, 16 déc. 2026 : « sur la feuille de personnage tu peux
 	# ordonner la liste des sorts & capacités en séparant dans la liste ceux de différentes catégories — ceux qui
 	# coûtent des TP, ceux qui ont des utilisations par rencontre, par jour, et enfin les slots » ; puis « j'ai
 	# oublié les sorts at will »). L'ordre est celui de SECTIONS_DES_SORTS, et la catégorie vient de la CAPACITÉ

@@ -60,7 +60,7 @@ static var _essai_en_cours: bool = false
 static var _memoire: Dictionary = {}
 
 var _choix_systeme: OptionButton
-## ⭐⭐⭐ LA CASE DU MODE TACTIQUE (20 déc. 2026, demande de l'auteur : « une case à cocher mode tactique sur l'écran
+## ⭐⭐⭐ LA CASE DU MODE TACTIQUE (16 déc. 2026, demande de l'auteur : « une case à cocher mode tactique sur l'écran
 ## de combat debug comme ça je peux passer d'un mode à l'autre sans quitter et éditer ma config à chaque fois »).
 ##
 ## ⚠️⚠️ ELLE N'ÉCRIT AUCUN FICHIER : elle pose le drapeau sur la CONFIGURATION ACTIVE, en mémoire, le temps de
@@ -170,7 +170,7 @@ func _construire_interface() -> void:
 	colonnes.add_theme_constant_override("separation", 28)
 	marge.add_child(colonnes)
 
-	# ⭐⭐ LA COLONNE DE GAUCHE EST RESSERRÉE (18 déc. 2026, demande de l'auteur) : elle poussait celle des monstres
+	# ⭐⭐ LA COLONNE DE GAUCHE EST RESSERRÉE (16 déc. 2026, demande de l'auteur) : elle poussait celle des monstres
 	# hors de la fenêtre. ⚠️⚠️ C'ÉTAIT VRAI MÊME AVANT que les listes ne changent de largeur : une colonne coûte la
 	# SOMME de ses contrôles (numéro + liste + Fiche + Préparer + niveau), et 470 était donc un minimum théorique que
 	# le contenu dépassait largement. Les largeurs sont maintenant des largeurs (voir _liste) et ce minimum les suit.
@@ -186,7 +186,7 @@ func _construire_interface() -> void:
 	_titre(gauche, "CONFIGURATION (système, classes, races, roster, monstres)")
 	_choix_systeme = _liste(gauche, 250.0)
 
-	# ⭐⭐⭐ LA CASE DU MODE TACTIQUE (20 déc. 2026, demande de l'auteur) : passer d'un écran de combat à l'autre
+	# ⭐⭐⭐ LA CASE DU MODE TACTIQUE (16 déc. 2026, demande de l'auteur) : passer d'un écran de combat à l'autre
 	# sans quitter l'arène et sans éditer une configuration entre deux essais.
 	# ⚠️ Elle vaut pour L'ESSAI, pas pour la partie : le drapeau est posé sur la configuration ACTIVE, en mémoire,
 	# et rendu en quittant l'arène (voir `_mettre_de_cote` / `_restituer`).
@@ -460,7 +460,7 @@ func _titre(parent: Node, texte: String) -> void:
 	parent.add_child(label)
 
 
-## ⭐⭐⭐ LA FABRIQUE DE TOUTES LES LISTES DE L'ARÈNE (18 déc. 2026). ⚠️⚠️ `custom_minimum_size` EST UN MINIMUM, PAS
+## ⭐⭐⭐ LA FABRIQUE DE TOUTES LES LISTES DE L'ARÈNE (16 déc. 2026). ⚠️⚠️ `custom_minimum_size` EST UN MINIMUM, PAS
 ## UNE TAILLE : un `OptionButton` de Godot calcule son minimum sur son PLUS LONG ÉLÉMENT (`fit_to_longest_item`,
 ## vrai par défaut), donc la liste s'élargissait toute seule dès qu'une fiche portait un nom long — MESURÉ sur la
 ## capture de l'auteur : 290 px demandés, 545 px obtenus — et elle poussait la colonne des monstres hors de l'écran.
@@ -926,7 +926,7 @@ func _mettre_de_cote() -> void:
 	_equipe_mise_de_cote = GameState.equipe_active # peut être nulle : c'est _essai_en_cours qui compte
 	_essai_en_cours = true
 	GameState.slot_actuel = GameState.SLOT_AUCUN
-	# ⭐⭐⭐ ET LE MODE DE COMBAT AVEC (20 déc. 2026, la case de l'arène) : la case pose le drapeau sur la
+	# ⭐⭐⭐ ET LE MODE DE COMBAT AVEC (16 déc. 2026, la case de l'arène) : la case pose le drapeau sur la
 	# configuration ACTIVE — c'est `ConfigurationPartie.ecran_de_combat()` que lit `GameState.lancer_combat` pour
 	# ouvrir l'une ou l'autre scène — et la valeur d'origine est mise de côté pour être rendue.
 	# ⚠️⚠️ EN MÉMOIRE SEULEMENT : aucun `.tres` de l'auteur n'est écrit, jamais.
@@ -941,7 +941,7 @@ func _restituer() -> void:
 	# ⭐⭐⭐ ET LA CONFIGURATION AVEC, sur CE chemin aussi (le retour d'un essai combattu) : l'arène a
 	# appliqué la sienne avant de lancer le combat, elle rend donc la sienne à la partie.
 	ConfigurationPartie.active = _configuration_mise_de_cote
-	# ⭐⭐⭐ ET LE MODE DE COMBAT AUSSI (20 déc. 2026) : un essai sur le plateau ne laisse pas la partie du joueur
+	# ⭐⭐⭐ ET LE MODE DE COMBAT AUSSI (16 déc. 2026) : un essai sur le plateau ne laisse pas la partie du joueur
 	# en tactique — c'est la promesse de la case de l'arène, et elle vaut sur les DEUX chemins de retour.
 	var active := ConfigurationPartie.get_active()
 	if active != null:
@@ -1127,7 +1127,7 @@ func memoriser_les_choix() -> void:
 		# emplacement réglé au matin vide de tout ce qu'on y avait mis — et il faudrait tout refaire
 		# entre deux essais, ce qui est exactement ce que cette mémoire existe pour éviter.
 		"prepares": _prepares,
-		# ⭐⭐⭐ LE MODE DE COMBAT CHOISI part avec les choix, comme le reste (20 déc. 2026) : revenir d'un essai
+		# ⭐⭐⭐ LE MODE DE COMBAT CHOISI part avec les choix, comme le reste (16 déc. 2026) : revenir d'un essai
 		# sur le plateau doit rendre l'arène DANS L'ÉTAT où on l'a laissée, sinon la case se décocherait à chaque
 		# retour et il faudrait la recocher — exactement ce que cette case existe pour éviter.
 		"plateau": _case_plateau != null and _case_plateau.button_pressed,
@@ -1160,7 +1160,7 @@ func restaurer_les_choix() -> bool:
 	if _choix_systeme.selected != int(_memoire.get("systeme", -1)) or retrouvee:
 		# Le système d'abord : c'est lui qui filtre la liste des monstres.
 		_remplir_monstres()
-	# ⭐⭐⭐ LE MODE DE COMBAT REPRIS, comme le reste (20 déc. 2026) : on revient d'un essai sur le plateau, la case
+	# ⭐⭐⭐ LE MODE DE COMBAT REPRIS, comme le reste (16 déc. 2026) : on revient d'un essai sur le plateau, la case
 	# est donc encore cochée. ⚠️ Le défaut est l'état COURANT de la case (celui que `_remplir_systemes` vient de
 	# poser d'après la configuration active), pas une valeur écrite ici.
 	if _case_plateau != null:

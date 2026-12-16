@@ -416,7 +416,7 @@ func test_absorption_de_la_fiche() -> void:
 	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FEU), 155, "Une malédiction retire 110 au feu")
 	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FROID), 5, "…et 110 aussi au froid")
 
-	# ⚠️⚠️ LA RACE N'ÉCRIT PLUS DANS LA FICHE (20 déc. 2026, décision de l'auteur : ses résistances « se situent
+	# ⚠️⚠️ LA RACE N'ÉCRIT PLUS DANS LA FICHE (16 déc. 2026, décision de l'auteur : ses résistances « se situent
 	# dans les races du d100 ») : elles se lisent EN DIRECT au moment du coup (voir FicheEntite.get_resistance_totale),
 	# donc les RECOPIER les compterait DEUX FOIS — et pire, la fiche d'un personnage créé en porterait le double de
 	# celle d'un personnage chargé (celui du roster d'une partie). ⭐ Ce que la race fait encore, et qui est éprouvé

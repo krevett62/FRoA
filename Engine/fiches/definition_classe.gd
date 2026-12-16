@@ -390,7 +390,7 @@ const NIVEAUX_SORTS: int = 9
 ## ==============================================================================
 
 ## ⭐ L'ABRÉVIATION À AFFICHER : celle que la RESSOURCE écrit, sinon les trois premières lettres de SON nom.
-## ⚠️⚠️ ELLE NE LIT PLUS AUCUNE TABLE DU CODE (20 déc. 2026, décision de l'auteur : « ça doit DEGAGER ! On utilise
+## ⚠️⚠️ ELLE NE LIT PLUS AUCUNE TABLE DU CODE (16 déc. 2026, décision de l'auteur : « ça doit DEGAGER ! On utilise
 ## une ressource et point ») : il n'y avait donc plus qu'une source, la donnée.
 ## ⚠️ Sans nom, il n'y a pas d'abréviation à inventer : c'est `DefinitionsPersonnage.abrege_de_classe` qui répond
 ## alors, et elle SIGNALE la ressource manquante (voir là-bas).

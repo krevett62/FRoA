@@ -505,7 +505,7 @@ func test_immunite_elementaire() -> void:
 	_fin("Immunité élémentaire : touché mais sans dégât")
 
 
-## ⭐⭐⭐ CE QUE L'AUTEUR A DEMANDÉ DE VÉRIFIER (20 déc. 2026) : « vérifie bien que l'effet element touche prend
+## ⭐⭐⭐ CE QUE L'AUTEUR A DEMANDÉ DE VÉRIFIER (16 déc. 2026) : « vérifie bien que l'effet element touche prend
 ## en compte la résistance dans le calcul (exemple deathspell a element Bio, un personnage résistant à 100 % au
 ## bio ne peut être touché par ce sort, là il ne s'agit pas d'une résistance aux dégâts mais ce facteur est pris
 ## en compte dans le calcul des macros du classeur) ».
@@ -901,7 +901,7 @@ func test_l_ia_reconnait_ce_que_fait_un_pouvoir() -> void:
 	_fin("L'IA reconnaît les dégâts, les soins et les renforts d'un pouvoir du classeur")
 
 
-## ⭐⭐⭐ CE QUE L'IA D'UN MONSTRE PEUT LANCER SUR UN ENNEMI — la question de l'auteur (20 déc. 2026) :
+## ⭐⭐⭐ CE QUE L'IA D'UN MONSTRE PEUT LANCER SUR UN ENNEMI — la question de l'auteur (16 déc. 2026) :
 ## « j'aimerais aussi que tu checkes Lashiec s'il n'a pas d'erreur dans le tres du monstre pour toi car il n'a
 ## utilisé qu'une seule attaque: thunder halbert (alors qu'il est censé en avoir d'autres) ».
 ##

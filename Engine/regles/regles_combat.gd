@@ -171,7 +171,7 @@ func est_renfort(cap: FicheCapacite) -> bool:
 ## pouvoir de sommeil ou de mort subite ne frappe personne. Mais l'IA, elle, a besoin d'une autre question,
 ## parce qu'un pouvoir qui ne frappe pas peut être EXACTEMENT celui qu'un boss doit lancer.
 ##
-## ⚠️⚠️ MESURÉE SUR LE LASHIEC DE L'AUTEUR (20 déc. 2026 : « il n'a utilisé qu'une seule attaque: thunder
+## ⚠️⚠️ MESURÉE SUR LE LASHIEC DE L'AUTEUR (16 déc. 2026 : « il n'a utilisé qu'une seule attaque: thunder
 ## halbert (alors qu'il est censé en avoir d'autres) ») : son `.tres` de monstre est fidèle au classeur, mais
 ## `est_offensive` ne laissait QUE DEUX de ses cinq pouvoirs à l'IA — « Possession » (Effect → Sleep) et
 ## « DeathSpell » (Death) ne portent aucune valeur, et ne pouvaient donc JAMAIS sortir, quel que soit le jet.
@@ -217,7 +217,7 @@ func element_touche(_attaquant: FicheEntite, capacite: FicheCapacite = null) -> 
 ##
 ## ⚠️⚠️ L'ÉLÉMENT DE TOUCHE, PAS L'ÉLÉMENT DES DÉGÂTS : DeathSpell touche par le BIO alors que son effet est une
 ## MORT. Lire les dégâts laissait donc l'IA viser une créature insensible au sort — c'est le bug de ciblage signalé
-## par l'auteur le 20 déc. 2026 (un DeathSpell lancé sur un personnage immunisé).
+## par l'auteur le 16 déc. 2026 (un DeathSpell lancé sur un personnage immunisé).
 ##
 ## ⚠️ AUCUN élément (« None » dans le classeur) veut dire AUCUNE RÉSISTANCE : tout le monde répond, comme le dit
 ## ParametresD100 (« une créature immunisée au feu reste touchable par un sort de feu »).
@@ -364,7 +364,7 @@ func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _diff
 	return false
 
 
-## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE (20 déc. 2026, demande de l'auteur : « j'aimerais avoir le détail
+## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE (16 déc. 2026, demande de l'auteur : « j'aimerais avoir le détail
 ## des jets de sauvegarde également en d20 (un peu comme les effets secondaires du d100) »).
 ##
 ## ⚠️⚠️ LE JOURNAL NE RELANCE RIEN : il recopie ce que la RÈGLE a mesuré UNE fois. C'est la règle du projet

@@ -446,7 +446,7 @@ func test_les_pouvoirs_se_lancent() -> void:
 
 
 ## ⭐⭐⭐ LA COLONNE 22 DU CLASSEUR (« EffType ») DEVIENT UN MEMBRE D'ENUM — la demande de l'auteur du
-## 19 déc. 2026 : « mets les EffType en enum plutôt qu'en string pure, comme ça je les place
+## 16 déc. 2026 : « mets les EffType en enum plutôt qu'en string pure, comme ça je les place
 ## manuellement dans les pouvoirs qui le demandent (et si plus tard on veut rajouter un effet on
 ## agrandit l'enum, ça fait plus propre qu'une string qui est sujette aux erreurs de frappe) ».
 ##

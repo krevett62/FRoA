@@ -601,7 +601,7 @@ func _peut_occuper(
 ## Le prix d'un pas : les cases que le corps GAGNE en passant de `ancienne` à `nouvelle`. Pour une créature
 ## d'une case, c'est le prix de la case où elle entre — et pour un corps de 2×2 qui avance, c'est le prix des
 ## deux cases qu'il ajoute, jamais celui des deux qu'il occupait déjà.
-## ⭐⭐⭐ LE PRIX RÉEL D'UN CHEMIN, DANS L'UNITÉ DU DÉPLACEMENT (18 déc. 2026, bug signalé par l'auteur : « si je me
+## ⭐⭐⭐ LE PRIX RÉEL D'UN CHEMIN, DANS L'UNITÉ DU DÉPLACEMENT (16 déc. 2026, bug signalé par l'auteur : « si je me
 ## déplace au maximum dans ma diagonale, une fois arrivé le calcul me laisse encore une case »).
 ##
 ## ⚠️⚠️ LA RÈGLE EXISTAIT DÉJÀ — un pas droit vaut 2, une diagonale 3 (voir _cout_d_un_pas) — mais elle n'était PAS

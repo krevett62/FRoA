@@ -317,7 +317,7 @@ static func tirer_evenements(heures: float, region: FicheRegion, temps: TempsJeu
 	var venus: Array[EvenementVoyage] = []
 	if region == null or heures <= 0.0:
 		return venus
-	# ⚠️⚠️ UN JET PAR CRÉNEAU, PAS PAR HEURE (correction du 19 déc. 2026, bug vu par l'auteur : « deux
+	# ⚠️⚠️ UN JET PAR CRÉNEAU, PAS PAR HEURE (correction du 16 déc. 2026, bug vu par l'auteur : « deux
 	# évènements qui se sont déclenchés simultanément sur la même étape »). Le compte se faisait en heures
 	# (`ceil(heures)`) : une étape de 4 h jugeait donc QUATRE fois, et deux dés pouvaient sortir — c'est la
 	# simultanéité que l'auteur a vue. Sa règle : « un évènement toutes les HEURES_PAR_ETAPE maximum », la

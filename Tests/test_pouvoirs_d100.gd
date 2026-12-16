@@ -161,7 +161,7 @@ func test_le_pouvoir_de_naissance() -> void:
 		)
 		_egal(int(chaz.usages_max_capacites.get("earth", 0)), 3, "Earth : 3 utilisations par jour")
 		# ⚠️ « 3/3 » ET NON « 3/jour » : c'est la convention de la RÉSERVE — ce qu'il RESTE devant, le
-		# maximum derrière —, demandée par l'auteur le 20 déc. 2026 (« afficher les capacités en X/Y au lieu
+		# maximum derrière —, demandée par l'auteur le 16 déc. 2026 (« afficher les capacités en X/Y au lieu
 		# de X/jour »). Voir FicheEntite.get_cout_texte, qui la porte pour les deux listes.
 		_egal(chaz.get_cout_texte(earth), "3/3", "…ce que la fiche affiche")
 

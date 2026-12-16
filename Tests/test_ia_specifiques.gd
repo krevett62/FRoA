@@ -311,7 +311,7 @@ func test_les_yeux_du_patron() -> void:
 ## 5. LE PREMIER PATRON ÉCRIT : LASHIEC
 ## ==============================================================================
 
-## ⭐⭐⭐ RETOUR DE L'AUTEUR (20 déc. 2026, ses mots) : « En mode tactique, Lashiec agit bizzarement premier tour il
+## ⭐⭐⭐ RETOUR DE L'AUTEUR (16 déc. 2026, ses mots) : « En mode tactique, Lashiec agit bizzarement premier tour il
 ## s'est juste avancé, et deuxième tour il a attaqué deux fois (dont une attaque vraiment basique qu'il n'est même
 ## pas censé utiliser) ».
 ##

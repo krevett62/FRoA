@@ -248,11 +248,11 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## ⚠️ Sans objet hors des combats : le camp n'a pas d'écran de bataille sur lequel la poser.
 ## ⭐⭐ EN TACTIQUE, ELLE SERT DE REPLI à `anim_tactical` (juste plus bas) : un pouvoir qui ne déclare que celle-ci
 ## se voit donc dans les DEUX écrans.
-## ⚠️ AUCUN PROJECTILE DANS CET ÉCRAN (décision de l'auteur, 20 déc. 2026) : il ne joue que l'impact.
+## ⚠️ AUCUN PROJECTILE DANS CET ÉCRAN (décision de l'auteur, 16 déc. 2026) : il ne joue que l'impact.
 ## `effet_de_projectile` ne concerne que le plateau.
 @export var effet_visuel: PackedScene = null
 
-## ⭐⭐⭐ COMBIEN D'IMPACTS POUR UN MÊME SORT, DANS L'ÉCRAN CLASSIQUE (20 déc. 2026, demande de l'auteur, ses mots :
+## ⭐⭐⭐ COMBIEN D'IMPACTS POUR UN MÊME SORT, DANS L'ÉCRAN CLASSIQUE (16 déc. 2026, demande de l'auteur, ses mots :
 ## « Ajout d'un champ int dans animation sous effet visuel (qui concerne le mode classique) -> nombre d'impacts
 ## (j'aimerais en mode classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains
 ## sorts) -> défaut à 1 purement visuel bien sûr (un peu comme le nombre de projectiles en tactique) »).
@@ -290,12 +290,12 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ##
 ## ⚠️⚠️ LAISSER CETTE CASE VIDE EST NORMAL ET SANS RISQUE : sans projectile, l'impact se joue sur place, comme
 ## avant ce champ. Aucun des `.tres` existants n'a à être touché.
-## ⚠️⚠️ AUCUN PROJECTILE DANS LE COMBAT CLASSIQUE (décision de l'auteur, 20 déc. 2026) : cet écran ne joue que
+## ⚠️⚠️ AUCUN PROJECTILE DANS LE COMBAT CLASSIQUE (décision de l'auteur, 16 déc. 2026) : cet écran ne joue que
 ## l'impact. Ce champ ne concerne que le plateau — et un projectile ne part JAMAIS sur soi-même, ni quand la zone
 ## ne prend personne : dans ces deux cas, seul l'impact se joue.
 @export var effet_de_projectile: PackedScene = null
 
-## ⭐⭐⭐ COMBIEN DE PROJECTILES PAR CIBLE VISE (20 déc. 2026, demande de l'auteur : « un ou plusieurs projectile par
+## ⭐⭐⭐ COMBIEN DE PROJECTILES PAR CIBLE VISE (16 déc. 2026, demande de l'auteur : « un ou plusieurs projectile par
 ## adversaire ciblé (ce serait bien d'avoir un nombre réglable ici) »). 1 par défaut : un seul projectile par
 ## créature touchée. 3 donne une salve de trois vers chacune.
 ##
@@ -304,7 +304,7 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## l'œil voit. Ne jamais s'en servir pour compter quoi que ce soit.
 @export_range(1, 10) var projectiles_par_cible: int = 1
 
-## ⭐⭐⭐ L'IMPACT COUVRE-T-IL LA ZONE, OU TOMBE-T-IL SUR CHAQUE CIBLE ? (20 déc. 2026, demande de l'auteur :
+## ⭐⭐⭐ L'IMPACT COUVRE-T-IL LA ZONE, OU TOMBE-T-IL SUR CHAQUE CIBLE ? (16 déc. 2026, demande de l'auteur :
 ## « avoir les deux solutions serait top … juste un bool en dessous, impact global, faux par défaut ».)
 ##
 ## FAUX (le défaut) : UN IMPACT PAR CRÉATURE TOUCHÉE, posé sur elle — un soin de groupe sur trois alliés se voit
@@ -452,7 +452,7 @@ func get_statuts_a_lever(portes: PackedStringArray) -> PackedStringArray:
 	# la colonne « Target » d'un pouvoir de Type « Dispel » (« Antidote » : Dispel → Poison). Il rejoint
 	# la même liste que celle de la fiche, ce qui fait de cette fonction le SEUL endroit où le combat et
 	# le camp apprennent ce qu'une capacité lève — sans quoi un pouvoir sauvage dans un écran serait
-	# muet dans l'autre (défaut mesuré le 19 déc. 2026 : le camp levait les états, le combat non).
+	# muet dans l'autre (défaut mesuré le 16 déc. 2026 : le camp levait les états, le combat non).
 	if parametres_d100 != null:
 		var leve := Statuts.id_du_statut(parametres_d100.statut_leve)
 		if not leve.is_empty() and not nommes.has(leve):

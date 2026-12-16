@@ -199,7 +199,7 @@ func test_deux_armes_a_une_main() -> void:
 	_verifier(deux_mains.peut_aller_dans(GameConstants.SlotType.MAIN_D), "Une arme à deux mains va dans la droite")
 	_verifier(not deux_mains.peut_aller_dans(GameConstants.SlotType.MAIN_G), "…mais pas dans la gauche")
 	_verifier(bouclier.peut_aller_dans(GameConstants.SlotType.MAIN_G), "Un bouclier va dans la gauche")
-	# ⭐⭐⭐ ET DANS LA DROITE, EN d100 (20 déc. 2026, demande de l'auteur : « en d100 on est capable normalement
+	# ⭐⭐⭐ ET DANS LA DROITE, EN d100 (16 déc. 2026, demande de l'auteur : « en d100 on est capable normalement
 	# d'équiper deux boucliers (un dans chaque main) pour augmenter d'autant plus sa défense, en contrepartie
 	# l'attaque de base devient indisponible (bouton grisé) hors pour le moment on ne peut pas le faire »).
 	# ⚠️ La ligne d'avant exigeait le contraire, et elle avait raison de le faire : c'est une règle du CLASSEUR,

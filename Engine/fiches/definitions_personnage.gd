@@ -685,12 +685,12 @@ static func get_race(id: GameConstants.Races) -> DefinitionRace:
 ## LE NOM D'UNE CLASSE ET D'UNE RACE — LA RESSOURCE, ET RIEN D'AUTRE
 ## ==============================================================================
 ## ⭐⭐⭐ « J'aimerais vraiment cesser cette confusion avec les choses écrites en dur dans le code -> ça doit
-## DEGAGER ! On utilise une ressource et point » (20 déc. 2026). ⚠️⚠️ LE DÉFAUT QU'ON FERME ICI : l'écran lisait
+## DEGAGER ! On utilise une ressource et point » (16 déc. 2026). ⚠️⚠️ LE DÉFAUT QU'ON FERME ICI : l'écran lisait
 ## `GameConstants.get_nom_classe`, qui répondait « Chaz (chasseur force) » pendant que la ressource de la classe
 ## disait « Protecteur ». DEUX vérités, et c'était celle du CODE qui s'affichait — donc l'auteur changeait sa
 ## ressource et ne voyait rien bouger.
 ##
-## ⭐⭐⭐ CE QU'UNE CLASSE HORS DU DOSSIER DEVIENT — ET POURQUOI LE REPLI DU CODE EST NORMAL (20 déc. 2026,
+## ⭐⭐⭐ CE QU'UNE CLASSE HORS DU DOSSIER DEVIENT — ET POURQUOI LE REPLI DU CODE EST NORMAL (16 déc. 2026,
 ## deuxième décision de l'auteur : « Je ne comprends pas pourquoi tu veux me générer 13 classes d20 ? Elles sont
 ## dans l'enum certes, mais si la config pointe un dossier avec uniquement 4 d'entre elles on n'utilise que ces
 ## 4 là en jeu. La seule exception que je vois sont les classes de monstre qui elles devraient avoir un repli car
@@ -774,7 +774,7 @@ static func _signaler_la_definition_absente(genre: String, identifiant: String, 
 	)
 
 
-## ⚠️⚠️ LE REPLI DU CODE NE SE SIGNALE PLUS (20 déc. 2026). Une classe (ou une race) qui n'a pas de ressource reçoit
+## ⚠️⚠️ LE REPLI DU CODE NE SE SIGNALE PLUS (16 déc. 2026). Une classe (ou une race) qui n'a pas de ressource reçoit
 ## son nom de la FABRIQUE DU CODE (`_fabriquer_*`, tables `GameConstants.NOMS_*`) — et c'est NORMAL : la partie ne
 ## lit que les classes de son dossier, et celles qui vivent hors de ce dossier ne sont demandées par aucun écran ;
 ## celles qui restent sont les classes de MONSTRE, qu'aucun système ne fournit en ressource et que le bestiaire
@@ -992,7 +992,7 @@ static func race_est_reservee(id_race: GameConstants.Races) -> bool:
 	return _races.get(id_race) == null and not GameConstants.NOMS_RACES.has(id_race)
 
 
-## ⭐⭐⭐ LES DOSSIERS DE DÉFINITIONS VIENNENT DE LA CONFIGURATION, ET DE NULLE PART AILLEURS (20 déc. 2026,
+## ⭐⭐⭐ LES DOSSIERS DE DÉFINITIONS VIENNENT DE LA CONFIGURATION, ET DE NULLE PART AILLEURS (16 déc. 2026,
 ## décision de l'auteur : « La config contient les dossiers de classe et race à lire. Si ces dossiers sont vides
 ## c'est évidemment une erreur de l'auteur, pas de repli en code : on affiche une erreur et on quitte »).
 ##
@@ -1013,7 +1013,7 @@ static func _dossier_de_la_configuration(dossier_du_jeu: String, quoi: String) -
 	return dossier
 
 
-## ⚠️⚠️ ON LE DIT FORT, ET CE N'EST PAS ICI QU'ON QUITTE (20 déc. 2026). Le moteur SIGNALE, et c'est le JEU qui
+## ⚠️⚠️ ON LE DIT FORT, ET CE N'EST PAS ICI QU'ON QUITTE (16 déc. 2026). Le moteur SIGNALE, et c'est le JEU qui
 ## décide à l'ouverture — voir `GameState.appliquer_la_configuration_par_defaut`, qui quitte avec un message clair
 ## quand la configuration ne donne rien, comme l'auteur l'a demandé (« on affiche une erreur et on quitte c'est
 ## tout »).
@@ -1188,7 +1188,7 @@ static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionCla
 
 	var def_classe := DefinitionClasse.new()
 	def_classe.id = id_classe
-	# ⚠️⚠️ LES TABLES EN DUR NE SERVENT PLUS QU'ICI, ET NULLE PART AILLEURS (20 déc. 2026, décision de l'auteur :
+	# ⚠️⚠️ LES TABLES EN DUR NE SERVENT PLUS QU'ICI, ET NULLE PART AILLEURS (16 déc. 2026, décision de l'auteur :
 	# « ça doit DEGAGER ! On utilise une ressource et point »). Cette fonction fabrique le DÉFAUT d'une classe qui
 	# n'a PAS de ressource ; les ÉCRANS, eux, lisent la définition par `nom_de_classe` / `abrege_de_classe` (plus
 	# haut), donc ils ne peuvent plus raconter autre chose que la donnée.

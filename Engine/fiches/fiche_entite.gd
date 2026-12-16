@@ -42,7 +42,7 @@ extends Resource
 @export var chemin_du_portrait: String = ""
 @export var sprite: Texture2D
 
-## ⭐⭐⭐ LA SÉRIE D'ANIMATIONS DE CETTE CRÉATURE SUR LE PLATEAU (18 déc. 2026, trou de schéma signalé par
+## ⭐⭐⭐ LA SÉRIE D'ANIMATIONS DE CETTE CRÉATURE SUR LE PLATEAU (16 déc. 2026, trou de schéma signalé par
 ## l'auteur : « on a aucun moyen d'assigner potentiellement une série d'animations au sprite2D »). Un `Sprite2D`
 ## ne sait pas animer — une série d'animations NAMMÉES, dans Godot, c'est un `SpriteFrames` — et le plateau
 ## fabrique alors un `AnimatedSprite2D` au lieu du `Sprite2D` d'aujourd'hui.
@@ -257,7 +257,7 @@ func get_portrait() -> Texture2D:
 ## Se bascule avec definir_tenue_deux_mains() : c'est un état de combat, pas une donnée d'objet.
 @export var tenue_deux_mains: bool = false
 
-## ⭐⭐⭐ L'ANIMATION DE L'ATTAQUE PAR DÉFAUT, une par écran (17 déc. 2026, demande de l'auteur : « oui tu peux
+## ⭐⭐⭐ L'ANIMATION DE L'ATTAQUE PAR DÉFAUT, une par écran (16 déc. 2026, demande de l'auteur : « oui tu peux
 ## l'ajouter pour les attaques par défaut au cas où »). C'est le geste de la CRÉATURE elle-même quand aucune arme
 ## ne frappe : les griffes d'un loup, les crocs d'un rat, un coup de queue, un crachat — et pour un héros, le coup
 ## de poing de qui a les mains vides.
@@ -1536,7 +1536,7 @@ func _emplacement_pour(item: FicheItem) -> GameConstants.SlotType:
 		if equipement.get(GameConstants.SlotType.ANNEAU_G) == null:
 			return GameConstants.SlotType.ANNEAU_G
 		return GameConstants.SlotType.ANNEAU_D # les deux doigts pris : le deuxième remplace, comme avant
-	# ⭐⭐⭐ UN BOUCLIER PREND LA MAIN LIBRE, comme une arme à une main (20 déc. 2026, « deux boucliers, un dans
+	# ⭐⭐⭐ UN BOUCLIER PREND LA MAIN LIBRE, comme une arme à une main (16 déc. 2026, « deux boucliers, un dans
 	# chaque main »). ⚠️ SA MAIN DÉCLARÉE D'ABORD (la gauche), puis l'autre : c'est ainsi qu'un bouclier
 	# s'AJOUTE au premier au lieu de le remplacer — le défaut qu'a vu l'auteur. Les deux prises sont occupées, il
 	# reprend la gauche : là, il remplace, comme avant (voir FicheItem.peut_aller_dans, qui autorise ce geste).
@@ -2642,7 +2642,7 @@ func get_sp_max_totale() -> int:
 func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
 	var total: int = resistances.get(type_degat, 0)
 
-	# ⭐⭐⭐ LES RÉSISTANCES DE LA RACE SE LISENT ICI, EN DIRECT (20 déc. 2026, décision de l'auteur : « à mettre sur
+	# ⭐⭐⭐ LES RÉSISTANCES DE LA RACE SE LISENT ICI, EN DIRECT (16 déc. 2026, décision de l'auteur : « à mettre sur
 	# les races »). ⚠️⚠️ ELLES ÉTAIENT RECOPIÉES DANS LA FICHE À LA CRÉATION (`appliquer_defenses_de_race`), et PLUS
 	# RIEN ne les relisait ensuite : un personnage CHARGÉ — le roster d'une partie, ou une sauvegarde — n'en avait
 	# donc AUCUNE, ce que l'auteur a constaté sur ses héros (un monstre importé, lui, les porte dans sa fiche même).
@@ -2806,7 +2806,7 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		# .tres déjà écrits portent quand une colonne du classeur est à « Nul ») et le mot « aucun » (ce
 		# que l'auteur choisit maintenant dans la liste déroulante — une entrée vide n'étant pas
 		# sélectionnable, il ne pouvait plus RETIRER une statistique une fois posée : sa mesure du
-		# 19 déc. 2026). AUCUN ne lit aucune statistique : `get_stat_totale` rend 0.
+		# 16 déc. 2026). AUCUN ne lit aucune statistique : `get_stat_totale` rend 0.
 		"", "aucun": return GameConstants.EffectTarget.AUCUN
 		_: return GameConstants.EffectTarget.HP # Valeur neutre par défaut (statistique inconnue)
 
@@ -3117,7 +3117,7 @@ func get_capacites_utilisables() -> Array[FicheCapacite]:
 ## ⚠️ À NE PAS CONFONDRE avec get_capacites_utilisables() : celle-là est le verrou de l'IA, et elle ne rend
 ## JAMAIS une capacité impayable, quel que soit le réglage.
 ##
-## ⭐⭐⭐ `sans_les_objets` — POUR UN ÉCRAN QUI A DÉJÀ UNE LISTE D'OBJETS À CÔTÉ (20 déc. 2026, retour de l'auteur,
+## ⭐⭐⭐ `sans_les_objets` — POUR UN ÉCRAN QUI A DÉJÀ UNE LISTE D'OBJETS À CÔTÉ (16 déc. 2026, retour de l'auteur,
 ## ses mots : « Les objets apparaissent toujours dans les deux sous-menus (sorts & capacités et objets) avec des
 ## notations différentes... les objets doivent être au menu objet uniquement »).
 ##
@@ -3144,7 +3144,7 @@ func get_capacites_a_proposer_en_combat(sans_les_objets: bool = false) -> Array[
 	return liste
 
 
-## ⭐⭐⭐ LES CAPACITÉS QUE LA FICHE PORTE ELLE-MÊME (20 déc. 2026) : son grimoire, ses sorts innés, ses dons, ses
+## ⭐⭐⭐ LES CAPACITÉS QUE LA FICHE PORTE ELLE-MÊME (16 déc. 2026) : son grimoire, ses sorts innés, ses dons, ses
 ## talents, ses compétences — tout ce qui n'existe donc PAS parce qu'un objet le donne. C'est la face « propres »
 ## de get_capacites_connues(), et c'est ce qu'un écran ayant DÉJÀ une liste d'objets doit montrer (voir
 ## get_capacites_a_proposer_en_combat, `sans_les_objets`).
@@ -3772,7 +3772,7 @@ func get_cout_texte(cap: FicheCapacite) -> String:
 			# ⚠️ « %% » : le pour cent LITTÉRAL dans une chaîne de format.
 			return "recharge %d %%" % cap.recharge_rate
 		GameConstants.AbilityCost.DAILY:
-			# ⭐⭐⭐ « X/Y » ET NON « X/jour » (demande de l'auteur, 20 déc. 2026 : « si tu peux afficher les
+			# ⭐⭐⭐ « X/Y » ET NON « X/jour » (demande de l'auteur, 16 déc. 2026 : « si tu peux afficher les
 			# capacités en X/Y au lieu de X/jour dans le sous menu »). ⚠️ C'est la convention de la RÉSERVE
 			# (voir get_reserve_texte : « 12/15 MP ») — ce qu'il RESTE devant, le MAXIMUM derrière — et le
 			# sous-menu l'affiche tel quel (« Hijammer (2/2) », « Barrier (1/1) »). Un personnage voit donc
@@ -4503,7 +4503,7 @@ func get_modificateur(nom_stat: String) -> int:
 ## Arme tenue en main. Une arme à deux mains occupe aussi la main droite (voir equiper_item)
 func get_arme_equipee() -> FicheItem:
 	var arme: FicheItem = equipement.get(GameConstants.SlotType.MAIN_D)
-	# ⭐⭐⭐ UN BOUCLIER N'EST PAS UNE ARME, ET LA MAIN DROITE NE LE DIT PAS (20 déc. 2026, avec les deux
+	# ⭐⭐⭐ UN BOUCLIER N'EST PAS UNE ARME, ET LA MAIN DROITE NE LE DIT PAS (16 déc. 2026, avec les deux
 	# boucliers) : cette fonction rendait ce qu'elle trouvait, si bien qu'un bouclier à droite aurait frappé avec
 	# les dés d'un bouclier. C'est exactement ce que `get_arme_secondaire` vérifie déjà pour la gauche — les deux
 	# mains se lisent donc maintenant de la même façon.
@@ -4514,7 +4514,7 @@ func get_arme_equipee() -> FicheItem:
 	return arme
 
 
-## ⭐⭐⭐ LES DEUX MAINS SONT-ELLES PRISES PAR DES BOUCLIERS ? (20 déc. 2026, règle du classeur : « en d100 on est
+## ⭐⭐⭐ LES DEUX MAINS SONT-ELLES PRISES PAR DES BOUCLIERS ? (16 déc. 2026, règle du classeur : « en d100 on est
 ## capable normalement d'équiper deux boucliers (un dans chaque main) pour augmenter d'autant plus sa défense, en
 ## contrepartie l'attaque de base devient indisponible (bouton grisé) »).
 ##
@@ -6009,7 +6009,7 @@ func appliquer_capacites_de_race(def_race: DefinitionRace) -> Array[String]:
 ## dégâts (une valeur au-delà de 100 % fait que la race se nourrit de l'élément). Séparé de
 ## appliquer_race() pour être vérifiable sans dépendre des tables de races du jeu.
 ##
-## ⭐⭐⭐ ON NE RECOPIE PLUS RIEN DANS LA FICHE (20 déc. 2026, décision de l'auteur : ses résistances « se situent
+## ⭐⭐⭐ ON NE RECOPIE PLUS RIEN DANS LA FICHE (16 déc. 2026, décision de l'auteur : ses résistances « se situent
 ## dans les races du d100 »). ⚠️⚠️ LES RECOPIER ICI LES COMPTERAIT DEUX FOIS, maintenant que `get_resistance_totale`
 ## lit la race EN DIRECT — et pire : la fiche d'un personnage CRÉÉ porterait la copie quand celle d'un personnage
 ## CHARGÉ ne la porterait pas, donc deux comportements pour le même héros. ⭐ Une seule source, l'espèce.

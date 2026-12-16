@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ LES TROIS RETOURS DE L'AUTEUR SUR L'ÉCRAN CLASSIQUE (20 déc. 2026), ses mots :
+## ⭐⭐⭐ LES TROIS RETOURS DE L'AUTEUR SUR L'ÉCRAN CLASSIQUE (16 déc. 2026), ses mots :
 ##   « Impossible de cibler un mort avec un sort le permettant (rever) » ;
 ##   « lors d'une attaque multiple (thunder halbert par exemple), il faut cliquer pour chaque cible —
 ##    c'est possible de faire comme les capacités là dessus ? » ;
@@ -339,7 +339,7 @@ func test_une_attaque_de_groupe_s_ecrit_en_une_seule_ligne() -> void:
 ## 3. UNE VOLÉE D'ARME DE GROUPE AUSSI
 ## ==============================================================================
 
-## ⭐⭐⭐ DEMANDE DE L'AUTEUR (20 déc. 2026, ses mots) : « Oui tu peux faire pareil sur les attaques d'arme de
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (16 déc. 2026, ses mots) : « Oui tu peux faire pareil sur les attaques d'arme de
 ## groupe » — le boomerang d'Alys, les slashers, tout ce qui porte `FicheItem.attaque_le_groupe`.
 ##
 ## ⚠️ C'est L'AUTRE BRANCHE de la salve : celle du coup d'arme (`executer_attaque_arme`), qui n'était pas concernée

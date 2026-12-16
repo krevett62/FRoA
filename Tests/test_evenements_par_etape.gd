@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ UNE ÉTAPE = AU PLUS UN ÉVÉNEMENT (bug signalé par l'auteur, 19 déc. 2026 : « en voyage sur la carte de
+## ⭐⭐⭐ UNE ÉTAPE = AU PLUS UN ÉVÉNEMENT (bug signalé par l'auteur, 16 déc. 2026 : « en voyage sur la carte de
 ## la région j'ai deux évènements qui se sont déclenchés simultanément sur la même étape » — et sa règle :
 ## « on est censé tirer un évènement seulement par étape (si on règle cette constante sur 2 ça fait un
 ## évènement possible toutes les 2h, mais là il est réglé à 4 on ne doit avoir qu'un évènement toutes les 4h

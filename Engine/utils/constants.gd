@@ -31,7 +31,7 @@ const BONUS_DEGATS_DEUX_MAINS: float = 0.5
 ## appuyée que celle de la main forte.
 const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 
-## ⭐⭐⭐ L'ÉCHELLE DES ANIMATIONS DE L'ÉCRAN DE COMBAT CLASSIQUE (20 déc. 2026, demande de l'auteur : « les
+## ⭐⭐⭐ L'ÉCHELLE DES ANIMATIONS DE L'ÉCRAN DE COMBAT CLASSIQUE (16 déc. 2026, demande de l'auteur : « les
 ## animations en mode classique il faut les grossir … un facteur x3 me semble pertinent »).
 ##
 ## Le plateau a la sienne et vaut 2 (`ECHELLE_DES_EFFETS`, dans combat_tactical.gd) : un effet y prend la taille
@@ -41,7 +41,7 @@ const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de la taille d'un effet dans cet écran.
 const ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE: float = 3.0
 
-## ⭐⭐⭐ LE DÉLAI ENTRE DEUX IMPACTS D'UN MÊME SORT (20 déc. 2026, demande de l'auteur : « j'aimerais en mode
+## ⭐⭐⭐ LE DÉLAI ENTRE DEUX IMPACTS D'UN MÊME SORT (16 déc. 2026, demande de l'auteur : « j'aimerais en mode
 ## classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts »).
 ##
 ## Un pouvoir qui déclare `FicheCapacite.nombre_d_impacts` > 1 pose le MÊME effet plusieurs fois de suite, à cette
@@ -53,7 +53,7 @@ const ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE: float = 3.0
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur cadence.
 const DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 0.15
 
-## ⭐⭐⭐ L'ÉCART ENTRE DEUX IMPACTS D'UN MÊME SORT (20 déc. 2026, demande de l'auteur, ses mots : « Est-ce qu'il est
+## ⭐⭐⭐ L'ÉCART ENTRE DEUX IMPACTS D'UN MÊME SORT (16 déc. 2026, demande de l'auteur, ses mots : « Est-ce qu'il est
 ## possible quand on joue plusieurs impacts de leur mettre de légers offsets après le premier (premier centré et
 ## après un petit offset en x/y de 5 à 15 pixels pour commencer) ? »).
 ##
@@ -121,7 +121,7 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
-## ⭐⭐⭐ LE RYTHME DU TOUR D'UN MONSTRE SUR LE PLATEAU TACTIQUE (19 déc. 2026, demande de l'auteur, mot pour mot :
+## ⭐⭐⭐ LE RYTHME DU TOUR D'UN MONSTRE SUR LE PLATEAU TACTIQUE (16 déc. 2026, demande de l'auteur, mot pour mot :
 ## « quand un ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) et j'aimerais
 ## qu'on ait besoin de cliquer entre chaque action (quand le log affiche le texte de l'action) comme en mode
 ## classique, pour le moment les ennemis enchaînent leurs actions sans repos »).
@@ -1856,7 +1856,7 @@ enum EffectTarget {
 	## Ajoutée en FIN d'énumération comme toutes les précédentes — jamais au milieu, les .tres et les
 	## parties sauvegardent cet index.
 	ATTAQUE_SORT,
-	## ⭐⭐ AUCUN APPORT — le « Nul » du classeur, et une VRAIE valeur depuis le 19 déc. 2026 : l'auteur
+	## ⭐⭐ AUCUN APPORT — le « Nul » du classeur, et une VRAIE valeur depuis le 16 déc. 2026 : l'auteur
 	## a mesuré qu'une entrée VIDE dans une liste déroulante n'est pas sélectionnable, donc on ne pouvait
 	## plus RETIRER une statistique une fois posée. Il fallait un choix nommé.
 	##
@@ -2477,7 +2477,7 @@ static func get_nom_groupe(groupe: GroupeRestriction) -> String:
 
 
 static func get_nom_classe(id_classe: Classes) -> String:
-	# ⚠️⚠️ AUCUN ÉCRAN NE DOIT APPELER CELLE-CI (20 déc. 2026, décision de l'auteur : « J'aimerais vraiment cesser
+	# ⚠️⚠️ AUCUN ÉCRAN NE DOIT APPELER CELLE-CI (16 déc. 2026, décision de l'auteur : « J'aimerais vraiment cesser
 	# cette confusion avec les choses écrites en dur dans le code -> ça doit DEGAGER ! On utilise une ressource et
 	# point »). ⭐ LE NOM D'UNE CLASSE VIENT DE SA RESSOURCE : DefinitionsPersonnage.nom_de_classe(id_classe), qui
 	# lit la définition et SIGNALE proprement celle qui manque.
@@ -2486,7 +2486,7 @@ static func get_nom_classe(id_classe: Classes) -> String:
 	# répondait à sa place.
 	# ⚠️ Il ne reste donc qu'un usage : les FABRIQUES du code (DefinitionsPersonnage._fabriquer_*), qui donnent un
 	# nom aux classes et races qui n'ont PAS de ressource — et l'outil qui écrit ces ressources (Outils/).
-	# ⭐⭐⭐ ET CE N'EST PAS UN RESTE À SUPPRIMER (20 déc. 2026, deuxième décision de l'auteur : « les classes de
+	# ⭐⭐⭐ ET CE N'EST PAS UN RESTE À SUPPRIMER (16 déc. 2026, deuxième décision de l'auteur : « les classes de
 	# monstre … devraient avoir un repli car n'existent pas en ressource pour le moment dans aucun système »). Le
 	# bestiaire a besoin du nom et de l'édition des monstres alors qu'AUCUN dossier ne les fournit : ce repli-là est
 	# normal et ne se signale pas. ⚠️ Ce qui n'existe plus : un ÉCRAN qui lit cette table pour une classe jouée —

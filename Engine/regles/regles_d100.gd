@@ -256,7 +256,7 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	var degats := valeurs_degats(attaquant, cible, capacite)
 	var facteur_degats := facteur_des_degats(cible, element, capacite, se_defend)
 	# ⭐⭐⭐ LES MORCEAUX SUIVENT LE COUP jusqu'à la présentation : c'est par eux que le journal explique le chiffre
-	# qu'il affiche (« 91 dégâts », « 238 dégâts de feu ») — demande de l'auteur du 20 déc. 2026 : « Sur une attaque
+	# qu'il affiche (« 91 dégâts », « 238 dégâts de feu ») — demande de l'auteur du 16 déc. 2026 : « Sur une attaque
 	# je n'ai pas le détail des dégâts (juste 91) ». ⚠️ Ils sont DÉJÀ calculés ici : les relire ailleurs (pour
 	# l'affichage) relancerait des dés et ferait mentir la ligne.
 	# ⚠️ LE FACTEUR VIENT AVEC, et c'est lui qui explique l'écart entre la valeur de base et les dégâts finaux
@@ -308,7 +308,7 @@ func resoudre_effet_secondaire(attaquant: FicheEntite, cible: FicheEntite, capac
 	return bool(details_effet_secondaire(attaquant, cible, capacite).get("reussi", false))
 
 
-## ⭐⭐⭐ LE MÊME JET, AVEC TOUT CE QU'IL A MESURÉ (20 déc. 2026, demande de l'auteur : « il te suffit de modifier ce
+## ⭐⭐⭐ LE MÊME JET, AVEC TOUT CE QU'IL A MESURÉ (16 déc. 2026, demande de l'auteur : « il te suffit de modifier ce
 ## que rend resoudre_effet_secondaire en supplément d'un true/false »). Le journal peut donc écrire « jet vs seuil
 ## comme pour l'attaque avec les détails » — le dé, ce qui attaque, ce qui défend, le seuil — SANS JAMAIS RELANCER
 ## LE DÉ : celui d'ici est le seul, et il est rendu.
@@ -420,7 +420,7 @@ func genre_de_pouvoir(
 		lanceur: FicheEntite, capacite: FicheCapacite, cible: FicheEntite,
 		un_coup_est_deja_resolu: bool = false
 	) -> GameConstants.GenreDePouvoir:
-	# ⭐⭐⭐ UN POUVOIR QU'ON ÉCRIT À LA MAIN N'EST PAS UNE ATTAQUE (17 déc. 2026, règle de l'auteur : « les pouvoirs
+	# ⭐⭐⭐ UN POUVOIR QU'ON ÉCRIT À LA MAIN N'EST PAS UNE ATTAQUE (16 déc. 2026, règle de l'auteur : « les pouvoirs
 	# doivent exercer leurs effets comme c'était défini dans le combat original ; la seule chose que le mode de combat
 	# change, ce sont les cibles »).
 	#
@@ -498,7 +498,7 @@ func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheC
 	# ⚠️ CHAQUE LECTURE UNE SEULE FOIS, ET DANS L'ORDRE DE LA FORMULE D'ORIGINE (la stat de dégâts, les dés du
 	# pouvoir, la stat qui défend) : le total est le même, et les tirages aussi.
 	# ⭐⭐⭐ ET LES MORCEAUX SONT GARDÉS, pas seulement leur somme : c'est ce qui permet au journal d'écrire
-	# « [magie 96 | 136 | mdf 0] » — LA VALEUR DE CHAQUE STAT À CÔTÉ DE SON NOM. Demande de l'auteur (20 déc. 2026) :
+	# « [magie 96 | 136 | mdf 0] » — LA VALEUR DE CHAQUE STAT À CÔTÉ DE SON NOM. Demande de l'auteur (16 déc. 2026) :
 	# « Sur les dégâts de la capacité magie et mdf n'affichent pas leur valeurs à côté ». Sans ces deux nombres, le
 	# lecteur voit le nom d'une stat et un bonus, et ne peut pas savoir ce que la stat pesait.
 	var valeur_stat := attaquant.get_stat_totale(params.stat_degats)

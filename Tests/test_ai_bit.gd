@@ -94,7 +94,7 @@ func _monstre(chance: int, pouvoirs: Array[FicheCapacite] = []) -> FicheEntite:
 	return fiche
 
 
-## ⭐⭐⭐ L'IA NE VISE JAMAIS UNE CRÉATURE QUI NE RÉPOND PAS À SON POUVOIR (20 déc. 2026, bug de ciblage signalé par
+## ⭐⭐⭐ L'IA NE VISE JAMAIS UNE CRÉATURE QUI NE RÉPOND PAS À SON POUVOIR (16 déc. 2026, bug de ciblage signalé par
 ## l'auteur : « il a tenté un deathspell sur un personnage immunisé (alors que dans mon code vba il ne tente jamais
 ## une capacité sur un personnage immunisé) »).
 ##
@@ -156,7 +156,7 @@ func test_l_ia_ne_vise_pas_une_creature_insensible_au_pouvoir() -> void:
 
 	combat.queue_free()
 	_fin("L'IA ne vise jamais une créature insensible à l'élément de TOUCHE de son pouvoir")
-## ⭐⭐⭐ CE QUE L'IA DIT QUAND ELLE FRAPPE FAUTE DE POUVOIR — la question de l'auteur (20 déc. 2026) : « encore
+## ⭐⭐⭐ CE QUE L'IA DIT QUAND ELLE FRAPPE FAUTE DE POUVOIR — la question de l'auteur (16 déc. 2026) : « encore
 ## une fois il n'a utilisé que son pouvoir de repli », DEUX essais de suite, sans que rien nulle part ne dise
 ## pourquoi. L'écran l'annonce désormais une fois par créature (voir Combat._resoudre_action_monstre) : ce que
 ## l'IA écarte, elle le NOMME. ⚠️ Et la distinction qui compte est celle-ci : un pouvoir qui NE PEUT PAS partir

@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ LA TAILLE DES ANIMATIONS DE L'ÉCRAN CLASSIQUE (20 déc. 2026).
+## ⭐⭐⭐ LA TAILLE DES ANIMATIONS DE L'ÉCRAN CLASSIQUE (16 déc. 2026).
 ##
 ## Demande de l'auteur : « les animations en mode classique il faut les grossir … un facteur x3 me semble
 ## pertinent ». Le plateau grossit les siennes depuis toujours (`ECHELLE_DES_EFFETS`) ; l'écran classique, lui,
@@ -148,7 +148,7 @@ func test_un_effet_du_classique_est_grossi() -> void:
 	_fin("Un effet posé par l'écran classique sort à l'échelle réglée")
 
 
-## ⭐⭐⭐ LE COUP D'ARME SE VOIT, DANS LE COULOIR (20 déc. 2026, demande de l'auteur : « pour un objet on a
+## ⭐⭐⭐ LE COUP D'ARME SE VOIT, DANS LE COULOIR (16 déc. 2026, demande de l'auteur : « pour un objet on a
 ## également l'équivalent »). `FicheItem.anim_standard` existait depuis le 17 déc. et AUCUN code ne le lisait : un
 ## coup d'épée ne se voyait donc pas dans cet écran, alors que le plateau, lui, joue `anim_tactical` depuis la même
 ## date. C'est le pendant exact de `_l_animation_d_un_coup`.
@@ -207,7 +207,7 @@ func test_le_coup_d_arme_joue_l_animation_de_l_objet() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ PLUSIEURS IMPACTS POUR UN MÊME SORT (20 déc. 2026, demande de l'auteur, ses mots) : « Ajout d'un champ int
+## ⭐⭐⭐ PLUSIEURS IMPACTS POUR UN MÊME SORT (16 déc. 2026, demande de l'auteur, ses mots) : « Ajout d'un champ int
 ## dans animation sous effet visuel (qui concerne le mode classique) -> nombre d'impacts (j'aimerais en mode
 ## classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts) -> défaut à 1,
 ## purement visuel bien sûr (un peu comme le nombre de projectiles en tactique) ».

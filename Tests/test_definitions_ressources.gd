@@ -63,7 +63,7 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 ## Remet le catalogue dans l'état où les tests l'attendent : les dossiers du MOTEUR (jamais ceux de
 ## la partie — une configuration enregistrée n'a rien à faire dans un test) et un dossier d'essai vide.
 func _nettoyer() -> void:
-	# ⚠️⚠️ LES DOSSIERS DU MOTEUR SE DÉCLARENT DÉSORMAIS COMME CEUX D'UNE PARTIE (20 déc. 2026, décision de
+	# ⚠️⚠️ LES DOSSIERS DU MOTEUR SE DÉCLARENT DÉSORMAIS COMME CEUX D'UNE PARTIE (16 déc. 2026, décision de
 	# l'auteur : « La config contient les dossiers de classe et race à lire. Si ces dossiers sont vides c'est
 	# évidemment une erreur de l'auteur, pas de repli en code : on affiche une erreur et on quitte »).
 	# ⚠️ IL N'Y A PLUS DE REPLI : laisser les dossiers vides ferait de chaque essai de ce fichier une erreur de
@@ -166,7 +166,7 @@ func test_la_ressource_remplace_le_code() -> void:
 
 	_ecrire_classe(GameConstants.Classes.GUERRIER, "Guerrier d'essai", "1d1", "guerrier")
 
-	# ⚠️⚠️ LE DOSSIER SE DÉCLARE (20 déc. 2026) : l'ancien champ `DefinitionsPersonnage.dossier_classes` n'est
+	# ⚠️⚠️ LE DOSSIER SE DÉCLARE (16 déc. 2026) : l'ancien champ `DefinitionsPersonnage.dossier_classes` n'est
 	# PLUS lu — il n'y a plus de repli sur les dossiers du moteur (voir _nettoyer, et la décision de l'auteur sur la
 	# configuration qui déclare ses dossiers).
 	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_ESSAI_RACES)
@@ -348,7 +348,7 @@ func test_le_drapeau_proposable() -> void:
 ## 6. LE NOM AFFICHÉ VIENT DE LA RESSOURCE
 ## ==============================================================================
 
-## ⭐⭐⭐ CE QUE LES ÉCRANS LISENT (20 déc. 2026, décision de l'auteur : « J'aimerais vraiment cesser cette confusion
+## ⭐⭐⭐ CE QUE LES ÉCRANS LISENT (16 déc. 2026, décision de l'auteur : « J'aimerais vraiment cesser cette confusion
 ## avec les choses écrites en dur dans le code -> ça doit DEGAGER ! On utilise une ressource et point »).
 ##
 ## ⚠️⚠️ LE DÉFAUT QU'ON FERME ICI : l'écran de la fiche lisait `GameConstants.get_nom_classe`, qui répondait « Chaz
@@ -390,7 +390,7 @@ func test_le_nom_affiche_vient_de_la_ressource() -> void:
 ## 7. LE REPLI DU CODE — POUR CE QU'AUCUN SYSTÈME NE FOURNIT
 ## ==============================================================================
 
-## ⭐⭐⭐ LA DEUXIÈME MOITIÉ DE LA DÉCISION DE L'AUTEUR (20 déc. 2026, ses mots) : « Je ne comprends pas pourquoi tu
+## ⭐⭐⭐ LA DEUXIÈME MOITIÉ DE LA DÉCISION DE L'AUTEUR (16 déc. 2026, ses mots) : « Je ne comprends pas pourquoi tu
 ## veux me générer 13 classes d20 ? Elles sont dans l'enum certes, mais si la config pointe un dossier avec
 ## uniquement 4 d'entre elles on n'utilise que ces 4 là en jeu. La seule exception que je vois en effet sont les
 ## classes de monstre qui elles devraient avoir un repli car n'existent pas en ressource pour le moment dans aucun

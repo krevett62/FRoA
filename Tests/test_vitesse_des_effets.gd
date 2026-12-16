@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ LA VITESSE D'UN EFFET VISUEL (19 déc. 2026, demande de l'auteur : « quand un ennemi agit, j'aimerais qu'on
+## ⭐⭐⭐ LA VITESSE D'UN EFFET VISUEL (16 déc. 2026, demande de l'auteur : « quand un ennemi agit, j'aimerais qu'on
 ## ralentisse un peu la vitesse des animations (projectiles) »).
 ##
 ## ⚠️⚠️ CE QU'ON ÉPROUVE ICI, C'EST LE MÉCANISME, PAS LE RÉGLAGE : qu'une vitesse plus lente ralentisse VRAIMENT

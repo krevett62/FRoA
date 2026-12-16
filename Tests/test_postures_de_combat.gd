@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ LA POSTURE D'UNE CRÉATURE SUR LE PLATEAU (demande de l'auteur, 19 déc. 2026 : « ajouter au poids
+## ⭐⭐⭐ LA POSTURE D'UNE CRÉATURE SUR LE PLATEAU (demande de l'auteur, 16 déc. 2026 : « ajouter au poids
 ## des pouvoirs leur portée et leur zone dans l'analyse que la créature va en faire »).
 ##
 ## ⚠️⚠️ CE QUE CE FICHIER ÉPROUVE, ET RIEN DE PLUS :

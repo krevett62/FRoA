@@ -413,7 +413,7 @@ func test_le_resultat_rend_les_chiffres_autant_que_les_phrases() -> void:
 class ReglesQuiNotentLaDifficulte extends ReglesCombat:
 	var difficulte_vue: int = -1
 
-	## ⭐⭐ LA PORTE A CHANGÉ DE NOM (20 déc. 2026) : la couche lit désormais
+	## ⭐⭐ LA PORTE A CHANGÉ DE NOM (16 déc. 2026) : la couche lit désormais
 	## `details_jet_de_sauvegarde`, qui mesure ET juge d'un seul dé (voir ReglesD20). Un espion qui ne
 	## doublerait que l'ancienne fonction ne serait plus appelé du tout — et l'essai ne prouverait plus
 	## rien, tout en restant vert. C'est le piège des doubles : ils doivent suivre la porte.
@@ -514,7 +514,7 @@ func test_le_resultat_dit_qui_a_resiste() -> void:
 	_fin("Le résultat dit qui a résisté à la sauvegarde de son effet")
 
 
-## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE EN d20 (20 déc. 2026, demande de l'auteur : « j'aimerais avoir le
+## ⭐⭐⭐ LE DÉTAIL D'UN JET DE SAUVEGARDE EN d20 (16 déc. 2026, demande de l'auteur : « j'aimerais avoir le
 ## détail des jets de sauvegarde également en d20 (un peu comme les effets secondaires du d100) »).
 ##
 ## ⚠️ CE QU'ON ÉPROUVE EST LE MÉCANISME, PAS UNE DONNÉE : la règle lance son dé, lit la sauvegarde de la
@@ -564,7 +564,7 @@ func test_le_detail_d_un_jet_de_sauvegarde_d20_dit_les_nombres() -> void:
 	_fin("Le détail du jet de sauvegarde du d20 dit le dé, la valeur de la fiche et le DD")
 
 
-## ⭐⭐ LA TOURNURE QUI A FAIT MAL (20 déc. 2026). L'auteur a lu « Guerrier1 SE JETTE DE CÔTÉ : l'effet ne le
+## ⭐⭐ LA TOURNURE QUI A FAIT MAL (16 déc. 2026). L'auteur a lu « Guerrier1 SE JETTE DE CÔTÉ : l'effet ne le
 ## touche pas » sur une résistance à un POISON : « ça fait un peu maladroit comme tournure ». Une sauvegarde
 ## n'est pas une esquive — et la ligne dit désormais que la cible RÉSISTE, en donnant le jet. C'est ici qu'on
 ## empêche la vieille phrase de revenir.
@@ -587,7 +587,7 @@ func test_resister_a_un_effet_ne_se_raconte_pas_comme_une_esquive() -> void:
 	_verifier(ligne.contains("résiste à l'effet"), "La phrase dit que la cible RÉSISTE")
 	_verifier(
 		not ligne.contains("se jette de côté"),
-		"… et jamais qu'elle esquive : un poison ne s'esquive pas, il se subit (l'auteur, 20 déc. 2026)"
+		"… et jamais qu'elle esquive : un poison ne s'esquive pas, il se subit (l'auteur, 16 déc. 2026)"
 	)
 	_verifier(
 		ligne.contains(JournalDeCombat.MOT_DU_JET),
@@ -597,7 +597,7 @@ func test_resister_a_un_effet_ne_se_raconte_pas_comme_une_esquive() -> void:
 	_fin("Résister à un effet se dit « résiste », jamais « se jette de côté »")
 
 
-## ⭐⭐⭐ LA PORTE DE SECOURS (20 déc. 2026). Un système qui ne DÉTAILLE pas ses sauvegardes doit continuer
+## ⭐⭐⭐ LA PORTE DE SECOURS (16 déc. 2026). Un système qui ne DÉTAILLE pas ses sauvegardes doit continuer
 ## d'être jugé par la sienne : le d100 est dans ce cas, et sa sauvegarde est bien réelle —
 ## `1d100 + Fix(caractéristique / 4)` contre le seuil de l'effet.
 ##

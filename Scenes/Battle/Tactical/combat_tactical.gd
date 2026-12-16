@@ -22,7 +22,7 @@ extends Control
 ## elle annonce ses coups, et elle s'arrête là où les autres règles de l'écran actuel commencent.
 
 ## ==============================================================================
-## LE CLIC QUI SÉPARE LES ACTIONS D'UN MONSTRE (19 déc. 2026, demande de l'auteur)
+## LE CLIC QUI SÉPARE LES ACTIONS D'UN MONSTRE (16 déc. 2026, demande de l'auteur)
 ## ==============================================================================
 ##
 ## ⭐⭐⭐ CE QU'IL A DEMANDÉ, MOT POUR MOT : « j'aimerais qu'on ait besoin de cliquer entre chaque action (quand le
@@ -50,7 +50,7 @@ var en_attente_validation: bool = false
 var indicateur_attente: Label = null
 
 ## ==============================================================================
-## LA DISPOSITION DE L'ÉCRAN (18 déc. 2026, demande de l'auteur)
+## LA DISPOSITION DE L'ÉCRAN (16 déc. 2026, demande de l'auteur)
 ## ==============================================================================
 ##
 ## ⭐⭐⭐ L'AUTEUR A DEMANDÉ DEUX CHOSES QUI VONT ENSEMBLE : « resserrer le menu sur la droite avec le journal,
@@ -71,11 +71,11 @@ const LARGEUR_PANNEAU: float = 340.0
 ## `_ajouter_etiquette_riche`).
 const HAUTEUR_JOURNAL: float = 240.0
 ## ⭐⭐⭐ LA HAUTEUR D'UN BOUTON D'ACTION : c'est la COMMANDE DE LA TAILLE DE L'ICÔNE, et elle n'existe que pour
-## ça (voir `_ajouter_un_bouton_d_action`). Mesuré à l'écran le 18 déc. 2026 : à 56 px, le dessin utile restait
+## ça (voir `_ajouter_un_bouton_d_action`). Mesuré à l'écran le 16 déc. 2026 : à 56 px, le dessin utile restait
 ## petit — les fichiers d'icônes portent eux-mêmes des marges transparentes autour du motif — et les quatre
 ## actions ressemblaient à des bandeaux. ⭐ C'est LE SEUL nombre à tourner pour agrandir ou rétrécir les icônes.
 const HAUTEUR_BOUTON_D_ACTION: float = 72.0
-## ⭐⭐⭐ L'ÉCHELLE DES EFFETS SUR CE PLATEAU (18 déc. 2026, retour de l'auteur : « l'animation part bien mais est
+## ⭐⭐⭐ L'ÉCHELLE DES EFFETS SUR CE PLATEAU (16 déc. 2026, retour de l'auteur : « l'animation part bien mais est
 ## un poil petite, x2 je pense qu'on y serait »). ⚠️ ELLE EST ICI, ET PAS DANS LES SCÈNES D'EFFET : c'est la règle
 ## que les fiches écrivent elles-mêmes — « une même morsure ne se pose ni au même endroit, ni à la même échelle »
 ## selon l'écran (le plateau pose des sprites sur des cases de 64 px, le crawler des portraits). Un `scale` figé
@@ -83,27 +83,27 @@ const HAUTEUR_BOUTON_D_ACTION: float = 72.0
 ## grand ou trop petit : c'est celui-ci, et il vaut pour tous les effets du plateau à la fois.
 const ECHELLE_DES_EFFETS: float = 2.0
 
-## ⭐⭐ L'IMPACT D'UNE ZONE GRANDIT AVEC ELLE (18 déc. 2026, réponse de l'auteur à « l'impact doit-il s'adapter à
+## ⭐⭐ L'IMPACT D'UNE ZONE GRANDIT AVEC ELLE (16 déc. 2026, réponse de l'auteur à « l'impact doit-il s'adapter à
 ## la taille de la zone ? » : oui). ⚠️ UNE ZONE D'UNE OU DEUX CASES GARDE L'ÉCHELLE NORMALE DU PLATEAU ; ensuite
 ## chaque case de plus élargit l'impact d'un demi-cran, et jamais en dessous de la normale — un impact de contact
 ## ne doit pas rapetisser. Un cran ENTIER par case ferait des explosions de six fois la taille au rayon 5 :
 ## illisible, et ça sortirait de l'écran. ⭐⭐ LE DEUXIÈME NOMBRE À TOURNER, avec ECHELLE_DES_EFFETS.
 const CROISSANCE_DE_L_IMPACT_PAR_CASE: float = 0.5
 
-## ⭐⭐⭐ LE DÉCALAGE ENTRE LES EFFETS D'UN MÊME LANCER (20 déc. 2026, demande de l'auteur : plusieurs projectiles
+## ⭐⭐⭐ LE DÉCALAGE ENTRE LES EFFETS D'UN MÊME LANCER (16 déc. 2026, demande de l'auteur : plusieurs projectiles
 ## par cible, un impact par créature touchée). ⚠️ Trois projectiles strictement superposés se lisent comme UN seul ;
 ## trois qui partent à quelques centièmes de seconde d'intervalle se lisent comme une salve. ⭐ 0 = tout part
 ## ensemble, comme avant ce réglage.
 const DECALAGE_ENTRE_LES_EFFETS: float = 0.06
 
-## ⭐⭐⭐ LE PLAFOND D'EFFETS D'UN MÊME LANCER (20 déc. 2026). Un pouvoir de zone à trois projectiles par cible sur
+## ⭐⭐⭐ LE PLAFOND D'EFFETS D'UN MÊME LANCER (16 déc. 2026). Un pouvoir de zone à trois projectiles par cible sur
 ## six créatures en demanderait dix-huit d'un seul coup : l'écran clignoterait. Au-delà de ce nombre, les effets
 ## suivants ne sont plus POSÉS.
 ## ⚠️⚠️ SEULS LES EFFETS SONT ÉCOUTÉS : les victimes, les jets, les dégâts et les états de TOUTES les créatures
 ## restent entiers — c'est une limite d'images, jamais de règles (voir `_poser_les_effets`).
 const EFFETS_SIMULTANES_MAX: int = 12
 
-## ⭐⭐⭐ LE TELEGRAPH D'UNE ZONE SE DÉDUIT DE SA FORME, ET C'EST LA FORME QUI PARLE (18 déc. 2026). Une zone
+## ⭐⭐⭐ LE TELEGRAPH D'UNE ZONE SE DÉDUIT DE SA FORME, ET C'EST LA FORME QUI PARLE (16 déc. 2026). Une zone
 ## n'est pas « une animation » : c'est un CONE, une LIGNE, un CERCLE, un ANNEAU. Le pouvoir dit sa forme
 ## (`forme_de_zone`, la seule règle), et l'écran choisit l'avertissement au sol qui va avec — exactement comme il
 ## déduit ses cases de portée de la même forme. ⚠️ Aucune donnée de l'auteur n'est touchée : le jour où il voudra
@@ -112,7 +112,7 @@ const TELEGRAPH_DU_CONE := "res://Assets/VFX/telegraphs/aoe-cone-warn/aoe-cone-w
 const TELEGRAPH_DE_LA_LIGNE := "res://Assets/VFX/telegraphs/aoe-line-warn/aoe-line-warn.tscn"
 const TELEGRAPH_DU_CERCLE := "res://Assets/VFX/telegraphs/aoe-circle-warn/aoe-circle-warn.tscn"
 const TELEGRAPH_DE_L_ANNEAU := "res://Assets/VFX/telegraphs/aoe-ring-donut/aoe-ring-donut.tscn"
-## ⭐⭐⭐ UNE ZONE CARRÉE N'EST PAS UN CERCLE (18 déc. 2026, correction de l'auteur : « mes zones blast et burst
+## ⭐⭐⭐ UNE ZONE CARRÉE N'EST PAS UN CERCLE (16 déc. 2026, correction de l'auteur : « mes zones blast et burst
 ## sont de formes CARRÉ, vs explosion ou cône »). ⚠️⚠️ LE PACK N'A PAS DE TELEGRAPH CARRÉ : sa famille « telegraphs »
 ## ne contient que des cercles, un cône, une ligne, un anneau et une croix — vérifié à l'image sur les candidats (le
 ## rune-trap d'arcane, qui semblait pouvoir l'être, est un rune circulaire). La CROIX est donc retenue : elle ne
@@ -125,7 +125,7 @@ const LIGNES_JOURNAL_MAX: int = 200
 ## La hauteur du panneau de FIN de combat, qui reste au bas de l'écran (voir `_annoncer_la_fin`) : c'est un
 ## panneau d'un autre genre que celui du tour, et il n'a rien à voir avec les trois zones ci-dessus.
 const HAUTEUR_PANNEAU_DE_FIN: float = 180.0
-## ⭐⭐⭐ LE RYTHME DU TOUR D'UN MONSTRE A DÉMÉNAGÉ DANS GameConstants (19 déc. 2026, demande de l'auteur : « quand
+## ⭐⭐⭐ LE RYTHME DU TOUR D'UN MONSTRE A DÉMÉNAGÉ DANS GameConstants (16 déc. 2026, demande de l'auteur : « quand
 ## un ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) et j'aimerais qu'on
 ## ait besoin de cliquer entre chaque action […] pour le moment les ennemis enchaînent leurs actions sans repos »).
 ## Ce sont des nombres qu'on tourne entre deux essais — le battement qui reste avant qu'un monstre commence à jouer
@@ -210,7 +210,7 @@ var panneau_du_tour: PanelContainer = null
 var label_tour: Label = null
 var label_ordre: RichTextLabel = null
 var label_aide: Label = null
-## ⭐⭐⭐ LE JOURNAL EST UN RichTextLabel BORNÉ QUI DÉFILE (18 déc. 2026, décision de l'auteur : « journal longueur
+## ⭐⭐⭐ LE JOURNAL EST UN RichTextLabel BORNÉ QUI DÉFILE (16 déc. 2026, décision de l'auteur : « journal longueur
 ## fixe avec défilement ») : `scroll_active` le rend défilant, `scroll_following` le fait DESCENDRE tout seul sur
 ## la dernière ligne quand le texte grandit, et c'est `HAUTEUR_JOURNAL` qui borne sa hauteur — jamais son contenu.
 var label_journal: RichTextLabel = null
@@ -269,12 +269,12 @@ var case_survolee := Vector2i(-1, -1)
 var rotation_du_mur := 0
 ## Le bouton qui ouvre la liste des pouvoirs de l'unité active, et cette liste elle-même.
 var bouton_pouvoirs: Button = null
-## ⭐⭐⭐ LE BOUTON « OBJET », À PART DE « POUVOIRS » (demande de l'auteur, 18 déc. 2026 : « un bouton Objet à
+## ⭐⭐⭐ LE BOUTON « OBJET », À PART DE « POUVOIRS » (demande de l'auteur, 16 déc. 2026 : « un bouton Objet à
 ## part »). C'est le pendant exact du bouton « Objet » du combat classique : les sorts d'un côté, les objets
 ## utilisables de l'autre. ⚠️ Ce qui les sépare est le TYPE lu dans `actions_possibles` (voir
 ## `_remplir_le_menu_des_pouvoirs`) — l'écran ne tient aucune liste d'objets à lui, il partage celle de la règle.
 var bouton_objet: Button = null
-## ⭐⭐⭐ LE BOUTON « ÉQUIPER » (demande de l'auteur, 18 déc. 2026 : « equiper consomme l'action principale mais
+## ⭐⭐⭐ LE BOUTON « ÉQUIPER » (demande de l'auteur, 16 déc. 2026 : « equiper consomme l'action principale mais
 ## laisse le déplacement disponible »). ⚠️ SA NUANCE N'A DEMANDÉ AUCUN CODE SPÉCIAL : depuis que les actions et le
 ## déplacement sont deux ressources séparées, `_depenser_l_action()` paie l'action SANS toucher aux cases bleues.
 ## Équiper en profite comme les autres actions — c'est exactement ce qu'on veut d'une règle bien placée.
@@ -308,7 +308,7 @@ func _ready() -> void:
 	ordre = ReglesTactiques.ordre_initiative(_tous_les_combattants(), regles)
 
 	_construire_l_ecran()
-	# ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026). Le panneau et ses boutons
+	# ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 16 déc. 2026). Le panneau et ses boutons
 	# viennent d'être bâtis en code (voir `_construire_le_panneau`) : c'est le seul moment où l'on peut les
 	# habiller. Mêmes quatre icônes que l'écran de combat classique, et le même unique endroit pour leurs
 	# chemins : `IconesDesActionsDeCombat`.
@@ -409,7 +409,7 @@ func _portee_de(combattant: FicheEntite) -> int:
 	var portee: int = combattant.portee
 	var arme := combattant.get_arme_equipee()
 	if arme != null:
-		# ⭐⭐⭐ EN CASES D'ABORD (17 déc. 2026, retour de l'auteur : « le boomerang équipé par Alys a une portée de
+		# ⭐⭐⭐ EN CASES D'ABORD (16 déc. 2026, retour de l'auteur : « le boomerang équipé par Alys a une portée de
 		# 6 en mode tactique mais prend toujours la valeur du combat classique (long = 3) »). Il a raison, et le champ
 		# le dit lui-même : `FicheItem.range_squares` est écrit « LA PORTÉE DE L'OBJET, EN CASES : l'allonge d'une
 		# arme, la distance d'un objet qu'on jette » — et « 0 veut dire je ne dis rien ».
@@ -556,7 +556,7 @@ func _construire_l_ecran() -> void:
 
 	_construire_le_panneau()
 
-	# ⭐⭐⭐ LA FICHE DE PERSONNAGE EST MONTÉE ICI, ET ELLE SERT L'ÉQUIPEMENT (décision de l'auteur, 18 déc. 2026 :
+	# ⭐⭐⭐ LA FICHE DE PERSONNAGE EST MONTÉE ICI, ET ELLE SERT L'ÉQUIPEMENT (décision de l'auteur, 16 déc. 2026 :
 	# « on réutilise toujours le même écran d'inventaire »). C'est EXACTEMENT la fiche de la taverne et du combat
 	# classique, ouverte en mode « équipement seul ».
 	# ⚠️⚠️ SES DEUX SIGNAUX SONT BRANCHÉS UNE SEULE FOIS, ICI — jamais dans `_on_equiper` : en Godot, rebrancher
@@ -567,7 +567,7 @@ func _construire_l_ecran() -> void:
 	# classique monte dans son propre .tscn). Et ce n'est pas un détail de style : ce n'est que dans SA scène que
 	# la fiche trouve les nœuds dont son `_ready` a besoin (ses deux listes, son cadre, ses dialogues). Montée nue
 	# avec `PopupFichePerso.new()`, elle laisse tous ces nœuds à `null` et tombe à la première ouverture — constaté
-	# le 18 déc. 2026 par l'essai d'Équiper, avant que l'auteur ne le voie en jeu.
+	# le 16 déc. 2026 par l'essai d'Équiper, avant que l'auteur ne le voie en jeu.
 	popup_fiche_perso = (
 		load("res://Scenes/Hub/popup_fiche_perso.tscn") as PackedScene
 	).instantiate() as PopupFichePerso
@@ -582,7 +582,7 @@ func _construire_l_ecran() -> void:
 
 
 func _construire_le_panneau() -> void:
-	# ⭐⭐⭐ DEUX ZONES, DEUX FONCTIONS (18 déc. 2026, demande de l'auteur) : la barre d'initiative TOUT EN HAUT
+	# ⭐⭐⭐ DEUX ZONES, DEUX FONCTIONS (16 déc. 2026, demande de l'auteur) : la barre d'initiative TOUT EN HAUT
 	# sur toute la largeur, et le panneau de droite RESSERRÉ, vertical, avec le journal.
 	_construire_la_barre_d_initiative()
 	_construire_le_panneau_de_droite()
@@ -711,7 +711,7 @@ func _construire_le_panneau_de_droite() -> void:
 	# la dernière ligne, sinon on ne verrait jamais les messages récents.
 	label_journal = RichTextLabel.new()
 	label_journal.name = "Journal"
-	# ⭐⭐⭐ LE JOURNAL INTERPRÈTE SES COULEURS (19 déc. 2026, retour de l'auteur : « pas de coloration des noms
+	# ⭐⭐⭐ LE JOURNAL INTERPRÈTE SES COULEURS (16 déc. 2026, retour de l'auteur : « pas de coloration des noms
 	# dans le journal, on n'est pas comme en mode classique pour les infos affichées »). Les messages des règles
 	# arrivent DÉJÀ balisés — « [color=#6be673]Rune[/color] récupère 19 PV » — parce que le classique les écrit
 	# ainsi (voir combat.gd::_log, qui enrobe toute la ligne). Ici on se contentait de les AFFICHER en clair :
@@ -749,7 +749,7 @@ func _construire_le_panneau_de_droite() -> void:
 ## lise — car c'est ELLE qui portera l'action (voir `_poser_les_icones_des_actions`). Le texte est posé ici, puis
 ## reculé en infobulle le temps de l'habillage : c'est le même bouton qui sert les deux moments.
 ##
-## ⚠️⚠️ LA HAUTEUR EST LA SEULE COMMANDE DE LA TAILLE DE L'ICÔNE (mesuré à l'écran le 18 déc. 2026 : à 56 px,
+## ⚠️⚠️ LA HAUTEUR EST LA SEULE COMMANDE DE LA TAILLE DE L'ICÔNE (mesuré à l'écran le 16 déc. 2026 : à 56 px,
 ## le dessin utile restait petit, parce que les fichiers eux-mêmes portent des marges transparentes autour du
 ## motif). `expand_icon` borne l'image sur la hauteur du bouton : HAUTEUR_BOUTON_D_ACTION est donc le SEUL
 ## endroit à tourner si l'auteur veut ses icônes plus grandes ou plus petites.
@@ -763,7 +763,7 @@ func _ajouter_un_bouton_d_action(parent: Node, texte: String, action: Callable) 
 	return bouton
 
 
-## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026) : les MÊMES quatre icônes que
+## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 16 déc. 2026) : les MÊMES quatre icônes que
 ## l'écran de combat classique, posées sur les MÊMES quatre actions. L'écran dit seulement QUEL bouton porte
 ## QUELLE action — il ne connaît aucun chemin de fichier, c'est `IconesDesActionsDeCombat` qui les porte une
 ## seule fois pour les deux écrans (⭐ une valeur n'a qu'un seul endroit).
@@ -775,7 +775,7 @@ func _ajouter_un_bouton_d_action(parent: Node, texte: String, action: Callable) 
 ## ⚠️ LES QUATRE BOUTONS SONT BÂTIS EN CODE (`_construire_le_panneau`) et ne sont donc JAMAIS nuls ici — mais
 ## `poser_sur` teste quand même leur nullité, comme pour l'écran classique : c'est la même porte pour les deux,
 ## et un écran n'a pas à savoir lequel des deux appelle.
-## ⭐⭐⭐ S'ÉQUIPER EN COMBAT TACTIQUE (demande de l'auteur, 18 déc. 2026 : « règle équiper »). C'est le MÊME geste
+## ⭐⭐⭐ S'ÉQUIPER EN COMBAT TACTIQUE (demande de l'auteur, 16 déc. 2026 : « règle équiper »). C'est le MÊME geste
 ## que dans le combat classique, sur la MÊME fiche : le joueur ouvre son inventaire, change ce qu'il veut, et la
 ## fiche applique les objets au clic (voir PopupFichePerso.ouvrir, mode « équipement seul »).
 ##
@@ -843,7 +843,7 @@ func _habiller_une_action(bouton: Button, action: String, libelle: String) -> vo
 	bouton.tooltip_text = libelle
 	if bouton.icon != null:
 		bouton.text = ""
-		# ⭐⭐⭐ L'ICÔNE SEULE SE CENTRE ET PREND LA TAILLE DU BOUTON (vu à l'écran le 18 déc. 2026, capture à
+		# ⭐⭐⭐ L'ICÔNE SEULE SE CENTRE ET PREND LA TAILLE DU BOUTON (vu à l'écran le 16 déc. 2026, capture à
 		# l'appui : sans ces trois lignes, un bouton large et vide laissait son icône COLLÉE AU BORD GAUCHE et
 		# minuscule, si bien que les quatre actions ressemblaient à des bandeaux vides). `expand_icon` agrandit
 		# l'image EN GARDANT SES PROPORTIONS — elle est donc bornée par la hauteur du bouton, jamais déformée —
@@ -1038,7 +1038,7 @@ func _rafraichir_les_etiquettes() -> void:
 
 ## ⚠️ LA CRÉATURE TOMBÉE QUITTE LE PLATEAU : elle ne bloque plus les vivants et ne se vise plus. Une image
 ## grisée reste à sa place, pour que le joueur voie ce qu'il a abattu.
-## ⭐⭐⭐ LE CORPS RESTE OÙ IL EST TOMBÉ (19 déc. 2026, demande de l'auteur : « les sorts permettant de cibler un
+## ⭐⭐⭐ LE CORPS RESTE OÙ IL EST TOMBÉ (16 déc. 2026, demande de l'auteur : « les sorts permettant de cibler un
 ## mort ne fonctionnent pas »).
 ##
 ## ⚠️⚠️ C'EST ICI QUE TOUT SE JOUAIT, ET LE DÉFAUT N'ÉTAIT PAS DANS LES RÈGLES : `plateau.retirer()` effaçait la
@@ -1083,12 +1083,12 @@ func _commencer_le_tour() -> void:
 	label_tour.text = "Au tour de %s" % unite_active.nom
 	label_ordre.text = "Ordre : %s" % _l_ordre_en_rich()
 
-	# ⭐⭐⭐ CE QUI SE PASSE AVANT QUE LA MAIN S'OUVRE (19 déc. 2026) : les états du combattant, puis sa main.
+	# ⭐⭐⭐ CE QUI SE PASSE AVANT QUE LA MAIN S'OUVRE (16 déc. 2026) : les états du combattant, puis sa main.
 	# Voir `_ouvrir_le_tour`, qui porte toute la règle — et qui reste synchrone pour un combattant sans état.
 	_ouvrir_le_tour()
 
 
-## ⭐⭐⭐ LES ÉTATS D'UN COMBATTANT, AU DÉBUT DE SON TOUR (19 déc. 2026 — retour de l'auteur : « Rune a
+## ⭐⭐⭐ LES ÉTATS D'UN COMBATTANT, AU DÉBUT DE SON TOUR (16 déc. 2026 — retour de l'auteur : « Rune a
 ## apparemment été endormi par possession […] et cela m'a aussi permis de voir que les status n'affectent pas les
 ## actions comme en classique (il y a donc un gros problème sur la gestion du tour en global) »).
 ##
@@ -1153,7 +1153,7 @@ func _ouvrir_le_tour() -> void:
 	_ouvrir_la_main()
 
 
-## ⭐⭐ LA MAIN DU COMBATTANT ACTIF : tout ce que `_commencer_le_tour` faisait d'un bloc avant le 19 déc. 2026,
+## ⭐⭐ LA MAIN DU COMBATTANT ACTIF : tout ce que `_commencer_le_tour` faisait d'un bloc avant le 16 déc. 2026,
 ## déplacé ici pour que le tour ne s'ouvre qu'APRÈS la séquence des états.
 func _ouvrir_la_main() -> void:
 	if _est_un_heros(unite_active):
@@ -1233,13 +1233,13 @@ func _on_fin_de_tour() -> void:
 ## s'éteignent, et le conseil dit par où sortir. L'attaque, la défense, la cachette et l'équipement passent toutes
 ## par ici.
 ##
-## ⚠️⚠️⚠️ ELLE NE TOUCHE PAS AU DÉPLACEMENT, ET C'EST UNE DÉCISION DE L'AUTEUR (18 déc. 2026) : « déplacements et
+## ⚠️⚠️⚠️ ELLE NE TOUCHE PAS AU DÉPLACEMENT, ET C'EST UNE DÉCISION DE L'AUTEUR (16 déc. 2026) : « déplacements et
 ## actions doivent être bien séparés dans le code (on peut agir et se déplacer ensuite, ou encore se déplacer en
 ## partie, agir et terminer son déplacement) ». Le mouvement et l'action sont donc DEUX RESSOURCES INDÉPENDANTES :
 ## `action_prise` éteint les boutons, et RIEN D'AUTRE — les cases bleues de `positions_atteignables` restent
 ## cliquables jusqu'à ce qu'elles soient épuisées, ou que le tour se termine (voir `_on_fin_de_tour`).
 ##
-## ⚠️ LA LIGNE `positions_atteignables = {}` VIVAIT ICI jusqu'au 18 déc. 2026 : une action tirait donc le rideau
+## ⚠️ LA LIGNE `positions_atteignables = {}` VIVAIT ICI jusqu'au 16 déc. 2026 : une action tirait donc le rideau
 ## sur le déplacement qui lui restait, et l'ordre « se déplacer en partie, agir, finir de se déplacer » était
 ## impossible. ⭐ Les DEUX autres endroits qui vident cette liste sont légitimes et n'ont pas bougé : le tour d'un
 ## MONSTRE (voir `_montrer_ce_qu_il_peut_faire`) et la FIN DU COMBAT (voir `_verifier_la_fin`).
@@ -1269,7 +1269,7 @@ func _mettre_les_boutons_a_jour() -> void:
 	# ⭐⭐ LE BOUTON D'ATTAQUE S'ÉTEINT COMME LES AUTRES (15 déc. 2026) : il suit exactement la même règle que la
 	# défense et la cachette — allumé tant que l'unité peut agir, éteint dès que l'action est prise.
 	if bouton_attaquer != null:
-		# ⭐⭐⭐ ET DEUX BOUCLIERS L'ÉTEIGNENT (20 déc. 2026, règle du classeur : « en d100 on est capable
+		# ⭐⭐⭐ ET DEUX BOUCLIERS L'ÉTEIGNENT (16 déc. 2026, règle du classeur : « en d100 on est capable
 		# normalement d'équiper deux boucliers (un dans chaque main) [...] en contrepartie l'attaque de base devient
 		# indisponible (bouton grisé) »). ⚠️ La question vit sur la fiche (`porte_deux_boucliers`) : le plateau
 		# l'appelle comme l'écran classique, il ne recompte pas ce que les mains portent.
@@ -1281,14 +1281,14 @@ func _mettre_les_boutons_a_jour() -> void:
 		bouton_cacher.disabled = not peut_agir
 	# ⚠️ Le bouton des pouvoirs s'éteint AUSSI quand l'unité n'a rien de lançable : un bouton qui n'ouvrirait
 	# qu'un menu vide serait une promesse en l'air.
-	# ⚠️⭐ IL NE COMPTE PLUS QUE LES CAPACITÉS (18 déc. 2026) : depuis que les objets ont leur propre bouton, un
+	# ⚠️⭐ IL NE COMPTE PLUS QUE LES CAPACITÉS (16 déc. 2026) : depuis que les objets ont leur propre bouton, un
 	# héros qui ne porte qu'un parchemin voyait « Pouvoirs » allumé pour un menu VIDE — le défaut même que cette
 	# ligne combat. Les objets se comptent là où ils se cliquent.
 	if bouton_pouvoirs != null:
 		bouton_pouvoirs.disabled = (
 			not peut_agir or not _a_une_entree_utilisable(unite_active, ActionsDeCombat.CAPACITE)
 		)
-	# ⚠️⚠️ ET LE BOUTON DES OBJETS, QUI AVAIT ÉTÉ OUBLIÉ ICI (18 déc. 2026) : il restait ILLUMINÉ après une action,
+	# ⚠️⚠️ ET LE BOUTON DES OBJETS, QUI AVAIT ÉTÉ OUBLIÉ ICI (16 déc. 2026) : il restait ILLUMINÉ après une action,
 	# sous les yeux de l'auteur. ⭐ C'est le défaut que cette fonction ne pardonne pas — un bouton oublié ici ne se
 	# voit pas dans le code, il se voit à l'écran. Il suit la même promesse que les pouvoirs : pas d'objet
 	# utilisable, pas de bouton allumé.
@@ -1420,7 +1420,7 @@ func _portee_d_un_pouvoir(cap: FicheCapacite) -> int:
 	return maxi(1, int(cap.portee))
 
 
-## ⭐⭐⭐ À QUELLE DISTANCE SE VISE UNE ZONE — et ce n'est PAS toujours ce que la fiche déclare (20 déc. 2026).
+## ⭐⭐⭐ À QUELLE DISTANCE SE VISE UNE ZONE — et ce n'est PAS toujours ce que la fiche déclare (16 déc. 2026).
 ##
 ## ⚠️⚠️ UNE FORME DIRECTIONNELLE (cône, ligne, blast) PART DU LANCEUR : sa case visée ne donne que la DIRECTION, et
 ## sa longueur vient de `taille_de_zone` — la règle des formes le dit noir sur blanc (« seuls single, burst, wall et
@@ -1474,7 +1474,7 @@ func _cibles_du_pouvoir(cap: FicheCapacite) -> Array[FicheEntite]:
 	if cap == null or unite_active == null:
 		return cibles
 	var portee := _portee_d_un_pouvoir(cap)
-	# ⭐⭐⭐ LE MORT SE LAISSE VISER QUAND SA CAPACITÉ LE DIT (19 déc. 2026, demande de l'auteur : « les sorts
+	# ⭐⭐⭐ LE MORT SE LAISSE VISER QUAND SA CAPACITÉ LE DIT (16 déc. 2026, demande de l'auteur : « les sorts
 	# permettant de cibler un mort ne fonctionnent pas »). ⚠️⚠️ LA QUESTION EST DE LA COUCHE, PAS DE L'ÉCRAN :
 	# `LancementsDeCamp.peut_viser_un_mort` lit le drapeau `cible_les_morts` de la fiche (le P_DEAD du classeur), et
 	# c'est LUI que les deux systèmes interrogent déjà pour accepter un cadavre. Le plateau, lui, écartait TOUT mort
@@ -1532,7 +1532,7 @@ func _a_une_entree_utilisable(acteur: FicheEntite, type_voulu: String) -> bool:
 func _libelle_du_pouvoir(action: Dictionary) -> String:
 	var cap: FicheCapacite = action["capacite"]
 	var texte: String = cap.nom if cap != null else "Pouvoir sans nom"
-	# ⭐⭐⭐ LE COÛT, COMME L'ÉCRAN CLASSIQUE (19 déc. 2026, demande de l'auteur : « la liste de sélection des sorts
+	# ⭐⭐⭐ LE COÛT, COMME L'ÉCRAN CLASSIQUE (16 déc. 2026, demande de l'auteur : « la liste de sélection des sorts
 	# ne donne pas les coûts ou usages restants comme en classique »).
 	#
 	# ⚠️⚠️ C'EST LA MÊME PORTE QUI RÉPOND, ET C'EST TOUT L'INTÉRÊT : `FicheEntite.get_cout_texte` est la règle
@@ -1578,7 +1578,7 @@ func _infobulle_du_pouvoir(action: Dictionary) -> String:
 ## vérité du tour en cours. Rend les entrées proposées, dans l'ordre du menu — c'est ce que le test lit, sans
 ## ouvrir la moindre fenêtre.
 ##
-## ⭐⭐⭐ ELLE SERT MAINTENANT DEUX BOUTONS (demande de l'auteur, 18 déc. 2026 : « objet, equiper, fuir à ajouter
+## ⭐⭐⭐ ELLE SERT MAINTENANT DEUX BOUTONS (demande de l'auteur, 16 déc. 2026 : « objet, equiper, fuir à ajouter
 ## côté tactique », puis « un bouton Objet à part ») : les CAPACITÉS d'un côté, les OBJETS utilisables de
 ## l'autre. C'est exactement le partage que l'écran de combat d'origine propose depuis toujours avec ses deux
 ## boutons Magie et Objet — et c'est ce que veut dire « harmoniser les options » : les deux écrans offrent les
@@ -1608,13 +1608,13 @@ func _remplir_le_menu_des_pouvoirs(
 	return entrees_du_menu
 
 
-## ⭐⭐⭐ LE PARTAGE LUI-MÊME, SÉPARÉ DE L'ÉCRAN POUR POUVOIR ÊTRE ÉPROUVÉ (18 déc. 2026). On lui donne ce que la
+## ⭐⭐⭐ LE PARTAGE LUI-MÊME, SÉPARÉ DE L'ÉCRAN POUR POUVOIR ÊTRE ÉPROUVÉ (16 déc. 2026). On lui donne ce que la
 ## règle propose et le type voulu ; il rend ce que le menu doit lister.
 ##
 ## ⚠️⚠️ POURQUOI CETTE FONCTION EXISTE, alors que la boucle d'au-dessus pourrait filtrer sur place : un essai qui
 ## n'interroge que `_remplir_le_menu_des_pouvoirs` ne juge que ce que l'unité active PORTE ce jour-là — et dans la
 ## partie que les essais montent, elle ne porte RIEN. Les deux listes étaient donc vides, tout se vérifiait sur du
-## vide, et l'essai restait VERT même le filtre arraché : constaté le 18 déc. 2026, en retirant le filtre exprès.
+## vide, et l'essai restait VERT même le filtre arraché : constaté le 16 déc. 2026, en retirant le filtre exprès.
 ## Ici, l'essai monte ses propres entrées et éprouve le partage lui-même — ⭐ c'est la règle du projet : un essai
 ## monte ses objets, il ne lit pas ceux du catalogue de l'auteur.
 ##
@@ -1711,7 +1711,7 @@ func _annuler_la_selection() -> void:
 	label_aide.text = _le_conseil_du_tour()
 
 
-## ⭐⭐⭐ LE CONSEIL DU TOUR, DIT D'APRÈS CE QUI RESTE VRAIMENT À FAIRE (17 déc. 2026, signalé par un agent et
+## ⭐⭐⭐ LE CONSEIL DU TOUR, DIT D'APRÈS CE QUI RESTE VRAIMENT À FAIRE (16 déc. 2026, signalé par un agent et
 ## corrigé : le message d'annulation parlait d'avancer ou de frapper même quand le héros n'avait plus ni l'un ni
 ## l'autre).
 ##
@@ -1869,18 +1869,18 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 ## qu'elle a réellement couverte, et c'est d'elle que se déduit la taille d'un impact global. Un clic sur une
 ## créature n'en passe pas, et rien ne change pour lui.
 ##
-## ⭐⭐⭐ ELLE REND VRAI QUAND L'ACTION A ÉTÉ DÉPENSÉE (20 déc. 2026, et ce n'est pas du confort : c'est un DÉFAUT
+## ⭐⭐⭐ ELLE REND VRAI QUAND L'ACTION A ÉTÉ DÉPENSÉE (16 déc. 2026, et ce n'est pas du confort : c'est un DÉFAUT
 ## CORRIGÉ). Elle vide `pouvoir_choisi` par `_depenser_l_action`, comme tout pouvoir lancé — si bien que l'appelant
 ## qui guettait `pouvoir_choisi.is_empty()` pour savoir si un pouvoir était « parti » lisait VRAI dans les deux cas,
 ## lancé comme refusé. Le tour d'un monstre retombait alors sur ses coups, APRÈS son pouvoir : DEUX ACTIONS DANS LE
-## MÊME TOUR (vu par l'auteur le 20 déc. 2026 — « Legeon sur le groupe » suivi de « Thunder halbert sur Chaz »).
+## MÊME TOUR (vu par l'auteur le 16 déc. 2026 — « Legeon sur le groupe » suivi de « Thunder halbert sur Chaz »).
 ## La question « ai-je agi ? » a donc UNE réponse, et elle vient d'ici.
 func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> bool:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
 		return false
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
-	# ⚠️⚠️ QUI ÉTAIT VIVANT AVANT L'ACTION (19 déc. 2026, retour de l'auteur : « j'ai pu cibler un mort avec regen
+	# ⚠️⚠️ QUI ÉTAIT VIVANT AVANT L'ACTION (16 déc. 2026, retour de l'auteur : « j'ai pu cibler un mort avec regen
 	# mais ça n'a rien fait ») : depuis que le corps RESTE sur sa case et qu'un pouvoir peut le viser, une cible peut
 	# être morte AVANT même que le pouvoir parte — et la boucle qui annonce les chutes annonçait alors « s'effondre »
 	# pour un corps déjà à terre. On note l'état d'avant, et on ne parle que de ceux qui viennent de tomber.
@@ -1902,7 +1902,7 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
 		return false
 
-	# ⭐⭐⭐ LES EFFETS SE POSENT ICI, ET NULLE PART AILLEURS (20 déc. 2026, demande de l'auteur : « les impacts
+	# ⭐⭐⭐ LES EFFETS SE POSENT ICI, ET NULLE PART AILLEURS (16 déc. 2026, demande de l'auteur : « les impacts
 	# devraient se jouer sur les cibles touchées, pas sur la zone entière »). ⚠️ SEUL ENDROIT QUI EN DÉCIDE : un
 	# impact par créature touchée (le défaut), ou un seul sur la zone si la fiche le demande — voir
 	# `_poser_les_effets`, qui porte la règle et le pourquoi.
@@ -1910,7 +1910,7 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 	# ⚠️ Et la zone lui passe ses CASES (`cases`) : c'est d'elles que se déduit la taille d'un impact global.
 	_poser_les_effets(cap, prises, cases, unite_active)
 
-	# ⭐⭐⭐ LE JET N'EST PLUS ÉCRIT À PART (20 déc. 2026, demande de l'auteur : « les détails de l'attaque entre
+	# ⭐⭐⭐ LE JET N'EST PLUS ÉCRIT À PART (16 déc. 2026, demande de l'auteur : « les détails de l'attaque entre
 	# parenthèses après celle-ci, sans une ligne XXXX attaque en plus »). ⚠️⚠️ Le plateau l'écrivait ici, cible par
 	# cible, puis la ligne du pouvoir ENCORE avec les dégâts — le joueur lisait deux fois le même coup.
 	# ⭐ Il rejoint maintenant la PARENTHÈSE de la ligne du pouvoir, fusionné avec la phrase de son coup : c'est
@@ -1935,7 +1935,7 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 		_nom_colore
 	))
 
-	# ⭐⭐⭐ ET LA SAUVEGARDE DE L'EFFET SECONDAIRE EST PASSÉE DANS LA PARENTHÈSE (20 déc. 2026, dernière clause de la
+	# ⭐⭐⭐ ET LA SAUVEGARDE DE L'EFFET SECONDAIRE EST PASSÉE DANS LA PARENTHÈSE (16 déc. 2026, dernière clause de la
 	# demande de l'auteur : « et si effet secondaire : jet vs seuil comme pour l'attaque avec les détails »).
 	#
 	# ⚠️⚠️ ELLE ÉTAIT ICI, SUR SA PROPRE LIGNE (« Sauvegarde de X : mdf 12 contre 30 : raté »), et elle est
@@ -1965,7 +1965,7 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 
 
 ## LE SEUIL DE TOUCHE QUE LE CLASSEUR DEMANDE — le « DD » du d100, écrit à côté de la valeur d'attaque : c'est ce
-## que l'auteur réclame (« pas de jets de dés ou de sauvegarde affichés ni de seuil/DD », 19 déc. 2026).
+## que l'auteur réclame (« pas de jets de dés ou de sauvegarde affichés ni de seuil/DD », 16 déc. 2026).
 ##
 ## ⚠️⚠️ ON NE LE CALCULE PAS : `parametres_de(cap)` rend ce que le classeur a écrit (la colonne du seuil de touche du
 ## pouvoir). Vide pour tout autre système, et pour un pouvoir sans colonnes : le d20 écrit sa défense dans la ligne
@@ -2044,16 +2044,16 @@ func _poser_la_zone(origine: Vector2i) -> bool:
 		cap.forme_de_zone, cap.taille_de_zone, origine, mienne, _direction_du_mur()
 	)
 
-	# ⭐⭐⭐ LA ZONE SE VOIT AU SOL (18 déc. 2026). ⚠️⚠️ UNE ZONE DIRECTIONNELLE PART DU LANCEUR : le cône et la
+	# ⭐⭐⭐ LA ZONE SE VOIT AU SOL (16 déc. 2026). ⚠️⚠️ UNE ZONE DIRECTIONNELLE PART DU LANCEUR : le cône et la
 	# ligne ont leur POINTE pour pivot (c'est tout l'intérêt du travail sur les pivots à l'import) — on les pose
 	# donc sur le lanceur et on les TOURNE vers la case visée, sinon elles partent vers la droite en travers du
 	# plateau. Le mur se tourne avec sa propre direction (la touche R). Une zone CENTRÉE (cercle, anneau) se pose
 	# au milieu de ses cases et ne se tourne JAMAIS : elle n'a pas de direction.
-	# ⭐⭐⭐ LE TELEGRAPH N'EST PLUS ICI (18 déc. 2026) : l'auteur a choisi « le telegraph PENDANT la visée, l'impact
+	# ⭐⭐⭐ LE TELEGRAPH N'EST PLUS ICI (16 déc. 2026) : l'auteur a choisi « le telegraph PENDANT la visée, l'impact
 	# quand ça tombe ». Il vit désormais dans _suivre_la_zone_du_regard, qui le fait suivre la case survolée. C'est
 	# d'ailleurs plus juste ainsi : l'avertissement d'une zone se donne quand on vise, pas quand on frappe. Ce qui
 	# reste ici, c'est ce qui TOMBE.
-	# ⭐⭐⭐ CE QUI TOMBE N'EST PLUS ICI (20 déc. 2026, demande de l'auteur : « les impacts devraient se jouer sur les
+	# ⭐⭐⭐ CE QUI TOMBE N'EST PLUS ICI (16 déc. 2026, demande de l'auteur : « les impacts devraient se jouer sur les
 	# cibles touchées, pas sur la zone entière »). L'écran ne joue plus rien à la pose : il ramasse les créatures que
 	# la zone prend, et c'est `_lancer_sur` — donc le MÊME chemin qu'un clic sur une créature — qui pose les effets,
 	# au bon endroit et au bon nombre. Voir `_poser_les_effets`, seul endroit qui en décide.
@@ -2086,7 +2086,7 @@ func _poser_la_zone(origine: Vector2i) -> bool:
 ##
 ## ⚠️ C'est ce qui remplace les phrases brutes que l'écran poussait une par une : le journal, lui, les rassemble en
 ## UNE ligne — « Aarakocra A lance Talon sur Héros B !  →  Héros B subit 6 dégâts (1d4+2) · … ».
-## ⭐⭐⭐ CE QU'UNE CAPACITÉ A FAIT, POUR LA LIGNE DU JOURNAL (19 déc. 2026, demande de l'auteur : « pareil sur les
+## ⭐⭐⭐ CE QU'UNE CAPACITÉ A FAIT, POUR LA LIGNE DU JOURNAL (16 déc. 2026, demande de l'auteur : « pareil sur les
 ## capacités j'aimerais avoir des détails dans le journal (on n'a aucun jet, sauvegarde, etc...) »).
 ##
 ## ⚠️⚠️ LA FONCTION NE COMPOSE PLUS RIEN ELLE-MÊME, ET C'EST TOUT LE POINT : elle lisait `detail["phrases"]` en bloc,
@@ -2099,7 +2099,7 @@ func _les_bilans_du_rapport(rapport: Dictionary, cap: FicheCapacite) -> Array[Di
 	# BILAN DU COUP (voir JournalDeCombat.detail_du_coup_de_pouvoir) : le plateau n'écrit plus de ligne de jet
 	# séparée, et le journal a besoin de ces deux mots pour composer la même parenthèse que l'écran classique.
 	# ⚠️ `_seuil_de_touche` rend une chaîne vide hors d100, et le journal saute alors le seuil de lui-même.
-	# ⭐⭐⭐ ET LES COLONNES DU CLASSEUR AVEC, pour la forme d100 que l'auteur a dictée le 20 déc. 2026 (« si option
+	# ⭐⭐⭐ ET LES COLONNES DU CLASSEUR AVEC, pour la forme d100 que l'auteur a dictée le 16 déc. 2026 (« si option
 	# touche toujours -> toucher auto sinon Jet|stat attaque|stat defense [seuil], XXX dégâts de "Element" [stats
 	# dégats|effet pouvoir|stat defense degats] ») : c'est d'elles que viennent « toucher auto », le nom des stats
 	# (« magie », « mdf ») et la formule des dégâts. `null` pour tout autre système, et le texte ne bouge pas.
@@ -2144,7 +2144,7 @@ func plateaux_occupants() -> Array[FicheEntite]:
 	return poses
 
 
-## LE TOUR D'UN MONSTRE : ⭐⭐⭐ IL JOUE COMME UN HÉROS (19 déc. 2026, demande de l'auteur : « l'ia des ennemis
+## LE TOUR D'UN MONSTRE : ⭐⭐⭐ IL JOUE COMME UN HÉROS (16 déc. 2026, demande de l'auteur : « l'ia des ennemis
 ## n'est pas implémentée pour leurs capacités spéciales… en classique ils les utilisent mais en tactique ils se
 ## contentent juste d'avancer et d'attaquer »).
 ##
@@ -2192,7 +2192,7 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		# le tour attendait un signal de fin de marche, et quand il n'arrivait pas, le tour ne se terminait
 		# JAMAIS — « Au tour de X », créature immobile, pour toujours. Une pause fixe suffit à laisser voir le
 		# déplacement, et elle ne peut pas se bloquer : c'est le tour qui commande, jamais l'image.
-		# ⭐⭐⭐ SE DÉPLACER EST UNE ACTION COMME UNE AUTRE (19 déc. 2026) : on attend le clic du joueur pour qu'il
+		# ⭐⭐⭐ SE DÉPLACER EST UNE ACTION COMME UNE AUTRE (16 déc. 2026) : on attend le clic du joueur pour qu'il
 		# voie OÙ la créature s'est posée AVANT qu'elle frappe. C'est ici que l'attente manquait le plus — l'ancienne
 		# pause fixe de 0,27 s enchaînait la marche et le coup sans laisser le temps de lire quoi que ce soit.
 		await _attendre_le_clic()
@@ -2210,7 +2210,7 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	# l'action, fin du combat) et ne fait PAS passer le tour : on s'en charge après.
 	if pouvoir != null:
 		pouvoir_choisi = {"capacite": pouvoir}
-		# ⭐⭐⭐ « EST-CE QUE J'AI AGI ? » — LA SEULE QUESTION QUI DÉCIDE SI LE TOUR S'ARRÊTE LÀ (20 déc. 2026).
+		# ⭐⭐⭐ « EST-CE QUE J'AI AGI ? » — LA SEULE QUESTION QUI DÉCIDE SI LE TOUR S'ARRÊTE LÀ (16 déc. 2026).
 		# ⚠️⚠️ ELLE SE LIT SUR CE QUE L'ÉCRAN RÉPOND, jamais sur `pouvoir_choisi` : celui-ci est vidé par la DÉPENSE
 		# de l'action, donc il est aussi vide après un pouvoir LANCÉ qu'après un pouvoir REFUSÉ. L'ancien garde
 		# croyait donc qu'aucun pouvoir n'était parti — y compris quand un l'était — et la créature retombait sur
@@ -2224,7 +2224,7 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			# (le plus d'ennemis, sans sacrifier les siens).
 			ancre = _placement_de_zone(monstre, pouvoir)
 			if ancre == Vector2i(-1, -1):
-				# ⭐⭐⭐ ON LE DIT (19 déc. 2026 — passe de l'auteur sur les choix de l'IA : « j'ai fait un test avec
+				# ⭐⭐⭐ ON LE DIT (16 déc. 2026 — passe de l'auteur sur les choix de l'IA : « j'ai fait un test avec
 				# Lashiec et il y a eu un tour où il n'a rien fait »). ⚠️⚠️ VOICI LE TOUR SILENCIEUX, ET IL EST
 				# MESURÉ : le pouvoir a été choisi AVANT le déplacement (c'est sa portée qui dit jusqu'où aller),
 				# et depuis la NOUVELLE case sa zone ne se pose plus nulle part — un allié dedans, le relief, ou
@@ -2296,7 +2296,7 @@ func _tracer_la_decision(
 			% [monstre.nom, posture, portee_voulue]
 		)
 		return
-	# ⚠️ LA MÊME MESURE QUE LA DÉCISION (19 déc. 2026) : ce relevé se lisait de COIN À COIN, et il annonçait donc
+	# ⚠️ LA MÊME MESURE QUE LA DÉCISION (16 déc. 2026) : ce relevé se lisait de COIN À COIN, et il annonçait donc
 	# une distance plus grande que celle que l'IA venait de juger (« cible à 3 cases » alors qu'elle la touchait) —
 	# un relevé qu'on croit est un relevé qui mesure comme la décision qu'il raconte.
 	var ecart := plateau.distance_des_corps(
@@ -2333,7 +2333,7 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 			continue
 		if plateau.camp_de(autre) == plateau.camp_de(monstre):
 			continue
-		# ⚠️⚠️ LA DISTANCE DES CORPS, PAS CELLE DES ORIGINES (19 déc. 2026 — voir la même correction dans
+		# ⚠️⚠️ LA DISTANCE DES CORPS, PAS CELLE DES ORIGINES (16 déc. 2026 — voir la même correction dans
 		# `_le_pouvoir_part_d_ici`, qui portait l'aberration identique) : de coin à coin, un grand corps
 		# croyait sa cible plus loin qu'elle ne l'est.
 		var ecart := plateau.distance_des_corps(
@@ -2341,7 +2341,7 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 		)
 		if ecart < 1 or ecart > portee:
 			continue
-		# ⭐⭐⭐ ON N'Y MET PAS CE QUI NE RÉPOND PAS AU POUVOIR (20 déc. 2026, bug de ciblage signalé par l'auteur :
+		# ⭐⭐⭐ ON N'Y MET PAS CE QUI NE RÉPOND PAS AU POUVOIR (16 déc. 2026, bug de ciblage signalé par l'auteur :
 		# « il a tenté un deathspell sur un personnage immunisé »). ⚠️ LA RÈGLE EST CELLE DU CLASSEUR, et elle se
 		# DEMANDE à la couche partagée : `ReglesCombat.la_cible_repond_au_pouvoir` interroge l'ÉLÉMENT DE TOUCHE du
 		# pouvoir (celui du jet), jamais celui de ses dégâts — DeathSpell touche par le Bio alors que son effet est
@@ -2380,7 +2380,7 @@ func _choix_du_pouvoir(monstre: FicheEntite) -> Dictionary:
 	return IaDeMonstre.pouvoir_du_tour(
 		regles,
 		monstre,
-		# ⭐⭐⭐ LA LISTE DE L'IA, ET NON CELLE DU MENU (20 déc. 2026). `get_capacites_utilisables` écarte une capacité
+		# ⭐⭐⭐ LA LISTE DE L'IA, ET NON CELLE DU MENU (16 déc. 2026). `get_capacites_utilisables` écarte une capacité
 		# que la créature ne peut PAS PAYER — sa documentation dit déjà « du menu de magie, de la liste des capacités
 		# utilisables, des attaques de base ET DE L'IA ». L'ancienne liste d'ici était celle qu'on AFFICHE
 		# (`get_capacites_a_proposer_en_combat`, qui suit GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES) : le jour
@@ -2396,7 +2396,7 @@ func _choix_du_pouvoir(monstre: FicheEntite) -> Dictionary:
 ## ⭐⭐⭐ CE POUVOIR PEUT-IL PARTIR D'OÙ LA CRÉATURE SE TROUVE ? C'est la porte de l'atteinte, et c'est TOUT ce que le
 ## plateau ajoute à la décision commune : ici, une distance se compte en CASES, et une zone se pose sur une case.
 ##
-## ⚠️⚠️ LA DISTANCE EST CELLE DES CORPS, PAS CELLE DES ORIGINES (19 déc. 2026 — aberration mesurée : `plateau.distance`
+## ⚠️⚠️ LA DISTANCE EST CELLE DES CORPS, PAS CELLE DES ORIGINES (16 déc. 2026 — aberration mesurée : `plateau.distance`
 ## compte de COIN À COIN, si bien que la cible collée au flanc d'un grand corps était comptée une ou deux cases plus
 ## loin qu'elle ne l'est ; la créature croyait son pouvoir hors de portée et ne lançait rien alors que son CORPS la
 ## touchait). C'est la mesure que prennent déjà la mêlée, le ciblage du joueur et le refus expliqué.
@@ -2404,7 +2404,7 @@ func _le_pouvoir_part_d_ici(monstre: FicheEntite, capacite: FicheCapacite) -> bo
 	if capacite == null:
 		return false
 	if _le_pouvoir_vise_une_zone(capacite):
-		# ⚠️ TOUTES LES FORMES, DIRECTIONNELLES COMPRISES depuis le 20 déc. 2026 (voir `_placement_de_zone`) : un
+		# ⚠️ TOUTES LES FORMES, DIRECTIONNELLES COMPRISES depuis le 16 déc. 2026 (voir `_placement_de_zone`) : un
 		# cône, une ligne ou un blast se placent aussi, puisque leur case visée donne leur orientation.
 		return _placement_de_zone(monstre, capacite) != Vector2i(-1, -1)
 	var mienne := plateau.origine_de(monstre)
@@ -2451,7 +2451,7 @@ func _vivants_du_camp_de(monstre: FicheEntite) -> Array[FicheEntite]:
 ## — c'est le piège de la portée, et la raison d'être de ce lecteur-là.
 ## Rend Vector2i(-1, -1) quand aucun placement ne vaut le coup — la créature renonce et garde son tour.
 ##
-## ⭐⭐⭐ ELLE PLACE TOUTES LES FORMES, DIRECTIONNELLES COMPRISES (20 déc. 2026, correction de l'auteur) : « sur le
+## ⭐⭐⭐ ELLE PLACE TOUTES LES FORMES, DIRECTIONNELLES COMPRISES (16 déc. 2026, correction de l'auteur) : « sur le
 ## plateau thunder halbert normalement a une zone d'action, elle cible tout ceux qui sont dans la zone pas tout le
 ## groupe. C'est la différence entre le tactique et le classique on n'utilise pas le même système de ciblage ».
 ## ⚠️⚠️ LA CASE VISÉE NE VEUT PAS DIRE LA MÊME CHOSE SELON LA FAMILLE, et c'est la règle des formes qui le dit
@@ -2636,7 +2636,7 @@ func _l_animation_d_un_coup(attaquant: FicheEntite) -> PackedScene:
 	return attaquant.anim_tactical
 
 
-## ⭐⭐⭐ L'ANIMATION D'UN POUVOIR SUR LE PLATEAU (19 déc. 2026 — CORRIGÉ, et le défaut était mesuré).
+## ⭐⭐⭐ L'ANIMATION D'UN POUVOIR SUR LE PLATEAU (16 déc. 2026 — CORRIGÉ, et le défaut était mesuré).
 ##
 ## Ce qu'a vu l'auteur : « les animations d'impact ne jouent pas (j'ai bien les projectiles en revanche) ».
 ## ⚠️⚠️ LA MESURE EXPLIQUE TOUT, ET ELLE EST SANS APPEL : sur ses 200 pouvoirs, **AUCUN** ne remplit
@@ -2661,7 +2661,7 @@ func _l_effet_d_un_pouvoir(cap: FicheCapacite) -> PackedScene:
 	return cap.effet_visuel
 
 
-## ⭐⭐⭐ OÙ SE POSENT LES EFFETS D'UN LANCER, ET COMBIEN (20 déc. 2026, demande de l'auteur : « les impacts
+## ⭐⭐⭐ OÙ SE POSENT LES EFFETS D'UN LANCER, ET COMBIEN (16 déc. 2026, demande de l'auteur : « les impacts
 ## devraient se jouer sur les cibles touchées, pas sur la zone entière … et un ou plusieurs projectile par
 ## adversaire ciblé (ce serait bien d'avoir un nombre réglable ici) »).
 ##
@@ -2713,11 +2713,11 @@ func _poser_les_effets(cap: FicheCapacite, prises: Array[FicheEntite], cases: Ar
 		for _i in range(repetitions):
 			if poses >= EFFETS_SIMULTANES_MAX:
 				return
-			# ⭐⭐⭐ L'IMPACT D'UN POUVOIR NE SE TOURNE PAS (20 déc. 2026, demande de l'auteur : « En mode tactique
+			# ⭐⭐⭐ L'IMPACT D'UN POUVOIR NE SE TOURNE PAS (16 déc. 2026, demande de l'auteur : « En mode tactique
 			# appliquer l'animation d'impact sans orientation (laisser l'orientation sur l'animation de projectile) »).
 			# C'est le PROJECTILE qui porte le geste : il part du lanceur, tourné vers sa cible. L'impact se pose tel
 			# qu'il a été dessiné. ⚠️⚠️ LE COUP D'ARME, LUI, GARDE SON ORIENTATION (voir `_frapper`) : une entaille a
-			# un sens, et l'auteur l'avait demandée le 18 déc. 2026 — la distinction est donc celle du GESTE (un coup)
+			# un sens, et l'auteur l'avait demandée le 16 déc. 2026 — la distinction est donc celle du GESTE (un coup)
 			# contre l'ATTERRISSAGE (un sort).
 			_poser_un_effet(depuis, ou, projectile, impact, echelle, vitesse, delai, false)
 			delai += DECALAGE_ENTRE_LES_EFFETS
@@ -2759,7 +2759,7 @@ func _cote_des_cases(cases: Array[Vector2i]) -> int:
 	return maxi(coin_max.x - coin_min.x, coin_max.y - coin_min.y) + 1
 
 
-## ⭐⭐⭐ LA VITESSE DES ANIMATIONS PENDANT LE TOUR D'UN MONSTRE (19 déc. 2026, demande de l'auteur : « quand un
+## ⭐⭐⭐ LA VITESSE DES ANIMATIONS PENDANT LE TOUR D'UN MONSTRE (16 déc. 2026, demande de l'auteur : « quand un
 ## ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »).
 ##
 ## ⚠️⚠️ UN SEUL ENDROIT, LU PAR LES TROIS PORTES QUI POSENT UN EFFET : le pouvoir (avec ou sans zone), le coup
@@ -2776,7 +2776,7 @@ func _vitesse_des_effets() -> float:
 	return 1.0
 
 
-## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE, COMME DANS LE COMBAT CLASSIQUE (18 déc. 2026, demande de
+## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE, COMME DANS LE COMBAT CLASSIQUE (16 déc. 2026, demande de
 ## l'auteur : « pourrais-tu faire comme en mode classique quand on clique droit sur un personnage ou un ennemi ? »).
 ##
 ## ⭐⭐ LA RÈGLE N'EST PAS RECOPIÉE, ELLE EST REPRISE : un héros ouvre LA MÊME fiche que la taverne, EN LECTURE
@@ -2817,7 +2817,7 @@ func _ouvrir_la_fiche_sous_la_souris(position_pixels: Vector2) -> bool:
 	return true
 
 
-## ⭐⭐⭐ LE TELEGRAPH D'UNE ZONE SUIT LA VISÉE (18 déc. 2026, demande de l'auteur) : il apparaît PENDANT qu'on
+## ⭐⭐⭐ LE TELEGRAPH D'UNE ZONE SUIT LA VISÉE (16 déc. 2026, demande de l'auteur) : il apparaît PENDANT qu'on
 ## survole, et non plus au moment où la zone tombe — c'est exactement ce pour quoi le pack a une famille
 ## « telegraphs » distincte des « impacts », et c'est le choix que l'auteur a fait.
 ##
@@ -2875,7 +2875,7 @@ func _le_telegraph_d_une_forme(forme: GameConstants.FormeDeZone) -> PackedScene:
 			chemin = TELEGRAPH_DU_CONE
 		GameConstants.FormeDeZone.LINE, GameConstants.FormeDeZone.WALL:
 			chemin = TELEGRAPH_DE_LA_LIGNE
-		# ⚠️⚠️ BLAST ET BURST SONT DES CARRÉS, PAS DES CERCLES (correction de l'auteur, 18 déc. 2026) : ils
+		# ⚠️⚠️ BLAST ET BURST SONT DES CARRÉS, PAS DES CERCLES (correction de l'auteur, 16 déc. 2026) : ils
 		# n'ont donc pas le telegraph du cercle — voir TELEGRAPH_DU_CARRE, où vit tout ce qu'il y a à savoir.
 		GameConstants.FormeDeZone.BLAST, GameConstants.FormeDeZone.BURST:
 			chemin = TELEGRAPH_DU_CARRE
@@ -2901,7 +2901,7 @@ func _centre_des_cases(cases: Array[Vector2i]) -> Vector2:
 	) * float(GameConstants.PIXELS_PAR_CASE)
 
 
-## ⭐⭐⭐ SES COUPS, CEUX DE SA FICHE (20 déc. 2026, retour de l'auteur, ses mots : « Je t'invite à relire la façon dont
+## ⭐⭐⭐ SES COUPS, CEUX DE SA FICHE (16 déc. 2026, retour de l'auteur, ses mots : « Je t'invite à relire la façon dont
 ## l'IA joue en classique : en tactique on doit arriver à un résultat similaire mais avec une gestion des zones en
 ## plus dans la sélection des pouvoirs (la sélection des pouvoirs et les déplacements de l'IA sont les seules choses
 ## qui changent en mode tactique, ainsi que la zone d'application de ces pouvoirs, mais les modes de
@@ -2941,7 +2941,7 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 			# Une attaque épuisée rend la main à l'attaque par défaut de la fiche : le coup part quand même.
 			_frapper(monstre, cible)
 			continue
-		# ⭐⭐⭐ SUR LE PLATEAU, LE CIBLAGE EST LA ZONE — PAS LE GROUPE DU CLASSIQUE (20 déc. 2026, correction de
+		# ⭐⭐⭐ SUR LE PLATEAU, LE CIBLAGE EST LA ZONE — PAS LE GROUPE DU CLASSIQUE (16 déc. 2026, correction de
 		# l'auteur) : « sur le plateau thunder halbert normalement a une zone d'action, elle cible tout ceux qui sont
 		# dans la zone pas tout le groupe. C'est la différence entre le tactique et le classique on n'utilise pas le
 		# même système de ciblage ».
@@ -2984,12 +2984,12 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		_dire("%s ne peut rien faire à %s." % [_nom_colore(attaquant), _nom_colore(defenseur)])
 		return
 
-	# ⭐⭐⭐ LE COUP SE VOIT AVANT DE SE LIRE (18 déc. 2026, demande de l'auteur : « j'ai branché une animation sur
+	# ⭐⭐⭐ LE COUP SE VOIT AVANT DE SE LIRE (16 déc. 2026, demande de l'auteur : « j'ai branché une animation sur
 	# le hunt knife que Chaz utilise »). L'effet se pose SUR LE DÉFENSEUR — c'est là qu'un coup porte — et il est
 	# ORIENTÉ vers lui, de l'attaquant au défenseur : un coup d'épée ne balaie pas dans le vide.
 	# ⭐ L'orientation n'est demandée QUE pour un geste directionnel : une aura d'état n'en a pas, et c'est
 	# l'appelant qui le sait (voir EffetsVisuels, dont le défaut ne tourne rien du tout).
-	# ⭐⭐⭐ UNE ARME À DISTANCE TIRE ENFIN SON PROJECTILE (20 déc. 2026, demande de l'auteur : « la seconde
+	# ⭐⭐⭐ UNE ARME À DISTANCE TIRE ENFIN SON PROJECTILE (16 déc. 2026, demande de l'auteur : « la seconde
 	# représente le(s) projectiles en mode tactique (n'existe pas pour les items, il faut le rajouter pour les
 	# armes à distance par exemple) »). ⚠️ SANS PROJECTILE, RIEN NE CHANGE : sans lui, la porte pose l'impact sur
 	# place, exactement comme le `jouer` d'avant — même position, même échelle, même orientation (c'est justement
@@ -3010,7 +3010,7 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 			ECHELLE_DES_EFFETS,
 			_vitesse_des_effets(),
 			delai,
-			# ⭐⭐⭐ LE COUP GARDE SON ORIENTATION (18 déc. 2026 : « l'animation d'impact ne s'oriente plus dans le
+			# ⭐⭐⭐ LE COUP GARDE SON ORIENTATION (16 déc. 2026 : « l'animation d'impact ne s'oriente plus dans le
 			# sens de l'attaque » — une entaille part du bon côté). C'est le seul endroit qui la demande encore : un
 			# IMPACT DE POUVOIR, lui, se pose sans orientation, puisque le projectile porte le geste (voir
 			# `_poser_les_effets`, et EffetsVisuels.lancer::orienter_l_impact).
@@ -3037,7 +3037,7 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		defenseur.est_vivant(),
 		false,
 		"",
-		# ⭐⭐⭐ LE COUP PORTE AUSSI LE DÉTAIL DE SES DÉGÂTS QUAND LE COMBAT EST CELUI DU CLASSEUR (20 déc. 2026,
+		# ⭐⭐⭐ LE COUP PORTE AUSSI LE DÉTAIL DE SES DÉGÂTS QUAND LE COMBAT EST CELUI DU CLASSEUR (16 déc. 2026,
 		# retour de l'auteur : « Sur une attaque je n'ai pas le détail des dégâts (juste 91) »). ⚠️ Les valeurs par
 		# défaut du classeur : une attaque d'arme n'a pas de pouvoir à elle, sa formule EST celle du classeur.
 		params_du_classeur
@@ -3086,13 +3086,13 @@ func _expliquer_le_refus(vise: FicheEntite) -> void:
 	)
 
 
-## ⭐⭐⭐ LE JOURNAL GARDE UN HISTORIQUE (18 déc. 2026, décision de l'auteur : « journal longueur fixe avec
+## ⭐⭐⭐ LE JOURNAL GARDE UN HISTORIQUE (16 déc. 2026, décision de l'auteur : « journal longueur fixe avec
 ## défilement »). Chaque phrase s'AJOUTE au lieu de remplacer la précédente : c'est ce qui permet de relire ce qui
 ## vient de se passer, et c'est ce qui donne au défilement une raison d'être. Le cadre du journal est borné, et
 ## `scroll_following` le fait descendre tout seul sur la dernière ligne (voir `_construire_le_panneau_de_droite`).
 ## ⚠️ LA MÉMOIRE EST PLAFONNÉE (voir LIGNES_JOURNAL_MAX) : on coupe par le DÉBUT, jamais par la fin — c'est la fin
 ## qu'on lit —, exactement comme le journal du combat classique retire ses vieux paragraphes (combat.gd::_log).
-## ⭐⭐⭐ LE TOUR D'UN MONSTRE S'ARRÊTE ICI, ET ATTEND LE CLIC DU JOUEUR (19 déc. 2026, demande de l'auteur :
+## ⭐⭐⭐ LE TOUR D'UN MONSTRE S'ARRÊTE ICI, ET ATTEND LE CLIC DU JOUEUR (16 déc. 2026, demande de l'auteur :
 ## « j'aimerais qu'on ait besoin de cliquer entre chaque action (quand le log affiche le texte de l'action) comme
 ## en mode classique, pour le moment les ennemis enchaînent leurs actions sans repos »).
 ##
@@ -3374,7 +3374,7 @@ func _dessiner_la_carte() -> void:
 ## ==============================================================================
 
 ## ==============================================================================
-## LA SOURIS — CE QU'ELLE ATTEND, ET CE QU'ELLE TOUCHE (19 déc. 2026)
+## LA SOURIS — CE QU'ELLE ATTEND, ET CE QU'ELLE TOUCHE (16 déc. 2026)
 ## ==============================================================================
 
 ## ⭐⭐⭐ DEUX CHOSES SE PASSENT ICI, ET LES DEUX DOIVENT ARRIVER AVANT LE GUILLAUME-CI DES CONTROLS : `_input` passe
@@ -3412,7 +3412,7 @@ func _input(event: InputEvent) -> void:
 ## `_la_menace_survolee`) et l'aperçu de la forme d'une zone visée (voir `_suivre_la_zone_du_regard`).
 ##
 ## ⚠️⚠️ C'EST LE SEUL ENDROIT QUI ÉCRIT `case_survolee` : un état qu'on écrit de plusieurs côtés est un état qu'on
-## oublie d'éteindre quelque part — c'est exactement ce qui est arrivé jusqu'au 19 déc. 2026, où la seule écriture
+## oublie d'éteindre quelque part — c'est exactement ce qui est arrivé jusqu'au 16 déc. 2026, où la seule écriture
 ## vivait dans la branche d'une visée de zone.
 ##
 ## ⚠️ ON NE REDESSINE QUE QUAND LA CASE CHANGE : un mouvement de souris arrive des dizaines de fois par seconde, et
@@ -3430,7 +3430,7 @@ func _suivre_la_souris(position_ecran: Vector2) -> void:
 	if survolee == case_survolee:
 		return
 	case_survolee = survolee
-	# ⭐⭐⭐ L'APERÇU D'UNE ZONE VISÉE SUIT LA CASE COMME AVANT (18 déc. 2026) : il ne se pose QUE si un pouvoir de
+	# ⭐⭐⭐ L'APERÇU D'UNE ZONE VISÉE SUIT LA CASE COMME AVANT (16 déc. 2026) : il ne se pose QUE si un pouvoir de
 	# zone est armé, et c'est `_le_pouvoir_vise_une_zone` qui le dit. La nappe de menace, elle, se tait dès qu'une
 	# option est armée — c'est `_la_menace_survolee` qui décide, et personne d'autre.
 	var cap_survole: FicheCapacite = pouvoir_choisi.get("capacite", null)
@@ -3450,7 +3450,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# ⭐⭐⭐ LA SOURIS QUI PASSE AU-DESSUS DE LA CARTE (14 déc. 2026, quatrième demande de l'auteur) : c'est ce qui
 	# permet de montrer la FORME d'une capacité de zone là où elle tomberait, avant de la poser — et la MENACE de
 	# l'adversaire survolé (voir `_la_menace_survolee`).
-	# ⚠️⚠️ CE SUIVI N'EST PLUS ICI, IL EST DANS `_input` (19 déc. 2026, voir `_suivre_la_souris`) : ici, il ne
+	# ⚠️⚠️ CE SUIVI N'EST PLUS ICI, IL EST DANS `_input` (16 déc. 2026, voir `_suivre_la_souris`) : ici, il ne
 	# suivait la souris QUE pendant une visée de zone. La nappe de menace ne pouvait donc pas s'afficher au survol
 	# ordinaire, et la case survolée restait figée sur la dernière visée — l'auteur a vu la nappe s'afficher une fois
 	# et ne plus jamais s'éteindre. ⚠️ ET `_input` VOIT TOUS LES MOUVEMENTS, y compris ceux que le panneau du bas
@@ -3471,7 +3471,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var droit := event as InputEventMouseButton
 		if droit.pressed and droit.button_index == MOUSE_BUTTON_RIGHT:
-			# ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE (18 déc. 2026, demande de l'auteur), avant de
+			# ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE (16 déc. 2026, demande de l'auteur), avant de
 			# retomber sur l'annulation — voir `_ouvrir_la_fiche_sous_la_souris`, qui reprend la fiche du héros en
 			# LECTURE SEULE et celle de la créature avec ses « ??? ».
 			# ⚠️⚠️ L'ANNULATION GARDE LA PRIORITÉ QUAND UN POUVOIR EST EN COURS, et c'est la règle du classique :
@@ -3482,7 +3482,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_annuler_la_selection()
 			return
 
-	# ⚠️⚠️ LE SUIVI DE LA SOURIS N'EST PLUS DANS CE GUILLAUME-CI (19 déc. 2026) : il est dans `_input`, où il voit
+	# ⚠️⚠️ LE SUIVI DE LA SOURIS N'EST PLUS DANS CE GUILLAUME-CI (16 déc. 2026) : il est dans `_input`, où il voit
 	# AUSSI les mouvements que ce guichet-ci ne reçoit jamais. Voir `_suivre_la_souris`, et la note du haut de
 	# `_unhandled_input` — c'est cette dispersion qui avait fait naître le défaut du survol.
 	if event is InputEventMouseButton:
@@ -3501,7 +3501,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# donc depuis la case d'arrivée pendant que le combattant y glisse encore.
 	if mouvement_en_cours:
 		return
-	# ⚠️⚠️ CE GARDE A DÉMÉNAGÉ PLUS BAS, APRÈS LA LECTURE DE LA CASE CLIQUÉE (18 déc. 2026). Il refusait ici TOUT
+	# ⚠️⚠️ CE GARDE A DÉMÉNAGÉ PLUS BAS, APRÈS LA LECTURE DE LA CASE CLIQUÉE (16 déc. 2026). Il refusait ici TOUT
 	# clic une fois l'action prise, y compris une case bleue : la zone restait dessinée — la liste survit bien à
 	# l'action, c'est ce que la séparation a changé — et le héros ne bougeait plus pour autant. ⭐ Un refus doit
 	# distinguer ce qui reste permis ; son nouveau texte est juste après la lecture de `vise`.
@@ -3516,7 +3516,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var vise: Variant = plateau.unite_sur(case_visee)
-	# ⭐⭐⭐ APRÈS UNE ACTION, LE DÉPLACEMENT RESTE OUVERT — ET LUI SEUL (décision de l'auteur, 18 déc. 2026 : « on
+	# ⭐⭐⭐ APRÈS UNE ACTION, LE DÉPLACEMENT RESTE OUVERT — ET LUI SEUL (décision de l'auteur, 16 déc. 2026 : « on
 	# peut agir et se déplacer ensuite, ou se déplacer en partie, agir et terminer son déplacement »).
 	# ⚠️⚠️ LE REFUS VIVAIT PLUS HAUT ET NE DISTINGUAIT RIEN : il renvoyait le clic dès que l'action était prise,
 	# donc une case bleue aussi. C'est ce que l'auteur a vu en jouant — « je ne peux pas me déplacer de nouveau
@@ -3580,7 +3580,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# peut désormais avancer en plusieurs fois tant qu'il lui reste des points — c'est ce que l'auteur a
 		# demandé, et c'est la seule chose qui change : l'action, elle, se dépense toujours de la même façon.
 		# ⚠️ Le coût est celui du CHEMIN RÉELLEMENT PARCOURU (dernier_chemin, établi par _deplacer juste avant).
-		# ⚠️⚠️ ET IL SE LIT AVEC LA RÈGLE DU PLATEAU, PAS EN ADDITIONNANT DES CASES (18 déc. 2026, bug signalé par
+		# ⚠️⚠️ ET IL SE LIT AVEC LA RÈGLE DU PLATEAU, PAS EN ADDITIONNANT DES CASES (16 déc. 2026, bug signalé par
 		# l'auteur : « si je me déplace au maximum dans ma diagonale, une fois arrivé, il me reste encore une case »).
 		# L'écran faisait ici `deplacement_depense += cout_de(case)` pour chaque case du chemin : 1 par case, donc la
 		# demi-case des diagonales était perdue (un pas en diagonale vaut 3, pas 2) et la case de DÉPART était payée
@@ -3589,7 +3589,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# de pas que le calcul de la zone bleue : le prix payé et la zone atteignable ne peuvent plus diverger.
 		deplacement_depense += plateau.prix_du_chemin(dernier_chemin, unite_active)
 		# ⚠️ La règle des points reste dans ReglesTactiques : l'écran ne fait que lui en passer moins.
-		# ⭐⭐⭐ ON REPASSE DANS L'UNITÉ DE LA ZONE (18 déc. 2026) : DEUX unités cohabitent dans le déplacement, et
+		# ⭐⭐⭐ ON REPASSE DANS L'UNITÉ DE LA ZONE (16 déc. 2026) : DEUX unités cohabitent dans le déplacement, et
 		# c'est là que l'auteur a vu le bug DEUX fois, dans les deux sens.
 		#   • le BUDGET et la ZONE comptent en CASES, avec l'alternance 1-2-1-2 des diagonales (deux pas en diagonale
 		#     coûtent 1 puis 2, soit une case et demie en moyenne — c'est la règle que l'auteur a demandée) ;

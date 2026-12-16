@@ -328,7 +328,7 @@ func test_l_arene_a_des_niveaux() -> void:
 	_fin("L'arène amène chaque emplacement au niveau demandé")
 
 
-## ⭐⭐⭐ LA CASE DU MODE TACTIQUE (20 déc. 2026, demande de l'auteur : « une case à cocher mode tactique sur l'écran
+## ⭐⭐⭐ LA CASE DU MODE TACTIQUE (16 déc. 2026, demande de l'auteur : « une case à cocher mode tactique sur l'écran
 ## de combat debug comme ça je peux passer d'un mode à l'autre sans quitter et éditer ma config à chaque fois »).
 ##
 ## ⚠️⚠️ CE QUI COMPTE N'EST PAS QUE LA CASE EXISTE, MAIS QUE LE CHOIX ARRIVE JUSQU'À L'ÉCRAN DE COMBAT : l'essai

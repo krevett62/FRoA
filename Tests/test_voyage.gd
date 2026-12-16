@@ -285,7 +285,7 @@ func test_rythme_des_evenements() -> void:
 
 	var toujours: FicheRegion = region.duplicate()
 	toujours.chance_evenement_par_heure = 100
-	# ⭐⭐⭐ LE RYTHME SE COMPTE EN ÉTAPES, PAS EN HEURES (règle de l'auteur, 19 déc. 2026 : « on ne doit avoir
+	# ⭐⭐⭐ LE RYTHME SE COMPTE EN ÉTAPES, PAS EN HEURES (règle de l'auteur, 16 déc. 2026 : « on ne doit avoir
 	# qu'un évènement toutes les HEURES_PAR_ETAPE maximum »). Les durées sont donc données en étapes, et la
 	# constante est LUE : la régler sur 2 ne doublera pas le nombre d'événements par étape, ça raccourcira
 	# l'étape. C'est cet essai qui gardait l'ancien compte (une heure = un jet), d'où les deux rouges du 19 déc.
@@ -1005,7 +1005,7 @@ func test_la_table_de_la_nuit() -> void:
 
 	var trois_heures := 3.0
 	# ⚠️ Le nombre d'événements se compte en CRÉNEAUX d'une étape, jamais en heures (« un évènement toutes les
-	# HEURES_PAR_ETAPE maximum », règle de l'auteur du 19 déc. 2026) — et la constante est LUE, pas recopiée.
+	# HEURES_PAR_ETAPE maximum », règle de l'auteur du 16 déc. 2026) — et la constante est LUE, pas recopiée.
 	var creneaux := int(round(trois_heures / GameConstants.HEURES_PAR_ETAPE))
 	var midi := TempsJeu.new(1, 12.0)
 	var minuit := TempsJeu.new(1, 23.0)

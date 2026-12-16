@@ -159,7 +159,7 @@ func test_une_victoire_ouvre_le_butin_du_lieu() -> void:
 
 
 ## ==============================================================================
-## 3. LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 18 déc. 2026)
+## 3. LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 16 déc. 2026)
 ## ==============================================================================
 
 ## ⭐⭐⭐ « TU ARRIVERAIS À AJOUTER DES ICÔNES AUX MENUS EN COMBAT ? » (auteur). On éprouve le MÉCANISME, pas le
@@ -177,7 +177,7 @@ func test_une_victoire_ouvre_le_butin_du_lieu() -> void:
 ##
 ## ⚠️⚠️ L'ÉCRAN NE LAISSE JAMAIS UN BOUTON MUET : chaque bouton d'action porte SOIT l'icône que l'auteur a
 ## posée, SOIT son mot. C'est ce qui rend cette vérification stable dans le temps — l'auteur annonce ses images
-## une par une (18 déc. 2026 : « l'image sera pour les deux boutons »), et un essai qui exigerait « pas encore
+## une par une (16 déc. 2026 : « l'image sera pour les deux boutons »), et un essai qui exigerait « pas encore
 ## d'icône » tomberait le jour même où il la dépose, pour rien.
 ## ⭐ Le SEUL bouton dont aucune image n'est annoncée, le Retour, garde sa face « sans icône » : c'est elle qui
 ## empêche la table de s'étendre toute seule à un bouton que l'auteur n'a pas dessiné.
@@ -206,7 +206,7 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 
 	# ⚠️ LES QUATRE BOUTONS HABILLÉS, puis ceux dont l'auteur a ANNONCÉ une image, puis celui dont il n'en a
 	# jamais parlé : le compte est lu ici, jamais recopié d'ailleurs.
-	# ⭐⭐⭐ L'ÉQUIPER EST PASSÉ DANS LES HABILLÉS (20 déc. 2026 : « en mode classique le bouton "equiper" n'a pas
+	# ⭐⭐⭐ L'ÉQUIPER EST PASSÉ DANS LES HABILLÉS (16 déc. 2026 : « en mode classique le bouton "equiper" n'a pas
 	# d'icône »). ⚠️ Le fichier `icon-equip.png` EXISTAIT et la table des icônes connaissait l'action : c'est cet
 	# écran-ci qui oubliait de la POSER, et aucune icône posée à la main ne le lui aurait appris — cet essai-là,
 	# si : il exigeait seulement que le bouton ne soit pas MUET, et son mot « Équiper » le sauvaient.
@@ -255,7 +255,7 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ FUIR SE DÉCIDE AU DÉBUT DE LA MANCHE (décision de l'auteur, 18 déc. 2026 : « début du tour on décide si on
+## ⭐⭐⭐ FUIR SE DÉCIDE AU DÉBUT DE LA MANCHE (décision de l'auteur, 16 déc. 2026 : « début du tour on décide si on
 ## planifie le tour ou si on tente de fuir et on résout »).
 ##
 ## ⭐⭐ CE QU'ON ÉPROUVE EST LE MOMENT, PAS LE JET : que la fuite réussisse ou non est l'affaire de

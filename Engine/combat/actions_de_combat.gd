@@ -158,7 +158,7 @@ static func resoudre_un_coup(
 ## (`ReglesD100.resoudre_capacite`), pas de ses effets — un pouvoir du classeur n'écrit aucun effet, ses dégâts,
 ## ses soins et ses renforts vivent dans ses paramètres. C'est le pendant de `resoudre_un_coup` pour une capacité.
 ##
-## ⚠️⚠️ ELLE A DÉMÉNAGÉ DEPUIS L'ÉCRAN le jour où le plateau tactique a eu besoin de la MÊME frappe (17 déc. 2026,
+## ⚠️⚠️ ELLE A DÉMÉNAGÉ DEPUIS L'ÉCRAN le jour où le plateau tactique a eu besoin de la MÊME frappe (16 déc. 2026,
 ## demande de l'auteur : il ne pouvait lancer aucun pouvoir en d100 sur le plateau). La règle vivait dans
 ## combat.gd::frapper_avec_capacite, et deux écrans l'auraient recopiée — le credo du projet est qu'une règle n'a
 ## qu'un endroit. L'écran, lui, garde ce qui lui appartient : les mots flottants et le journal.
@@ -186,7 +186,7 @@ static func frapper_par_le_classeur(
 	# « Target » en décident (voir ParametresD100.type_effet), « Damage » sur les PV le RETIRE,
 	# « Boost » sur les PV le REND. Un soin du d100 arrive donc ici dans `resultat.degats` — Regen
 	# (« Boost » + « HP », 9999) rendait bel et bien 9999 PV de dégâts à son propre blessé, ce que
-	# l'auteur a vu le 19 déc. 2026 : « j'ai pu cibler un mort avec Regen mais ça n'a rien fait ».
+	# l'auteur a vu le 16 déc. 2026 : « j'ai pu cibler un mort avec Regen mais ça n'a rien fait ».
 	# `est_soin` lit la colonne « Type » pour le d100 et les effets écrits pour le d20 : les deux
 	# systèmes répondent à la même question, et la règle ne vit qu'ici.
 	var soigne: bool = regles.est_soin(cap)
@@ -209,7 +209,7 @@ static func l_arme_frappe_tout_le_groupe(arme: FicheItem) -> bool:
 	return arme != null and arme.attaque_le_groupe
 
 
-## ⭐⭐⭐ CE QU'UN COUP PREND AVEC LUI — la règle est DOUBLE, et dans cet ordre (20 déc. 2026, retour de l'auteur :
+## ⭐⭐⭐ CE QU'UN COUP PREND AVEC LUI — la règle est DOUBLE, et dans cet ordre (16 déc. 2026, retour de l'auteur :
 ## « je ne comprends pas pourquoi à chaque fois qu'il utilise thunder halbert il n'attaque qu'un seul personnage
 ## (alors que c'est une attaque qui cible le groupe) … pourtant pour le boomerang d'alys qui est une attaque de base
 ## (arme) elle fonctionne bien sur un groupe entier ») :
@@ -429,7 +429,7 @@ static func lancer_une_capacite(
 	cibles: Array[FicheEntite],
 	niveau_slot: int = 0,
 	objet_servi: FicheItem = null,
-	# ⭐⭐⭐ LA LISTE DES HÉROS DE L'ÉCRAN (17 déc. 2026) : le module s'en sert pour NOMMER chaque cible comme il
+	# ⭐⭐⭐ LA LISTE DES HÉROS DE L'ÉCRAN (16 déc. 2026) : le module s'en sert pour NOMMER chaque cible comme il
 	# faut — « La blessée », « Le yéti » — et sans elle un héros serait nommé comme un monstre. C'est la première
 	# pièce de l'étape 2 du portage, celle qui se fait sans toucher à l'écran d'origine.
 	# ⚠️ OPTIONNELLE À LA FIN, comme tout ce qui s'ajoute : un appelant qui l'ignore garde exactement le
@@ -446,7 +446,7 @@ static func lancer_une_capacite(
 	if regles == null or lanceur == null or cap == null:
 		rapport["raison"] = "rien à lancer"
 		return rapport
-	# ⭐⭐⭐ LE d100 PASSE PAR LA MÊME VOIE QUE LE d20 DEPUIS LE 17 déc. 2026, et ce refus est ce qui l'en empêchait.
+	# ⭐⭐⭐ LE d100 PASSE PAR LA MÊME VOIE QUE LE d20 DEPUIS LE 16 déc. 2026, et ce refus est ce qui l'en empêchait.
 	# Demande de l'auteur : « je ne parviens pas à lancer des pouvoirs en d100, ça bloque […] il faut laisser la
 	# possibilité même si ça n'existe pas dans le classeur à la base, ce moteur le permet ».
 	#
@@ -495,7 +495,7 @@ static func lancer_une_capacite(
 			# qu'on ne veut pas : la résolution déménage, le récit reste le même, mot pour mot.
 			"resultat": null,
 			"phrases": [] as Array[String],
-			# ⭐⭐⭐ CE QUE LE MODULE A MESURÉ, GARDÉ TEL QUEL (17 déc. 2026) : l'écran d'origine s'en sert pour ses
+			# ⭐⭐⭐ CE QUE LE MODULE A MESURÉ, GARDÉ TEL QUEL (16 déc. 2026) : l'écran d'origine s'en sert pour ses
 			# MOTS FLOTTANTS — « -12 », « +8 », « +3 temp. », « Mort ! » — qui se déduisent des CHIFFRES et jamais
 			# du texte. Le plateau ne s'en sert pas encore, mais le jour où l'écran d'origine déléguera sa résolution
 			# (étape 2 du portage), il lui faudra exactement ça : la couche rend ce qu'elle a mesuré, l'écran le
@@ -549,7 +549,7 @@ static func lancer_une_capacite(
 		if regles is ReglesD100:
 			var params_du_classeur: ParametresD100 = (regles as ReglesD100).parametres_de(cap)
 			if params_du_classeur != null and params_du_classeur.secondaire:
-				# ⭐⭐⭐ UN SEUL JET, ET TOUT CE QU'IL A MESURÉ EST GARDÉ (20 déc. 2026, demande de l'auteur : « il te
+				# ⭐⭐⭐ UN SEUL JET, ET TOUT CE QU'IL A MESURÉ EST GARDÉ (16 déc. 2026, demande de l'auteur : « il te
 				# suffit de modifier ce que rend resoudre_effet_secondaire en supplément d'un true/false »). Le
 				# verdict fait agir (voir plus bas, `secondaire_reussi`), et les détails descendent au JOURNAL par le
 				# rapport — c'est lui qui écrit « jet vs seuil comme pour l'attaque avec les détails ».
@@ -596,7 +596,7 @@ static func lancer_une_capacite(
 		# LE JET DE TOUCHE, s'il en faut un : une capacité qui le déclare vise une défense comme une arme
 		# (règle du d20). ⚠️ Un résultat INVALIDE arrête tout pour cette cible : c'est ce que fait l'écran
 		# d'origine, et une capacité qui ne peut pas être résolue ne doit rien poser.
-		# ⚠️⚠️⚠️ LES ATTAQUES DE BASE AUSSI, ET C'EST UN DÉFAUT QUE L'AUTEUR A REPÉRÉ (20 déc. 2026 : « les
+		# ⚠️⚠️⚠️ LES ATTAQUES DE BASE AUSSI, ET C'EST UN DÉFAUT QUE L'AUTEUR A REPÉRÉ (16 déc. 2026 : « les
 		# capacités des monstres importés (qui inclut leurs attaques) sont maintenant en toucher auto »).
 		#
 		# La condition ne regardait que `is_spell_attack` : le nom dit « SORT à jet d'attaque », et une
@@ -630,7 +630,7 @@ static func lancer_une_capacite(
 		# ne se joue que s'il en déclare une (le module des effets sait l'ignorer, les règles aussi).
 		# ⚠️ L'ÉTAT DE LA CAPACITÉ PART AVEC LE PREMIER EFFET : c'est lui qui porte sa durée et sa force —
 		# c'est la convention de tout le projet.
-		# ⚠️⚠️⚠️ LE CHANTIER MESURÉ QUI RESTE ICI, ET IL EST PRÉCIS (17 déc. 2026). La règle de l'auteur est que la
+		# ⚠️⚠️⚠️ LE CHANTIER MESURÉ QUI RESTE ICI, ET IL EST PRÉCIS (16 déc. 2026). La règle de l'auteur est que la
 		# RÉSOLUTION soit la MÊME partout, et que seul le CHOIX DES CIBLES change d'un mode à l'autre. Ce qui suit
 		# fait bien le travail, mais par l'ANCIENNE porte du module, là où Scenes/Battle/combat.gd (la VÉRITÉ,
 		# executer_capacite, lignes 1109-1347) passe par la NOUVELLE. Les quatre pièces à porter, mesurées :
@@ -652,7 +652,7 @@ static func lancer_une_capacite(
 		# déplacement, et il doit rester vert SANS être modifié. Tout paramètre nouveau s'ajoute à la FIN et en
 		# OPTIONNEL (le premier sera `les_heros`, la liste que le module lit pour colorer les héros).
 		var effets: Array[EffetCapacite] = []
-		# ⭐⭐⭐ SUR UN POUVOIR DU CLASSEUR QUI DÉCLARE UN JET DE TOUCHE, LE JET COMMANDE TOUT (20 déc. 2026,
+		# ⭐⭐⭐ SUR UN POUVOIR DU CLASSEUR QUI DÉCLARE UN JET DE TOUCHE, LE JET COMMANDE TOUT (16 déc. 2026,
 		# mesure de l'auteur : « avec Rune niveau 100 et 138 en mental c'est littéralement impossible... et je n'ai
 		# aucun jet de dés sur le deathspell »). ⚠️⚠️ MESURÉ APRÈS AVOIR RENDU SON JET VISIBLE : « Jet 40 | Attaque 2
 		# (seuil 45) | CA 138 | Raté » — et Rune mourait quand même 300 fois sur 300.
@@ -674,7 +674,7 @@ static func lancer_une_capacite(
 		# ⭐⭐⭐ LES EFFETS DU CLASSEUR VIENNENT APRÈS LES SIENS (d100) : ce que la capacité a VU écrire passe
 		# d'abord, et ce que ses colonnes ajoutent en plus vient ensuite. C'est l'ordre de l'écran d'origine.
 		effets.append_array(effets_du_classeur)
-		# ⭐⭐⭐ LES EFFETS PAR LA PORTE DE L'ÉCRAN D'ORIGINE (17 déc. 2026, règle de l'auteur : les pouvoirs font ce
+		# ⭐⭐⭐ LES EFFETS PAR LA PORTE DE L'ÉCRAN D'ORIGINE (16 déc. 2026, règle de l'auteur : les pouvoirs font ce
 		# qu'ils font dans le combat original, seul le CHOIX DES CIBLES change). `appliquer_et_rendre` rend des
 		# LIGNES — effet, cible, phrases, resiste, degats, soins, temporaires, perdu, reserve, mort — et c'est ELLE
 		# qui lance chaque jet de sauvegarde et MESURE. Cette fonction ne calcule plus rien : elle lit, et elle
@@ -719,7 +719,7 @@ static func lancer_une_capacite(
 		# échoué. ⚠️ LA RÈGLE EST DANS LA COUCHE (`appliquer_un_etat`) : l'écran d'origine ne fait que lui
 		# transmettre la source de l'état, et c'est exactement ce qu'on fait ici — une seule règle, deux clients.
 		#
-		# ⭐⭐⭐ ET LE JET DE TOUCHE COMMANDE AUSSI (19 déc. 2026 — défaut signalé par l'auteur : « Rune a
+		# ⭐⭐⭐ ET LE JET DE TOUCHE COMMANDE AUSSI (16 déc. 2026 — défaut signalé par l'auteur : « Rune a
 		# apparemment été endormi par possession, ce qui en théorie ne peut statistiquement pas arriver au niveau 100
 		# vs Lashiec »). ⚠️⚠️ LA MESURE A DONNÉ LA CAUSE : l'état se posait même quand le jet de touche avait RATÉ.
 		# Un pouvoir comme Possession n'a AUCUN effet qui juge son état — sa sauvegarde EST son seuil de touche, lu
@@ -731,7 +731,7 @@ static func lancer_une_capacite(
 		if touche and cible.est_vivant() and not etat_refuse and secondaire_reussi:
 			# ⭐⭐⭐ QUEL ÉTAT LA CAPACITÉ POSE — et LA question n'est posée qu'une fois (`_statut_pose_par`) :
 			# le d100 répond par SON groupe (`ParametresD100.statut_principal`), le d20 par sa fiche
-			# (`statut_inflige`). L'auteur l'a demandé ainsi (19 déc. 2026) : « tout ce qui est d100 pour les
+			# (`statut_inflige`). L'auteur l'a demandé ainsi (16 déc. 2026) : « tout ce qui est d100 pour les
 			# capacités on le retrouve dans la capacité d100, bien séparée du d20 comme ça aucune confusion ».
 			var statut := _statut_pose_par(cap)
 			if not statut.is_empty():
@@ -777,7 +777,7 @@ static func lancer_une_capacite(
 ## ⭐⭐⭐ L'ÉTAT QU'UNE CAPACITÉ POSE — sa SEULE question, et chaque système y répond chez soi : le d100
 ## par SON groupe (`ParametresD100.statut_principal` : la colonne « Target » du classeur quand son
 ## « Type » vaut « Effect », « Dispel » ou « Death »), le d20 par sa fiche (`statut_inflige`).
-## L'auteur l'a demandé ainsi (19 déc. 2026) : « tout ce qui est d100 pour les capacités on le retrouve
+## L'auteur l'a demandé ainsi (16 déc. 2026) : « tout ce qui est d100 pour les capacités on le retrouve
 ## dans la capacité d100, bien séparée du d20 comme ça aucune confusion ».
 ##
 ## ⚠️⚠️ LE CHAMP DU d20 EST ENCORE LU EN SECOND, ET C'EST VOLONTAIRE : vingt-deux pouvoirs déjà importés

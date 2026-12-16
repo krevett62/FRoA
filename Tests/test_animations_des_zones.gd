@@ -1,6 +1,6 @@
 extends Node
 
-## ⭐⭐⭐ OÙ SE POSENT LES EFFETS D'UNE ZONE, ET COMBIEN (20 déc. 2026).
+## ⭐⭐⭐ OÙ SE POSENT LES EFFETS D'UNE ZONE, ET COMBIEN (16 déc. 2026).
 ##
 ## Demande de l'auteur, mot pour mot : « les impacts devraient se jouer sur les cibles touchées, pas sur la zone
 ## entière (ex on lance un sort défensif sur ses alliés, l'effet "impact" se joue sur les alliés présents dans la

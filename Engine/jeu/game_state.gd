@@ -275,7 +275,7 @@ func appliquer_la_configuration_par_defaut() -> void:
 	for ligne in config.appliquer(false):
 		print("  ", ligne)
 
-	# ⭐⭐⭐ ET SI LA CONFIGURATION NE DONNE RIEN, LE JEU LE DIT ET S'ARRÊTE (20 déc. 2026, décision de l'auteur :
+	# ⭐⭐⭐ ET SI LA CONFIGURATION NE DONNE RIEN, LE JEU LE DIT ET S'ARRÊTE (16 déc. 2026, décision de l'auteur :
 	# « La config contient les dossiers de classe et race à lire. Si ces dossiers sont vides c'est évidemment une
 	# erreur de l'auteur, pas de repli en code : on affiche une erreur et on quitte c'est tout »).
 	# ⚠️⚠️ AVANT, UN REPLI PRENAIT LE RELAIS EN SILENCE — les dossiers du moteur, puis les définitions fabriquées par
