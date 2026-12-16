@@ -1,0 +1,186 @@
+class_name IaDeMonstre
+extends RefCounted
+
+## ==============================================================================
+## LE CHOIX D'UN MONSTRE — LA RÈGLE, ÉCRITE UNE SEULE FOIS POUR LES DEUX ÉCRANS
+## ==============================================================================
+##
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (20 déc. 2026), ses mots : « la sélection des pouvoirs et les déplacements de l'IA sont
+## les seules choses qui changent en mode tactique, ainsi que la zone d'application de ces pouvoirs, mais les modes
+## de calculs/limitations etc n'ont aucune raison d'être différents ! »
+##
+## Autrement dit : ce fichier porte ce qui est COMMUN aux deux écrans — les priorités du classeur, leurs seuils, les
+## tirages — et chaque écran garde ce qui lui est propre.
+##
+## ⚠️⚠️ CE QUI DIFFÈRE VRAIMENT, ET QUE CE FICHIER NE CONNAÎT DONC PAS : la façon d'ATTEINDRE une cible (le couloir
+## mesure en BANDES, le plateau en CASES, avec des zones) et la façon de CHOISIR une cible. Les trois arrivent par des
+## PORTES — des `Callable` — que l'appelant fournit (même esprit que `IaSpecifiques`, qui ne donne aux patrons que
+## quelques portes sur le combat).
+##
+## ⭐ TOUT LE RESTE EST ICI : les quatre priorités du classeur, dans SON ordre (soin, renfort, offensif — le repli,
+## lui, appartient aux écrans, qui frappent chacun à leur façon), le tirage AU POIDS, le tirage `ai_bit` de la
+## créature, et la mémoire d'un renfort déjà posé.
+##
+## ⚠️⚠️ L'ORDRE DES TIRAGES EST SACRÉ (deux suites l'éprouvent : `test_ai_bit`, `test_poids_ia`). Chaque porte est donc
+## appelée À L'ENDROIT EXACT où l'écran classique l'appelait — jamais plus tôt, jamais deux fois : le blessé se cherche
+## après le test « je me soigne », et les cibles d'un pouvoir se tirent UNE seule fois, celle qu'on garde.
+
+## LE POUVOIR QUE LA CRÉATURE LANCE CE TOUR, et sur qui. Un dictionnaire VIDE veut dire « aucun pouvoir » — la
+## créature frappera, ou avancera (voir le point 4 du repli, qui appartient aux écrans).
+##
+## Rend `{ "capacite": FicheCapacite, "cibles": Array, "sur_allie": bool }` :
+##   • `cibles` sont les cibles DÉJÀ tirées (une seule fois), prêtes à lancer ;
+##   • `sur_allie` est VRAI quand la capacité se pose sur la créature elle-même ou sur un blessé de son camp — ce que
+##     le plateau lit pour savoir s'il vise un allié ou un ennemi (le couloir, lui, a les cibles sous la main).
+##
+## ⚠️ LES TROIS PORTES, ET CE QU'ELLES DOIVENT RÉPONDRE :
+##   • `peut_vister(cap)` — cette capacité ATTEINT-ELLE quelqu'un D'ICI ? Le couloir répond avec la bande de sa portée,
+##     le plateau avec ses cases, ses zones et le placement qu'il sait faire. Une porte qui répond « oui » à tort fait
+##     perdre un tour à la créature ; c'est pour ça qu'elle est là.
+##   • `trouver_un_allie_blesse()` — un blessé du MÊME CAMP sous 40 % de PV, au hasard, ou null (voir
+##     `allie_le_plus_blesse`). C'est une porte et non un paramètre parce qu'elle TIRE AU SORT : elle doit être
+##     appelée exactement là où le couloir l'appelait.
+##   • `cibles_du_pouvoir(cap)` — les cibles que cette capacité prendrait RÉELLEMENT, déjà tirées. Le choix d'une cible
+##     dépend de l'écran (le plateau connaît les corps de plusieurs cases, le couloir non) : on lui demande la liste,
+##     et une liste vide annule le pouvoir.
+static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
+		caps_dispo: Array[FicheCapacite], peut_vister: Callable,
+		trouver_un_allie_blesse: Callable, cibles_du_pouvoir: Callable) -> Dictionary:
+	if monstre == null or caps_dispo.is_empty():
+		return {}
+
+	# ---------------------------------------------------------------------------------------------
+	# 1. SOIN — avant tout le reste, et SANS passer par l'ai_bit : c'est la règle du classeur, un monstre qui ne lance
+	# rien peut quand même sauver sa peau ou celle d'un allié mourant.
+	# ⚠️ Chaque tirage de pouvoir suit le POIDS de la capacité (voir tirer_selon_poids), et peut rendre null : un
+	# poids de 0 dans la table du porteur écarte un pouvoir du tirage, et un monstre peut les écarter tous.
+	# ---------------------------------------------------------------------------------------------
+	var sorts_soin: Array[FicheCapacite] = []
+	for c: FicheCapacite in caps_dispo:
+		if c != null and regles.est_soin(c):
+			sorts_soin.append(c)
+	if not sorts_soin.is_empty():
+		var sort_soin := tirer_selon_poids(sorts_soin, monstre)
+		# ⚠️ SUR MOI : sous 45 % de mes PV, et pas à tous les coups (90 %).
+		if sort_soin != null \
+				and float(monstre.pv_actuels) / float(maxi(1, monstre.get_pv_max_totale())) <= 0.45 \
+				and DiceUtils.random_int(1, 100) <= 90:
+			return { "capacite": sort_soin, "cibles": [monstre], "sur_allie": true }
+		# ⚠️ SUR UN ALLIÉ BLESSÉ : le blessé se cherche ICI, entre les deux tests — c'est ce tirage-là, à cet
+		# endroit-là, que l'écran classique faisait ; le déplacer changerait la suite des dés d'un tour.
+		var allie_blesse: FicheEntite = trouver_un_allie_blesse.call()
+		if sort_soin != null and allie_blesse != null and DiceUtils.random_int(1, 100) <= 70:
+			return { "capacite": sort_soin, "cibles": [allie_blesse], "sur_allie": true }
+
+	# ---------------------------------------------------------------------------------------------
+	# 2. RENFORT — un buff pour soi, une fois, et seulement s'il n'est pas déjà posé. Comme le soin, il ne passe pas
+	# par l'ai_bit.
+	# ---------------------------------------------------------------------------------------------
+	var sorts_renfort: Array[FicheCapacite] = []
+	for c: FicheCapacite in caps_dispo:
+		if c != null and regles.est_renfort(c):
+			sorts_renfort.append(c)
+	if not sorts_renfort.is_empty() and DiceUtils.random_int(1, 100) <= 70:
+		var sort_renfort := tirer_selon_poids(sorts_renfort, monstre)
+		if sort_renfort != null and not a_deja_ce_renfort(monstre, sort_renfort):
+			return { "capacite": sort_renfort, "cibles": [monstre], "sur_allie": true }
+
+	# ---------------------------------------------------------------------------------------------
+	# 3. OFFENSIF — LÀ, et là seulement, le tirage `ai_bit` de la créature décide : 0 = jamais de pouvoir, 100 = dès
+	# qu'il y en a un (le classeur : c'est la chance propre de chaque monstre).
+	#
+	# ⚠️ LES ATTAQUES DE BASE SONT ÉCARTÉES D'ICI : ce ne sont pas des pouvoirs, mais les coups du repli, que la
+	# créature enchaîne TOUS dans une salve. Lancée comme un pouvoir, la morsure du pit fiend ne porterait qu'un seul
+	# coup au lieu de trois.
+	#
+	# ⭐⭐⭐ « EST_HOSTILE » ET NON « EST_OFFENSIVE » (20 déc. 2026 — le Lashiec de l'auteur : « il n'a utilisé qu'une
+	# seule attaque: thunder halbert (alors qu'il est censé en avoir d'autres) »). `est_offensive` demande « ce pouvoir
+	# est-il une ATTAQUE ? » et exige une VALEUR : les deux pouvoirs de Lashiec qui n'en portent aucune — Possession
+	# (Effect → Sleep) et DeathSpell (Death) — n'auraient JAMAIS pu sortir, quel que soit le jet. `est_hostile` demande
+	# ce dont l'IA a vraiment besoin : ce pouvoir s'en prend-il au camp d'en face, et fait-il quelque chose ?
+	# ---------------------------------------------------------------------------------------------
+	var offensifs: Array[FicheCapacite] = []
+	for c: FicheCapacite in caps_dispo:
+		if c == null or monstre.est_attaque_de_base(c):
+			continue
+		if not regles.est_hostile(c) or not bool(peut_vister.call(c)):
+			continue
+		offensifs.append(c)
+	if offensifs.is_empty() or DiceUtils.random_int(1, 100) > monstre.ai_bit:
+		return {}
+	var cap := tirer_selon_poids(offensifs, monstre)
+	if cap == null:
+		return {}
+	# ⚠️ LE TIRAGE DE LA CIBLE A LIEU ICI, ET UNE SEULE FOIS : la liste rendue est celle qu'on lance, on ne la
+	# recalcule pas. ⚠️ UNE CAPACITÉ QUI NE PRENDRAIT PERSONNE N'EST PAS UN CHOIX : on rend la main au repli.
+	var cibles: Array = cibles_du_pouvoir.call(cap)
+	if cibles.is_empty():
+		return {}
+	return { "capacite": cap, "cibles": cibles, "sur_allie": false }
+
+## ⭐⭐ LE TIRAGE AU POIDS — le cœur de « les monstres ne lancent pas toujours la même chose » : un pouvoir réglé à 5
+## sort plus souvent qu'un pouvoir à 1 de la même créature, et un poids de 0 l'écarte du tirage (la table du porteur
+## peut donc le lui interdire, voir FicheEntite.get_poids_ia). Un poids de 1 est NEUTRE.
+##
+## ⚠️ Il vivait dans l'écran classique (`Combat.tirer_selon_poids`) ; il est ici depuis que les deux écrans doivent
+## jouer la même IA. Rend la capacité tirée, ou null quand rien n'est tirable (liste vide, ou tous les poids à 0).
+static func tirer_selon_poids(caps: Array, porteur: FicheEntite = null) -> FicheCapacite:
+	var candidates: Array[FicheCapacite] = []
+	var poids: Array[int] = []
+	var total := 0
+	for c in caps:
+		var cap: FicheCapacite = c
+		if cap == null:
+			continue
+		var poids_du_pouvoir := maxi(1, cap.poids_ia) if porteur == null else porteur.get_poids_ia(cap)
+		if poids_du_pouvoir <= 0:
+			continue
+		candidates.append(cap)
+		poids.append(poids_du_pouvoir)
+		total += poids_du_pouvoir
+	if candidates.is_empty():
+		return null
+
+	var tirage := DiceUtils.random_int(1, total)
+	var cumul := 0
+	for i in range(candidates.size()):
+		cumul += poids[i]
+		if tirage <= cumul:
+			return candidates[i]
+	return candidates[candidates.size() - 1]
+
+## Le renfort est-il DÉJÀ posé sur la créature ? On compare par le NOM de la capacité ou par la statistique qu'elle
+## touche : deux buffs différents de la même statistique se remplaceraient, donc le second serait jeté.
+##
+## ⚠️ Il vivait dans l'écran classique (`Combat._a_deja_buff`).
+static func a_deja_ce_renfort(monstre: FicheEntite, cap: FicheCapacite) -> bool:
+	if monstre == null or cap == null:
+		return false
+	for eff: EffetCapacite in cap.effets:
+		if eff.type != GameConstants.Effect.BOOST:
+			continue
+		for entree: Dictionary in monstre.etats_actifs:
+			var effet: EffetCapacite = entree.get("effet")
+			if effet == null:
+				continue
+			if entree.get("nom", "") == cap.nom:
+				return true
+			if effet.type == GameConstants.Effect.BOOST and effet.cible_stat == eff.cible_stat:
+				return true
+	return false
+
+## LE PLUS BLESSÉ D'UN CAMP, sous un seuil de PV donné — ou null. C'est le `_trouver_monstre_blesse` du couloir, ici
+## pour que le plateau soigne ses alliés de la même façon.
+##
+## ⚠️ IL TIRE AU SORT PARMI LES BLESSÉS (`pick_random`), comme le couloir : ce tirage fait partie de l'ordre des dés
+## d'un tour, on ne le remplace donc pas par « le premier de la liste ».
+static func allie_le_plus_blesse(monstres: Array, seuil_pct: float) -> FicheEntite:
+	var blesses: Array[FicheEntite] = []
+	for m in monstres:
+		var monstre: FicheEntite = m
+		if monstre == null or not monstre.est_vivant():
+			continue
+		if monstre.get_pv_max_totale() > 0 \
+				and float(monstre.pv_actuels) / float(monstre.get_pv_max_totale()) <= seuil_pct:
+			blesses.append(monstre)
+	return blesses.pick_random() if not blesses.is_empty() else null

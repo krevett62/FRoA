@@ -136,7 +136,7 @@ static func tirer_entree_ponderee(liste: Array[Dictionary]) -> Dictionary:
 ## ⚠️ POURQUOI CE FILTRE, alors que `tirer_entree_ponderee` juste au-dessus suffit à tirer : celui-ci
 ## relève tout poids à 1 au minimum, parce qu'une liste non vide ne doit jamais rendre « rien » (une
 ## table de rencontres doit rendre une rencontre). Sur une table de butin, au contraire, un poids de
-## 0 veut dire « JAMAIS » — c'est la règle des pouvoirs de l'IA (voir `combat.gd::tirer_selon_poids`).
+## 0 veut dire « JAMAIS » — c'est la règle des pouvoirs de l'IA (voir `IaDeMonstre.tirer_selon_poids`).
 ## Le filtre se fait donc AVANT l'appel, et une table entièrement à 0 ne donne rien.
 ##
 ## ⚠️ Les entrées « TOUJOURS » (`"toujours": true`) n'en font PAS partie : elles ne se tirent pas au

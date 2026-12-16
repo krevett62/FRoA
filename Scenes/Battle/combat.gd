@@ -1799,46 +1799,14 @@ func choisir_cible_equipe_ponderee(equipe: Array[FicheEntite], type_degat: GameC
 			
 	return candidats[0]
 
-## ⭐ LE TIRAGE D'UN POUVOIR PAR SON POIDS : quand une créature connaît plusieurs pouvoirs, c'est ce
-## nombre qui départage les tirages. Un poids de 1 est NEUTRE : trois pouvoirs à 1 se tirent à
-## égalité. Un poids absent, nul ou négatif retombe sur 1 — une donnée muette ne doit ni écraser le
-## tirage ni écarter un pouvoir.
+## ⭐ LE TIRAGE D'UN POUVOIR PAR SON POIDS, ET LA MÉMOIRE D'UN RENFORT DÉJÀ POSÉ, VIVENT MAINTENANT DANS
+## `Engine/combat/ia_de_monstre.gd` (20 déc. 2026) : les DEUX écrans jouent la même IA, il ne peut donc plus y avoir
+## deux tirages. L'écran tactique lisait une règle recopiée d'ici — il prenait le plus fort poids au lieu de tirer,
+## et sans les priorités du classeur.
 ##
-## ⭐ LE PORTEUR A LE DERNIER MOT quand il est donné : sa table `ai_block` peut surcharger le poids
-## d'un de ses pouvoirs, et un poids de 0 l'EN ÉCARTE (voir FicheEntite.get_poids_ia). Sans porteur —
-## et avec une table vide, ce qui est le cas de toutes les fiches du projet — on lit le poids de la
-## capacité, exactement comme avant : le changement est transparent.
-##
-## ⚠️ CE TIRAGE MANQUAIT : `poids_ia` était déclaré, documenté (« c'est ce nombre qui départage les
-## tirages ») et importé, mais LU PAR PERSONNE. On pouvait donc régler 5 sur le souffle d'un dragon
-## sans que rien ne change — mesuré sur le dragon noir adulte : 137 tirages pour un poids de 5 contre
-## 156 pour un poids de 1, c'est-à-dire un tirage équitable.
-##
-## Rend la capacité tirée, ou null quand rien n'est tirable (liste vide, ou tous les poids à 0).
-func tirer_selon_poids(caps: Array, porteur: FicheEntite = null) -> FicheCapacite:
-	var candidates: Array[FicheCapacite] = []
-	var poids: Array[int] = []
-	var total := 0
-	for c in caps:
-		var cap: FicheCapacite = c
-		if cap == null:
-			continue
-		var poids_du_pouvoir := maxi(1, cap.poids_ia) if porteur == null else porteur.get_poids_ia(cap)
-		if poids_du_pouvoir <= 0:
-			continue
-		candidates.append(cap)
-		poids.append(poids_du_pouvoir)
-		total += poids_du_pouvoir
-	if candidates.is_empty():
-		return null
-
-	var tirage := DiceUtils.random_int(1, total)
-	var cumul := 0
-	for i in range(candidates.size()):
-		cumul += poids[i]
-		if tirage <= cumul:
-			return candidates[i]
-	return candidates[candidates.size() - 1]
+## ⚠️⚠️ CE QUI RESTE ICI, ET QUI DOIT Y RESTER : ce qui est PROPRE AU COULOIR. La distance s'y mesure en BANDES
+## (`GameConstants.Distance`) là où le plateau compte des cases, et les cibles sont un groupe — c'est exactement ce
+## que `IaDeMonstre` demande par ses portes (voir l'appel dans `calculer_action_ia`).
 
 
 func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Distance) -> Dictionary:
@@ -1846,62 +1814,34 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 	# (réserves, emplacements de sorts, usages par rencontre...)
 	
 	var caps_dispo := monstre.get_capacites_utilisables()
-	
-	# 1. Priorité Soin
-	# ⚠️ Chaque tirage de pouvoir suit le POIDS de la capacité (voir tirer_selon_poids).
-	var sorts_soin := caps_dispo.filter(func(c): return regles.est_soin(c))
-	if not sorts_soin.is_empty():
-		var sort_soin: FicheCapacite = tirer_selon_poids(sorts_soin, monstre)
-		# ⚠️ `sort_soin` peut être null : un poids de 0 dans la table du porteur écarte un pouvoir du
-		# tirage (et un monstre peut les écarter tous). On continue alors sans rien casser.
-		if sort_soin != null \
-				and float(monstre.pv_actuels) / maxi(1, monstre.get_pv_max_totale()) <= 0.45 \
-				and DiceUtils.random_int(1, 100) <= 90:
-			return { "type": "CAPACITE", "capacite": sort_soin, "cibles": [monstre] }
-			
-		var allie_blesse := _trouver_monstre_blesse(0.40)
-		if sort_soin != null and allie_blesse != null and DiceUtils.random_int(1, 100) <= 70:
-			return { "type": "CAPACITE", "capacite": sort_soin, "cibles": [allie_blesse] }
-			
-	# 2. Priorité Buff
-	var sorts_buff := caps_dispo.filter(func(c): return regles.est_renfort(c))
-	if not sorts_buff.is_empty() and DiceUtils.random_int(1, 100) <= 70:
-		var sort_buff: FicheCapacite = tirer_selon_poids(sorts_buff, monstre)
-		if sort_buff != null and not _a_deja_buff(monstre, sort_buff):
-			return { "type": "CAPACITE", "capacite": sort_buff, "cibles": [monstre] }
-			
-	# 3. Capacité offensive / debuff
-	# ⭐ C'EST ICI QUE LE POIDS SE PAIE : un souffle réglé à 5 sort donc bien plus souvent que les
-	# pouvoirs à 1 de la même créature (voir tirer_selon_poids).
+
+	# ----------------------------------------------------------------------------------------------
+	# LES PRIORITÉS DU CLASSEUR — SOIN, PUIS RENFORT, PUIS OFFENSIF — SONT ÉCRITES AILLEURS, ET UNE SEULE
+	# FOIS : `Engine/combat/ia_de_monstre.gd` (20 déc. 2026, demande de l'auteur : « la sélection des pouvoirs
+	# et les déplacements de l'IA sont les seules choses qui changent en mode tactique […] mais les modes de
+	# calculs/limitations etc n'ont aucune raison d'être différents ! »). L'écran tactique lisait la même règle
+	# recopiée, et elle avait déjà divergé (il prenait le plus fort poids au lieu de tirer, et sans les seuils).
 	#
-	# ⭐ ET C'EST ICI QUE SE JOUE LA CHANCE DE LA CRÉATURE : le jet ci-dessous n'est plus un 50 % plat
-	# pour tout le monde, c'est `monstre.ai_bit` — le « AI-bit » du classeur, propre à chaque monstre
-	# (0 = jamais de pouvoir, 100 = dès qu'il y en a un). Le soin et les renforts, juste au-dessus,
-	# ne passent pas par ce nombre : c'est la règle du classeur, un monstre qui ne lance rien peut
-	# quand même sauver un allié mourant.
-	# ⚠️ La capacité doit aussi PORTÉE jusqu'au groupe du joueur : un monstre de la seconde ligne
-	# qui n'a qu'une mêlée ne peut pas frapper le contact — c'est la règle de son attaque de base
-	# (voir plus bas), appliquée à ses pouvoirs.
-	var sorts_offensifs := caps_dispo.filter(func(c): 
-		# ⚠️ Les ATTAQUES DE BASE sont écartées d'ici : ce ne sont pas des pouvoirs, mais les coups
-		# du repli (point 4), que la créature enchaîne TOUS dans une salve. Lancée comme un pouvoir,
-		# la morsure du pit fiend ne porterait qu'un seul coup au lieu de trois.
-		# ⭐⭐⭐ « EST_HOSTILE » ET NON « EST_OFFENSIVE » (20 déc. 2026 — le Lashiec de l'auteur : « il n'a utilisé
-		# qu'une seule attaque: thunder halbert (alors qu'il est censé en avoir d'autres) »). `est_offensive`
-		# demande « ce pouvoir est-il une ATTAQUE ? » et exige une VALEUR : les deux pouvoirs de Lashiec qui n'en
-		# portent aucune — Possession (Effect → Sleep) et DeathSpell (Death) — n'auraient JAMAIS pu sortir, quel
-		# que soit le jet. `est_hostile` demande ce dont l'IA a vraiment besoin : ce pouvoir s'en prend-il au camp
-		# d'en face, et fait-il quelque chose ? (voir ReglesCombat.est_hostile)
-		return not monstre.est_attaque_de_base(c) and regles.est_hostile(c) and c.atteint(distance_monstre)
+	# ⚠️⚠️ LES TROIS PORTES SONT CELLES DU COULOIR, et ce fichier est le seul à savoir les écrire :
+	#   • ce qui ATTEINT le groupe du joueur — la BANDE de portée (`FicheCapacite.atteint`) ;
+	#   • un blessé du même camp — ses GROUPES (`_trouver_monstre_blesse`) ;
+	#   • les cibles d'un pouvoir — `_resoudre_cibles_pour_monstre`.
+	# ⚠️ L'ORDRE DES TIRAGES NE BOUGE PAS D'UN POIL : ce sont ces portes qui tirent, et `IaDeMonstre` les
+	# appelle à l'endroit exact où elles étaient appelées ici (le blessé après le test « je me soigne »).
+	# ----------------------------------------------------------------------------------------------
+	var choix := IaDeMonstre.pouvoir_du_tour(
+		regles,
+		monstre,
+		caps_dispo,
+		func(c: FicheCapacite) -> bool: return c.atteint(distance_monstre),
+		func() -> FicheEntite: return _trouver_monstre_blesse(0.40),
+		func(c: FicheCapacite) -> Array:
+			var elem := c.effets[0].type_degats if not c.effets.is_empty() else GameConstants.TypeDegats.MAGIQUE
+			return _resoudre_cibles_pour_monstre(c.cible, monstre, elem)
 	)
-	if not sorts_offensifs.is_empty() and DiceUtils.random_int(1, 100) <= monstre.ai_bit:
-		var cap: FicheCapacite = tirer_selon_poids(sorts_offensifs, monstre)
-		if cap != null:
-			var elem := cap.effets[0].type_degats if not cap.effets.is_empty() else GameConstants.TypeDegats.MAGIQUE
-			var cibles := _resoudre_cibles_pour_monstre(cap.cible, monstre, elem)
-			if not cibles.is_empty():
-				return { "type": "CAPACITE", "capacite": cap, "cibles": cibles }
-			
+	if not choix.is_empty():
+		return { "type": "CAPACITE", "capacite": choix["capacite"], "cibles": choix["cibles"] }
+
 	# 4. Repli : ses attaques de base, sinon l'attaque par défaut de sa fiche
 	#
 	# ⭐ Une créature qui déclare des ATTAQUES DE BASE (voir FicheCapacite.basic_attack) frappe avec
@@ -1960,21 +1900,20 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 	else:
 		return { "type": "ATTENDRE", "cibles": [] }
 
+## Le plus blessé des monstres sous un seuil de PV, ou null. ⭐ LA RÈGLE VIT DANS `IaDeMonstre` (`allie_le_plus_blesse`)
+## depuis le 20 déc. 2026 : le plateau soigne ses alliés de la même façon, et une règle écrite deux fois finit toujours
+## par diverger. Ce qui reste ICI, c'est ce qui est propre au couloir — ses GROUPES d'ennemis.
 func _trouver_monstre_blesse(seuil_pct: float) -> FicheEntite:
-	var blesses: Array[FicheEntite] = []
+	var vivants: Array[FicheEntite] = []
 	for groupe in groupes_ennemis:
-		for monstre in groupe.get_vivants():
-			if monstre.get_pv_max_totale() > 0 and (float(monstre.pv_actuels) / float(monstre.get_pv_max_totale())) <= seuil_pct:
-				blesses.append(monstre)
-	return blesses.pick_random() if not blesses.is_empty() else null
+		vivants.append_array(groupe.get_vivants())
+	# ⚠️ L'ORDRE EST CELUI D'AVANT (les groupes, puis leurs vivants) : le tirage au sort qui suit consomme un dé, et
+	# l'ordre des tirages d'un tour est sacré (voir IaDeMonstre, et test_ai_bit.gd qui l'éprouve).
+	return IaDeMonstre.allie_le_plus_blesse(vivants, seuil_pct)
 
-func _a_deja_buff(monstre: FicheEntite, cap: FicheCapacite) -> bool:
-	for eff in cap.effets:
-		if eff.type != GameConstants.Effect.BOOST: continue
-		for etat in monstre.etats_actifs:
-			if etat.nom == cap.nom or (etat.effet.type == GameConstants.Effect.BOOST and etat.effet.cible_stat == eff.cible_stat):
-				return true
-	return false
+## ⚠️ LA MÉMOIRE D'UN RENFORT DÉJÀ POSÉ VIT DANS `Engine/combat/ia_de_monstre.gd::a_deja_ce_renfort` depuis que
+## les deux écrans doivent jouer la même IA (20 déc. 2026) : l'écran tactique posait un second renfort de la même
+## statistique, qui remplaçait le premier — c'est-à-dire un tour perdu, à l'écran comme dans le couloir.
 
 func _resoudre_cibles_pour_monstre(type_cible: GameConstants.Target, lanceur: FicheEntite = null, type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE) -> Array[FicheEntite]:
 	var cibles: Array[FicheEntite] = []

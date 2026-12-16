@@ -3190,6 +3190,78 @@ func test_un_monstre_frappe_de_ses_attaques_de_base() -> void:
 	_fin(nom)
 
 
+## ⭐⭐⭐ LE PLATEAU JUGE COMME LE COULOIR : LE SOIN PASSE AVANT, MÊME CONTRE UN POUVOIR PLUS FORT (20 déc. 2026).
+##
+## Doctrine de l'auteur, ses mots : « la sélection des pouvoirs et les déplacements de l'IA sont les seules choses qui
+## changent en mode tactique […] mais les modes de calculs/limitations etc n'ont aucune raison d'être différents ! »
+##
+## ⚠️⚠️ CE QU'ON ÉPROUVE ICI, ET IL Y A DEUX MORCEAUX : ① la PRIORITÉ — un monstre sous 45 % de ses PV se soigne AVANT
+## de songer à frapper — et ② la CIBLE, `sur_allie` : il se soigne LUI. ⚠️ AVANT L'ALIGNEMENT, CET ÉCRAN PRENAIT LE
+## PLUS FORT POIDS : avec un soin à 1 contre une attaque à 99, il choisissait l'attaque à tous les coups. Le voici donc
+## avec ces deux poids-là, et c'est ce déséquilibre qui fait la preuve — si la priorité tombait, les soins tombent.
+##
+## ⚠️ ON COMPTE, ON NE DEMANDE PAS UN COUP UNIQUE : la priorité de soin passe par un jet à 90 %, et cette face doit
+## rester verte sans graine (même idiôme que test_ai_bit.gd, qui mesure « sur 40 tours »).
+func test_le_soin_passe_avant_un_pouvoir_plus_fort() -> void:
+	var nom := "Le soin passe avant, même contre un pouvoir plus fort"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	_verifier(monstre != null, "L'essai a un monstre posé (sinon il ne prouve rien)")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	var soin := FicheCapacite.new()
+	soin.nom = "Second souffle de l'essai"
+	soin.cost = GameConstants.AbilityCost.ATWILL
+	soin.cible = GameConstants.Target.SELF
+	soin.poids_ia = 1
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.HEAL
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "2d6"
+	soin.effets = ([effet] as Array[EffetCapacite])
+
+	var attaque := _un_pouvoir_de_degats(1)
+	attaque.poids_ia = 99
+
+	monstre.ai_bit = 100
+	monstre.capacites_innées.append(soin)
+	monstre.capacites_innées.append(attaque)
+	monstre.pv_actuels = maxi(1, int(float(monstre.get_pv_max_totale()) * 0.30))
+	_verifier(
+		monstre.est_vivant() and monstre.pv_actuels * 100 / monstre.get_pv_max_totale() <= 45,
+		"Le monstre est bien sous 45 % de ses PV (sinon la priorité de soin ne s'applique pas)"
+	)
+
+	var soins := 0
+	var sur_lui := 0
+	var tours := 40
+	for i in range(tours):
+		var choix: Dictionary = ecran._choix_du_pouvoir(monstre)
+		if choix.get("capacite") != soin:
+			continue
+		soins += 1
+		if bool(choix.get("sur_allie", false)) and (choix.get("cibles", []) as Array).has(monstre):
+			sur_lui += 1
+	print("  sur %d décisions : %d soin(s), dont %d sur lui-même" % [tours, soins, sur_lui])
+	_verifier(
+		soins >= 25,
+		"La priorité de soin s'applique : %d soins sur %d décisions (soin à poids 1 contre attaque à 99)"
+			% [soins, tours]
+	)
+	_egal(
+		sur_lui, soins,
+		"…et il se soigne LUI : c'est ce que sur_allie dit au plateau, qui visait l'ennemi le plus proche avant l'alignement"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 func _un_adversaire_pose(ecran: Variant) -> FicheEntite:
 	for combattant in ecran.plateaux_occupants():
 		if not ecran.equipe.has(combattant) and combattant.est_vivant():
@@ -3589,6 +3661,17 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 	cap.cost = GameConstants.AbilityCost.ATWILL
 	cap.range_squares = 1
 	cap.poids_ia = 9
+	# ⭐⭐⭐ UN POUVOIR DOIT FAIRE QUELQUE CHOSE POUR ÊTRE HOSTILE (20 déc. 2026) : l'IA du plateau exige désormais ce
+	# que le couloir exige (`ReglesCombat.est_hostile` — « ce pouvoir s'en prend-il au camp d'en face, ET FAIT-IL
+	# quelque chose ? »). ⚠️⚠️ L'ANCIEN CHOIX D'ICI SE CONTENTAIT D'UN POIDS ET D'UNE PORTÉE : un pouvoir SANS EFFET y
+	# passait donc pour un pouvoir, et la face l'a dit dès que les deux écrans ont partagé la règle (« obtenu null »).
+	# Le sujet d'ici est la DISTANCE, pas la vacuité d'un pouvoir : on lui donne donc de quoi faire son métier.
+	var effet_de_l_essai := EffetCapacite.new()
+	effet_de_l_essai.type = GameConstants.Effect.DAMAGE
+	effet_de_l_essai.cible_stat = GameConstants.EffectTarget.HP
+	effet_de_l_essai.formule = "1d6"
+	cap.cible = GameConstants.Target.ENEMY
+	cap.effets = ([effet_de_l_essai] as Array[EffetCapacite])
 	# ⚠️⚠️ LE TIRAGE DE L'AI-BIT EST ALÉATOIRE (`DiceUtils.random_int(1, 100) <= ai_bit`, et le défaut d'une fiche
 	# est 50) : sans ce réglage, CET ESSAI ROUGIT UNE FOIS SUR DEUX — et c'est arrivé, en suite complète, sans
 	# qu'aucune règle ait bougé (20 déc. 2026 : « attendu <cap>, obtenu null », alors que la face passe seule).
@@ -3598,7 +3681,11 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 	monstre.ai_bit = 100
 	monstre.capacites_innées.append(cap)
 	_verifier(
-		monstre.get_capacites_a_proposer_en_combat().has(cap),
+		# ⭐⭐⭐ C'EST LA LISTE DE L'IA QUE L'ON INTERROGE (20 déc. 2026) : celle des capacités réellement lançables —
+		# sa documentation dit « du menu de magie, de la liste des capacités utilisables, des attaques de base ET DE
+		# L'IA ». L'ancienne liste d'affichage (`get_capacites_a_proposer_en_combat`, qui suit le réglage
+		# GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES) laissait passer un sort impayable.
+		monstre.get_capacites_utilisables().has(cap),
 		"Le pouvoir est bien proposé à l'IA (sinon l'essai ne prouve rien)"
 	)
 
@@ -3624,7 +3711,9 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 		"Le pouvoir est jugé à portée, et la cible est dedans"
 	)
 	_egal(
-		ecran._pouvoir_que_le_monstre_lance(monstre), cap,
+		# ⚠️ LE CHOIX SE LIT MAINTENANT DANS UN DICTIONNAIRE (20 déc. 2026) : la décision est celle de tout le monde
+		# (`IaDeMonstre.pouvoir_du_tour`), et elle rend la capacité AVEC ses cibles — au plateau de les appliquer.
+		ecran._choix_du_pouvoir(monstre).get("capacite"), cap,
 		"…et l'IA le CHOISIT, au lieu de laisser passer son tour"
 	)
 

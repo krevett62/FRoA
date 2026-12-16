@@ -2119,8 +2119,9 @@ func plateaux_occupants() -> Array[FicheEntite]:
 ##   • OÙ SE PLACER — `PosturesDeCombat` lit le KIT de la créature (le poids de ses pouvoirs, leur portée) et
 ##     dit si elle est À DISTANCE (elle tient alors 2 cases au moins), MÉLANGÉE ou AU CORPS À CORPS. C'est
 ##     `IaTactique.case_pour_attaquer` qui trouve la case, avec cette portée voulue pour minimum.
-##   • CE QU'ELLE LANCE — `_pouvoir_que_le_monstre_lance` prend le plus fort POIDS D'IA parmi ses pouvoirs
-##     lançables D'ICI ; `ChoixDesPouvoirs` écartera ceux dont la zone prendrait ses alliés.
+##   • CE QU'ELLE LANCE — `_choix_du_pouvoir`, qui lit LA RÈGLE COMMUNE AUX DEUX ÉCRANS
+##     (`IaDeMonstre.pouvoir_du_tour` : soin d'abord, puis renfort, puis offensif, avec leurs seuils et le tirage
+##     au POIDS), et ne lui ajoute que ce qui touche au plateau : l'atteinte en cases et la zone à poser.
 ##
 ## ⚠️⚠️ ON PASSE PAR LE CHEMIN DU JOUEUR (`pouvoir_choisi` puis `_lancer_sur`), jamais par un raccourci : la
 ## garde, les phrases, l'effet visuel, la dépense de l'action et la fin du combat sont donc EXACTEMENT les
@@ -2143,10 +2144,10 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	# de s'éloigner. L'ancien appel passait l'allonge de contact en maximum ET la portée voulue en minimum — un
 	# maximum PLUS PETIT que le minimum, donc AUCUNE case « à portée » : la créature fonçait au contact et ne
 	# lançait jamais rien (bug vu par l'auteur : « les tech-user ont juste avancé et utilisé aucune capacité »).
-	var pouvoir := _pouvoir_que_le_monstre_lance(monstre)
+	var choix := _choix_du_pouvoir(monstre)
 	var portee_utilisable := _portee_de(monstre)
-	if pouvoir != null:
-		portee_utilisable = maxi(portee_utilisable, _portee_d_un_pouvoir(pouvoir))
+	if not choix.is_empty():
+		portee_utilisable = maxi(portee_utilisable, _portee_d_un_pouvoir(choix["capacite"]))
 
 	var points := ReglesTactiques.points_de_mouvement(monstre)
 	var voulue := PosturesDeCombat.portee_voulue(monstre)
@@ -2168,7 +2169,8 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	# ⚠️ APRÈS LE DÉPLACEMENT, ON REDEMANDE : une position plus proche peut ouvrir une capacité plus forte, et
 	# une position choisie pour un pouvoir à longue portée peut en fermer une. Le choix appartient au lieu où
 	# l'on est, jamais à celui d'où l'on vient.
-	pouvoir = _pouvoir_que_le_monstre_lance(monstre)
+	choix = _choix_du_pouvoir(monstre)
+	var pouvoir: FicheCapacite = choix.get("capacite")
 	_tracer_la_decision(monstre, cible, pouvoir, voulue)
 
 	# ⭐⭐⭐ SON POUVOIR AVANT SON COUP : `_lancer_sur` fait le reste (garde, phrases, effet visuel, dépense de
@@ -2209,7 +2211,14 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			)
 			pouvoir_choisi = {}
 		else:
-			_lancer_sur([cible] as Array[FicheEntite])
+			# ⭐⭐⭐ QUAND LA CAPACITÉ SE POSE SUR SOI OU SUR UN ALLIÉ — un soin, un renfort — C'EST LE CHOIX QUI DIT
+			# QUI ELLE PREND, et il le sait : c'est lui qui a trouvé le blessé (voir IaDeMonstre.pouvoir_du_tour,
+			# priorités 1 et 2). ⚠️⚠️ AVANT, CET ÉCRAN VISAIT TOUJOURS l'ennemi le plus proche : un soin partait donc
+			# sur un adversaire, se faisait refuser par la garde du pouvoir, et la créature perdait son tour — la
+			# règle du couloir (« un monstre qui ne lance rien peut quand même sauver un allié mourant ») ne pouvait
+			# pas s'appliquer ici.
+			var vise: Array[FicheEntite] = choix.get("cibles", [])
+			_lancer_sur(vise if bool(choix.get("sur_allie", false)) else ([cible] as Array[FicheEntite]))
 		if not pouvoir_choisi.is_empty():
 			# ⭐⭐⭐ SON POUVOIR VIENT D'ÊTRE LANCÉ ET SA LIGNE EST AU JOURNAL : l'attente laisse au joueur le temps de
 			# la lire avant que la main passe — c'est exactement le « cliquer entre chaque action » demandé.
@@ -2283,7 +2292,7 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 		if plateau.camp_de(autre) == plateau.camp_de(monstre):
 			continue
 		# ⚠️⚠️ LA DISTANCE DES CORPS, PAS CELLE DES ORIGINES (19 déc. 2026 — voir la même correction dans
-		# `_pouvoir_que_le_monstre_lance`, qui portait l'aberration identique) : de coin à coin, un grand corps
+		# `_le_pouvoir_part_d_ici`, qui portait l'aberration identique) : de coin à coin, un grand corps
 		# croyait sa cible plus loin qu'elle ne l'est.
 		var ecart := plateau.distance_des_corps(
 			mienne, plateau.taille_de(monstre), plateau.origine_de(autre), plateau.taille_de(autre)
@@ -2293,78 +2302,84 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 	return prises
 
 
-## ⭐⭐⭐ LE POUVOIR QU'ELLE LANCE : le plus fort POIDS D'IA parmi ceux qu'elle peut VRAIMENT lancer d'ici — donc
-## dont la portée couvre au moins une créature du camp adverse. Le poids est celui que l'auteur règle sur la
-## capacité, corrigé par celui de la créature (voir FicheEntite.get_poids_ia).
+## ⭐⭐⭐ LE POUVOIR QU'ELLE LANCE — LA DÉCISION EST CELLE DU COULOIR, ET ELLE EST ÉCRITE UNE SEULE FOIS (20 déc.
+## 2026, demande de l'auteur : « la sélection des pouvoirs et les déplacements de l'IA sont les seules choses qui
+## changent en mode tactique, ainsi que la zone d'application de ces pouvoirs, mais les modes de calculs/limitations
+## etc n'ont aucune raison d'être différents ! »).
 ##
-## ⭐⭐ LES ZONES SONT MAINTENANT DU LOT, mais seulement les CENTRÉES (`BURST`, `EXPLOSION`) : ce sont les seules
-## dont la case visée est TOUT le choix (voir `_placement_de_zone`). Les formes DIRECTIONNELLES (cône, ligne,
-## mur, blast) demandent une ORIENTATION, que le joueur donne à la souris et à la touche R — l'IA n'a pas encore
-## de viseur : elles sont donc écartées plutôt que tirées au hasard.
-## ⚠️ Un pouvoir sans cible atteignable ne compte pas, même à poids 100 : la créature avancera et frappera.
-func _pouvoir_que_le_monstre_lance(monstre: FicheEntite) -> FicheCapacite:
-	var meilleure: FicheCapacite = null
-	var meilleur_poids := 0
+## ⭐⭐⭐ ELLE VIT MAINTENANT DANS `Engine/combat/ia_de_monstre.gd`, et LES DEUX ÉCRANS LA LISENT : les priorités du
+## classeur (soin d'abord, puis renfort, puis offensif, avec leurs seuils et le tirage AU POIDS), le tirage `ai_bit`
+## de la créature et la mémoire d'un renfort déjà posé n'existent qu'à cet endroit. ⚠️⚠️ AVANT, CET ÉCRAN PRENAIT LE
+## PLUS FORT POIDS À CHAQUE TOUR, sans les priorités ni les seuils : le MÊME monstre ne jouait donc pas le même jeu
+## selon l'écran, ce que l'auteur a vu (« en mode tactique il utilisait direct ses pouvoirs »).
+##
+## ⚠️⚠️ CE QUI RESTE ICI, ET QUI DOIT Y RESTER : ce qui touche au PLATEAU seul. Trois portes, pas une de plus —
+## l'atteinte (`_le_pouvoir_part_d_ici`), les cibles d'un pouvoir (`_cibles_a_portee_par_le_pouvoir`) et un blessé du
+## même camp (`IaDeMonstre.allie_le_plus_blesse`).
+##
+## ⭐⭐ LES ZONES SONT DU LOT, mais seulement les CENTRÉES (`BURST`, `EXPLOSION`) : ce sont les seules dont la case
+## visée est TOUT le choix (voir `_placement_de_zone`). Les formes DIRECTIONNELLES (cône, ligne, mur, blast) demandent
+## une ORIENTATION, que le joueur donne à la souris et à la touche R — l'IA n'a pas encore de viseur : elles sont donc
+## écartées plutôt que tirées au hasard. C'est la « zone d'application » que l'auteur laisse au plateau.
+##
+## Rend le choix de `IaDeMonstre.pouvoir_du_tour` — `{ "capacite", "cibles", "sur_allie" }` — ou un dictionnaire vide :
+## la créature avance et frappe (voir `_porter_ses_coups`).
+func _choix_du_pouvoir(monstre: FicheEntite) -> Dictionary:
+	return IaDeMonstre.pouvoir_du_tour(
+		regles,
+		monstre,
+		# ⭐⭐⭐ LA LISTE DE L'IA, ET NON CELLE DU MENU (20 déc. 2026). `get_capacites_utilisables` écarte une capacité
+		# que la créature ne peut PAS PAYER — sa documentation dit déjà « du menu de magie, de la liste des capacités
+		# utilisables, des attaques de base ET DE L'IA ». L'ancienne liste d'ici était celle qu'on AFFICHE
+		# (`get_capacites_a_proposer_en_combat`, qui suit GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES) : le jour
+		# où ce réglage s'allume pour le joueur, l'IA choisissait sans lui un sort impayable et perdait son tour sur un
+		# refus. Le refus d'affichage n'a jamais été un verrou d'IA.
+		monstre.get_capacites_utilisables(),
+		func(c: FicheCapacite) -> bool: return _le_pouvoir_part_d_ici(monstre, c),
+		func() -> FicheEntite: return IaDeMonstre.allie_le_plus_blesse(_vivants_du_camp_de(monstre), 0.40),
+		func(c: FicheCapacite) -> Array: return _cibles_a_portee_par_le_pouvoir(monstre, c)
+	)
+
+
+## ⭐⭐⭐ CE POUVOIR PEUT-IL PARTIR D'OÙ LA CRÉATURE SE TROUVE ? C'est la porte de l'atteinte, et c'est TOUT ce que le
+## plateau ajoute à la décision commune : ici, une distance se compte en CASES, et une zone se pose sur une case.
+##
+## ⚠️⚠️ LA DISTANCE EST CELLE DES CORPS, PAS CELLE DES ORIGINES (19 déc. 2026 — aberration mesurée : `plateau.distance`
+## compte de COIN À COIN, si bien que la cible collée au flanc d'un grand corps était comptée une ou deux cases plus
+## loin qu'elle ne l'est ; la créature croyait son pouvoir hors de portée et ne lançait rien alors que son CORPS la
+## touchait). C'est la mesure que prennent déjà la mêlée, le ciblage du joueur et le refus expliqué.
+func _le_pouvoir_part_d_ici(monstre: FicheEntite, capacite: FicheCapacite) -> bool:
+	if capacite == null:
+		return false
+	if _le_pouvoir_vise_une_zone(capacite):
+		return _est_une_zone_centree(capacite) \
+			and _placement_de_zone(monstre, capacite) != Vector2i(-1, -1)
 	var mienne := plateau.origine_de(monstre)
-	# ⭐⭐⭐ L'AI-BIT SE TIRE ICI AUSSI (20 déc. 2026, demande de l'auteur : « oui utilise l'AIbit en plateau
-	# également pour le d100 ça fait partie de l'IA des monstres »).
-	#
-	# ⚠️⚠️ MESURÉ AVANT : cette fonction ne lisait `ai_bit` NULLE PART — elle prenait le plus fort poids, à chaque
-	# tour. Le MÊME Lashiec lançait donc un pouvoir tous les tours sur le plateau et un tour sur trois dans le
-	# corridor (124 capacités sur 400 tours à 30), et l'auteur l'a vu tout de suite : « c'est marrant en mode
-	# tactique il utilisait direct ses pouvoirs ». Un monstre à `ai_bit = 0` — ils sont des dizaines dans le
-	# catalogue, « les monstres muets » — n'en lançait pas moins, ce qui contredisait sa propre fiche.
-	#
-	# ⚠️ UN SOIN OU UN RENFORT RESTE POSSIBLE MÊME QUAND LE SORT EST DÉFAVORABLE, comme dans l'écran classique
-	# (« un monstre qui ne lance rien peut quand même sauver un allié mourant », voir combat.gd::calculer_action_ia).
-	var lance_un_pouvoir := DiceUtils.random_int(1, 100) <= monstre.ai_bit
-	for capacite in monstre.get_capacites_a_proposer_en_combat():
-		if capacite == null:
+	var portee := _portee_d_un_pouvoir(capacite)
+	for autre in plateaux_occupants():
+		if autre == null or autre == monstre or not autre.est_vivant():
 			continue
-		if not lance_un_pouvoir \
-				and not regles.est_soin(capacite) and not regles.est_renfort(capacite):
+		if plateau.camp_de(autre) == plateau.camp_de(monstre):
 			continue
-		# ⭐⭐⭐ ON NE CHOISIT QUE CE QU'ON PEUT PAYER (19 déc. 2026 — passe de l'auteur sur les choix de l'IA).
-		# ⚠️⚠️ C'EST LA PORTE DE LA FICHE, et sa documentation dit déjà qu'elle écarte une capacité « du menu de
-		# magie, de la liste des capacités utilisables, des attaques de base ET DE L'IA » : le plateau ne la lisait
-		# pas. La liste ci-dessus la lit, elle… tant que `GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES` reste
-		# faux — et ce réglage-là est un choix d'AFFICHAGE pour le joueur. Le jour où l'auteur l'allume, l'IA
-		# choisirait sans lui un sort qu'elle ne peut pas payer, et perdrait son tour sur un refus.
-		if not monstre.peut_lancer(capacite):
-			continue
-		var poids := maxi(0, monstre.get_poids_ia(capacite))
-		if poids <= 0 or poids <= meilleur_poids:
-			continue
-		if _le_pouvoir_vise_une_zone(capacite):
-			if not _est_une_zone_centree(capacite) or _placement_de_zone(monstre, capacite) == Vector2i(-1, -1):
-				continue
-			meilleur_poids = poids
-			meilleure = capacite
-			continue
-		var portee := _portee_d_un_pouvoir(capacite)
-		var atteignable := false
-		for autre in plateaux_occupants():
-			if autre == null or autre == monstre or not autre.est_vivant():
-				continue
-			if plateau.camp_de(autre) == plateau.camp_de(monstre):
-				continue
-			# ⚠️⚠️ LA DISTANCE EST CELLE DES CORPS, PAS CELLE DES ORIGINES (19 déc. 2026 — ABERRATION MESURÉE, et
-			# c'est elle qui faisait perdre un tour au boss). `plateau.distance` compte de COIN À COIN : pour une
-			# créature de plusieurs cases (Lashiec), la cible collée à son flanc était comptée une ou deux cases plus
-			# loin qu'elle ne l'est, donc la créature croyait son pouvoir hors de portée et ne lançait rien — alors
-			# que son CORPS la touchait. ⭐ C'est exactement la mesure que prennent la mêlée (`_cibles_a_portee`), le
-			# ciblage du joueur (`_cibles_du_pouvoir`) et le refus expliqué : une seule façon de mesurer, partout.
-			var ecart := plateau.distance_des_corps(
-				mienne, plateau.taille_de(monstre), plateau.origine_de(autre), plateau.taille_de(autre)
-			)
-			if ecart >= 1 and ecart <= portee:
-				atteignable = true
-				break
-		if not atteignable:
-			continue
-		meilleur_poids = poids
-		meilleure = capacite
-	return meilleure
+		var ecart := plateau.distance_des_corps(
+			mienne, plateau.taille_de(monstre), plateau.origine_de(autre), plateau.taille_de(autre)
+		)
+		if ecart >= 1 and ecart <= portee:
+			return true
+	return false
+
+
+## Les vivants du camp de cette créature — ses alliés, elle comprise. C'est ce camp que `IaDeMonstre` fouille pour
+## trouver un blessé à soigner (le couloir, lui, lit ses groupes : `_trouver_monstre_blesse`).
+func _vivants_du_camp_de(monstre: FicheEntite) -> Array[FicheEntite]:
+	var camp: Array[FicheEntite] = []
+	if monstre == null:
+		return camp
+	var le_mien := plateau.camp_de(monstre)
+	for autre in plateaux_occupants():
+		if autre != null and autre.est_vivant() and plateau.camp_de(autre) == le_mien:
+			camp.append(autre)
+	return camp
 
 
 ## ⭐⭐ LES FORMES DONT LA CASE VISÉE EST TOUT LE CHOIX : celles qui se posent AUTOUR d'un point. Le cône, la ligne,

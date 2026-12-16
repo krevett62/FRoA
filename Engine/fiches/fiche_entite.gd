@@ -854,7 +854,7 @@ func get_pixels_par_seconde() -> float:
 ##
 ## Le POIDS décide la fréquence : un 30 sort trois fois plus souvent qu'un 10, et **un poids de 0
 ## écarte l'entrée pour de bon** — c'est la règle des pouvoirs de l'IA (voir
-## `combat.gd::tirer_selon_poids`). `qte` est une expression de dés (« 1d3 ») ; sans elle, un
+## `IaDeMonstre.tirer_selon_poids`). `qte` est une expression de dés (« 1d3 ») ; sans elle, un
 ## exemplaire.
 ##
 ## ⚠️ Une table d'UNE SEULE entrée est le cas du d100 (la colonne « GameDrop » ne nomme qu'un objet) ;
