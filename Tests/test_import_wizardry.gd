@@ -396,6 +396,47 @@ func _etats_portes_par_les_effets(monstre: FicheEntite) -> PackedStringArray:
 	return portes
 
 
+## ⭐⭐⭐ LE NIVEAU EST LE NOMBRE DE DÉS DE VIE — demande de l'auteur, 18 déc. 2026 : « j'aimerais que tu
+## règles le niveau du monstre sur son nombre de dv (ex 3d8+2 -> niveau 3, 24d4+40 -> niveau 24) ».
+##
+## ⚠️ Le nombre attendu est DÉDUIT du fichier par ce test, pas lu dans l'outil : si sa règle changeait de
+## sens, le test le dirait. Et jamais par `to_int()` : Godot y IGNORE les lettres, donc « 1d2+0 » vaudrait
+## 120 (mesuré) — le nombre est celui ÉCRIT EN TÊTE de la formule.
+func test_le_niveau_est_le_nombre_de_des_de_vie() -> void:
+	_debut("Le niveau d'un monstre est son nombre de dés de vie")
+	var fautives := PackedStringArray()
+	var maximum := 0
+	for index in _creatures.size():
+		var attendu := _des_de_vie(str(_creatures[index]["hp"]))
+		maximum = maxi(maximum, attendu)
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var monstre: FicheEntite = load(chemin)
+		if monstre == null:
+			continue
+		if monstre.level != attendu:
+			fautives.append("%s : niveau %d au lieu de %d (dés de vie %s)" % [
+				monstre.nom, monstre.level, attendu, monstre.hd])
+	_verifier(maximum > 1, "le fichier a des créatures de plus d'un dé de vie (jusqu'à %d)" % maximum)
+	_egal(
+		fautives.size(), 0,
+		"chaque fiche porte son nombre de dés de vie comme niveau — fautives : %s" % str(fautives)
+	)
+	_fin("Le niveau d'un monstre est son nombre de dés de vie")
+
+
+## Le nombre de dés de vie d'une formule du fichier : le nombre ÉCRIT EN TÊTE (« 3d8+2 » donne 3,
+## « 24d4+40 » donne 24). ⚠️ Pas `to_int()` : Godot y ignore les caractères non numériques, et la même
+## formule donnerait 120.
+func _des_de_vie(formule: String) -> int:
+	var re := RegEx.create_from_string("^\\s*(\\d+)")
+	var trouve := re.search(formule)
+	if trouve == null:
+		return 0
+	return trouve.get_string(1).to_int()
+
+
 ## Le plus haut pourcentage annoncé par les notes qui donnent un POUVOIR : les sorts, les souffles et
 ## l'appel à l'aide. Le pourcentage de « Can steal » ne compte pas (il n'y a rien à déclencher).
 func _pourcentage_de_pouvoir(creature: Dictionary) -> int:

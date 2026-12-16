@@ -45,6 +45,12 @@ extends RefCounted
 ## « level drain(1), drain luck, sleep, poison, paralyze, instant death » (le Laughing Kettle) donne
 ## SIX effets sur la même attaque, chacun avec sa chance.
 ##
+##   7. LE NIVEAU D'UN MONSTRE EST SON NOMBRE DE DÉS DE VIE — « 3d8+2 » donne niveau 3, « 24d4+40 »
+##      donne niveau 24 (le premier nombre de la formule, celui qui est aussi dans `hd`). Demande de
+##      l'auteur le 18 déc. 2026, et ce n'est pas cosmétique : le niveau d'un LANCEUR pèse sur la valeur
+##      de ses effets (FicheEntite.valeur_d_un_effet), sur sa croissance de niveau et sur le DD de ses
+##      sauvegardes.
+##
 ## ⭐⭐⭐ LES DEUX CHIFFRES DE « MagicResist% » — CE QUE L'AUTEUR A CORRIGÉ LE 17 DÉC. 2026. La colonne
 ## porte « X/Y », et les deux valeurs ne disent PAS la même chose (paroles de l'auteur : « les valeurs
 ## que nous avons associées à MR/DIS sont en fait ainsi », avec l'explication du bestiaire) :
@@ -371,6 +377,15 @@ static func _fabriquer(c: Dictionary, identifiants: PackedStringArray,
 	monstre.hd = hp
 	monstre.pv_max = _moyenne_des_des(hp)
 	monstre.pv_actuels = monstre.pv_max
+	# ⭐⭐⭐ LE NIVEAU EST LE NOMBRE DE DÉS DE VIE (demande de l'auteur, 18 déc. 2026 : « j'aimerais que tu
+	# règles le "niveau" du monstre sur son nombre de dv — 3d8+2 donne niveau 3, 24d4+40 donne niveau 24 »).
+	# C'est le premier nombre de la formule, celui de `hd`, et il compte en jeu : le niveau d'un lanceur
+	# pèse sur la valeur de ses effets (FicheEntite.valeur_d_un_effet), sur sa croissance de niveau et sur
+	# le DD de ses sauvegardes. Le rapport dit les deux extrêmes du dossier, pour qu'on le voie d'un œil.
+	var niveau := _niveau_des_des(hp)
+	monstre.level = niveau
+	recenses["niveau minimum"] = mini(int(recenses.get("niveau minimum", niveau)), niveau)
+	recenses["niveau maximum"] = maxi(int(recenses.get("niveau maximum", niveau)), niveau)
 
 	# ⭐ L'AC : l'échelle du fichier descend, celle du d20 monte.
 	monstre.classe_armure = ECART_AC - int(c["ac"])
@@ -799,6 +814,24 @@ static func _moyenne_des_des(formule: String) -> int:
 	var total := nombre * face
 	var moyenne := int(floor(float(total) / 2.0)) + int(ceil(float(nombre) / 2.0))
 	return maxi(1, moyenne + bonus)
+
+
+## Le NIVEAU d'un monstre, tiré de sa formule de dés de vie : son premier nombre est son nombre de DV
+## (« 3d8+2 » donne 3, « 24d4+40 » donne 24). Demande de l'auteur, 18 déc. 2026.
+##
+## ⚠️⚠️ ON NE PASSE PAS PAR `String.to_int()` : Godot y IGNORE les caractères non numériques, donc
+## « 1d2+0 » vaut 120 et « 4+1 » vaudrait 41. La regex prend le nombre ÉCRIT EN TÊTE, et rien d'autre —
+## le fichier de Wizardry n'emploie que la forme « NdM+K » (174 créatures sur 174, mesuré), mais une
+## formule sans dés (« 8 ») donnerait 8, ce qui est la lecture honnête.
+##
+## ⭐ Un minimum de 1 : c'est le défaut du moteur (`FicheEntite.level`), et un monstre sans dés de vie
+## lisible n'est pas un monstre de niveau zéro.
+static func _niveau_des_des(formule: String) -> int:
+	var re := RegEx.create_from_string("^\\s*(?<nombre>\\d+)")
+	var trouve := re.search(formule)
+	if trouve == null:
+		return 1
+	return maxi(1, trouve.get_string("nombre").to_int())
 
 
 ## Un pourcentage du fichier : « Spells(75%) » rend 75, « Breath attack(85%, Fire) » aussi.
