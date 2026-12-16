@@ -160,7 +160,10 @@ func test_le_pouvoir_de_naissance() -> void:
 			"Son nombre d'utilisations vient de la définition de classe"
 		)
 		_egal(int(chaz.usages_max_capacites.get("earth", 0)), 3, "Earth : 3 utilisations par jour")
-		_egal(chaz.get_cout_texte(earth), "3/jour", "…ce que la fiche affiche")
+		# ⚠️ « 3/3 » ET NON « 3/jour » : c'est la convention de la RÉSERVE — ce qu'il RESTE devant, le
+		# maximum derrière —, demandée par l'auteur le 20 déc. 2026 (« afficher les capacités en X/Y au lieu
+		# de X/jour »). Voir FicheEntite.get_cout_texte, qui la porte pour les deux listes.
+		_egal(chaz.get_cout_texte(earth), "3/3", "…ce que la fiche affiche")
 
 	# Chaque héros a bien le sien : les androïdes démarrent avec « Recover ».
 	var wren := _heros(GameConstants.Classes.WREN, "Wren")
@@ -290,10 +293,10 @@ func test_l_affichage_du_stock() -> void:
 	var chaz := _heros(GameConstants.Classes.CHAZ, "Chaz")
 	var earth := CatalogueCapacites.get_capacite("earth")
 	if earth != null:
-		_egal(chaz.get_cout_texte(earth), "3/jour", "Earth affiche ses 3 utilisations")
+		_egal(chaz.get_cout_texte(earth), "3/3", "Earth affiche ses 3 utilisations")
 		_egal(chaz.get_reserve_texte(earth), "0/3 aujourd'hui", "…et la réserve du jour")
 		chaz.passer_au_niveau(3)
-		_egal(chaz.get_cout_texte(earth), "5/jour", "Après deux niveaux, 5 utilisations")
+		_egal(chaz.get_cout_texte(earth), "5/5", "Après deux niveaux, 5 utilisations")
 		_egal(int(chaz.usages_max_capacites.get("earth", 0)), 5, "…dans le stock de la fiche")
 
 	_rendre()

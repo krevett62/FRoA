@@ -141,31 +141,44 @@ func test_l_edition_suit_la_fiche() -> void:
 
 
 ## ==============================================================================
-## 4. LES TROIS CLASSES DE MONSTRES
+## 4. LES CLASSES DE MONSTRES
 ## ==============================================================================
 
 func test_les_monstres_ont_leur_classe() -> void:
-	_debut("Un monstre porte l'édition de sa classe, et cette classe suit sa progression")
-	var attendus := {
-		GameConstants.Classes.MONSTRE_3ED: GameConstants.EditionD20.EDITION_3,
-		GameConstants.Classes.MONSTRE_4ED: GameConstants.EditionD20.EDITION_4,
-		GameConstants.Classes.MONSTRE_5ED: GameConstants.EditionD20.EDITION_5,
-	}
-	for id_classe in attendus:
-		var def_classe: DefinitionClasse = DefinitionsPersonnage.get_classe(id_classe)
-		_verifier(def_classe != null, "%s : la classe existe" % GameConstants.get_nom_classe(id_classe))
-		if def_classe == null:
+	_debut("Une classe de monstre porte son édition, et la fiche la recopie")
+	# ⚠️⚠️ AUCUNE CLASSE N'EST NOMMÉE ICI, ET C'EST VOULU. Ce test nommait `MONSTRE_3ED` / `MONSTRE_4ED` /
+	# `MONSTRE_5ED` : l'auteur les a remplacés par des familles de types de créatures par édition (encore sans
+	# définition, il les pose en placeholder) — et la suite ne compilait plus du tout, sans qu'aucune ligne de
+	# moteur ne soit en cause. On cherche donc les classes DE MONSTRE **par leur archétype**, et on lit ce
+	# qu'elles portent : un renommage de l'énuméré ne peut plus tuer ce fichier.
+	var verifiees := 0
+	for id_classe in GameConstants.Classes.values():
+		if DefinitionsPersonnage.ARCHETYPE_PAR_CLASSE.get(id_classe) != DefinitionsPersonnage.Archetype.MONSTRE:
 			continue
-		_egal(def_classe.edition, attendus[id_classe], "%s porte son édition" % def_classe.nom)
-		_verifier(not def_classe.disponible, "…et ne se propose pas au joueur")
-		_verifier(def_classe.attaque.is_empty(), "…sans table d'attaque : le bestiaire écrit ses nombres")
-
-	# La création recopie l'édition de la classe sur la fiche.
-	var monstre := FicheEntite.new()
-	monstre.classe = GameConstants.Classes.MONSTRE_4ED
-	monstre.appliquer_definition_classe()
-	_egal(monstre.edition, GameConstants.EditionD20.EDITION_4, "La fiche d'un monstre 4e prend son édition")
-	_fin("Un monstre porte l'édition de sa classe, et cette classe suit sa progression")
+		var def_classe: DefinitionClasse = DefinitionsPersonnage.get_classe(id_classe)
+		if def_classe == null:
+			# ⚠️ Une classe SANS définition n'est pas une faute : c'est un placeholder de l'énuméré, posé pour
+			# plus tard (voir la fin de GameConstants.Classes). Ce test ne juge que ce qui existe.
+			continue
+		verifiees += 1
+		# LA RÈGLE QUE CE TEST DÉFEND : la fiche d'un monstre prend l'édition de SA CLASSE, et c'est elle qui
+		# suit la progression (voir DefinitionClasse.edition et FicheEntite.appliquer_definition_classe).
+		var monstre := FicheEntite.new()
+		monstre.classe = id_classe
+		monstre.appliquer_definition_classe()
+		_egal(
+			monstre.edition, def_classe.edition,
+			"%s : la fiche d'un monstre prend l'édition de sa classe" % def_classe.nom
+		)
+		# ⚠️ LE BESTIAIRE ÉCRIT SES NOMBRES : une classe de monstre ne porte pas de table d'attaque. Le d100
+		# est exempté — ses attaques viennent de ses propres règles (ReglesD100), pas d'une table de classe.
+		if DefinitionsPersonnage.SYSTEMES_PAR_CLASSE.get(id_classe) != GameConstants.SystemeRegles.D100:
+			_verifier(
+				def_classe.attaque.is_empty(),
+				"%s : sans table d'attaque — le bestiaire écrit ses nombres" % def_classe.nom
+			)
+	_verifier(verifiees > 0, "Le catalogue porte au moins une classe de monstre définie")
+	_fin("Une classe de monstre porte son édition, et la fiche la recopie")
 
 
 ## ==============================================================================

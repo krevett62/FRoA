@@ -52,7 +52,8 @@ bonus_attaque = 192
 systeme = 1
 "capacites_innées" = Array[ExtResource("1_nw0e8")]([ExtResource("2_qt32m"), ExtResource("3_wnukh")])
 cout_capacites = {
-"attack": 4
+"attack": 4,
+"disruptarm": 4
 }
 attaque_de_base_capacites = {
 "attack": true

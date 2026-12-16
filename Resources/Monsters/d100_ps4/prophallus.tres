@@ -64,7 +64,8 @@ cout_capacites = {
 "anothergate": 6,
 "deathspell": 6,
 "energy_attack": 4,
-"mindblast": 6
+"mindblast": 6,
+"black_wave": 4
 }
 attaque_de_base_capacites = {
 "energy_attack": true

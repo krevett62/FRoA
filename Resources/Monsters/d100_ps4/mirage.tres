@@ -59,7 +59,8 @@ usages_max_capacites = {
 cout_capacites = {
 "deathspell": 6,
 "energy_attack": 4,
-"mindblast": 6
+"mindblast": 6,
+"stardust": 4
 }
 attaque_de_base_capacites = {
 "energy_attack": true

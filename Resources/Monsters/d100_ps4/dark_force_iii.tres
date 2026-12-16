@@ -58,7 +58,10 @@ bonus_mdf = 25
 systeme = 1
 "capacites_innées" = Array[ExtResource("1_mfd10")]([ExtResource("2_fmu3x"), ExtResource("3_pqqru"), ExtResource("4_h3dgn"), ExtResource("5_0d62i")])
 cout_capacites = {
-"attack": 4
+"attack": 4,
+"corrosion": 4,
+"mindblast": 4,
+"shadowbind": 4
 }
 attaque_de_base_capacites = {
 "attack": true

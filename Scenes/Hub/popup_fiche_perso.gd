@@ -2245,12 +2245,20 @@ const SECTIONS_DES_SORTS: Array[Dictionary] = [
 ]
 
 
-## La catégorie d'une capacité, telle qu'elle la déclare. Rend `NONE` quand rien n'est renseigné : la capacité
-## tombe alors dans la dernière section, jamais hors de la liste.
+## La catégorie d'une capacité, telle que LA FICHE LA PAIE. Rend `NONE` quand rien n'est renseigné : la
+## capacité tombe alors dans la dernière section, jamais hors de la liste.
+##
+## ⚠️⚠️ ON LIT LE COÛT **EFFECTIF**, PAS CELUI DE LA CAPACITÉ. La fiche peut surcharger le coût d'un pouvoir
+## (voir FicheEntite.cout_capacites) — c'est le cas des MONSTRES, où un pouvoir PARTAGÉ ne se paie pas pareil
+## selon qui le lance : « à volonté » chez Lashiec, « 2 fois par jour » chez un autre. En lisant `cap.cost`,
+## une capacité se rangeait dans une section que la fiche contredisait, et la ligne se contredisait
+## elle-même : elle annonçait « à volonté » sous un titre « — UTILISATIONS PAR JOUR — », puisque
+## `get_cout_texte` suit l'effectif depuis toujours. La règle est celle de `get_cout_effectif` : TOUT passe
+## par lui — le moteur, la fiche, le camp et le combat, donc cet écran aussi.
 func _cost_de(cap: FicheCapacite) -> int:
-	if cap == null:
+	if cap == null or perso_actuel == null:
 		return int(GameConstants.AbilityCost.NONE)
-	return int(cap.cost)
+	return int(perso_actuel.get_cout_effectif(cap))
 
 
 ## ⭐⭐⭐ LES CIBLES D'UN SORT DE CAMP N'APPARAISSENT QU'UNE FOIS LE SORT CHOISI (demande de l'auteur,

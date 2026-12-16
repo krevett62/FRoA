@@ -62,7 +62,8 @@ usages_max_capacites = {
 cout_capacites = {
 "attack": 4,
 "phonon": 6,
-"tandle": 6
+"tandle": 6,
+"lightning_breath": 4
 }
 attaque_de_base_capacites = {
 "attack": true

@@ -68,9 +68,27 @@ func _chemin(nom_fichier: String) -> String:
 	return OUTIL_POUVOIRS.trouver("%s.tres" % nom_fichier)
 
 
+## ⭐ LE POUVOIR, S'IL EST ENCORE LÀ. ⚠️ `_chemin` rend une chaîne VIDE quand le pouvoir a quitté le
+## catalogue — l'auteur en retire, c'est son droit (« c'est un catalogue de données », voir l'en-tête) — et
+## charger ce chemin vide faisait échouer la face du décodage sur un « Resource file not found: res:// » qui
+## ne disait ni quel pouvoir ni pourquoi. Un pouvoir absent n'est pas une faute : on rend `null`, et qui le
+## lit s'abstient — la même règle que le `file_exists` de test_les_options_du_classeur_sont_decodees.
+func _charger(nom_fichier: String) -> FicheCapacite:
+	var chemin := _chemin(nom_fichier)
+	if chemin.is_empty():
+		print("  (le pouvoir %s a été retiré du catalogue : non vérifié)" % nom_fichier)
+		return null
+	return load(chemin)
+
+
 ## Les statistiques qu'un pouvoir a le droit de nommer.
+##
+## ⚠️ « aucun » EST DU VOCABULAIRE DU MOTEUR pour une statistique : le classeur l'écrit quand un pouvoir
+## n'attaque ni ne se défend avec une caractéristique (mesuré sur « Acid breath », stat_attaque = « aucun »),
+## et `FicheEntite.get_stat_totale("aucun")` rend alors 0 sans broncher. Le test ne connaissait que la forme
+## VIDE (« aucun apport ») ; il accepte maintenant les deux, qui disent la même chose.
 func _stats_connues() -> Array:
-	var liste: Array = [""]
+	var liste: Array = ["", "aucun"]
 	for cle in GameConstants.CARACTERISTIQUES:
 		liste.append(cle)
 	for cle in GameConstants.STATS_DERIVEES_D100:
@@ -246,20 +264,20 @@ func test_les_options_du_classeur_sont_decodees() -> void:
 			_verifier(params.sur_touche, "%s s'applique en touchant" % pouvoir.nom)
 
 	# Le masque entier est conservé, même une fois décodé : rien ne doit se perdre.
-	var melee: FicheCapacite = load(_chemin("melee_attack"))
+	var melee: FicheCapacite = _charger("melee_attack")
 	if melee != null:
 		_egal(melee.parametres_d100.bits_options, 49665, "Le masque du classeur est gardé tel quel")
 
 	# Les deux téléportations portent leur destination (« Hinas » sort, « Ryuka » ramène).
-	var hinas: FicheCapacite = load(_chemin("hinas"))
+	var hinas: FicheCapacite = _charger("hinas")
 	if hinas != null:
 		_egal(hinas.teleportation, GameConstants.Teleportation.ENTREE_DONJON, "Hinas sort du donjon")
-	var ryuka: FicheCapacite = load(_chemin("ryuka"))
+	var ryuka: FicheCapacite = _charger("ryuka")
 	if ryuka != null:
 		_egal(ryuka.teleportation, GameConstants.Teleportation.SITE_CONNU, "Ryuka rejoint un lieu connu")
 
 	# « Seals » ferme la magie : l'état qu'il pose est celui-là, et il sait le faire.
-	var seals: FicheCapacite = load(_chemin("seals"))
+	var seals: FicheCapacite = _charger("seals")
 	if seals != null:
 		_egal(seals.statut_inflige, "sealed", "Seals pose le sceau")
 		var sceau := Statuts.get_statut("sealed")

@@ -335,7 +335,14 @@ func test_repos() -> void:
 		perso.mp_actuels, 2 + roundi(6.0 * GameConstants.REPOS_CAMP_PV_PERCENT),
 		"Les MP reviennent de la part que le camp annonce"
 	)
-	_egal(perso.sp_actuels, 4, "Vigueur au maximum")
+	# ⚠️ LA VIGUEUR N'EST PAS RENDUE EN ENTIER AU CAMP : elle suit son RATIO (voir QualiteRepos.camp, qui
+	# lit GameConstants.REPOS_RATIO_CAMP), exactement comme les PV et les MP suivent le leur plus haut.
+	# Seul le repos COMPLET la remplit — c'est la face de l'auberge, plus bas. On lit la constante du camp,
+	# jamais un chiffre : l'auteur la règle entre deux essais.
+	_egal(
+		perso.sp_actuels, 1 + roundi(3.0 * GameConstants.REPOS_RATIO_CAMP),
+		"La Vigueur remonte du ratio du camp"
+	)
 	_egal(
 		perso.pv_actuels, 10 + roundi(10.0 * GameConstants.REPOS_CAMP_PV_PERCENT),
 		"Les PV aussi : le camp suit ses constantes, dans le mode de la partie"
@@ -351,6 +358,12 @@ func test_repos() -> void:
 
 	perso.se_reposer(true)
 	_egal(perso.pv_actuels, 20, "À l'auberge (soigner = true), les PV reviennent en entier")
+	# ⭐ ET LA VIGUEUR AUSSI : le repos complet rend TOUT ce qui manque (`rend_tout`, voir QualiteRepos.complete)
+	# — l'autre moitié de la règle du camp, qui n'en rend qu'un ratio. On lit le maximum de la fiche.
+	_egal(
+		perso.sp_actuels, perso.get_sp_max_totale(),
+		"Le repos complet, lui, remplit la Vigueur"
+	)
 	_egal(perso.etats_actifs.size(), 1, "…et l'effet de longue durée est TOUJOURS là")
 
 	ConfigurationPartie.get_active().repos_type = mode_avant
@@ -451,7 +464,7 @@ func test_la_meme_capacite_sert_autrement_selon_le_porteur() -> void:
 	trois_par_jour.usages_max_capacites[boule_de_feu.get_identifiant()] = 3
 	_egal(trois_par_jour.get_cout_effectif(boule_de_feu), GameConstants.AbilityCost.DAILY,
 		"La fiche impose « par jour »")
-	_egal(trois_par_jour.get_cout_texte(boule_de_feu), "3/jour", "…avec le nombre de SA fiche")
+	_egal(trois_par_jour.get_cout_texte(boule_de_feu), "3/3", "…avec le nombre de SA fiche")
 	for i in range(3):
 		_verifier(trois_par_jour.payer_cout(boule_de_feu), "Usage %d sur 3" % (i + 1))
 	# ⚠️ Le compteur compte les usages DÉPENSÉS : « 3/3 aujourd'hui » veut dire « les trois sont

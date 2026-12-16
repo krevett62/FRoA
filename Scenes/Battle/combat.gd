@@ -1375,9 +1375,20 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		if bool(detail["etat_pose"]):
 			var phrases_du_module: Array = detail["phrases"]
 			afficher_texte_flottant(cible, Statuts.get_sigle(cap.statut_inflige), COULEUR_DEBUFF)
-			await _log_et_attendre(str(phrases_du_module[phrases_du_module.size() - 1]))
+			# ⭐⭐⭐ LA PHRASE DE L'ÉTAT ENTRE DANS LA LIGNE, APRÈS LE JET (20 déc. 2026, retour de l'auteur :
+			# « sur une attaque qui inflige un statut le log retourne le statut avant même les jets de l'attaque
+			# du coup ça porte à confusion »). Elle était ÉCRITE ICI, tout de suite — donc AVANT la ligne que
+			# l'appelant compose avec les bilans et qui porte le jet, les dégâts et la touche. Le lecteur
+			# apprenait « paralysie », « Constitution tombée à zéro », « succombe » avant de savoir ce qui avait
+			# frappé, et si ça avait seulement touché.
+			#
+			# ⚠️⚠️ ON FAIT COMME LE PLATEAU, mot pour mot : voir JournalDeCombat.bilans_du_rapport, son pas
+			# « L'ÉTAT ENFIN » — la phrase est notée en BILAN, donc à sa place dans la ligne, après le coup.
+			# Les deux journaux doivent dire les mêmes choses dans le même ordre ; celui-ci était le seul à
+			# annoncer l'état à part.
+			_noter_bilan(bilans, cible, str(phrases_du_module[phrases_du_module.size() - 1]).strip_edges())
 		elif cible.est_vivant() and not cap.statut_inflige.is_empty():
-			await _log_et_attendre("%s résiste à l'état de %s." % [
+			_noter_bilan(bilans, cible, "%s résiste à l'état de %s." % [
 				_nom_colore(cible), _capacite_coloree(cap)
 			])
 
@@ -2752,6 +2763,34 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 			_surligner_allies_ciblables()
 			_log("Choisissez un allié pour %s." % _capacite_coloree(cap))
 		GameConstants.Target.ENEMY, GameConstants.Target.ENEMY_GROUP:
+			# ⭐⭐ UNE SEULE CIBLE POSSIBLE : ELLE EST CHOISIE POUR LE JOUEUR (demande de l'auteur, 20 déc.
+			# 2026 : « comme pour l'attaque, quand il n'y a qu'un seul groupe à l'écran pas besoin de
+			# cliquer pour le sélectionner »). C'est le cas le plus fréquent — une mêlée à un seul groupe,
+			# ou un pouvoir qui ne porte qu'au contact — et le clic n'y ajoutait qu'une confirmation.
+			#
+			# ⚠️⚠️ LES CANDIDATS SONT EXACTEMENT CEUX QU'UN CLIC ACCEPTERAIT : `get_groupes_ciblables` donne
+			# les groupes vivants à portée (même source que le surlignage et que l'attaque), et
+			# `FicheCapacite.atteint` y ajoute la portée PROPRE au pouvoir — celle que _on_slot_monstre_input
+			# vérifie au clic. Compter autrement promettrait une cible que le clic refuserait ensuite.
+			var ciblables: Array[GroupeEnnemis] = []
+			for groupe in get_groupes_ciblables(int(cap.portee)):
+				if cap.atteint(groupe.distance):
+					ciblables.append(groupe)
+			if ciblables.is_empty():
+				_log("%s n'atteint aucun groupe ennemi." % _capacite_coloree(cap))
+				return
+			if ciblables.size() == 1:
+				_log("%s vise la seule cible à portée." % _capacite_coloree(cap))
+				# L'ordre part tel quel, celui du clic (voir _on_slot_monstre_input) : c'est LUI qui paie
+				# le slot, l'objet éventuel et le niveau d'emplacement choisis.
+				enregistrer_ordre_joueur({
+					"type": "CAPACITE",
+					"capacite": cap,
+					"groupe_cible": ciblables[0],
+					"niveau_slot": niveau_slot_en_cours,
+					"objet": objet_en_cours_d_utilisation,
+				})
+				return
 			_changer_mode_ui(ModeUI.CIBLE_ENNEMI)
 			# La PORTÉE de la capacité, et non plus « tout l'écran » : une mêlée n'atteint que le
 			# contact, une magie porte partout (voir FicheCapacite.portee).
