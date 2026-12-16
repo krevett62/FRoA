@@ -19,6 +19,7 @@ porte_une_valeur = false
 modificateur_effet = "0"
 autorise_critique = false
 bits_options = 65672
+statut_principal = 5
 
 [resource]
 script = ExtResource("3_kqujh")

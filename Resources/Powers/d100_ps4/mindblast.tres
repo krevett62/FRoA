@@ -19,6 +19,7 @@ porte_une_valeur = false
 modificateur_effet = "0"
 autorise_critique = false
 bits_options = 136
+statut_principal = 4
 
 [resource]
 script = ExtResource("3_pb7ir")

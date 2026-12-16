@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://pahb8w6rokaj"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wqp1w"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_1emw0"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_3wahx"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/impacts/punch-hit/punch-hit.tscn" id="1_1emw0"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_wqp1w"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_1emw0"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_3wahx"]
 
 [sub_resource type="Resource" id="Resource_bmqn5"]
 script = ExtResource("2_1emw0")
@@ -10,7 +11,6 @@ stat_attaque = "dexterite"
 modificateur_touche = "0"
 stat_defense = "agilite"
 seuil_touche = "20"
-element_touche = 25
 modificateur_degats = "0"
 stat_defense_degats = "defense"
 element = 26
@@ -28,5 +28,6 @@ categorie = "Compétence"
 cost = 4
 systeme = 1
 cout_mana = 0
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_bmqn5")
+effet_visuel = ExtResource("1_1emw0")
+anim_tactical = ExtResource("1_1emw0")

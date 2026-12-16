@@ -17,10 +17,10 @@ stats = {
 [resource]
 script = ExtResource("2_c3is5")
 id = 25
-nom = "Demi (androïde de support)"
+nom = "Androïde de support"
 de_vie = "1d10+4"
-attaque = Array[int]([])
-attaques = Array[int]([1, 1, 1, 1, 1, 1, 2, 2, 2, 2])
+attaque = []
+attaques = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2]
 sauvegardes = {
 "reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
 "vigueur": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),

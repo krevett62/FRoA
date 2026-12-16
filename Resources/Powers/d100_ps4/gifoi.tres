@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://diu8yk7cok23b"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_3bblf"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/fire/fireball-impact/fireball-impact.tscn" id="1_78tij"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/fire/fire-cast/fire-cast.tscn" id="2_4ycwt"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_yi7n5"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_78tij"]
 
@@ -32,6 +34,8 @@ cout_mana = 6
 cible = 2
 poids_ia = 4
 parametres_d100 = SubResource("Resource_4ycwt")
+effet_de_projectile = ExtResource("2_4ycwt")
+anim_tactical = ExtResource("1_78tij")
 range_squares = 8
 forme_de_zone = 5
 taille_de_zone = 1

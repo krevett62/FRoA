@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://m1442w0vbbhg"]
 
+[ext_resource type="PackedScene" path="res://Assets/VFX/scifi/energy-shield/energy-shield.tscn" id="1_8a3fa"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_lonwy"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_8a3fa"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_h5ygf"]
@@ -11,7 +12,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 stat_degats = "force"
 modificateur_degats = "0"
 variance_degats = 0.0
@@ -35,6 +35,8 @@ cout_mana = 0
 cible = 4
 poids_ia = 3
 parametres_d100 = SubResource("Resource_0glt8")
+effet_visuel = ExtResource("1_8a3fa")
+anim_tactical = ExtResource("1_8a3fa")
 forme_de_zone = 2
 taille_de_zone = 6
 cible_plateau = 1

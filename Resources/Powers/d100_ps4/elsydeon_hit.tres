@@ -26,6 +26,7 @@ element_effet = 24
 autorise_critique = false
 secondaire = true
 bits_options = 8225
+type_effet_secondaire = 1
 
 [resource]
 script = ExtResource("3_iribr")

@@ -1,15 +1,16 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://cq0sjvj70sreu"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ldcgl"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/anothergate.tres" id="2_hel1m"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/possession.tres" id="3_j82ai"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deathspell.tres" id="4_qk2os"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/legeon.tres" id="5_dvo34"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/thunder_halbert.tres" id="6_f87ig"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_24jn3"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_u34e6"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Lashiec.png" id="9_pnamu"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ldcgl"]
+[ext_resource type="Resource" uid="uid://d5g8uf6ruywb" path="res://Resources/Powers/d100_ps4/anothergate.tres" id="2_hel1m"]
+[ext_resource type="Resource" uid="uid://cyyxu1j54hl0o" path="res://Resources/Powers/d100_ps4/possession.tres" id="3_j82ai"]
+[ext_resource type="Resource" uid="uid://dfgq6xqnn0qns" path="res://Resources/Powers/d100_ps4/deathspell.tres" id="4_qk2os"]
+[ext_resource type="Resource" uid="uid://mg5hnxls4es" path="res://Resources/Powers/d100_ps4/legeon.tres" id="5_dvo34"]
+[ext_resource type="Resource" uid="uid://dgsfqg7wtgnof" path="res://Resources/Powers/d100_ps4/thunder_halbert.tres" id="6_f87ig"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="7_24jn3"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="8_u34e6"]
+[ext_resource type="Texture2D" uid="uid://drul08vnqk153" path="res://Assets/Sprites/Monsters/PSIV/Lashiec.png" id="9_pnamu"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/reflect_robe.tres" id="10_f8qoj"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_hel1m"]
 
 [resource]
 script = ExtResource("8_u34e6")
@@ -78,5 +79,5 @@ table_de_tresor = Array[Dictionary]([{
 "poids": 1,
 "qte": "1"
 }])
-ai_bit = 30
+ai_bit = 45
 script_ia = "SC_Lashiec"

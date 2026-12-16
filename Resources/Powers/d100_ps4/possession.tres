@@ -16,6 +16,7 @@ stat_degats = ""
 modificateur_degats = "0"
 element = 20
 porte_une_valeur = false
+statut_principal = 5
 modificateur_effet = "0"
 autorise_critique = false
 bits_options = 129

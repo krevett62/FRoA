@@ -17,7 +17,7 @@ stats = {
 [resource]
 script = ExtResource("1_7ql1x")
 id = 17
-nom = "Alys (chasseur agilité)"
+nom = "Chasseur"
 de_vie = "1d8+2"
 attaque = []
 attaques = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]

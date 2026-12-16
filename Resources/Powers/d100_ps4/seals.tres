@@ -20,6 +20,7 @@ porte_une_valeur = false
 modificateur_effet = "0"
 autorise_critique = false
 bits_options = 65576
+statut_principal = 6
 
 [resource]
 script = ExtResource("3_hwjg2")

@@ -18,6 +18,7 @@ element_effet = 21
 autorise_critique = false
 touche_toujours = true
 bits_options = 4225
+type_effet_secondaire = 2
 
 [resource]
 script = ExtResource("3_hqxeu")

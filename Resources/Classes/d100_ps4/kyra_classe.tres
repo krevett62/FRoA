@@ -17,7 +17,7 @@ stats = {
 [resource]
 script = ExtResource("2_etupo")
 id = 23
-nom = "Kyra (ensorceleur)"
+nom = "Esper"
 de_vie = "1d6+2"
 attaque = []
 attaques = [1]

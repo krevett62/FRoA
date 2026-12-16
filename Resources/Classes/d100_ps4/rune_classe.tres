@@ -17,10 +17,10 @@ stats = {
 [resource]
 script = ExtResource("2_n2jlk")
 id = 20
-nom = "Rune (mage)"
+nom = "Mage"
 de_vie = "1d6+1"
-attaque = Array[int]([])
-attaques = Array[int]([1])
+attaque = []
+attaques = [1]
 sauvegardes = {
 "reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
 "vigueur": Array[int]([0, 0, 0, 1, 1, 1, 2, 2, 2, 3]),

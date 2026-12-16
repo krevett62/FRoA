@@ -17,10 +17,10 @@ stats = {
 [resource]
 script = ExtResource("2_hffo3")
 id = 16
-nom = "Chaz (chasseur force)"
+nom = "Protecteur"
 de_vie = "1d8+2"
-attaque = Array[int]([])
-attaques = Array[int]([1, 1, 1, 1, 2, 2, 2, 2, 3, 3])
+attaque = []
+attaques = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3]
 sauvegardes = {
 "reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
 "vigueur": Array[int]([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),

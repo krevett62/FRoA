@@ -1,8 +1,10 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://ier6fgmo3wle"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_1ejg7"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_jtmir"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_0whof"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/ui/buff-arrow/buff-arrow.tscn" id="1_0whof"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_1ejg7"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/status/power-up-aura-venom/power-up-aura-venom.tscn" id="2_73xw8"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_jtmir"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_0whof"]
 
 [sub_resource type="Resource" id="Resource_73xw8"]
 script = ExtResource("2_jtmir")
@@ -33,5 +35,9 @@ systeme = 1
 cout_mana = 6
 cible = 4
 poids_ia = 3
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_73xw8")
+effet_de_projectile = ExtResource("2_73xw8")
+anim_tactical = ExtResource("1_0whof")
+forme_de_zone = 2
+taille_de_zone = 8
+cible_plateau = 1

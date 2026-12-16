@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dn76iaprstr12"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_6dqv7"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_ad8no"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_l5i3t"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_6dqv7"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_ad8no"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_l5i3t"]
 
 [sub_resource type="Resource" id="Resource_3l64i"]
 script = ExtResource("2_ad8no")
-stat_attaque = ""
 modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
@@ -19,6 +18,7 @@ modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
 bits_options = 4225
+stat_attaque = ""
 
 [resource]
 script = ExtResource("3_l5i3t")
@@ -30,5 +30,4 @@ cost = 6
 systeme = 1
 cout_mana = 0
 cible = 2
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_3l64i")

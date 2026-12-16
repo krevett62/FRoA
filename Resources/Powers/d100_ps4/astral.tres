@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://djah7p3q4ql5a"]
 
+[ext_resource type="PackedScene" path="res://Assets/VFX/impacts/hit-spark-spirit/hit-spark-spirit.tscn" id="1_owoht"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_u4vei"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_owoht"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_5o54x"]
@@ -11,7 +12,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 stat_degats = "mental"
 modificateur_degats = "168"
 stat_defense_degats = "mdf"
@@ -32,4 +32,6 @@ systeme = 1
 cout_mana = 0
 cible = 2
 parametres_d100 = SubResource("Resource_m2blo")
+effet_visuel = ExtResource("1_owoht")
+anim_tactical = ExtResource("1_owoht")
 range_squares = 3

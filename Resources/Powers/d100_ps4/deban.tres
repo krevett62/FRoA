@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dhdrqlocirv5s"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_uev5t"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_kfeq0"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_gavb1"]
+[ext_resource type="PackedScene" path="res://Assets/VFX/holy/shield-bubble/shield-bubble.tscn" id="1_kfeq0"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_uev5t"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_kfeq0"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_gavb1"]
 
 [sub_resource type="Resource" id="Resource_54xxb"]
 script = ExtResource("2_kfeq0")
@@ -11,7 +12,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 stat_degats = "magie"
 modificateur_degats = "0"
 variance_degats = 0.0
@@ -32,5 +32,9 @@ cost = 1
 systeme = 1
 cible = 4
 poids_ia = 3
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_54xxb")
+effet_visuel = ExtResource("1_kfeq0")
+anim_tactical = ExtResource("1_kfeq0")
+forme_de_zone = 2
+taille_de_zone = 8
+cible_plateau = 1

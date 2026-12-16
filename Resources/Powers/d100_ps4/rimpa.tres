@@ -26,6 +26,7 @@ modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
 bits_options = 200737
+statut_leve = 3
 
 [resource]
 script = ExtResource("3_377ro")

@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://2nfcr46gn42s"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8k8t2"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/multi_attack.tres" id="2_510eg"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="3_cbjcm"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bxsbb"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_yc8uo"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/GiantLocusta.png" id="6_ti045"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_8k8t2"]
+[ext_resource type="Resource" uid="uid://pahb8w6rokaj" path="res://Resources/Powers/d100_ps4/multi_attack.tres" id="2_510eg"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_bxsbb"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_yc8uo"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="6_h7ifr"]
+[ext_resource type="Texture2D" uid="uid://edce67cr7p81" path="res://Assets/Sprites/Monsters/PSIV/GiantLocusta.png" id="6_ti045"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/monomate.tres" id="7_g6thr"]
 
 [resource]
@@ -51,14 +51,7 @@ bonus_attaque = 12
 bonus_classe_armure = 3
 bonus_mdf = 6
 systeme = 1
-"capacites_innées" = Array[ExtResource("1_8k8t2")]([ExtResource("2_510eg"), ExtResource("3_cbjcm")])
-usages_max_capacites = {
-"multi_attack": 3
-}
-cout_capacites = {
-"attack": 4,
-"multi_attack": 6
-}
+"capacites_innées" = Array[ExtResource("1_8k8t2")]([ExtResource("2_510eg")])
 attaque_de_base_capacites = {
 "attack": true
 }

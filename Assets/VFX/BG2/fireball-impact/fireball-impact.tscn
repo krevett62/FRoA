@@ -1,9 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="SpriteFrames" path="res://Assets/VFX/BG2/fireball-impact/fireball-impact.tres" id="1_frames"]
-
-[node name="Fireball_impact" type="AnimatedSprite2D"]
-texture_filter = 1
-offset = Vector2(0.0, 0.0)
-sprite_frames = ExtResource("1_frames")
-autoplay = "fireball-impact"

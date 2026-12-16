@@ -14,3 +14,4 @@ dossier_races = "res://Resources/Races/d100_ps4"
 roster_de_depart = "res://Resources/Characters/Roster_d100"
 dossier_monstres = "res://Resources/Monsters/d100_ps4/"
 dossier_rencontres = "res://Resources/Encounters/d100_ps4/"
+combat_sur_le_plateau = false

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dk3uu5ynuewnd"]
 
+[ext_resource type="PackedScene" path="res://Assets/VFX/melee/greatsword-sweep-frost/greatsword-sweep-frost.tscn" id="1_0f6c6"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_07gdo"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_0f6c6"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_5dxbw"]
@@ -11,7 +12,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 modificateur_degats = "0"
 stat_defense_degats = "defense"
 element = 26
@@ -31,6 +31,9 @@ cost = 6
 systeme = 1
 cout_mana = 0
 parametres_d100 = SubResource("Resource_kuxso")
+effet_visuel = ExtResource("1_0f6c6")
+anim_tactical = ExtResource("1_0f6c6")
+impact_global = true
 range_squares = 5
 forme_de_zone = 3
 taille_de_zone = 5

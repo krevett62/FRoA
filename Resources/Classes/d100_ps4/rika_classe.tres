@@ -17,10 +17,10 @@ stats = {
 [resource]
 script = ExtResource("2_a4evg")
 id = 18
-nom = "Rika (experte hybride)"
+nom = "Danse-lame"
 de_vie = "1d8+1"
-attaque = Array[int]([])
-attaques = Array[int]([1, 1, 1, 1, 1, 1, 2, 2, 2, 2])
+attaque = []
+attaques = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2]
 sauvegardes = {
 "reflexe": Array[int]([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]),
 "vigueur": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),

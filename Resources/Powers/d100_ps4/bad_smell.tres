@@ -21,6 +21,7 @@ modificateur_effet = "0"
 autorise_critique = false
 secondaire = true
 bits_options = 8324
+type_effet_secondaire = 5
 
 [resource]
 script = ExtResource("3_4yfwn")
