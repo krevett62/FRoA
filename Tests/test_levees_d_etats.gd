@@ -316,3 +316,80 @@ func test_l_intrigue_du_profound_darkness_resiste_a_un_cure_status() -> void:
 	_egal(boss.pv_actuels, 1, "…à 1 PV, prête à prendre sa forme suivante")
 
 	_fin("L'Intrigue qui protège une forme de boss résiste au SOIGNER_TOUT du classeur")
+
+
+# ==============================================================================
+## 5. LES RENFORTS DE STATISTIQUES (la question de l'auteur, 16 déc. 2026)
+## ==============================================================================
+##
+## ⭐ LA RÈGLE, ET ELLE A TROIS CONDITIONS : un Dispel retire AUSSI les bonus de statistiques temporaires —
+## 1. si le bonus est un ÉTAT, ce qui est le cas de tout renfort d'une capacité qui a une durée
+##    (`Effect.BOOST` : « un renfort se pose comme un état », voir ApplicationEffets et combat.gd) ;
+## 2. si la LEVÉE le prend, c'est-à-dire si sa liste de catégories est vide (universelle) ou contient
+##    `boost` — un Dispel qui n'annonce que `curse` ne touche pas un renfort, et c'est mesuré plus bas ;
+## 3. et s'il n'échappe pas à la levée (`Statut.dispellable`, l'Intrigue et les STATE_SCRIPT).
+## ⚠️ Ce qu'un Dispel NE retire JAMAIS : les bonus des OBJETS ÉQUIPÉS. Ce ne sont pas des états, et
+## `get_stat_totale` les additionne comme une source distincte — on ne déséquipe personne avec un sort.
+## ⚠️ Ni un effet SANS durée : « sans durée il n'y a pas d'état à poser », il n'y a donc rien à dissiper.
+
+func _un_renfort(cible: GameConstants.EffectTarget) -> EffetCapacite:
+	var renfort := EffetCapacite.new()
+	renfort.type = GameConstants.Effect.BOOST
+	renfort.cible_stat = cible
+	renfort.duree_type = GameConstants.EffectDuration.PERMANENT
+	return renfort
+
+
+func test_un_dispel_emporte_les_renforts_seulement_s_il_les_prend() -> void:
+	_debut("Un Dispel universel emporte les renforts de statistiques, un Dispel scopé les laisse")
+	_isoler()
+
+	var bete := _bete()
+	var base := bete.get_stat_totale("force")
+	bete.ajouter_etat("Renfort", _un_renfort(GameConstants.EffectTarget.FOR), 5, -1, "", true)
+	_egal(bete.get_stat_totale("force"), base + 5, "le renfort a bien monté la statistique")
+
+	# ⚠️ UN DISPEL QUI NOMME SES CATÉGORIES ne prend que celles-là : c'est ce que fait le temple, et c'est
+	# ce qui laisse un renfort en place.
+	_egal(bete.dissiper_les_etats(PackedStringArray([GameConstants.CATEGORIE_CURSE])), 0,
+		"un Dispel « malédictions » ne touche pas un renfort")
+	_egal(bete.get_stat_totale("force"), base + 5, "…et la statistique reste haute")
+
+	# ⭐ Un Dispel qui annonce « boost » le prend, lui.
+	_verifier(bete.dissiper_les_etats(PackedStringArray([GameConstants.CATEGORIE_BOOST])) > 0,
+		"un Dispel « renforts » le lève")
+	_egal(bete.get_stat_totale("force"), base, "…et la statistique retombe")
+
+	# ⭐⭐ ET L'UNIVERSELLE — la liste vide, celle du « Dispel Magic » du d20 et du PsychoWand — emporte
+	# TOUT, renforts compris : c'est la réponse à la question posée.
+	bete.ajouter_etat("Renfort", _un_renfort(GameConstants.EffectTarget.FOR), 7, -1, "", true)
+	_egal(bete.get_stat_totale("force"), base + 7, "un second renfort est posé")
+	_verifier(bete.dissiper_les_etats() > 0, "le Dispel universel le lève")
+	_egal(bete.get_stat_totale("force"), base, "…et la statistique retombe à sa base")
+
+	_fin("Un Dispel universel emporte les renforts de statistiques, un Dispel scopé les laisse")
+
+
+func test_la_barriere_de_zio_tombe_avec_la_statistique() -> void:
+	_debut("La barrière de Zio tombe au Dispel : la Force revient à sa base, et le patron le voit")
+	_isoler()
+
+	# ⭐ Le montage EXACT du classeur : « Magic barrier » est un renfort qui vise TOUTES les statistiques,
+	# et c'est la Force au maximum qui sert de signature au patron de Zio (voir IaSpecifiques._zio).
+	var zio := _bete()
+	zio.nom = "Zio"
+	zio.force = 35
+	var base := zio.get_stat_totale("force")
+	zio.ajouter_etat("Magic barrier", _un_renfort(GameConstants.EffectTarget.ALL_STATS), 255, -1, "", true)
+	_egal(zio.get_stat_totale("force"), base + 255, "la barrière a poussé la Force de 255")
+
+	# La BARRIÈRE se reconnaît à la Force, et c'est un SEUIL DU PATRON : tant qu'elle tient, il frappe.
+	_verifier(zio.get_stat_totale("force") >= 255, "…au-delà du seuil que lit le patron")
+
+	# Le PsychoWand : un Dispel universel (sa liste de catégories est vide, comme celle du « Dispel Magic »
+	# du d20). La Force retombe, et le patron rendra FAUX : Zio joue alors une IA normale.
+	_verifier(zio.dissiper_les_etats() > 0, "le PsychoWand lève la barrière")
+	_egal(zio.get_stat_totale("force"), base, "…et la Force revient à sa base")
+	_verifier(zio.get_stat_totale("force") < 255, "…donc le patron ne reconnaît plus sa barrière")
+
+	_fin("La barrière de Zio tombe au Dispel : la Force revient à sa base, et le patron le voit")
