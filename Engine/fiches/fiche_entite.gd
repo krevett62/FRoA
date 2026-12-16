@@ -151,6 +151,19 @@ func get_portrait() -> Texture2D:
 ## « Immunités » que l'import de D&D 5e pose sur un monstre). Toutes aboutissent au même endroit, et
 ## c'est `appliquer_statut()` — le passage unique des états — qui les fait respecter.
 @export var statuts_immunises: PackedStringArray = []
+## ⭐⭐⭐ LES ÉTATS QU'ELLE PORTE EN ENTRANT EN COMBAT : les identifiants du catalogue `Statuts`
+## (« plot », « hidden »…). C'est le pendant du `statuts_immunises` ci-dessus, et c'est ce qui remplace le
+## « masque d'états » du classeur : sa feuille de monstres a des colonnes d'états, donc une créature les
+## porte DÈS LE PREMIER COUP — avant même d'avoir joué son premier tour.
+##
+## ⚠️ DEMANDE DE L'AUTEUR (16 déc. 2026), et c'est ce qui protège les deux premières formes du Profound
+## Darkness : leur patron repose l'état d'Intrigue à chaque tour (fidélité au `ApplyStatus(i, STATE_PLOT)`
+## du classeur), mais un patron ne parle qu'à SON tour de jeu. Un coup surpuissant à la première manche,
+## avant qu'elles aient joué, les tuerait — et tout l'objet de ce garde-fou est justement de l'empêcher.
+##
+## ⚠️ Posés par `appliquer_les_statuts_au_depart()`, que les écrans de combat appellent à l'ouverture :
+## vide, il ne se passe rien (le cas de la quasi-totalité des créatures).
+@export var statuts_au_depart: PackedStringArray = []
 ## ⚠️ Il n'y a PAS de dictionnaire « absorption » : l'absorption n'est pas une seconde
 ## mécanique, c'est une résistance AU-DELÀ de 100 % (voir get_resistance_totale et
 ## ReglesCombat.mitiger). Une race, un objet ou un sort qui « absorbe » un élément écrit donc
@@ -1375,6 +1388,15 @@ func verifier_mort_par_les_caracteristiques(avant: Dictionary) -> String:
 		var pv_avant := pv_actuels
 		pv_actuels = 0
 		tomber_si_mort(pv_avant)
+		# ⭐⭐⭐ ET SI ELLE NE MEURT PAS, ON NE L'ANNONCE PAS. Depuis que l'Intrigue peut retenir une fiche
+		# au bord de la tombe (voir tomber_si_mort et GameConstants.States.PLOT), une chute de
+		# caractéristique n'est plus une mort acquise : `tomber_si_mort` est le juge, et c'est LUI qu'on
+		# interroge ici. Sans ce contrôle, le journal annonçait « X succombe : Force tombée à zéro » sur une
+		# bête qui venait de rester debout — un mensonge, et exactement le genre que ce moteur refuse.
+		# ⚠️ On CONTINUE la boucle plutôt que de rendre la main : les autres caractéristiques ont le droit
+		# d'être jugées elles aussi, et la fiche protégée sortira de la boucle sans une phrase.
+		if est_vivant():
+			continue
 		return "%s succombe : %s tombée à zéro." % [nom, GameConstants.get_nom_caracteristique(cle)]
 	return ""
 
@@ -1386,6 +1408,21 @@ func _portrait_des_caracteristiques() -> Dictionary:
 	for cle in GameConstants.get_stats_du_systeme(GameState.get_systeme_de_regles()):
 		portrait[cle] = get_stat_totale(cle) > 0
 	return portrait
+
+
+## ⭐ POSER LES ÉTATS D'ENTRÉE EN COMBAT (voir `statuts_au_depart`) : le masque d'états du classeur, dont
+## l'Intrigue des deux premières formes du Profound Darkness. Appelée par les écrans de combat à
+## l'ouverture, sur les deux camps — un héros peut parfaitement en porter.
+##
+## ⚠️ ON PASSE PAR `appliquer_statut` : les immunités, la durée et l'affichage suivent donc la règle de
+## tout le monde, et un état déjà porté n'est pas posé deux fois. Un identifiant vide est ignoré : une
+## ligne blanche dans l'inspecteur ne doit pas faire râler le moteur.
+func appliquer_les_statuts_au_depart() -> void:
+	for id in statuts_au_depart:
+		var propre := id.strip_edges()
+		if propre.is_empty() or a_le_statut(propre):
+			continue
+		appliquer_statut(propre)
 
 
 ## ⭐ TOMBER : la fiche vient de passer de vivante à 0 PV. C'est le SEUL endroit où la mort s'inscrit
@@ -1405,6 +1442,19 @@ func _portrait_des_caracteristiques() -> Dictionary:
 ## gardent leur propre échéance : le VBA ne remet à zéro que le masque d'états, pas ses colonnes.
 func tomber_si_mort(avant: int) -> void:
 	if avant <= 0 or pv_actuels > 0:
+		return
+	# ⭐⭐⭐ L'INTRIGUE (le `STATE_PLOT` du classeur) : la fiche ne meurt pas — elle encaisse et reste à 1 PV.
+	# ⚠️ ICI, ET NULLE PART AILLEURS, parce que c'est le SEUL endroit où la mort s'inscrit : les coups, la
+	# MORT SUBITE (`Effect.EXECUTION` appelle `subir_degats(pv_actuels)`, voir application_effets.gd), une
+	# caractéristique tombée à zéro et l'échéance d'un emprunt de PV y passent tous. Protéger ici protège
+	# les quatre d'un coup, et c'est exactement ce que l'auteur a décrit : « empêche de descendre sous les
+	# 1 PV (donc de mourir avec des attaques standard, les boss étant immunisés aux attaques de mort
+	# instantanées type Bio/Destruction) ».
+	# ⚠️ La famille se lit sur l'état, par son énuméré (`States.PLOT`), et pas par l'identifiant du
+	# catalogue : un état posé par un patron, par une fiche ou par un sort vaut donc pareil, et renommer
+	# le `.tres` ne casserait rien.
+	if a_une_famille_de_statut(GameConstants.States.PLOT):
+		pv_actuels = 1
 		return
 	# 1. Les états s'effacent — AVANT que la mort ne pose le sien : l'ordre compte.
 	for i in range(etats_actifs.size() - 1, -1, -1):

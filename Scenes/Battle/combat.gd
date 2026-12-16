@@ -282,6 +282,17 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 		
 	_mettre_a_jour_affichage_monstres()
 	_mettre_a_jour_affichage_equipe()
+
+	# ⭐⭐⭐ LES ÉTATS D'ENTRÉE EN COMBAT (voir FicheEntite.statuts_au_depart) : le masque d'états du
+	# classeur, dont l'Intrigue qui protège les deux premières formes du Profound Darkness. Posés APRÈS
+	# `remettre_les_usages_a_neuf` (qui remet à neuf les drapeaux de script d'un combat à l'autre) et
+	# AVANT le premier coup — sinon le garde-fou arriverait trop tard pour servir à quelque chose.
+	for heros in equipe_joueurs:
+		heros.appliquer_les_statuts_au_depart()
+	for monstre in _get_tous_monstres_vivants():
+		monstre.appliquer_les_statuts_au_depart()
+	_mettre_a_jour_affichage_equipe()
+	_mettre_a_jour_affichage_monstres()
 	
 	# L'EMBUSCADE : un seul jet, jugé par le SYSTÈME (1d100 nu en d20 ; 1d100 + l'écart
 	# d'Agilité en d100, sur les bandes 10/90). L'écran ne connaît ni les dés ni les seuils.

@@ -2013,7 +2013,19 @@ enum States {
 	# jamais « raté » par un jet : il est ignoré dans le choix. Une capacité de MASSE ne choisit
 	# personne, et le touche quand même.
 	# Ajouté À LA FIN : l'énuméré se sauvegarde en indices, on n'insère jamais au milieu.
-	HIDDEN # d20/d100: invisible : écarté du choix des cibles de l'IA
+	HIDDEN, # d20/d100: invisible : écarté du choix des cibles de l'IA
+	# ⭐⭐⭐ L'INTRIGUE (le « STATE_PLOT » du classeur, expliqué par l'auteur le 16 déc. 2026) : tant que
+	# la créature le porte, elle NE MEURT PAS — elle encaisse et reste à 1 PV, coups surpuissants et
+	# morts subites compris (« Bio », « Destruction », tout ce qui passe par Effect.EXECUTION).
+	#
+	# ⚠️ C'EST UN GARDE-FOU DE SCÉNARIO, PAS UNE INVULNÉRABILITÉ DE COMBAT : il existe pour qu'un boss à
+	# plusieurs formes ne meure pas à la première manche sur un coup qui ne devait pas arriver là. Le
+	# classeur le porte sur les DEUX PREMIÈRES formes du Profound Darkness, dont la transformation se
+	# déclenche à 10 % de PV : sans lui, un critique bien placé tuerait la forme I avant qu'elle ait pu
+	# devenir la II, et le combat perdrait son troisième acte. La forme III, elle, n'en a plus besoin.
+	#
+	# ⚠️ Ajouté À LA FIN : l'énuméré se sauvegarde en indices, on n'insère jamais au milieu.
+	PLOT # d20/d100: ne peut pas mourir : reste à 1 PV quoi qu'elle encaisse
 }
 
 enum TypeSauvegarde { AUCUNE, VIGUEUR, REFLEXE, VOLONTE }

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="1_plot"]
+
+[resource]
+script = ExtResource("1_plot")
+id = "plot"
+nom = "Intrigue"
+sigle = "INT"
+description = "Le scénario le protège : il reste debout à 1 PV quoi qu'il encaisse, le temps de prendre sa forme suivante."
+positif = true
+duree_tours = 1
+etat = 38
+temporaire = true
+duree = 3

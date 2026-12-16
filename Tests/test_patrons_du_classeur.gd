@@ -464,6 +464,11 @@ func test_une_metamorphose_change_de_forme_sous_le_seuil_seulement() -> void:
 		await IaSpecifiques.a_joue(combat_plein, bete_pleine)
 		_egal(bande_pleine.membres[0].nom, avant,
 			"à ses PV pleins, elle ne prend pas la forme « %s »" % nom_de_la_forme)
+		# ⭐ LE `Call ApplyStatus(i, STATE_PLOT)` DU CLASSEUR est passé AVANT le regard sur les PV : la bête
+		# doit donc porter l'Intrigue même quand il n'y a rien à transformer, et c'est ce qui la protège d'un
+		# coup surpuissant pendant la manche où elle n'a pas encore joué.
+		_egal(bande_pleine.membres[0].a_le_statut("plot"), true,
+			"le patron a reposé l'état d'Intrigue, avant même de regarder ses PV")
 		combat_plein.free()
 
 		var combat_bas := _combat()

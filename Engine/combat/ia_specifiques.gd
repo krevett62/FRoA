@@ -348,9 +348,9 @@ static func lire_une_stat(monstre: FicheEntite, cle: String) -> int:
 ## Combat.remettre_les_usages_a_neuf) : un patron à phases ne peut pas se croire au milieu de son
 ## histoire parce qu'il s'est battu il y a trois donjons.
 ##
-## À FAIRE, le jour où un patron en aura besoin (le `E-Agi = 0` de Zio) : `regler_une_stat()`. Poser
-## une statistique de base demande de décider ce que ça veut dire chez nous — une valeur écrasée, ou
-## un état d'affaiblissement ? — et ce n'est pas à une porte de le deviner.
+## ⚠️ Les drapeaux 1 et 2 sont les `STATE_SCRIPT_1/2` du classeur, et ils ne portent AUCUNE règle de jeu :
+## ce que « le n°1 est posé » veut dire appartient au patron qui les lit (voir `_zio`), jamais à ce
+## fichier. C'est ce qui permet à deux patrons de s'en servir sans se marcher dessus.
 
 static func poser_le_drapeau(monstre: FicheEntite, numero: int) -> void:
 	if not _drapeau_valide(monstre, numero):
@@ -862,10 +862,19 @@ static func _juza(combat: Node, monstre: FicheEntite) -> bool:
 ## que lui, `lire_une_stat(monstre, "force")`, et le jour où la donnée du sort change, ce patron suit.
 ## ⚠️ IL EST LE SEUL À SE SERVIR DES DEUX DRAPEAUX : le n°1 dit « la barrière est posée », le n°2 dit
 ## « j'ai chargé mon pouvoir ». Barrière debout + n°2 = il frappe ; barrière debout sans n°2 = il charge.
-## ⚠️ À FAIRE, ET C'EST UNE QUESTION DE RÈGLES, PAS DE CODE : le classeur écrit `E-Agi = 0` avant de
-## lancer la barrière (« il ne peut plus esquiver »). Traduire cela chez nous demande de décider ce que
-## « Agilité à zéro » veut dire — une statistique écrasée, ou un état d'affaiblissement — et il n'y a
-## aucune porte pour ça aujourd'hui (voir la note des drapeaux). Zio pose donc sa barrière sans ce détail.
+## ⭐⭐⭐ LE `E-Agi` EST COMPRIS (auteur, 16 déc. 2026), ET IL N'Y A RIEN À CODER : le préfixe « E- » veut
+## dire l'effet d'un pouvoir sur une statistique. Zio a 28 d'Agilité et sa barrière lui en donne 255 de
+## plus : sa fiche porte donc 283, et il ouvre TOUJOURS le combat (« quand on le rencontre il agit toujours
+## en 1er sur le 1er round »). « Magic barrier » est un renfort (type BOOST) qui vise TOUTES les
+## statistiques (AllStats) à +255 : c'est pourquoi la Force au maximum est la signature de la barrière
+## debout, et c'est exactement ce que lit la première ligne de ce patron — la même chose que le classeur.
+##
+## ⭐ ET LE `E-Agi = 0` DU CLASSEUR N'EST PAS UNE MESURE À PRENDRE, C'EST UNE ÉCRITURE DE CONSTANTE : elle
+## tombe à zéro QUAND LA BARRIÈRE EST CASSÉE. L'objet qui la casse — le PsychoWand de la seconde rencontre
+## — est un Dispel qui « réinitialise toutes les valeurs temporaires données par un effet à 0 », donc la
+## Force retombe de 255 à sa base. Le patron le constate tout seul, sans une ligne de plus : plus de
+## barrière ⇒ le drapeau n°1 est déjà posé ⇒ il rend FAUX, et Zio joue alors une IA NORMALE — exactement
+## ce que l'auteur décrit (« si la barrière est dissipée, il exécute une IA normale ! »).
 static func _zio(combat: Node, monstre: FicheEntite) -> bool:
 	if lire_une_stat(monstre, "force") >= 255:
 		if a_le_drapeau(monstre, 2):
@@ -996,6 +1005,12 @@ static func _lashiec(combat: Node, monstre: FicheEntite) -> bool:
 ## est signalé ici plutôt qu'inventé.
 static func _prendre_une_nouvelle_forme(combat: Node, monstre: FicheEntite,
 		nom_de_la_forme: String) -> bool:
+	# ⭐ LE `Call ApplyStatus(i, STATE_PLOT)` DU CLASSEUR, À CHAQUE TOUR ET AVANT MÊME DE REGARDER LES PV :
+	# la bête repose son Intrigue (voir GameConstants.States.PLOT et FicheEntite.tomber_si_mort). Ce n'est
+	# pas une redondance : « plot » n'est PAS une immunité de combat mais un garde-fou de scénario, et le
+	# patron le réaffirme à chaque tour comme le classeur le fait. La FORME OBTENUE n'hérite de rien —
+	# c'est SA fiche qui décide si elle doit être protégée (la troisième ne l'est pas).
+	monstre.appliquer_statut("plot")
 	if pourcentage_de_pv(monstre) > 10:
 		return false
 	var forme := _monstre(nom_de_la_forme)
