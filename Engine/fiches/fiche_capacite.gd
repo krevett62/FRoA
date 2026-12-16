@@ -473,7 +473,11 @@ func get_statuts_a_lever(portes: PackedStringArray) -> PackedStringArray:
 		if not Statuts.est_dissipable(statut):
 			continue
 		if des_vivants:
-			if not Statuts.est_reserve_aux_morts(statut):
+			# ⭐⭐⭐ « TOUT SAUF LES MORTS » N'EST PAS « TOUT » : un état qui EXIGE qu'on le nomme
+			# (voir Statut.dispellable_seulement_si_nomme) accepte d'être levé, mais pas par une
+			# sentinelle qui balaie l'ensemble — ce serait exactement le Dispel universel qu'il refuse.
+			# Seule la branche d'en dessous, celle qui NOMME, l'emporte.
+			if not Statuts.est_reserve_aux_morts(statut) and not Statuts.exige_un_ciblage(statut):
 				a_lever.append(statut)
 		elif nommes.has(statut):
 			a_lever.append(statut)
@@ -488,7 +492,10 @@ func get_statuts_a_lever(portes: PackedStringArray) -> PackedStringArray:
 static func _les_dissipables(portes: PackedStringArray) -> PackedStringArray:
 	var gardes := PackedStringArray()
 	for statut in portes:
-		if Statuts.est_dissipable(statut):
+		# ⭐⭐⭐ LA SENTINELLE « TOUT » S'ARRÊTE DEVANT UN ÉTAT QUI EXIGE D'ÊTRE NOMMÉ, exactement
+		# comme devant la Mort pour `all-status_alive` : c'est la même promesse que celle des Dispel,
+		# et c'est ce qui empêche une potion universelle de réparer un Drain de niveau par accident.
+		if Statuts.est_dissipable(statut) and not Statuts.exige_un_ciblage(statut):
 			gardes.append(statut)
 	return gardes
 

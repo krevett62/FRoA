@@ -929,6 +929,10 @@ const PRIX_TEMPLE_SOIN: int = 50
 const PRIX_TEMPLE_POISON: int = 50
 const PRIX_TEMPLE_MALADIE: int = 150
 const PRIX_TEMPLE_MALEDICTION: int = 250
+## ⭐ LE DRAIN DE NIVEAU (demande de l'auteur, 16 déc. 2026). Il se paie PAR NIVEAU DRAINÉ, comme la
+## résurrection : le prix du catalogue est celui d'UN niveau, et le service multiplie par ce que la
+## fiche a perdu. Réparer une perte qu'on a subie trois fois coûte donc trois fois.
+const PRIX_TEMPLE_DRAIN: int = 300
 const PRIX_TEMPLE_RESURRECTION: int = 500
 const PRIX_TEMPLE_MIRACLE: int = 1500
 # ⭐⭐⭐ IDENTIFIER UN OBJET (demande de l'auteur, 8 déc. 2026 : « on peut également ajouter au temple un

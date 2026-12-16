@@ -4283,7 +4283,7 @@ func dissiper_les_etats(categories: PackedStringArray = PackedStringArray()) -> 
 	var levees := 0
 	for i in range(etats_actifs.size() - 1, -1, -1):
 		var etat: Dictionary = etats_actifs[i]
-		if _etat_echappe_a_la_levee(etat):
+		if _etat_echappe_a_la_levee(etat, categories):
 			continue
 		if not universel:
 			var prise := false
@@ -4314,22 +4314,39 @@ func _categories_de_l_etat(etat: Dictionary) -> PackedStringArray:
 	return categories
 
 
-## Vrai si l'état échappe à TOUTE levée, même universelle. Trois raisons, et une seule question :
-## « ce que je porte dit-il NON ? »
+## Vrai si l'état échappe à CETTE levée-là. Quatre raisons, et une seule question : « ce que je porte
+## dit-il NON, ou dit-il « nomme-moi » ? »
 ##   • son EFFET est marqué `dispellable = false` — c'est le cas des PALIERS DE FATIGUE : marcher use,
 ##     et aucun sort ne rend le repos (demande de l'auteur, 8 déc. 2026) ;
 ##   • son ÉTAT au catalogue l'est aussi (`Statut.dispellable = false`) ;
-##   • ou le catalogue le RÉSERVE AUX MORTS (`reserve_aux_morts` — un mort ne se dissipe pas, et la
-##     sentinelle `all-status_alive` s'appuie déjà dessus pour les remèdes).
+##   • il est RÉSERVÉ AUX MORTS (`reserve_aux_morts` — un mort ne se dissipe pas, et la sentinelle
+##     `all-status_alive` s'appuie déjà dessus pour les remèdes) ;
+##   • ⭐⭐⭐ OU IL EXIGE QU'ON LE NOMME (le cran du milieu, 16 déc. 2026) : `dispellable_seulement_si_nomme`
+##     accepte d'être levé, mais SEULEMENT par une levée qui annonce une de ses catégories. Un Dispel
+##     universel ne peut pas le nommer — c'est même sa définition — donc il échappe. C'est ce qui
+##     laisse une potion rare réparer un Drain de niveau sans qu'un « Dispel Magic » efface la perte
+##     d'un revers de main.
 ## ⚠️ « Réservé » reste le mot du projet pour « ce qui ne se lève pas », d'où le nom.
-func _etat_echappe_a_la_levee(etat: Dictionary) -> bool:
+##
+## `categories` est ce que la levée SAIT PRENDRE, vide pour une universelle : c'est exactement le
+## paramètre que `dissiper_les_etats` reçoit, et il est transmis tel quel.
+func _etat_echappe_a_la_levee(etat: Dictionary, categories: PackedStringArray) -> bool:
 	var effet: EffetCapacite = etat.get("effet")
 	if effet != null and not effet.dispellable:
 		return true
 	var statut := Statuts.get_statut(str(etat.get("statut", "")))
 	if statut == null:
+		# ⚠️ Un état fabriqué en code (aucune entrée au catalogue) : son effet a déjà parlé, et il n'a
+		# ni catégorie ni condition à opposer.
 		return false
-	return not statut.dispellable or statut.reserve_aux_morts
+	if not statut.dispellable or statut.reserve_aux_morts:
+		return true
+	if statut.dispellable_seulement_si_nomme:
+		for categorie in _categories_de_l_etat(etat):
+			if categories.has(categorie):
+				return false
+		return true
+	return false
 
 
 ## Vrai si un état maudit pèse sur la fiche (voir nb_etats_maudits).

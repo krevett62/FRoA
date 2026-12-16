@@ -124,6 +124,23 @@ extends Resource
 ## ⚠️ `reserve_aux_morts` dit la même chose pour un cas particulier (« Mort », « Cendres ») : il reste
 ## lu comme avant, et garde son sens propre pour la sentinelle `all-status_alive`.
 @export var dispellable: bool = true
+## ⭐⭐⭐ LE CRAN DU MILIEU (demande de l'auteur, 16 déc. 2026) : « si je veux créer par exemple une
+## potion qui pourrait soigner le level_drain il faut que je coche la case « dispellable », mais dans
+## ce cas il devient dispellable aussi par un dispel universel... Il nous faudrait presque une option
+## en plus (comme il porte la catégorie « drain ») ce serait un bool « only removed on targeted
+## dispel » qui obligerait le dispel à nommer la catégorie pour fonctionner ? »
+##
+## C'est exactement ça, et c'est ce champ. `dispellable` répond à « accepte-t-il d'être levé ? », et
+## celui-ci à « à quelle condition ? » :
+##   • les deux à false      ⇒ personne ne le lève (les paliers de fatigue, les STATE_SCRIPT) ;
+##   • celui-ci à true       ⇒ SEULE une levée qui NOMME une de ses catégories (sa `categorie`, ou
+##                              celle du genre de ses effets) l'emporte. Un Dispel universel, une
+##                              sentinelle « tout » ou un remède qui guérit l'ensemble passent leur
+##                              chemin — il faut viser.
+##
+## ⚠️ SANS CATÉGORIE, CE CHAMP REND L'ÉTAT INLEVABLE POUR TOUJOURS : il demande qu'on le nomme et ne
+## porte aucun nom. C'est un piège, et il est signalé (voir Tests/test_levees_d_etats).
+@export var dispellable_seulement_si_nomme: bool = false
 ## Ce que l'état fait subir ou apporte. Au moins un effet : un état sans effet ne laisserait
 ## aucune trace dans les statistiques et ne pourrait pas être affiché.
 @export var effets: Array[EffetCapacite] = []

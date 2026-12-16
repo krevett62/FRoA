@@ -457,6 +457,85 @@ func test_chaque_categorie_du_moteur_est_reellement_levable() -> void:
 	_fin("Chaque catégorie que le moteur sait fabriquer lève bien l'état posé par son genre")
 
 
+# ==============================================================================
+## 7. LE CRAN DU MILIEU : UN ÉTAT QUI ACCEPTE D'ÊTRE LEVÉ, MAIS SEULEMENT SI ON LE NOMME
+## ==============================================================================
+##
+## ⭐⭐⭐ Demande de l'auteur le 16 déc. 2026 : « si je veux créer par exemple une potion qui pourrait
+## soigner le level_drain il faut que je coche la case « dispellable », mais dans ce cas il devient
+## dispellable aussi par un dispel universel... Il nous faudrait presque une option en plus [...] qui
+## obligerait le dispel à nommer la catégorie pour fonctionner ? »
+##
+## `dispellable = false` ferme TOUT. Ce cran-ci n'ouvre qu'une porte : celle d'une levée qui annonce
+## une des catégories de l'état. Un Dispel universel, une sentinelle « tout » ou un remède qui guérit
+## l'ensemble passent leur chemin — il faut viser, et c'est ce qui laisse une potion rare réparer une
+## perte sans qu'un sort banal l'efface.
+
+## ⚠️ LE PIÈGE DU CHAMP : un état qui exige d'être nommé sans porter AUCUNE catégorie ne pourrait plus
+## jamais partir. C'est le genre de donnée qui ne se voit qu'en la cherchant, et c'est ici qu'on la
+## cherche — sur tout le catalogue, par la propriété, jamais par un identifiant écrit à la main.
+func test_les_etats_qui_exigent_un_ciblage_ont_de_quoi_etre_nommes() -> void:
+	_debut("Un état qui exige d'être nommé porte une catégorie, sinon il ne partirait jamais")
+	_isoler()
+
+	var fautifs := PackedStringArray()
+	var vus := 0
+	for statut in Statuts.get_tous():
+		if not statut.dispellable_seulement_si_nomme:
+			continue
+		vus += 1
+		if statut.categorie.strip_edges().is_empty():
+			fautifs.append(statut.id)
+		# ⭐ Et l'autre moitié du champ : exiger un nom tout en refusant d'être levé ne voudrait rien
+		# dire — la porte serait fermée deux fois, et l'auteur croirait l'avoir entrouverte.
+		_verifier(statut.dispellable, "« %s » accepte d'être levé, sinon le champ ne sert à rien" % statut.id)
+	_verifier(vus > 0, "le catalogue a au moins un état de ce genre (%d)" % vus)
+	_egal(fautifs.size(), 0, "aucun n'est inlevable faute de nom — fautifs : %s" % str(fautifs))
+	_fin("Un état qui exige d'être nommé porte une catégorie, sinon il ne partirait jamais")
+
+
+## Le comportement, sur le PREMIER état du catalogue qui porte le champ : un Dispel universel le
+## laisse, une catégorie quelconque aussi, et la sienne l'emporte. Le remède suit la même règle — un
+## remède qui le NOMME le lève, une sentinelle « tout » non.
+func test_un_etat_qui_exige_un_ciblage_ne_tombe_que_sur_son_nom() -> void:
+	_debut("Un état qui exige un ciblage ne tombe que sur son propre nom")
+	_isoler()
+
+	var cobaye: Statut = null
+	for statut in Statuts.get_tous():
+		if statut.dispellable_seulement_si_nomme and not statut.categorie.strip_edges().is_empty():
+			cobaye = statut
+			break
+	_verifier(cobaye != null, "le catalogue en a un à éprouver")
+	if cobaye == null:
+		_fin("Un état qui exige un ciblage ne tombe que sur son propre nom")
+		return
+
+	var bete := _bete()
+	bete.appliquer_statut(cobaye.id)
+	_verifier(bete.get_statuts_actifs().has(cobaye.id), "l'état est posé (« %s »)" % cobaye.id)
+	_egal(bete.dissiper_les_etats(), 0, "un Dispel UNIVERSEL ne le lève pas")
+	var autre := _une_autre_categorie(GameConstants.get_categories_connues(), cobaye.categorie)
+	if not autre.is_empty():
+		_egal(bete.dissiper_les_etats(PackedStringArray([autre])), 0,
+			"un Dispel qui nomme « %s » ne le lève pas" % autre)
+	_verifier(bete.dissiper_les_etats(PackedStringArray([cobaye.categorie])) > 0,
+		"un Dispel qui nomme « %s » l'emporte" % cobaye.categorie)
+
+	# ⭐ ET LES REMÈDES, QUI SONT L'AUTRE PORTE : la même promesse, vérifiée au même endroit.
+	var bete2 := _bete()
+	bete2.appliquer_statut(cobaye.id)
+	var nomme := FicheCapacite.new()
+	nomme.statuts_soignes = PackedStringArray([cobaye.id])
+	_verifier(nomme.get_statuts_a_lever(bete2.get_statuts_actifs()).has(cobaye.id),
+		"un remède qui NOMME l'état le lève")
+	var tout := FicheCapacite.new()
+	tout.soigne_tous_les_statuts = true
+	_egal(tout.get_statuts_a_lever(bete2.get_statuts_actifs()).size(), 0,
+		"…et un remède qui guérit TOUT ne le touche pas")
+	_fin("Un état qui exige un ciblage ne tombe que sur son propre nom")
+
+
 ## Une catégorie de la liste, autre que celle qui nous occupe.
 func _une_autre_categorie(connues: PackedStringArray, sauf: String) -> String:
 	for mot in connues:

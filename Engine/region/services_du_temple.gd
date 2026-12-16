@@ -131,6 +131,24 @@ const SERVICES := [
 			+ "ramener, et elle lui rend toutes ses forces — c'est ce prix-là.",
 		"refus": "%s n'est pas réduit en cendres.",
 	},
+	{
+		# ⭐⭐⭐ LA RÉPARATION DU DRAIN DE NIVEAU (demande de l'auteur, 16 déc. 2026 : « c'est ça uniquement
+		# retiré par le temple ou un nombre de sorts très restreint »). C'est le SEUL service qui défait
+		# une perte PERMANENTE dont l'état refuse de tomber : `level_drained` porte le cran du milieu
+		# (`dispellable_seulement_si_nomme`), donc ni un Dispel universel ni un remède qui guérit
+		# l'ensemble ne le touchent — et c'est le geste explicite du temple, `retirer_statut`, qui
+		# l'emporte.
+		# ⭐ Il se paie PAR NIVEAU DRAINÉ, comme la résurrection : une perte subie trois fois coûte trois
+		# fois. C'est le prix du catalogue multiplié par ce que la fiche a encaissé.
+		"id": "drain",
+		"nom": "Réparation du Drain de niveau",
+		"cout": GameConstants.PRIX_TEMPLE_DRAIN,
+		"par_niveau": true,
+		"leve": "level_drained",
+		"description": "Le prêtre rend ce que la mort-vie a pris : la vigueur revient, et ce que "
+			+ "les jets avaient perdu avec elle.",
+		"refus": "%s n'a rien perdu de la sorte.",
+	},
 ]
 
 

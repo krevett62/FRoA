@@ -467,6 +467,22 @@ static func est_dissipable(id: String) -> bool:
 	return statut == null or statut.dispellable
 
 
+## ⭐⭐⭐ CET ÉTAT DEMANDE-T-IL QU'ON LE NOMME POUR LE LEVER ? C'est la promesse de
+## `Statut.dispellable_seulement_si_nomme`, et elle est lue par les DEUX portes de levée : les Dispel
+## (`FicheEntite.dissiper_les_etats`) et les remèdes (`FicheCapacite.get_statuts_a_lever`).
+##
+## ⭐ L'INTÉRÊT : un état comme le DRAIN DE NIVEAU accepte d'être levé — une potion rare ou un sort
+## peuvent le faire — mais refuse de tomber sur un Dispel universel, une sentinelle « tout » ou un
+## remède qui guérit l'ensemble. Il faut écrire son nom, et c'est ce qui en fait une perte qu'on
+## répare exprès.
+##
+## ⚠️ Un état absent du catalogue n'exige rien : c'est un état fabriqué en code, et c'est son effet
+## qui décide — le même partage des rôles que `est_dissipable`.
+static func exige_un_ciblage(id: String) -> bool:
+	var statut := get_statut(id)
+	return statut != null and statut.dispellable_seulement_si_nomme
+
+
 ## ==============================================================================
 ## FABRICATION (outils internes)
 ## ==============================================================================

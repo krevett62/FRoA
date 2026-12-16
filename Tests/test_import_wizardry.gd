@@ -214,8 +214,11 @@ func test_le_drain_de_niveau_ne_cède_qu_au_temple() -> void:
 		return
 	# ⭐ L'ÉTAT DU CATALOGUE EST LU, pas recopié : c'est lui qui décide de la porte.
 	_egal(etat.etat, GameConstants.States.LEVEL_DRAINED, "il porte bien l'état LEVEL_DRAINED de l'énuméré")
-	_egal(etat.dispellable, false, "il est marqué NON dissipable")
-	_verifier(not etat.categorie.is_empty(), "il a une catégorie nommée, pour un sort qui voudrait le lever (« %s »)" % etat.categorie)
+	# ⭐⭐⭐ LE CRAN DU MILIEU, demandé par l'auteur : il ACCEPTE d'être levé (dispellable), mais
+	# SEULEMENT par une levée qui nomme une de ses catégories. Les deux champs, lus ici.
+	_egal(etat.dispellable, true, "il accepte d'être levé (« dispellable »)")
+	_egal(etat.dispellable_seulement_si_nomme, true, "…mais seulement si on le NOMME")
+	_verifier(not etat.categorie.is_empty(), "il a donc une catégorie nommable (« %s »)" % etat.categorie)
 	_verifier(etat.effets.size() > 0, "il porte ses propres effets (%d)" % etat.effets.size())
 
 	# ⭐ LE COMPORTEMENT, sur une fiche vivante : le moteur pose l'état ET ses effets.
@@ -227,9 +230,18 @@ func test_le_drain_de_niveau_ne_cède_qu_au_temple() -> void:
 	_verifier(marque.get_statuts_actifs().has(etat.id), "l'état est bien posé sur la fiche")
 	_egal(marque.dissiper_les_etats(), 0, "un Dispel universel ne le lève pas")
 	_verifier(marque.get_statuts_actifs().has(etat.id), "…l'état est toujours là")
-	_verifier(marque.retirer_statut(etat.id) > 0, "le geste explicite du temple, lui, l'emporte")
+	_egal(marque.dissiper_les_etats(PackedStringArray(["boost"])), 0,
+		"un Dispel qui nomme une AUTRE catégorie ne le lève pas non plus")
+	_verifier(marque.dissiper_les_etats(PackedStringArray([etat.categorie])) > 0,
+		"un Dispel qui NOMME sa catégorie l'emporte — c'est la potion rare de l'auteur")
 	_verifier(not marque.get_statuts_actifs().has(etat.id), "…et l'état a disparu")
-	_fin("Le Drain de niveau résiste aux Dispel et aux remèdes, et tombe au temple")
+
+	# ⭐ ET LE TEMPLE : son service existe, il lève cet état, et il se paie par niveau drainé.
+	var service := ServicesDuTemple.get_service("drain")
+	_verifier(not service.is_empty(), "le temple propose un service de réparation")
+	_egal(str(service.get("leve", "")), etat.id, "…qui lève bien cet état")
+	_egal(service.get("par_niveau", false), true, "…et qui se paie par niveau drainé")
+	_fin("Le Drain de niveau résiste au Dispel universel, cède sur son nom, et le temple le répare")
 
 
 ## ⭐⭐⭐ LE PLUS GRAVE GAGNE, ET C'EST DÉDUIT DU FICHIER. Le moteur ne pose qu'UN état par attaque
