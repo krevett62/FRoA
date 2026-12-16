@@ -167,3 +167,64 @@ func test_la_capacite_prete_son_niveau() -> void:
 
 	combat.free()
 	_fin("Une capacité pose son état au niveau qu'elle annonce")
+
+
+## ==============================================================================
+## 3. L'ÉTAT PORTÉ PAR UN EFFET — LA FORME NEUVE (EffetCapacite.statut_inflige)
+## ==============================================================================
+
+## ⭐⭐⭐ LE TROU DU 16 DÉC. 2026, et ce test est son garde-fou. Depuis qu'un EFFET peut porter son propre
+## état — et ses chances — (voir EffetCapacite.statut_inflige), le niveau ne lui parvenait plus : le
+## chemin des capacités passait « 0 » EN DUR au module (voir ActionsDeCombat.lancer_une_capacite). Un état
+## infligé par un effet arrivait donc TOUJOURS au niveau 0, quel que soit le « Niveau Effet » de la
+## capacité — question de l'auteur : « dans les effets statut infligé on ne peut pas infliger un niveau de
+## statut ? ». Les pièges et les placeables, eux, le passaient déjà.
+##
+## ⚠️ On éprouve la RÈGLE sur un effet et un ÉTAT MONTÉS ICI : jamais sur une entrée du catalogue, dont la
+## formule peut changer demain.
+func test_un_effet_qui_porte_un_etat_recoit_le_niveau_de_sa_capacite() -> void:
+	_debut("Un effet qui porte un état lui prête le niveau de sa capacité")
+	var temoin := _etat_a_effet_chiffre()
+	_verifier(temoin != null, "Le catalogue a un état dont un effet porte un nombre entier")
+	if temoin == null:
+		_fin("Un effet qui porte un état lui prête le niveau de sa capacité")
+		return
+	var base := _valeur_sans_niveau(temoin)
+	var regles: ReglesCombat = GameState.get_regles()
+	var niveau_a_donner := 3
+
+	# L'EFFET QUI PORTE L'ÉTAT (monté ici) : la chance par défaut fait qu'AUCUN dé n'est consommé.
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.STATUT
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "0"
+	effet.statut_inflige = temoin.id
+
+	var cap := FicheCapacite.new()
+	cap.nom = "Regard du spectre"
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.niveau_effet = niveau_a_donner
+	cap.effets = [effet] as Array[EffetCapacite]
+
+	var proie := _vivant()
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, _vivant(), cap, [proie])
+	_verifier(bool(rapport["valide"]), "La capacité part (« %s »)" % str(rapport["raison"]))
+	_verifier(not proie.etats_actifs.is_empty(), "L'état porté par l'effet est bien posé")
+	if not proie.etats_actifs.is_empty():
+		var entree: Dictionary = proie.etats_actifs[0]
+		_egal(int(entree.get("niveau", -1)), niveau_a_donner, "…au niveau que la capacité annonce")
+		_egal(int(entree.get("valeur", 0)), base * niveau_a_donner, "…et une valeur trois fois plus forte")
+
+	# ⚠️ SANS NIVEAU : la capacité se conduit exactement comme avant.
+	var cap_nue := FicheCapacite.new()
+	cap_nue.nom = "Regard ordinaire"
+	cap_nue.cost = GameConstants.AbilityCost.ATWILL
+	cap_nue.effets = [effet] as Array[EffetCapacite]
+	var proie_nue := _vivant()
+	ActionsDeCombat.lancer_une_capacite(regles, _vivant(), cap_nue, [proie_nue])
+	_verifier(not proie_nue.etats_actifs.is_empty(), "La capacité sans niveau pose aussi son état")
+	if not proie_nue.etats_actifs.is_empty():
+		_egal(int(proie_nue.etats_actifs[0].get("niveau", -1)), 0, "…au niveau 0")
+		_egal(int(proie_nue.etats_actifs[0].get("valeur", 0)), base, "…et à sa valeur de catalogue")
+
+	_fin("Un effet qui porte un état lui prête le niveau de sa capacité")

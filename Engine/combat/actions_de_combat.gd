@@ -696,7 +696,16 @@ static func lancer_une_capacite(
 		var rendu := ApplicationEffets.appliquer_et_rendre(
 			effets_qui_partent, la_cible, regles,
 			true, 0, "", cap.nom,
-			GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0,
+			GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE,
+			# ⭐⭐⭐ LE NIVEAU D'EFFET DE LA CAPACITÉ DESCEND JUSQU'ICI (16 déc. 2026 — signalement de
+			# l'auteur : « dans les effets statut infligé on ne peut pas infliger un niveau de statut ? »).
+			# C'est lui qui multiplie la formule de chaque effet ET qui devient le NIVEAU de l'état qu'un
+			# effet porte (voir EffetCapacite.statut_inflige).
+			# ⚠️⚠️ IL ÉTAIT ÉCRIT « 0 » EN DUR : le « Niveau Effet » d'une capacité ne servait donc à RIEN
+			# — ni sur ses formules, ni sur l'état d'un effet, qui arrivait toujours au niveau 0. Les
+			# pièges, les placeables et les événements de voyage, eux, le passaient déjà (voir piege.gd,
+			# usage.gd, voyage.gd) : la même donnée se conduit enfin pareil partout.
+			cap.niveau_effet,
 			lanceur, slots_en_plus, les_heros, cap
 		)
 		var etat_refuse := false
