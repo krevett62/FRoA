@@ -387,31 +387,12 @@ static func _formule_des_degats(params: ParametresD100) -> String:
 	return " | ".join(morceaux)
 
 
-## ⭐⭐⭐ LA SAUVEGARDE D'UN EFFET SECONDAIRE, DITE COMME UN JET : la stat qui défend, SA VALEUR, le seuil du
-## classeur, et le verdict — « Sauvegarde de Chaz : Mental 12 contre 40 : raté ».
-##
-## ⚠️⚠️ LES VALEURS SONT CELLES DU JET, PAS UNE REDITE : ce sont exactement celles que
-## `ReglesD100.resoudre_effet_secondaire` vient d'opposer — il lit la stat par `get_stat_totale` et compare la valeur
-## à `DiceUtils.get_value(seuil_effet)`. Un écran qui les recalculerait finirait par dire autre chose que les dés.
-##
-## ⚠️ LE DÉ N'EST PAS ICI, ET C'EST LA RÈGLE QUI LE VEUT : `resoudre_effet_secondaire` ne rend qu'un VERDICT (un
-## bool). Le jour où l'auteur veut lire le dé de sauvegarde au journal, c'est cette règle qu'il faudra faire parler —
-## pas l'écran, qui ne tire rien.
-static func ligne_de_sauvegarde(
-	nom_cible: String, stat: String, valeur: int, seuil: String, reussi: bool
-) -> String:
-	var mot := "réussi" if reussi else "raté"
-	var couleur: Color = GameConstants.COULEUR_SOIN if reussi else GameConstants.COULEUR_MISS
-	var stat_dite := stat.strip_edges()
-	if stat_dite.is_empty():
-		stat_dite = "sans stat"
-	var seuil_dit := seuil.strip_edges()
-	if seuil_dit.is_empty():
-		seuil_dit = "sans seuil"
-	return colore(
-		"Sauvegarde de %s : %s %d contre %s : %s" % [nom_cible, stat_dite, valeur, seuil_dit, mot],
-		couleur
-	)
+## ⚠️⚠️ ICI VIVAIT « la sauvegarde d'un effet secondaire », sur SA PROPRE LIGNE (« Sauvegarde de Chaz : Mental 12
+## contre 40 : raté »). Elle est RETIRÉE le 20 déc. 2026 : l'auteur a demandé que cet effet rejoigne la parenthèse du
+## pouvoir, avec SON JET — « et si effet secondaire : jet vs seuil comme pour l'attaque avec les détails » —, et c'est
+## `detail_de_l_effet_secondaire` qui l'écrit désormais (le dé lui vient de la règle, jamais d'ici : voir
+## ReglesD100.details_effet_secondaire). Les valeurs qu'elle affichait étaient déjà celles du jet ; c'est le DÉ qui
+## manquait, et il ne pouvait venir que de la règle.
 
 
 ## ⭐⭐⭐ LE JET DE L'EFFET SECONDAIRE, DIT COMME CELUI DE LA TOUCHE (20 déc. 2026, dernière clause de la phrase de
