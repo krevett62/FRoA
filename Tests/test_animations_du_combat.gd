@@ -146,3 +146,62 @@ func test_un_effet_du_classique_est_grossi() -> void:
 
 	ecran.queue_free()
 	_fin("Un effet posé par l'écran classique sort à l'échelle réglée")
+
+
+## ⭐⭐⭐ LE COUP D'ARME SE VOIT, DANS LE COULOIR (20 déc. 2026, demande de l'auteur : « pour un objet on a
+## également l'équivalent »). `FicheItem.anim_standard` existait depuis le 17 déc. et AUCUN code ne le lisait : un
+## coup d'épée ne se voyait donc pas dans cet écran, alors que le plateau, lui, joue `anim_tactical` depuis la même
+## date. C'est le pendant exact de `_l_animation_d_un_coup`.
+##
+## ⚠️⚠️ L'ESSAI COMPTE LES NŒUDS AJOUTÉS PAR IDENTIFIANT (jamais par nom : Godot renomme un doublon en @Nom@N), et
+## il ne retient que les Node2D : `executer_attaque_arme` pose AUSSI un « -3 » flottant, qui est un Control et qui
+## ne fait pas partie de ce qu'on mesure.
+## ⚠️ Et il se donne une arme NEUVE : aucune donnée de l'auteur n'est lue ni recopiée.
+func test_le_coup_d_arme_joue_l_animation_de_l_objet() -> void:
+	var nom := "Un coup d'arme du couloir joue l'animation de l'arme tenue"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	if ecran.equipe_joueurs.size() < 2:
+		_fin(nom)
+		return
+	var attaquant: FicheEntite = ecran.equipe_joueurs[0]
+	var defenseur: FicheEntite = ecran.equipe_joueurs[1]
+
+	var scene := PackedScene.new()
+	var noeud := Node2D.new()
+	noeud.name = "COUP"
+	_egal(scene.pack(noeud), OK, "L'animation d'essai se met en scène")
+	noeud.free()
+
+	var arme := FicheItem.new()
+	arme.nom = "Épée de l'essai"
+	arme.emplacement = GameConstants.SlotType.MAIN_D
+	arme.anim_standard = scene
+	_egal(attaquant.equiper_item(arme).get("succes", false), true, "L'essai équipe son arme")
+	_egal(attaquant.get_arme_equipee(), arme, "…et c'est bien elle qui est tenue")
+
+	var avant := {}
+	for enfant in ecran.get_children():
+		avant[enfant.get_instance_id()] = true
+
+	ecran.executer_attaque_arme(attaquant, defenseur)
+
+	var poses: Array[Node] = []
+	for enfant in ecran.get_children():
+		if not avant.has(enfant.get_instance_id()) and enfant is Node2D:
+			poses.append(enfant)
+	_egal(poses.size(), 1, "Le coup d'arme a posé l'animation de l'arme, une fois")
+	if poses.size() == 1:
+		# ⚠️ Le couloir n'a pas de « centre en pixels » (c'est l'outil du plateau) : il trouve le PORTRAIT de la
+		# cible, et c'est son milieu qui compte — exactement là où l'écran pose l'animation.
+		var support := ecran._trouver_control_pour_entite(defenseur) as Control
+		_verifier(
+			support != null and (poses[0] as Node2D).global_position.is_equal_approx(
+				support.global_position + (support.size / 2.0)
+			),
+			"…sur le DÉFENSEUR, qui est là où un coup porte"
+		)
+
+	ecran.queue_free()
+	_fin(nom)

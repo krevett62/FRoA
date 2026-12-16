@@ -3508,6 +3508,13 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 	cap.cost = GameConstants.AbilityCost.ATWILL
 	cap.range_squares = 1
 	cap.poids_ia = 9
+	# ⚠️⚠️ LE TIRAGE DE L'AI-BIT EST ALÉATOIRE (`DiceUtils.random_int(1, 100) <= ai_bit`, et le défaut d'une fiche
+	# est 50) : sans ce réglage, CET ESSAI ROUGIT UNE FOIS SUR DEUX — et c'est arrivé, en suite complète, sans
+	# qu'aucune règle ait bougé (20 déc. 2026 : « attendu <cap>, obtenu null », alors que la face passe seule).
+	# ⭐ LE SUJET D'ICI EST LA DISTANCE, PAS LA CHANCE : on met donc la chance de son côté en déclarant le maximum
+	# qu'une fiche puisse dire (100 = toujours). La porte de l'ai_bit a son propre filet (test_ai_bit.gd) ; cette
+	# face-ci n'a pas à la mesurer, elle a besoin d'un témoin fiable.
+	monstre.ai_bit = 100
 	monstre.capacites_innées.append(cap)
 	_verifier(
 		monstre.get_capacites_a_proposer_en_combat().has(cap),

@@ -799,6 +799,17 @@ func _regles_de_la_partie() -> ReglesCombat:
 ## Interroge les règles (le calcul lui-même vit dans ReglesD20) puis applique le
 ## résultat : c'est le seul endroit qui modifie la cible et l'affichage.
 func executer_attaque_arme(attaquant: FicheEntite, defenseur: FicheEntite, main_secondaire: bool = false) -> ResultatAttaque:
+	# ⭐⭐⭐ LE COUP D'ARME SE VOIT ENFIN DANS LE COULOIR (20 déc. 2026, demande de l'auteur : « pour un objet on a
+	# également l'équivalent », et plus tôt « regarder si on a des paramètres pour l'animation des items »).
+	# `FicheItem.anim_standard` existait depuis le 17 déc. et AUCUN code ne le lisait : c'est le pendant exact de
+	# `_l_animation_d_un_coup` côté plateau (qui, lui, lit l'arme tenue, puis la créature qui frappe).
+	# ⚠️ AVANT LA RÉSOLUTION, comme l'animation d'une capacité juste à côté : le coup se VOIT, puis se LIT.
+	# ⚠️⚠️ ET SUR LE DÉFENSEUR, orienté de l'attaquant vers lui — c'est là qu'un coup porte, et l'orientation est
+	# ce qui distingue le geste d'une explosion posée au milieu de l'écran.
+	# ⚠️ AUCUN PROJECTILE ICI (décision de l'auteur) : cet écran ne joue que l'impact.
+	var arme: FicheItem = attaquant.get_arme_equipee()
+	if arme != null and arme.anim_standard != null:
+		jouer_une_animation(defenseur, arme.anim_standard, attaquant)
 	var resultat := regles.resoudre_attaque(attaquant, defenseur, main_secondaire)
 	if not resultat.valide:
 		return resultat
@@ -1962,12 +1973,29 @@ func afficher_texte_flottant(cible: FicheEntite, texte: String, couleur: Color) 
 ## Rend le nœud posé (null si la capacité n'a pas d'animation, ou si la cible n'est pas à l'écran) :
 ## c'est ce qui rend la fonction vérifiable.
 func jouer_effet_visuel(cible: FicheEntite, cap: FicheCapacite) -> Node:
-	if cible == null or cap == null or cap.effet_visuel == null:
+	if cap == null:
+		return null
+	return jouer_une_animation(cible, cap.effet_visuel)
+
+
+## ⭐⭐⭐ POSER UNE ANIMATION SUR UNE CIBLE, QUELLE QU'ELLE SOIT (20 déc. 2026) : c'est le corps de
+## `jouer_effet_visuel`, sorti pour servir AUSSI le COUP D'ARME (voir `executer_attaque_arme`, qui lit
+## `FicheItem.anim_standard` — ce champ existait depuis le 17 déc. et AUCUN code ne le lisait).
+##
+## ⚠️ UNE SEULE PORTE, comme partout dans ce projet : la position, l'échelle du réglage, le z_index, le jeu
+## automatique et la libération valent donc pour les DEUX, au mot près — un objet qui se poserait autrement qu'une
+## capacité serait deux vérités qui divergent au premier changement.
+##
+## ⭐ `vers` (optionnel) ORIENTE l'animation DE L'UN VERS L'AUTRE, dans la convention du projet : la scène porte sa
+## direction naturelle (droite = 0) et on AJOUTE l'angle du geste. ⚠️ L'animation d'une CAPACITÉ n'est pas orientée
+## (`vers` reste vide) : c'est une explosion posée sur sa cible, elle n'a pas de sens — et rien ne change pour elle.
+func jouer_une_animation(cible: FicheEntite, scene: PackedScene, vers: FicheEntite = null) -> Node:
+	if cible == null or scene == null:
 		return null
 	var support_visuel := _trouver_control_pour_entite(cible)
 	if support_visuel == null:
 		return null
-	var animation: Node = cap.effet_visuel.instantiate()
+	var animation: Node = scene.instantiate()
 	if animation == null:
 		return null
 
@@ -1990,6 +2018,17 @@ func jouer_effet_visuel(cible: FicheEntite, cap: FicheCapacite) -> Node:
 		(animation as Node2D).global_position = centre
 	elif animation is Control:
 		(animation as Control).global_position = centre
+
+	# ⭐⭐ L'ORIENTATION, QUAND ON SAIT VERS QUOI (voir `vers` dans la documentation ci-dessus) : un coup d'arme
+	# part de l'attaquant et tombe sur le défenseur, donc il se tourne — une épée qui balaie vers la droite sur une
+	# cible à gauche serait un mensonge. ⚠️ La convention est celle de tout le projet : on AJOUTE l'angle, on
+	# n'écrase pas la direction naturelle de la scène.
+	if vers != null and animation is Node2D:
+		var son_support := _trouver_control_pour_entite(vers)
+		if son_support != null:
+			var direction := son_support.global_position + (son_support.size / 2.0) - centre
+			if not direction.is_zero_approx():
+				(animation as Node2D).rotation += direction.angle()
 
 	# Elle se joue toute seule quand elle sait le faire ; sinon elle s'affiche, c'est tout.
 	if animation is AnimatedSprite2D:
