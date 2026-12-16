@@ -45,6 +45,13 @@ extends RefCounted
 ## remplir le journal d'un avertissement à chaque tour (voir a_joue).
 static var _signales := {}
 
+## Le dossier où un patron va chercher une créature PAR SON NOM (voir `_monstre`) : c'est celui du
+## classeur, puisque les patrons sont ceux de son bestiaire.
+const DOSSIER_DES_MONSTRES := "res://Resources/Monsters"
+
+## L'index des créatures, par leur nom en minuscules — construit une fois, gardé (voir `_monstre`).
+static var _catalogue := {}
+
 
 ## ==============================================================================
 ## 1. LE CARREFOUR
@@ -63,27 +70,45 @@ static func a_joue(combat: Node, monstre: FicheEntite) -> bool:
 		return false
 	match script:
 		# ---------------------------------------------------------------------------------------
-		# LA CARTE DES PATRONS — les dix-neuf fonctions `SC_…` du classeur, dans l'ordre de
-		# `Docs/VBA/GameScripts.bas`, avec leur ligne. Une ligne restée en commentaire est un patron
-		# qu'on n'a PAS encore porté : un monstre qui le porte le dit UNE fois dans le journal (voir
-		# `_signales`), puis joue son IA normale en attendant — rien ne se casse, rien ne se tait.
+		# LES DIX-NEUF PATRONS DU CLASSEUR — dans l'ordre de `Docs/VBA/GameScripts.bas`, la ligne du
+		# classeur en commentaire de chacun. Tous ceux qui se jouent en combat sont portés (voir §4).
 		#
-		#   "SC_Igglanova":     await _igglanova(combat, monstre)      # 819   invoque un Xanafalgue
-		#   "SC_Gilguenova":    await _gilguenova(combat, monstre)     # 854   invoque un Gicefalgue
-		#   "SC_ZolSlug":       await _zol_slug(combat, monstre)       # 889   fusion -> Meta Slug
-		#   "SC_Bladeright":    await _bladeright(combat, monstre)     # 922   fusion -> Twinarms
-		#   "SC_Hakenleft":     await _hakenleft(combat, monstre)      # 955   fusion -> Twinarms
-		#   "SC_Arthropod":     await _arthropod(combat, monstre)      # 988   fusion -> Lifedeleter
-		#   "SC_Wiredine":      await _wiredine(combat, monstre)       # 1021  fusion -> Lifedeleter
-		#   "SC_InfantWorm":    await _infant_worm(combat, monstre)    # 1054  devient un ver des sables
+		# ⚠️ Le seul qui manque est `SC_Ryuka` : il ne se joue PAS dans un combat (il renvoie l'équipe à
+		# sa ville de départ, `MovePlayer(StartingRow, StartingCol, ...)`), et aucun monstre de d100 ne
+		# le porte. Sa place est du côté du monde, le jour où une rencontre nommera ce script.
+		#
+		#   "SC_Ryuka":         hors combat, et porté par personne (# 1356)
+		#
+		# ⚠️ Un script inconnu (une faute de frappe dans une fiche, un patron du d20 à venir) est signalé
+		# UNE fois par nom dans le journal (voir `_signales`), puis son tour revient à l'IA normale :
+		# rien ne se casse, rien ne se tait.
 		# ---------------------------------------------------------------------------------------
+		"SC_Igglanova":
+			return await _igglanova(combat, monstre)
+		"SC_Gilguenova":
+			return await _gilguenova(combat, monstre)
+		"SC_ZolSlug":
+			return await _zol_slug(combat, monstre)
+		"SC_Bladeright":
+			return await _bladeright(combat, monstre)
+		"SC_Hakenleft":
+			return await _hakenleft(combat, monstre)
+		"SC_Arthropod":
+			return await _arthropod(combat, monstre)
+		"SC_Wiredine":
+			return await _wiredine(combat, monstre)
+		"SC_InfantWorm":
+			return await _infant_worm(combat, monstre)
 		"SC_Floatmine":
 			return await _floatmine(combat, monstre)
 		"SC_Vorpalsphere":
 			return await _vorpalsphere(combat, monstre)
-		#   "SC_Commandball":   await _commandball(combat, monstre)    # 1118  commande ses mines
-		#   "SC_Tower":         await _tower(combat, monstre)          # 1168  invoque un Floatmine
-		#   "SC_Craytube":      await _craytube(combat, monstre)       # 1202  invoque un SatMinion
+		"SC_Commandball":
+			return await _commandball(combat, monstre)
+		"SC_Tower":
+			return await _tower(combat, monstre)
+		"SC_Craytube":
+			return await _craytube(combat, monstre)
 		"SC_Juza":
 			return await _juza(combat, monstre)
 		"SC_Zio":
@@ -92,11 +117,10 @@ static func a_joue(combat: Node, monstre: FicheEntite) -> bool:
 			return await _xeathoul(combat, monstre)
 		"SC_Lashiec":
 			return await _lashiec(combat, monstre)
-		#   "SC_PDarknessI":    await _p_darkness_i(combat, monstre)   # 1328  devient P. Darkness II
-		#   "SC_PDarknessII":   await _p_darkness_ii(combat, monstre)  # 1342  devient P. Darkness III
-		#   "SC_Ryuka":         hors combat : renvoie l'équipe à la ville de départ (# 1356), et
-		#                       aucun monstre de `d100_ps4` ne le porte.
-		# ---------------------------------------------------------------------------------------
+		"SC_PDarknessI":
+			return await _p_darkness_i(combat, monstre)
+		"SC_PDarknessII":
+			return await _p_darkness_ii(combat, monstre)
 		_:
 			if not _signales.has(script):
 				_signales[script] = true
@@ -175,6 +199,57 @@ static func retirer_du_plateau(combat: Node, monstre: FicheEntite) -> void:
 		return
 	monstre.pv_actuels = 0
 	combat.rafraichir_l_affichage()
+
+
+## TROUVER UNE CRÉATURE PAR SON NOM — le `GetLine("Twinarms", msheet)` du classeur, qui allait chercher
+## la ligne d'un monstre dans sa feuille « Monster data ».
+##
+## ⚠️ ON CHERCHE PAR LE NOM DE LA FICHE, jamais par le nom de son fichier : c'est la règle du projet, et
+## c'est ce qui laisse ranger un `.tres` où l'on veut. La comparaison ignore la casse et les espaces de
+## bord, donc le « Sand worm » du classeur retrouve bien « Sand Worm ».
+## ⚠️ L'index est construit UNE fois et gardé : les fusions l'appellent à chaque manche, et relire le
+## catalogue entier à chaque fois serait un crime.
+## Un nom absent rend null ET le dit — un patron muet serait pire qu'un avertissement.
+static func _monstre(nom: String) -> FicheEntite:
+	var cle := nom.strip_edges().to_lower()
+	if _catalogue.is_empty():
+		# ⚠️⚠️ ON DESCEND D'UN NIVEAU, ET C'EST INDISPENSABLE : `FileUtils.get_files_in_dir` NE DESCEND PAS
+		# (mesuré) et les créatures vivent dans un sous-dossier par système (`d100_ps4`, `d20_custom`…).
+		# Sans cette descente, le lecteur ne trouvait RIEN : `_fusion` rendait alors faux, et les deux Zol
+		# Slug restaient deux Zol Slug — un patron muet, exactement ce que ce fichier veut éviter.
+		_ajouter_au_catalogue(DOSSIER_DES_MONSTRES)
+		for sous_dossier in DirAccess.get_directories_at(DOSSIER_DES_MONSTRES):
+			_ajouter_au_catalogue(DOSSIER_DES_MONSTRES + "/" + sous_dossier)
+	if not _catalogue.has(cle):
+		push_warning("Patron d'IA : aucune créature nommée « %s » dans le catalogue." % nom)
+		return null
+	return _catalogue[cle]
+
+
+## Verse les fiches d'un dossier dans l'index, par leur nom en minuscules. ⚠️ Le PREMIER nommé gagne :
+## deux créatures du même nom dans deux systèmes ne se disputent pas l'entrée, et l'ordre de lecture est
+## celui du disque (les dossiers sont triés par `get_directories_at`).
+static func _ajouter_au_catalogue(dossier: String) -> void:
+	for chemin in FileUtils.get_files_in_dir(dossier, ["tres"]):
+		var fiche: FicheEntite = load(chemin)
+		if fiche == null or fiche.nom.strip_edges().is_empty():
+			continue
+		var connu := fiche.nom.strip_edges().to_lower()
+		if not _catalogue.has(connu):
+			_catalogue[connu] = fiche
+
+
+## CONSOMMER UNE CRÉATURE : elle quitte le plateau sans rien rapporter. C'est le
+## « wksheet.Cells(i, 3).Value2 = 0 » du classeur, qui met à zéro l'XP d'une créature que le patron
+## absorbe — les deux Zol Slug d'une fusion, l'infant worm qui devient un ver.
+##
+## ⚠️ SANS CES ZÉROS, UNE FUSION RAPPORTERAIT DEUX FOIS : l'XP de ses deux parents ET celle de la forme
+## obtenue. Le classeur écrit ces deux lignes exprès, et c'est ce qui garde la récompense honnête.
+static func _consommer(combat: Node, monstre: FicheEntite) -> void:
+	if monstre == null:
+		return
+	monstre.xp_donnee = 0
+	retirer_du_plateau(combat, monstre)
 
 
 ## ==============================================================================
@@ -319,6 +394,260 @@ static func _drapeau_valide(monstre: FicheEntite, numero: int) -> bool:
 ## Un patron par fonction, avec la ligne du classeur au-dessus — c'est ce qui permet de les relire côte à
 ## côte dans deux ans (voir l'un des principes de l'en-tête de ce fichier).
 
+## LA CRÉATURE EST-ELLE EN TÊTE ? — le « i <> GetLine("Enemy", wksheet) + 1 » du classeur, qui annonce
+## « must be first monster in order! ». Autrement dit : est-elle la PREMIÈRE vivante du champ de bataille.
+##
+## ⚠️ C'EST LA GARDE DES CINQ PATRONS D'INVOCATION, et elle n'est pas décorative : sans elle, chaque
+## créature de la bande invoquerait à son tour et la rencontre se remplirait toute seule. Le classeur ne
+## voulait qu'un reproducteur — celui de devant.
+static func _est_en_tete(combat: Node, monstre: FicheEntite) -> bool:
+	var vivants := les_monstres_vivants(combat)
+	return not vivants.is_empty() and vivants[0] == monstre
+
+
+## LA PREMIÈRE PLACE LIBRE DERRIÈRE LA CRÉATURE — la 1, puis la 2, sinon -1. C'est le
+## « Cells(i + 1, k).Value2 = 0 » puis « Cells(i + 2, k).Value2 = 0 » du classeur : les deux cases de
+## derrière elle, et seulement celles-là (jamais une place libre ailleurs dans la bande).
+##
+## ⚠️ UNE PLACE EST LIBRE QUAND ELLE N'EXISTE PAS ENCORE ou quand un CADAVRE l'occupe. Le classeur écrit
+## par-dessus le mort sans hésiter, et c'est ce qui fait qu'une invocation se pose là où il la veut — y
+## compris sur une algue qu'on vient de tuer, ce qui est tout l'intérêt du patron.
+static func _place_libre(combat: Node, monstre: FicheEntite) -> int:
+	var groupe := le_groupe_de(combat, monstre)
+	if groupe == null:
+		return -1
+	for place in [1, 2]:
+		if place >= groupe.membres.size() or not groupe.membres[place].est_vivant():
+			return place
+	return -1
+
+
+## POSER UNE CRÉATURE à la place choisie, et rien de plus. Elle arrive NEUVE — PV pleins, sa propre XP —
+## que la place soit vide ou qu'un cadavre l'occupe : c'est le dernier paramètre `True` du
+## `CopyDataObject(...)` du classeur, « réinitialise la copie ».
+##
+## ⚠️ L'XP DU CADAVRE ÉCRASÉ N'EST PAS PERDUE, ELLE EST DÉJÀ COMPTÉE. Le classeur la reprend à la main
+## (`Label1.Caption + wksheet.Cells(...).Value2`) parce que son pot d'XP vivait dans une étiquette ; chez
+## nous, un mort a versé la sienne à sa mort. Il n'y a donc rien à rattraper — et surtout pas un second
+## versement, qui doublerait la récompense.
+##
+## Rend faux si le catalogue ne connaît pas ce nom (voir `_monstre`) : un patron ne fait pas naître une
+## créature imaginaire, il laisse la place telle quelle et son tour revient à l'IA normale.
+static func _poser_a_la_place(combat: Node, monstre: FicheEntite, nom_de_la_creature: String,
+		place: int) -> bool:
+	if place < 0:
+		return false
+	var groupe := le_groupe_de(combat, monstre)
+	if groupe == null:
+		return false
+	var creature := _monstre(nom_de_la_creature)
+	if creature == null:
+		return false
+	if place >= groupe.membres.size():
+		faire_naitre(combat, creature, groupe.index_slot, place)
+	else:
+		remplacer_par(combat, groupe.membres[place], creature)
+	return true
+
+
+## L'INVOCATION PAR HASARD — les deux algues, qui ne poussent que sur un tirage.
+##
+##     SC_Igglanova = False
+##     a = RandomInt(1, 100)                                   ' tiré AVANT la sanity check
+##     'Sanity check (must be first monster in order!)
+##     If i <> GetLine("Enemy", wksheet) + 1 Then Exit Function
+##     'Spawn xanafalgue with 75% chance and store accumulated xp from killed xanafalgues (use only adjacent slots)
+##     If wksheet.Cells(i + 1, j).Value2 = 0 And a < 75 Then
+##         ... " is growing a xanafalgue from its body!" ...
+##         If wksheet.Cells(i + 1, 1).Value2 = vbNullString Then      'add a new creature
+##             Call CopyDataObject(GetLine("Xanafalgue", msheet), i + 1, ..., "Xanafalgue1", False, False, True)
+##         Else                                                       'copy over previous creature
+##             ArenaCombat.Label1.Caption = ArenaCombat.Label1.Caption + wksheet.Cells(i + 1, 3).Value2
+##             Call CopyDataObject(GetLine("Xanafalgue", msheet), i + 1, ..., "Xanafalgue1", True, False, True)
+##         End If
+##         SC_Igglanova = True
+##     ElseIf wksheet.Cells(i + 2, j).Value2 = 0 And a < 75 Then      ' sinon la 3e place
+##         ... (la même chose, en i + 2) ...
+##     End If
+##
+## ⚠️ LE TIRAGE PASSE AVANT TOUT, MÊME AVANT LA SANITY CHECK, ET IL N'EST FAIT QU'UNE FOIS pour le tour —
+## y compris quand les deux places seront essayées (`And a < 75` est écrit dans les deux branches, mais
+## `a` n'est tiré qu'une fois). C'est l'ordre du classeur, et l'ordre des tirages est sacré : celui des
+## actions suivantes doit tomber au même endroit.
+## ⚠️ SOUS LE SEUIL, ELLE NE FAIT RIEN DU TOUT ET JOUE SON TOUR NORMALEMENT (la fonction rend faux, et sans
+## rien dire) : le classeur laisse une invocation au hasard, ce n'est pas une action.
+static func _invoquer_par_hasard(combat: Node, monstre: FicheEntite, nom_de_la_creature: String,
+		message: String, chance: int) -> bool:
+	var tirage := DiceUtils.random_int(1, 100)
+	if not _est_en_tete(combat, monstre) or tirage > chance:
+		return false
+	var place := _place_libre(combat, monstre)
+	if place < 0 or not _poser_a_la_place(combat, monstre, nom_de_la_creature, place):
+		return false
+	await dire(combat, message % monstre.nom)
+	return true
+
+
+## L'INVOCATION DES TROIS MACHINES — elles n'ont pas de tirage du tout : la créature arrive dès qu'il y a
+## de la place derrière elles.
+##
+##     SC_Tower = False
+##     'Sanity check (must be first monster in order!)
+##     If i <> GetLine("Enemy", wksheet) + 1 Then Exit Function
+##     k = GetCol("HP", wksheet)
+##     'Spawn floatmine and store accumulated xp from killed bombs
+##     If wksheet.Cells(i + 1, k).Value2 = 0 Then ... " emits a warning!" ... "Floatmine1" ...
+##     ElseIf wksheet.Cells(i + 2, k).Value2 = 0 Then ... " emits a warning!" ... "Floatmine2" ...
+##     End If
+##
+## ⚠️ ELLE REND FAUX QUAND ELLE N'EST PAS EN TÊTE, ET FAUX AUSSI QUAND SES DEUX PLACES SONT PRISES. C'est
+## ce second faux que `SC_Commandball` et `SC_Craytube` lisent comme « j'ai mes deux créatures » — c'est
+## pour cela que la fonction qui les fait naître dit exactement où elle s'est arrêtée.
+static func _invoquer_sans_hasard(combat: Node, monstre: FicheEntite, nom_de_la_creature: String,
+		message: String) -> bool:
+	if not _est_en_tete(combat, monstre):
+		return false
+	var place := _place_libre(combat, monstre)
+	if place < 0 or not _poser_a_la_place(combat, monstre, nom_de_la_creature, place):
+		return false
+	await dire(combat, message % monstre.nom)
+	return true
+
+
+## GameScripts.bas:819 — « <nom> is growing a xanafalgue from its body! » : 75 % par tour, en 2e ou 3e place.
+static func _igglanova(combat: Node, monstre: FicheEntite) -> bool:
+	return await _invoquer_par_hasard(combat, monstre, "Xanafalgue",
+		"%s fait pousser un xanafalgue de son corps !", 75)
+
+
+## GameScripts.bas:854 — la même chose en gicefalgue : c'est tout ce qui sépare les deux sœurs, et le
+## classeur écrit bel et bien les deux fonctions en entier plutôt que d'en partager une.
+static func _gilguenova(combat: Node, monstre: FicheEntite) -> bool:
+	return await _invoquer_par_hasard(combat, monstre, "Gicefalgue",
+		"%s fait pousser un gicefalgue de son corps !", 75)
+
+
+## LE CŒUR D'UNE FUSION — les cinq patrons de ce moule ne diffèrent que par deux mots : le script que
+## porte LE PENDANT, et le nom de la forme obtenue.
+##
+## Le classeur, une fois pour toutes (`SC_Bladeright`, 922 ; `SC_ZolSlug`, 889 ; `SC_Arthropod`, 988) :
+##
+##     SC_Bladeright = False
+##     j = GetNumAlive(enemy)
+##     If j = 2 Then                                          ' il ne reste QUE deux ennemis vivants
+##         n = GetCol("Script", wksheet)
+##         j = GetNextAlive(i)                                ' le vivant qui suit
+##         If i <> j And wksheet.Cells(j, n).Value2 = "SC_Hakenleft" Then    ' c'est bien mon pendant
+##             Call SetBattleLabel(... & " and " & ... & " are fusioning!", ...)
+##             wksheet.Cells(i, 3).Value2 = 0 : wksheet.Cells(j, 3).Value2 = 0   ' leur XP
+##             wksheet.Cells(i, n).Value2 = 0 : wksheet.Cells(j, n).Value2 = 0   ' leurs PV
+##             Call CopyDataObject(GetLine("Twinarms", msheet), GetLine("Enemy", wksheet) + 1, ...)
+##             SC_Bladeright = True
+##         End If
+##     End If
+##
+## ⚠️ IL REND FAUX QUAND LA FUSION N'A PAS LIEU — le `SC_Bladeright = False` du début : le monstre joue
+## alors son tour normalement, et c'est le cas de toute la manche où la bande n'est pas réduite à deux.
+## ⚠️ ET APRÈS LA FUSION, LES DEUX PARENTS SONT MORTS : la forme obtenue arrive avec ses PV pleins et sa
+## propre XP. Le classeur met leur XP à zéro JUSTE AVANT — la récompense de la rencontre, c'est la forme
+## obtenue, pas les deux créatures absorbées.
+## ⚠️ LE CLASSEUR NE REGARDE QUE LE VIVANT QUI SUIT (`GetNextAlive`) : la fusion part donc quand les deux
+## pendants se suivent dans l'ordre, ce qui est le cas des duos du bestiaire. On ne « boucle » pas pour
+## rattraper un pendant placé avant soi — le classeur ne le fait pas non plus.
+static func _fusion(combat: Node, monstre: FicheEntite, script_du_pendant: String,
+		nom_de_la_forme: String) -> bool:
+	if vivants_ennemis(combat) != 2:
+		return false
+	var pendant := le_vivant_apres(combat, monstre)
+	if pendant == null or pendant.script_ia.strip_edges() != script_du_pendant:
+		return false
+	var forme := _monstre(nom_de_la_forme)
+	if forme == null:
+		# ⚠️ Une donnée manquante ne doit pas tuer les deux parents pour rien : on ne fusionne pas, et le
+		# monstre joue son tour normalement.
+		return false
+	await dire(combat, "%s et %s fusionnent !" % [monstre.nom, pendant.nom])
+	_consommer(combat, monstre)
+	_consommer(combat, pendant)
+	# ⭐ La forme obtenue prend la place du premier des deux — le « GetLine("Enemy") + 1 » du classeur,
+	# c'est-à-dire la première place du champ de bataille, que le premier parent occupe.
+	remplacer_par(combat, monstre, forme)
+	return true
+
+
+## GameScripts.bas:889 — « <nom> and <nom> are fusioning! » : les deux Zol Slug deviennent un Meta Slug.
+##     'Sanity check to be sure it's a second zol slug that remains
+##     If i <> j And wksheet.Cells(j, n).Value2 = "SC_ZolSlug" Then ... "Meta Slug" ...
+static func _zol_slug(combat: Node, monstre: FicheEntite) -> bool:
+	return await _fusion(combat, monstre, "SC_ZolSlug", "Meta Slug")
+
+
+## GameScripts.bas:922 — Bladeright + Hakenleft deviennent un Twinarms.
+##     'Sanity check to be sure it's a hakenleft that remains
+##     If i <> j And wksheet.Cells(j, n).Value2 = "SC_Hakenleft" Then ... "Twinarms" ...
+static func _bladeright(combat: Node, monstre: FicheEntite) -> bool:
+	return await _fusion(combat, monstre, "SC_Hakenleft", "Twinarms")
+
+
+## GameScripts.bas:955 — le même, dans l'autre sens : c'est le Hakenleft qui fusionne avec le Bladeright.
+##     'Sanity check to be sure it's a bladeright that remains
+##     If i <> j And wksheet.Cells(j, n).Value2 = "SC_Bladeright" Then ... "Twinarms" ...
+static func _hakenleft(combat: Node, monstre: FicheEntite) -> bool:
+	return await _fusion(combat, monstre, "SC_Bladeright", "Twinarms")
+
+
+## GameScripts.bas:988 — Arthropod + Wiredine deviennent un Lifedeleter.
+##     'Sanity check to be sure it's a wiredine that remains
+##     If i <> j And wksheet.Cells(j, n).Value2 = "SC_Wiredine" Then ... "Lifedeleter" ...
+static func _arthropod(combat: Node, monstre: FicheEntite) -> bool:
+	return await _fusion(combat, monstre, "SC_Wiredine", "Lifedeleter")
+
+
+## GameScripts.bas:1021 — le même, de l'autre bord.
+##     'Sanity check to be sure it's an arthropod that remains
+##     If i <> j And wksheet.Cells(j, n).Value2 = "SC_Arthropod" Then ... "Lifedeleter" ...
+static func _wiredine(combat: Node, monstre: FicheEntite) -> bool:
+	return await _fusion(combat, monstre, "SC_Arthropod", "Lifedeleter")
+
+
+## GameScripts.bas:1054 — « <nom> is morphing into a sand worm! » : le dernier des siens devient un ver.
+##
+##     SC_InfantWorm = False
+##     j = GetNumAlive(enemy)
+##     'If only 1 infant worm remaining
+##     If j = 1 Then
+##         Call SetBattleLabel(... & " is morphing into a sand worm!", ...)
+##         'Kill remaining infant worm and set its xp value to 0
+##         j = GetCol("HP", wksheet)
+##         wksheet.Cells(i, 3).Value2 = 0
+##         wksheet.Cells(i, j).Value2 = 0
+##         'Create sand worm in first pos and set picture size
+##         Call CopyDataObject(GetLine("Sand worm", msheet), GetLine("Enemy", wksheet) + 1, msheet, wksheet, "Sand worm", False, False, True)
+##         SC_InfantWorm = True
+##     End If
+##
+## ⚠️ « GetNumAlive(enemy) = 1 » VEUT DIRE : il est le DERNIER ENNEMI VIVANT DE LA RENCONTRE — pas le
+## dernier de sa bande. Ses petits frères doivent tous être morts, où qu'ils soient sur le plateau.
+## ⚠️ LES TROIS LIGNES SONT DANS CET ORDRE : l'XP à zéro, les PV à zéro, puis la créature neuve. Le ver des
+## sables arrive donc avec ses PV pleins et sa propre XP, et l'asticot ne rapporte rien — sans quoi le
+## dernier ver de la rencontre paierait deux fois.
+## ⚠️ LE VER NAÎT À LA PREMIÈRE PLACE (`GetLine("Enemy") + 1`), comme les formes des fusions. Comme
+## l'asticot est le seul vivant, cette première place est la sienne : il se métamorphose sur place.
+## Le reste du classeur, à cet endroit, ne fait que redimensionner l'image du monstre dans le formulaire :
+## c'est de la mise en page, pas du jeu, et ce fichier n'en porte rien.
+static func _infant_worm(combat: Node, monstre: FicheEntite) -> bool:
+	if vivants_ennemis(combat) != 1:
+		return false
+	var ver := _monstre("Sand Worm")
+	if ver == null:
+		return false
+	await dire(combat, "%s se transforme en ver des sables !" % monstre.nom)
+	_consommer(combat, monstre)
+	# ⭐ La première place, qui est la sienne puisqu'il est le dernier vivant.
+	remplacer_par(combat, monstre, ver)
+	return true
+
+
 ## L'ORDRE D'UN COMMANDEUR — le classeur regardait les trois premières lignes ennemies pour vérifier
 ## qu'il s'agissait bien de « un Commandball, une mine, une mine » (`SC_Commandball`, puis `SC_Floatmine`
 ## deux fois). C'est la garde de `_floatmine` : sous un commandeur, les mines attendent son ordre.
@@ -396,7 +725,100 @@ static func _vorpalsphere(combat: Node, monstre: FicheEntite) -> bool:
 	return true
 
 
-## GameScripts.bas:1248 — Forceflash sur toute l'équipe, sous 25 % de PV et sur un jet de 70 %.
+## GameScripts.bas:1118 — le commandeur : une mine, une deuxième, puis la détonation de toute la bande.
+##
+##     SC_Commandball = False
+##     'Sanity check (must be first monster in order!)
+##     If i <> GetLine("Enemy", wksheet) + 1 Then Exit Function
+##     k = GetCol("HP", wksheet)
+##     'Spawn floatmine and store accumulated xp from killed bombs
+##     If wksheet.Cells(i + 1, k).Value2 = 0 Then ... " emits a warning!" ... "Floatmine1" ...
+##     ElseIf wksheet.Cells(i + 2, k).Value2 = 0 Then ... " emits a warning!" ... "Floatmine2" ...
+##     'Make all floatmine detonate on party and set their xp to 0
+##     Else
+##         'Sanity check
+##         n = GetCol("Script", wksheet)
+##         j = GetLine("Enemy", wksheet) + 1
+##         If [j] = "SC_Commandball" And [j+1] = "SC_Floatmine" And [j+2] = "SC_Floatmine" Then isCommand = True
+##         If Not isCommand Then Exit Sub
+##         Call SetBattleLabel(... & " send a detonation command!", ...)
+##         For j = 1 To party(0)
+##             If wksheet.Cells(party(j), k).Value2 > 0 Then Call ApplyPower(i, party(j), GetPowerData("Detonation"))
+##         Next
+##         wksheet.Cells(i + 1, 3).Value2 = 0 : wksheet.Cells(i + 1, k).Value2 = 0
+##         wksheet.Cells(i + 2, 3).Value2 = 0 : wksheet.Cells(i + 2, k).Value2 = 0
+##         SC_Commandball = True
+##     End If
+##
+## ⚠️ LE « ELSE » EST SA VRAIE RAISON D'ÊTRE : quand ses deux mines sont en place, le commandeur ne cherche
+## plus à en poser une troisième — il fait tout sauter, mines comprises. Sans ce cas, une bande de
+## Commandball ne serait qu'une fabrique de mines, et son `isCommand` (voir `_floatmine`) n'aurait jamais
+## de sens : les mines attendent SON ordre, il faut donc qu'il finisse par le donner.
+## ⚠️ LA DÉTONATION NE PART QUE SI LA BANDE EST BIEN « commandeur, mine, mine » — la sanity check du
+## classeur redit ce que la place libre vient de nous apprendre, on la relit donc avec `_la_bande_est_commande`.
+## ⚠️ LES DEUX MINES MEURENT DANS L'EXPLOSION, ET SANS XP (les quatre zéros de la fin) : c'est la seule
+## façon, dans ce classeur, de voir une mine mourir sans qu'elle ait explosé elle-même.
+## ⚠️ LE MESSAGE DU CLASSEUR EST « send a detonation command! » — le « send » sans S est de lui. On ne
+## corrige pas sa phrase, on la traduit.
+static func _commandball(combat: Node, monstre: FicheEntite) -> bool:
+	if await _invoquer_sans_hasard(combat, monstre, "Floatmine", "%s émet un avertissement !"):
+		return true
+	if not _la_bande_est_commande(combat):
+		return false
+	var mines := les_monstres_vivants(combat)
+	await dire(combat, "%s envoie un ordre de détonation !" % monstre.nom)
+	await lancer_pouvoir(combat, monstre, "Detonation", les_joueurs(combat))
+	_consommer(combat, mines[1])
+	_consommer(combat, mines[2])
+	return true
+
+
+## GameScripts.bas:1168 — la tour : exactement le commandeur, sans le « Else ». Elle pose ses mines et n'en
+## fait rien d'autre — le VBA est identique à `SC_Commandball` moins le bloc de la détonation.
+static func _tower(combat: Node, monstre: FicheEntite) -> bool:
+	return await _invoquer_sans_hasard(combat, monstre, "Floatmine", "%s émet un avertissement !")
+
+
+## GameScripts.bas:1202 — la lampe à rayons : un SatMinion, un deuxième, puis le canon à charge sur toute
+## l'équipe.
+##
+##     SC_Craytube = False
+##     'Sanity check (must be first monster in order!)
+##     If i <> GetLine("Enemy", wksheet) + 1 Then Exit Function
+##     k = GetCol("HP", wksheet)
+##     'Spawn satminion and store accumulated xp from killed one
+##     If wksheet.Cells(i + 1, k).Value2 = 0 Then ... " emits a warning!" ... "SatMinion1" ...
+##     ElseIf wksheet.Cells(i + 2, k).Value2 = 0 Then ... " emits a warning!" ... "SatMinion2" ...
+##     'Use charge canon
+##     Else
+##         'Sanity check
+##         n = GetCol("Script", wksheet)
+##         j = GetLine("Enemy", wksheet) + 1
+##         If [j] = "SC_Craytube" And InStr(1, Cells(j + 1, 1), "SatMinion") And InStr(1, Cells(j + 1, 1), "SatMinion") Then isCommand = True
+##         If Not isCommand Then Exit Sub
+##         Call SetBattleLabel(... & " is using his charge cannon!", ...)
+##         For j = 1 To party(0)
+##             If wksheet.Cells(party(j), k).Value2 > 0 Then Call ApplyPower(i, party(j), GetPowerData("ChargeCanon"))
+##         Next
+##         SC_Craytube = True
+##     End If
+##
+## ⚠️ LE CLASSEUR ÉCRIT DEUX FOIS DE SUITE LA MÊME CASE (`Cells(j + 1, 1)`) : c'est une coquille, il voulait
+## de toute évidence la case j+1 PUIS j+2 — c'est la seule lecture qui a un sens, puisque sa ligne de
+## condition est « moi, un SatMinion, un SatMinion ». On lit donc bien les DEUX créatures qui suivent.
+## ⚠️ LE CANON NE TUE PAS LES SATMINION : contrairement aux mines du commandeur, le classeur ne touche pas
+## à leurs PV ici. La lampe tire, et sa suite reste debout pour le tour suivant.
+static func _craytube(combat: Node, monstre: FicheEntite) -> bool:
+	if await _invoquer_sans_hasard(combat, monstre, "SatMinion", "%s émet un avertissement !"):
+		return true
+	if not _est_en_tete(combat, monstre):
+		return false
+	var suite := les_monstres_vivants(combat)
+	if suite.size() < 3 or not suite[1].nom.contains("SatMinion") or not suite[2].nom.contains("SatMinion"):
+		return false
+	await dire(combat, "%s utilise son canon à charge !" % monstre.nom)
+	await lancer_pouvoir(combat, monstre, "ChargeCanon", les_joueurs(combat))
+	return true
 ##
 ##     SC_Juza = False
 ##     j = GetHPPercent(i, wksheet)
@@ -542,3 +964,53 @@ static func _lashiec(combat: Node, monstre: FicheEntite) -> bool:
 	await lancer_pouvoir(combat, monstre, "Reinforce", [monstre] as Array[FicheEntite])
 	poser_le_drapeau(monstre, 1)
 	return true
+
+
+## LE CŒUR DES MÉTAMORPHOSES — Profound Darkness I et II ne diffèrent que par le nom de leur forme
+## suivante : sous 10 % de PV, elles l'endossent SUR PLACE.
+##
+## Le classeur, une fois pour toutes (`SC_PDarknessI`, 1328 ; `SC_PDarknessII`, 1342) :
+##
+##     SC_PDarknessI = False
+##     Call ApplyStatus(i, STATE_PLOT)
+##     j = GetHPPercent(i, wksheet)
+##     'If down to 10% hp start next transformation
+##     If j <= 10 Then
+##         Call SetBattleLabel(... & " is taking a new form!", ...)
+##         Call CopyDataObject(GetLine("Profound Darkness II", msheet), i, msheet, wksheet, "Profound Darkness II", True, False, True)
+##         SC_PDarknessI = True
+##     End If
+##
+## ⚠️ LA TRANSFORMATION SE FAIT À SA PROPRE LIGNE (`CopyDataObject(..., i, ...)`), PAS à la première place du
+## champ de bataille comme celle des fusions : la bête garde son rang dans l'ordre. Et c'est heureux, parce
+## que c'est le patron d'un BOSS solitaire, pas d'un duo qui se rejoigne.
+## ⚠️ AU-DESSUS DE 10 %, ELLE NE FAIT RIEN ET JOUE SON TOUR (la fonction rend faux) : soignée juste
+## au-dessus du seuil, elle attend la manche suivante pour basculer. Le seuil est lu AVANT tout le reste,
+## une seule fois par tour, comme chez les autres patrons de PV.
+## ⚠️⚠️ LE `STATE_PLOT` DU CLASSEUR EST LAISSÉ DE CÔTÉ, ET C'EST UNE QUESTION DE RÈGLES, PAS DE CODE : les
+## deux Profound Darkness l'appliquent à CHAQUE tour, avant même de regarder leurs PV. `STATE_PLOT` est un
+## état du classeur qui n'existe pas chez nous, et RIEN dans ses 1627 lignes ne dit ce qu'il fait — il est
+## posé là et jamais relu (mesuré : il n'apparaît nulle part ailleurs que dans ces deux appels). Traduire
+## « il se passe quelque chose à chaque tour » demande de décider QUOI, et ce n'est pas à un port de le
+## choisir d'office : c'est à l'auteur de trancher. Le patron est donc porté jusqu'à cette ligne, et l'état
+## est signalé ici plutôt qu'inventé.
+static func _prendre_une_nouvelle_forme(combat: Node, monstre: FicheEntite,
+		nom_de_la_forme: String) -> bool:
+	if pourcentage_de_pv(monstre) > 10:
+		return false
+	var forme := _monstre(nom_de_la_forme)
+	if forme == null:
+		return false
+	await dire(combat, "%s prend une nouvelle forme !" % monstre.nom)
+	remplacer_par(combat, monstre, forme)
+	return true
+
+
+## GameScripts.bas:1328 — Profound Darkness I : sous 10 % de PV, elle devient Profound Darkness II.
+static func _p_darkness_i(combat: Node, monstre: FicheEntite) -> bool:
+	return await _prendre_une_nouvelle_forme(combat, monstre, "Profound Darkness II")
+
+
+## GameScripts.bas:1342 — Profound Darkness II : la même chose, et sa forme suivante est la dernière.
+static func _p_darkness_ii(combat: Node, monstre: FicheEntite) -> bool:
+	return await _prendre_une_nouvelle_forme(combat, monstre, "Profound Darkness III")
