@@ -8,7 +8,7 @@ extends PanelContainer
 ## Préparer un essai sans écrire un `.tres` : c'est tout l'objet de cet écran. Il sert à DEUX choses :
 ## l'ARÈNE, qui en garde un modèle par emplacement, et — depuis le menu debug en jeu (F10, voir
 ## menu_debug.gd) — la VRAIE fiche d'un personnage de la partie, pour ce qu'aucun écran de jeu ne règle.
-## Six choses s'y règlent :
+## Sept choses s'y règlent :
 ##
 ##   • L'ÉQUIPEMENT, emplacement par emplacement : la liste ne propose que les objets de CE type
 ##     (`FicheItem.emplacement`), plus l'entrée « — vide — » qui déséquipe. Les règles de la FICHE
@@ -26,6 +26,9 @@ extends PanelContainer
 ##   • LA RÉSISTANCE MAGIQUE : le pendant DÉFENSIF de la dissimulation, et réglée au même endroit
 ##     qu'elle (demande de l'auteur). Le compteur règle la BASE de la fiche ; le total (objets, états,
 ##     dons) s'affiche à côté, parce que c'est lui qui se jette (ReglesCombat.resister_par_rm).
+##   • LA RÉSISTANCE AUX ÉTATS : la SECONDE RM, celle des sorts qui infligent un état (voir
+##     FicheEntite.statuts_resistance). Même contrat, même endroit, juste après la RM — c'est l'ordre
+##     des champs de la fiche (ReglesCombat.resister_aux_statuts).
 ##   • LA DISSIMULATION : le pendant offensif de la RM (voir ReglesCombat.dissimule). Le compteur
 ##     règle la BASE de la fiche ; le total (objets et états compris) s'affiche à côté, parce que
 ##     c'est lui qui se jette.
@@ -207,6 +210,7 @@ func _rafraichir() -> void:
 	_section_capacites()
 	_section_etats()
 	_section_mr()
+	_section_statuts_resistance()
 	_section_dissimulation()
 	_section_ia()
 	_section_poids_ia()
@@ -943,7 +947,66 @@ func _texte_mr() -> String:
 
 
 ## ==============================================================================
-## 6. LA DISSIMULATION
+## 6. LA RÉSISTANCE AUX ÉTATS
+## ==============================================================================
+
+## ⭐⭐⭐ LA SECONDE RM, celle du bestiaire de Wizardry V (voir FicheEntite.statuts_resistance). Le contrat
+## est exactement celui des deux voisines : le compteur écrit la BASE de la fiche, la note dit le TOTAL
+## tel qu'il se jette (objets équipés, états et dons compris) — parce que c'est ce total que lit
+## ReglesCombat.resister_aux_statuts.
+##
+## ⚠️ LE SOUS-TITRE DIT LES DEUX GARDES, et ce n'est pas décoratif : elles expliquent pourquoi un
+## chiffre élevé n'arrête pas tout. Un essai qui poserait « Bénédiction » sur une fiche à 100 % verrait
+## l'état s'appliquer, et ce n'est PAS un défaut.
+func _section_statuts_resistance() -> void:
+	_titre("RÉSISTANCE AUX ÉTATS — la seconde RM : les sorts qui infligent un état")
+	_soustitre("Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un état SUBI — le sommeil, la "
+		+ "pétrification, la mort subite, un drain. C'est le second chiffre du « MagicResist% » du "
+		+ "bestiaire de Wizardry, celui qui ne sert JAMAIS aux sorts qui frappent (ceux-là se jouent "
+		+ "sur la RM du dessus). Deux gardes : un état FAVORABLE ne se résiste jamais — c'est le "
+		+ "catalogue qui le dit, et une bénédiction alliée passe donc toujours —, et un état que la "
+		+ "créature se pose elle-même non plus (celui d'un objet porté, sa mort, l'intrigue que son "
+		+ "patron lui repose).")
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 6)
+	_corps.add_child(ligne)
+	var boite := SpinBox.new()
+	boite.min_value = 0
+	boite.max_value = 100
+	boite.step = 5
+	boite.suffix = " %"
+	# ⚠️ UN NOM PAR COMPTEUR, comme la RM, la dissimulation et l'IA : c'est ce qui permet de le
+	# retrouver — dans l'arbre du debug comme dans un test, qui tourne alors le VRAI contrôle au lieu
+	# de recopier ce que le code est censé faire.
+	boite.name = "StatutsResistance"
+	boite.value = _fiche.statuts_resistance
+	boite.custom_minimum_size = Vector2(120, 0)
+	# ⚠️ La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur.
+	var note := Label.new()
+	note.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+	note.text = _texte_statuts_resistance()
+	boite.value_changed.connect(func(valeur: float) -> void:
+		_fiche.statuts_resistance = int(valeur)
+		note.text = _texte_statuts_resistance()
+	)
+	ligne.add_child(boite)
+	ligne.add_child(note)
+
+
+## Ce que la fiche porte VRAIMENT : sa BASE (le compteur ci-dessus), puis le TOTAL tel qu'il se jette —
+## objets équipés, états et dons compris. Les deux ne diffèrent que quand quelque chose s'en mêle, et
+## c'est justement ce qu'on veut voir : un objet qui protège des états doit changer ce chiffre.
+func _texte_statuts_resistance() -> String:
+	var total := _fiche.get_stat_totale("statuts_resistance")
+	if total == _fiche.statuts_resistance:
+		return "0 = n'esquive aucun état. 50 = un état sur deux n'atteint pas la cible."
+	return "Avec les objets et les états : %d %% (%s) — c'est ce total qui se jette." % [
+		total, GameConstants.formater_modificateur(total - _fiche.statuts_resistance)
+	]
+
+
+## ==============================================================================
+## 7. LA DISSIMULATION
 ## ==============================================================================
 
 func _section_dissimulation() -> void:
@@ -988,7 +1051,7 @@ func _texte_dissimulation() -> String:
 
 
 ## ==============================================================================
-## 7. LA CHANCE DE L'IA
+## 8. LA CHANCE DE L'IA
 ## ==============================================================================
 
 func _section_ia() -> void:
@@ -1032,7 +1095,7 @@ func _texte_ia() -> String:
 
 
 ## ==============================================================================
-## 8. LES POIDS DE L'IA
+## 9. LES POIDS DE L'IA
 ## ==============================================================================
 
 func _section_poids_ia() -> void:
@@ -1103,7 +1166,7 @@ func _texte_poids_ia(capacite: FicheCapacite) -> String:
 
 
 ## ==============================================================================
-## 8. OUTILS D'ÉCRAN
+## 10. OUTILS D'ÉCRAN
 ## ==============================================================================
 
 func _titre(texte: String) -> void:

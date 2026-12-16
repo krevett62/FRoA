@@ -790,6 +790,13 @@ func _texte_onglet_caracteristiques() -> String:
 		var cle: String = entree[1]
 		lignes.append("%s : %s" % [entree[0], _valeur_avec_bonus(p, cle)])
 	lignes.append("RM : %d %%" % p.get_stat_totale("mr"))
+	# ⭐⭐ LA RÉSISTANCE AUX ÉTATS, juste entre les deux : c'est le second chiffre « MagicResist% » de
+	# Wizardry, un pourcentage comme la RM — mais pour les sorts qui INFLIGENT un état (sommeil,
+	# pétrification, mort subite) au lieu de ceux qui frappent. Les deux se touchent parce qu'elles
+	# sont la même famille, dans l'ordre des champs de la fiche (voir FicheEntite.statuts_resistance).
+	# ⚠️ ELLE S'ÉCRIT TOUJOURS, comme « DIS » : « RM états : 0 % » dit quelque chose (cette personne
+	# n'esquive aucun état), là où une ligne absente laisserait un doute sur la valeur.
+	lignes.append("RM états : %d %%" % p.get_stat_totale("statuts_resistance"))
 	# ⭐ La DISSIMULATION est de la même famille — un pourcentage de chances, pas un modificateur —
 	# donc elle s'écrit pareil, sous son SIGLE : « DIS », comme la RM, SR, PEN, DR et ER. Et elle
 	# s'écrit TOUJOURS : cacher une seule ligne parmi celles-là n'aurait aucun sens, et « DIS : 0 % »

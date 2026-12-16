@@ -175,6 +175,12 @@ func raison_de_ne_pas_etre_jete() -> String:
 @export var bonus_reflexe: int = 0
 @export var bonus_volonte: int = 0
 @export var bonus_mr: int = 0
+## ⭐⭐⭐ LA RÉSISTANCE AUX ÉTATS apportée par la pièce : le second chiffre « MagicResist% » de Wizardry,
+## en pourcentage (voir FicheEntite.statuts_resistance). C'est la même famille que `bonus_mr` — la
+## résistance de la personne, pas une résistance par type de dégâts — et c'est par elle qu'une amulette,
+## un anneau ou le porteur d'un sort de barrière magique échappe à un sommeil, à une pétrification ou à
+## une mort subite. 0 = rien, le cas de tout ce qui existe.
+@export var bonus_statuts_resistance: int = 0
 ## Pénétration de sorts (le « SP » du d20) : ce que l'objet apporte pour percer la RM d'un
 ## défenseur. C'est la même famille que bonus_mr, en face.
 @export var bonus_penetration_sorts: int = 0
@@ -850,6 +856,7 @@ func get_bonus_texte() -> String:
 	_ajouter_modificateur(morceaux, "REF", bonus_reflexe)
 	_ajouter_modificateur(morceaux, "VOL", bonus_volonte)
 	_ajouter_modificateur(morceaux, "RM", bonus_mr)
+	_ajouter_modificateur(morceaux, "RM états", bonus_statuts_resistance)
 	_ajouter_modificateur(morceaux, "DIS", bonus_dissimulation)
 	_ajouter_modificateur(morceaux, "MAG", bonus_magie)
 	_ajouter_modificateur(morceaux, "MDF", bonus_mdf)

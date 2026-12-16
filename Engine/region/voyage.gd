@@ -523,7 +523,7 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 				# ⭐ L'ÉVÉNEMENT PRÊTE SA FORCE À L'ÉTAT (voir EvenementVoyage.niveau_effet) : une
 				# nuée plus nombreuse empoisonne plus fort, sans second état au catalogue.
 				for phrase in cible.appliquer_statut(
-						evenement.statut_inflige, -1, "", null, false, evenement.niveau_effet):
+						evenement.statut_inflige, -1, "", null, false, evenement.niveau_effet, true):
 					logs.append("  " + phrase)
 
 	if not evenement.or_gain.is_empty():

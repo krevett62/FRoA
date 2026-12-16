@@ -1880,7 +1880,21 @@ enum EffectTarget {
 	## ne lit aucune statistique — rien n'est donc à reconvertir.
 	## ⚠️ Ajouté en FIN d'énumération comme tous les autres : les .tres et les parties sauvegardent cet
 	## index, un décalage au milieu rebrancherait tous les effets existants.
-	AUCUN
+	AUCUN,
+	## ⭐⭐⭐ LA RÉSISTANCE MAGIQUE AUX ÉTATS (17 déc. 2026) : le SECOND des deux chiffres « MagicResist% »
+	## du bestiaire de Wizardry V, que l'auteur a expliqué — « deux valeurs de MR, une par sorte de sort ».
+	## Là où `MR` annule un sort qui FRAPPE, celle-ci annule un ÉTAT SUBI : le sommeil, la pétrification,
+	## la mort subite, un drain. Un pourcentage de chances, tiré au d100 quand l'état se pose (voir
+	## ReglesCombat.resister_aux_statuts).
+	##
+	## C'est une cible d'effet BOOST/CURSE comme la RM et la dissimulation : un objet, un don ou un état
+	## peut donc l'élever — « un sort de barrière magique vous donne 100 % de résistance aux états ».
+	##
+	## ⚠️⚠️ ELLE EST AJOUTÉE APRÈS `AUCUN`, ET C'EST LE SEUL ENDROIT OÙ CELA SE FAIT — précisément parce
+	## que `AUCUN` est une VRAIE valeur, écrite dans les .tres et les parties : l'insérer au milieu
+	## décalerait son index, et tous les effets « aucun apport » se mettraient à viser une statistique.
+	## Ajouter ici, donc, pour la même raison que partout ailleurs : un index sauvegardé ne bouge pas.
+	STATUTS_RESISTANCE
 }
 
 ## ==============================================================================
@@ -2846,6 +2860,11 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 		EffectTarget.SP: return "stamina"
 		EffectTarget.MR: return "résistance à la magie"
 		EffectTarget.SR: return "résistance aux sorts"
+		# ⭐ LA RÉSISTANCE AUX ÉTATS, en toutes lettres comme les deux du dessus : c'est un POURCENTAGE,
+		# et son résumé (« résistance aux états +50 ») doit se lire sans abréviation. Elle ne se
+		# confond ni avec la RM (les sorts qui frappent) ni avec SR (le d20), et le mot « états » est
+		# celui du reste du moteur — ce sont les états du catalogue qui sont visés.
+		EffectTarget.STATUTS_RESISTANCE: return "résistance aux états"
 		# ⭐⭐ CES TROIS-LÀ SUIVENT LE SYSTÈME (demande de l'auteur, 8 déc. 2026 : « en d100 Att/Def, en
 		# d20 Attaque/CA ») : les noms viennent de get_nom_attaque / get_nom_defense, les MÊMES que
 		# partout ailleurs — c'est tout l'intérêt de cette table unique, et sinon chaque écran

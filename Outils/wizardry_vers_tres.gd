@@ -37,6 +37,24 @@ extends RefCounted
 ##      • « Can call for help » → noté (le patron d'invocation du classeur existe déjà, mais
 ##                              aucun patron nommé ne le déclenche pour ces créatures).
 ##
+## ⭐⭐⭐ LES DEUX CHIFFRES DE « MagicResist% » — CE QUE L'AUTEUR A CORRIGÉ LE 17 DÉC. 2026. La colonne
+## porte « X/Y », et les deux valeurs ne disent PAS la même chose (paroles de l'auteur : « les valeurs
+## que nous avons associées à MR/DIS sont en fait ainsi », avec l'explication du bestiaire) :
+##
+##   • LE PREMIER est la Magic Resistance des sorts qui FRAPPENT — ceux qui enlèvent des PV (Halito,
+##     Mahalito, Tiltowait) : c'est `FicheEntite.mr`, la RM que le moteur avait déjà ;
+##   • LE SECOND est celle des sorts qui INFLIGENT UN ÉTAT — un contrôle, un affaiblissement, une mort
+##     subite (Katino, Montino, Bolatu, Makanito) : c'est `FicheEntite.statuts_resistance`, la résistance
+##     créée pour lui le même jour (voir ReglesCombat.resister_aux_statuts).
+##
+## ⚠️⚠️ IL ÉTAIT ÉCRIT DANS `dissimulation` JUSQU'À CETTE CORRECTION, et c'était faux : la dissimulation
+## est l'esquive d'une ATTAQUE (« concealment »), un tout autre geste. Un `.tres` importé avant le
+## 17 déc. 2026 porte donc le second chiffre au mauvais endroit — c'est l'unique valeur que l'auteur
+## avait annoncée comme fausse, et RELANCER cet outil la répare.
+##
+## ⭐ LA GARDE QUI VA AVEC EST DANS LE MOTEUR, pas ici : le jet ne se fait que pour un état SUBI du
+## catalogue, et jamais pour ce que la créature se pose elle-même. L'import n'a donc rien à trier.
+##
 ## ⭐ LE POURCENTAGE EST UN AI-BIT, et l'auteur l'a deviné : « le % dans le fichier on dirait une
 ## espèce de AIbit ». C'est exactement `FicheEntite.ai_bit` — la chance qu'une créature tente un
 ## pouvoir plutôt que ses attaques. Quand une créature en annonce plusieurs, on garde le PLUS
@@ -240,7 +258,7 @@ static func _parser(texte: String) -> Array[Dictionary]:
 				"tohit": entete.get_string("tohit").to_int(),
 				"ac": entete.get_string("ac").to_int(),
 				"type": entete.get_string("type").strip_edges(),
-				"mr_dis": entete.get_string("mr"),
+				"magic_resist": entete.get_string("mr"),
 				"xp": entete.get_string("xp").to_int(),
 				"inconnu": "",
 				"degats": "",
@@ -353,11 +371,13 @@ static func _fabriquer(c: Dictionary, identifiants: PackedStringArray,
 	monstre.classe_armure = ECART_AC - int(c["ac"])
 	monstre.bonus_attaque = int(c["tohit"])
 
-	# ⭐ LA MAGIE : les deux chiffres du fichier sont la RM et la DISSIMULATION (« MR/DIS »).
-	var mr_dis: PackedStringArray = c["mr_dis"].split("/")
-	monstre.mr = mr_dis[0].to_int()
-	if mr_dis.size() > 1:
-		monstre.dissimulation = mr_dis[1].to_int()
+	# ⭐ LA MAGIE : les deux chiffres de « MagicResist% » sont les DEUX résistances magiques du moteur —
+	# la RM des sorts qui frappent (le premier) et celle des sorts qui infligent un état (le second).
+	# Voir le bloc du haut : le second a longtemps été écrit dans la dissimulation, et c'était faux.
+	var magic_resist: PackedStringArray = c["magic_resist"].split("/")
+	monstre.mr = magic_resist[0].to_int()
+	if magic_resist.size() > 1:
+		monstre.statuts_resistance = magic_resist[1].to_int()
 
 	monstre.xp_donnee = int(c["xp"])
 	monstre.attaque_de_base_capacites = {}

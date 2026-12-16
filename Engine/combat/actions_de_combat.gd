@@ -352,7 +352,7 @@ static func appliquer_un_etat(
 		return ""
 	if not Statuts.existe(statut_inflige):
 		return "État inconnu sur %s : %s" % [nom_source, statut_inflige]
-	return "  ".join(cible.appliquer_statut(statut_inflige, -1, nom_source, source, false, niveau))
+	return "  ".join(cible.appliquer_statut(statut_inflige, -1, nom_source, source, false, niveau, true))
 
 
 ## Ce que l'ARME annonce de l'état qu'elle inflige : sa formule, son élément et sa durée. Un effet INSTANT ne

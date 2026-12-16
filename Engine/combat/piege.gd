@@ -54,7 +54,7 @@ static func declencher(case_piegee, membres: Array[FicheEntite], regles: ReglesC
 				logs.append("  %s absorbe %d PV" % [membre.nom, defenses.soins])
 
 		if not statut.is_empty():
-			for phrase in membre.appliquer_statut(statut):
+			for phrase in membre.appliquer_statut(statut, -1, "", null, false, 0, true):
 				logs.append("  " + phrase)
 
 	# ⭐ ET LES EFFETS D'UNE RESSOURCE, s'il y en a : voir `appliquer_les_effets`.

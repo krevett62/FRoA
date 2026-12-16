@@ -416,6 +416,42 @@ func resister_par_rm(defenseur: FicheEntite, mr_modifier: int = 0) -> bool:
 	return DiceUtils.random_int(1, 100) <= rm_effective
 
 
+## ⭐⭐⭐ RÉSISTANCE MAGIQUE AUX ÉTATS — le SECOND chiffre « MagicResist% » du bestiaire de Wizardry V
+## (voir FicheEntite.statuts_resistance). C'est la sœur de `resister_par_rm`, et la distinction est
+## celle que l'auteur a expliquée :
+##
+##   • `mr` (juste au-dessus) : les sorts qui FRAPPENT, ceux qui enlèvent des PV — Halito, Tiltowait ;
+##   • celle-ci : les sorts qui INFLIGENT un état subi, sans dégâts — Katino (sommeil), Bolatu
+##     (pétrification), Makanito (mort subite), un drain.
+##
+## Rend true quand la cible RÉSISTE — et un état résisté n'est pas posé du tout. C'est un tirage de
+## pourcentage, comme la RM, et la valeur n'est donc PAS bornée : au-delà de 100 la cible résiste
+## toujours, en dessous de 0 jamais.
+##
+## ⭐⭐ LES DEUX RÉPONSES QUI VIVENT ICI, ET NULLE PART AILLEURS :
+##   • UN ÉTAT FAVORABLE NE SE RÉSISTE PAS (`Statut.positif` : une bénédiction, un renfort, une
+##     potion). C'est le CATALOGUE qui le dit — sa pastille verte —, donc il n'y a rien à régler sur
+##     les capacités, et un allié qui vous bénit ne se heurte jamais à votre résistance ;
+##   • UNE VALEUR NULLE NE CONSOMME AUCUN DÉ. « 0 = je ne résiste rien » doit être gratuit : sans ce
+##     retour avant le tirage, chaque état posé décalerait la suite des dés d'un combat, et les mêmes
+##     parties ne se rejoueraient plus pareil (Tests/test_ordre_des_des en est le garde-fou).
+##
+## ⚠️ La question ne se pose que pour un état qui VIENT D'UN EFFET SUBI : c'est l'appelant qui le
+## déclare (voir FicheEntite.appliquer_statut, argument `resistible`), sans quoi une créature
+## résisterait à sa propre mort ou à l'intrigue que son patron lui repose.
+##
+## ⚠️⚠️ STATIQUE À DESSEIN, comme `mitiger`, et pour la même raison : l'état tombe aussi HORS d'un
+## combat — un piège, un événement de route, une embuscade au camp — où aucun système de règles n'est
+## instancié. Le point de passage des états doit donc pouvoir tirer sans qu'on lui prête un système.
+static func resister_aux_statuts(defenseur: FicheEntite, statut: Statut) -> bool:
+	if defenseur == null or statut == null or statut.positif:
+		return false
+	var chances := defenseur.get_stat_totale("statuts_resistance")
+	if chances <= 0:
+		return false
+	return DiceUtils.random_int(1, 100) <= chances
+
+
 ## LA DISSIMULATION (le « concealment » des anciennes éditions) : AVANT tout jet d'attaque, un
 ## tirage de pourcentage contre la valeur de la cible — et quand il passe, l'attaque est un RATÉ
 ## AUTOMATIQUE : le dé de touche n'est jamais lancé.

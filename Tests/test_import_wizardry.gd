@@ -94,12 +94,12 @@ func test_le_fichier_se_parse_en_entier() -> void:
 			sans_pv += 1
 		if str(c["degats"]).is_empty():
 			sans_degats += 1
-		if str(c["mr_dis"]).find("/") < 0:
+		if str(c["magic_resist"]).find("/") < 0:
 			sans_magie += 1
 	_egal(sans_nom, 0, "aucune créature sans nom")
 	_egal(sans_pv, 0, "aucune créature sans notation de PV")
 	_egal(sans_degats, 0, "aucune créature sans attaque (« Atk Damage »)")
-	_egal(sans_magie, 0, "aucune créature sans le couple MR/DIS")
+	_egal(sans_magie, 0, "aucune créature sans son couple « MagicResist% »")
 	_fin("Le fichier de Wizardry se parse en entier")
 
 
@@ -161,6 +161,53 @@ func test_les_pv_sont_la_formule_et_sa_moyenne() -> void:
 				_creatures[index]["nom"], monstre.pv_max, moyenne, formule])
 	_egal(fautives.size(), 0, "tous les PV sont fidèles — fautifs : %s" % str(fautives))
 	_fin("Les PV sont la formule du fichier et sa moyenne")
+
+
+## ⭐⭐⭐ LES DEUX CHIFFRES DE « MagicResist% » (correction de l'auteur, 17 déc. 2026). Le fichier en donne
+## DEUX, et ce ne sont pas deux fois la même chose :
+##
+##   • le PREMIER est la RM des sorts qui FRAPPENT → `FicheEntite.mr` ;
+##   • le SECOND celle des sorts qui INFLIGENT UN ÉTAT → `FicheEntite.statuts_resistance`.
+##
+## ⚠️⚠️ LE SECOND PARTAIT DANS `dissimulation` AVANT LA CORRECTION, et c'est la seule valeur fausse de tout
+## l'import — l'auteur l'avait annoncée. Ce test la mesure donc des deux côtés : ce que la fiche porte
+## DOIT être le chiffre du fichier, et la dissimulation ne doit PAS être touchée par cet import.
+##
+## ⚠️ Il ne recopie rien : le couple est relu dans le fichier d'origine, comme le reste de cette suite.
+func test_les_deux_resistances_magiques() -> void:
+	_debut("Le couple « MagicResist% » devient la RM et la résistance aux états")
+	var fautives := PackedStringArray()
+	var avec_second := 0
+	var lues := 0
+	for index in _creatures.size():
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var monstre: FicheEntite = load(chemin)
+		if monstre == null:
+			continue
+		lues += 1
+		var morceaux: PackedStringArray = str(_creatures[index]["magic_resist"]).split("/")
+		var attendu_mr: int = morceaux[0].to_int()
+		var attendu_statuts: int = morceaux[1].to_int() if morceaux.size() > 1 else 0
+		if monstre.mr != attendu_mr:
+			fautives.append("%s : RM %d au lieu de %d" % [monstre.nom, monstre.mr, attendu_mr])
+		if monstre.statuts_resistance != attendu_statuts:
+			fautives.append("%s : résistance aux états %d au lieu de %d" % [
+				monstre.nom, monstre.statuts_resistance, attendu_statuts])
+		# ⚠️ ET LA DISSIMULATION RESTE À ZÉRO : c'est le cœur de la correction, et la seule chose que ce
+		# test affirme sur elle — le fichier de Wizardry ne dit rien des coups qui se jettent.
+		if monstre.dissimulation != 0:
+			fautives.append("%s : dissimulation %d alors que le fichier n'en donne aucune" % [
+				monstre.nom, monstre.dissimulation])
+		if attendu_statuts > 0:
+			avec_second += 1
+	_egal(fautives.size(), 0, "les deux chiffres sont au bon endroit — fautives : %s" % str(fautives))
+	_verifier(lues > 0, "au moins une fiche a été lue (%d)" % lues)
+	# Un témoin : si le fichier n'en donnait qu'un seul à toutes ses créatures, le test ci-dessus
+	# passerait sans rien éprouver. Le fichier en porte de deux sortes, et on le VÉRIFIE.
+	_verifier(avec_second > 0, "des créatures portent un second chiffre non nul (%d)" % avec_second)
+	_fin("Le couple « MagicResist% » devient la RM et la résistance aux états")
 
 
 ## Les fiches sont-elles complètes, et l'AI-bit vient-il bien du pourcentage du fichier ?

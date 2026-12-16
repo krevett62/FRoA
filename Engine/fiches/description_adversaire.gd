@@ -197,6 +197,12 @@ static func _resistances(adversaire: FicheEntite) -> String:
 	var rm := adversaire.get_stat_totale("mr")
 	if rm != 0:
 		morceaux.append("RM %d%%" % rm)
+	# ⭐⭐ LA RÉSISTANCE AUX ÉTATS : le second chiffre « MagicResist% » de Wizardry, et la seule des
+	# défenses qui ne se voie pas à l'œuvre — un état qu'elle refuse ne s'affiche nulle part. Elle se
+	# lit donc ICI, entre la RM (les sorts qui frappent) et la DIS (les coups qui se jettent).
+	var rm_etats := adversaire.get_stat_totale("statuts_resistance")
+	if rm_etats != 0:
+		morceaux.append("RM états %d%%" % rm_etats)
 	var dis := adversaire.get_stat_totale("dissimulation")
 	if dis != 0:
 		morceaux.append("DIS %d%%" % dis)

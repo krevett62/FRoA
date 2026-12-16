@@ -100,6 +100,36 @@ func get_portrait() -> Texture2D:
 @export var reflexe: int = 0
 @export var volonte: int = 0
 @export var mr: int = 0
+## ⭐⭐⭐ LA RÉSISTANCE MAGIQUE AUX ÉTATS — le SECOND des deux chiffres « MagicResist% » du bestiaire de
+## Wizardry V (correction de l'auteur, 17 déc. 2026 : « les valeurs que nous avons associées à MR/DIS
+## sont en fait ainsi »).
+##
+## Là où `mr` est la RM des sorts qui FRAPPENT (Halito, Tiltowait — ceux qui enlèvent des PV), celle-ci
+## est la RM des sorts qui INFLIGENT un état subi : le sommeil (Katino), la pétrification (Bolatu), la
+## mort subite (Makanito), un drain. C'est un POURCENTAGE de chances que la cible RÉSISTE ENTIÈREMENT,
+## tiré au d100 à l'instant où l'état se pose — voir ReglesCombat.resister_aux_statuts.
+##
+##   0  (le défaut de tout ce qui existe) : elle n'esquive rien, et AUCUN dé n'est consommé ;
+##   50 : un état sur deux n'atteint même pas la cible ;
+##   au-delà de 100 : elle résiste toujours ; en dessous de 0, jamais — comme la RM, le calcul n'est pas
+##   borné, et c'est voulu.
+##
+## ⚠️⚠️ ELLE N'A RIEN À VOIR AVEC LA DISSIMULATION juste en dessous, même si le fichier de Wizardry
+## colle les deux chiffres l'un derrière l'autre : la dissimulation fait rater un COUP avant son jet de
+## touche, celle-ci annule un ÉTAT. (C'est l'erreur corrigée : l'import écrivait le second chiffre dans
+## `dissimulation`.)
+##
+## ⭐⭐ DEUX GARDES, toutes deux dans `appliquer_statut`, et elles viennent du CATALOGUE et de l'APPELANT :
+##   • l'état doit être SUBI (`Statut.positif` faux) : on ne résiste pas à une bénédiction, et le
+##     catalogue le dit déjà pour ses pastilles vertes — rien à régler sur une capacité ;
+##   • l'état doit venir d'un EFFET SUBI (l'argument `resistible`) : l'état de départ d'un combat, celui
+##     qu'un objet porté donne, la mort, l'intrigue qu'un patron repose sont posés par le MOTEUR, et
+##     une créature ne résiste pas à sa propre mort ni à sa propre seconde forme.
+##
+## ⭐ ELLE SE LIT EN TOTAL, comme la RM et la dissimulation : les objets équipés
+## (`FicheItem.bonus_statuts_resistance`), les états et les dons passifs s'y ajoutent. C'est ce qui
+## permet à un sort de barrière magique d'en donner 100 % le temps qu'il dure.
+@export var statuts_resistance: int = 0
 ## ⭐ LA DISSIMULATION (le « concealment » des anciennes éditions) : un POURCENTAGE de chances
 ## qu'une attaque QUI FAIT UN JET DE TOUCHE rate automatiquement, sans même que le dé soit lancé.
 ## 50 = une attaque sur deux passe à côté. C'est le pendant OFFENSIF de la RM : la RM annule un
@@ -1792,6 +1822,7 @@ const EQUIPEMENT_STATS: Array = [
 	["REF", "reflexe", "bonus_reflexe"],
 	["VOL", "volonte", "bonus_volonte"],
 	["RM", "mr", "bonus_mr"],
+	["RM états", "statuts_resistance", "bonus_statuts_resistance"],
 	["DIS", "dissimulation", "bonus_dissimulation"]
 ]
 
@@ -2027,6 +2058,7 @@ func _bonus_d_un_objet(item: FicheItem, nom_stat: String) -> int:
 		"reflexe": return item.bonus_reflexe
 		"volonte": return item.bonus_volonte
 		"mr": return item.bonus_mr
+		"statuts_resistance": return item.bonus_statuts_resistance
 		"dissimulation": return item.bonus_dissimulation
 		"penetration_sorts": return item.bonus_penetration_sorts
 	return 0
@@ -2404,6 +2436,10 @@ func get_stat_totale(nom_stat: String) -> int:
 		"reflexe": total = reflexe
 		"volonte": total = volonte
 		"mr": total = mr
+		# ⭐⭐ LA RÉSISTANCE MAGIQUE AUX ÉTATS (voir le champ, tout en haut) : comme la RM, c'est un
+		# POURCENTAGE, et le champ de la fiche en est la BASE. Les objets équipés, les états et les dons
+		# s'y ajoutent aux étapes 2 à 4 — c'est ce TOTAL que lit ReglesCombat.resister_aux_statuts.
+		"statuts_resistance": total = statuts_resistance
 		# ⭐ La DISSIMULATION, comme la RM, est un POURCENTAGE : le champ de la fiche en est la BASE
 		# (« Base 20 % »), et les objets équipés, les états (« Flou » 20 %, « Dissimulation » 50 %)
 		# et les dons passifs s'y ajoutent aux étapes 2 à 4. C'est ce TOTAL que lit
@@ -2803,6 +2839,9 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		"reflexe": return GameConstants.EffectTarget.REF
 		"volonte": return GameConstants.EffectTarget.VOL
 		"mr": return GameConstants.EffectTarget.MR
+		# ⭐ La résistance aux ÉTATS : le nom par lequel un effet BOOST/CURSE l'atteint — un sort de
+		# barrière magique, une amulette, un état qui endurcit l'esprit (voir statuts_resistance).
+		"statuts_resistance": return GameConstants.EffectTarget.STATUTS_RESISTANCE
 		# La dissimulation : le nom par lequel un effet BOOST/CURSE l'atteint (voir les états
 		# « Flou » et « Dissimulation » du catalogue).
 		"dissimulation": return GameConstants.EffectTarget.DISSIMULATION
@@ -4974,13 +5013,21 @@ func _niveau_le_plus_fort(id_statut: String) -> int:
 ## base des effets de l'état, et il voyage ensuite avec l'entrée — c'est ce qui permet à deux doses du
 ## même état d'exister, chacune avec sa force. 0 = aucun niveau, le cas de tout ce qui existe.
 ##
+## ⭐⭐ `resistible` DIT QUE CET ÉTAT VIENT D'UN EFFET SUBI — un pouvoir, une arme, une morsure, un piège,
+## un événement : les quatre chemins qui portent un état hostile le déclarent. C'est alors, et alors
+## seulement, que la cible tente sa RÉSISTANCE MAGIQUE AUX ÉTATS (voir le champ `statuts_resistance` et
+## ReglesCombat.resister_aux_statuts). FAUX par défaut, et ce défaut PROTÈGE tout ce que le moteur pose
+## lui-même : l'état de départ d'un combat, celui qu'un objet porté donne, la mort, l'intrigue qu'un
+## patron repose — sans lui, une créature résisterait à sa propre mort.
+## ⚠️ Un état FAVORABLE ne se résiste jamais, même déclaré subi : c'est le CATALOGUE qui le dit.
+##
 ## ⭐⭐ DEUX RÈGLES D'ÉCRASEMENT, selon le catalogue (demande de l'auteur, 7 déc. 2026) :
 ##   • `Statut.cumulable` VRAI : chaque application vit à côté des autres, aucune n'est retirée ;
 ##   • sinon UNE SEULE INSTANCE, LA PLUS ÉLEVÉE : réappliquer l'état ne l'affaiblit jamais — c'est le
 ##     niveau le plus fort qui reste, et la durée est relancée (c'est ce que veut une deuxième morsure
 ##     d'araignée : le poison ne redevient pas plus faible parce qu'il a remordu).
 func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", source: EffetCapacite = null,
-		force_permanent: bool = false, niveau: int = 0) -> Array[String]:
+		force_permanent: bool = false, niveau: int = 0, resistible: bool = false) -> Array[String]:
 	var logs: Array[String] = []
 	var statut := Statuts.get_statut(id)
 	if statut == null:
@@ -4990,6 +5037,22 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 		# Rien n'est posé, et le journal le DIT : sans quoi le joueur croirait à un poison qui
 		# n'a pas pris, ou à un sommeil qu'il aurait raté.
 		logs.append("%s : insensible à %s" % [nom, statut.nom])
+		return logs
+
+	# ⭐⭐⭐ LA RÉSISTANCE MAGIQUE AUX ÉTATS, ET ELLE VIENT APRÈS L'IMMUNITÉ (voir `statuts_resistance`) :
+	# l'immunité est une promesse ABSOLUE — « jamais » —, la résistance un POURCENTAGE qu'on TENTE.
+	# Une cible insensible ne tire donc rien du tout, et c'est l'ordre des deux phrases au journal.
+	#
+	# ⭐ `resistible` DIT QUE L'ÉTAT VIENT D'UN EFFET SUBI — un pouvoir, une arme, une morsure, un piège,
+	# un événement : c'est l'APPELANT qui le déclare (les quatre chemins le font), et le défaut (faux)
+	# protège tout ce que le moteur pose lui-même. Sans cette garde, une créature à 60 % résisterait à
+	# sa PROPRE mort, à ses résistances de naissance, ou ne prendrait jamais la seconde forme que son
+	# patron lui repose à chaque tour. C'est la même prudence que la liste `statuts_au_depart`.
+	#
+	# ⚠️⚠️ AUCUN DÉ N'EST CONSOMMÉ QUAND LA VALEUR EST NULLE — le cas de tout ce qui existe aujourd'hui :
+	# l'ordre des tirages d'un combat est donc INCHANGÉ, et c'est ce que garde Tests/test_ordre_des_des.
+	if resistible and ReglesCombat.resister_aux_statuts(self, statut):
+		logs.append("%s : résiste à %s" % [nom, statut.nom])
 		return logs
 
 	# ⭐⭐ CE QUI ARRIVE À L'ÉTAT DÉJÀ POSÉ, et c'est le CATALOGUE qui tranche (voir Statut.cumulable) :
@@ -5804,6 +5867,8 @@ func _correspond_a_stat(cible_effet: GameConstants.EffectTarget, nom_stat: Strin
 			return cible_effet in [GameConstants.EffectTarget.VOL, GameConstants.EffectTarget.ALL_SAVES]
 		"mr":
 			return cible_effet == GameConstants.EffectTarget.MR
+		"statuts_resistance":
+			return cible_effet == GameConstants.EffectTarget.STATUTS_RESISTANCE
 		"dissimulation":
 			return cible_effet == GameConstants.EffectTarget.DISSIMULATION
 		"sr":
@@ -6128,6 +6193,7 @@ func _ajouter_stat_base(nom_stat: String, delta: int) -> void:
 		"reflexe": reflexe += delta
 		"volonte": volonte += delta
 		"mr": mr += delta
+		"statuts_resistance": statuts_resistance += delta
 		"dissimulation": dissimulation += delta
 
 

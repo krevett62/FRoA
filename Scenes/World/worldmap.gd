@@ -1010,7 +1010,10 @@ func _lancer_combat(table: TableDonjon, surprise_possible: bool = true) -> void:
 	if not _statut_du_combat.is_empty() and GameState.equipe_active != null:
 		for membre in GameState.equipe_active.membres:
 			if membre != null and membre.est_vivant():
-				membre.appliquer_statut(_statut_du_combat)
+				# ⭐ L'ÉTAT DE L'EMBUSCADE EST SUBI, donc il se résiste : `true` en dernier argument
+				# (voir FicheEntite.appliquer_statut) — une amulette qui protège des états vaut aussi
+				# contre une embuscade, comme contre un sort lancé en combat.
+				membre.appliquer_statut(_statut_du_combat, -1, "", null, false, 0, true)
 		_statut_du_combat = ""
 	# ⭐⭐ LES FONDS DE COMBAT DE LA RÉGION (FicheRegion.backgrounds_combat), comme un étage de donjon a les
 	# siens : c'est ce que l'auteur demandait (« il a utilisé le même mécanisme qu'en donjon, il faudra

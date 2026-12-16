@@ -1256,21 +1256,27 @@ func test_le_format_des_competences_et_la_dissimulation() -> void:
 	# ⭐ LA DISSIMULATION : un pourcentage de chances de faire rater un COUP, comme la RM en fait
 	# rater un SORT — même famille, même écriture, et elle se place JUSTE SOUS elle.
 	perso.dissimulation = 25
+	# ⭐⭐ ET LA RÉSISTANCE AUX ÉTATS SE GLISSE ENTRE LES DEUX (17 déc. 2026, décision de l'auteur : le
+	# champ se place « juste après la mr avant dissimulation »). C'est le second chiffre du
+	# « MagicResist% » de Wizardry — la RM des sorts qui INFLIGENT un état —, et la fiche suit donc
+	# l'ordre des CHAMPS de la fiche, comme le reste.
+	perso.statuts_resistance = 40
 	fiche.ouvrir(perso)
 	var texte := fiche._texte_onglet_caracteristiques()
 	_verifier(texte.contains("RM : 0 %"), "La RM ouvre la famille : %s" % texte)
 	_verifier(
-		texte.contains("RM : 0 %\nDIS : 25 %"),
-		"…et la dissimulation s'écrit JUSTE SOUS elle, sous son sigle DIS : %s" % texte
+		texte.contains("RM : 0 %\nRM états : 40 %\nDIS : 25 %"),
+		"…puis la résistance aux états, puis la dissimulation, dans l'ordre des champs : %s" % texte
 	)
 
 	# ⭐ ELLE S'ÉCRIT TOUJOURS, MÊME À ZÉRO (demande de l'auteur) : cacher une seule ligne parmi
 	# celles de la famille RM/SR/PEN/DR/ER n'aurait aucun sens, et « DIS : 0 % » dit quelque chose —
-	# cette personne ne se cache pas.
+	# cette personne ne se cache pas. La résistance aux états suit exactement la même règle.
 	perso.dissimulation = 0
+	perso.statuts_resistance = 0
 	_verifier(
-		fiche._texte_onglet_caracteristiques().contains("RM : 0 %\nDIS : 0 %"),
-		"À zéro, la ligne reste, juste sous la RM : %s" % fiche._texte_onglet_caracteristiques()
+		fiche._texte_onglet_caracteristiques().contains("RM : 0 %\nRM états : 0 %\nDIS : 0 %"),
+		"À zéro, les deux lignes restent, sous la RM : %s" % fiche._texte_onglet_caracteristiques()
 	)
 
 	# ⭐ LA FORME DEMANDÉE, sur l'exemple même de l'auteur : Force 20 (+5) donne « Athlétisme (FOR): +5 ».

@@ -378,15 +378,21 @@ func test_la_rm_se_regle_comme_la_dissimulation() -> void:
 
 	var corps: VBoxContainer = atelier.get("_corps")
 	_verifier(_a_le_titre(corps, "RÉSISTANCE MAGIQUE"), "L'Atelier a sa section RÉSISTANCE MAGIQUE")
-	# ⭐ LES DEUX SE TOUCHENT, ET DANS CET ORDRE : la RM est la référence — elle annule un SORT avant
-	# qu'il parte —, la dissimulation est son pendant offensif : elle fait rater un COUP avant son jet.
+	# ⭐ LES TROIS SE TOUCHENT, ET DANS L'ORDRE DES CHAMPS DE LA FICHE (17 déc. 2026 : la résistance aux
+	# états est venue s'asseoir « juste après la mr, avant dissimulation »). La RM est la référence —
+	# elle annule un SORT avant qu'il parte —, la résistance aux états annule un ÉTAT, et la
+	# dissimulation est le pendant offensif : elle fait rater un COUP avant son jet.
 	var rang_rm := _rang_du_titre(corps, "RÉSISTANCE MAGIQUE")
+	var rang_etats := _rang_du_titre(corps, "RÉSISTANCE AUX ÉTATS")
 	var rang_dis := _rang_du_titre(corps, "DISSIMULATION")
-	_verifier(rang_rm >= 0 and rang_dis >= 0, "…et la section DISSIMULATION est là aussi")
-	_verifier(rang_rm < rang_dis, "La RM vient avant la dissimulation (le pendant défensif d'abord)")
+	_verifier(rang_rm >= 0 and rang_etats >= 0 and rang_dis >= 0,
+		"…et les sections RÉSISTANCE AUX ÉTATS et DISSIMULATION sont là aussi")
+	_verifier(rang_rm < rang_etats and rang_etats < rang_dis,
+		"L'ordre est celui des champs de la fiche : RM, RM des états, dissimulation (%d → %d → %d)" % [
+			rang_rm, rang_etats, rang_dis])
 	_verifier(
-		rang_dis - rang_rm <= 3,
-		"…et juste à côté d'elle : c'est bien « le même endroit » (%d → %d)" % [rang_rm, rang_dis]
+		rang_dis - rang_rm <= 6,
+		"…et les trois se touchent : c'est bien « le même endroit » (%d → %d)" % [rang_rm, rang_dis]
 	)
 
 	# ⭐ LE COMPTEUR ÉCRIT LA FICHE : on tourne le contrôle, comme l'auteur le fera.
@@ -396,6 +402,23 @@ func test_la_rm_se_regle_comme_la_dissimulation() -> void:
 		_egal(boite.value, 20.0, "…il part de la valeur de la fiche")
 		boite.value = 45
 		_egal(perso.mr, 45, "…et le tourner écrit la RM de la fiche")
+	# ⭐ LA RÉSISTANCE AUX ÉTATS A LE SIEN, juste entre la RM et la dissimulation : même contrat, même
+	# genre de valeur (un pourcentage), et le total qui se jette s'affiche à côté.
+	var etats := atelier.find_child("StatutsResistance", true, false) as SpinBox
+	_verifier(etats != null, "…et la résistance aux états a son compteur, entre les deux")
+	if etats != null:
+		etats.value = 35
+		_egal(perso.statuts_resistance, 35, "…qui écrit la résistance aux états de la fiche")
+		var amulette := FicheItem.new()
+		amulette.nom = "Amulette d'essai"
+		amulette.emplacement = GameConstants.SlotType.AMULETTE
+		amulette.bonus_statuts_resistance = 25
+		perso.equiper_item(amulette)
+		_verifier(
+			str(atelier.call("_texte_statuts_resistance")).contains("60"),
+			"…et sa note annonce le TOTAL qui se jette : « %s »" % atelier.call("_texte_statuts_resistance")
+		)
+		perso.desequiper_slot(GameConstants.SlotType.AMULETTE)
 	# La dissimulation suit le même contrat juste en dessous : c'est cette symétrie qui était demandée.
 	var dis := atelier.find_child("Dissimulation", true, false) as SpinBox
 	_verifier(dis != null, "…et la dissimulation a le sien, tout près")

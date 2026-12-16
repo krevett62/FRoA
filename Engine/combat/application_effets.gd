@@ -373,7 +373,7 @@ static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[
 		if effet != null:
 			source = effet
 			break
-	for phrase in membre.appliquer_statut(identifiant, -1, nom_source, source, false, niveau):
+	for phrase in membre.appliquer_statut(identifiant, -1, nom_source, source, false, niveau, true):
 		logs.append("  " + phrase)
 	return logs
 

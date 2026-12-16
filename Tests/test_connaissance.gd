@@ -538,3 +538,39 @@ func test_une_seule_tentative_par_espece() -> void:
 		"Le second squelette hérite du savoir du premier")
 
 	_fin("Deux créatures du même modèle ne se tentent qu'une fois")
+
+
+## ==============================================================================
+## 11. LA RÉSISTANCE AUX ÉTATS SE LIT AVEC LES AUTRES DÉFENSES
+## ==============================================================================
+
+## ⭐⭐⭐ LE SECOND CHIFFRE « MagicResist% » DE WIZARDRY, DANS LA QUATRIÈME SECTION (17 déc. 2026). C'est la
+## SEULE des défenses qu'un joueur ne peut pas deviner à l'œuvre : un état qu'elle refuse ne s'affiche
+## nulle part, et sans cette ligne le bestiaire d'un monstre ne dirait jamais pourquoi un sommeil ou une
+## mort subite n'a pas pris. Elle se lit donc là où se lisent la RM et la DIS, et dans l'ORDRE DES CHAMPS
+## de la fiche : la RM (les sorts qui frappent), la RM des états, puis la dissimulation.
+##
+## ⚠️ LE TÉMOIN COMPTE AUTANT QUE L'ASSERTION : à zéro, elle ne s'écrit PAS — c'est la règle de cette
+## section, qui ne dit rien de ce qui ne vaut rien (voir DescriptionAdversaire._resistances).
+func test_la_resistance_aux_etats_se_lit_avec_les_autres() -> void:
+	_debut("La quatrième section annonce la résistance aux états, entre la RM et la DIS")
+
+	var rang := DescriptionAdversaire.get_rang_maximal()
+	var muette := _creer_adversaire()
+	_verifier(not DescriptionAdversaire.get_corps(muette, rang).contains("RM états"),
+		"À zéro, la section n'en dit rien : %s" % DescriptionAdversaire.get_corps(muette, rang))
+
+	var monstre := _creer_adversaire()
+	monstre.mr = 30
+	monstre.statuts_resistance = 45
+	monstre.dissimulation = 20
+	var texte := DescriptionAdversaire.get_corps(monstre, rang)
+	var rang_rm := texte.find("RM 30%")
+	var rang_etats := texte.find("RM états 45%")
+	var rang_dis := texte.find("DIS 20%")
+	_verifier(rang_rm >= 0 and rang_etats >= 0 and rang_dis >= 0,
+		"Les trois s'écrivent dans la section des résistances : %s" % texte)
+	_verifier(rang_rm < rang_etats and rang_etats < rang_dis,
+		"…dans l'ordre des champs de la fiche : la RM, la RM des états, la dissimulation")
+
+	_fin("La quatrième section annonce la résistance aux états, entre la RM et la DIS")
