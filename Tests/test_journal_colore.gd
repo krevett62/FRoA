@@ -122,6 +122,17 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 	coup.attaque = 128
 	coup.defense = 0
 	coup.degats = 187
+	# ⭐⭐⭐ CE QUE LA RÈGLE A MESURÉ POUR LES DÉGÂTS (voir ReglesD100.valeurs_degats et ResultatAttaque.formule_degats) :
+	# l'essai le monte comme la règle le remplit, sinon il éprouverait une ligne que le jeu n'écrit jamais.
+	coup.formule_degats = {
+		"stat_degats": "magie",
+		"valeur_stat": 96,
+		"modificateur": 160,
+		"nom_defense": "mdf",
+		"defense": 12,
+		"valeur": 256,
+		"facteur": 1.0,
+	}
 
 	# ① L'OPTION ALLUMÉE : tout le bloc du jet est remplacé par le mot que l'auteur a écrit.
 	params.touche_toujours = true
@@ -137,10 +148,28 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 		"…et LE DÉ N'Y EST PLUS : il ne décidait rien, le pouvoir touche de toute façon"
 	)
 	_verifier(avec.contains("dégâts"), "…mais les dégâts restent, avec leur élément")
+	# ⭐⭐⭐ LE NOM DE LA STAT **ET SA VALEUR** (demande de l'auteur du 20 déc. 2026 : « Sur les dégâts de la capacité
+	# magie et mdf n'affichent pas leur valeurs à côté ») : sans le 96, le lecteur voit un nom et un bonus sans
+	# pouvoir savoir ce que la stat pesait.
 	_verifier(
-		avec.contains(params.stat_degats),
-		"…et la stat de dégâts du classeur y est, NOMMÉE (« %s »)" % params.stat_degats
+		avec.contains("%s %d" % [params.stat_degats, coup.formule_degats["valeur_stat"]]),
+		"…et la stat de dégâts y est AVEC SA VALEUR : « %s »" % avec
 	)
+	_verifier(
+		avec.contains("%s %d" % [coup.formule_degats["nom_defense"], coup.formule_degats["defense"]]),
+		"…et la stat qui défend les dégâts aussi, avec la sienne"
+	)
+	# ⚠️ Le facteur ne parle QUE s'il a changé quelque chose : à 1, celui de l'essai se tait.
+	_verifier(not avec.contains("×"), "Un facteur de 1 ne s'écrit pas")
+	coup.formule_degats["facteur"] = 0.5
+	var attenue: String = JournalDeCombat.detail_du_coup_de_pouvoir(
+		coup, params.seuil_touche, "128", GameConstants.TypeDegats.FEU, params
+	)
+	_verifier(
+		attenue.contains("×0,5"),
+		"Un facteur qui AMOINDRIT s'écrit, en français : « %s »" % attenue
+	)
+	coup.formule_degats["facteur"] = 1.0
 
 	# ② L'OPTION ÉTEINTE : le jet revient, avec ce qui attaque, ce qui défend, et le seuil du classeur.
 	params.touche_toujours = false

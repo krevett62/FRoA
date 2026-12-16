@@ -38,6 +38,15 @@ var valide: bool = true
 ## ordinaire : la différence compte pour le joueur, qui doit savoir que sa cible s'est dérobée.
 var dissimule: bool = false
 
+## ⭐⭐⭐ CE QUE LE SYSTÈME A MESURÉ POUR LES DÉGÂTS, quand il le sait : la stat qui les donne, SA VALEUR, ce que la
+## capacité y ajoute, la stat qui les défend et la sienne (voir ReglesD100.valeurs_degats). ⚠️ C'est le SEUL endroit
+## où ces nombres existent sans être recalculés : les relire ailleurs relancerait des dés, et le journal dirait
+## autre chose que la règle.
+##
+## ⚠️ VIDE pour un système qui n'en parle pas (le d20, qui écrit « 7 dégâts » et dont la ligne ne doit pas bouger) :
+## la présentation s'en sert pour ses crochets quand il y a quelque chose à dire, et se tait sinon.
+var formule_degats: Dictionary = {}
+
 
 ## Vrai si l'attaque a porté (un effleurement n'inflige aucun dégât par lui-même).
 func a_touche() -> bool:

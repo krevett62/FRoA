@@ -1146,6 +1146,9 @@ func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resul
 	# ⚠️ La ligne produite est IDENTIQUE à celle d'avant, au mot près : ce déplacement ne change rien pour
 	# l'écran classique, il prépare seulement l'autre.
 	var nom_slot := GameConstants.get_nom_slot(GameConstants.SlotType.MAIN_G) if main_secondaire else ""
+	var params_du_classeur: ParametresD100 = null
+	if regles is ReglesD100:
+		params_du_classeur = (regles as ReglesD100).parametres_de(null)
 	return JournalDeCombat.ligne_attaque(
 		_nom_colore(attaquant),
 		_nom_colore(defenseur),
@@ -1153,7 +1156,12 @@ func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resul
 		regles.texte_attaque(attaquant),
 		defenseur != null and defenseur.est_vivant(),
 		main_secondaire,
-		nom_slot
+		nom_slot,
+		# ⭐⭐⭐ LE COUP PORTE AUSSI LE DÉTAIL DE SES DÉGÂTS QUAND LE COMBAT EST CELUI DU CLASSEUR (20 déc. 2026,
+		# retour de l'auteur : « Sur une attaque je n'ai pas le détail des dégâts (juste 91) »). ⚠️ Les valeurs par
+		# défaut du classeur, parce qu'une attaque d'arme n'a pas de pouvoir à elle : sa formule EST celle du
+		# classeur (voir ReglesD100.valeurs_degats). ⚠️ `null` en d20 — et là, la ligne ne bouge pas d'un mot.
+		params_du_classeur
 	)
 
 ## UNE CAPACITÉ LANCÉE SUR SES CIBLES, ET L'ÉCRAN QUI EN FAIT LE RÉCIT.

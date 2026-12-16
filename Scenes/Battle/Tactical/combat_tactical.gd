@@ -2868,12 +2868,21 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	# ⚠️ L'ÉCRAN NE LUI PASSE QUE CE QU'IL EST SEUL À SAVOIR (décision de l'auteur) : les noms DÉJÀ COLORÉS par cet
 	# écran (voir `_nom_colore`), et l'état de la cible — relu APRÈS les dégâts, que `resoudre_un_coup` vient
 	# d'appliquer, sans quoi la marque « (mort) » n'arriverait jamais à temps.
+	var params_du_classeur: ParametresD100 = null
+	if regles is ReglesD100:
+		params_du_classeur = (regles as ReglesD100).parametres_de(null)
 	_dire(JournalDeCombat.ligne_attaque(
 		_nom_colore(attaquant),
 		_nom_colore(defenseur),
 		resultat,
 		regles.texte_attaque(attaquant),
-		defenseur.est_vivant()
+		defenseur.est_vivant(),
+		false,
+		"",
+		# ⭐⭐⭐ LE COUP PORTE AUSSI LE DÉTAIL DE SES DÉGÂTS QUAND LE COMBAT EST CELUI DU CLASSEUR (20 déc. 2026,
+		# retour de l'auteur : « Sur une attaque je n'ai pas le détail des dégâts (juste 91) »). ⚠️ Les valeurs par
+		# défaut du classeur : une attaque d'arme n'a pas de pouvoir à elle, sa formule EST celle du classeur.
+		params_du_classeur
 	))
 
 	if bool(coup["touche"]):

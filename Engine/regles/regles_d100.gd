@@ -255,6 +255,15 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 
 	var degats := valeurs_degats(attaquant, cible, capacite)
 	var facteur_degats := facteur_des_degats(cible, element, capacite, se_defend)
+	# ⭐⭐⭐ LES MORCEAUX SUIVENT LE COUP jusqu'à la présentation : c'est par eux que le journal explique le chiffre
+	# qu'il affiche (« 91 dégâts », « 238 dégâts de feu ») — demande de l'auteur du 20 déc. 2026 : « Sur une attaque
+	# je n'ai pas le détail des dégâts (juste 91) ». ⚠️ Ils sont DÉJÀ calculés ici : les relire ailleurs (pour
+	# l'affichage) relancerait des dés et ferait mentir la ligne.
+	# ⚠️ LE FACTEUR VIENT AVEC, et c'est lui qui explique l'écart entre la valeur de base et les dégâts finaux
+	# (résistances, posture de défense) : sans lui, un lecteur voit « attaque 228, défense 62 » et un « 91 » qu'il ne
+	# peut pas recomposer. Il n'est affiché QUE s'il a changé quelque chose (voir le journal).
+	resultat.formule_degats = degats
+	resultat.formule_degats["facteur"] = facteur_degats
 	var bornes := bornes_degats(degats.valeur, degats.defense, facteur_degats, params.variance_degats, attaquant.level, cible.level)
 	var tirage := DiceUtils.random_int(bornes.x, bornes.y)
 	# Le multiplicateur de l'issue (0,5 / 1 / 1,5) est appliqué APRÈS le tirage, comme en VBA
@@ -486,10 +495,23 @@ func element_touche(_attaquant: FicheEntite, capacite: FicheCapacite = null) -> 
 func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null) -> Dictionary:
 	var params: ParametresD100 = parametres_de(capacite)
 	var nom_defense := params.stat_defense_degats if not params.stat_defense_degats.is_empty() else params.stat_defense
+	# ⚠️ CHAQUE LECTURE UNE SEULE FOIS, ET DANS L'ORDRE DE LA FORMULE D'ORIGINE (la stat de dégâts, les dés du
+	# pouvoir, la stat qui défend) : le total est le même, et les tirages aussi.
+	# ⭐⭐⭐ ET LES MORCEAUX SONT GARDÉS, pas seulement leur somme : c'est ce qui permet au journal d'écrire
+	# « [magie 96 | 136 | mdf 0] » — LA VALEUR DE CHAQUE STAT À CÔTÉ DE SON NOM. Demande de l'auteur (20 déc. 2026) :
+	# « Sur les dégâts de la capacité magie et mdf n'affichent pas leur valeurs à côté ». Sans ces deux nombres, le
+	# lecteur voit le nom d'une stat et un bonus, et ne peut pas savoir ce que la stat pesait.
+	var valeur_stat := attaquant.get_stat_totale(params.stat_degats)
+	var modificateur := DiceUtils.get_value(params.modificateur_degats)
+	var valeur_defense := cible.get_stat_totale(nom_defense)
 	return {
-		"valeur": attaquant.get_stat_totale(params.stat_degats) + DiceUtils.get_value(params.modificateur_degats),
+		"valeur": valeur_stat + modificateur,
 		"element": element_effectif(attaquant, capacite),
-		"defense": cible.get_stat_totale(nom_defense)
+		"defense": valeur_defense,
+		"stat_degats": params.stat_degats,
+		"valeur_stat": valeur_stat,
+		"modificateur": modificateur,
+		"nom_defense": nom_defense,
 	}
 
 

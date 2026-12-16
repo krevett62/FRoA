@@ -156,20 +156,38 @@ static func verdict_du_coup(resultat: ResultatAttaque, cible_vivante: bool = tru
 	return "%s%s" % [colore(bilan, couleur_bilan), marque]
 
 
-## LE CONTENU DE LA PARENTHÈSE d'une attaque d'arme : ses chiffres, puis son verdict.
-static func detail_du_coup(resultat: ResultatAttaque, texte_attaque: String = "", cible_vivante: bool = true) -> String:
+## LE CONTENU DE LA PARENTHÈSE d'une attaque d'arme : ses chiffres, puis son verdict — suivi, pour le d100, du
+## MÊME détail de dégâts qu'une capacité (voir `_formule_des_degats`).
+##
+## ⭐⭐⭐ « SUR UNE ATTAQUE JE N'AI PAS LE DÉTAIL DES DÉGÂTS (JUSTE 91) » (auteur, 20 déc. 2026) : une attaque d'arme est
+## résolue par la MÊME règle que le classeur, et ses morceaux voyagent déjà dans le résultat (`formule_degats`) — elle
+## a donc droit au même crochet, sans que la règle recalcule rien. ⚠️ La formule arrive juste APRÈS le verdict, donc
+## « CRITIQUE : 91 dégâts [attaque 228 | defense 62 | ×0,36] » se lit de gauche à droite : le résultat, puis de quoi
+## il vient. ⚠️ Sans `params_d100` (le d20), la ligne reste exactement celle d'avant.
+static func detail_du_coup(
+	resultat: ResultatAttaque, texte_attaque: String = "", cible_vivante: bool = true,
+	params_d100: ParametresD100 = null
+) -> String:
 	if resultat == null:
 		return ""
-	return "%s | %s" % [chiffres_du_coup(resultat, texte_attaque), verdict_du_coup(resultat, cible_vivante)]
+	var verdict := verdict_du_coup(resultat, cible_vivante)
+	if params_d100 != null and resultat.degats > 0:
+		var formule := _formule_des_degats(resultat.formule_degats)
+		if not formule.is_empty():
+			verdict = "%s [%s]" % [verdict, formule]
+	return "%s | %s" % [chiffres_du_coup(resultat, texte_attaque), verdict]
 
 
 ## ⭐⭐⭐ L'ATTAQUE D'ARME, EN UNE SEULE LIGNE : « Ragnar attaque Kobold (Jet 14 | Att 67 | Déf 62 | 12 dégâts) ».
 ## ⚠️ ELLE EN FAISAIT DEUX (l'annonce, puis les chiffres à la ligne suivante) : c'est la forme que l'auteur a
 ## demandé de replier, pour que le journal ne prenne pas quatre lignes là où deux suffisent.
+## ⚠️ `params_d100` suit : quand le combat est celui du classeur, la ligne porte AUSSI le détail des dégâts (voir
+## `detail_du_coup`). Le d20 n'en passe pas, et sa ligne ne bouge pas d'un mot.
 static func ligne_attaque(
 	nom_attaquant: String, nom_defenseur: String, resultat: ResultatAttaque,
 	texte_attaque: String, cible_vivante: bool = true,
-	main_secondaire: bool = false, nom_slot: String = ""
+	main_secondaire: bool = false, nom_slot: String = "",
+	params_d100: ParametresD100 = null
 ) -> String:
 	if resultat == null:
 		return ""
@@ -180,7 +198,7 @@ static func ligne_attaque(
 		return "%s n'a plus de cible valide !" % attaquant
 
 	return "%s attaque %s (%s)" % [
-		attaquant, nom_defenseur, detail_du_coup(resultat, texte_attaque, cible_vivante)
+		attaquant, nom_defenseur, detail_du_coup(resultat, texte_attaque, cible_vivante, params_d100)
 	]
 
 
@@ -317,9 +335,9 @@ static func detail_du_coup_de_pouvoir(
 	if params_d100 != null:
 		var bloc := _bloc_du_jet_d100(resultat, params_d100, texte_attaque, seuil)
 		var phrase := phrase_du_coup(resultat, element)
-		# ⚠️ La formule du classeur ne se colle qu'aux dégâts RÉELS : « raté [magie | 160 | mdf] » ne voudrait rien
+		# ⚠️ La formule du classeur ne se colle qu'aux dégâts RÉELS : « raté [magie 96 | ...] » ne voudrait rien
 		# dire, et un coup qui n'a rien produit garde son seul mot.
-		var formule := _formule_des_degats(params_d100)
+		var formule := _formule_des_degats(resultat.formule_degats)
 		if resultat.degats > 0 and not formule.is_empty():
 			phrase = "%s [%s]" % [phrase, formule]
 		if phrase.is_empty():
@@ -344,15 +362,23 @@ static func _bloc_du_jet_d100(
 ) -> String:
 	if params.touche_toujours:
 		return MOT_DU_TOUCHER_AUTO
-	var attaque := texte_attaque
-	if attaque.is_empty():
-		attaque = str(resultat.attaque)
+	# ⭐⭐⭐ LES VALEURS SONT CELLES QUE LA RÈGLE A COMPARÉES (`resultat.attaque`), jamais un mot de l'écran dès que le
+	# pouvoir nomme SA stat.
+	# ⚠️⚠️ LE DÉFAUT QUE L'AUTEUR A TROUVÉ (20 déc. 2026 : « je ne vois pas d'où vient le 228 ? ») : la ligne
+	# affichait la valeur d'attaque du SYSTÈME — la stat « attaque » du personnage — À CÔTÉ DU NOM DE LA STAT DU
+	# POUVOIR (« intelligence »). Deux nombres différents, et rien pour le dire : le lecteur cherchait 228 dans sa
+	# fiche, où `intelligence` vaut 91. ⭐ Le 228 est bien l'intelligence TOTALE du lanceur (base, équipement et bonus
+	# compris, ce que la règle compare) ; la fiche, elle, montre la caractéristique de base.
+	# ⚠️ Quand le pouvoir ne nomme AUCUNE stat (l'attaque d'arme, ou un pouvoir résolu avec les valeurs par défaut),
+	# le mot du système et la valeur d'attaque qu'il reçoit restent ce qu'ils étaient : « Att 130 ».
+	var declare_attaque := not params.stat_attaque.strip_edges().is_empty()
+	var nom_attaque := _nom_de_stat(params.stat_attaque, GameConstants.get_nom_attaque())
+	var valeur_attaque := str(resultat.attaque) if declare_attaque else texte_attaque
+	if valeur_attaque.is_empty():
+		valeur_attaque = str(resultat.attaque)
+	var nom_defense := _nom_de_stat(params.stat_defense, GameConstants.get_nom_defense())
 	var bloc := "%s %d | %s %s | %s %d" % [
-		MOT_DU_JET, resultat.jet,
-		_nom_de_stat(params.stat_attaque, GameConstants.get_nom_attaque()),
-		attaque,
-		_nom_de_stat(params.stat_defense, GameConstants.get_nom_defense()),
-		resultat.defense,
+		MOT_DU_JET, resultat.jet, nom_attaque, valeur_attaque, nom_defense, resultat.defense,
 	]
 	if not seuil.strip_edges().is_empty():
 		bloc += " [seuil %s]" % seuil.strip_edges()
@@ -369,21 +395,38 @@ static func _nom_de_stat(nom_du_classeur: String, mot_du_systeme: String) -> Str
 	return dit
 
 
-## LA FORMULE DES DÉGÂTS, telle que le classeur l'écrit : la stat qui donne les dégâts, ce que le POUVOIR y ajoute
-## (sa colonne de bonus), et la stat qui les défend. ⚠️ Chaque morceau VIDE est sauté, et un bonus qui vaut « 0 »
-## l'est aussi : un crochet qui ne dirait que « [0] » ne dit rien à personne — un pouvoir sans bonus garde donc sa
-## seule phrase de dégâts, sans crochets.
-static func _formule_des_degats(params: ParametresD100) -> String:
+## LA FORMULE DES DÉGÂTS, telle que le classeur l'écrit : la stat qui donne les dégâts ET SA VALEUR, ce que le
+## POUVOIR y ajoute (sa colonne de bonus), la stat qui les défend ET LA SIENNE — puis le facteur, quand il a changé
+## quelque chose :
+##
+##     [magie 96 | 136 | mdf 0]        [attaque 228 | defense 62 | ×0,36]
+##
+## ⭐⭐⭐ « LA VALEUR DE CHAQUE STAT À CÔTÉ DE SON NOM » (demande de l'auteur du 20 déc. 2026 : « Sur les dégâts de la
+## capacité magie et mdf n'affichent pas leur valeurs à côté ») : sans ces nombres, le lecteur voit un nom de stat et
+## un bonus, et ne peut pas savoir ce que la stat pesait. ⚠️ Les valeurs viennent TOUTES du coup résolu
+## (`ResultatAttaque.formule_degats`, voir ReglesD100.valeurs_degats) : rien n'est recalculé ici, sinon les dés
+## seraient relancés et la ligne dirait autre chose que la règle.
+##
+## ⚠️ LE FACTEUR N'APPARAÎT QUE S'IL A CHANGÉ QUELQUE CHOSE (résistances, posture de défense) : c'est lui qui
+## explique « attaque 228, defense 62 » et pourtant « 91 » — sans lui, le chiffre affiché semble sortir de nulle part.
+## À 1, il ne dit rien et se tait. ⚠️ Un système sans formule (le d20 passe un dictionnaire vide) n'écrit AUCUN
+## crochet : sa ligne reste au mot près.
+static func _formule_des_degats(formule: Dictionary) -> String:
+	if formule.is_empty():
+		return ""
 	var morceaux := PackedStringArray()
-	var stat_degats := params.stat_degats.strip_edges()
+	var stat_degats := str(formule.get("stat_degats", "")).strip_edges()
 	if not stat_degats.is_empty() and stat_degats != "aucun":
-		morceaux.append(stat_degats)
-	var bonus := params.modificateur_degats.strip_edges()
-	if not bonus.is_empty() and bonus != "aucun" and bonus != "0":
-		morceaux.append(bonus)
-	var defense := params.stat_defense_degats.strip_edges()
-	if not defense.is_empty() and defense != "aucun":
-		morceaux.append(defense)
+		morceaux.append("%s %d" % [stat_degats, int(formule.get("valeur_stat", 0))])
+	var bonus := int(formule.get("modificateur", 0))
+	if bonus != 0:
+		morceaux.append(str(bonus))
+	var nom_defense := str(formule.get("nom_defense", "")).strip_edges()
+	if not nom_defense.is_empty() and nom_defense != "aucun":
+		morceaux.append("%s %d" % [nom_defense, int(formule.get("defense", 0))])
+	var facteur := float(formule.get("facteur", 1.0))
+	if not is_equal_approx(facteur, 1.0):
+		morceaux.append("×%s" % ("%.2f" % facteur).replace(".", ",").trim_suffix("0").trim_suffix("0"))
 	return " | ".join(morceaux)
 
 
