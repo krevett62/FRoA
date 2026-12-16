@@ -1251,7 +1251,12 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 				resultat_du_coup,
 				str(cap.parametres_d100.seuil_touche) if cap.parametres_d100 != null else "",
 				regles.texte_attaque(lanceur),
-				element
+				element,
+				# ⭐⭐⭐ LES COLONNES DU CLASSEUR, POUR LA FORME d100 SEULEMENT (20 déc. 2026) : `null` pour un pouvoir
+				# du d20 (le champ n'existe que pour le classeur, voir FicheCapacite.parametres_d100), et le journal
+				# écrit alors EXACTEMENT la ligne d'avant, au mot près. C'est ce que l'auteur a demandé : « pour le
+				# d20 … pour l'instant tu n'y touches pas ».
+				cap.parametres_d100
 			))
 
 		# LES EFFETS, un par un : leurs phrases viennent des LIGNES que le module a mesurées (champ `lignes`), et

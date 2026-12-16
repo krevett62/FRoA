@@ -287,12 +287,46 @@ static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: A
 ##
 ## ⚠️ Le seuil est passé en TEXTE, tel que le classeur l'écrit (« 40 », ou le nom d'une stat quand sa colonne en
 ## porte un) : c'est le « DD » du d100, et sans lui le joueur lit un raté sans savoir contre quoi il luttait.
+## ⭐⭐⭐ LA FORME d100 DE LA PARENTHÈSE — ÉCRITE PAR L'AUTEUR (20 déc. 2026, ses mots : « la ligne doit se lire
+## NomA lance Capacité sur NomB (si option touche toujours -> toucher auto sinon Jet|stat attaque|stat defense
+## [seuil], XXX dégâts de "Element" [stats dégats|effet pouvoir|stat defense degats] et si effet secondaire : jet
+## vs seuil comme pour l'attaque avec les détails…) ») :
+##
+##     Chaz utilise Nathu sur Lashiec (toucher auto, 187 dégâts de lumière [magie | 160 | mdf])
+##     Raja lance Foudre sur Yéti (Jet 43 | Att 128 | Déf 0 [seuil 40], 187 dégâts de foudre [magie | 160 | mdf])
+##
+## ① L'OPTION « TOUCHE TOUJOURS » REMPLACE TOUT LE BLOC DU JET — « si option touche toujours -> toucher auto ».
+##    ⚠️⚠️ LE DÉFAUT QU'ON FERME ICI : `nathu.tres` porte `touche_toujours = true` (l'auteur l'a montré par sa
+##    capture), et le journal affichait quand même « Jet 89 | Att 128 (seuil 0) | Déf 0 » — le joueur lisait un dé
+##    qui ne décidait rien, alors que le pouvoir touche de toute façon.
+## ② SINON le jet, la VALEUR qui attaque, celle qui défend, puis le SEUIL du classeur entre crochets. ⚠️ Quand le
+##    classeur NOMME ses stats (« magie », « mdf »), c'est CE NOM qui s'affiche à la place du mot générique
+##    (« Att », « Déf ») : la ligne dit donc AVEC QUOI le pouvoir attaque et défend, comme le classeur l'écrit.
+## ③ LES DÉGÂTS, leur ÉLÉMENT, puis la formule du classeur entre crochets : la stat de dégâts, ce que le POUVOIR y
+##    ajoute (sa colonne de bonus), la stat de défense de dégâts — « [magie | 160 | mdf] ».
+##
+## ⚠️⚠️ TOUT CECI SEULEMENT QUAND `params_d100` EST FOURNI : sans lui (le d20, qui passe `null`), le texte est
+## EXACTEMENT celui d'avant, au mot près. L'auteur l'a dit : « pour le d20 … pour l'instant tu n'y touches pas ».
 static func detail_du_coup_de_pouvoir(
 	resultat: ResultatAttaque, seuil: String = "", texte_attaque: String = "",
-	element: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
+	element: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE,
+	params_d100: ParametresD100 = null
 ) -> String:
 	if resultat == null:
 		return ""
+	if params_d100 != null:
+		var bloc := _bloc_du_jet_d100(resultat, params_d100, texte_attaque, seuil)
+		var phrase := phrase_du_coup(resultat, element)
+		# ⚠️ La formule du classeur ne se colle qu'aux dégâts RÉELS : « raté [magie | 160 | mdf] » ne voudrait rien
+		# dire, et un coup qui n'a rien produit garde son seul mot.
+		var formule := _formule_des_degats(params_d100)
+		if resultat.degats > 0 and not formule.is_empty():
+			phrase = "%s [%s]" % [phrase, formule]
+		if phrase.is_empty():
+			return bloc
+		# ⭐ LA VIRGULE DE L'AUTEUR entre les deux moitiés (le jet, puis les dégâts) : c'est SA forme, et elle
+		# distingue les deux temps du coup — alors que « | » sépare les morceaux d'un même temps.
+		return "%s, %s" % [bloc, phrase]
 	# ⚠️ La valeur vient de l'écran quand il en a un mot (`regles.texte_attaque` : le bonus du d20, la valeur
 	# d'attaque du d100), et de la brute sinon — exactement la règle de `chiffres_du_coup`.
 	var attaque := texte_attaque
@@ -301,6 +335,56 @@ static func detail_du_coup_de_pouvoir(
 	if not seuil.strip_edges().is_empty():
 		attaque = "%s (seuil %s)" % [attaque, seuil.strip_edges()]
 	return "%s | %s" % [chiffres_du_coup(resultat, attaque), phrase_du_coup(resultat, element)]
+
+
+## LE BLOC DU JET, VERSION d100 (voir `detail_du_coup_de_pouvoir`) : « toucher auto » quand l'option du classeur
+## dit que le pouvoir touche toujours, sinon le dé, ce qui attaque, ce qui défend, et le seuil entre crochets.
+static func _bloc_du_jet_d100(
+	resultat: ResultatAttaque, params: ParametresD100, texte_attaque: String, seuil: String
+) -> String:
+	if params.touche_toujours:
+		return MOT_DU_TOUCHER_AUTO
+	var attaque := texte_attaque
+	if attaque.is_empty():
+		attaque = str(resultat.attaque)
+	var bloc := "%s %d | %s %s | %s %d" % [
+		MOT_DU_JET, resultat.jet,
+		_nom_de_stat(params.stat_attaque, GameConstants.get_nom_attaque()),
+		attaque,
+		_nom_de_stat(params.stat_defense, GameConstants.get_nom_defense()),
+		resultat.defense,
+	]
+	if not seuil.strip_edges().is_empty():
+		bloc += " [seuil %s]" % seuil.strip_edges()
+	return bloc
+
+
+## LE NOM D'UNE STAT DU CLASSEUR, tel qu'il l'écrit (« magie », « mdf »). ⚠️ VIDE, ou « aucun », veut dire « je ne
+## dis rien » (voir `ParametresD100.NOMS_DES_STATISTIQUES`) : c'est alors le mot générique du système qui parle
+## (« Att », « Déf »), exactement comme avant.
+static func _nom_de_stat(nom_du_classeur: String, mot_du_systeme: String) -> String:
+	var dit := nom_du_classeur.strip_edges()
+	if dit.is_empty() or dit == "aucun":
+		return mot_du_systeme
+	return dit
+
+
+## LA FORMULE DES DÉGÂTS, telle que le classeur l'écrit : la stat qui donne les dégâts, ce que le POUVOIR y ajoute
+## (sa colonne de bonus), et la stat qui les défend. ⚠️ Chaque morceau VIDE est sauté, et un bonus qui vaut « 0 »
+## l'est aussi : un crochet qui ne dirait que « [0] » ne dit rien à personne — un pouvoir sans bonus garde donc sa
+## seule phrase de dégâts, sans crochets.
+static func _formule_des_degats(params: ParametresD100) -> String:
+	var morceaux := PackedStringArray()
+	var stat_degats := params.stat_degats.strip_edges()
+	if not stat_degats.is_empty() and stat_degats != "aucun":
+		morceaux.append(stat_degats)
+	var bonus := params.modificateur_degats.strip_edges()
+	if not bonus.is_empty() and bonus != "aucun" and bonus != "0":
+		morceaux.append(bonus)
+	var defense := params.stat_defense_degats.strip_edges()
+	if not defense.is_empty() and defense != "aucun":
+		morceaux.append(defense)
+	return " | ".join(morceaux)
 
 
 ## ⭐⭐⭐ LA SAUVEGARDE D'UN EFFET SECONDAIRE, DITE COMME UN JET : la stat qui défend, SA VALEUR, le seuil du
@@ -403,7 +487,7 @@ static func avec_de(mot: String) -> String:
 ## devine pas. `cap` sert à nommer la capacité dans les deux refus (« résiste à Foi », « résiste à l'état de »).
 static func bilans_du_rapport(
 	rapport: Dictionary, cap: FicheCapacite, nom_colore: Callable,
-	seuil: String = "", texte_attaque: String = ""
+	seuil: String = "", texte_attaque: String = "", params_d100: ParametresD100 = null
 ) -> Array[Dictionary]:
 	var bilans: Array[Dictionary] = []
 	for entree in (rapport.get("par_cible", []) as Array):
@@ -431,7 +515,8 @@ static func bilans_du_rapport(
 		var resultat: ResultatAttaque = detail.get("resultat", null)
 		if resultat != null:
 			_noter(bilans, cible, detail_du_coup_de_pouvoir(
-				resultat, seuil, texte_attaque, detail.get("element", GameConstants.TypeDegats.MAGIQUE)
+				resultat, seuil, texte_attaque, detail.get("element", GameConstants.TypeDegats.MAGIQUE),
+				params_d100
 			))
 
 		# LES EFFETS, un par un, avec les phrases que la couche a mesurées pour chacun.

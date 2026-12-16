@@ -2074,8 +2074,13 @@ func _les_bilans_du_rapport(rapport: Dictionary, cap: FicheCapacite) -> Array[Di
 	# BILAN DU COUP (voir JournalDeCombat.detail_du_coup_de_pouvoir) : le plateau n'écrit plus de ligne de jet
 	# séparée, et le journal a besoin de ces deux mots pour composer la même parenthèse que l'écran classique.
 	# ⚠️ `_seuil_de_touche` rend une chaîne vide hors d100, et le journal saute alors le seuil de lui-même.
+	# ⭐⭐⭐ ET LES COLONNES DU CLASSEUR AVEC, pour la forme d100 que l'auteur a dictée le 20 déc. 2026 (« si option
+	# touche toujours -> toucher auto sinon Jet|stat attaque|stat defense [seuil], XXX dégâts de "Element" [stats
+	# dégats|effet pouvoir|stat defense degats] ») : c'est d'elles que viennent « toucher auto », le nom des stats
+	# (« magie », « mdf ») et la formule des dégâts. `null` pour tout autre système, et le texte ne bouge pas.
 	return JournalDeCombat.bilans_du_rapport(
-		rapport, cap, _nom_colore, _seuil_de_touche(cap), regles.texte_attaque(unite_active)
+		rapport, cap, _nom_colore, _seuil_de_touche(cap), regles.texte_attaque(unite_active),
+		cap.parametres_d100
 	)
 
 
