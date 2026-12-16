@@ -90,6 +90,19 @@ const ECHELLE_DES_EFFETS: float = 2.0
 ## illisible, et ça sortirait de l'écran. ⭐⭐ LE DEUXIÈME NOMBRE À TOURNER, avec ECHELLE_DES_EFFETS.
 const CROISSANCE_DE_L_IMPACT_PAR_CASE: float = 0.5
 
+## ⭐⭐⭐ LE DÉCALAGE ENTRE LES EFFETS D'UN MÊME LANCER (20 déc. 2026, demande de l'auteur : plusieurs projectiles
+## par cible, un impact par créature touchée). ⚠️ Trois projectiles strictement superposés se lisent comme UN seul ;
+## trois qui partent à quelques centièmes de seconde d'intervalle se lisent comme une salve. ⭐ 0 = tout part
+## ensemble, comme avant ce réglage.
+const DECALAGE_ENTRE_LES_EFFETS: float = 0.06
+
+## ⭐⭐⭐ LE PLAFOND D'EFFETS D'UN MÊME LANCER (20 déc. 2026). Un pouvoir de zone à trois projectiles par cible sur
+## six créatures en demanderait dix-huit d'un seul coup : l'écran clignoterait. Au-delà de ce nombre, les effets
+## suivants ne sont plus POSÉS.
+## ⚠️⚠️ SEULS LES EFFETS SONT ÉCOUTÉS : les victimes, les jets, les dégâts et les états de TOUTES les créatures
+## restent entiers — c'est une limite d'images, jamais de règles (voir `_poser_les_effets`).
+const EFFETS_SIMULTANES_MAX: int = 12
+
 ## ⭐⭐⭐ LE TELEGRAPH D'UNE ZONE SE DÉDUIT DE SA FORME, ET C'EST LA FORME QUI PARLE (18 déc. 2026). Une zone
 ## n'est pas « une animation » : c'est un CONE, une LIGNE, un CERCLE, un ANNEAU. Le pouvoir dit sa forme
 ## (`forme_de_zone`, la seule règle), et l'écran choisit l'avertissement au sol qui va avec — exactement comme il
@@ -1829,7 +1842,10 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 ## ⚠️ UNE CRÉATURE CLIQUÉE ET UNE ZONE PASSENT PAR ICI : c'est la même chose au nombre près. Sans cette voie
 ## unique, la zone aurait sa propre façon de payer, de raconter et de retirer les morts — et les deux auraient
 ## fini par diverger.
-func _lancer_sur(prises: Array[FicheEntite]) -> void:
+## ⚠️ `cases` EST OPTIONNEL ET ARRIVE EN DERNIER (convention du projet) : une ZONE le passe — c'est la forme
+## qu'elle a réellement couverte, et c'est d'elle que se déduit la taille d'un impact global. Un clic sur une
+## créature n'en passe pas, et rien ne change pour lui.
+func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> void:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
 		return
@@ -1856,26 +1872,13 @@ func _lancer_sur(prises: Array[FicheEntite]) -> void:
 		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
 		return
 
-	# ⭐⭐⭐ LE POUVOIR SE VOIT SUR SA CIBLE (18 déc. 2026, demande de l'auteur : brancher les pouvoirs et les
-	# zones sur la même porte que le coup). Le champ est celui de l'écran classique — sa documentation dit « elle
-	# est posée sur la cible » — et il est joué ici EXACTEMENT pareil.
+	# ⭐⭐⭐ LES EFFETS SE POSENT ICI, ET NULLE PART AILLEURS (20 déc. 2026, demande de l'auteur : « les impacts
+	# devraient se jouer sur les cibles touchées, pas sur la zone entière »). ⚠️ SEUL ENDROIT QUI EN DÉCIDE : un
+	# impact par créature touchée (le défaut), ou un seul sur la zone si la fiche le demande — voir
+	# `_poser_les_effets`, qui porte la règle et le pourquoi.
 	# ⚠️⚠️ APRÈS LE GARDE, JAMAIS AVANT : un pouvoir refusé ne paie rien et ne doit donc rien jouer.
-	# ⚠️ Plusieurs prises d'un coup (un pouvoir de camp) : on pose l'effet sur la PREMIÈRE, une fois, plutôt que de
-	# le répéter sur chacune — huit fois la même image ferait clignoter l'écran.
-	if not prises.is_empty():
-		var cible: FicheEntite = prises[0]
-		# ⭐⭐⭐ LE PROJECTILE PART DU LANCEUR ET L'IMPACT TOMBE SUR LA CIBLE (18 déc. 2026, demande de l'auteur).
-		# ⚠️ Le trajet dure la durée du clip du projectile : une boule de feu file, un souffle prend son temps.
-		# Sans projectile déclaré, l'impact se joue sur place — les pouvoirs d'aujourd'hui ne changent pas.
-		EffetsVisuels.lancer(
-			self,
-			cap.effet_de_projectile,
-			_l_effet_d_un_pouvoir(cap),
-			_centre_en_pixels(unite_active),
-			_centre_en_pixels(cible),
-			ECHELLE_DES_EFFETS,
-			_vitesse_des_effets()
-		)
+	# ⚠️ Et la zone lui passe ses CASES (`cases`) : c'est d'elles que se déduit la taille d'un impact global.
+	_poser_les_effets(cap, prises, cases, unite_active)
 
 	# ⭐⭐⭐ LE JET DE TOUCHE SE DIT AVANT LA LIGNE DU POUVOIR (19 déc. 2026, retour de l'auteur : « toujours aucune
 	# info dans le journal sur les capacités spéciales, pas de jets de dés ou de sauvegarde affichés ni de seuil/DD »).
@@ -2036,34 +2039,10 @@ func _poser_la_zone(origine: Vector2i) -> void:
 	# quand ça tombe ». Il vit désormais dans _suivre_la_zone_du_regard, qui le fait suivre la case survolée. C'est
 	# d'ailleurs plus juste ainsi : l'avertissement d'une zone se donne quand on vise, pas quand on frappe. Ce qui
 	# reste ici, c'est ce qui TOMBE.
-	# ⭐⭐⭐ L'IMPACT TOMBE SUR LA ZONE, ET IL GRANDIT AVEC ELLE (18 déc. 2026, réponse de l'auteur : « oui, il
-	# s'adapte à la taille de la zone », avec sa nuance pour la boule de feu — un projectile PUIS une explosion de
-	# rayon X, tandis qu'un souffle met tout son visuel dans le projectile). ⚠️ Le projectile, quand le pouvoir en
-	# déclare un, part du LANCEUR et vient jusqu'à la zone ; sans projectile, l'explosion se joue sur place.
-	# ⚠️⚠️ LE CÔTÉ DE LA ZONE EST LU SUR SES CASES, jamais sur `taille_de_zone` : c'est la règle
-	# (ReglesTactiques.cases_d_une_forme) qui décide de la forme rendue, et un mur peut en couvrir plus long.
-	var cote := 1
-	if not cases.is_empty():
-		var coin_min: Vector2i = cases[0]
-		var coin_max: Vector2i = cases[0]
-		for cellule in cases:
-			coin_min.x = coin_min.x if coin_min.x < cellule.x else cellule.x
-			coin_min.y = coin_min.y if coin_min.y < cellule.y else cellule.y
-			coin_max.x = coin_max.x if coin_max.x > cellule.x else cellule.x
-			coin_max.y = coin_max.y if coin_max.y > cellule.y else cellule.y
-		cote = maxi(coin_max.x - coin_min.x, coin_max.y - coin_min.y) + 1
-	var echelle_impact := ECHELLE_DES_EFFETS * maxf(
-		1.0, CROISSANCE_DE_L_IMPACT_PAR_CASE * float(cote)
-	)
-	EffetsVisuels.lancer(
-		self,
-		cap.effet_de_projectile,
-		_l_effet_d_un_pouvoir(cap),
-		_centre_en_pixels(unite_active),
-		_centre_des_cases(cases),
-		echelle_impact,
-		_vitesse_des_effets()
-	)
+	# ⭐⭐⭐ CE QUI TOMBE N'EST PLUS ICI (20 déc. 2026, demande de l'auteur : « les impacts devraient se jouer sur les
+	# cibles touchées, pas sur la zone entière »). L'écran ne joue plus rien à la pose : il ramasse les créatures que
+	# la zone prend, et c'est `_lancer_sur` — donc le MÊME chemin qu'un clic sur une créature — qui pose les effets,
+	# au bon endroit et au bon nombre. Voir `_poser_les_effets`, seul endroit qui en décide.
 	var prises: Array[FicheEntite] = []
 	for cellule in cases:
 		# ⚠️ LA RÈGLE REND LA FORME ENTIÈRE, MÊME CE QUI DÉBORDE : c'est l'écran, qui connaît la carte, qui garde
@@ -2084,7 +2063,7 @@ func _poser_la_zone(origine: Vector2i) -> void:
 	if prises.is_empty():
 		_dire("La zone ne prend personne : rien n'est dépensé, visez ailleurs ou choisissez autre chose.")
 		return
-	_lancer_sur(prises)
+	_lancer_sur(prises, cases)
 
 
 ## ⭐⭐⭐ CE QUE LA COUCHE A RÉELLEMENT FAIT, remis dans la forme que le journal partagé attend : une phrase, et la
@@ -2618,6 +2597,98 @@ func _l_effet_d_un_pouvoir(cap: FicheCapacite) -> PackedScene:
 	return cap.effet_visuel
 
 
+## ⭐⭐⭐ OÙ SE POSENT LES EFFETS D'UN LANCER, ET COMBIEN (20 déc. 2026, demande de l'auteur : « les impacts
+## devraient se jouer sur les cibles touchées, pas sur la zone entière … et un ou plusieurs projectile par
+## adversaire ciblé (ce serait bien d'avoir un nombre réglable ici) »).
+##
+## ⭐⭐ DEUX FAÇONS DE VOIR UNE ZONE, AU CHOIX DE LA FICHE (`FicheCapacite.impact_global`) :
+##   • FAUX (le défaut) : UN IMPACT PAR CRÉATURE TOUCHÉE, posé SUR ELLE, et un projectile par créature visée —
+##     chacun part du LANCEUR et vient jusqu'à elle, donc l'impact tombe exactement là où ça a frappé. Un soin de
+##     groupe sur trois alliés se voit sur les trois. C'est la lecture « ça touche ici, là et là » ;
+##   • VRAI : UN SEUL impact, au CENTRE DE LA ZONE, grossi par sa taille (`CROISSANCE_DE_L_IMPACT_PAR_CASE`) — et
+##     les projectiles viennent jusqu'à ce centre. C'est la lecture « le sort couvre la zone ».
+##
+## ⚠️⚠️ AUCUN PROJECTILE NE PART VERS SOI-MÊME, ni quand la zone ne prend personne (décisions de l'auteur) : dans
+## ces deux cas seul l'impact se joue — et s'il n'y a personne, rien du tout.
+## ⚠️⚠️ RIEN DE TOUT CECI N'EST UNE RÈGLE : les victimes, les jets, les dégâts et les états sont DÉJÀ résolus quand
+## on arrive ici. Le seul plafond (`EFFETS_SIMULTANES_MAX`) ne coupe que des images.
+func _poser_les_effets(cap: FicheCapacite, prises: Array[FicheEntite], cases: Array[Vector2i],
+		lanceur: FicheEntite) -> void:
+	if cap == null or lanceur == null or prises.is_empty():
+		return
+	var impact := _l_effet_d_un_pouvoir(cap)
+	var depuis := _centre_en_pixels(lanceur)
+	var vitesse := _vitesse_des_effets()
+	var par_cible := maxi(cap.projectiles_par_cible, 1)
+	var echelle := ECHELLE_DES_EFFETS
+	var cibles: Array[Vector2] = []
+
+	if cap.impact_global:
+		# Un seul point de chute : le centre de la zone (ou celui de la victime quand un clic n'a couvert aucune
+		# case), et l'impact grandit avec le côté de ce qui a été couvert.
+		cibles.append(_centre_des_cases(cases) if not cases.is_empty() else _centre_en_pixels(prises[0]))
+		echelle = ECHELLE_DES_EFFETS * maxf(
+			1.0, CROISSANCE_DE_L_IMPACT_PAR_CASE * float(_cote_des_cases(cases))
+		)
+	else:
+		for prise in prises:
+			if prise != null:
+				cibles.append(_centre_en_pixels(prise))
+
+	var poses := 0
+	var delai := 0.0
+	for ou in cibles:
+		# ⚠️ SUR SOI, RIEN NE VOLE : un projectile du lanceur vers lui-même ne veut rien dire (décision de
+		# l'auteur : « pour self où seul l'impact serait joué »).
+		var projectile: PackedScene = null
+		if cap.effet_de_projectile != null and not ou.is_equal_approx(depuis):
+			projectile = cap.effet_de_projectile
+		# ⚠️ COMBIEN DE FOIS ON POSE : le nombre de projectiles par cible quand quelque chose VOLE, une seule fois
+		# sinon — répéter un impact sans projectile empilerait la même image au même endroit.
+		var repetitions := par_cible if projectile != null else 1
+		for _i in range(repetitions):
+			if poses >= EFFETS_SIMULTANES_MAX:
+				return
+			_poser_un_effet(depuis, ou, projectile, impact, echelle, vitesse, delai)
+			delai += DECALAGE_ENTRE_LES_EFFETS
+			poses += 1
+
+
+## ⭐⭐ POSER UN EFFET, TOUT DE SUITE OU APRÈS LE DÉCALAGE DE LA SALVE.
+## ⚠️⚠️ LE TWEEN EST LIÉ À L'ÉCRAN (`bind_node`), ET C'EST INDISPENSABLE : si le combat se termine pendant
+## l'attente, l'écran s'en va, le tween meurt avec lui, et le rappel n'est JAMAIS appelé. Un minuteur d'arbre, lui,
+## finirait sa course et rappellerait la porte sur une scène libérée — l'erreur « Lambda capture … was freed » que
+## l'auteur lirait dans sa console. C'est exactement la leçon du projectile (voir EffetsVisuels.lancer, qui attache
+## son tween à son projectile pour la même raison) : la première version de ce code a produit QUATRE de ces erreurs
+## dans la console de l'essai.
+func _poser_un_effet(depuis: Vector2, jusqu_a: Vector2, projectile: PackedScene, impact: PackedScene,
+		echelle: float, vitesse: float, delai: float) -> void:
+	if delai <= 0.0:
+		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse)
+		return
+	var attente := create_tween()
+	attente.bind_node(self)
+	attente.tween_interval(delai)
+	attente.tween_callback(func() -> void:
+		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse)
+	)
+
+
+## ⭐⭐⭐ LE CÔTÉ D'UNE ZONE, EN CASES, LU SUR SES CASES RÉELLES — jamais sur `taille_de_zone` : c'est la règle
+## (`ReglesTactiques.cases_d_une_forme`) qui décide de la forme rendue, et un MUR peut en couvrir plus long.
+func _cote_des_cases(cases: Array[Vector2i]) -> int:
+	if cases.is_empty():
+		return 1
+	var coin_min: Vector2i = cases[0]
+	var coin_max: Vector2i = cases[0]
+	for cellule in cases:
+		coin_min.x = coin_min.x if coin_min.x < cellule.x else cellule.x
+		coin_min.y = coin_min.y if coin_min.y < cellule.y else cellule.y
+		coin_max.x = coin_max.x if coin_max.x > cellule.x else cellule.x
+		coin_max.y = coin_max.y if coin_max.y > cellule.y else cellule.y
+	return maxi(coin_max.x - coin_min.x, coin_max.y - coin_min.y) + 1
+
+
 ## ⭐⭐⭐ LA VITESSE DES ANIMATIONS PENDANT LE TOUR D'UN MONSTRE (19 déc. 2026, demande de l'auteur : « quand un
 ## ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »).
 ##
@@ -2773,14 +2844,29 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	# ORIENTÉ vers lui, de l'attaquant au défenseur : un coup d'épée ne balaie pas dans le vide.
 	# ⭐ L'orientation n'est demandée QUE pour un geste directionnel : une aura d'état n'en a pas, et c'est
 	# l'appelant qui le sait (voir EffetsVisuels, dont le défaut ne tourne rien du tout).
-	EffetsVisuels.jouer(
-		self,
-		_l_animation_d_un_coup(attaquant),
-		_centre_en_pixels(defenseur),
-		_centre_en_pixels(defenseur) - _centre_en_pixels(attaquant),
-		ECHELLE_DES_EFFETS,
-		_vitesse_des_effets()
-	)
+	# ⭐⭐⭐ UNE ARME À DISTANCE TIRE ENFIN SON PROJECTILE (20 déc. 2026, demande de l'auteur : « la seconde
+	# représente le(s) projectiles en mode tactique (n'existe pas pour les items, il faut le rajouter pour les
+	# armes à distance par exemple) »). ⚠️ SANS PROJECTILE, RIEN NE CHANGE : sans lui, la porte pose l'impact sur
+	# place, exactement comme le `jouer` d'avant — même position, même échelle, même orientation (c'est justement
+	# pour ça que la porte calcule elle-même la direction, de l'attaquant au défenseur).
+	# ⚠️⚠️ LE NOMBRE DE PROJECTILES EST PUREMENT VISUEL (voir `FicheItem.projectiles_par_cible`) : le coup est DÉJÀ
+	# résolu et n'est porté qu'UNE fois, ce ne sont que des images en plus.
+	var arme: FicheItem = attaquant.get_arme_equipee()
+	var projectile: PackedScene = null if arme == null else arme.effet_de_projectile
+	var par_coup := 1 if arme == null else maxi(arme.projectiles_par_cible, 1)
+	var repetitions := par_coup if projectile != null else 1
+	var delai := 0.0
+	for _i in range(mini(repetitions, EFFETS_SIMULTANES_MAX)):
+		_poser_un_effet(
+			_centre_en_pixels(attaquant),
+			_centre_en_pixels(defenseur),
+			projectile,
+			_l_animation_d_un_coup(attaquant),
+			ECHELLE_DES_EFFETS,
+			_vitesse_des_effets(),
+			delai
+		)
+		delai += DECALAGE_ENTRE_LES_EFFETS
 
 	# ⭐⭐⭐ LA LIGNE DU COUP EST CELLE DU JOURNAL PARTAGÉ (voir JournalDeCombat.ligne_attaque) : le DÉ, les
 	# étiquettes du système, le bilan coloré et la marque « (mort) » s'écrivent désormais ici exactement comme dans

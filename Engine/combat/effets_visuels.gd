@@ -113,10 +113,19 @@ static func jouer(
 	# sur DUREE_D_UNE_BOUCLE, sans quoi l'aura ne partirait jamais.
 	var arbre := parent.get_tree()
 	if arbre != null:
-		var minuterie := arbre.create_timer(duree)
-		minuterie.timeout.connect(func() -> void:
-			if is_instance_valid(animation):
-				animation.queue_free()
+		# ⚠️⚠️ LE TWEEN EST LIÉ À L'ANIMATION (`bind_node`), ET C'EST INDISPENSABLE — c'est la leçon que `lancer`
+		# applique déjà à son projectile, et que ce chemin-ci oubliait : un `lambda` qui capture un nœud libéré fait
+		# sortir une ERREUR dans la console du joueur MÊME si son corps commence par tester `is_instance_valid`
+		# (c'est la CAPTURE qui est invalidée, pas le nœud qu'on lit).
+		# ⚠️⚠️ ET LE CAS N'EST PAS THÉORIQUE : un effet libéré avant la fin de sa vie — la fin d'un combat, un écran
+		# qui s'en va, un effet retiré par un essai — faisait crier la console. Mesuré le 20 déc. 2026 : quatre
+		# « Lambda capture at index 0 was freed » d'un coup, sur deux lancers. Le tween, lui, meurt avec son nœud :
+		# le rappel n'est jamais appelé, donc il n'y a rien à crier.
+		var vie := arbre.create_tween()
+		vie.bind_node(animation)
+		vie.tween_interval(duree)
+		vie.tween_callback(func() -> void:
+			animation.queue_free()
 		)
 	return animation
 

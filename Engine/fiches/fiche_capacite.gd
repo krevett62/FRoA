@@ -236,36 +236,38 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 @export var parametres_d100: ParametresD100 = null
 
 @export_group("Animation")
-## ⭐ L'ANIMATION DE LA CAPACITÉ : ce que le joueur VOIT se poser sur la cible au moment où la
-## capacité se résout — l'explosion de flammes d'une boule de feu, une gerbe de soin, un éclair.
+## ⭐ L'IMPACT EN COMBAT CLASSIQUE (le couloir) : ce que le joueur voit se poser sur la cible — l'explosion
+## de flammes d'une boule de feu, une gerbe de soin, un éclair.
 ##
-## Une `PackedScene`, et non une simple texture : une explosion est une petite scène à elle
-## (AnimatedSprite2D, CPUParticles2D, AnimationPlayer, un shader...), et chacun monte la sienne sans
-## que le moteur ait à la connaître. Vide = rien ne se joue, et c'est le cas de tout ce qui existe
-## aujourd'hui.
+## Une `PackedScene`, et non une simple texture : une explosion est une petite scène à elle (AnimatedSprite2D,
+## CPUParticles2D, AnimationPlayer, un shader...), et chacun monte la sienne sans que le moteur ait à la connaître.
+## Vide = rien ne se joue, et c'est le cas de tout ce qui existe aujourd'hui.
 ##
-## Elle est posée sur la cible par Combat.jouer_effet_visuel, jouée si elle sait se jouer toute
-## seule, puis effacée : un effet visuel n'est pas un état, il ne laisse rien derrière lui.
-##
+## ⚠️ C'est l'écran CLASSIQUE qui la joue, et lui seul (`Combat.jouer_effet_visuel`) : posée sur la cible, jouée si
+## elle sait se jouer toute seule, puis effacée — un effet visuel n'est pas un état, il ne laisse rien derrière lui.
 ## ⚠️ Sans objet hors des combats : le camp n'a pas d'écran de bataille sur lequel la poser.
+## ⭐⭐ EN TACTIQUE, ELLE SERT DE REPLI à `anim_tactical` (juste plus bas) : un pouvoir qui ne déclare que celle-ci
+## se voit donc dans les DEUX écrans.
+## ⚠️ AUCUN PROJECTILE DANS CET ÉCRAN (décision de l'auteur, 20 déc. 2026) : il ne joue que l'impact.
+## `effet_de_projectile` ne concerne que le plateau.
 @export var effet_visuel: PackedScene = null
 
-## ⭐⭐⭐ LA MÊME ANIMATION, POUR L'ÉCRAN TACTIQUE (17 déc. 2026, demande de l'auteur : « regarder si on a des
-## paramètres pour l'animation des items/attaques et capacités »). Le combat standard aligne des portraits dans un
-## couloir, le combat tactique pose des sprites sur une grille de cases : un même effet ne se pose ni au même
-## endroit, ni à la même échelle. D'où DEUX champs, un par écran, et non un seul qui devrait servir aux deux.
+## ⭐⭐⭐ L'IMPACT EN COMBAT TACTIQUE (le plateau) : la même intention, posée sur une CASE au lieu d'un portrait.
 ##
-## ⚠️⚠️ `effet_visuel` GARDE SON NOM, et c'est délibéré : il est déjà branché (Combat.jouer_effet_visuel, dans
-## Scenes/Battle/combat.gd), et renommer un champ @export fait perdre la valeur écrite dans les .tres qui s'en
-## servent. Il joue donc le rôle de l'animation dite « standard » — deux noms pour deux écrans, jamais deux champs
-## pour la même chose, ce qui laisserait à l'auteur le soin de deviner lequel gagne.
+## Le combat standard aligne des portraits dans un couloir, le combat tactique pose des sprites sur une grille : un
+## même effet ne se pose ni au même endroit, ni à la même échelle. D'où un champ par écran, et non un seul qui
+## devrait servir aux deux.
 ##
-## ⚠️ RIEN NE LIT CELUI-CI ENCORE, et c'est voulu : le branchement viendra dans l'écran tactique
-## (Scenes/Battle/Tactical/combat_tactical.gd — _frapper pour un coup, _lancer_sur pour un pouvoir), quand
-## l'auteur aura des scènes à y mettre. Un champ vide ne joue rien.
-## ⭐⭐⭐ L'ANIMATION DU TRAJET, POUR UN POUVOIR QUI ENVOIE QUELQUE CHOSE (18 déc. 2026, demande de l'auteur :
-## « on peut avoir 1 animation de projectile — flèche, rayon, boule — + 1 animation à l'impact »). Elle PART DU
-## LANCEUR, tournée vers sa cible, et `effet_visuel` reste ce qu'il a toujours été : l'IMPACT posé à l'arrivée.
+## ⚠️ ELLE EST LUE D'ABORD, `effet_visuel` prenant le relais SI ELLE EST VIDE (voir `_l_effet_d_un_pouvoir`) : un
+## pouvoir qui ne déclare que la scène de l'autre écran se voit quand même, jamais l'inverse.
+## ⚠️ `effet_visuel` GARDE SON NOM, et c'est délibéré : renommer un champ @export fait perdre la valeur écrite dans
+## les `.tres` qui s'en servent. Deux noms pour deux écrans, jamais deux champs pour la même chose.
+## ⭐⭐⭐ OÙ ELLE TOMBE : sur CHAQUE CRÉATURE TOUCHÉE si `impact_global` est faux (le défaut), une seule fois sur la
+## zone s'il est vrai. Vide = rien ne se joue.
+@export var anim_tactical: PackedScene = null
+
+## ⭐⭐⭐ LE PROJECTILE DU COMBAT TACTIQUE : « flèche, rayon, boule » qui PART DU LANCEUR vers sa cible, l'impact
+## (`anim_tactical`) tombant à l'arrivée.
 ##
 ## ⭐⭐⭐ LE TRAJET DURE EXACTEMENT LA DURÉE DU CLIP DE CE PROJECTILE, et c'est tout l'intérêt : une boule de feu
 ## (clip court) file et explose, tandis qu'un SOUFFLE (clip long, dont le visuel EST le projectile) prend tout son
@@ -273,10 +275,31 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ##
 ## ⚠️⚠️ LAISSER CETTE CASE VIDE EST NORMAL ET SANS RISQUE : sans projectile, l'impact se joue sur place, comme
 ## avant ce champ. Aucun des `.tres` existants n'a à être touché.
+## ⚠️⚠️ AUCUN PROJECTILE DANS LE COMBAT CLASSIQUE (décision de l'auteur, 20 déc. 2026) : cet écran ne joue que
+## l'impact. Ce champ ne concerne que le plateau — et un projectile ne part JAMAIS sur soi-même, ni quand la zone
+## ne prend personne : dans ces deux cas, seul l'impact se joue.
 @export var effet_de_projectile: PackedScene = null
 
+## ⭐⭐⭐ COMBIEN DE PROJECTILES PAR CIBLE VISE (20 déc. 2026, demande de l'auteur : « un ou plusieurs projectile par
+## adversaire ciblé (ce serait bien d'avoir un nombre réglable ici) »). 1 par défaut : un seul projectile par
+## créature touchée. 3 donne une salve de trois vers chacune.
+##
+## ⚠️⚠️ CE NOMBRE EST PUREMENT VISUEL : il ne change AUCUNE règle. Le nombre de COUPS portés, les jets, les dégâts
+## et les états restent l'affaire du système (`multi_attack`, les effets) — ces projectiles ne sont que ce que
+## l'œil voit. Ne jamais s'en servir pour compter quoi que ce soit.
+@export_range(1, 10) var projectiles_par_cible: int = 1
 
-@export var anim_tactical: PackedScene = null
+## ⭐⭐⭐ L'IMPACT COUVRE-T-IL LA ZONE, OU TOMBE-T-IL SUR CHAQUE CIBLE ? (20 déc. 2026, demande de l'auteur :
+## « avoir les deux solutions serait top … juste un bool en dessous, impact global, faux par défaut ».)
+##
+## FAUX (le défaut) : UN IMPACT PAR CRÉATURE TOUCHÉE, posé sur elle — un soin de groupe sur trois alliés se voit
+## sur les trois, une boule de feu sur trois ennemis explose sur les trois.
+## VRAI : UN SEUL IMPACT, au centre de la zone, GROSSI par sa taille (`CROISSANCE_DE_L_IMPACT_PAR_CASE`, à côté de
+## `ECHELLE_DES_EFFETS` dans l'écran tactique) — la lecture « le sort couvre la zone ».
+##
+## ⚠️ Ne change rien aux règles ni à la liste des victimes : seulement OÙ l'impact se pose.
+## ⚠️ Un impact de zone ne « rapetisse » jamais sous l'échelle normale du plateau (voir la constante).
+@export var impact_global: bool = false
 
 
 ## ==============================================================================

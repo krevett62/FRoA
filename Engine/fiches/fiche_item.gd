@@ -402,26 +402,50 @@ func difficulte_de_parchemin() -> int:
 ## ⭐⭐⭐ DEUX ANIMATIONS PAR OBJET, UNE PAR ÉCRAN (demande de l'auteur : « regarder si on a des paramètres pour
 ## l'animation des items/attaques et capacités »). Le combat standard aligne des portraits dans un couloir, le
 ## combat tactique pose des sprites sur une grille de cases : le même coup d'épée ou la même fiole jetée ne se
-## posent ni au même endroit, ni à la même échelle. D'où DEUX champs, un par écran.
+## posent ni au même endroit, ni à la même échelle. D'où DEUX champs, un par écran, plus le projectile.
 ##
 ## Une `PackedScene`, comme pour les capacités (voir FicheCapacite.effet_visuel, et son anim_tactical) : le moteur
 ## ne connaît AUCUNE animation — il instancie la scène liée, lui dit de se jouer si elle sait le faire, et la
 ## retire. Vide = rien ne se joue, et c'est le cas de tout ce qui existe aujourd'hui.
 ##
-## ⚠️⚠️ RIEN NE LES LIT ENCORE, et c'est voulu : les deux écrans les brancheront quand il y aura des scènes à y
-## mettre. Les champs sont posés maintenant pour qu'il puisse les remplir au fur et à mesure, sans attendre le
-## code. Et parce qu'un objet PORTE l'attaque qu'on frappe avec lui, c'est bien ici que va l'animation d'un coup
-## d'arme comme celle d'un objet qu'on jette.
-##   • anim_standard : l'écran de combat classique (Scenes/Battle/combat.gd — l'objet y passe par
-##     _on_objet_selectionne, et l'animation de la CAPACITÉ qu'il porte par Combat.jouer_effet_visuel) ;
-##   • anim_tactical : l'écran tactique (Scenes/Battle/Tactical/combat_tactical.gd — _frapper pour un coup,
-##     _lancer_sur pour un pouvoir).
+## Et parce qu'un objet PORTE l'attaque qu'on frappe avec lui, c'est bien ici que va l'animation d'un coup d'arme
+## comme celle d'un objet qu'on jette.
+##   • anim_standard : l'écran de combat classique (`Scenes/Battle/combat.gd` — l'objet y passe par
+##     `_on_objet_selectionne`, et l'animation de la CAPACITÉ qu'il porte par `Combat.jouer_effet_visuel`) ;
+##   • anim_tactical : l'écran tactique (`Scenes/Battle/Tactical/combat_tactical.gd` — `_frapper` pour un coup,
+##     `_lancer_sur` pour un pouvoir).
 
 @export_group("Animation")
 ## ⭐ L'ANIMATION DANS LE COMBAT CLASSIQUE : ce que le joueur voit se poser au moment où l'objet sert.
+##
+## ⚠️⚠️ PAS ENCORE JOUÉE : l'écran classique ne lit aucune animation d'objet aujourd'hui — il joue seulement
+## l'impact de la CAPACITÉ que l'objet porte (`Combat.jouer_effet_visuel`). Le champ est prêt ; le branchement
+## viendra quand l'auteur voudra voir un coup d'épée ou une fiole jetée dans le couloir.
 @export var anim_standard: PackedScene = null
+
 ## ⭐ L'ANIMATION DANS LE COMBAT TACTIQUE : la même intention, posée sur une case au lieu d'un portrait.
+##
+## ⭐⭐ ELLE EST LUE, en deux temps : l'ARME tenue d'abord (`FicheItem.anim_tactical`), la CRÉATURE qui frappe à
+## défaut (`FicheEntite.anim_tactical`) — voir `_l_animation_d_un_coup`. Un objet utilisé comme POUVOIR passe par
+## l'animation de la capacité qu'il porte.
 @export var anim_tactical: PackedScene = null
+
+## ⭐⭐⭐ LE PROJECTILE DE CET OBJET, DANS LE COMBAT TACTIQUE : une flèche pour un arc, une dague pour une dague
+## lancée, une balle pour une arme à feu. Même règle que pour une capacité (`FicheCapacite.effet_de_projectile`) :
+## il PART DE L'ATTAQUANT, tourné vers le défenseur, et l'impact (`anim_tactical`) tombe à l'arrivée — le trajet
+## durant exactement la durée du clip du projectile.
+##
+## ⚠️⚠️ LAISSER VIDE EST NORMAL ET SANS RISQUE : sans projectile, l'impact se joue sur place, exactement comme
+## avant ce champ. Les armes de mêlée n'en ont pas besoin.
+## ⚠️⚠️ AUCUN PROJECTILE DANS LE COMBAT CLASSIQUE (décision de l'auteur, 20 déc. 2026) : ce champ ne concerne que
+## le plateau.
+@export var effet_de_projectile: PackedScene = null
+
+## ⭐⭐⭐ COMBIEN DE PROJECTILES PAR COUP PORTÉ (20 déc. 2026). 1 par défaut ; 3 pour une arme qui tire une salve.
+##
+## ⚠️⚠️ CE NOMBRE EST PUREMENT VISUEL : il ne change AUCUNE règle. Le nombre de COUPS portés, les jets, les dégâts
+## et les états restent l'affaire du système — ces projectiles ne sont que ce que l'œil voit.
+@export_range(1, 10) var projectiles_par_cible: int = 1
 
 
 ## ==============================================================================
