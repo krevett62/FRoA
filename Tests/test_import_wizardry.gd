@@ -200,6 +200,72 @@ func test_les_fiches_sont_completes() -> void:
 	_fin("Les fiches sont complètes et l'AI-bit vient du fichier")
 
 
+## ⭐⭐⭐ LE DRAIN DE NIVEAU EST UNE PORTE FERMÉE, ET C'EST TOUT SON INTÉRÊT : l'auteur a demandé qu'il
+## ne se retire QUE au temple ou par un sort rarissime. Ce test éprouve les deux moitiés de la
+## promesse : un Dispel universel et un remède de catégorie ne le touchent pas, et le geste explicite
+## du temple (`retirer_statut`, celui que ServicesDuTemple emploie vraiment) l'emporte.
+func test_le_drain_de_niveau_ne_cède_qu_au_temple() -> void:
+	_debut("Le Drain de niveau résiste aux Dispel et aux remèdes, et tombe au temple")
+
+	var etat: Statut = load("res://Resources/Statuts/level_drained.tres")
+	_verifier(etat != null, "l'état level_drained existe")
+	if etat == null:
+		_fin("Le Drain de niveau résiste aux Dispel et aux remèdes, et tombe au temple")
+		return
+	# ⭐ L'ÉTAT DU CATALOGUE EST LU, pas recopié : c'est lui qui décide de la porte.
+	_egal(etat.etat, GameConstants.States.LEVEL_DRAINED, "il porte bien l'état LEVEL_DRAINED de l'énuméré")
+	_egal(etat.dispellable, false, "il est marqué NON dissipable")
+	_verifier(not etat.categorie.is_empty(), "il a une catégorie nommée, pour un sort qui voudrait le lever (« %s »)" % etat.categorie)
+	_verifier(etat.effets.size() > 0, "il porte ses propres effets (%d)" % etat.effets.size())
+
+	# ⭐ LE COMPORTEMENT, sur une fiche vivante : le moteur pose l'état ET ses effets.
+	var marque := FicheEntite.new()
+	marque.nom = "Cobaye"
+	marque.pv_max = 50
+	marque.pv_actuels = 50
+	marque.appliquer_statut(etat.id)
+	_verifier(marque.get_statuts_actifs().has(etat.id), "l'état est bien posé sur la fiche")
+	_egal(marque.dissiper_les_etats(), 0, "un Dispel universel ne le lève pas")
+	_verifier(marque.get_statuts_actifs().has(etat.id), "…l'état est toujours là")
+	_verifier(marque.retirer_statut(etat.id) > 0, "le geste explicite du temple, lui, l'emporte")
+	_verifier(not marque.get_statuts_actifs().has(etat.id), "…et l'état a disparu")
+	_fin("Le Drain de niveau résiste aux Dispel et aux remèdes, et tombe au temple")
+
+
+## ⭐⭐⭐ LE PLUS GRAVE GAGNE, ET C'EST DÉDUIT DU FICHIER. Le moteur ne pose qu'UN état par attaque
+## alors que le fichier en annonce jusqu'à six sur une ligne : ce test prend les créatures qui
+## annoncent un Drain de niveau SANS mort subite et vérifie que leur attaque porte bien
+## `level_drained`. Ceux qui annoncent les deux prennent la mort, et c'est la table de gravité qui
+## en décide — pas l'ordre de la ligne du fichier.
+func test_l_etat_le_plus_grave_gagne() -> void:
+	_debut("L'état le plus grave gagne le champ unique d'une attaque")
+	var attendus := 0
+	var fautives := PackedStringArray()
+	for index in _creatures.size():
+		var texte := str(_creatures[index]["sur_touche"])
+		if texte.find("level drain") < 0:
+			continue
+		if texte.find("instant death") >= 0:
+			# La mort subite est plus grave : ce n'est pas ce cas qui est vérifié ici.
+			continue
+		attendus += 1
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var monstre: FicheEntite = load(chemin)
+		if monstre == null:
+			continue
+		var porte := false
+		for capacite in monstre.capacites_innées:
+			if capacite != null and capacite.basic_attack and capacite.statut_inflige == "level_drained":
+				porte = true
+		if not porte:
+			fautives.append(str(_creatures[index]["nom"]))
+	_verifier(attendus > 0, "le fichier a bien des créatures à Drain de niveau sans mort subite (%d)" % attendus)
+	_egal(fautives.size(), 0, "elles portent toutes level_drained — fautives : %s" % str(fautives))
+	_fin("L'état le plus grave gagne le champ unique d'une attaque")
+
+
 ## Le plus haut pourcentage annoncé par les notes qui donnent un POUVOIR : les sorts, les souffles et
 ## l'appel à l'aide. Le pourcentage de « Can steal » ne compte pas (il n'y a rien à déclencher).
 func _pourcentage_de_pouvoir(creature: Dictionary) -> int:

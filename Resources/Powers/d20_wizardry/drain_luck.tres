@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_jeyny"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_0jk6i"]
+
+[sub_resource type="Resource" id="Resource_621td"]
+script = ExtResource("1_jeyny")
+type = 3
+cible_stat = 13
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[resource]
+script = ExtResource("2_0jk6i")
+id = "drain_luck"
+nom = "Drain (Chance)"
+description = "Aspire la Chance de la cible : -1, CUMULATIF, sans limite de durée.
+(la valeur reste tant que la Malédiction tient ; le Drain de niveau, lui, se répare au temple)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets = Array[ExtResource("1_jeyny")]([SubResource("Resource_621td")])
+statut_inflige = "curse"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()

@@ -57,6 +57,11 @@ const SPRITE_DEFAUT: String = "res://Assets/Sprites/Monsters/Wizardry/Unidentifi
 const ICONE: String = "res://Assets/Icons/icon.svg"
 const DOSSIER_SORTS: String = "res://Resources/Spells/d20_custom"
 
+## ⭐⭐⭐ LES CAPACITÉS DE DRAIN, PARTAGÉES : l'outil les CHARGE au lieu de fabriquer un effet par
+## monstre. C'est ce qui les rend réutilisables dans du contenu écrit à la main, comme l'auteur l'a
+## demandé. Les huit statistiques y sont, y compris celles que le fichier n'emploie pas.
+const DOSSIER_DRAINS: String = "res://Resources/Powers/d20_wizardry"
+
 ## L'écart de l'échelle d'armure : l'AC du fichier est DESCENDANTE (10 = sans armure).
 const ECART_AC: int = 20
 
@@ -73,17 +78,50 @@ const ETATS_DU_FICHIER: Dictionary = {
 	"instant death": "dead",
 }
 
-## Les DRAINS de caractéristique du fichier, vers la caractéristique visée. L'auteur a tranché les
-## deux premiers (« drain luck et drain_vitality on peut pareil faire un curse cumulatif sur
-## Constitution et Chance ») : une Malédiction CUMULABLE de -1. Le fichier en emploie quatre autres
-## du même genre, traités de la même façon — « devotion » est la PIÉTÉ de Wizardry, donc la Sagesse.
+## Les DRAINS de caractéristique du fichier, vers la CAPACITÉ PARTAGÉE qui les porte. L'auteur a
+## tranché les deux premiers (« drain luck et drain_vitality on peut pareil faire un curse cumulatif
+## sur Constitution et Chance ») : une Malédiction CUMULABLE de -1. Le fichier en emploie quatre
+## autres du même genre, traités pareil — « devotion » est la PIÉTÉ de Wizardry, donc la Sagesse.
+##
+## ⭐⭐⭐ LES CAPACITÉS VIVENT DANS `Resources/Powers/d20_wizardry`, et l'outil les RÉUTILISE au lieu
+## d'inventer un effet par monstre : c'est ce que l'auteur a demandé (« ça pourra toujours servir en
+## custom »). Les huit statistiques sont couvertes, y compris la Dextérité et le Mental, que le
+## fichier n'emploie pas mais qu'un contenu écrit à la main pourra appeler.
 const DRAINS_DU_FICHIER: Dictionary = {
-	"drain luck": GameConstants.EffectTarget.LUC,
-	"drain vitality": GameConstants.EffectTarget.CON,
-	"drain strength": GameConstants.EffectTarget.FOR,
-	"drain agility": GameConstants.EffectTarget.AGI,
-	"drain iq": GameConstants.EffectTarget.INT,
-	"drain devotion": GameConstants.EffectTarget.SAG,
+	"drain luck": "drain_luck",
+	"drain vitality": "drain_constitution",
+	"drain strength": "drain_strength",
+	"drain agility": "drain_agility",
+	"drain iq": "drain_intelligence",
+	"drain devotion": "drain_wisdom",
+	"drain dexterity": "drain_dexterity",
+	"drain mental": "drain_mental",
+}
+
+## ⭐⭐⭐ LA GRAVITÉ DES ÉTATS, ET POURQUOI IL EN FAUT UNE. Le moteur ne pose QU'UN état par attaque,
+## alors que le fichier les cumule : « On hit, chance for:level drain(1), drain luck, sleep, poison,
+## paralyze, instant death » — six sur la même ligne, et c'est le Laughing Kettle. Sans cette table,
+## c'est le DERNIER mot écrit qui gagne, ce qui revient à tirer au sort : le même genre de monstre
+## poserait la mort subite plutôt que le drain de niveau selon l'ordre de la ligne.
+##
+## ⭐ ON GARDE DONC LE PLUS GRAVE, et les autres sont SIGNALÉS (jamais perdus en silence). Un état
+## absent de cette table vaut 10 : il s'efface devant tout ce qui est nommé ici.
+const GRAVITE_DES_ETATS: Dictionary = {
+	"dead": 100,
+	"petrified": 90,
+	"level_drained": 80,
+	"paralysis": 70,
+	"stun": 65,
+	"sleep": 60,
+	"charmed": 55,
+	"confused": 50,
+	"fear": 45,
+	"poison": 40,
+	"disease": 35,
+	"disease_con": 34,
+	"blind": 30,
+	"weaken": 25,
+	"curse": 20,
 }
 
 ## Ce que chaque type de créature rend immunisé — la règle du d20, pas celle du fichier : un mort
@@ -413,24 +451,28 @@ static func _sur_touche(c: Dictionary, monstre: FicheEntite,
 			if not _etat_existe(identifiant):
 				erreurs.append("« %s » : l'état « %s » n'est pas au catalogue" % [monstre.nom, identifiant])
 				continue
-			attaque.statut_inflige = identifiant
+			var ecarte := _poser_etat(attaque, identifiant)
+			if not ecarte.is_empty():
+				notes.append("« %s » : l'état « %s » cède la place à « %s » (plus grave)" % [
+					monstre.nom, ecarte, attaque.statut_inflige])
 			recenses["états infligés sur touche"] = int(recenses.get("états infligés sur touche", 0)) + 1
 			continue
 		if cle.begins_with("level drain"):
-			_curse(monstre, attaque, "Drain de niveau", [GameConstants.EffectTarget.TOUS_JETS,
-				GameConstants.EffectTarget.DD, GameConstants.EffectTarget.HP], [1, 1, 5])
-			recenses["level drain -> Malédiction (pas d'état LEVEL_DRAINED au catalogue)"] = \
-				int(recenses.get("level drain -> Malédiction (pas d'état LEVEL_DRAINED au catalogue)", 0)) + 1
+			if _poser_le_drain_de_niveau(monstre, attaque, notes):
+				var marque := "level drain -> l'etat level_drained (repare au temple seul)"
+				recenses[marque] = int(recenses.get(marque, 0)) + 1
 			continue
 		if cle == "armor destroyed":
+			# ⚠️ La DÉFENSE n'est pas une des huit statistiques : elle n'a donc pas de capacité
+			# partagée, et c'est ici, en une ligne, que sa malédiction s'écrit.
 			_curse(monstre, attaque, "Armure détruite", [GameConstants.EffectTarget.AC], [1])
 			recenses["armor destroyed -> Malédiction en défense"] = \
 				int(recenses.get("armor destroyed -> Malédiction en défense", 0)) + 1
 			continue
 		if DRAINS_DU_FICHIER.has(cle):
-			_curse(monstre, attaque, "Drain (%s)" % cle, [DRAINS_DU_FICHIER[cle]], [1])
-			var etiquette := "drain de caracteristique -> Malediction cumulable"
-			recenses[etiquette] = int(recenses.get(etiquette, 0)) + 1
+			if _drainer(attaque, DRAINS_DU_FICHIER[cle], notes):
+				var etiquette := "drain -> la capacite partagee de d20_wizardry"
+				recenses[etiquette] = int(recenses.get(etiquette, 0)) + 1
 			continue
 		erreurs.append("« %s » : attaque spéciale inconnue « %s »" % [monstre.nom, cle])
 
@@ -445,14 +487,91 @@ static func _curse(monstre: FicheEntite, attaque: FicheCapacite, nom: String,
 		var effet := EffetCapacite.new()
 		effet.type = GameConstants.Effect.CURSE
 		effet.cible_stat = cibles[i]
-		effet.formule = "-%d" % int(valeurs[i])
+		# ⚠️⚠️ LA VALEUR EST POSITIVE : C'EST LE TYPE QUI FAIT LE SIGNE. Écrire « -1 » ici ferait une
+		# malédiction qui RENFORCE, et c'est le bug qu'a révélé la lecture des états du catalogue —
+		# l'état `curse` porte « 1 » sur « toutes les caractéristiques », et le test de la fiche
+		# (`test_bonus_degats`) attend bien que la valeur de la cible BAISSE.
+		effet.formule = str(int(valeurs[i]))
 		effet.duree_type = GameConstants.EffectDuration.PERMANENT
 		effet.cumul = GameConstants.Cumul.CUMULABLE
 		effets.append(effet)
 	attaque.effets_hit = effets
-	attaque.statut_inflige = "curse"
+	# ⚠️ ON PASSE PAR LA TABLE DE GRAVITÉ, comme partout ailleurs : écrire « curse » ici, de but en
+	# blanc, écrasait un Drain de niveau déjà posé — et « armor destroyed » suit toujours les drains
+	# dans les lignes du fichier (LaLa Moo-Moo : « level drain(2), drain vitality, paralyze, armor
+	# destroyed »). Les EFFETS, eux, s'ajoutent quand même : seule l'étiquette de l'état est en jeu.
+	_poser_etat(attaque, "curse")
 	attaque.description = "%s\n(import Wizardry : « %s », cumulable, levable par les remèdes)" % [
 		attaque.description, nom]
+
+
+## ⭐⭐⭐ LE SEUL ENDROIT OÙ `statut_inflige` S'ÉCRIT, avec la table de gravité : le plus grave gagne,
+## et celui qui est écarté est RENDU pour que l'appelant le dise — une attaque spéciale perdue en
+## silence serait une donnée que le fichier porte et que la fiche n'a plus.
+static func _poser_etat(attaque: FicheCapacite, identifiant: String) -> String:
+	if identifiant.is_empty():
+		return ""
+	var actuel := attaque.statut_inflige
+	if actuel.is_empty():
+		attaque.statut_inflige = identifiant
+		return ""
+	if int(GRAVITE_DES_ETATS.get(identifiant, 10)) > int(GRAVITE_DES_ETATS.get(actuel, 10)):
+		attaque.statut_inflige = identifiant
+		return actuel
+	return identifiant
+
+
+## ⭐⭐ LE DRAIN DE CARACTÉRISTIQUE : on ne fabrique PAS l'effet ici, on COPIE celui de la capacité
+## partagée de `Resources/Powers/d20_wizardry`. C'est ce qui la rend réutilisable ailleurs, et c'est
+## ce que l'auteur a demandé (« ça pourra toujours servir en custom »).
+static func _drainer(attaque: FicheCapacite, identifiant: String, notes: PackedStringArray) -> bool:
+	var chemin := "%s/%s.tres" % [DOSSIER_DRAINS, identifiant]
+	if not ResourceLoader.exists(chemin):
+		return false
+	var drain: FicheCapacite = load(chemin)
+	if drain == null:
+		return false
+	var effets: Array = attaque.effets_hit.duplicate()
+	for effet in drain.effets:
+		# ⚠️⚠️ ON DUPLIQUE. `load()` met la ressource en CACHE : sans copie, les centaines de fiches
+		# qui appellent le même drain partageraient LA MÊME instance d'effet, et la moindre mutation
+		# en cours de partie contaminerait toutes les autres créatures. C'est arrivé sous les yeux de
+		# cet outil : après un import, `drain_strength` (Force, cible 8) se retrouvait porteur de la
+		# cible 5, et un « Armor Eater » qui n'a que « armor destroyed » affichait la cible d'un drain.
+		effets.append(effet.duplicate())
+	attaque.effets_hit = effets
+	# ⭐ La capacité pose la Malédiction du catalogue : c'est elle qui rend la perte LEVABLE par les
+	# remèdes ordinaires. Le Drain de niveau, lui, ne l'est pas — et c'est toute la différence.
+	#
+	# ⚠️⚠️ LE DRAIN DE NIVEAU GAGNE, parce que le moteur ne pose QU'UN état par attaque et que le
+	# fichier les cumule pourtant sur la même créature (« level drain(1), drain luck, sleep... », le
+	# Laughing Kettle et LaLa Moo-Moo le font tous les deux). Les effets de la caractéristique sont
+	# quand même ajoutés : la perte s'applique, et c'est le drain de niveau — le plus grave, celui
+	# que le temple doit réparer — que la fiche annonce.
+	var ecarte := _poser_etat(attaque, drain.statut_inflige)
+	if not ecarte.is_empty():
+		notes.append("le drain « %s » cède la place à « %s » (plus grave)" % [ecarte, attaque.statut_inflige])
+	attaque.description = "%s\n(import Wizardry : %s, cumulable, levable par les remèdes)" % [
+		attaque.description, drain.nom]
+	return true
+
+
+## ⭐⭐⭐ LE DRAIN DE NIVEAU : l'état `level_drained` du catalogue, que le TEMPLE SEUL répare. Les
+## Dispel et les remèdes ne le touchent pas (l'état porte `dispellable = false`), et le temple le
+## retire par `retirer_statut`, qui n'est pas une porte de levée mais un geste explicite du moteur.
+##
+## ⚠️ Le fichier annonce COMBIEN de niveaux (« level drain(2) »), mais le moteur pose UN état : on
+## pose le sien et c'est SIGNALÉ, à l'auteur de dire s'il veut le voir s'appliquer plusieurs fois.
+static func _poser_le_drain_de_niveau(monstre: FicheEntite, attaque: FicheCapacite,
+	notes: PackedStringArray) -> bool:
+	if not _etat_existe("level_drained"):
+		notes.append("« %s » : l'état level_drained n'est pas au catalogue" % monstre.nom)
+		return false
+	var ecarte := _poser_etat(attaque, "level_drained")
+	if not ecarte.is_empty():
+		notes.append("« %s » : l'état « %s » cède la place au Drain de niveau" % [monstre.nom, ecarte])
+	attaque.description = "%s\n(import Wizardry : drain de niveau, réparable au temple seulement)" % attaque.description
+	return true
 
 
 ## Les lignes « Notes: » : sorts, souffle, régénération, vol, appel à l'aide.
