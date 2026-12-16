@@ -60,6 +60,16 @@ static var _essai_en_cours: bool = false
 static var _memoire: Dictionary = {}
 
 var _choix_systeme: OptionButton
+## ⭐⭐⭐ LA CASE DU MODE TACTIQUE (20 déc. 2026, demande de l'auteur : « une case à cocher mode tactique sur l'écran
+## de combat debug comme ça je peux passer d'un mode à l'autre sans quitter et éditer ma config à chaque fois »).
+##
+## ⚠️⚠️ ELLE N'ÉCRIT AUCUN FICHIER : elle pose le drapeau sur la CONFIGURATION ACTIVE, en mémoire, le temps de
+## l'essai — c'est `GameState.lancer_combat` qui lit `ConfigurationPartie.ecran_de_combat()`. Et elle est RENDUE en
+## quittant l'arène (voir `_mettre_de_cote` / `_restituer`) : sans ça, un essai sur le plateau laisserait la partie
+## du joueur en tactique, ce qui est exactement le genre de surprise qu'on ne veut pas.
+var _case_plateau: CheckBox
+## Le drapeau de la configuration tel qu'il était AVANT l'essai : c'est lui qu'on rend.
+var _plateau_mis_de_cote: bool = false
 var _choix_table: OptionButton
 var _choix_entree: OptionButton
 var _choix_joueur: Array[OptionButton] = []
@@ -175,6 +185,21 @@ func _construire_interface() -> void:
 
 	_titre(gauche, "CONFIGURATION (système, classes, races, roster, monstres)")
 	_choix_systeme = _liste(gauche, 250.0)
+
+	# ⭐⭐⭐ LA CASE DU MODE TACTIQUE (20 déc. 2026, demande de l'auteur) : passer d'un écran de combat à l'autre
+	# sans quitter l'arène et sans éditer une configuration entre deux essais.
+	# ⚠️ Elle vaut pour L'ESSAI, pas pour la partie : le drapeau est posé sur la configuration ACTIVE, en mémoire,
+	# et rendu en quittant l'arène (voir `_mettre_de_cote` / `_restituer`).
+	_case_plateau = CheckBox.new()
+	_case_plateau.text = "Mode tactique — le prochain combat s'ouvre sur le plateau"
+	_case_plateau.tooltip_text = (
+		"Cochée : le combat de l'essai s'ouvre sur le PLATEAU TACTIQUE.\n"
+		+ "Décochée : il s'ouvre sur l'écran CLASSIQUE (le couloir).\n\n"
+		+ "Réglage d'ESSAI : aucun fichier de configuration n'est modifié, et le choix de la partie est rendu "
+		+ "en quittant l'arène."
+	)
+	_case_plateau.custom_minimum_size = Vector2(0, 32)
+	gauche.add_child(_case_plateau)
 
 	_titre(gauche, "RENCONTRE (garnit les cinq emplacements d'un coup)")
 	var ligne_rencontre := HBoxContainer.new()
@@ -560,6 +585,13 @@ func _remplir_systemes() -> void:
 			break
 	_selectionner_valeur(_choix_systeme, vise)
 
+	# ⚠️ LA CASE DU MODE TACTIQUE SUIT LA CONFIGURATION ACTIVE, au premier passage : on voit donc d'un coup d'œil
+	# ce que la PARTIE utilise aujourd'hui. ⭐ La reprise gagne, comme pour le système juste au-dessus : c'est
+	# `restaurer_les_choix` qui repasse après, et un essai repris retrouve son propre choix.
+	var active := ConfigurationPartie.get_active()
+	if active != null:
+		_case_plateau.button_pressed = active.combat_sur_le_plateau
+
 
 func _remplir_distances(liste: OptionButton) -> void:
 	liste.clear()
@@ -894,6 +926,14 @@ func _mettre_de_cote() -> void:
 	_equipe_mise_de_cote = GameState.equipe_active # peut être nulle : c'est _essai_en_cours qui compte
 	_essai_en_cours = true
 	GameState.slot_actuel = GameState.SLOT_AUCUN
+	# ⭐⭐⭐ ET LE MODE DE COMBAT AVEC (20 déc. 2026, la case de l'arène) : la case pose le drapeau sur la
+	# configuration ACTIVE — c'est `ConfigurationPartie.ecran_de_combat()` que lit `GameState.lancer_combat` pour
+	# ouvrir l'une ou l'autre scène — et la valeur d'origine est mise de côté pour être rendue.
+	# ⚠️⚠️ EN MÉMOIRE SEULEMENT : aucun `.tres` de l'auteur n'est écrit, jamais.
+	var active := ConfigurationPartie.get_active()
+	if active != null:
+		_plateau_mis_de_cote = active.combat_sur_le_plateau
+		active.combat_sur_le_plateau = _case_plateau != null and _case_plateau.button_pressed
 
 
 func _restituer() -> void:
@@ -901,6 +941,11 @@ func _restituer() -> void:
 	# ⭐⭐⭐ ET LA CONFIGURATION AVEC, sur CE chemin aussi (le retour d'un essai combattu) : l'arène a
 	# appliqué la sienne avant de lancer le combat, elle rend donc la sienne à la partie.
 	ConfigurationPartie.active = _configuration_mise_de_cote
+	# ⭐⭐⭐ ET LE MODE DE COMBAT AUSSI (20 déc. 2026) : un essai sur le plateau ne laisse pas la partie du joueur
+	# en tactique — c'est la promesse de la case de l'arène, et elle vaut sur les DEUX chemins de retour.
+	var active := ConfigurationPartie.get_active()
+	if active != null:
+		active.combat_sur_le_plateau = _plateau_mis_de_cote
 	# Le système de la partie, rendu tel qu'il était : un essai en d100 ne laisse pas la partie
 	# en d100 (le sélecteur suit d'ailleurs tout seul, voir _remplir_systemes).
 	GameState.systeme_de_regles = _systeme_mis_de_cote
@@ -1082,6 +1127,10 @@ func memoriser_les_choix() -> void:
 		# emplacement réglé au matin vide de tout ce qu'on y avait mis — et il faudrait tout refaire
 		# entre deux essais, ce qui est exactement ce que cette mémoire existe pour éviter.
 		"prepares": _prepares,
+		# ⭐⭐⭐ LE MODE DE COMBAT CHOISI part avec les choix, comme le reste (20 déc. 2026) : revenir d'un essai
+		# sur le plateau doit rendre l'arène DANS L'ÉTAT où on l'a laissée, sinon la case se décocherait à chaque
+		# retour et il faudrait la recocher — exactement ce que cette case existe pour éviter.
+		"plateau": _case_plateau != null and _case_plateau.button_pressed,
 	}
 
 
@@ -1111,6 +1160,11 @@ func restaurer_les_choix() -> bool:
 	if _choix_systeme.selected != int(_memoire.get("systeme", -1)) or retrouvee:
 		# Le système d'abord : c'est lui qui filtre la liste des monstres.
 		_remplir_monstres()
+	# ⭐⭐⭐ LE MODE DE COMBAT REPRIS, comme le reste (20 déc. 2026) : on revient d'un essai sur le plateau, la case
+	# est donc encore cochée. ⚠️ Le défaut est l'état COURANT de la case (celui que `_remplir_systemes` vient de
+	# poser d'après la configuration active), pas une valeur écrite ici.
+	if _case_plateau != null:
+		_case_plateau.button_pressed = bool(_memoire.get("plateau", _case_plateau.button_pressed))
 	# La rencontre, par le CHEMIN de sa table : un index bougerait si un fichier s'ajoutait.
 	var table := str(_memoire.get("table", ""))
 	if not table.is_empty():
