@@ -384,3 +384,67 @@ func test_le_nom_affiche_vient_de_la_ressource() -> void:
 	)
 
 	_fin("Le nom et l'abréviation affichés viennent de la ressource de la classe")
+
+
+## ==============================================================================
+## 7. LE REPLI DU CODE — POUR CE QU'AUCUN SYSTÈME NE FOURNIT
+## ==============================================================================
+
+## ⭐⭐⭐ LA DEUXIÈME MOITIÉ DE LA DÉCISION DE L'AUTEUR (20 déc. 2026, ses mots) : « Je ne comprends pas pourquoi tu
+## veux me générer 13 classes d20 ? Elles sont dans l'enum certes, mais si la config pointe un dossier avec
+## uniquement 4 d'entre elles on n'utilise que ces 4 là en jeu. La seule exception que je vois en effet sont les
+## classes de monstre qui elles devraient avoir un repli car n'existent pas en ressource pour le moment dans aucun
+## système. »
+##
+## ⚠️⚠️ CE QUI EST ÉPROUVÉ ICI, et c'est DEUX choses : une classe qu'AUCUN dossier ne fournit (les monstres — le
+## bestiaire a besoin de leur nom et de leur édition) SE NOMME quand même, par le REPLI du code ; et une classe
+## qu'UN dossier fournit ne prend JAMAIS ce nom-là. Sans le second point, le premier serait vrai par accident.
+##
+## ⚠️ C'est le MÉCANISME du repli qui est éprouvé, jamais un équilibrage : l'essai LIT la table du code
+## (`GameConstants.NOMS_CLASSES`) et cherche sa classe PAR SA PROPRIÉTÉ — une classe que le code nomme et qu'aucun
+## dossier ne fournit. Il ne recopie donc aucun nom, et il ne nomme aucune classe en dur.
+func test_le_repli_du_code_sert_les_classes_qu_aucun_dossier_ne_fournit() -> void:
+	_debut("Le repli du code sert les classes qu'aucun dossier ne fournit")
+
+	_nettoyer()
+	# Un dossier d'essai qui contient UNE seule classe : tout le reste du catalogue n'est fourni par personne.
+	_ecrire_classe(GameConstants.Classes.GUERRIER, "Protecteur de l'essai", "1d1", "guerrier_du_repli")
+	DefinitionsPersonnage.charger_classes_du_dossier(DOSSIER_ESSAI)
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_ESSAI_RACES)
+	DefinitionsPersonnage.recharger()
+
+	# ⭐ ON CHERCHE LA CLASSE PAR SA PROPRIÉTÉ : le code la nomme, aucun dossier ne la fournit, et elle est définie.
+	var du_dossier: Array = DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier()
+	var sans_dossier: int = -1
+	for id_classe in GameConstants.Classes.values():
+		if not GameConstants.NOMS_CLASSES.has(id_classe):
+			continue
+		if du_dossier.has(id_classe) or DefinitionsPersonnage.get_classe(id_classe) == null:
+			continue
+		sans_dossier = id_classe
+		break
+	_verifier(sans_dossier >= 0, "Le catalogue en compte au moins une : une classe que le code nomme et que personne ne fournit")
+
+	if sans_dossier >= 0:
+		var nom_du_repli: String = str(GameConstants.NOMS_CLASSES.get(sans_dossier, ""))
+		_egal(
+			DefinitionsPersonnage.nom_de_classe(sans_dossier), nom_du_repli,
+			"Elle SE NOMME quand même, par le repli du code (le bestiaire en a besoin)"
+		)
+		_verifier(
+			not DefinitionsPersonnage.abrege_de_classe(sans_dossier).strip_edges().is_empty(),
+			"…et son abréviation est lisible aussi, jamais vide"
+		)
+
+	# ⚠️ LE VERSANT OPPOSÉ, celui qui donne son sens au reste : la classe DU DOSSIER ne prend pas le nom du repli.
+	var nom_du_fichier: String = "Protecteur de l'essai"
+	_egal(
+		DefinitionsPersonnage.nom_de_classe(GameConstants.Classes.GUERRIER), nom_du_fichier,
+		"Une classe qu'un dossier fournit prend le nom de SA RESSOURCE"
+	)
+	_verifier(
+		nom_du_fichier != str(GameConstants.NOMS_CLASSES.get(GameConstants.Classes.GUERRIER, "")),
+		"…et surtout PAS celui du code — c'est le défaut que l'auteur a vécu sur Chaz (« chasseur force » à l'écran, « Protecteur » dans sa ressource)"
+	)
+
+	_fin("Le repli du code sert les classes qu'aucun dossier ne fournit")

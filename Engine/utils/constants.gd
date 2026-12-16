@@ -2434,8 +2434,12 @@ static func get_nom_classe(id_classe: Classes) -> String:
 	# pendant que la ressource de la classe disait « Protecteur » — l'auteur changeait sa donnée, et le code
 	# répondait à sa place.
 	# ⚠️ Il ne reste donc qu'un usage : les FABRIQUES du code (DefinitionsPersonnage._fabriquer_*), qui donnent un
-	# nom aux classes et races qui n'ont PAS de ressource — et l'outil qui écrit ces ressources (Outils/). Elles
-	# partiront avec les fabriques.
+	# nom aux classes et races qui n'ont PAS de ressource — et l'outil qui écrit ces ressources (Outils/).
+	# ⭐⭐⭐ ET CE N'EST PAS UN RESTE À SUPPRIMER (20 déc. 2026, deuxième décision de l'auteur : « les classes de
+	# monstre … devraient avoir un repli car n'existent pas en ressource pour le moment dans aucun système »). Le
+	# bestiaire a besoin du nom et de l'édition des monstres alors qu'AUCUN dossier ne les fournit : ce repli-là est
+	# normal et ne se signale pas. ⚠️ Ce qui n'existe plus : un ÉCRAN qui lit cette table pour une classe jouée —
+	# c'est ce qui affichait « Chaz (chasseur force) » au lieu de « Protecteur ».
 	return NOMS_CLASSES.get(id_classe, "Inconnu")
 static func get_nom_race(id_race: Races) -> String:
 	# ⚠️ Même règle : voir get_nom_classe ci-dessus, et DefinitionsPersonnage.nom_de_race.

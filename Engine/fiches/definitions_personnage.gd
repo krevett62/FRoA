@@ -699,13 +699,29 @@ static func get_race(id: GameConstants.Races) -> DefinitionRace:
 ## disait « Protecteur ». DEUX vérités, et c'était celle du CODE qui s'affichait — donc l'auteur changeait sa
 ## ressource et ne voyait rien bouger.
 ##
-## ⚠️ LE CODE N'INVENTE PLUS AUCUN NOM : ces trois fonctions lisent la définition, et s'il n'y en a pas, elles
-## SIGNALENT (une fois par identifiant, avec le dossier à corriger) puis rendent l'IDENTIFIANT de l'énuméré
-## (« CHAZ »). C'est un défaut de DONNÉES, il doit se voir — pas se rattraper en silence avec une table.
+## ⭐⭐⭐ CE QU'UNE CLASSE HORS DU DOSSIER DEVIENT — ET POURQUOI LE REPLI DU CODE EST NORMAL (20 déc. 2026,
+## deuxième décision de l'auteur : « Je ne comprends pas pourquoi tu veux me générer 13 classes d20 ? Elles sont
+## dans l'enum certes, mais si la config pointe un dossier avec uniquement 4 d'entre elles on n'utilise que ces
+## 4 là en jeu. La seule exception que je vois sont les classes de monstre qui elles devraient avoir un repli car
+## n'existent pas en ressource pour le moment dans aucun système. ») :
+##
+##   • une classe DU DOSSIER a sa ressource ⇒ son nom vient d'elle, et de rien d'autre ;
+##   • une classe HORS du dossier n'est PAS utilisée par la partie : les catalogues sont filtrés par ce dossier
+##     (voir get_classes_du_systeme), donc aucun écran ne demande son nom. Si un chemin la demande quand même,
+##     elle garde les valeurs de la FABRIQUE DU CODE (`_fabriquer_*`, tables `GameConstants.NOMS_*`) : ⭐ C'EST LE
+##     REPLI, et il est LÉGITIME — c'est ce qui fait vivre les classes de monstre, dont le bestiaire a besoin alors
+##     qu'AUCUN système ne les fournit en ressource. Il ne se signale pas : ce n'est pas un défaut ;
+##   • une classe qui n'existe NULLE PART (ni dossier, ni fabrique) reste un défaut de données, et là on SIGNALE.
+##
+## ⚠️⚠️ CONSÉQUENCE : il n'y a RIEN À ÉCRIRE pour les treize classes du d20 que l'énuméré porte sans qu'aucun
+## dossier ne les fournisse. Les générer serait écrire des .tres que personne ne lit.
+##
+## ⚠️ LE CODE N'INVENTE TOUJOURS AUCUN NOM POUR UNE CLASSE QU'ON JOUE : ces trois fonctions lisent la définition
+## (donc la ressource, quand elle existe), et une classe qui n'existe nulle part rend l'IDENTIFIANT de l'énuméré
+## (« CHAZ ») au lieu d'une phrase inventée.
 static func nom_de_classe(id_classe: GameConstants.Classes) -> String:
 	var def_classe := get_classe(id_classe)
 	if def_classe != null and not def_classe.nom.strip_edges().is_empty():
-		_signaler_un_nom_du_code("classe", identifiant_de_classe(id_classe), _ids_du_dossier_classes.has(id_classe))
 		return def_classe.nom.strip_edges()
 	_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
 	return identifiant_de_classe(id_classe)
@@ -714,7 +730,6 @@ static func nom_de_classe(id_classe: GameConstants.Classes) -> String:
 static func nom_de_race(id_race: GameConstants.Races) -> String:
 	var def_race := get_race(id_race)
 	if def_race != null and not def_race.nom.strip_edges().is_empty():
-		_signaler_un_nom_du_code("race", identifiant_de_race(id_race), _ids_du_dossier_races.has(id_race))
 		return def_race.nom.strip_edges()
 	_signaler_la_definition_absente("race", identifiant_de_race(id_race), dossier_du_jeu_races)
 	return identifiant_de_race(id_race)
@@ -725,7 +740,6 @@ static func nom_de_race(id_race: GameConstants.Races) -> String:
 static func abrege_de_classe(id_classe: GameConstants.Classes) -> String:
 	var def_classe := get_classe(id_classe)
 	if def_classe != null and not def_classe.get_abrege().strip_edges().is_empty():
-		_signaler_un_nom_du_code("classe", identifiant_de_classe(id_classe), _ids_du_dossier_classes.has(id_classe))
 		return def_classe.get_abrege().strip_edges()
 	_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
 	return identifiant_de_classe(id_classe).substr(0, 3)
@@ -769,29 +783,12 @@ static func _signaler_la_definition_absente(genre: String, identifiant: String, 
 	)
 
 
-## ⚠️⚠️ LE REPLI QUI RESTE, ET IL SE DIT (20 déc. 2026). Une CLASSE (ou une race) qui n'a PAS de ressource reçoit
-## son nom de la FABRIQUE DU CODE (`_fabriquer_*`, table `GameConstants.NOMS_*`) : l'écran affiche donc encore une
-## phrase écrite dans le code pour elle. C'est le dernier morceau de ce que l'auteur refuse — il est SIGNALÉ, une
-## fois par identifiant, pour qu'on sache quoi écrire, et il disparaîtra avec les fabriques.
-##
-## ⚠️ Le jour où toutes les classes et races auront leur .tres dans le dossier déclaré, ce message ne se taira tout
-## seul : c'est exactement lui qui dit quand le travail est fini.
-static func _signaler_un_nom_du_code(genre: String, identifiant: String, vient_du_dossier: bool) -> void:
-	if vient_du_dossier:
-		return
-	var cle := "code:%s:%s" % [genre, identifiant]
-	if _deja_signalees.has(cle):
-		return
-	_deja_signalees[cle] = true
-	# ⚠️⚠️ UN AVERTISSEMENT, PAS UNE ERREUR : c'est une situation NORMALE aujourd'hui (beaucoup de classes n'ont pas
-	# encore leur .tres), et un `push_error` ferait rougir un essai qui se contente d'OUVRIR une fiche de monstre —
-	# le harnais les compte comme des échecs. Le cri, c'est le jeu qui le pousse à l'ouverture (voir
-	# `verifier_la_configuration`).
-	push_warning(
-		"Le nom de la %s « %s » vient encore du CODE (aucune ressource ne le porte) : écris son .tres dans le dossier "
-		% [genre, identifiant]
-		+ "de %s de la partie pour qu'il vive là, comme les autres." % ("classes" if genre == "classe" else "races")
-	)
+## ⚠️⚠️ LE REPLI DU CODE NE SE SIGNALE PLUS (20 déc. 2026). Une classe (ou une race) qui n'a pas de ressource reçoit
+## son nom de la FABRIQUE DU CODE (`_fabriquer_*`, tables `GameConstants.NOMS_*`) — et c'est NORMAL : la partie ne
+## lit que les classes de son dossier, et celles qui vivent hors de ce dossier ne sont demandées par aucun écran ;
+## celles qui restent sont les classes de MONSTRE, qu'aucun système ne fournit en ressource et que le bestiaire
+## doit pourtant nommer. Le message « le nom vient encore du CODE, écris son .tres » qui vivait ici ne pouvait donc
+## se déclencher QUE sur des cas légitimes : il a été retiré (décision de l'auteur, ses mots en tête de ce bloc).
 
 
 static func get_toutes_classes() -> Array[DefinitionClasse]:
@@ -1204,7 +1201,12 @@ static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionCla
 	# « ça doit DEGAGER ! On utilise une ressource et point »). Cette fonction fabrique le DÉFAUT d'une classe qui
 	# n'a PAS de ressource ; les ÉCRANS, eux, lisent la définition par `nom_de_classe` / `abrege_de_classe` (plus
 	# haut), donc ils ne peuvent plus raconter autre chose que la donnée.
-	# ⚠️ Ces tables partiront avec ces fabriques, le jour où toutes les classes auront leur .tres.
+	# ⭐⭐⭐ ET CE DÉFAUT EST LE REPLI NORMAL, pas un reste à supprimer (deuxième décision de l'auteur, même jour) :
+	# « les classes de monstre … devraient avoir un repli car n'existent pas en ressource pour le moment dans aucun
+	# système ». Le bestiaire a besoin de leur nom et de leur édition alors qu'aucun dossier ne les fournit : c'est
+	# bien ici que ça se passe, et ça ne se signale pas. Les tables restent donc tant que ces classes n'existent
+	# qu'ici — et si l'auteur décide un jour d'écrire leurs .tres, Outils/classes_vers_tres.gd les écrit (il ne
+	# remplace jamais un fichier existant).
 	def_classe.nom = str(GameConstants.NOMS_CLASSES.get(id_classe, ""))
 	def_classe.abrege = str(GameConstants.ABREGES_CLASSES.get(id_classe, ""))
 	def_classe.de_vie = str(table.get("de_vie", "1d8"))
