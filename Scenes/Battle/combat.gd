@@ -620,10 +620,12 @@ func _resoudre_action_joueur(joueur: FicheEntite) -> void:
 			# debout, et c'est le classeur qui l'appelle « Multi attack ».
 			var arme: FicheItem = joueur.get_arme_equipee()
 			var fournir_cibles: Callable
+			# ⚠️ Le paramètre reçu est l'ATTAQUE du coup (voir executer_et_annoncer_salve) : le héros joue la règle
+			# de son ARME, sans le lire — c'est le monstre qui a besoin de la `cible` de son pouvoir.
 			if arme != null and arme.attaque_le_groupe:
-				fournir_cibles = func() -> Array[FicheEntite]: return groupe.get_vivants()
+				fournir_cibles = func(_cap_du_coup: FicheCapacite = null) -> Array[FicheEntite]: return groupe.get_vivants()
 			else:
-				fournir_cibles = func() -> Array[FicheEntite]: return [groupe.get_premier_vivant()]
+				fournir_cibles = func(_cap_du_coup: FicheCapacite = null) -> Array[FicheEntite]: return [groupe.get_premier_vivant()]
 			await executer_et_annoncer_salve(joueur, fournir_cibles)
 			if etait_cache_attaque:
 				Discretion.reveler(joueur)
@@ -765,7 +767,21 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 				# `.assign()` convertit, comme partout ailleurs dans ce fichier.
 				var attaques: Array[FicheCapacite] = [] as Array[FicheCapacite]
 				attaques.assign(action.get("attaques_de_base", []))
-				var fournir_cibles := func() -> Array[FicheEntite]: return [cible]
+				# ⭐⭐⭐ LE COUP DU MONSTRE SUIT ENFIN SA PROPRE RÈGLE (20 déc. 2026, retour de l'auteur : « à chaque
+				# fois qu'il utilise thunder halbert il n'attaque qu'un seul personnage (alors que c'est une attaque
+				# qui cible le groupe) »). ⚠️⚠️ ELLE ÉTAIT ÉCRITE EN DUR ICI — `return [cible]`, quel que soit le
+				# pouvoir : un héros suivait la règle de son arme, le plateau tactique lisait la `cible` du pouvoir,
+				# et le monstre du classique ignorait les deux.
+				# ⭐ La règle vit maintenant dans la couche partagée (voir ActionsDeCombat.le_coup_prend_le_groupe :
+				# la cible de la CAPACITÉ, puis celle de l'ARME), et elle est REDEMANDÉE À CHAQUE COUP — le Callable
+				# reçoit l'attaque du moment, donc une salve dont les coups diffèrent reste juste.
+				var arme_du_monstre: FicheItem = monstre.get_arme_equipee()
+				var fournir_cibles := func(cap_du_coup: FicheCapacite = null) -> Array[FicheEntite]:
+					if ActionsDeCombat.le_coup_prend_le_groupe(arme_du_monstre, cap_du_coup):
+						return equipe_joueurs.filter(
+							func(p: FicheEntite) -> bool: return p != null and p.est_vivant()
+						)
+					return [cible]
 				await executer_et_annoncer_salve(monstre, fournir_cibles, attaques)
 		"CAPACITE":
 			# ⚠️ Le geste complet (résolution + écran + annonce) vit dans lancer_et_annoncer : les
@@ -912,12 +928,6 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 		var main_secondaire := coup >= nb_coups
 		# Les cibles sont relues ici, donc relues VIVANTES : une arme de groupe ne frappe jamais un
 		# cadavre, et un ennemi tombé au coup précédent laisse la place à ceux qui restent.
-		var sur_ce_coup: Array[FicheEntite] = fournir_cibles.call()
-		var cibles := sur_ce_coup.filter(
-			func(c: FicheEntite) -> bool: return c != null and c.est_vivant()
-		)
-		if cibles.is_empty():
-			break
 		# ⭐ CHAQUE COUP PEUT ÊTRE UNE ATTAQUE DIFFÉRENTE : la créature qui déclare des attaques de
 		# base les prend à tour de rôle — le pit fiend mord, griffe puis frappe à la masse — au lieu
 		# de répéter trois fois l'attaque par défaut de sa fiche.
@@ -926,6 +936,15 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 			if not attaques_de_base.is_empty() and not main_secondaire
 			else null
 		)
+		# ⭐⭐⭐ ET LES CIBLES SONT DEMANDÉES AVEC CE COUP-LÀ (20 déc. 2026) : la règle dépend de l'attaque — la
+		# `cible` de la CAPACITÉ (« Thunder halbert » vise le groupe, le classeur le dit) avant celle de l'ARME.
+		# ⚠️ On les demandait AVANT de savoir quel coup partait, donc on ne pouvait pas la lire.
+		var sur_ce_coup: Array[FicheEntite] = fournir_cibles.call(attaque)
+		var cibles := sur_ce_coup.filter(
+			func(c: FicheEntite) -> bool: return c != null and c.est_vivant()
+		)
+		if cibles.is_empty():
+			break
 		# Une attaque épuisée (recharge tombée) ou impossible à payer à cet instant rend la main à
 		# l'attaque par défaut de la fiche : le coup part quand même.
 		if attaque != null and attaquant.peut_lancer(attaque):

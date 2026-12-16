@@ -209,6 +209,28 @@ static func l_arme_frappe_tout_le_groupe(arme: FicheItem) -> bool:
 	return arme != null and arme.attaque_le_groupe
 
 
+## ⭐⭐⭐ CE QU'UN COUP PREND AVEC LUI — la règle est DOUBLE, et dans cet ordre (20 déc. 2026, retour de l'auteur :
+## « je ne comprends pas pourquoi à chaque fois qu'il utilise thunder halbert il n'attaque qu'un seul personnage
+## (alors que c'est une attaque qui cible le groupe) … pourtant pour le boomerang d'alys qui est une attaque de base
+## (arme) elle fonctionne bien sur un groupe entier ») :
+##
+##   ① LA CAPACITÉ DU COUP — sa `cible`, que l'importateur déduit des BITS du classeur (voir
+##      Docs/VBA/pouvoirs_vers_tres.gd, `_cible`) : le classeur range « Thunder halbert » dans les pouvoirs de
+##      groupe, et son .tres (qui n'écrit pas la ligne, la valeur valant le défaut) le dit aussi ;
+##   ② L'ARME TENUE — son `attaque_le_groupe` (le boomerang, les « slashers », les « pulse »), la règle d'un héros.
+##
+## ⚠️⚠️ LE DÉFAUT QUE CETTE FONCTION FERME : la salve d'un monstre (Scenes/Battle/combat.gd, le tour d'IA) rendait
+## TOUJOURS `[la cible]`, quel que soit le pouvoir. Un héros suivait la règle de son arme, le plateau tactique lisait
+## la `cible` du pouvoir — et le monstre du combat classique, lui, ignorait les deux : le même « Thunder halbert »
+## tombait sur un seul héros d'un côté et sur tout le monde de l'autre.
+static func le_coup_prend_le_groupe(arme: FicheItem, cap: FicheCapacite) -> bool:
+	if cap != null and cap.cible in [
+		GameConstants.Target.ENEMY_GROUP, GameConstants.Target.ALL_ENEMY,
+	]:
+		return true
+	return l_arme_frappe_tout_le_groupe(arme)
+
+
 ## QUI REÇOIT LE PROCHAIN COUP de cette arme sur ce groupe. ⚠️ À DEMANDER À CHAQUE COUP, jamais une fois pour
 ## toutes : un combattant qui enchaîne peut achever un ennemi et frapper le suivant du même groupe.
 static func cibles_du_coup(arme: FicheItem, groupe: GroupeEnnemis) -> Array[FicheEntite]:

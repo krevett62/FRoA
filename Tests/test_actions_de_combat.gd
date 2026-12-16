@@ -124,6 +124,65 @@ func test_un_coup_applique_exactement_ce_que_les_regles_annoncent() -> void:
 
 
 ## ==============================================================================
+## 3. LA CIBLE D'UNE CAPACITÉ DÉCIDE DE CE QUE LE COUP PREND
+## ==============================================================================
+
+## ⭐⭐⭐ RETOUR DE L'AUTEUR (20 déc. 2026, ses mots) : « je ne comprends pas pourquoi à chaque fois qu'il utilise
+## thunder halbert il n'attaque qu'un seul personnage (alors que c'est une attaque qui cible le groupe) -> à voir
+## peut-être parce que le programme décide « attaque de base/repli donc une seule cible » ? Pourtant pour le
+## boomerang d'alys qui est une attaque de base (arme) elle fonctionne bien sur un groupe entier. »
+##
+## ⚠️⚠️ LE DÉFAUT QU'ON FERME : la salve d'un monstre (Scenes/Battle/combat.gd) rendait TOUJOURS une seule cible,
+## quel que soit le pouvoir frappé. Un héros suivait la règle de son ARME, le plateau tactique lisait la `cible` du
+## POUVOIR — et le monstre du combat classique ignorait les deux. Le même « Thunder halbert » (que le classeur range
+## dans les pouvoirs de groupe) tombait donc sur un seul héros chez lui, et sur tout le monde ailleurs.
+##
+## ⚠️ L'ESSAI MONTE SES PROPRES CAPACITÉS : aucune valeur du catalogue n'est recopiée, seulement des `cible`.
+func test_la_cible_de_la_capacite_decide_du_groupe() -> void:
+	_debut("La cible de la capacité décide si le coup prend le groupe")
+
+	var ordinaire := FicheItem.new()
+	var multitarget := FicheItem.new()
+	multitarget.attaque_le_groupe = true
+
+	var sur_un := FicheCapacite.new()
+	sur_un.cible = GameConstants.Target.ENEMY
+	var sur_le_groupe := FicheCapacite.new()
+	sur_le_groupe.cible = GameConstants.Target.ENEMY_GROUP
+	var tous_les_ennemis := FicheCapacite.new()
+	tous_les_ennemis.cible = GameConstants.Target.ALL_ENEMY
+
+	_egal(
+		ActionsDeCombat.le_coup_prend_le_groupe(ordinaire, sur_un), false,
+		"Une capacité qui vise UN ennemi ne prend que lui, même avec une arme ordinaire"
+	)
+	_egal(
+		ActionsDeCombat.le_coup_prend_le_groupe(ordinaire, sur_le_groupe), true,
+		"Une capacité qui vise LE GROUPE prend tout le monde — c'est le cas de « Thunder halbert »"
+	)
+	_egal(
+		ActionsDeCombat.le_coup_prend_le_groupe(ordinaire, tous_les_ennemis), true,
+		"…et celle qui vise TOUS les ennemis aussi"
+	)
+	# ⭐ L'ARME GARDE SA RÈGLE (celle du boomerang d'Alys) : elle décide quand la capacité ne dit rien.
+	_egal(
+		ActionsDeCombat.le_coup_prend_le_groupe(multitarget, sur_un), true,
+		"Une arme multitarget prend le groupe même sur une capacité à cible unique"
+	)
+	# ⚠️ Sans capacité du tout — une attaque d'arme nue — c'est l'arme seule qui parle, comme avant.
+	_egal(
+		ActionsDeCombat.le_coup_prend_le_groupe(ordinaire, null), false,
+		"Sans capacité à lire, l'arme ordinaire ne prend qu'une cible"
+	)
+	_egal(
+		ActionsDeCombat.le_coup_prend_le_groupe(multitarget, null), true,
+		"…et la multitarget prend le groupe"
+	)
+
+	_fin("La cible de la capacité décide si le coup prend le groupe")
+
+
+## ==============================================================================
 ## 2. L'ARME QUI FRAPPE TOUT UN GROUPE
 ## ==============================================================================
 
