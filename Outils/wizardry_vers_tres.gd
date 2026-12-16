@@ -547,9 +547,11 @@ static func _curse(monstre: FicheEntite, attaque: FicheCapacite, nom: String,
 		attaque.description, nom]
 
 
-## ⭐⭐⭐ LE SEUL ENDROIT OÙ UN ÉTAT DE « ON HIT » S'ÉCRIT, depuis le 18 déc. 2026 : un EFFET qui porte
-## l'état ET ses chances (voir EffetCapacite.statut_inflige et .chance), ajouté à la liste `effets_hit`
-## de l'attaque — donc posé seulement si le coup a porté, comme tous les effets de cette liste.
+## ⭐⭐⭐ LE SEUL ENDROIT OÙ UN ÉTAT SUBI S'ÉCRIT DANS CET IMPORT, depuis le 18 déc. 2026 : un EFFET qui
+## porte l'état ET ses chances (voir EffetCapacite.statut_inflige et .chance), ajouté à la liste
+## `effets_hit` de la capacité — donc posé seulement si le coup a porté, comme tous les effets de cette
+## liste. Ses trois clients : les attaques spéciales des lignes « On hit », le DRAIN DE NIVEAU, et l'état
+## d'un SOUFFLE (« Breath attack(50%, Sleep) »).
 ##
 ## ⚠️⚠️ CE QUI A DISPARU ICI, ET C'EST VOULU : la table de gravité. Elle existait parce que le moteur ne
 ## savait poser QU'UN état par attaque, et elle choisissait le plus grave — le Laughing Kettle en annonce
@@ -558,13 +560,13 @@ static func _curse(monstre: FicheEntite, attaque: FicheCapacite, nom: String,
 ##
 ## ⚠️ Un état que l'auteur n'a pas chiffré est posé à 100 % ET SIGNALÉ : c'est le défaut du moteur, et
 ## l'outil ne fabrique pas un nombre d'équilibrage à sa place.
-static func _poser_l_etat_sur_touche(attaque: FicheCapacite, identifiant: String,
+static func _poser_l_etat_sur_touche(capacite: FicheCapacite, identifiant: String,
 	notes: PackedStringArray) -> void:
-	if attaque == null or identifiant.is_empty():
+	if capacite == null or identifiant.is_empty():
 		return
 	if not CHANCES_DES_ETATS.has(identifiant):
 		notes.append("« %s » : aucune chance annoncée pour l'état « %s » — posé à 100 %%, à régler" % [
-			attaque.nom, identifiant])
+			capacite.nom, identifiant])
 	var effet := EffetCapacite.new()
 	# ⭐ LE TYPE EST `STATUT` : cet effet ne fait AUCUNE valeur, il pose son état — et c'est ce qui
 	# empêche le moteur de tirer des dés pour rien (il le sait, voir ApplicationEffets).
@@ -572,9 +574,9 @@ static func _poser_l_etat_sur_touche(attaque: FicheCapacite, identifiant: String
 	effet.formule = "0"
 	effet.statut_inflige = identifiant
 	effet.chance = int(CHANCES_DES_ETATS.get(identifiant, 100))
-	var effets: Array = attaque.effets_hit.duplicate()
+	var effets: Array = capacite.effets_hit.duplicate()
 	effets.append(effet)
-	attaque.effets_hit = effets
+	capacite.effets_hit = effets
 
 
 ## ⭐⭐ LE DRAIN DE CARACTÉRISTIQUE : on ne fabrique PAS l'effet ici, on COPIE celui de la capacité
@@ -743,7 +745,11 @@ static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
 	effet.formule = str(c["degats"]).split(" ")[0]
 	capacite.effets_hit = [effet]
 	if not etat_du_souffle.is_empty():
-		capacite.statut_inflige = etat_du_souffle
+		# ⭐⭐⭐ L'ÉTAT DU SOUFFLE VIT DANS UN EFFET, lui aussi (18 déc. 2026). ⚠️⚠️ L'ancien champ le posait
+		# à 100 % À CHAQUE SOUFFLE, alors que le pourcentage du fichier (« Breath attack(50%, Sleep) ») dit
+		# seulement QUAND la créature choisit de souffler — c'est l'AI-bit, pas la chance de l'état. La
+		# chance de l'état est donc celle de l'auteur, comme pour toutes les autres attaques spéciales.
+		_poser_l_etat_sur_touche(capacite, etat_du_souffle, notes)
 		capacite.description += "\nInflige l'état : %s." % etat_du_souffle
 	monstre.capacites_innées.append(capacite)
 
@@ -761,13 +767,17 @@ static func _regeneration(texte: String, monstre: FicheEntite) -> void:
 	capacite.cost = GameConstants.AbilityCost.ATWILL
 	capacite.cible = GameConstants.Target.SELF
 	capacite.description = "Récupère %d PV par tour." % valeur
-	capacite.statut_inflige = "regeneration"
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.HEAL
 	effet.cible_stat = GameConstants.EffectTarget.HP
 	effet.formule = str(valeur)
 	effet.duree_type = GameConstants.EffectDuration.PERMANENT
 	effet.declencher_chaque_tour = true
+	# ⭐⭐⭐ L'ÉTAT VIT DANS L'EFFET QUI LE DÉCRIT (18 déc. 2026) : c'est cet effet qui porte la force du soin
+	# (« 10 PV par tour »), donc c'est lui qui porte l'état — exactement ce que l'ancien champ faisait en
+	# prenant le PREMIER effet comme source. ⚠️ Sa chance reste 100 % : une créature régénère à chaque tour,
+	# ce n'est pas une infliction qu'on tente.
+	effet.statut_inflige = "regeneration"
 	capacite.effets_hit = [effet]
 	monstre.capacites_innées.append(capacite)
 

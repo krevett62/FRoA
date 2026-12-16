@@ -349,6 +349,69 @@ func test_toutes_les_attaques_speciales_sont_gardees() -> void:
 	_fin("Toutes les attaques spéciales d'une ligne sont importées, chacune avec ses chances")
 
 
+## ⭐⭐⭐ AUCUN ÉTAT DANS L'ANCIEN CHAMP, ET CELUI D'UN SOUFFLE EST DANS UN EFFET LUI AUSSI — les deux
+## formes anciennes que le fichier employait encore après la refonte du 18 déc. 2026, et qui posaient
+## l'état à 100 % :
+##   • la CAPACITÉ portait un état unique à côté de ses effets (« Attack 1 » avec « dead », la faute que
+##     l'auteur a vue dans l'inspecteur) ;
+##   • le SOUFFLE endormeur portait le sien de la même façon (« Breath (Sleep) » avec « sleep »), alors
+##     que le pourcentage du fichier dit seulement quand la créature choisit de souffler (l'AI-bit).
+##
+## ⚠️ L'ancien champ n'est PAS mort pour autant : c'est celui des pouvoirs écrits à la main, du classeur
+## d100 et des armes, que cet import ne touche pas. Ce test ne parle que des fiches de d20_wizardry.
+func test_aucun_etat_ne_reste_dans_l_ancien_champ() -> void:
+	_debut("Aucune fiche de l'import ne porte plus d'état dans l'ancien champ")
+	var fautives := PackedStringArray()
+	var souffles_verifies := 0
+	for index in _creatures.size():
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var monstre: FicheEntite = load(chemin)
+		if monstre == null:
+			continue
+		for capacite in monstre.capacites_innées:
+			if capacite == null or capacite.statut_inflige.strip_edges().is_empty():
+				continue
+			fautives.append("%s : « %s » porte encore « %s » dans l'ancien champ" % [
+				monstre.nom, capacite.nom, capacite.statut_inflige])
+		# FACE 2 — l'état d'un souffle annoncé par les Notes est porté par un effet de sa fiche.
+		var portes := _etats_portes_par_les_effets(monstre)
+		for identifiant in _etats_des_souffles(_creatures[index]):
+			souffles_verifies += 1
+			if not portes.has(identifiant):
+				fautives.append("%s : l'état de souffle « %s » n'est porté par aucun effet" % [
+					monstre.nom, identifiant])
+	_verifier(souffles_verifies > 0, "le fichier a des souffles qui infligent un état (%d)" % souffles_verifies)
+	_egal(
+		fautives.size(), 0,
+		"chaque état vit dans un effet, souffles compris — fautives : %s" % str(fautives)
+	)
+	_fin("Aucune fiche de l'import ne porte plus d'état dans l'ancien champ")
+
+
+## Les états DU CATALOGUE qu'un SOUFFLE annonce — « Breath attack(50%, Sleep) » : l'élément est un état du
+## catalogue quand ce n'est pas un élément de dégâts (le feu, le poison, le froid... restent des éléments).
+## ⚠️ « Poison » est un ÉLÉMENT pour un souffle, pas un état : c'est le CATALOGUE et la table d'éléments de
+## l'OUTIL qui en décident, jamais une liste écrite ici.
+func _etats_des_souffles(creature: Dictionary) -> PackedStringArray:
+	var trouves := PackedStringArray()
+	var re := RegEx.create_from_string("\\(\\s*\\d+%\\s*,\\s*(?<element>[^)]+)\\)")
+	for note in creature["speciales"]:
+		var texte := str(note)
+		if not texte.begins_with("Breath attack"):
+			continue
+		var trouve := re.search(texte)
+		if trouve == null:
+			continue
+		var mot := trouve.get_string("element").strip_edges()
+		if OUTIL.ELEMENTS_DES_SOUFFLES.has(mot) or not Statuts.existe(mot.to_lower()):
+			continue
+		if not trouves.has(mot.to_lower()):
+			trouves.append(mot.to_lower())
+	return trouves
+
+
 ## Les états DU CATALOGUE qu'une ligne « On hit, chance for:… » annonce, lus avec la table de l'OUTIL —
 ## jamais écrits ici. Une parenthèse peut s'ouvrir sur une ligne et se fermer sur la suivante
 ## (« level drain(1) »), donc on coupe sur l'ouvrante, comme l'outil le fait lui-même.
