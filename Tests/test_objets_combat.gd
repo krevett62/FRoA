@@ -262,3 +262,79 @@ func test_un_objet_porte_sert_ses_pouvoirs() -> void:
 	_egal(perso.get_utilisations_disponibles().size(), avant, "…et il ne s'ajoute pas à la liste")
 
 	_fin("Un objet porté sert ses pouvoirs comme un objet du sac")
+
+
+## ==============================================================================
+## L'OBJET N'EST PAS UN SORT : IL VIT DANS LE MENU DES OBJETS
+## ==============================================================================
+
+## ⭐⭐⭐ RETOUR DE L'AUTEUR (20 déc. 2026, ses mots) : « Les objets apparaissent toujours dans les deux sous-menus
+## (sorts & capacités et objets) avec des notations différentes... les objets doivent être au menu objet uniquement ».
+##
+## ⚠️⚠️ LE DÉFAUT QU'ON FERME : le menu « Sorts et capacités » du combat classique lit
+## get_capacites_a_proposer_en_combat(), qui parcourt TOUTES les capacités connues — y compris celles qu'un objet
+## OCTROIE ou sert (les trois sorts d'un bâton, le pouvoir d'une arme). Le même pouvoir apparaissait donc DEUX
+## FOIS : là sous le nom du pouvoir et son coût, ici sous le nom de l'objet et son emplacement.
+##
+## ⭐ L'ESSAI MONTE SES PROPRES OBJETS ET SES PROPRES POUVOIRS (aucune donnée du catalogue n'est lue), et il éprouve
+## les DEUX faces de la règle :
+##   • le défaut ne change pas : les écrans qui n'ont qu'UNE liste (le plateau, l'IA) gardent tout ;
+##   • `true` écarte ce que la liste d'objets propose déjà — mais SEULEMENT ce que la fiche ne porte pas elle-même.
+func test_un_pouvoir_d_objet_ne_double_plus_la_liste_des_sorts() -> void:
+	var nom := "Un pouvoir qu'un objet porte n'apparaît plus dans la liste des capacités"
+	_debut(nom)
+
+	var perso := _porteur()
+	var sort_du_personnage := _pouvoir("Trait de feu")
+	perso.capacites_innées.append(sort_du_personnage)
+
+	# ⭐ LE POUVOIR PORTÉ, CELUI DONT IL PARLAIT : un bâton ÉQUIPÉ qui octroie son sort.
+	# ⚠️ C'est ainsi qu'un objet entre dans les capacités connues (voir get_toutes_capacites) : le grimoire, les
+	# sorts innés, et les capacités OCTROYÉES par ce qu'on PORTE. Un consommable resté au sac, lui, n'y entre jamais —
+	# son pouvoir n'existe que par lui, et c'est la liste des objets qui le propose (vérifié plus bas).
+	var baton := FicheItem.new()
+	baton.id = "baton_de_l_essai"
+	baton.nom = "Bâton de l'essai"
+	var pouvoir_de_l_objet := _pouvoir("Éclair du bâton")
+	var octroyees: Array[FicheCapacite] = [pouvoir_de_l_objet]
+	baton.capacites_octroyees = octroyees
+	perso.equipement[GameConstants.SlotType.DEUX_MAINS] = baton
+
+	var toutes: Array[FicheCapacite] = perso.get_capacites_a_proposer_en_combat()
+	var propres: Array[FicheCapacite] = perso.get_capacites_a_proposer_en_combat(true)
+
+	_verifier(toutes.has(pouvoir_de_l_objet), "Sans le drapeau, la liste contient le pouvoir du bâton porté (le plateau n'a qu'une liste)")
+	_verifier(toutes.has(sort_du_personnage), "…et celui que le personnage sait")
+	_egal(propres.has(pouvoir_de_l_objet), false, "Avec le drapeau, le pouvoir du bâton n'y est plus : il vit dans la liste des objets")
+	_verifier(propres.has(sort_du_personnage), "…et celui du personnage y reste : sa liste de sorts est bien la sienne")
+
+	# ⭐⭐ ET L'OBJET RESTE SERVIBLE : on l'écarte de la liste des sorts parce que la liste des OBJETS le propose —
+	# le retirer des deux le rendrait inutilisable, ce qui serait bien pire que le doublon.
+	var utilisations := perso.get_utilisations_disponibles()
+	_egal(utilisations.size(), 1, "Le bâton porté propose bien son pouvoir, lui")
+	if utilisations.size() == 1:
+		_egal(
+			utilisations[0]["capacite"], pouvoir_de_l_objet,
+			"…avec exactement le pouvoir dont on vient de le retirer"
+		)
+
+	# ⭐⭐ UN CONSOMMABLE DU SAC, LUI, N'EST DANS AUCUNE LISTE DE CAPACITÉS — seulement dans celle des objets.
+	var potion := _consommable("Potion de l'essai", _pouvoir("Soin de l'essai"))
+	perso.inventaire.append(potion)
+	_egal(
+		perso.get_capacites_a_proposer_en_combat().has(potion.capacite_utilisation[0]), false,
+		"Le pouvoir d'un consommable du sac n'entre pas dans la liste des capacités"
+	)
+	_egal(perso.get_utilisations_disponibles().size(), 2, "…mais la liste des objets, elle, le propose")
+
+	# ⭐⭐⭐ ET LA FICHE ELLE-MÊME : `get_capacites_propres` est ce qui distingue « à moi » de « par l'objet ».
+	_verifier(
+		perso.get_capacites_connues().has(pouvoir_de_l_objet),
+		"Un objet porté ajoute bien son pouvoir aux capacités connues"
+	)
+	_egal(
+		perso.get_capacites_propres().has(pouvoir_de_l_objet), false,
+		"…mais la fiche ne le compte pas comme sien : il n'est pas au grimoire"
+	)
+
+	_fin(nom)

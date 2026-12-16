@@ -97,6 +97,12 @@ var _fiche_adversaire: PopupFicheAdversaire = null
 var index_joueur_en_saisie: int = 0
 var ordres_joueurs: Dictionary = {}
 
+## ⭐⭐⭐ LE GÉNÉRATEUR DES DÉCALAGES D'IMPACTS (20 déc. 2026) : il ne sert qu'à écarter légèrement les impacts
+## suivants d'un pouvoir qui en déclare plusieurs (voir `_decaler_un_impact`).
+## ⚠️⚠️ SON PROPRE GÉNÉRATEUR, ET C'EST UNE RÈGLE : les tirages d'un combat (le d20, les jets d'un pouvoir) sont
+## sacrés — un effet purement VISUEL n'a aucun droit de consommer la suite aléatoire globale, qui est celle des dés.
+var _decalage_aleatoire := RandomNumberGenerator.new()
+
 ## ⭐⭐⭐ LA PLANIFICATION EST-ELLE OUVERTE ? (voir demarrer_phase_planification, executer_tour_complet et
 ## enregistrer_ordre_joueur.)
 ##
@@ -2077,7 +2083,32 @@ func _rejouer_les_impacts(cible: FicheEntite, scene: PackedScene, nombre: int) -
 		await get_tree().create_timer(GameConstants.DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE).timeout
 		if not is_inside_tree() or cible == null:
 			return
-		jouer_une_animation(cible, scene)
+		# ⭐⭐⭐ ET CHACUN EST DÉCALÉ (demande de l'auteur : « … de leur mettre de légers offsets après le premier
+		# (premier centré et après un petit offset en x/y de 5 à 15 pixels pour commencer) ? »). Le PREMIER reste au
+		# centre : c'est l'impact du sort. Les suivants se répartissent autour, sinon ils tomberaient tous l'un sur
+		# l'autre et la répétition ne se lirait pas.
+		_decaler_un_impact(jouer_une_animation(cible, scene))
+
+
+## ⭐⭐⭐ LE PETIT DÉCALAGE D'UN IMPACT SUIVANT (20 déc. 2026). Entre les bornes réglées dans GameConstants, un peu
+## dans les deux axes, avec un signe tiré au sort — de quoi lire une salve sans que rien ne sorte du portrait.
+##
+## ⚠️⚠️ SON PROPRE GÉNÉRATEUR, JAMAIS `randf()` : les tirages d'un combat sont sacrés (le dé `d20`, les jets d'un
+## pouvoir — voir les essais d'ordre des dés), et un effet VISUEL n'a aucun droit de consommer la suite globale.
+## Ce générateur ne sert qu'ici, à cet écart, et n'existe nulle part ailleurs.
+func _decaler_un_impact(impact: Node) -> void:
+	if impact == null:
+		return
+	var minimum := GameConstants.OFFSET_MIN_ENTRE_LES_IMPACTS_EN_CLASSIQUE
+	var maximum := GameConstants.OFFSET_MAX_ENTRE_LES_IMPACTS_EN_CLASSIQUE
+	var ecart := Vector2(
+		_decalage_aleatoire.randf_range(minimum, maximum) * (1.0 if _decalage_aleatoire.randf() < 0.5 else -1.0),
+		_decalage_aleatoire.randf_range(minimum, maximum) * (1.0 if _decalage_aleatoire.randf() < 0.5 else -1.0)
+	)
+	if impact is Node2D:
+		(impact as Node2D).global_position += ecart
+	elif impact is Control:
+		(impact as Control).global_position += ecart
 
 
 ## ⭐⭐⭐ POSER UNE ANIMATION SUR UNE CIBLE, QUELLE QU'ELLE SOIT (20 déc. 2026) : c'est le corps de
@@ -2641,7 +2672,12 @@ func _remplir_liste_sorts(perso: FicheEntite) -> void:
 	# les capacités ACTIVES qui se lancent en combat, et — selon `GameConstants.AFFICHER_LES_CAPACITES_
 	# INUTILISABLES` — celles qu'on ne peut pas payer, soit grisées, soit pas du tout. L'écran n'a donc plus
 	# de filtre à lui : il habille ce qu'on lui donne.
-	for cap: FicheCapacite in perso.get_capacites_a_proposer_en_combat():
+	# ⭐⭐⭐ SAUF LES OBJETS, ET C'EST UNE DEMANDE DE L'AUTEUR (20 déc. 2026, ses mots : « Les objets apparaissent
+	# toujours dans les deux sous-menus (sorts & capacités et objets) avec des notations différentes... les objets
+	# doivent être au menu objet uniquement »). Cet écran a DEUX listes — les capacités, et les objets utilisables
+	# (`_remplir_liste_objets`) — donc un pouvoir porté par un objet s'y trouvait deux fois, sous deux noms. Le
+	# `true` demande à la fiche d'écarter ce qu'un objet propose déjà : une seule définition, et elle est là-bas.
+	for cap: FicheCapacite in perso.get_capacites_a_proposer_en_combat(true):
 		var ligne := HBoxContainer.new()
 		var btn := Button.new()
 		var cout := perso.get_cout_texte(cap)

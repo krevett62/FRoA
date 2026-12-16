@@ -253,17 +253,54 @@ func test_un_pouvoir_a_plusieurs_impacts_les_pose_tous() -> void:
 	cap.nombre_d_impacts = 3
 	ecran.jouer_effet_visuel(cible, cap)
 	await get_tree().create_timer(2.0 * GameConstants.DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE + 0.4).timeout
-	_egal(_compter_les_impacts(ecran, avant), 3, "Le pouvoir à trois impacts les pose tous les trois")
+	var poses: Array[Node] = _les_impacts(ecran, avant)
+	_egal(poses.size(), 3, "Le pouvoir à trois impacts les pose tous les trois")
+
+	# ⭐⭐⭐ ET LES SUIVANTS SONT DÉCALÉS (demande de l'auteur : « Est-ce qu'il est possible quand on joue plusieurs
+	# impacts de leur mettre de légers offsets après le premier (premier centré et après un petit offset en x/y de
+	# 5 à 15 pixels pour commencer) ? »). Le premier reste au centre : c'est l'impact du sort ; sans décalage, tous
+	# tomberaient l'un sur l'autre et la répétition ne se lirait pas.
+	#
+	# ⚠️⚠️ ON ÉPROUVE LE DÉCALAGE LUI-MÊME, jamais la position des impacts à l'écran : entre le premier et les
+	# suivants, il s'écoule deux délais pendant lesquels l'écran se replace (le journal grandit, les portraits
+	# bougent) — mesurer leur écart mesurerait ce déménagement, pas le décalage. On pose donc un nœud à une position
+	# connue, on lui applique le décalage comme le fait le rejeu, et on regarde ce qu'il a pris.
+	# ⚠️ Les bornes sont LUES dans GameConstants : l'essai ne recopie ni 5 ni 15.
+	var minimum := GameConstants.OFFSET_MIN_ENTRE_LES_IMPACTS_EN_CLASSIQUE
+	var maximum := GameConstants.OFFSET_MAX_ENTRE_LES_IMPACTS_EN_CLASSIQUE
+	var temoin := Node2D.new()
+	temoin.global_position = Vector2(500.0, 300.0)
+	for i in range(4):
+		ecran._decaler_un_impact(temoin)
+		var ecart: Vector2 = temoin.global_position - Vector2(500.0, 300.0)
+		_verifier(
+			absf(ecart.x) >= minimum - 0.01 and absf(ecart.x) <= maximum + 0.01
+			and absf(ecart.y) >= minimum - 0.01 and absf(ecart.y) <= maximum + 0.01,
+			"Le décalage reste entre les bornes réglées, dans les deux axes (écart : %s)" % str(ecart)
+		)
+		temoin.global_position = Vector2(500.0, 300.0)
+	temoin.free()
+
+	# ⭐ ET LES TROIS IMPACTS NE SONT PAS TOUS AU MÊME ENDROIT : c'est ce que le décalage cherche à obtenir.
+	var distinctes := {}
+	for pose in poses:
+		distinctes[(pose as Node2D).global_position] = true
+	_verifier(distinctes.size() > 1, "Les impacts d'une salve ne tombent pas tous exactement au même endroit")
 
 	ecran.queue_free()
 	_fin(nom)
 
 
-## Combien d'effets NOUVEAUX sont posés sur l'écran ? On compte par identifiant (Godot renomme un doublon en @Nom@N)
-## et on ne retient que les Node2D : un « -3 » flottant est un Control et ne fait pas partie de ce qu'on mesure.
-func _compter_les_impacts(ecran: Variant, avant: Dictionary) -> int:
-	var poses := 0
+## Les effets NOUVEAUX posés sur l'écran, dans l'ordre où ils s'y trouvent. On les reconnaît par identifiant (Godot
+## renomme un doublon en @Nom@N) et on ne retient que les Node2D : un « -3 » flottant est un Control.
+func _les_impacts(ecran: Variant, avant: Dictionary) -> Array[Node]:
+	var poses: Array[Node] = []
 	for enfant in ecran.get_children():
 		if not avant.has(enfant.get_instance_id()) and enfant is Node2D:
-			poses += 1
+			poses.append(enfant)
 	return poses
+
+
+## Combien d'effets NOUVEAUX sont posés sur l'écran ? Voir _les_impacts, qui sait lesquels.
+func _compter_les_impacts(ecran: Variant, avant: Dictionary) -> int:
+	return _les_impacts(ecran, avant).size()

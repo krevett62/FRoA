@@ -3116,14 +3116,49 @@ func get_capacites_utilisables() -> Array[FicheCapacite]:
 ##
 ## ⚠️ À NE PAS CONFONDRE avec get_capacites_utilisables() : celle-là est le verrou de l'IA, et elle ne rend
 ## JAMAIS une capacité impayable, quel que soit le réglage.
-func get_capacites_a_proposer_en_combat() -> Array[FicheCapacite]:
+##
+## ⭐⭐⭐ `sans_les_objets` — POUR UN ÉCRAN QUI A DÉJÀ UNE LISTE D'OBJETS À CÔTÉ (20 déc. 2026, retour de l'auteur,
+## ses mots : « Les objets apparaissent toujours dans les deux sous-menus (sorts & capacités et objets) avec des
+## notations différentes... les objets doivent être au menu objet uniquement »).
+##
+## Le combat classique montre DEUX listes : les capacités de la fiche, et les objets utilisables
+## (get_utilisations_disponibles). Un pouvoir qu'un objet porte — les sorts d'un bâton, le pouvoir d'une arme —
+## s'y trouvait donc DEUX FOIS, et sous deux noms différents : celui du pouvoir et son coût d'un côté, celui de
+## l'objet et son emplacement de l'autre. Le plateau, lui, n'a qu'UNE liste d'actions : il garde le défaut, et
+## c'est pourquoi ce choix se DEMANDE ici plutôt que d'être filtré dans un écran.
+##
+## ⚠️ Ce qu'on écarte est exactement ce que la liste d'objets sert déjà : la capacité n'est retirée que si elle
+## n'existe PAS sur la fiche elle-même (grimoire, sorts innés, dons, talents, compétences). Un sort que le
+## personnage connaît ET qu'un bâton porte reste donc dans sa liste de sorts — il peut le lancer par lui-même.
+func get_capacites_a_proposer_en_combat(sans_les_objets: bool = false) -> Array[FicheCapacite]:
 	var liste: Array[FicheCapacite] = []
+	var propres: Array[FicheCapacite] = get_capacites_propres()
 	for cap in get_capacites_connues():
 		if cap.type != GameConstants.TypeCapacite.ACTIF or not cap.est_utilisable_en_combat():
+			continue
+		if sans_les_objets and not propres.has(cap):
 			continue
 		if not GameConstants.AFFICHER_LES_CAPACITES_INUTILISABLES and not peut_lancer(cap):
 			continue
 		liste.append(cap)
+	return liste
+
+
+## ⭐⭐⭐ LES CAPACITÉS QUE LA FICHE PORTE ELLE-MÊME (20 déc. 2026) : son grimoire, ses sorts innés, ses dons, ses
+## talents, ses compétences — tout ce qui n'existe donc PAS parce qu'un objet le donne. C'est la face « propres »
+## de get_capacites_connues(), et c'est ce qu'un écran ayant DÉJÀ une liste d'objets doit montrer (voir
+## get_capacites_a_proposer_en_combat, `sans_les_objets`).
+##
+## ⚠️ L'équipement n'est PAS une source ici, et c'est tout l'intérêt : un pouvoir de bâton reste un pouvoir de
+## bâton, même quand le bâton est porté.
+func get_capacites_propres() -> Array[FicheCapacite]:
+	var liste: Array[FicheCapacite] = []
+	for conteneur: Array[FicheCapacite] in [
+		capacites_innées, grimoire_sorts, talents_classe, talents_race, competences, dons
+	]:
+		for cap in conteneur:
+			if cap != null and not liste.has(cap):
+				liste.append(cap)
 	return liste
 
 

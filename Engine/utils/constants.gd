@@ -53,6 +53,19 @@ const ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE: float = 3.0
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur cadence.
 const DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 0.15
 
+## ⭐⭐⭐ L'ÉCART ENTRE DEUX IMPACTS D'UN MÊME SORT (20 déc. 2026, demande de l'auteur, ses mots : « Est-ce qu'il est
+## possible quand on joue plusieurs impacts de leur mettre de légers offsets après le premier (premier centré et
+## après un petit offset en x/y de 5 à 15 pixels pour commencer) ? »).
+##
+## Le PREMIER impact tombe au centre EXACT — rien ne change donc pour un pouvoir à un seul impact, ni pour l'image
+## du sort lui-même. Chacun des suivants est décalé d'un peu dans les DEUX axes, entre ces deux bornes, avec un
+## signe tiré au sort : c'est ce qui fait qu'une salve se VOIT. Sans cela, tous les impacts tomberaient l'un sur
+## l'autre, et le nombre d'impacts ne se lirait pas.
+##
+## ⚠️ PUREMENT VISUEL, comme le nombre d'impacts lui-même. C'EST ICI QU'ON LE RÈGLE, et nulle part ailleurs.
+const OFFSET_MIN_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 5.0
+const OFFSET_MAX_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 15.0
+
 # ⭐⭐⭐ LA SURPRISE D'UN COMBAT — LES QUATRE SEUILS, ET DEUX FAÇONS DE LA JET. C'est ICI qu'on les règle.
 #
 # HORS D'UN DONJON (la route, un lieu, un événement) — demande de l'auteur, 10 déc. 2026, mot pour mot :
