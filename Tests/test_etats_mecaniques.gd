@@ -602,3 +602,81 @@ func test_l_etat_emporte_ce_que_le_pouvoir_annonce() -> void:
 
 	GameState.systeme_de_regles = systeme_avant
 	_fin("Un état posé par un pouvoir emporte sa durée, sa difficulté et sa répétition")
+
+
+## ==============================================================================
+## LE REPLI NEUTRE, ET LES INSTANCES QUI SE VOIENT
+## ==============================================================================
+
+## ⭐⭐⭐ DEUX DÉFAUTS MESURÉS SUR LE « DRAIN DE NIVEAU » DE L'AUTEUR (16 déc. 2026).
+##
+## 1. LE REPLI DE `_string_vers_effect_target` RENDAIT « HP » pour un nom de statistique INCONNU —
+##    « bonus_attaque », « pv_temporaires », « emplacements_sorts », « degats_arme_main_secondaire »…
+##    Tout effet qui visait les PV (−5 par drain) se déversait donc dans ces statistiques-là (mesuré :
+##    −5 sur chacune À CHAQUE drain) alors que les PV, eux, ne bougeaient pas. Le vrai NEUTRE est AUCUN,
+##    et `_vise_la_stat` refuse désormais de le faire correspondre à quoi que ce soit.
+##
+## 2. L'AFFICHAGE NE DISAIT PAS COMBIEN DE FOIS un état cumulable avait été posé : « Le spectre » ne
+##    distinguait pas un drain de trois. Une pose écrit UNE ENTRÉE PAR EFFET de l'état : on compte donc,
+##    PAR EFFET, le nombre de poses — et l'état s'annonce « Le spectre ×3 ».
+##
+## ⚠️ L'ÉTAT DE L'ESSAI EST MONTÉ ICI (voir `ajouter_etat`), jamais pris du catalogue : l'auteur
+## réorganise ses états comme il veut, et un état du catalogue peut changer de forme demain.
+func test_le_neutre_du_repli_et_les_instances_cumulees() -> void:
+	_debut("Un effet qui vise les PV ne touche pas les statistiques inconnues, et les instances se voient")
+
+	var curse := EffetCapacite.new()
+	curse.type = GameConstants.Effect.CURSE
+	curse.cible_stat = GameConstants.EffectTarget.HP
+	curse.formule = "5"
+
+	# 1. LE REPLI NEUTRE : un effet qui vise les PV ne touche AUCUNE des statistiques que la table des
+	# noms ne connaît pas — ni aucune autre, d'ailleurs : les PV ont leur propre chemin.
+	var fiche := FicheEntite.new()
+	fiche.nom = "Cobaye"
+	fiche.pv_max = 30
+	fiche.pv_actuels = 30
+	var suivis := [
+		"bonus_attaque", "pv_temporaires", "emplacements_sorts", "attaque", "classe_armure", "vigueur",
+	]
+	var avant := {}
+	for nom in suivis:
+		avant[nom] = fiche.get_stat_totale(nom)
+	fiche.ajouter_etat("Le spectre", curse, 5, 3, "drain_d_essai", false, 1)
+	var bougees := PackedStringArray()
+	for nom in suivis:
+		if fiche.get_stat_totale(nom) != int(avant[nom]):
+			bougees.append(nom)
+	_verifier(
+		bougees.is_empty(),
+		"Aucune statistique ne bouge sous un effet qui vise les PV (mesuré : %s)" % (
+			"aucune" if bougees.is_empty() else ", ".join(bougees)
+		)
+	)
+
+	# 2. LES INSTANCES : trois poses du même état s'annoncent « ×3 ».
+	var trois := FicheEntite.new()
+	trois.nom = "Trois fois drainé"
+	trois.pv_max = 30
+	trois.pv_actuels = 30
+	for i in 3:
+		trois.ajouter_etat("Le spectre", curse, 5, 3, "drain_d_essai", false, 1)
+	var textes := PackedStringArray()
+	for entree in trois.get_effets_actifs():
+		textes.append(str(entree.get("texte")))
+	print("  trois poses s'affichent : ", ", ".join(textes))
+	_verifier(", ".join(textes).contains("×3"), "Trois poses s'annoncent « ×3 »")
+
+	# ⚠️ ET UNE SEULE POSE GARDE LE TEXTE D'AVANT, au caractère près : rien ne s'annonce « ×1 ».
+	var une_seule := FicheEntite.new()
+	une_seule.nom = "Drainé une fois"
+	une_seule.pv_max = 30
+	une_seule.pv_actuels = 30
+	une_seule.ajouter_etat("Le spectre", curse, 5, 3, "drain_d_essai", false, 1)
+	for entree in une_seule.get_effets_actifs():
+		_verifier(
+			not str(entree.get("texte")).contains("×"),
+			"Une seule pose ne s'annonce pas « ×1 » : « %s »" % str(entree.get("texte"))
+		)
+
+	_fin("Un effet qui vise les PV ne touche pas les statistiques inconnues, et les instances se voient")

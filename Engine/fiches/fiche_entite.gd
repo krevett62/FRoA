@@ -2069,6 +2069,12 @@ func _bonus_d_un_objet(item: FicheItem, nom_stat: String) -> int:
 ## _est_jet) ou « toutes les sauvegardes ». C'est la question exacte que se pose get_stat_totale()
 ## pour chaque statistique qu'on lui demande.
 func _vise_la_stat(eff: EffetCapacite, cible: GameConstants.EffectTarget) -> bool:
+	# ⚠️⚠️ AUCUN NE VISE RIEN, ET C'EST UNE GARDE, PAS UNE ÉVIDENCE : depuis que le REPLI de
+	# `_string_vers_effect_target` rend AUCUN (et non plus HP, qui polluait les statistiques que la
+	# table ne connaît pas), il fallait que la correspondance refuse aussi ce cas-là — sans quoi un
+	# effet écrit « aucun » se serait mis à toucher exactement ces statistiques-là.
+	if cible == GameConstants.EffectTarget.AUCUN:
+		return false
 	if eff.cible_stat == cible:
 		return true
 	if eff.cible_stat == GameConstants.EffectTarget.ALL_STATS and _est_caracteristique(cible):
@@ -2922,7 +2928,14 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		# sélectionnable, il ne pouvait plus RETIRER une statistique une fois posée : sa mesure du
 		# 16 déc. 2026). AUCUN ne lit aucune statistique : `get_stat_totale` rend 0.
 		"", "aucun": return GameConstants.EffectTarget.AUCUN
-		_: return GameConstants.EffectTarget.HP # Valeur neutre par défaut (statistique inconnue)
+		# ⚠️⚠️ LE REPLI ÉTAIT « HP », CENSÉ ÊTRE NEUTRE — ET IL NE L'ÉTAIT PAS DU TOUT (mesuré le
+		# 16 déc. 2026). Un nom de statistique que cette table ne connaît pas — « bonus_attaque »,
+		# « pv_temporaires », « emplacements_sorts », « degats_arme_main_secondaire » — était donc lu
+		# comme la cible HP : TOUT effet qui visait les PV (le « −5 PV par niveau drainé » du Drain de
+		# niveau de l'auteur) se déversait dans ces statistiques-là, et les PV ne bougeaient pas.
+		# AUCUN est le vrai neutre : voir `_vise_la_stat`, qui refuse désormais de le faire correspondre
+		# à quoi que ce soit. Une statistique que les effets ne savent pas viser ne reçoit donc rien.
+		_: return GameConstants.EffectTarget.AUCUN
 
 func _est_caracteristique(cible: GameConstants.EffectTarget) -> bool:
 	return cible in [
@@ -5334,6 +5347,19 @@ func get_raison_blocage() -> String:
 ## des cartes de héros et de la ligne « États » de la fiche.
 func get_effets_actifs() -> Array[Dictionary]:
 	var par_nom := {}
+	# ⭐⭐⭐ COMBIEN DE FOIS CHAQUE ÉTAT A ÉTÉ POSÉ (demande de l'auteur, 16 déc. 2026 : « quand il est
+	# cumulatif, ce serait bien de savoir combien d'instances on a cumulées »). ⚠️⚠️ ON NE COMPTE PAS
+	# LES ENTRÉES : une pose en écrit UNE PAR EFFET de l'état (voir appliquer_statut), donc un drain à
+	# trois effets posé deux fois en écrirait six — on lirait « six drains » là où il y en a deux. On
+	# compte donc, POUR CHAQUE EFFET, combien de fois ce MÊME effet apparaît : c'est le nombre de poses.
+	var poses := {}
+	for etat in etats_actifs:
+		var effet_pose: EffetCapacite = etat.get("effet")
+		var cle_pose := "%s|%s|%s" % [
+			str(etat.get("nom", "")), str(etat.get("statut", "")),
+			str(effet_pose.get_instance_id()) if effet_pose != null else "sans",
+		]
+		poses[cle_pose] = int(poses.get(cle_pose, 0)) + 1
 	for etat in etats_actifs:
 		# ⭐⭐⭐ UN ÉTAT SANS EFFET EXISTE (la CACHETTE : voir Discretion) — il occupe etats_actifs sans
 		# rien changer aux nombres, et il DOIT s'afficher comme les autres : on ne le saute donc plus.
@@ -5369,6 +5395,15 @@ func get_effets_actifs() -> Array[Dictionary]:
 			}
 		else:
 			entree["effets"] = int(entree["effets"]) + 1
+		# ⭐⭐⭐ LE NOMBRE D'INSTANCES DE CETTE ENTRÉE — et c'est le PLUS GRAND de ses effets qui parle :
+		# les effets d'un état se posent ensemble, donc ils comptent pareil ; si l'un d'eux a été écarté
+		# (une immunité partielle, par exemple), c'est le compte le plus haut qui dit la vérité.
+		entree["instances"] = maxi(
+			int(entree.get("instances", 1)),
+			int(poses.get("%s|%s|%s" % [
+				nom_etat, id, str(effet.get_instance_id()) if effet != null else "sans",
+			], 1))
+		)
 		# La durée annoncée est celle qui reste la plus longue : l'état vit tant qu'un de
 		# ses effets vit.
 		# ⚠️ LE SENTINELLE PERMANENT (-1) NE PASSE PAS PAR UN maxi : mêlé à un 0, il deviendrait
@@ -5415,6 +5450,12 @@ func _texte_etat(entree: Dictionary) -> String:
 	# ⚠️ `nom_etat` et non `nom` : `nom` est le NOM DE LA FICHE (un membre de cette classe), et le
 	# masquer fait lever Godot — la variable d'une fonction ne doit pas porter le nom d'un champ.
 	var nom_etat := str(entree.get("nom", ""))
+	# ⭐⭐⭐ LES INSTANCES CUMULÉES SE VOIENT (demande de l'auteur, 16 déc. 2026 : « quand il est cumulatif,
+	# ce serait bien de savoir combien d'instances on a cumulées »). Un état posé trois fois s'annonce
+	# donc « ×3 », à côté de son nom — et SEULEMENT là : à une seule instance, le texte est celui d'avant,
+	# au caractère près.
+	var instances := int(entree.get("instances", 1))
+	var nom_affiche := nom_etat if instances <= 1 else "%s ×%d" % [nom_etat, instances]
 	var duree := ""
 	if entree.has("heures_restantes"):
 		duree = get_texte_heures(float(entree["heures_restantes"]))
@@ -5427,11 +5468,11 @@ func _texte_etat(entree: Dictionary) -> String:
 			duree = "%d tours" % tours
 	if niveau <= 0:
 		if duree.is_empty():
-			return nom_etat
-		return "%s (%s)" % [nom_etat, duree]
+			return nom_affiche
+		return "%s (%s)" % [nom_affiche, duree]
 	if duree.is_empty():
-		return "%s (%d)" % [nom_etat, niveau]
-	return "%s (%d), %s" % [nom_etat, niveau, duree]
+		return "%s (%d)" % [nom_affiche, niveau]
+	return "%s (%d), %s" % [nom_affiche, niveau, duree]
 
 
 ## Une durée en heures de jeu, écrite comme le fait l'horloge : « 24 h », « 1 h 30 », « 45 min ».

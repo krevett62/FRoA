@@ -337,3 +337,44 @@ func test_le_soin_ne_passe_pas_par_la_chance() -> void:
 		"Elle se soigne malgré ses 0 %% de pouvoirs (mesuré %d soins sur 40 tours)" % soins
 	)
 	_fin("À 0 %, elle peut quand même se soigner — c'est la règle du classeur")
+
+
+## ==============================================================================
+## 5. LE SOIN PEUT VIVRE DANS LES EFFETS DE TOUCHE
+## ==============================================================================
+
+## ⭐⭐⭐ MESURÉ SUR LA « REGENERATION » DU DARK LORD DE L'AUTEUR (16 déc. 2026) : son effet — « récupère
+## 10 PV par tour » — est écrit dans `effets_hit`, la liste de ce qui tombe QUAND LE COUP PORTE.
+## `ReglesCombat.contient_un_effet` ne regardait que `cap.effets` : le pouvoir était donc jugé « ni
+## soin, ni renfort, ni hostile », l'IA ne pouvait JAMAIS le lancer, et le journal le disait —
+## « « Regeneration » ne peut pas partir d'ici — il faut viser l'ennemi et être à portée ».
+##
+## ⚠️ On éprouve la RÈGLE sur un pouvoir MONTÉ ICI, jamais sur une entrée de son catalogue.
+func test_un_soin_ecrit_dans_les_effets_de_touche_est_un_soin() -> void:
+	_debut("Le soin d'un pouvoir vit aussi dans ses effets de touche")
+
+	var regles: ReglesCombat = GameState.get_regles()
+	var cap := FicheCapacite.new()
+	cap.nom = "Regeneration"
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	cap.poids_ia = 1
+	var soin := EffetCapacite.new()
+	soin.type = GameConstants.Effect.HEAL
+	soin.cible_stat = GameConstants.EffectTarget.HP
+	soin.formule = "10"
+	cap.effets_hit.append(soin)
+
+	_verifier(regles.est_soin(cap), "Le pouvoir est reconnu comme un SOIN")
+	_verifier(not regles.est_renfort(cap), "…et pas comme un renfort")
+	_verifier(not regles.est_hostile(cap), "…ni comme une attaque")
+
+	# ⭐ ET LA CONSÉQUENCE, MESURÉE : la priorité « soin » de l'IA (90 % sous 45 % de PV) peut la lancer,
+	# même avec une chance de pouvoir nulle — le soin ne passe pas par l'ai_bit.
+	var bete := _monstre(0, [cap])
+	bete.pv_actuels = 5
+	var compte := _mesurer(bete, 40)
+	var lance := int(compte.get("capacite:Regeneration", 0))
+	print("  blessée, sur 40 tours : %d « Regeneration »" % lance)
+	_verifier(lance > 0, "Elle finit par la lancer (mesuré %d fois sur 40 tours)" % lance)
+
+	_fin("Le soin d'un pouvoir vit aussi dans ses effets de touche")

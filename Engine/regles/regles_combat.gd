@@ -233,7 +233,20 @@ func la_cible_repond_au_pouvoir(attaquant: FicheEntite, capacite: FicheCapacite,
 func contient_un_effet(cap: FicheCapacite, type_recherche: GameConstants.Effect) -> bool:
 	if cap == null:
 		return false
+	# ⚠️⚠️ LES TROIS LISTES, ET PAS SEULEMENT LA PREMIÈRE (16 déc. 2026, mesuré sur la « Regeneration »
+	# du Dark Lord de l'auteur : son effet — « récupère 10 PV par tour » — vit dans `effets_hit`, la
+	# liste de ce qui tombe QUAND LE COUP PORTE). Jugé sur les seuls `effets`, ce pouvoir était
+	# « ni soin, ni renfort, ni hostile » : l'IA ne pouvait JAMAIS le lancer, et le journal le
+	# disait — « « Regeneration » ne peut pas partir d'ici ».
+	# ⚠️ CETTE LECTURE NE TIRE AUCUN DÉ : elle ne fait que comparer des types, donc l'ordre des
+	# tirages d'un tour ne bouge pas d'un iota.
 	for effet in cap.effets:
+		if effet != null and effet.type == type_recherche:
+			return true
+	for effet in cap.effets_hit:
+		if effet != null and effet.type == type_recherche:
+			return true
+	for effet in cap.effets_miss:
 		if effet != null and effet.type == type_recherche:
 			return true
 	return false
