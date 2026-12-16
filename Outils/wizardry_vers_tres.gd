@@ -1,0 +1,741 @@
+extends RefCounted
+## ==============================================================================
+## L'IMPORT DES MONSTRES DE WIZARDRY V (fichier « Docs/XML/wizardry V monsters.txt »)
+## ==============================================================================
+##
+## Demande de l'auteur (16 déc. 2026) : « convertir une base de créatures [...] penses-tu
+## que tu arriverais déjà à en extraire des .tres de base avec hp/attaque/dégâts/ac et la
+## liste des attaques spéciales ? ». Le fichier n'est PAS du d20 : c'est un vieux jeu
+## (Wizardry V) dont les valeurs sont lisibles, et voici les six arbitrages que l'auteur
+## a tranchés le même jour, chacun écrit ici à l'endroit où il s'applique :
+##
+##   1. L'AC SE CONVERTIT PAR `20 - AC`. C'est une échelle DESCENDANTE à l'ancienne : AC 10
+##      veut dire « sans armure » (il tombe donc sur la CA 10 du d20, la base), AC 0 vaut 20,
+##      et les AC négatives des boss (le Loon, AC -12) donnent 32 — l'échelle épique du d20.
+##   2. LES PV SONT FIDÈLES : on garde la formule du fichier dans `hd` et on écrit sa MOYENNE
+##      dans `pv_max`. Un Bandit de Wizardry a 1d3+3, donc 5 PV — plus fragile que son homologue
+##      du SRD (11), et c'est VOULU : « au moins on est un poil plus survivable à bas niveau ».
+##      Les deux jeux vivent dans des dossiers séparés (d20_edited et d20_wizardry).
+##   3. LES DÉS DE VIE NE CHANGENT PAS DE NATURE : 1d3+3 reste 1d3+3, on ne le convertit pas
+##      en d8 ou d10.
+##   4. LES XP SONT FIDÈLES, l'auteur ajustera la table s'il le souhaite.
+##   5. LES SORTS SE PIOCHEnt dans le catalogue d20 du NIVEAU annonce (« Spells(75%):M2 »),
+##      en prenant ceux qui ont de VRAIS EFFETS — les placeholders du catalogue ne servent rien.
+##      Le catalogue ne distingue pas les sorts de mage et de prêtre : il n'y a qu'une liste.
+##   6. LES ATTAQUES SPÉCIALES SE TRADUISENT AINSI :
+##      • « On hit, chance for:poison/paralyze/sleep/instant death »  → l'état du catalogue ;
+##      • « level drain »     → l'enum LEVEL_DRAINED n'a PAS de ressource : on pose la Malédiction
+##                              avec les trois effets que sa description annonce (-1 à tous les
+##                              jets, -1 au DD, -5 PV), cumulables. C'est SIGNALÉ à l'auteur ;
+##      • « armor destroyed » → Malédiction CUMULABLE de -1 en défense (jamais de dégâts aux
+##                              objets : l'auteur ne veut pas priver un joueur de ce qu'il a gagné) ;
+##      • « drain luck »      → Malédiction cumulable de -1 en Chance ;
+##      • « drain vitality »  → Malédiction cumulable de -1 en Constitution ;
+##      • « Regen Nhp/round » → l'état `regeneration` ;
+##      • « Breath attack(x%, Feu) » → une capacité SANS jet de touche, de l'élément annoncé ;
+##      • « Can steal(x%) »   → `unused_placeholder`, pour référencement seulement ;
+##      • « Can call for help » → noté (le patron d'invocation du classeur existe déjà, mais
+##                              aucun patron nommé ne le déclenche pour ces créatures).
+##
+## ⭐ LE POURCENTAGE EST UN AI-BIT, et l'auteur l'a deviné : « le % dans le fichier on dirait une
+## espèce de AIbit ». C'est exactement `FicheEntite.ai_bit` — la chance qu'une créature tente un
+## pouvoir plutôt que ses attaques. Quand une créature en annonce plusieurs, on garde le PLUS
+## HAUT (elle est bavarde si l'une de ses aptitudes l'est), et c'est signalé.
+##
+## ⭐ LE NOM ENTRE PARENTHÈSES EST LE `nom_inconnu` du moteur : « Green Slime (Slime) » donne un
+## monstre appelé Green Slime, décrit comme « Slime » avant identification. Le fichier en fournit
+## 174, et le dossier de sprites de Wizardry contient même un « Unidentified.png ».
+##
+## ⚠️ COMME POUR L'OUTIL DE 5e, UNE FICHE RETOUCHÉE À LA MAIN N'EST JAMAIS ÉCRASÉE : si le fichier
+## existe déjà et que `ecraser` est faux, elle est PROTÉGÉE et signalée.
+
+
+const CHEMIN_TXT: String = "res://Docs/XML/wizardry V monsters.txt"
+const DOSSIER_SORTIE: String = "res://Resources/Monsters/d20_wizardry"
+const DOSSIER_SPRITES: String = "res://Assets/Sprites/Monsters/Wizardry"
+const SPRITE_DEFAUT: String = "res://Assets/Sprites/Monsters/Wizardry/Unidentified.png"
+const ICONE: String = "res://Assets/Icons/icon.svg"
+const DOSSIER_SORTS: String = "res://Resources/Spells/d20_custom"
+
+## L'écart de l'échelle d'armure : l'AC du fichier est DESCENDANTE (10 = sans armure).
+const ECART_AC: int = 20
+
+## Combien de sorts on attache par niveau annoncé — « quelques », comme l'auteur l'a demandé.
+const SORTS_PAR_NIVEAU: int = 2
+
+## Les mots du fichier, et l'identifiant de l'état du catalogue qui les porte. Un mot absent de
+## cette table est SIGNALÉ plutôt que perdu : c'est ainsi qu'on verra apparaître une attaque
+## spéciale que le fichier n'utilise qu'une fois.
+const ETATS_DU_FICHIER: Dictionary = {
+	"poison": "poison",
+	"paralyze": "paralysis",
+	"sleep": "sleep",
+	"instant death": "dead",
+}
+
+## Les DRAINS de caractéristique du fichier, vers la caractéristique visée. L'auteur a tranché les
+## deux premiers (« drain luck et drain_vitality on peut pareil faire un curse cumulatif sur
+## Constitution et Chance ») : une Malédiction CUMULABLE de -1. Le fichier en emploie quatre autres
+## du même genre, traités de la même façon — « devotion » est la PIÉTÉ de Wizardry, donc la Sagesse.
+const DRAINS_DU_FICHIER: Dictionary = {
+	"drain luck": GameConstants.EffectTarget.LUC,
+	"drain vitality": GameConstants.EffectTarget.CON,
+	"drain strength": GameConstants.EffectTarget.FOR,
+	"drain agility": GameConstants.EffectTarget.AGI,
+	"drain iq": GameConstants.EffectTarget.INT,
+	"drain devotion": GameConstants.EffectTarget.SAG,
+}
+
+## Ce que chaque type de créature rend immunisé — la règle du d20, pas celle du fichier : un mort
+## vivant ne dort pas, ne se charme pas, ne se paralyse pas et ne s'empoisonne pas.
+const IMMUNITES_PAR_TYPE: Dictionary = {
+	"Undead": ["sleep", "charmed", "paralysis", "poison", "dead"],
+	"Demon": ["sleep", "charmed"],
+	"Spirit": ["sleep", "charmed", "poison"],
+}
+
+## Les éléments des souffles, en français comme dans le fichier, vers le type de dégâts du moteur.
+const ELEMENTS_DES_SOUFFLES: Dictionary = {
+	"Fire": GameConstants.TypeDegats.FEU,
+	"Frost": GameConstants.TypeDegats.FROID,
+	"Poison": GameConstants.TypeDegats.POISON,
+	"Earth/Stone": GameConstants.TypeDegats.CONTONDANT,
+	"Acid": GameConstants.TypeDegats.ACIDE,
+	"Lightning": GameConstants.TypeDegats.ELECTRICITE,
+}
+
+## Le type de créature vers la CLASSE du moteur, quand elle en est une — et pas par son nom :
+## `GameConstants.Classes` est un ÉNUMÉRÉ, donc un nom écrit ici ne se résoudrait pas (la table
+## rendait MONSTRE, ce qui était juste par accident). Les types qui ne sont pas des classes
+## (Animal, Spirit, Shape Shifter, Legend, Giant...) restent MONSTRE, on ne les invente pas.
+const CLASSES_DU_FICHIER: Dictionary = {
+	"fighter": GameConstants.Classes.GUERRIER,
+	"thief": GameConstants.Classes.VOLEUR,
+	"mage": GameConstants.Classes.MAGE,
+	"cleric": GameConstants.Classes.CLERC,
+	"ninja": GameConstants.Classes.NINJA,
+	"samurai": GameConstants.Classes.SAMURAI,
+	"bishop": GameConstants.Classes.BISHOP,
+}
+
+
+## Importe le fichier de Wizardry. Renvoie un compte rendu :
+## { "ecrits", "proteges", "notes", "erreurs", "recenses" }
+static func importer(ecraser: bool = false) -> Dictionary:
+	var ecrits := PackedStringArray()
+	var proteges := PackedStringArray()
+	var notes := PackedStringArray()
+	var erreurs := PackedStringArray()
+	var recenses := {}
+
+	var texte := FileAccess.get_file_as_string(CHEMIN_TXT)
+	if texte.is_empty():
+		erreurs.append("Fichier introuvable : %s" % CHEMIN_TXT)
+		return _rapport(ecrits, proteges, notes, erreurs, recenses)
+
+	var creatures := _parser(texte)
+	notes.append("%d créature(s) reconnue(s) dans le fichier" % creatures.size())
+	if creatures.is_empty():
+		erreurs.append("Aucune créature reconnue : le format du fichier a-t-il changé ?")
+		return _rapport(ecrits, proteges, notes, erreurs, recenses)
+
+	DirAccess.make_dir_recursive_absolute(DOSSIER_SORTIE)
+
+	var noms_des_fiches: PackedStringArray = identifiants_des_fiches(creatures, notes)
+	var identifiants := PackedStringArray()
+	for index in creatures.size():
+		var c: Dictionary = creatures[index]
+		var nom: String = c["nom"]
+		var identifiant := noms_des_fiches[index]
+		if identifiant.is_empty():
+			erreurs.append("Nom sans identifiant utilisable : « %s »" % nom)
+			continue
+
+		var chemin := "%s/%s.tres" % [DOSSIER_SORTIE, identifiant]
+		if FileAccess.file_exists(chemin) and not ecraser:
+			proteges.append(identifiant)
+			continue
+
+		var monstre := _fabriquer(c, identifiants, notes, erreurs, recenses)
+		if monstre == null:
+			continue
+		var resultat := ResourceSaver.save(monstre, chemin)
+		if resultat != OK:
+			erreurs.append("Échec d'écriture pour %s (%d)" % [nom, resultat])
+			continue
+		ecrits.append(identifiant)
+		identifiants.append(identifiant)
+
+	return _rapport(ecrits, proteges, notes, erreurs, recenses)
+
+
+## ==============================================================================
+## LE PARSING DU FICHIER
+## ==============================================================================
+##
+## Le format est FIXE sur les 555 lignes, et il a deux formes de lignes :
+##   • l'ENTÊTE, qui commence en colonne 0 :
+##       Green Slime          1d2+0     +1   14 Shape Shifter     0/0        64
+##       ⚠️ Le nom peut contenir des espaces ET le type aussi (« Dwarf Fighter ») : on ne découpe
+##       donc pas par colonnes, on repère la première notation de dés et on lit autour d'elle.
+##   • le DÉTAIL, indenté de deux espaces :
+##       (Slime)                Atk Damage:1d2+0
+##       On hit, chance for:poison, sleep,            (peut continuer à la ligne suivante)
+##       Notes: Spells(100%):M1 Can steal(50%)
+static func _parser(texte: String) -> Array[Dictionary]:
+	var creatures: Array[Dictionary] = []
+	var re_entete := RegEx.create_from_string(
+		"^(?<nom>.+?)\\s+(?<hp>\\d+d\\d+[+-]\\d+)\\s+(?<tohit>[+-]\\d+)\\s+(?<ac>-?\\d+)\\s+(?<type>.+?)\\s+(?<mr>\\d+/\\d+)\\s+(?<xp>\\d+)\\s*$"
+	)
+	var re_detail := RegEx.create_from_string("^\\s*\\((?<inconnu>.+?)\\)\\s+Atk Damage:(?<degats>.+?)\\s*$")
+	var re_note := RegEx.create_from_string("^\\s*Notes:\\s*(?<note>.+?)\\s*$")
+	var lignes := texte.split("\n")
+
+	var courante: Dictionary = {}
+	for index in lignes.size():
+		var brut: String = lignes[index].rstrip("\r")
+		var entete := re_entete.search(brut)
+		if entete != null:
+			courante = {
+				"nom": entete.get_string("nom").strip_edges(),
+				"hp": entete.get_string("hp"),
+				"tohit": entete.get_string("tohit").to_int(),
+				"ac": entete.get_string("ac").to_int(),
+				"type": entete.get_string("type").strip_edges(),
+				"mr_dis": entete.get_string("mr"),
+				"xp": entete.get_string("xp").to_int(),
+				"inconnu": "",
+				"degats": "",
+				"sur_touche": "",
+				"speciales": PackedStringArray(),
+			}
+			creatures.append(courante)
+			continue
+		if courante.is_empty():
+			continue
+		var detail := re_detail.search(brut)
+		if detail != null:
+			courante["inconnu"] = detail.get_string("inconnu").strip_edges()
+			courante["degats"] = detail.get_string("degats").strip_edges()
+			continue
+		# « On hit, chance for: » peut se poursuivre sur les lignes suivantes (le fichier en compte
+		# jusqu'à cinq) : on les avale tant qu'elles sont indentées et qu'elles ne sont ni un détail
+		# ni une note.
+		if brut.begins_with("  On hit"):
+			var suite := ""
+			var j: int = index
+			while j + 1 < lignes.size():
+				var suivante: String = lignes[j + 1].rstrip("\r")
+				# ⚠️ On s'arrête sur une NOTE : les deux blocs se suivent souvent (« On hit... » puis
+				# « Notes: Spells... »), et sans cette garde la note serait avalée par la ligne
+				# précédente — donc les sorts, les souffles et la régénération perdus.
+				if not suivante.begins_with("  ") or suivante.begins_with("  (") \
+					or suivante.strip_edges().begins_with("Notes:"):
+					break
+				j += 1
+				suite += " " + suivante.strip_edges()
+			courante["sur_touche"] = (brut.strip_edges() + suite).strip_edges()
+			continue
+		var note := re_note.search(brut)
+		if note != null:
+			courante["speciales"].append(note.get_string("note").strip_edges())
+			continue
+
+	# Un état vide n'est pas un dictionnaire : on retire la dernière entrée si elle est vide.
+	creatures = creatures.filter(func(c: Dictionary) -> bool: return not c.is_empty())
+	return creatures
+
+
+## ⭐⭐⭐ LES IDENTIFIANTS DES FICHES, dans le MÊME ORDRE que les créatures. Le fichier contient
+## TROIS doublons (deux Golems, deux Air Elementals, deux Assassins) : la seconde occurrence est
+## NUMÉROTÉE (`golem_2`) plutôt qu'écrasée, parce que seul l'auteur sait laquelle garder.
+##
+## ⚠️ C'est ICI que cette règle vit, et nulle part ailleurs : le test relit cette fonction pour
+## savoir quelle fiche appartient à quelle ligne du fichier — sans elle, il comparerait les deux
+## Golems du fichier à la seule fiche `golem.tres` et crierait à tort.
+static func identifiants_des_fiches(creatures: Array[Dictionary],
+	notes: PackedStringArray = PackedStringArray()) -> PackedStringArray:
+	var sortie := PackedStringArray()
+	var vus := {}
+	for c in creatures:
+		var nom: String = c["nom"]
+		var identifiant := _slug(nom)
+		if identifiant.is_empty():
+			sortie.append("")
+			continue
+		if vus.has(identifiant):
+			var numero: int = int(vus[identifiant]) + 1
+			vus[identifiant] = numero
+			var numerote := "%s_%d" % [identifiant, numero]
+			notes.append("« %s » : deuxième occurrence, écrite en %s" % [nom, numerote])
+			identifiant = numerote
+		else:
+			vus[identifiant] = 1
+		sortie.append(identifiant)
+	return sortie
+
+
+## ==============================================================================
+## LA FABRICATION D'UN MONSTRE
+## ==============================================================================
+
+static func _fabriquer(c: Dictionary, identifiants: PackedStringArray,
+	notes: PackedStringArray, erreurs: PackedStringArray, recenses: Dictionary) -> FicheEntite:
+	var nom: String = c["nom"]
+	var monstre := FicheEntite.new()
+	monstre.nom = nom
+	monstre.nom_inconnu = c["inconnu"]
+	monstre.systeme = GameConstants.SystemeRegles.D20
+	monstre.edition = GameConstants.EditionD20.EDITION_5
+	monstre.sprite = _sprite(nom)
+	monstre.icon = _icone()
+
+	# ⭐ LE TYPE DU FICHIER. Ceux qui sont de vraies classes du d20 les portent ; les autres
+	# (Animal, Undead, Spirit, Dragon...) restent MONSTRE, et leurs immunités sont posées.
+	var type: String = c["type"]
+	monstre.classe = GameConstants.Classes.MONSTRE
+	monstre.race = GameConstants.Races.MONSTRE
+	if CLASSES_DU_FICHIER.has(type.to_lower()):
+		monstre.classe = CLASSES_DU_FICHIER[type.to_lower()]
+		recenses["types reconnus comme une classe"] = \
+			int(recenses.get("types reconnus comme une classe", 0)) + 1
+	if IMMUNITES_PAR_TYPE.has(type):
+		for etat in IMMUNITES_PAR_TYPE[type]:
+			if not monstre.statuts_immunises.has(etat):
+				monstre.statuts_immunises.append(etat)
+		recenses["immunités de type"] = int(recenses.get("immunités de type", 0)) + 1
+
+	# ⭐ LES PV, FIDÈLES : la formule telle quelle dans `hd`, sa moyenne dans `pv_max`.
+	var hp: String = c["hp"]
+	monstre.hd = hp
+	monstre.pv_max = _moyenne_des_des(hp)
+	monstre.pv_actuels = monstre.pv_max
+
+	# ⭐ L'AC : l'échelle du fichier descend, celle du d20 monte.
+	monstre.classe_armure = ECART_AC - int(c["ac"])
+	monstre.bonus_attaque = int(c["tohit"])
+
+	# ⭐ LA MAGIE : les deux chiffres du fichier sont la RM et la DISSIMULATION (« MR/DIS »).
+	var mr_dis: PackedStringArray = c["mr_dis"].split("/")
+	monstre.mr = mr_dis[0].to_int()
+	if mr_dis.size() > 1:
+		monstre.dissimulation = mr_dis[1].to_int()
+
+	monstre.xp_donnee = int(c["xp"])
+	monstre.attaque_de_base_capacites = {}
+
+	_attaques(c, monstre, notes)
+	_sur_touche(c, monstre, notes, erreurs, recenses)
+	_speciales(c, monstre, notes, erreurs, recenses)
+
+	monstre.description = _resume(c)
+	return monstre
+
+
+## Les attaques de mêlée : le fichier en donne de une à six, séparées par des espaces
+## (« Atk Damage:2d18+12 1d12+4 1d12+4 »). Chaque groupe devient une capacité `basic_attack`,
+## exactement comme le pit fiend du projet porte Bite, Claw, Mace et Tail — et `nb_attaques`
+## compte le TOTAL, que les groupes soient identiques ou non.
+static func _attaques(c: Dictionary, monstre: FicheEntite, notes: PackedStringArray) -> void:
+	var brut: String = c["degats"]
+	if brut.is_empty():
+		notes.append("« %s » : aucune attaque de mêlée dans le fichier" % monstre.nom)
+		return
+	var groupes := PackedStringArray()
+	for morceau in brut.split(" "):
+		var formule := morceau.strip_edges()
+		if not formule.is_empty():
+			groupes.append(formule)
+	monstre.nb_attaques = groupes.size()
+	monstre.degats = groupes[0]
+	monstre.type_effet = GameConstants.TypeDegats.CONTONDANT
+
+	# ⭐ UNE CAPACITÉ PAR GROUPE DE DÉGÂTS, et pas une par attaque : six attaques identiques ne
+	# méritent pas six fiches. `nb_attaques` garde le compte, le moteur enchaîne les capacités.
+	var capacites := {}
+	for formule in groupes:
+		if capacites.has(formule):
+			continue
+		capacites[formule] = true
+		var index: int = capacites.size()
+		var capacite := FicheCapacite.new()
+		capacite.nom = "Attack" if groupes.size() == 1 else "Attack %d" % index
+		capacite.categorie = "Compétence"
+		capacite.cost = GameConstants.AbilityCost.ATWILL
+		capacite.cible = GameConstants.Target.ENEMY
+		capacite.basic_attack = true
+		capacite.description = "Attaque de mêlée (bonus d'attaque +%d, %s, contondant).\n(import Wizardry : le type de dégâts n'est pas dans le fichier)" % [
+			monstre.bonus_attaque, formule]
+		var effet := EffetCapacite.new()
+		effet.type = GameConstants.Effect.DAMAGE
+		effet.cible_stat = GameConstants.EffectTarget.HP
+		effet.type_degats = GameConstants.TypeDegats.CONTONDANT
+		effet.formule = formule
+		capacite.effets_hit = [effet]
+		monstre.capacites_innées.append(capacite)
+
+
+## « On hit, chance for:poison, sleep, instant death » : chaque mot devient l'état du catalogue
+## sur la capacité d'attaque. Les trois formes que l'auteur a tranchées (level drain, armor
+## destroyed, drain luck et drain vitality) deviennent des Malédictions cumulables.
+static func _sur_touche(c: Dictionary, monstre: FicheEntite,
+	notes: PackedStringArray, erreurs: PackedStringArray, recenses: Dictionary) -> void:
+	var texte: String = c["sur_touche"]
+	if texte.is_empty():
+		return
+	var morceaux := texte.split(":", true, 1)
+	if morceaux.size() < 2:
+		erreurs.append("« %s » : ligne « On hit » illisible : %s" % [monstre.nom, texte])
+		return
+	var attaque: FicheCapacite = null
+	for capacite in monstre.capacites_innées:
+		if capacite.basic_attack:
+			attaque = capacite
+			break
+	if attaque == null:
+		notes.append("« %s » : attaque spéciale sans attaque de mêlée, ignorée" % monstre.nom)
+		return
+
+	for mot in morceaux[1].split(","):
+		var cle := mot.strip_edges().to_lower()
+		if cle.is_empty():
+			continue
+		# « level drain(1) », « poison », « instant death » : on ne garde que le mot. ⚠️ Une parenthèse
+		# peut s'OUVRIR sur une ligne et se FERMER sur la suivante — le fichier écrit « level drain(1),
+		# drain luck, sleep, poison, paralyze, » puis « instant death) » : on coupe donc sur l'ouvrante,
+		# et on retire celles qui restent au lieu de les garder collées au mot.
+		var ouvrante := cle.find("(")
+		if ouvrante > 0:
+			cle = cle.substr(0, ouvrante)
+		cle = cle.replace("(", "").replace(")", "").strip_edges()
+		if ETATS_DU_FICHIER.has(cle):
+			var identifiant: String = ETATS_DU_FICHIER[cle]
+			if not _etat_existe(identifiant):
+				erreurs.append("« %s » : l'état « %s » n'est pas au catalogue" % [monstre.nom, identifiant])
+				continue
+			attaque.statut_inflige = identifiant
+			recenses["états infligés sur touche"] = int(recenses.get("états infligés sur touche", 0)) + 1
+			continue
+		if cle.begins_with("level drain"):
+			_curse(monstre, attaque, "Drain de niveau", [GameConstants.EffectTarget.TOUS_JETS,
+				GameConstants.EffectTarget.DD, GameConstants.EffectTarget.HP], [1, 1, 5])
+			recenses["level drain -> Malédiction (pas d'état LEVEL_DRAINED au catalogue)"] = \
+				int(recenses.get("level drain -> Malédiction (pas d'état LEVEL_DRAINED au catalogue)", 0)) + 1
+			continue
+		if cle == "armor destroyed":
+			_curse(monstre, attaque, "Armure détruite", [GameConstants.EffectTarget.AC], [1])
+			recenses["armor destroyed -> Malédiction en défense"] = \
+				int(recenses.get("armor destroyed -> Malédiction en défense", 0)) + 1
+			continue
+		if DRAINS_DU_FICHIER.has(cle):
+			_curse(monstre, attaque, "Drain (%s)" % cle, [DRAINS_DU_FICHIER[cle]], [1])
+			var etiquette := "drain de caracteristique -> Malediction cumulable"
+			recenses[etiquette] = int(recenses.get(etiquette, 0)) + 1
+			continue
+		erreurs.append("« %s » : attaque spéciale inconnue « %s »" % [monstre.nom, cle])
+
+
+## Une MALÉDICTION CUMULABLE : l'état `curse` du catalogue, avec un effet CURSE par valeur visée.
+## ⚠️ `Cumul.CUMULABLE` est le point capital — sans lui, deux coups de « armor destroyed » ne
+## laisseraient qu'un seul -1, et l'attaquant qui en vit ne drainerait rien du tout.
+static func _curse(monstre: FicheEntite, attaque: FicheCapacite, nom: String,
+	cibles: Array, valeurs: Array) -> void:
+	var effets: Array = attaque.effets_hit.duplicate()
+	for i in cibles.size():
+		var effet := EffetCapacite.new()
+		effet.type = GameConstants.Effect.CURSE
+		effet.cible_stat = cibles[i]
+		effet.formule = "-%d" % int(valeurs[i])
+		effet.duree_type = GameConstants.EffectDuration.PERMANENT
+		effet.cumul = GameConstants.Cumul.CUMULABLE
+		effets.append(effet)
+	attaque.effets_hit = effets
+	attaque.statut_inflige = "curse"
+	attaque.description = "%s\n(import Wizardry : « %s », cumulable, levable par les remèdes)" % [
+		attaque.description, nom]
+
+
+## Les lignes « Notes: » : sorts, souffle, régénération, vol, appel à l'aide.
+static func _speciales(c: Dictionary, monstre: FicheEntite,
+	notes: PackedStringArray, erreurs: PackedStringArray, recenses: Dictionary) -> void:
+	var ai_bit := 0
+	for note in c["speciales"]:
+		var texte: String = note
+		if texte.begins_with("Spells"):
+			var pourcent := _pourcentage(texte)
+			ai_bit = maxi(ai_bit, pourcent)
+			_sorts(texte, monstre, notes)
+			continue
+		if texte.begins_with("Breath attack"):
+			var pourcent := _pourcentage(texte)
+			ai_bit = maxi(ai_bit, pourcent)
+			_souffle(texte, c, monstre, notes)
+			continue
+		if texte.begins_with("Regen"):
+			_regeneration(texte, monstre)
+			continue
+		if texte.begins_with("Can steal"):
+			_vol(texte, monstre)
+			continue
+		if texte.begins_with("Can call"):
+			ai_bit = maxi(ai_bit, _pourcentage(texte))
+			_appel_a_l_aide(texte, monstre)
+			continue
+		notes.append("« %s » : note non traduite « %s »" % [monstre.nom, texte])
+	# ⭐ L'AI-BIT : la chance de tenter un pouvoir. On ne l'écrit QUE si le fichier annonce un
+	# pourcentage — sinon la fiche garde le défaut du moteur (50 %), qui n'est pas une donnée du jeu.
+	if ai_bit > 0:
+		monstre.ai_bit = clampi(ai_bit, 0, 100)
+
+
+## « Spells(75%):M2 » ou « Spells(50%):M1/C1 » : on attache des sorts du CATALOGUE d20 au niveau
+## annoncé, en sautant les placeholders (les sorts sans effet ne servent à rien en combat).
+static func _sorts(texte: String, monstre: FicheEntite, notes: PackedStringArray) -> void:
+	var re_niveaux := RegEx.create_from_string("[MC](\\d+)")
+	for niveau_trouve in re_niveaux.search_all(texte):
+		var niveau := niveau_trouve.get_string(1).to_int()
+		var pris := 0
+		for identifiant in _sorts_du_niveau(niveau):
+			if pris >= SORTS_PAR_NIVEAU:
+				break
+			if not _attacher(monstre, identifiant):
+				continue
+			pris += 1
+		if pris == 0:
+			notes.append("« %s » : aucun sort utilisable de niveau %d au catalogue" % [monstre.nom, niveau])
+		else:
+			notes.append("« %s » : %d sort(s) de niveau %d attaché(s)" % [monstre.nom, pris, niveau])
+
+
+## Les identifiants des sorts de ce niveau qui ont de VRAIS EFFETS, dans l'ordre alphabétique pour
+## que deux imports donnent le même résultat.
+static func _sorts_du_niveau(niveau: int) -> PackedStringArray:
+	var trouves := PackedStringArray()
+	var fichiers := DirAccess.get_files_at(DOSSIER_SORTS)
+	fichiers.sort()
+	for f in fichiers:
+		if not f.ends_with(".tres"):
+			continue
+		var sort: FicheCapacite = load("%s/%s" % [DOSSIER_SORTS, f])
+		if sort == null or sort.unused_placeholder:
+			continue
+		if sort.niveau_slot != niveau:
+			continue
+		if sort.effets == null or sort.effets.is_empty():
+			continue
+		trouves.append(f.trim_suffix(".tres"))
+	return trouves
+
+
+## Le souffle : une capacité SANS jet de touche, de l'élément annoncé. ⚠️ Le fichier ne donne PAS
+## les dégâts du souffle : on reprend ceux de sa première attaque, et c'est signalé.
+static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
+	notes: PackedStringArray) -> void:
+	var re_element := RegEx.create_from_string("\\(\\s*\\d+%\\s*,\\s*(?<element>[^)]+)\\)")
+	var trouve := re_element.search(texte)
+	var nom_element := "Feu"
+	var type_degats: GameConstants.TypeDegats = GameConstants.TypeDegats.FEU
+	var etat_du_souffle := ""
+	if trouve == null:
+		notes.append("« %s » : souffle sans élément lisible : %s" % [monstre.nom, texte])
+	else:
+		nom_element = trouve.get_string("element").strip_edges()
+		if ELEMENTS_DES_SOUFFLES.has(nom_element):
+			type_degats = ELEMENTS_DES_SOUFFLES[nom_element]
+		elif _etat_existe(nom_element.to_lower()):
+			# ⭐ CERTAINS SOUFFLES N'INFLIGENT PAS DE DÉGÂTS ÉLÉMENTAIRES MAIS UN ÉTAT : « Breath
+			# attack(50%, Sleep) » endort. L'état existe au catalogue, on le pose — et le souffle
+			# garde ses dégâts, comme la morsure empoisonnée du pit fiend qui empoisonne ET blesse.
+			etat_du_souffle = nom_element.to_lower()
+		else:
+			# ⚠️ Un élément que le moteur ne connaît pas (« Air/Death ») : on ne le perd pas en
+			# silence, on le DIT et on retombe sur le magique — la seule valeur qui ne mente pas.
+			notes.append("« %s » : élément de souffle « %s » sans équivalent, écrit en magique" % [
+				monstre.nom, nom_element])
+			type_degats = GameConstants.TypeDegats.MAGIQUE
+
+	var capacite := FicheCapacite.new()
+	capacite.nom = "Breath (%s)" % nom_element
+	capacite.categorie = "Compétence"
+	capacite.cost = GameConstants.AbilityCost.ATWILL
+	capacite.cible = GameConstants.Target.ENEMY_GROUP
+	capacite.no_attack = true
+	capacite.description = "Souffle de %s.\n(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)" % nom_element
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.type_degats = type_degats
+	effet.formule = str(c["degats"]).split(" ")[0]
+	capacite.effets_hit = [effet]
+	if not etat_du_souffle.is_empty():
+		capacite.statut_inflige = etat_du_souffle
+		capacite.description += "\nInflige l'état : %s." % etat_du_souffle
+	monstre.capacites_innées.append(capacite)
+
+
+## « Regen 4hp per round » : l'état `regeneration` du catalogue, avec un soin à chaque tour.
+static func _regeneration(texte: String, monstre: FicheEntite) -> void:
+	var re_valeur := RegEx.create_from_string("Regen\\s*(?<valeur>\\d+)\\s*hp")
+	var trouve := re_valeur.search(texte)
+	var valeur := 1
+	if trouve != null:
+		valeur = trouve.get_string("valeur").to_int()
+	var capacite := FicheCapacite.new()
+	capacite.nom = "Regeneration"
+	capacite.categorie = "Compétence"
+	capacite.cost = GameConstants.AbilityCost.ATWILL
+	capacite.cible = GameConstants.Target.SELF
+	capacite.description = "Récupère %d PV par tour." % valeur
+	capacite.statut_inflige = "regeneration"
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.HEAL
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = str(valeur)
+	effet.duree_type = GameConstants.EffectDuration.PERMANENT
+	effet.declencher_chaque_tour = true
+	capacite.effets_hit = [effet]
+	monstre.capacites_innées.append(capacite)
+
+
+## « Can steal(50%) » : mécanique que l'auteur n'aime pas, gardée pour RÉFÉRENCEMENT seulement.
+static func _vol(texte: String, monstre: FicheEntite) -> void:
+	var capacite := FicheCapacite.new()
+	capacite.nom = "Can steal"
+	capacite.categorie = "Compétence"
+	capacite.cost = GameConstants.AbilityCost.NONE
+	capacite.unused_placeholder = true
+	capacite.description = "Le fichier d'origine dit : %s\n(import Wizardry : mécanique absente du moteur, gardée pour référencement)" % texte
+	monstre.capacites_innées.append(capacite)
+
+
+## « Can call for help(35%) » : le patron d'invocation du classeur existe (IaSpecifiques), mais aucun
+## patron nommé ne le déclenche pour ces créatures — on garde la note et on le dit.
+static func _appel_a_l_aide(texte: String, monstre: FicheEntite) -> void:
+	var capacite := FicheCapacite.new()
+	capacite.nom = "Call for help"
+	capacite.categorie = "Compétence"
+	capacite.cost = GameConstants.AbilityCost.NONE
+	capacite.unused_placeholder = true
+	capacite.description = "Le fichier d'origine dit : %s\n(import Wizardry : à brancher sur un patron d'invocation)" % texte
+	monstre.capacites_innées.append(capacite)
+
+
+## ==============================================================================
+## LES PETITS OUTILS
+## ==============================================================================
+
+## ⭐ LA MOYENNE D'UNE NOTATION DE DÉS, comme le SRD l'écrit entre parenthèses : « 4d6+8 » vaut 22.
+## C'est ce que le projet affiche déjà partout (« Hit: 4 (1d6 + 1) »), et c'est la valeur des PV.
+static func _moyenne_des_des(formule: String) -> int:
+	var re := RegEx.create_from_string("(?<nombre>\\d+)d(?<face>\\d+)(?<bonus>[+-]\\d+)?")
+	var trouve := re.search(formule)
+	if trouve == null:
+		return maxi(1, formule.to_int())
+	var nombre := trouve.get_string("nombre").to_int()
+	var face := trouve.get_string("face").to_int()
+	var bonus := 0
+	if trouve.get_string("bonus") != "":
+		bonus = trouve.get_string("bonus").to_int()
+	var total := nombre * face
+	var moyenne := int(floor(float(total) / 2.0)) + int(ceil(float(nombre) / 2.0))
+	return maxi(1, moyenne + bonus)
+
+
+## Un pourcentage du fichier : « Spells(75%) » rend 75, « Breath attack(85%, Fire) » aussi.
+static func _pourcentage(texte: String) -> int:
+	var re := RegEx.create_from_string("(?<valeur>\\d+)\\s*%")
+	var trouve := re.search(texte)
+	if trouve == null:
+		return 0
+	return trouve.get_string("valeur").to_int()
+
+
+## Le sprite de cette créature : le nom du fichier, normalisé, sinon la silhouette générique du
+## dossier (« Unidentified.png », qui est le sprite du fichier d'origine pour une créature non
+## reconnue — exactement ce que ce dossier de monstres est pour le joueur).
+static func _sprite(nom: String) -> Texture2D:
+	var souhaite := _normaliser(nom)
+	for f in DirAccess.get_files_at(DOSSIER_SPRITES):
+		if not f.ends_with(".png"):
+			continue
+		var sans_extension := f.trim_suffix(".png")
+		if _normaliser(sans_extension) == souhaite:
+			return load("%s/%s" % [DOSSIER_SPRITES, f])
+	if ResourceLoader.exists(SPRITE_DEFAUT):
+		return load(SPRITE_DEFAUT)
+	return _icone()
+
+
+static func _icone() -> Texture2D:
+	if ResourceLoader.exists(ICONE):
+		return load(ICONE)
+	return null
+
+
+## « Will o' Wisp », « G'bli Gedook », « LaLa Moo-Moo » : minuscules, sans apostrophe ni tiret,
+## sans trait de soulignement et sans espace — c'est ce qui fait rencontrer « Giant_Spider » (le
+## fichier de sprite) et « Giant Spider » (le fichier de données).
+static func _normaliser(nom: String) -> String:
+	var sortie := nom.to_lower()
+	for a_retirer in ["_", " ", "'", "-", "."]:
+		sortie = sortie.replace(a_retirer, "")
+	return sortie
+
+
+## L'identifiant d'un nom de créature, celui du fichier .tres.
+static func _slug(nom: String) -> String:
+	var sortie := nom.to_lower().strip_edges()
+	for a_retirer in ["'", ",", ".", "(", ")"]:
+		sortie = sortie.replace(a_retirer, "")
+	sortie = sortie.replace("-", "_")
+	while sortie.contains("  "):
+		sortie = sortie.replace("  ", " ")
+	return sortie.replace(" ", "_")
+
+
+## L'état est-il au catalogue ? On le demande aux STATUTS, jamais à une liste écrite ici.
+static func _etat_existe(identifiant: String) -> bool:
+	for statut in Statuts.get_tous():
+		if statut.id == identifiant:
+			return true
+	return false
+
+
+## Attache un sort du catalogue par son identifiant, une seule fois par fiche.
+static func _attacher(monstre: FicheEntite, identifiant: String) -> bool:
+	var chemin := "%s/%s.tres" % [DOSSIER_SORTS, identifiant]
+	if not ResourceLoader.exists(chemin):
+		return false
+	var sort: FicheCapacite = load(chemin)
+	if sort == null:
+		return false
+	if monstre.capacites_innées.has(sort):
+		return false
+	monstre.capacites_innées.append(sort)
+	return true
+
+
+## Le petit texte qui accompagne la fiche, pour que le fichier d'origine ne soit jamais perdu.
+static func _resume(c: Dictionary) -> String:
+	var morceaux := PackedStringArray()
+	morceaux.append("Import Wizardry V : PV %s (fidèle), AC %d du fichier (convertie par 20 - AC), ToHit +%d, %d attaque(s)." % [
+		c["hp"], int(c["ac"]), int(c["tohit"]), str(c["degats"]).split(" ").size()])
+	morceaux.append("MR/DIS du fichier : %s." % c["mr_dis"])
+	if not str(c["inconnu"]).is_empty():
+		morceaux.append("Nom d'origine non identifié : %s." % c["inconnu"])
+	if not str(c["sur_touche"]).is_empty():
+		morceaux.append(c["sur_touche"])
+	for note in c["speciales"]:
+		morceaux.append(str(note))
+	return "\n".join(morceaux)
+
+
+static func _rapport(ecrits: PackedStringArray, proteges: PackedStringArray,
+	notes: PackedStringArray, erreurs: PackedStringArray, recenses: Dictionary) -> Dictionary:
+	return {
+		"ecrits": ecrits,
+		"proteges": proteges,
+		"notes": notes,
+		"erreurs": erreurs,
+		"recenses": recenses,
+	}

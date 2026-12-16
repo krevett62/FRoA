@@ -1,0 +1,239 @@
+extends Node
+## ==============================================================================
+## L'IMPORT DES MONSTRES DE WIZARDRY V (Outils/wizardry_vers_tres.gd)
+## ==============================================================================
+##
+## ⭐⭐⭐ CE TEST LIT LE FICHIER D'ORIGINE, il ne recopie rien. Les 174 créatures, leur formule de
+## PV, leur AC et leur ToHit sont relus depuis « Docs/XML/wizardry V monsters.txt » à chaque
+## exécution, et comparés à ce qui est écrit dans Resources/Monsters/d20_wizardry. C'est la seule
+## façon de savoir que la conversion tient : si l'auteur retouche le fichier, si une fiche est
+## supprimée ou si quelqu'un écrit à la main une fiche avec une mauvaise CA, ce test le dit.
+##
+## ⚠️ IL N'ÉCRIT RIEN : il n'appelle jamais `importer()`, il charge les fiches qui existent déjà.
+## Un test qui lancerait l'import éprouverait son propre travail.
+##
+## ⚠️ IL PASSE PAR L'INDEX, PAS PAR LE NOM : le fichier contient TROIS doublons (deux Golems, deux
+## Air Elementals, deux Assassins) que l'outil numérote. C'est `identifiants_des_fiches` qui le dit
+## — le test ne refait pas ce calcul, il le relit, sinon il comparerait les deux lignes du fichier
+## à la seule fiche `golem.tres` et crierait à tort.
+##
+## ⭐ LES VALEURS DE L'OUTIL SONT LUES : `ECART_AC` vient de l'outil, les moyennes de dés passent
+## par sa fonction, et les états infligés se vérifient contre le catalogue vivant (`Statuts`).
+
+const OUTIL := preload("res://Outils/wizardry_vers_tres.gd")
+
+var _creatures: Array[Dictionary] = []
+var _fiches: PackedStringArray = PackedStringArray()
+
+var _reussites: int = 0
+var _echecs: PackedStringArray = PackedStringArray()
+
+
+func _debut(quoi: String) -> void:
+	_echecs.clear()
+	print("--- %s" % quoi)
+	_charger()
+
+
+## Les créatures du fichier et les identifiants des fiches qu'elles ont produites, dans le même
+## ordre — c'est l'outil qui les apparie.
+func _charger() -> void:
+	if not _creatures.is_empty():
+		return
+	var texte := FileAccess.get_file_as_string(OUTIL.CHEMIN_TXT)
+	if texte.is_empty():
+		return
+	_creatures = OUTIL._parser(texte)
+	_fiches = OUTIL.identifiants_des_fiches(_creatures)
+
+
+func _chemin(index: int) -> String:
+	if index < 0 or index >= _fiches.size():
+		return ""
+	return "%s/%s.tres" % [OUTIL.DOSSIER_SORTIE, _fiches[index]]
+
+
+func _egal(obtenu: Variant, attendu: Variant, quoi: String) -> void:
+	if obtenu == attendu:
+		_reussites += 1
+		return
+	_echecs.append("%s (obtenu %s, attendu %s)" % [quoi, str(obtenu), str(attendu)])
+
+
+func _verifier(condition: bool, quoi: String) -> void:
+	if condition:
+		_reussites += 1
+		return
+	_echecs.append(quoi)
+
+
+func _fin(quoi: String) -> void:
+	if _echecs.is_empty():
+		print("    OK  %s" % quoi)
+		return
+	print("    ECHEC  %s" % quoi)
+	for e in _echecs:
+		print("        - %s" % e)
+	push_warning("test_import_wizardry : %s" % quoi)
+
+
+## Le fichier se parse-t-il en entier, sans créature perdue ?
+func test_le_fichier_se_parse_en_entier() -> void:
+	_debut("Le fichier de Wizardry se parse en entier")
+	_verifier(_creatures.size() > 100, "le fichier donne plus de cent créatures (%d)" % _creatures.size())
+	_egal(_fiches.size(), _creatures.size(), "chaque créature a reçu un identifiant")
+
+	var sans_nom := 0
+	var sans_pv := 0
+	var sans_degats := 0
+	var sans_magie := 0
+	for c in _creatures:
+		if str(c["nom"]).strip_edges().is_empty():
+			sans_nom += 1
+		if str(c["hp"]).find("d") < 0:
+			sans_pv += 1
+		if str(c["degats"]).is_empty():
+			sans_degats += 1
+		if str(c["mr_dis"]).find("/") < 0:
+			sans_magie += 1
+	_egal(sans_nom, 0, "aucune créature sans nom")
+	_egal(sans_pv, 0, "aucune créature sans notation de PV")
+	_egal(sans_degats, 0, "aucune créature sans attaque (« Atk Damage »)")
+	_egal(sans_magie, 0, "aucune créature sans le couple MR/DIS")
+	_fin("Le fichier de Wizardry se parse en entier")
+
+
+## Chaque créature du fichier a-t-elle SA fiche ?
+func test_chaque_creature_a_sa_fiche() -> void:
+	_debut("Chaque créature du fichier a sa fiche")
+	var manquantes := PackedStringArray()
+	for index in _creatures.size():
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			manquantes.append("%s (%s)" % [_creatures[index]["nom"], chemin])
+	_egal(manquantes.size(), 0, "toutes les fiches existent — manquantes : %s" % str(manquantes))
+	_verifier(_creatures.size() > 0, "le fichier a livré au moins une créature")
+	_fin("Chaque créature du fichier a sa fiche")
+
+
+## ⭐⭐⭐ LA RÈGLE DE L'ARMURE : CA(d20) = ECART_AC - AC du fichier. C'est le seul point de conversion
+## que l'auteur a validé, et il se vérifie ici sur les 174 fiches d'un coup.
+func test_la_conversion_de_l_armure() -> void:
+	_debut("La CA vaut l'écart de l'outil moins l'AC du fichier")
+	var fautives := PackedStringArray()
+	var lues := 0
+	for index in _creatures.size():
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var monstre: FicheEntite = load(chemin)
+		if monstre == null:
+			continue
+		lues += 1
+		var ac: int = int(_creatures[index]["ac"])
+		var attendue: int = OUTIL.ECART_AC - ac
+		if monstre.classe_armure != attendue:
+			fautives.append("%s : %d au lieu de %d (AC %d du fichier)" % [
+				_creatures[index]["nom"], monstre.classe_armure, attendue, ac])
+	_egal(fautives.size(), 0, "toutes les CA sont justes — fautives : %s" % str(fautives))
+	_verifier(lues > 0, "au moins une fiche a été lue (%d)" % lues)
+	_fin("La CA vaut l'écart de l'outil moins l'AC du fichier")
+
+
+## ⭐⭐ LES PV FIDÈLES : la formule du fichier dans `hd`, et sa MOYENNE dans `pv_max`.
+func test_les_pv_sont_la_formule_et_sa_moyenne() -> void:
+	_debut("Les PV sont la formule du fichier et sa moyenne")
+	var fautives := PackedStringArray()
+	for index in _creatures.size():
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var monstre: FicheEntite = load(chemin)
+		if monstre == null:
+			continue
+		var formule := str(_creatures[index]["hp"])
+		if monstre.hd != formule:
+			fautives.append("%s : hd « %s » au lieu de « %s »" % [_creatures[index]["nom"], monstre.hd, formule])
+			continue
+		var moyenne: int = OUTIL._moyenne_des_des(formule)
+		if monstre.pv_max != moyenne:
+			fautives.append("%s : %d PV au lieu de %d (moyenne de %s)" % [
+				_creatures[index]["nom"], monstre.pv_max, moyenne, formule])
+	_egal(fautives.size(), 0, "tous les PV sont fidèles — fautifs : %s" % str(fautives))
+	_fin("Les PV sont la formule du fichier et sa moyenne")
+
+
+## Les fiches sont-elles complètes, et l'AI-bit vient-il bien du pourcentage du fichier ?
+func test_les_fiches_sont_completes() -> void:
+	_debut("Les fiches sont complètes et l'AI-bit vient du fichier")
+	var sans_sprite := 0
+	var sans_description := 0
+	var sans_capacite := 0
+	var sans_nom_inconnu := 0
+	var ai_bits_faux := PackedStringArray()
+	for index in _creatures.size():
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var monstre: FicheEntite = load(chemin)
+		if monstre == null:
+			continue
+		if monstre.sprite == null:
+			sans_sprite += 1
+		if monstre.description.strip_edges().is_empty():
+			sans_description += 1
+		if monstre.capacites_innées.is_empty():
+			sans_capacite += 1
+		if monstre.nom_inconnu.strip_edges().is_empty():
+			sans_nom_inconnu += 1
+		# ⭐ L'AI-BIT EST LE POURCENTAGE DU FICHIER, mais SEULEMENT celui des aptitudes qui donnent
+		# un POUVOIR : « Can steal » ne l'alimente pas, c'est un simple référencement sans mécanique,
+		# et la créature qui ne sait que voler garde donc le défaut du moteur.
+		var pourcentage := _pourcentage_de_pouvoir(_creatures[index])
+		if pourcentage > 0 and monstre.ai_bit != clampi(pourcentage, 0, 100):
+			ai_bits_faux.append("%s : %d au lieu de %d" % [monstre.nom, monstre.ai_bit, pourcentage])
+	_egal(sans_sprite, 0, "toutes les fiches ont un sprite (générique à défaut)")
+	_egal(sans_description, 0, "toutes les fiches gardent la trace du fichier d'origine")
+	_egal(sans_capacite, 0, "toutes les fiches portent au moins une capacité")
+	_egal(sans_nom_inconnu, 0, "toutes les fiches ont leur « nom non identifié »")
+	_egal(ai_bits_faux.size(), 0, "tous les AI-bit suivent le pourcentage — fautifs : %s" % str(ai_bits_faux))
+	_fin("Les fiches sont complètes et l'AI-bit vient du fichier")
+
+
+## Le plus haut pourcentage annoncé par les notes qui donnent un POUVOIR : les sorts, les souffles et
+## l'appel à l'aide. Le pourcentage de « Can steal » ne compte pas (il n'y a rien à déclencher).
+func _pourcentage_de_pouvoir(creature: Dictionary) -> int:
+	var maximum := 0
+	for note in creature["speciales"]:
+		var texte := str(note)
+		if texte.begins_with("Spells") or texte.begins_with("Breath attack") \
+			or texte.begins_with("Can call"):
+			maximum = maxi(maximum, OUTIL._pourcentage(texte))
+	return maximum
+
+
+## ⭐⭐⭐ AUCUN ÉTAT INFLIGÉ N'EST INVENTÉ : chacun est cherché dans le catalogue vivant.
+func test_les_etats_infliges_sont_au_catalogue() -> void:
+	_debut("Chaque état infligé existe au catalogue")
+	var connus := {}
+	for statut in Statuts.get_tous():
+		connus[statut.id] = true
+
+	var etats_vus := {}
+	var inconnus := PackedStringArray()
+	for index in _creatures.size():
+		var chemin := _chemin(index)
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var monstre: FicheEntite = load(chemin)
+		if monstre == null:
+			continue
+		for capacite in monstre.capacites_innées:
+			if capacite == null or capacite.statut_inflige.is_empty():
+				continue
+			etats_vus[capacite.statut_inflige] = true
+			if not connus.has(capacite.statut_inflige):
+				inconnus.append("%s -> %s" % [monstre.nom, capacite.statut_inflige])
+	_egal(inconnus.size(), 0, "tous les états infligés sont au catalogue — inconnus : %s" % str(inconnus))
+	_verifier(etats_vus.size() > 0, "au moins un état est infligé par les fiches (%d)" % etats_vus.size())
+	_fin("Chaque état infligé existe au catalogue")
