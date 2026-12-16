@@ -91,9 +91,15 @@ func _rafraichir_effets(fiche: FicheEntite) -> void:
 		var couleur := COULEUR_AUTRE
 		if not bool(entree.get("neutre", false)):
 			couleur = COULEUR_POSITIF if bool(entree.get("positif", false)) else COULEUR_NEGATIF
-		hbox_effets.add_child(_creer_pastille(
-			str(entree.get("sigle", "?")), couleur, _infobulle_effet(entree)
-		))
+		# ⭐⭐⭐ LE SIGLE DIT COMBIEN DE FOIS L'ÉTAT S'EST CUMULÉ (demande de l'auteur, 16 déc. 2026 :
+		# « quand il est cumulatif, ce serait bien de savoir combien d'instances on a cumulées »). La
+		# pastille est trop petite pour un mot, mais « DRN×3 » y tient — et l'info-bulle dit déjà tout :
+		# elle lit `entree.texte`, qui porte le « ×3 » ET le niveau d'effet.
+		var sigle := str(entree.get("sigle", "?"))
+		var instances := int(entree.get("instances", 1))
+		if instances > 1:
+			sigle += "×%d" % instances
+		hbox_effets.add_child(_creer_pastille(sigle, couleur, _infobulle_effet(entree)))
 
 	# L'info-bulle de la vignette dit tout : les pastilles sont trop petites pour ça, et
 	# elles ne captent pas la souris (le clic doit ouvrir la fiche).
