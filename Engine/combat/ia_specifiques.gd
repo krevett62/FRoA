@@ -63,14 +63,40 @@ static func a_joue(combat: Node, monstre: FicheEntite) -> bool:
 		return false
 	match script:
 		# ---------------------------------------------------------------------------------------
-		# LES PATRONS, un par ligne : le nom EXACT de la colonne « Script », puis la fonction qui le
-		# joue — écrite plus bas, avec la ligne du VBA au-dessus.
+		# LA CARTE DES PATRONS — les dix-neuf fonctions `SC_…` du classeur, dans l'ordre de
+		# `Docs/VBA/GameScripts.bas`, avec leur ligne. Une ligne restée en commentaire est un patron
+		# qu'on n'a PAS encore porté : un monstre qui le porte le dit UNE fois dans le journal (voir
+		# `_signales`), puis joue son IA normale en attendant — rien ne se casse, rien ne se tait.
 		#
-		#   "SC_Juza":   return await _juza(combat, monstre)      # GameScripts.bas:1248
-		#   "SC_Zio":    return await _zio(combat, monstre)       # GameScripts.bas:1263
+		#   "SC_Igglanova":     await _igglanova(combat, monstre)      # 819   invoque un Xanafalgue
+		#   "SC_Gilguenova":    await _gilguenova(combat, monstre)     # 854   invoque un Gicefalgue
+		#   "SC_ZolSlug":       await _zol_slug(combat, monstre)       # 889   fusion -> Meta Slug
+		#   "SC_Bladeright":    await _bladeright(combat, monstre)     # 922   fusion -> Twinarms
+		#   "SC_Hakenleft":     await _hakenleft(combat, monstre)      # 955   fusion -> Twinarms
+		#   "SC_Arthropod":     await _arthropod(combat, monstre)      # 988   fusion -> Lifedeleter
+		#   "SC_Wiredine":      await _wiredine(combat, monstre)       # 1021  fusion -> Lifedeleter
+		#   "SC_InfantWorm":    await _infant_worm(combat, monstre)    # 1054  devient un ver des sables
 		# ---------------------------------------------------------------------------------------
+		"SC_Floatmine":
+			return await _floatmine(combat, monstre)
+		"SC_Vorpalsphere":
+			return await _vorpalsphere(combat, monstre)
+		#   "SC_Commandball":   await _commandball(combat, monstre)    # 1118  commande ses mines
+		#   "SC_Tower":         await _tower(combat, monstre)          # 1168  invoque un Floatmine
+		#   "SC_Craytube":      await _craytube(combat, monstre)       # 1202  invoque un SatMinion
+		"SC_Juza":
+			return await _juza(combat, monstre)
+		"SC_Zio":
+			return await _zio(combat, monstre)
+		"SC_Xeathoul":
+			return await _xeathoul(combat, monstre)
 		"SC_Lashiec":
 			return await _lashiec(combat, monstre)
+		#   "SC_PDarknessI":    await _p_darkness_i(combat, monstre)   # 1328  devient P. Darkness II
+		#   "SC_PDarknessII":   await _p_darkness_ii(combat, monstre)  # 1342  devient P. Darkness III
+		#   "SC_Ryuka":         hors combat : renvoie l'équipe à la ville de départ (# 1356), et
+		#                       aucun monstre de `d100_ps4` ne le porte.
+		# ---------------------------------------------------------------------------------------
 		_:
 			if not _signales.has(script):
 				_signales[script] = true
@@ -187,6 +213,21 @@ static func vivants_ennemis(combat: Node) -> int:
 	return les_monstres_vivants(combat).size()
 
 
+## LE VIVANT QUI SUIT, dans l'ordre du champ de bataille — le `GetNextAlive(i)` du classeur. Rend null
+## s'il n'y a plus personne après lui.
+##
+## ⚠️ LES PATRONS REGARDENT LA BANDE, PAS LA CASE VOISINE. Le classeur lisait `i + 1`, `i + 2` sur la
+## feuille : les lignes voisines étaient les camarades du même groupe. Ici, l'ordre est celui des groupes
+## et de leurs membres (`les_monstres_vivants`), ce qui veut dire la même chose sans dépendre d'une mise
+## en page. On ne boucle pas : après le dernier, il n'y a personne (le classeur ne boucle pas non plus).
+static func le_vivant_apres(combat: Node, monstre: FicheEntite) -> FicheEntite:
+	var vivants := les_monstres_vivants(combat)
+	var index := vivants.find(monstre)
+	if index < 0 or index + 1 >= vivants.size():
+		return null
+	return vivants[index + 1]
+
+
 ## Combien de vivants dans SON groupe : « suis-je le dernier de ma bande ? » — c'est le test des
 ## créatures qui se métamorphosent quand la meute est morte (l'infant worm du classeur).
 static func vivants_du_groupe(combat: Node, monstre: FicheEntite) -> int:
@@ -277,6 +318,200 @@ static func _drapeau_valide(monstre: FicheEntite, numero: int) -> bool:
 ##
 ## Un patron par fonction, avec la ligne du classeur au-dessus — c'est ce qui permet de les relire côte à
 ## côte dans deux ans (voir l'un des principes de l'en-tête de ce fichier).
+
+## L'ORDRE D'UN COMMANDEUR — le classeur regardait les trois premières lignes ennemies pour vérifier
+## qu'il s'agissait bien de « un Commandball, une mine, une mine » (`SC_Commandball`, puis `SC_Floatmine`
+## deux fois). C'est la garde de `_floatmine` : sous un commandeur, les mines attendent son ordre.
+## ⚠️ On lit le `script_ia` des trois premiers VIVANTS, dans l'ordre du champ de bataille — pas une case.
+static func _la_bande_est_commande(combat: Node) -> bool:
+	var vivants := les_monstres_vivants(combat)
+	if vivants.size() < 3:
+		return false
+	return vivants[0].script_ia.strip_edges() == "SC_Commandball" \
+		and vivants[1].script_ia.strip_edges() == "SC_Floatmine" \
+		and vivants[2].script_ia.strip_edges() == "SC_Floatmine"
+
+
+## GameScripts.bas:1080 — une mine : « <nom> explode on <cible> » ou « <nom> is waiting! ».
+##
+##     SC_Floatmine = True
+##     a = RandomInt(1, 100)
+##     'Check if there's a commandball in first position and two floatmines
+##     If wksheet.Cells(k, n) = "SC_Commandball" And [k+1] = "SC_Floatmine" And [k+2] = "SC_Floatmine" Then isCommand = True
+##     If (a < 75 And Not isCommand) Then
+##         Call SetBattleLabel(... & " explode on " & ..., ...)
+##         Call ApplyPower(i, j, GetPowerData("Explosion"))
+##         wksheet.Cells(i, 3).Value2 = 0      ' l'XP qu'elle donnait
+##         wksheet.Cells(i, n).Value2 = 0      ' elle-même, à zéro PV
+##     Else
+##         Call SetBattleLabel(... & " is waiting!", ...)
+##     End If
+##
+## ⚠️ ELLE REND TOUJOURS VRAI : le `SC_Floatmine = True` est écrit AVANT le tirage, donc dans les deux
+## branches. Une mine qui attend CONSOMME son tour — elle ne joue jamais l'IA par défaut, et c'est voulu.
+## ⚠️ ET LA GARDE `isCommand` : une mine rangée derrière son commandeur n'explose pas toute seule — c'est
+## lui qui la fait sauter (voir la carte des patrons, `SC_Commandball`). Sans la garde, elles partiraient
+## avant l'ordre.
+static func _floatmine(combat: Node, monstre: FicheEntite) -> bool:
+	if DiceUtils.random_int(1, 100) < 75 and not _la_bande_est_commande(combat):
+		var cible := cible_du_groupe(combat)
+		await dire(combat, "%s explose sur %s !" % [
+			monstre.nom, cible.nom if cible != null else "son adversaire"])
+		var visees: Array[FicheEntite] = []
+		if cible != null:
+			visees = [cible] as Array[FicheEntite]
+		await lancer_pouvoir(combat, monstre, "Explosion", visees)
+		retirer_du_plateau(combat, monstre)
+		return true
+	await dire(combat, "%s attend." % monstre.nom)
+	return true
+
+
+## GameScripts.bas:1101 — la sphère vorpale : la même vie qu'une mine, en pouvoir cyanique.
+##
+##     SC_Vorpalsphere = True
+##     If a < 75 Then
+##         Call SetBattleLabel(... & " explode on " & ..., ...)
+##         Call ApplyPower(i, j, GetPowerData("Cyanicbomb"))
+##         wksheet.Cells(i, 3).Value2 = 0
+##         wksheet.Cells(i, j).Value2 = 0
+##     Else
+##         Call SetBattleLabel(... & " is waiting!", ...)
+##     End If
+##
+## ⚠️ Elle n'a pas de commandeur : la garde de la mine n'existe pas ici. Et son tour est consommé dans les
+## deux cas, comme elle (`True` écrit avant le tirage).
+static func _vorpalsphere(combat: Node, monstre: FicheEntite) -> bool:
+	if DiceUtils.random_int(1, 100) < 75:
+		var cible := cible_du_groupe(combat)
+		await dire(combat, "%s explose sur %s !" % [
+			monstre.nom, cible.nom if cible != null else "son adversaire"])
+		var visees: Array[FicheEntite] = []
+		if cible != null:
+			visees = [cible] as Array[FicheEntite]
+		await lancer_pouvoir(combat, monstre, "Cyanicbomb", visees)
+		retirer_du_plateau(combat, monstre)
+		return true
+	await dire(combat, "%s attend." % monstre.nom)
+	return true
+
+
+## GameScripts.bas:1248 — Forceflash sur toute l'équipe, sous 25 % de PV et sur un jet de 70 %.
+##
+##     SC_Juza = False
+##     j = GetHPPercent(i, wksheet)
+##     If j <= 25 And RandomInt(1, 100) <= 70 Then
+##         Call SetBattleLabel(... & " is using Forceflash on the party!", ...)
+##         For a = 1 To party(0)          ' toute l'équipe ENCORE VIVANTE
+##             If wksheet.Cells(party(a), j).Value2 > 0 Then Call ApplyPower(i, party(a), GetPowerData("Forceflash"))
+##         Next
+##         SC_Juza = True
+##     End If
+##
+## ⚠️ IL REND FAUX QUAND IL NE DÉCLENCHE PAS : l'IA par défaut joue alors son tour à sa place — c'est ce
+## qui le sépare des bombes, qui consomment toujours. Et le pourcentage de PV est lu AVANT le jet.
+static func _juza(combat: Node, monstre: FicheEntite) -> bool:
+	if pourcentage_de_pv(monstre) <= 25 and DiceUtils.random_int(1, 100) <= 70:
+		await dire(combat, "%s utilise Forceflash sur toute l'équipe !" % monstre.nom)
+		await lancer_pouvoir(combat, monstre, "Forceflash", les_joueurs(combat))
+		return true
+	return false
+
+
+## GameScripts.bas:1263 — la barrière de magie, puis le pouvoir de Dark Force.
+##
+##     SC_Zio = False
+##     If wksheet.Cells(i, GetCol("For", wksheet)).Value2 >= 255 Then   ' la barrière est debout
+##         If GetStatus(i, STATE_SCRIPT_2) Then
+##             Call ApplyPower(i, j, GetPowerData("Black wave (powered)"))
+##         Else
+##             Call ApplyStatus(i, STATE_SCRIPT_2)
+##         End If
+##         SC_Zio = True
+##     ElseIf Not GetStatus(i, STATE_SCRIPT_1) Then
+##         wksheet.Cells(i, GetCol("E-Agi", wksheet)).Value2 = 0
+##         Call ApplyPower(i, i, GetPowerData("Magic barrier"))
+##         Call ApplyStatus(i, STATE_SCRIPT_1)
+##         SC_Zio = True
+##     End If
+##
+## ⚠️ LA BARRIÈRE SE LIT À LA FORCE (>= 255) : ce n'est pas une élégance du classeur, c'est ainsi que le
+## sort « Magic barrier » se fait reconnaître — il pousse la Force au maximum. On lit donc la MÊME chose
+## que lui, `lire_une_stat(monstre, "force")`, et le jour où la donnée du sort change, ce patron suit.
+## ⚠️ IL EST LE SEUL À SE SERVIR DES DEUX DRAPEAUX : le n°1 dit « la barrière est posée », le n°2 dit
+## « j'ai chargé mon pouvoir ». Barrière debout + n°2 = il frappe ; barrière debout sans n°2 = il charge.
+## ⚠️ À FAIRE, ET C'EST UNE QUESTION DE RÈGLES, PAS DE CODE : le classeur écrit `E-Agi = 0` avant de
+## lancer la barrière (« il ne peut plus esquiver »). Traduire cela chez nous demande de décider ce que
+## « Agilité à zéro » veut dire — une statistique écrasée, ou un état d'affaiblissement — et il n'y a
+## aucune porte pour ça aujourd'hui (voir la note des drapeaux). Zio pose donc sa barrière sans ce détail.
+static func _zio(combat: Node, monstre: FicheEntite) -> bool:
+	if lire_une_stat(monstre, "force") >= 255:
+		if a_le_drapeau(monstre, 2):
+			var cible := cible_du_groupe(combat)
+			await dire(combat, "%s lance une onde d'énergie noire sur %s !" % [
+				monstre.nom, cible.nom if cible != null else "son adversaire"])
+			var visees: Array[FicheEntite] = []
+			if cible != null:
+				visees = [cible] as Array[FicheEntite]
+			await lancer_pouvoir(combat, monstre, "Black wave (powered)", visees)
+		else:
+			await dire(combat, "%s invoque la puissance de Dark Force !" % monstre.nom)
+			poser_le_drapeau(monstre, 2)
+		return true
+	if not a_le_drapeau(monstre, 1):
+		await dire(combat, "%s lance sa barrière de magie !" % monstre.nom)
+		await lancer_pouvoir(combat, monstre, "Magic barrier", [monstre] as Array[FicheEntite])
+		poser_le_drapeau(monstre, 1)
+		return true
+	return false
+
+
+## GameScripts.bas:1285 — l'attaque combinée des trois Xe-A-Thoul.
+##
+##     SC_Xeathoul = False
+##     If j = 3 And Not GetStatus(i, STATE_SCRIPT_1) Then
+##         j = GetNextAlive(i) : k = GetNextAlive(j)
+##         If i <> j And j <> k And i <> k And [les trois portent "SC_Xeathoul"] Then
+##             Call SetBattleLabel("Xe-A-Thoul are combining their power in a thunderblast attack!", ...)
+##             Call ApplyStatus(j, STATE_SCRIPT_1)     ' les DEUX AUTRES sont marqués
+##             Call ApplyStatus(k, STATE_SCRIPT_1)
+##             For j = 1 To party(0) : Call ApplyPower(i, party(j), GetPowerData("Thunderblast")) : Next
+##             SC_Xeathoul = True
+##         End If
+##     ElseIf j = 3 Then
+##         Call RemoveStatus(i, STATE_SCRIPT_1)
+##         SC_Xeathoul = True
+##     End If
+##
+## ⭐⭐ TOUT LE SEL EST DANS LE DRAPEAU, ET IL SE LIT BIEN : dès qu'il n'en reste que trois et que ce sont
+## bien trois Xe-A-Thoul, le PREMIER à jouer combine les pouvoirs ET MARQUE LES DEUX AUTRES — qui, à leur
+## tour, trouvent leur marque posée, l'effacent et passent (`ElseIf`). La combinaison part donc UNE fois
+## par manche, jamais trois.
+## ⚠️ ET LA MARQUE TOMBE SUR LES AUTRES, PAS SUR SOI : le combinateur garde son drapeau vierge, ce qui lui
+## permettra de recommencer à la manche suivante.
+static func _xeathoul(combat: Node, monstre: FicheEntite) -> bool:
+	if vivants_ennemis(combat) != 3:
+		return false
+	if a_le_drapeau(monstre, 1):
+		# Sa marque : la combinaison de cette manche est déjà partie (c'est un autre qui l'a lancée). Il
+		# efface la sienne et son tour est consommé — c'est le « RemoveStatus(i, STATE_SCRIPT_1) » du VBA.
+		lever_le_drapeau(monstre, 1)
+		return true
+	var deuxieme := le_vivant_apres(combat, monstre)
+	var troisieme := le_vivant_apres(combat, deuxieme)
+	if deuxieme == null or troisieme == null:
+		return false
+	# ⚠️ L'ORDRE rend les trois DISTINCTS par construction (`deuxieme` suit `monstre`, `troisieme` suit
+	# `deuxieme`) : le « i <> j <> k » du classeur n'a plus rien à vérifier. Reste à vérifier la BANDE.
+	if deuxieme.script_ia.strip_edges() != "SC_Xeathoul" \
+			or troisieme.script_ia.strip_edges() != "SC_Xeathoul":
+		return false
+	await dire(combat, "Les Xe-A-Thoul combinent leur puissance en une attaque d'éclair !")
+	poser_le_drapeau(deuxieme, 1)
+	poser_le_drapeau(troisieme, 1)
+	await lancer_pouvoir(combat, monstre, "Thunderblast", les_joueurs(combat))
+	return true
+
 
 ## GameScripts.bas:1314 — « <nom> is using Reinforce on himself! ».
 ##

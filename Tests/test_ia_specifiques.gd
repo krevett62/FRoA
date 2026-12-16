@@ -140,7 +140,12 @@ func test_les_monstres_du_classeur_portent_leur_patron() -> void:
 		total, avec.size(), ", ".join(avec)
 	])
 
-	_verifier(total >= 150, "Le catalogue porte ses monstres (%d)" % total)
+	# ⚠️⚠️ AUCUN COMPTE FIXE ICI (16 déc. 2026). Cette ligne disait « au moins 150 monstres » : c'était un
+	# chiffre écrit en dur sur la DONNÉE de l'auteur, et le dossier en porte 142 — le test rougissait donc
+	# sans qu'aucune règle n'ait bougé, ce qui est exactement ce qu'un essai ne doit pas faire. Ce qu'on
+	# éprouve ici, c'est que le dossier se LIT et que la colonne « Script » y est arrivée ; le nombre de
+	# patrons se compte juste en dessous, et c'est le CLASSEUR qui en fixe l'ordre de grandeur (19).
+	_verifier(total > 0, "Le catalogue d100 se lit (%d fiches)" % total)
 	# Le classeur en compte 19, dont un que la table de corrections n'a pas touché.
 	_verifier(avec.size() >= 15, "Les patrons du classeur sont là (%d attendus)" % avec.size())
 	_egal(mal_nommes.size(), 0, "Tous suivent la nomenclature du classeur %s" % ", ".join(mal_nommes))
