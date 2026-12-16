@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bkplg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qonl1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="3_s62a2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="4_layy0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_cl0s7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_r8jks"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_wa5nb"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_wukpi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_6wbk2"]
+
+[sub_resource type="Resource" id="Resource_bh33f"]
+script = ExtResource("2_qonl1")
+type_degats = 2
+formule = "1d4+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6l0j1"]
+script = ExtResource("1_bkplg")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d4+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qonl1")]([SubResource("Resource_bh33f")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_wa5nb")
+nom = "Toga Llama"
+nom_inconnu = "Animal in Robes"
+description = "Import Wizardry V : PV 6d3+12 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Animal in Robes.
+Spells(100%):C4"
+icon = ExtResource("5_cl0s7")
+sprite = ExtResource("8_wukpi")
+classe = 3
+classe_armure = 13
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "6d3+12"
+pv_actuels = 24
+pv_max = 24
+bonus_attaque = 4
+degats = "1d4+2"
+"capacites_innées" = Array[ExtResource("1_bkplg")]([SubResource("Resource_6l0j1"), ExtResource("3_s62a2"), ExtResource("4_layy0")])
+xp_donnee = 1132
+ai_bit = 100

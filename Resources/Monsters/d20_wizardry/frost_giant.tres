@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kigf3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_227aq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ofbfa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_sqqia"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_h8rdl"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Frost_Giant.png" id="6_fs832"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_bwfvc"]
+
+[sub_resource type="Resource" id="Resource_absx8"]
+script = ExtResource("2_227aq")
+type_degats = 2
+formule = "1d24+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oo76n"]
+script = ExtResource("1_kigf3")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d24+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_227aq")]([SubResource("Resource_absx8")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hyrod"]
+script = ExtResource("2_227aq")
+type_degats = 2
+formule = "1d8+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2wfd6"]
+script = ExtResource("1_kigf3")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d8+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_227aq")]([SubResource("Resource_hyrod")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jb5a6"]
+script = ExtResource("2_227aq")
+type_degats = 4
+formule = "1d24+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a45p8"]
+script = ExtResource("1_kigf3")
+nom = "Breath (Frost)"
+description = "Souffle de Frost.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_227aq")]([SubResource("Resource_jb5a6")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_h8rdl")
+nom = "Frost Giant"
+nom_inconnu = "Blue Giant"
+description = "Import Wizardry V : PV 10d10+80 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+MR/DIS du fichier : 50/20.
+Nom d'origine non identifié : Blue Giant.
+Breath attack(5%, Frost)"
+icon = ExtResource("3_ofbfa")
+sprite = ExtResource("6_fs832")
+classe_armure = 17
+mr = 50
+dissimulation = 20
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "10d10+80"
+pv_actuels = 135
+pv_max = 135
+bonus_attaque = 6
+nb_attaques = 3
+degats = "1d24+12"
+"capacites_innées" = Array[ExtResource("1_kigf3")]([SubResource("Resource_oo76n"), SubResource("Resource_2wfd6"), SubResource("Resource_a45p8")])
+xp_donnee = 9136
+ai_bit = 5

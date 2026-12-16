@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_1dqbo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ww0bv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ohuyh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_s32um"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_s2x3x"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_chx3f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_b38qi"]
+
+[sub_resource type="Resource" id="Resource_aoa6w"]
+script = ExtResource("2_ww0bv")
+type_degats = 2
+formule = "1d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cjhkr"]
+script = ExtResource("1_1dqbo")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d8+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ww0bv")]([SubResource("Resource_aoa6w")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ftfiy"]
+script = ExtResource("2_ww0bv")
+type_degats = 2
+formule = "1d1+19"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bbc7o"]
+script = ExtResource("1_1dqbo")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d1+19, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ww0bv")]([SubResource("Resource_ftfiy")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_s2x3x")
+nom = "Yeti"
+nom_inconnu = "Big White Ape"
+description = "Import Wizardry V : PV 8d6+62 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Big White Ape.
+On hit, chance for:paralyze"
+icon = ExtResource("3_ohuyh")
+sprite = ExtResource("6_chx3f")
+classe_armure = 16
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d6+62"
+pv_actuels = 90
+pv_max = 90
+bonus_attaque = 5
+nb_attaques = 3
+degats = "1d8+2"
+"capacites_innées" = Array[ExtResource("1_1dqbo")]([SubResource("Resource_cjhkr"), SubResource("Resource_bbc7o")])
+xp_donnee = 5056

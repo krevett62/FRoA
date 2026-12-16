@@ -1,31 +1,31 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://hivper1urwqf"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_c0amy"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_xye4o"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_c0amy"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_xye4o"]
 
 [sub_resource type="Resource" id="Resource_cvgu7"]
 script = ExtResource("1_c0amy")
 type_degats = 4
 formule = "1d8"
-stat_effet = 5
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_x1lss"]
 script = ExtResource("1_c0amy")
 type_degats = 4
 formule = "2d8"
-stat_effet = 5
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_owt8r"]
 script = ExtResource("1_c0amy")
 type_degats = 4
 formule = "3d8"
-stat_effet = 5
+categories_dispel = null
 
 [sub_resource type="Resource" id="Resource_hehqj"]
 script = ExtResource("1_c0amy")
 type_degats = 4
 formule = "4d8"
-stat_effet = 5
+categories_dispel = null
 
 [resource]
 script = ExtResource("2_xye4o")
@@ -39,4 +39,3 @@ The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (
 cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_c0amy")]([SubResource("Resource_cvgu7"), SubResource("Resource_x1lss"), SubResource("Resource_owt8r"), SubResource("Resource_hehqj")])
-statuts_immunises = PackedStringArray()

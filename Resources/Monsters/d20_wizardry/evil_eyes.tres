@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4rjxq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nchda"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="3_byi2a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chain_lightning.tres" id="4_eqd6t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/circle_of_death.tres" id="5_s7vo5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disintegrate.tres" id="6_ftjkw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_fnqfy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_tuduw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_ogixt"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_tws2q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_fijt4"]
+
+[sub_resource type="Resource" id="Resource_0s7wy"]
+script = ExtResource("2_nchda")
+type_degats = 2
+formule = "1d6+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dk7ec"]
+script = ExtResource("1_4rjxq")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d6+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_nchda")]([SubResource("Resource_0s7wy")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ov8hy"]
+script = ExtResource("2_nchda")
+type_degats = 2
+formule = "1d6+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t16d8"]
+script = ExtResource("1_4rjxq")
+nom = "Breath (Earth/Stone)"
+description = "Souffle de Earth/Stone.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_nchda")]([SubResource("Resource_ov8hy")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("9_ogixt")
+nom = "Evil Eyes"
+nom_inconnu = "Evil Eyes"
+description = "Import Wizardry V : PV 10d2+45 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+MR/DIS du fichier : 25/35.
+Nom d'origine non identifié : Evil Eyes.
+Spells(75%):M6/C6
+Breath attack(60%, Earth/Stone)"
+icon = ExtResource("7_fnqfy")
+sprite = ExtResource("10_tws2q")
+classe_armure = 15
+mr = 25
+dissimulation = 35
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "10d2+45"
+pv_actuels = 60
+pv_max = 60
+bonus_attaque = 6
+nb_attaques = 2
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_4rjxq")]([SubResource("Resource_dk7ec"), ExtResource("3_byi2a"), ExtResource("4_eqd6t"), ExtResource("5_s7vo5"), ExtResource("6_ftjkw"), SubResource("Resource_t16d8")])
+xp_donnee = 15086
+ai_bit = 75

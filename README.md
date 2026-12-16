@@ -3,22 +3,40 @@
 > **Un framework de règles avant tout.** Un moteur de jeu de rôle — dés, classes, monstres, objets,
 > combats, donjons, régions — qui *pourrait* un jour porter un jeu jouable, mais qui reste aujourd'hui
 > **un essai et un passe-temps**. Rien n'est promis : ni support, ni dates, ni contenu fini.
- 
+
 > Construit et résumé par IA un peu partout ne soyez pas surpris par les tournures de certaines phrases ;)
 > Scripts et images par l'IA également ça reste un framework pour le moment et un simple test pour moi.
+
+**Ce fichier est le document unique du projet** : la vitrine, puis la carte complète du moteur (pièce
+par pièce), puis les annexes — où vit chaque règle, comment arrivent les imports, comment se résolvent
+les identifiants, ce que les formules savent lire.
+
 ---
 
-## Ce que c'est
+## Sommaire
+
+1. [Ce que c'est](#1-ce-que-cest) — 2. [Les deux systèmes de règles](#2-les-deux-systèmes-de-règles) —
+3. [Ce qui tourne déjà](#3-ce-qui-tourne-déjà) — 4. [Ce qui n'y est pas](#4-ce-qui-ny-est-pas) —
+5. [Comment c'est organisé](#5-comment-cest-organisé) — 6. [Essayer](#6-essayer)
+7. [**Le moteur, pièce par pièce**](#7-le-moteur-pièce-par-pièce) — 8. [Ce que le moteur ne fait pas](#8-ce-que-le-moteur-ne-fait-pas) —
+9. [Ce qui le garde : les tests](#9-ce-qui-le-garde--les-tests) — 10. [L'état du dépôt, mesuré](#10-létat-du-dépôt-mesuré)
+11. [Quelle règle vit dans quel fichier](#11-quelle-règle-vit-dans-quel-fichier) — 12. [Où arrivent les imports](#12-où-arrivent-les-imports) —
+13. [Identifiants, références et dossiers](#13-identifiants-références-et-dossiers--le-cas-exact) — 14. [Les compétences et leurs DD](#14-les-compétences-et-où-vit-chaque-dd) —
+15. [Ce qu'une formule sait lire](#15-ce-quune-formule-sait-lire) — 16. [Où écrire quoi](#16-où-écrire-quoi)
+
+---
+
+## 1. Ce que c'est
 
 Le portage, en **Godot 4 (GDScript)**, d'un moteur de jeu de rôle que j'avais écrit à l'origine dans
-**Excel, en VBA** (les sources ne sont dans `Docs/VBA/`). La feuille de calcul savait déjà tout faire :
+**Excel, en VBA** (les sources sont dans `Docs/VBA/`). La feuille de calcul savait déjà tout faire :
 lancer les dés, tenir une fiche de personnage, résoudre un combat. Ce projet reprend ces règles une par une,
 en les sortant du tableur pour leur donner de vraies données et une vraie architecture.
 
 C'est pour cette raison que le mot **framework** est le bon : l'essentiel du travail est dans les
 règles, pas dans le contenu.
 
-## Les deux systèmes de règles
+## 2. Les deux systèmes de règles
 
 Une particularité du projet, et la décision qui structure tout le reste : il porte **deux systèmes de
 règles qui ne se mélangent jamais** dans la même partie.
@@ -34,48 +52,921 @@ C'est `GameConstants` qui tranche, partout : une même donnée porte les mêmes 
 **système de la partie** qui décide comment on la nomme et ce qu'on en montre. Un objet n'a donc pas
 besoin d'exister en deux exemplaires.
 
-## Ce qui tourne déjà
+## 3. Ce qui tourne déjà
 
 - **Le moteur de règles** (`Engine/`) : dés et formules, caractéristiques dérivées, états et statuts,
   résistances, capacités et pouvoirs, malédictions, fatigue et charge, connaissance et identification.
 - **Le monde** : régions, carte, voyage avec rencontres, donjons case par case, pièges, placeables,
   fouille, événements, boutiques, auberge, temple, centre d'entraînement, artisanat.
-- **Le combat** : initiative, tours, IA par profil et poids de décision, journal détaillé.
-- **Les données** : des centaines d'objets, monstres, classes, races, événements et régions, écrits en
-  `.tres` — donc modifiables depuis l'éditeur, sans toucher au code.
-- **Les tests** : plus de 130 suites (`Tests/`) qui vérifient les règles, y compris en retournant les
-  réglages pour éprouver les deux cas.
+- **Les deux combats** : le **classique** (tour par tour, vue à la première personne) et le
+  **tactique** (tour par tour avec déplacements sur une grille) — initiative, tours, IA par profil et
+  poids de décision, journal détaillé, fin de combat, butin.
+- **Les quêtes** : un catalogue de contrats, une seule porte d'entrée pour les faits du jeu, un journal.
+- **Les objets enrichis** : affixes (préfixes et suffixes) qui fabriquent des objets aux propriétés
+  aléatoires, et les parchemins, qu'on peut lancer ou recopier.
+- **Les données** : plus d'un millier d'objets et plusieurs centaines de monstres, sorts et pouvoirs,
+  écrits en `.tres` — donc modifiables depuis l'éditeur, sans toucher au code.
+- **Les tests** : près de deux cents suites (`Tests/`) qui vérifient les règles, y compris en retournant
+  les réglages pour éprouver les deux cas.
 
 Un projet de cette taille se règle par un fichier unique : `Engine/utils/constants.gd` — les prix, les
 seuils, les délais, les formules de progression y vivent, et c'est là qu'on tourne un bouton pour voir
 ce que ça donne.
 
-## Ce qui n'y est pas
+## 4. Ce qui n'y est pas
 
 - **Pas un jeu fini** : pas de menu de départ propre, pas d'installateur, pas de contenu pensé pour être
   joué de bout en bout. Les écrans existent, l'assemblage complet n'est pas fait.
-- **Pas de promesse de compatibilité** : les données et les règles bougent encore beaucoup.
+- **Pas de promesse de compatibilité** : les données et les règles bougent encore beaucoup. **Une partie
+  neuve est la règle** : rien n'est écrit pour rattraper une sauvegarde d'avant un changement.
 - **Pas de traduction** : tout est en français, y compris les noms des objets et des monstres.
 
-## Comment c'est organisé
+## 5. Comment c'est organisé
 
 ```
 Engine/        les RÈGLES — aucune mise en page, aucun écran. Un seul endroit par règle.
 Scenes/        la PRÉSENTATION — hub, carte, donjon, combat, menu, écrans de service.
-Resources/     les DONNÉES — objets, monstres, classes, races, régions, événements, états.
+Resources/     les DONNÉES — objets, monstres, sorts, pouvoirs, classes, races, régions, quêtes.
 Tests/         les suites de vérification (lancer depuis l'éditeur).
-Docs/          les sources d'origine (VBA) et les documents de conception.
-Assets/        polices, fonds, portraits, icônes.
+Outils/        les outils d'import du d20 (compendium D&D).
+Docs/          les sources d'origine (VBA, XML) et les documents de conception.
+Assets/        polices, fonds, portraits, icônes, sprites.
 ```
+
+Dans `Engine/`, chaque dossier dit une chose :
+
+| Dossier | Ce qu'il porte |
+|---|---|
+| `regles/` | les systèmes de règles et leurs résultats neutres |
+| `fiches/` | ce qu'une entité, un objet, une capacité ou une case **est** |
+| `combat/` | ce qui se passe pendant un combat, et ce qu'on en raconte |
+| `tactique/` | le plateau : terrains, postures, déploiement, IA tactique |
+| `quetes/` | le catalogue des quêtes et l'état de chacune |
+| `objets/` | les affixes et les parchemins |
+| `artisanat/` | les recettes, et la règle qui les joue |
+| `region/` | la carte, les voyages, les lieux, le commerce, le repos, le temple |
+| `jeu/` | l'état d'une partie : équipes, temps, sauvegardes, options |
+| `utils/` | les constantes (**le** fichier de réglages) et les outils (dés, formules, fichiers) |
 
 La règle de séparation est stricte : **une règle vit dans `Engine/` et ne sait rien de l'écran qui
 l'affiche**. C'est ce qui a permis d'écrire les tests, et c'est ce qui permet d'en changer un morceau
 sans casser le reste.
 
-## Essayer
+## 6. Essayer
 
 Il faut **Godot 4** (version standard ou .NET, GDScript uniquement). Ouvrir le dossier comme projet,
 puis lancer la scène principale ou une suite de tests depuis l'éditeur.
+
+---
+
+## 7. Le moteur, pièce par pièce
+
+`Engine/` = **les règles et la logique des données**. Aucun écran, aucune couleur, aucune mise en page :
+la présentation vit dans `Scenes/`. Une ligne par chose gérée, classée par objet. Aucun détail de
+formule : pour ça, ouvrir le fichier nommé.
+
+### Les trois règles d'or du dossier
+
+- **Une règle = un seul endroit** qui la décide ; l'écran ne fait qu'afficher et appeler.
+- **`GameConstants` porte le vocabulaire ET les réglages** : c'est le fichier qu'on édite pour régler le jeu.
+- **Les valeurs sauvegardées sont des INDEX d'énuméré** : on n'insère jamais un membre au milieu d'un
+  énuméré, on l'ajoute à la fin.
+
+### 7.1 Les systèmes de règles (`regles/`)
+
+- `ReglesCombat` — l'**interface** : la boucle de tours et l'IA demandent « que se passe-t-il ? » et
+  appliquent la réponse.
+- `ReglesD20` — jet vs classe d'armure, 1 naturel = échec, 20 naturel = touche et majore (×1,5), DD,
+  sauvegardes, compétences, RM et résistance aux sorts.
+- `ReglesD100` — le système « J-RPG » du classeur : attaque contre défense, sans classe d'armure.
+- `ParametresD100` — les paramètres d'un pouvoir dans le d100, **ignorés** par le d20 (une capacité
+  peut porter les deux jeux).
+- `ProgressionD100` — courbe de montée A·n² + B·n + C × un tirage, et la croissance des PV.
+- `ResultatAttaque`, `ResultatCompetence`, `ResultatDefenses` — les **résultats neutres** : les règles
+  calculent, l'affichage s'en sert sans connaître une seule formule.
+- Trois **éditions du d20** (les bases ; les règles sont grossièrement adaptées de la 5e) : 3e (tables et
+  points de compétence), 4e (+niveau/2 partout), 5e (+bonus de maîtrise).
+- **Deux écrans de combat** pour le même moteur : « classique » (tour par tour, première personne) et
+  « tactique » (tour par tour, déplacements sur une grille). Le choix est un réglage de partie.
+
+### 7.2 Le personnage (`FicheEntite`)
+
+- Identité — nom, icône, sprite, **gabarit** (6 tailles, déduit de la dimension du sprite), classe,
+  race, alignement, édition.
+- Caractéristiques — 6 par système (FOR/DEX/CON/INT/SAG/CHA en d20 ; FOR/CON/AGI/DEX/INT/MEN en d100) ;
+  les 4 autres existent aussi et attendent leur nom.
+- Défenses — classe d'armure, **trois sauvegardes** (Vigueur, Réflexes, Volonté), résistance à la magie,
+  résistance aux sorts, réduction et résistance par type de dégâts, **dissimulation** (%).
+- Combat — niveau, initiative, dé de vie, PV / MP / SP (actuels et maxima), bonus d'attaque, bonus de
+  dégâts, pénétration des sorts, **nombre d'attaques**, attaques de la **main secondaire**.
+- Attaque naturelle (monstres) — dégâts, type, portée, statut infligé, arme tenue à deux mains.
+- Magie — grimoire, **emplacements par niveau**, mana (MP/TP), vigueur (SP), capacités innées,
+  **mémorisation**, sorts mémorisés, talents de classe, talents de race, dons, usages et coûts par capacité.
+- Compétences — onze valeurs pour dix compétences (crochetage et désamorçage partagent la même entrée) :
+  athlétisme, acrobaties, crochetage, désamorçage, discrétion, investigation, connaissances, médecine,
+  perception, survie, personnalité.
+- Progression des compétences — rangs et points (3e édition), degrés et choix (4e et 5e), expertises,
+  maîtrises et kits de classe.
+- Équipement — **14 emplacements** nommés (deux mains, torse, tête, épaules, bras, mains, taille, jambes,
+  pieds, anneaux gauche et droit, amulette) + **30 cases de sac**. Un anneau se porte aux deux doigts ;
+  le reste a un emplacement unique.
+- Monstres — distance de combat, XP donnée, or, **table de trésor** (fiche pondérée ou table en propre),
+  chance de trésor, tirages, **IA** (`ai_bit`, poids des pouvoirs), scripts d'IA.
+- XP et montée — XP courante, autorisation de monter, choix en attente (dons, sorts, caractéristique).
+- Tout total se lit **modificateurs compris** : base + objets + états + dons + édition, avec la règle de
+  cumul qui tranche. Les objets d'une fiche sont **rendus uniques** : le `.tres` d'un objet sert de
+  modèle partagé, jamais d'instance.
+- Animations : idle, walk, attack, hurt, cast, die, dead (variantes possibles : attack2, attack3…).
+
+### 7.3 Les classes et les races
+
+- `DefinitionClasse` — dé de vie, progressions (attaque, nombre d'attaques, sauvegardes, mana, SP,
+  emplacements de sorts), capacités apprises, choix de dons et de sorts, équipement de départ,
+  prérequis, compétences de classe, plafond de niveau, style de magie, édition, caractéristique
+  d'incantation, courbe d'XP, coût d'entraînement. Une classe **décide de ce qu'elle fait** : c'est elle
+  qui sait si elle lance par mana, par emplacements, ou les deux.
+- `DefinitionRace` — modificateurs de caractéristiques, résistances, dons raciaux, immunités, classes
+  acceptées et plafond de niveau.
+- `DefinitionsPersonnage` — le chargement : classes, races et archétypes, **un dossier à la fois** (celui
+  de la configuration), plus les monstres par édition.
+- Une progression s'écrit **en table OU en formule**, champ par champ (voir §15).
+- Le catalogue : `Resources/Classes/d20_custom` (**4** proposées dans la configuration), `d20_DD5`
+  (**11**, le compendium), `d100_ps4` (**10**, les héros du classeur) ; `Resources/Races/d20_custom`
+  (**5**) et `d100_ps4` (**6**). L'énuméré `Classes` en compte **55** (classes, monstres et éditions).
+
+### 7.4 Création et montée de niveau
+
+- `CreationPersonnage` — créer un aventurier et l'**entraîner** (le centre d'entraînement n'est qu'un
+  appelant).
+- Trois **méthodes de caractéristiques** : base fixe + modificateurs, répartition de points, ou tirage.
+- Trois **modes de montée** : immédiate, au repos, ou au centre d'entraînement (le mode est un réglage
+  de partie).
+- Quatre **façons de grandir** : pourcentages du d100, gains fixes, **points à répartir** (le joueur
+  choisit), et le socle commun qui rend les gains nommés — plus `CroissanceParFormule`, une formule par
+  caractéristique.
+- À la montée : capacités apprises, dons et sorts proposés, augmentation de caractéristique, emplacements
+  et usages qui suivent.
+- Ouvrir un **roster** recalcule ce qui découle de la classe (sauvegardes, CA) : un `.tres` écrit avant
+  une règle reste un modèle.
+
+### 7.5 Les objets (`FicheItem`)
+
+- Identité — identifiant, icône, nom, **nom non identifié** et état identifié ou non, description,
+  **valeur en or**, jetable, revendable, poids, rareté (couleur d'affichage).
+- Type : arme, armure, bouclier, accessoire, consommable, objet de quête, divers, trésor (+ deux
+  réponses de boutique : aucun / tous).
+- Inventaire — **empilable** avec pile maximale, emplacement, **maudit** (impossible à retirer sans sort).
+- Restrictions — minimums de caractéristiques et de niveau, classes, races et alignements autorisés.
+- Combat — type de dégâts et dé, **caractéristique qui s'ajoute** aux dégâts, durée, portée, statut
+  infligé, statut porté, **propriétés d'arme** (versatile, finesse, légère), attaque qui touche tout le groupe.
+- Bonus passifs une fois équipé — CA, plafond de Dextérité (armures), attaque, attaque des sorts, dégâts,
+  les dix caractéristiques, les trois sauvegardes, RM, pénétration des sorts, dissimulation, magie,
+  défense magique, résistances et réductions par type.
+- Capacités liées — utilisation, **charges** (et destruction quand vidé), capacités octroyées, capacités
+  sur touche, recharge journalière, chance de rupture (d100).
+- `est_maudit`, `droppable` et `sellable` décident ensemble de ce qu'on peut faire d'un objet ; un objet
+  de quête ne tombe pas et ne se revend pas.
+- Types de dégâts : **28** dans l'énuméré commun — **15** pour le d20, **24** pour le d100 — plus
+  « aucun » et « arme », qui ne sont pas des types réels.
+
+### 7.6 Capacités, sorts et dons
+
+- `FicheCapacite` — le pouvoir : catégorie (sort, compétence, don), actif ou passif, classe et race,
+  système, niveau requis, coût et son montant, niveau d'emplacement, usages et taux de recharge.
+- Son ciblage (8 cibles), sa portée (3 distances : mêlée, intermédiaire, longue), sa zone (donjon ou
+  extérieur), sa durée, sa **forme de zone** (cône, ligne, cercle, anneau, carré…).
+- Ses effets : ceux du lancement, plus ceux **en cas de touche** et **en cas d'échec**.
+- Ce qu'il impose et ce qu'il retire : statut infligé, statuts soignés (ou tous d'un coup), immunités
+  accordées, cible les morts, ne touche pas (`no_attack`).
+- Sa touche : défense ciblée (CA, Vigueur, Réflexes ou Volonté), attaque de sort, résistance à la magie
+  et aux sorts activables, modification de RM.
+- Hors combat : sort de camp, **rituel** (camp seulement), téléportation (entrée du donjon ou lieu connu).
+- Le d100 garde ses propres paramètres à côté des communs ; un poids d'IA et un effet visuel servent au combat.
+- Huit **mécaniques de coût** : aucune, mana (MP), vigueur (SP), emplacement de sort, à volonté, par
+  rencontre, par jour, **recharge** (usages qui reviennent au fil des tours).
+- ⭐ **Trois mots à ne pas confondre** sur une attaque : `basic_attack` = une **attaque de monstre**
+  (elle roule son jet de touche — c'est ce que l'importeur écrit sur le bestiaire), `is_spell_attack` =
+  un **sort** à jet d'attaque, `no_attack` = la seule façon légitime de dire « touche sans dé ».
+- `EffetCapacite` — le verbe : 7 types (dégâts, soins, renfort, malus, dissipation, dégâts d'arme en
+  pourcentage, **exécution**), **55 cibles**, 4 durées (instantané, tours, heures, permanent).
+- Une cible peut être une valeur, une caractéristique, une sauvegarde, une compétence, une quantité
+  globale (« toutes les caractéristiques », « tous les jets », « toutes les sauvegardes ») ou une défense.
+- Le **DD** se calcule (base + caractéristique + croissance), la cible `DD` n'est que le bonus ;
+  l'attaque des sorts est un total à part. Trois **modes de cumul** : selon la source (défaut), toujours
+  cumulable, ou jamais (un objet prend la place d'un état).
+- `CatalogueCapacites` — identifiant → ressource : une classe ne retient que des identifiants.
+- Les **dons** sont des capacités passives : valeur fixe exigée, ou tirée d'une caractéristique (le
+  moine et sa Sagesse).
+
+### 7.7 Les états (`Statut`, `Statuts`)
+
+- **38 états nommés** : sommeil, poison, paralysie, défense, hâte, lenteur, étourdissement, confusion,
+  charme, mort, cendres, aveuglement, sceau, pétrification, fatigué, épuisé, rompu, dégâts continus,
+  maladie, deux états libres à scripter, bénédiction, bouclier, peau de pierre, peau de flammes,
+  régénération, rage, affaiblissement, peur, malédiction, flou, dissimulation, caché…
+- Un état est une **définition** ; ce qu'un personnage a en ce moment vit dans sa fiche.
+- Un état porte des **effets**, une durée, et dit s'il est favorable ou subi, s'il bloque l'action, s'il
+  bloque la magie, s'il se dissipe en fin de combat, s'il est réservé aux morts. Il peut aussi demander un
+  **jet pour résister à son tic** (d100 : une caractéristique contre un seuil ; d20 : un type de sauvegarde
+  contre un DD) — ce jet **ne guérit pas**, il écarte l'effet pour la période.
+- **Immunités** par fiche, et franchise par **famille** (soigner un état soigne ses variantes).
+- La **fatigue** du personnage s'exprime par les mêmes états (fatigué, épuisé, rompu) — le palier se
+  calcule, il ne se pose pas à la main.
+
+### 7.8 Appliquer un effet
+
+- `ApplicationEffets` — la règle écrite **une fois** pour tout ce qui n'est pas un pouvoir : pièges,
+  placeables, événements. Les **deux écrans de combat** passent par elle, elle-même appelée par
+  `ActionsDeCombat`.
+- Les dégâts passent par les résistances, la réduction et l'**absorption** ; une absorption au-delà de
+  100 % transforme les dégâts en soins.
+- Les PV temporaires sont un **emprunt** : crédités au-dessus du maximum, retirés à l'échéance.
+- Les **paliers** d'encombrement et de fatigue sont des malus qui empruntent le chemin des états :
+  tout total les voit.
+- Les résistances du d100 sont **multiplicatives** : 1 normal, 0,5 résiste, 1,5 vulnérable, 0 ne fait rien.
+- Chez lui, Bio, Mécanique et Mort-vivant ne sont pas des éléments mais des **natures** : un pouvoir
+  « Mech » ne touche que les machines, un « Bio » que le vivant.
+- `ResultatEffets` — ce qu'une application a produit, **en phrases et en chiffres** : l'écran lit ce dont
+  il a besoin, il ne recompte rien.
+
+### 7.9 Le butin
+
+- `Butin` — le bloc de butin écrit une fois, pour **les monstres ET les placeables** (un coffre, une
+  tombe, un autel).
+- `FicheTresor` — une table nommée, à entrées **pondérées**, réutilisable (butin par défaut d'une
+  créature, ou coffre de l'étage).
+- Une créature peut porter une fiche de trésor, une table en propre, ou les deux, avec chance de trésor
+  et nombre de tirages.
+
+### 7.10 Le donjon
+
+- `FicheNiveau` — un étage : sa **carte** (une grille de codes), son **temps par pas**, son taux de
+  rencontre par pas, ses **rencontres fixes**, ses **événements de case**, sa table de rencontres, sa
+  **palette de placeables**, ses **fonds de combat** et ses **connexions** aux étages voisins (avec la
+  case et l'orientation d'arrivée).
+- Ses **textures 2.5D** : mur, torche, porte, porte verrouillée, escalier qui descend, escalier qui
+  remonte, sol, plafond.
+- `CodesDonjon` — le **seul** endroit qui dit ce que veut dire un code de case, et qui les lit **par
+  famille** et non par préfixe. Les codes : `#` mur, `#T` torche, `.` sol, `P` porte, `PV` porte
+  verrouillée, `S` escalier qui descend, `M` escalier qui remonte, `C` coffre, `E` sortie, `B` boss,
+  `T` téléporteur.
+- Une case = un mot : un code peut faire une, deux ou trois lettres, ce qui laisse de la place pour
+  multiplier objets et variantes. `CaseDonjon` lit une case **quelle que soit son écriture**.
+- `Fouille` — les choses cachées (pièges, passages secrets) et **deux façons** de les trouver : le check
+  passif, qui donne un indice à chaque pas, et l'inspection active.
+- `Piege` et `FichePiege` — un piège déclaré dans la carte ou porté par une ressource ; **un piège révélé
+  ne se déclenche plus**.
+- `Serrure` — portes et coffres fermés à clé, ouverts par crochetage.
+- `FichePlaceable` — tout ce qui se trouve sur une case : coffre, autel, statue, levier, dalle, porte.
+- `Usage` — ce qu'un placeable **fait** quand on l'active, dans le vocabulaire des effets.
+- `TableDonjon` — les tables de rencontres d'un étage : des entrées pondérées, chacune avec ses groupes
+  (fiche, minimum, maximum, distance).
+
+### 7.11 Le combat
+
+- `ActionsDeCombat` — **le vocabulaire et la règle d'un tour, sans une ligne d'écran** : choisir une
+  cible, lancer un pouvoir, frapper, se cacher, se défendre, utiliser un objet, attendre. Les deux écrans
+  l'appellent au lieu de décider à sa place.
+- `IaDeMonstre` — le choix d'un monstre, écrit **une seule fois** pour les deux écrans : les pouvoirs
+  autorisés par ses `ai_bit`, le poids de chacun, le repli sur ses attaques de base.
+- `IaSpecifiques` — les patrons de monstre du classeur VBA (les « SC_… »).
+- `JournalDeCombat` — **le journal écrit une seule fois** : la ligne d'attaque, le détail d'un coup, le
+  détail d'un effet secondaire (d100) et d'un jet de sauvegarde (d20), les bilans d'un rapport.
+- `FinDeCombat` et `RapportDeFin` — ce qu'une fin de combat **donne** (expérience, montées, butin,
+  dépouilles, or) et **en dit**, en chiffres et en phrases.
+- `EffetsVisuels` et `FondsDeCombat` — jouer et orienter un effet visuel, choisir le fond : deux règles
+  sorties de l'écran parce qu'elles ont maintenant **deux clients** (le classique et le plateau).
+- `GroupeEnnemis` — accueillir un monstre : toujours dupliqué du catalogue, équipement synchronisé,
+  objets rendus uniques. `DispositionCombat` et `ZoneDePoseCombat` disent où poser et où se tenir.
+- `Discretion` — se cacher : le jet, l'état, et le fait qu'un caché n'est **pas choisi** comme cible (voir §14).
+- `Charge` et `Fatigue` — voir §7.13.
+- `LancementsDeCamp` — les pouvoirs qu'on lance **hors combat** (au camp du donjon et depuis la fiche) :
+  une seule règle, deux écrans.
+
+### 7.12 Le combat tactique (`tactique/`)
+
+Le plateau est un **second écran**, pas un second moteur : il lit les mêmes fiches, les mêmes règles et
+le même journal. Ce qui lui est propre :
+
+- `FicheTerrainCombat`, `TerrainsDeCombat` — un terrain : ses dimensions, ses murs, son fond.
+- `PlateauTactique` — les cases, les distances, les chemins, les zones.
+- `DeploiementTactique` — où chacun commence, et dans quel ordre on joue.
+- `PosturesDeCombat` — la posture d'une créature (à distance, mêlée, corps à corps) : elle pèse dans le
+  choix des pouvoirs (leur portée et leur zone).
+- `IaTactique` et `ChoixDesPouvoirs` — le choix du tour sur le plateau.
+- `ReglesTactiques` — ce qu'une créature apporte au plateau, et dans quel ordre on joue.
+
+### 7.13 Encombrement et fatigue
+
+- `Charge` — **chaque système compte à sa façon** : le d20 pèse en kilos (sac + équipement), le d100
+  compte les objets.
+- `PalierCharge` — des seuils en **ratio** de la charge libre (et non en kilos), chacun avec ses malus
+  d'attaque et de défense. Seuils mesurés : d20 encombré à **2,5** fois, surchargé à **5** fois ; d100 à
+  **8** et **15** objets.
+- `Fatigue` — **le d20 seulement** : le d100 l'ignore complètement. Elle monte en marchant, contre une
+  référence de Constitution, et se plafonne. Trois seuils (à lire dans `GameConstants`, pas ici) :
+  fatigué, épuisé, rompu — le dernier double les dégâts subis.
+
+### 7.14 Les régions et les voyages (`region/`)
+
+- `FicheRegion` — la carte d'une région, son échelle et sa table d'événements de route : une donnée pure.
+- `DefinitionsRegions` et `DefinitionsSites` — les régions et les lieux, listés depuis leurs dossiers.
+- `LiaisonRegion` — ce qui relie deux régions (une route, un passage).
+- `PointInteret` — un lieu remarquable de la carte, avec ce qu'on y trouve.
+- `FicheSite` — un lieu (ville, donjon, point d'intérêt) : ce qu'on y trouve, ses services, ses entrées.
+- `Voyage` — distance, heures de marche (une échelle transforme les pixels en heures), étapes, et le
+  risque de la nuit.
+- `EvenementVoyage` — ce qui peut arriver en route : rencontre, mauvaise surprise, combat, objet trouvé.
+- `TempsJeu` — l'horloge : jour et heure, avance en minutes (pas, fouille, geste, étape), nuit et aube.
+- `EntreesDonjon` — les points `E` **débloqués**, retenus par la partie (donjon + coordonnées) et non par
+  l'équipe.
+- `CatalogueObjets` — retrouver un objet par son identifiant (voir §13).
+
+### 7.15 Les équipes et les lieux
+
+- `PartyData` — une équipe : son nom, son **statut**, son **lieu**, son étage de donjon.
+- `GameState` — jusqu'à **4 équipes** et **20 personnages** ; l'équipe active, le lieu de chacune,
+  l'équipe par membre.
+- Passages : envoyer en exploration, rappeler à l'auberge, parquer, reprendre, sortir sur la carte,
+  placer dans un donjon. **Un seul chemin** déplace une équipe (la téléportation) ; un trajet n'est pas
+  un lieu.
+- Transfert et séparation d'un membre entre équipes, avec les raisons de refuser (c'est le **lieu** qui
+  juge, pas le statut).
+- Les **morts vont en dernière ligne** ; retirer un membre et dissoudre une équipe ne se font qu'au bon
+  endroit. Personnages disponibles à l'auberge, équipes au même endroit, texte de l'endroit.
+
+### 7.16 L'économie
+
+- `FicheBoutique` — la **définition** d'une boutique : ce qu'elle vend, ses prix, ce qu'elle rachète.
+- `Boutique` — son **état** : ce qu'il lui reste en rayon et ce qu'on lui a vendu, d'une visite à l'autre.
+- `Marche` — les prix d'achat et de revente, en un seul endroit ; l'écran du marchand ne fait que présenter.
+- Rien n'écrit l'or directement : les transactions passent par les règles, qui rendent un compte rendu.
+
+### 7.17 Le repos et l'hébergement
+
+- `Repos` — quelles qualités existent, ce qu'elles coûtent et ce qu'elles rendent ; les seuils ici, les
+  prix dans `GameConstants`.
+- `QualiteRepos` — une qualité d'hébergement : sa part de PV et de magie, ses emplacements, ses usages,
+  son ratio de fatigue. **Cinq qualités** : camp et écurie (gratuits), dortoir, chambre et suite.
+- **Deux modes de repos** réglables par partie : **au jet** (dés + modificateur de Constitution) ou **au
+  pourcentage** (part du maximum).
+- Ce que le repos ne fait pas : **il ne soigne ni les états ni la mort** — pour les blessures il y a
+  l'auberge, pour le reste un temple.
+
+### 7.18 Le temple
+
+- `ServicesDuTemple` — les **sacrements** : ce qu'un prêtre rend contre de l'or, sans une ligne de
+  présentation. **Neuf** aujourd'hui : bénédiction, protection, soin, poison, maladie, malédiction,
+  identification, résurrection, miracle.
+- Une maladie se soigne **par famille** ; une majoration de prix est possible selon le lieu (un champ du
+  site, pas une constante).
+
+### 7.19 L'artisanat, les affixes et les parchemins
+
+- `Artisanat` — **les recettes, et la règle qui les joue**. La table est faite pour être éditée : deux
+  recettes par famille pour montrer la structure.
+- `Affixes` et `FicheAffixe` — le catalogue des **préfixes et suffixes** et le générateur d'objets
+  enrichis : un objet de base plus des propriétés aléatoires, tirées d'un catalogue de raretés.
+- `Parchemins` — **deux gestes, un seul jet** (celui de la caractéristique d'incantation) : **lancer** le
+  sort écrit sur l'objet, ou **recopier** le parchemin dans son grimoire.
+
+### 7.20 Les quêtes (`quetes/`)
+
+- `FicheQuete` — une quête : ce que le tableau des contrats propose, ce qu'il faut faire, ce que ça
+  rapporte. C'est une **donnée pure** : ajouter une quête ne demande aucune ligne de code.
+- `ObjectifQuete` — la partie paramétrable d'une quête : **le type** (une valeur de
+  `GameConstants.TypeObjectif`), la cible, et la quantité.
+- `Quetes` — le catalogue, l'état, et **une seule porte d'entrée** : `signaler`. Tous les faits qu'une
+  quête peut demander (créature tuée, case explorée, coffre ouvert, piège désamorcé, objet fabriqué, lieu
+  utilisé…) entrent par là, et le journal des quêtes (`Scenes/Commun/journal_des_quetes.gd`) n'affiche que
+  ce que la règle a décidé.
+
+### 7.21 La partie, les réglages et les sauvegardes
+
+- `ConfigurationPartie` — **un jeu, c'est une configuration** : système de règles, dossiers lus (classes,
+  races, roster), mode de montée, méthode de caractéristiques, mode de repos, écran de combat ; une seule
+  est active et elle s'annonce au chargement.
+- `Options` — les réglages du **joueur**, ceux qui valent pour les parties à venir ; ils vivent dans
+  `user://options.cfg` et **jamais** dans une sauvegarde.
+- `SaveData` — le format d'une sauvegarde.
+- `GameState` — sauvegarder, charger, lister, renommer, copier, supprimer ; résumé d'un emplacement ;
+  slot le plus récent ; dossier de sauvegardes paramétrable.
+- Une sauvegarde écrit ses objets **en entier** et **synchronise les états** des personnages (les états ne
+  sont pas exportés tels quels).
+- Une nouvelle partie part de la guilde du roster, applique l'or et le niveau de départ, et remet tout à
+  zéro proprement. ⚠️ **Il n'y a aucune migration** : les règles s'écrivent pour une partie neuve.
+
+### 7.22 Les réglages (`GameConstants`)
+
+- Ce qui se règle **en haut du fichier**, sans toucher à la logique : or et niveau de départ, plafonds
+  (4 équipes, 20 personnages, 500 niveaux), cases de sac, critique, bonus à deux mains et de main secondaire.
+- Les **prix** (auberge, temple) et les **ratios de repos**, la courbe de fatigue, la durée des gestes et
+  l'échelle de la carte.
+- Les méthodes de caractéristiques et leurs jets, le DD de base, les statistiques de chaque système, les
+  résistances par système.
+- **41 énumérés** et leurs tables de noms : classes, races, alignements, types d'objet, types de dégâts,
+  emplacements, cibles d'effet, états, coûts, formes de zone, raretés d'affixe, objectifs de quête…
+- Deux mondes de vocabulaire suivent le système : la réserve de magie s'appelle **MP** ou **TP**, la
+  défense **CA** ou **Déf**, l'attaque **Attaque** ou **Att** — le champ, lui, ne change pas.
+
+### 7.23 Les utilitaires (`utils/`)
+
+- `DiceUtils` — la notation de dés (« 2d6+3 »), la valeur **ou la moyenne** d'une expression, l'arrondi du
+  banquier, le tirage **pondéré** ; l'avantage et le désavantage s'écrivent dans la formule.
+- `Formules` — **les formules du jeu et le niveau dedans** : un utilitaire partagé, à appeler pour toute
+  formule de progression neuve (voir §15).
+- `FileUtils` — lister les fichiers d'un dossier, par extension.
+- `GameConstants` — les aides de lecture : nom d'une classe, d'une race, d'un emplacement, d'une cible
+  d'effet, d'une caractéristique, d'une compétence, d'un système.
+
+---
+
+## 8. Ce que le moteur ne fait pas (mesuré)
+
+- **Aucune présentation** : pas de libellé, pas de couleur, pas de mise en page, aucun écran.
+- Pas de brouillard de guerre ni de ligne de vue ; les torches sont des **textures d'étage**, pas un
+  système d'éclairage.
+- Pas de concentration, pas de réputation.
+- Ce qui doit rester scripté passe par les deux états libres (`STATE_SCRIPT_1` et `STATE_SCRIPT_2`).
+
+## 9. Ce qui le garde : les tests
+
+- **Près de deux cents fichiers** dans `Tests/` : les règles (combat, charge, fatigue, repos, sorts, DD,
+  dissimulation, immunités, sauvegardes), les données (catalogues d'objets, monstres, pouvoirs,
+  rencontres, quêtes, affixes), les parcours (hub, donjon, auberge, temple, voyage) et les sauvegardes.
+- Les tests lisent les **constantes** au lieu de recopier des chiffres : régler une valeur dans
+  `GameConstants` ne casse pas un test, la contredire en casse un. De même, ils cherchent une entrée du
+  **catalogue par sa propriété**, jamais par son identifiant.
+- Des **harnais d'écran** (`Tests/vue_*`) montent une vraie scène pour mesurer ce qu'un joueur voit,
+  clics compris.
+- ⚠️ **Lancer un fichier à la fois** : tout `res://Tests` d'un coup fait rougir des suites par
+  contamination entre elles.
+
+## 10. L'état du dépôt, mesuré
+
+Relevé fait **le 16 décembre 2026**, en comptant sur le disque (et non en recopiant un ancien relevé).
+Si un chiffre d'ici vous paraît faux, c'est celui-là qu'il faut revérifier — les autres sections du
+document sont écrites pour ne pas dater.
+
+| | |
+|---|---|
+| `Engine/` | **101 scripts**, **37 164 lignes** — `combat` 23, `fiches` 30, `region` 12, `regles` 9, `jeu` 8, `tactique` 8, `utils` 5, `quetes` 3, `objets` 2, `artisanat` 1 |
+| `Scenes/` | 31 scripts, 20 scènes |
+| `Tests/` | **187 fichiers** |
+| `Outils/` · `Docs/VBA/` | 5 outils · 8 scripts |
+| `Resources/` | objets **1 416**, monstres **881**, sorts **409**, pouvoirs **189**, classes **25**, races **11**, personnages **15**, sites **6**, rencontres **3**, régions **2** |
+| `GameConstants` | **2 893 lignes**, **41 énumérés** |
+| Godot | **4.7** (les deux éditions, GDScript uniquement) |
+
+---
+
+## 11. Quelle règle vit dans quel fichier
+
+Les fonctions citées sont les **points d'entrée** (les autres sont internes, préfixées `_`).
+Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
+
+### Systèmes de règles — `Engine/regles/`
+
+- `regles_combat.gd` — L'INTERFACE : `for_systeme()`, `resoudre_attaque()`, `resoudre_capacite()`,
+  `resoudre_competence()`, `resoudre_defenses()`, `jet_initiative()`, `jet_de_surprise()`,
+  `fuite_reussie()`, `dissimule()`, `resister_par_rm()`, `resister_par_sr()`, `appliquer_defenses()`
+  → `SYSTEME_DE_REGLES`.
+- `regles_d20.gd` — `resoudre_touche_de_capacite()`, `jet_de_sauvegarde_contre()`,
+  `details_jet_de_sauvegarde()`, `difficulte_d_attaque()`, `valeur_defense_de_sauvegarde()`,
+  `caracteristique_de_competence()` → `BASE_CRIT_MULTIPLIER`, `DD_BASE`.
+- `regles_d100.gd` — `valeurs_degats()`, `calculer_degats()`, `facteur_touche()`, `facteur_des_degats()`,
+  `bornes_degats()`, `element_effectif()`, `marge_initiative()`, `seuil_competence()`,
+  `details_effet_secondaire()` → `TYPES_DEGATS_SYSTEME_D100`.
+- `parametres_d100.gd` — `effet_du_classeur()`, `agit_autrement_que_des_degats()`.
+- `progression_d100.gd` — `courbe()`, `gain_caracteristique()`, `gain_pv()`.
+- `resultat_attaque.gd`, `resultat_competence.gd`, `resultat_defenses.gd` — `a_touche()`,
+  `est_critique()`, `get_verdict()`, `get_texte()`, `get_marge()`, `a_absorbe()`,
+  `get_texte_absorption()`.
+- `identification.gd` — connaître : ce qu'un personnage reconnaît d'un objet, d'une créature ou d'un
+  parchemin, et le jet de compétence qui le décide.
+
+### Le personnage — `Engine/fiches/fiche_entite.gd`
+
+- Totaux : `get_stat_totale()`, `get_stat_base()`, `get_bonus_de_stat()`, `get_modificateur()`,
+  `get_pv_max_totale()`, `get_mp_max_totale()`, `get_sp_max_totale()`, `get_resistance_totale()`,
+  `get_reduction_totale()`.
+- Classe, édition, sauvegardes : `appliquer_definition_classe()`, `appliquer_race()`,
+  `appliquer_talents_de_race()`, `get_terme_edition()`, `get_bonus_edition()`,
+  `get_modificateur_de_sauvegarde()`, `get_plafond_de_dexterite()`.
+- ⭐ Une **sauvegarde du d20** se lit en trois niveaux : `get_modificateur_de_sauvegarde()` (la
+  caractéristique seule), le **champ** `vigueur` / `reflexe` / `volonte` (écrit à la création : table de
+  la classe + cette caractéristique), et `get_stat_totale()` (le champ + la maîtrise) — **c'est le total
+  que le jet additionne**.
+- Combat : `get_base_d_attaque()`, `get_modificateur_attaque()`, `get_modificateur_degats_arme()`,
+  `get_attaques_de_base()`, `est_attaque_de_base()`, `attaquer_avec_arme()`, `get_nb_attaques()`,
+  `subir_degats()`, `rendre_pv()`, `tomber_si_mort()`.
+- PV temporaires : `ajouter_pv_temporaires()`, `get_pv_temporaires()`, `rembourser_les_pv_temporaires()`.
+- Magie : `peut_lancer()`, `payer_cout()`, `get_cout_effectif()`, `get_slots_max()`, `get_slots_libres()`,
+  `memoriser()`, `oublier()`, `get_capacites_utilisables()`, `get_capacites_de_camp()`,
+  `tenter_recharges()`, `initialiser_usages_journaliers()`.
+- États : `appliquer_statut()`, `appliquer_statut_pour_heures()`, `retirer_statut()`,
+  `traiter_debut_tour()`, `tenter_sauvegardes_d_etats()`, `appliquer_effet_hors_combat()`,
+  `est_immunise_contre()`, `synchroniser_etats()`.
+- Équipement et poids : `equiper_item()`, `desequiper_slot()`, `donner_item()`, `rendre_objets_uniques()`,
+  `synchroniser_equipement()`, `get_poids_total()`, `rafraichir_charge()`, `ajouter_fatigue()`.
+- Repos : `se_reposer_selon()`, `se_reposer()`.
+- Niveau : `gagner_xp()`, `passer_au_niveau()`, `peut_monter_niveau()`, `a_l_autorisation_de_monter()`,
+  `apprendre_capacite()`, `choisir_capacite()`, `choisir_caracteristique()`,
+  `appliquer_le_niveau_de_depart()` → `NIVEAU_DEPART`, `MAX_LEVEL`.
+- Compétences : `get_total_competence()`, `get_bonus_competence()`, `depenser_points_competence()`,
+  `definir_expertise_competence()`, `definir_degre_competence()`.
+
+### Classes, races, création — `Engine/fiches/`
+
+- `definition_classe.gd` — `get_attaque()`, `get_attaques()`, `get_sauvegarde()`, `get_mana()`,
+  `get_sp()`, `get_emplacements()`, `get_points_de_caracteristiques()`, `get_nb_choix_dons()`,
+  `xp_de_la_courbe()`, `est_lanceur()` → ses champs : `de_vie`, `niveau_max`, `style_magie`, `edition`,
+  `xp_par_niveau`, `cout_entrainement`, `croissance`.
+- `definition_race.gd` — `autorise()`, `get_modificateur()`, `get_competence()`, `degree_restriction()`.
+- `definitions_personnage.gd` — `get_classe()`, `get_race()`, `get_classes_du_systeme()`,
+  `definir_dossiers_du_jeu()`, `recharger()`, `peut_embrasser()`.
+- `creation_personnage.gd` — `creer()`, `entrainer()`, `rouler_caracteristiques()`,
+  `get_points_de_repartition()`, `get_formule_de_tirage()`, `est_eligible()`,
+  `donner_l_equipement_de_depart()` → `METHODE_CARACTERISTIQUES_PAR_SYSTEME`, `BASES_DE_REPARTITION`,
+  `JETS_CARACTERISTIQUES_PAR_METHODE`.
+- `croissance.gd`, `croissance_d100.gd`, `croissance_fixe.gd`, `croissance_par_points.gd`,
+  `croissance_par_formule.gd` — `tirer_gains()`, `points_du_niveau()`, `get_resume()`.
+- `description_adversaire.gd` — ce qu'un joueur apprend d'une créature qu'il observe.
+
+### Objets, butin, capacités, affixes — `Engine/fiches/` et `Engine/objets/`
+
+- `fiche_item.gd` — `peut_aller_dans()`, `peut_etre_utilise_par()`, `peut_etre_jete()`,
+  `get_degats_texte()`, `get_bonus_texte()`, `get_restrictions_texte()`, `creer_copie()`,
+  `est_versatile()`, `lancer_effet()` → `NOMS_SLOTS`, `BONUS_DEGATS_DEUX_MAINS`,
+  `BONUS_DEGATS_MAIN_SECONDAIRE`.
+- `fiche_tresor.gd`, `butin.gd` — `tirer_butin()`, `get_chance_effective()`, `get_tirages_effectifs()`,
+  `get_or_effectif()`, `get_entrees_tirables()`.
+- `fiche_placeable.gd` — `a_un_usage()`, `a_un_piege()`, `a_une_cle_requise()`, `tirer_butin()`,
+  `tirer_butin_cache()`, `a_un_butin_cache()`.
+- `fiche_capacite.gd` — `get_attaque_de_sort()`, `est_utilisable_au_camp()`, `est_utilisable_en_combat()`,
+  `get_effets_pour()`, `get_statuts_soignes()`, `atteint()`, `get_effet_de_l_etat()`.
+- `effet_capacite.gd` — `get_dd()`, `pourcentage_de_degats_d_arme()`, `formule_effective()` →
+  `DD_BASE`, `ScalingDD`.
+- `catalogue_capacites.gd` — `get_capacite()`, `get_toutes()`, `get_par_categorie()`.
+- `affixes.gd`, `fiche_affixe.gd` — `Affixes` : le tirage d'un préfixe ou d'un suffixe, et la
+  fabrication de l'objet enrichi.
+- `parchemins.gd` — `Parchemins` : lancer un parchemin, ou le recopier.
+
+### États — `Engine/fiches/`
+
+- `statut.gd` — `get_resume()`, `get_polarite_texte()`, `get_ligne_codex()`.
+- `statuts.gd` — `get_statut()`, `get_par_etat()`, `get_ids()`, `get_positifs()`, `get_negatifs()`,
+  `get_bloquants()`, `get_bloquants_de_magie()`, `get_temporaires()`, `get_reserves_aux_morts()`,
+  `est_permanent()` → `States` (38).
+
+### Combat — `Engine/combat/`
+
+- `application_effets.gd` — `appliquer()`, `appliquer_et_rendre()`, `get_cibles()` : LE point unique des
+  pièges, placeables et événements — et, désormais, le passage obligé des deux écrans de combat.
+- `actions_de_combat.gd` — `actions_possibles()`, `ordre_attaque()`, `ordre_capacite()`, `ordre_defense()`,
+  `ordre_cachette()`, `ordre_attendre()`, `lancer_une_capacite()`, `resoudre_un_coup()` : le vocabulaire
+  d'un tour, sans écran.
+- `ia_de_monstre.gd` — `IaDeMonstre` : `pouvoir_du_tour()`, le choix d'un monstre, partagé par les deux écrans.
+- `ia_specifiques.gd` — `IaSpecifiques` : `a_joue()`, `dire()`, `lancer_pouvoir()`, `faire_naitre()`,
+  `remplacer_par()`, `retirer_du_plateau()`.
+- `journal_de_combat.gd` — `JournalDeCombat` : `ligne_attaque()`, `detail_du_coup_de_pouvoir()`,
+  `detail_de_l_effet_secondaire()`, `detail_de_la_sauvegarde()`, `bilans_du_rapport()`, `colore()`.
+- `fin_de_combat.gd`, `rapport_de_fin.gd` — ce qu'une fin de combat donne, et ce qu'elle en dit.
+- `effets_visuels.gd`, `fonds_de_combat.gd` — jouer et orienter un effet visuel ; choisir le fond.
+- `groupe_ennemis.gd` — `accueillir()`, `remplacer()`, `get_vivants()`, `est_elimine()`,
+  `get_texte_affichage()`.
+- `disposition_combat.gd` — `calculer()` ; `zone_de_pose_combat.gd` — `creer_couloir()`,
+  `creer_exterieur()`, `pour_profondeur()`.
+- `discretion.gd` — `se_cacher()`, `filtrer_les_ciblables()`, `est_cache()`, `reveler()`,
+  `avantage_de_l_attaquant()`, `multiplier_les_degats()`.
+- `lancements_de_camp.gd` — `lancer()`, `cibles_possibles()`, `peut_viser_un_mort()`.
+- `charge.gd` — `get_charge()`, `get_palier()`, `peut_se_deplacer()`, `get_message_blocage()`,
+  `rafraichir_equipe()` → `CHARGE_D20_ENCOMBRE` (2,5), `CHARGE_D20_SURCHARGE` (5,0),
+  `CHARGE_D100_ENCOMBRE` (8), `CHARGE_D100_SURCHARGE` (15), `FATIGUE_ENCOMBRE`.
+- `fatigue.gd` — `get_ratio_constitution()`, `get_palier()`, `rafraichir()`, `est_geree()` →
+  `FATIGUE_MAX`, `FATIGUE_PAR_HEURE_DONJON`, `FATIGUE_PAR_HEURE_ROUTE`, `FATIGUE_CONSTITUTION_REFERENCE`,
+  `FATIGUE_SEUIL_FATIGUE`, `FATIGUE_SEUIL_EPUISE`, `FATIGUE_SEUIL_ROMPU`.
+- `palier_charge.gd`, `palier_fatigue.gd` — `get_resume()` (ce que chaque palier coûte, en effets CURSE).
+
+### Combat tactique — `Engine/tactique/`
+
+- `plateau_tactique.gd` — `PlateauTactique` : les cases, les distances, les chemins, les zones.
+- `fiche_terrain_combat.gd`, `terrains_de_combat.gd` — un terrain, et où le trouver.
+- `deploiement_tactique.gd` — `DeploiementTactique` : qui commence où.
+- `postures_de_combat.gd` — `PosturesDeCombat` : la posture d'une créature, et son poids dans le choix.
+- `ia_tactique.gd`, `choix_des_pouvoirs.gd` — le choix du tour sur le plateau.
+- `regles_tactiques.gd` — `ReglesTactiques` : ce qu'une créature apporte au plateau, et l'ordre de jeu.
+
+### Donjon — `Engine/fiches/` et `Engine/combat/`
+
+- `fiche_niveau.gd` — `get_code_case()`, `get_largeur()`, `get_hauteur()`, `est_mur()`, `bouche_la_vue()`,
+  `get_placeable_de_la_palette()`, `charger_les_textures()` → `MINUTES_PAR_PAS`.
+- `codes_donjon.gd` — `famille()`, `est_de_famille()`, `est_mur()`, `bouche_la_vue()` (le seul
+  dictionnaire des codes).
+- `case_donjon.gd` — `get_type()`, `get_piege()`, `get_placeable()`, `get_effets_utilisation()`,
+  `get_seuil_detection()`, `get_seuil_desamorcage()`, `get_serrure_difficulte()`, `get_cle_requise()`,
+  `get_champ()`.
+- `fouille.gd` — `inspecter()`, `indice()`, `get_indice_texte()`, `get_meilleur_pour()`,
+  `chercher_butin_cache()` → `MINUTES_FOUILLE`.
+- `piege.gd` — `declencher()`, `desamorcer()`, `appliquer_les_effets()` ; `fiche_piege.gd` —
+  `get_difficulte_detection()`, `get_difficulte_desamorcage()`, `get_dd_sauvegarde()`.
+- `serrure.gd` — `crocheter()`, `forcer()`, `est_forcable()` → `MINUTES_GESTE`.
+- `usage.gd` — `utiliser()`, `est_disponible()`, `minutes_restantes()`, `nom_de_la_source()`.
+- `table_donjon.gd` — `tirer_rencontre()`, `tirer_butin()`, `get_entrees_pour_niveau()`,
+  `get_entrees_fixes()`.
+- `entrees_donjon.gd` — `debloquer()`, `du_donjon()`, `get_etage()`, `case_valable()`.
+
+### Régions et voyages — `Engine/region/` et `Engine/fiches/`
+
+- `fiche_region.gd` — `get_heures()`, `get_distance()`, `get_table_de_rencontre()`,
+  `get_evenements_actifs()` → `REGION_PIXELS_PAR_HEURE`.
+- `definitions_regions.gd`, `definitions_sites.gd` — `get_monde_par_defaut()`, `get_site()`,
+  `get_site_de_depart()`, `get_villes()`, `get_donjons()`, `peut_aller()`.
+- `liaison_region.gd`, `point_interet.gd` — ce qui relie deux régions ; un lieu remarquable de la carte.
+- `fiche_site.gd` — `get_qualites_auberge()`, `get_prix_auberge()`, `get_services_temple()`,
+  `get_prix_temple()`, `get_palette_placeables()`, `get_placeable_par_code()`.
+- `voyage.gd` — `distance()`, `duree_heures()`, `commencer()`, `avancer()`, `terminer()`,
+  `tirer_evenements()`, `get_heures_de_nuit()`, `appliquer_evenement()` → `HEURES_PAR_ETAPE`.
+- `evenement_voyage.gd` — `get_resume()`, `est_actif()`.
+- `temps_jeu.gd` — `avancer()`, `avancer_jusqu_a()`, `nb_aubes_entre()`, `est_nuit()`,
+  `get_heure_texte()`, `get_texte()` (l'avance depuis la partie passe par `GameState.avancer_de_minutes()`).
+- `catalogue_objets.gd` — `CatalogueObjets` : `get_doublons()`, `get_doublons_ambigus()`, `get_chemin()`.
+
+### Quêtes et artisanat — `Engine/quetes/` et `Engine/artisanat/`
+
+- `quetes.gd` — `signaler()`, `get_toutes()`, `get_par_id()`, `get_propositions()`, `est_acceptee()`,
+  `est_terminee()`, `get_progres()`, `get_en_cours()`.
+- `fiche_quete.gd`, `objectif_quete.gd` — `ObjectifQuete` : ce qu'une quête demande (`est_fini()`,
+  `get_phrase()`), et ce qu'elle rapporte (`get_recompense_texte()`).
+- `artisanat.gd` — `Artisanat` : les recettes (`get_toutes()`, `get_recettes_possibles()`,
+  `est_debloquee()`), et ce que fabriquer coûte et demande (`determiner_la_depense()`, `get_competence()`).
+
+### Équipes, partie, sauvegardes — `Engine/jeu/`
+
+- `game_state.gd` — `charger_guilde_initiale()`, `teleporter_equipe()`, `ajouter_membre()`,
+  `retirer_membre()`, `transferer_membre()`, `raison_de_ne_pas_retirer()`, `raison_de_ne_pas_supprimer()`,
+  `debloquer_entree()`, `avancer_le_temps()`, `dormir_une_nuit()`, `lancer_combat()`,
+  `sauvegarder_partie()`, `charger_partie()`, `lister_sauvegardes()`, `renommer_sauvegarde()` →
+  `MAX_EQUIPES` (4), `MAX_CHARACTERS` (20), `OR_DEPART`, `NIVEAU_DEPART`, `LIEU_DE_DEPART`.
+- `party_data.gd` — `est_en_chemin()` (+ ses champs : nom, statut, lieu, étage).
+- `configuration_partie.gd` — `get_active()`, `appliquer()`, `defaut()`, `charger_du_dossier()`,
+  `lister_rosters()`, `get_roster()`, `est_le_defaut()`, `ecran_de_combat()`.
+- `options.gd` — `Options` : les réglages du joueur (`user://options.cfg`), lus avant la configuration.
+- `save_data.gd` — le format d'une sauvegarde.
+- `signes_de_chance.gd` — `SignesDeChance` : ce que la Chance donne à qui la joue (`tirer()`,
+  `donner_a()`, `get_texte()`).
+
+### Économie, repos, temple — `Engine/region/`
+
+- `boutique.gd` — `acheter()`, `vendre()`, `refaire_le_rayon()`, `quantite_restante()`, `a_en_rayon()`,
+  `payer()`, `encaisser()`.
+- `fiche_boutique.gd` — `get_stock_initial()`, `get_stock_du_reassort()`, `achete_le_type()`.
+- `marche.gd` — `prix_achat()`, `prix_vente()`, `peut_vendre()`, `peut_acheter()`, `get_catalogue()`,
+  `get_boutiques()`, `acheter()`, `vendre()`.
+- `repos.gd` — `get_type_de_repos()`, `get_qualites()`, `get_qualite()`, `prix_par_personnage()`,
+  `cout_total()`, `reposer()`, `camper()`, `get_texte_services()` → `REPOS_BASE_TYPE`, `REPOS_*_PV_ROLL`,
+  `REPOS_*_PV_PERCENT`, `REPOS_*_SLOTS_MAX`, `REPOS_RATIO_*`, `PRIX_AUBERGE_*`.
+- `qualite_repos.gd` — `camp()`, `complete()` (+ ses champs : `pv_roll`, `pv_percent`, `slots_max`,
+  `rend_tout`, `rend_usages`, `ratio_fatigue`).
+- `services_du_temple.gd` — `get_services()`, `get_service()`, `cout_pour()`, `peut_rendre()`,
+  `porte_une_malediction()`, `rendre()` → `PRIX_TEMPLE_*` ; la majoration d'un lieu est un **champ du
+  site** (`FicheSite.majoration_prix_temple`), pas une constante.
+
+### Outils — `Engine/utils/`
+
+- `constants.gd` — le vocabulaire **et** les réglages ; les aides de lecture : `get_nom_cible_effet()`,
+  `get_nom_slot()`, `get_nom_competence()`, `get_nom_classe()`, `get_nom_race()`, `get_nom_type_degats()`,
+  `get_nom_stat_derivee()`, `get_types_du_systeme()`, `get_stats_du_systeme()`, `get_nom_mode_montee()`,
+  `get_nom_repos_type()`, `get_nom_reserve_magie()`, `get_caracteristiques_de_sauvegarde()`,
+  `formater_modificateur()`, `systeme_du_chemin()`.
+- `utils_dices.gd` — `get_value()`, `evaluate_expression()`, `get_mean_value()`,
+  `evaluate_mean_expression()`, `random_roll()`, `random_int()`, `pick_weighted()`, `arrondi_banquier()`.
+- `formules.gd` — `Formules` : `valeur()`, `valeur_de_progression()` — le niveau dans une formule.
+- `utils_files.gd` — `get_files_in_dir()`.
+
+---
+
+## 12. Où arrivent les imports
+
+Les catalogues se rangent **par système**, dans un sous-dossier qui dit à quel jeu la ressource appartient
+(`GameConstants.systeme_du_chemin` le lit). **Un import n'écrit jamais dans le dossier de l'autre jeu.**
+
+- **d20** → `d20_custom` : le compendium D&D 5e (`Docs/XML/DD5_*.xml`), écrit par les outils de `Outils/`.
+- **d100** → `d100_ps4` : le classeur `CampaignPS4.xlsm`, écrit par les outils de `Docs/VBA/`.
+- **retouché à la main** → `d20_edited` (voir §13).
+
+### d20 — outils de `Outils/`, sources dans `Docs/XML/`
+
+- `monstres_5e_vers_tres.gd` — `DD5_Monster.xml` → `res://Resources/Monsters/d20_custom/` (manifeste
+  `Docs/XML/monstres_5e_importes.txt`).
+- `sorts_5e_vers_tres.gd` — `DD5_Spell.xml` → `res://Resources/Spells/d20_custom/` (manifeste
+  `sorts_5e_importes.txt`).
+- `items_5e_vers_tres.gd` — `DD5_Item.xml` → `res://Resources/Items/d20_custom/`, **et le pouvoir
+  d'usage de chaque objet** dans `res://Resources/Powers/d20_custom/` (manifestes `items_5e_importes.txt`
+  et `pouvoirs_items_5e_importes.txt`).
+- `classes_vers_tres.gd` — les classes et les races du d20 → `res://Resources/Classes/d20_custom/` et
+  `res://Resources/Races/d20_custom/` (le même outil écrit aussi celles du d100, voir plus bas).
+
+### d100 — outils de `Docs/VBA/`, source le classeur
+
+- `xlsm_vers_tsv.gd` — lit le classeur (`CampaignPS4.xlsm`) feuille par feuille et écrit les `*.tsv` du
+  même dossier (`item_data`, `monster_data`, `power_data`, `encounter_data`, `party_data`, `xp_table`).
+- `items_vers_tres.gd` — `item_data.tsv` → `res://Resources/Items/d100_ps4/`. ⚠️ Il passe par
+  `ResourceSaver.save` : un objet **réécrit prend un nouvel UID**.
+- `monstres_vers_tres.gd` — `monster_data.tsv` → `res://Resources/Monsters/d100_ps4/` (manifeste
+  `monstres_importes.txt`, sprites `Assets/Sprites/Monsters/PSIV`).
+- `pouvoirs_vers_tres.gd` — `power_data.tsv` → `res://Resources/Powers/d100_ps4/`.
+- `rencontres_vers_tres.gd` — `encounter_data.tsv` → `res://Resources/Encounters/d100_ps4/rencontres_classeur.tres`.
+- `classes_vers_tres.gd` (dans `Outils/`) — les classes et les races du classeur →
+  `res://Resources/Classes/d100_ps4/` et `res://Resources/Races/d100_ps4/`.
+- `party_data_vers_roster.gd` (dans `Outils/`) — `party_data.tsv` → `res://Resources/Characters/Roster_d100/`,
+  la fiche d'un personnage du classeur (les objets y sont retrouvés **par nom**).
+
+### Trois règles communes à tous ces outils
+
+- **Ils protègent ce qui n'est pas au manifeste** : un fichier présent mais absent du manifeste a été
+  écrit **à la main** (ou tient lieu de brouillon) et n'est **pas** écrasé — le supprimer suffit à
+  laisser l'import le réécrire. Une fiche supprimée à la main est oubliée : l'import ne la ressuscite pas.
+- **Ils retrouvent une ressource où qu'elle soit rangée** (`trouver()`, `DOSSIER_OBJETS`) : ranger un objet
+  dans un autre sous-dossier de système ne casse ni un import ni un test.
+- ⚠️ **Aucun import ne se lance tout seul** : ce sont des outils, appelés à la demande. Rejouer un import
+  réécrit les `.tres` de son dossier — et **aucun import ne doit être lancé sans le demander**.
+
+---
+
+## 13. Identifiants, références et dossiers : le cas exact
+
+Le décor : un objet importé dans `d20_custom`, retouché à la main, **déplacé** dans `d20_edited`. Puis un
+**réimport**, qui recrée le même objet dans `d20_custom`. Deux fichiers pour un même objet — et **deux
+questions différentes**, à ne pas confondre.
+
+### 1. Quel fichier sert EN JEU : la référence, jamais le nom
+
+Les liens entre ressources (`[ext_resource]` d'un `.tres` ou d'un `.tscn`) passent par l'**UID** du
+fichier, pas par son chemin ni par son nom. Donc :
+
+- **Déplacer** un objet (dans l'éditeur, ou avec `mv`) garde son UID : tout ce qui pointait dessus pointe
+  toujours sur **la même fiche**, au nouvel endroit. Mesuré sur ce projet : des dizaines de liens vers des
+  objets de `d20_edited` et de `d20_custom`, **aucun lien mort** après un déplacement.
+- **Réimporter** écrit un **fichier neuf**, donc un **UID neuf**, que **personne ne référence** : il est
+  inerte. Il apparaît dans les listes (l'atelier charge tout ce qui est du bon système), mais rien en jeu
+  ne le prend.
+
+⇒ Un personnage, un monstre, un coffre, un rayon de marchand utilisent **l'objet qu'ils référencent**, et
+c'est tout.
+
+### 2. Qui répond quand on cherche PAR IDENTIFIANT : la règle des dossiers
+
+Certaines données nomment un objet par son **identifiant** au lieu de porter la ressource — la table des
+événements de route, par exemple. Là il faut choisir, et le choix est **écrit**
+(`CatalogueObjets._construire`) au lieu d'être laissé à l'ordre du disque :
+
+1. **Le système de la partie gagne** : un `dagger` du d100 ne répond jamais à la place de celui du d20.
+2. **À égalité, le dernier chemin dans l'ordre alphabétique gagne** — la convention du projet
+   (`party_data_vers_roster` : « le dossier du d100 passe en dernier »). Concrètement : **`d20_edited`
+   bat `d20_custom`**, donc **une version retouchée à la main l'emporte sur le même objet recréé par un
+   import**.
+
+Les chemins sont **triés** avant la lecture : la réponse ne dépend pas de la machine.
+
+⚠️ **Cela ne vaut que pour l'identifiant.** Deux `.tres` du **même nom** mais d'**identifiants
+différents** sont deux objets distincts : tous deux chargés, tous deux listés, et **aucune règle** ne
+choisit entre eux. Pour les voir : `CatalogueObjets.get_doublons()`, `get_doublons_ambigus()` (le seul cas
+ingérable — deux fichiers du même dossier qui se disputent un identifiant : c'est un défaut de données,
+que `Tests/test_catalogue_objets.gd` refuse), `get_chemin(id)` (le fichier qui répond).
+
+### 3. Et dans une partie déjà commencée ?
+
+Une sauvegarde écrit ses objets **en entier** (`Array[FicheItem]`), pas par identifiant : les copies
+rangées dans les sacs et les bourses gardent ce qu'elles avaient. **Retoucher un objet ne change donc
+rien à une partie en cours** — seulement à la prochaine **partie neuve**, qui relit les fiches du disque.
+
+---
+
+## 14. Les compétences, et où vit chaque DD
+
+Une ligne par compétence, disant **ce qui la joue** et **où vit sa difficulté**. Aucune valeur n'est
+recopiée : chaque DD se règle là où il est écrit — sur la **fiche**, sur la **case**, ou dans
+`GameConstants` quand c'est un réglage du jeu.
+
+- **Athlétisme** (Force) — **enfoncer** une porte ou un meuble : la cible porte sa solidité en
+  `dd_solidite_d20` (`Serrure.COMPETENCE_FORCER`).
+- **Acrobaties** (Dextérité) — **aucun usage en jeu à ce jour**.
+- **Crochetage** (Dextérité) — une serrure : `FichePlaceable.serrure_difficulte` (défaut
+  `Serrure.DIFFICULTE_DEFAUT`), ou le `"difficulte"` d'une case. Il faut **un matériel de bricolage** pour
+  tenter, et un échec **de plus de cinq points** le casse (`Serrure.ECART_QUI_CASSE`).
+- **Désamorçage** (Dextérité) — un piège : sa difficulté est **calculée**, celle du piège **+**
+  `Piege.MALUS_DESAMORCAGE`. Le piège, lui, la porte dans `FichePiege.difficulte` ; une case la donne en
+  `"difficulte"` ou `"seuil_detection"`.
+- **Discrétion** (Dextérité) — **se cacher** en combat (voir plus bas) : la difficulté est le **score
+  passif de Perception du meilleur adversaire vivant**. Rien à écrire nulle part : elle vient de
+  l'adversaire.
+- **Investigation** (Intelligence) — **fouiller** : `FichePlaceable.dd_fouille` pour ce qui est caché
+  (`Fouille.COMPETENCE_BUTIN_CACHE`).
+- **Connaissances** (Intelligence) — **à trancher** : identifier les objets et les monstres, et les
+  parchemins.
+- **Médecine** (Sagesse) — **à trancher** : petit usage sur la carte ; potions, et artisanat.
+- **Perception** (Sagesse) — repérer un piège ou ce qu'une case cache : la difficulté est celle de la
+  **fiche** ou de la **case**. C'est aussi elle qui donne les **indices en marchant**, en **score passif**
+  (`10 + sa valeur`) — un indice, jamais la révélation. **Tranché** : **chercher** (un passage secret, un
+  placeable) est de l'**Investigation** (`Fouille.COMPETENCE_PAR_TYPE`) ; un **piège** reste du
+  **Désamorçage**, dont le DD est calculé ; Perception garde les **indices en marchant** et les jets
+  passifs.
+- **Survie** (Sagesse) — les **événements de la route** : c'est l'événement qui donne son DD, jamais le
+  moteur.
+- **Personnalité** (Chance) — **à trancher**.
+
+### Ce que « se cacher » fait, en quatre lignes
+
+- **Le geste** — un jet de Discrétion contre le score passif de Perception du meilleur adversaire
+  (`Discretion.se_cacher`). Réussi, le personnage porte l'état **Caché** ; manqué, il peut recommencer.
+- **On ne le vise plus** — l'état ne change **aucun nombre** : il **écarte** le caché de la **liste des
+  cibles** où l'intelligence artificielle va choisir (`Discretion.filtrer_les_ciblables`, appelé aussi
+  bien pour une attaque que pour une capacité à **cible unique**). Le caché n'est donc pas « raté » : il
+  n'est **pas choisi**. Une capacité de **masse** (une boule de feu, un souffle) ne choisit personne :
+  elle le touche quand même. Et si **plus personne** n'est visible, la créature **attend**. (Il s'affiche
+  pourtant comme les autres états : sa pastille est **neutre**, ni bonus ni malus, puisqu'il ne touche à
+  aucun chiffre.)
+- **Il frappe plus fort** — attaque **avantagée** (d20 : deux dés, on garde le meilleur) et **dégâts
+  doublés** (`GameConstants.DISCRETION_MULTIPLICATEUR`), plus l'**attaque sournoise**
+  (`FicheEntite.attaque_sournoise`).
+- **Il est découvert** — par la première action **offensive** : frapper, ou un pouvoir que le **système**
+  juge offensif (`ReglesCombat.est_offensive`). **Soigner ne compte pas.**
+
+---
+
+## 15. Ce qu'une formule sait lire
+
+Les formules du jeu (dégâts d'une arme, d'un sort, d'un pouvoir, attaque sournoise) sont lues par
+`DiceUtils.get_value` : **l'addition, la soustraction, les dés** (`1d8+3`, `2d6`) et leurs suffixes —
+**`e`** (explosion), **`hN`** (garder les N meilleurs), **`lN`** (garder les N moins bons), **`@`**
+(intervalle) — plus **les parenthèses, la multiplication et la division** (division ENTIÈRE, la même
+troncature que le `Fix()` du classeur) : `1d6+(niveau-1)/2` s'écrit donc tel quel, et `1+2*3` vaut 7. Le
+moteur connaît aussi **`min(a, b)`** et **`max(a, b)`**.
+
+⚠️ Un opérateur orphelin (« 2\*\*3 »), une parenthèse non fermée ou une fonction mal écrite (`min(1)`,
+`max(1, 2`, `min 1, 2`) rendent la formule **mal formée, donc 0** : on refuse, on ne devine pas.
+
+⚠️ **La division tronque vers zéro**, comme le `Fix()` du classeur : `(4-5)/2` vaut **0**, pas −1. C'est
+ce qui explique le `-3` du motif `min(3, max(0, (niveau-3)/2))` (et non `-5`) : sans ce décalage, la
+progression démarrerait un niveau trop tôt.
+
+Le mot **`niveau`** — et **`demi_niveau`**, sa moitié entière — est remplacé par le niveau du personnage.
+C'est `Formules.valeur(formule, niveau)` qui s'en charge : **un utilitaire partagé**, à appeler pour toute
+formule de progression neuve. ⚠️ Le mot n'est lu que si l'appelant **donne** son niveau : une formule qui
+cite `niveau` sans qu'on le lui passe ne vaut rien.
+
+### Les progressions s'écrivent en table OU en formule
+
+Les **progressions des classes** — `attaque`, `attaques`, `mana`, `sp`, chaque valeur de `sauvegardes`,
+et chaque niveau d'`emplacements_formule` — acceptent **trois écritures**, lues par un lecteur unique
+(`Formules.valeur_de_progression`, appelé par `DefinitionClasse._valeur`) :
+
+- un **`Array`** (l'index 0 est le niveau 1 ; le niveau est borné à la table),
+- une **`String`** citant `niveau` (« 2+niveau/4 », « niveau\*2 »),
+- un **nombre** (la même valeur à tous les niveaux).
+
+**Rien n'est converti de force** : une classe garde ses tableaux et n'en convertit une que le jour où elle
+en a envie. ⚠️ **Un dé dans une formule se relance à chaque lecture** : parfait pour ce qui se **gagne**
+(« +1d4 par niveau »), faux pour un **total** qu'on relit dix fois dans le même écran.
+
+⚠️ Ces champs sont exportés en `Variant` : l'inspecteur les montre comme une valeur libre. C'est le prix
+de la souplesse — et la raison pour laquelle le motif `{debut, depart, tous_les, max}` d'emplacements
+reste en place : il se lit d'un coup d'œil, et la même chose s'écrit maintenant en formule.
+
+### Trois autres familles acceptent une formule
+
+- **`modificateurs_stats` et `competences`** — un nombre, ou une **formule** citant `niveau`. ⚠️ **Ils
+  sont lus À LA CRÉATION (niveau 1)** : une formule y vaut donc sa valeur de niveau 1. Un bonus qui doit
+  **grandir** avec le personnage demanderait que la fiche les relise à chaque montée — ce n'est pas ce
+  qu'elle fait aujourd'hui.
+- **`choix_dons` et `choix_sorts`** — les **clés peuvent être calculées** : à côté des paliers exacts
+  (`{ 4: 1 }`), une clé `"tous_les"` porte un **rythme** :
+  `{ 4: 1, "tous_les": { "debut": 12, "tous_les": 4, "depart": 1 } }` = un don au niveau 4, puis un tous
+  les 4 niveaux à partir du 12. La **valeur** d'un palier exact peut elle aussi être une formule
+  (`{ 5: "niveau/4" }`). ⚠️ La forme est imposée par GDScript : un Dictionary n'est pas hachable, il ne
+  peut donc pas être une **clé** — c'est le mot qui l'est, et le motif vient en valeur.
+- **`croissance` — un QUATRIÈME mode : `CroissanceParFormule`**. Une **formule par caractéristique**, lue
+  au **niveau atteint** : `{ "force": "1", "constitution": "min(3, max(0, (niveau-2)/3))" }`. La formule
+  dit le **GAIN de ce niveau**, pas un total cumulé. ⚠️ Le moteur n'a **pas de modulo** : « un niveau sur
+  deux » s'écrit `(niveau/2)-((niveau-1)/2)` — la différence de deux moitiés tronquées, la même
+  arithmétique que le classeur.
+
+### Deux principes, pour ne pas chercher au mauvais endroit
+
+- **Un DD n'est jamais global** : il vit sur la **fiche** (un piège, un placeable), sur la **case**, ou
+  dans `GameConstants` quand c'est un réglage du jeu.
+- **Aucune valeur n'est recopiée** : l'écran, le donjon et les tests **lisent** la constante ou la fiche.
+
+---
+
+## 16. Où écrire quoi
+
+- Une **règle** nouvelle → un script de `Engine/`, jamais dans un écran : c'est lui que les tests visent.
+- Un **réglage** (prix, seuil, durée, plafond) → en haut de `GameConstants`, dans le bloc des constantes,
+  jamais dispersé ni dans le script qui s'en sert.
+- Une **donnée** → un `.tres` sous `Resources/` ; un **libellé** → `Scenes/`, jamais dans `Engine/`.
+- Une **sauvegarde** ne se migre pas : la règle s'écrit pour une **partie neuve**.
 
 ---
 

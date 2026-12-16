@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_32wln"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vy1v7"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hr5r8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rw0r1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4aw24"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_hi7ol"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_yv6kr"]
+
+[sub_resource type="Resource" id="Resource_8bd6b"]
+script = ExtResource("2_vy1v7")
+type_degats = 2
+formule = "1d6+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1qskh"]
+script = ExtResource("1_32wln")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d6+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vy1v7")]([SubResource("Resource_8bd6b")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_4aw24")
+nom = "Barbarian"
+nom_inconnu = "Fierce Warrior"
+description = "Import Wizardry V : PV 10d6+30 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Fierce Warrior."
+icon = ExtResource("3_hr5r8")
+sprite = ExtResource("6_hi7ol")
+classe = 0
+classe_armure = 15
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "10d6+30"
+pv_actuels = 65
+pv_max = 65
+bonus_attaque = 6
+nb_attaques = 3
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_32wln")]([SubResource("Resource_1qskh")])
+xp_donnee = 2124

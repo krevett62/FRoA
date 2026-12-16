@@ -21,6 +21,7 @@ description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
 effets_hit = Array[ExtResource("2_jv8y1")]([SubResource("Resource_n7gf0")])
 basic_attack = true
 

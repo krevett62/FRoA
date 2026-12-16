@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rnq5k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vnjhb"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wgok3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1kovm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_b06jd"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_oy8kf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_ojv22"]
+
+[sub_resource type="Resource" id="Resource_374o7"]
+script = ExtResource("2_vnjhb")
+type_degats = 2
+formule = "2d4+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s25hg"]
+script = ExtResource("1_rnq5k")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 2d4+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vnjhb")]([SubResource("Resource_374o7")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_yw5bg"]
+script = ExtResource("2_vnjhb")
+type_degats = 2
+formule = "1d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vi06b"]
+script = ExtResource("1_rnq5k")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vnjhb")]([SubResource("Resource_yw5bg")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_b06jd")
+nom = "Assassin"
+nom_inconnu = "Shadow"
+description = "Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaque(s).
+MR/DIS du fichier : 20/30.
+Nom d'origine non identifié : Shadow.
+On hit, chance for:sleep, poison, instant death"
+icon = ExtResource("3_wgok3")
+sprite = ExtResource("6_oy8kf")
+classe = 9
+classe_armure = 18
+mr = 20
+dissimulation = 30
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "10d3+12"
+pv_actuels = 32
+pv_max = 32
+bonus_attaque = 6
+nb_attaques = 4
+degats = "2d4+2"
+"capacites_innées" = Array[ExtResource("1_rnq5k")]([SubResource("Resource_s25hg"), SubResource("Resource_vi06b")])
+xp_donnee = 4004

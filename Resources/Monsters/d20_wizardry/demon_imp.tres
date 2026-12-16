@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bpicg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4v740"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/arms_of_hadar.tres" id="3_xbhl4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="4_jb6ge"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_thx3b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_vnfiu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_y2i6t"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_26saj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_hgm10"]
+
+[sub_resource type="Resource" id="Resource_xqx5e"]
+script = ExtResource("2_4v740")
+type_degats = 2
+formule = "2d2+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3eqfo"]
+script = ExtResource("1_bpicg")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +3, 2d2+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4v740")]([SubResource("Resource_xqx5e")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_y2i6t")
+nom = "Demon Imp"
+nom_inconnu = "Small Figure"
+description = "Import Wizardry V : PV 4d3+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+MR/DIS du fichier : 30/50.
+Nom d'origine non identifié : Small Figure.
+Spells(50%):M1 Can call for help(20%) Can steal(10%)"
+icon = ExtResource("5_thx3b")
+sprite = ExtResource("8_26saj")
+classe_armure = 13
+mr = 30
+dissimulation = 50
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "4d3+6"
+pv_actuels = 14
+pv_max = 14
+bonus_attaque = 3
+degats = "2d2+2"
+"capacites_innées" = Array[ExtResource("1_bpicg")]([SubResource("Resource_3eqfo"), ExtResource("3_xbhl4"), ExtResource("4_jb6ge")])
+xp_donnee = 1060

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pccg5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_po6kw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_qitqm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fla7g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ux3ox"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_b8bx8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_rmucc"]
+
+[sub_resource type="Resource" id="Resource_waabo"]
+script = ExtResource("2_po6kw")
+type_degats = 2
+formule = "1d3+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uhrmb"]
+script = ExtResource("1_pccg5")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +1, 1d3+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_po6kw")]([SubResource("Resource_waabo")])
+statut_inflige = "poison"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_ux3ox")
+nom = "Fanged Toad"
+nom_inconnu = "Amphibian"
+description = "Import Wizardry V : PV 1d3+1 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Amphibian.
+On hit, chance for:poison"
+icon = ExtResource("3_qitqm")
+sprite = ExtResource("6_b8bx8")
+classe_armure = 11
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "1d3+1"
+pv_actuels = 3
+pv_max = 3
+bonus_attaque = 1
+degats = "1d3+1"
+"capacites_innées" = Array[ExtResource("1_pccg5")]([SubResource("Resource_uhrmb")])
+xp_donnee = 472

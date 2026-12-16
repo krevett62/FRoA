@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_im6xp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7ql56"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_iv1qj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bg7ve"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_epp5i"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_p5dpf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_40wgw"]
+
+[sub_resource type="Resource" id="Resource_otb4u"]
+script = ExtResource("2_7ql56")
+type_degats = 2
+formule = "1d18+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wl0h7"]
+script = ExtResource("1_im6xp")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +8, 1d18+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7ql56")]([SubResource("Resource_otb4u")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5tca1"]
+script = ExtResource("2_7ql56")
+type_degats = 3
+formule = "1d18+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ork2e"]
+script = ExtResource("1_im6xp")
+nom = "Breath (Fire)"
+description = "Souffle de Fire.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_7ql56")]([SubResource("Resource_5tca1")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_epp5i")
+nom = "Dragonaire"
+nom_inconnu = "Great Dragon"
+description = "Import Wizardry V : PV 14d6+88 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
+MR/DIS du fichier : 35/50.
+Nom d'origine non identifié : Great Dragon.
+Breath attack(60%, Fire)"
+icon = ExtResource("3_iv1qj")
+sprite = ExtResource("6_p5dpf")
+classe_armure = 22
+mr = 35
+dissimulation = 50
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "14d6+88"
+pv_actuels = 137
+pv_max = 137
+bonus_attaque = 8
+nb_attaques = 3
+degats = "1d18+0"
+"capacites_innées" = Array[ExtResource("1_im6xp")]([SubResource("Resource_wl0h7"), SubResource("Resource_ork2e")])
+xp_donnee = 20087
+ai_bit = 60

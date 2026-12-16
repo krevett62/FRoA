@@ -7,9 +7,9 @@
 script = ExtResource("1_6oice")
 type_degats = 3
 formule = "5d8"
-stat_effet = 5
 slot_scaling = 1
 slot_strength = "1d8"
+categories_dispel = null
 duree_type = 1
 duree_tours = 10
 

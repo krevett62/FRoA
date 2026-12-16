@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m8c2o"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ufexk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aganazzar_s_scorcher.tres" id="3_6xi0p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="4_fa6uk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ydooj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_o1pir"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_jdh2w"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_rnt7n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_g3ysj"]
+
+[sub_resource type="Resource" id="Resource_g7p2x"]
+script = ExtResource("2_ufexk")
+type_degats = 2
+formule = "2d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ig01d"]
+script = ExtResource("1_m8c2o")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 2d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ufexk")]([SubResource("Resource_g7p2x")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_jdh2w")
+nom = "Qui-Sang Monk"
+nom_inconnu = "Solemn Figure"
+description = "Import Wizardry V : PV 8d3+8 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Solemn Figure.
+On hit, chance for:instant death
+Spells(50%):C2"
+icon = ExtResource("5_ydooj")
+sprite = ExtResource("8_rnt7n")
+classe = 9
+classe_armure = 15
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d3+8"
+pv_actuels = 24
+pv_max = 24
+bonus_attaque = 5
+nb_attaques = 2
+degats = "2d4+0"
+"capacites_innées" = Array[ExtResource("1_m8c2o")]([SubResource("Resource_ig01d"), ExtResource("3_6xi0p"), ExtResource("4_fa6uk")])
+xp_donnee = 1880

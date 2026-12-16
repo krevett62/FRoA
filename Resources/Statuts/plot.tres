@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="Statut" format=3]
+[gd_resource type="Resource" script_class="Statut" format=3 uid="uid://dqd68m5k5h4x1"]
 
-[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="1_plot"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_jv848"]
+[ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="1_plot"]
 
 [resource]
 script = ExtResource("1_plot")
@@ -13,3 +14,4 @@ duree_tours = 1
 etat = 38
 temporaire = true
 duree = 3
+dispellable = false

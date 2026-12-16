@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g8kme"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8v5ua"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0g86h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mqn8h"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_weroe"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Murphy's_Ghost.png" id="6_3rlnc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_r6bge"]
+
+[sub_resource type="Resource" id="Resource_t7kg3"]
+script = ExtResource("2_8v5ua")
+type_degats = 2
+formule = "2d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_loeg4"]
+script = ExtResource("1_g8kme")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +4, 2d8+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8v5ua")]([SubResource("Resource_t7kg3")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_weroe")
+nom = "Murphy's Ghost"
+nom_inconnu = "Murphy's Ghost"
+description = "Import Wizardry V : PV 6d6+48 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+MR/DIS du fichier : 90/90.
+Nom d'origine non identifié : Murphy's Ghost."
+icon = ExtResource("3_0g86h")
+sprite = ExtResource("6_3rlnc")
+classe_armure = 20
+mr = 90
+dissimulation = 90
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "6d6+48"
+pv_actuels = 69
+pv_max = 69
+bonus_attaque = 4
+degats = "2d8+2"
+"capacites_innées" = Array[ExtResource("1_g8kme")]([SubResource("Resource_loeg4")])
+xp_donnee = 6333

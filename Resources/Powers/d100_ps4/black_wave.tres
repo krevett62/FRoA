@@ -11,7 +11,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 stat_degats = "magie"
 modificateur_degats = "128"
 stat_defense_degats = "mdf"

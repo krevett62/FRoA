@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v5dcr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8p6od"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_ne8jr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_7cw4t"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="5_d1xk1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cone_of_cold.tres" id="6_32kqc"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_ekqhi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_fo1xw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_q26ei"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_warh2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_k32nf"]
+
+[sub_resource type="Resource" id="Resource_n7s6i"]
+script = ExtResource("2_8p6od")
+type_degats = 2
+formule = "1d5+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1mm87"]
+script = ExtResource("1_v5dcr")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d5+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8p6od")]([SubResource("Resource_n7s6i")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("9_q26ei")
+nom = "Yomama"
+nom_inconnu = "Ornate Man"
+description = "Import Wizardry V : PV 12d3+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Ornate Man.
+Spells(100%):M5/C5"
+icon = ExtResource("7_ekqhi")
+sprite = ExtResource("10_warh2")
+classe = 3
+classe_armure = 15
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "12d3+18"
+pv_actuels = 42
+pv_max = 42
+bonus_attaque = 7
+nb_attaques = 2
+degats = "1d5+2"
+"capacites_innées" = Array[ExtResource("1_v5dcr")]([SubResource("Resource_1mm87"), ExtResource("3_ne8jr"), ExtResource("4_7cw4t"), ExtResource("5_d1xk1"), ExtResource("6_32kqc")])
+xp_donnee = 3124
+ai_bit = 100

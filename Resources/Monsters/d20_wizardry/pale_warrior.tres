@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ppcmd"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ai6qg"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ch26y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6xe0r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kugwm"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_4ocnv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_r5scy"]
+
+[sub_resource type="Resource" id="Resource_y0233"]
+script = ExtResource("2_ai6qg")
+type_degats = 2
+formule = "1d5+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8nujo"]
+script = ExtResource("1_ppcmd")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +1, 1d5+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ai6qg")]([SubResource("Resource_y0233")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_kugwm")
+nom = "Pale Warrior"
+nom_inconnu = "Skeleton"
+description = "Import Wizardry V : PV 1d5+2 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Skeleton."
+icon = ExtResource("3_ch26y")
+sprite = ExtResource("6_4ocnv")
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "1d5+2"
+pv_actuels = 5
+pv_max = 5
+bonus_attaque = 1
+degats = "1d5+1"
+"capacites_innées" = Array[ExtResource("1_ppcmd")]([SubResource("Resource_8nujo")])
+xp_donnee = 270

@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xi1lo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_p1wa8"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_x2qj7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_yh2qm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xff27"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_qtnqu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_pq5v8"]
+
+[sub_resource type="Resource" id="Resource_g3cim"]
+script = ExtResource("2_p1wa8")
+type_degats = 2
+formule = "2d18+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_egteq"]
+script = ExtResource("1_xi1lo")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 2d18+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_p1wa8")]([SubResource("Resource_g3cim")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_34wm2"]
+script = ExtResource("2_p1wa8")
+type_degats = 2
+formule = "1d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x1x1h"]
+script = ExtResource("1_xi1lo")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d8+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_p1wa8")]([SubResource("Resource_34wm2")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_xff27")
+nom = "Gorilla"
+nom_inconnu = "Strange Animal"
+description = "Import Wizardry V : PV 8d8+24 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Strange Animal."
+icon = ExtResource("3_x2qj7")
+sprite = ExtResource("6_qtnqu")
+classe_armure = 15
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d8+24"
+pv_actuels = 60
+pv_max = 60
+bonus_attaque = 5
+nb_attaques = 2
+degats = "2d18+4"
+"capacites_innées" = Array[ExtResource("1_xi1lo")]([SubResource("Resource_egteq"), SubResource("Resource_x1x1h")])
+xp_donnee = 2468

@@ -29,3 +29,4 @@ effets = Array[ExtResource("1_vllo4")]([SubResource("Resource_cf43m")])
 rm_enabled = true
 is_spell_attack = true
 basic_attack = true
+range_squares = 12

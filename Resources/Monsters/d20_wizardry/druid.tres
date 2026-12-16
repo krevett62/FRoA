@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ict05"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lhfe2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_lfd0n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_gml4n"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_4itd2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_w1811"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_plf8h"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_bfdvp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_kruol"]
+
+[sub_resource type="Resource" id="Resource_eimuh"]
+script = ExtResource("2_lhfe2")
+type_degats = 2
+formule = "1d4+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o42i7"]
+script = ExtResource("1_ict05")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d4+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lhfe2")]([SubResource("Resource_eimuh")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_plf8h")
+nom = "Druid"
+nom_inconnu = "Solemn Figure"
+description = "Import Wizardry V : PV 8d3+14 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Solemn Figure.
+Spells(100%):C5"
+icon = ExtResource("5_4itd2")
+sprite = ExtResource("8_bfdvp")
+classe = 3
+classe_armure = 14
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d3+14"
+pv_actuels = 30
+pv_max = 30
+bonus_attaque = 5
+nb_attaques = 2
+degats = "1d4+1"
+"capacites_innées" = Array[ExtResource("1_ict05")]([SubResource("Resource_o42i7"), ExtResource("3_lfd0n"), ExtResource("4_gml4n")])
+xp_donnee = 1824
+ai_bit = 100

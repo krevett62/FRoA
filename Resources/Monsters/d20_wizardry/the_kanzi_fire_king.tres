@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gt3hn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_evjsa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="3_hae8j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="4_yggxw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_lceb6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_iefnn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_asnxj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_vi7qt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_6u3cv"]
+
+[sub_resource type="Resource" id="Resource_cdiro"]
+script = ExtResource("2_evjsa")
+type_degats = 2
+formule = "1d12+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oylqa"]
+script = ExtResource("1_gt3hn")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d12+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_evjsa")]([SubResource("Resource_cdiro")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vkmkv"]
+script = ExtResource("2_evjsa")
+type_degats = 2
+formule = "1d12+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hpe6g"]
+script = ExtResource("1_gt3hn")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d12+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_evjsa")]([SubResource("Resource_vkmkv")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hf31x"]
+script = ExtResource("2_evjsa")
+type_degats = 3
+formule = "1d12+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iggiy"]
+script = ExtResource("1_gt3hn")
+nom = "Breath (Fire)"
+description = "Souffle de Fire.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_evjsa")]([SubResource("Resource_hf31x")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("7_asnxj")
+nom = "The Kanzi Fire King"
+nom_inconnu = "The Kanzi Fire King"
+description = "Import Wizardry V : PV 16d3+66 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
+MR/DIS du fichier : 45/65.
+Nom d'origine non identifié : The Kanzi Fire King.
+Spells(50%):M4
+Breath attack(50%, Fire)"
+icon = ExtResource("5_lceb6")
+sprite = ExtResource("8_vi7qt")
+classe_armure = 22
+mr = 45
+dissimulation = 65
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "16d3+66"
+pv_actuels = 98
+pv_max = 98
+bonus_attaque = 9
+nb_attaques = 2
+degats = "1d12+8"
+"capacites_innées" = Array[ExtResource("1_gt3hn")]([SubResource("Resource_oylqa"), SubResource("Resource_hpe6g"), ExtResource("3_hae8j"), ExtResource("4_yggxw"), SubResource("Resource_iggiy")])
+xp_donnee = 32738

@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_nd2e1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wn68j"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2bvqs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ogppo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1sd3f"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_eartv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_ath6h"]
+
+[sub_resource type="Resource" id="Resource_4r0cg"]
+script = ExtResource("2_wn68j")
+type_degats = 2
+formule = "2d8+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_q2gok"]
+script = ExtResource("1_nd2e1")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +4, 2d8+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wn68j")]([SubResource("Resource_4r0cg")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hoi7o"]
+script = ExtResource("2_wn68j")
+type_degats = 2
+formule = "1d6+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8w27m"]
+script = ExtResource("1_nd2e1")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d6+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wn68j")]([SubResource("Resource_hoi7o")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_1sd3f")
+nom = "Minotaur"
+nom_inconnu = "Beastial Warrior"
+description = "Import Wizardry V : PV 7d4+34 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Beastial Warrior."
+icon = ExtResource("3_2bvqs")
+sprite = ExtResource("6_eartv")
+classe_armure = 18
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "7d4+34"
+pv_actuels = 52
+pv_max = 52
+bonus_attaque = 4
+nb_attaques = 2
+degats = "2d8+4"
+"capacites_innées" = Array[ExtResource("1_nd2e1")]([SubResource("Resource_q2gok"), SubResource("Resource_8w27m")])
+xp_donnee = 2892

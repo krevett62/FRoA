@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xja4t"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3y7b5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_47xa4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_b5ltt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wqnhr"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_0oljn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_mba8o"]
+
+[sub_resource type="Resource" id="Resource_j13im"]
+script = ExtResource("2_3y7b5")
+type_degats = 2
+formule = "1d8+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e5lm1"]
+script = ExtResource("1_xja4t")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d8+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3y7b5")]([SubResource("Resource_j13im")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mvmjb"]
+script = ExtResource("2_3y7b5")
+type_degats = 4
+formule = "1d8+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vb65b"]
+script = ExtResource("1_xja4t")
+nom = "Breath (Frost)"
+description = "Souffle de Frost.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_3y7b5")]([SubResource("Resource_mvmjb")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_wqnhr")
+nom = "Freezie"
+nom_inconnu = "Frozen Slime"
+description = "Import Wizardry V : PV 12d4+17 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque(s).
+MR/DIS du fichier : 0/99.
+Nom d'origine non identifié : Frozen Slime.
+Breath attack(60%, Frost)"
+icon = ExtResource("3_47xa4")
+sprite = ExtResource("6_0oljn")
+classe_armure = 15
+dissimulation = 99
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "12d4+17"
+pv_actuels = 47
+pv_max = 47
+bonus_attaque = 7
+degats = "1d8+0"
+"capacites_innées" = Array[ExtResource("1_xja4t")]([SubResource("Resource_e5lm1"), SubResource("Resource_vb65b")])
+xp_donnee = 4733
+ai_bit = 60

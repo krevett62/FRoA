@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wafsr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_us7mj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aganazzar_s_scorcher.tres" id="3_dmuwl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="4_xt8mv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_2mnjb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_g2cek"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_wlk8a"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_jdbdv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_m64k2"]
+
+[sub_resource type="Resource" id="Resource_ektyn"]
+script = ExtResource("2_us7mj")
+type_degats = 2
+formule = "1d3+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i6736"]
+script = ExtResource("1_wafsr")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +3, 1d3+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_us7mj")]([SubResource("Resource_ektyn")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_wlk8a")
+nom = "Gwylion"
+nom_inconnu = "Strange Girl"
+description = "Import Wizardry V : PV 5d3+5 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+MR/DIS du fichier : 25/25.
+Nom d'origine non identifié : Strange Girl.
+Spells(70%):C2 Can steal(20%)"
+icon = ExtResource("5_2mnjb")
+sprite = ExtResource("8_jdbdv")
+classe_armure = 12
+mr = 25
+dissimulation = 25
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "5d3+5"
+pv_actuels = 15
+pv_max = 15
+bonus_attaque = 3
+degats = "1d3+1"
+"capacites_innées" = Array[ExtResource("1_wafsr")]([SubResource("Resource_i6736"), ExtResource("3_dmuwl"), ExtResource("4_xt8mv")])
+xp_donnee = 1100
+ai_bit = 70

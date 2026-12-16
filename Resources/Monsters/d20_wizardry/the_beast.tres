@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bfcr3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_fvkx5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lht5q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_f51wf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0lkuc"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_psu77"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_odrun"]
+
+[sub_resource type="Resource" id="Resource_ptqu3"]
+script = ExtResource("2_fvkx5")
+type_degats = 2
+formule = "1d24+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ko87o"]
+script = ExtResource("1_bfcr3")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +8, 1d24+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fvkx5")]([SubResource("Resource_ptqu3")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oslsy"]
+script = ExtResource("2_fvkx5")
+type_degats = 2
+formule = "1d12+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j8c0x"]
+script = ExtResource("1_bfcr3")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +8, 1d12+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_fvkx5")]([SubResource("Resource_oslsy")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rwbep"]
+script = ExtResource("2_fvkx5")
+type = 1
+formule = "4"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_707qr"]
+script = ExtResource("1_bfcr3")
+nom = "Regeneration"
+description = "Récupère 4 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_fvkx5")]([SubResource("Resource_rwbep")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_0lkuc")
+nom = "The Beast"
+nom_inconnu = "The Beast"
+description = "Import Wizardry V : PV 14d5+134 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
+MR/DIS du fichier : 25/45.
+Nom d'origine non identifié : The Beast.
+Regen 4hp per round"
+icon = ExtResource("3_lht5q")
+sprite = ExtResource("6_psu77")
+classe_armure = 18
+mr = 25
+dissimulation = 45
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "14d5+134"
+pv_actuels = 176
+pv_max = 176
+bonus_attaque = 8
+nb_attaques = 3
+degats = "1d24+0"
+"capacites_innées" = Array[ExtResource("1_bfcr3")]([SubResource("Resource_ko87o"), SubResource("Resource_j8c0x"), SubResource("Resource_707qr")])
+xp_donnee = 12607

@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lt2g0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_shog4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="3_m7sle"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="4_vulr2"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_60vo0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_b66e7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_yc4km"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Vampire.png" id="8_4ae8f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_wtuwb"]
+
+[sub_resource type="Resource" id="Resource_j228i"]
+script = ExtResource("2_shog4")
+type_degats = 2
+formule = "1d7+7"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_153c4"]
+script = ExtResource("1_lt2g0")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d7+7, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : drain de niveau, réparable au temple seulement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_shog4")]([SubResource("Resource_j228i")])
+statut_inflige = "level_drained"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j8dav"]
+script = ExtResource("2_shog4")
+type = 1
+formule = "1"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_0ydnn"]
+script = ExtResource("1_lt2g0")
+nom = "Regeneration"
+description = "Récupère 1 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_shog4")]([SubResource("Resource_j8dav")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("7_yc4km")
+nom = "Vampire"
+nom_inconnu = "Dark Shadow"
+description = "Import Wizardry V : PV 10d3+19 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque(s).
+MR/DIS du fichier : 35/45.
+Nom d'origine non identifié : Dark Shadow.
+On hit, chance for:level drain(1), paralyze
+Spells(50%):M4
+Regen 1hp per round"
+icon = ExtResource("5_60vo0")
+sprite = ExtResource("8_4ae8f")
+classe_armure = 20
+mr = 35
+dissimulation = 45
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "10d3+19"
+pv_actuels = 39
+pv_max = 39
+bonus_attaque = 6
+degats = "1d7+7"
+"capacites_innées" = Array[ExtResource("1_lt2g0")]([SubResource("Resource_153c4"), ExtResource("3_m7sle"), ExtResource("4_vulr2"), SubResource("Resource_0ydnn")])
+xp_donnee = 6942

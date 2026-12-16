@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5uesk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jp3nx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/abi_dalzim_s_horrid_wilting.tres" id="3_q2nyl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/earthquake.tres" id="4_xy277"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_t62hs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_lfau8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_mh614"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_54ey2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_jgp58"]
+
+[sub_resource type="Resource" id="Resource_a7rr2"]
+script = ExtResource("2_jp3nx")
+type_degats = 2
+formule = "1d24+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n4a4n"]
+script = ExtResource("1_5uesk")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +17, 1d24+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : drain de niveau, réparable au temple seulement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jp3nx")]([SubResource("Resource_a7rr2")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_etdl0"]
+script = ExtResource("2_jp3nx")
+type = 1
+formule = "10"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_gfc02"]
+script = ExtResource("1_5uesk")
+nom = "Regeneration"
+description = "Récupère 10 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_jp3nx")]([SubResource("Resource_etdl0")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("7_mh614")
+nom = "Dark Lord"
+nom_inconnu = "Dark Shadow"
+description = "Import Wizardry V : PV 32d6+360 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +17, 4 attaque(s).
+MR/DIS du fichier : 85/95.
+Nom d'origine non identifié : Dark Shadow.
+On hit, chance for:level drain(4), paralyze, instant death
+Spells(75%):C8
+Regen 10hp per round"
+icon = ExtResource("5_t62hs")
+sprite = ExtResource("8_54ey2")
+classe_armure = 32
+mr = 85
+dissimulation = 95
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "32d6+360"
+pv_actuels = 472
+pv_max = 472
+bonus_attaque = 17
+nb_attaques = 4
+degats = "1d24+4"
+"capacites_innées" = Array[ExtResource("1_5uesk")]([SubResource("Resource_n4a4n"), ExtResource("3_q2nyl"), ExtResource("4_xy277"), SubResource("Resource_gfc02")])
+xp_donnee = 620620
+ai_bit = 75

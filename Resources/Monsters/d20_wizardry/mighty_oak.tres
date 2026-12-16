@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_j5vxr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_7f6my"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_me2rv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7y4sy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_3jrhj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_8g4u1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_on3y8"]
+
+[sub_resource type="Resource" id="Resource_oreuh"]
+script = ExtResource("2_7f6my")
+type_degats = 2
+formule = "2d16+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1dovx"]
+script = ExtResource("1_j5vxr")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +7, 2d16+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7f6my")]([SubResource("Resource_oreuh")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_a4w2p"]
+script = ExtResource("2_7f6my")
+type_degats = 2
+formule = "3d18+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m6d2w"]
+script = ExtResource("1_j5vxr")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +7, 3d18+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7f6my")]([SubResource("Resource_a4w2p")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vtlhu"]
+script = ExtResource("2_7f6my")
+type_degats = 2
+formule = "4d24+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mqnxe"]
+script = ExtResource("1_j5vxr")
+nom = "Attack 3"
+description = "Attaque de mêlée (bonus d'attaque +7, 4d24+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_7f6my")]([SubResource("Resource_vtlhu")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_3jrhj")
+nom = "Mighty Oak"
+nom_inconnu = "Living Tree"
+description = "Import Wizardry V : PV 12d12+600 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
+MR/DIS du fichier : 0/99.
+Nom d'origine non identifié : Living Tree."
+icon = ExtResource("3_me2rv")
+sprite = ExtResource("6_8g4u1")
+classe_armure = 20
+dissimulation = 99
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "12d12+600"
+pv_actuels = 678
+pv_max = 678
+bonus_attaque = 7
+nb_attaques = 3
+degats = "2d16+0"
+"capacites_innées" = Array[ExtResource("1_j5vxr")]([SubResource("Resource_1dovx"), SubResource("Resource_m6d2w"), SubResource("Resource_mqnxe")])
+xp_donnee = 31298

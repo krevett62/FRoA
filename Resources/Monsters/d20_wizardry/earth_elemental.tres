@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_obr50"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_l210x"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_371bs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_esac8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5rij4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_7qobc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_bbtjm"]
+
+[sub_resource type="Resource" id="Resource_ooo40"]
+script = ExtResource("2_l210x")
+type_degats = 2
+formule = "1d32+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6k11q"]
+script = ExtResource("1_obr50")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d32+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_l210x")]([SubResource("Resource_ooo40")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_5rij4")
+nom = "Earth Elemental"
+nom_inconnu = "Quaking Earth"
+description = "Import Wizardry V : PV 12d4+40 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 4 attaque(s).
+MR/DIS du fichier : 50/50.
+Nom d'origine non identifié : Quaking Earth."
+icon = ExtResource("3_371bs")
+sprite = ExtResource("6_7qobc")
+classe_armure = 22
+mr = 50
+dissimulation = 50
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "12d4+40"
+pv_actuels = 70
+pv_max = 70
+bonus_attaque = 7
+nb_attaques = 4
+degats = "1d32+0"
+"capacites_innées" = Array[ExtResource("1_obr50")]([SubResource("Resource_6k11q")])
+xp_donnee = 15004

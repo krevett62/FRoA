@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_u2ihr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_c5kj3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tw8b7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_of4qc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r2o30"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_oowlw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_qmdlp"]
+
+[sub_resource type="Resource" id="Resource_umo8d"]
+script = ExtResource("2_c5kj3")
+type_degats = 2
+formule = "1d16+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e5t7i"]
+script = ExtResource("1_u2ihr")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d16+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_c5kj3")]([SubResource("Resource_umo8d")])
+statut_inflige = "poison"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_me6ei"]
+script = ExtResource("2_c5kj3")
+type_degats = 3
+formule = "1d16+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e2sw2"]
+script = ExtResource("1_u2ihr")
+nom = "Breath (Sleep)"
+description = "Souffle de Sleep.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)
+Inflige l'état : sleep."
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_c5kj3")]([SubResource("Resource_me6ei")])
+statut_inflige = "sleep"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_r2o30")
+nom = "Swamp Thing"
+nom_inconnu = "Strange Thing"
+description = "Import Wizardry V : PV 11d6+6 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+MR/DIS du fichier : 55/85.
+Nom d'origine non identifié : Strange Thing.
+On hit, chance for:poison
+Breath attack(60%, Sleep)"
+icon = ExtResource("3_tw8b7")
+sprite = ExtResource("6_oowlw")
+classe_armure = 18
+mr = 55
+dissimulation = 85
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "11d6+6"
+pv_actuels = 45
+pv_max = 45
+bonus_attaque = 6
+nb_attaques = 2
+degats = "1d16+8"
+"capacites_innées" = Array[ExtResource("1_u2ihr")]([SubResource("Resource_e5t7i"), SubResource("Resource_e2sw2")])
+xp_donnee = 13324
+ai_bit = 60

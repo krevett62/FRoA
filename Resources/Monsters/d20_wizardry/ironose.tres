@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7lip7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3q20p"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_bdqfe"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_uepvo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jsos3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_yo80n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_nh1wu"]
+
+[sub_resource type="Resource" id="Resource_f02w1"]
+script = ExtResource("2_3q20p")
+type_degats = 2
+formule = "1d6+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_66w86"]
+script = ExtResource("1_7lip7")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +2, 1d6+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3q20p")]([SubResource("Resource_f02w1")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_jsos3")
+nom = "Ironose"
+nom_inconnu = "Ironose"
+description = "Import Wizardry V : PV 3d3+14 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Ironose."
+icon = ExtResource("3_bdqfe")
+sprite = ExtResource("6_yo80n")
+classe = 0
+classe_armure = 15
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "3d3+14"
+pv_actuels = 20
+pv_max = 20
+bonus_attaque = 2
+degats = "1d6+1"
+"capacites_innées" = Array[ExtResource("1_7lip7")]([SubResource("Resource_66w86")])
+xp_donnee = 640

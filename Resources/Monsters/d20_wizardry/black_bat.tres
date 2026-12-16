@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vide1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jw7e0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3ic3m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_77tgr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_n7w81"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_th4v6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_x0xit"]
+
+[sub_resource type="Resource" id="Resource_ntr2x"]
+script = ExtResource("2_jw7e0")
+type_degats = 2
+formule = "1d2+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kxrjv"]
+script = ExtResource("1_vide1")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +1, 1d2+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jw7e0")]([SubResource("Resource_ntr2x")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_n7w81")
+nom = "Black Bat"
+nom_inconnu = "Flying Creature"
+description = "Import Wizardry V : PV 1d5+1 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Flying Creature."
+icon = ExtResource("3_3ic3m")
+sprite = ExtResource("6_th4v6")
+classe_armure = 11
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "1d5+1"
+pv_actuels = 4
+pv_max = 4
+bonus_attaque = 1
+degats = "1d2+0"
+"capacites_innées" = Array[ExtResource("1_vide1")]([SubResource("Resource_kxrjv")])
+xp_donnee = 184

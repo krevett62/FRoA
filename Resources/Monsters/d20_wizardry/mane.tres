@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_t4x21"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_g2gqb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aura_of_vitality.tres" id="3_qx2te"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blinding_smite.tres" id="4_ium6v"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_7xwp5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_205l5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_7epp5"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_bywky"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_vfgk5"]
+
+[sub_resource type="Resource" id="Resource_02ff4"]
+script = ExtResource("2_g2gqb")
+type_degats = 2
+formule = "1d4+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lk1je"]
+script = ExtResource("1_t4x21")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +3, 1d4+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g2gqb")]([SubResource("Resource_02ff4")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_7epp5")
+nom = "Mane"
+nom_inconnu = "Mane"
+description = "Import Wizardry V : PV 4d6+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 3 attaque(s).
+MR/DIS du fichier : 50/50.
+Nom d'origine non identifié : Mane.
+Spells(75%):M3 Can call for help(35%)"
+icon = ExtResource("5_7xwp5")
+sprite = ExtResource("8_bywky")
+classe_armure = 13
+mr = 50
+dissimulation = 50
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "4d6+6"
+pv_actuels = 20
+pv_max = 20
+bonus_attaque = 3
+nb_attaques = 3
+degats = "1d4+1"
+"capacites_innées" = Array[ExtResource("1_t4x21")]([SubResource("Resource_lk1je"), ExtResource("3_qx2te"), ExtResource("4_ium6v")])
+xp_donnee = 1610
+ai_bit = 75

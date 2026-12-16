@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qo1im"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4ga0t"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_5o60g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_o5qmx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_bhqb6"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Will_o'_Wisp.png" id="6_d52t5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_7ntot"]
+
+[sub_resource type="Resource" id="Resource_vmy5s"]
+script = ExtResource("2_4ga0t")
+type_degats = 2
+formule = "2d16+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4hff5"]
+script = ExtResource("1_qo1im")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +5, 2d16+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4ga0t")]([SubResource("Resource_vmy5s")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_vj7rn"]
+script = ExtResource("2_4ga0t")
+type = 1
+formule = "2"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_85p32"]
+script = ExtResource("1_qo1im")
+nom = "Regeneration"
+description = "Récupère 2 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_4ga0t")]([SubResource("Resource_vj7rn")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_bhqb6")
+nom = "Will O' Wisp"
+nom_inconnu = "Blue Glow"
+description = "Import Wizardry V : PV 9d2+27 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque(s).
+MR/DIS du fichier : 99/99.
+Nom d'origine non identifié : Blue Glow.
+Regen 2hp per round"
+icon = ExtResource("3_5o60g")
+sprite = ExtResource("6_d52t5")
+classe_armure = 32
+mr = 99
+dissimulation = 99
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "9d2+27"
+pv_actuels = 41
+pv_max = 41
+bonus_attaque = 5
+degats = "2d16+0"
+"capacites_innées" = Array[ExtResource("1_qo1im")]([SubResource("Resource_4hff5"), SubResource("Resource_85p32")])
+xp_donnee = 54692

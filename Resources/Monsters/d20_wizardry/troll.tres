@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6gc6a"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_08sxo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_uk7bv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2t3d6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wxunm"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Troll.png" id="6_h5pjt"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_xl6sf"]
+
+[sub_resource type="Resource" id="Resource_8wq60"]
+script = ExtResource("2_08sxo")
+type_degats = 2
+formule = "2d3+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bwa4e"]
+script = ExtResource("1_6gc6a")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +2, 2d3+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_08sxo")]([SubResource("Resource_8wq60")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_wxunm")
+nom = "Troll"
+nom_inconnu = "Ugly Humanoid"
+description = "Import Wizardry V : PV 2d2+2 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Ugly Humanoid."
+icon = ExtResource("3_uk7bv")
+sprite = ExtResource("6_h5pjt")
+classe = 0
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "2d2+2"
+pv_actuels = 5
+pv_max = 5
+bonus_attaque = 2
+degats = "2d3+0"
+"capacites_innées" = Array[ExtResource("1_6gc6a")]([SubResource("Resource_bwa4e")])
+xp_donnee = 192

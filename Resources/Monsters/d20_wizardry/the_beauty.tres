@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vy64q"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_vq0fw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aura_of_vitality.tres" id="3_gt88v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blinding_smite.tres" id="4_tk7vo"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_qrc5t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_ab0mr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_kuoq3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_5e27j"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_wgk7c"]
+
+[sub_resource type="Resource" id="Resource_ntlft"]
+script = ExtResource("2_vq0fw")
+type_degats = 2
+formule = "1d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vf51h"]
+script = ExtResource("1_vy64q")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +8, 1d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_vq0fw")]([SubResource("Resource_ntlft")])
+statut_inflige = "sleep"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_jlqmp"]
+script = ExtResource("2_vq0fw")
+type = 1
+formule = "4"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_j0io5"]
+script = ExtResource("1_vy64q")
+nom = "Regeneration"
+description = "Récupère 4 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_vq0fw")]([SubResource("Resource_jlqmp")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("7_kuoq3")
+nom = "The Beauty"
+nom_inconnu = "The Beauty"
+description = "Import Wizardry V : PV 14d2+32 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque(s).
+MR/DIS du fichier : 89/89.
+Nom d'origine non identifié : The Beauty.
+On hit, chance for:sleep
+Spells(75%):C3
+Regen 4hp per round"
+icon = ExtResource("5_qrc5t")
+sprite = ExtResource("8_5e27j")
+classe_armure = 22
+mr = 89
+dissimulation = 89
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "14d2+32"
+pv_actuels = 53
+pv_max = 53
+bonus_attaque = 8
+degats = "1d4+0"
+"capacites_innées" = Array[ExtResource("1_vy64q")]([SubResource("Resource_vf51h"), ExtResource("3_gt88v"), ExtResource("4_tk7vo"), SubResource("Resource_j0io5")])
+xp_donnee = 12364
+ai_bit = 75

@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_43y1b"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_folkq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aura_of_vitality.tres" id="3_n4ps6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blinding_smite.tres" id="4_dwsmr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/call_lightning.tres" id="5_055ft"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crusader_s_mantle.tres" id="6_hof67"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_fqukq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_goitc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_s6whq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_pmit5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_fohw7"]
+
+[sub_resource type="Resource" id="Resource_qdb65"]
+script = ExtResource("2_folkq")
+type_degats = 2
+formule = "1d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_033ix"]
+script = ExtResource("1_43y1b")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_folkq")]([SubResource("Resource_qdb65")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5fj7v"]
+script = ExtResource("2_folkq")
+type_degats = 2
+formule = "2d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yved8"]
+script = ExtResource("1_43y1b")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +6, 2d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_folkq")]([SubResource("Resource_5fj7v")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("9_s6whq")
+nom = "Hawdy Bawder"
+nom_inconnu = "Lazy Fellow"
+description = "Import Wizardry V : PV 10d2+30 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+MR/DIS du fichier : 15/25.
+Nom d'origine non identifié : Lazy Fellow.
+Spells(75%):M3/C3"
+icon = ExtResource("7_fqukq")
+sprite = ExtResource("10_pmit5")
+classe = 0
+classe_armure = 14
+mr = 15
+dissimulation = 25
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "10d2+30"
+pv_actuels = 45
+pv_max = 45
+bonus_attaque = 6
+nb_attaques = 2
+degats = "1d4+0"
+"capacites_innées" = Array[ExtResource("1_43y1b")]([SubResource("Resource_033ix"), SubResource("Resource_yved8"), ExtResource("3_n4ps6"), ExtResource("4_dwsmr"), ExtResource("5_055ft"), ExtResource("6_hof67")])
+xp_donnee = 2032
+ai_bit = 75

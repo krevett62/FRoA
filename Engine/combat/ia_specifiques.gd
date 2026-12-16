@@ -879,7 +879,7 @@ static func _zio(combat: Node, monstre: FicheEntite) -> bool:
 	if lire_une_stat(monstre, "force") >= 255:
 		if a_le_drapeau(monstre, 2):
 			var cible := cible_du_groupe(combat)
-			await dire(combat, "%s lance une onde d'énergie noire sur %s !" % [
+			await dire(combat, "%s lance une vague d'énergie noire sur %s !" % [
 				monstre.nom, cible.nom if cible != null else "son adversaire"])
 			var visees: Array[FicheEntite] = []
 			if cible != null:
@@ -890,7 +890,7 @@ static func _zio(combat: Node, monstre: FicheEntite) -> bool:
 			poser_le_drapeau(monstre, 2)
 		return true
 	if not a_le_drapeau(monstre, 1):
-		await dire(combat, "%s lance sa barrière de magie !" % monstre.nom)
+		await dire(combat, "%s érige sa barrière magique !" % monstre.nom)
 		await lancer_pouvoir(combat, monstre, "Magic barrier", [monstre] as Array[FicheEntite])
 		poser_le_drapeau(monstre, 1)
 		return true

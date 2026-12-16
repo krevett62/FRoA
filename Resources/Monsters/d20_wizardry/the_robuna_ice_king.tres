@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5iobm"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wdb3n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="3_ybemy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chain_lightning.tres" id="4_4bcou"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_p63pk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_aebjg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_718lh"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_eu52t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_xoe3q"]
+
+[sub_resource type="Resource" id="Resource_rlb52"]
+script = ExtResource("2_wdb3n")
+type_degats = 2
+formule = "2d12+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mt7gx"]
+script = ExtResource("1_5iobm")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 2d12+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wdb3n")]([SubResource("Resource_rlb52")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_oo5nx"]
+script = ExtResource("2_wdb3n")
+type_degats = 4
+formule = "2d12+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ildi6"]
+script = ExtResource("1_5iobm")
+nom = "Breath (Frost)"
+description = "Souffle de Frost.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_wdb3n")]([SubResource("Resource_oo5nx")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("7_718lh")
+nom = "The Robuna Ice King"
+nom_inconnu = "The Robuna Ice King"
+description = "Import Wizardry V : PV 10d3+90 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+MR/DIS du fichier : 65/85.
+Nom d'origine non identifié : The Robuna Ice King.
+Spells(75%):M6
+Breath attack(60%, Frost)"
+icon = ExtResource("5_p63pk")
+sprite = ExtResource("8_eu52t")
+classe_armure = 18
+mr = 65
+dissimulation = 85
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "10d3+90"
+pv_actuels = 110
+pv_max = 110
+bonus_attaque = 6
+nb_attaques = 3
+degats = "2d12+2"
+"capacites_innées" = Array[ExtResource("1_5iobm")]([SubResource("Resource_mt7gx"), ExtResource("3_ybemy"), ExtResource("4_4bcou"), SubResource("Resource_ildi6")])
+xp_donnee = 44782
+ai_bit = 75

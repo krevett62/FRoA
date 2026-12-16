@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_drap2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pbna1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6ciq7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0ha78"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_m3slr"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_r4wir"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_mvxxk"]
+
+[sub_resource type="Resource" id="Resource_ht6je"]
+script = ExtResource("2_pbna1")
+type_degats = 2
+formule = "1d5+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eovwx"]
+script = ExtResource("1_drap2")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +1, 1d5+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pbna1")]([SubResource("Resource_ht6je")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_mnufc"]
+script = ExtResource("1_drap2")
+nom = "Can steal"
+description = "Le fichier d'origine dit : Can steal(50%)
+(import Wizardry : mécanique absente du moteur, gardée pour référencement)"
+categorie = "Compétence"
+cost = 0
+unused_placeholder = true
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_m3slr")
+nom = "Bandit"
+nom_inconnu = "Masked Man"
+description = "Import Wizardry V : PV 1d3+3 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Masked Man.
+Can steal(50%)"
+icon = ExtResource("3_6ciq7")
+sprite = ExtResource("6_r4wir")
+classe = 1
+classe_armure = 12
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "1d3+3"
+pv_actuels = 5
+pv_max = 5
+bonus_attaque = 1
+degats = "1d5+0"
+"capacites_innées" = Array[ExtResource("1_drap2")]([SubResource("Resource_eovwx"), SubResource("Resource_mnufc")])
+xp_donnee = 416

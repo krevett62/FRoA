@@ -26,3 +26,6 @@ poids_ia = 3
 effets = Array[ExtResource("1_k3geo")]([SubResource("Resource_aylyx")])
 rm_enabled = true
 no_attack = true
+range_squares = 20
+forme_de_zone = 5
+taille_de_zone = 4

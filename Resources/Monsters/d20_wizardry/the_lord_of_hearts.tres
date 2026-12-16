@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_p1br2"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_groxk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_yrukn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_i7frl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_i25na"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_k37kc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_6cpwi"]
+
+[sub_resource type="Resource" id="Resource_5cnxq"]
+script = ExtResource("2_groxk")
+type_degats = 2
+formule = "2d18+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uxo30"]
+script = ExtResource("1_p1br2")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +13, 2d18+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_groxk")]([SubResource("Resource_5cnxq")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_5gq2s"]
+script = ExtResource("2_groxk")
+type_degats = 2
+formule = "1d12+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0rcra"]
+script = ExtResource("1_p1br2")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_groxk")]([SubResource("Resource_5gq2s")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_eqg1a"]
+script = ExtResource("2_groxk")
+type_degats = 4
+formule = "2d18+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dvmp4"]
+script = ExtResource("1_p1br2")
+nom = "Breath (Frost)"
+description = "Souffle de Frost.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_groxk")]([SubResource("Resource_eqg1a")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_i25na")
+nom = "The Lord of Hearts"
+nom_inconnu = "The Lord of Hearts"
+description = "Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaque(s).
+MR/DIS du fichier : 99/99.
+Nom d'origine non identifié : The Lord of Hearts.
+On hit, chance for:instant death
+Breath attack(60%, Frost)"
+icon = ExtResource("3_yrukn")
+sprite = ExtResource("6_k37kc")
+classe_armure = 28
+mr = 99
+dissimulation = 99
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "24d1+280"
+pv_actuels = 304
+pv_max = 304
+bonus_attaque = 13
+nb_attaques = 6
+degats = "2d18+8"
+"capacites_innées" = Array[ExtResource("1_p1br2")]([SubResource("Resource_uxo30"), SubResource("Resource_0rcra"), SubResource("Resource_dvmp4")])
+xp_donnee = 123451
+ai_bit = 60

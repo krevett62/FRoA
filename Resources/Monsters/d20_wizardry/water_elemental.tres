@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sj2t1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_di56f"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_u0ad7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ml7dh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_nickb"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_ftotm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_yuj1r"]
+
+[sub_resource type="Resource" id="Resource_j7mwv"]
+script = ExtResource("2_di56f")
+type_degats = 2
+formule = "5d30+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dpnkw"]
+script = ExtResource("1_sj2t1")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +7, 5d30+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_di56f")]([SubResource("Resource_j7mwv")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_u6jiv"]
+script = ExtResource("2_di56f")
+type_degats = 4
+formule = "5d30+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s7dxm"]
+script = ExtResource("1_sj2t1")
+nom = "Breath (Frost)"
+description = "Souffle de Frost.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_di56f")]([SubResource("Resource_u6jiv")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_nickb")
+nom = "Water Elemental"
+nom_inconnu = "Storming Sea"
+description = "Import Wizardry V : PV 12d4+40 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque(s).
+MR/DIS du fichier : 50/50.
+Nom d'origine non identifié : Storming Sea.
+Breath attack(60%, Frost)"
+icon = ExtResource("3_u0ad7")
+sprite = ExtResource("6_ftotm")
+classe_armure = 18
+mr = 50
+dissimulation = 50
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "12d4+40"
+pv_actuels = 70
+pv_max = 70
+bonus_attaque = 7
+degats = "5d30+0"
+"capacites_innées" = Array[ExtResource("1_sj2t1")]([SubResource("Resource_dpnkw"), SubResource("Resource_s7dxm")])
+xp_donnee = 17150
+ai_bit = 60

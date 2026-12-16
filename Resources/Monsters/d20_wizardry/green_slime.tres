@@ -1,33 +1,48 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://nudwv2gp8r4n"]
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_o043n"]
-[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_vcdi0"]
-[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_iqvr8"]
-[ext_resource type="Texture2D" uid="uid://bsat0dk31s0h5" path="res://Assets/Sprites/Monsters/Wizardry/Creeping_Crud.png" id="4_o043n"]
-[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_custom/10_gp_azurite.tres" id="5_vcdi0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o57k5"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_itrgt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_q4ckw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ra6sn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hpr41"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_88g0u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_vd60l"]
+
+[sub_resource type="Resource" id="Resource_vt0w5"]
+script = ExtResource("2_itrgt")
+type_degats = 2
+formule = "1d2+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eujf0"]
+script = ExtResource("1_o57k5")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +1, 1d2+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_itrgt")]([SubResource("Resource_vt0w5")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
 
 [resource]
-script = ExtResource("3_iqvr8")
-nom = "Zombie"
-sprite = ExtResource("4_o043n")
-gabarit = 1
-alignement = 3
-force = 8
-dexterite = 8
-intelligence = 6
-sagesse = 7
-chance = 8
-classe_armure = 8
+script = ExtResource("5_hpr41")
+nom = "Green Slime"
+nom_inconnu = "Slime"
+description = "Import Wizardry V : PV 1d2+0 (fidèle), AC 14 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Slime."
+icon = ExtResource("3_q4ckw")
+sprite = ExtResource("6_88g0u")
+classe_armure = 6
 statuts_immunises = PackedStringArray()
-hd = "1d8"
-pv_actuels = 5
-pv_max = 5
-degats = "1d3+1"
-xp_donnee = 10
-goldvalue = "1d4"
-chance_de_tresor = 1
-table_de_tresor = Array[Dictionary]([{
-ExtResource("5_vcdi0"): 1
-}])
-ai_bit = 0
-metadata/_custom_type_script = "uid://bxgmbrtlw7aol"
+statuts_au_depart = PackedStringArray()
+hd = "1d2+0"
+pv_actuels = 2
+pv_max = 2
+bonus_attaque = 1
+degats = "1d2+0"
+"capacites_innées" = Array[ExtResource("1_o57k5")]([SubResource("Resource_eujf0")])
+xp_donnee = 64

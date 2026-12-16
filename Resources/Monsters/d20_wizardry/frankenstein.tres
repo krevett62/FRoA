@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i5rnb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1nl0u"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_rpu03"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_71f0r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_i3418"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_hjowx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_vd0qd"]
+
+[sub_resource type="Resource" id="Resource_622kx"]
+script = ExtResource("2_1nl0u")
+type_degats = 2
+formule = "2d18+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gob8t"]
+script = ExtResource("1_i5rnb")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +7, 2d18+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1nl0u")]([SubResource("Resource_622kx")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_t4amt"]
+script = ExtResource("2_1nl0u")
+type_degats = 2
+formule = "1d8+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yq32r"]
+script = ExtResource("1_i5rnb")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d8+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1nl0u")]([SubResource("Resource_t4amt")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_i3418")
+nom = "Frankenstein"
+nom_inconnu = "Frankenstein"
+description = "Import Wizardry V : PV 12d5+110 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
+MR/DIS du fichier : 35/75.
+Nom d'origine non identifié : Frankenstein."
+icon = ExtResource("3_rpu03")
+sprite = ExtResource("6_hjowx")
+classe_armure = 18
+mr = 35
+dissimulation = 75
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "12d5+110"
+pv_actuels = 146
+pv_max = 146
+bonus_attaque = 7
+nb_attaques = 3
+degats = "2d18+12"
+"capacites_innées" = Array[ExtResource("1_i5rnb")]([SubResource("Resource_gob8t"), SubResource("Resource_yq32r")])
+xp_donnee = 11224

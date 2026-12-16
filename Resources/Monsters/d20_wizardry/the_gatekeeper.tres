@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ljrbt"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4tcff"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="3_anxnm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chain_lightning.tres" id="4_mkrkj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/circle_of_death.tres" id="5_xd2ho"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disintegrate.tres" id="6_oy5fu"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_4usfl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_waffr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_agix1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_7icto"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_tp1v5"]
+
+[sub_resource type="Resource" id="Resource_vhelq"]
+script = ExtResource("2_4tcff")
+type_degats = 2
+formule = "2d4+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lc0mt"]
+script = ExtResource("1_ljrbt")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +13, 2d4+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4tcff")]([SubResource("Resource_vhelq")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_e16ab"]
+script = ExtResource("2_4tcff")
+type = 1
+formule = "8"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_17t1i"]
+script = ExtResource("1_ljrbt")
+nom = "Regeneration"
+description = "Récupère 8 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_4tcff")]([SubResource("Resource_e16ab")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("9_agix1")
+nom = "The GateKeeper"
+nom_inconnu = "The GateKeeper"
+description = "Import Wizardry V : PV 24d1+440 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +13, 5 attaque(s).
+MR/DIS du fichier : 100/100.
+Nom d'origine non identifié : The GateKeeper.
+Spells(100%):M6/C6
+Regen 8hp per round"
+icon = ExtResource("7_4usfl")
+sprite = ExtResource("10_7icto")
+classe = 3
+classe_armure = 32
+mr = 100
+dissimulation = 100
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "24d1+440"
+pv_actuels = 464
+pv_max = 464
+bonus_attaque = 13
+nb_attaques = 5
+degats = "2d4+4"
+"capacites_innées" = Array[ExtResource("1_ljrbt")]([SubResource("Resource_lc0mt"), ExtResource("3_anxnm"), ExtResource("4_mkrkj"), ExtResource("5_xd2ho"), ExtResource("6_oy5fu"), SubResource("Resource_17t1i")])
+xp_donnee = 240648
+ai_bit = 100

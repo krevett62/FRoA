@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v4lqn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ii2cl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_6x5nv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_8shpw"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_s54yg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_s6ccu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_7i1sf"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_b6qlc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_8twg4"]
+
+[sub_resource type="Resource" id="Resource_77m15"]
+script = ExtResource("2_ii2cl")
+type_degats = 2
+formule = "1d4+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_afw0g"]
+script = ExtResource("1_v4lqn")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d4+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ii2cl")]([SubResource("Resource_77m15")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_gfief"]
+script = ExtResource("2_ii2cl")
+type_degats = 3
+formule = "1d4+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_82c7p"]
+script = ExtResource("1_v4lqn")
+nom = "Breath (Fire)"
+description = "Souffle de Fire.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_ii2cl")]([SubResource("Resource_gfief")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("7_7i1sf")
+nom = "Fay"
+nom_inconnu = "The Blonde"
+description = "Import Wizardry V : PV 12d2+38 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque(s).
+MR/DIS du fichier : 25/35.
+Nom d'origine non identifié : The Blonde.
+Spells(50%):C5
+Breath attack(60%, Fire) Regen 4hp per round"
+icon = ExtResource("5_s54yg")
+sprite = ExtResource("8_b6qlc")
+classe = 3
+classe_armure = 14
+mr = 25
+dissimulation = 35
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "12d2+38"
+pv_actuels = 56
+pv_max = 56
+bonus_attaque = 7
+degats = "1d4+1"
+"capacites_innées" = Array[ExtResource("1_v4lqn")]([SubResource("Resource_afw0g"), ExtResource("3_6x5nv"), ExtResource("4_8shpw"), SubResource("Resource_82c7p")])
+xp_donnee = 18762
+ai_bit = 60

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="Statut" format=3]
+[gd_resource type="Resource" script_class="Statut" format=3 uid="uid://b6s0kyl2tuk12"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_aaqvv"]
-[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_x0dxc"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_aaqvv"]
+[ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="2_x0dxc"]
 
 [resource]
 script = ExtResource("2_x0dxc")
@@ -11,3 +11,4 @@ sigle = "S1"
 description = "Libre : sert à scripter un comportement unique (retiré en fin de combat)."
 etat = 20
 temporaire = true
+dispellable = false

@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_20cvq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_yid6c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_swnx8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_eds6x"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ri7jp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_lel61"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_respk"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_awurl"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_3tvnd"]
+
+[sub_resource type="Resource" id="Resource_uoj0v"]
+script = ExtResource("2_yid6c")
+type_degats = 2
+formule = "2d12+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u3qiy"]
+script = ExtResource("1_20cvq")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 2d12+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yid6c")]([SubResource("Resource_uoj0v")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rtuq2"]
+script = ExtResource("2_yid6c")
+type_degats = 2
+formule = "1d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3wgmt"]
+script = ExtResource("1_20cvq")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d8+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yid6c")]([SubResource("Resource_rtuq2")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dlx2v"]
+script = ExtResource("2_yid6c")
+type_degats = 3
+formule = "2d12+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rjko3"]
+script = ExtResource("1_20cvq")
+nom = "Breath (Fire)"
+description = "Souffle de Fire.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_yid6c")]([SubResource("Resource_dlx2v")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("7_respk")
+nom = "The Copper Demon"
+nom_inconnu = "The Copper Demon"
+description = "Import Wizardry V : PV 10d4+76 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+MR/DIS du fichier : 75/75.
+Nom d'origine non identifié : The Copper Demon.
+Spells(75%):M5
+Breath attack(60%, Fire) Regen 4hp per round"
+icon = ExtResource("5_ri7jp")
+sprite = ExtResource("8_awurl")
+classe_armure = 20
+mr = 75
+dissimulation = 75
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "10d4+76"
+pv_actuels = 101
+pv_max = 101
+bonus_attaque = 6
+nb_attaques = 3
+degats = "2d12+8"
+"capacites_innées" = Array[ExtResource("1_20cvq")]([SubResource("Resource_u3qiy"), SubResource("Resource_3wgmt"), ExtResource("3_swnx8"), ExtResource("4_eds6x"), SubResource("Resource_rjko3")])
+xp_donnee = 36348
+ai_bit = 75

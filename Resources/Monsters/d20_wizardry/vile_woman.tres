@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jlg4u"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3hcsw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="3_gkm7d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="4_soa7t"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_x17nm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_0bpbi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_bae24"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_8opcv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_rp774"]
+
+[sub_resource type="Resource" id="Resource_p8c8j"]
+script = ExtResource("2_3hcsw")
+type_degats = 2
+formule = "1d3+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b24ry"]
+script = ExtResource("1_jlg4u")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d3+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : drain de niveau, réparable au temple seulement)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3hcsw")]([SubResource("Resource_p8c8j")])
+statut_inflige = "level_drained"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sragb"]
+script = ExtResource("2_3hcsw")
+type = 1
+formule = "3"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_l38d0"]
+script = ExtResource("1_jlg4u")
+nom = "Regeneration"
+description = "Récupère 3 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_3hcsw")]([SubResource("Resource_sragb")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("7_bae24")
+nom = "Vile Woman"
+nom_inconnu = "Demonic Figure"
+description = "Import Wizardry V : PV 6d3+27 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
+MR/DIS du fichier : 35/55.
+Nom d'origine non identifié : Demonic Figure.
+On hit, chance for:level drain(1)
+Spells(75%):C4
+Regen 3hp per round"
+icon = ExtResource("5_x17nm")
+sprite = ExtResource("8_8opcv")
+classe_armure = 20
+mr = 35
+dissimulation = 55
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "6d3+27"
+pv_actuels = 39
+pv_max = 39
+bonus_attaque = 4
+nb_attaques = 2
+degats = "1d3+0"
+"capacites_innées" = Array[ExtResource("1_jlg4u")]([SubResource("Resource_b24ry"), ExtResource("3_gkm7d"), ExtResource("4_soa7t"), SubResource("Resource_l38d0")])
+xp_donnee = 6511
+ai_bit = 75

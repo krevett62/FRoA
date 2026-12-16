@@ -1,20 +1,21 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://0x8qrqnd6tv"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6vyjd"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/fire_breath.tres" id="2_xqgsf"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/ray_breath.tres" id="3_u0v13"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/shadow_breath.tres" id="4_5i86d"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="5_s2fjr"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_6n1t6"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_gxqxx"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Profound Darkness I.png" id="8_c0v8k"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_6vyjd"]
+[ext_resource type="Resource" uid="uid://b1dfnydnuxmof" path="res://Resources/Powers/d100_ps4/fire_breath.tres" id="2_xqgsf"]
+[ext_resource type="Resource" uid="uid://b4dpb7d1s1vns" path="res://Resources/Powers/d100_ps4/ray_breath.tres" id="3_u0v13"]
+[ext_resource type="Resource" uid="uid://c616mnpl3hgo0" path="res://Resources/Powers/d100_ps4/shadow_breath.tres" id="4_5i86d"]
+[ext_resource type="Resource" uid="uid://d2g7iab0gon52" path="res://Resources/Powers/d100_ps4/attack.tres" id="5_s2fjr"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_6n1t6"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_gxqxx"]
+[ext_resource type="Texture2D" uid="uid://vtjqw1r0xsvc" path="res://Assets/Sprites/Monsters/PSIV/Profound Darkness I.png" id="8_c0v8k"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_xqgsf"]
 
 [resource]
 script = ExtResource("7_gxqxx")
-classe = 30
 nom = "Profound Darkness I"
 sprite = ExtResource("8_c0v8k")
 gabarit = 5
+classe = 30
 force = 194
 dexterite = 61
 constitution = 25
@@ -48,6 +49,7 @@ resistances = {
 24: 100
 }
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray("plot")
 pv_actuels = 8240
 pv_max = 8240
 mp_actuels = 400

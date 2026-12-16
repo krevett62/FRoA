@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d1f4m"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wipao"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/abi_dalzim_s_horrid_wilting.tres" id="3_wosrn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/earthquake.tres" id="4_v0j8n"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_10bqr"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_aduhj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_11cdj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_uf4tb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_ywwfx"]
+
+[sub_resource type="Resource" id="Resource_ky6hu"]
+script = ExtResource("2_wipao")
+type_degats = 2
+formule = "1d8+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_crqfo"]
+script = ExtResource("1_d1f4m")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d8+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wipao")]([SubResource("Resource_ky6hu")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xo2bh"]
+script = ExtResource("2_wipao")
+type = 1
+formule = "8"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_pen2b"]
+script = ExtResource("1_d1f4m")
+nom = "Regeneration"
+description = "Récupère 8 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_wipao")]([SubResource("Resource_xo2bh")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("7_11cdj")
+nom = "G'bli Gedook"
+nom_inconnu = "G'bli Gedook"
+description = "Import Wizardry V : PV 12d1+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
+MR/DIS du fichier : 25/45.
+Nom d'origine non identifié : G'bli Gedook.
+On hit, chance for:instant death
+Spells(50%):C8
+Regen 8hp per round"
+icon = ExtResource("5_10bqr")
+sprite = ExtResource("8_uf4tb")
+classe = 3
+classe_armure = 22
+mr = 25
+dissimulation = 45
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "12d1+72"
+pv_actuels = 84
+pv_max = 84
+bonus_attaque = 7
+nb_attaques = 2
+degats = "1d8+4"
+"capacites_innées" = Array[ExtResource("1_d1f4m")]([SubResource("Resource_crqfo"), ExtResource("3_wosrn"), ExtResource("4_v0j8n"), SubResource("Resource_pen2b")])
+xp_donnee = 19104

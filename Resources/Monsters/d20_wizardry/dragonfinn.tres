@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_op653"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_r76yd"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_q16x0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ukkwo"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0mpxm"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_masxx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_e3btf"]
+
+[sub_resource type="Resource" id="Resource_1rtfm"]
+script = ExtResource("2_r76yd")
+type_degats = 2
+formule = "1d16+6"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i4f6t"]
+script = ExtResource("1_op653")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d16+6, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_r76yd")]([SubResource("Resource_1rtfm")])
+statut_inflige = "poison"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qbu1p"]
+script = ExtResource("2_r76yd")
+type_degats = 2
+formule = "2d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4yhym"]
+script = ExtResource("1_op653")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +9, 2d8+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_r76yd")]([SubResource("Resource_qbu1p")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3t8fo"]
+script = ExtResource("2_r76yd")
+type_degats = 4
+formule = "1d16+6"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_plp6v"]
+script = ExtResource("1_op653")
+nom = "Breath (Frost)"
+description = "Souffle de Frost.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_r76yd")]([SubResource("Resource_3t8fo")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_0mpxm")
+nom = "Dragonfinn"
+nom_inconnu = "Great Dragon"
+description = "Import Wizardry V : PV 16d3+50 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 3 attaque(s).
+MR/DIS du fichier : 30/40.
+Nom d'origine non identifié : Great Dragon.
+On hit, chance for:poison
+Breath attack(60%, Frost)"
+icon = ExtResource("3_q16x0")
+sprite = ExtResource("6_masxx")
+classe_armure = 22
+mr = 30
+dissimulation = 40
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "16d3+50"
+pv_actuels = 82
+pv_max = 82
+bonus_attaque = 9
+nb_attaques = 3
+degats = "1d16+6"
+"capacites_innées" = Array[ExtResource("1_op653")]([SubResource("Resource_i4f6t"), SubResource("Resource_4yhym"), SubResource("Resource_plp6v")])
+xp_donnee = 15055
+ai_bit = 60

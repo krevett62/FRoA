@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cp0f6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pc4m3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kgrbi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_gis4a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cuscq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_m3q12"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_smtsl"]
+
+[sub_resource type="Resource" id="Resource_hpc6u"]
+script = ExtResource("2_pc4m3")
+type_degats = 2
+formule = "2d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3c3y1"]
+script = ExtResource("1_cp0f6")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +4, 2d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pc4m3")]([SubResource("Resource_hpc6u")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_j4v3f"]
+script = ExtResource("2_pc4m3")
+type_degats = 2
+formule = "1d8+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h2k4a"]
+script = ExtResource("1_cp0f6")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d8+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pc4m3")]([SubResource("Resource_j4v3f")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_cuscq")
+nom = "Ghast"
+nom_inconnu = "Pale Corpse"
+description = "Import Wizardry V : PV 6d4+12 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Pale Corpse.
+On hit, chance for:paralyze"
+icon = ExtResource("3_kgrbi")
+sprite = ExtResource("6_m3q12")
+classe_armure = 16
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "6d4+12"
+pv_actuels = 27
+pv_max = 27
+bonus_attaque = 4
+nb_attaques = 2
+degats = "2d4+0"
+"capacites_innées" = Array[ExtResource("1_cp0f6")]([SubResource("Resource_3c3y1"), SubResource("Resource_h2k4a")])
+xp_donnee = 2048

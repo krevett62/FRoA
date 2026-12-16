@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_igtpq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0ffe5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="3_mkc0m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chain_lightning.tres" id="4_shhwt"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_uahiw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_u5oes"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_itdsx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_6ijbk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_ea67o"]
+
+[sub_resource type="Resource" id="Resource_coh12"]
+script = ExtResource("2_0ffe5")
+type_degats = 2
+formule = "1d7+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e344j"]
+script = ExtResource("1_igtpq")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +10, 1d7+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0ffe5")]([SubResource("Resource_coh12")])
+statut_inflige = "sleep"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_b57cm"]
+script = ExtResource("2_0ffe5")
+type = 1
+formule = "1"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_ba42s"]
+script = ExtResource("1_igtpq")
+nom = "Regeneration"
+description = "Récupère 1 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_0ffe5")]([SubResource("Resource_b57cm")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("7_itdsx")
+nom = "Houdini"
+nom_inconnu = "Houdini"
+description = "Import Wizardry V : PV 18d6+49 (fidèle), AC -6 du fichier (convertie par 20 - AC), ToHit +10, 4 attaque(s).
+MR/DIS du fichier : 45/65.
+Nom d'origine non identifié : Houdini.
+On hit, chance for:sleep
+Spells(5%):M6 Can steal(85%)
+Regen 1hp per round"
+icon = ExtResource("5_uahiw")
+sprite = ExtResource("8_6ijbk")
+classe = 1
+classe_armure = 26
+mr = 45
+dissimulation = 65
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "18d6+49"
+pv_actuels = 112
+pv_max = 112
+bonus_attaque = 10
+nb_attaques = 4
+degats = "1d7+2"
+"capacites_innées" = Array[ExtResource("1_igtpq")]([SubResource("Resource_e344j"), ExtResource("3_mkc0m"), ExtResource("4_shhwt"), SubResource("Resource_ba42s")])
+xp_donnee = 44580
+ai_bit = 5

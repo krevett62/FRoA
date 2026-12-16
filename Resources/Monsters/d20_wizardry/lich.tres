@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o108u"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0ubme"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_tbmdt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_qwejx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_xav4t"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_wrkix"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_huu6o"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_okjbg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_d2yw7"]
+
+[sub_resource type="Resource" id="Resource_x4sts"]
+script = ExtResource("2_0ubme")
+type_degats = 2
+formule = "1d10+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gmw7q"]
+script = ExtResource("1_o108u")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d10+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_0ubme")]([SubResource("Resource_x4sts")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_huu6o")
+nom = "Lich"
+nom_inconnu = "Skeleton in Robes"
+description = "Import Wizardry V : PV 16d2+35 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +9, 1 attaque(s).
+MR/DIS du fichier : 45/80.
+Nom d'origine non identifié : Skeleton in Robes.
+On hit, chance for:paralyze
+Spells(75%):M5"
+icon = ExtResource("5_xav4t")
+sprite = ExtResource("8_okjbg")
+classe_armure = 20
+mr = 45
+dissimulation = 80
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "16d2+35"
+pv_actuels = 59
+pv_max = 59
+bonus_attaque = 9
+degats = "1d10+0"
+"capacites_innées" = Array[ExtResource("1_o108u")]([SubResource("Resource_gmw7q"), ExtResource("3_tbmdt"), ExtResource("4_qwejx")])
+xp_donnee = 10192
+ai_bit = 75

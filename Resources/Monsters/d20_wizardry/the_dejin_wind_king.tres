@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5awv6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_l6y8v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_ft7iu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_efn8p"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_0tn8p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_pl05f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_e0ift"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_16bsm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_6fj7s"]
+
+[sub_resource type="Resource" id="Resource_c1m2l"]
+script = ExtResource("2_l6y8v")
+type_degats = 2
+formule = "2d20+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uf14d"]
+script = ExtResource("1_5awv6")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 2d20+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_l6y8v")]([SubResource("Resource_c1m2l")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_e0ift")
+nom = "The Dejin Wind King"
+nom_inconnu = "The Dejin Wind King"
+description = "Import Wizardry V : PV 10d5+85 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+MR/DIS du fichier : 45/75.
+Nom d'origine non identifié : The Dejin Wind King.
+Spells(75%):C5"
+icon = ExtResource("5_0tn8p")
+sprite = ExtResource("8_16bsm")
+classe_armure = 22
+mr = 45
+dissimulation = 75
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "10d5+85"
+pv_actuels = 115
+pv_max = 115
+bonus_attaque = 6
+nb_attaques = 2
+degats = "2d20+0"
+"capacites_innées" = Array[ExtResource("1_5awv6")]([SubResource("Resource_uf14d"), ExtResource("3_ft7iu"), ExtResource("4_efn8p")])
+xp_donnee = 22358
+ai_bit = 75

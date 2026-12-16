@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rdh48"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_rip3o"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4v73s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1f154"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_y012d"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_s8rog"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_fh6w3"]
+
+[sub_resource type="Resource" id="Resource_ahkwj"]
+script = ExtResource("2_rip3o")
+type_degats = 2
+formule = "2d8+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wfuxf"]
+script = ExtResource("1_rdh48")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +9, 2d8+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_rip3o")]([SubResource("Resource_ahkwj")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_y012d")
+nom = "Silent Knight"
+nom_inconnu = "Man in Armor"
+description = "Import Wizardry V : PV 16d4+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 4 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Man in Armor."
+icon = ExtResource("3_4v73s")
+sprite = ExtResource("6_s8rog")
+classe = 0
+classe_armure = 22
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "16d4+72"
+pv_actuels = 112
+pv_max = 112
+bonus_attaque = 9
+nb_attaques = 4
+degats = "2d8+4"
+"capacites_innées" = Array[ExtResource("1_rdh48")]([SubResource("Resource_wfuxf")])
+xp_donnee = 4464

@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r7qo8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wutol"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3ik1e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ut1cx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_oyt6i"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Wyvern.png" id="6_kab0b"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_8ipo1"]
+
+[sub_resource type="Resource" id="Resource_yq6ww"]
+script = ExtResource("2_wutol")
+type_degats = 2
+formule = "1d15+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_epjh3"]
+script = ExtResource("1_r7qo8")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d15+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wutol")]([SubResource("Resource_yq6ww")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_s0xqf"]
+script = ExtResource("2_wutol")
+type_degats = 2
+formule = "1d5+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vl5j4"]
+script = ExtResource("1_r7qo8")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d5+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wutol")]([SubResource("Resource_s0xqf")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_fu84m"]
+script = ExtResource("2_wutol")
+type_degats = 3
+formule = "1d15+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rw8sy"]
+script = ExtResource("1_r7qo8")
+nom = "Breath (Fire)"
+description = "Souffle de Fire.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_wutol")]([SubResource("Resource_fu84m")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_oyt6i")
+nom = "Wyvern"
+nom_inconnu = "Dragon"
+description = "Import Wizardry V : PV 8d4+24 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+MR/DIS du fichier : 15/25.
+Nom d'origine non identifié : Dragon.
+Breath attack(60%, Fire)"
+icon = ExtResource("3_3ik1e")
+sprite = ExtResource("6_kab0b")
+classe_armure = 17
+mr = 15
+dissimulation = 25
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d4+24"
+pv_actuels = 44
+pv_max = 44
+bonus_attaque = 5
+nb_attaques = 2
+degats = "1d15+1"
+"capacites_innées" = Array[ExtResource("1_r7qo8")]([SubResource("Resource_epjh3"), SubResource("Resource_vl5j4"), SubResource("Resource_rw8sy")])
+xp_donnee = 5101
+ai_bit = 60

@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_q1lfr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qv2h3"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_weuyc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rrnmv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_u4uwr"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Bleeb.png" id="6_g47vd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_m8onj"]
+
+[sub_resource type="Resource" id="Resource_t0eyw"]
+script = ExtResource("2_qv2h3")
+type_degats = 2
+formule = "1d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nrbix"]
+script = ExtResource("1_q1lfr")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +3, 1d8+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qv2h3")]([SubResource("Resource_t0eyw")])
+statut_inflige = "poison"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_4yxhn"]
+script = ExtResource("1_q1lfr")
+nom = "Call for help"
+description = "Le fichier d'origine dit : Can call for help(35%)
+(import Wizardry : à brancher sur un patron d'invocation)"
+categorie = "Compétence"
+cost = 0
+unused_placeholder = true
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_u4uwr")
+nom = "Bleeb"
+nom_inconnu = "Bleeb"
+description = "Import Wizardry V : PV 4d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 2 attaque(s).
+MR/DIS du fichier : 75/75.
+Nom d'origine non identifié : Bleeb.
+On hit, chance for:poison
+Can call for help(35%)"
+icon = ExtResource("3_weuyc")
+sprite = ExtResource("6_g47vd")
+classe_armure = 14
+mr = 75
+dissimulation = 75
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "4d4+4"
+pv_actuels = 14
+pv_max = 14
+bonus_attaque = 3
+nb_attaques = 2
+degats = "1d8+2"
+"capacites_innées" = Array[ExtResource("1_q1lfr")]([SubResource("Resource_nrbix"), SubResource("Resource_4yxhn")])
+xp_donnee = 1598
+ai_bit = 35

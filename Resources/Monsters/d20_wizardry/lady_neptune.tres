@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_yl8qr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qjph4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_y8g8j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_setog"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ye8fw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_e7utm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_kfsld"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_lu7aj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_gxapg"]
+
+[sub_resource type="Resource" id="Resource_mdvu7"]
+script = ExtResource("2_qjph4")
+type_degats = 2
+formule = "6d8+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3uvax"]
+script = ExtResource("1_yl8qr")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +8, 6d8+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qjph4")]([SubResource("Resource_mdvu7")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qjsgp"]
+script = ExtResource("2_qjph4")
+type_degats = 4
+formule = "6d8+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gbu7k"]
+script = ExtResource("1_yl8qr")
+nom = "Breath (Frost)"
+description = "Souffle de Frost.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_qjph4")]([SubResource("Resource_qjsgp")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("7_kfsld")
+nom = "Lady Neptune"
+nom_inconnu = "Lady Neptune"
+description = "Import Wizardry V : PV 14d4+100 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
+MR/DIS du fichier : 65/85.
+Nom d'origine non identifié : Lady Neptune.
+Spells(50%):M5
+Breath attack(30%, Frost) Regen 4hp per round"
+icon = ExtResource("5_ye8fw")
+sprite = ExtResource("8_lu7aj")
+classe_armure = 20
+mr = 65
+dissimulation = 85
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "14d4+100"
+pv_actuels = 135
+pv_max = 135
+bonus_attaque = 8
+nb_attaques = 3
+degats = "6d8+12"
+"capacites_innées" = Array[ExtResource("1_yl8qr")]([SubResource("Resource_3uvax"), ExtResource("3_y8g8j"), ExtResource("4_setog"), SubResource("Resource_gbu7k")])
+xp_donnee = 66675

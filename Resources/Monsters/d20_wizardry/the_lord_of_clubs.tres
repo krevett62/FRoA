@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_buvsi"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pduxe"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2vdsn"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jyxfu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_h2gks"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_xyxy0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_10vro"]
+
+[sub_resource type="Resource" id="Resource_ow418"]
+script = ExtResource("2_pduxe")
+type_degats = 2
+formule = "2d18+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xex8b"]
+script = ExtResource("1_buvsi")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +13, 2d18+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pduxe")]([SubResource("Resource_ow418")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_xs786"]
+script = ExtResource("2_pduxe")
+type_degats = 2
+formule = "1d12+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_khfpr"]
+script = ExtResource("1_buvsi")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_pduxe")]([SubResource("Resource_xs786")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_rd150"]
+script = ExtResource("2_pduxe")
+type_degats = 2
+formule = "2d18+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kshu6"]
+script = ExtResource("1_buvsi")
+nom = "Breath (Earth/Stone)"
+description = "Souffle de Earth/Stone.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_pduxe")]([SubResource("Resource_rd150")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_h2gks")
+nom = "The Lord of Clubs"
+nom_inconnu = "The Lord of Clubs"
+description = "Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaque(s).
+MR/DIS du fichier : 99/99.
+Nom d'origine non identifié : The Lord of Clubs.
+On hit, chance for:instant death
+Breath attack(60%, Earth/Stone)"
+icon = ExtResource("3_2vdsn")
+sprite = ExtResource("6_xyxy0")
+classe_armure = 28
+mr = 99
+dissimulation = 99
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "24d1+280"
+pv_actuels = 304
+pv_max = 304
+bonus_attaque = 13
+nb_attaques = 6
+degats = "2d18+12"
+"capacites_innées" = Array[ExtResource("1_buvsi")]([SubResource("Resource_xex8b"), SubResource("Resource_khfpr"), SubResource("Resource_kshu6")])
+xp_donnee = 141768
+ai_bit = 60

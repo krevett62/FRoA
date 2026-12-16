@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_73cla"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4wtu5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aura_of_vitality.tres" id="3_o5ltg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blinding_smite.tres" id="4_mo6vq"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_l8epp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_kn5sv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_pw27o"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_kwx1v"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_5gy8u"]
+
+[sub_resource type="Resource" id="Resource_8piv1"]
+script = ExtResource("2_4wtu5")
+type_degats = 2
+formule = "1d4+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_arc8r"]
+script = ExtResource("1_73cla")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d4+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4wtu5")]([SubResource("Resource_8piv1")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_pw27o")
+nom = "Shugenja"
+nom_inconnu = "Mystic"
+description = "Import Wizardry V : PV 6d2+10 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Mystic.
+Spells(100%):M3"
+icon = ExtResource("5_l8epp")
+sprite = ExtResource("8_kwx1v")
+classe = 2
+classe_armure = 12
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "6d2+10"
+pv_actuels = 19
+pv_max = 19
+bonus_attaque = 4
+degats = "1d4+1"
+"capacites_innées" = Array[ExtResource("1_73cla")]([SubResource("Resource_arc8r"), ExtResource("3_o5ltg"), ExtResource("4_mo6vq")])
+xp_donnee = 732
+ai_bit = 100

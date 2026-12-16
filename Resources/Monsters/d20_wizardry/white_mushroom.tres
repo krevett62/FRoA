@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rco8l"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_v5xn6"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_kvasp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kqvl7"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_5y20j"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_h4i4p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_d8e6x"]
+
+[sub_resource type="Resource" id="Resource_npsfq"]
+script = ExtResource("2_v5xn6")
+type_degats = 2
+formule = "1d1+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v4mtu"]
+script = ExtResource("1_rco8l")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d1+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_v5xn6")]([SubResource("Resource_npsfq")])
+statut_inflige = "poison"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_e5cs8"]
+script = ExtResource("2_v5xn6")
+type_degats = 12
+formule = "1d1+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w6ris"]
+script = ExtResource("1_rco8l")
+nom = "Breath (Poison)"
+description = "Souffle de Poison.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_v5xn6")]([SubResource("Resource_e5cs8")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_5y20j")
+nom = "White Mushroom"
+nom_inconnu = "Toadstool"
+description = "Import Wizardry V : PV 8d2+8 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque(s).
+MR/DIS du fichier : 50/50.
+Nom d'origine non identifié : Toadstool.
+On hit, chance for:poison
+Breath attack(50%, Poison)"
+icon = ExtResource("3_kvasp")
+sprite = ExtResource("6_h4i4p")
+classe_armure = 13
+mr = 50
+dissimulation = 50
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d2+8"
+pv_actuels = 20
+pv_max = 20
+bonus_attaque = 5
+degats = "1d1+1"
+"capacites_innées" = Array[ExtResource("1_rco8l")]([SubResource("Resource_v4mtu"), SubResource("Resource_w6ris")])
+xp_donnee = 5600

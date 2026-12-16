@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0q0wb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bw2a0"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6fbuj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mx1a2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1iqvp"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_dc67e"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_qaeed"]
+
+[sub_resource type="Resource" id="Resource_uihr8"]
+script = ExtResource("2_bw2a0")
+type_degats = 2
+formule = "2d4+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3tea0"]
+script = ExtResource("1_0q0wb")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 2d4+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_bw2a0")]([SubResource("Resource_uihr8")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_1iqvp")
+nom = "Joker of Doom"
+nom_inconnu = "Strange Clown"
+description = "Import Wizardry V : PV 8d5+24 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
+MR/DIS du fichier : 30/40.
+Nom d'origine non identifié : Strange Clown.
+On hit, chance for:poison, instant death"
+icon = ExtResource("3_6fbuj")
+sprite = ExtResource("6_dc67e")
+classe = 9
+classe_armure = 18
+mr = 30
+dissimulation = 40
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d5+24"
+pv_actuels = 48
+pv_max = 48
+bonus_attaque = 5
+nb_attaques = 3
+degats = "2d4+2"
+"capacites_innées" = Array[ExtResource("1_0q0wb")]([SubResource("Resource_3tea0")])
+xp_donnee = 3500

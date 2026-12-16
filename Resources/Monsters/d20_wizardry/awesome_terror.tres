@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_3st6v"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_en0x5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_i0wwu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4a6c3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tpe7t"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_sre3d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_fwp8x"]
+
+[sub_resource type="Resource" id="Resource_o2ys5"]
+script = ExtResource("2_en0x5")
+type_degats = 2
+formule = "2d2+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fowa6"]
+script = ExtResource("2_en0x5")
+type = 3
+cible_stat = 12
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_jcm0e"]
+script = ExtResource("1_3st6v")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +4, 2d2+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : Drain (Sagesse), cumulable, levable par les remèdes)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_en0x5")]([SubResource("Resource_o2ys5"), SubResource("Resource_fowa6")])
+statut_inflige = "curse"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_tpe7t")
+nom = "Awesome Terror"
+nom_inconnu = "Ghostly Figure"
+description = "Import Wizardry V : PV 6d6+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 4 attaque(s).
+MR/DIS du fichier : 50/75.
+Nom d'origine non identifié : Ghostly Figure.
+On hit, chance for:drain devotion"
+icon = ExtResource("3_i0wwu")
+sprite = ExtResource("6_sre3d")
+classe_armure = 16
+mr = 50
+dissimulation = 75
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "6d6+24"
+pv_actuels = 45
+pv_max = 45
+bonus_attaque = 4
+nb_attaques = 4
+degats = "2d2+2"
+"capacites_innées" = Array[ExtResource("1_3st6v")]([SubResource("Resource_jcm0e")])
+xp_donnee = 5012

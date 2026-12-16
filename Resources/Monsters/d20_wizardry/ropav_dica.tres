@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_i2sm1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_u08m1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nnxpw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_p17o1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4g2pw"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_51d5w"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_t5yha"]
+
+[sub_resource type="Resource" id="Resource_56d78"]
+script = ExtResource("2_u08m1")
+type_degats = 2
+formule = "1d9+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ner0a"]
+script = ExtResource("2_u08m1")
+type = 3
+cible_stat = 5
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_vxeti"]
+script = ExtResource("1_i2sm1")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +8, 1d9+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : « Armure détruite », cumulable, levable par les remèdes)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_u08m1")]([SubResource("Resource_56d78"), SubResource("Resource_ner0a")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_4g2pw")
+nom = "Ropav Dica"
+nom_inconnu = "Strange Mist"
+description = "Import Wizardry V : PV 14d4+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +8, 2 attaque(s).
+MR/DIS du fichier : 35/50.
+Nom d'origine non identifié : Strange Mist.
+On hit, chance for:paralyze, armor destroyed"
+icon = ExtResource("3_nnxpw")
+sprite = ExtResource("6_51d5w")
+classe_armure = 16
+mr = 35
+dissimulation = 50
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "14d4+18"
+pv_actuels = 53
+pv_max = 53
+bonus_attaque = 8
+nb_attaques = 2
+degats = "1d9+0"
+"capacites_innées" = Array[ExtResource("1_i2sm1")]([SubResource("Resource_vxeti")])
+xp_donnee = 4778

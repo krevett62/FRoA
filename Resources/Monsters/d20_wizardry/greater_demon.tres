@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8fpvn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1aj34"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/delayed_blast_fireball.tres" id="3_dcqt2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="4_ew2vn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_6h4qd"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_5chnv"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_n33r2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Greater_Demon.png" id="8_nmku4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_g6ctw"]
+
+[sub_resource type="Resource" id="Resource_gtq0p"]
+script = ExtResource("2_1aj34")
+type_degats = 2
+formule = "1d18+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h3gqc"]
+script = ExtResource("1_8fpvn")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d18+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1aj34")]([SubResource("Resource_gtq0p")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_3a23b"]
+script = ExtResource("2_1aj34")
+type_degats = 2
+formule = "1d36+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tsqh0"]
+script = ExtResource("1_8fpvn")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d36+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_1aj34")]([SubResource("Resource_3a23b")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_n33r2")
+nom = "Greater Demon"
+nom_inconnu = "Greater Demon"
+description = "Import Wizardry V : PV 16d8+100 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 4 attaque(s).
+MR/DIS du fichier : 50/75.
+Nom d'origine non identifié : Greater Demon.
+Spells(75%):M7"
+icon = ExtResource("5_6h4qd")
+sprite = ExtResource("8_nmku4")
+classe_armure = 22
+mr = 50
+dissimulation = 75
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "16d8+100"
+pv_actuels = 172
+pv_max = 172
+bonus_attaque = 9
+nb_attaques = 4
+degats = "1d18+2"
+"capacites_innées" = Array[ExtResource("1_8fpvn")]([SubResource("Resource_h3gqc"), SubResource("Resource_tsqh0"), ExtResource("3_dcqt2"), ExtResource("4_ew2vn")])
+xp_donnee = 20716
+ai_bit = 75

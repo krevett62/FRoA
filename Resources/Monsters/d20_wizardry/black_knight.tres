@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_umk7q"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_36tla"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_kwhjg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_7feah"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_psm8d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_odw26"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_18oe3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_tansb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_nuvhb"]
+
+[sub_resource type="Resource" id="Resource_n2a0c"]
+script = ExtResource("2_36tla")
+type_degats = 2
+formule = "2d8+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_v5i5p"]
+script = ExtResource("1_umk7q")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +8, 2d8+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_36tla")]([SubResource("Resource_n2a0c")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_meknx"]
+script = ExtResource("2_36tla")
+type_degats = 2
+formule = "1d6+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j5ko8"]
+script = ExtResource("1_umk7q")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +8, 1d6+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_36tla")]([SubResource("Resource_meknx")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_amoo6"]
+script = ExtResource("2_36tla")
+type = 1
+formule = "2"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_r3imk"]
+script = ExtResource("1_umk7q")
+nom = "Regeneration"
+description = "Récupère 2 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_36tla")]([SubResource("Resource_amoo6")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("7_18oe3")
+nom = "Black Knight"
+nom_inconnu = "Man in Armor"
+description = "Import Wizardry V : PV 14d3+64 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
+MR/DIS du fichier : 25/45.
+Nom d'origine non identifié : Man in Armor.
+Spells(75%):C5
+Regen 2hp per round"
+icon = ExtResource("5_psm8d")
+sprite = ExtResource("8_tansb")
+classe = 0
+classe_armure = 22
+mr = 25
+dissimulation = 45
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "14d3+64"
+pv_actuels = 92
+pv_max = 92
+bonus_attaque = 8
+nb_attaques = 3
+degats = "2d8+8"
+"capacites_innées" = Array[ExtResource("1_umk7q")]([SubResource("Resource_v5i5p"), SubResource("Resource_j5ko8"), ExtResource("3_kwhjg"), ExtResource("4_7feah"), SubResource("Resource_r3imk")])
+xp_donnee = 7844
+ai_bit = 75

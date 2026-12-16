@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_k4f8h"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_kfvhk"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_jpd53"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_f0ga4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kviqx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Giant_Spider.png" id="6_v4mx8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_ln1br"]
+
+[sub_resource type="Resource" id="Resource_4ntcj"]
+script = ExtResource("2_kfvhk")
+type_degats = 2
+formule = "2d5+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i0stx"]
+script = ExtResource("1_k4f8h")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +4, 2d5+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kfvhk")]([SubResource("Resource_4ntcj")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_kviqx")
+nom = "Giant Spider"
+nom_inconnu = "Large Arachnoid"
+description = "Import Wizardry V : PV 6d5+15 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Large Arachnoid.
+On hit, chance for:paralyze"
+icon = ExtResource("3_jpd53")
+sprite = ExtResource("6_v4mx8")
+classe_armure = 14
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "6d5+15"
+pv_actuels = 33
+pv_max = 33
+bonus_attaque = 4
+degats = "2d5+4"
+"capacites_innées" = Array[ExtResource("1_k4f8h")]([SubResource("Resource_i0stx")])
+xp_donnee = 1440

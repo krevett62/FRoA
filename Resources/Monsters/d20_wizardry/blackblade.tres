@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_jib85"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lqqqn"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_x1q8q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_hrgx3"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fjpvd"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_62bmb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_rqwp1"]
+
+[sub_resource type="Resource" id="Resource_74idh"]
+script = ExtResource("2_lqqqn")
+type_degats = 2
+formule = "2d5+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5cc5x"]
+script = ExtResource("1_jib85")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 2d5+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lqqqn")]([SubResource("Resource_74idh")])
+statut_inflige = "sleep"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_qek34"]
+script = ExtResource("2_lqqqn")
+type_degats = 2
+formule = "1d5+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m65to"]
+script = ExtResource("1_jib85")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d5+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_lqqqn")]([SubResource("Resource_qek34")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_fjpvd")
+nom = "Blackblade"
+nom_inconnu = "Swordsman"
+description = "Import Wizardry V : PV 8d4+10 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Swordsman.
+On hit, chance for:sleep, poison"
+icon = ExtResource("3_x1q8q")
+sprite = ExtResource("6_62bmb")
+classe = 0
+classe_armure = 16
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d4+10"
+pv_actuels = 30
+pv_max = 30
+bonus_attaque = 5
+nb_attaques = 2
+degats = "2d5+2"
+"capacites_innées" = Array[ExtResource("1_jib85")]([SubResource("Resource_5cc5x"), SubResource("Resource_m65to")])
+xp_donnee = 1752

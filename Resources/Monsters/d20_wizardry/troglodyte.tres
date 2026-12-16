@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2tme8"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4kxnm"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_5mrqq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rqv5d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ncbmx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_30ifh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_125b5"]
+
+[sub_resource type="Resource" id="Resource_mxf82"]
+script = ExtResource("2_4kxnm")
+type_degats = 2
+formule = "1d4+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3u8a1"]
+script = ExtResource("1_2tme8")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d4+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4kxnm")]([SubResource("Resource_mxf82")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_ncbmx")
+nom = "Troglodyte"
+nom_inconnu = "Caveman"
+description = "Import Wizardry V : PV 8d5+20 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Caveman."
+icon = ExtResource("3_5mrqq")
+sprite = ExtResource("6_30ifh")
+classe = 0
+classe_armure = 11
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "8d5+20"
+pv_actuels = 44
+pv_max = 44
+bonus_attaque = 5
+nb_attaques = 2
+degats = "1d4+2"
+"capacites_innées" = Array[ExtResource("1_2tme8")]([SubResource("Resource_3u8a1")])
+xp_donnee = 1204

@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_t7tmg"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_uwhhs"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wov01"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_nwv1m"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_cnfpj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_qfc6r"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_w88fv"]
+
+[sub_resource type="Resource" id="Resource_gsiss"]
+script = ExtResource("2_uwhhs")
+type_degats = 2
+formule = "1d24+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_trovd"]
+script = ExtResource("2_uwhhs")
+type = 3
+cible_stat = 5
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_fdwke"]
+script = ExtResource("1_t7tmg")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d24+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : « Armure détruite », cumulable, levable par les remèdes)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uwhhs")]([SubResource("Resource_gsiss"), SubResource("Resource_trovd")])
+statut_inflige = "curse"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_s0ybi"]
+script = ExtResource("2_uwhhs")
+type_degats = 2
+formule = "1d12+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sxvdd"]
+script = ExtResource("1_t7tmg")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d12+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uwhhs")]([SubResource("Resource_s0ybi")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2oa8w"]
+script = ExtResource("2_uwhhs")
+type_degats = 2
+formule = "1d8+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wtit8"]
+script = ExtResource("1_t7tmg")
+nom = "Attack 3"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d8+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_uwhhs")]([SubResource("Resource_2oa8w")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_cnfpj")
+nom = "The Mad Stomper"
+nom_inconnu = "The Mad Stomper"
+description = "Import Wizardry V : PV 10d3+90 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+MR/DIS du fichier : 25/45.
+Nom d'origine non identifié : The Mad Stomper.
+On hit, chance for:armor destroyed"
+icon = ExtResource("3_wov01")
+sprite = ExtResource("6_qfc6r")
+classe_armure = 17
+mr = 25
+dissimulation = 45
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "10d3+90"
+pv_actuels = 110
+pv_max = 110
+bonus_attaque = 6
+nb_attaques = 3
+degats = "1d24+12"
+"capacites_innées" = Array[ExtResource("1_t7tmg")]([SubResource("Resource_fdwke"), SubResource("Resource_sxvdd"), SubResource("Resource_wtit8")])
+xp_donnee = 8690

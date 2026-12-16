@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r40cn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3odc1"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hvpha"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_aruit"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4g7dr"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_0fuwm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_sy06t"]
+
+[sub_resource type="Resource" id="Resource_gfsho"]
+script = ExtResource("2_3odc1")
+type_degats = 2
+formule = "2d12+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lhb8j"]
+script = ExtResource("2_3odc1")
+type = 3
+cible_stat = 21
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_m5y2f"]
+script = ExtResource("1_r40cn")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +11, 2d12+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : Drain (Agilité), cumulable, levable par les remèdes)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_gfsho"), SubResource("Resource_lhb8j")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_d6bsk"]
+script = ExtResource("2_3odc1")
+type_degats = 2
+formule = "1d8+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vrhiu"]
+script = ExtResource("1_r40cn")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +11, 1d8+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_d6bsk")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_2gxwv"]
+script = ExtResource("2_3odc1")
+formule = "2d12+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mvnws"]
+script = ExtResource("1_r40cn")
+nom = "Breath (Air/Death)"
+description = "Souffle de Air/Death.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_2gxwv")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_4g7dr")
+nom = "Nether Demon"
+nom_inconnu = "Greater Demon"
+description = "Import Wizardry V : PV 20d10+112 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +11, 4 attaque(s).
+MR/DIS du fichier : 85/95.
+Nom d'origine non identifié : Greater Demon.
+On hit, chance for:drain agility, paralyze, instant death
+Breath attack(50%, Air/Death) Regen 12hp per round"
+icon = ExtResource("3_hvpha")
+sprite = ExtResource("6_0fuwm")
+classe_armure = 32
+mr = 85
+dissimulation = 95
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "20d10+112"
+pv_actuels = 222
+pv_max = 222
+bonus_attaque = 11
+nb_attaques = 4
+degats = "2d12+12"
+"capacites_innées" = Array[ExtResource("1_r40cn")]([SubResource("Resource_m5y2f"), SubResource("Resource_vrhiu"), SubResource("Resource_mvnws")])
+xp_donnee = 518193

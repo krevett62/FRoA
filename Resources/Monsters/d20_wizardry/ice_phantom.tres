@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_txmq0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4s276"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_x2sci"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_d7hvc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_80ue7"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_0flj5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_gyeyv"]
+
+[sub_resource type="Resource" id="Resource_j7kcx"]
+script = ExtResource("2_4s276")
+type_degats = 2
+formule = "1d1+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u8352"]
+script = ExtResource("1_txmq0")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +1, 1d1+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4s276")]([SubResource("Resource_j7kcx")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_80ue7")
+nom = "Ice Phantom"
+nom_inconnu = "Ghostly Figure"
+description = "Import Wizardry V : PV 1d5+7 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
+MR/DIS du fichier : 40/40.
+Nom d'origine non identifié : Ghostly Figure.
+On hit, chance for:paralyze"
+icon = ExtResource("3_x2sci")
+sprite = ExtResource("6_0flj5")
+classe_armure = 17
+mr = 40
+dissimulation = 40
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "1d5+7"
+bonus_attaque = 1
+degats = "1d1+1"
+"capacites_innées" = Array[ExtResource("1_txmq0")]([SubResource("Resource_u8352")])
+xp_donnee = 1627

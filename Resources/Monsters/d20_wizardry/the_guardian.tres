@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ixskk"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s6ave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aura_of_vitality.tres" id="3_4yyhu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blinding_smite.tres" id="4_lbnxv"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_gxdbg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_fijeu"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_ig8dq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_qoqkm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_grbsv"]
+
+[sub_resource type="Resource" id="Resource_omu71"]
+script = ExtResource("2_s6ave")
+type_degats = 2
+formule = "2d8+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vtrjy"]
+script = ExtResource("1_ixskk")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +4, 2d8+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_omu71")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hdrkm"]
+script = ExtResource("2_s6ave")
+type_degats = 2
+formule = "1d8+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k0lpd"]
+script = ExtResource("1_ixskk")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d8+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_hdrkm")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_tqnxd"]
+script = ExtResource("2_s6ave")
+type_degats = 2
+formule = "1d8+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qm4gb"]
+script = ExtResource("1_ixskk")
+nom = "Attack 3"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d8+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_tqnxd")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_ig8dq")
+nom = "The Guardian"
+nom_inconnu = "The Guardian"
+description = "Import Wizardry V : PV 6d3+42 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 3 attaque(s).
+MR/DIS du fichier : 50/75.
+Nom d'origine non identifié : The Guardian.
+On hit, chance for:instant death
+Spells(50%):M3"
+icon = ExtResource("5_gxdbg")
+sprite = ExtResource("8_qoqkm")
+classe = 0
+classe_armure = 20
+mr = 50
+dissimulation = 75
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "6d3+42"
+pv_actuels = 54
+pv_max = 54
+bonus_attaque = 4
+nb_attaques = 3
+degats = "2d8+8"
+"capacites_innées" = Array[ExtResource("1_ixskk")]([SubResource("Resource_vtrjy"), SubResource("Resource_k0lpd"), SubResource("Resource_qm4gb"), ExtResource("3_4yyhu"), ExtResource("4_lbnxv")])
+xp_donnee = 7268

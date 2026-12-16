@@ -6,11 +6,11 @@
 
 [sub_resource type="Resource" id="Resource_2kl8p"]
 script = ExtResource("2_p24bl")
+stat_attaque = ""
 modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 modificateur_degats = "72"
 stat_defense_degats = "mdf"
 element = 14
@@ -18,7 +18,6 @@ modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
 bits_options = 4225
-stat_attaque = ""
 
 [resource]
 script = ExtResource("3_6tre8")

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2dyr1"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_dnbe5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_e5h50"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_s5m07"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mwnqg"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_og6cy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_noqag"]
+
+[sub_resource type="Resource" id="Resource_85304"]
+script = ExtResource("2_dnbe5")
+type_degats = 2
+formule = "3d6+18"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3x4uu"]
+script = ExtResource("1_2dyr1")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +4, 3d6+18, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_dnbe5")]([SubResource("Resource_85304")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_mwnqg")
+nom = "Golem"
+nom_inconnu = "Golem"
+description = "Import Wizardry V : PV 6d2+36 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+MR/DIS du fichier : 50/75.
+Nom d'origine non identifié : Golem."
+icon = ExtResource("3_e5h50")
+sprite = ExtResource("6_og6cy")
+classe_armure = 20
+mr = 50
+dissimulation = 75
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "6d2+36"
+pv_actuels = 45
+pv_max = 45
+bonus_attaque = 4
+degats = "3d6+18"
+"capacites_innées" = Array[ExtResource("1_2dyr1")]([SubResource("Resource_3x4uu")])
+xp_donnee = 6213

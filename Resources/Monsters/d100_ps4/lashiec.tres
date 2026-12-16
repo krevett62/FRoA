@@ -65,11 +65,11 @@ usages_max_capacites = {
 "legeon": 1
 }
 cout_capacites = {
+"anothergate": 4,
 "deathspell": 6,
 "legeon": 6,
-"thunder_halbert": 4,
-"anothergate": 4,
-"possession": 4
+"possession": 4,
+"thunder_halbert": 4
 }
 attaque_de_base_capacites = {
 "thunder_halbert": true

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_awgch"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_jfhs5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/arms_of_hadar.tres" id="3_038cu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="4_tq6ki"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/catapult.tres" id="5_6e154"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/color_spray.tres" id="6_y0yrl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_j1350"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_8voqc"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_gx8i0"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_17pce"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_lvbcj"]
+
+[sub_resource type="Resource" id="Resource_474tr"]
+script = ExtResource("2_jfhs5")
+type_degats = 2
+formule = "1d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_64ca6"]
+script = ExtResource("1_awgch")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +3, 1d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_jfhs5")]([SubResource("Resource_474tr")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("9_gx8i0")
+nom = "Gypsy"
+nom_inconnu = "Woman in Robes"
+description = "Import Wizardry V : PV 5d2+6 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+MR/DIS du fichier : 20/20.
+Nom d'origine non identifié : Woman in Robes.
+Spells(75%):M1/C1 Can call for help(15%)"
+icon = ExtResource("7_j1350")
+sprite = ExtResource("10_17pce")
+classe = 2
+classe_armure = 11
+mr = 20
+dissimulation = 20
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "5d2+6"
+pv_actuels = 14
+pv_max = 14
+bonus_attaque = 3
+degats = "1d4+0"
+"capacites_innées" = Array[ExtResource("1_awgch")]([SubResource("Resource_64ca6"), ExtResource("3_038cu"), ExtResource("4_tq6ki"), ExtResource("5_6e154"), ExtResource("6_y0yrl")])
+xp_donnee = 490
+ai_bit = 75

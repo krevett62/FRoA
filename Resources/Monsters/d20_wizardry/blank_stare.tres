@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_gd5q0"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mogao"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="3_yio6v"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="4_yoc0o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="5_4bhv4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="6_lgpck"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_x5wy8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_r7tqp"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_3a1on"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_rw7h6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_coac8"]
+
+[sub_resource type="Resource" id="Resource_ehk62"]
+script = ExtResource("2_mogao")
+type_degats = 2
+formule = "2d8+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fvd4g"]
+script = ExtResource("1_gd5q0")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +8, 2d8+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_mogao")]([SubResource("Resource_ehk62")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("9_3a1on")
+nom = "Blank Stare"
+nom_inconnu = "Etherial Gaze"
+description = "Import Wizardry V : PV 15d2+45 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque(s).
+MR/DIS du fichier : 35/65.
+Nom d'origine non identifié : Etherial Gaze.
+On hit, chance for:sleep, poison, paralyze
+Spells(75%):M4/C5"
+icon = ExtResource("7_x5wy8")
+sprite = ExtResource("10_rw7h6")
+classe_armure = 20
+mr = 35
+dissimulation = 65
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "15d2+45"
+pv_actuels = 68
+pv_max = 68
+bonus_attaque = 8
+degats = "2d8+0"
+"capacites_innées" = Array[ExtResource("1_gd5q0")]([SubResource("Resource_fvd4g"), ExtResource("3_yio6v"), ExtResource("4_yoc0o"), ExtResource("5_4bhv4"), ExtResource("6_lgpck")])
+xp_donnee = 8784
+ai_bit = 75

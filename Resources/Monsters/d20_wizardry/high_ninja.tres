@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_dr7vn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_74e7f"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tkps0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_c3ntf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gv2a7"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/High_Ninja.png" id="6_i0dg2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_ebjxw"]
+
+[sub_resource type="Resource" id="Resource_uf6ik"]
+script = ExtResource("2_74e7f")
+type_degats = 2
+formule = "2d4+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_algod"]
+script = ExtResource("1_dr7vn")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +7, 2d4+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_74e7f")]([SubResource("Resource_uf6ik")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_1krms"]
+script = ExtResource("2_74e7f")
+type = 1
+formule = "4"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_k7xho"]
+script = ExtResource("1_dr7vn")
+nom = "Regeneration"
+description = "Récupère 4 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_74e7f")]([SubResource("Resource_1krms")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_gv2a7")
+nom = "High Ninja"
+nom_inconnu = "Breeze"
+description = "Import Wizardry V : PV 12d4+22 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 4 attaque(s).
+MR/DIS du fichier : 25/45.
+Nom d'origine non identifié : Breeze.
+On hit, chance for:sleep, poison, paralyze, instant death
+Regen 4hp per round"
+icon = ExtResource("3_tkps0")
+sprite = ExtResource("6_i0dg2")
+classe = 9
+classe_armure = 22
+mr = 25
+dissimulation = 45
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "12d4+22"
+pv_actuels = 52
+pv_max = 52
+bonus_attaque = 7
+nb_attaques = 4
+degats = "2d4+4"
+"capacites_innées" = Array[ExtResource("1_dr7vn")]([SubResource("Resource_algod"), SubResource("Resource_k7xho")])
+xp_donnee = 7248

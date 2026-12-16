@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2decq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qhqc5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_y6i8s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_en6hg"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7rdnl"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_goouw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_q2obu"]
+
+[sub_resource type="Resource" id="Resource_n6n1x"]
+script = ExtResource("2_qhqc5")
+type_degats = 2
+formule = "1d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xobd5"]
+script = ExtResource("1_2decq")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +10, 1d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_qhqc5")]([SubResource("Resource_n6n1x")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_7rdnl")
+nom = "CLONE"
+nom_inconnu = "CLONE"
+description = "Import Wizardry V : PV 18d1+62 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +10, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : CLONE."
+icon = ExtResource("3_y6i8s")
+sprite = ExtResource("6_goouw")
+classe = 0
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "18d1+62"
+pv_actuels = 80
+pv_max = 80
+bonus_attaque = 10
+degats = "1d4+0"
+"capacites_innées" = Array[ExtResource("1_2decq")]([SubResource("Resource_xobd5")])
+xp_donnee = 9000

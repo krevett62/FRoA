@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mjos6"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_f7s41"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aganazzar_s_scorcher.tres" id="3_4idds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="4_8ypmd"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_a1678"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_0isi2"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_jg1iw"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_t5j7o"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_mmm5x"]
+
+[sub_resource type="Resource" id="Resource_0ntlm"]
+script = ExtResource("2_f7s41")
+type_degats = 2
+formule = "1d6+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j5qso"]
+script = ExtResource("1_mjos6")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d6+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_f7s41")]([SubResource("Resource_0ntlm")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_jg1iw")
+nom = "Samurai"
+nom_inconnu = "Man of Swords"
+description = "Import Wizardry V : PV 7d3+10 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Man of Swords.
+Spells(50%):M2"
+icon = ExtResource("5_a1678")
+sprite = ExtResource("8_t5j7o")
+classe = 0
+classe_armure = 16
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "7d3+10"
+pv_actuels = 24
+pv_max = 24
+bonus_attaque = 4
+nb_attaques = 2
+degats = "1d6+2"
+"capacites_innées" = Array[ExtResource("1_mjos6")]([SubResource("Resource_j5qso"), ExtResource("3_4idds"), ExtResource("4_8ypmd")])
+xp_donnee = 1092

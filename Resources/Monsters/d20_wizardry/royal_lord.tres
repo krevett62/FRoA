@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_u0qrn"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6r5oa"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_k82nq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_b1tfe"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_m1rb5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_ssf4u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_2hsvi"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_3550a"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_jnlnh"]
+
+[sub_resource type="Resource" id="Resource_65pxu"]
+script = ExtResource("2_6r5oa")
+type_degats = 2
+formule = "1d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fmloi"]
+script = ExtResource("1_u0qrn")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d8+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_6r5oa")]([SubResource("Resource_65pxu")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_2hsvi")
+nom = "Royal Lord"
+nom_inconnu = "Regal Figure"
+description = "Import Wizardry V : PV 10d3+16 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Regal Figure.
+Spells(70%):C5"
+icon = ExtResource("5_m1rb5")
+sprite = ExtResource("8_3550a")
+classe = 3
+classe_armure = 18
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "10d3+16"
+pv_actuels = 36
+pv_max = 36
+bonus_attaque = 6
+nb_attaques = 2
+degats = "1d8+2"
+"capacites_innées" = Array[ExtResource("1_u0qrn")]([SubResource("Resource_fmloi"), ExtResource("3_k82nq"), ExtResource("4_b1tfe")])
+xp_donnee = 2128
+ai_bit = 70

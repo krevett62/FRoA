@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8cavv"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8u7jb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_v3kso"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_r10av"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_vr6q6"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_6c01u"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_l7xk8"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_ea1yk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_wiekw"]
+
+[sub_resource type="Resource" id="Resource_j28kq"]
+script = ExtResource("2_8u7jb")
+type_degats = 2
+formule = "1d8+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pdl5s"]
+script = ExtResource("1_8cavv")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d8+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_8u7jb")]([SubResource("Resource_j28kq")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_l7xk8")
+nom = "Halycon"
+nom_inconnu = "Halycon"
+description = "Import Wizardry V : PV 8d4+32 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
+MR/DIS du fichier : 35/50.
+Nom d'origine non identifié : Halycon.
+Spells(75%):C5 Can call for help(35%)"
+icon = ExtResource("5_vr6q6")
+sprite = ExtResource("8_ea1yk")
+classe_armure = 16
+mr = 35
+dissimulation = 50
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "8d4+32"
+pv_actuels = 52
+pv_max = 52
+bonus_attaque = 5
+nb_attaques = 3
+degats = "1d8+4"
+"capacites_innées" = Array[ExtResource("1_8cavv")]([SubResource("Resource_pdl5s"), ExtResource("3_v3kso"), ExtResource("4_r10av")])
+xp_donnee = 4447
+ai_bit = 75

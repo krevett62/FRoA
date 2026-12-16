@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_hnk6d"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4g4cl"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_v8g3k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_b0onf"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_yy8q4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_o8301"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_75lqt"]
+
+[sub_resource type="Resource" id="Resource_80o62"]
+script = ExtResource("2_4g4cl")
+type_degats = 2
+formule = "2d5+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d7gvy"]
+script = ExtResource("1_hnk6d")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +3, 2d5+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_4g4cl")]([SubResource("Resource_80o62")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_27xy8"]
+script = ExtResource("2_4g4cl")
+type_degats = 3
+formule = "2d5+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2xn48"]
+script = ExtResource("1_hnk6d")
+nom = "Breath (Fire)"
+description = "Souffle de Fire.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_4g4cl")]([SubResource("Resource_27xy8")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_yy8q4")
+nom = "Demon Dog"
+nom_inconnu = "Dark Beast"
+description = "Import Wizardry V : PV 5d4+10 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+MR/DIS du fichier : 20/20.
+Nom d'origine non identifié : Dark Beast.
+Breath attack(60%, Fire)"
+icon = ExtResource("3_v8g3k")
+sprite = ExtResource("6_o8301")
+classe_armure = 14
+mr = 20
+dissimulation = 20
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "5d4+10"
+pv_actuels = 23
+pv_max = 23
+bonus_attaque = 3
+degats = "2d5+2"
+"capacites_innées" = Array[ExtResource("1_hnk6d")]([SubResource("Resource_d7gvy"), SubResource("Resource_2xn48")])
+xp_donnee = 2186
+ai_bit = 60

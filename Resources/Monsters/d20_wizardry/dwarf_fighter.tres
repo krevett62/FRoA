@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ao5xj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_d2r8n"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_k7sot"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_73r8c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xg27w"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_j2b8c"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_84ois"]
+
+[sub_resource type="Resource" id="Resource_bn6m0"]
+script = ExtResource("2_d2r8n")
+type_degats = 2
+formule = "1d5+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j4fei"]
+script = ExtResource("1_ao5xj")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +3, 1d5+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_d2r8n")]([SubResource("Resource_bn6m0")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_xg27w")
+nom = "Dwarf Fighter"
+nom_inconnu = "Dwarf Fighter"
+description = "Import Wizardry V : PV 4d3+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Dwarf Fighter."
+icon = ExtResource("3_k7sot")
+sprite = ExtResource("6_j2b8c")
+classe = 0
+classe_armure = 13
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "4d3+10"
+pv_actuels = 18
+pv_max = 18
+bonus_attaque = 3
+degats = "1d5+1"
+"capacites_innées" = Array[ExtResource("1_ao5xj")]([SubResource("Resource_j4fei")])
+xp_donnee = 556

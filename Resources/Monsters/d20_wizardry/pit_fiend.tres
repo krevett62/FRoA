@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wupav"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_h68hn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_d2shl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_gtfvr"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_f5uvi"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_4mkux"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_b7p3k"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_yiwi0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_ypsfb"]
+
+[sub_resource type="Resource" id="Resource_dld3i"]
+script = ExtResource("2_h68hn")
+type_degats = 2
+formule = "5d8+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_y2u03"]
+script = ExtResource("1_wupav")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +8, 5d8+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_h68hn")]([SubResource("Resource_dld3i")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_lvrsx"]
+script = ExtResource("2_h68hn")
+type_degats = 2
+formule = "7d12+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qxqs4"]
+script = ExtResource("1_wupav")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +8, 7d12+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_h68hn")]([SubResource("Resource_lvrsx")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_kqxk0"]
+script = ExtResource("2_h68hn")
+type = 1
+formule = "2"
+categories_dispel = PackedStringArray()
+duree_type = 3
+declencher_chaque_tour = true
+
+[sub_resource type="Resource" id="Resource_r50hx"]
+script = ExtResource("1_wupav")
+nom = "Regeneration"
+description = "Récupère 2 PV par tour."
+categorie = "Compétence"
+cost = 4
+cible = 6
+effets_hit = Array[ExtResource("2_h68hn")]([SubResource("Resource_kqxk0")])
+statut_inflige = "regeneration"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("7_b7p3k")
+nom = "Pit Fiend"
+nom_inconnu = "Greater Fiend"
+description = "Import Wizardry V : PV 15d5+27 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 2 attaque(s).
+MR/DIS du fichier : 45/55.
+Nom d'origine non identifié : Greater Fiend.
+Spells(75%):M5 Can call for help(20%)
+Regen 2hp per round"
+icon = ExtResource("5_f5uvi")
+sprite = ExtResource("8_yiwi0")
+classe_armure = 23
+mr = 45
+dissimulation = 55
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "15d5+27"
+pv_actuels = 72
+pv_max = 72
+bonus_attaque = 8
+nb_attaques = 2
+degats = "5d8+0"
+"capacites_innées" = Array[ExtResource("1_wupav")]([SubResource("Resource_y2u03"), SubResource("Resource_qxqs4"), ExtResource("3_d2shl"), ExtResource("4_gtfvr"), SubResource("Resource_r50hx")])
+xp_donnee = 15364
+ai_bit = 75

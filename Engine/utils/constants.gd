@@ -63,8 +63,8 @@ const DELAI_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 0.15
 ## l'autre, et le nombre d'impacts ne se lirait pas.
 ##
 ## ⚠️ PUREMENT VISUEL, comme le nombre d'impacts lui-même. C'EST ICI QU'ON LE RÈGLE, et nulle part ailleurs.
-const OFFSET_MIN_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 5.0
-const OFFSET_MAX_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 15.0
+const OFFSET_MIN_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 15.0
+const OFFSET_MAX_ENTRE_LES_IMPACTS_EN_CLASSIQUE: float = 25.0
 
 # ⭐⭐⭐ LA SURPRISE D'UN COMBAT — LES QUATRE SEUILS, ET DEUX FAÇONS DE LA JET. C'est ICI qu'on les règle.
 #
@@ -222,6 +222,13 @@ const PIXELS_PAR_CASE: float = 64.0
 ## et de suffixes) : 2 = un préfixe et un suffixe, la règle de l'usage — « Flamboyante Épée longue de la
 ## Furie ». C'est le PLAFOND que `Affixes.enrichir` respecte, quelle que soit l'expression de dés demandée.
 const AFFIXES_MAX_PAR_OBJET: int = 2
+const AFFIXES_MAX_OBJET_MAGIQUE: int = 2
+const AFFIXES_MAX_OBJET_RARE: int = 3
+const AFFIXES_MAX_OBJET_EPIQUE: int = 4
+const AFFIXES_MAX_OBJET_MYTHIQUE: int = 5
+const AFFIXES_MAX_OBJET_LEGENDAIRE: int = 6
+const AFFIXES_MAX_OBJET_ARTEFACT: int = 8
+const AFFIXES_MAX_OBJET_DIVIN: int = 10
 ## ⭐ COMBIEN DE SECONDES DURE UN ROUND : c'est le « timer » du mode temps réel. L'auteur en donne deux
 ## ordres de grandeur — de l'ordre de la SECONDE pour un action-RPG à la Diablo, jusqu'à 6 SECONDES pour un
 ## jeu à pause active où le round garde tout son sens. La valeur ci-dessous est celle du second cas : un jeu
@@ -1290,10 +1297,13 @@ static func get_nom_methode_caracteristiques(methode: MethodeCaracteristiques) -
 # A revoir (peu_commun = magique, mythique, relique et divin à ajouter)
 const RARITY_COLORS: Dictionary = {
 	"Commun": Color.WHITE,
-	"Peu commun": Color.WEB_GREEN,
+	"Magique": Color.WEB_GREEN,
 	"Rare": Color.DODGER_BLUE,
 	"Épique": Color.MEDIUM_PURPLE,
-	"Légendaire": Color.GOLD
+	"Mythique": Color.CRIMSON,
+	"Légendaire": Color.GOLD,
+	"Artefact": Color.GOLDENROD,
+	"Divin": Color.DEEP_PINK
 }
 
 enum TypeDegats {

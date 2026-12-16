@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_g44pc"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_k5f00"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1ifc1"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ywyhs"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_t0f3v"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_psmtq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_03xrh"]
+
+[sub_resource type="Resource" id="Resource_f0dot"]
+script = ExtResource("2_k5f00")
+type_degats = 2
+formule = "1d10+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e0ydm"]
+script = ExtResource("1_g44pc")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d10+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k5f00")]([SubResource("Resource_f0dot")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_t0f3v")
+nom = "Basilisk"
+nom_inconnu = "Giant Lizard"
+description = "Import Wizardry V : PV 10d4+20 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque(s).
+MR/DIS du fichier : 35/45.
+Nom d'origine non identifié : Giant Lizard."
+icon = ExtResource("3_1ifc1")
+sprite = ExtResource("6_psmtq")
+classe_armure = 17
+mr = 35
+dissimulation = 45
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "10d4+20"
+pv_actuels = 45
+pv_max = 45
+bonus_attaque = 6
+degats = "1d10+1"
+"capacites_innées" = Array[ExtResource("1_g44pc")]([SubResource("Resource_e0ydm")])
+xp_donnee = 3718

@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v2wjq"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_yb4ax"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2mmom"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_r33if"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_snq5c"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_0uwwa"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_ex45l"]
+
+[sub_resource type="Resource" id="Resource_noq0d"]
+script = ExtResource("2_yb4ax")
+type_degats = 2
+formule = "2d6+6"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e3u70"]
+script = ExtResource("2_yb4ax")
+type = 3
+cible_stat = 5
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_tcn2q"]
+script = ExtResource("1_v2wjq")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +4, 2d6+6, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : « Armure détruite », cumulable, levable par les remèdes)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yb4ax")]([SubResource("Resource_noq0d"), SubResource("Resource_e3u70")])
+statut_inflige = "curse"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dmnn1"]
+script = ExtResource("2_yb4ax")
+type_degats = 2
+formule = "1d8+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bqnfd"]
+script = ExtResource("1_v2wjq")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d8+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_yb4ax")]([SubResource("Resource_dmnn1")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_snq5c")
+nom = "Armor Eater"
+nom_inconnu = "Strange Animal"
+description = "Import Wizardry V : PV 7d4+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
+MR/DIS du fichier : 35/35.
+Nom d'origine non identifié : Strange Animal.
+On hit, chance for:armor destroyed"
+icon = ExtResource("3_2mmom")
+sprite = ExtResource("6_0uwwa")
+classe_armure = 18
+mr = 35
+dissimulation = 35
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "7d4+12"
+pv_actuels = 30
+pv_max = 30
+bonus_attaque = 4
+nb_attaques = 2
+degats = "2d6+6"
+"capacites_innées" = Array[ExtResource("1_v2wjq")]([SubResource("Resource_tcn2q"), SubResource("Resource_bqnfd")])
+xp_donnee = 3100

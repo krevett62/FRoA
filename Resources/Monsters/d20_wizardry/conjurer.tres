@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tfsmx"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_isnsc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aganazzar_s_scorcher.tres" id="3_b0qyo"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="4_nbqrm"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_qogce"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_4vq06"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_u6phu"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_41ymq"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_ukhxi"]
+
+[sub_resource type="Resource" id="Resource_5ec18"]
+script = ExtResource("2_isnsc")
+type_degats = 2
+formule = "1d3+1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_687w7"]
+script = ExtResource("1_tfsmx")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +3, 1d3+1, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_isnsc")]([SubResource("Resource_5ec18")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("7_u6phu")
+nom = "Conjurer"
+nom_inconnu = "Man in Robes"
+description = "Import Wizardry V : PV 5d2+7 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Man in Robes.
+Spells(100%):M2"
+icon = ExtResource("5_qogce")
+sprite = ExtResource("8_41ymq")
+classe = 2
+classe_armure = 11
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "5d2+7"
+pv_actuels = 15
+pv_max = 15
+bonus_attaque = 3
+degats = "1d3+1"
+"capacites_innées" = Array[ExtResource("1_tfsmx")]([SubResource("Resource_687w7"), ExtResource("3_b0qyo"), ExtResource("4_nbqrm")])
+xp_donnee = 482
+ai_bit = 100

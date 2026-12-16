@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sej5k"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_3y0ib"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ttji5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ic7ff"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_v503h"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_wwww8"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_2s35d"]
+
+[sub_resource type="Resource" id="Resource_ecvpv"]
+script = ExtResource("2_3y0ib")
+type_degats = 2
+formule = "3d12+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xs2ss"]
+script = ExtResource("2_3y0ib")
+type = 3
+cible_stat = 10
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_0jvgj"]
+script = ExtResource("1_sej5k")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +6, 3d12+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : Drain (Constitution), cumulable, levable par les remèdes)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3y0ib")]([SubResource("Resource_ecvpv"), SubResource("Resource_xs2ss")])
+statut_inflige = "curse"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_0oetx"]
+script = ExtResource("2_3y0ib")
+type_degats = 2
+formule = "2d12+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p2obn"]
+script = ExtResource("1_sej5k")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +6, 2d12+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3y0ib")]([SubResource("Resource_0oetx")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_cdlbq"]
+script = ExtResource("2_3y0ib")
+type_degats = 2
+formule = "1d12+12"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_om3jk"]
+script = ExtResource("1_sej5k")
+nom = "Attack 3"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d12+12, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_3y0ib")]([SubResource("Resource_cdlbq")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_v503h")
+nom = "Crimson Weir"
+nom_inconnu = "Weird Thing"
+description = "Import Wizardry V : PV 10d8+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Weird Thing.
+On hit, chance for:drain vitality"
+icon = ExtResource("3_ttji5")
+sprite = ExtResource("6_wwww8")
+classe_armure = 15
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "10d8+18"
+pv_actuels = 63
+pv_max = 63
+bonus_attaque = 6
+nb_attaques = 3
+degats = "3d12+12"
+"capacites_innées" = Array[ExtResource("1_sej5k")]([SubResource("Resource_0jvgj"), SubResource("Resource_p2obn"), SubResource("Resource_om3jk")])
+xp_donnee = 4256

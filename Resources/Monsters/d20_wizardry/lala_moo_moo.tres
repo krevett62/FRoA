@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fayrm"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_e2oj0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/delayed_blast_fireball.tres" id="3_533d2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="4_sqhsw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/abi_dalzim_s_horrid_wilting.tres" id="5_mdlfc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/earthquake.tres" id="6_c0mln"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_iqdjx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_4sijw"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_d0m4y"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_qff88"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_ptuav"]
+
+[sub_resource type="Resource" id="Resource_l0q3u"]
+script = ExtResource("2_e2oj0")
+type_degats = 2
+formule = "1d10+10"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1cvpr"]
+script = ExtResource("2_e2oj0")
+type = 3
+cible_stat = 10
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_busof"]
+script = ExtResource("2_e2oj0")
+type = 3
+cible_stat = 5
+formule = "1"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_1yv31"]
+script = ExtResource("1_fayrm")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +23, 1d10+10, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)
+(import Wizardry : drain de niveau, réparable au temple seulement)
+(import Wizardry : Drain (Constitution), cumulable, levable par les remèdes)
+(import Wizardry : « Armure détruite », cumulable, levable par les remèdes)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_l0q3u"), SubResource("Resource_1cvpr"), SubResource("Resource_busof")])
+statut_inflige = "level_drained"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_sjkdx"]
+script = ExtResource("2_e2oj0")
+type_degats = 12
+formule = "1d10+10"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nkgag"]
+script = ExtResource("1_fayrm")
+nom = "Breath (Poison)"
+description = "Souffle de Poison.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_sjkdx")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("9_d0m4y")
+nom = "LaLa Moo-Moo"
+nom_inconnu = "LaLa Moo-Moo"
+description = "Import Wizardry V : PV 44d4+404 (fidèle), AC -10 du fichier (convertie par 20 - AC), ToHit +23, 5 attaque(s).
+MR/DIS du fichier : 80/100.
+Nom d'origine non identifié : LaLa Moo-Moo.
+On hit, chance for:level drain(2), drain vitality, paralyze, armor destroyed
+Spells(40%):M7/C8
+Breath attack(20%, Poison) Regen 4hp per round"
+icon = ExtResource("7_iqdjx")
+sprite = ExtResource("10_qff88")
+classe_armure = 30
+mr = 80
+dissimulation = 100
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "44d4+404"
+pv_actuels = 514
+pv_max = 514
+bonus_attaque = 23
+nb_attaques = 5
+degats = "1d10+10"
+"capacites_innées" = Array[ExtResource("1_fayrm")]([SubResource("Resource_1yv31"), ExtResource("3_533d2"), ExtResource("4_sqhsw"), ExtResource("5_mdlfc"), ExtResource("6_c0mln"), SubResource("Resource_nkgag")])
+xp_donnee = 790401
+ai_bit = 40

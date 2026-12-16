@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kukdr"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wv6mm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_uy7sj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_3pcab"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cloudkill.tres" id="5_t1hvy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/cone_of_cold.tres" id="6_p63io"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_tskdj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_165k5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_a880n"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_ea8ve"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_5h12g"]
+
+[sub_resource type="Resource" id="Resource_7munm"]
+script = ExtResource("2_wv6mm")
+type_degats = 2
+formule = "1d16+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j4bu4"]
+script = ExtResource("1_kukdr")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d16+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_wv6mm")]([SubResource("Resource_7munm")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("9_a880n")
+nom = "Djinni"
+nom_inconnu = "Djinni"
+description = "Import Wizardry V : PV 12d8+80 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
+MR/DIS du fichier : 45/65.
+Nom d'origine non identifié : Djinni.
+Spells(75%):M5/C5"
+icon = ExtResource("7_tskdj")
+sprite = ExtResource("10_ea8ve")
+classe_armure = 18
+mr = 45
+dissimulation = 65
+statuts_immunises = PackedStringArray("sleep", "charmed")
+statuts_au_depart = PackedStringArray()
+hd = "12d8+80"
+pv_actuels = 134
+pv_max = 134
+bonus_attaque = 7
+nb_attaques = 3
+degats = "1d16+8"
+"capacites_innées" = Array[ExtResource("1_kukdr")]([SubResource("Resource_j4bu4"), ExtResource("3_uy7sj"), ExtResource("4_3pcab"), ExtResource("5_t1hvy"), ExtResource("6_p63io")])
+xp_donnee = 10848
+ai_bit = 75

@@ -1,31 +1,51 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://c4ayib3ajj05"]
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_vqf3q"]
-[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_u88bm"]
-[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_2njx1"]
-[ext_resource type="Texture2D" uid="uid://cxdynlbdt77lg" path="res://Assets/Sprites/Monsters/Wizardry/Zombie.png" id="4_ydsyl"]
-[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_custom/10_gp_azurite.tres" id="5_u88bm"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ydsyl"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xhp37"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sgd6s"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_yyh4q"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_myu71"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Zombie.png" id="6_nsit4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_lx0am"]
+
+[sub_resource type="Resource" id="Resource_02vud"]
+script = ExtResource("2_xhp37")
+type_degats = 2
+formule = "1d8+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cyppv"]
+script = ExtResource("1_ydsyl")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +2, 1d8+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_xhp37")]([SubResource("Resource_02vud")])
+statut_inflige = "sleep"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
 
 [resource]
-script = ExtResource("3_2njx1")
+script = ExtResource("5_myu71")
 nom = "Zombie"
-sprite = ExtResource("4_ydsyl")
-alignement = 3
-dexterite = 8
-constitution = 13
-intelligence = 6
-sagesse = 7
-chance = 8
-classe_armure = 9
-vigueur = 2
-statuts_immunises = PackedStringArray()
-hd = "1d8"
-pv_actuels = 9
-pv_max = 9
-degats = "1d3+1"
-chance_de_tresor = 1
-table_de_tresor = Array[Dictionary]([{
-ExtResource("5_u88bm"): 1
-}])
-ai_bit = 0
-metadata/_custom_type_script = "uid://bxgmbrtlw7aol"
+nom_inconnu = "Pale Corpse"
+description = "Import Wizardry V : PV 2d3+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+MR/DIS du fichier : 0/15.
+Nom d'origine non identifié : Pale Corpse.
+On hit, chance for:sleep"
+icon = ExtResource("3_sgd6s")
+sprite = ExtResource("6_nsit4")
+classe_armure = 12
+dissimulation = 15
+statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
+statuts_au_depart = PackedStringArray()
+hd = "2d3+14"
+pv_actuels = 18
+pv_max = 18
+bonus_attaque = 2
+degats = "1d8+0"
+"capacites_innées" = Array[ExtResource("1_ydsyl")]([SubResource("Resource_cyppv")])
+xp_donnee = 1020

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_r1aqo"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gl6e5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_d60un"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lgd2k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1i5ya"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_camdk"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_m6jl5"]
+
+[sub_resource type="Resource" id="Resource_jsbyl"]
+script = ExtResource("2_gl6e5")
+type_degats = 2
+formule = "2d18+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8n4xp"]
+script = ExtResource("1_r1aqo")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +7, 2d18+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gl6e5")]([SubResource("Resource_jsbyl")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_uogv3"]
+script = ExtResource("2_gl6e5")
+type_degats = 2
+formule = "1d24+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hjkxx"]
+script = ExtResource("1_r1aqo")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d24+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_gl6e5")]([SubResource("Resource_uogv3")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_1i5ya")
+nom = "The Mighty Yog"
+nom_inconnu = "The Mighty Yog"
+description = "Import Wizardry V : PV 12d2+124 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
+MR/DIS du fichier : 25/55.
+Nom d'origine non identifié : The Mighty Yog.
+On hit, chance for:paralyze"
+icon = ExtResource("3_d60un")
+sprite = ExtResource("6_camdk")
+classe_armure = 18
+mr = 25
+dissimulation = 55
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "12d2+124"
+pv_actuels = 142
+pv_max = 142
+bonus_attaque = 7
+nb_attaques = 2
+degats = "2d18+8"
+"capacites_innées" = Array[ExtResource("1_r1aqo")]([SubResource("Resource_8n4xp"), SubResource("Resource_hjkxx")])
+xp_donnee = 9792

@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tk24n"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_l5fr4"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_sne3n"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_522mx"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0q4mx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_ysgxy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_uctd1"]
+
+[sub_resource type="Resource" id="Resource_fu2ij"]
+script = ExtResource("2_l5fr4")
+type_degats = 2
+formule = "1d4+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6vgiy"]
+script = ExtResource("1_tk24n")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +2, 1d4+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_l5fr4")]([SubResource("Resource_fu2ij")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_dfjwr"]
+script = ExtResource("1_tk24n")
+nom = "Call for help"
+description = "Le fichier d'origine dit : Can call for help(35%)
+(import Wizardry : à brancher sur un patron d'invocation)"
+categorie = "Compétence"
+cost = 0
+unused_placeholder = true
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+
+[resource]
+script = ExtResource("5_0q4mx")
+nom = "Bon Bon"
+nom_inconnu = "Dark Glow"
+description = "Import Wizardry V : PV 2d3+4 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+MR/DIS du fichier : 0/0.
+Nom d'origine non identifié : Dark Glow.
+Can call for help(35%)"
+icon = ExtResource("3_sne3n")
+sprite = ExtResource("6_ysgxy")
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "2d3+4"
+pv_actuels = 8
+pv_max = 8
+bonus_attaque = 2
+degats = "1d4+2"
+"capacites_innées" = Array[ExtResource("1_tk24n")]([SubResource("Resource_6vgiy"), SubResource("Resource_dfjwr")])
+xp_donnee = 272
+ai_bit = 35

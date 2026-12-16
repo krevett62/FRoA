@@ -1,20 +1,21 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://ca0jsyluwsgmv"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pj10j"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/lightning_shower.tres" id="2_h1cns"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/anothergate.tres" id="3_vepm1"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/distortion.tres" id="4_pvtdn"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/electric_attack.tres" id="5_orhwi"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_n4bio"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_vvmvg"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Profound Darkness II.png" id="8_ivkdg"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_pj10j"]
+[ext_resource type="Resource" uid="uid://bruf8j8pvws72" path="res://Resources/Powers/d100_ps4/lightning_shower.tres" id="2_h1cns"]
+[ext_resource type="Resource" uid="uid://d5g8uf6ruywb" path="res://Resources/Powers/d100_ps4/anothergate.tres" id="3_vepm1"]
+[ext_resource type="Resource" uid="uid://m41kyvlr1q6o" path="res://Resources/Powers/d100_ps4/distortion.tres" id="4_pvtdn"]
+[ext_resource type="Resource" uid="uid://uds2j84p0erv" path="res://Resources/Powers/d100_ps4/electric_attack.tres" id="5_orhwi"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_n4bio"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_vvmvg"]
+[ext_resource type="Texture2D" uid="uid://d1aocjhvgp1c0" path="res://Assets/Sprites/Monsters/PSIV/Profound Darkness II.png" id="8_ivkdg"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_h1cns"]
 
 [resource]
 script = ExtResource("7_vvmvg")
-classe = 30
 nom = "Profound Darkness II"
 sprite = ExtResource("8_ivkdg")
 gabarit = 5
+classe = 30
 force = 149
 dexterite = 254
 constitution = 37
@@ -48,6 +49,7 @@ resistances = {
 24: 100
 }
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray("plot")
 pv_actuels = 9240
 pv_max = 9240
 mp_actuels = 450
@@ -56,10 +58,10 @@ bonus_attaque = 203
 systeme = 1
 "capacites_innées" = Array[ExtResource("1_pj10j")]([ExtResource("2_h1cns"), ExtResource("3_vepm1"), ExtResource("4_pvtdn"), ExtResource("5_orhwi")])
 cout_capacites = {
-"electric_attack": 4,
-"lightning_shower": 4,
 "anothergate": 4,
-"distortion": 4
+"distortion": 4,
+"electric_attack": 4,
+"lightning_shower": 4
 }
 attaque_de_base_capacites = {
 "electric_attack": true

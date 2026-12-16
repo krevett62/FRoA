@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2s5sb"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_kso46"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_t0fn0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0r4f5"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_srqxt"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_4kgi0"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_7t7qh"]
+
+[sub_resource type="Resource" id="Resource_47tl6"]
+script = ExtResource("2_kso46")
+type_degats = 2
+formule = "2d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_36rs1"]
+script = ExtResource("1_2s5sb")
+nom = "Attack"
+description = "Attaque de mêlée (bonus d'attaque +3, 2d8+2, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kso46")]([SubResource("Resource_47tl6")])
+statut_inflige = "paralysis"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_22uh0"]
+script = ExtResource("2_kso46")
+type_degats = 12
+formule = "2d8+2"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ge61d"]
+script = ExtResource("1_2s5sb")
+nom = "Breath (Poison)"
+description = "Souffle de Poison.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_kso46")]([SubResource("Resource_22uh0")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_srqxt")
+nom = "Horbule"
+nom_inconnu = "Etherial Gaze"
+description = "Import Wizardry V : PV 5d4+20 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+MR/DIS du fichier : 45/45.
+Nom d'origine non identifié : Etherial Gaze.
+On hit, chance for:sleep, poison, paralyze
+Breath attack(60%, Poison)"
+icon = ExtResource("3_t0fn0")
+sprite = ExtResource("6_4kgi0")
+classe_armure = 16
+mr = 45
+dissimulation = 45
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "5d4+20"
+pv_actuels = 33
+pv_max = 33
+bonus_attaque = 3
+degats = "2d8+2"
+"capacites_innées" = Array[ExtResource("1_2s5sb")]([SubResource("Resource_36rs1"), SubResource("Resource_ge61d")])
+xp_donnee = 5520
+ai_bit = 60

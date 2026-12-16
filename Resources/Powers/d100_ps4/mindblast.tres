@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dik50krsyjjxa"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_cqav6"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_wxpj5"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_pb7ir"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_cqav6"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_wxpj5"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_pb7ir"]
 
 [sub_resource type="Resource" id="Resource_x4072"]
 script = ExtResource("2_wxpj5")
@@ -16,10 +16,10 @@ stat_degats = ""
 modificateur_degats = "0"
 element = 20
 porte_une_valeur = false
+statut_principal = 4
 modificateur_effet = "0"
 autorise_critique = false
 bits_options = 136
-statut_principal = 4
 
 [resource]
 script = ExtResource("3_pb7ir")
@@ -32,5 +32,4 @@ systeme = 1
 cout_mana = 0
 poids_ia = 2
 statut_inflige = "paralysis"
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_x4072")

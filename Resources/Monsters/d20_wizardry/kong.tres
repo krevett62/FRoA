@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pt1p7"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_g7vkx"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0hn4f"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7aa6x"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hbx1k"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_7dkr4"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_facgw"]
+
+[sub_resource type="Resource" id="Resource_1k7ww"]
+script = ExtResource("2_g7vkx")
+type_degats = 2
+formule = "1d20+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_s8ymn"]
+script = ExtResource("1_pt1p7")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +10, 1d20+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g7vkx")]([SubResource("Resource_1k7ww")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_exb13"]
+script = ExtResource("2_g7vkx")
+type_degats = 2
+formule = "1d20+24"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gsu0p"]
+script = ExtResource("1_pt1p7")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +10, 1d20+24, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_g7vkx")]([SubResource("Resource_exb13")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[resource]
+script = ExtResource("5_hbx1k")
+nom = "Kong"
+nom_inconnu = "Kong"
+description = "Import Wizardry V : PV 18d4+224 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +10, 4 attaque(s).
+MR/DIS du fichier : 75/75.
+Nom d'origine non identifié : Kong."
+icon = ExtResource("3_0hn4f")
+sprite = ExtResource("6_7dkr4")
+classe_armure = 20
+mr = 75
+dissimulation = 75
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "18d4+224"
+pv_actuels = 269
+pv_max = 269
+bonus_attaque = 10
+nb_attaques = 4
+degats = "1d20+8"
+"capacites_innées" = Array[ExtResource("1_pt1p7")]([SubResource("Resource_s8ymn"), SubResource("Resource_gsu0p")])
+xp_donnee = 37827

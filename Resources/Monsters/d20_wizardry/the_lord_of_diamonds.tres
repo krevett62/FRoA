@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8xjen"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ap2e5"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3nu4d"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q0n0p"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wyhis"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_phndh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_jsv1v"]
+
+[sub_resource type="Resource" id="Resource_prllt"]
+script = ExtResource("2_ap2e5")
+type_degats = 2
+formule = "2d18+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l0i7i"]
+script = ExtResource("1_8xjen")
+nom = "Attack 1"
+description = "Attaque de mêlée (bonus d'attaque +13, 2d18+8, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ap2e5")]([SubResource("Resource_prllt")])
+statut_inflige = "dead"
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_hcfsv"]
+script = ExtResource("2_ap2e5")
+type_degats = 2
+formule = "1d12+4"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1uhki"]
+script = ExtResource("1_8xjen")
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_ap2e5")]([SubResource("Resource_hcfsv")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_c6d2s"]
+script = ExtResource("2_ap2e5")
+type_degats = 3
+formule = "2d18+8"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_glraw"]
+script = ExtResource("1_8xjen")
+nom = "Breath (Fire)"
+description = "Souffle de Fire.
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+categorie = "Compétence"
+cost = 4
+effets_hit = Array[ExtResource("2_ap2e5")]([SubResource("Resource_c6d2s")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+[resource]
+script = ExtResource("5_wyhis")
+nom = "The Lord of Diamonds"
+nom_inconnu = "The Lord of Diamonds"
+description = "Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaque(s).
+MR/DIS du fichier : 99/99.
+Nom d'origine non identifié : The Lord of Diamonds.
+On hit, chance for:instant death
+Breath attack(60%, Fire)"
+icon = ExtResource("3_3nu4d")
+sprite = ExtResource("6_phndh")
+classe_armure = 28
+mr = 99
+dissimulation = 99
+statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
+statuts_au_depart = PackedStringArray()
+hd = "24d1+280"
+pv_actuels = 304
+pv_max = 304
+bonus_attaque = 13
+nb_attaques = 6
+degats = "2d18+8"
+"capacites_innées" = Array[ExtResource("1_8xjen")]([SubResource("Resource_l0i7i"), SubResource("Resource_1uhki"), SubResource("Resource_glraw")])
+xp_donnee = 123451
+ai_bit = 60

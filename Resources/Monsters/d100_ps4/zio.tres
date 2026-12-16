@@ -1,22 +1,23 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://bf0pj8bbxatpj"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_wslfi"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/corrosion.tres" id="2_txnek"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/hewn.tres" id="3_h6ix3"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/black_wave.tres" id="4_fdvq0"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/deathspell.tres" id="5_njusr"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/mindblast.tres" id="6_mj3b4"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="7_xh4fd"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_hnyjd"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_ag3gg"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Zio.png" id="10_mkrhj"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_wslfi"]
+[ext_resource type="Resource" uid="uid://wn3hib24kom5" path="res://Resources/Powers/d100_ps4/corrosion.tres" id="2_txnek"]
+[ext_resource type="Resource" uid="uid://clou7uyx4fefc" path="res://Resources/Powers/d100_ps4/hewn.tres" id="3_h6ix3"]
+[ext_resource type="Resource" uid="uid://c6kn10bhsmh72" path="res://Resources/Powers/d100_ps4/black_wave.tres" id="4_fdvq0"]
+[ext_resource type="Resource" uid="uid://dfgq6xqnn0qns" path="res://Resources/Powers/d100_ps4/deathspell.tres" id="5_njusr"]
+[ext_resource type="Resource" uid="uid://dik50krsyjjxa" path="res://Resources/Powers/d100_ps4/mindblast.tres" id="6_mj3b4"]
+[ext_resource type="Resource" uid="uid://bb0dnxcag7buy" path="res://Resources/Powers/d100_ps4/energy_attack.tres" id="7_xh4fd"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_hnyjd"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_ag3gg"]
+[ext_resource type="Texture2D" uid="uid://b7n070wvr418v" path="res://Assets/Sprites/Monsters/PSIV/Zio.png" id="10_mkrhj"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/amulet_of_wizardry.tres" id="11_kaho4"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="12_txnek"]
 
 [resource]
 script = ExtResource("9_ag3gg")
-classe = 30
 nom = "Zio"
 sprite = ExtResource("10_mkrhj")
+classe = 30
 force = 35
 dexterite = 219
 constitution = 25
@@ -64,12 +65,12 @@ usages_max_capacites = {
 "mindblast": 2
 }
 cout_capacites = {
+"black_wave": 4,
+"corrosion": 4,
 "deathspell": 6,
 "energy_attack": 4,
-"mindblast": 6,
-"corrosion": 4,
 "hewn": 4,
-"black_wave": 4
+"mindblast": 6
 }
 attaque_de_base_capacites = {
 "energy_attack": true
