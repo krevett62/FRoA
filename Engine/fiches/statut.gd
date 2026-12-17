@@ -165,6 +165,30 @@ extends Resource
 ## Ce que l'état fait subir ou apporte. Au moins un effet : un état sans effet ne laisserait
 ## aucune trace dans les statistiques et ne pourrait pas être affiché.
 @export var effets: Array[EffetCapacite] = []
+## ⭐⭐⭐ CE QUE L'ÉTAT REND À QUI LE FRAPPE — SA RIPOSTE (demande de l'auteur, 17 déc. 2026). Ses mots, dans
+## l'ordre : « c'est uniquement sur une capacité passive qu'on a une riposte et sur une capacité active qu'on a
+## un effet en touchant », puis « il faut faire ce que tu suggérais… sinon impossible de créer une capacité
+## active qui serait un effet de protection et procurerait une riposte comme un bouclier de feu ou de froid —
+## là on peut passer par un statut ».
+##
+## LE RAISONNEMENT, ET IL EST JUSTE : un état est porté par la fiche, donc il peut porter la riposte. Une
+## capacité ACTIVE ne le peut pas — ses `effets_hit` tombent sur SA CIBLE, c'est-à-dire sur l'ennemi, jamais sur
+## qui la frappe. Pour qu'un SORT de protection (« bouclier de feu », « bouclier de givre ») riposte, il pose
+## donc un ÉTAT, et c'est cet état-ci qui rend les coups.
+##
+## ⚠️ TROIS DIFFÉRENCES AVEC UNE PASSIVE, ET ELLES SONT VOULUES :
+##   • une passive écrit sa riposte dans les `effets_hit` de la CAPACITÉ — il n'y a pas d'autre endroit pour
+##     elle ; un état a donc sa liste À LUI, et elle ne se confond avec rien ;
+##   • ⚠️ les effets qui POSENT UN ÉTAT sont ignorés dans les `effets_hit` d'une passive (elle les applique déjà
+##     en permanence sur elle-même, voir FicheEntite.traiter_debut_tour), mais ils sont ACCEPTÉS ICI : embraser
+##     celui qui frappe un porteur de « Peau de flammes » est une riposte parfaitement légitime ;
+##   • la riposte d'un état se joue UNE FOIS PAR POSE (un état cumulable posé trois fois rend trois fois), là où
+##     une passive n'existe qu'une fois.
+##
+## ⚠️ Le moment est le MÊME que pour une passive : quand son porteur est TOUCHÉ, une seule fois, là où les
+## effets d'une attaque tombent (voir ApplicationEffets.appliquer_et_rendre). C'est aussi ce qui fait qu'une
+## riposte ne part que si quelqu'un a frappé : un piège n'a personne à qui rendre la monnaie.
+@export var effets_riposte: Array[EffetCapacite] = []
 
 
 ## Polarité, telle qu'elle s'écrit dans un journal ou une infobulle.

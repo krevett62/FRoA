@@ -740,3 +740,92 @@ func test_la_riposte_d_une_passive_tombe_sur_l_attaquant() -> void:
 	)
 
 	_fin("Une passive rend ce qu'elle porte quand son porteur encaisse")
+
+
+## ⭐⭐⭐ LA RIPOSTE D'UN ÉTAT (demande de l'auteur, 17 déc. 2026 : « impossible de créer une capacité active qui
+## serait un effet de protection et procurerait une riposte comme un bouclier de feu ou de froid — là on peut
+## passer par un statut »).
+##
+## C'est la MÊME règle que pour une passive — ce que la créature rend à qui la touche —, mais la source est un
+## ÉTAT, et c'est ce qui permet à un SORT d'en donner un : il pose l'état, l'état rend les coups. Une capacité
+## ACTIVE ne le pourrait pas, ses effets tombant sur sa cible et jamais sur qui la frappe.
+##
+## ⚠️ Et c'est aussi ce qui distingue vraiment les deux sources : un effet qui POSE UN ÉTAT est ignoré dans les
+## `effets_hit` d'une passive (elle l'applique déjà en permanence sur elle-même), mais il est une riposte
+## parfaitement légitime ici — un bouclier de feu embrase qui le frappe.
+func test_la_riposte_d_un_etat_tombe_sur_l_attaquant() -> void:
+	_debut("Un état peut riposter, et un état qui en pose un autre en est une riposte légitime")
+
+	var regles := GameState.get_regles()
+	var coup: Array[EffetCapacite] = [
+		_un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "5")
+	]
+
+	# L'état de l'essai : une riposte de 4 points, et rien d'autre.
+	var etat := Statut.new()
+	etat.id = "essai_bouclier"
+	etat.nom = "Bouclier d'essai"
+	etat.effets_riposte.append(
+		_un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "4")
+	)
+	# ⚠️ LE CATALOGUE SE CONSTRUIT UNE SEULE FOIS, et sa construction commence par un clear() : on la déclenche
+	# AVANT d'y ajouter l'état de l'essai, sinon il est effacé et get_statut rend null (voir Statuts._construire).
+	Statuts.get_tous()
+	Statuts._ajouter(etat)
+
+	var porteuse := _une_fiche("La porteuse", 40)
+	porteuse.appliquer_statut(etat.id, -1, "un sort", null, true, 0, false)
+	var frappeur := _une_fiche("Le frappeur", 40)
+	var cibles: Array[FicheEntite] = [porteuse]
+	ApplicationEffets.appliquer_et_rendre(
+		coup, cibles, regles, false, 0, "", "une lame",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, frappeur
+	)
+	_egal(porteuse.pv_actuels, 35, "Le coup a atteint la porteuse de l'état")
+	_egal(frappeur.pv_actuels, 36, "…et l'état lui a rendu ses 4 points : c'est la riposte")
+
+	# ⚠️⚠️ L'EFFET QUI POSE UN ÉTAT : ACCEPTÉ ICI, IGNORÉ DANS LES effets_hit D'UNE PASSIVE. C'est la différence
+	# entre les deux sources, et elle est mesurable : le même effet, mis sur une passive, ne toucherait personne.
+	var brulure := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "3")
+	brulure.statut_inflige = "un_etat_d_essai"
+	var embrase := Statut.new()
+	embrase.id = "essai_embrasement"
+	embrase.nom = "Embrasement d'essai"
+	embrase.effets_riposte.append(brulure)
+	Statuts._ajouter(embrase)
+
+	var autre_porteuse := _une_fiche("L'autre porteuse", 40)
+	autre_porteuse.appliquer_statut(embrase.id, -1, "un sort", null, true, 0, false)
+	var autre_frappeur := _une_fiche("L'autre frappeur", 40)
+	var deuxieme: Array[FicheEntite] = [autre_porteuse]
+	ApplicationEffets.appliquer_et_rendre(
+		coup, deuxieme, regles, false, 0, "", "une lame",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, autre_frappeur
+	)
+	_egal(
+		autre_frappeur.pv_actuels, 37,
+		"Un effet qui pose un état EST une riposte légitime ici : le feu du bouclier embrase qui le frappe"
+	)
+
+	# ⚠️⚠️ MAIS ON NE RIPOSTE QU'À UNE ATTAQUE : un allié qui SOIGNE la porteuse ne doit pas brûler. Sans cette
+	# porte, mesurée en l'écrivant, la « Peau de flammes » transformait tout soin reçu en brûlure pour le soignant.
+	var soin: Array[EffetCapacite] = [
+		_un_effet(GameConstants.Effect.HEAL, GameConstants.EffectTarget.HP, "10")
+	]
+	var soigneur := _une_fiche("Le soigneur", 40)
+	var avant_le_soin := porteuse.pv_actuels
+	var a_soigner: Array[FicheEntite] = [porteuse]
+	ApplicationEffets.appliquer_et_rendre(
+		soin, a_soigner, regles, false, 0, "", "une prière",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, soigneur
+	)
+	_egal(
+		soigneur.pv_actuels, 40,
+		"Un soin n'est pas une attaque : le soignant ne reçoit RIEN de la riposte"
+	)
+	_egal(
+		porteuse.pv_actuels, mini(avant_le_soin + 10, porteuse.pv_max),
+		"…et le soin, lui, a bien été appliqué (plafonné par les PV maximum, comme partout)"
+	)
+
+	_fin("Un état peut riposter, et un état qui en pose un autre en est une riposte légitime")

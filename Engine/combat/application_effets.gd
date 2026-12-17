@@ -124,27 +124,83 @@ static func appliquer_et_rendre(
 	#
 	# ⚠️ RIEN SANS LANCEUR : un piège, un autel ou une statue n'attaquent personne — il n'y a personne à qui
 	# riposter. ⚠️ Et on ne riposte ni sur soi-même (un soin qui se vise), ni sur un mort.
-	if lanceur != null and lanceur.est_vivant():
+	if lanceur != null and lanceur.est_vivant() and _est_une_attaque(regles, capacite, effets):
 		for membre in cibles:
 			if membre == null or membre == lanceur or not membre.est_vivant():
 				continue
-			for passive in membre.get_capacites_passives():
-				if passive == null:
-					continue
-				for element in passive.effets_hit:
-					var riposte: EffetCapacite = element
-					if riposte == null or not riposte.statut_inflige.strip_edges().is_empty():
-						continue
-					resultat.phrases.append("Riposte de %s !" % passive.nom)
-					var avant_riposte := resultat._instantane(lanceur)
-					var ici_riposte: Array[String] = _appliquer_un_effet(
-							riposte, lanceur, regles, false, 0,
-							GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE,
-							passive.nom, riposte.niveau_effet, lanceur, 0, les_heros, passive, {})
-					resultat.ajouter(
-							lanceur, riposte, ici_riposte, avant_riposte,
-							resultat._instantane(lanceur), false)
+			for riposte in _les_ripostes_de(membre):
+				var effets_de_riposte: Array = riposte["effets"]
+				var nom_de_riposte := str(riposte["nom"])
+				for i in int(riposte["fois"]):
+					resultat.phrases.append("Riposte de %s !" % nom_de_riposte)
+					for element in effets_de_riposte:
+						var effet_de_riposte: EffetCapacite = element
+						if effet_de_riposte == null:
+							continue
+						var avant_riposte := resultat._instantane(lanceur)
+						var ici_riposte: Array[String] = _appliquer_un_effet(
+								effet_de_riposte, lanceur, regles, false, 0,
+								GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE,
+								nom_de_riposte, effet_de_riposte.niveau_effet, lanceur, 0, les_heros, null, {})
+						resultat.ajouter(
+								lanceur, effet_de_riposte, ici_riposte, avant_riposte,
+								resultat._instantane(lanceur), false)
 	return resultat
+
+
+## ⭐⭐⭐ CE QUI VIENT DE TOMBER EST-IL UNE ATTAQUE ? — le seul critère qui décide si l'on riposte, et il a été
+## mesuré en écrivant cette riposte : SANS LUI, un soin lancé par un allié sur le porteur d'une « Peau de
+## flammes » faisait brûler le soignant. On ne rend donc pas un soin en brûlure.
+##
+## La CAPACITÉ fait foi quand l'appelant la nomme — `ReglesCombat.est_offensive`, la lecture de tout le jeu : des
+## dégâts ou une malédiction. Sinon (un piège, un effet appliqué à la main), ce sont les effets appliqués qui
+## parlent, et il faut au moins des DÉGÂTS.
+static func _est_une_attaque(regles: ReglesCombat, capacite: FicheCapacite, effets: Array[EffetCapacite]) -> bool:
+	if capacite != null and regles != null:
+		return regles.est_offensive(capacite)
+	for effet in effets:
+		if effet != null and effet.type == GameConstants.Effect.DAMAGE:
+			return true
+	return false
+
+
+## ⭐⭐⭐ CE QUE CETTE CRÉATURE REND QUAND ELLE ENCAISSE — une entrée par SOURCE, avec son nom et son nombre de
+## poses. C'est le seul endroit qui sait qu'il y a deux sources, et il les traite pareil ensuite :
+##   • ses capacités PASSIVES, par leurs `effets_hit` (voir FicheCapacite). ⚠️ SAUF ceux qui POSENT UN ÉTAT : une
+##     passive les applique déjà en permanence sur elle-même (FicheEntite.traiter_debut_tour), et les 25 seules
+##     passives du catalogue qui portent des `effets_hit` — les régénérations importées du bestiaire — sont
+##     toutes dans cette forme : aucune ne doit se mettre à soigner l'attaquant ;
+##   • ses ÉTATS, par `Statut.effets_riposte` (voir Statut, qui explique pourquoi un état peut riposter et pas
+##     une capacité active). Là, AUCUN filtre : un état qui pose un état sur l'attaquant est une riposte
+##     légitime — c'est un bouclier de feu qui embrase qui le frappe.
+##
+## ⚠️ LE NOMBRE DE POSES EST CELUI DES POSES, PAS DES ENTRÉES : `get_effets_actifs` écrit une entrée PAR EFFET de
+## l'état, et c'est son champ `instances` qui dit combien de fois l'état a été posé — le même piège que pour
+## l'avantage (voir FicheEntite._avantage_du_aux_etats).
+static func _les_ripostes_de(porteur: FicheEntite) -> Array[Dictionary]:
+	var liste: Array[Dictionary] = []
+	if porteur == null:
+		return liste
+	for passive in porteur.get_capacites_passives():
+		if passive == null:
+			continue
+		var effets: Array[EffetCapacite] = []
+		for element in passive.effets_hit:
+			var effet: EffetCapacite = element
+			if effet != null and effet.statut_inflige.strip_edges().is_empty():
+				effets.append(effet)
+		if not effets.is_empty():
+			liste.append({ "nom": passive.nom, "effets": effets, "fois": 1 })
+	for entree in porteur.get_effets_actifs():
+		var statut := Statuts.get_statut(str(entree.get("statut", "")))
+		if statut == null or statut.effets_riposte.is_empty():
+			continue
+		liste.append({
+			"nom": statut.nom,
+			"effets": statut.effets_riposte,
+			"fois": maxi(1, int(entree.get("instances", 1))),
+		})
+	return liste
 
 
 ## Ce que tout le monde appelait (et continue d'appeler) : LES PHRASES du journal, à plat. C'est un simple

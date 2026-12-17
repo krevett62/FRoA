@@ -11,13 +11,21 @@ type_degats = 3
 formule = "50"
 categories_dispel = null
 
+[sub_resource type="Resource" id="Resource_brulure"]
+script = ExtResource("1_mmms0")
+type = 0
+cible_stat = 0
+type_degats = 3
+formule = "1d6"
+
 [resource]
 script = ExtResource("2_ke5jt")
 id = "flameskin"
 nom = "Peau de flammes"
 sigle = "FLM"
-description = "Le feu ne blesse plus, il nourrit."
+description = "Le feu ne blesse plus, il nourrit — et il riposte : qui frappe un porteur de cette peau brûle en retour."
 positif = true
 duree_tours = 8
 etat = 25
 effets = Array[ExtResource("1_mmms0")]([SubResource("Resource_6xeyd")])
+effets_riposte = Array[ExtResource("1_mmms0")]([SubResource("Resource_brulure")])
