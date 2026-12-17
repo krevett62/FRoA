@@ -743,6 +743,18 @@ func _objet_choisi(liste: OptionButton) -> FicheItem:
 	return load(chemin) as FicheItem
 
 
+## Vrai si la fiche connaît DÉJÀ un pouvoir de cet identifiant — quel que soit l'OBJET qui le porte.
+## ⚠️ C'est l'IDENTIFIANT qu'il faut interroger, jamais la référence : le catalogue est dupliqué à l'ajout
+## (voir `_sur_ajout_de_capacite`), donc deux clics donnent deux objets distincts pour un seul pouvoir.
+func _connait_deja(identifiant: String) -> bool:
+	if identifiant.is_empty() or _fiche == null:
+		return false
+	for capacite in _fiche.capacites_innées:
+		if capacite != null and capacite.get_identifiant() == identifiant:
+			return true
+	return false
+
+
 ## ⭐ POSER UNE CAPACITÉ SUR LA FICHE : la capacité elle-même, puis le COÛT et les USAGES qui valent
 ## pour CE PORTEUR. C'est la surcharge que FicheEntite lit avant celle de la capacité (voir
 ## get_cout_effectif et _get_usages_max) : le catalogue n'est jamais modifié, donc un pouvoir
@@ -759,7 +771,12 @@ func _sur_ajout_de_capacite(liste: OptionButton, cout: OptionButton, usages: Spi
 		cout.get_item_metadata(cout.selected)
 	) as GameConstants.AbilityCost
 	var identifiant := capacite.get_identifiant()
-	if not _fiche.capacites_innées.has(capacite):
+	# ⚠️⚠️ ON REGARDE L'IDENTIFIANT, PAS L'OBJET (17 déc. 2026 — retour de l'auteur : « sur la fiche du
+	# monstre les pouvoirs dans sa liste apparaissent 2 fois »). Le catalogue est chargé puis DUPLIQUÉ (voir
+	# la note du dessus : c'est ce qui garde l'original intact pour les autres porteurs), si bien que deux
+	# clics sur la même capacité ajoutaient DEUX objets au même identifiant : `has()` ne les distinguait pas,
+	# et la fiche montrait deux fois le pouvoir — qu'elle jouait alors deux fois.
+	if not _connait_deja(identifiant):
 		_fiche.capacites_innées.append(capacite)
 	_fiche.cout_capacites[identifiant] = valeur
 	if valeur in [

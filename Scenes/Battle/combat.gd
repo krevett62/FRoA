@@ -1323,7 +1323,11 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 				# du d20 (le champ n'existe que pour le classeur, voir FicheCapacite.parametres_d100), et le journal
 				# écrit alors EXACTEMENT la ligne d'avant, au mot près. C'est ce que l'auteur a demandé : « pour le
 				# d20 … pour l'instant tu n'y touches pas ».
-				cap.parametres_d100
+				cap.parametres_d100,
+				# ⚠️ ET LES DÉGÂTS NE SE DISENT QU'UNE FOIS (17 déc. 2026) : quand la couche a déjà écrit
+				# « Guerrier2 subit 23 dégâts (1d24+4) » — le chiffre qui tombe vraiment —, la parenthèse ne
+				# reprend pas le sien (voir JournalDeCombat.la_couche_dit_les_degats).
+				not JournalDeCombat.la_couche_dit_les_degats(detail, cible)
 			))
 
 		# ⭐⭐⭐ L'EFFET SECONDAIRE, JUSTE APRÈS LE COUP, ET AVEC LES MÊMES MOTS QUE LE PLATEAU (16 déc. 2026,

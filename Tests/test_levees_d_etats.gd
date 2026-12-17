@@ -241,6 +241,11 @@ func test_la_mort_reste_relevable_par_la_soldew() -> void:
 		return
 
 	var bete := _bete()
+	# ⚠️⚠️ UN CORPS, PAS UN VIVANT (17 déc. 2026) : un état réservé aux morts ne se POSE pas sur un vivant —
+	# la fiche le fait tomber (voir FicheEntite.appliquer_statut), et c'est « Mort » qu'elle porte alors, pas
+	# l'état demandé. Or ce que la résurrection relève, c'est l'état d'un CORPS : on en fabrique donc un, ce
+	# qui est aussi la seule situation où « Cendres » ou « Mort » se rencontrent vraiment.
+	bete.pv_actuels = 0
 	bete.appliquer_statut(mort.id)
 
 	# ⚠️ « * » (la SolDew) DOIT la lever : c'est tout son objet, et un filtre trop large aurait cassé la

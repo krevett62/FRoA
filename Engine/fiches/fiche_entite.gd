@@ -5093,6 +5093,26 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 		logs.append("%s : résiste à %s" % [nom, statut.nom])
 		return logs
 
+	# ⭐⭐⭐ POSER « MORT » SUR UN VIVANT, C'EST LE FAIRE MOURIR (17 déc. 2026 — retour de l'auteur : « mon
+	# guerrier2 a subi mort et paralysie cependant il avait encore ses pv … l'état paralysie n'apparait pas
+	# mais prend bien effet au début de son tour, comme s'il n'était pas mort »).
+	#
+	# ⚠️⚠️ LE CATALOGUE LE DIT DÉJÀ, et c'est `Statut.reserve_aux_morts` : « Mort » et « Cendres » sont ceux
+	# « qu'un VIVANT ne peut pas porter ». Une créature vivante ne peut donc pas les RECEVOIR — le seul sens
+	# de la demande est qu'elle tombe. Sans cette règle, l'état se posait sur une créature à PV pleins : le
+	# journal écrivait « Guerrier2 : Mort », la pastille affichait MOR, et la créature jouait ses tours.
+	#
+	# ⭐ LA MORT S'ÉCRIT À UN SEUL ENDROIT (`tomber_si_mort`) : on met les PV à zéro et c'est LUI qui pose
+	# l'état, efface les autres, range le corps et signale la quête — exactement comme un coup qui achève.
+	# La fiche porte alors « Mort » PARCE QU'ELLE EST MORTE, et non l'inverse. ⚠️ Pas de récursion possible :
+	# au retour, `est_vivant()` est faux, donc la garde ci-dessus laisse passer la pose faite par la chute.
+	if statut.reserve_aux_morts and est_vivant():
+		var pv_avant := pv_actuels
+		pv_actuels = 0
+		tomber_si_mort(pv_avant)
+		logs.append("%s : %s" % [nom, statut.nom])
+		return logs
+
 	# ⭐⭐ CE QUI ARRIVE À L'ÉTAT DÉJÀ POSÉ, et c'est le CATALOGUE qui tranche (voir Statut.cumulable) :
 	#   • CUMULABLE : on ne retire RIEN, la nouvelle application vit à côté — avec SA force et son
 	#     compteur de tic à elle (deux saignements qui s'ajoutent, deux doses du même venin) ;
@@ -5371,10 +5391,19 @@ func get_effets_actifs() -> Array[Dictionary]:
 		var nom_etat := str(etat.get("nom", ""))
 		var id := str(etat.get("statut", ""))
 		var statut := Statuts.get_statut(id)
-		var entree: Dictionary = par_nom.get(nom_etat, {})
+		# ⭐⭐⭐ LA CLÉ EST L'ÉTAT, PLUS SEULEMENT SA SOURCE (17 déc. 2026 — retour de l'auteur : « l'état
+		# paralysie n'apparait ni dans sa fiche ni sur le portrait mais prend bien effet », et sa fiche
+		# affichait « États : Attack 1 (3) »). ⚠️⚠️ C'ÉTAIT LE NOM DE LA SOURCE QUI SERVAIT DE CLÉ *ET*
+		# D'ÉTIQUETTE : les trois états qu'une seule attaque pose (le drain, la paralysie, la mort, tous
+		# « posés par Attack 1 ») se fondaient en UNE entrée, et le second disparaissait de partout.
+		# Le catalogue nomme l'état (`Statut.nom`, le même mot que le journal) ; la source reste dans
+		# `source`, pour qui veut savoir d'où il vient.
+		var cle_entree := "%s|%s" % [nom_etat, id]
+		var entree: Dictionary = par_nom.get(cle_entree, {})
 		if entree.is_empty():
 			entree = {
-				"nom": nom_etat,
+				"nom": statut.nom if statut != null else (id if not id.is_empty() else nom_etat),
+				"source": nom_etat,
 				# ⭐⭐ UN ÉTAT SANS EFFET MAIS AVEC UN STATUT N'EST PAS NEUTRE : c'est le CATALOGUE qui
 				# dit s'il aide ou s'il nuit (`Statut.positif` — la cachette aide). « Neutre » ne reste
 				# que pour une RÈGLE sans définition, qui n'a aucun avis à donner.
@@ -5427,11 +5456,11 @@ func get_effets_actifs() -> Array[Dictionary]:
 			entree["heures_restantes"] = maxf(
 				float(entree.get("heures_restantes", 0.0)), float(etat["heures_restantes"])
 			)
-		par_nom[nom_etat] = entree
+		par_nom[cle_entree] = entree
 
 	var liste: Array[Dictionary] = []
-	for nom_etat in par_nom:
-		var entree: Dictionary = par_nom[nom_etat]
+	for cle_fusion in par_nom:
+		var entree: Dictionary = par_nom[cle_fusion]
 		entree["texte"] = _texte_etat(entree)
 		liste.append(entree)
 	return liste

@@ -328,7 +328,8 @@ static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: A
 static func detail_du_coup_de_pouvoir(
 	resultat: ResultatAttaque, seuil: String = "", texte_attaque: String = "",
 	element: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE,
-	params_d100: ParametresD100 = null
+	params_d100: ParametresD100 = null,
+	montrer_les_degats: bool = true
 ) -> String:
 	if resultat == null:
 		return ""
@@ -352,7 +353,51 @@ static func detail_du_coup_de_pouvoir(
 		attaque = str(resultat.attaque)
 	if not seuil.strip_edges().is_empty():
 		attaque = "%s (seuil %s)" % [attaque, seuil.strip_edges()]
-	return "%s | %s" % [chiffres_du_coup(resultat, attaque), phrase_du_coup(resultat, element)]
+	# ⭐⭐⭐ LES DÉGÂTS NE SE DISENT QU'UNE FOIS (17 déc. 2026 — retour de l'auteur : « quand le dark lord attaque
+	# j'ai toujours X dégâts de magique affiché avant Guerrier 1 subit YY dégâts : d'où vient cet affichage de
+	# dégâts magiques ? »). ⚠️⚠️ LES DEUX PHRASES NE DONNAIENT PAS LE MÊME CHIFFRE : celle d'ici comptait
+	# `resultat.degats` (le jet d'essai de la couche — 22), celle de la COUCHE comptait ce qui tombe vraiment
+	# (23, « subit 23 dégâts (1d24+4) »). C'est la couche qui a raison : elle seule connaît les défenses, la
+	# résistance et la formule. ⇒ `montrer_les_degats` le dit (voir `la_couche_dit_les_degats`) : quand la
+	# couche a parlé, on ne garde ici que le jet, le VERDICT et le critique.
+	var phrase := phrase_du_coup(resultat, element) if montrer_les_degats else phrase_du_coup_sans_degats(resultat)
+	if phrase.is_empty():
+		return chiffres_du_coup(resultat, attaque)
+	return "%s | %s" % [chiffres_du_coup(resultat, attaque), phrase]
+
+
+## LA PHRASE DU COUP SANS LE CHIFFRE DES DÉGÂTS : le critique, l'issue (« raté », « effleuré », « échec
+## critique ») et l'absorption — tout ce que la phrase de la couche ne dit PAS. C'est le pendant de
+## `phrase_du_coup` : elle sert quand la couche a déjà annoncé les dégâts (voir `la_couche_dit_les_degats`).
+static func phrase_du_coup_sans_degats(resultat: ResultatAttaque) -> String:
+	if resultat == null:
+		return ""
+	var morceaux := PackedStringArray()
+	if resultat.est_critique():
+		morceaux.append("CRITIQUE")
+	if resultat.degats <= 0:
+		var mot := phrase_de_l_issue(resultat)
+		if not mot.is_empty():
+			morceaux.append(mot)
+	if resultat.soins > 0:
+		morceaux.append("absorbe %d" % resultat.soins)
+	return " · ".join(morceaux)
+
+
+## ⭐⭐⭐ LA COUCHE A-T-ELLE DÉJÀ ANNONCÉ LES DÉGÂTS DE CETTE CIBLE ? Ses phrases vivent dans `lignes` (« X subit
+## 23 dégâts (1d24+4) »), et c'est CE chiffre qui tombe : quand il est là, le journal ne redit pas les dégâts
+## avec les siens (voir `detail_du_coup_de_pouvoir`). ⚠️ Cette fonction ne juge que la FORME de la phrase, la
+## même que `ApplicationEffets` écrit depuis toujours (« subit N dégâts ») — pas la moindre donnée du jeu.
+static func la_couche_dit_les_degats(detail: Dictionary, cible: FicheEntite) -> bool:
+	for ligne in (detail.get("lignes", []) as Array):
+		var concernee: FicheEntite = ligne.get("cible", null)
+		if concernee != null and concernee != cible:
+			continue
+		for phrase in (ligne.get("phrases", []) as Array):
+			var mot := str(phrase).to_lower()
+			if mot.contains("subit") and mot.contains("dégât"):
+				return true
+	return false
 
 
 ## LE BLOC DU JET, VERSION d100 (voir `detail_du_coup_de_pouvoir`) : « toucher auto » quand l'option du classeur
@@ -616,9 +661,12 @@ static func bilans_du_rapport(
 		# est justement de ne plus les lire sur deux lignes (voir `detail_du_coup_de_pouvoir`).
 		var resultat: ResultatAttaque = detail.get("resultat", null)
 		if resultat != null:
+			# ⚠️ LES DÉGÂTS NE SE DISENT QU'UNE FOIS : quand la couche les a déjà annoncés (voir
+			# `la_couche_dit_les_degats`), la parenthèse garde le jet, le verdict et le critique, et laisse le
+			# chiffre des dégâts — le vrai — à la phrase de la couche.
 			_noter(bilans, cible, detail_du_coup_de_pouvoir(
 				resultat, seuil, texte_attaque, detail.get("element", GameConstants.TypeDegats.MAGIQUE),
-				params_d100
+				params_d100, not la_couche_dit_les_degats(detail, cible)
 			))
 
 		# ⭐⭐⭐ L'EFFET SECONDAIRE, JUSTE APRÈS LE COUP : son propre jet, dit comme celui de la touche (voir

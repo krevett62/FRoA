@@ -252,3 +252,65 @@ func test_le_combat_voit_le_nouvel_ordre() -> void:
 	)
 
 	_fin("Le tableau réordonné est celui-là même que le combat tient")
+
+
+## ==============================================================================
+## 4. POSER UN ÉTAT RÉSERVÉ AUX MORTS SUR UN VIVANT LE FAIT TOMBER
+## ==============================================================================
+
+## ⭐⭐⭐ RETOUR DE L'AUTEUR (17 déc. 2026) : « mon guerrier2 a subi mort et paralysie cependant il avait encore
+## ses pv … l'état paralysie n'apparait pas mais prend bien effet au début de son tour, comme s'il n'était pas
+## mort ». Le catalogue dit pourtant, par `Statut.reserve_aux_morts`, que « Mort » et « Cendres » sont ceux
+## « qu'un VIVANT ne peut pas porter » : une créature vivante ne peut donc pas les RECEVOIR, et le seul sens
+## d'une telle demande est qu'elle tombe.
+##
+## ⚠️ Ce test lit le CATALOGUE (`Statuts.get_reserves_aux_morts`) : il ne nomme aucun état en dur, et suivra
+## donc l'auteur s'il en ajoute un autre un jour.
+func test_poser_un_etat_reserve_aux_morts_fait_tomber() -> void:
+	_debut("Poser un état réservé aux morts sur un vivant le fait tomber")
+	_isoler()
+
+	var reserves := Statuts.get_reserves_aux_morts()
+	_verifier(not reserves.is_empty(), "Le catalogue déclare au moins un état réservé aux morts")
+	if reserves.is_empty():
+		_fin("Poser un état réservé aux morts sur un vivant le fait tomber")
+		return
+	var mort: Statut = reserves[0]
+
+	# 1. SUR UN VIVANT : il TOMBE, et par le chemin de tout le monde.
+	var vivant := FicheEntite.new()
+	vivant.nom = "Un vivant de test"
+	vivant.pv_max = 40
+	vivant.pv_actuels = 30
+	_verifier(vivant.est_vivant(), "Il est debout, avec des PV, avant la demande")
+	vivant.appliquer_statut(mort.id, -1, "une morsure", null, true, 0, false)
+	_verifier(not vivant.est_vivant(), "La demande de « %s » le fait tomber" % mort.nom)
+	_egal(vivant.pv_actuels, 0, "…ses PV tombent à zéro")
+	# ⚠️ LA MORT S'ÉCRIT À UN SEUL ENDROIT (`tomber_si_mort`), et c'est LUI qui dit quel état un corps porte :
+	# un vivant frappé par « Cendres » meurt, et c'est « Mort » qu'il porte — l'état de la chute. Ce qu'on
+	# vérifie, c'est donc ce que le CATALOGUE réserve aux morts, et non le nom de la demande.
+	var porte_un_etat_de_mort := false
+	for reserve in Statuts.get_reserves_aux_morts():
+		if reserve != null and vivant.a_le_statut(reserve.id):
+			porte_un_etat_de_mort = true
+	_verifier(porte_un_etat_de_mort, "…et il porte un état que le catalogue réserve aux morts")
+
+	# ⭐ ET LE MIROIR, DANS LA MÊME PASSE : un soin qui le relève efface l'état de mort — une fiche ne porte
+	# pas un état que ses PV contredisent (voir FicheEntite.revenir_si_releve).
+	vivant.rendre_pv(10)
+	_verifier(vivant.est_vivant(), "Un soin le relève")
+	var encore_un_etat_de_mort := false
+	for reserve in Statuts.get_reserves_aux_morts():
+		if reserve != null and vivant.a_le_statut(reserve.id):
+			encore_un_etat_de_mort = true
+	_verifier(not encore_un_etat_de_mort, "…et l'état de mort s'efface aussitôt")
+
+	# 2. SUR UN CORPS : l'état se pose simplement — c'est ce que fait le temple quand il parle d'un corps,
+	# et une créature déjà tombée n'a rien à tomber.
+	var corps := FicheEntite.new()
+	corps.nom = "Un corps"
+	corps.pv_actuels = 0
+	corps.appliquer_statut(mort.id)
+	_verifier(corps.a_le_statut(mort.id), "Sur un corps, l'état se pose sans rien casser")
+
+	_fin("Poser un état réservé aux morts sur un vivant le fait tomber")
