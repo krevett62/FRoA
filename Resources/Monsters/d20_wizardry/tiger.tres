@@ -51,13 +51,14 @@ script = ExtResource("5_8tfmq")
 nom = "Tiger"
 nom_inconnu = "Strange Animal"
 description = "Import Wizardry V : PV 5d4+12 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Animal."
 icon = ExtResource("3_1hlpf")
 sprite = ExtResource("6_lw7un")
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 5
 hd = "5d4+12"
 pv_actuels = 25
 pv_max = 25

@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cairuwtuw3ltr"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_xpm4d"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wt2ds"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_xpm4d"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_wt2ds"]
 
 [sub_resource type="Resource" id="Resource_p7wbb"]
 script = ExtResource("1_xpm4d")
 type_degats = 3
 formule = "12d6"
-stat_effet = 5
 slot_scaling = 1
+categories_dispel = null
 duree_type = 1
 duree_tours = 10
 
@@ -29,5 +29,4 @@ The fire damages objects in the area and ignites flammable objects that aren't b
 At Higher Levels: When you cast this spell using a spell slot of 8th level or higher, the base damage increases by 1d6 for each slot level above 7th."
 niveau_slot = 7
 effets = Array[ExtResource("1_xpm4d")]([SubResource("Resource_p7wbb")])
-statuts_immunises = PackedStringArray()
 no_attack = true

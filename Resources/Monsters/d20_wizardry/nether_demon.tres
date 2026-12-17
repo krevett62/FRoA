@@ -19,11 +19,29 @@ script = ExtResource("2_3odc1")
 type = 3
 cible_stat = 21
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
 
 [sub_resource type="Resource" id="Resource_m5y2f"]
+script = ExtResource("2_3odc1")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d6bsk"]
+script = ExtResource("2_3odc1")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vrhiu"]
 script = ExtResource("1_r40cn")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +11, 2d12+12, contondant).
@@ -32,19 +50,18 @@ description = "Attaque de mêlée (bonus d'attaque +11, 2d12+12, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_gfsho"), SubResource("Resource_lhb8j")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_gfsho"), SubResource("Resource_lhb8j"), SubResource("Resource_m5y2f"), SubResource("Resource_d6bsk")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_d6bsk"]
+[sub_resource type="Resource" id="Resource_2gxwv"]
 script = ExtResource("2_3odc1")
 type_degats = 2
 formule = "1d8+8"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_vrhiu"]
+[sub_resource type="Resource" id="Resource_mvnws"]
 script = ExtResource("1_r40cn")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +11, 1d8+8, contondant).
@@ -52,24 +69,24 @@ description = "Attaque de mêlée (bonus d'attaque +11, 1d8+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_d6bsk")])
+effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_2gxwv")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_2gxwv"]
+[sub_resource type="Resource" id="Resource_g4ln1"]
 script = ExtResource("2_3odc1")
 formule = "2d12+12"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_mvnws"]
+[sub_resource type="Resource" id="Resource_batnm"]
 script = ExtResource("1_r40cn")
 nom = "Breath (Air/Death)"
 description = "Souffle de Air/Death.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_2gxwv")])
+effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_g4ln1")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
@@ -79,7 +96,7 @@ script = ExtResource("5_4g7dr")
 nom = "Nether Demon"
 nom_inconnu = "Greater Demon"
 description = "Import Wizardry V : PV 20d10+112 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +11, 4 attaque(s).
-MR/DIS du fichier : 85/95.
+MagicResist du fichier : 85/95 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Demon.
 On hit, chance for:drain agility, paralyze, instant death
 Breath attack(50%, Air/Death) Regen 12hp per round"
@@ -87,14 +104,15 @@ icon = ExtResource("3_hvpha")
 sprite = ExtResource("6_0fuwm")
 classe_armure = 32
 mr = 85
-dissimulation = 95
+statuts_resistance = 95
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 20
 hd = "20d10+112"
 pv_actuels = 222
 pv_max = 222
 bonus_attaque = 11
 nb_attaques = 4
 degats = "2d12+12"
-"capacites_innées" = Array[ExtResource("1_r40cn")]([SubResource("Resource_m5y2f"), SubResource("Resource_vrhiu"), SubResource("Resource_mvnws")])
+"capacites_innées" = Array[ExtResource("1_r40cn")]([SubResource("Resource_vrhiu"), SubResource("Resource_mvnws"), SubResource("Resource_batnm")])
 xp_donnee = 518193

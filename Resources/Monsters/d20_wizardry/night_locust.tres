@@ -15,6 +15,14 @@ formule = "1d5+1"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_irdvk"]
+script = ExtResource("2_86n5v")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j5i2h"]
 script = ExtResource("1_wcj1c")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +3, 1d5+1, contondant).
@@ -22,8 +30,7 @@ description = "Attaque de mêlée (bonus d'attaque +3, 1d5+1, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_86n5v")]([SubResource("Resource_2slrn")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_86n5v")]([SubResource("Resource_2slrn"), SubResource("Resource_irdvk")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -33,7 +40,7 @@ script = ExtResource("5_1gkv1")
 nom = "Night Locust"
 nom_inconnu = "Flying Creature"
 description = "Import Wizardry V : PV 4d4+4 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Flying Creature.
 On hit, chance for:sleep"
 icon = ExtResource("3_cvyqc")
@@ -41,10 +48,11 @@ sprite = ExtResource("6_scw17")
 classe_armure = 11
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 4
 hd = "4d4+4"
 pv_actuels = 14
 pv_max = 14
 bonus_attaque = 3
 degats = "1d5+1"
-"capacites_innées" = Array[ExtResource("1_wcj1c")]([SubResource("Resource_irdvk")])
+"capacites_innées" = Array[ExtResource("1_wcj1c")]([SubResource("Resource_j5i2h")])
 xp_donnee = 644

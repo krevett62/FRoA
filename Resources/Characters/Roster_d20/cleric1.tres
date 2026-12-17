@@ -7,6 +7,7 @@
 [ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="4_3nqw3"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_jgbuw"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_u7m40"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="8_ri3sc"]
 
 [resource]
 script = ExtResource("6_u7m40")
@@ -22,6 +23,7 @@ intelligence = 12
 sagesse = 16
 chance = 12
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 hd = "1d8"
 pv_actuels = 7
 pv_max = 7

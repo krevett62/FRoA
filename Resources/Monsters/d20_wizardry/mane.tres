@@ -34,16 +34,17 @@ script = ExtResource("7_7epp5")
 nom = "Mane"
 nom_inconnu = "Mane"
 description = "Import Wizardry V : PV 4d6+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 3 attaque(s).
-MR/DIS du fichier : 50/50.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Mane.
 Spells(75%):M3 Can call for help(35%)"
 icon = ExtResource("5_7xwp5")
 sprite = ExtResource("8_bywky")
 classe_armure = 13
 mr = 50
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 4
 hd = "4d6+6"
 pv_actuels = 20
 pv_max = 20

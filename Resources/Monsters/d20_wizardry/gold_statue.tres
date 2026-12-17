@@ -51,15 +51,16 @@ script = ExtResource("5_1c35e")
 nom = "Gold Statue"
 nom_inconnu = "Gold Statue"
 description = "Import Wizardry V : PV 9d2+78 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
-MR/DIS du fichier : 50/75.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Gold Statue."
 icon = ExtResource("3_qoqcq")
 sprite = ExtResource("6_4bevu")
 classe_armure = 20
 mr = 50
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 9
 hd = "9d2+78"
 pv_actuels = 92
 pv_max = 92

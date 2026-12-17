@@ -52,7 +52,7 @@ script = ExtResource("7_7i1sf")
 nom = "Fay"
 nom_inconnu = "The Blonde"
 description = "Import Wizardry V : PV 12d2+38 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque(s).
-MR/DIS du fichier : 25/35.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Blonde.
 Spells(50%):C5
 Breath attack(60%, Fire) Regen 4hp per round"
@@ -61,9 +61,10 @@ sprite = ExtResource("8_b6qlc")
 classe = 3
 classe_armure = 14
 mr = 25
-dissimulation = 35
+statuts_resistance = 35
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d2+38"
 pv_actuels = 56
 pv_max = 56

@@ -34,7 +34,7 @@ script = ExtResource("7_ykguh")
 nom = "Arch Fang"
 nom_inconnu = "Man in Robes"
 description = "Import Wizardry V : PV 16d3+32 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):C7"
 icon = ExtResource("5_i004b")
@@ -43,6 +43,7 @@ classe = 3
 classe_armure = 18
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d3+32"
 pv_actuels = 64
 pv_max = 64

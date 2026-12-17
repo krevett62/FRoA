@@ -34,7 +34,7 @@ script = ExtResource("7_y5051")
 nom = "The Ruby Warlock"
 nom_inconnu = "The Ruby Warlock"
 description = "Import Wizardry V : PV 6d2+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
-MR/DIS du fichier : 25/35.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Ruby Warlock.
 Spells(100%):M4"
 icon = ExtResource("5_xovst")
@@ -42,9 +42,10 @@ sprite = ExtResource("8_hjvoc")
 classe = 2
 classe_armure = 16
 mr = 25
-dissimulation = 35
+statuts_resistance = 35
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d2+24"
 pv_actuels = 33
 pv_max = 33

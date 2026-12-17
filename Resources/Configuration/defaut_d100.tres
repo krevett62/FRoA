@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_config")
-nom_du_jeu = "d100 — catalogue PSIV"
+nom_du_jeu = "d100 — PSIV"
 systeme_de_regles = 1
 mode_montee = 0
 repos_type = 1

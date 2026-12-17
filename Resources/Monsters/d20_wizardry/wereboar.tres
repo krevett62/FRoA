@@ -51,13 +51,14 @@ script = ExtResource("5_oqcxi")
 nom = "Wereboar"
 nom_inconnu = "Dark Beast"
 description = "Import Wizardry V : PV 6d4+26 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dark Beast."
 icon = ExtResource("3_dd5hx")
 sprite = ExtResource("6_8p5sa")
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d4+26"
 pv_actuels = 41
 pv_max = 41

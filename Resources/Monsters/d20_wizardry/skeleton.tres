@@ -32,15 +32,16 @@ script = ExtResource("5_mbonh")
 nom = "Skeleton"
 nom_inconnu = "Skeleton"
 description = "Import Wizardry V : PV 2d6+6 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 2 attaque(s).
-MR/DIS du fichier : 25/35.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Skeleton."
 icon = ExtResource("3_io1hj")
 sprite = ExtResource("6_er5vp")
 classe_armure = 14
 mr = 25
-dissimulation = 35
+statuts_resistance = 35
 statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
 statuts_au_depart = PackedStringArray()
+level = 2
 hd = "2d6+6"
 pv_actuels = 13
 pv_max = 13

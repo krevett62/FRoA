@@ -34,7 +34,7 @@ script = ExtResource("7_1jact")
 nom = "Magician"
 nom_inconnu = "Man in Robes"
 description = "Import Wizardry V : PV 3d2+0 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):M1"
 icon = ExtResource("5_hql4e")
@@ -42,6 +42,7 @@ sprite = ExtResource("8_7sgvk")
 classe = 2
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 3
 hd = "3d2+0"
 pv_actuels = 5
 pv_max = 5

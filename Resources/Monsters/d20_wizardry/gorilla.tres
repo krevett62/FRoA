@@ -51,13 +51,14 @@ script = ExtResource("5_xff27")
 nom = "Gorilla"
 nom_inconnu = "Strange Animal"
 description = "Import Wizardry V : PV 8d8+24 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Animal."
 icon = ExtResource("3_x2qj7")
 sprite = ExtResource("6_qtnqu")
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d8+24"
 pv_actuels = 60
 pv_max = 60

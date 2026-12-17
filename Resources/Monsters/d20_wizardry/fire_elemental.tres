@@ -50,16 +50,17 @@ script = ExtResource("5_53wxb")
 nom = "Fire Elemental"
 nom_inconnu = "Raging Blaze"
 description = "Import Wizardry V : PV 12d4+40 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
-MR/DIS du fichier : 50/50.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Raging Blaze.
 Breath attack(60%, Fire)"
 icon = ExtResource("3_0g4vk")
 sprite = ExtResource("6_0388p")
 classe_armure = 18
 mr = 50
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d4+40"
 pv_actuels = 70
 pv_max = 70

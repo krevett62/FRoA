@@ -32,15 +32,16 @@ script = ExtResource("5_weroe")
 nom = "Murphy's Ghost"
 nom_inconnu = "Murphy's Ghost"
 description = "Import Wizardry V : PV 6d6+48 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
-MR/DIS du fichier : 90/90.
+MagicResist du fichier : 90/90 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Murphy's Ghost."
 icon = ExtResource("3_0g86h")
 sprite = ExtResource("6_3rlnc")
 classe_armure = 20
 mr = 90
-dissimulation = 90
+statuts_resistance = 90
 statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d6+48"
 pv_actuels = 69
 pv_max = 69

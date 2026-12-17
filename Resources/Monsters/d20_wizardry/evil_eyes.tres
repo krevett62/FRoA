@@ -54,7 +54,7 @@ script = ExtResource("9_ogixt")
 nom = "Evil Eyes"
 nom_inconnu = "Evil Eyes"
 description = "Import Wizardry V : PV 10d2+45 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
-MR/DIS du fichier : 25/35.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Evil Eyes.
 Spells(75%):M6/C6
 Breath attack(60%, Earth/Stone)"
@@ -62,9 +62,10 @@ icon = ExtResource("7_fnqfy")
 sprite = ExtResource("10_tws2q")
 classe_armure = 15
 mr = 25
-dissimulation = 35
+statuts_resistance = 35
 statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d2+45"
 pv_actuels = 60
 pv_max = 60

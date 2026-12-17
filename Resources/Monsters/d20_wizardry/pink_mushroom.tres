@@ -34,6 +34,14 @@ formule = "1d1+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_0g7k5"]
+script = ExtResource("2_u82g0")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_c8vwu"]
 script = ExtResource("1_huuop")
 nom = "Breath (Sleep)"
 description = "Souffle de Sleep.
@@ -41,8 +49,7 @@ description = "Souffle de Sleep.
 Inflige l'état : sleep."
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_u82g0")]([SubResource("Resource_vpn8a")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_u82g0")]([SubResource("Resource_vpn8a"), SubResource("Resource_0g7k5")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
@@ -52,17 +59,18 @@ script = ExtResource("5_h857d")
 nom = "Pink Mushroom"
 nom_inconnu = "Toadstool"
 description = "Import Wizardry V : PV 3d2+0 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Toadstool.
 Breath attack(50%, Sleep)"
 icon = ExtResource("3_mqr1f")
 sprite = ExtResource("6_5gfse")
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 3
 hd = "3d2+0"
 pv_actuels = 5
 pv_max = 5
 bonus_attaque = 2
 degats = "1d1+0"
-"capacites_innées" = Array[ExtResource("1_huuop")]([SubResource("Resource_cf1d5"), SubResource("Resource_0g7k5")])
+"capacites_innées" = Array[ExtResource("1_huuop")]([SubResource("Resource_cf1d5"), SubResource("Resource_c8vwu")])
 xp_donnee = 972

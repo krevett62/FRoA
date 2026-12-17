@@ -34,7 +34,7 @@ script = ExtResource("7_pw27o")
 nom = "Shugenja"
 nom_inconnu = "Mystic"
 description = "Import Wizardry V : PV 6d2+10 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Mystic.
 Spells(100%):M3"
 icon = ExtResource("5_l8epp")
@@ -43,6 +43,7 @@ classe = 2
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d2+10"
 pv_actuels = 19
 pv_max = 19

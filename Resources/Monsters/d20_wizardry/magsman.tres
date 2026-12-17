@@ -43,7 +43,7 @@ script = ExtResource("5_6s1wc")
 nom = "Magsman"
 nom_inconnu = "Scuffle"
 description = "Import Wizardry V : PV 5d3+14 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Scuffle.
 Can steal(50%)"
 icon = ExtResource("3_1te5o")
@@ -52,6 +52,7 @@ classe = 1
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 5
 hd = "5d3+14"
 pv_actuels = 24
 pv_max = 24

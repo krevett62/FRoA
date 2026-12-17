@@ -43,13 +43,14 @@ script = ExtResource("5_0q4mx")
 nom = "Bon Bon"
 nom_inconnu = "Dark Glow"
 description = "Import Wizardry V : PV 2d3+4 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dark Glow.
 Can call for help(35%)"
 icon = ExtResource("3_sne3n")
 sprite = ExtResource("6_ysgxy")
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 2
 hd = "2d3+4"
 pv_actuels = 8
 pv_max = 8

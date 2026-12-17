@@ -15,6 +15,14 @@ formule = "2d3+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_t0nxl"]
+script = ExtResource("2_dlrow")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ru15x"]
 script = ExtResource("1_iagab")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +3, 2d3+0, contondant).
@@ -22,19 +30,18 @@ description = "Attaque de mêlée (bonus d'attaque +3, 2d3+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_dlrow")]([SubResource("Resource_2y7ym")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_dlrow")]([SubResource("Resource_2y7ym"), SubResource("Resource_t0nxl")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_ru15x"]
+[sub_resource type="Resource" id="Resource_vo7it"]
 script = ExtResource("2_dlrow")
 type_degats = 2
 formule = "1d6+0"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_vo7it"]
+[sub_resource type="Resource" id="Resource_t0v85"]
 script = ExtResource("1_iagab")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +3, 1d6+0, contondant).
@@ -42,7 +49,7 @@ description = "Attaque de mêlée (bonus d'attaque +3, 1d6+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_dlrow")]([SubResource("Resource_ru15x")])
+effets_hit = Array[ExtResource("2_dlrow")]([SubResource("Resource_vo7it")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -52,7 +59,7 @@ script = ExtResource("5_hdpnj")
 nom = "Ghoul"
 nom_inconnu = "Pale Corpse"
 description = "Import Wizardry V : PV 4d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Pale Corpse.
 On hit, chance for:sleep"
 icon = ExtResource("3_h6prg")
@@ -60,11 +67,12 @@ sprite = ExtResource("6_a61v1")
 classe_armure = 14
 statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
 statuts_au_depart = PackedStringArray()
+level = 4
 hd = "4d4+4"
 pv_actuels = 14
 pv_max = 14
 bonus_attaque = 3
 nb_attaques = 2
 degats = "2d3+0"
-"capacites_innées" = Array[ExtResource("1_iagab")]([SubResource("Resource_t0nxl"), SubResource("Resource_vo7it")])
+"capacites_innées" = Array[ExtResource("1_iagab")]([SubResource("Resource_ru15x"), SubResource("Resource_t0v85")])
 xp_donnee = 1164

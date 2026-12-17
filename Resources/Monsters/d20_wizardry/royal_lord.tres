@@ -34,7 +34,7 @@ script = ExtResource("7_2hsvi")
 nom = "Royal Lord"
 nom_inconnu = "Regal Figure"
 description = "Import Wizardry V : PV 10d3+16 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Regal Figure.
 Spells(70%):C5"
 icon = ExtResource("5_m1rb5")
@@ -43,6 +43,7 @@ classe = 3
 classe_armure = 18
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d3+16"
 pv_actuels = 36
 pv_max = 36

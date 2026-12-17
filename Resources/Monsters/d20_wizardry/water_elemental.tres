@@ -50,16 +50,17 @@ script = ExtResource("5_nickb")
 nom = "Water Elemental"
 nom_inconnu = "Storming Sea"
 description = "Import Wizardry V : PV 12d4+40 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque(s).
-MR/DIS du fichier : 50/50.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Storming Sea.
 Breath attack(60%, Frost)"
 icon = ExtResource("3_u0ad7")
 sprite = ExtResource("6_ftotm")
 classe_armure = 18
 mr = 50
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d4+40"
 pv_actuels = 70
 pv_max = 70

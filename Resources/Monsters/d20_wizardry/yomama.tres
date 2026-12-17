@@ -36,7 +36,7 @@ script = ExtResource("9_q26ei")
 nom = "Yomama"
 nom_inconnu = "Ornate Man"
 description = "Import Wizardry V : PV 12d3+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Ornate Man.
 Spells(100%):M5/C5"
 icon = ExtResource("7_ekqhi")
@@ -45,6 +45,7 @@ classe = 3
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d3+18"
 pv_actuels = 42
 pv_max = 42

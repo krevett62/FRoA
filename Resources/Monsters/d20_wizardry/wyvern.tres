@@ -69,16 +69,17 @@ script = ExtResource("5_oyt6i")
 nom = "Wyvern"
 nom_inconnu = "Dragon"
 description = "Import Wizardry V : PV 8d4+24 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
-MR/DIS du fichier : 15/25.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dragon.
 Breath attack(60%, Fire)"
 icon = ExtResource("3_3ik1e")
 sprite = ExtResource("6_kab0b")
 classe_armure = 17
 mr = 15
-dissimulation = 25
+statuts_resistance = 25
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d4+24"
 pv_actuels = 44
 pv_max = 44

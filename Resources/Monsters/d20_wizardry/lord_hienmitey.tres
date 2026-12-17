@@ -34,7 +34,7 @@ script = ExtResource("7_r16rt")
 nom = "Lord Hienmitey"
 nom_inconnu = "Lord Hienmitey"
 description = "Import Wizardry V : PV 7d2+25 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Lord Hienmitey.
 Spells(100%):C4"
 icon = ExtResource("5_6ck2r")
@@ -43,6 +43,7 @@ classe = 3
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 7
 hd = "7d2+25"
 pv_actuels = 36
 pv_max = 36

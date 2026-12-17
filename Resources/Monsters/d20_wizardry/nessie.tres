@@ -15,6 +15,22 @@ formule = "2d12+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_x4cth"]
+script = ExtResource("2_q7bb1")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8ffbl"]
+script = ExtResource("2_q7bb1")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mcaf1"]
 script = ExtResource("1_lbcg6")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +7, 2d12+8, contondant).
@@ -22,19 +38,18 @@ description = "Attaque de mêlée (bonus d'attaque +7, 2d12+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_q7bb1")]([SubResource("Resource_babxc")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_q7bb1")]([SubResource("Resource_babxc"), SubResource("Resource_x4cth"), SubResource("Resource_8ffbl")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_8ffbl"]
+[sub_resource type="Resource" id="Resource_rge8d"]
 script = ExtResource("2_q7bb1")
 type_degats = 2
 formule = "1d8+8"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_mcaf1"]
+[sub_resource type="Resource" id="Resource_eg82p"]
 script = ExtResource("1_lbcg6")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +7, 1d8+8, contondant).
@@ -42,7 +57,7 @@ description = "Attaque de mêlée (bonus d'attaque +7, 1d8+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_q7bb1")]([SubResource("Resource_8ffbl")])
+effets_hit = Array[ExtResource("2_q7bb1")]([SubResource("Resource_rge8d")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -52,21 +67,22 @@ script = ExtResource("5_87e1q")
 nom = "Nessie"
 nom_inconnu = "Nessie"
 description = "Import Wizardry V : PV 12d3+96 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 5 attaque(s).
-MR/DIS du fichier : 25/50.
+MagicResist du fichier : 25/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Nessie.
 On hit, chance for:poison, paralyze"
 icon = ExtResource("3_2pwin")
 sprite = ExtResource("6_g27uq")
 classe_armure = 20
 mr = 25
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d3+96"
 pv_actuels = 120
 pv_max = 120
 bonus_attaque = 7
 nb_attaques = 5
 degats = "2d12+8"
-"capacites_innées" = Array[ExtResource("1_lbcg6")]([SubResource("Resource_x4cth"), SubResource("Resource_mcaf1")])
+"capacites_innées" = Array[ExtResource("1_lbcg6")]([SubResource("Resource_mcaf1"), SubResource("Resource_eg82p")])
 xp_donnee = 21782

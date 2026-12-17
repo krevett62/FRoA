@@ -15,6 +15,22 @@ formule = "1d2+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_35mnw"]
+script = ExtResource("2_wg8iu")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_t8iov"]
+script = ExtResource("2_wg8iu")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vs3ow"]
 script = ExtResource("1_yxapa")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +9, 1d2+2, contondant).
@@ -22,26 +38,25 @@ description = "Attaque de mêlée (bonus d'attaque +9, 1d2+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_wg8iu")]([SubResource("Resource_wqrkl")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_wg8iu")]([SubResource("Resource_wqrkl"), SubResource("Resource_35mnw"), SubResource("Resource_t8iov")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_t8iov"]
+[sub_resource type="Resource" id="Resource_7enjs"]
 script = ExtResource("2_wg8iu")
 type_degats = 12
 formule = "1d2+2"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_vs3ow"]
+[sub_resource type="Resource" id="Resource_0r7oj"]
 script = ExtResource("1_yxapa")
 nom = "Breath (Poison)"
 description = "Souffle de Poison.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_wg8iu")]([SubResource("Resource_t8iov")])
+effets_hit = Array[ExtResource("2_wg8iu")]([SubResource("Resource_7enjs")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
@@ -51,7 +66,7 @@ script = ExtResource("5_gu7gk")
 nom = "Indigo Mushroom"
 nom_inconnu = "Toadstool"
 description = "Import Wizardry V : PV 16d2+26 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +9, 3 attaque(s).
-MR/DIS du fichier : 75/75.
+MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Toadstool.
 On hit, chance for:poison, paralyze
 Breath attack(60%, Poison)"
@@ -59,15 +74,16 @@ icon = ExtResource("3_lcxro")
 sprite = ExtResource("6_072f2")
 classe_armure = 14
 mr = 75
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d2+26"
 pv_actuels = 50
 pv_max = 50
 bonus_attaque = 9
 nb_attaques = 3
 degats = "1d2+2"
-"capacites_innées" = Array[ExtResource("1_yxapa")]([SubResource("Resource_35mnw"), SubResource("Resource_vs3ow")])
+"capacites_innées" = Array[ExtResource("1_yxapa")]([SubResource("Resource_vs3ow"), SubResource("Resource_0r7oj")])
 xp_donnee = 6102
 ai_bit = 60

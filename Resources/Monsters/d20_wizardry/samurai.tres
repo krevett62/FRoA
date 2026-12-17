@@ -34,7 +34,7 @@ script = ExtResource("7_jg1iw")
 nom = "Samurai"
 nom_inconnu = "Man of Swords"
 description = "Import Wizardry V : PV 7d3+10 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man of Swords.
 Spells(50%):M2"
 icon = ExtResource("5_a1678")
@@ -43,6 +43,7 @@ classe = 0
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 7
 hd = "7d3+10"
 pv_actuels = 24
 pv_max = 24

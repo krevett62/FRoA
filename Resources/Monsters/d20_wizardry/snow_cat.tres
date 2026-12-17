@@ -51,13 +51,14 @@ script = ExtResource("5_fmngx")
 nom = "Snow Cat"
 nom_inconnu = "Strange Animal"
 description = "Import Wizardry V : PV 8d8+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Animal."
 icon = ExtResource("3_mb7pi")
 sprite = ExtResource("6_p72k3")
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d8+24"
 pv_actuels = 60
 pv_max = 60

@@ -34,7 +34,7 @@ script = ExtResource("7_qfpcl")
 nom = "Ancient"
 nom_inconnu = "Old Man"
 description = "Import Wizardry V : PV 12d3+24 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Old Man.
 Spells(100%):C6"
 icon = ExtResource("5_w1mck")
@@ -43,6 +43,7 @@ classe = 3
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d3+24"
 pv_actuels = 48
 pv_max = 48

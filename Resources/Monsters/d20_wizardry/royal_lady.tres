@@ -34,7 +34,7 @@ script = ExtResource("7_e43sb")
 nom = "Royal Lady"
 nom_inconnu = "Royal Lady"
 description = "Import Wizardry V : PV 9d2+14 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Royal Lady.
 Spells(100%):M4"
 icon = ExtResource("5_rmac2")
@@ -43,6 +43,7 @@ classe = 2
 classe_armure = 13
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 9
 hd = "9d2+14"
 pv_actuels = 28
 pv_max = 28

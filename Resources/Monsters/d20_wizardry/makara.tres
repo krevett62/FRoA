@@ -15,6 +15,14 @@ formule = "2d8+4"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_j3e46"]
+script = ExtResource("2_tqp5n")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e1fyf"]
 script = ExtResource("1_ogd2k")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +5, 2d8+4, contondant).
@@ -22,19 +30,18 @@ description = "Attaque de mêlée (bonus d'attaque +5, 2d8+4, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_tqp5n")]([SubResource("Resource_bctki")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_tqp5n")]([SubResource("Resource_bctki"), SubResource("Resource_j3e46")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_e1fyf"]
+[sub_resource type="Resource" id="Resource_7i4p5"]
 script = ExtResource("2_tqp5n")
 type_degats = 2
 formule = "1d7+2"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_7i4p5"]
+[sub_resource type="Resource" id="Resource_hcdbe"]
 script = ExtResource("1_ogd2k")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d7+2, contondant).
@@ -42,18 +49,18 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d7+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_tqp5n")]([SubResource("Resource_e1fyf")])
+effets_hit = Array[ExtResource("2_tqp5n")]([SubResource("Resource_7i4p5")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_hcdbe"]
+[sub_resource type="Resource" id="Resource_lj5ao"]
 script = ExtResource("2_tqp5n")
 type_degats = 2
 formule = "1d18+4"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_lj5ao"]
+[sub_resource type="Resource" id="Resource_3yymm"]
 script = ExtResource("1_ogd2k")
 nom = "Attack 3"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d18+4, contondant).
@@ -61,7 +68,7 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d18+4, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_tqp5n")]([SubResource("Resource_hcdbe")])
+effets_hit = Array[ExtResource("2_tqp5n")]([SubResource("Resource_lj5ao")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -71,21 +78,22 @@ script = ExtResource("5_yu50q")
 nom = "Makara"
 nom_inconnu = "Sub-Mariner"
 description = "Import Wizardry V : PV 8d5+48 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
-MR/DIS du fichier : 25/55.
+MagicResist du fichier : 25/55 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Sub-Mariner.
 On hit, chance for:paralyze"
 icon = ExtResource("3_bqtsb")
 sprite = ExtResource("6_acyco")
 classe_armure = 22
 mr = 25
-dissimulation = 55
+statuts_resistance = 55
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d5+48"
 pv_actuels = 72
 pv_max = 72
 bonus_attaque = 5
 nb_attaques = 3
 degats = "2d8+4"
-"capacites_innées" = Array[ExtResource("1_ogd2k")]([SubResource("Resource_j3e46"), SubResource("Resource_7i4p5"), SubResource("Resource_lj5ao")])
+"capacites_innées" = Array[ExtResource("1_ogd2k")]([SubResource("Resource_e1fyf"), SubResource("Resource_hcdbe"), SubResource("Resource_3yymm")])
 xp_donnee = 14960

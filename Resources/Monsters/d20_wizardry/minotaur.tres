@@ -51,13 +51,14 @@ script = ExtResource("5_1sd3f")
 nom = "Minotaur"
 nom_inconnu = "Beastial Warrior"
 description = "Import Wizardry V : PV 7d4+34 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Beastial Warrior."
 icon = ExtResource("3_2bvqs")
 sprite = ExtResource("6_eartv")
 classe_armure = 18
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 7
 hd = "7d4+34"
 pv_actuels = 52
 pv_max = 52

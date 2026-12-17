@@ -34,6 +34,14 @@ formule = "1d20+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_lvs8v"]
+script = ExtResource("2_clj7g")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sexm8"]
 script = ExtResource("1_o8jx6")
 nom = "Breath (Sleep)"
 description = "Souffle de Sleep.
@@ -41,8 +49,7 @@ description = "Souffle de Sleep.
 Inflige l'état : sleep."
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_clj7g")]([SubResource("Resource_a6j8f")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_clj7g")]([SubResource("Resource_a6j8f"), SubResource("Resource_lvs8v")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
@@ -52,22 +59,23 @@ script = ExtResource("5_jqphg")
 nom = "Air Elemental"
 nom_inconnu = "Howling Wind"
 description = "Import Wizardry V : PV 12d4+40 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
-MR/DIS du fichier : 50/50.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Howling Wind.
 Breath attack(60%, Sleep)"
 icon = ExtResource("3_438dv")
 sprite = ExtResource("6_i6kdl")
 classe_armure = 18
 mr = 50
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d4+40"
 pv_actuels = 70
 pv_max = 70
 bonus_attaque = 7
 nb_attaques = 3
 degats = "1d20+0"
-"capacites_innées" = Array[ExtResource("1_o8jx6")]([SubResource("Resource_3dfeu"), SubResource("Resource_lvs8v")])
+"capacites_innées" = Array[ExtResource("1_o8jx6")]([SubResource("Resource_3dfeu"), SubResource("Resource_sexm8")])
 xp_donnee = 17438
 ai_bit = 60

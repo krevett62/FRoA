@@ -34,7 +34,7 @@ script = ExtResource("7_u6phu")
 nom = "Conjurer"
 nom_inconnu = "Man in Robes"
 description = "Import Wizardry V : PV 5d2+7 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):M2"
 icon = ExtResource("5_qogce")
@@ -43,6 +43,7 @@ classe = 2
 classe_armure = 11
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 5
 hd = "5d2+7"
 pv_actuels = 15
 pv_max = 15

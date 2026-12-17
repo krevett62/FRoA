@@ -43,7 +43,7 @@ script = ExtResource("5_gh7ln")
 nom = "The Snatch"
 nom_inconnu = "The Snatch"
 description = "Import Wizardry V : PV 14d2+48 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Snatch.
 Can steal(80%)"
 icon = ExtResource("3_w3x4c")
@@ -52,6 +52,7 @@ classe = 1
 classe_armure = 23
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 14
 hd = "14d2+48"
 pv_actuels = 69
 pv_max = 69

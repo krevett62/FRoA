@@ -34,7 +34,7 @@ script = ExtResource("7_tqxnn")
 nom = "Warlock"
 nom_inconnu = "Man in Robes"
 description = "Import Wizardry V : PV 8d2+12 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):M4"
 icon = ExtResource("5_ghb13")
@@ -43,6 +43,7 @@ classe = 2
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d2+12"
 pv_actuels = 24
 pv_max = 24

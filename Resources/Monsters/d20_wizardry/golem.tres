@@ -32,15 +32,16 @@ script = ExtResource("5_to2n3")
 nom = "Golem"
 nom_inconnu = "Living Rock"
 description = "Import Wizardry V : PV 6d2+36 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
-MR/DIS du fichier : 80/80.
+MagicResist du fichier : 80/80 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Living Rock."
 icon = ExtResource("3_7wbnv")
 sprite = ExtResource("6_5sbnx")
 classe_armure = 20
 mr = 80
-dissimulation = 80
+statuts_resistance = 80
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d2+36"
 pv_actuels = 45
 pv_max = 45

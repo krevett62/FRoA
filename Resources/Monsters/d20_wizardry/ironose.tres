@@ -32,7 +32,7 @@ script = ExtResource("5_jsos3")
 nom = "Ironose"
 nom_inconnu = "Ironose"
 description = "Import Wizardry V : PV 3d3+14 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Ironose."
 icon = ExtResource("3_bdqfe")
 sprite = ExtResource("6_yo80n")
@@ -40,6 +40,7 @@ classe = 0
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 3
 hd = "3d3+14"
 pv_actuels = 20
 pv_max = 20

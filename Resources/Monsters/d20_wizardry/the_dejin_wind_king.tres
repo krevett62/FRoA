@@ -34,16 +34,17 @@ script = ExtResource("7_e0ift")
 nom = "The Dejin Wind King"
 nom_inconnu = "The Dejin Wind King"
 description = "Import Wizardry V : PV 10d5+85 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
-MR/DIS du fichier : 45/75.
+MagicResist du fichier : 45/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Dejin Wind King.
 Spells(75%):C5"
 icon = ExtResource("5_0tn8p")
 sprite = ExtResource("8_16bsm")
 classe_armure = 22
 mr = 45
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d5+85"
 pv_actuels = 115
 pv_max = 115

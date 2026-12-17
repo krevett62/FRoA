@@ -15,6 +15,14 @@ formule = "2d18+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ncjn8"]
+script = ExtResource("2_414ri")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uxbrx"]
 script = ExtResource("1_e87o6")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +13, 2d18+8, contondant).
@@ -22,19 +30,18 @@ description = "Attaque de mêlée (bonus d'attaque +13, 2d18+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_n55dp")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_n55dp"), SubResource("Resource_ncjn8")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_uxbrx"]
+[sub_resource type="Resource" id="Resource_40ixq"]
 script = ExtResource("2_414ri")
 type_degats = 2
 formule = "1d12+4"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_40ixq"]
+[sub_resource type="Resource" id="Resource_q5jhd"]
 script = ExtResource("1_e87o6")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, contondant).
@@ -42,25 +49,25 @@ description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_uxbrx")])
+effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_40ixq")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_q5jhd"]
+[sub_resource type="Resource" id="Resource_4t7g6"]
 script = ExtResource("2_414ri")
 type_degats = 12
 formule = "2d18+8"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_4t7g6"]
+[sub_resource type="Resource" id="Resource_r87ys"]
 script = ExtResource("1_e87o6")
 nom = "Breath (Poison)"
 description = "Souffle de Poison.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_q5jhd")])
+effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_4t7g6")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
@@ -70,7 +77,7 @@ script = ExtResource("5_kn0pm")
 nom = "The Lord of Spades"
 nom_inconnu = "The Lord of Spades"
 description = "Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaque(s).
-MR/DIS du fichier : 99/99.
+MagicResist du fichier : 99/99 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Lord of Spades.
 On hit, chance for:instant death
 Breath attack(60%, Poison)"
@@ -78,15 +85,16 @@ icon = ExtResource("3_ay0y4")
 sprite = ExtResource("6_c4el8")
 classe_armure = 28
 mr = 99
-dissimulation = 99
+statuts_resistance = 99
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 24
 hd = "24d1+280"
 pv_actuels = 304
 pv_max = 304
 bonus_attaque = 13
 nb_attaques = 6
 degats = "2d18+8"
-"capacites_innées" = Array[ExtResource("1_e87o6")]([SubResource("Resource_ncjn8"), SubResource("Resource_40ixq"), SubResource("Resource_4t7g6")])
+"capacites_innées" = Array[ExtResource("1_e87o6")]([SubResource("Resource_uxbrx"), SubResource("Resource_q5jhd"), SubResource("Resource_r87ys")])
 xp_donnee = 132667
 ai_bit = 60

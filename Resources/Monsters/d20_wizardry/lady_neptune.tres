@@ -52,7 +52,7 @@ script = ExtResource("7_kfsld")
 nom = "Lady Neptune"
 nom_inconnu = "Lady Neptune"
 description = "Import Wizardry V : PV 14d4+100 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
-MR/DIS du fichier : 65/85.
+MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Lady Neptune.
 Spells(50%):M5
 Breath attack(30%, Frost) Regen 4hp per round"
@@ -60,9 +60,10 @@ icon = ExtResource("5_ye8fw")
 sprite = ExtResource("8_lu7aj")
 classe_armure = 20
 mr = 65
-dissimulation = 85
+statuts_resistance = 85
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 14
 hd = "14d4+100"
 pv_actuels = 135
 pv_max = 135

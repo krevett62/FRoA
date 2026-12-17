@@ -15,6 +15,30 @@ formule = "2d4+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ony4v"]
+script = ExtResource("2_mfp6k")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ntq1h"]
+script = ExtResource("2_mfp6k")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tmgxd"]
+script = ExtResource("2_mfp6k")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vw705"]
 script = ExtResource("1_pluds")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +6, 2d4+2, contondant).
@@ -22,19 +46,18 @@ description = "Attaque de mêlée (bonus d'attaque +6, 2d4+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_mfp6k")]([SubResource("Resource_x6oq0")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_mfp6k")]([SubResource("Resource_x6oq0"), SubResource("Resource_ony4v"), SubResource("Resource_ntq1h"), SubResource("Resource_tmgxd")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_ntq1h"]
+[sub_resource type="Resource" id="Resource_2vfn4"]
 script = ExtResource("2_mfp6k")
 type_degats = 2
 formule = "1d4+0"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_tmgxd"]
+[sub_resource type="Resource" id="Resource_jfy1n"]
 script = ExtResource("1_pluds")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +6, 1d4+0, contondant).
@@ -42,7 +65,7 @@ description = "Attaque de mêlée (bonus d'attaque +6, 1d4+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_mfp6k")]([SubResource("Resource_ntq1h")])
+effets_hit = Array[ExtResource("2_mfp6k")]([SubResource("Resource_2vfn4")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -52,7 +75,7 @@ script = ExtResource("5_12yrp")
 nom = "Assassin"
 nom_inconnu = "Shadow"
 description = "Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaque(s).
-MR/DIS du fichier : 20/30.
+MagicResist du fichier : 20/30 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Shadow.
 On hit, chance for:sleep, poison, instant death"
 icon = ExtResource("3_nwk8x")
@@ -60,14 +83,15 @@ sprite = ExtResource("6_4om3t")
 classe = 9
 classe_armure = 18
 mr = 20
-dissimulation = 30
+statuts_resistance = 30
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d3+12"
 pv_actuels = 32
 pv_max = 32
 bonus_attaque = 6
 nb_attaques = 4
 degats = "2d4+2"
-"capacites_innées" = Array[ExtResource("1_pluds")]([SubResource("Resource_ony4v"), SubResource("Resource_tmgxd")])
+"capacites_innées" = Array[ExtResource("1_pluds")]([SubResource("Resource_vw705"), SubResource("Resource_jfy1n")])
 xp_donnee = 4004

@@ -32,7 +32,7 @@ script = ExtResource("5_kugwm")
 nom = "Pale Warrior"
 nom_inconnu = "Skeleton"
 description = "Import Wizardry V : PV 1d5+2 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Skeleton."
 icon = ExtResource("3_ch26y")
 sprite = ExtResource("6_4ocnv")

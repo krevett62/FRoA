@@ -71,7 +71,7 @@ script = ExtResource("7_asnxj")
 nom = "The Kanzi Fire King"
 nom_inconnu = "The Kanzi Fire King"
 description = "Import Wizardry V : PV 16d3+66 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
-MR/DIS du fichier : 45/65.
+MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Kanzi Fire King.
 Spells(50%):M4
 Breath attack(50%, Fire)"
@@ -79,9 +79,10 @@ icon = ExtResource("5_lceb6")
 sprite = ExtResource("8_vi7qt")
 classe_armure = 22
 mr = 45
-dissimulation = 65
+statuts_resistance = 65
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d3+66"
 pv_actuels = 98
 pv_max = 98

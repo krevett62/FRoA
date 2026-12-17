@@ -32,12 +32,13 @@ script = ExtResource("5_q52sf")
 nom = "Mustard Slime"
 nom_inconnu = "Slime"
 description = "Import Wizardry V : PV 6d4+0 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Slime."
 icon = ExtResource("3_3uycq")
 sprite = ExtResource("6_1lmtu")
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d4+0"
 pv_actuels = 15
 pv_max = 15

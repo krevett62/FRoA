@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="FicheItem" format=3]
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://q8q35ng3f211"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bdyxm"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/psychowand.tres" id="2_c5fcc"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_3cw1i"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_bdyxm"]
+[ext_resource type="Resource" uid="uid://c0kjxmu21ul2e" path="res://Resources/Powers/d100_ps4/psychowand.tres" id="2_c5fcc"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_3cw1i"]
 
 [resource]
 script = ExtResource("3_3cw1i")

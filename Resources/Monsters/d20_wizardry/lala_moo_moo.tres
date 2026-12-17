@@ -20,23 +20,43 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_1cvpr"]
 script = ExtResource("2_e2oj0")
-type = 3
-cible_stat = 10
-formule = "1"
-cumul = 1
+type = 7
+formule = "0"
+chance = 15
+statut_inflige = "level_drained"
 categories_dispel = PackedStringArray()
-duree_type = 3
 
 [sub_resource type="Resource" id="Resource_busof"]
 script = ExtResource("2_e2oj0")
 type = 3
-cible_stat = 5
+cible_stat = 10
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
 
 [sub_resource type="Resource" id="Resource_1yv31"]
+script = ExtResource("2_e2oj0")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sjkdx"]
+script = ExtResource("2_e2oj0")
+type = 3
+cible_stat = 5
+formule = "1"
+chance = 20
+statut_inflige = "curse"
+cumul = 1
+categories_dispel = PackedStringArray()
+duree_type = 3
+
+[sub_resource type="Resource" id="Resource_nkgag"]
 script = ExtResource("1_fayrm")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +23, 1d10+10, contondant).
@@ -47,26 +67,25 @@ description = "Attaque de mêlée (bonus d'attaque +23, 1d10+10, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_l0q3u"), SubResource("Resource_1cvpr"), SubResource("Resource_busof")])
-statut_inflige = "level_drained"
+effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_l0q3u"), SubResource("Resource_1cvpr"), SubResource("Resource_busof"), SubResource("Resource_1yv31"), SubResource("Resource_sjkdx")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_sjkdx"]
+[sub_resource type="Resource" id="Resource_i04jq"]
 script = ExtResource("2_e2oj0")
 type_degats = 12
 formule = "1d10+10"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_nkgag"]
+[sub_resource type="Resource" id="Resource_8dtfy"]
 script = ExtResource("1_fayrm")
 nom = "Breath (Poison)"
 description = "Souffle de Poison.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_sjkdx")])
+effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_i04jq")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
@@ -76,7 +95,7 @@ script = ExtResource("9_d0m4y")
 nom = "LaLa Moo-Moo"
 nom_inconnu = "LaLa Moo-Moo"
 description = "Import Wizardry V : PV 44d4+404 (fidèle), AC -10 du fichier (convertie par 20 - AC), ToHit +23, 5 attaque(s).
-MR/DIS du fichier : 80/100.
+MagicResist du fichier : 80/100 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : LaLa Moo-Moo.
 On hit, chance for:level drain(2), drain vitality, paralyze, armor destroyed
 Spells(40%):M7/C8
@@ -85,15 +104,16 @@ icon = ExtResource("7_iqdjx")
 sprite = ExtResource("10_qff88")
 classe_armure = 30
 mr = 80
-dissimulation = 100
+statuts_resistance = 100
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 44
 hd = "44d4+404"
 pv_actuels = 514
 pv_max = 514
 bonus_attaque = 23
 nb_attaques = 5
 degats = "1d10+10"
-"capacites_innées" = Array[ExtResource("1_fayrm")]([SubResource("Resource_1yv31"), ExtResource("3_533d2"), ExtResource("4_sqhsw"), ExtResource("5_mdlfc"), ExtResource("6_c0mln"), SubResource("Resource_nkgag")])
+"capacites_innées" = Array[ExtResource("1_fayrm")]([SubResource("Resource_nkgag"), ExtResource("3_533d2"), ExtResource("4_sqhsw"), ExtResource("5_mdlfc"), ExtResource("6_c0mln"), SubResource("Resource_8dtfy")])
 xp_donnee = 790401
 ai_bit = 40

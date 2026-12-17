@@ -19,6 +19,8 @@ script = ExtResource("2_yb4ax")
 type = 3
 cible_stat = 5
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
@@ -33,7 +35,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_yb4ax")]([SubResource("Resource_noq0d"), SubResource("Resource_e3u70")])
-statut_inflige = "curse"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -62,16 +63,17 @@ script = ExtResource("5_snq5c")
 nom = "Armor Eater"
 nom_inconnu = "Strange Animal"
 description = "Import Wizardry V : PV 7d4+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
-MR/DIS du fichier : 35/35.
+MagicResist du fichier : 35/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Animal.
 On hit, chance for:armor destroyed"
 icon = ExtResource("3_2mmom")
 sprite = ExtResource("6_0uwwa")
 classe_armure = 18
 mr = 35
-dissimulation = 35
+statuts_resistance = 35
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 7
 hd = "7d4+12"
 pv_actuels = 30
 pv_max = 30

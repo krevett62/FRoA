@@ -71,7 +71,7 @@ script = ExtResource("7_ouqkm")
 nom = "The Zana Fire Queen"
 nom_inconnu = "The Zana Fire Queen"
 description = "Import Wizardry V : PV 16d2+97 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
-MR/DIS du fichier : 65/75.
+MagicResist du fichier : 65/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Zana Fire Queen.
 Spells(35%):M4
 Breath attack(70%, Fire) Regen 5hp per round"
@@ -79,9 +79,10 @@ icon = ExtResource("5_3w2u0")
 sprite = ExtResource("8_ammsj")
 classe_armure = 24
 mr = 65
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d2+97"
 pv_actuels = 121
 pv_max = 121

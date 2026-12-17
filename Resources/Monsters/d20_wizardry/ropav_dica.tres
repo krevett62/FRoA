@@ -16,14 +16,24 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ner0a"]
 script = ExtResource("2_u08m1")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vxeti"]
+script = ExtResource("2_u08m1")
 type = 3
 cible_stat = 5
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
 
-[sub_resource type="Resource" id="Resource_vxeti"]
+[sub_resource type="Resource" id="Resource_lkn1n"]
 script = ExtResource("1_i2sm1")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +8, 1d9+0, contondant).
@@ -32,8 +42,7 @@ description = "Attaque de mêlée (bonus d'attaque +8, 1d9+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_u08m1")]([SubResource("Resource_56d78"), SubResource("Resource_ner0a")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_u08m1")]([SubResource("Resource_56d78"), SubResource("Resource_ner0a"), SubResource("Resource_vxeti")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -43,21 +52,22 @@ script = ExtResource("5_4g2pw")
 nom = "Ropav Dica"
 nom_inconnu = "Strange Mist"
 description = "Import Wizardry V : PV 14d4+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +8, 2 attaque(s).
-MR/DIS du fichier : 35/50.
+MagicResist du fichier : 35/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Mist.
 On hit, chance for:paralyze, armor destroyed"
 icon = ExtResource("3_nnxpw")
 sprite = ExtResource("6_51d5w")
 classe_armure = 16
 mr = 35
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 14
 hd = "14d4+18"
 pv_actuels = 53
 pv_max = 53
 bonus_attaque = 8
 nb_attaques = 2
 degats = "1d9+0"
-"capacites_innées" = Array[ExtResource("1_i2sm1")]([SubResource("Resource_vxeti")])
+"capacites_innées" = Array[ExtResource("1_i2sm1")]([SubResource("Resource_lkn1n")])
 xp_donnee = 4778

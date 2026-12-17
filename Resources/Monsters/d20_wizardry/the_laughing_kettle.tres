@@ -20,14 +20,56 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_oylao"]
 script = ExtResource("2_alpt5")
+type = 7
+formule = "0"
+chance = 15
+statut_inflige = "level_drained"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_e4vpt"]
+script = ExtResource("2_alpt5")
 type = 3
 cible_stat = 13
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
 
-[sub_resource type="Resource" id="Resource_e4vpt"]
+[sub_resource type="Resource" id="Resource_kg83q"]
+script = ExtResource("2_alpt5")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pv00q"]
+script = ExtResource("2_alpt5")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ihj3p"]
+script = ExtResource("2_alpt5")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b6vt5"]
+script = ExtResource("2_alpt5")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hr33n"]
 script = ExtResource("1_2nwoy")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +13, 1d1+1, contondant).
@@ -37,26 +79,25 @@ description = "Attaque de mêlée (bonus d'attaque +13, 1d1+1, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_aoofe"), SubResource("Resource_oylao")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_aoofe"), SubResource("Resource_oylao"), SubResource("Resource_e4vpt"), SubResource("Resource_kg83q"), SubResource("Resource_pv00q"), SubResource("Resource_ihj3p"), SubResource("Resource_b6vt5")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_kg83q"]
+[sub_resource type="Resource" id="Resource_o7sc7"]
 script = ExtResource("2_alpt5")
 type_degats = 2
 formule = "1d1+1"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_pv00q"]
+[sub_resource type="Resource" id="Resource_pebyo"]
 script = ExtResource("1_2nwoy")
 nom = "Breath (Earth/Stone)"
 description = "Souffle de Earth/Stone.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_kg83q")])
+effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_o7sc7")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
@@ -66,7 +107,7 @@ script = ExtResource("9_0vp8i")
 nom = "The Laughing Kettle"
 nom_inconnu = "The Laughing Kettle"
 description = "Import Wizardry V : PV 24d1+34 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +13, 1 attaque(s).
-MR/DIS du fichier : 100/100.
+MagicResist du fichier : 100/100 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Laughing Kettle.
 On hit, chance for:level drain(1), drain luck, sleep, poison, paralyze, instant death
 Spells(50%):M5/C5
@@ -75,14 +116,15 @@ icon = ExtResource("7_4fwav")
 sprite = ExtResource("10_ja5jy")
 classe_armure = 32
 mr = 100
-dissimulation = 100
+statuts_resistance = 100
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 24
 hd = "24d1+34"
 pv_actuels = 58
 pv_max = 58
 bonus_attaque = 13
 degats = "1d1+1"
-"capacites_innées" = Array[ExtResource("1_2nwoy")]([SubResource("Resource_e4vpt"), ExtResource("3_gtm8c"), ExtResource("4_yexr5"), ExtResource("5_uwp2n"), ExtResource("6_xefrw"), SubResource("Resource_pv00q")])
+"capacites_innées" = Array[ExtResource("1_2nwoy")]([SubResource("Resource_hr33n"), ExtResource("3_gtm8c"), ExtResource("4_yexr5"), ExtResource("5_uwp2n"), ExtResource("6_xefrw"), SubResource("Resource_pebyo")])
 xp_donnee = 528158
 ai_bit = 60

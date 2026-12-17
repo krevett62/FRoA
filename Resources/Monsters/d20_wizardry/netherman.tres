@@ -32,7 +32,7 @@ script = ExtResource("5_h17bf")
 nom = "Netherman"
 nom_inconnu = "Dark Figure"
 description = "Import Wizardry V : PV 1d4+3 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dark Figure."
 icon = ExtResource("3_mht1l")
 sprite = ExtResource("6_3ovti")

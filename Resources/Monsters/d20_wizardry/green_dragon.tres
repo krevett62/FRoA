@@ -69,16 +69,17 @@ script = ExtResource("5_x0kyk")
 nom = "Green Dragon"
 nom_inconnu = "Dragon"
 description = "Import Wizardry V : PV 10d4+20 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
-MR/DIS du fichier : 15/35.
+MagicResist du fichier : 15/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dragon.
 Breath attack(60%, Poison)"
 icon = ExtResource("3_pqy17")
 sprite = ExtResource("6_1tfsk")
 classe_armure = 18
 mr = 15
-dissimulation = 35
+statuts_resistance = 35
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d4+20"
 pv_actuels = 45
 pv_max = 45

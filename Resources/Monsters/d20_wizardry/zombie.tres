@@ -15,6 +15,14 @@ formule = "1d8+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_cyppv"]
+script = ExtResource("2_xhp37")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_0yspc"]
 script = ExtResource("1_ydsyl")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +2, 1d8+0, contondant).
@@ -22,8 +30,7 @@ description = "Attaque de mêlée (bonus d'attaque +2, 1d8+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_xhp37")]([SubResource("Resource_02vud")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_xhp37")]([SubResource("Resource_02vud"), SubResource("Resource_cyppv")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -33,19 +40,20 @@ script = ExtResource("5_myu71")
 nom = "Zombie"
 nom_inconnu = "Pale Corpse"
 description = "Import Wizardry V : PV 2d3+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 0/15.
+MagicResist du fichier : 0/15 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Pale Corpse.
 On hit, chance for:sleep"
 icon = ExtResource("3_sgd6s")
 sprite = ExtResource("6_nsit4")
 classe_armure = 12
-dissimulation = 15
+statuts_resistance = 15
 statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
 statuts_au_depart = PackedStringArray()
+level = 2
 hd = "2d3+14"
 pv_actuels = 18
 pv_max = 18
 bonus_attaque = 2
 degats = "1d8+0"
-"capacites_innées" = Array[ExtResource("1_ydsyl")]([SubResource("Resource_cyppv")])
+"capacites_innées" = Array[ExtResource("1_ydsyl")]([SubResource("Resource_0yspc")])
 xp_donnee = 1020

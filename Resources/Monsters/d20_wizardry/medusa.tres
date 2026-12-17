@@ -32,15 +32,16 @@ script = ExtResource("5_208kh")
 nom = "Medusa"
 nom_inconnu = "Medusa"
 description = "Import Wizardry V : PV 7d7+44 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
-MR/DIS du fichier : 30/50.
+MagicResist du fichier : 30/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Medusa."
 icon = ExtResource("3_11617")
 sprite = ExtResource("6_0pjya")
 classe_armure = 15
 mr = 30
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 7
 hd = "7d7+44"
 pv_actuels = 72
 pv_max = 72

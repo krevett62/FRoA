@@ -32,7 +32,7 @@ script = ExtResource("5_mr2ql")
 nom = "Scarecrow"
 nom_inconnu = "Man of Straw"
 description = "Import Wizardry V : PV 3d3+7 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man of Straw."
 icon = ExtResource("3_myobf")
 sprite = ExtResource("6_8kl8x")
@@ -40,6 +40,7 @@ classe = 0
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 3
 hd = "3d3+7"
 pv_actuels = 13
 pv_max = 13

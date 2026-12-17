@@ -34,16 +34,17 @@ script = ExtResource("7_wlk8a")
 nom = "Gwylion"
 nom_inconnu = "Strange Girl"
 description = "Import Wizardry V : PV 5d3+5 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 25/25.
+MagicResist du fichier : 25/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Girl.
 Spells(70%):C2 Can steal(20%)"
 icon = ExtResource("5_2mnjb")
 sprite = ExtResource("8_jdbdv")
 classe_armure = 12
 mr = 25
-dissimulation = 25
+statuts_resistance = 25
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 5
 hd = "5d3+5"
 pv_actuels = 15
 pv_max = 15

@@ -32,7 +32,7 @@ script = ExtResource("5_ncmwe")
 nom = "Blackfly"
 nom_inconnu = "Flying Creature"
 description = "Import Wizardry V : PV 1d2+0 (fidèle), AC 12 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Flying Creature."
 icon = ExtResource("3_1mbhg")
 sprite = ExtResource("6_3dn4l")

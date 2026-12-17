@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="FicheTerrainCombat" format=3]
+[gd_resource type="Resource" script_class="FicheTerrainCombat" format=3 uid="uid://b50qjkp24otq1"]
 
-[ext_resource type="Script" path="res://Engine/tactique/fiche_terrain_combat.gd" id="1_seift"]
+[ext_resource type="Script" uid="uid://d3emyuvtv5cwi" path="res://Engine/tactique/fiche_terrain_combat.gd" id="1_seift"]
 
 [resource]
 script = ExtResource("1_seift")

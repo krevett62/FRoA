@@ -70,14 +70,15 @@ script = ExtResource("5_3jrhj")
 nom = "Mighty Oak"
 nom_inconnu = "Living Tree"
 description = "Import Wizardry V : PV 12d12+600 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
-MR/DIS du fichier : 0/99.
+MagicResist du fichier : 0/99 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Living Tree."
 icon = ExtResource("3_me2rv")
 sprite = ExtResource("6_8g4u1")
 classe_armure = 20
-dissimulation = 99
+statuts_resistance = 99
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d12+600"
 pv_actuels = 678
 pv_max = 678

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_config")
-nom_du_jeu = "d20 — catalogue d20"
+nom_du_jeu = "d20 — DD5"
 mode_montee = 2
 jet_caracteristiques = "1d10e+4"
 dossier_classes = "res://Resources/Classes/d20_custom"

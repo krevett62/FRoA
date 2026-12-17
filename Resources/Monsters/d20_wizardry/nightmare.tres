@@ -69,16 +69,17 @@ script = ExtResource("5_kv4pt")
 nom = "Nightmare"
 nom_inconnu = "Demonic Steed"
 description = "Import Wizardry V : PV 6d6+6 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +4, 3 attaque(s).
-MR/DIS du fichier : 15/25.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Demonic Steed.
 Breath attack(50%, Fire)"
 icon = ExtResource("3_ray6n")
 sprite = ExtResource("6_n6n5h")
 classe_armure = 22
 mr = 15
-dissimulation = 25
+statuts_resistance = 25
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d6+6"
 pv_actuels = 27
 pv_max = 27

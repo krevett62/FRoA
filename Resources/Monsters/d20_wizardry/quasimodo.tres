@@ -62,7 +62,7 @@ script = ExtResource("5_hsqcg")
 nom = "Quasimodo"
 nom_inconnu = "Quasimodo"
 description = "Import Wizardry V : PV 12d6+36 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Quasimodo.
 Can steal(35%)"
 icon = ExtResource("3_lf243")
@@ -71,6 +71,7 @@ classe = 9
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d6+36"
 pv_actuels = 78
 pv_max = 78

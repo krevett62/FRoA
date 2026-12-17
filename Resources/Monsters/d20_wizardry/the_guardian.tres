@@ -17,6 +17,14 @@ formule = "2d8+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_vtrjy"]
+script = ExtResource("2_s6ave")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hdrkm"]
 script = ExtResource("1_ixskk")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +4, 2d8+8, contondant).
@@ -24,19 +32,18 @@ description = "Attaque de mêlée (bonus d'attaque +4, 2d8+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_omu71")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_omu71"), SubResource("Resource_vtrjy")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_hdrkm"]
+[sub_resource type="Resource" id="Resource_k0lpd"]
 script = ExtResource("2_s6ave")
 type_degats = 2
 formule = "1d8+8"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_k0lpd"]
+[sub_resource type="Resource" id="Resource_tqnxd"]
 script = ExtResource("1_ixskk")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +4, 1d8+8, contondant).
@@ -44,18 +51,18 @@ description = "Attaque de mêlée (bonus d'attaque +4, 1d8+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_hdrkm")])
+effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_k0lpd")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_tqnxd"]
+[sub_resource type="Resource" id="Resource_qm4gb"]
 script = ExtResource("2_s6ave")
 type_degats = 2
 formule = "1d8+0"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_qm4gb"]
+[sub_resource type="Resource" id="Resource_625d6"]
 script = ExtResource("1_ixskk")
 nom = "Attack 3"
 description = "Attaque de mêlée (bonus d'attaque +4, 1d8+0, contondant).
@@ -63,7 +70,7 @@ description = "Attaque de mêlée (bonus d'attaque +4, 1d8+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_tqnxd")])
+effets_hit = Array[ExtResource("2_s6ave")]([SubResource("Resource_qm4gb")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -73,7 +80,7 @@ script = ExtResource("7_ig8dq")
 nom = "The Guardian"
 nom_inconnu = "The Guardian"
 description = "Import Wizardry V : PV 6d3+42 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 3 attaque(s).
-MR/DIS du fichier : 50/75.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Guardian.
 On hit, chance for:instant death
 Spells(50%):M3"
@@ -82,14 +89,15 @@ sprite = ExtResource("8_qoqkm")
 classe = 0
 classe_armure = 20
 mr = 50
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d3+42"
 pv_actuels = 54
 pv_max = 54
 bonus_attaque = 4
 nb_attaques = 3
 degats = "2d8+8"
-"capacites_innées" = Array[ExtResource("1_ixskk")]([SubResource("Resource_vtrjy"), SubResource("Resource_k0lpd"), SubResource("Resource_qm4gb"), ExtResource("3_4yyhu"), ExtResource("4_lbnxv")])
+"capacites_innées" = Array[ExtResource("1_ixskk")]([SubResource("Resource_hdrkm"), SubResource("Resource_tqnxd"), SubResource("Resource_625d6"), ExtResource("3_4yyhu"), ExtResource("4_lbnxv")])
 xp_donnee = 7268

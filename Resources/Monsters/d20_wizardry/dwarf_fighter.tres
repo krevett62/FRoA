@@ -32,7 +32,7 @@ script = ExtResource("5_xg27w")
 nom = "Dwarf Fighter"
 nom_inconnu = "Dwarf Fighter"
 description = "Import Wizardry V : PV 4d3+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dwarf Fighter."
 icon = ExtResource("3_k7sot")
 sprite = ExtResource("6_j2b8c")
@@ -40,6 +40,7 @@ classe = 0
 classe_armure = 13
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 4
 hd = "4d3+10"
 pv_actuels = 18
 pv_max = 18

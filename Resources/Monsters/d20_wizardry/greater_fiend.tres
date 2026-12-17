@@ -72,16 +72,17 @@ script = ExtResource("7_hhqaw")
 nom = "Greater Fiend"
 nom_inconnu = "Greater Fiend"
 description = "Import Wizardry V : PV 16d8+120 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 5 attaque(s).
-MR/DIS du fichier : 65/85.
+MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Fiend.
 Spells(75%):C8"
 icon = ExtResource("5_svfik")
 sprite = ExtResource("8_8ou8c")
 classe_armure = 22
 mr = 65
-dissimulation = 85
+statuts_resistance = 85
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d8+120"
 pv_actuels = 192
 pv_max = 192

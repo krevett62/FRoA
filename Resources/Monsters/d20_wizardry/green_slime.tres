@@ -32,7 +32,7 @@ script = ExtResource("5_hpr41")
 nom = "Green Slime"
 nom_inconnu = "Slime"
 description = "Import Wizardry V : PV 1d2+0 (fidèle), AC 14 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Slime."
 icon = ExtResource("3_q4ckw")
 sprite = ExtResource("6_88g0u")

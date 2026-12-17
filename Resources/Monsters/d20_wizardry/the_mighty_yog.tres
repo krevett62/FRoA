@@ -15,6 +15,14 @@ formule = "2d18+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_8n4xp"]
+script = ExtResource("2_gl6e5")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uogv3"]
 script = ExtResource("1_r1aqo")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +7, 2d18+8, contondant).
@@ -22,19 +30,18 @@ description = "Attaque de mêlée (bonus d'attaque +7, 2d18+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_gl6e5")]([SubResource("Resource_jsbyl")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_gl6e5")]([SubResource("Resource_jsbyl"), SubResource("Resource_8n4xp")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_uogv3"]
+[sub_resource type="Resource" id="Resource_hjkxx"]
 script = ExtResource("2_gl6e5")
 type_degats = 2
 formule = "1d24+8"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_hjkxx"]
+[sub_resource type="Resource" id="Resource_mtaxs"]
 script = ExtResource("1_r1aqo")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +7, 1d24+8, contondant).
@@ -42,7 +49,7 @@ description = "Attaque de mêlée (bonus d'attaque +7, 1d24+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_gl6e5")]([SubResource("Resource_uogv3")])
+effets_hit = Array[ExtResource("2_gl6e5")]([SubResource("Resource_hjkxx")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -52,21 +59,22 @@ script = ExtResource("5_1i5ya")
 nom = "The Mighty Yog"
 nom_inconnu = "The Mighty Yog"
 description = "Import Wizardry V : PV 12d2+124 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
-MR/DIS du fichier : 25/55.
+MagicResist du fichier : 25/55 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Mighty Yog.
 On hit, chance for:paralyze"
 icon = ExtResource("3_d60un")
 sprite = ExtResource("6_camdk")
 classe_armure = 18
 mr = 25
-dissimulation = 55
+statuts_resistance = 55
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d2+124"
 pv_actuels = 142
 pv_max = 142
 bonus_attaque = 7
 nb_attaques = 2
 degats = "2d18+8"
-"capacites_innées" = Array[ExtResource("1_r1aqo")]([SubResource("Resource_8n4xp"), SubResource("Resource_hjkxx")])
+"capacites_innées" = Array[ExtResource("1_r1aqo")]([SubResource("Resource_uogv3"), SubResource("Resource_mtaxs")])
 xp_donnee = 9792

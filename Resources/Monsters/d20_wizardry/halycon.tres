@@ -34,16 +34,17 @@ script = ExtResource("7_l7xk8")
 nom = "Halycon"
 nom_inconnu = "Halycon"
 description = "Import Wizardry V : PV 8d4+32 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
-MR/DIS du fichier : 35/50.
+MagicResist du fichier : 35/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Halycon.
 Spells(75%):C5 Can call for help(35%)"
 icon = ExtResource("5_vr6q6")
 sprite = ExtResource("8_ea1yk")
 classe_armure = 16
 mr = 35
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d4+32"
 pv_actuels = 52
 pv_max = 52

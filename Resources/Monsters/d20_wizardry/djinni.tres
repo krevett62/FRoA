@@ -36,16 +36,17 @@ script = ExtResource("9_a880n")
 nom = "Djinni"
 nom_inconnu = "Djinni"
 description = "Import Wizardry V : PV 12d8+80 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
-MR/DIS du fichier : 45/65.
+MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Djinni.
 Spells(75%):M5/C5"
 icon = ExtResource("7_tskdj")
 sprite = ExtResource("10_ea8ve")
 classe_armure = 18
 mr = 45
-dissimulation = 65
+statuts_resistance = 65
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d8+80"
 pv_actuels = 134
 pv_max = 134

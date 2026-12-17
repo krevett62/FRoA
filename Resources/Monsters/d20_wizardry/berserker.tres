@@ -32,7 +32,7 @@ script = ExtResource("5_bcnuy")
 nom = "Berserker"
 nom_inconnu = "Fierce Warrior"
 description = "Import Wizardry V : PV 4d3+12 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Fierce Warrior."
 icon = ExtResource("3_28g7t")
 sprite = ExtResource("6_buq2d")
@@ -40,6 +40,7 @@ classe = 0
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 4
 hd = "4d3+12"
 pv_actuels = 20
 pv_max = 20

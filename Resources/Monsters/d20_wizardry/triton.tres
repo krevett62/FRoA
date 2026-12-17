@@ -15,6 +15,14 @@ formule = "1d12+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_pt1dr"]
+script = ExtResource("2_m2mtw")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8nat2"]
 script = ExtResource("1_pcn5a")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d12+2, contondant).
@@ -22,8 +30,7 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d12+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_m2mtw")]([SubResource("Resource_ep106")])
-statut_inflige = "poison"
+effets_hit = Array[ExtResource("2_m2mtw")]([SubResource("Resource_ep106"), SubResource("Resource_pt1dr")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -33,7 +40,7 @@ script = ExtResource("5_cwodm")
 nom = "Triton"
 nom_inconnu = "Sub-Mariner"
 description = "Import Wizardry V : PV 8d6+12 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
-MR/DIS du fichier : 15/35.
+MagicResist du fichier : 15/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Sub-Mariner.
 On hit, chance for:poison"
 icon = ExtResource("3_dad82")
@@ -41,14 +48,15 @@ sprite = ExtResource("6_wby3m")
 classe = 0
 classe_armure = 17
 mr = 15
-dissimulation = 35
+statuts_resistance = 35
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d6+12"
 pv_actuels = 40
 pv_max = 40
 bonus_attaque = 5
 nb_attaques = 2
 degats = "1d12+2"
-"capacites_innées" = Array[ExtResource("1_pcn5a")]([SubResource("Resource_pt1dr")])
+"capacites_innées" = Array[ExtResource("1_pcn5a")]([SubResource("Resource_8nat2")])
 xp_donnee = 2332

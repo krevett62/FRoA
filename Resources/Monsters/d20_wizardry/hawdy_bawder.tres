@@ -55,7 +55,7 @@ script = ExtResource("9_s6whq")
 nom = "Hawdy Bawder"
 nom_inconnu = "Lazy Fellow"
 description = "Import Wizardry V : PV 10d2+30 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
-MR/DIS du fichier : 15/25.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Lazy Fellow.
 Spells(75%):M3/C3"
 icon = ExtResource("7_fqukq")
@@ -63,9 +63,10 @@ sprite = ExtResource("10_pmit5")
 classe = 0
 classe_armure = 14
 mr = 15
-dissimulation = 25
+statuts_resistance = 25
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d2+30"
 pv_actuels = 45
 pv_max = 45

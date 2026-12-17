@@ -15,6 +15,22 @@ formule = "2d5+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_5cc5x"]
+script = ExtResource("2_lqqqn")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qek34"]
+script = ExtResource("2_lqqqn")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m65to"]
 script = ExtResource("1_jib85")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +5, 2d5+2, contondant).
@@ -22,19 +38,18 @@ description = "Attaque de mêlée (bonus d'attaque +5, 2d5+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_lqqqn")]([SubResource("Resource_74idh")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_lqqqn")]([SubResource("Resource_74idh"), SubResource("Resource_5cc5x"), SubResource("Resource_qek34")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_qek34"]
+[sub_resource type="Resource" id="Resource_5hl4t"]
 script = ExtResource("2_lqqqn")
 type_degats = 2
 formule = "1d5+1"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_m65to"]
+[sub_resource type="Resource" id="Resource_ofoi4"]
 script = ExtResource("1_jib85")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d5+1, contondant).
@@ -42,7 +57,7 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d5+1, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_lqqqn")]([SubResource("Resource_qek34")])
+effets_hit = Array[ExtResource("2_lqqqn")]([SubResource("Resource_5hl4t")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -52,7 +67,7 @@ script = ExtResource("5_fjpvd")
 nom = "Blackblade"
 nom_inconnu = "Swordsman"
 description = "Import Wizardry V : PV 8d4+10 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Swordsman.
 On hit, chance for:sleep, poison"
 icon = ExtResource("3_x1q8q")
@@ -61,11 +76,12 @@ classe = 0
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d4+10"
 pv_actuels = 30
 pv_max = 30
 bonus_attaque = 5
 nb_attaques = 2
 degats = "2d5+2"
-"capacites_innées" = Array[ExtResource("1_jib85")]([SubResource("Resource_5cc5x"), SubResource("Resource_m65to")])
+"capacites_innées" = Array[ExtResource("1_jib85")]([SubResource("Resource_m65to"), SubResource("Resource_ofoi4")])
 xp_donnee = 1752

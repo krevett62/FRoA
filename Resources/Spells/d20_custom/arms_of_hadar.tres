@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cygm02gblr1jq"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_7m08y"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_yewr5"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_7m08y"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_yewr5"]
 
 [sub_resource type="Resource" id="Resource_vwl4o"]
 script = ExtResource("1_7m08y")
 type_degats = 10
 formule = "2d6"
-stat_effet = 5
 slot_scaling = 1
+categories_dispel = null
 
 [resource]
 script = ExtResource("2_yewr5")
@@ -20,5 +20,4 @@ You invoke the power of Hadar, the Dark Hunger. Tendrils of dark energy erupt fr
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
 effets = Array[ExtResource("1_7m08y")]([SubResource("Resource_vwl4o")])
-statuts_immunises = PackedStringArray()
 no_attack = true

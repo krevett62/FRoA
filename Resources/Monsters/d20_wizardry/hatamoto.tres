@@ -17,6 +17,14 @@ formule = "1d7+1"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_g2g15"]
+script = ExtResource("2_uw0km")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_x7y3s"]
 script = ExtResource("1_u6ssf")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +6, 1d7+1, contondant).
@@ -24,8 +32,7 @@ description = "Attaque de mêlée (bonus d'attaque +6, 1d7+1, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_uw0km")]([SubResource("Resource_fpmyi")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_uw0km")]([SubResource("Resource_fpmyi"), SubResource("Resource_g2g15")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -35,7 +42,7 @@ script = ExtResource("7_584r2")
 nom = "Hatamoto"
 nom_inconnu = "Man of Swords"
 description = "Import Wizardry V : PV 10d3+24 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man of Swords.
 On hit, chance for:instant death
 Spells(75%):M3"
@@ -45,12 +52,13 @@ classe = 0
 classe_armure = 18
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d3+24"
 pv_actuels = 44
 pv_max = 44
 bonus_attaque = 6
 nb_attaques = 3
 degats = "1d7+1"
-"capacites_innées" = Array[ExtResource("1_u6ssf")]([SubResource("Resource_g2g15"), ExtResource("3_3ye0g"), ExtResource("4_dwhkq")])
+"capacites_innées" = Array[ExtResource("1_u6ssf")]([SubResource("Resource_x7y3s"), ExtResource("3_3ye0g"), ExtResource("4_dwhkq")])
 xp_donnee = 2688
 ai_bit = 75

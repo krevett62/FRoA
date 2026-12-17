@@ -15,6 +15,14 @@ formule = "1d2+1"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_avryd"]
+script = ExtResource("2_01jav")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rktm8"]
 script = ExtResource("1_0bctb")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +2, 1d2+1, contondant).
@@ -22,8 +30,7 @@ description = "Attaque de mêlée (bonus d'attaque +2, 1d2+1, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_01jav")]([SubResource("Resource_3s1io")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_01jav")]([SubResource("Resource_3s1io"), SubResource("Resource_avryd")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -33,19 +40,20 @@ script = ExtResource("5_6njjo")
 nom = "Raven"
 nom_inconnu = "Flying Creature"
 description = "Import Wizardry V : PV 2d3+2 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 0/45.
+MagicResist du fichier : 0/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Flying Creature.
 On hit, chance for:paralyze"
 icon = ExtResource("3_sd4o2")
 sprite = ExtResource("6_f3dq6")
 classe_armure = 15
-dissimulation = 45
+statuts_resistance = 45
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 2
 hd = "2d3+2"
 pv_actuels = 6
 pv_max = 6
 bonus_attaque = 2
 degats = "1d2+1"
-"capacites_innées" = Array[ExtResource("1_0bctb")]([SubResource("Resource_avryd")])
+"capacites_innées" = Array[ExtResource("1_0bctb")]([SubResource("Resource_rktm8")])
 xp_donnee = 738

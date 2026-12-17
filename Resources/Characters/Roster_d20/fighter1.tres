@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="2_smalo"]
 [ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="3_0doug"]
 [ext_resource type="Texture2D" uid="uid://bi3ldflat732n" path="res://Assets/Portraits/Characters/cdy2dmfl.bmp" id="4_bxrjy"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_0doug"]
 
 [resource]
 script = ExtResource("2_smalo")
@@ -23,6 +24,7 @@ resistances = {
 12: 50
 }
 statuts_immunises = PackedStringArray("poison")
+statuts_au_depart = PackedStringArray()
 pv_actuels = 9
 pv_max = 9
 sauvegardes_maitrisees = Array[String](["vigueur"])

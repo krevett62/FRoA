@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dmxj6h1x5vuvp" path="res://Assets/Portraits/Characters/cdyfwl.bmp" id="4_oybgp"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="4_rhx54"]
 [ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="5_4tkyy"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_wr52r"]
 
 [resource]
 script = ExtResource("4_rhx54")
@@ -23,9 +24,11 @@ intelligence = 16
 sagesse = 13
 chance = 14
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 hd = "1d6"
 pv_actuels = 5
 pv_max = 5
+sauvegardes_maitrisees = Array[String](["volonte"])
 spell_slots_max = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 grimoire_sorts = Array[ExtResource("1_s2r5v")]([ExtResource("3_wr52r"), ExtResource("4_74txx"), ExtResource("5_4tkyy")])

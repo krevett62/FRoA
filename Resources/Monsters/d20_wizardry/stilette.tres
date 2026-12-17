@@ -32,13 +32,14 @@ script = ExtResource("5_6buub")
 nom = "Stilette"
 nom_inconnu = "Creeping Thing"
 description = "Import Wizardry V : PV 2d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Creeping Thing."
 icon = ExtResource("3_w2irm")
 sprite = ExtResource("6_jx2m8")
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 2
 hd = "2d4+4"
 pv_actuels = 9
 pv_max = 9

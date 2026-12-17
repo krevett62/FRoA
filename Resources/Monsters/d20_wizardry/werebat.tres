@@ -15,6 +15,14 @@ formule = "1d8+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_s73mq"]
+script = ExtResource("2_wit7i")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xoy7r"]
 script = ExtResource("1_eesgp")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +2, 1d8+0, contondant).
@@ -22,8 +30,7 @@ description = "Attaque de mêlée (bonus d'attaque +2, 1d8+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_wit7i")]([SubResource("Resource_2iawd")])
-statut_inflige = "poison"
+effets_hit = Array[ExtResource("2_wit7i")]([SubResource("Resource_2iawd"), SubResource("Resource_s73mq")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -33,20 +40,21 @@ script = ExtResource("5_wv3vo")
 nom = "Werebat"
 nom_inconnu = "Werebat"
 description = "Import Wizardry V : PV 3d3+9 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 15/25.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Werebat.
 On hit, chance for:poison"
 icon = ExtResource("3_ke0iy")
 sprite = ExtResource("6_28q6j")
 classe_armure = 14
 mr = 15
-dissimulation = 25
+statuts_resistance = 25
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 3
 hd = "3d3+9"
 pv_actuels = 15
 pv_max = 15
 bonus_attaque = 2
 degats = "1d8+0"
-"capacites_innées" = Array[ExtResource("1_eesgp")]([SubResource("Resource_s73mq")])
+"capacites_innées" = Array[ExtResource("1_eesgp")]([SubResource("Resource_xoy7r")])
 xp_donnee = 976

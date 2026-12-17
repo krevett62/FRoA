@@ -69,16 +69,17 @@ script = ExtResource("5_7y3kr")
 nom = "Phoenix"
 nom_inconnu = "Bird of Flames"
 description = "Import Wizardry V : PV 16d3+106 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
-MR/DIS du fichier : 75/85.
+MagicResist du fichier : 75/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Bird of Flames.
 Breath attack(60%, Fire) Regen 10hp per round"
 icon = ExtResource("3_c85nw")
 sprite = ExtResource("6_wbyup")
 classe_armure = 24
 mr = 75
-dissimulation = 85
+statuts_resistance = 85
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d3+106"
 pv_actuels = 138
 pv_max = 138

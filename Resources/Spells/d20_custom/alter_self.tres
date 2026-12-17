@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cdfq2sya0p0n3"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_0fk26"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_4fr3t"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_0fk26"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_4fr3t"]
 
 [sub_resource type="Resource" id="Resource_1ghin"]
 script = ExtResource("1_0fk26")
 type_degats = 0
 formule = "1d6+1"
-stat_effet = 5
+categories_dispel = null
 duree_type = 2
 duree_tours = 1
 
@@ -26,4 +26,3 @@ Change Appearance: You transform your appearance. You decide what you look like,
 Natural Weapons: You grow claws, fangs, spines, horns, or a different natural weapon of your choice. Your unarmed strikes deal 1d6 bludgeoning, piercing, or slashing damage, as appropriate to the natural weapon you chose, and you are proficient with you unarmed strikes. Finally, the natural weapon is magic and you have a +1 bonus to the attack and damage rolls you make using it."
 niveau_slot = 2
 effets = Array[ExtResource("1_0fk26")]([SubResource("Resource_1ghin")])
-statuts_immunises = PackedStringArray()

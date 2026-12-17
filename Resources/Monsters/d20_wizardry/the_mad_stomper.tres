@@ -19,6 +19,8 @@ script = ExtResource("2_uwhhs")
 type = 3
 cible_stat = 5
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
@@ -33,7 +35,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_uwhhs")]([SubResource("Resource_gsiss"), SubResource("Resource_trovd")])
-statut_inflige = "curse"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -81,16 +82,17 @@ script = ExtResource("5_cnfpj")
 nom = "The Mad Stomper"
 nom_inconnu = "The Mad Stomper"
 description = "Import Wizardry V : PV 10d3+90 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
-MR/DIS du fichier : 25/45.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Mad Stomper.
 On hit, chance for:armor destroyed"
 icon = ExtResource("3_wov01")
 sprite = ExtResource("6_qfc6r")
 classe_armure = 17
 mr = 25
-dissimulation = 45
+statuts_resistance = 45
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d3+90"
 pv_actuels = 110
 pv_max = 110

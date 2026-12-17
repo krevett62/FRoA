@@ -32,13 +32,14 @@ script = ExtResource("5_7rdnl")
 nom = "CLONE"
 nom_inconnu = "CLONE"
 description = "Import Wizardry V : PV 18d1+62 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +10, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : CLONE."
 icon = ExtResource("3_y6i8s")
 sprite = ExtResource("6_goouw")
 classe = 0
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 18
 hd = "18d1+62"
 pv_actuels = 80
 pv_max = 80

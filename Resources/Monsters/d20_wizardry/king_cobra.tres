@@ -15,6 +15,22 @@ formule = "2d5+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_odds0"]
+script = ExtResource("2_ys54q")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uhewk"]
+script = ExtResource("2_ys54q")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cl1fb"]
 script = ExtResource("1_oi8ks")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +3, 2d5+0, contondant).
@@ -22,8 +38,7 @@ description = "Attaque de mêlée (bonus d'attaque +3, 2d5+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_ys54q")]([SubResource("Resource_ufrgr")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_ys54q")]([SubResource("Resource_ufrgr"), SubResource("Resource_odds0"), SubResource("Resource_uhewk")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -33,7 +48,7 @@ script = ExtResource("5_l4wfi")
 nom = "King Cobra"
 nom_inconnu = "Snake"
 description = "Import Wizardry V : PV 4d4+8 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Snake.
 On hit, chance for:poison, paralyze"
 icon = ExtResource("3_83nkw")
@@ -41,10 +56,11 @@ sprite = ExtResource("6_k1p4x")
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 4
 hd = "4d4+8"
 pv_actuels = 18
 pv_max = 18
 bonus_attaque = 3
 degats = "2d5+0"
-"capacites_innées" = Array[ExtResource("1_oi8ks")]([SubResource("Resource_odds0")])
+"capacites_innées" = Array[ExtResource("1_oi8ks")]([SubResource("Resource_cl1fb")])
 xp_donnee = 1960

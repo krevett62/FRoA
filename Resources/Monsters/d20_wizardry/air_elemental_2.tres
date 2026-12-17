@@ -32,15 +32,16 @@ script = ExtResource("5_ayid7")
 nom = "Air Elemental"
 nom_inconnu = "Air Elemental"
 description = "Import Wizardry V : PV 12d4+40 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 4 attaque(s).
-MR/DIS du fichier : 50/50.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Air Elemental."
 icon = ExtResource("3_33y6y")
 sprite = ExtResource("6_b28ck")
 classe_armure = 22
 mr = 50
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d4+40"
 pv_actuels = 70
 pv_max = 70

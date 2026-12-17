@@ -43,7 +43,7 @@ script = ExtResource("5_li5y2")
 nom = "Gargoyle"
 nom_inconnu = "Small Figure"
 description = "Import Wizardry V : PV 5d2+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Small Figure.
 Can call for help(30%)"
 icon = ExtResource("3_frton")
@@ -51,6 +51,7 @@ sprite = ExtResource("6_ye8kv")
 classe_armure = 13
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 5
 hd = "5d2+10"
 pv_actuels = 18
 pv_max = 18

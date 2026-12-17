@@ -43,7 +43,7 @@ script = ExtResource("5_m3slr")
 nom = "Bandit"
 nom_inconnu = "Masked Man"
 description = "Import Wizardry V : PV 1d3+3 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Masked Man.
 Can steal(50%)"
 icon = ExtResource("3_6ciq7")

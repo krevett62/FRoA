@@ -51,15 +51,16 @@ script = ExtResource("5_i3418")
 nom = "Frankenstein"
 nom_inconnu = "Frankenstein"
 description = "Import Wizardry V : PV 12d5+110 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
-MR/DIS du fichier : 35/75.
+MagicResist du fichier : 35/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Frankenstein."
 icon = ExtResource("3_rpu03")
 sprite = ExtResource("6_hjowx")
 classe_armure = 18
 mr = 35
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d5+110"
 pv_actuels = 146
 pv_max = 146

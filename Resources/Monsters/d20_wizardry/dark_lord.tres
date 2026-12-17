@@ -37,7 +37,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_jp3nx")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 

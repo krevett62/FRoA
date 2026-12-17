@@ -15,6 +15,14 @@ formule = "1d8+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_cjhkr"]
+script = ExtResource("2_ww0bv")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ftfiy"]
 script = ExtResource("1_1dqbo")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d8+2, contondant).
@@ -22,19 +30,18 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d8+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_ww0bv")]([SubResource("Resource_aoa6w")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_ww0bv")]([SubResource("Resource_aoa6w"), SubResource("Resource_cjhkr")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_ftfiy"]
+[sub_resource type="Resource" id="Resource_bbc7o"]
 script = ExtResource("2_ww0bv")
 type_degats = 2
 formule = "1d1+19"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_bbc7o"]
+[sub_resource type="Resource" id="Resource_tgdb8"]
 script = ExtResource("1_1dqbo")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d1+19, contondant).
@@ -42,7 +49,7 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d1+19, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_ww0bv")]([SubResource("Resource_ftfiy")])
+effets_hit = Array[ExtResource("2_ww0bv")]([SubResource("Resource_bbc7o")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -52,7 +59,7 @@ script = ExtResource("5_s2x3x")
 nom = "Yeti"
 nom_inconnu = "Big White Ape"
 description = "Import Wizardry V : PV 8d6+62 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Big White Ape.
 On hit, chance for:paralyze"
 icon = ExtResource("3_ohuyh")
@@ -60,11 +67,12 @@ sprite = ExtResource("6_chx3f")
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d6+62"
 pv_actuels = 90
 pv_max = 90
 bonus_attaque = 5
 nb_attaques = 3
 degats = "1d8+2"
-"capacites_innées" = Array[ExtResource("1_1dqbo")]([SubResource("Resource_cjhkr"), SubResource("Resource_bbc7o")])
+"capacites_innées" = Array[ExtResource("1_1dqbo")]([SubResource("Resource_ftfiy"), SubResource("Resource_tgdb8")])
 xp_donnee = 5056

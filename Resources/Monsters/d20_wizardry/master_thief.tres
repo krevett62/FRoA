@@ -34,7 +34,7 @@ script = ExtResource("7_ce1f3")
 nom = "Master Thief"
 nom_inconnu = "Footstep"
 description = "Import Wizardry V : PV 12d4+14 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Footstep.
 Spells(15%):M1 Can steal(60%)"
 icon = ExtResource("5_l1hqq")
@@ -43,6 +43,7 @@ classe = 1
 classe_armure = 24
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d4+14"
 pv_actuels = 44
 pv_max = 44

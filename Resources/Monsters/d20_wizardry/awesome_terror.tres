@@ -19,6 +19,8 @@ script = ExtResource("2_en0x5")
 type = 3
 cible_stat = 12
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
@@ -33,7 +35,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_en0x5")]([SubResource("Resource_o2ys5"), SubResource("Resource_fowa6")])
-statut_inflige = "curse"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -43,16 +44,17 @@ script = ExtResource("5_tpe7t")
 nom = "Awesome Terror"
 nom_inconnu = "Ghostly Figure"
 description = "Import Wizardry V : PV 6d6+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 4 attaque(s).
-MR/DIS du fichier : 50/75.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Ghostly Figure.
 On hit, chance for:drain devotion"
 icon = ExtResource("3_i0wwu")
 sprite = ExtResource("6_sre3d")
 classe_armure = 16
 mr = 50
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d6+24"
 pv_actuels = 45
 pv_max = 45

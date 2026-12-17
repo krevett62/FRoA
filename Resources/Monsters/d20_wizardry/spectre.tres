@@ -15,6 +15,22 @@ formule = "1d8+1"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_kci4c"]
+script = ExtResource("2_l7mnx")
+type = 7
+formule = "0"
+chance = 15
+statut_inflige = "level_drained"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ddnsk"]
+script = ExtResource("2_l7mnx")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bk5m7"]
 script = ExtResource("1_mbxw8")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d8+1, contondant).
@@ -23,8 +39,7 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d8+1, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_l7mnx")]([SubResource("Resource_0nelj")])
-statut_inflige = "level_drained"
+effets_hit = Array[ExtResource("2_l7mnx")]([SubResource("Resource_0nelj"), SubResource("Resource_kci4c"), SubResource("Resource_ddnsk")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -34,20 +49,21 @@ script = ExtResource("5_k17w7")
 nom = "Spectre"
 nom_inconnu = "Ghostly Figure"
 description = "Import Wizardry V : PV 9d5+20 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque(s).
-MR/DIS du fichier : 65/85.
+MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Ghostly Figure.
 On hit, chance for:level drain(2), paralyze"
 icon = ExtResource("3_fxdjv")
 sprite = ExtResource("6_56qiv")
 classe_armure = 18
 mr = 65
-dissimulation = 85
+statuts_resistance = 85
 statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
 statuts_au_depart = PackedStringArray()
+level = 9
 hd = "9d5+20"
 pv_actuels = 47
 pv_max = 47
 bonus_attaque = 5
 degats = "1d8+1"
-"capacites_innées" = Array[ExtResource("1_mbxw8")]([SubResource("Resource_kci4c")])
+"capacites_innées" = Array[ExtResource("1_mbxw8")]([SubResource("Resource_bk5m7")])
 xp_donnee = 8595

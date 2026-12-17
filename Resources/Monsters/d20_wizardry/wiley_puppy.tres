@@ -50,15 +50,16 @@ script = ExtResource("5_xudkd")
 nom = "Wiley Puppy"
 nom_inconnu = "Dark Beast"
 description = "Import Wizardry V : PV 4d2+8 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 0/25.
+MagicResist du fichier : 0/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dark Beast.
 Breath attack(85%, Fire)"
 icon = ExtResource("3_a6ru4")
 sprite = ExtResource("6_v6qv7")
 classe_armure = 12
-dissimulation = 25
+statuts_resistance = 25
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 4
 hd = "4d2+8"
 pv_actuels = 14
 pv_max = 14

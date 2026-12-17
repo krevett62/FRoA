@@ -15,6 +15,22 @@ formule = "2d8+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_elt72"]
+script = ExtResource("2_r3em5")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pe5yd"]
+script = ExtResource("2_r3em5")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aum85"]
 script = ExtResource("1_omq8m")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +3, 2d8+2, contondant).
@@ -22,19 +38,18 @@ description = "Attaque de mêlée (bonus d'attaque +3, 2d8+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_r3em5")]([SubResource("Resource_qvlb5")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_r3em5")]([SubResource("Resource_qvlb5"), SubResource("Resource_elt72"), SubResource("Resource_pe5yd")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_pe5yd"]
+[sub_resource type="Resource" id="Resource_2fa76"]
 script = ExtResource("2_r3em5")
 type_degats = 2
 formule = "1d8+2"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_aum85"]
+[sub_resource type="Resource" id="Resource_1jakd"]
 script = ExtResource("1_omq8m")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +3, 1d8+2, contondant).
@@ -42,7 +57,7 @@ description = "Attaque de mêlée (bonus d'attaque +3, 1d8+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_r3em5")]([SubResource("Resource_pe5yd")])
+effets_hit = Array[ExtResource("2_r3em5")]([SubResource("Resource_2fa76")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -52,21 +67,22 @@ script = ExtResource("5_jtk3r")
 nom = "The Hurkle Beast"
 nom_inconnu = "The Hurkle Beast"
 description = "Import Wizardry V : PV 5d3+26 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +3, 2 attaque(s).
-MR/DIS du fichier : 45/65.
+MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Hurkle Beast.
 On hit, chance for:poison, paralyze"
 icon = ExtResource("3_k04ve")
 sprite = ExtResource("6_qghq4")
 classe_armure = 18
 mr = 45
-dissimulation = 65
+statuts_resistance = 65
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 5
 hd = "5d3+26"
 pv_actuels = 36
 pv_max = 36
 bonus_attaque = 3
 nb_attaques = 2
 degats = "2d8+2"
-"capacites_innées" = Array[ExtResource("1_omq8m")]([SubResource("Resource_elt72"), SubResource("Resource_aum85")])
+"capacites_innées" = Array[ExtResource("1_omq8m")]([SubResource("Resource_aum85"), SubResource("Resource_1jakd")])
 xp_donnee = 2844

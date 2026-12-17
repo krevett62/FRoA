@@ -43,7 +43,7 @@ script = ExtResource("5_fajo4")
 nom = "Sea Cobra"
 nom_inconnu = "Sea Cobra"
 description = "Import Wizardry V : PV 4d6+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Sea Cobra.
 Can call for help(15%)"
 icon = ExtResource("3_l5dep")
@@ -51,6 +51,7 @@ sprite = ExtResource("6_rem63")
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 4
 hd = "4d6+4"
 pv_actuels = 18
 pv_max = 18

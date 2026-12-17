@@ -34,7 +34,7 @@ script = ExtResource("7_44asm")
 nom = "Quack"
 nom_inconnu = "Duck in Robes"
 description = "Import Wizardry V : PV 10d2+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Duck in Robes.
 Spells(80%):M5 Can steal(50%)"
 icon = ExtResource("5_5r6fn")
@@ -43,6 +43,7 @@ classe = 2
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d2+14"
 pv_actuels = 29
 pv_max = 29

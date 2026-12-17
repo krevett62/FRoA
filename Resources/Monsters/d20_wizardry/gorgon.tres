@@ -50,16 +50,17 @@ script = ExtResource("5_x6uh1")
 nom = "Gorgon"
 nom_inconnu = "Strange Animal"
 description = "Import Wizardry V : PV 10d4+48 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque(s).
-MR/DIS du fichier : 15/25.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Animal.
 Breath attack(60%, Earth/Stone)"
 icon = ExtResource("3_18xgd")
 sprite = ExtResource("6_7p8lu")
 classe_armure = 18
 mr = 15
-dissimulation = 25
+statuts_resistance = 25
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d4+48"
 pv_actuels = 73
 pv_max = 73

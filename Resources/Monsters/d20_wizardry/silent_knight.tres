@@ -32,7 +32,7 @@ script = ExtResource("5_y012d")
 nom = "Silent Knight"
 nom_inconnu = "Man in Armor"
 description = "Import Wizardry V : PV 16d4+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 4 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Armor."
 icon = ExtResource("3_4v73s")
 sprite = ExtResource("6_s8rog")
@@ -40,6 +40,7 @@ classe = 0
 classe_armure = 22
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d4+72"
 pv_actuels = 112
 pv_max = 112

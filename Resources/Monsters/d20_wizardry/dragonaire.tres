@@ -50,16 +50,17 @@ script = ExtResource("5_epp5i")
 nom = "Dragonaire"
 nom_inconnu = "Great Dragon"
 description = "Import Wizardry V : PV 14d6+88 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
-MR/DIS du fichier : 35/50.
+MagicResist du fichier : 35/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Great Dragon.
 Breath attack(60%, Fire)"
 icon = ExtResource("3_iv1qj")
 sprite = ExtResource("6_p5dpf")
 classe_armure = 22
 mr = 35
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 14
 hd = "14d6+88"
 pv_actuels = 137
 pv_max = 137

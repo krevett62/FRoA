@@ -34,7 +34,7 @@ script = ExtResource("7_plf8h")
 nom = "Druid"
 nom_inconnu = "Solemn Figure"
 description = "Import Wizardry V : PV 8d3+14 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Solemn Figure.
 Spells(100%):C5"
 icon = ExtResource("5_4itd2")
@@ -43,6 +43,7 @@ classe = 3
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d3+14"
 pv_actuels = 30
 pv_max = 30

@@ -71,7 +71,7 @@ script = ExtResource("7_respk")
 nom = "The Copper Demon"
 nom_inconnu = "The Copper Demon"
 description = "Import Wizardry V : PV 10d4+76 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
-MR/DIS du fichier : 75/75.
+MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Copper Demon.
 Spells(75%):M5
 Breath attack(60%, Fire) Regen 4hp per round"
@@ -79,9 +79,10 @@ icon = ExtResource("5_ri7jp")
 sprite = ExtResource("8_awurl")
 classe_armure = 20
 mr = 75
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d4+76"
 pv_actuels = 101
 pv_max = 101

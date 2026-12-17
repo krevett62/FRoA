@@ -71,7 +71,7 @@ script = ExtResource("7_64g3o")
 nom = "Efreeti"
 nom_inconnu = "Fiery Entity"
 description = "Import Wizardry V : PV 13d3+22 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
-MR/DIS du fichier : 50/50.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Fiery Entity.
 Spells(75%):M4 Can call for help(35%)
 Breath attack(60%, Fire) Regen 4hp per round"
@@ -79,9 +79,10 @@ icon = ExtResource("5_qrjli")
 sprite = ExtResource("8_en5qe")
 classe_armure = 20
 mr = 50
-dissimulation = 50
+statuts_resistance = 50
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 13
 hd = "13d3+22"
 pv_actuels = 48
 pv_max = 48

@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bodymaojrf715"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_c4sob"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_t7sr1"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_c4sob"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_t7sr1"]
 
 [sub_resource type="Resource" id="Resource_ypmma"]
 script = ExtResource("1_c4sob")
 type_degats = 3
 formule = "3d8"
-stat_effet = 5
 slot_scaling = 1
 slot_strength = "1d8"
+categories_dispel = null
 
 [resource]
 script = ExtResource("2_t7sr1")
@@ -24,5 +24,4 @@ At Higher Levels: When you cast this spell using a spell slot of 3rd level or hi
 This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 2
 effets = Array[ExtResource("1_c4sob")]([SubResource("Resource_ypmma")])
-statuts_immunises = PackedStringArray()
 no_attack = true

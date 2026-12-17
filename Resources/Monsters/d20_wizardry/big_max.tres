@@ -15,6 +15,14 @@ formule = "2d18+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_fk1wg"]
+script = ExtResource("2_knfsr")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_iuqsy"]
 script = ExtResource("1_lgyup")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +11, 2d18+8, contondant).
@@ -22,8 +30,7 @@ description = "Attaque de mêlée (bonus d'attaque +11, 2d18+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_knfsr")]([SubResource("Resource_4ju21")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_knfsr")]([SubResource("Resource_4ju21"), SubResource("Resource_fk1wg")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -33,7 +40,7 @@ script = ExtResource("5_odx2v")
 nom = "Big Max"
 nom_inconnu = "Big Max"
 description = "Import Wizardry V : PV 20d4+460 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +11, 4 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Big Max.
 On hit, chance for:instant death"
 icon = ExtResource("3_1llul")
@@ -42,11 +49,12 @@ classe = 0
 classe_armure = 22
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 20
 hd = "20d4+460"
 pv_actuels = 510
 pv_max = 510
 bonus_attaque = 11
 nb_attaques = 4
 degats = "2d18+8"
-"capacites_innées" = Array[ExtResource("1_lgyup")]([SubResource("Resource_fk1wg")])
+"capacites_innées" = Array[ExtResource("1_lgyup")]([SubResource("Resource_iuqsy")])
 xp_donnee = 16656

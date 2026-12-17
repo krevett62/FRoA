@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bua0odslptwma" path="res://Assets/Portraits/Characters/cdyft2l.bmp" id="4_xa6fb"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_dnyjt"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_415e7"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_3wt44"]
 
 [resource]
 script = ExtResource("6_415e7")
@@ -18,11 +19,11 @@ constitution = 13
 sagesse = 12
 chance = 15
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 hd = "1d8"
 pv_actuels = 6
 pv_max = 6
 sauvegardes_maitrisees = Array[String](["reflexe"])
-nom_inconnu = null
 slot_main_d = ExtResource("2_3f08l")
 slot_torse = ExtResource("3_3wt44")
 equipement = {

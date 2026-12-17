@@ -34,7 +34,7 @@ script = ExtResource("7_ftfme")
 nom = "Dark Wizard"
 nom_inconnu = "Man in Robes"
 description = "Import Wizardry V : PV 16d2+32 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):M6"
 icon = ExtResource("5_ifbio")
@@ -43,6 +43,7 @@ classe = 2
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d2+32"
 pv_actuels = 56
 pv_max = 56

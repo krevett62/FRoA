@@ -17,6 +17,14 @@ formule = "2d4+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ig01d"]
+script = ExtResource("2_ufexk")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vsycv"]
 script = ExtResource("1_m8c2o")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +5, 2d4+0, contondant).
@@ -24,8 +32,7 @@ description = "Attaque de mêlée (bonus d'attaque +5, 2d4+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_ufexk")]([SubResource("Resource_g7p2x")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_ufexk")]([SubResource("Resource_g7p2x"), SubResource("Resource_ig01d")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -35,7 +42,7 @@ script = ExtResource("7_jdh2w")
 nom = "Qui-Sang Monk"
 nom_inconnu = "Solemn Figure"
 description = "Import Wizardry V : PV 8d3+8 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Solemn Figure.
 On hit, chance for:instant death
 Spells(50%):C2"
@@ -45,11 +52,12 @@ classe = 9
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d3+8"
 pv_actuels = 24
 pv_max = 24
 bonus_attaque = 5
 nb_attaques = 2
 degats = "2d4+0"
-"capacites_innées" = Array[ExtResource("1_m8c2o")]([SubResource("Resource_ig01d"), ExtResource("3_6xi0p"), ExtResource("4_fa6uk")])
+"capacites_innées" = Array[ExtResource("1_m8c2o")]([SubResource("Resource_vsycv"), ExtResource("3_6xi0p"), ExtResource("4_fa6uk")])
 xp_donnee = 1880

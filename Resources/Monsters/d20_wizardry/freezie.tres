@@ -50,15 +50,16 @@ script = ExtResource("5_wqnhr")
 nom = "Freezie"
 nom_inconnu = "Frozen Slime"
 description = "Import Wizardry V : PV 12d4+17 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque(s).
-MR/DIS du fichier : 0/99.
+MagicResist du fichier : 0/99 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Frozen Slime.
 Breath attack(60%, Frost)"
 icon = ExtResource("3_47xa4")
 sprite = ExtResource("6_0oljn")
 classe_armure = 15
-dissimulation = 99
+statuts_resistance = 99
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d4+17"
 pv_actuels = 47
 pv_max = 47

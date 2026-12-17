@@ -53,16 +53,17 @@ script = ExtResource("7_n33r2")
 nom = "Greater Demon"
 nom_inconnu = "Greater Demon"
 description = "Import Wizardry V : PV 16d8+100 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 4 attaque(s).
-MR/DIS du fichier : 50/75.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Demon.
 Spells(75%):M7"
 icon = ExtResource("5_6h4qd")
 sprite = ExtResource("8_nmku4")
 classe_armure = 22
 mr = 50
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d8+100"
 pv_actuels = 172
 pv_max = 172

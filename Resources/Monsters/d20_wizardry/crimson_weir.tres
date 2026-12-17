@@ -19,6 +19,8 @@ script = ExtResource("2_3y0ib")
 type = 3
 cible_stat = 10
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
@@ -33,7 +35,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_3y0ib")]([SubResource("Resource_ecvpv"), SubResource("Resource_xs2ss")])
-statut_inflige = "curse"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -81,7 +82,7 @@ script = ExtResource("5_v503h")
 nom = "Crimson Weir"
 nom_inconnu = "Weird Thing"
 description = "Import Wizardry V : PV 10d8+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Weird Thing.
 On hit, chance for:drain vitality"
 icon = ExtResource("3_ttji5")
@@ -89,6 +90,7 @@ sprite = ExtResource("6_wwww8")
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d8+18"
 pv_actuels = 63
 pv_max = 63

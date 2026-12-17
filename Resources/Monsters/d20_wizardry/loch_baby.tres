@@ -32,13 +32,14 @@ script = ExtResource("5_ygcbm")
 nom = "Loch Baby"
 nom_inconnu = "Loch Baby"
 description = "Import Wizardry V : PV 6d2+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Loch Baby."
 icon = ExtResource("3_w4wvc")
 sprite = ExtResource("6_uouk7")
 classe_armure = 13
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d2+6"
 pv_actuels = 15
 pv_max = 15

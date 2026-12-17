@@ -34,7 +34,7 @@ script = ExtResource("7_j4sx4")
 nom = "Amazon"
 nom_inconnu = "Wild Woman"
 description = "Import Wizardry V : PV 6d3+15 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Wild Woman.
 Spells(50%):C2"
 icon = ExtResource("5_6ijd1")
@@ -43,6 +43,7 @@ classe = 0
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 6
 hd = "6d3+15"
 pv_actuels = 27
 pv_max = 27

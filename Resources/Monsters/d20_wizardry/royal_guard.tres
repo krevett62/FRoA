@@ -43,7 +43,7 @@ script = ExtResource("5_5qxy0")
 nom = "Royal Guard"
 nom_inconnu = "Man of Arms"
 description = "Import Wizardry V : PV 7d5+8 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
-MR/DIS du fichier : 0/0.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man of Arms.
 Can call for help(35%)"
 icon = ExtResource("3_orhl3")
@@ -52,6 +52,7 @@ classe = 0
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 7
 hd = "7d5+8"
 pv_actuels = 29
 pv_max = 29

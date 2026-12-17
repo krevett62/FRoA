@@ -32,15 +32,16 @@ script = ExtResource("5_t0f3v")
 nom = "Basilisk"
 nom_inconnu = "Giant Lizard"
 description = "Import Wizardry V : PV 10d4+20 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque(s).
-MR/DIS du fichier : 35/45.
+MagicResist du fichier : 35/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Giant Lizard."
 icon = ExtResource("3_1ifc1")
 sprite = ExtResource("6_psmtq")
 classe_armure = 17
 mr = 35
-dissimulation = 45
+statuts_resistance = 45
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d4+20"
 pv_actuels = 45
 pv_max = 45

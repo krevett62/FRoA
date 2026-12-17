@@ -52,7 +52,7 @@ script = ExtResource("7_718lh")
 nom = "The Robuna Ice King"
 nom_inconnu = "The Robuna Ice King"
 description = "Import Wizardry V : PV 10d3+90 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
-MR/DIS du fichier : 65/85.
+MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Robuna Ice King.
 Spells(75%):M6
 Breath attack(60%, Frost)"
@@ -60,9 +60,10 @@ icon = ExtResource("5_p63pk")
 sprite = ExtResource("8_eu52t")
 classe_armure = 18
 mr = 65
-dissimulation = 85
+statuts_resistance = 85
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 10
 hd = "10d3+90"
 pv_actuels = 110
 pv_max = 110

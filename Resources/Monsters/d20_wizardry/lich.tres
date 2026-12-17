@@ -17,6 +17,14 @@ formule = "1d10+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_gmw7q"]
+script = ExtResource("2_0ubme")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dgsol"]
 script = ExtResource("1_o108u")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +9, 1d10+0, contondant).
@@ -24,8 +32,7 @@ description = "Attaque de mêlée (bonus d'attaque +9, 1d10+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_0ubme")]([SubResource("Resource_x4sts")])
-statut_inflige = "paralysis"
+effets_hit = Array[ExtResource("2_0ubme")]([SubResource("Resource_x4sts"), SubResource("Resource_gmw7q")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -35,7 +42,7 @@ script = ExtResource("7_huu6o")
 nom = "Lich"
 nom_inconnu = "Skeleton in Robes"
 description = "Import Wizardry V : PV 16d2+35 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +9, 1 attaque(s).
-MR/DIS du fichier : 45/80.
+MagicResist du fichier : 45/80 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Skeleton in Robes.
 On hit, chance for:paralyze
 Spells(75%):M5"
@@ -43,14 +50,15 @@ icon = ExtResource("5_xav4t")
 sprite = ExtResource("8_okjbg")
 classe_armure = 20
 mr = 45
-dissimulation = 80
+statuts_resistance = 80
 statuts_immunises = PackedStringArray("sleep", "charmed", "paralysis", "poison", "dead")
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d2+35"
 pv_actuels = 59
 pv_max = 59
 bonus_attaque = 9
 degats = "1d10+0"
-"capacites_innées" = Array[ExtResource("1_o108u")]([SubResource("Resource_gmw7q"), ExtResource("3_tbmdt"), ExtResource("4_qwejx")])
+"capacites_innées" = Array[ExtResource("1_o108u")]([SubResource("Resource_dgsol"), ExtResource("3_tbmdt"), ExtResource("4_qwejx")])
 xp_donnee = 10192
 ai_bit = 75
