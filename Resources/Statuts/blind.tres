@@ -10,3 +10,4 @@ nom = "Aveuglement"
 sigle = "AVE"
 description = "On frappe à l'aveugle : l'attaquant lance son dé avec DÉSAVANTAGE."
 etat = 12
+avantage_attaque = -1

@@ -10,14 +10,21 @@ cible_stat = 5
 type_degats = 2
 formule = "2"
 
+[sub_resource type="Resource" id="Resource_261hk"]
+script = ExtResource("1_ghdov")
+type = 2
+cible_stat = 18
+type_degats = 2
+formule = "2"
+
 [resource]
 script = ExtResource("2_wlwmw")
 id = "defense"
 nom = "Défense"
 sigle = "DEF"
-description = "On se garde : en d20 +2 aux défenses, et dans les deux systèmes les dégâts subis sont réduits jusqu'au début du prochain tour."
+description = "On se garde : en d20, +2 aux défenses (CA et jets de sauvegarde), et dans les deux systèmes les dégâts subis sont réduits jusqu'au début du prochain tour."
 positif = true
 duree_tours = 1
 etat = 4
 temporaire = true
-effets = Array[ExtResource("1_ghdov")]([SubResource("Resource_y8cki")])
+effets = Array[ExtResource("1_ghdov")]([SubResource("Resource_y8cki"), SubResource("Resource_261hk")])

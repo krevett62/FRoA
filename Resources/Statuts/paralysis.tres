@@ -1,14 +1,6 @@
 [gd_resource type="Resource" script_class="Statut" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_31he6"]
 [ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_olbyo"]
-
-[sub_resource type="Resource" id="Resource_rusug"]
-script = ExtResource("1_31he6")
-type = 3
-cible_stat = 17
-type_degats = 2
-formule = "3"
 
 [resource]
 script = ExtResource("2_olbyo")
@@ -23,4 +15,4 @@ jet_stat = "constitution"
 jet_seuil = 80
 jet_sauvegarde = 1
 bloque_action = true
-effets = Array[ExtResource("1_31he6")]([SubResource("Resource_rusug")])
+avantage_adversaire = 1

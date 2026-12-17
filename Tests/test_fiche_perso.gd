@@ -400,21 +400,62 @@ func test_absorption_de_la_fiche() -> void:
 	var textes := _texte_des_lignes(entite.get_apercu_equipement(autre))
 	_verifier("Résistance Feu : +30 → +10" in textes, "L'aperçu compare les résistances : %s" % str(textes))
 
-	# Un effet d'absorption s'écrit encore ainsi dans les données, mais il applique la règle
-	# du moteur : 100 + la valeur. +15 d'absorption vaut donc +115 de résistance, et il vaut
-	# pour TOUS les éléments (comme ALL_RESISTANCES : ABSORPTION n'a pas de type de dégâts).
+	# ⭐⭐ L'ABSORPTION PORTE SON TYPE, ET IL EST OBLIGATOIRE (auteur, 17 déc. 2026 : « absorption doit
+	# spécifier un type_degats obligatoirement ») : elle ne touche donc QUE son élément — c'est ce qui rend
+	# « Peau de flammes » au feu. La règle du moteur ne bouge pas pour autant : 100 + la valeur.
+	var feu_avant := entite.get_resistance_totale(GameConstants.TypeDegats.FEU)
+	var froid_avant := entite.get_resistance_totale(GameConstants.TypeDegats.FROID)
 	var peau := _creer_effet(GameConstants.Effect.BOOST, GameConstants.EffectTarget.ABSORPTION, "15")
+	peau.type_degats = GameConstants.TypeDegats.FEU
 	peau.duree_type = GameConstants.EffectDuration.HOURS
 	entite.appliquer_effet_hors_combat(peau, "Peau de flammes")
-	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FEU), 265, "Le sort ajoute 100 + 15 au feu")
-	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FROID), 115, "…et vaut pour les autres éléments")
+	_egal(
+		entite.get_resistance_totale(GameConstants.TypeDegats.FEU), feu_avant + 115,
+		"L'absorption ajoute 100 + 15 à SON type"
+	)
+	_egal(
+		entite.get_resistance_totale(GameConstants.TypeDegats.FROID), froid_avant,
+		"…et ne touche à rien d'autre : le froid garde exactement sa valeur"
+	)
 
 	# Une malédiction la retire, avec la même bascule (100 + 10, en négatif)
 	var malediction := _creer_effet(GameConstants.Effect.CURSE, GameConstants.EffectTarget.ABSORPTION, "10")
+	malediction.type_degats = GameConstants.TypeDegats.FEU
 	malediction.duree_type = GameConstants.EffectDuration.HOURS
 	entite.appliquer_effet_hors_combat(malediction, "Gel des veines")
-	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FEU), 155, "Une malédiction retire 110 au feu")
-	_egal(entite.get_resistance_totale(GameConstants.TypeDegats.FROID), 5, "…et 110 aussi au froid")
+	_egal(
+		entite.get_resistance_totale(GameConstants.TypeDegats.FEU), feu_avant + 5,
+		"Une malédiction d'absorption retire 110 à son type"
+	)
+	_egal(
+		entite.get_resistance_totale(GameConstants.TypeDegats.FROID), froid_avant,
+		"…et le froid n'en sait rien"
+	)
+
+	# ⭐⭐⭐ ER ET DR SONT DES CATÉGORIES, PAS DES TYPES (même décision, ses mots : « ER et DR c'est un poil
+	# différent, en gros ce sont des catégories globales ») : ER couvre les CINQ éléments du d20 d'un coup —
+	# feu, froid, électricité, acide, poison —, DR les TROIS types physiques, et NI l'une NI l'autre ne lit
+	# son propre `type_degats`. La magie n'appartient à aucune des deux familles.
+	var les_cinq: Array = [
+		GameConstants.TypeDegats.FEU, GameConstants.TypeDegats.FROID, GameConstants.TypeDegats.ELECTRICITE,
+		GameConstants.TypeDegats.ACIDE, GameConstants.TypeDegats.POISON]
+	var avant_er := {}
+	for element in les_cinq:
+		avant_er[element] = entite.get_resistance_totale(element)
+	var magie_avant := entite.get_resistance_totale(GameConstants.TypeDegats.MAGIQUE)
+
+	var protection := _creer_effet(GameConstants.Effect.BOOST, GameConstants.EffectTarget.ER, "30")
+	protection.duree_type = GameConstants.EffectDuration.HOURS
+	entite.appliquer_effet_hors_combat(protection, "Protection élémentaire")
+	for element in les_cinq:
+		_egal(
+			entite.get_resistance_totale(element), int(avant_er[element]) + 30,
+			"ER ajoute son bonus à « %s », l'un des cinq éléments" % GameConstants.TypeDegats.keys()[element]
+		)
+	_egal(
+		entite.get_resistance_totale(GameConstants.TypeDegats.MAGIQUE), magie_avant,
+		"…et la magie n'est pas un élément : ER ne la touche pas"
+	)
 
 	# ⚠️⚠️ LA RACE N'ÉCRIT PLUS DANS LA FICHE (16 déc. 2026, décision de l'auteur : ses résistances « se situent
 	# dans les races du d100 ») : elles se lisent EN DIRECT au moment du coup (voir FicheEntite.get_resistance_totale),

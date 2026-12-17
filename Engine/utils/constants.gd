@@ -1735,6 +1735,14 @@ enum EffectTarget {
 	## « absorption » parce que c'est celui des données (statut « Peau de flammes »), mais le
 	## moteur l'applique comme une résistance de 100 + la valeur : +50 d'absorption vaut +150,
 	## soit la moitié des dégâts bruts rendue en PV.
+	##
+	## ⚠️⚠️ LE TYPE DE DÉGÂTS EST OBLIGATOIRE ICI (auteur, 17 déc. 2026) : l'absorption ne touche
+	## QUE son type — « Peau de flammes » est du FEU. C'est la différence avec ALL_RESISTANCES
+	## (tous les types à la fois) et avec ER / DR, qui sont des CATÉGORIES : ER couvre les cinq
+	## éléments du d20 (feu, froid, électricité, acide, poison), DR les trois types physiques
+	## (tranchant, perforant, contondant) — et ces deux-là ignorent leur propre `type_degats`.
+	## ⚠️ Le champ se laisse au défaut MAGIQUE : une absorption non renseignée n'absorbe que la
+	## magie.
 	## Ajouté en fin d'énumération, jamais au milieu : les valeurs sont sauvegardées en
 	## clair dans les .tres et dans les parties, un décalage rebrancherait les anciens effets.
 	ABSORPTION,
@@ -2001,26 +2009,23 @@ enum EffectDuration {
 enum States {
 	NONE,
 	SLEEP, # d100/d20: Ne peut pas agir, effectue un jet de sauvegarde à chaque tour et si réussi se réveille (attention en d100 revoir la formule des jets de sauvegarde dans le classeur!) - Disparaît à la fin du combat
-	POISON, # d100/d20: Subit get_value("poison_strength") à chaque début de tour ou pas en déplacement dans le donjon
+	POISON, # d100/d20: Subit get_value("poison_strength") à chaque début de tour ou pas en déplacement dans le donjon (à régler aussi pour les déplacements sur la carte!)
 	PARALYSIS, # d100/d20: Ne peut pas agir, jet de sauvegarde à chaque début de tour (d100). En d20 ne peut agir et offre un bonus aux attaquants (avantage qui est un paramètre de formule dans DiceUtils) - Ne disparaît pas à la fin du combat
-	DEFENSE, # d100/d20: En mode défense jusqu'au début du prochain tour: d100: dégâts réduits, d20: +2 aux défenses et dégâts réduits si touché
-	HASTE, # d100/d20: Effectue une action supplémentaire, en d20 fatigue +50 à la fin de l'effet
+	DEFENSE, # d100/d20: En mode défense jusqu'au début du prochain tour: d100: dégâts réduits, d20: +2 aux défenses (AC et jets de sauvegarde) et dégâts réduits si touché
+	HASTE, # d100/d20: Effectue une action supplémentaire (un tour supplémentaire), en d20 fatigue +50 à la fin de l'effet
 	SLOW, # d20: -5 en initiative, cappé à une attaque maximum par tour même si capable de plus
-	STUN, # d20: Similaire à paralysie, mais s'arrête automatiquement au tour suivant/fin du combat
-	CONFUSED, # d100/d20: Effectue une action au hasard (peut cibler allié ou ennemi)
-	CHARMED, # d100/d20: Contrôlé par l'ennemi
+	STUN, # d20: Similaire à paralysie (offre un avantage), s'arrête automatiquement à la fin du tour suivant/fin du combat
+	CONFUSED, # d100/d20: Effectue une action au hasard (peut cibler allié ou ennemi, attaque, capacité, défense ou ne rien faire)
+	CHARMED, # d100/d20: Actions contrôlée par l'ennemi, jet de sauvegarde à chaque tour pour tenter de résister (comme le sommeil)
 	DEAD, # d100/d20: Peut uniquement être ciblé par les capacités avec le flag target_dead (à ajouter en variable sous no_attack)
-	ASHES, # d20: Ne peut être réscussité que par un souhait ou miracle au temple
-	BLIND, # d20: Désavantage aux jets d'attaque (d20)
-	SEALED, # d100/d20: Ne peux utiliser de capacités autres que attaque standard ou recharge (pas de sort consommant mp/tp ou slot)
-	PETRIFIED, # d20: Changé en pierre, retiré du combat (considéré comme "mort")
-	FATIGUED, # d20: fatigue > 50 -2 sur tous les jets
-	EXHAUSTED, # d20: fatigue > 75 -5 sur tous les jets
-	DRAINED, # d20: fatigue >=100 -5 sur tous les jets et subit double dégâts
+	ASHES, # d20: Ne peut être réscussité que par un souhait ou miracle au temple (état de mort supérieur, incinéré/désintégré)
+	BLIND, # d20: Désavantage aux jets d'attaque (d20, voir la formule dans DiceUtils)
+	SEALED, # d100/d20: Ne peux utiliser de capacités autres que attaque standard, recharge, daily, encounter ou objets (pas de sort consommant mp/tp ou slot)
+	PETRIFIED, # d20: Changé en pierre, retiré du combat (considéré comme "mort", nécessite un sort spécifique ou le temple pour revenir de chair - ne perds pas de pv)
+	FATIGUED, # d20: fatigue > 60 -1 sur tous les jets
+	EXHAUSTED, # d20: fatigue > 80 -2 sur tous les jets
+	DRAINED, # d20: fatigue >=100 -2 sur tous les jets et subit double dégâts
 	ONGOING, # d20/d100: subit des dégâts continus à chaque tour (comme le poison mais associé à un élément de la liste, nécessite plusieurs variables je pense on peut avoir ongoing 1d6 froid pour une morsure glaciale et ongoing 1d3 none pour un saignement par exemple qui se cumulent pendant leur durée respective) offre souvent un jet de sauvegarde pour mettre fin aux dégâts.
-
-	# --- AJOUTÉS APRÈS COUP, TOUJOURS À LA FIN (l'énuméré se sauvegarde en indices) ---
-	# Ce que le classeur d'origine connaît et que la liste du haut ne nommait pas encore.
 	DISEASE, # d100/d20: la maladie — le classeur a l'état (« Disease » dans GetStatusName) et ses monstres s'en servent
 	STATE_SCRIPT_1, # d100/d20: libre, pour scripter un comportement unique (un boss, une énigme) — retiré en fin de combat
 	STATE_SCRIPT_2, # d100/d20: idem
@@ -2031,7 +2036,7 @@ enum States {
 	BLESSING, # d20/d100: une faveur divine, on encaisse et on frappe mieux
 	SHIELD, # d20/d100: une barrière invisible qui absorbe les coups
 	STONESKIN, # d20/d100: un épiderme minéral qui émousse les armes physiques
-	FLAMESKIN, # d20/d100: le feu ne blesse plus, il nourrit
+	FLAMESKIN, # d20/d100: le feu ne blesse plus, il nourrit et riposte aux attaques reçues
 	REGENERATION, # d20/d100: les chairs se referment d'elles-mêmes, tour après tour
 	RAGE, # d20/d100: une fureur qui donne de la force et retire toute prudence
 	WEAKEN, # d20/d100: les forces quittent les muscles
@@ -2042,10 +2047,10 @@ enum States {
 	# la magie, et le catalogue en porte deux degrés : « Flou » (20 %) et « Dissimulation » (50 %).
 	BLUR, # d100/d20: 20 % des attaques à jet de touche ratent automatiquement
 	CONCEALED, # d100/d20: idem, à 50 %
-	REINFORCED, # Increase all abilities
+	REINFORCED, # Increase all abilities by X (ALL_STATS)
 	HP_DRAINED, # Reduction in max hp (cumulative)
-	LEVEL_DRAINED, # -1 to all rolls and dd, -5 maximum hp, [-1 effective level (slots?)] for each level drained
-	DIVINE_RANK, # Increase almost everything for each rank and provide resistances/immunities
+	LEVEL_DRAINED, # -1 to all rolls as well as AC and DD (TOUS_JETS inclut cela), -5 maximum hp, [-1 effective level (slots?)] for each level drained
+	DIVINE_RANK, # Increase almost everything for each rank and provide resistances/immunities (TOUS_JETS + ER/DR increased)
 	# ⭐⭐⭐ LA CACHETTE (demande de l'auteur, « ajout d'un statut "HIDDEN" », 8 déc. 2026) : le
 	# personnage s'est fondu dans l'ombre en combat (voir Discretion, et le statut « hidden » du
 	# catalogue). ⚠️ RIEN À VOIR AVEC LA DISSIMULATION (`CONCEALED`, qui fait rater un coup sur deux) :
@@ -2065,7 +2070,8 @@ enum States {
 	# devenir la II, et le combat perdrait son troisième acte. La forme III, elle, n'en a plus besoin.
 	#
 	# ⚠️ Ajouté À LA FIN : l'énuméré se sauvegarde en indices, on n'insère jamais au milieu.
-	PLOT # d20/d100: ne peut pas mourir : reste à 1 PV quoi qu'elle encaisse
+	PLOT, # d20/d100: ne peut pas mourir : reste à 1 PV quoi qu'elle encaisse
+	NEUTRALIZED #d100/d20: similaire à SEALED, mais ne peut utiliser que les attaques de base ou objets (aucune capacité possible)
 }
 
 enum TypeSauvegarde { AUCUNE, VIGUEUR, REFLEXE, VOLONTE }

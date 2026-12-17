@@ -2789,14 +2789,28 @@ func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
 		if eff.cible_stat == GameConstants.EffectTarget.ALL_RESISTANCES:
 			total += modificateur
 		elif eff.cible_stat == GameConstants.EffectTarget.ABSORPTION:
-			# « Absorption » s'écrit encore dans les données (le statut « Peau de flammes »),
-			# mais elle ne dit plus qu'une chose : une résistance AU-DELÀ de 100 %. +50
-			# d'absorption vaut donc +150 de résistance, ce qui rend exactement ce que
-			# l'ancienne mécanique rendait (la cible se nourrit de la moitié des dégâts bruts).
-			total += signi(modificateur) * (100 + absi(modificateur))
+			# ⭐⭐⭐ L'ABSORPTION PORTE SON TYPE, ET IL EST OBLIGATOIRE (auteur, 17 déc. 2026 : « absorption doit
+			# spécifier un type_degats obligatoirement »). Elle ne touche donc QUE ce type-là — c'est ce qui
+			# rend « Peau de flammes » au feu.
+			# ⚠️⚠️ AVANT, elle s'appliquait à TOUS les types sans regarder le sien (mesuré sur une fiche : feu,
+			# froid, acide, tranchant, magique ET poison montaient tous à 150) — une peau de flammes absorbait
+			# donc tout, poison compris.
+			# ⚠️ `EffetCapacite.type_degats` se laisse au défaut MAGIQUE quand on n'y touche pas : une absorption
+			# non renseignée n'absorbe QUE la magie. À écrire explicitement dans l'inspecteur.
+			# « Absorption » s'écrit encore dans les données, mais elle ne dit plus qu'une chose : une résistance
+			# AU-DELÀ de 100 % (+50 = +150, soit la moitié des dégâts bruts rendue en PV, exactement ce que
+			# l'ancienne mécanique rendait).
+			if eff.type_degats == type_degat:
+				total += signi(modificateur) * (100 + absi(modificateur))
 		elif eff.cible_stat == GameConstants.EffectTarget.ER and type_degat in [
-			GameConstants.TypeDegats.FEU, GameConstants.TypeDegats.FROID, 
-			GameConstants.TypeDegats.ACIDE, GameConstants.TypeDegats.ELECTRICITE]:
+			# ⭐⭐⭐ ER EST UNE CATÉGORIE, PAS UN TYPE (auteur, 17 déc. 2026 : « ER et DR c'est un poil différent,
+			# en gros ce sont des catégories globales ») : elle couvre les CINQ éléments du d20 d'un coup — feu,
+			# froid, électricité, acide, poison — et son propre `type_degats` n'est PAS lu. DR est l'autre
+			# catégorie, celle des trois types physiques, et elle vit dans get_reduction_totale (des points, pas
+			# des pourcents).
+			GameConstants.TypeDegats.FEU, GameConstants.TypeDegats.FROID,
+			GameConstants.TypeDegats.ELECTRICITE, GameConstants.TypeDegats.ACIDE,
+			GameConstants.TypeDegats.POISON]:
 			total += modificateur
 		# ⚠️ Le cas DR n'est PLUS ici : une réduction de dégâts retire des POINTS, pas des
 		# pourcents. Il vit dans get_reduction_totale(), avec les types physiques. L'échelle des
