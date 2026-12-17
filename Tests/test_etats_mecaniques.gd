@@ -686,26 +686,34 @@ func test_le_neutre_du_repli_et_les_instances_cumulees() -> void:
 ## UNE CAPACITÉ PASSIVE QUI RÉGÉNÈRE, CHAQUE TOUR, SUR ELLE-MÊME
 ## ==============================================================================
 
-## ⭐⭐⭐ DEMANDE DE L'AUTEUR (16 déc. 2026) : « pour la régénération, en théorie ce n'est pas une capacité
-## active, c'est censé être une capacité PASSIVE qui restaure X PV chaque round (uniquement sur soi-même) ».
-## Une capacité passive n'est jamais LANCÉE : elle agit tant qu'on la connaît — ses effets permanents
-## entrent dans les totaux (voir `_modificateurs`), et son effet PAR TOUR se joue au début de chaque tour
-## de son porteur, par le même code que le tic d'un état (voir FicheEntite.traiter_debut_tour).
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (16 déc. 2026), ET SA CORRECTION, MOT POUR MOT : « je ne disais pas que les
+## capacités passives se déclenchent à chaque tour ! Les capacités passives procurent un bonus ou un effet
+## appliqué en permanence. Ici on a l'effet regeneration appliqué (le statut) au niveau 10 -> c'est le
+## STATUT qui applique l'effet à chaque round dans sa définition comme le poison. La capacité passive
+## applique juste le statut de façon PERMANENTE. On peut très bien avoir une autre capacité passive qui
+## donnerait +2 en force (et là il n'y aurait aucun sens que ce soit chaque tour !) ».
 ##
-## ⚠️ Le pouvoir de l'essai est MONTÉ ICI (« Régénération d'essai », un soin de 5 par tour) : le modèle de
-## la « Regeneration » de son bestiaire (qui soigne 10), sans dépendre d'une entrée de son catalogue.
-func test_une_capacite_passive_regenere_chaque_tour() -> void:
-	_debut("Une capacité passive restaure ses PV à chaque tour, sur elle-même")
+## Ce test éprouve LES DEUX MOITIÉS, parce que c'est la confusion qu'il faut rendre impossible :
+##   • une passive qui POSE UN ÉTAT le pose, PERMANENT, dès le premier tour — et ne le repose pas ;
+##   • une passive qui donne un BONUS n'a aucun rapport avec le tour : elle est lue en permanence par les
+##     totaux, et ne pose rien du tout.
+##
+## ⚠️ Les deux pouvoirs sont MONTÉS ICI : le modèle de la « Regeneration » de son bestiaire, sans dépendre
+## d'une entrée de son catalogue.
+func test_une_capacite_passive_pose_son_etat_en_permanence() -> void:
+	_debut("Une capacité passive applique son état en permanence, et ne se rejoue pas chaque tour")
 
+	# 1. LA PASSIVE QUI POSE UN ÉTAT (le modèle de la Régénération).
 	var passif := FicheCapacite.new()
 	passif.nom = "Régénération d'essai"
 	passif.type = GameConstants.TypeCapacite.PASSIF
-	var soin := EffetCapacite.new()
-	soin.type = GameConstants.Effect.HEAL
-	soin.cible_stat = GameConstants.EffectTarget.HP
-	soin.formule = "5"
-	soin.declencher_chaque_tour = true
-	passif.effets.append(soin)
+	var poseur := EffetCapacite.new()
+	poseur.type = GameConstants.Effect.HEAL
+	poseur.cible_stat = GameConstants.EffectTarget.HP
+	poseur.formule = "5"
+	poseur.declencher_chaque_tour = true
+	poseur.statut_inflige = "regeneration"
+	passif.effets.append(poseur)
 
 	var bete := FicheEntite.new()
 	bete.nom = "Bête qui régénère"
@@ -714,20 +722,36 @@ func test_une_capacite_passive_regenere_chaque_tour() -> void:
 	bete.capacites_innées.append(passif)
 
 	bete.traiter_debut_tour()
-	_egal(bete.pv_actuels, 15, "Après un tour, ses PV ont monté de 5")
+	_verifier(bete.a_le_statut("regeneration"), "L'état de la passive est posé à son premier tour")
+	_verifier(
+		int(bete.etats_actifs[0].get("tours_restants", 0)) == -1,
+		"…et il est PERMANENT : une passive ne se contente pas d'une durée de combat"
+	)
+	_egal(bete.pv_actuels, 15, "C'est l'ÉTAT qui travaille : son soin de 5 est tombé au premier tour")
+	var entrees := bete.etats_actifs.size()
 	bete.traiter_debut_tour()
-	_egal(bete.pv_actuels, 20, "…et encore de 5 au tour suivant")
+	_egal(bete.etats_actifs.size(), entrees, "…et il n'est PAS reposé au tour suivant")
+	_egal(bete.pv_actuels, 20, "…pendant que l'état, lui, continue son soin")
 
-	# ⚠️ ELLE S'ARRÊTE À SON MAXIMUM — c'est `rendre_pv` qui borne, comme pour un soin lancé.
-	bete.pv_actuels = 28
+	# 2. LA PASSIVE QUI DONNE UN BONUS : aucun rapport avec le tour.
+	var force_de_base := bete.get_stat_totale("force")
+	var don := FicheCapacite.new()
+	don.nom = "Peau de pierre"
+	don.type = GameConstants.TypeCapacite.PASSIF
+	var bonus := EffetCapacite.new()
+	bonus.type = GameConstants.Effect.BOOST
+	bonus.cible_stat = GameConstants.EffectTarget.FOR
+	bonus.formule = "2"
+	don.effets.append(bonus)
+	bete.capacites_innées.append(don)
+
+	_egal(bete.get_stat_totale("force"), force_de_base + 2, "Un « +2 en Force » passif compte tout de suite")
+	var avant_tour := bete.etats_actifs.size()
 	bete.traiter_debut_tour()
-	_egal(bete.pv_actuels, 30, "Elle ne dépasse jamais ses PV maximum")
+	_egal(bete.etats_actifs.size(), avant_tour, "…et il ne pose AUCUN état")
+	_egal(
+		bete.get_stat_totale("force"), force_de_base + 2,
+		"…et il ne se compte pas une fois de plus au tour (il est permanent, pas répété)"
+	)
 
-	# ⚠️ ET UN POUVOIR ACTIF NE RÉGÉNÈRE PAS TOUT SEUL : sans le drapeau PASSIF, rien ne se joue au
-	# début du tour — c'est tout ce que cette correction ajoute, et rien de plus.
-	passif.type = GameConstants.TypeCapacite.ACTIF
-	bete.pv_actuels = 10
-	bete.traiter_debut_tour()
-	_egal(bete.pv_actuels, 10, "Un pouvoir ACTIF, lui, ne régénère pas tout seul")
-
-	_fin("Une capacité passive restaure ses PV à chaque tour, sur elle-même")
+	_fin("Une capacité passive applique son état en permanence, et ne se rejoue pas chaque tour")

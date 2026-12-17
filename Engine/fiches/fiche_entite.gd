@@ -5615,31 +5615,40 @@ func traiter_debut_tour() -> Array[String]:
 	# FicheEntite.rembourser_les_pv_temporaires).
 	logs.append_array(rembourser_les_pv_temporaires(true))
 
-	# ⭐⭐⭐ CE QUI RÉGÉNÈRE TOUT SEUL (demande de l'auteur, 16 déc. 2026) : « pour la régénération, en
-	# théorie ce n'est pas une capacité active, c'est censé être une capacité PASSIVE qui restaure X PV
-	# chaque round (uniquement sur soi-même) ». Une capacité PASSIVE n'est jamais LANCÉE : elle agit tant
-	# qu'on la connaît. Ses effets permanents entrent donc dans les totaux (voir `_modificateurs`), et son
-	# effet PAR TOUR se joue ICI, au début de chaque tour de son porteur — par le MÊME code que le tic d'un
-	# état (`_tic_d_un_etat`), donc avec la même horloge et les mêmes bornes (on ne dépasse pas ses PV
-	# maximum, un mort ne régénère pas).
-	# ⚠️⚠️ INERTE SUR LES DONNÉES DU JOUR, ET C'EST MESURÉ : sur les 2539 capacités passives du catalogue
-	# (16 déc. 2026), AUCUNE n'a d'effet `declencher_chaque_tour` — l'ordre des tirages d'un combat reste
-	# donc rigoureusement le même tant qu'aucune donnée n'en déclare une (Tests/test_ordre_des_des.gd est le
-	# garde-fou de ce déplacement).
+	# ⭐⭐⭐ UNE CAPACITÉ PASSIVE APPLIQUE CE QU'ELLE PORTE, EN PERMANENCE — ELLE NE SE REJOUE PAS CHAQUE
+	# TOUR (correction de l'auteur, 16 déc. 2026 : « je ne disais pas que les capacités passives se
+	# déclenchent à chaque tour ! Les capacités passives procurent un bonus ou un effet appliqué en
+	# permanence. Ici on a l'effet regeneration appliqué (le statut) au niveau 10 -> c'est le STATUT qui
+	# applique l'effet à chaque round dans sa définition comme le poison. La capacité passive applique juste
+	# le statut de façon PERMANENTE. On peut très bien avoir une autre capacité passive qui donnerait +2 en
+	# force (et là il n'y aurait aucun sens que ce soit chaque tour !) »).
+	#
+	# Donc, au début de chaque tour, on MAINTIENT ce que la passive applique — et rien de plus :
+	#   • un effet qui POSE UN ÉTAT (`statut_inflige`) le pose ici, PERMANENT, sur son porteur — et sur lui
+	#     seul, une passive n'appartenant qu'à lui. La FORCE de l'état vient de l'effet qui l'applique (voir
+	#     `_effet_par_tour`), et c'est L'ÉTAT qui travaille ensuite, à SON rythme : un soin par round comme
+	#     le poison, une fois pour toutes comme la cachette ;
+	#   • tout le reste — un « +2 en Force » — n'a RIEN à faire ici : `_modificateurs` le lit en permanence,
+	#     et c'est déjà fait. Le jouer au tour le compterait deux fois, sans aucun sens.
+	# ⚠️ ON NE REPOSE PAS un état déjà là : le reposer relancerait sa durée à chaque tour, et empilerait ce
+	# qu'un état non cumulable doit garder unique.
+	# ⚠️ `resistible` reste FAUX : ce n'est pas une infliction SUBIE, c'est la créature elle-même qui la
+	# porte — la même prudence que pour tout ce que le moteur pose lui-même (voir appliquer_statut).
 	for passive in get_capacites_passives():
 		if passive == null:
 			continue
-		# ⚠️ LES TROIS LISTES, comme `contient_un_effet` : une Régénération importée porte son soin dans
-		# `effets_hit` (le fichier du bestiaire l'écrivait comme une touche), et elle doit fonctionner
-		# qu'on la lise là ou dans `effets`.
+		# ⚠️ LES TROIS LISTES d'effets, comme `contient_un_effet` : une Régénération importée range son
+		# effet dans `effets_hit` (le fichier du bestiaire l'écrivait comme une touche).
 		for liste in [passive.effets, passive.effets_hit, passive.effets_miss]:
 			for element in liste:
 				var effet: EffetCapacite = element
-				if effet == null or not effet.declencher_chaque_tour:
+				if effet == null or effet.statut_inflige.strip_edges().is_empty():
 					continue
-				_tic_d_un_etat({
-					"nom": passive.nom, "effet": effet, "valeur": 0, "statut": "", "niveau": 0,
-				}, logs)
+				if a_le_statut(effet.statut_inflige):
+					continue
+				logs.append_array(appliquer_statut(
+					effet.statut_inflige, -1, passive.nom, effet, true, effet.niveau_effet, false
+				))
 
 	for i in range(etats_actifs.size() - 1, -1, -1):
 		var etat: Dictionary = etats_actifs[i]
