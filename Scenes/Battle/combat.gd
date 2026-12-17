@@ -2357,12 +2357,32 @@ func _capacite_coloree(cap: FicheCapacite) -> String:
 ## Journal de combat : ajoute une ligne à l'historique (RichTextLabel).
 ## Le message peut déjà contenir ses propres balises BBCode, on l'enveloppe
 ## simplement dans une balise de couleur pour l'afficher.
+##
+## ⭐⭐⭐ ET LA LIGNE PART AUSSI DANS LA CONSOLE (restauré le 17 déc. 2026 — retour de l'auteur : « avant j'avais
+## le log du combat qui sortait dans la console maintenant plus rien : dès que je quitte, plus aucune trace du
+## coup »). ⚠️ ELLE Y ÉTAIT, et le commit 732f5aa (10 déc.) l'a retirée parce qu'elle partait à CHAQUE ligne du
+## journal : l'auteur la réclame aujourd'hui, et il a raison — dans un jeu où un monstre qui ne fait rien laisse
+## le joueur sans explication, la console est la seule trace qu'on puisse relire après coup.
+## ⚠️ La forme est celle d'avant, au mot près (« [COMBAT] … », sans les balises BBCode) : l'écran TACTIQUE, lui,
+## n'a jamais cessé d'imprimer (voir combat_tactical.gd, `_dire`) — les deux écrans se lisent donc pareil.
 func _log(msg: String, couleur: Color = Color.WHITE) -> void:
 	if rich_log != null:
 		# On plafonne l'historique pour ne pas accumuler des milliers de lignes en mémoire
 		while rich_log.get_paragraph_count() > LOG_LIGNES_MAX:
 			rich_log.remove_paragraph(0)
 		rich_log.append_text("[color=#%s]%s[/color]\n" % [couleur.to_html(false), msg])
+	print("[COMBAT] " + _sans_bbcode(msg))
+
+
+## Retire les balises BBCode : garde les print() de la console lisibles
+func _sans_bbcode(texte: String) -> String:
+	if _regex_bbcode == null:
+		_regex_bbcode = RegEx.new()
+		_regex_bbcode.compile("\\[/?[a-zA-Z][^\\]]*\\]")
+	return _regex_bbcode.sub(texte, "", true)
+
+
+static var _regex_bbcode: RegEx # Compilée à la première utilisation (nettoyage des balises BBCode)
 
 # --- ÉVÉNEMENTS DES BOUTONS D'ACTION ---
 
