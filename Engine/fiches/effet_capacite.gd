@@ -287,6 +287,22 @@ func pourcentage_de_degats_d_arme() -> int:
 @export_group("Durée & Persistance")
 @export var duree_type: GameConstants.EffectDuration = GameConstants.EffectDuration.INSTANT
 @export var duree_tours: int = 0 # 0 = Instantané, >0 = Reste actif sur l'entité
+## ⭐⭐⭐ LA DURÉE QUI GRANDIT AVEC LE LANCEUR (17 déc. 2026 — demande de l'auteur : « pour la durée ok avec ces
+## deux champs, et cela ne doit s'appliquer que si la durée s'exprime en ROUNDS ou HOURS. INSTANT prend effet
+## immédiatement quels que soient ses réglages (du coup une riposte ou un effet de boost en instant ne feraient
+## rien et c'est logique), et PERMANENT existe tant qu'il n'est pas dissipé par un autre moyen »).
+##
+## Un palier tous les `duree_scaling` NIVEAUX du lanceur, chacun ajoutant `duree_scaling_strength` tours (ou
+## heures — c'est l'appelant qui sait dans quelle unité il compte) PAR-DESSUS la durée de départ. C'est ce qui
+## permet d'écrire « un round par niveau ». 0 = aucune.
+##
+## ⚠️ LE PAS EST CELUI DE LA DURÉE (`duree_scaling`), pas celui de la valeur : « un round par niveau » s'écrit
+## `duree_scaling = 1` et rien d'autre. Le DÉCALAGE et le PLAFOND, eux, sont PARTAGÉS avec l'échelle de valeur
+## (`level_scaling_offset`, `level_scaling_cap`) : ce sont les mêmes mots pour la même chose.
+## ⚠️ ET ELLE IGNORE INSTANT ET PERMANENT (voir `duree_effective`) : le premier ne dure rien, le second tient
+## jusqu'à ce qu'on le dissipe — ni l'un ni l'autre n'a de tours à faire grandir.
+@export var duree_scaling: int = 0
+@export var duree_scaling_strength: int = 1
 @export var declencher_chaque_tour: bool = false # True = Poison/Régénération (DoT/HoT), False = Buff/Debuff passif
 
 ## ⭐ LE SECOND EFFET D'UN POUVOIR (le « EffType » du classeur d100) : celui qui dépend de SON propre
@@ -396,3 +412,41 @@ static func _termes(force: String, nombre: int) -> PackedStringArray:
 	for i in nombre:
 		morceaux.append(unite)
 	return morceaux
+
+
+## ⭐⭐⭐ LA DURÉE QUE CET EFFET DONNE, PALIERS DE NIVEAU COMPRIS (17 déc. 2026 — décision de l'auteur : « pour la
+## durée ok avec ces deux champs, et cela ne doit s'appliquer que si la durée s'exprime en ROUNDS ou HOURS.
+## INSTANT prend effet immédiatement quels que soient ses réglages (du coup une riposte ou un effet de boost en
+## instant ne feraient rien et c'est logique), et PERMANENT existe tant qu'il n'est pas dissipé par un autre
+## moyen »).
+##
+## Rend :
+##   • **-1 — « JE NE DIS RIEN »** : la durée est INSTANT (elle ne dure rien) ou PERMANENT (elle ne se compte pas
+##     en tours), ou l'effet ne déclare aucun palier, ou le lanceur n'a pas de niveau. C'est le cas de TOUTE la
+##     donnée d'aujourd'hui, et l'appelant garde alors sa règle d'avant — l'état sa durée de `.tres`, ou celle
+##     que l'effet annonce.
+##   • le nombre de TOURS (ou d'heures : c'est l'APPELANT qui sait dans quelle unité il compte — les deux
+##     échelles de durée du projet n'ont pas d'unité en commun, et c'est lui qui les connaît).
+##
+## ⚠️ `base` EST LA DURÉE DE DÉPART, et l'appelant est seul à la connaître : la durée déclarée par l'effet s'il
+## en a une, sinon celle de l'état qu'il pose. On ajoute les paliers PAR-DESSUS, jamais à la place.
+## ⚠️ LE PAS EST CELUI DE LA DURÉE (`duree_scaling`), PAS celui de la valeur : « un round par niveau » s'écrit
+## `duree_scaling = 1` et rien d'autre. Le DÉCALAGE et le PLAFOND, eux, sont partagés avec l'échelle de valeur
+## (`level_scaling_offset`, `level_scaling_cap`) : ce sont les mêmes mots pour la même chose — le niveau du
+## premier palier, et le nombre de paliers maximum. Deux façons de compter les niveaux dans un même effet
+## seraient deux vérités à tenir d'accord.
+func duree_effective(niveau_lanceur: int = 0, base: int = 0) -> int:
+	if (
+		duree_type == GameConstants.EffectDuration.INSTANT
+		or duree_type == GameConstants.EffectDuration.PERMANENT
+	):
+		return -1
+	if duree_scaling <= 0 or niveau_lanceur <= 0:
+		return -1
+	var depart := niveau_lanceur - maxi(0, level_scaling_offset)
+	if depart <= 0:
+		return maxi(0, base)
+	var paliers := _paliers(depart, duree_scaling)
+	if level_scaling_cap > 0:
+		paliers = mini(paliers, level_scaling_cap)
+	return maxi(0, base + paliers * duree_scaling_strength)

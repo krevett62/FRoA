@@ -861,6 +861,10 @@ func test_un_effet_riposte_s_inscrit_et_rend_les_coups() -> void:
 	bouclier.formule = "1d6"
 	bouclier.level_scaling = 5
 	bouclier.scaling_strength = "1d6"
+	# ⚠️⚠️ LA DURÉE EST OBLIGATOIRE, ET PAS SEULEMENT LES TOURS (règle de l'auteur, 17 déc. 2026) : « INSTANT
+	# prend effet immédiatement quels que soient ses réglages — du coup une riposte ou un effet de boost en
+	# instant ne feraient rien, et c'est logique ». Le défaut étant INSTANT, une riposte s'écrit ROUNDS.
+	bouclier.duree_type = GameConstants.EffectDuration.ROUNDS
 	bouclier.duree_tours = 3
 	var protection: Array[EffetCapacite] = [bouclier]
 
@@ -908,3 +912,70 @@ func test_un_effet_riposte_s_inscrit_et_rend_les_coups() -> void:
 	_egal(dernier.pv_actuels, 60, "Qui frappe après l'échéance n'encaisse plus rien")
 
 	_fin("Un effet RIPOSTE s'inscrit, rend les coups plus tard, grandit avec le lanceur et s'éteint")
+
+
+## ⭐⭐⭐ LA DURÉE QUI GRANDIT AVEC LE LANCEUR (17 déc. 2026, demande de l'auteur : « pour la durée ok avec ces
+## deux champs… un sort qui dure par exemple 1 round/niveau ? »).
+##
+## Deux règles à éprouver, et la seconde est celle qui protège tout le reste du jeu :
+##   • les paliers s'ajoutent À LA DURÉE DE DÉPART — celle que l'effet annonce, sinon celle de l'état qu'il pose ;
+##   • ⚠️ et RIEN ne bouge quand la durée est INSTANT ou PERMANENT, ni quand le lanceur n'a pas de niveau : c'est
+##     la règle de l'auteur (« INSTANT prend effet immédiatement quels que soient ses réglages… et PERMANENT
+##     existe tant qu'il n'est pas dissipé »).
+##
+## ⚠️ L'état de l'essai est MONTÉ ici (aucun identifiant du catalogue), et la durée attendue se DÉDUIT de la
+## sienne : le test ne recopie aucune valeur.
+func test_la_duree_d_un_effet_grandit_avec_le_lanceur() -> void:
+	_debut("Un effet peut durer plus longtemps avec le niveau — sauf en instantané ou en permanent")
+
+	Statuts.get_tous()
+	var etat := Statut.new()
+	etat.id = "essai_duree"
+	etat.nom = "Bénédiction d'essai"
+	etat.duree_tours = 4
+	Statuts._ajouter(etat)
+
+	var regles := GameState.get_regles()
+
+	# --- 1. LES PALIERS S'AJOUTENT À LA DURÉE DE L'ÉTAT (l'effet n'en annonce aucune) ----------------------
+	var posant := EffetCapacite.new()
+	posant.type = GameConstants.Effect.STATUT
+	posant.statut_inflige = etat.id
+	posant.duree_type = GameConstants.EffectDuration.ROUNDS
+	posant.duree_scaling = 5
+	posant.duree_scaling_strength = 1
+	var effets: Array[EffetCapacite] = [posant]
+
+	var lanceur := _une_fiche("Le lanceur", 40)
+	lanceur.level = 15
+	var cible := _une_fiche("La cible", 40)
+	var cibles: Array[FicheEntite] = [cible]
+	ApplicationEffets.appliquer_et_rendre(
+		effets, cibles, regles, false, 0, "", "une bénédiction",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, lanceur
+	)
+
+	_egal(
+		int(cible.etats_actifs[0]["tours_restants"]), etat.duree_tours + 3,
+		"Quinze niveaux, un palier tous les 5 : la durée de l'état PLUS ses trois paliers"
+	)
+
+	# --- 2. RIEN NE BOUGE EN INSTANTANÉ, EN PERMANENT, NI SANS NIVEAU DE LANCEUR ---------------------------
+	var instantane := posant.duplicate()
+	instantane.duree_type = GameConstants.EffectDuration.INSTANT
+	_egal(
+		instantane.duree_effective(15, etat.duree_tours), -1,
+		"INSTANT prend effet immédiatement, quels que soient ses réglages : il n'y a rien à faire grandir"
+	)
+	var permanent := posant.duplicate()
+	permanent.duree_type = GameConstants.EffectDuration.PERMANENT
+	_egal(
+		permanent.duree_effective(15, etat.duree_tours), -1,
+		"PERMANENT existe tant qu'on ne le dissipe pas : il ne se compte pas en tours"
+	)
+	_egal(
+		posant.duree_effective(0, etat.duree_tours), -1,
+		"…et sans niveau de lanceur, il n'y a aucun palier à compter"
+	)
+
+	_fin("Un effet peut durer plus longtemps avec le niveau — sauf en instantané ou en permanent")

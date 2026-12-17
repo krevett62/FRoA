@@ -123,7 +123,7 @@ static func appliquer_et_rendre(
 		# son ancien champ tout en ayant l'état dans ses effets) sans que l'état tombe deux fois.
 		if portes_par_les_effets.has(identifiant):
 			continue
-		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet):
+		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, lanceur):
 			resultat.phrases.append(phrase)
 
 	# ⭐⭐⭐ LA RIPOSTE — CE QU'UNE PASSIVE REND QUAND SON PORTEUR EST TOUCHÉ (décision de l'auteur, 17 déc. 2026 :
@@ -524,7 +524,8 @@ static func _appliquer_un_effet(
 	# 3. ⭐⭐⭐ L'ÉTAT QUE CET EFFET POSE LUI-MÊME (voir EffetCapacite.statut_inflige) : c'est LÀ que
 	#    plusieurs états peuvent tomber sur le même coup, chacun avec ses chances et sa sauvegarde. Il
 	#    vient APRÈS la valeur de l'effet, jamais avant, et jamais sur un mort.
-	logs.append_array(_poser_l_etat_de_l_effet(effet, membre, nom_source, niveau_effectif, les_heros, verdict))
+	logs.append_array(_poser_l_etat_de_l_effet(
+		effet, membre, nom_source, niveau_effectif, les_heros, verdict, lanceur))
 	return logs
 
 
@@ -542,7 +543,7 @@ static func _appliquer_un_effet(
 ## par effet, chacun avec ses chances. Les deux formes vivent ensemble : celle-ci n'est appelée que si
 ## l'état n'est porté par AUCUN effet de la liste (voir `etats_portes_par_les_effets`).
 static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[EffetCapacite],
-		membre: FicheEntite, niveau: int = 0) -> Array[String]:
+		membre: FicheEntite, niveau: int = 0, lanceur: FicheEntite = null) -> Array[String]:
 	var logs: Array[String] = []
 	if membre == null or not membre.est_vivant():
 		return logs
@@ -557,7 +558,21 @@ static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[
 		if effet != null:
 			source = effet
 			break
-	for phrase in membre.appliquer_statut(identifiant, -1, nom_source, source, false, niveau, true):
+	# ⭐⭐⭐ LA DURÉE QUE LE POUVOIR ANNONCE, PALIERS DE NIVEAU COMPRIS (17 déc. 2026) : c'est ICI que « un round
+	# par niveau » s'écrit. On passe -1 (« je ne dis rien ») dès que l'effet ne déclare aucun palier, ou que sa
+	# durée est INSTANT ou PERMANENT — et `appliquer_statut` garde alors sa règle d'avant, la durée de l'état ou
+	# celle de l'effet. Le calcul part de la durée DÉCLARÉE (l'effet d'abord, sinon l'état qu'il pose).
+	#
+	# ⚠️⚠️ LE NIVEAU QUI COMPTE EST CELUI DU LANCEUR, PAS LE NIVEAU D'EFFET (`niveau`, plus bas, est la force de
+	# l'état — un drain de niveau, par exemple) : « un round par niveau » parle du SORT, donc de qui le lance.
+	var tours := -1
+	if source != null:
+		var statut_pose := Statuts.get_statut(identifiant)
+		var base := source.duree_tours
+		if base <= 0 and statut_pose != null:
+			base = statut_pose.duree_tours
+		tours = source.duree_effective(lanceur.level if lanceur != null else 0, base)
+	for phrase in membre.appliquer_statut(identifiant, tours, nom_source, source, false, niveau, true):
 		logs.append("  " + phrase)
 	return logs
 
@@ -575,7 +590,7 @@ static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[
 ## l'immunité d'abord, la résistance aux états ensuite, et ses phrases au journal. Rien de particulier
 ## n'est fait pour un état porté par un effet — c'est un état comme les autres.
 static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, nom_source: String,
-		niveau: int, les_heros: Array, verdict: Dictionary) -> Array[String]:
+		niveau: int, les_heros: Array, verdict: Dictionary, lanceur: FicheEntite = null) -> Array[String]:
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
 		return logs
@@ -584,7 +599,7 @@ static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, 
 	# ⚠️ La source de l'état EST cet effet : c'est lui qui donne à l'état sa durée et, s'il se déclenche
 	# chaque tour, sa force et son élément (voir FicheEntite._effet_par_tour).
 	var porteurs: Array[EffetCapacite] = [effet]
-	return _appliquer_l_etat(effet.statut_inflige, nom_source, porteurs, membre, niveau)
+	return _appliquer_l_etat(effet.statut_inflige, nom_source, porteurs, membre, niveau, lanceur)
 
 
 ## ⭐⭐⭐ LES ÉTATS QUE LES EFFETS D'UNE LISTE PORTENT EUX-MÊMES (voir EffetCapacite.statut_inflige).

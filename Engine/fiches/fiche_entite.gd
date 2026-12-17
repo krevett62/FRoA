@@ -2825,6 +2825,15 @@ func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
 			GameConstants.TypeDegats.ELECTRICITE, GameConstants.TypeDegats.ACIDE,
 			GameConstants.TypeDegats.POISON]:
 			total += modificateur
+		elif eff.cible_stat == GameConstants.EffectTarget.RESISTANCE:
+			# ⭐⭐⭐ LA RÉSISTANCE AU TYPE DE L'EFFET (17 déc. 2026) — EXACTEMENT la règle de l'ABSORPTION :
+			# elle ne touche que SON type de dégâts. C'est le pendant, sous 100 %, de ce que l'absorption dit
+			# au-dessus : la même échelle, deux mots (l'auteur l'a accepté : « ce sera redondant si on met une
+			# résistance > 100, mais pas grave les deux termes existeront dans l'enum »).
+			# ⚠️ `type_degats` se laisse au défaut MAGIQUE : une résistance non renseignée ne protège QUE de
+			# la magie. À écrire explicitement dans l'inspecteur, comme pour l'absorption.
+			if eff.type_degats == type_degat:
+				total += modificateur
 		# ⚠️ Le cas DR n'est PLUS ici : une réduction de dégâts retire des POINTS, pas des
 		# pourcents. Il vit dans get_reduction_totale(), avec les types physiques. L'échelle des
 		# résistances garde ainsi UNE seule grandeur par type, en pourcentage.
@@ -2903,6 +2912,9 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		# ⭐ La vitesse en cases du plateau tactique : par ce nom qu'un effet BOOST/CURSE l'atteint (voir
 		# get_vitesse_cases_totale). « Hâte » s'en sert pour allonger le pas de deux cases.
 		"vitesse_cases": return GameConstants.EffectTarget.VITESSE_CASES
+		# ⭐ La résistance AU TYPE DE L'EFFET : par ce nom qu'un effet BOOST/CURSE l'atteint (voir
+		# get_resistance_totale, qui la lit avec son type de dégâts — comme l'absorption).
+		"resistance": return GameConstants.EffectTarget.RESISTANCE
 		# La dissimulation : le nom par lequel un effet BOOST/CURSE l'atteint (voir les états
 		# « Flou » et « Dissimulation » du catalogue).
 		"dissimulation": return GameConstants.EffectTarget.DISSIMULATION
@@ -4971,7 +4983,15 @@ func ajouter_riposte(
 	rendu.formule = effet.formule_effective(niveau_lanceur, slots_en_plus, niveau_effet)
 	# ⚠️ L'état que la riposte inflige part avec elle : c'est ce qui permettra d'embraser qui frappe.
 	rendu.statut_inflige = effet.statut_inflige
-	var tours := effet.duree_tours if effet.duree_tours > 0 else PERMANENT
+	# ⚠️ INSTANT NE DURE RIEN (décision de l'auteur, 17 déc. 2026 : « INSTANT prend effet immédiatement quels que
+	# soient ses réglages — du coup une riposte ou un effet de boost en instant ne feraient rien, et c'est
+	# logique ») : une riposte instantanée ne s'inscrit donc nulle part. PERMANENT, lui, tient toute la rencontre.
+	if effet.duree_type == GameConstants.EffectDuration.INSTANT:
+		return ""
+	var base := effet.duree_tours
+	var tours: int = effet.duree_effective(niveau_lanceur, base)
+	if tours < 0:
+		tours = base if base > 0 else PERMANENT
 	ripostes_actives.append({ "effet": rendu, "nom": nom_source, "tours_restants": tours })
 	var duree := "tant que la rencontre dure" if tours == PERMANENT else "%d tour(s)" % tours
 	return "%s est prêt à riposter — %s, %s" % [nom, nom_source, duree]

@@ -1944,7 +1944,21 @@ enum EffectTarget {
 	## ⚠️ ELLE EST AJOUTÉE APRÈS `STATUTS_RESISTANCE`, donc à la toute fin — comme tout le reste, et pour la
 	## même raison : l'index est sauvegardé dans les .tres et dans les parties, un décalage au milieu
 	## rebrancherait tous les effets existants.
-	VITESSE_CASES
+	VITESSE_CASES,
+	## ⭐⭐⭐ LA RÉSISTANCE AU TYPE DE DÉGÂTS DE L'EFFET (17 déc. 2026 — demande de l'auteur : « pour la
+	## RESISTANCE tu as raison et oui il faut faire exactement comme l'ABSORPTION (ce sera redondant si on met
+	## une résistance > 100, mais pas grave les deux termes existeront dans l'enum) »).
+	##
+	## Une résistance en POURCENTAGE, sur UN SEUL type — celui que l'effet déclare dans son `type_degats`,
+	## exactement comme ABSORPTION le fait. C'est la cible qui manquait pour écrire « bouclier de feu : +50 % de
+	## résistance au feu » : ALL_RESISTANCES couvre TOUS les types, `ER` la catégorie des cinq éléments, `DR`
+	## celle des trois physiques, et ABSORPTION ne dit que le au-delà de 100 %.
+	##
+	## ⚠️ AU-DESSUS DE 100 ELLE VAUT ABSORPTION, et c'est assumé : c'est la MÊME échelle (voir
+	## FicheEntite.get_resistance_totale), et la seule différence est le mot qu'on écrit dans la donnée.
+	##
+	## ⚠️ AJOUTÉE EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
+	RESISTANCE
 }
 
 ## ==============================================================================
@@ -2916,6 +2930,10 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 		# ⭐ La vitesse du plateau tactique, en cases par round : elle se lit et s'affiche comme les autres
 		# (« vitesse en cases +2 »), et c'est un effet d'état qui l'allonge (voir « Hâte »).
 		EffectTarget.VITESSE_CASES: return "vitesse en cases"
+		# ⭐ La résistance AU TYPE DE L'EFFET : elle se lit avec son type de dégâts, comme l'absorption.
+		EffectTarget.RESISTANCE: return "résistance (de son type)"
+		# ⭐ La résistance AU TYPE DE L'EFFET : elle se lit avec son type de dégâts, comme l'absorption.
+		EffectTarget.RESISTANCE: return "résistance (de son type)"
 		# ⭐⭐ CES TROIS-LÀ SUIVENT LE SYSTÈME (demande de l'auteur, 8 déc. 2026 : « en d100 Att/Def, en
 		# d20 Attaque/CA ») : les noms viennent de get_nom_attaque / get_nom_defense, les MÊMES que
 		# partout ailleurs — c'est tout l'intérêt de cette table unique, et sinon chaque écran

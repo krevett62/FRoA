@@ -457,6 +457,25 @@ func test_absorption_de_la_fiche() -> void:
 		"…et la magie n'est pas un élément : ER ne la touche pas"
 	)
 
+	# ⭐⭐⭐ LA RÉSISTANCE AU TYPE DE L'EFFET (17 déc. 2026 : « pour la RESISTANCE tu as raison et oui il faut
+	# faire exactement comme l'ABSORPTION ») : un pourcentage ORDINAIRE, sur SON type seulement. C'est le
+	# pendant, sous 100 %, de ce que l'absorption dit au-dessus — et c'est la cible qui manquait pour écrire
+	# « bouclier de givre : +50 % de résistance au froid » dans un sort.
+	var froid_avant_res := entite.get_resistance_totale(GameConstants.TypeDegats.FROID)
+	var feu_avant_res := entite.get_resistance_totale(GameConstants.TypeDegats.FEU)
+	var givre := _creer_effet(GameConstants.Effect.BOOST, GameConstants.EffectTarget.RESISTANCE, "50")
+	givre.type_degats = GameConstants.TypeDegats.FROID
+	givre.duree_type = GameConstants.EffectDuration.HOURS
+	entite.appliquer_effet_hors_combat(givre, "Bouclier de givre")
+	_egal(
+		entite.get_resistance_totale(GameConstants.TypeDegats.FROID), froid_avant_res + 50,
+		"Une résistance typée ajoute son pourcentage À SON type de dégâts"
+	)
+	_egal(
+		entite.get_resistance_totale(GameConstants.TypeDegats.FEU), feu_avant_res,
+		"…et ne touche à aucun autre : c'est ce qui la distingue d'une résistance à tous les types"
+	)
+
 	# ⚠️⚠️ LA RACE N'ÉCRIT PLUS DANS LA FICHE (16 déc. 2026, décision de l'auteur : ses résistances « se situent
 	# dans les races du d100 ») : elles se lisent EN DIRECT au moment du coup (voir FicheEntite.get_resistance_totale),
 	# donc les RECOPIER les compterait DEUX FOIS — et pire, la fiche d'un personnage créé en porterait le double de
