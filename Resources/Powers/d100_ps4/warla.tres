@@ -19,6 +19,7 @@ variance_degats = 0.0
 element = 25
 type_effet = 2
 cible_effet = 27
+temporaire = true
 modificateur_effet = "0"
 autorise_critique = false
 touche_toujours = true
