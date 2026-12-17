@@ -52,19 +52,20 @@ basic_attack = true
 script = ExtResource("2_36tla")
 type = 1
 formule = "2"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
 [sub_resource type="Resource" id="Resource_r3imk"]
 script = ExtResource("1_umk7q")
+type = 1
 nom = "Regeneration"
 description = "Récupère 2 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_36tla")]([SubResource("Resource_amoo6")])
-statut_inflige = "regeneration"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -73,7 +74,7 @@ script = ExtResource("7_18oe3")
 nom = "Black Knight"
 nom_inconnu = "Man in Armor"
 description = "Import Wizardry V : PV 14d3+64 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
-MR/DIS du fichier : 25/45.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Armor.
 Spells(75%):C5
 Regen 2hp per round"
@@ -82,9 +83,10 @@ sprite = ExtResource("8_tansb")
 classe = 0
 classe_armure = 22
 mr = 25
-dissimulation = 45
+statuts_resistance = 45
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 14
 hd = "14d3+64"
 pv_actuels = 92
 pv_max = 92

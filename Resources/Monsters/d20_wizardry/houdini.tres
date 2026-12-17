@@ -17,6 +17,14 @@ formule = "1d7+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_e344j"]
+script = ExtResource("2_0ffe5")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_b57cm"]
 script = ExtResource("1_igtpq")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +10, 1d7+2, contondant).
@@ -24,29 +32,29 @@ description = "Attaque de mêlée (bonus d'attaque +10, 1d7+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_0ffe5")]([SubResource("Resource_coh12")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_0ffe5")]([SubResource("Resource_coh12"), SubResource("Resource_e344j")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_b57cm"]
+[sub_resource type="Resource" id="Resource_ba42s"]
 script = ExtResource("2_0ffe5")
 type = 1
 formule = "1"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_ba42s"]
+[sub_resource type="Resource" id="Resource_hlffs"]
 script = ExtResource("1_igtpq")
+type = 1
 nom = "Regeneration"
 description = "Récupère 1 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_0ffe5")]([SubResource("Resource_b57cm")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_0ffe5")]([SubResource("Resource_ba42s")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -55,7 +63,7 @@ script = ExtResource("7_itdsx")
 nom = "Houdini"
 nom_inconnu = "Houdini"
 description = "Import Wizardry V : PV 18d6+49 (fidèle), AC -6 du fichier (convertie par 20 - AC), ToHit +10, 4 attaque(s).
-MR/DIS du fichier : 45/65.
+MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Houdini.
 On hit, chance for:sleep
 Spells(5%):M6 Can steal(85%)
@@ -65,15 +73,16 @@ sprite = ExtResource("8_6ijbk")
 classe = 1
 classe_armure = 26
 mr = 45
-dissimulation = 65
+statuts_resistance = 65
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 18
 hd = "18d6+49"
 pv_actuels = 112
 pv_max = 112
 bonus_attaque = 10
 nb_attaques = 4
 degats = "1d7+2"
-"capacites_innées" = Array[ExtResource("1_igtpq")]([SubResource("Resource_e344j"), ExtResource("3_mkc0m"), ExtResource("4_shhwt"), SubResource("Resource_ba42s")])
+"capacites_innées" = Array[ExtResource("1_igtpq")]([SubResource("Resource_b57cm"), ExtResource("3_mkc0m"), ExtResource("4_shhwt"), SubResource("Resource_hlffs")])
 xp_donnee = 44580
 ai_bit = 5

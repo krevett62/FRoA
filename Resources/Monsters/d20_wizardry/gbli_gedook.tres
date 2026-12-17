@@ -17,6 +17,14 @@ formule = "1d8+4"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_crqfo"]
+script = ExtResource("2_wipao")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_xo2bh"]
 script = ExtResource("1_d1f4m")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +7, 1d8+4, contondant).
@@ -24,29 +32,29 @@ description = "Attaque de mêlée (bonus d'attaque +7, 1d8+4, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_wipao")]([SubResource("Resource_ky6hu")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_wipao")]([SubResource("Resource_ky6hu"), SubResource("Resource_crqfo")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_xo2bh"]
+[sub_resource type="Resource" id="Resource_pen2b"]
 script = ExtResource("2_wipao")
 type = 1
 formule = "8"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_pen2b"]
+[sub_resource type="Resource" id="Resource_7eswl"]
 script = ExtResource("1_d1f4m")
+type = 1
 nom = "Regeneration"
 description = "Récupère 8 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_wipao")]([SubResource("Resource_xo2bh")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_wipao")]([SubResource("Resource_pen2b")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -55,7 +63,7 @@ script = ExtResource("7_11cdj")
 nom = "G'bli Gedook"
 nom_inconnu = "G'bli Gedook"
 description = "Import Wizardry V : PV 12d1+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
-MR/DIS du fichier : 25/45.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : G'bli Gedook.
 On hit, chance for:instant death
 Spells(50%):C8
@@ -65,14 +73,15 @@ sprite = ExtResource("8_uf4tb")
 classe = 3
 classe_armure = 22
 mr = 25
-dissimulation = 45
+statuts_resistance = 45
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d1+72"
 pv_actuels = 84
 pv_max = 84
 bonus_attaque = 7
 nb_attaques = 2
 degats = "1d8+4"
-"capacites_innées" = Array[ExtResource("1_d1f4m")]([SubResource("Resource_crqfo"), ExtResource("3_wosrn"), ExtResource("4_v0j8n"), SubResource("Resource_pen2b")])
+"capacites_innées" = Array[ExtResource("1_d1f4m")]([SubResource("Resource_xo2bh"), ExtResource("3_wosrn"), ExtResource("4_v0j8n"), SubResource("Resource_7eswl")])
 xp_donnee = 19104

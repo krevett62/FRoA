@@ -52,19 +52,20 @@ basic_attack = true
 script = ExtResource("2_h68hn")
 type = 1
 formule = "2"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
 [sub_resource type="Resource" id="Resource_r50hx"]
 script = ExtResource("1_wupav")
+type = 1
 nom = "Regeneration"
 description = "Récupère 2 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_h68hn")]([SubResource("Resource_kqxk0")])
-statut_inflige = "regeneration"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -73,7 +74,7 @@ script = ExtResource("7_b7p3k")
 nom = "Pit Fiend"
 nom_inconnu = "Greater Fiend"
 description = "Import Wizardry V : PV 15d5+27 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 2 attaque(s).
-MR/DIS du fichier : 45/55.
+MagicResist du fichier : 45/55 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Fiend.
 Spells(75%):M5 Can call for help(20%)
 Regen 2hp per round"
@@ -81,9 +82,10 @@ icon = ExtResource("5_f5uvi")
 sprite = ExtResource("8_yiwi0")
 classe_armure = 23
 mr = 45
-dissimulation = 55
+statuts_resistance = 55
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 15
 hd = "15d5+27"
 pv_actuels = 72
 pv_max = 72

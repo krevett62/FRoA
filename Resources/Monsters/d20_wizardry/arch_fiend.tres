@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://da35stt0s1yeo"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_y0pkl"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_f683v"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/delayed_blast_fireball.tres" id="3_5o7d1"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="4_i7txi"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/abi_dalzim_s_horrid_wilting.tres" id="5_3dvox"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/earthquake.tres" id="6_bv40k"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_4k8ch"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_htw8k"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_t8b3p"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_ice1p"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_fm5pw"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_y0pkl"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_f683v"]
+[ext_resource type="Resource" uid="uid://cairuwtuw3ltr" path="res://Resources/Spells/d20_custom/delayed_blast_fireball.tres" id="3_5o7d1"]
+[ext_resource type="Resource" uid="uid://b2yk1rx1iby2v" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="4_i7txi"]
+[ext_resource type="Resource" uid="uid://dx32gtaqlglod" path="res://Resources/Spells/d20_custom/abi_dalzim_s_horrid_wilting.tres" id="5_3dvox"]
+[ext_resource type="Resource" uid="uid://iarrcehgbaal" path="res://Resources/Spells/d20_custom/earthquake.tres" id="6_bv40k"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_4k8ch"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_htw8k"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_t8b3p"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_ice1p"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_fm5pw"]
 
 [sub_resource type="Resource" id="Resource_gfgmo"]
 script = ExtResource("2_f683v")
@@ -23,20 +23,32 @@ script = ExtResource("2_f683v")
 type = 3
 cible_stat = 8
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
 
 [sub_resource type="Resource" id="Resource_w8aab"]
 script = ExtResource("2_f683v")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3hb7n"]
+script = ExtResource("2_f683v")
 type = 3
 cible_stat = 5
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
 
-[sub_resource type="Resource" id="Resource_3hb7n"]
+[sub_resource type="Resource" id="Resource_q4mky"]
 script = ExtResource("1_y0pkl")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +22, 3d18+18, contondant).
@@ -46,19 +58,16 @@ description = "Attaque de mêlée (bonus d'attaque +22, 3d18+18, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_gfgmo"), SubResource("Resource_5sj73"), SubResource("Resource_w8aab")])
-statut_inflige = "dead"
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
+effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_gfgmo"), SubResource("Resource_5sj73"), SubResource("Resource_w8aab"), SubResource("Resource_3hb7n")])
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_q4mky"]
+[sub_resource type="Resource" id="Resource_04n0j"]
 script = ExtResource("2_f683v")
 type_degats = 2
 formule = "2d18+18"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_04n0j"]
+[sub_resource type="Resource" id="Resource_2lyp5"]
 script = ExtResource("1_y0pkl")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +22, 2d18+18, contondant).
@@ -66,18 +75,16 @@ description = "Attaque de mêlée (bonus d'attaque +22, 2d18+18, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_q4mky")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
+effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_04n0j")])
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_2lyp5"]
+[sub_resource type="Resource" id="Resource_2jupl"]
 script = ExtResource("2_f683v")
 type_degats = 2
 formule = "1d18+18"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_2jupl"]
+[sub_resource type="Resource" id="Resource_j12ca"]
 script = ExtResource("1_y0pkl")
 nom = "Attack 3"
 description = "Attaque de mêlée (bonus d'attaque +22, 1d18+18, contondant).
@@ -85,37 +92,34 @@ description = "Attaque de mêlée (bonus d'attaque +22, 1d18+18, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_2lyp5")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
+effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_2jupl")])
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_j12ca"]
+[sub_resource type="Resource" id="Resource_bx138"]
 script = ExtResource("2_f683v")
 type = 1
 formule = "10"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_bx138"]
+[sub_resource type="Resource" id="Resource_qe04p"]
 script = ExtResource("1_y0pkl")
+type = 1
 nom = "Regeneration"
 description = "Récupère 10 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_j12ca")])
-statut_inflige = "regeneration"
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
+effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_bx138")])
 
 [resource]
 script = ExtResource("9_t8b3p")
 nom = "Arch Fiend"
 nom_inconnu = "Greater Fiend"
 description = "Import Wizardry V : PV 42d5+510 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +22, 4 attaque(s).
-MR/DIS du fichier : 85/95.
+MagicResist du fichier : 85/95 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Fiend.
 On hit, chance for:drain strength, instant death, armor destroyed
 Spells(75%):M7/C8
@@ -124,15 +128,16 @@ icon = ExtResource("7_4k8ch")
 sprite = ExtResource("10_ice1p")
 classe_armure = 32
 mr = 85
-dissimulation = 95
+statuts_resistance = 95
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 42
 hd = "42d5+510"
 pv_actuels = 636
 pv_max = 636
 bonus_attaque = 22
 nb_attaques = 4
 degats = "3d18+18"
-"capacites_innées" = Array[ExtResource("1_y0pkl")]([SubResource("Resource_3hb7n"), SubResource("Resource_04n0j"), SubResource("Resource_2jupl"), ExtResource("3_5o7d1"), ExtResource("4_i7txi"), ExtResource("5_3dvox"), ExtResource("6_bv40k"), SubResource("Resource_bx138")])
+"capacites_innées" = Array[ExtResource("1_y0pkl")]([SubResource("Resource_q4mky"), SubResource("Resource_2lyp5"), SubResource("Resource_j12ca"), ExtResource("3_5o7d1"), ExtResource("4_i7txi"), ExtResource("5_3dvox"), ExtResource("6_bv40k"), SubResource("Resource_qe04p")])
 xp_donnee = 582196
 ai_bit = 75

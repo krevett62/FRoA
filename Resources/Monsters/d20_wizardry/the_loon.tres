@@ -17,6 +17,22 @@ formule = "2d8+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_43w43"]
+script = ExtResource("2_jpw2w")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_somma"]
+script = ExtResource("2_jpw2w")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4om5y"]
 script = ExtResource("1_lwr2r")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +17, 2d8+2, contondant).
@@ -24,19 +40,18 @@ description = "Attaque de mêlée (bonus d'attaque +17, 2d8+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_jpw2w")]([SubResource("Resource_qa1bw")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_jpw2w")]([SubResource("Resource_qa1bw"), SubResource("Resource_43w43"), SubResource("Resource_somma")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_somma"]
+[sub_resource type="Resource" id="Resource_lr2g7"]
 script = ExtResource("2_jpw2w")
 type_degats = 2
 formule = "1d8+2"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_4om5y"]
+[sub_resource type="Resource" id="Resource_4i81i"]
 script = ExtResource("1_lwr2r")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +17, 1d8+2, contondant).
@@ -44,28 +59,29 @@ description = "Attaque de mêlée (bonus d'attaque +17, 1d8+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_jpw2w")]([SubResource("Resource_somma")])
+effets_hit = Array[ExtResource("2_jpw2w")]([SubResource("Resource_lr2g7")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_lr2g7"]
+[sub_resource type="Resource" id="Resource_eghil"]
 script = ExtResource("2_jpw2w")
 type = 1
 formule = "4"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_4i81i"]
+[sub_resource type="Resource" id="Resource_dhbmy"]
 script = ExtResource("1_lwr2r")
+type = 1
 nom = "Regeneration"
 description = "Récupère 4 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_jpw2w")]([SubResource("Resource_lr2g7")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_jpw2w")]([SubResource("Resource_eghil")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -74,7 +90,7 @@ script = ExtResource("7_w2h5c")
 nom = "The Loon"
 nom_inconnu = "The Loon"
 description = "Import Wizardry V : PV 32d1+331 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +17, 5 attaque(s).
-MR/DIS du fichier : 100/100.
+MagicResist du fichier : 100/100 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Loon.
 On hit, chance for:paralyze, instant death
 Spells(75%):M7
@@ -84,15 +100,16 @@ sprite = ExtResource("8_pq1ph")
 classe = 9
 classe_armure = 32
 mr = 100
-dissimulation = 100
+statuts_resistance = 100
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 32
 hd = "32d1+331"
 pv_actuels = 363
 pv_max = 363
 bonus_attaque = 17
 nb_attaques = 5
 degats = "2d8+2"
-"capacites_innées" = Array[ExtResource("1_lwr2r")]([SubResource("Resource_43w43"), SubResource("Resource_4om5y"), ExtResource("3_j7lsv"), ExtResource("4_ajf20"), SubResource("Resource_4i81i")])
+"capacites_innées" = Array[ExtResource("1_lwr2r")]([SubResource("Resource_4om5y"), SubResource("Resource_4i81i"), ExtResource("3_j7lsv"), ExtResource("4_ajf20"), SubResource("Resource_dhbmy")])
 xp_donnee = 117880
 ai_bit = 75

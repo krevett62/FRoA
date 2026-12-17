@@ -17,6 +17,14 @@ formule = "1d4+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_vf51h"]
+script = ExtResource("2_vq0fw")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jlqmp"]
 script = ExtResource("1_vy64q")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +8, 1d4+0, contondant).
@@ -24,29 +32,29 @@ description = "Attaque de mêlée (bonus d'attaque +8, 1d4+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_vq0fw")]([SubResource("Resource_ntlft")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_vq0fw")]([SubResource("Resource_ntlft"), SubResource("Resource_vf51h")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_jlqmp"]
+[sub_resource type="Resource" id="Resource_j0io5"]
 script = ExtResource("2_vq0fw")
 type = 1
 formule = "4"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_j0io5"]
+[sub_resource type="Resource" id="Resource_p233u"]
 script = ExtResource("1_vy64q")
+type = 1
 nom = "Regeneration"
 description = "Récupère 4 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_vq0fw")]([SubResource("Resource_jlqmp")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_vq0fw")]([SubResource("Resource_j0io5")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -55,7 +63,7 @@ script = ExtResource("7_kuoq3")
 nom = "The Beauty"
 nom_inconnu = "The Beauty"
 description = "Import Wizardry V : PV 14d2+32 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque(s).
-MR/DIS du fichier : 89/89.
+MagicResist du fichier : 89/89 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Beauty.
 On hit, chance for:sleep
 Spells(75%):C3
@@ -64,14 +72,15 @@ icon = ExtResource("5_qrc5t")
 sprite = ExtResource("8_5e27j")
 classe_armure = 22
 mr = 89
-dissimulation = 89
+statuts_resistance = 89
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 14
 hd = "14d2+32"
 pv_actuels = 53
 pv_max = 53
 bonus_attaque = 8
 degats = "1d4+0"
-"capacites_innées" = Array[ExtResource("1_vy64q")]([SubResource("Resource_vf51h"), ExtResource("3_gt88v"), ExtResource("4_tk7vo"), SubResource("Resource_j0io5")])
+"capacites_innées" = Array[ExtResource("1_vy64q")]([SubResource("Resource_jlqmp"), ExtResource("3_gt88v"), ExtResource("4_tk7vo"), SubResource("Resource_p233u")])
 xp_donnee = 12364
 ai_bit = 75

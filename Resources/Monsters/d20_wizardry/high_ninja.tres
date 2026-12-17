@@ -15,6 +15,38 @@ formule = "2d4+4"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_algod"]
+script = ExtResource("2_74e7f")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1krms"]
+script = ExtResource("2_74e7f")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_k7xho"]
+script = ExtResource("2_74e7f")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bvhjp"]
+script = ExtResource("2_74e7f")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_alfbs"]
 script = ExtResource("1_dr7vn")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +7, 2d4+4, contondant).
@@ -22,29 +54,29 @@ description = "Attaque de mêlée (bonus d'attaque +7, 2d4+4, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_74e7f")]([SubResource("Resource_uf6ik")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_74e7f")]([SubResource("Resource_uf6ik"), SubResource("Resource_algod"), SubResource("Resource_1krms"), SubResource("Resource_k7xho"), SubResource("Resource_bvhjp")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_1krms"]
+[sub_resource type="Resource" id="Resource_xinxn"]
 script = ExtResource("2_74e7f")
 type = 1
 formule = "4"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_k7xho"]
+[sub_resource type="Resource" id="Resource_yj8qj"]
 script = ExtResource("1_dr7vn")
+type = 1
 nom = "Regeneration"
 description = "Récupère 4 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_74e7f")]([SubResource("Resource_1krms")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_74e7f")]([SubResource("Resource_xinxn")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -53,7 +85,7 @@ script = ExtResource("5_gv2a7")
 nom = "High Ninja"
 nom_inconnu = "Breeze"
 description = "Import Wizardry V : PV 12d4+22 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 4 attaque(s).
-MR/DIS du fichier : 25/45.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Breeze.
 On hit, chance for:sleep, poison, paralyze, instant death
 Regen 4hp per round"
@@ -62,14 +94,15 @@ sprite = ExtResource("6_i0dg2")
 classe = 9
 classe_armure = 22
 mr = 25
-dissimulation = 45
+statuts_resistance = 45
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 12
 hd = "12d4+22"
 pv_actuels = 52
 pv_max = 52
 bonus_attaque = 7
 nb_attaques = 4
 degats = "2d4+4"
-"capacites_innées" = Array[ExtResource("1_dr7vn")]([SubResource("Resource_algod"), SubResource("Resource_k7xho")])
+"capacites_innées" = Array[ExtResource("1_dr7vn")]([SubResource("Resource_alfbs"), SubResource("Resource_yj8qj")])
 xp_donnee = 7248

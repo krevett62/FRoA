@@ -15,6 +15,22 @@ formule = "1d8+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_a8vy3"]
+script = ExtResource("2_kke3n")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_071f3"]
+script = ExtResource("2_kke3n")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tylrb"]
 script = ExtResource("1_euxka")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d8+0, contondant).
@@ -22,27 +38,7 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d8+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_kke3n")]([SubResource("Resource_ngwb6")])
-statut_inflige = "paralysis"
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
-basic_attack = true
-
-[sub_resource type="Resource" id="Resource_071f3"]
-script = ExtResource("2_kke3n")
-type_degats = 2
-formule = "1d6+0"
-categories_dispel = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_tylrb"]
-script = ExtResource("1_euxka")
-nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +5, 1d6+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
-categorie = "Compétence"
-cost = 4
-cible = 2
-effets_hit = Array[ExtResource("2_kke3n")]([SubResource("Resource_071f3")])
+effets_hit = Array[ExtResource("2_kke3n")]([SubResource("Resource_ngwb6"), SubResource("Resource_a8vy3"), SubResource("Resource_071f3")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -50,13 +46,13 @@ basic_attack = true
 [sub_resource type="Resource" id="Resource_w8vfx"]
 script = ExtResource("2_kke3n")
 type_degats = 2
-formule = "1d4+0"
+formule = "1d6+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_efc0x"]
 script = ExtResource("1_euxka")
-nom = "Attack 3"
-description = "Attaque de mêlée (bonus d'attaque +5, 1d4+0, contondant).
+nom = "Attack 2"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d6+0, contondant).
 (import Wizardry : le type de dégâts n'est pas dans le fichier)"
 categorie = "Compétence"
 cost = 4
@@ -68,21 +64,41 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_cfvci"]
 script = ExtResource("2_kke3n")
+type_degats = 2
+formule = "1d4+0"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_te224"]
+script = ExtResource("1_euxka")
+nom = "Attack 3"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d4+0, contondant).
+(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_kke3n")]([SubResource("Resource_cfvci")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+basic_attack = true
+
+[sub_resource type="Resource" id="Resource_ftf3e"]
+script = ExtResource("2_kke3n")
 type = 1
 formule = "4"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_te224"]
+[sub_resource type="Resource" id="Resource_j21ye"]
 script = ExtResource("1_euxka")
+type = 1
 nom = "Regeneration"
 description = "Récupère 4 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_kke3n")]([SubResource("Resource_cfvci")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_kke3n")]([SubResource("Resource_ftf3e")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -91,7 +107,7 @@ script = ExtResource("5_a4dma")
 nom = "Shiegetzu"
 nom_inconnu = "Strange Mist"
 description = "Import Wizardry V : PV 8d6+24 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
-MR/DIS du fichier : 45/75.
+MagicResist du fichier : 45/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Mist.
 On hit, chance for:poison, paralyze
 Regen 4hp per round"
@@ -99,14 +115,15 @@ icon = ExtResource("3_q4u80")
 sprite = ExtResource("6_k3hpp")
 classe_armure = 22
 mr = 45
-dissimulation = 75
+statuts_resistance = 75
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d6+24"
 pv_actuels = 52
 pv_max = 52
 bonus_attaque = 5
 nb_attaques = 3
 degats = "1d8+0"
-"capacites_innées" = Array[ExtResource("1_euxka")]([SubResource("Resource_a8vy3"), SubResource("Resource_tylrb"), SubResource("Resource_efc0x"), SubResource("Resource_te224")])
+"capacites_innées" = Array[ExtResource("1_euxka")]([SubResource("Resource_tylrb"), SubResource("Resource_efc0x"), SubResource("Resource_te224"), SubResource("Resource_j21ye")])
 xp_donnee = 6432

@@ -17,6 +17,22 @@ formule = "1d5+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ncqq8"]
+script = ExtResource("2_dj60f")
+type = 7
+formule = "0"
+chance = 15
+statut_inflige = "level_drained"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_egkf5"]
+script = ExtResource("2_dj60f")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "paralysis"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rhme6"]
 script = ExtResource("1_dog7i")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +5, 1d5+0, contondant).
@@ -25,29 +41,29 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d5+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_dj60f")]([SubResource("Resource_bq7ht")])
-statut_inflige = "level_drained"
+effets_hit = Array[ExtResource("2_dj60f")]([SubResource("Resource_bq7ht"), SubResource("Resource_ncqq8"), SubResource("Resource_egkf5")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_egkf5"]
+[sub_resource type="Resource" id="Resource_3jogd"]
 script = ExtResource("2_dj60f")
 type = 1
 formule = "3"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_rhme6"]
+[sub_resource type="Resource" id="Resource_ym6xp"]
 script = ExtResource("1_dog7i")
+type = 1
 nom = "Regeneration"
 description = "Récupère 3 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_dj60f")]([SubResource("Resource_egkf5")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_dj60f")]([SubResource("Resource_3jogd")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -56,7 +72,7 @@ script = ExtResource("7_lwnl5")
 nom = "Vile Man"
 nom_inconnu = "Demonic Figure"
 description = "Import Wizardry V : PV 8d4+43 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
-MR/DIS du fichier : 45/55.
+MagicResist du fichier : 45/55 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Demonic Figure.
 On hit, chance for:level drain(2), paralyze
 Spells(75%):M5
@@ -65,15 +81,16 @@ icon = ExtResource("5_80p7b")
 sprite = ExtResource("8_7hj1l")
 classe_armure = 22
 mr = 45
-dissimulation = 55
+statuts_resistance = 55
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 8
 hd = "8d4+43"
 pv_actuels = 63
 pv_max = 63
 bonus_attaque = 5
 nb_attaques = 2
 degats = "1d5+0"
-"capacites_innées" = Array[ExtResource("1_dog7i")]([SubResource("Resource_ncqq8"), ExtResource("3_lamyl"), ExtResource("4_dtkw6"), SubResource("Resource_rhme6")])
+"capacites_innées" = Array[ExtResource("1_dog7i")]([SubResource("Resource_rhme6"), ExtResource("3_lamyl"), ExtResource("4_dtkw6"), SubResource("Resource_ym6xp")])
 xp_donnee = 16814
 ai_bit = 75

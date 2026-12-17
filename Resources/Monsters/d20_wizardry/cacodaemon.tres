@@ -52,19 +52,20 @@ basic_attack = true
 script = ExtResource("2_o4cxj")
 type = 1
 formule = "8"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
 [sub_resource type="Resource" id="Resource_lyea4"]
 script = ExtResource("1_7aw7u")
+type = 1
 nom = "Regeneration"
 description = "Récupère 8 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_o4cxj")]([SubResource("Resource_k1wqu")])
-statut_inflige = "regeneration"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -73,7 +74,7 @@ script = ExtResource("7_w4x6o")
 nom = "Cacodaemon"
 nom_inconnu = "Greater Demon"
 description = "Import Wizardry V : PV 16d10+128 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 3 attaque(s).
-MR/DIS du fichier : 55/85.
+MagicResist du fichier : 55/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Demon.
 Spells(75%):M5 Can call for help(20%)
 Regen 8hp per round"
@@ -81,9 +82,10 @@ icon = ExtResource("5_hlqfx")
 sprite = ExtResource("8_lxiso")
 classe_armure = 22
 mr = 55
-dissimulation = 85
+statuts_resistance = 85
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 16
 hd = "16d10+128"
 pv_actuels = 216
 pv_max = 216

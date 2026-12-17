@@ -35,19 +35,20 @@ basic_attack = true
 script = ExtResource("2_4tcff")
 type = 1
 formule = "8"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
 [sub_resource type="Resource" id="Resource_17t1i"]
 script = ExtResource("1_ljrbt")
+type = 1
 nom = "Regeneration"
 description = "Récupère 8 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_4tcff")]([SubResource("Resource_e16ab")])
-statut_inflige = "regeneration"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -56,7 +57,7 @@ script = ExtResource("9_agix1")
 nom = "The GateKeeper"
 nom_inconnu = "The GateKeeper"
 description = "Import Wizardry V : PV 24d1+440 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +13, 5 attaque(s).
-MR/DIS du fichier : 100/100.
+MagicResist du fichier : 100/100 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The GateKeeper.
 Spells(100%):M6/C6
 Regen 8hp per round"
@@ -65,9 +66,10 @@ sprite = ExtResource("10_7icto")
 classe = 3
 classe_armure = 32
 mr = 100
-dissimulation = 100
+statuts_resistance = 100
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 24
 hd = "24d1+440"
 pv_actuels = 464
 pv_max = 464

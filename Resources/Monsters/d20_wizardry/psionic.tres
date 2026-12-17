@@ -21,6 +21,8 @@ script = ExtResource("2_aqbn1")
 type = 3
 cible_stat = 11
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
@@ -35,7 +37,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_aqbn1")]([SubResource("Resource_ahcq1"), SubResource("Resource_qciee")])
-statut_inflige = "curse"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
@@ -44,19 +45,20 @@ basic_attack = true
 script = ExtResource("2_aqbn1")
 type = 1
 formule = "2"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
 [sub_resource type="Resource" id="Resource_18qp1"]
 script = ExtResource("1_rflt1")
+type = 1
 nom = "Regeneration"
 description = "Récupère 2 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_aqbn1")]([SubResource("Resource_pff8j")])
-statut_inflige = "regeneration"
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -65,7 +67,7 @@ script = ExtResource("7_1osxv")
 nom = "Psionic"
 nom_inconnu = "Strange Man"
 description = "Import Wizardry V : PV 14d4+36 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 2 attaque(s).
-MR/DIS du fichier : 75/85.
+MagicResist du fichier : 75/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Man.
 On hit, chance for:drain IQ
 Spells(20%):M5
@@ -74,9 +76,10 @@ icon = ExtResource("5_slnsw")
 sprite = ExtResource("8_p37ra")
 classe_armure = 20
 mr = 75
-dissimulation = 85
+statuts_resistance = 85
 statuts_immunises = PackedStringArray("sleep", "charmed", "poison")
 statuts_au_depart = PackedStringArray()
+level = 14
 hd = "14d4+36"
 pv_actuels = 71
 pv_max = 71

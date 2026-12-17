@@ -15,6 +15,22 @@ formule = "1d4+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_36i4u"]
+script = ExtResource("2_xhqat")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qqc5g"]
+script = ExtResource("2_xhqat")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_eccff"]
 script = ExtResource("1_prmhy")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +3, 1d4+8, contondant).
@@ -22,29 +38,29 @@ description = "Attaque de mêlée (bonus d'attaque +3, 1d4+8, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_xhqat")]([SubResource("Resource_votxb")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_xhqat")]([SubResource("Resource_votxb"), SubResource("Resource_36i4u"), SubResource("Resource_qqc5g")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_qqc5g"]
+[sub_resource type="Resource" id="Resource_wnjdu"]
 script = ExtResource("2_xhqat")
 type = 1
 formule = "3"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_eccff"]
+[sub_resource type="Resource" id="Resource_sfix7"]
 script = ExtResource("1_prmhy")
+type = 1
 nom = "Regeneration"
 description = "Récupère 3 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_xhqat")]([SubResource("Resource_qqc5g")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_xhqat")]([SubResource("Resource_wnjdu")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -53,7 +69,7 @@ script = ExtResource("5_xfppq")
 nom = "Rotted Vapor"
 nom_inconnu = "Strange Mist"
 description = "Import Wizardry V : PV 5d4+7 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
-MR/DIS du fichier : 35/65.
+MagicResist du fichier : 35/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Mist.
 On hit, chance for:sleep, poison
 Regen 3hp per round"
@@ -61,13 +77,14 @@ icon = ExtResource("3_jbguc")
 sprite = ExtResource("6_wqfc4")
 classe_armure = 18
 mr = 35
-dissimulation = 65
+statuts_resistance = 65
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 5
 hd = "5d4+7"
 pv_actuels = 20
 pv_max = 20
 bonus_attaque = 3
 degats = "1d4+8"
-"capacites_innées" = Array[ExtResource("1_prmhy")]([SubResource("Resource_36i4u"), SubResource("Resource_eccff")])
+"capacites_innées" = Array[ExtResource("1_prmhy")]([SubResource("Resource_eccff"), SubResource("Resource_sfix7")])
 xp_donnee = 2240

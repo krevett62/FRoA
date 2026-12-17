@@ -17,6 +17,14 @@ formule = "1d4+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_2vpjc"]
+script = ExtResource("2_wcvu1")
+type = 7
+formule = "0"
+chance = 30
+statut_inflige = "sleep"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_24rfp"]
 script = ExtResource("1_uwkef")
 nom = "Attack"
 description = "Attaque de mêlée (bonus d'attaque +2, 1d4+2, contondant).
@@ -24,29 +32,29 @@ description = "Attaque de mêlée (bonus d'attaque +2, 1d4+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_wcvu1")]([SubResource("Resource_4ltrh")])
-statut_inflige = "sleep"
+effets_hit = Array[ExtResource("2_wcvu1")]([SubResource("Resource_4ltrh"), SubResource("Resource_2vpjc")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_24rfp"]
+[sub_resource type="Resource" id="Resource_a0ii5"]
 script = ExtResource("2_wcvu1")
 type = 1
 formule = "1"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_a0ii5"]
+[sub_resource type="Resource" id="Resource_2s5uf"]
 script = ExtResource("1_uwkef")
+type = 1
 nom = "Regeneration"
 description = "Récupère 1 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_wcvu1")]([SubResource("Resource_24rfp")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_wcvu1")]([SubResource("Resource_a0ii5")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -55,7 +63,7 @@ script = ExtResource("7_rvqu8")
 nom = "The Sly Woman"
 nom_inconnu = "The Sly Woman"
 description = "Import Wizardry V : PV 3d3+16 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
-MR/DIS du fichier : 25/35.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Sly Woman.
 On hit, chance for:sleep
 Spells(75%):M3
@@ -64,14 +72,15 @@ icon = ExtResource("5_0y4pg")
 sprite = ExtResource("8_6l6yx")
 classe_armure = 13
 mr = 25
-dissimulation = 35
+statuts_resistance = 35
 statuts_immunises = PackedStringArray("sleep", "charmed")
 statuts_au_depart = PackedStringArray()
+level = 3
 hd = "3d3+16"
 pv_actuels = 22
 pv_max = 22
 bonus_attaque = 2
 degats = "1d4+2"
-"capacites_innées" = Array[ExtResource("1_uwkef")]([SubResource("Resource_2vpjc"), ExtResource("3_icccj"), ExtResource("4_t78j6"), SubResource("Resource_a0ii5")])
+"capacites_innées" = Array[ExtResource("1_uwkef")]([SubResource("Resource_24rfp"), ExtResource("3_icccj"), ExtResource("4_t78j6"), SubResource("Resource_2s5uf")])
 xp_donnee = 1358
 ai_bit = 75

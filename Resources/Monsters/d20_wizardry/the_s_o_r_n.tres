@@ -20,14 +20,40 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4oi50"]
 script = ExtResource("2_0wmqh")
+type = 7
+formule = "0"
+chance = 15
+statut_inflige = "level_drained"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f8scv"]
+script = ExtResource("2_0wmqh")
 type = 3
 cible_stat = 13
 formule = "1"
+chance = 20
+statut_inflige = "curse"
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
 
-[sub_resource type="Resource" id="Resource_f8scv"]
+[sub_resource type="Resource" id="Resource_7lp5c"]
+script = ExtResource("2_0wmqh")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aanrt"]
+script = ExtResource("2_0wmqh")
+type = 7
+formule = "0"
+chance = 5
+statut_inflige = "dead"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_h4551"]
 script = ExtResource("1_qu25m")
 nom = "Attack 1"
 description = "Attaque de mêlée (bonus d'attaque +13, 1d36+4, contondant).
@@ -37,19 +63,18 @@ description = "Attaque de mêlée (bonus d'attaque +13, 1d36+4, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_0wmqh")]([SubResource("Resource_1p0ws"), SubResource("Resource_4oi50")])
-statut_inflige = "dead"
+effets_hit = Array[ExtResource("2_0wmqh")]([SubResource("Resource_1p0ws"), SubResource("Resource_4oi50"), SubResource("Resource_f8scv"), SubResource("Resource_7lp5c"), SubResource("Resource_aanrt")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_7lp5c"]
+[sub_resource type="Resource" id="Resource_ta2p8"]
 script = ExtResource("2_0wmqh")
 type_degats = 2
 formule = "1d12+4"
 categories_dispel = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_aanrt"]
+[sub_resource type="Resource" id="Resource_y11xo"]
 script = ExtResource("1_qu25m")
 nom = "Attack 2"
 description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, contondant).
@@ -57,28 +82,29 @@ description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_0wmqh")]([SubResource("Resource_7lp5c")])
+effets_hit = Array[ExtResource("2_0wmqh")]([SubResource("Resource_ta2p8")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
-[sub_resource type="Resource" id="Resource_h4551"]
+[sub_resource type="Resource" id="Resource_lnw8l"]
 script = ExtResource("2_0wmqh")
 type = 1
 formule = "2"
+statut_inflige = "regeneration"
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
 
-[sub_resource type="Resource" id="Resource_ta2p8"]
+[sub_resource type="Resource" id="Resource_aryea"]
 script = ExtResource("1_qu25m")
+type = 1
 nom = "Regeneration"
 description = "Récupère 2 PV par tour."
 categorie = "Compétence"
 cost = 4
 cible = 6
-effets_hit = Array[ExtResource("2_0wmqh")]([SubResource("Resource_h4551")])
-statut_inflige = "regeneration"
+effets_hit = Array[ExtResource("2_0wmqh")]([SubResource("Resource_lnw8l")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 
@@ -87,7 +113,7 @@ script = ExtResource("9_fno4m")
 nom = "The S O R N"
 nom_inconnu = "The S O R N"
 description = "Import Wizardry V : PV 24d1+74 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +13, 2 attaque(s).
-MR/DIS du fichier : 50/85.
+MagicResist du fichier : 50/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The S O R N.
 On hit, chance for:level drain(2), drain luck, poison, instant death
 Spells(90%):M7/C7
@@ -97,15 +123,16 @@ sprite = ExtResource("10_tlkwc")
 classe = 2
 classe_armure = 22
 mr = 50
-dissimulation = 85
+statuts_resistance = 85
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
+level = 24
 hd = "24d1+74"
 pv_actuels = 98
 pv_max = 98
 bonus_attaque = 13
 nb_attaques = 2
 degats = "1d36+4"
-"capacites_innées" = Array[ExtResource("1_qu25m")]([SubResource("Resource_f8scv"), SubResource("Resource_aanrt"), ExtResource("3_mbevi"), ExtResource("4_lc8jg"), ExtResource("5_uoqam"), ExtResource("6_2icao"), SubResource("Resource_ta2p8")])
+"capacites_innées" = Array[ExtResource("1_qu25m")]([SubResource("Resource_h4551"), SubResource("Resource_y11xo"), ExtResource("3_mbevi"), ExtResource("4_lc8jg"), ExtResource("5_uoqam"), ExtResource("6_2icao"), SubResource("Resource_aryea")])
 xp_donnee = 98684
 ai_bit = 90
