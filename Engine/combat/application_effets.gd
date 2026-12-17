@@ -101,7 +101,28 @@ static func appliquer_et_rendre(
 		else:
 			effets_a_appliquer.append(candidat)
 
+	# ⭐⭐⭐ UNE CIBLE QUI ÉCARTE CETTE CAPACITÉ N'EN REÇOIT RIEN (21 déc. 2026) : une immunité à la capacité
+	# elle-même, ou aux sorts de ce niveau d'emplacement (voir GameConstants.Effect.IMMUNITE_CAPACITE et
+	# IMMUNITE_SORT_NIVEAU, puis FicheEntite.ecarte_la_capacite).
+	# ⚠️ LE NIVEAU DÉPENSÉ SE RELIT ICI : `maxi(0, niveau_slot) + slots_en_plus` redonne exactement ce que la
+	# dépense a annoncé — un tour de magie vaut 0, un sort de niveau 3 dépensé dans un emplacement de 5 vaut 5.
+	# ⚠️ ET LE JOURNAL LE DIT, sans quoi un sort qui ne fait rien ressemble à un défaut du moteur.
+	var niveau_depense := -1
+	if capacite != null and lanceur != null \
+			and lanceur.get_cout_effectif(capacite) == GameConstants.AbilityCost.SLOT:
+		niveau_depense = maxi(0, capacite.niveau_slot) + slots_en_plus
+	var cibles_ecartees: Array[FicheEntite] = []
+	if capacite != null:
+		for membre in cibles:
+			if membre == null or not membre.ecarte_la_capacite(capacite, niveau_depense):
+				continue
+			cibles_ecartees.append(membre)
+			resultat.phrases.append("  %s est insensible à %s" % [
+				_le_nom(membre, les_heros), nom_source if not nom_source.is_empty() else capacite.nom])
+
 	for membre in cibles:
+		if cibles_ecartees.has(membre):
+			continue
 		for effet in effets_a_appliquer:
 			# ⭐ LA PHOTOGRAPHIE AVANT, puis l'effet, puis celle d'APRÈS : c'est là, et nulle part ailleurs, que
 			# le module apprend ce qui vient de se passer. Une seule paire par couple (effet, cible).
@@ -117,6 +138,8 @@ static func appliquer_et_rendre(
 	var identifiant := statut.strip_edges()
 	var portes_par_les_effets := etats_portes_par_les_effets(effets)
 	for membre in cibles:
+		if cibles_ecartees.has(membre):
+			continue
 		# ⚠️⚠️ PAS DE DOUBLE POSE : dès qu'un EFFET de la liste porte lui-même cet état (voir
 		# EffetCapacite.statut_inflige), c'est LUI qui le pose — avec ses chances — et le champ `statut`
 		# de la source se tait. C'est ce qui permet aux DEUX FORMES de cohabiter (une capacité qui garde
@@ -519,6 +542,21 @@ static func _appliquer_un_effet(
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(-absi(valeur))])
 				if not mort.is_empty():
 					logs.append("  " + mort)
+
+		GameConstants.Effect.IMMUNITE_TYPE_DEGATS, GameConstants.Effect.IMMUNITE_STATUTS, \
+		GameConstants.Effect.IMMUNITE_CAPACITE, GameConstants.Effect.IMMUNITE_SORT_NIVEAU:
+			# ⭐⭐⭐ UNE IMMUNITÉ SE POSE COMME UN RENFORT (21 déc. 2026) : c'est une protection qui DURE, et
+			# c'est la doctrine des durées qui lui donne la sienne (voir FicheEntite.horloges_d_une_duree) — un
+			# PERMANENT tient jusqu'à une délivrance, un ROUNDS se compte en tours puis en minutes d'horloge.
+			# ⚠️ SA VALEUR N'A AUCUN SENS ICI : la formule ne sert qu'à IMMUNITE_SORT_NIVEAU, où elle dit le
+			# niveau. Rien n'est donc tiré, et rien n'est chiffré au journal.
+			# ⚠️ COMME TOUT RENFORT, ELLE A BESOIN D'UNE DURÉE : une immunité laissée en INSTANT ne tient rien
+			# du tout (c'est la règle de l'auteur). Pour une immunité qui ne se lance pas — un don, une race —
+			# c'est une capacité PASSIVE : elle est lue en permanence, sans rien poser (voir
+			# FicheEntite._les_effets_qui_me_protegent).
+			var nom_pose := nom_source if not nom_source.is_empty() else "Protection"
+			membre.poser_un_effet_durable(nom_pose, effet, 0, niveau_effectif)
+			logs.append("  %s est protégé par %s" % [_le_nom(membre, les_heros), nom_pose])
 
 		GameConstants.Effect.DISPEL:
 			# ⭐⭐ UNE LEVÉE DE PLACEABLE (un autel qui purifie) suit la MÊME règle que partout : c'est

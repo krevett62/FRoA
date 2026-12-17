@@ -6,6 +6,25 @@ extends Resource
 @export var cible_stat: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
 @export var type_degats: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
 @export var formule: String = "1d6" # Ex: "2d6+4" ou "-2" pour un malus de stat
+## ⭐⭐⭐ CE QUE LISENT LES IMMUNITÉS (demande de l'auteur, 21 déc. 2026) — « immunité_type_dégâts (prends en
+## compte type_degats juste en dessous), immunite_statuts (prends en compte type_statuts à ajouter en dessous),
+## immunité_capacité (prends en compte une ficheCapacité à ajouter en dessous type_capacite), immunité_sort_niveau
+## (prends en compte le champ existant formule pour la valeur) ». Un seul champ par immunité, et c'est celui de
+## l'immunité qui parle :
+##
+##   • IMMUNITE_TYPE_DEGATS  -> `type_degats` (juste au-dessus) : l'élément dont on ne subit rien ;
+##   • IMMUNITE_STATUTS      -> `type_statuts` : l'identifiant du catalogue Statuts (« poison », « sleep »…) ;
+##   • IMMUNITE_CAPACITE     -> `type_capacite` : la capacité contre laquelle on est protégé ;
+##   • IMMUNITE_SORT_NIVEAU  -> `formule` : le NIVEAU d'emplacement, un nombre (0 = un tour de magie).
+##
+## ⚠️ `type_statuts` n'est PAS un `GameConstants.States` : c'est le MÊME vocabulaire que `statut_inflige` et
+## que `statuts_immunises` (les identifiants de `Statuts`), pour qu'une immunité et une pose parlent enfin la
+## même langue.
+@export var type_statuts: String = ""
+## ⚠️ `type_capacite` est une RÉFÉRENCE de ressource : comparer deux capacités se fait donc par IDENTITÉ, et à
+## défaut par IDENTIFIANT (`FicheCapacite.id`), parce qu'un objet ou un pouvoir copié est un AUTRE objet en
+## mémoire — sans quoi une immunité posée sur une copie ne protégerait de rien.
+@export var type_capacite: FicheCapacite = null
 
 ## ⭐⭐⭐ LES CHANCES QUE CET EFFET SE DÉCLENCHE, EN POUR CENT — et c'est ce qui permet à UN coup de
 ## porter PLUSIEURS effets, chacun avec les siennes.

@@ -1744,7 +1744,30 @@ enum Effect {
 	## maintenant. C'est pourquoi sa `duree_tours` compte : c'est la durée de la PROTECTION.
 	##
 	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme les autres : cet index se sauvegarde dans les .tres.
-	RIPOSTE
+	RIPOSTE,
+	## ⭐⭐⭐ INSONSIBLE À UN TYPE DE DÉGÂTS (demande de l'auteur, 21 déc. 2026) : l'effet lit son
+	## `type_degats`, et son porteur n'en subit AUCUN dégât — ni réduction, ni résistance, ni absorption.
+	## ⚠️ L'IMMUNITÉ EST ABSOLUE : elle bat une ABSORPTION de plus de 100 %, qui ne rend alors pas un seul PV,
+	## exactement comme `est_immunise_contre` l'emporte sur une résistance aux états.
+	## ⚠️ ELLE NE REND PAS INTOUCHABLE : on peut toucher le porteur, on ne lui fait rien. C'est la règle du
+	## classeur que raconte Tests/test_regles_d100.gd — une cible à 100 % de résistance au feu est touchée par
+	## un sort de feu et ne subit aucun dégât.
+	IMMUNITE_TYPE_DEGATS,
+	## INSONSIBLE À UN ÉTAT DU CATALOGUE : l'effet lit `type_statuts` (un identifiant de `Statuts`), et cet état
+	## ne se pose JAMAIS sur son porteur — « Ragnar : insensible à Poison » au journal (voir
+	## FicheEntite.appliquer_statut, le point de passage unique des états).
+	## ⚠️ Il fusionne avec les immunités DÉJÀ connues (le champ `statuts_immunises` d'une fiche ou d'une race,
+	## celui d'une capacité passive) : une seule liste, plusieurs sources (voir FicheEntite.get_immunites).
+	IMMUNITE_STATUTS,
+	## INSONSIBLE À UNE CAPACITÉ PRÉCISE : l'effet lit `type_capacite` (une FicheCapacite), et cette capacité-là
+	## ne l'atteint pas — elle ne le PREND même pas pour cible, ce qui évite à l'IA de gaspiller son tour (voir
+	## ReglesCombat.la_cible_repond_au_pouvoir).
+	IMMUNITE_CAPACITE,
+	## INSONSIBLE AUX SORTS D'UN NIVEAU D'EMPLACEMENT : l'effet lit sa `formule`, qui est le NIVEAU — un nombre,
+	## 0 pour un tour de magie —, et tout sort dépensé dans un emplacement de ce niveau le rate.
+	## ⚠️ NE CONCERNE QUE CE QUI COÛTE UN EMPLACEMENT : un pouvoir du classeur, une arme ou un piège n'en
+	## dépensent aucun et ne sont donc jamais arrêtés par cette immunité-là.
+	IMMUNITE_SORT_NIVEAU,
 }
 
 enum EffectTarget {

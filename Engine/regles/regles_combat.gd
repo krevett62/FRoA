@@ -259,10 +259,29 @@ func element_touche(_attaquant: FicheEntite, capacite: FicheCapacite = null) -> 
 func la_cible_repond_au_pouvoir(attaquant: FicheEntite, capacite: FicheCapacite, cible: FicheEntite) -> bool:
 	if cible == null:
 		return false
+	# ⭐⭐⭐ ET ELLE PEUT ÉCARTER LE POUVOIR ENTIER (21 déc. 2026) : une immunité à CETTE capacité, ou aux sorts
+	# de ce niveau d'emplacement. C'est la même question que le classeur pose avec ses facteurs — « cette cible
+	# répond-elle ? » — et l'IA s'en sert pour essayer autre chose au lieu de gaspiller son tour.
+	# ⚠️ Le niveau d'emplacement réellement dépensé n'est pas connu ici : on répond avec celui de la CAPACITÉ
+	# (le niveau de base de son sort), ce qui est exact tant que l'IA ne surclasse pas son sort — et elle ne le
+	# fait pas.
+	if cible.ecarte_la_capacite(capacite, _niveau_d_emplacement_de_base(attaquant, capacite)):
+		return false
 	var element := element_touche(attaquant, capacite)
 	if element == GameConstants.TypeDegats.AUCUN:
 		return true
 	return cible.get_resistance_totale(element) <= GameConstants.RESISTANCE_QUI_ECARTE_UNE_CIBLE
+
+
+## Le niveau d'emplacement qu'une capacité coûterait au lanceur, ou -1 quand elle n'en coûte AUCUN (un pouvoir
+## du classeur, une arme, un piège) : c'est ce que lit l'immunité aux sorts d'un niveau, qui ne doit arrêter
+## que ce qui se paie avec un emplacement (voir FicheEntite.ecarte_la_capacite).
+func _niveau_d_emplacement_de_base(attaquant: FicheEntite, capacite: FicheCapacite) -> int:
+	if attaquant == null or capacite == null:
+		return -1
+	if attaquant.get_cout_effectif(capacite) != GameConstants.AbilityCost.SLOT:
+		return -1
+	return maxi(0, capacite.niveau_slot)
 
 
 func contient_un_effet(cap: FicheCapacite, type_recherche: GameConstants.Effect) -> bool:
@@ -573,6 +592,14 @@ static func mitiger(degats: int, type_degat: GameConstants.TypeDegats, cible: Fi
 	var brut := maxi(0, degats)
 	if cible == null:
 		resultat.degats = brut
+		return resultat
+
+	# ⭐⭐⭐ L'IMMUNITÉ EN PREMIER, AVANT TOUT LE RESTE (21 déc. 2026) : elle est ABSOLUE — ni réduction, ni
+	# résistance, ni absorption. C'est ce qui la distingue d'une résistance de 100 %, qui laisse l'absorption
+	# parler (une peau de flammes à +50 transforme bien 150 % en PV rendus) : une créature insensible au feu ne
+	# se nourrit pas du feu.
+	if cible.est_immunise_au_type_de_degats(type_degat):
+		resultat.immunise = true
 		return resultat
 
 	var resistance := cible.get_resistance_totale(type_degat)

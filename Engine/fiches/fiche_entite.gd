@@ -1965,6 +1965,12 @@ func _modificateurs() -> Array[Dictionary]:
 			eff.type == GameConstants.Effect.DAMAGE or eff.type == GameConstants.Effect.HEAL
 		):
 			continue
+		# ⭐⭐⭐ ET UNE IMMUNITÉ N'EST PAS UN MODIFICATEUR (21 déc. 2026) : elle PROTÈGE (voir
+		# _les_effets_qui_me_protegent). Sans ce filtre, son entrée pèserait ZÉRO sur la statistique visée par
+		# défaut — et le plus fort l'emportant entre deux entrées non cumulables, un zéro pourrait remplacer un
+		# VRAI malus. Une protection ne doit déplacer aucun total.
+		if _est_une_immunite(eff.type):
+			continue
 		liste.append({
 			"effet": eff,
 			"valeur": etat.valeur if eff.type == GameConstants.Effect.BOOST else -etat.valeur,
@@ -1982,6 +1988,11 @@ func _modificateurs() -> Array[Dictionary]:
 	for cap in get_capacites_passives():
 		for eff in cap.effets:
 			if eff == null or eff.declencher_chaque_tour:
+				continue
+			# ⭐⭐⭐ ET LES IMMUNITÉS NE SONT PAS DES MODIFICATEURS (21 déc. 2026) : elles PROTÈGENT (voir
+			# _les_effets_qui_me_protegent). Sans ce filtre, une immunité aux sorts de niveau 1 dont la
+			# formule vaut « 1 » ajouterait 1 à la statistique visée par défaut — un don qui donne des PV.
+			if _est_une_immunite(eff.type):
 				continue
 			liste.append({
 			"effet": eff,
@@ -5193,6 +5204,16 @@ func get_immunites() -> Array[String]:
 		_ajouter_immunites(liste, def_race.statuts_immunises)
 	for cap in get_capacites_passives():
 		_ajouter_immunites(liste, cap.statuts_immunises)
+	# ⭐⭐⭐ ET LES IMMUNITÉS ÉCRITES COMME EFFETS (21 déc. 2026) : un don qui porte IMMUNITE_STATUTS, une
+	# protection lancée qui tient sur la cible, un état du catalogue qui protège — les trois rejoignent la MÊME
+	# liste que le champ `statuts_immunises`. C'est ce qui fait de `est_immunise_contre` — et donc de
+	# `appliquer_statut`, son unique appelant — le seul juge : poser un état auquel on est insensible ne pose
+	# rien, et le journal le dit.
+	for effet in _les_effets_qui_me_protegent():
+		if effet.type == GameConstants.Effect.IMMUNITE_STATUTS and not effet.type_statuts.is_empty():
+			var paquet := PackedStringArray()
+			paquet.append(effet.type_statuts)
+			_ajouter_immunites(liste, paquet)
 	return liste
 
 
@@ -5207,6 +5228,92 @@ func _ajouter_immunites(liste: Array[String], paquet: PackedStringArray) -> void
 ## Vrai si un état du catalogue ne peut PAS être posé sur cette fiche (voir get_immunites).
 func est_immunise_contre(id_statut: String) -> bool:
 	return not id_statut.is_empty() and get_immunites().has(id_statut)
+
+
+## ⭐⭐⭐ LES IMMUNITÉS PORTÉES PAR UN EFFET (demande de l'auteur, 21 déc. 2026 — voir GameConstants.Effect).
+## Une immunité est un effet comme un autre (IMMUNITE_TYPE_DEGATS, IMMUNITE_STATUTS, IMMUNITE_CAPACITE,
+## IMMUNITE_SORT_NIVEAU) : elle se POSE sur la cible et y tient le temps de sa durée (voir
+## poser_un_effet_durable), ou elle vient gratuitement d'une capacité PASSIVE ou d'un ÉTAT du catalogue.
+## C'est cette fonction qui réconcilie les trois sources, et elle est la SEULE à savoir où chercher.
+##
+## ⚠️ LES TROIS LISTES d'une capacité, comme `contient_un_effet` : une immunité importée peut vivre dans
+## `effets_hit` (le fichier du bestiaire écrit là tout ce qui tombe quand le coup porte).
+## ⚠️ POUR UN ÉTAT, c'est l'effet RETENU qui a été écrit dans l'entrée (voir appliquer_statut) : une protection
+## lancée sur quelqu'un se lit donc là, et nulle part ailleurs.
+func _les_effets_qui_me_protegent() -> Array[EffetCapacite]:
+	var liste: Array[EffetCapacite] = []
+	for etat in etats_actifs:
+		var effet: EffetCapacite = etat.get("effet")
+		if effet != null and _est_une_immunite(effet.type):
+			liste.append(effet)
+	for cap in get_capacites_passives():
+		if cap == null:
+			continue
+		for paquet in [cap.effets, cap.effets_hit, cap.effets_miss]:
+			for element in paquet:
+				var effet: EffetCapacite = element
+				if effet != null and _est_une_immunite(effet.type):
+					liste.append(effet)
+	return liste
+
+
+## Vrai si ce type d'effet est une IMMUNITÉ — les quatre, et rien d'autre. Un seul endroit, pour que le jour
+## où il s'en ajoute une, tout ce qui les lit (`_modificateurs`, `ApplicationEffets`, ici) la voie.
+## ⚠️ Le paramètre ne s'appelle PAS `type_effet` : la fiche a déjà un champ de ce nom (le type de dégâts de son
+## attaque naturelle), et le masquer ferait perdre au lecteur ce qu'il a sous les yeux.
+static func _est_une_immunite(type_d_effet: int) -> bool:
+	return type_d_effet == GameConstants.Effect.IMMUNITE_TYPE_DEGATS \
+		or type_d_effet == GameConstants.Effect.IMMUNITE_STATUTS \
+		or type_d_effet == GameConstants.Effect.IMMUNITE_CAPACITE \
+		or type_d_effet == GameConstants.Effect.IMMUNITE_SORT_NIVEAU
+
+
+## Vrai si une immunité portée par cette fiche protège de ce TYPE DE DÉGÂTS. C'est ce que lit
+## `ReglesCombat.mitiger` en premier : rien ne passe, et l'absorption ne rend rien.
+func est_immunise_au_type_de_degats(type_degat: GameConstants.TypeDegats) -> bool:
+	for effet in _les_effets_qui_me_protegent():
+		if effet.type == GameConstants.Effect.IMMUNITE_TYPE_DEGATS and effet.type_degats == type_degat:
+			return true
+	return false
+
+
+## Vrai si cette fiche écarte une CAPACITÉ ENTIÈRE — parce qu'elle est immunisée à cette capacité-là, ou parce
+## qu'elle est immunisée aux sorts de ce niveau d'emplacement.
+##
+## `niveau_depense` : le niveau d'emplacement réellement dépensé, ou -1 quand la question ne se pose pas (un
+## pouvoir du classeur, une arme, un piège : rien n'est dépensé). ⚠️ « Insensible aux sorts de niveau 0 » doit
+## marcher : 0 n'est donc PAS la valeur « je ne sais pas » — c'est -1, et c'est pour cela qu'elle est le défaut.
+func ecarte_la_capacite(capacite: FicheCapacite, niveau_depense: int = -1) -> bool:
+	if capacite == null:
+		return false
+	for effet in _les_effets_qui_me_protegent():
+		if effet.type == GameConstants.Effect.IMMUNITE_CAPACITE:
+			if _est_la_meme_capacite(effet.type_capacite, capacite):
+				return true
+		elif effet.type == GameConstants.Effect.IMMUNITE_SORT_NIVEAU and niveau_depense >= 0:
+			if _niveau_vise(effet.formule) == niveau_depense:
+				return true
+	return false
+
+
+## Deux capacités sont-elles LA MÊME ? Par identité d'abord — le cas d'une donnée partagée —, et à défaut par
+## IDENTIFIANT : un objet ou un pouvoir COPIÉ est un autre objet en mémoire, et une immunité écrite sur la copie
+## ne protégerait de rien (voir FicheItem.creer_copie).
+static func _est_la_meme_capacite(a: FicheCapacite, b: FicheCapacite) -> bool:
+	if a == null or b == null:
+		return false
+	if a == b:
+		return true
+	return not a.id.is_empty() and a.id == b.id
+
+
+## Le NIVEAU qu'une formule d'immunité annonce (IMMUNITE_SORT_NIVEAU). ⚠️ AUCUN DÉ N'EST LANCÉ ICI : cette
+## lecture a lieu à chaque coup encaissé, et tirer un dé pour savoir si l'on est immunisé déplacerait toute la
+## suite des tirages d'un combat (voir Tests/test_ordre_des_des.gd). Une formule qui n'est pas un nombre ne dit
+## donc rien, et rend -1 : aucune immunité ne peut viser un niveau négatif.
+static func _niveau_vise(formule: String) -> int:
+	var texte := formule.strip_edges()
+	return texte.to_int() if texte.is_valid_int() else -1
 
 
 ## Applique un statut du catalogue à cette fiche. `tours` = -1 pour prendre la durée du

@@ -16,6 +16,11 @@ extends RefCounted
 var degats: int = 0
 ## PV rendus par l'absorption de l'élément (0 dans l'immense majorité des cas).
 var soins: int = 0
+## ⭐⭐⭐ VRAI QUAND LA CIBLE EST INSONSIBLE À CET ÉLÉMENT (voir GameConstants.Effect.IMMUNITE_TYPE_DEGATS) :
+## les deux nombres restent à zéro, et l'ABSORPTION N'Y CHANGE RIEN — une immunité est une promesse absolue,
+## elle ne se nourrit pas de ce dont elle ne subit rien. Les écrans s'en servent pour dire POURQUOI rien ne
+## passe, là où un simple « aucun dégât » laisse croire à une résistance.
+var immunise: bool = false
 
 
 ## Vrai si la cible s'est nourrie de l'attaque.
