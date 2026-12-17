@@ -346,14 +346,24 @@ func _texte_du_niveau() -> String:
 
 ## Le geste : on demande le niveau, et `passer_au_niveau` fait le reste — la même règle que l'arène.
 ## ⚠️ Après une montée on REBÂTIT tout : les caractéristiques, les PV maximum et les réserves de la fiche
-## ont changé, et l'écran doit le montrer. Les PV ATTUELS, eux, ne montent pas avec le niveau (c'est la
-## règle de la partie) : le compteur « PV » plus bas les règle si l'essai le demande.
+## ont changé, et l'écran doit le montrer.
+##
+## ⭐⭐⭐ CE QU'UNE MONTÉE FAIT AUX PV COURANTS (précisé le 17 déc. 2026) : la fiche les fait suivre du gain (le dé
+## de vie, la part de Constitution du niveau et le bonus de race — voir augmenter_niveau), donc un combattant
+## PLEIN le reste. ⚠️ Un combattant qu'on a volontairement blessé, lui, reste blessé : on ne le soigne pas au
+## passage, et la boîte « PV » reste son seul juge.
 func _mettre_au_niveau(niveau_vise: int) -> void:
 	if _fiche == null:
 		return
 	var avant := _fiche.level
 	if niveau_vise > avant:
+		var etait_pleine := _fiche.pv_actuels >= _fiche.get_pv_max_totale()
 		_fiche.passer_au_niveau(niveau_vise)
+		if etait_pleine:
+			# ⭐⭐⭐ LE GESTE DE L'ARRIVÉE, POUR LA MÊME RAISON QUE DANS LES CARACTÉRISTIQUES : le gain de la montée
+			# suit le dé et la Constitution, mais un maximum qui grandit autrement (un bonus de race relu, une table
+			# retouchée) laisserait la fiche à « 23 / 32 ». Un plein le reste (voir FicheEntite.arriver_plein).
+			_fiche.arriver_plein()
 		_etat.text = "%s : niveau %d → %d." % [_fiche.nom, avant, _fiche.level]
 	else:
 		_etat.text = "%s reste au niveau %d — une montée ne se défait pas." % [_fiche.nom, avant]
@@ -435,11 +445,22 @@ func _texte_caracteristique(cle: String) -> String:
 ## ⭐ UN CRAN, ET ON REGARDE LA FICHE : c'est elle qui écrit (`_ajouter_stat_base`), l'atelier ne pose
 ## jamais une valeur à la main — sinon il contournerait ce que la fiche fait ensuite de ses
 ## caractéristiques (réserves dérivées, plafonds, sauvegardes).
+##
+## ⭐⭐⭐ MAIS UNE CARACTÉRISTIQUE QUI MONTE PEUT AGRANDIR LE MAXIMUM DES PV : la Constitution compte une fois par
+## niveau (voir get_pv_de_constitution). 17 déc. 2026, l'auteur a signalé qu'un combattant réglé n'était alors plus
+## au maximum. On note donc ce qu'il valait AVANT, et un combattant PLEIN le reste.
+##
+## ⚠️⚠️ CE QUI N'EST PAS UNE ERREUR, ET QU'IL NE FAUT PAS « RÉPARER » : un blessé VOLONTAIRE — la boîte « PV »
+## juste au-dessus sert à ça — n'est jamais remonté par ce geste. Soigner ce que l'ont vient de blesser serait
+## exactement l'inverse de ce que l'atelier promet.
 func _regler_caracteristique(cle: String, pas: int) -> void:
+	var etait_pleine := _fiche.pv_actuels >= _fiche.get_pv_max_totale()
 	_fiche._ajouter_stat_base(cle, pas)
 	_dire("%s : %s %d." % [
 		_fiche.nom, GameConstants.get_abrege_stat(cle), int(_fiche.get(cle))
 	], true)
+	if etait_pleine:
+		_fiche.arriver_plein()
 	_rafraichir()
 
 

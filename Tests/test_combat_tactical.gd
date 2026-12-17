@@ -4451,11 +4451,10 @@ func test_le_tour_d_un_monstre_attend_le_clic_du_joueur() -> void:
 	# main), et il ne laisse AUCUNE attente ouverte derrière lui. Quand l'écran demande, c'est la boucle ci-dessus qui
 	# l'a vérifié — elle exige que l'indicateur soit allumé pendant l'attente.
 	var attendu := 1 if GameConstants.CLIC_A_CHAQUE_ACTION else 0
-	_verifier(
-		attentes >= attendu,
-		"Le monstre %s (attentes comptées : %d, réglage `CLIC_A_CHAQUE_ACTION` = %s)" % [
-			"a attendu le clic du joueur" if attendu > 0 else "ne réclame aucun clic, le réglage les ayant éteints",
-			attentes, str(GameConstants.CLIC_A_CHAQUE_ACTION)
+	_egal(
+		attentes, attendu,
+		"Le tour du monstre a demandé %d clic(s), réglage `CLIC_A_CHAQUE_ACTION` = %s (attendu : %d — UN SEUL clic, à la fin de son tour)" % [
+			attentes, str(GameConstants.CLIC_A_CHAQUE_ACTION), attendu
 		]
 	)
 	_verifier(ecran.unite_active != monstre, "…et il a bien rendu la main ensuite")

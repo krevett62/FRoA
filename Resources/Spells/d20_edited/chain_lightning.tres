@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://5e8if4bitry1"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_uvp3a"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_23x1c"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_uvp3a"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_23x1c"]
 
 [sub_resource type="Resource" id="Resource_rqs1j"]
 script = ExtResource("1_uvp3a")
 type_degats = 6
 formule = "10d8"
-stat_effet = 5
+slot_scaling = 1
+slot_strength = "2d8"
+categories_dispel = null
+sauvegarde = 2
+si_reussite = 2
 
 [resource]
 script = ExtResource("2_23x1c")
@@ -22,5 +26,4 @@ A target must make a Dexterity saving throw. The target takes 10d8 lightning dam
 At Higher Levels: When you cast this spell using a spell slot of 7th level or higher, one additional bolt leaps from the first target to another target for each slot level above 6th."
 niveau_slot = 6
 effets = Array[ExtResource("1_uvp3a")]([SubResource("Resource_rqs1j")])
-statuts_immunises = PackedStringArray()
 no_attack = true

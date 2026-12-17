@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_evil_and_good.tres" id="3_yk7wx"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_472ul"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="5_pkaef"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bless.tres" id="6_uhr7c"]
+[ext_resource type="Resource" uid="uid://cgk1esxe6q6xn" path="res://Resources/Spells/d20_edited/bless.tres" id="6_uhr7c"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_food_and_water.tres" id="7_nlvea"]
 [ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="8_8pln2"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/lesser_restoration.tres" id="9_a8oaq"]

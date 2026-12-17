@@ -1,7 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cgk1esxe6q6xn"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_xxu25"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_nf6jd"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_xxu25"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_nf6jd"]
+
+[sub_resource type="Resource" id="Resource_uvp3a"]
+script = ExtResource("1_xxu25")
+type = 2
+cible_stat = 25
+formule = "0"
+statut_inflige = "blessing"
+categories_dispel = null
+duree_type = 2
+duree_tours = 1
+temporaire = true
+metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
 
 [resource]
 script = ExtResource("2_nf6jd")
@@ -13,5 +25,6 @@ You bless up to three creatures of your choice within range. Whenever a target m
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each slot level above 1st."
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
+cible = 4
+effets = Array[ExtResource("1_xxu25")]([SubResource("Resource_uvp3a")])
 no_attack = true

@@ -2835,7 +2835,7 @@ func arriver_du_roster() -> void:
 	var def_classe := get_definition_classe()
 	if def_classe != null:
 		memorisation_requise = def_classe.memorisation_requise
-	pv_actuels = get_pv_max_totale()
+	arriver_plein()
 	# ⭐⭐⭐ ET SON SIGNE DE CHANCE (d20 seulement) : un personnage de ROSTER en tire un en entrant en jeu,
 	# exactement comme une recrue du centre d'entraînement — demande de l'auteur (10 déc. 2026) : « A la
 	# création au centre d'entraînement ou à l'initialisation du roster de base, chaque personnage tire une
@@ -2843,6 +2843,33 @@ func arriver_du_roster() -> void:
 	# ⚠️ C'EST ICI PARCE QUE C'EST LE SEUL ENDROIT DE CE RATTRAPAGE (voir GameState.charger_guilde_initiale) :
 	# ce qu'un personnage de roster reçoit en arrivant se lit à un seul endroit, et celui-ci est le sien.
 	SignesDeChance.donner_a(self)
+
+
+## ⭐⭐⭐ UN PERSONNAGE QUI ARRIVE QUELQUE PART ENTRE PLEIN (17 déc. 2026 — retour de l'auteur : « les pv des
+## personnages d20 dans l'arène ne sont pas au maximum si on change leur niveau ou leur constitution avant de
+## commencer un combat »).
+##
+## ⚠️⚠️ CE N'EST PAS UNCONFORT, C'EST UNE NÉCESSITÉ DE LECTURE : le maximum d'une fiche ne se STOCKE pas, il se
+## LIT (`get_pv_max_totale` — le niveau, la Constitution, la race, les objets portés). Un modèle de roster, lui, est
+## un INSTANTANÉ : celui du guerrier d'essai dit « 9 / 13 », donc une COPIE montée au niveau 5 commence à 45 / 49 —
+## mesuré le 17 déc. 2026 dans l'arène, à TOUS les niveaux, avec les mêmes quatre points manquants, et un écart qui
+## s'élargit dès qu'une Constitution monte.
+##
+## ⚠️⚠️ DEUX ARRIVÉES, UNE SEULE RÈGLE : la guilde de départ en jeu (`GameState.charger_guilde_initiale`, par
+## `arriver_du_roster`) et un combattant préparé par l'arène (voir `combat_debug._fiche_preparee`), qui recopie un
+## modèle et l'amène au niveau demandé.
+## ⚠️ ELLE EST DONC INCONDITIONNELLE : ce n'est PAS « si elle était pleine » — un modèle de roster n'est pas un
+## blessé volontaire, c'est un instantané. Un blessé volontaire, lui, se règle APRÈS l'arrivée, dans la boîte « PV »
+## de l'atelier, qui a le dernier mot (voir editeur_combattant, où le même geste respecte, lui, un blessé).
+##
+## Rend ce qui a été rendu, pour qu'un appelant puisse le dire s'il en a besoin.
+func arriver_plein() -> int:
+	var avant := pv_actuels
+	pv_actuels = get_pv_max_totale()
+	# Un arrivant à zéro PV se relève de fait : c'est la même prudence que la montée de niveau, qui fait suivre
+	# l'état « Mort » (voir revenir_si_releve).
+	revenir_si_releve(avant)
+	return pv_actuels - avant
 
 
 ## ⭐⭐⭐ LE BONUS DE PV PAR NIVEAU DE LA RACE (DefinitionRace.pv_bonus), relu À CHAQUE FOIS comme la part

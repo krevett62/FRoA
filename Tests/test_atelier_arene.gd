@@ -439,3 +439,58 @@ func test_regler_le_niveau_depuis_l_atelier() -> void:
 
 	atelier.queue_free()
 	_fin("L'atelier amène la fiche au niveau demandé, et ne la fait jamais redescendre")
+
+
+## ⭐⭐⭐ UNE CARACTÉRISTIQUE QUI MONTE AGRANDIT LE MAXIMUM DES PV — ET L'ATELIER NE DOIT NI LAISSER UN PLEIN
+## DERRIÈRE, NI SOIGNER UN BLESSÉ (17 déc. 2026 — retour de l'auteur : « les pv des personnages d20 dans l'arène ne
+## sont pas au maximum si on change […] leur constitution avant de commencer un combat »).
+##
+## ⚠️⚠️ LES DEUX FACES COMPTENT AUTANT L'UNE QUE L'AUTRE : la boîte « PV » existe pour régler un blessé (éprouver un
+## soin, par exemple). Un atelier qui remonterait les PV à chaque cran rendrait ce réglage impossible — c'est
+## pourquoi la règle est « ce qui ÉTAIT plein le reste », et rien de plus.
+##
+## ⚠️ LA CARACTÉRISTIQUE EST CHOISIE PAR SON NOM DE BASE (« constitution »), et le maximum est LU sur la fiche :
+## aucun chiffre de PV n'est écrit ici.
+func test_une_constitution_qui_monte_garde_le_combattant_plein() -> void:
+	_debut("La Constitution qui monte garde un combattant plein, et ne soigne pas un blessé")
+
+	# 1. UN COMBATTANT PLEIN LE RESTE, et son maximum a bien grandi.
+	var atelier := _atelier_sur(_fiche_a_regler())
+	var fiche: FicheEntite = atelier._fiche
+	fiche.pv_max = 10
+	fiche.arriver_plein()
+	var maximum_avant := fiche.get_pv_max_totale()
+	_egal(fiche.pv_actuels, maximum_avant, "Le combattant part plein")
+	# ⚠️ +4, ET NON +1 : le modificateur change tous les DEUX points, donc c'est le pas qui garantit que le maximum
+	# bouge — quel que soit le système de règles de la partie.
+	atelier._regler_caracteristique("constitution", 4)
+	if fiche.get_pv_max_totale() > maximum_avant:
+		_egal(
+			fiche.pv_actuels, fiche.get_pv_max_totale(),
+			"…et il l'est resté : le maximum a grandi (%d → %d)" % [maximum_avant, fiche.get_pv_max_totale()]
+		)
+	else:
+		# ⚠️ UNE CLASSE QUI NE COMPTE PAS LA CONSTITUTION (les classes du d100, voir pv_bonus_constitution) : le
+		# maximum ne bouge donc pas, et la règle n'a rien à rattraper. L'essai le DIT au lieu de rougir pour rien.
+		_egal(fiche.pv_actuels, maximum_avant, "Sans part de Constitution, le maximum ne bouge pas — ni les PV")
+
+	# 2. UN BLESSÉ VOLONTAIRE N'EST PAS SOIGNÉ PAR LE MÊME GESTE — le même cadre, la même fiche : c'est la face qui
+	# compte autant que la première, parce que la boîte « PV » existe précisément pour régler un blessé.
+	fiche.pv_actuels = maxi(1, fiche.get_pv_max_totale() / 2)
+	var ses_pv := fiche.pv_actuels
+	atelier._regler_caracteristique("constitution", 4)
+	_egal(fiche.pv_actuels, ses_pv, "Un blessé volontaire n'est pas soigné par un cran de caractéristique")
+	_verifier(
+		fiche.pv_actuels < fiche.get_pv_max_totale(),
+		"…et il reste sous son maximum : la boîte « PV » garde le dernier mot"
+	)
+
+	# ⚠️⚠️ ON LAISSE PASSER LES TRAMES QUE `_rafraichir` A DEMANDÉES, et ce n'est pas une politesse : chaque geste
+	# libère tous les widgets du cadre avec `queue_free`, et une suite qui se termine sur cet empilement fait compter
+	# au moteur « 15 resources still in use at exit » — elle est alors comptée en ÉCHEC alors que toutes ses
+	# vérifications passent (mesuré : c'est ce qui est arrivé au premier jet de cet essai, avec deux cadres ouverts).
+	await get_tree().process_frame
+	await get_tree().process_frame
+	remove_child(atelier)
+	atelier.free()
+	_fin("La Constitution qui monte garde un combattant plein, et ne soigne pas un blessé")

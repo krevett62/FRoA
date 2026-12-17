@@ -8,11 +8,11 @@
 [sub_resource type="Resource" id="Resource_1qsot"]
 script = ExtResource("1_eeb61")
 stats = {
-"chance": [15, 5],
-"constitution": [10, 0],
-"dexterite": [20, 5],
-"force": [5, 0],
-"intelligence": [10, 0],
+"chance": [10, 0],
+"constitution": [15, 5],
+"dexterite": [10, 0],
+"force": [20, 5],
+"intelligence": [5, 0],
 "sagesse": [5, 0]
 }
 metadata/_custom_type_script = "uid://cs37vt6kbb87h"

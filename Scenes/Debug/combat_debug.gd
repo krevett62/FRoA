@@ -387,6 +387,11 @@ func _fiche_preparee(liste: OptionButton) -> FicheEntite:
 	# c'est bien quelqu'un d'autre qui entre dans l'arène.
 	if meme_fiche and niveau > niveau_precedent:
 		deja.passer_au_niveau(niveau)
+		# ⭐⭐⭐ ET IL ARRIVE PLEIN (17 déc. 2026 — retour de l'auteur : « les pv des personnages d20 dans l'arène ne
+		# sont pas au maximum si on change leur niveau […] avant de commencer un combat »). Le maximum a bougé avec
+		# le niveau, et la copie portait les PV de l'ancien : c'est la MÊME règle que la guilde de départ en jeu, lue
+		# au même endroit (voir FicheEntite.arriver_plein, qui porte le pourquoi).
+		deja.arriver_plein()
 		_prepares[cle] = { "fiche": deja, "chemin": chemin, "niveau": niveau }
 		return deja
 
@@ -399,6 +404,11 @@ func _fiche_preparee(liste: OptionButton) -> FicheEntite:
 	fiche.passer_au_niveau(niveau)
 	if meme_fiche:
 		_rejouer_la_preparation(deja, fiche)
+	# ⭐⭐⭐ UN COMBATTANT PRÉPARÉ ENTRE PLEIN (17 déc. 2026) : le modèle est un INSTANTANÉ, et le maximum se LIT au
+	# niveau demandé (voir FicheEntite.arriver_plein, la même règle que la guilde de départ). Sans elle, tout
+	# combattant préparé arrivait avec les PV écrits dans le .tres — mesuré : quatre points manquants, à tous les
+	# niveaux, et davantage dès que la Constitution montait.
+	fiche.arriver_plein()
 	_prepares[cle] = { "fiche": fiche, "chemin": chemin, "niveau": niveau }
 	return fiche
 

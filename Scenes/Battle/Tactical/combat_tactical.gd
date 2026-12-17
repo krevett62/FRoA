@@ -1340,7 +1340,7 @@ func _ouvrir_le_tour() -> void:
 	#    la fiche, comme dans l'autre écran). ⚠️ On s'arrête si le combattant y succombe — un mort ne joue pas.
 	for phrase in unite_active.traiter_debut_tour():
 		_dire(phrase)
-		await _attendre_le_clic()
+		await _attendre_le_repos()
 	if combat_fini or not is_instance_valid(self):
 		return
 	if not unite_active.est_vivant():
@@ -1354,14 +1354,14 @@ func _ouvrir_le_tour() -> void:
 		_dire("%s : %s est de nouveau prêt." % [
 			_nom_colore(unite_active), JournalDeCombat.nom_de_capacite(capacite.nom)
 		])
-		await _attendre_le_clic()
+		await _attendre_le_repos()
 
 	# 3. LE JET QUI LIBÈRE : le catalogue donne un seuil aux états qui se dissipent au début du tour de leur
 	#    victime — c'est ce qui RÉVEILLE un sommeil (« Mental contre 70 » dans le classeur) ou délie une paralysie.
 	#    ⚠️ C'est la phrase qui manquait le plus : sans elle, un état ne se terminait jamais.
 	for phrase in unite_active.tenter_sauvegardes_d_etats(regles):
 		_dire(phrase)
-		await _attendre_le_clic()
+		await _attendre_le_repos()
 	if combat_fini or not is_instance_valid(self):
 		return
 
@@ -1369,7 +1369,7 @@ func _ouvrir_le_tour() -> void:
 	#    un mot ferait croire à un jeu bloqué — c'est la leçon du 13 déc., et elle vaut pour un héros endormi).
 	if unite_active.est_incapable_d_agir():
 		_dire("%s ne peut pas agir : %s." % [_nom_colore(unite_active), unite_active.get_raison_blocage()])
-		await _attendre_le_clic()
+		await _attendre_le_repos()
 		if combat_fini or not is_instance_valid(self):
 			return
 		_tour_suivant()
@@ -2410,7 +2410,7 @@ func plateaux_occupants() -> Array[FicheEntite]:
 ## qu'au couloir, où `dire` attend la validation ligne par ligne.
 func dire(texte: String) -> void:
 	_dire(texte)
-	await _attendre_le_clic()
+	await _attendre_le_repos()
 
 
 ## Lancer une capacité ET l'annoncer : c'est le geste d'un patron, et il passe par LE CHEMIN DU JOUEUR
@@ -2663,6 +2663,12 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	# `Combat._resoudre_action_monstre`. Faux = rien, ou rien de plus, et l'IA normale joue — le cas de tout monstre
 	# sans script.
 	if await IaSpecifiques.a_joue(self, monstre):
+		# ⭐⭐⭐ LE PATRON AUSSI FINIT SON TOUR SUR UN CLIC, ET SUR UN SEUL (17 déc. 2026) : tout ce qu'il a raconté et
+		# joué s'est déroulé d'un trait — ses lignes passent par `_attendre_le_repos`, qui laisse le champ libre à un
+		# adversaire — et c'est ICI que le joueur reprend la main. C'est le même clic de fin de tour qu'un monstre
+		# ordinaire, au même endroit du récit : « une action par tour » ne change pas parce qu'un script la joue.
+		if is_instance_valid(self) and not combat_fini:
+			await _attendre_le_clic()
 		if is_instance_valid(self) and not combat_fini:
 			_tour_suivant()
 		return
@@ -2719,10 +2725,11 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		# le tour attendait un signal de fin de marche, et quand il n'arrivait pas, le tour ne se terminait
 		# JAMAIS — « Au tour de X », créature immobile, pour toujours. Une pause fixe suffit à laisser voir le
 		# déplacement, et elle ne peut pas se bloquer : c'est le tour qui commande, jamais l'image.
-		# ⭐⭐⭐ SE DÉPLACER EST UNE ACTION COMME UNE AUTRE (16 déc. 2026) : on attend le clic du joueur pour qu'il
-		# voie OÙ la créature s'est posée AVANT qu'elle frappe. C'est ici que l'attente manquait le plus — l'ancienne
-		# pause fixe de 0,27 s enchaînait la marche et le coup sans laisser le temps de lire quoi que ce soit.
-		await _attendre_le_clic()
+		# ⭐⭐⭐ SE DÉPLACER EST UNE ACTION COMME UNE AUTRE (16 déc. 2026) — et ⚠️⚠️ DEPUIS LE 17 DÉC. ELLE NE
+		# DEMANDE PLUS RIEN À ELLE SEULE POUR UN ADVERSAIRE : c'est la fin de son tour qui s'arrête, une fois, pour
+		# qu'il voie OÙ la créature s'est posée ET ce qu'elle a fait. Le joueur n'a donc plus à cliquer entre la
+		# marche et le coup, ce que l'auteur a réclamé (« un seul clic à la fin de son tour »).
+		await _attendre_le_repos()
 		if combat_fini or not is_instance_valid(self):
 			return
 
@@ -3587,10 +3594,11 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 		pouvoir_choisi = { "capacite": attaque }
 		_lancer_sur([cible] as Array[FicheEntite])
 		pouvoir_choisi = {}
-	# ⭐ ON LAISSE LIRE LA SALVE AVANT QUE LA MAIN PASSE : c'est l'attente du tour, et elle sert aussi à séparer deux
-	# monstres qui jouent d'affilée (voir la fin de _jouer_le_monstre).
+	# ⭐ ON LAISSE LIRE LA SALVE, MAIS RIEN DE PLUS POUR UN ADVERSAIRE (17 déc. 2026) : sa salve s'enchaîne, et c'est
+	# LA FIN DE SON TOUR qui s'arrête — un seul clic, celui que l'auteur a demandé (voir `_jouer_le_monstre`, qui
+	# porte l'attente séparant deux monstres).
 	if not combat_fini and is_instance_valid(self):
-		await _attendre_le_clic()
+		await _attendre_le_repos()
 
 
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
@@ -3725,6 +3733,28 @@ func _expliquer_le_refus(vise: FicheEntite) -> void:
 ## ⚠️⚠️ LA TRAME DE SÉCURITÉ N'EST PAS UNE PRÉCAUTION DE CONFORT : `await validation_log_recue` reprend DANS l'émission
 ## du signal, donc sans elle le clic qui vient de fermer une attente en fermerait une seconde du même coup — et
 ## l'attente suivante passerait sans que personne ne l'ait lue. C'est la même ligne que dans l'autre écran.
+##
+## ⭐⭐⭐ LES LIGNES D'UN ADVERSAIRE NE DEMANDENT PAS DE CLIC (17 déc. 2026 — demande de l'auteur : « possible de
+## mettre un seul clic à la fin de son tour »).
+##
+## ⚠️⚠️ LA GRILLE A DONC DEUX PORTES POUR UNE SEULE RÈGLE : celle-ci pour les lignes d'une ACTION — ce qui défile
+## pendant qu'un adversaire joue —, et `_attendre_le_clic` pour ce que le joueur doit voir s'arrêter : LA FIN DU TOUR
+## D'UN ADVERSAIRE, et tout ce qui appartient à un héros.
+## ⚠️ ELLE NE DÉCIDE RIEN ELLE-MÊME : le cas de l'adversaire est le seul où l'on ne demande rien, et tout le reste
+## part à `_attendre_le_clic`, qui porte le réglage (`GameConstants.CLIC_A_CHAQUE_ACTION`).
+## ⚠️⚠️ SIX PORTES L'APPELLENT, ET PAS UNE DE PLUS : les quatre lignes d'ouverture d'un tour (`_ouvrir_le_tour` :
+## les tics d'état, les recharges, les jets qui libèrent, le tour perdu), la ligne d'un PATRON (`dire`), la ligne du
+## placement hybride, et la salve d'une attaque (`_porter_ses_coups`). Le déplacement, lui, n'attend rien du tout.
+func _attendre_le_repos() -> void:
+	if unite_active != null and not _est_un_heros(unite_active):
+		return
+	await _attendre_le_clic()
+
+
+## ⭐⭐ LA PORTE DU CLIC — et le SEUL endroit qui demande quelque chose au joueur sur la grille.
+##
+## ⚠️⚠️ ELLE S'OUVRE APRÈS LE DERNIER MOT : tant que les dernières lignes ont défilé, l'attente suivante passerait
+## sans que personne ne l'ait lue. C'est la même ligne que dans l'autre écran.
 ##
 ## ⚠️ ET UN COMBAT QUI SE TERMINE PENDANT L'ATTENTE (le monstre vient de tuer le dernier héros) NE L'OUVRE PAS : on
 ## ne fait pas attendre un clic sur un combat fini, sinon l'écran de fin resterait avec son « clic pour continuer ».

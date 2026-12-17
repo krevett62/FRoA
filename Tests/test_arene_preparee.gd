@@ -373,3 +373,78 @@ func test_le_niveau_ne_perd_pas_la_preparation() -> void:
 	# ⚠️ La mémoire est PARTAGÉE : on l'efface en sortant (voir l'avertissement en tête de fichier).
 	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
 	_fin("Changer le niveau garde l'équipement, la capacité, l'état et la dissimulation")
+
+
+## ⭐⭐⭐ UN COMBATTANT PRÉPARÉ ENTRE PLEIN, QUEL QUE SOIT SON NIVEAU (17 déc. 2026 — retour de l'auteur : « les pv
+## des personnages d20 dans l'arène ne sont pas au maximum si on change leur niveau ou leur constitution avant de
+## commencer un combat »).
+##
+## ⚠️⚠️ LA CAUSE, MESURÉE : un modèle de roster est un INSTANTANÉ (« PV 9 / 13 »), alors que le maximum d'une fiche
+## se LIT (niveau, Constitution, race, objets portés — voir get_pv_max_totale). L'arène recopiait donc ce modèle tel
+## quel : quatre points manquants à TOUS les niveaux, et davantage dès que la Constitution montait. En jeu, la
+## guilde de départ n'a pas ce défaut parce qu'elle arrive PLEINE (voir FicheEntite.arriver_du_roster et
+## arriver_plein, qui portent la règle).
+##
+## ⚠️ L'ESSAI PASSE PAR LA VRAIE PORTE DE L'ARÈNE (`_fiche_preparee`, celle que l'atelier et le lancement relisent)
+## et tourne le VRAI sélecteur de niveau. ⚠️⚠️ AUCUN CHIFFRE DE PV N'EST ÉCRIT ICI : on compare à ce que la fiche
+## annonce elle-même comme maximum.
+func test_un_combattant_prepare_arrive_plein() -> void:
+	_debut("Un combattant préparé par l'arène arrive plein, à tous les niveaux")
+
+	var ecran: Control = _arene()
+	_verifier(_choisir_un_monstre(ecran), "L'arène a bien un monstre à préparer")
+	var liste: OptionButton = ecran._choix_monstre[0] as OptionButton
+	var selecteur: SpinBox = ecran._niveaux_monstre[0] as SpinBox
+	_verifier(liste != null and selecteur != null, "La ligne a son sélecteur de niveau")
+	if liste == null or selecteur == null:
+		remove_child(ecran)
+		ecran.free()
+		_fin("Un combattant préparé par l'arène arrive plein, à tous les niveaux")
+		return
+
+	for niveau in [1, 5, 12]:
+		selecteur.value = float(niveau)
+		var preparee: FicheEntite = ecran._fiche_preparee(liste)
+		_verifier(preparee != null, "L'arène prépare une fiche au niveau %d" % niveau)
+		if preparee == null:
+			continue
+		_egal(
+			preparee.pv_actuels, preparee.get_pv_max_totale(),
+			"Niveau %d : le combattant entre plein" % niveau
+		)
+
+	# ⭐⭐ LA FACE QUI MORD, ET ELLE EST INDISPENSABLE : un modèle de ROSTER peut très bien être PLEIN dans son
+	# fichier (mesuré : le monstre d'essai l'est), auquel cas tout ce qui précède passerait sans rien prouver. On
+	# blesse donc le combattant NOUS-MÊMES, on le reprend au niveau neuf — et c'est la reconstruction qui doit le
+	# remettre plein (c'est `arriver_plein`, et rien d'autre).
+	selecteur.value = 5.0
+	var blesse: FicheEntite = ecran._fiche_preparee(liste)
+	_verifier(blesse != null, "L'essai a une fiche préparée à blesser")
+	if blesse != null:
+		blesse.pv_actuels = 1
+		_verifier(not blesse.est_vivant() or blesse.pv_actuels < blesse.get_pv_max_totale(),
+			"Le combattant est bien blessé avant la reconstruction")
+		# ⚠️ AU MÊME NIVEAU, ON LE RETROUVE TEL QUEL : rien n'a été reconstruit, donc un blessé volontaire reste
+		# blessé (c'est l'autre face de la règle, et c'est ce qui rend la boîte « PV » utilisable).
+		var meme_niveau: FicheEntite = ecran._fiche_preparee(liste)
+		_egal(meme_niveau.pv_actuels, 1, "Au même niveau, la fiche préparée est rendue telle quelle (blessée)")
+		# ⚠️ ET AU NIVEAU SUIVANT, ELLE EST RECONSTRUITE — donc pleine.
+		selecteur.value = 6.0
+		var reconstruite: FicheEntite = ecran._fiche_preparee(liste)
+		_verifier(reconstruite != null, "L'arène reconstruit la fiche au niveau neuf")
+		if reconstruite != null:
+			_egal(
+				reconstruite.pv_actuels, reconstruite.get_pv_max_totale(),
+				"Un niveau neuf reconstruit le combattant PLEIN (%d / %d)" % [
+					reconstruite.pv_actuels, reconstruite.get_pv_max_totale()
+				]
+			)
+
+	# ⚠️⚠️ AUCUNE FACE « ET LE NIVEAU FAIT GRANDIR LE MAXIMUM » : c'est vrai d'un HÉROS (le d20 lit les tables de sa
+	# classe), mais pas d'un MONSTRE — son maximum vient de son bestiaire et ne bouge pas avec le niveau. L'essai
+	# n'affirme donc que ce que l'auteur a demandé : ce qui entre dans l'arène y entre PLEIN.
+	remove_child(ecran)
+	ecran.free()
+	# ⚠️ La mémoire est PARTAGÉE : on l'efface en sortant (voir l'avertissement en tête de fichier).
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+	_fin("Un combattant préparé par l'arène arrive plein, à tous les niveaux")

@@ -1,17 +1,17 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_56bbf"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_lvtda"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_56bbf"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_lvtda"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/guidance.tres" id="3_bo0jm"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/resistance.tres" id="4_vk5dr"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/thaumaturgy.tres" id="5_vq258"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/bless.tres" id="6_rherf"]
+[ext_resource type="Resource" uid="uid://cgk1esxe6q6xn" path="res://Resources/Spells/d20_edited/bless.tres" id="6_rherf"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="7_8hdib"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/augury.tres" id="8_rp5jx"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="9_8bcgr"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_q0fr0"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_t41aj"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_0p6gx"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="10_q0fr0"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="11_t41aj"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="12_0p6gx"]
 
 [sub_resource type="Resource" id="Resource_18l3r"]
 script = ExtResource("2_lvtda")
