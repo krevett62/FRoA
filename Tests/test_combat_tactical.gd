@@ -1131,7 +1131,11 @@ func test_la_defense_se_paie_et_laisse_le_deplacement() -> void:
 
 	ecran._on_defense()
 
-	_egal(heros.etats_actifs.size(), etats_avant + 1, "L'état de défense est posé sur la fiche")
+	# ⚠️⚠️ LA LISTE COMPTE DES ENTRÉES, PAS DES ÉTATS (17 déc. 2026) : `etats_actifs` écrit une entrée PAR EFFET,
+	# donc un état à deux effets en ajoute deux d'un coup. La posture de défense en a maintenant deux (la CA
+	# **et** les jets de sauvegarde : voir son .tres), et l'ancien « + 1 » mesurait donc le nombre d'effets de
+	# l'état plutôt que le fait qu'il soit posé. C'est ce que ce test veut savoir : quelque chose est posé.
+	_verifier(heros.etats_actifs.size() > etats_avant, "L'état de défense est posé sur la fiche")
 	_verifier(ecran.action_prise, "…et l'action du tour est dépensée")
 	# ⭐⭐⭐ LA CASE BLEUE SURVIT À L'ACTION, ET C'EST TOUT CE QUE L'AUTEUR DEMANDE : on peut agir PUIS se déplacer,
 	# ou se déplacer en partie, agir, et finir son mouvement.

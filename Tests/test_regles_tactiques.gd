@@ -97,6 +97,33 @@ func test_les_points_de_mouvement() -> void:
 
 	_egal(ReglesTactiques.points_de_mouvement(null), 0, "Sans fiche, il n'y a pas de mouvement du tout")
 
+	# ⭐⭐ LES EFFETS S'AJOUTENT AU PAS (17 déc. 2026, demande de l'auteur : « on peut peut-être ajouter +2 speed
+	# pour le mode tactique ? ») : le total se lit sur la FICHE, jamais sur le champ nu — c'est ce qui permet à
+	# « Hâte » d'allonger le pas. ⚠️ Le test MONTE son effet : aucune valeur du catalogue n'est recopiée.
+	var hate := EffetCapacite.new()
+	hate.type = GameConstants.Effect.BOOST
+	hate.cible_stat = GameConstants.EffectTarget.VITESSE_CASES
+	hate.formule = "2"
+	muet.appliquer_effet_hors_combat(hate, "Hâte")
+	_egal(
+		ReglesTactiques.points_de_mouvement(muet),
+		GameConstants.CASES_DE_MOUVEMENT_PAR_DEFAUT + 2,
+		"Un effet de vitesse s'ajoute au pas : la créature sans vitesse marche le défaut, PLUS ses deux cases"
+	)
+	rapide.appliquer_effet_hors_combat(hate, "Hâte")
+	_egal(ReglesTactiques.points_de_mouvement(rapide), 3 + 2, "…et à une vitesse déclarée, il s'ajoute aussi")
+
+	var entrave := EffetCapacite.new()
+	entrave.type = GameConstants.Effect.CURSE
+	entrave.cible_stat = GameConstants.EffectTarget.VITESSE_CASES
+	entrave.formule = "99"
+	var immobile := _creature("Immobile")
+	immobile.appliquer_effet_hors_combat(entrave, "Entraves")
+	_egal(
+		ReglesTactiques.points_de_mouvement(immobile), 0,
+		"Un malus ne fait jamais reculer : le plancher est zéro, jamais un mouvement négatif"
+	)
+
 	_fin("La vitesse de la fiche parle, et le défaut du jeu répond aux autres")
 
 

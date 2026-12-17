@@ -1914,7 +1914,16 @@ enum EffectTarget {
 	## que `AUCUN` est une VRAIE valeur, écrite dans les .tres et les parties : l'insérer au milieu
 	## décalerait son index, et tous les effets « aucun apport » se mettraient à viser une statistique.
 	## Ajouter ici, donc, pour la même raison que partout ailleurs : un index sauvegardé ne bouge pas.
-	STATUTS_RESISTANCE
+	STATUTS_RESISTANCE,
+	## ⭐⭐ LA VITESSE EN CASES (17 déc. 2026) — la statistique du PLATEAU TACTIQUE (voir
+	## `FicheEntite.get_vitesse_cases_totale` et `ReglesTactiques.points_de_mouvement`). Elle permet à un
+	## objet, un don ou un ÉTAT d'ALLONGER LE PAS : « Hâte » donne ainsi +2 cases, comme l'a proposé l'auteur
+	## (« on peut peut-être ajouter +2 speed pour le mode tactique ? »).
+	##
+	## ⚠️ ELLE EST AJOUTÉE APRÈS `STATUTS_RESISTANCE`, donc à la toute fin — comme tout le reste, et pour la
+	## même raison : l'index est sauvegardé dans les .tres et dans les parties, un décalage au milieu
+	## rebrancherait tous les effets existants.
+	VITESSE_CASES
 }
 
 ## ==============================================================================
@@ -2883,6 +2892,9 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 		# confond ni avec la RM (les sorts qui frappent) ni avec SR (le d20), et le mot « états » est
 		# celui du reste du moteur — ce sont les états du catalogue qui sont visés.
 		EffectTarget.STATUTS_RESISTANCE: return "résistance aux états"
+		# ⭐ La vitesse du plateau tactique, en cases par round : elle se lit et s'affiche comme les autres
+		# (« vitesse en cases +2 »), et c'est un effet d'état qui l'allonge (voir « Hâte »).
+		EffectTarget.VITESSE_CASES: return "vitesse en cases"
 		# ⭐⭐ CES TROIS-LÀ SUIVENT LE SYSTÈME (demande de l'auteur, 8 déc. 2026 : « en d100 Att/Def, en
 		# d20 Attaque/CA ») : les noms viennent de get_nom_attaque / get_nom_defense, les MÊMES que
 		# partout ailleurs — c'est tout l'intérêt de cette table unique, et sinon chaque écran

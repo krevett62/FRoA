@@ -16,18 +16,17 @@ extends RefCounted
 
 ## COMBIEN DE CASES CETTE CRÉATURE PARCOURT DANS SON TOUR (voir PlateauTactique.cases_accessibles).
 ##
-## ⭐ Sa vitesse d'abord (`FicheEntite.vitesse_cases`, des cases par round) ; à défaut — et c'est le cas de
-## TOUS les personnages d'aujourd'hui, qui ne l'écrivent pas —, la valeur de départ du jeu
-## (`GameConstants.CASES_DE_MOUVEMENT_PAR_DEFAUT`). C'est la règle du zéro : 0 veut dire « je ne dis rien ».
+## ⭐⭐ LA LECTURE VIT SUR LA FICHE (`FicheEntite.get_vitesse_cases_totale`) : sa vitesse déclarée, à défaut la
+## valeur de départ du jeu, PLUS les cases que lui ajoutent ses objets, dons et états — c'est ainsi que
+## « Hâte » allonge le pas de deux cases (17 déc. 2026). On ne lit donc JAMAIS le champ nu : une vitesse
+## renforcée par un état doit se voir ici, et c'est le seul endroit qui décide du mouvement du plateau.
 ##
 ## ⚠️ ON NE PREND QUE LES CASES ENTIÈRES : une vitesse de 2,5 donne deux points de mouvement, parce qu'une
 ## demi-case ne fait pas un pas. Le jour où l'auteur voudra des demi-cases, c'est ici, et à un seul endroit.
 static func points_de_mouvement(creature: FicheEntite) -> int:
 	if creature == null:
 		return 0
-	if creature.vitesse_cases > 0.0:
-		return int(creature.vitesse_cases)
-	return GameConstants.CASES_DE_MOUVEMENT_PAR_DEFAUT
+	return creature.get_vitesse_cases_totale()
 
 
 ## LA PLACE QUE CETTE CRÉATURE OCCUPE SUR LA GRILLE, en cases — le gabarit de sa fiche (voir

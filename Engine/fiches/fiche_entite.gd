@@ -866,6 +866,19 @@ func get_pixels_par_seconde() -> float:
 	if vitesse_cases <= 0.0 or GameConstants.SECONDES_PAR_ROUND <= 0.0:
 		return 0.0
 	return GameConstants.pixels_de_cases(vitesse_cases) / GameConstants.SECONDES_PAR_ROUND
+
+
+## ⭐⭐ COMBIEN DE CASES CETTE CRÉATURE PARCOURT DANS SON TOUR — la lecture que fait le plateau tactique
+## (voir ReglesTactiques.points_de_mouvement), et la SEULE à lire : on ne prend pas le champ nu.
+##
+## Trois choses, dans cet ordre : sa `vitesse_cases` si elle en déclare une, sinon la valeur de départ du jeu
+## (« 0 » veut dire « je ne dis rien », comme partout), PLUS ce que ses objets, dons et ÉTATS y ajoutent —
+## c'est ainsi que « Hâte » allonge le pas (demande de l'auteur, 17 déc. 2026).
+##
+## ⚠️ ON N'AJOUTE PAS UNE CASE ET DEMIE : le total est un entier de cases, comme le déplacement du plateau.
+func get_vitesse_cases_totale() -> int:
+	var base := int(vitesse_cases) if vitesse_cases > 0.0 else GameConstants.CASES_DE_MOUVEMENT_PAR_DEFAUT
+	return maxi(0, base + get_stat_totale("vitesse_cases"))
 ## Ce qu'un monstre laisse derrière lui : son or, et l'objet qu'il laisse parfois.
 ## L'XP qu'il RAPPORTE est `xp_donnee` — il n'y a pas de doublon ici.
 ##
@@ -2887,6 +2900,9 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		# ⭐ La résistance aux ÉTATS : le nom par lequel un effet BOOST/CURSE l'atteint — un sort de
 		# barrière magique, une amulette, un état qui endurcit l'esprit (voir statuts_resistance).
 		"statuts_resistance": return GameConstants.EffectTarget.STATUTS_RESISTANCE
+		# ⭐ La vitesse en cases du plateau tactique : par ce nom qu'un effet BOOST/CURSE l'atteint (voir
+		# get_vitesse_cases_totale). « Hâte » s'en sert pour allonger le pas de deux cases.
+		"vitesse_cases": return GameConstants.EffectTarget.VITESSE_CASES
 		# La dissimulation : le nom par lequel un effet BOOST/CURSE l'atteint (voir les états
 		# « Flou » et « Dissimulation » du catalogue).
 		"dissimulation": return GameConstants.EffectTarget.DISSIMULATION

@@ -17,13 +17,20 @@ cible_stat = 5
 type_degats = 2
 formule = "2"
 
+[sub_resource type="Resource" id="Resource_vitesse"]
+script = ExtResource("1_xj8nj")
+type = 2
+cible_stat = 56
+type_degats = 2
+formule = "2"
+
 [resource]
 script = ExtResource("2_tbj4k")
 id = "haste"
 nom = "Hâte"
 sigle = "HAT"
-description = "Le temps s'accélère : on agit avant les autres, et une ACTION SUPPLÉMENTAIRE par tour (en d20, la fin de l'effet laisse une fatigue de 50)."
+description = "Le temps s'accélère : on agit avant les autres, on couvre deux cases de plus sur le plateau tactique, et une ACTION SUPPLÉMENTAIRE par tour (en d20, la fin de l'effet laisse une fatigue de 50)."
 positif = true
 duree_tours = 6
 etat = 5
-effets = Array[ExtResource("1_xj8nj")]([SubResource("Resource_5m05p"), SubResource("Resource_y3yn2")])
+effets = Array[ExtResource("1_xj8nj")]([SubResource("Resource_5m05p"), SubResource("Resource_y3yn2"), SubResource("Resource_vitesse")])

@@ -16,3 +16,4 @@ jet_stat = "mental"
 jet_seuil = 70
 jet_sauvegarde = 3
 bloque_action = true
+avantage_adversaire = 1
