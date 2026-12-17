@@ -4,3 +4,5 @@ A faire:
 -Surprises à sens unique (à voir?)
 -Plaçables avec niveau-effet
 -ficheNiveau -> dictionary avec symbole -> Fiche (Piège, Entite, Rencontre, Trésor, Item, Event) ex -> T1: FicheTreasure, B5: FicheEntite, etc...
+-sprites de dos dans "Sprite" pour les personnages en mode clasique -> défaut sur icon (portrait)
+-sprites_tactical -> champ à rajouter
