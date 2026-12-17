@@ -881,6 +881,22 @@ const MINUTES_PAR_PAS: float = 1.0        # la durée d'un pas de donjon (l'éta
 const HEURES_PAR_ETAPE: float = 4.0
 const MINUTES_FOUILLE: float = 10.0       # une inspection de case
 const MINUTES_GESTE: float = 10.0         # forcer une serrure, désamorcer, enfoncer une porte
+## ⭐⭐⭐ CE QUE VAUT UN ROUND HORS COMBAT, EN MINUTES. Règle de l'auteur (21 déc. 2026), mot pour mot :
+## « ROUNDS : durée en rounds de combat (hors combat, on convertit cette durée en MINUTES pour faire simple
+## -> on a les constantes MINUTES_PAR_PAS, MINUTES_FOUILLE, MINUTES_GESTE, HEURES_PAR_ETAPE pour calculer
+## ça) ». Une durée écrite en rounds doit donc s'éteindre AUSSI dans un donjon, et c'est alors l'horloge de
+## la partie qui la compte — comme le font déjà un pas (MINUTES_PAR_PAS), une fouille (MINUTES_FOUILLE), un
+## geste (MINUTES_GESTE) et une étape de voyage (HEURES_PAR_ETAPE).
+## Elle vaut la durée d'un PAS : une bénédiction de dix rounds tient dix minutes de marche, et c'est ici
+## qu'on la règle d'un coup d'œil sans toucher à la règle.
+const MINUTES_PAR_ROUND: float = MINUTES_PAR_PAS
+## ⭐⭐⭐ CE QU'UN COMBAT COÛTE À L'HORLOGE, EN MINUTES. Même règle, mot pour mot : « HOURS : durée en heures
+## (là il faut qu'on rajoute une constante MINUTES_COMBAT avec les autres, on peut considérer 15.0) ; quand
+## le combat se termine on incrémente l'horloge — du coup on ne calcule pas la durée en combat, on considère
+## l'effet comme PERMANENT sur ce genre de sort, on ajoute 15' à l'horloge à la fin de chaque combat ».
+## C'est ce que les deux écrans ajoutent en terminant (voir FinDeCombat.clore_la_rencontre) : une protection
+## de huit heures en survit donc trente-deux rencontres, et pas une de moins.
+const MINUTES_COMBAT: float = 15.0
 
 ## CE QUE LA NUIT EFFACE, PAR QUALITÉ DE REPOS : la part de la fatigue accumulée qui disparaît ainsi que la quantité de SP récupérée (la seconde réserve, voir get_nom_reserve_sp)
 ## (0,25 = un quart). Ce sont les valeurs des qualités du jeu — voir Repos et QualiteRepos.

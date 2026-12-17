@@ -553,6 +553,10 @@ func test_l_etat_emporte_ce_que_le_pouvoir_annonce() -> void:
 	pouvoir.dd_fixe = 14
 	pouvoir.si_reussite = GameConstants.EffetSauvegarde.ANNULE
 	pouvoir.duree_tours = 10
+	# ⭐⭐⭐ ET SON TYPE LE DIT (doctrine des durées, 21 déc. 2026) : « for 1 minute » se compte en ROUNDS de
+	# combat. Un effet qui annonce une durée chiffrée sans dire son type est INSTANT — et INSTANT ne dit RIEN
+	# de la durée de l'état, qui garde alors celle de son catalogue (voir FicheEntite.horloges_d_une_duree).
+	pouvoir.duree_type = GameConstants.EffectDuration.ROUNDS
 	pouvoir.sauvegarde_par_tour = true
 
 	var perso := _sujet("Ragnar", 10, 10)

@@ -617,4 +617,17 @@ func get_source_de_l_etat() -> EffetCapacite:
 	for effet in effets_hit:
 		if effet != null and effet.declencher_chaque_tour:
 			return effet
+	# ⭐⭐⭐ À DÉFAUT, LE POUVOIR DU CLASSEUR DIT LA SIENNE (21 déc. 2026) : sa capacité d100 porte une durée —
+	# le type, la valeur, l'option temporaire — et elle gouverne ce qu'il pose, l'état compris. Sans cette
+	# source, l'état d'un pouvoir d100 gardait celle de son catalogue et la durée du pouvoir ne servait à rien.
+	# ⚠️ UNE VALEUR ABSENTE NE DIT RIEN : sans valeur écrite (0), l'état reste à son catalogue — c'est ce qui
+	# garde les pouvoirs déjà importés inchangés, le défaut du champ étant PERMANENT.
+	# ⚠️ SAUF L'OPTION `temporaire`, qui n'a pas besoin de valeur pour parler : elle est lue par la fin de
+	# rencontre (voir FicheEntite.retirer_etats_temporaires), et un pouvoir qui la coche veut exactement cela.
+	if parametres_d100 != null and (parametres_d100.duree_valeur > 0 or parametres_d100.temporaire):
+		var venant_du_pouvoir := EffetCapacite.new()
+		venant_du_pouvoir.duree_type = parametres_d100.duree_type
+		venant_du_pouvoir.duree_tours = parametres_d100.duree_valeur
+		venant_du_pouvoir.temporaire = parametres_d100.temporaire
+		return venant_du_pouvoir
 	return null

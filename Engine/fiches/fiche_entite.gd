@@ -5005,6 +5005,93 @@ func get_ripostes_actives() -> Array[Dictionary]:
 		liste.append(entree)
 	return liste
 
+## ⭐⭐⭐ LA DURÉE D'UN EFFET, TRADUITE EN HORLOGES — LE SEUL ENDROIT où la doctrine des durées se lit, pour
+## TOUS les effets, d20 comme d100 (règle de l'auteur, 21 déc. 2026) :
+##
+##   • **INSTANT**   : aucune durée prise en compte — l'effet agit sur-le-champ (dégâts, soins, délivrance),
+##                     et un renfort instantané ne tient rien du tout, ce qui est logique ;
+##   • **ROUNDS**    : des tours de combat… et HORS COMBAT, des minutes d'horloge (`MINUTES_PAR_ROUND`) : une
+##                     durée écrite en rounds doit s'éteindre aussi dans un donjon, et c'est alors l'horloge
+##                     de la partie qui la compte ;
+##   • **HOURS**     : des heures de l'horloge de partie, et le combat ne les consomme pas — chaque rencontre
+##                     y ajoute `MINUTES_COMBAT` en se terminant (voir `FinDeCombat.clore_la_rencontre`) ;
+##   • **PERMANENT** : sans échéance — jusqu'à une délivrance si `dispellable`, jamais sinon (un don, une
+##                     capacité passive) ;
+##   • et l'option `temporaire`, SEULE EXCEPTION : l'effet est levé à la fin du combat, quelle que soit la
+##                     durée qu'il annonce par ailleurs (voir `retirer_etats_temporaires`).
+##
+## Rend { "tours": int, "heures": float }. Un `heures` > 0 veut dire que c'est l'HORLOGE qui décide, et
+## `tours` vaut alors PERMANENT pour que le combat n'y touche pas. `tours` à 0 veut dire « rien à tenir ».
+##
+## ⚠️⚠️ LE TYPE DÉCIDE DE L'UNITÉ, JAMAIS DE L'EXISTENCE : un effet qui écrit une valeur sans avoir posé son
+## type (« duree_tours = 10 », le cas de 77 effets du catalogue au 21 déc. 2026 — les « dix tours » de 5e
+## s'écrivent ainsi) compte bien dix tours. Seul INSTANT **sans valeur** ne tient rien, et c'est ce que
+## l'auteur décrit : « un effet de boost en instant ne feraient rien et c'est logique ».
+static func horloges_d_une_duree(duree_type: int, valeur: int, hors_combat: bool = false) -> Dictionary:
+	if duree_type == GameConstants.EffectDuration.PERMANENT:
+		return { "tours": PERMANENT, "heures": 0.0 }
+	if valeur <= 0:
+		return { "tours": 0, "heures": 0.0 }
+	if duree_type == GameConstants.EffectDuration.HOURS:
+		return { "tours": PERMANENT, "heures": float(valeur) }
+	if hors_combat:
+		return {
+			"tours": PERMANENT,
+			"heures": float(valeur) * GameConstants.MINUTES_PAR_ROUND / 60.0,
+		}
+	return { "tours": valeur, "heures": 0.0 }
+
+
+## ⭐⭐⭐ POSE UN EFFET DURABLE — un renfort, un affaiblissement — avec sa durée traduite en horloges. C'est
+## LE point de pose des effets qui durent, en combat (`ApplicationEffets`) comme au camp
+## (`appliquer_effet_hors_combat`) : deux façons de poser un renfort feraient deux vérités sur sa durée.
+## Rend "" quand l'effet ne tient rien (instantané, ou durée annoncée sans valeur).
+##
+## Rend la phrase de la MORT PAR LES CARACTÉRISTIQUES, comme `ajouter_etat` (une malédiction qui met une
+## Force à zéro emporte sa victime sur-le-champ), ou "" s'il n'y a rien à dire.
+func poser_un_effet_durable(nom_source: String, effet: EffetCapacite, valeur: int, niveau: int = 0,
+		hors_combat: bool = false) -> String:
+	if effet == null:
+		return ""
+	var horloges := horloges_d_une_duree(effet.duree_type, effet.duree_tours, hors_combat)
+	var tours := int(horloges.tours)
+	var heures := float(horloges.heures)
+	if tours == 0 and heures <= 0.0:
+		# ⭐⭐⭐ UN RENFORT QUI N'ANNONCE AUCUNE DURÉE TIENT LA SORTIE HORS COMBAT — et rien du tout en combat,
+		# où un renfort instantané n'a pas de sens (règle de l'auteur : « un effet de boost en instant ne
+		# feraient rien et c'est logique »). C'est ce que le camp faisait déjà, avec un « au moins UN tour » qui
+		# s'évaporait dès le premier round de la rencontre suivante — mesuré, et l'auteur l'avait corrigé sur la
+		# fatigue en déclarant PERMANENT. `DUREE_LONGUE_HORS_COMBAT` dit la même chose sans ce défaut : la sortie
+		# entière, jusqu'à une délivrance ou un repos.
+		if not hors_combat:
+			return ""
+		tours = DUREE_LONGUE_HORS_COMBAT
+	var debut := etats_actifs.size()
+	var mort := ajouter_etat(nom_source, effet, valeur, -1, "", tours == PERMANENT, niveau)
+	for i in range(debut, etats_actifs.size()):
+		etats_actifs[i]["tours_restants"] = tours
+		if heures > 0.0:
+			etats_actifs[i]["heures_restantes"] = heures
+	return mort
+
+
+## ⭐⭐⭐ HORS COMBAT, UNE DURÉE ÉCRITE EN ROUNDS SE COMPTE EN MINUTES (doctrine des durées). Appelée à la fin
+## d'une rencontre : ce qui restait de tours passe à l'horloge, et le combat ne le consomme plus.
+##
+## ⚠️ SANS ELLE, LE COMPTEUR EST GELÉ HORS COMBAT : un renfort de dix tours dont la rencontre n'en a usé que
+## trois garderait sept tours intacts — `traiter_debut_tour` ne tourne qu'en combat — et reviendrait tel quel
+## dans la rencontre suivante. C'est le défaut mesuré le 21 déc. 2026 sur un boost de classeur.
+func convertir_les_rounds_restants_en_minutes() -> void:
+	for etat in etats_actifs:
+		if etat.has("heures_restantes"):
+			continue
+		var restant := int(etat.get("tours_restants", PERMANENT))
+		if restant == PERMANENT or restant <= 0:
+			continue
+		etat["heures_restantes"] = float(restant) * GameConstants.MINUTES_PAR_ROUND / 60.0
+		etat["tours_restants"] = PERMANENT
+
+
 ## Ajoute un effet persistant (Buff, Debuff, Poison, etc.) sur l'entité.
 ## tours_restants : durée forcée (utile hors combat, où le décompte par tour n'a pas
 ## encore commencé). Sans valeur, c'est la durée de l'effet qui s'applique.
@@ -5231,7 +5318,21 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 	# ⚠️ `force_permanent` l'emporte sur TOUT, y compris sur la durée du pouvoir : c'est ce que
 	# demande un état porté par un OBJET, qui ne tient ni un nombre de tours ni le temps d'un sort,
 	# mais tant qu'on le porte.
-	if not force_permanent and source != null and tours <= 0 and source.duree_tours > 0:
+	# ⭐⭐⭐ ET SON TYPE DIT COMMENT ELLE SE COMPTE (doctrine des durées, 21 déc. 2026, voir
+	# horloges_d_une_duree) : ROUNDS donne des tours, HOURS donne des heures d'horloge — tandis qu'INSTANT
+	# et PERMANENT ne disent RIEN de la durée de l'état, qui reste celle de son catalogue. Un pouvoir qui
+	# n'annonce pas de durée chiffrée laisse donc l'état vivre sa vie, exactement comme avant.
+	var source_annonce_une_duree := (
+		not force_permanent
+		and source != null
+		and tours <= 0
+		and source.duree_tours > 0
+		and (
+			source.duree_type == GameConstants.EffectDuration.ROUNDS
+			or source.duree_type == GameConstants.EffectDuration.HOURS
+		)
+	)
+	if source_annonce_une_duree:
 		duree = source.duree_tours
 		permanent = false
 	var nom_etat := nom_source if not nom_source.is_empty() else statut.nom
@@ -5273,22 +5374,32 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 			etats_actifs[i]["jet_sauvegarde"] = source.sauvegarde
 			etats_actifs[i]["jet_seuil"] = source.dd_fixe
 			etats_actifs[i]["par_tour"] = source.sauvegarde_par_tour
+			# ⭐⭐⭐ ET L'OPTION TEMPORAIRE DU POUVOIR (21 déc. 2026) : elle vit SUR L'ENTRÉE, parce que l'effet
+			# posé, lui, vient du CATALOGUE — sans cette copie, un pouvoir qui déclare son état « juste pour
+			# cette rencontre » ne se distinguerait pas de l'état de catalogue qui porte le même identifiant.
+			if source.temporaire:
+				etats_actifs[i]["temporaire"] = true
 
-	# ⭐ UN ÉTAT QUI SE COMPTE EN HEURES (une maladie, une bénédiction de temple) : on lui donne la
-	# durée « longue » de la sortie en tours — un combat n'en consomme donc AUCUNE — et c'est
-	# l'ÉCHÉANCE HORAIRE qui décide (voir avancer_le_temps). La PÉRIODE voyage avec l'entrée : c'est
-	# elle qui dit tous les combien de temps l'effet se joue (un poison au round, une maladie
-	# toutes les six heures).
+	# ⭐⭐⭐ ET LE POUVOIR PEUT LA DIRE AUSSI (doctrine des durées, 21 déc. 2026) : un effet dont la durée
+	# s'exprime en HOURS donne des heures d'horloge, quelle que soit celle du catalogue. C'est la même règle
+	# pour les états que pour les effets, et elle est écrite une fois (voir horloges_d_une_duree).
+	# ⚠️ PERMANENT, ET PLUS 999 TOURS : « on considère l'effet comme PERMANENT sur ce genre de sort » — le
+	# combat ne consomme donc pas un seul tour, et c'est la fin de la rencontre qui ajoute ses MINUTES_COMBAT
+	# à l'horloge (voir FinDeCombat.clore_la_rencontre).
 	var en_heures := statut.duree_heures > 0.0 and not force_permanent and tours <= 0
+	var heures_annoncees := statut.duree_heures
+	if source_annonce_une_duree and source.duree_type == GameConstants.EffectDuration.HOURS:
+		en_heures = true
+		heures_annoncees = float(source.duree_tours)
 	if en_heures:
 		for i in range(debut, etats_actifs.size()):
-			etats_actifs[i]["tours_restants"] = DUREE_LONGUE_HORS_COMBAT
-			etats_actifs[i]["heures_restantes"] = statut.duree_heures
+			etats_actifs[i]["tours_restants"] = PERMANENT
+			etats_actifs[i]["heures_restantes"] = heures_annoncees
 			etats_actifs[i]["heures_depuis_le_tic"] = 0.0
 			etats_actifs[i]["periode_heures"] = statut.periode_heures
 
 	if en_heures:
-		logs.append("%s : %s (%s)" % [nom, statut.nom, get_texte_heures(statut.duree_heures)])
+		logs.append("%s : %s (%s)" % [nom, statut.nom, get_texte_heures(heures_annoncees)])
 	else:
 		logs.append("%s : %s%s" % [
 			nom, statut.nom, "" if permanent or duree <= 0 else " (%d tours)" % duree
@@ -5315,8 +5426,8 @@ func appliquer_statut_pour_heures(id: String, heures: float, nom_source: String 
 		# déjà écrit, on le laisse tel quel.
 		return logs
 	for i in range(debut, etats_actifs.size()):
+		etats_actifs[i]["tours_restants"] = PERMANENT
 		etats_actifs[i]["heures_restantes"] = heures
-	# Le journal du catalogue annonce des tours : ici, c'est une durée en heures.
 	if not logs.is_empty():
 		logs[logs.size() - 1] = "%s : %s (%s)" % [nom, Statuts.get_nom(id), get_texte_heures(heures)]
 	return logs
@@ -6006,6 +6117,24 @@ func retirer_etats_temporaires() -> PackedStringArray:
 	for statut in Statuts.get_temporaires():
 		if retirer_statut(statut.id) > 0:
 			leves.append(statut.nom)
+	# ⭐⭐⭐ ET LES EFFETS QUE LEUR PROPRE DURÉE DÉSIGNE COMME TEMPORAIRES (21 déc. 2026) : la case
+	# `EffetCapacite.temporaire` est L'UNIQUE exception de la doctrine des durées — « si on veut juste un effet
+	# qui se termine à la fin du combat, on met PERMANENT avec la case temporaire ». Elle couvre ce qu'aucun
+	# état du catalogue ne nomme : un renfort fabriqué par les colonnes du classeur (un boost de MDF, un
+	# bouclier) n'a AUCUN identifiant d'état, donc rien d'autre ne pouvait le lever — mesuré le 21 déc. 2026 :
+	# il suivait le héros après la bataille, indéfiniment.
+	# ⚠️ `dispellable` garde le dernier mot, comme pour la levée ordinaire : ce qui refuse une délivrance (un
+	# don, une passive) n'est pas non plus emporté par la fin d'une rencontre.
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		var effet: EffetCapacite = etats_actifs[i].get("effet")
+		var marque_temporaire: bool = bool(etats_actifs[i].get("temporaire", false)) \
+			or (effet != null and effet.temporaire)
+		if not marque_temporaire:
+			continue
+		if _etat_echappe_a_la_levee(etats_actifs[i], PackedStringArray()):
+			continue
+		leves.append(str(etats_actifs[i].get("nom", "")))
+		etats_actifs.remove_at(i)
 	# ⭐⭐⭐ LES RIPOSTES INSCRITES PAR UN EFFET NE SURVIVENT PAS À LA RENCONTRE, comme les états temporaires :
 	# une protection de combat est une protection de combat (voir ajouter_riposte). Celles qu'un SORT permanent
 	# aurait posées pour la sortie n'existent pas encore — le jour où elles existeront, c'est ici qu'il faudra
@@ -6072,22 +6201,16 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String) -> St
 					return "%s revient à lui ! %s" % [nom, phrase_pv] if releve else phrase_pv
 
 		GameConstants.Effect.BOOST, GameConstants.Effect.CURSE:
-			# Un effet à durée longue tient toute la sortie (il n'y a pas encore de
-			# décompte en heures) ; sinon il tiendra au moins le prochain combat.
+			# ⭐⭐⭐ LA DURÉE SUIT LA DOCTRINE (21 déc. 2026, voir horloges_d_une_duree), et elle est traduite au
+			# MÊME endroit qu'en combat : `poser_un_effet_durable`. Hors combat, une durée écrite en ROUNDS se
+			# compte en MINUTES d'horloge, une durée en HOURS en heures, PERMANENT n'a pas d'échéance — et
+			# l'option `temporaire` reste l'exception, levée à la fin d'une rencontre.
 			#
-			# ⭐⭐ UN EFFET PERMANENT NE SE DÉCOMPTE PAS DU TOUT, et c'est autre chose que « très
-			# long » : la sentinelle PERMANENT (voir ajouter_etat) est le seul état que
-			# `traiter_debut_tour` ne retire jamais. C'est ce qu'il faut à une CONDITION — un palier
-			# de fatigue est une usure, pas un sort. Sans cela, un effet sans durée déclarée
-			# (duree_tours = 0, le défaut du champ) tombait sur `maxi(duree, 1)` et n'était posé que
-			# pour UN tour : le malus s'évaporait dès le premier tour de combat, et les valeurs du
-			# personnage bougeaient en pleine bataille. Mesuré : la fiche annonçait
-			# « États : Fatigue (1 tours) ».
-			var duree := effet.duree_tours
-			var permanent := effet.duree_type == GameConstants.EffectDuration.PERMANENT
-			if effet.duree_type == GameConstants.EffectDuration.HOURS:
-				duree = DUREE_LONGUE_HORS_COMBAT
-			ajouter_etat(nom_source, effet, valeur, maxi(duree, 1), "", permanent)
+			# ⚠️ CE QUE CE BLOC FAISAIT AVANT, et qui n'a plus lieu d'être : un effet sans durée déclarée était
+			# posé pour UN tour (`maxi(duree, 1)`), et PERMANENT ne se décomptait pas du tout. La correction du
+			# 20 déc. 2026 pour la FATIGUE tient toujours — `Fatigue._malus` pose son palier en PERMANENT et
+			# non dissipable — et une condition qui doit survivre à une rencontre se pose de la même façon.
+			poser_un_effet_durable(nom_source, effet, valeur, 0, true)
 			var signe := GameConstants.formater_modificateur(valeur)
 			if effet.type == GameConstants.Effect.CURSE:
 				signe = GameConstants.formater_modificateur(-valeur)

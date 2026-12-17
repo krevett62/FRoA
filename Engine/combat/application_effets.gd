@@ -494,10 +494,14 @@ static func _appliquer_un_effet(
 			# béni par une statue » (c'est même écrit en tête de ce fichier : « un autel qui bénit »).
 			# Exactement ce que fait le combat (voir combat.gd, Effect.BOOST) : sans durée il n'y a pas
 			# d'état à poser, donc rien à annoncer — un don passif, lui, compte déjà dans le total.
-			if effet.duree_tours > 0 or effet.duree_type == GameConstants.EffectDuration.PERMANENT:
-				var permanent := effet.duree_type == GameConstants.EffectDuration.PERMANENT
-				var nom_pose := nom_source if not nom_source.is_empty() else "Renfort"
-				membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_effectif)
+			# ⭐⭐⭐ ET SA DURÉE SUIT LA DOCTRINE (21 déc. 2026, voir FicheEntite.horloges_d_une_duree), au MÊME
+			# point de pose qu'au camp (`poser_un_effet_durable`) : INSTANT ne tient RIEN — l'auteur l'a dit,
+			# « un effet de boost en instant ne feraient rien et c'est logique ». Sans durée chiffrée, il n'y a
+			# donc pas d'état à poser, ni rien à annoncer : un don passif, lui, compte déjà dans le total.
+			var nom_pose := nom_source if not nom_source.is_empty() else "Renfort"
+			var horloges := FicheEntite.horloges_d_une_duree(effet.duree_type, effet.duree_tours)
+			if int(horloges.tours) != 0 or float(horloges.heures) > 0.0:
+				membre.poser_un_effet_durable(nom_pose, effet, valeur, niveau_effectif)
 				logs.append("  %s bénéficie de %s (%s)" % [
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(valeur)])
 
@@ -505,10 +509,12 @@ static func _appliquer_un_effet(
 			# ⭐⭐ ET UNE MALÉDICTION AUSSI (une statue, un autel, une dalle maudite). La valeur s'écrit
 			# NÉGATIVE dans le journal : le catalogue la donne en positif, et c'est bien ce qu'elle
 			# RETIRE — l'écrire telle quelle ferait croire à un don (même règle que le combat).
-			if effet.duree_tours > 0 or effet.duree_type == GameConstants.EffectDuration.PERMANENT:
-				var permanent := effet.duree_type == GameConstants.EffectDuration.PERMANENT
-				var nom_pose := nom_source if not nom_source.is_empty() else "Malédiction"
-				var mort := membre.ajouter_etat(nom_pose, effet, valeur, -1, "", permanent, niveau_effectif)
+			# ⭐⭐⭐ LA MÊME DOCTRINE QUE LE RENFORT, juste au-dessus : c'est `poser_un_effet_durable` qui
+			# traduit la durée, et INSTANT ne tient rien (une malédiction instantanée n'aurait aucun sens).
+			var nom_pose := nom_source if not nom_source.is_empty() else "Malédiction"
+			var horloges := FicheEntite.horloges_d_une_duree(effet.duree_type, effet.duree_tours)
+			if int(horloges.tours) != 0 or float(horloges.heures) > 0.0:
+				var mort := membre.poser_un_effet_durable(nom_pose, effet, valeur, niveau_effectif)
 				logs.append("  %s subit %s (%s)" % [
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(-absi(valeur))])
 				if not mort.is_empty():

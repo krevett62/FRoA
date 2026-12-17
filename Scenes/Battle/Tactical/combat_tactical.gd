@@ -3210,6 +3210,12 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 
 	rapport_de_fin = FinDeCombat.terminer(ennemis, survivants, heros_debout)
 
+	# ⭐⭐⭐ ET LA RENCONTRE SE CLÔT POUR DE VRAI (21 déc. 2026) : la même règle qu'à l'écran standard — les
+	# états et les effets TEMPORAIRES levés, les rounds restants passés à l'horloge de la partie, et les
+	# MINUTES_COMBAT ajoutées au temps de jeu. C'est ce qui manquait ici : un état temporaire survivait à une
+	# victoire tactique, et rien n'avançait l'horloge.
+	FinDeCombat.clore_la_rencontre(equipe)
+
 	# ⚠️ LE PANNEAU PREND LA SOURIS, ET LUI SEUL : l'écran est en MOUSE_FILTER_IGNORE pour laisser jouer le
 	# plateau (voir _construire_l_ecran), et il n'y a plus rien à cliquer sur le plateau quand c'est fini. Le
 	# panneau ne couvre donc que le bas de l'écran, comme celui du tour.

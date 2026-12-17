@@ -304,6 +304,15 @@ func pourcentage_de_degats_d_arme() -> int:
 @export var duree_scaling: int = 0
 @export var duree_scaling_strength: int = 1
 @export var declencher_chaque_tour: bool = false # True = Poison/Régénération (DoT/HoT), False = Buff/Debuff passif
+## ⭐⭐⭐ L'UNIQUE EXCEPTION À LA DOCTRINE DES DURÉES (règle de l'auteur, 21 déc. 2026) : un effet marqué
+## `temporaire` est LEVÉ À LA FIN DU COMBAT, quelle que soit la durée qu'il annonce par ailleurs. C'est le
+## `RemoveTemporaryStatus` du classeur, et le pendant exact de `Statut.temporaire` pour ce qui vit dans le
+## catalogue. L'auteur, mot pour mot : « Une option "temporaire" en bool qui elle vient nettoyer à la fin du
+## combat serait la seule exception (donc si on veut juste un effet qui se termine à la fin du combat, on met
+## PERMANENT avec la case "temporaire", c'est un peu contradictoire mais on se comprend ;) ».
+## ⚠️ `dispellable` garde le dernier mot : ce qui refuse une délivrance (un don, une passive) n'est pas non
+## plus emporté par la fin d'une rencontre (voir FicheEntite.retirer_etats_temporaires).
+@export var temporaire: bool = false
 
 ## ⭐ LE SECOND EFFET D'UN POUVOIR (le « EffType » du classeur d100) : celui qui dépend de SON propre
 ## jet, et non de la touche. Une attaque empoisonneuse touche avec ses colonnes « Dam* » et

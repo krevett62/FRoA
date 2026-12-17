@@ -532,6 +532,10 @@ func test_la_constitution_regle_le_rythme() -> void:
 	renfort.type = GameConstants.Effect.BOOST
 	renfort.cible_stat = GameConstants.EffectTarget.CON
 	renfort.formule = "5"
+	# ⭐⭐⭐ UN RENFORT DIT SA DURÉE (doctrine des durées, 21 déc. 2026) : un effet INSTANT ne tient rien du
+	# tout, ni en combat ni au camp — c'est la règle de l'auteur, « un effet de boost en instant ne feraient
+	# rien et c'est logique ». Ce renfort-ci est une bénédiction qui tient la sortie : PERMANENT.
+	renfort.duree_type = GameConstants.EffectDuration.PERMANENT
 	frele.appliquer_effet_hors_combat(renfort, "Essai")
 	_egal(frele.constitution, 10, "Le champ de la fiche, lui, ne bouge pas")
 	_egal(frele.get_stat_totale("constitution"), 15, "…mais son TOTAL monte à 15 (10 + 5)")

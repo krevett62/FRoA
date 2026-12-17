@@ -2203,13 +2203,12 @@ func _verifier_fin_combat() -> bool:
 	return false
 
 func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], has_fled: bool = false) -> void:
-	# LA FIN DU COMBAT efface les états TEMPORAIRES — le sommeil, un sceau, une défense, les états
-	# de script — comme le RemoveTemporaryStatus du classeur. Un poison, une paralysie ou une
-	# malédiction y survivent et demandent un soin. Le point de passage est unique : les trois fins
-	# (défaite, victoire, fuite) arrivent toutes ici.
-	for membre in equipe_joueurs:
-		if membre != null:
-			membre.retirer_etats_temporaires()
+	# ⭐⭐⭐ LA FIN D'UNE RENCONTRE, EN UN SEUL GESTE (21 déc. 2026) : les états et les effets TEMPORAIRES
+	# s'effacent (le RemoveTemporaryStatus du classeur — le sommeil, un sceau, une défense, les états de
+	# script), les durées écrites EN ROUNDS passent à l'horloge de la partie, et la rencontre y ajoute ses
+	# MINUTES_COMBAT. La règle vit dans FinDeCombat.clore_la_rencontre, que l'écran tactique appelle aussi.
+	# Le point de passage reste unique : les trois fins (défaite, victoire, fuite) arrivent toutes ici.
+	FinDeCombat.clore_la_rencontre(equipe_joueurs)
 	var overlay := CenterContainer.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.z_index = 200

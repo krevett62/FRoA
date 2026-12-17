@@ -100,6 +100,34 @@ static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite]
 	return rapport
 
 
+## ⭐⭐⭐ CE QUI ARRIVE À L'HORLOGE ET AUX ÉTATS QUAND UNE RENCONTRE SE TERMINE. Règle de l'auteur (21 déc.
+## 2026), mot pour mot : « quand le combat se termine on incrémente l'horloge — du coup on ne calcule pas la
+## durée en combat, on considère l'effet comme PERMANENT sur ce genre de sort, on ajoute 15' à l'horloge à la
+## fin de chaque combat ». UN SEUL PASSAGE, appelé par LES DEUX ÉCRANS : deux façons de clore une rencontre
+## feraient deux vérités sur la durée des effets.
+##
+##   1. les durées écrites EN ROUNDS passent à l'horloge (MINUTES_PAR_ROUND par tour restant) — hors combat,
+##      une durée de rounds se compte en minutes ; sinon un renfort de dix tours dont la rencontre n'a usé que
+##      trois garderait sept tours GELÉS, `traiter_debut_tour` ne tournant qu'en combat ;
+##   2. les états et les effets TEMPORAIRES s'en vont (le `RemoveTemporaryStatus` du classeur, plus l'option
+##      `temporaire` des effets — voir FicheEntite.retirer_etats_temporaires) ; un poison, une paralysie, une
+##      malédiction restent, eux, et demandent un soin ;
+##   3. et la rencontre COÛTE SON TEMPS : MINUTES_COMBAT minutes d'horloge, ce qui fait s'égrener les durées
+##      écrites en heures — une protection de huit heures en survit trente-deux.
+##
+## Rend le nom des états levés, pour un écran qui voudrait le dire. ⚠️ L'horloge s'avance dans tous les cas :
+## le temps a passé, que les héros soient debout ou non.
+static func clore_la_rencontre(equipe: Array[FicheEntite]) -> PackedStringArray:
+	var leves := PackedStringArray()
+	for membre in equipe:
+		if membre == null:
+			continue
+		membre.convertir_les_rounds_restants_en_minutes()
+		leves.append_array(membre.retirer_etats_temporaires())
+	GameState.avancer_de_minutes(GameConstants.MINUTES_COMBAT)
+	return leves
+
+
 ## OÙ RENVOIE UNE DÉFAITE : là d'où le combat a été lancé quand c'est un ESSAI DE L'ARÈNE (on y relance une
 ## manche tout de suite), et en ville autrement.
 ##

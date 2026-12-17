@@ -146,6 +146,24 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## met à profit — sans aucune table à tenir à jour.
 @export var statut_leve: GameConstants.States = GameConstants.States.NONE
 
+@export_group("Durée")
+## ⭐⭐⭐ LA DURÉE DE CE QUE LE POUVOIR FAIT. Demande de l'auteur (21 déc. 2026) : « Il faut qu'on utilise un
+## paramètre de durée comme en d20 quelque part dans la capacité_d100, et pour les durées il faut qu'on
+## applique cette règle pour tous les effets ». La règle elle-même est écrite une seule fois, dans
+## `FicheEntite.horloges_d_une_duree` — un pouvoir du classeur n'a pas sa propre doctrine de durée.
+##
+## ⚠️ TROIS CHAMPS, PAS QUATRE : le TYPE, la VALEUR, et l'option `temporaire`. Aucune croissance ici — un
+## pouvoir qui doit grandir avec son lanceur fabrique un effet à la main (dans les `effets` de sa fiche), que
+## le d100 lit EN PLUS de ses colonnes (voir FicheCapacite.effets).
+##
+## ⚠️ LE DÉFAUT EST PERMANENT, ET C'EST LE CLASSEUR : ses renforts tiennent la rencontre et ne lâchent qu'à
+## une délivrance — c'était écrit en dur dans `effet_du_classeur` avant que ce champ existe, et le défaut le
+## reproduit donc exactement. INSTANT vaut pour ce qui agit sur-le-champ (dégâts, soins, délivrance) ; la
+## VALEUR ne sert qu'à ROUNDS (des tours) et HOURS (des heures).
+@export var duree_type: GameConstants.EffectDuration = GameConstants.EffectDuration.PERMANENT
+@export var duree_valeur: int = 0
+@export var temporaire: bool = false
+
 @export_group("Effet secondaire (les colonnes « Eff* » du classeur)")
 ## ⭐ UN POUVOIR DU CLASSEUR A DEUX JETS, PAS UN SEUL. Le premier (les colonnes « Hit* ») dit si
 ## l'action PORTE ; le second — `DoEffect` du classeur — dit si son EFFET s'applique. Une attaque
@@ -265,16 +283,22 @@ func agit_autrement_que_des_degats() -> bool:
 ## donne le signe (voir FicheEntite._modificateurs), et le classeur ne donne jamais que la grandeur
 ## — c'est le « Damage » sur une statistique qui dit qu'elle descend.
 ##
-## ⚠️ LE CLASSEUR NE DONNE AUCUNE DURÉE À UN RENFORT : il l'écrit sur la « Battle sheet » (les
-## colonnes « M-<stat> », à côté des statistiques) et ne l'efface qu'à un Dispel ou à la fin du
-## combat. PERMANENT est la seule durée que `traiter_debut_tour()` ne décompte jamais : c'est donc
-## elle qui tient tout le combat (voir FicheEntite.ajouter_etat).
+## ⭐⭐⭐ LA DURÉE VIENT DU POUVOIR, PLUS DU CODE (21 déc. 2026) : elle s'écrit dans le groupe « Durée » de
+## ce même fichier, à trois champs (le type, la valeur, l'option temporaire). Avant, c'était ce bout de code
+## qui décidait à la place de l'auteur : un renfort ou un affaiblissement étaient PERMANENT d'office, tout le
+## reste instantané. Le DÉFAUT du champ reproduit exactement cette règle — le classeur ne donne aucune durée à
+## un renfort, il l'écrit sur la « Battle sheet » et ne l'efface qu'à un Dispel ou à la fin du combat, et
+## PERMANENT est la seule durée que `traiter_debut_tour()` ne décompte jamais.
+##
+## ⚠️ LE RESTE NE CHANGE PAS : un effet qui ne tient rien (dégâts, soins, délivrance) n'ouvre aucune entrée,
+## quelle que soit sa durée — c'est `FicheEntite.horloges_d_une_duree` qui tranche, pour tout le monde.
 func effet_du_classeur(valeur: int, type_d_element: GameConstants.TypeDegats) -> EffetCapacite:
 	var effet := EffetCapacite.new()
 	effet.type = type_effet
 	effet.cible_stat = cible_effet
 	effet.type_degats = type_d_element
 	effet.formule = str(valeur)
-	if type_effet == GameConstants.Effect.BOOST or type_effet == GameConstants.Effect.CURSE:
-		effet.duree_type = GameConstants.EffectDuration.PERMANENT
+	effet.duree_type = duree_type
+	effet.duree_tours = duree_valeur if duree_valeur > 0 else 0
+	effet.temporaire = temporaire
 	return effet
