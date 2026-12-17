@@ -83,8 +83,26 @@ static func appliquer_et_rendre(
 	# passer ce cas depuis toujours (« rien à faire » y vaut `effets.is_empty() ET statut vide »).
 	if (effets.is_empty() and statut.strip_edges().is_empty()) or cibles.is_empty():
 		return resultat
+	# ⭐⭐⭐ UN EFFET « RIPOSTE » NE S'APPLIQUE PAS MAINTENANT : IL S'INSCRIT SUR LA CIBLE (17 déc. 2026, seconde
+	# porte de la riposte, demande de l'auteur : « un bouclier de feu qui procure 50 % de résistance (fixe) et 1d6
+	# dégâts de riposte PAR NIVEAU du lanceur — on crée une capacité active avec 2 effets (durée X rounds) »).
+	#
+	# C'est ce qui la distingue d'un effet ordinaire : ses `formule`, `type_degats` et `cible_stat` décrivent ce
+	# qui TOMBERA SUR L'ATTAQUANT plus tard — jamais ce qui tombe sur la cible maintenant. On sépare donc les
+	# deux familles AVANT la boucle, et chacune prend son chemin.
+	var effets_a_appliquer: Array[EffetCapacite] = []
+	var ripostes_a_inscrire: Array[EffetCapacite] = []
+	for element in effets:
+		var candidat: EffetCapacite = element
+		if candidat == null:
+			continue
+		if candidat.type == GameConstants.Effect.RIPOSTE:
+			ripostes_a_inscrire.append(candidat)
+		else:
+			effets_a_appliquer.append(candidat)
+
 	for membre in cibles:
-		for effet in effets:
+		for effet in effets_a_appliquer:
 			# ⭐ LA PHOTOGRAPHIE AVANT, puis l'effet, puis celle d'APRÈS : c'est là, et nulle part ailleurs, que
 			# le module apprend ce qui vient de se passer. Une seule paire par couple (effet, cible).
 			var avant := resultat._instantane(membre)
@@ -145,6 +163,27 @@ static func appliquer_et_rendre(
 						resultat.ajouter(
 								lanceur, effet_de_riposte, ici_riposte, avant_riposte,
 								resultat._instantane(lanceur), false)
+						# ⭐ L'ÉTAT QUE LA RIPOSTE INFLIGE, S'IL Y EN A UN : il tombe sur L'ATTAQUANT, comme les
+						# dégâts (un bouclier de feu qui embrase qui le frappe). `resistible` est vrai — c'est un
+						# état SUBI, et la résistance magique aux états de l'attaquant doit pouvoir le refuser.
+						if not effet_de_riposte.statut_inflige.strip_edges().is_empty():
+							resultat.phrases.append_array(lanceur.appliquer_statut(
+									effet_de_riposte.statut_inflige, 1, nom_de_riposte,
+									effet_de_riposte, false, effet_de_riposte.niveau_effet, true))
+
+	# ⭐⭐⭐ L'INSCRIPTION DES RIPOSTES VIENT EN DERNIER, ET C'EST VOULU (17 déc. 2026) : une protection posée par
+	# CE coup ne protège que des coups SUIVANTS. Le bloc ci-dessus lit ce que la cible portait déjà ; s'il lisait
+	# aussi ce qu'elle vient de recevoir, un bouclier riposterait sur le coup même qui l'a posé.
+	for membre in cibles:
+		for riposte in ripostes_a_inscrire:
+			if membre == null or not membre.est_vivant():
+				continue
+			var phrase: String = membre.ajouter_riposte(
+					riposte,
+					nom_source if not nom_source.strip_edges().is_empty() else "une protection",
+					lanceur.level if lanceur != null else 0, slots_en_plus, niveau_effet)
+			if not phrase.is_empty():
+				resultat.phrases.append(phrase)
 	return resultat
 
 
@@ -200,6 +239,13 @@ static func _les_ripostes_de(porteur: FicheEntite) -> Array[Dictionary]:
 			"effets": statut.effets_riposte,
 			"fois": maxi(1, int(entree.get("instances", 1))),
 		})
+	# ⭐⭐⭐ ET CELLES QU'UN EFFET A INSCRITES (voir FicheEntite.ajouter_riposte) : la SECONDE porte, celle qui
+	# GRANDIT avec le lanceur — sa formule a été résolue à l'inscription, et son dé se tire à chaque riposte.
+	# ⚠️ Elles portent déjà leur effet en DAMAGE : il n'y a rien à décider ici, juste à rendre.
+	for inscrite in porteur.get_ripostes_actives():
+		var effet_inscrit: EffetCapacite = inscrite.get("effet", null)
+		if effet_inscrit != null:
+			liste.append({ "nom": str(inscrite.get("nom", "")), "effets": [effet_inscrit], "fois": 1 })
 	return liste
 
 
@@ -553,6 +599,11 @@ static func etats_portes_par_les_effets(effets: Array[EffetCapacite]) -> PackedS
 	var portes := PackedStringArray()
 	for effet in effets:
 		if effet == null:
+			continue
+		# ⚠️ UNE RIPOSTE N'EST PAS UNE POSE (17 déc. 2026) : son `statut_inflige` tombera sur L'ATTAQUANT plus
+		# tard, quand son porteur sera frappé — il ne compte donc pas parmi les états que la SOURCE pose sur sa
+		# cible, qui est la seule chose que cette fonction raconte (voir le « pas de double pose »).
+		if effet.type == GameConstants.Effect.RIPOSTE:
 			continue
 		var identifiant := effet.statut_inflige.strip_edges()
 		if not identifiant.is_empty() and not portes.has(identifiant):

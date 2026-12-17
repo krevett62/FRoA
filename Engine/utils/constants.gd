@@ -1707,7 +1707,28 @@ enum Effect {
 	##
 	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION, jamais au milieu : les .tres et les parties sauvegardent cet
 	## index, et un décalage rebrancherait tous les effets existants.
-	STATUT
+	STATUT,
+	## ⭐⭐⭐ LA RIPOSTE — UN EFFET QUI NE S'APPLIQUE PAS MAINTENANT, MAIS QUAND SON PORTEUR EST FRAPPÉ
+	## (demande de l'auteur, 17 déc. 2026 : « j'aimerais une autre porte possible (si on veut un scaling ne
+	## passant pas par un statut) : ce serait directement dans l'effet… un effet à l'enum qui serait
+	## "riposte". Elle lit les valeurs de l'effet (type_degats, formule, statut infligé, scaling, etc.) et
+	## là ça offre beaucoup de possibilités (ex un bouclier de feu qui procure 50 % de résistance (fixe) et
+	## 1d6 dégâts de riposte PAR NIVEAU du lanceur → on crée une capacité active avec 2 effets (durée X
+	## rounds) : un effet boost résistance feu 50 % qui reste fixe et un effet "riposte" 1d6 feu avec
+	## scaling par niveau !) »).
+	##
+	## C'EST LA SECONDE PORTE DE LA RIPOSTE, et elle rend ce que l'autre ne pouvait pas : ici, la riposte
+	## est un EFFET, donc elle a les mêmes champs que les autres — son TYPE DE DÉGÂTS, sa FORMULE, ses
+	## PALIERS DE NIVEAU, les emplacements passés, l'état qu'elle inflige — et c'est ce qui la fait GRANDIR
+	## AVEC LE LANCEUR. L'autre porte (celle d'un ÉTAT, voir Statut.effets_riposte) est figée dans sa donnée,
+	## ce qui est exactement ce qu'on veut d'une protection écrite dans un .tres.
+	##
+	## ⚠️ ELLE SE LIT COMME UNE RIPOSTE, PAS COMME DES DÉGÂTS : sa `formule`, son `type_degats` et son
+	## `cible_stat` décrivent ce qui TOMBERA SUR L'ATTAQUANT, plus tard — jamais ce qui tombe sur la cible
+	## maintenant. C'est pourquoi sa `duree_tours` compte : c'est la durée de la PROTECTION.
+	##
+	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme les autres : cet index se sauvegarde dans les .tres.
+	RIPOSTE
 }
 
 enum EffectTarget {

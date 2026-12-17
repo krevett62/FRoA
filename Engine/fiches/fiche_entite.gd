@@ -4936,6 +4936,55 @@ func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
 ## La sentinelle de durée d'un état qui ne se dissipe PAS tout seul (voir `ajouter_etat`).
 const PERMANENT: int = -1
 
+
+## ⭐⭐⭐ LES RIPOSTES INSCRITES PAR UN EFFET (17 déc. 2026 — c'est la SECONDE porte de la riposte ; l'autre est
+## l'ÉTAT, voir Statut.effets_riposte, et les deux se lisent dans ApplicationEffets._les_ripostes_de).
+##
+## Demande de l'auteur, ses mots : « j'aimerais une autre porte possible (si on veut un scaling ne passant pas par
+## un statut) : ce serait directement dans l'effet — un effet à l'enum qui serait "riposte"... Elle lit les
+## valeurs de l'effet (type_degats, formule, statut infligé, scaling, etc.) et là ça offre beaucoup de
+## possibilités (ex un bouclier de feu qui procure 50 % de résistance (fixe) et 1d6 dégâts de riposte PAR NIVEAU
+## du lanceur) ».
+##
+## Chaque entrée : { "effet": EffetCapacite, "nom": String, "tours_restants": int }.
+## ⚠️ `effet` N'EST PAS celui de la donnée : c'est une COPIE en DAMAGE dont la formule a été RÉSOLUE À
+## L'INSCRIPTION (voir ajouter_riposte) — c'est ce qui la fait grandir avec le lanceur, tandis que le dé, lui,
+## reste un dé et se retirera à chaque riposte.
+## ⚠️ `tours_restants` vaut PERMANENT quand l'effet ne déclare aucune durée : la protection tient alors toute la
+## rencontre, comme un état permanent, et c'est `retirer_etats_temporaires` qui la range à la fin.
+var ripostes_actives: Array[Dictionary] = []
+
+
+## ⭐ INSCRIT UNE RIPOSTE SUR CETTE FICHE — ce qu'un effet de type RIPOSTE laisse derrière lui en tombant. La
+## formule est résolue ICI, une fois pour toutes (paliers de niveau du lanceur et emplacements passés compris,
+## voir EffetCapacite.formule_effective). Rend la phrase du journal, ou "" si l'effet n'est pas une riposte.
+func ajouter_riposte(
+		effet: EffetCapacite, nom_source: String, niveau_lanceur: int = 0,
+		slots_en_plus: int = 0, niveau_effet: int = 0
+) -> String:
+	if effet == null or effet.type != GameConstants.Effect.RIPOSTE:
+		return ""
+	var rendu := EffetCapacite.new()
+	rendu.type = GameConstants.Effect.DAMAGE
+	rendu.cible_stat = effet.cible_stat
+	rendu.type_degats = effet.type_degats
+	rendu.formule = effet.formule_effective(niveau_lanceur, slots_en_plus, niveau_effet)
+	# ⚠️ L'état que la riposte inflige part avec elle : c'est ce qui permettra d'embraser qui frappe.
+	rendu.statut_inflige = effet.statut_inflige
+	var tours := effet.duree_tours if effet.duree_tours > 0 else PERMANENT
+	ripostes_actives.append({ "effet": rendu, "nom": nom_source, "tours_restants": tours })
+	var duree := "tant que la rencontre dure" if tours == PERMANENT else "%d tour(s)" % tours
+	return "%s est prêt à riposter — %s, %s" % [nom, nom_source, duree]
+
+
+## LES RIPOSTES QUE CETTE FICHE REND ENCORE — ce que lit ApplicationEffets._les_ripostes_de, aux côtés de ce que
+## portent ses états et ses capacités passives.
+func get_ripostes_actives() -> Array[Dictionary]:
+	var liste: Array[Dictionary] = []
+	for entree in ripostes_actives:
+		liste.append(entree)
+	return liste
+
 ## Ajoute un effet persistant (Buff, Debuff, Poison, etc.) sur l'entité.
 ## tours_restants : durée forcée (utile hors combat, où le décompte par tour n'a pas
 ## encore commencé). Sans valeur, c'est la durée de l'effet qui s'applique.
@@ -5739,6 +5788,18 @@ func traiter_debut_tour() -> Array[String]:
 					effet.statut_inflige, -1, passive.nom, effet, true, effet.niveau_effet, false
 				))
 
+	# ⭐⭐⭐ LES RIPOSTES INSCRITES PAR UN EFFET SE DÉCOMPTENT COMME LES ÉTATS (17 déc. 2026) : une protection
+	# « durée X rounds » doit tomber au bout de X tours, sans quoi elle tiendrait toute la partie. PERMANENT ne
+	# bouge jamais — exactement la règle des états, juste en dessous.
+	for i in range(ripostes_actives.size() - 1, -1, -1):
+		var riposte: Dictionary = ripostes_actives[i]
+		if int(riposte.tours_restants) == PERMANENT:
+			continue
+		riposte.tours_restants = int(riposte.tours_restants) - 1
+		if int(riposte.tours_restants) <= 0:
+			logs.append("La riposte de %s s'éteint" % str(riposte.nom))
+			ripostes_actives.remove_at(i)
+
 	for i in range(etats_actifs.size() - 1, -1, -1):
 		var etat: Dictionary = etats_actifs[i]
 		var eff: EffetCapacite = etat.effet
@@ -5925,6 +5986,13 @@ func retirer_etats_temporaires() -> PackedStringArray:
 	for statut in Statuts.get_temporaires():
 		if retirer_statut(statut.id) > 0:
 			leves.append(statut.nom)
+	# ⭐⭐⭐ LES RIPOSTES INSCRITES PAR UN EFFET NE SURVIVENT PAS À LA RENCONTRE, comme les états temporaires :
+	# une protection de combat est une protection de combat (voir ajouter_riposte). Celles qu'un SORT permanent
+	# aurait posées pour la sortie n'existent pas encore — le jour où elles existeront, c'est ici qu'il faudra
+	# les distinguer, et nulle part ailleurs.
+	for riposte in ripostes_actives:
+		leves.append(str(riposte.nom))
+	ripostes_actives.clear()
 	return leves
 
 

@@ -829,3 +829,82 @@ func test_la_riposte_d_un_etat_tombe_sur_l_attaquant() -> void:
 	)
 
 	_fin("Un état peut riposter, et un état qui en pose un autre en est une riposte légitime")
+
+
+## ⭐⭐⭐ UN EFFET DE TYPE RIPOSTE — LA SECONDE PORTE (demande de l'auteur, 17 déc. 2026 : « j'aimerais une autre
+## porte possible (si on veut un scaling ne passant pas par un statut) : ce serait directement dans l'effet — un
+## effet à l'enum qui serait "riposte". Elle lit les valeurs de l'effet (type_degats, formule, statut infligé,
+## scaling, etc.)… ex un bouclier de feu qui procure 50 % de résistance (fixe) et 1d6 dégâts de riposte PAR NIVEAU
+## du lanceur → on crée une capacité active avec 2 effets (durée X rounds) »).
+##
+## Quatre choses à éprouver, et les deux dernières sont ce que cette porte apporte :
+##   • un effet RIPOSTE ne fait RIEN à sa cible sur le moment : il s'y INSCRIT, avec sa durée ;
+##   • il tombe sur l'ATTAQUANT quand elle est frappée ;
+##   • sa formule GRANDIT AVEC LE LANCEUR (paliers de niveau résolus à l'inscription) ;
+##   • et il s'ÉTEINT quand ses tours sont écoulés — un bouclier n'est pas éternel.
+##
+## ⚠️ Le test monte son effet : aucun fichier du catalogue n'est ouvert, et les valeurs attendues sont celles que
+## le moteur CALCULE (une formule montée par paliers), jamais une donnée recopiée.
+func test_un_effet_riposte_s_inscrit_et_rend_les_coups() -> void:
+	_debut("Un effet RIPOSTE s'inscrit, rend les coups plus tard, grandit avec le lanceur et s'éteint")
+
+	var regles := GameState.get_regles()
+	var coup: Array[EffetCapacite] = [
+		_un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "5")
+	]
+
+	# La protection : « 1d6, un palier tous les 5 niveaux », comme un sort qui monte — et trois tours.
+	var bouclier := EffetCapacite.new()
+	bouclier.type = GameConstants.Effect.RIPOSTE
+	bouclier.cible_stat = GameConstants.EffectTarget.HP
+	bouclier.type_degats = GameConstants.TypeDegats.FEU
+	bouclier.formule = "1d6"
+	bouclier.level_scaling = 5
+	bouclier.scaling_strength = "1d6"
+	bouclier.duree_tours = 3
+	var protection: Array[EffetCapacite] = [bouclier]
+
+	var protege := _une_fiche("Le protégé", 60)
+	var lanceur := _une_fiche("Le lanceur", 60)
+	lanceur.level = 10
+	var cibles: Array[FicheEntite] = [protege]
+	ApplicationEffets.appliquer_et_rendre(
+		protection, cibles, regles, false, 0, "", "Bouclier de feu",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, lanceur
+	)
+
+	_egal(protege.pv_actuels, 60, "Un effet RIPOSTE ne fait RIEN à sa cible sur le moment")
+	_egal(protege.get_ripostes_actives().size(), 1, "…il s'INSCRIT sur elle")
+	_egal(
+		str(protege.get_ripostes_actives()[0]["effet"].formule), "1d6 + 1d6 + 1d6",
+		"…et sa formule a été résolue avec le niveau du lanceur : niveau 10, un palier tous les 5, donc trois dés"
+	)
+
+	# Le frappeur encaisse la riposte — jamais le protégé, qui la portait.
+	var frappeur := _une_fiche("Le frappeur", 60)
+	ApplicationEffets.appliquer_et_rendre(
+		coup, cibles, regles, false, 0, "", "une lame",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, frappeur
+	)
+	_egal(protege.pv_actuels, 60 - 5, "Le coup a atteint le protégé")
+	_verifier(
+		frappeur.pv_actuels < 60 and frappeur.pv_actuels >= 60 - 18,
+		"…et la riposte inscrite lui est tombée dessus : 3d6 de feu, donc entre 3 et 18 points (%d perdus)"
+		% [60 - frappeur.pv_actuels]
+	)
+
+	# ⚠️ LA DURÉE : trois tours déclarés, et la protection s'éteint AU TROISIÈME début de tour.
+	protege.traiter_debut_tour()
+	protege.traiter_debut_tour()
+	_egal(protege.get_ripostes_actives().size(), 1, "Deux tours passés : la protection tient encore")
+	protege.traiter_debut_tour()
+	_egal(protege.get_ripostes_actives().size(), 0, "…et au troisième, ses tours sont écoulés")
+
+	var dernier := _une_fiche("Le dernier frappeur", 60)
+	ApplicationEffets.appliquer_et_rendre(
+		coup, cibles, regles, false, 0, "", "une lame",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, dernier
+	)
+	_egal(dernier.pv_actuels, 60, "Qui frappe après l'échéance n'encaisse plus rien")
+
+	_fin("Un effet RIPOSTE s'inscrit, rend les coups plus tard, grandit avec le lanceur et s'éteint")
