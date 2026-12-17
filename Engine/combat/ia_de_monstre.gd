@@ -57,7 +57,13 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 	# ---------------------------------------------------------------------------------------------
 	var sorts_soin: Array[FicheCapacite] = []
 	for c: FicheCapacite in caps_dispo:
-		if c != null and regles.est_soin(c):
+		# ⚠️⚠️ ET PAS UN POUVOIR QUI SOIGNE EN FAISANT MAL (16 déc. 2026). Depuis que `contient_un_effet`
+		# lit AUSSI les effets de TOUCHE, une morsure vampirique — des DÉGÂTS et un SOIN dans la même
+		# liste — est reconnue comme un soin, et cette priorité la lancerait SUR ELLE-MÊME : la créature
+		# se blesserait pour se soigner. `est_bienveillant` demande ce qu'il faut vraiment ici : aucun
+		# effet qui nuit, aucun état que le catalogue dit nuisible.
+		# ⚠️ `est_hostile` ne peut pas servir : elle rend faux dès qu'un pouvoir contient un soin.
+		if c != null and regles.est_soin(c) and regles.est_bienveillant(c):
 			sorts_soin.append(c)
 	if not sorts_soin.is_empty():
 		var sort_soin := tirer_selon_poids(sorts_soin, monstre)
@@ -78,7 +84,9 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 	# ---------------------------------------------------------------------------------------------
 	var sorts_renfort: Array[FicheCapacite] = []
 	for c: FicheCapacite in caps_dispo:
-		if c != null and regles.est_renfort(c):
+		# ⚠️ MÊME GARDE QUE POUR LE SOIN (voir est_bienveillant) : un renfort qui nuit en chemin n'est pas
+		# un renfort pour soi.
+		if c != null and regles.est_renfort(c) and regles.est_bienveillant(c):
 			sorts_renfort.append(c)
 	if not sorts_renfort.is_empty() and DiceUtils.random_int(1, 100) <= 70:
 		var sort_renfort := tirer_selon_poids(sorts_renfort, monstre)

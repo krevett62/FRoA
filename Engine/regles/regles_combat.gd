@@ -163,6 +163,41 @@ func est_renfort(cap: FicheCapacite) -> bool:
 	return contient_un_effet(cap, GameConstants.Effect.BOOST)
 
 
+## ⭐⭐⭐ CE POUVOIR EST-IL BIENVEILLANT — ce qu'une créature peut se lancer À ELLE-MÊME (16 déc. 2026) ?
+## C'est la question des DEUX PREMIÈRES PRIORITÉS de l'IA d'un monstre (le soin et le renfort), qui visent
+## sa propre personne : un pouvoir qui soigne EN FAISANT MAL — une morsure vampirique, des DÉGÂTS et un
+## SOIN dans la même liste — la blesserait pour la soigner.
+##
+## ⚠️⚠️ `est_hostile` NE SUFFIT PAS ICI, ET C'EST LE PIÈGE : cette fonction rend FAUX dès qu'un pouvoir
+## contient un soin ou un renfort (voir sa première ligne), si bien qu'un remède empoisonné passe pour
+## inoffensif. On demande donc autre chose : ne porter AUCUN effet qui nuit.
+##
+## Les deux refus, et eux seuls :
+##   • un effet OFFENSIF (des dégâts, une malédiction — voir `est_offensive`) ou une MISE À MORT
+##     (`Effect.EXECUTION`, qui ne porte aucune valeur et échappe donc à `est_offensive`) ;
+##   • l'état qu'un effet pose, quand le CATALOGUE dit qu'il nuit (`Statut.positif` faux) — c'est lui qui
+##     tranche la polarité d'un état, jamais un nom écrit ici.
+##
+## ⚠️ La lecture passe par les TROIS listes d'effets (voir `contient_un_effet`) : un pouvoir importé range
+## souvent tout ce qu'il fait dans `effets_hit`.
+func est_bienveillant(cap: FicheCapacite) -> bool:
+	if cap == null or est_offensive(cap):
+		return false
+	for liste in [cap.effets, cap.effets_hit, cap.effets_miss]:
+		for element in liste:
+			var effet: EffetCapacite = element
+			if effet == null:
+				continue
+			if effet.type == GameConstants.Effect.EXECUTION:
+				return false
+			if effet.statut_inflige.is_empty():
+				continue
+			var statut := Statuts.get_statut(effet.statut_inflige)
+			if statut != null and not statut.positif:
+				return false
+	return true
+
+
 ## ⭐⭐⭐ CE POUVOIR S'EN PREND-IL AU CAMP D'EN FACE ? — la question que pose l'IA d'un monstre quand elle
 ## CHOISIT ce qu'elle lance, et ce n'est PAS « est-offensive ».
 ##

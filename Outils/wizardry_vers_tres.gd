@@ -766,6 +766,12 @@ static func _regeneration(texte: String, monstre: FicheEntite) -> void:
 	capacite.categorie = "Compétence"
 	capacite.cost = GameConstants.AbilityCost.ATWILL
 	capacite.cible = GameConstants.Target.SELF
+	# ⭐⭐⭐ C'EST UNE CAPACITÉ PASSIVE, PAS UN POUVOIR QU'ON LANCE (décision de l'auteur, 16 déc. 2026 :
+	# « pour la régénération, en théorie ce n'est pas une capacité active, c'est censé être une capacité
+	# PASSIVE qui restaure X PV chaque round (uniquement sur soi-même) »). Le classeur l'écrit comme une
+	# ligne de propriété du monstre (« Regen 10hp per round »), jamais comme une action : le moteur joue
+	# donc cet effet au début de CHAQUE tour de son porteur, et lui seul (voir FicheEntite.traiter_debut_tour).
+	capacite.type = GameConstants.TypeCapacite.PASSIF
 	capacite.description = "Récupère %d PV par tour." % valeur
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.HEAL

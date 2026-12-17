@@ -378,3 +378,42 @@ func test_un_soin_ecrit_dans_les_effets_de_touche_est_un_soin() -> void:
 	_verifier(lance > 0, "Elle finit par la lancer (mesuré %d fois sur 40 tours)" % lance)
 
 	_fin("Le soin d'un pouvoir vit aussi dans ses effets de touche")
+
+
+## ==============================================================================
+## 6. UNE MORSURE QUI SE SOIGNE N'EST PAS UN « SOIN »
+## ==============================================================================
+
+## ⭐⭐⭐ MÊME LECON, AUTRE FACE (16 déc. 2026) : depuis que `contient_un_effet` lit aussi les effets de
+## TOUCHE, une morsure vampirique — des DÉGÂTS et un SOIN dans la même liste — est reconnue comme un soin.
+## La priorité 1 de l'IA, qui ne vise qu'elle-même, lancerait donc ce pouvoir SUR ELLE-MÊME : la créature
+## se blesserait pour se soigner. Un soin, pour elle, ne s'en prend à personne d'autre (`est_hostile`).
+##
+## ⚠️ Le DISCRIMINANT est net : la bête a 0 % de chances de pouvoir, donc RIEN ne peut la sortir par le
+## tirage offensif — tout ce qui sort d'ici vient de la priorité de soin, celle qu'on ferme.
+func test_l_ia_ne_se_soigne_pas_avec_un_pouvoir_hostile() -> void:
+	_debut("Elle ne prend pas une morsure vampirique pour un soin")
+
+	var morsure := FicheCapacite.new()
+	morsure.nom = "Morsure vampirique"
+	morsure.cost = GameConstants.AbilityCost.ATWILL
+	morsure.poids_ia = 1
+	var degats := EffetCapacite.new()
+	degats.type = GameConstants.Effect.DAMAGE
+	degats.cible_stat = GameConstants.EffectTarget.HP
+	degats.formule = "10"
+	var soin := EffetCapacite.new()
+	soin.type = GameConstants.Effect.HEAL
+	soin.cible_stat = GameConstants.EffectTarget.HP
+	soin.formule = "5"
+	morsure.effets_hit.append(degats)
+	morsure.effets_hit.append(soin)
+
+	var bete := _monstre(0, [morsure])
+	bete.pv_actuels = 5
+	var compte := _mesurer(bete, 40)
+	var lance := int(compte.get("capacite:Morsure vampirique", 0))
+	print("  blessée, 0 %% de pouvoir, sur 40 tours : %d morsure(s)" % lance)
+	_egal(lance, 0, "Elle ne se mord jamais pour se soigner")
+
+	_fin("Elle ne prend pas une morsure vampirique pour un soin")

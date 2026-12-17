@@ -5614,7 +5614,33 @@ func traiter_debut_tour() -> Array[String]:
 	# tour ne commence, et une fiche que l'échéance ramène à zéro tombe ici même (voir
 	# FicheEntite.rembourser_les_pv_temporaires).
 	logs.append_array(rembourser_les_pv_temporaires(true))
-	
+
+	# ⭐⭐⭐ CE QUI RÉGÉNÈRE TOUT SEUL (demande de l'auteur, 16 déc. 2026) : « pour la régénération, en
+	# théorie ce n'est pas une capacité active, c'est censé être une capacité PASSIVE qui restaure X PV
+	# chaque round (uniquement sur soi-même) ». Une capacité PASSIVE n'est jamais LANCÉE : elle agit tant
+	# qu'on la connaît. Ses effets permanents entrent donc dans les totaux (voir `_modificateurs`), et son
+	# effet PAR TOUR se joue ICI, au début de chaque tour de son porteur — par le MÊME code que le tic d'un
+	# état (`_tic_d_un_etat`), donc avec la même horloge et les mêmes bornes (on ne dépasse pas ses PV
+	# maximum, un mort ne régénère pas).
+	# ⚠️⚠️ INERTE SUR LES DONNÉES DU JOUR, ET C'EST MESURÉ : sur les 2539 capacités passives du catalogue
+	# (16 déc. 2026), AUCUNE n'a d'effet `declencher_chaque_tour` — l'ordre des tirages d'un combat reste
+	# donc rigoureusement le même tant qu'aucune donnée n'en déclare une (Tests/test_ordre_des_des.gd est le
+	# garde-fou de ce déplacement).
+	for passive in get_capacites_passives():
+		if passive == null:
+			continue
+		# ⚠️ LES TROIS LISTES, comme `contient_un_effet` : une Régénération importée porte son soin dans
+		# `effets_hit` (le fichier du bestiaire l'écrivait comme une touche), et elle doit fonctionner
+		# qu'on la lise là ou dans `effets`.
+		for liste in [passive.effets, passive.effets_hit, passive.effets_miss]:
+			for element in liste:
+				var effet: EffetCapacite = element
+				if effet == null or not effet.declencher_chaque_tour:
+					continue
+				_tic_d_un_etat({
+					"nom": passive.nom, "effet": effet, "valeur": 0, "statut": "", "niveau": 0,
+				}, logs)
+
 	for i in range(etats_actifs.size() - 1, -1, -1):
 		var etat: Dictionary = etats_actifs[i]
 		var eff: EffetCapacite = etat.effet

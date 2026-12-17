@@ -680,3 +680,54 @@ func test_le_neutre_du_repli_et_les_instances_cumulees() -> void:
 		)
 
 	_fin("Un effet qui vise les PV ne touche pas les statistiques inconnues, et les instances se voient")
+
+
+## ==============================================================================
+## UNE CAPACITÉ PASSIVE QUI RÉGÉNÈRE, CHAQUE TOUR, SUR ELLE-MÊME
+## ==============================================================================
+
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (16 déc. 2026) : « pour la régénération, en théorie ce n'est pas une capacité
+## active, c'est censé être une capacité PASSIVE qui restaure X PV chaque round (uniquement sur soi-même) ».
+## Une capacité passive n'est jamais LANCÉE : elle agit tant qu'on la connaît — ses effets permanents
+## entrent dans les totaux (voir `_modificateurs`), et son effet PAR TOUR se joue au début de chaque tour
+## de son porteur, par le même code que le tic d'un état (voir FicheEntite.traiter_debut_tour).
+##
+## ⚠️ Le pouvoir de l'essai est MONTÉ ICI (« Régénération d'essai », un soin de 5 par tour) : le modèle de
+## la « Regeneration » de son bestiaire (qui soigne 10), sans dépendre d'une entrée de son catalogue.
+func test_une_capacite_passive_regenere_chaque_tour() -> void:
+	_debut("Une capacité passive restaure ses PV à chaque tour, sur elle-même")
+
+	var passif := FicheCapacite.new()
+	passif.nom = "Régénération d'essai"
+	passif.type = GameConstants.TypeCapacite.PASSIF
+	var soin := EffetCapacite.new()
+	soin.type = GameConstants.Effect.HEAL
+	soin.cible_stat = GameConstants.EffectTarget.HP
+	soin.formule = "5"
+	soin.declencher_chaque_tour = true
+	passif.effets.append(soin)
+
+	var bete := FicheEntite.new()
+	bete.nom = "Bête qui régénère"
+	bete.pv_max = 30
+	bete.pv_actuels = 10
+	bete.capacites_innées.append(passif)
+
+	bete.traiter_debut_tour()
+	_egal(bete.pv_actuels, 15, "Après un tour, ses PV ont monté de 5")
+	bete.traiter_debut_tour()
+	_egal(bete.pv_actuels, 20, "…et encore de 5 au tour suivant")
+
+	# ⚠️ ELLE S'ARRÊTE À SON MAXIMUM — c'est `rendre_pv` qui borne, comme pour un soin lancé.
+	bete.pv_actuels = 28
+	bete.traiter_debut_tour()
+	_egal(bete.pv_actuels, 30, "Elle ne dépasse jamais ses PV maximum")
+
+	# ⚠️ ET UN POUVOIR ACTIF NE RÉGÉNÈRE PAS TOUT SEUL : sans le drapeau PASSIF, rien ne se joue au
+	# début du tour — c'est tout ce que cette correction ajoute, et rien de plus.
+	passif.type = GameConstants.TypeCapacite.ACTIF
+	bete.pv_actuels = 10
+	bete.traiter_debut_tour()
+	_egal(bete.pv_actuels, 10, "Un pouvoir ACTIF, lui, ne régénère pas tout seul")
+
+	_fin("Une capacité passive restaure ses PV à chaque tour, sur elle-même")
