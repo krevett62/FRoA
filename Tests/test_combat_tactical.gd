@@ -190,6 +190,65 @@ func test_un_pouvoir_servi_par_un_objet_se_lance_a_la_portee_de_l_objet() -> voi
 ##
 ## ⚠️ ET LA FACE QUI COMPTE AUTANT QUE L'AUTRE : une option armée ÉTEINT la nappe. C'est cette face-là qu'une
 ## mutation du garde fait rougir, et c'est elle qui empêche le vert fantôme de rester sous une attaque en cours.
+func test_la_portee_effective_d_une_capacite_compte_sa_zone() -> void:
+	_debut("La portée d'une capacité compte sa zone : range + 0.5*zone, la zone seule pour un cône ou un blast")
+
+	# ⚠️⚠️ LA RÈGLE EST DE L'AUTEUR, mot pour mot (17 déc. 2026) : « on prend le range + 0.5*zone pour une attaque
+	# de zone en général sauf pour un cone/blast où on prend la zone et range = 0 ». L'essai MONTE donc ses propres
+	# capacités et interroge la règle — il ne recopie aucun chiffre du catalogue.
+	var simple := FicheCapacite.new()
+	simple.nom = "Attaque simple"
+	simple.forme_de_zone = GameConstants.FormeDeZone.SINGLE
+	simple.range_squares = 2
+	_egal(
+		ReglesTactiques.portee_effective_d_une_capacite(simple),
+		2,
+		"Une attaque simple porte à sa portée, sans plus"
+	)
+
+	var posee := FicheCapacite.new()
+	posee.nom = "Zone posée"
+	posee.forme_de_zone = GameConstants.FormeDeZone.BURST
+	posee.range_squares = 3
+	posee.taille_de_zone = 4
+	_egal(
+		ReglesTactiques.portee_effective_d_une_capacite(posee),
+		3 + int(4 * 0.5),
+		"⭐⭐ Une zone posée déborde de la moitié de son côté (range + 0.5*zone)"
+	)
+
+	var cone := FicheCapacite.new()
+	cone.nom = "Cône"
+	cone.forme_de_zone = GameConstants.FormeDeZone.CONE
+	cone.range_squares = 1
+	cone.taille_de_zone = 5
+	_egal(
+		ReglesTactiques.portee_effective_d_une_capacite(cone),
+		5,
+		"⭐⭐ Un cône part du lanceur : c'est SA LONGUEUR qui compte, pas sa portée de visée"
+	)
+
+	for forme in [GameConstants.FormeDeZone.LINE, GameConstants.FormeDeZone.BLAST]:
+		var directionnelle := FicheCapacite.new()
+		directionnelle.nom = "Directionnelle"
+		directionnelle.forme_de_zone = forme
+		directionnelle.range_squares = 1
+		directionnelle.taille_de_zone = 3
+		_egal(
+			ReglesTactiques.portee_effective_d_une_capacite(directionnelle),
+			3,
+			"⭐⭐ …et c'est vrai de toutes les formes directionnelles (%s)" % GameConstants.FormeDeZone.find_key(forme)
+		)
+
+	_egal(
+		ReglesTactiques.portee_effective_d_une_capacite(null),
+		0,
+		"Sans capacité, aucune portée"
+	)
+
+	_fin("La portée d'une capacité compte sa zone : range + 0.5*zone, la zone seule pour un cône ou un blast")
+
+
 func test_la_zone_de_menace_d_un_ennemi_se_montre_au_survol() -> void:
 	_debut("La zone de menace d'un ennemi se montre au survol, et se tait dès qu'une option est armée")
 
@@ -233,14 +292,36 @@ func test_la_zone_de_menace_d_un_ennemi_se_montre_au_survol() -> void:
 	)
 	var jaune: Array = menace["portee"]
 	_verifier(not jaune.is_empty(), "Le jaune dit quelque chose de sa menace")
+
+	# ⭐⭐⭐ LE JAUNE EST SA ZONE DE MENACE (17 déc. 2026, demande de l'auteur) : DÉPLACEMENT À FOND, PUIS la plus
+	# grande attaque. Chaque case jaune doit donc se trouver à portée d'une case OÙ IL PEUT S'ARRÊTER — jamais
+	# depuis sa case de départ ni depuis un point du trajet, parce qu'une créature s'arrête pour frapper.
+	var arrets: Array = menace["deplacement"]
 	for case_visee in jaune:
-		var ecart: int = ecran.plateau.distance_des_corps(
-			ou, ecran.plateau.taille_de(ennemi), case_visee, Vector2i(1, 1)
-		)
+		var atteignable: bool = arrets.has(case_visee)
+		for arret in arrets:
+			if atteignable:
+				break
+			var ecart: int = ecran.plateau.distance_des_corps(
+				arret, ecran.plateau.taille_de(ennemi), case_visee, Vector2i(1, 1)
+			)
+			if ecart >= 1 and ecart <= portee:
+				atteignable = true
 		_verifier(
-			ecart >= 1 and ecart <= portee,
-			"Chaque case du jaune est à portée (écart %d, portée annoncée %d)" % [ecart, portee]
+			atteignable,
+			"Chaque case du jaune part d'une case d'arrêt (portée %d)" % portee
 		)
+
+	# ⭐⭐ « LE JAUNE VIENT EN SUPPLÉMENT DU VERT » : il le contient, et il DÉBORDE — sinon il ne montrerait rien de
+	# plus que le vert, et la nappe ne répondrait pas à la question posée.
+	for case_verte in arrets:
+		_verifier(jaune.has(case_verte), "⭐⭐ Le jaune contient le vert : c'est un supplément, pas un remplacement")
+	var deborde := false
+	for case_visee in jaune:
+		if not arrets.has(case_visee):
+			deborde = true
+			break
+	_verifier(deborde, "⭐⭐ …et il déborde du vert, sans quoi il n'apprendrait rien")
 
 	# ARMÉE, L'OPTION LA FAIT TAIRE.
 	ecran.attaque_armee = true
@@ -258,14 +339,105 @@ func test_la_zone_de_menace_d_un_ennemi_se_montre_au_survol() -> void:
 	_verifier(ecran._la_menace_survolee().is_empty(), "Un pouvoir choisi : elle se tait aussi")
 	ecran.pouvoir_choisi = {}
 
-	# ET ELLE NE PARLE QUE D'UN ADVERSAIRE : un allié survolé ne dit rien, hors carte non plus.
+	# ⭐⭐⭐ ELLE PARLE AUSSI D'UN ALLIÉ, MAIS JAMAIS DE L'UNITÉ ACTIVE (17 déc. 2026, retour de l'auteur : « mes
+	# héros n'ont pas de zone de menace dessinée (mineur) »). Elle se taisait sur TOUT le camp de l'unité active : au
+	# tour d'un héros, on ne pouvait donc pas lire ce qu'un AUTRE héros pouvait atteindre ce tour-ci — or c'est la
+	# question qu'on se pose en préparant son tour. ⚠️ L'UNITÉ ACTIVE garde son silence : elle a déjà sa nappe et son
+	# bleu sous la souris, et sa propre menace doublerait les deux.
 	ecran.case_survolee = ecran.plateau.origine_de(ecran.equipe[0])
-	_verifier(ecran._la_menace_survolee().is_empty(), "Survoler un héros ne montre pas de menace")
+	_verifier(
+		ecran._la_menace_survolee().is_empty(),
+		"Survoler l'unité active ne montre rien : elle a déjà son bleu et sa nappe"
+	)
+	var un_autre_heros: FicheEntite = null
+	for candidat: FicheEntite in ecran.equipe:
+		if candidat != ecran.equipe[0] and candidat.est_vivant():
+			un_autre_heros = candidat
+			break
+	_verifier(un_autre_heros != null, "L'essai a un second héros, sans quoi l'alliance ne prouverait rien")
+	if un_autre_heros != null:
+		ecran.case_survolee = ecran.plateau.origine_de(un_autre_heros)
+		var sienne: Dictionary = ecran._la_menace_survolee()
+		_verifier(not sienne.is_empty(), "Survoler un AUTRE héros montre sa menace, comme pour un adversaire")
+		# ⚠️ ET C'EST LA RÈGLE QUI LA DONNE, jamais une liste écrite d'avance : le vert est exactement ce que
+		# `cases_accessibles` accorde à ce héros-là.
+		var ses_arrets: Array = ecran.plateau.cases_accessibles(
+			ecran.plateau.origine_de(un_autre_heros),
+			ReglesTactiques.points_de_mouvement(un_autre_heros),
+			[] as Array[Vector2i], un_autre_heros
+		).keys()
+		var son_vert: Array = sienne.get("deplacement", []).duplicate()
+		ses_arrets.sort()
+		son_vert.sort()
+		_egal(son_vert, ses_arrets, "…et ce vert est exactement son déplacement, lu sur la règle")
 	ecran.case_survolee = Vector2i(-1, -1)
 	_verifier(ecran._la_menace_survolee().is_empty(), "Hors du plateau, rien non plus")
 
 	ecran.queue_free()
 	_fin("La zone de menace d'un ennemi se montre au survol, et se tait dès qu'une option est armée")
+
+
+## ⭐⭐⭐ LA MENACE DU HÉROS ACTIF (17 déc. 2026, demande de l'auteur : « pour le héros ACTIF en cours on peut afficher
+## en plus de son déplacement ses cases potentielles de menaces ? Ca peut aider à juger lors de son déplacement où on se
+## met »).
+##
+## ⭐ ELLE NE PEINT QUE LE JAUNE : son vert est déjà son déplacement bleu, et le repeindre n'apprendrait rien. ⭐⭐ ET
+## C'EST LA MÊME RÈGLE QUE LA MENACE D'UN ADVERSAIRE SURVOLÉ — la même fonction, mesurée de la même façon (voir
+## `test_la_zone_de_menace_d_un_ennemi_se_montre_au_survol`). Une règle, un essai de chaque côté.
+func test_la_menace_du_heros_actif_se_montre_avec_son_deplacement() -> void:
+	_debut("Pendant son déplacement, le héros actif montre aussi ses cases de menace")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	# Ses cases bleues sont ouvertes : c'est là qu'on juge où se mettre.
+	var bleu: Dictionary = ecran.positions_atteignables
+	_verifier(not bleu.is_empty(), "Le héros a bien du déplacement à montrer")
+
+	var jaune: Array = ecran._la_menace_de_l_unite_active()
+	_verifier(not jaune.is_empty(), "Rien d'armé : sa menace se montre EN PLUS de son déplacement")
+
+	# ⭐ ELLE CONTIENT SON BLEU : on peut toujours frapper d'où l'on s'arrête, donc une menace qui ne contiendrait pas
+	# les cases bleues serait absurde.
+	for case_bleue in bleu.keys():
+		_verifier(jaune.has(case_bleue), "…et elle contient son bleu (la case %s)" % str(case_bleue))
+
+	# ⭐⭐⭐ ET CHAQUE CASE VIENT D'UN ARRÊT, à portée de sa plus grande attaque — jamais d'un point du trajet, et jamais
+	# depuis sa case de départ : c'est la règle de toute menace sur ce plateau (voir `_la_zone_de_menace_depuis`).
+	var portee: int = ecran._la_plus_grande_portee_de(heros)
+	var taille: Vector2i = ecran.plateau.taille_de(heros)
+	for case_jaune in jaune:
+		var atteignable: bool = bleu.has(case_jaune)
+		for arret in bleu.keys():
+			if atteignable:
+				break
+			var ecart: int = ecran.plateau.distance_des_corps(arret, taille, case_jaune, Vector2i(1, 1))
+			if ecart >= 1 and ecart <= portee:
+				atteignable = true
+		_verifier(atteignable, "Chaque case de sa menace part d'une case d'arrêt (portée %d)" % portee)
+
+	# ⭐ ELLE SE TAIT DÈS QU'UNE OPTION EST ARMÉE : c'est alors la nappe jaune du JOUEUR qui parle, et elle dit déjà où
+	# il peut frapper depuis sa case.
+	ecran.attaque_armee = true
+	_verifier(ecran._la_menace_de_l_unite_active().is_empty(),
+		"« Attaquer » armé : sa menace personnelle se tait, place à ce que le joueur prépare")
+	ecran.attaque_armee = false
+
+	# ⭐⭐ ET ELLE NE PARLE QUE D'UN HÉROS : un monstre n'a pas de « où se mettre » à préparer, son tour se joue seul.
+	var ennemi: FicheEntite = null
+	for combattant in ecran.plateaux_occupants():
+		if not ecran.equipe.has(combattant) and combattant.est_vivant():
+			ennemi = combattant
+			break
+	_verifier(ennemi != null, "L'essai a un adversaire posé, sans quoi le dernier point ne prouverait rien")
+	if ennemi != null:
+		ecran.unite_active = ennemi
+		_verifier(ecran._la_menace_de_l_unite_active().is_empty(),
+			"Au tour d'un monstre, cette nappe ne dit rien")
+
+	ecran.queue_free()
+	_fin("Pendant son déplacement, le héros actif montre aussi ses cases de menace")
 
 
 ## ⭐⭐⭐ CE QUE LE MODE DE COMBAT CHANGE, ET CE QU'IL NE CHANGE PAS (16 déc. 2026, règle de l'auteur : « les
@@ -571,6 +743,216 @@ func test_un_clic_sur_une_case_bleue_deplace_le_heros() -> void:
 
 	ecran.queue_free()
 	_fin("Un clic sur une case bleue déplace le héros, et son image suit")
+
+
+## ⭐⭐⭐ UNE CRÉATURE DE PLUSIEURS CASES SE PEINT ET SE CLIQUE PAR SA CARCASSE (17 déc. 2026, retour de l'auteur :
+## « de même sa zone de déplacement est buggée (mais ça à mon avis toutes les créatures qui font plus d'une case
+## doivent être dans le même cas) … on dirait qu'elle ne part pas bien de sa base (normalement les cases sous ses
+## pieds 3x3 aucune ne devrait être en vert) »). L'auteur a raison sur les deux points, et c'est le MÊME : on peignait
+## et on cliquait la CASE D'ORIGINE — le coin haut-gauche — au lieu du corps.
+##
+## ⚠️ AUCUNE POSITION N'EST ÉCRITE D'AVANCE : la case à cliquer et ce qu'on attend sont DÉDUITS de la règle
+## (`arrivee_pour_case`, `cellules_du_corps`), et l'essai vérifie la PROPRIÉTÉ — la nouvelle carcasse couvre la case
+## cliquée — plutôt qu'un numéro de case.
+func test_une_grande_carcasse_se_peint_et_se_clique_en_entier() -> void:
+	_debut("Une créature de plusieurs cases se peint et se clique par sa carcasse, jamais par son coin")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	# ⚠️ ON LUI DONNE UN VRAI CORPS DE 3×3, comme le patron de l'auteur, et on écarte les autres : un corps large posé
+	# à l'aveugle recouvrirait la case d'un voisin, et l'essai ne mesurerait plus ce qu'il croit mesurer.
+	var camp: int = ecran.plateau.camp_de(heros)
+	for autre in ecran.plateaux_occupants():
+		if autre != heros:
+			ecran.plateau.retirer(autre)
+	ecran.plateau.retirer(heros)
+	var trois_par_trois := Vector2i(3, 3)
+	var depart := Vector2i(2, 2)
+	_verifier(
+		ecran.plateau.poser(heros, depart, camp, trois_par_trois),
+		"Le héros tient sur neuf cases"
+	)
+	ecran.positions_atteignables = ecran.plateau.cases_accessibles(
+		depart, ReglesTactiques.points_de_mouvement(heros), [] as Array[Vector2i], heros
+	)
+	_verifier(ecran.positions_atteignables.size() > 1, "Sa zone a de quoi faire")
+
+	# ⭐⭐⭐ LA ZONE PEINTE EST SA CARCASSE, MOINS SES PIEDS (« les cases sous ses pieds 3x3, aucune ne devrait être en
+	# vert »). ⚠️ `_les_cases_du_ployage` est LA porte du dessin : c'est elle que les deux nappes lisent.
+	var peintes: Array = ecran._les_cases_du_ployage(ecran.positions_atteignables.keys(), heros)
+	_verifier(not peintes.is_empty(), "La zone peint quelque chose")
+	var ses_pieds: Array = ecran.plateau.cellules_du_corps(depart, trois_par_trois)
+	_verifier(ses_pieds.size() > 1, "Ses pieds couvrent plusieurs cases")
+	for cellule in ses_pieds:
+		_verifier(not peintes.has(cellule), "Aucune case sous ses pieds n'est peinte")
+	# ⭐ ET CE QUI EST PEINT EST UNE CARCASSE ENTIÈRE, pas un semis de coins : chaque case peinte appartient au bloc
+	# d'un arrêt possible.
+	for cellule in peintes:
+		var dans_un_bloc := false
+		for arret: Vector2i in ecran.positions_atteignables:
+			if ecran.plateau.cellules_du_corps(arret, trois_par_trois).has(cellule):
+				dans_un_bloc = true
+				break
+		_verifier(dans_un_bloc, "Chaque case peinte appartient à la carcasse d'un arrêt possible")
+
+	# ⭐⭐ ET LE CLIC AU MILIEU DE SA ZONE LE DÉPLACE VRAIMENT : seconde moitié du bug — la zone ne se cliquait que sur
+	# son coin haut-gauche, et tout le reste du bleu ne faisait rien du tout.
+	var cible := Vector2i(-1, -1)
+	for arret: Vector2i in ecran.positions_atteignables:
+		if arret == depart:
+			continue
+		for cellule in ecran.plateau.cellules_du_corps(arret, trois_par_trois):
+			if ses_pieds.has(cellule):
+				continue
+			cible = cellule
+			break
+		if cible != Vector2i(-1, -1):
+			break
+	_verifier(cible != Vector2i(-1, -1), "L'essai a une case à cliquer hors de ses pieds")
+	if cible != Vector2i(-1, -1):
+		_clic(ecran, cible)
+		var rendu: Vector2i = ecran.plateau.origine_de(heros)
+		_verifier(rendu != depart, "Le clic au milieu de la zone déplace bien la carcasse")
+		_verifier(
+			ecran.plateau.cellules_du_corps(rendu, trois_par_trois).has(cible),
+			"…et sa nouvelle carcasse couvre la case cliquée"
+		)
+	# ⚠️ ET CET ÉCRAN A SES PROPRES PORTES DE PLACEMENT pour les patrons d'IA qui font naître, fusionner ou
+	# transformer une créature (voir `test_les_portes_de_la_grille_placent_et_rejoignent`, juste en dessous) : elles
+	# n'ont plus rien à voir avec la ligne du couloir, qui n'existe pas ici.
+
+	ecran.queue_free()
+	_fin("Une créature de plusieurs cases se peint et se clique par sa carcasse, jamais par son coin")
+
+
+## ⭐⭐⭐ LES PORTES DE PLACEMENT DES PATRONS, EN VERSION GRILLE (17 déc. 2026, règles dictées par l'auteur)
+##
+## « Une case LIBRE à une distance de 2-3 cases de l'invocateur », et pour les fusions « on l'exécute si elles sont
+## dans un rayon de déplacement (6 cases) l'une de l'autre ? ». C'est ce que ces portes répondent — et l'essai les
+## interroge SANS recopier un seul chiffre du jeu : il monte ses propres créatures, pose sa propre vitesse, et compare
+## ce qu'il a posé à ce que la porte répond.
+func test_les_portes_de_la_grille_placent_et_rejoignent() -> void:
+	_debut("Sur la grille : une invocation naît à 2-3 cases, une fusion ne se fait qu'à portée de déplacement")
+
+	var ecran: Variant = _une_partie()
+	var plateau: Variant = ecran.plateau
+	var invocateur: FicheEntite = ecran.groupes[0].membres[0]
+	var camarade: FicheEntite = ecran.groupes[1].membres[0]
+	var son_camp: int = plateau.camp_de(invocateur)
+	var sa_taille: Vector2i = plateau.taille_de(invocateur)
+
+	# ---- OÙ NAÎT UNE CRÉATURE INVOQUÉE ------------------------------------------------
+	var case: Vector2i = ecran.la_case_d_invocation(invocateur)
+	_verifier(case != ecran.AUCUNE_CASE, "Il y a une case libre à 2-3 cases de l'invocateur")
+	var ecart: int = plateau.distance_des_corps(
+		plateau.origine_de(invocateur), sa_taille, case, Vector2i.ONE
+	)
+	_verifier(ecart == 2 or ecart == 3, "…et elle est à 2 ou 3 cases de son corps (mesuré : %d)" % ecart)
+	_verifier(plateau.est_libre_pour(case, Vector2i.ONE, null, [] as Array[Vector2i]),
+		"…et c'est bien une case LIBRE")
+
+	var avant: int = ecran.groupes[0].membres.size()
+	var nee: FicheEntite = ecran.faire_naitre_pres_de(invocateur, _un_monstre("Renfort"))
+	_verifier(nee != null, "L'écran la fait naître")
+	_egal(ecran.groupes[0].membres.size(), avant + 1, "…dans le groupe de son invocateur")
+	_verifier(plateau.est_posee(nee), "…et sur le plateau")
+	_egal(plateau.origine_de(nee), case, "…exactement sur la case annoncée")
+	_verifier(ecran.ordre.has(nee), "…et elle entre dans l'ordre du tour (sinon elle ne jouerait jamais)")
+	_verifier(ecran.sprites.has(nee), "…avec son image")
+	_verifier(ecran.etiquettes.has(nee), "…et son étiquette")
+
+	# ---- UNE CRÉATURE CONSOMMÉE QUITTE LE TERRAIN -------------------------------------
+	var ses_cases: Array[Vector2i] = plateau.cellules_de(nee)
+	ecran.enlever_du_champ(nee)
+	_verifier(not plateau.est_posee(nee), "Une créature consommée quitte le plateau")
+	for cellule in ses_cases:
+		_verifier(not plateau.est_occupee(cellule),
+			"…et ses cases se rouvrent (une mine qui explose ne bloque plus le passage)")
+	_verifier(not ecran.sprites.has(nee), "…son image s'en va")
+	_verifier(not ecran.etiquettes.has(nee), "…et son étiquette avec")
+
+	# ---- UNE MÉTAMORPHOSE SE POSE SUR LES MÊMES CASES ---------------------------------
+	var sa_place: Vector2i = plateau.origine_de(invocateur)
+	var obtenue: FicheEntite = ecran.remplacer_par(invocateur, _un_monstre("Forme nouvelle"))
+	_verifier(obtenue != null, "La métamorphose a lieu")
+	if obtenue != null:
+		_egal(plateau.origine_de(obtenue), sa_place,
+			"…sur les MÊMES cases : la bête ne se téléporte pas en changeant de forme")
+		_verifier(not ecran.ordre.has(invocateur), "…l'ancienne quitte l'ordre du tour")
+		_verifier(ecran.ordre.has(obtenue), "…et la nouvelle y prend sa place")
+
+	# ---- LA FUSION : UN RAYON DE DÉPLACEMENT, LU SUR LA FICHE -------------------------
+	# ⚠️ LA VITESSE EST CELLE DE L'ESSAI, jamais un chiffre du jeu : la porte doit lire CELLE DE LA CRÉATURE, et
+	# l'essai compare ce qu'il a posé à ce que la porte répond.
+	var vitesse_de_l_essai := 3
+	var referente: FicheEntite = obtenue if obtenue != null else invocateur
+	referente.vitesse_cases = vitesse_de_l_essai
+	_egal(ReglesTactiques.points_de_mouvement(referente), vitesse_de_l_essai,
+		"La porte lit la vitesse de la créature, et rien d'autre")
+	var rayon := ReglesTactiques.points_de_mouvement(referente)
+
+	# 1. CÔTÉ À CÔTÉ : la fusion est permise.
+	var voisine := _une_case_libre_contre(ecran, camarade, referente)
+	_verifier(voisine != Vector2i(-1, -1), "L'essai trouve une case libre contre l'invocateur")
+	if voisine != Vector2i(-1, -1):
+		var taille_camarade: Vector2i = plateau.taille_de(camarade)
+		plateau.retirer(camarade)
+		plateau.poser(camarade, voisine, son_camp, taille_camarade)
+		_egal(plateau.distance_des_corps(
+			plateau.origine_de(referente), plateau.taille_de(referente),
+			plateau.origine_de(camarade), taille_camarade
+		), 1, "…et le voisin est bien à une case")
+		_verifier(ecran.les_deux_peuvent_fusionner(referente, camarade),
+			"Collés l'un à l'autre, deux pendants peuvent fusionner")
+
+		# 2. HORS DU RAYON : la fusion n'a pas lieu.
+		var loin := _une_case_libre_hors_de(ecran, camarade, referente, rayon)
+		_verifier(loin != Vector2i(-1, -1), "Le plateau a une case libre hors du rayon de déplacement")
+		if loin != Vector2i(-1, -1):
+			plateau.retirer(camarade)
+			plateau.poser(camarade, loin, son_camp, taille_camarade)
+			_verifier(not ecran.les_deux_peuvent_fusionner(referente, camarade),
+				"Hors de ce rayon, la fusion n'a pas lieu")
+
+	# 3. UN PENDANT QUI N'EST PAS SUR LE PLATEAU NE FUSIONNE PAS.
+	plateau.retirer(camarade)
+	_verifier(not ecran.les_deux_peuvent_fusionner(referente, camarade),
+		"Une créature absente du plateau ne peut pas fusionner")
+
+	ecran.queue_free()
+	_fin("Sur la grille : une invocation naît à 2-3 cases, une fusion ne se fait qu'à portée de déplacement")
+
+
+## Une case libre COLLÉE au corps de `reference` (une des huit cases qui le bordent), ou `Vector2i(-1, -1)`.
+func _une_case_libre_contre(ecran: Variant, unite: FicheEntite, reference: FicheEntite) -> Vector2i:
+	var plateau: Variant = ecran.plateau
+	var taille: Vector2i = plateau.taille_de(unite)
+	for autour in [
+		Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0),
+		Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1),
+	]:
+		var case: Vector2i = plateau.origine_de(reference) + autour
+		if plateau.est_libre_pour(case, taille, null, [] as Array[Vector2i]):
+			return case
+	return Vector2i(-1, -1)
+
+
+## Une case libre ASSEZ LOIN de `reference` pour sortir de `rayon`, ou `Vector2i(-1, -1)`.
+func _une_case_libre_hors_de(ecran: Variant, unite: FicheEntite, reference: FicheEntite, rayon: int) -> Vector2i:
+	var plateau: Variant = ecran.plateau
+	var taille: Vector2i = plateau.taille_de(unite)
+	var sienne: Vector2i = plateau.taille_de(reference)
+	for y in range(plateau.hauteur):
+		for x in range(plateau.largeur):
+			var case := Vector2i(x, y)
+			if not plateau.est_libre_pour(case, taille, null, [] as Array[Vector2i]):
+				continue
+			if plateau.distance_des_corps(
+				plateau.origine_de(reference), sienne, case, taille
+			) > rayon:
+				return case
+	return Vector2i(-1, -1)
 
 
 ## ==============================================================================
@@ -3421,6 +3803,368 @@ func test_une_attaque_de_base_de_zone_prend_ce_qui_est_dans_sa_zone() -> void:
 ## ou un blast, elle ne dit pas « où » mais « vers où » (voir ReglesTactiques.cases_d_une_forme), et
 ## `_placement_de_zone` essaie donc toutes les orientations accessibles en gardant celle qui couvre le plus
 ## d'ennemis. C'est la MÊME boucle que pour une zone centrée, et une seule règle de rentabilité.
+func test_la_portee_vient_aussi_des_attaques_de_base() -> void:
+	var nom := "La portée d'une créature vient de son arme ET de ses attaques de base"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	_verifier(monstre != null, "L'essai a un monstre posé (sinon il ne prouve rien)")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# ⚠️⚠️ ON LUI RETIRE SON ARME, et c'est exactement le cas de Lashiec : sa fiche ne lui en donne aucune. C'était
+	# tout le défaut — la porte ne lisait que l'arme ÉQUIPÉE, donc une créature sans arme était crue au corps à corps.
+	monstre.equipement.erase(GameConstants.SlotType.MAIN_D)
+	var portee_sans_attaque: int = ecran._portee_de(monstre)
+
+	# ⭐ SON ATTAQUE DE BASE PORTE LOIN : un cône, comme le Thunder halbert de Lashiec.
+	var cone := _un_pouvoir_de_degats(0)
+	cone.nom = "Cône de l'essai"
+	cone.basic_attack = true
+	cone.forme_de_zone = GameConstants.FormeDeZone.CONE
+	cone.taille_de_zone = 7
+	cone.cible_plateau = GameConstants.Target.ENEMY
+	monstre.capacites_innées.append(cone)
+	_egal(monstre.get_attaques_de_base().size(), 1, "Sa fiche déclare bien une attaque de base")
+
+	var portee_avec_attaque: int = ecran._portee_de(monstre)
+	_egal(portee_avec_attaque, cone.taille_de_zone,
+		"Une forme directionnelle porte à sa taille de zone (la règle de l'auteur, pour un cône)")
+	_verifier(portee_avec_attaque > portee_sans_attaque,
+		"…et la portée reconnue grandit avec elle (%d sans, %d avec)" % [
+			portee_sans_attaque, portee_avec_attaque
+		])
+
+	# ⚠️⚠️ ET ELLE SE LIT SUR LA DISTANCE DES CORPS : une cible posée DANS cette portée est maintenant vue comme
+	# atteignable — c'est ce qui fait frapper la créature de loin au lieu de la faire foncer au contact.
+	var cible: FicheEntite = ecran.equipe[0]
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_de_la_cible: int = ecran.plateau.camp_de(cible)
+	for occupant in ecran.plateaux_occupants():
+		if occupant != monstre and occupant != cible:
+			ecran.plateau.retirer(occupant)
+	ecran.plateau.retirer(monstre)
+	ecran.plateau.retirer(cible)
+	var une_case := Vector2i(1, 1)
+	ecran.plateau.poser(monstre, Vector2i(5, 5), camp_du_monstre, une_case)
+	ecran.plateau.poser(
+		cible, Vector2i(5, 5) + Vector2i(0, cone.taille_de_zone), camp_de_la_cible, une_case
+	)
+	var ecart: int = ecran.plateau.distance_des_corps(
+		ecran.plateau.origine_de(monstre), une_case,
+		ecran.plateau.origine_de(cible), une_case
+	)
+	_egal(ecart, cone.taille_de_zone, "La cible est à la portée exacte du cône")
+	_verifier(ecran._cibles_a_portee(monstre).has(cible),
+		"…et elle est jugée À PORTÉE (c'est ce qui le fait frapper au lieu de se coller à elle)")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ L'IA DU PLATEAU NE VISE PAS CE QUI NE RÉPOND PAS À SON POUVOIR (17 déc. 2026 — retour de l'auteur :
+## « lashiec a tenté encore une fois un deathspell sur wren alors que celui-ci est immunisé (l'IA est censé tester
+## les résistances pour choisir ses cibles) »).
+##
+## ⚠️⚠️ LE MAILLON MANQUANT N'ÉTAIT PAS LE CHOIX DU POUVOIR : `_cibles_a_portee_par_le_pouvoir` écartait DÉJÀ les
+## insensibles, avec la règle du classeur (`ReglesCombat.la_cible_repond_au_pouvoir`). C'est l'ÉCRAN qui la défaisait
+## au moment de TIRER, en visant « l'ennemi le plus proche » — donc l'insensible dès qu'il était un peu plus près.
+## ⭐⭐ L'essai place donc l'insensible PLUS PRÈS, et le dit : c'est le piège, et c'est ce que l'ancien code visait.
+func test_l_ia_du_plateau_ne_vise_pas_une_creature_insensible() -> void:
+	var nom := "L'IA du plateau ne vise pas une créature insensible"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	_verifier(monstre != null, "L'essai a un monstre posé (sinon il ne prouve rien)")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	var insensible: FicheEntite = ecran.equipe[0]
+	var ordinaire: FicheEntite = ecran.equipe[1]
+
+	# ⚠️⚠️ LES CAMPS SE LISENT AVANT DE RETIRER QUOI QUE CE SOIT (sinon les deux héros passent pour des alliés).
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_de_l_equipe: int = ecran.plateau.camp_de(insensible)
+	var une_case := Vector2i(1, 1)
+
+	# LE POUVOIR DE L'ESSAI : il blesse, il porte loin, et son ÉLÉMENT DE TOUCHE est celui que l'insensible encaisse
+	# à 100 %. ⚠️ L'essai le DEMANDE à la règle du jeu en cours (`element_touche`) : il ne parie donc pas sur le
+	# système de règles de la partie, et il n'a besoin d'aucune constante.
+	var sort := _un_pouvoir_de_degats(6)
+	sort.nom = "Le sort de l'essai"
+	sort.cible_plateau = GameConstants.Target.ENEMY
+	var element: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
+	sort.effets[0].type_degats = element
+	var params := ParametresD100.new()
+	params.element_touche = element
+	sort.parametres_d100 = params
+	monstre.capacites_innées.append(sort)
+	monstre.ai_bit = 100
+	# ⚠️⚠️ UNE RÉSISTANCE QUI ÉCARTE SANS ANNULER LES DÉGÂTS : c'est ce qui rend l'essai DÉCISIF. À 100 %, la
+	# cible encaisserait zéro et resterait à ses PV pleins même visée — l'essai serait vert sans rien prouver.
+	# Le seuil se LIT (`RESISTANCE_QUI_ECARTE_UNE_CIBLE`), il ne se recopie pas : l'auteur le règle quand il veut.
+	insensible.resistances = { element: GameConstants.RESISTANCE_QUI_ECARTE_UNE_CIBLE + 1 }
+
+	for occupant in ecran.plateaux_occupants():
+		ecran.plateau.retirer(occupant)
+	ecran.plateau.poser(monstre, Vector2i(1, 5), camp_du_monstre, une_case)
+	ecran.plateau.poser(insensible, Vector2i(3, 5), camp_de_l_equipe, une_case)
+	ecran.plateau.poser(ordinaire, Vector2i(6, 5), camp_de_l_equipe, une_case)
+
+	var ecart_insensible: int = ecran.plateau.distance_des_corps(
+		Vector2i(1, 5), une_case, Vector2i(3, 5), une_case
+	)
+	var ecart_ordinaire: int = ecran.plateau.distance_des_corps(
+		Vector2i(1, 5), une_case, Vector2i(6, 5), une_case
+	)
+	_verifier(
+		ecart_insensible < ecart_ordinaire,
+		"L'insensible est le PLUS PROCHE (%d cases contre %d) : c'est le piège" % [
+			ecart_insensible, ecart_ordinaire
+		]
+	)
+	_verifier(
+		not ecran.regles.la_cible_repond_au_pouvoir(monstre, sort, insensible),
+		"Le montage est bon : l'insensible ne répond pas au pouvoir"
+	)
+	_verifier(
+		ecran.regles.la_cible_repond_au_pouvoir(monstre, sort, ordinaire),
+		"…et l'autre y répond (sinon l'essai ne prouverait rien)"
+	)
+	# ⚠️ CE QUE L'ANCIEN ÉCRAN VISait : le plus proche, sans rien demander. C'est armé, et c'est le correctif qui
+	# doit l'empêcher de tirer.
+	_egal(
+		ecran._cible_la_plus_proche(monstre), insensible,
+		"…et « le plus proche » EST l'insensible : le piège est bien armé"
+	)
+
+	# LA CRÉATURE JOUE SON TOUR, avec le joueur qui relâche les clics du journal (voir l'essai des attaques de base).
+	# ⚠️⚠️ ELLE EST IMMOBILE, ET CE N'EST PAS UN DÉTAIL : sans cela elle peut avancer et frapper au CONTACT le plus
+	# proche — c'est-à-dire l'insensible — et l'essai ne parlerait plus du ciblage d'un POUVOIR.
+	monstre.vitesse_cases = 0
+	ecran.unite_active = monstre
+	var cliquer := func() -> void:
+		for _trame in range(400):
+			if not is_instance_valid(ecran):
+				return
+			await get_tree().process_frame
+			if not is_instance_valid(ecran):
+				return
+			if ecran.en_attente_validation:
+				ecran.validation_log_recue.emit()
+
+	# ⚠️⚠️ PLUSIEURS TOURS, PARCE QUE LE TIRAGE DU CLASSEUR NE DONNE PAS FORCÉMENT UN POUVOIR À CHAQUE TOUR (ses
+	# seuils sont des probabilités, et la garde de puissance ne fait que les majorer) : mesuré — un seul tour rendait
+	# l'essai instable. On joue donc jusqu'à voir le pouvoir PARTIR, et c'est cette mesure-là qu'on juge.
+	var parti := false
+	for _tour in range(20):
+		cliquer.call()
+		await ecran._jouer_le_monstre(monstre)
+		if not is_instance_valid(ecran):
+			break
+		if ordinaire.pv_actuels < ordinaire.pv_max:
+			parti = true
+			break
+
+	_verifier(parti, "Le pouvoir est bien parti au moins une fois (sinon l'essai ne prouve rien)")
+	_verifier(
+		insensible.pv_actuels == insensible.pv_max,
+		"…et l'insensible, qui était le PLUS PROCHE, n'a jamais rien pris (%d/%d PV)" % [
+			insensible.pv_actuels, insensible.pv_max
+		]
+	)
+	_verifier(
+		parti,
+		"…tandis que le pouvoir est parti sur celui qui répond (%d/%d PV)" % [
+			ordinaire.pv_actuels, ordinaire.pv_max
+		]
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+## ⭐⭐⭐ LE TOUR D'UN ADVERSAIRE NE DEMANDE QU'UN CLIC, À LA FIN (17 déc. 2026 — demande de l'auteur : « pour le tour
+## d'un adversaire on doit cliquer après leur déplacement et après leur action -> possible de mettre un seul clic à
+## la fin de son tour »).
+##
+## ⚠️⚠️ LA CONSTANTE SE LIT, ELLE NE SE RECOPIE PAS : allumée (le défaut), un adversaire attend UN clic — celui de
+## la fin de son tour — et son déplacement ne laisse passer qu'un battement ; éteinte, il joue son tour seul et n'en
+## attend AUCUN. L'essai éprouve donc la même règle dans les deux cas, et il reste vrai quel que soit le réglage.
+func test_un_adversaire_ne_demande_qu_un_clic_par_tour() -> void:
+	var nom := "Un adversaire ne demande qu'un clic par tour (ou aucun, si le clic est éteint)"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	var cible: FicheEntite = ecran.equipe[0]
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# ⚠️ ON LUI FAIT FAIRE UN VRAI DÉPLACEMENT : c'est la question — avant, la marche demandait son propre clic. On
+	# pose donc la bête LOIN de sa proie (hors de son allonge) et de quoi marcher jusqu'à elle.
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_de_l_equipe: int = ecran.plateau.camp_de(cible)
+	for occupant in ecran.plateaux_occupants():
+		ecran.plateau.retirer(occupant)
+	var une_case := Vector2i(1, 1)
+	ecran.plateau.poser(monstre, Vector2i(1, 5), camp_du_monstre, une_case)
+	ecran.plateau.poser(cible, Vector2i(7, 5), camp_de_l_equipe, une_case)
+	monstre.vitesse_cases = 6
+	# ⭐ ON LANCE VRAIMENT SON TOUR, comme l'essai voisin : poser `unite_active` ne fait rien jouer du tout — c'est
+	# `_commencer_le_tour` qui ouvre la main et appelle l'IA.
+	var index: int = ecran.ordre.find(monstre)
+	_verifier(index >= 0, "Le monstre est bien dans l'ordre du tour")
+	if index < 0:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	ecran.index_du_tour = index
+	ecran._commencer_le_tour()
+
+	# ⚠️ ON COMPTE LES MONTÉES DE L'ATTENTE, PAS LES TRAMES : `en_attente_validation` reste vrai tant que le joueur
+	# n'a pas cliqué — la compter à chaque trame donnerait des dizaines.
+	var attentes := 0
+	var attendait := false
+	for _trame in range(900):
+		await get_tree().process_frame
+		if not is_instance_valid(ecran) or ecran.combat_fini or ecran.unite_active != monstre:
+			break
+		if ecran.en_attente_validation and not attendait:
+			attentes += 1
+		attendait = ecran.en_attente_validation
+		if ecran.en_attente_validation:
+			ecran.validation_log_recue.emit()
+
+	var attendu := 1 if GameConstants.CLIC_A_CHAQUE_ACTION else 0
+	_egal(
+		attentes, attendu,
+		"Le tour du monstre a demandé %d clic(s) (le réglage `CLIC_A_CHAQUE_ACTION` vaut %s)" % [
+			attentes, str(GameConstants.CLIC_A_CHAQUE_ACTION)
+		]
+	)
+	_verifier(attentes <= 1, "…et jamais un clic après son déplacement ET un après son action")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ LA POSTURE HYBRIDE SE PLACE POUR COUVRIR (règle de l'auteur, 17 déc. 2026 : « comme lashiec, elle ne
+## cherche pas forcément à reculer mais cherche à se placer pour inclure le maximum d'adversaire dans ses attaques
+## de zone »).
+##
+## ⚠️⚠️ DEUX CHOSES À ÉPROUVER, ET ELLES SONT SÉPARÉES : la RÈGLE DE PLACEMENT (`IaTactique.case_qui_couvre_le_plus`,
+## qui ne connaît que la grille — on la nourrit donc d'une note de mon cru), et la NOTE QUE L'ÉCRAN LUI DONNE
+## (`_couverture_depuis`, qui, elle, lit la forme du pouvoir et les ennemis du plateau).
+func test_la_posture_hybride_se_place_pour_couvrir() -> void:
+	var nom := "La posture hybride se place pour couvrir"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var monstre: FicheEntite = _un_adversaire_pose(ecran)
+	_verifier(monstre != null, "L'essai a un monstre posé (sinon il ne prouve rien)")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# ⚠️ ON DONNE UN PLATEAU PROPRE : la créature seule, à une case connue, sans obstacle. Les cases atteignables
+	# sont donc celles à moins de `points` cases, et la note peut les désigner une par une.
+	# ⚠️⚠️ LES CAMPS SE LISENT AVANT DE RETIRER QUI QUE CE SOIT : un `camp_de` d'une créature non posée rend
+	# CAMP_AUCUN, et les deux héros seraient alors dans le MÊME camp que le monstre — donc comptés comme des alliés,
+	# et jamais couverts. (C'est exactement l'erreur que cet essai a attrapée du premier coup.)
+	var camp_du_monstre: int = ecran.plateau.camp_de(monstre)
+	var camp_de_l_equipe: int = ecran.plateau.camp_de(ecran.equipe[0])
+	for occupant in ecran.plateaux_occupants():
+		ecran.plateau.retirer(occupant)
+	var ici := Vector2i(5, 5)
+	var une_case := Vector2i(1, 1)
+	ecran.plateau.poser(monstre, ici, camp_du_monstre, une_case)
+	var points := 3
+
+	# ⭐ A) LA RÈGLE DE PLACEMENT, NOURRIE D'UNE NOTE DE MON CRU. ⚠️ Les cases sont celles du plateau, en clair :
+	# (5,6) est à UNE case (donc la moins chère), (3,5) à DEUX — et les deux couvrent autant. C'est ce qui doit
+	# faire gagner la moins chère, alors que (3,5) est examinée AVANT elle (l'ordre est fixe : haut en bas, puis
+	# gauche à droite) : sans la préférence du coût, c'est (3,5) qui l'emporterait.
+	var notes := {
+		Vector2i(5, 6): 3,
+		Vector2i(3, 5): 3,
+	}
+	var note_a_mon_cru := func(cellule: Vector2i) -> int:
+		return int(notes.get(cellule, 0))
+	var choisie: Vector2i = IaTactique.case_qui_couvre_le_plus(ecran.plateau, monstre, points, note_a_mon_cru)
+	_egal(choisie, Vector2i(5, 6), "à couverture égale, elle prend la case la MOINS chère, pas la première venue")
+
+	# ⭐⭐ ELLE NE SE DÉPLACE QUE POUR FAIRE STRICTEMENT MIEUX. Sa propre case couvre 2 : aucune autre ne fait
+	# mieux, donc elle RESTE — c'est le « elle ne cherche pas forcément à reculer » de l'auteur.
+	var notes_sur_place := {ici: 2, Vector2i(5, 6): 2, Vector2i(4, 4): 2}
+	var note_sur_place := func(cellule: Vector2i) -> int:
+		return int(notes_sur_place.get(cellule, 0))
+	_egal(
+		IaTactique.case_qui_couvre_le_plus(ecran.plateau, monstre, points, note_sur_place), ici,
+		"à couverture égale avec celle qu'elle tient déjà, elle ne bouge pas"
+	)
+
+	# ⭐⭐⭐ ET QUAND RIEN NE COUVRE RIEN, ELLE N'EST PAS PLACÉE DU TOUT : c'est `(-1, -1)`, et l'appelant garde son
+	# placement ordinaire (un hybride qui ne couvre rien doit pouvoir avancer et frapper, pas rester planté).
+	var note_vide := func(_cellule: Vector2i) -> int:
+		return 0
+	_egal(
+		IaTactique.case_qui_couvre_le_plus(ecran.plateau, monstre, points, note_vide), Vector2i(-1, -1),
+		"aucune couverture nulle part : ce n'est pas à cette règle de décider où se tenir"
+	)
+
+	# ⭐ B) LA NOTE DE L'ÉCRAN, SUR UNE VRAIE FORME ET DE VRAIS ENNEMIS. Les deux héros sont alignés sur la MÊME
+	# LIGNE que la créature : une ligne de 7 qui part d'elle les traverse tous les deux dans l'axe, et un seul si
+	# elle tire de biais. C'est toute la question de l'auteur — « inclure le maximum d'adversaire ».
+	# ⚠️⚠️ UNE LIGNE, PAS UN CÔNE, ET C'EST MESURÉ : depuis une case en diagonale, un cône de 7 couvre QUAND MÊME
+	# les deux héros (il s'élargit en s'éloignant — voir `ReglesTactiques.cases_d_une_forme`). L'essai veut une
+	# forme dont la direction se voie, donc une ligne, qui est large d'une seule case.
+	var cible_a: FicheEntite = ecran.equipe[0]
+	var cible_b: FicheEntite = ecran.equipe[1]
+	ecran.plateau.retirer(cible_a)
+	ecran.plateau.retirer(cible_b)
+	ecran.plateau.poser(cible_a, Vector2i(5, 5), camp_de_l_equipe, une_case)
+	ecran.plateau.poser(cible_b, Vector2i(6, 5), camp_de_l_equipe, une_case)
+	var ligne := _un_pouvoir_de_zone(GameConstants.FormeDeZone.LINE, 7)
+	_verifier(ecran._le_pouvoir_vise_une_zone(ligne), "L'essai a bien une attaque de zone")
+
+	# ⚠️ LA CRÉATURE SE REPOSE À L'OUEST DES DEUX HÉROS — elle ne peut pas se tenir sur la case qu'ils occupent.
+	var dans_l_axe_case := Vector2i(2, 5)
+	var de_biais_case := Vector2i(2, 2)
+	ecran.plateau.retirer(monstre)
+	ecran.plateau.poser(monstre, dans_l_axe_case, camp_du_monstre, une_case)
+	var dans_l_axe: int = ecran._couverture_depuis(dans_l_axe_case, monstre, [ligne])
+	var de_biais: int = ecran._couverture_depuis(de_biais_case, monstre, [ligne])
+	_egal(dans_l_axe, 2, "dans l'axe, la ligne traverse les DEUX héros")
+	_egal(de_biais, 1, "de biais, elle n'en traverse qu'un — c'est la CASE qui change tout")
+
+	# ⭐⭐⭐ ET LA RÈGLE COMPLÈTE, AVEC CETTE NOTE-LÀ : posée de biais (elle n'y couvre qu'un héros), la créature
+	# doit SORTIR de sa case pour aller là où sa ligne les traverse tous les deux. C'est la posture hybride, mesurée.
+	ecran.plateau.retirer(monstre)
+	ecran.plateau.poser(monstre, de_biais_case, camp_du_monstre, une_case)
+	var ou: Vector2i = IaTactique.case_qui_couvre_le_plus(
+		ecran.plateau, monstre, ReglesTactiques.points_de_mouvement(monstre),
+		Callable(ecran, "_couverture_depuis").bind(monstre, [ligne])
+	)
+	_verifier(ou != Vector2i(-1, -1), "avec deux héros alignés, elle trouve une case qui les couvre")
+	_egal(
+		ecran._couverture_depuis(ou, monstre, [ligne]), dans_l_axe,
+		"…et la case trouvée couvre autant que dans l'axe (%s, depuis %s)" % [str(ou), str(dans_l_axe_case)]
+	)
+	_verifier(ou != de_biais_case, "…ce n'est PAS celle qu'elle tenait : elle se déplace pour couvrir")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
 func test_une_attaque_de_base_en_cone_se_vise_et_prend_la_bonne_direction() -> void:
 	var nom := "Une attaque de base en cône se vise, et ne prend que sa direction"
 	_debut(nom)
@@ -3700,9 +4444,19 @@ func test_le_tour_d_un_monstre_attend_le_clic_du_joueur() -> void:
 			)
 			ecran.validation_log_recue.emit()
 
+	# ⭐⭐⭐ LE NOMBRE D'ATTENTES SE LIT DANS LA CONSTANTE, il ne se recopie pas (convention du projet) : à
+	# `CLIC_A_CHAQUE_ACTION` FAUX (17 déc. 2026), la grille ne réclame AUCUN clic — le monstre joue son tour d'un
+	# trait, séparé par `PAUSE_ENTRE_LES_ACTIONS`. Exiger un clic ferait rougir l'essai pour un réglage de l'auteur.
+	# ⚠️ CE QUI RESTE ÉPROUVÉ DANS LES DEUX MODES, et c'est l'essentiel : le tour du monstre VA AU BOUT (il rend la
+	# main), et il ne laisse AUCUNE attente ouverte derrière lui. Quand l'écran demande, c'est la boucle ci-dessus qui
+	# l'a vérifié — elle exige que l'indicateur soit allumé pendant l'attente.
+	var attendu := 1 if GameConstants.CLIC_A_CHAQUE_ACTION else 0
 	_verifier(
-		attentes >= 1,
-		"Le monstre a attendu un clic avant d'enchaîner (attentes comptées : %d)" % attentes
+		attentes >= attendu,
+		"Le monstre %s (attentes comptées : %d, réglage `CLIC_A_CHAQUE_ACTION` = %s)" % [
+			"a attendu le clic du joueur" if attendu > 0 else "ne réclame aucun clic, le réglage les ayant éteints",
+			attentes, str(GameConstants.CLIC_A_CHAQUE_ACTION)
+		]
 	)
 	_verifier(ecran.unite_active != monstre, "…et il a bien rendu la main ensuite")
 	_verifier(not ecran.en_attente_validation, "…sans laisser une attente ouverte derrière lui")
@@ -3711,44 +4465,43 @@ func test_le_tour_d_un_monstre_attend_le_clic_du_joueur() -> void:
 	_fin(nom)
 
 
-## ⭐⭐⭐ UN MONSTRE JOUE SES ANIMATIONS PLUS LENTEMENT QU'UN HÉROS (16 déc. 2026, demande de l'auteur : « quand un
-## ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »).
+## ⭐⭐⭐ LES DEUX CAMPS JOUENT LEURS ANIMATIONS À LA VITESSE DE LA GRILLE (16 déc. 2026 : « quand un ennemi agit,
+## j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) » ; ⚠️ étendu aux HÉROS le 17 déc. 2026
+## — « inclus les animations des joueurs également stp je ne sais pas pourquoi on a séparé »).
 ##
-## ⚠️⚠️ L'ESSAI NE RECOPIE PAS LE NOMBRE : il LIT celui du jeu (GameConstants.VITESSE_DES_EFFETS_DE_L_IA) et
-## éprouve le MÉCANISME — un monstre le reçoit, un héros n'y touche pas. L'auteur peut donc le régler entre deux
-## essais sans que cet essai rougisse, tant qu'il reste plus lent que l'original.
-##
-## ⚠️ LA FACE DU HÉROS EST LA PLUS IMPORTANTE POUR LES DEUX ÉCRANS : il garde la vitesse de l'écran classique. Sans
-## elle, un ralentissement posé trop haut ralentirait aussi le geste du joueur — ce qu'il n'a pas demandé.
-func test_seul_le_tour_d_un_monstre_ralentit_les_animations() -> void:
-	var nom := "Un monstre joue ses animations plus lentement qu'un héros"
+## ⚠️⚠️ L'ESSAI NE RECOPIE PAS LE NOMBRE : il LIT celui du jeu (GameConstants.VITESSE_DES_ANIMATIONS_EN_TACTIQUE) et
+## éprouve le MÉCANISME — les DEUX camps la reçoivent. L'auteur peut donc la régler entre deux essais sans que cet
+## essai rougisse, tant qu'elle reste différente de la vitesse d'origine.
+func test_les_deux_camps_ralentissent_leurs_animations() -> void:
+	var nom := "Les deux camps jouent leurs animations à la vitesse de la grille"
 	_debut(nom)
 
 	var ecran: Variant = _une_partie()
 
-	# LE HÉROS D'ABORD : c'est lui qui donne le témoin.
-	_au_tour_de(ecran, ecran.equipe[0])
-	_egal(ecran._vitesse_des_effets(), 1.0, "Le tour d'un héros garde la vitesse de l'écran classique")
+	# ⚠️ LE RÉGLAGE SE LIT, ET ON LE QUALIFIE : l'essai n'aurait aucun sens si la constante valait 1 (rien ne
+	# serait ralenti) — c'est ce qui le rend vrai quel que soit le nombre qu'il choisit.
+	_verifier(
+		GameConstants.VITESSE_DES_ANIMATIONS_EN_TACTIQUE < 1.0,
+		"Le réglage de la grille est bien PLUS LENT que l'origine (obtenu : %f)"
+			% GameConstants.VITESSE_DES_ANIMATIONS_EN_TACTIQUE
+	)
 
-	# LE MONSTRE ENSUITE.
+	# LE HÉROS : c'est la face que l'auteur a demandé d'inclure, et celle qui valait 1 avant.
+	_au_tour_de(ecran, ecran.equipe[0])
+	_egal(
+		ecran._vitesse_des_effets(), GameConstants.VITESSE_DES_ANIMATIONS_EN_TACTIQUE,
+		"Le tour d'un héros lit la vitesse de la grille (il gardait 1 avant le 17 déc. 2026)"
+	)
+
+	# LE MONSTRE.
 	var monstre := _un_adversaire_pose(ecran)
 	_verifier(monstre != null, "L'essai a un monstre posé, sans quoi il ne prouverait rien")
 	if monstre != null:
 		ecran.unite_active = monstre
 		_egal(
-			ecran._vitesse_des_effets(), GameConstants.VITESSE_DES_EFFETS_DE_L_IA,
-			"Le tour d'un monstre lit la vitesse du jeu"
+			ecran._vitesse_des_effets(), GameConstants.VITESSE_DES_ANIMATIONS_EN_TACTIQUE,
+			"…et celui d'un monstre lit la même"
 		)
-		_verifier(
-			GameConstants.VITESSE_DES_EFFETS_DE_L_IA < 1.0,
-			"…et cette vitesse est bien PLUS LENTE que l'origine (obtenu : %f)"
-				% GameConstants.VITESSE_DES_EFFETS_DE_L_IA
-		)
-
-	# ⚠️ ET SANS UNITÉ ACTIVE, LA VITESSE D'ORIGINE REVIENT : c'est l'état d'un écran qui vient de se monter, ou
-	# d'un combat déjà fini — il n'a aucune raison de ralentir un effet au hasard.
-	ecran.unite_active = null
-	_egal(ecran._vitesse_des_effets(), 1.0, "Sans unité active, la vitesse d'origine revient")
 
 	ecran.queue_free()
 	_fin(nom)
@@ -3913,6 +4666,65 @@ func test_un_pouvoir_qui_vise_les_morts_trouve_le_cadavre() -> void:
 		not ecran._cibles_du_pouvoir(ordinaire).has(tombe),
 		"Sans le drapeau, un corps ne se vise pas"
 	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ UN CORPS RELEVÉ REPREND SON IMAGE (17 déc. 2026 — le pendant de `_laisser_le_corps`, qui manquait).
+##
+## ⚠️⚠️ LE DÉFAUT EST APPARU LE JOUR OÙ UN POUVOIR A PU RELEVER UN MORT : la grille grise le pion d'un corps et
+## l'arrête sur son clip de mort (c'est voulu, et c'est ce qui permet de le viser) — mais RIEN ne défaisait ce gris.
+## Un héros remis debout se battait donc GRIS et affaissé à terre, avec des PV pleins.
+##
+## ⚠️⚠️ L'ESSAI PASSE PAR LE VRAI GESTE — un pouvoir choisi, un clic sur la case — et il vérifie LES DEUX FACES :
+## gris AVANT, blanc APRÈS, et de nouveau compté parmi les vivants. Des PV rendus sans l'image, ou l'image sans les
+## PV, seraient chacun un demi-défaut.
+func test_un_cadavre_releve_reprend_son_image() -> void:
+	var nom := "Un cadavre relevé reprend son image et reprend sa place parmi les vivants"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var tombe: FicheEntite = ecran.equipe[1]
+	_au_tour_de(ecran, heros)
+
+	# Le camarade tombe : son pion reste sur sa case, grisé, arrêté sur son clip de mort.
+	tombe.pv_actuels = 0
+	ecran._laisser_le_corps(tombe)
+	_verifier(not tombe.est_vivant(), "Le camarade est bien tombé")
+	var pion: Node2D = ecran.sprites.get(tombe)
+	_verifier(pion != null, "L'essai a un pion pour le corps (sinon il ne prouverait rien)")
+	if pion == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	_verifier(pion.modulate != Color.WHITE, "…et son pion est bien grisé (obtenu : %s)" % str(pion.modulate))
+
+	# LE POUVOIR QUI LE RELÈVE, monté ici : un soin qui DÉCLARE viser les morts.
+	var soin := EffetCapacite.new()
+	soin.type = GameConstants.Effect.HEAL
+	soin.cible_stat = GameConstants.EffectTarget.HP
+	soin.formule = "20"
+	var rappel := FicheCapacite.new()
+	rappel.nom = "Le réveil de l'essai"
+	rappel.cost = GameConstants.AbilityCost.ATWILL
+	rappel.cible = GameConstants.Target.ALLY
+	rappel.cible_plateau = GameConstants.Target.ALLY
+	rappel.range_squares = 40
+	rappel.cible_les_morts = true
+	rappel.effets = ([soin] as Array[EffetCapacite])
+	ecran._choisir_un_pouvoir({
+		"type": ActionsDeCombat.CAPACITE,
+		"capacite": rappel,
+		"objet": null,
+		"utilisable": true,
+	})
+	_clic(ecran, ecran.plateau.origine_de(tombe))
+
+	_verifier(tombe.est_vivant(), "Le camarade est relevé (%d PV)" % tombe.pv_actuels)
+	_egal(pion.modulate, Color.WHITE, "…et son pion a repris ses couleurs")
+	_verifier(ecran._vivants().has(tombe), "…et il compte de nouveau parmi les vivants du plateau")
 
 	ecran.queue_free()
 	_fin(nom)

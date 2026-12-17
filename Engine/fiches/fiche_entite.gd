@@ -40,7 +40,39 @@ extends Resource
 ## ⚠️ `icon` reste la voie des fiches ÉCRITES À LA MAIN (le monstre d'un import, une fiche du projet) :
 ## `get_portrait()` essaie d'abord le chemin, puis l'icône.
 @export var chemin_du_portrait: String = ""
+## ⭐⭐⭐ LE SPRITE DE L'ÉCRAN CLASSIQUE : la créature de PROFIL, celle que le combat classique pose.
+##
+## ⚠️⚠️ POUR UN PERSONNAGE, IL MONTRE LE DOS (c'est ainsi que le dessinateur l'a fait, et le combat classique s'en
+## accommode depuis toujours) — ce qui le rend INUTILISABLE sur la grille du plateau. Voir `get_sprite_tactique()`,
+## qui saute ce champ pour tout ce qui n'est pas un monstre (`est_un_monstre`).
 @export var sprite: Texture2D
+## ⭐⭐⭐ LE SPRITE PROPRE AU COMBAT TACTIQUE (17 déc. 2026, standardisation demandée par l'auteur : « un
+## champ sprite (utilisé en combat classique), un champ sprite_tactique (utilisé en combat tactique) »).
+##
+## ⭐ LA CHAÎNE DE REPLI DU COMBAT, tenue par `get_sprite_tactique()` et par elle seule :
+##   1. `sprite_tactique` — la vue de dessus, quand la créature en a une ;
+##   2. `sprite` — ⚠️⚠️ **UNIQUEMENT POUR UN MONSTRE** (voir `est_un_monstre`) : le monstre du classeur regarde
+##      vers l'avant, donc sa vue de profil fait une vue de dessus acceptable ;
+##   3. `get_portrait()` — le portrait, en dernier recours (un héros n'a souvent que lui).
+## Aucun des trois : null, et l'écran affiche son vide, comme partout.
+##
+## ⚠️⚠️ UN PERSONNAGE SAUTE L'ÉTAPE 2 (demande de l'auteur, 17 déc. 2026 : « les sprites des personnages sont
+## toujours de dos donc pas utilisables en tactique ») : ses images sont donc `sprite_tactique`, puis le portrait.
+##
+## ⚠️⚠️ LE COMBAT CLASSIQUE NE LIT JAMAIS CE CHAMP (`get_sprite_classique()` ignore `sprite_tactique`) : une
+## vue de dessus sur l'écran de profil serait un mensonge. Une créature n'a donc besoin que d'un `sprite`
+## pour se battre partout, et d'un `sprite_tactique` que si elle doit se voir de dessus sur la grille.
+@export var sprite_tactique: Texture2D
+
+## ⭐⭐⭐ LA SÉRIE D'ANIMATIONS DE CETTE CRÉATURE SUR L'ÉCRAN CLASSIQUE (17 déc. 2026, avec la même
+## standardisation : « un champ animations (utilisées en combat classique), un champ animations_tactiques
+## (utilisées en combat tactique) »).
+##
+## ⚠️⚠️ LES DEUX JEUX D'ANIMATIONS NE SE REMPLACENT PAS, contrairement aux sprites : celles-ci sont vues de
+## profil, celles du plateau sont vues de dessus, et une vue de profil jouée sur la grille serait le même
+## mensonge. `get_animations_classiques()` ne rend donc que ce champ-ci, `get_animations_tactiques()` que
+## l'autre. Vide, chacune ne change rien.
+@export var animations: SpriteFrames = null
 
 ## ⭐⭐⭐ LA SÉRIE D'ANIMATIONS DE CETTE CRÉATURE SUR LE PLATEAU (16 déc. 2026, trou de schéma signalé par
 ## l'auteur : « on a aucun moyen d'assigner potentiellement une série d'animations au sprite2D »). Un `Sprite2D`
@@ -53,9 +85,16 @@ extends Resource
 ##   • sinon n'importe quelle variante de la famille (`attack2`, `attack3`, `attack_griffes`…), TIRÉE AU HASARD à
 ##     chaque fois : trois attaques déclarées font trois coups différents, sans une ligne à écrire ;
 ##   • sinon la PREMIÈRE animation de la série : une créature à un seul clip s'anime quand même.
+## ⭐⭐ L'ÉTAT SE DIT EN ANGLAIS OU EN FRANÇAIS (`walk` / `marche`, `idle` / `repos`), et quand la famille demandée
+## n'existe pas, c'est le REPOS de la série qui se joue avant la première animation (voir `AnimationsDeCreature`).
 ##
 ## ⚠️⚠️ VIDE, ELLE NE CHANGE RIEN : le plateau dessine exactement le `Sprite2D` d'avant. Aucun `.tres` existant
 ## n'a à être touché, et une créature sans animations ne perd rien.
+##
+## ⚠️⚠️ MESURÉ (17 déc. 2026) : RIEN NE LA LIT ENCORE. Le plateau fabrique toujours un `Sprite2D` nu
+## (`combat_tactical.gd::_creer_les_images`) et l'écran classique pose une texture dans un `TextureRect` sans
+## jamais l'animer : la phrase ci-dessus décrit l'intention, pas l'état du code. Les deux champs d'animations
+## sont donc PRÊTS, pas branchés — voir `get_animations_tactiques()`.
 @export var animations_tactiques: SpriteFrames = null
 
 
@@ -69,6 +108,59 @@ func get_portrait() -> Texture2D:
 		if choisi != null:
 			return choisi
 	return icon
+
+
+## ⭐⭐ LE SPRITE DE L'ÉCRAN CLASSIQUE (17 déc. 2026) : `sprite` d'abord, le portrait ensuite. C'est la chaîne
+## que le combat classique joue — pour l'image posée comme pour la taille qu'elle occupe, les deux devant
+## dire la même chose. ⚠️ Elle ignore `sprite_tactique` : une vue de dessus n'a rien à faire de profil.
+func get_sprite_classique() -> Texture2D:
+	if sprite != null:
+		return sprite
+	return get_portrait()
+
+
+## ⭐⭐⭐ EST-CE UN MONSTRE ? (17 déc. 2026, écrit pour la chaîne d'images du plateau — voir `get_sprite_tactique`).
+##
+## ⚠️⚠️ C'EST LA **RACE** QUI RÉPOND, PAS LA CLASSE. Mesuré sur tout le catalogue : les 1053 fiches de
+## `Resources/Monsters` ont `race = MONSTRE`, et AUCUNE des 15 fiches de `Resources/Characters`. La CLASSE, elle,
+## ne dit rien — un monstre peut porter BOSS, CLERC, GUERRIER, MAGE, NINJA, VOLEUR, MINION ou MONSTRE (64 fiches de
+## monstres portent une classe de héros), et un personnage porte son propre nom comme classe (ALYS, RIKA…).
+##
+## ⚠️ ELLE DIT « MONSTRE », PAS « ENNEMI » : un personnage du mauvais côté reste un personnage, c'est l'écran qui
+## dit qui est dans quel camp (voir `JournalDeCombat.nom_de`). Ici, on ne parle que de la FORME des images.
+func est_un_monstre() -> bool:
+	return race == GameConstants.Races.MONSTRE
+
+
+## ⭐⭐ LE SPRITE DU COMBAT TACTIQUE (17 déc. 2026) : `sprite_tactique` d'abord (la vue de dessus), `sprite` à
+## défaut — ⚠️⚠️ MAIS SEULEMENT POUR UN MONSTRE — puis le portrait.
+##
+## ⭐ Demande de l'auteur, 17 déc. 2026, mot pour mot : « pour un personnage : sprite tactique -> icon (car en
+## classique les sprites des personnages sont toujours de dos donc pas utilisables en tactique contrairement aux
+## monstres qui sont de face et utilisables) ». Un monstre regarde vers l'avant, donc sa vue de profil fait une
+## vue de dessus acceptable ; un personnage montre son DOS, et le poser sur la grille serait le mensonge que
+## `get_sprite_classique()` refuse déjà dans l'autre sens.
+##
+## La chaîne complète est écrite sur `sprite_tactique` ; c'est ELLE que le plateau pose (`ReglesTactiques.image_de`
+## ne fait que la relayer).
+func get_sprite_tactique() -> Texture2D:
+	if sprite_tactique != null:
+		return sprite_tactique
+	if est_un_monstre() and sprite != null:
+		return sprite
+	return get_portrait()
+
+
+## ⭐⭐ LES ANIMATIONS DE L'ÉCRAN CLASSIQUE (17 déc. 2026) : `animations`, et rien d'autre. ⚠️ Celles du plateau
+## ne s'y jouent pas — une vue de dessus ne se joue pas de profil (voir `animations`).
+func get_animations_classiques() -> SpriteFrames:
+	return animations
+
+
+## ⭐⭐ LES ANIMATIONS DU PLATEAU (17 déc. 2026) : `animations_tactiques`, et rien d'autre. ⚠️ Celles de l'écran
+## classique ne s'y jouent pas (voir `animations_tactiques`).
+func get_animations_tactiques() -> SpriteFrames:
+	return animations_tactiques
 ## La taille de la créature au sens de D&D (voir GameConstants.Gabarit). Elle se DÉDUIT de la plus
 ## grande dimension du sprite à l'import — les monstres du classeur n'ont pas de taille écrite, et
 ## le compendium 5e, lui, en donne une — puis reste modifiable à la main. Un humain est « Moyenne » :
@@ -1499,11 +1591,18 @@ func tomber_si_mort(avant: int) -> void:
 	if a_une_famille_de_statut(GameConstants.States.PLOT):
 		pv_actuels = 1
 		return
-	# 1. Les états s'effacent — AVANT que la mort ne pose le sien : l'ordre compte.
-	for i in range(etats_actifs.size() - 1, -1, -1):
-		var entree: Dictionary = etats_actifs[i]
-		if not str(entree.get("statut", "")).is_empty():
-			etats_actifs.remove_at(i)
+	# 1. ⭐⭐⭐ LE CORPS NE PORTE QUE SA MORT (17 déc. 2026 — retour de l'auteur : « un personnage mort est censé
+	#    perdre tous ses boosts/malus qui sont temporaires », sa fiche montrait encore SAN/BAR/BLE/SHI).
+	#    ⚠️⚠️ C'EST UNE DÉCISION QUI REVIENT SUR LE CLASSEUR, et elle est assumée : le VBA ne remet à zéro que son
+	#    MASQUE d'états et GARDE ses colonnes de renforts — c'était écrit ici même avant ce jour. Et comme un
+	#    renfort du classeur n'a AUCUN identifiant d'état (voir ParametresD100.effet_du_classeur), la ligne
+	#    d'avant, qui ne retirait que les entrées PORTANT un état, laissait les quatre renforts sur le corps.
+	#    ⚠️ LES ÉTATS S'EFFACENT AVANT QUE LA MORT NE POSE LE SIEN : l'ordre compte.
+	#    ⚠️⚠️ RIEN NE SE PERD POUR AUTANT, et c'est ce qui rend la règle sûre : les paliers de fatigue sont des
+	#    états DÉRIVÉS, recalculés au chargement (voir GameState) ; un état qu'une CAPACITÉ PASSIVE porte est
+	#    reposé à chaque début de tour (voir traiter_debut_tour) ; et les états de naissance des héros du jeu sont
+	#    vides (`statuts_au_depart`).
+	etats_actifs.clear()
 	# 2. La mort se NOMME : « Mort » (Statuts), permanente — un héros tombé le reste.
 	appliquer_statut("dead")
 	# 3. ⭐⭐⭐ ET LE CORPS PASSE EN DERNIÈRE LIGNE, TOUT DE SUITE. La position dans l'équipe décide de qui
@@ -6057,7 +6156,11 @@ func traiter_debut_tour() -> Array[String]:
 			etat.tours_restants -= 1
 			if etat.tours_restants <= 0:
 				logs.append("L'effet %s sur %s se dissipe." % [etat.nom, nom])
-				etats_actifs.remove_at(i)
+				# ⚠️ LA FICHE A PU MOURIR PENDANT CE TIC (`_tic_d_un_etat` l'appelle) : sa chute a VIDÉ la liste
+				# (voir tomber_si_mort), et elle ne contient plus que sa mort — une entrée de plus n'y a donc
+				# plus sa place. Sans cette garde, l'index i désignerait la mort elle-même.
+				if est_vivant() and i < etats_actifs.size():
+					etats_actifs.remove_at(i)
 			
 	return logs
 

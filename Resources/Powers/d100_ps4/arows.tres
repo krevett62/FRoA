@@ -5,11 +5,6 @@
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_3tsx7"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_vwtvu"]
 
-[sub_resource type="Resource" id="Resource_amj1t"]
-script = ExtResource("1_4w0ei")
-type = 4
-categories_dispel = null
-
 [sub_resource type="Resource" id="Resource_h70oy"]
 script = ExtResource("2_3tsx7")
 stat_attaque = ""
@@ -37,8 +32,6 @@ description = "Cure sleep"
 cost = 1
 systeme = 1
 cible = 4
-effets = Array[ExtResource("1_4w0ei")]([SubResource("Resource_amj1t")])
-statut_soigne = "sleep"
 parametres_d100 = SubResource("Resource_h70oy")
 effet_visuel = ExtResource("1_3tsx7")
 anim_tactical = ExtResource("1_3tsx7")

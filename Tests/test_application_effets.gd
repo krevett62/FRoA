@@ -89,6 +89,54 @@ func _appliquer(
 
 
 ## ==============================================================================
+## ⭐⭐⭐ UN SOIN RELÈVE UN MORT QUAND LE POUVOIR A LE DROIT DE LE VISER (17 déc. 2026 — retour de l'auteur :
+## « regen j'ai pu cibler un mort mais le sort ne l'a pas soigné il était toujours mort »).
+##
+## ⚠️⚠️ LES DEUX MOITIÉS DE LA RÈGLE ÉTAIENT DÉJÀ ÉCRITES, ET ELLES NE SE PARLAIENT PAS :
+##   • le CIBLAGE laisse cliquer un cadavre quand la fiche porte `cible_les_morts` — le bit `P_DEAD` du classeur,
+##     que SIX de ses pouvoirs portent (regen, rever, moondew, soldew, medicpower, repairkit) ;
+##   • la RELÈVE sait revenir : `FicheEntite.rendre_pv` appelle `revenir_si_releve`.
+## Manquait la GARDE de l'application, qui écartait TOUT effet sur un non-vivant sans demander à personne : le
+## pouvoir partait, la cible était bonne, et il ne se passait rien.
+## ⚠️ ET SEUL UN SOIN PASSE : on n'empoisonne pas un cadavre, on ne le renforce pas, on ne lui retire rien.
+func test_un_soin_releve_un_mort_que_le_pouvoir_pouvait_viser() -> void:
+	_debut("Un soin relève un mort que le pouvoir pouvait viser")
+	var tombe := _une_fiche("Le tombé", 30)
+	tombe.subir_degats(30)
+	_verifier(not tombe.est_vivant(), "Il est bien tombé (0 PV)")
+	var soin := _un_effet(GameConstants.Effect.HEAL, GameConstants.EffectTarget.HP, "12")
+
+	# ① UN POUVOIR ORDINAIRE, sans le drapeau : le soin ne fait rien. C'est la garde de toujours, et elle reste.
+	var ordinaire := FicheCapacite.new()
+	ordinaire.nom = "Un soin ordinaire"
+	ordinaire.effets = ([soin] as Array[EffetCapacite])
+	_appliquer(soin, tombe, null, [], ordinaire)
+	_egal(tombe.pv_actuels, 0, "Sans le droit de viser un mort, le soin ne le relève pas")
+
+	# ② LE MÊME SOIN dans un pouvoir QUI PORTE le drapeau : il relève, et le journal le dit.
+	var releveur := FicheCapacite.new()
+	releveur.nom = "Le soin qui relève"
+	releveur.cible_les_morts = true
+	releveur.effets = ([soin] as Array[EffetCapacite])
+	var phrases := _appliquer(soin, tombe, null, [], releveur)
+	_verifier(
+		tombe.est_vivant(), "Avec le drapeau, il revient (%d PV)" % tombe.pv_actuels
+	)
+	_verifier(
+		"\n".join(phrases).contains("récupère"), "…et le journal annonce ce qu'il récupère"
+	)
+
+	# ③ ET RIEN D'AUTRE NE PASSE : un effet qui NUIT ne touche pas un cadavre, même dans un pouvoir qui peut le viser.
+	var autre := _une_fiche("Un autre tombé", 20)
+	autre.subir_degats(20)
+	var coup := _un_effet(GameConstants.Effect.CURSE, GameConstants.EffectTarget.HP, "-4")
+	_appliquer(coup, autre, null, [], releveur)
+	_egal(autre.pv_actuels, 0, "Un effet qui n'est pas un soin laisse le mort tranquille")
+	_verifier(not autre.est_vivant(), "…et il ne revient pas par un affaiblissement")
+	_fin("Un soin relève un mort que le pouvoir pouvait viser")
+
+
+## ==============================================================================
 ## 1. UN DRAINAGE DE MANA NE BLESSE PAS
 ## ==============================================================================
 

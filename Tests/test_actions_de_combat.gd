@@ -462,7 +462,62 @@ func test_un_sort_ne_prend_pas_une_cible_morte() -> void:
 	_egal(mort.pv_actuels, pv_du_mort_avant, "Le mort n'a pas bougé d'un point de vie")
 	_verifier(vivant.pv_actuels < 30, "Le vivant, lui, a bien encaissé")
 
-	_fin("Un sort prend le vivant et laisse le mort tranquille")
+## ⭐⭐⭐ UN POUVOIR QUI DÉCLARE VISER LES MORTS LE RELÈVE VRAIMENT (17 déc. 2026 — retour de l'auteur : « j'ai
+## toujours un problème avec les sorts qui peuvent viser les morts ils ne font rien ! »).
+##
+## ⚠️⚠️ LE CIBLAGE ÉTAIT BON, ET C'EST PLUS BAS QUE TOUT SE PERDAIT : cette couche écartait tout mort AVANT de
+## résoudre quoi que ce soit, si bien que les six pouvoirs du classeur qui portent « affecte les morts » (Rever,
+## MoonDew, Regen, SolDew, MedicPower, RepairKit) partaient, touchaient la bonne cible, et laissaient la fiche à
+## zéro. L'essai voisin (`test_un_sort_ne_prend_pas_une_cible_morte`) garde l'autre face : ce qui ne le déclare
+## pas ne touche pas un corps — les deux vont ensemble, et sans lui celui-ci passerait aussi bien si TOUT mort se
+## relevait d'un sort quelconque.
+##
+## ⚠️ LA CAPACITÉ EST MONTÉE ICI, à la main : c'est le MÉCANISME qu'on éprouve (le drapeau `cible_les_morts` de la
+## fiche), jamais un pouvoir du catalogue de l'auteur — il réorganise ses sorts quand il veut.
+func test_un_pouvoir_qui_vise_les_morts_releve_le_cadavre() -> void:
+	_debut("Un pouvoir qui déclare viser les morts relève le cadavre")
+
+	var regles: ReglesCombat = GameState.get_regles()
+	var lanceur := _un_combattant("Le soigneur", 20)
+	var tombe := _un_combattant("Le tombé", 30)
+	tombe.pv_actuels = 0
+
+	var soin := EffetCapacite.new()
+	soin.type = GameConstants.Effect.HEAL
+	soin.cible_stat = GameConstants.EffectTarget.HP
+	soin.formule = "12"
+
+	# ① CE QUI DÉCLARE LE VISER LE RELÈVE : le cadavre reçoit l'effet, ses PV remontent, et la fiche n'est plus
+	#    morte — c'est `rendre_pv` qui constate le retour à la vie (voir FicheEntite.revenir_si_releve).
+	var releveur := _une_capacite([soin] as Array[EffetCapacite])
+	releveur.nom = "Le réveil de l'essai"
+	releveur.cible_les_morts = true
+	_verifier(
+		LancementsDeCamp.peut_viser_un_mort(releveur),
+		"L'essai a bien un pouvoir qui déclare viser les morts (sinon il ne prouve rien)"
+	)
+
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, lanceur, releveur, [tombe])
+	_verifier(rapport["valide"], "Le pouvoir est parti")
+	_egal((rapport["par_cible"] as Array).size(), 1, "Le cadavre est réellement pris pour cible")
+	_verifier(tombe.pv_actuels > 0, "…et il a récupéré des points de vie (obtenu : %d)" % tombe.pv_actuels)
+	_verifier(tombe.est_vivant(), "Le tombé est donc revenu à la vie")
+	_verifier(not tombe.a_le_statut("dead"), "…et il ne porte plus sa mort")
+
+	# ② SANS LE DRAPEAU, LE MÊME POUVOIR NE LE TOUCHE PAS : la cible retombe à terre, et rien ne bouge.
+	tombe.pv_actuels = 0
+	tombe.appliquer_statut("dead")
+	var ordinaire := _une_capacite([soin] as Array[EffetCapacite])
+	ordinaire.nom = "Le même, sans le drapeau"
+	_verifier(
+		not LancementsDeCamp.peut_viser_un_mort(ordinaire),
+		"Le second pouvoir, lui, ne déclare rien"
+	)
+	var refus := ActionsDeCombat.lancer_une_capacite(regles, lanceur, ordinaire, [tombe])
+	_egal((refus["par_cible"] as Array).size(), 0, "Sans le drapeau, le corps n'est pas pris")
+	_egal(tombe.pv_actuels, 0, "…et il n'a pas gagné un seul point de vie")
+
+	_fin("Un pouvoir qui déclare viser les morts relève le cadavre")
 
 
 ## ⭐⭐⭐ DEUX GARDES SE SUCCÈDENT AU DÉPART D'UN SORT, ET ELLES NE DÉFENDENT PAS LA MÊME CHOSE :

@@ -555,7 +555,7 @@ func test_la_place_des_gabarits() -> void:
 
 
 func test_un_corps_de_plusieurs_cases() -> void:
-	_debut("Un corps de 2×2 occupe quatre cases, paie ce qu'il ajoute, et recouvre sa place en marchant")
+	_debut("Un corps de 2×2 occupe quatre cases, paie le sol et non sa taille, et recouvre sa place en marchant")
 
 	var plateau := _plateau_libre(6, 3)
 	var geant := "l-ogre"
@@ -568,16 +568,27 @@ func test_un_corps_de_plusieurs_cases() -> void:
 	_egal(plateau.origine_de(geant), origine, "Son origine est son coin haut-gauche")
 	_egal(plateau.taille_de(geant), deux_par_deux, "Sa taille est celle qu'on lui a donnée")
 
-	# ⭐ LE PRIX D'UN PAS EST CELUI DES CASES QU'IL AJOUTE : avancer d'une case vers la droite en gagne deux.
-	_verifier(
-		not plateau.cases_accessibles(origine, 1, [] as Array[Vector2i], geant).has(Vector2i(1, 0)),
-		"Un seul point ne suffit pas à avancer un corps de 2×2 : il en ajoute deux"
+	# ⭐⭐⭐ LE PRIX D'UN PAS NE DÉPEND PAS DE LA TAILLE DU CORPS (17 déc. 2026, retour de l'auteur : « lashiec
+	# (taille 3x3) … ne se déplace que de 2 cases… étrange ! »). Il était la SOMME des cases que le corps ajoutait :
+	# un 3×3 payait donc 3 points un pas droit et 5,5 une diagonale, et six cases de mouvement n'en faisaient plus
+	# que deux. ⚠️ AUCUN PRIX N'EST RECOPIÉ ICI : on lit celui d'un corps d'UNE case sur le MÊME plateau et on exige
+	# l'égalité — le jour où l'auteur retouche son terrain, cette comparaison suit toute seule.
+	var droit: Array[Vector2i] = [origine, Vector2i(1, 0)]
+	var diagonale: Array[Vector2i] = [origine, Vector2i(1, 1)]
+	_egal(
+		plateau.prix_du_chemin(droit, geant),
+		plateau.prix_du_chemin(droit),
+		"Un pas droit coûte à un 2×2 ce qu'il coûte à un corps d'une case"
 	)
-	var a_deux_points := plateau.cases_accessibles(origine, 2, [] as Array[Vector2i], geant)
-	_verifier(a_deux_points.has(Vector2i(1, 0)), "Avec deux points, il avance")
-	_egal(int(a_deux_points[Vector2i(1, 0)]), 2, "…et sa nouvelle place lui a coûté ses deux cases neuves")
+	_egal(
+		plateau.prix_du_chemin(diagonale, geant),
+		plateau.prix_du_chemin(diagonale),
+		"…et la diagonale aussi, la demi-case comprise"
+	)
+	var a_un_point := plateau.cases_accessibles(origine, 1, [] as Array[Vector2i], geant)
+	_verifier(a_un_point.has(Vector2i(1, 0)), "Un seul point suffit donc à avancer un corps de 2×2")
 	# ⚠️ ET IL RECOUVRE SA PROPRE PLACE EN MARCHANT : c'est permis, sans quoi un grand corps serait immobile.
-	_verifier(a_deux_points.has(Vector2i(0, 1)), "Il peut aussi descendre d'une case, en recouvrant la moitié de sa place")
+	_verifier(a_un_point.has(Vector2i(0, 1)), "Il peut aussi descendre d'une case, en recouvrant la moitié de sa place")
 
 	# --- Un corps de 2×2 ne passe pas par un trou d'une case ---
 	var etroit := _plateau_libre(5, 3)
@@ -591,7 +602,59 @@ func test_un_corps_de_plusieurs_cases() -> void:
 		"Un trou d'une case ne laisse pas passer un corps de 2×2"
 	)
 
-	_fin("Un corps de 2×2 occupe quatre cases, paie ce qu'il ajoute, et recouvre sa place en marchant")
+	_fin("Un corps de 2×2 occupe quatre cases, paie le sol et non sa taille, et recouvre sa place en marchant")
+
+
+## ⭐⭐⭐ UNE GRANDE CARCASSE SE CLIQUE PARTOUT DANS SA ZONE (17 déc. 2026, retour de l'auteur : « sa zone de
+## déplacement est buggée (mais ça à mon avis toutes les créatures qui font plus d'une case doivent être dans le même
+## cas) -> on dirait qu'elle ne part pas bien de sa base »). L'auteur a raison : la zone se dessinait ET se cliquait
+## sur la CASE D'ORIGINE de chaque arrêt — le coin haut-gauche d'un 3×3 — alors qu'un joueur clique le bloc.
+##
+## ⚠️ ON ÉPROUVE LA RÈGLE, PAS UNE POSITION ÉCRITE D'AVANCE : chaque case du bloc d'un arrêt possible doit ramener à
+## un arrêt dont le bloc la couvre, et au meilleur prix ; c'est la propriété qui compte, et elle tient quel que soit
+## le terrain que l'auteur mettra dessous.
+func test_une_grande_carcasse_se_clique_par_sa_carcasse() -> void:
+	_debut("Une grande carcasse se clique n'importe où dans la zone que son corps peut occuper")
+
+	var plateau := _plateau_libre(8, 8)
+	var geant := "l-ogre"
+	var trois_par_trois := Vector2i(3, 3)
+	var origine := Vector2i(2, 2)
+	_verifier(plateau.poser(geant, origine, 0, trois_par_trois), "Un 3×3 se pose au centre")
+	var mes_pieds: Array = plateau.cellules_du_corps(origine, trois_par_trois)
+	_egal(mes_pieds.size(), 9, "Sa carcasse couvre neuf cases")
+	var arrets: Dictionary = plateau.cases_accessibles(origine, 3, [] as Array[Vector2i], geant)
+	_verifier(arrets.size() > 1, "Il a de quoi bouger ce tour-ci")
+
+	for arret: Vector2i in arrets:
+		for cellule in plateau.cellules_du_corps(arret, trois_par_trois):
+			var rendu: Vector2i = plateau.arrivee_pour_case(cellule, arrets, geant)
+			_verifier(arrets.has(rendu), "Chaque case d'un bloc possible ramène à un arrêt DE LA ZONE")
+			_verifier(
+				plateau.cellules_du_corps(rendu, trois_par_trois).has(cellule),
+				"…dont le bloc couvre bien la case cliquée"
+			)
+	# ⚠️ LE PRIX DÉCIDE QUAND DEUX ARRÊTS SE RECOUVRENT : cliquer au milieu d'une zone qui se recouvre ne doit jamais
+	# faire payer un détour.
+	for cellule in mes_pieds:
+		var rendu: Vector2i = plateau.arrivee_pour_case(cellule, arrets, geant)
+		for arret: Vector2i in arrets:
+			if not plateau.cellules_du_corps(arret, trois_par_trois).has(cellule):
+				continue
+			_verifier(
+				int(arrets[rendu]) <= int(arrets[arret]),
+				"Le clic rend l'arrêt le MOINS cher qui couvre la case"
+			)
+	# ⚠️ HORS DE LA ZONE, IL N'Y A PAS DE DÉPLACEMENT — et c'est au clic de le dire, pas au dessin.
+	_egal(plateau.arrivee_pour_case(Vector2i(7, 7), arrets, geant), Vector2i(-1, -1), "Hors de la zone, rien")
+	# ⚠️ ET UN CORPS D'UNE CASE REND EXACTEMENT LA CASE CLIQUÉE : rien ne change pour les héros.
+	var seule_origine := Vector2i(0, 0)
+	var seul: Dictionary = plateau.cases_accessibles(seule_origine, 3, [] as Array[Vector2i], null)
+	var quelquune := seule_origine + Vector2i(2, 1)
+	_verifier(seul.has(quelquune), "Un corps d'une case a bien cette case d'arrêt")
+	_egal(plateau.arrivee_pour_case(quelquune, seul, null), quelquune, "Un 1×1 rend la case cliquée")
+
+	_fin("Une grande carcasse se clique n'importe où dans la zone que son corps peut occuper")
 
 
 func test_un_corps_de_trois_par_trois_a_besoin_de_place() -> void:

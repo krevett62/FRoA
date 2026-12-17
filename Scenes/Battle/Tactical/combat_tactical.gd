@@ -94,7 +94,7 @@ const CROISSANCE_DE_L_IMPACT_PAR_CASE: float = 0.5
 ## par cible, un impact par créature touchée). ⚠️ Trois projectiles strictement superposés se lisent comme UN seul ;
 ## trois qui partent à quelques centièmes de seconde d'intervalle se lisent comme une salve. ⭐ 0 = tout part
 ## ensemble, comme avant ce réglage.
-const DECALAGE_ENTRE_LES_EFFETS: float = 0.06
+const DECALAGE_ENTRE_LES_EFFETS: float = 0.15
 
 ## ⭐⭐⭐ LE PLAFOND D'EFFETS D'UN MÊME LANCER (16 déc. 2026). Un pouvoir de zone à trois projectiles par cible sur
 ## six créatures en demanderait dix-huit d'un seul coup : l'écran clignoterait. Au-delà de ce nombre, les effets
@@ -129,7 +129,7 @@ const HAUTEUR_PANNEAU_DE_FIN: float = 180.0
 ## un ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) et j'aimerais qu'on
 ## ait besoin de cliquer entre chaque action […] pour le moment les ennemis enchaînent leurs actions sans repos »).
 ## Ce sont des nombres qu'on tourne entre deux essais — le battement qui reste avant qu'un monstre commence à jouer
-## (GameConstants.PAUSE_DE_L_IA) et la vitesse de ses animations (GameConstants.VITESSE_DES_EFFETS_DE_L_IA) — et
+## (GameConstants.PAUSE_DE_L_IA) et la vitesse de ses animations (GameConstants.VITESSE_DES_ANIMATIONS_EN_TACTIQUE) — et
 ## la convention de ce projet les range au même endroit, avec les autres réglages du jeu. Les deux s'y lisent
 ## ensemble, avec leurs raisons.
 ##
@@ -168,7 +168,7 @@ const CRAN_DES_ETIQUETTES_VOISINES: float = 30.0
 ## le plateau a calculé. C'est ce qui rend le mouvement lisible — on voit la créature contourner un pilier au
 ## lieu de le traverser, et l'on voit par où elle passe — et c'est un réglage d'auteur : à monter pour un pas
 ## lourd, à baisser pour un pas vif. Zéro fait sauter l'image à sa case.
-const DUREE_PAR_CASE: float = 0.09
+const DUREE_PAR_CASE: float = 0.20
 
 
 ## ==============================================================================
@@ -234,6 +234,13 @@ var _fiche_adversaire: PopupFicheAdversaire = null
 
 var sprites: Dictionary = {}
 var etiquettes: Dictionary = {}
+## ⭐⭐ L'ÉTAT D'ANIMATION DE CHAQUE CRÉATURE ANIMÉE (17 déc. 2026) : `walk`, `attack`, `hurt`, `die`… C'est lui qui
+## décide si un clip PASSAGER doit retomber au repos quand il se termine (voir `_sur_animation_terminee`). Une
+## créature sans série n'y figure pas — elle est dessinée par un `Sprite2D`, qui ne sait pas animer.
+var etats_animes: Dictionary = {}
+## LA CRÉATURE DONT L'IMAGE EST EN TRAIN DE MARCHER (voir `_deplacer_l_image`) : c'est elle qu'on remet au repos à
+## la fin du trajet — les autres n'ont pas bougé et n'ont rien à y faire.
+var _creature_en_mouvement: FicheEntite = null
 
 ## ⭐⭐⭐ LE POUVOIR CHOISI POUR CE TOUR : une entrée d'`ActionsDeCombat.actions_possibles` (un sort une
 ## capacité, un objet qui en porte un), vide tant qu'aucun n'est choisi. Tant qu'il l'est, un clic sur une
@@ -417,6 +424,20 @@ func _portee_de(combattant: FicheEntite) -> int:
 		# ALIGNÉES ; sur une grille, la seule unité qui ait un sens est la CASE. La bande ne parle donc qu'À DÉFAUT,
 		# quand l'objet ne dit rien en cases.
 		portee = arme.range_squares if arme.range_squares > 0 else arme.portee
+	# ⭐⭐⭐ SON ATTAQUE DE BASE COMPTE AUSSI (17 déc. 2026, retour de l'auteur : « son attaque de base est thunder
+	# halbert qui porte à 7 cases, il n'utilise jamais une simple attaque, et il faisait comme ça avant »).
+	#
+	# ⚠️⚠️ MESURÉ, ET C'ÉTAIT LE DÉFAUT : Lashiec n'a AUCUNE arme équipée — sa fiche déclare son Thunder halbert comme
+	# une ATTAQUE DE BASE. Cette porte ne lisait donc que `portee` (1) et l'écran le croyait au corps à corps : il
+	# fonçait au contact avant de lancer un CÔNE QUI PORTE À 7, et il le faisait à chaque fois que le tirage du tour ne
+	# lui donnait pas de pouvoir (55 % des tours). Sa portée, c'est la PLUS GRANDE de ce qu'il peut faire : son arme,
+	# ET ses attaques de base — lues par la règle des zones (`ReglesTactiques.portee_effective_d_une_capacite`, où un
+	# cône porte à sa `taille_de_zone`, donc 7 ici).
+	#
+	# ⚠️ Ce n'est PAS une règle inventée : c'est la même que celle des pouvoirs (`_portee_d_un_pouvoir`), et elle vaut
+	# pour tout le monde — un héros dont la fiche déclare une attaque de base plus longue que son arme la voit aussi.
+	for attaque in combattant.get_attaques_de_base():
+		portee = maxi(portee, ReglesTactiques.portee_effective_d_une_capacite(attaque))
 	return maxi(1, portee)
 
 
@@ -449,11 +470,20 @@ func _cases_a_portee() -> Array[Vector2i]:
 ## même, à la même distance. Deux formules auraient fini par diverger, et une aide visuelle qui se trompe d'un côté
 ## et pas de l'autre est pire que pas d'aide du tout.
 func _cases_a_portee_de(combattant: FicheEntite, portee: int) -> Array[Vector2i]:
-	var cases: Array[Vector2i] = []
 	if combattant == null or plateau == null or not plateau.est_posee(combattant):
+		return [] as Array[Vector2i]
+	return _cases_a_portee_depuis(
+		plateau.origine_de(combattant), plateau.taille_de(combattant), portee
+	)
+
+
+## ⭐⭐⭐ LA MÊME COURONNE, DEPUIS N'IMPORTE QUELLE CASE (17 déc. 2026) : la zone de menace d'un adversaire survolé
+## n'est pas sa portée DEPUIS SA CASE, c'est celle qu'il peut atteindre APRÈS AVOIR MARCHÉ — il faut donc tracer la
+## couronne autour de chacune des cases où il peut s'arrêter (voir `_la_menace_survolee`).
+func _cases_a_portee_depuis(ou: Vector2i, taille: Vector2i, portee: int) -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	if plateau == null or portee <= 0:
 		return cases
-	var ou := plateau.origine_de(combattant)
-	var taille := plateau.taille_de(combattant)
 	for y in range(plateau.hauteur):
 		for x in range(plateau.largeur):
 			var case_visee := Vector2i(x, y)
@@ -476,8 +506,14 @@ func _la_plus_grande_portee_de(combattant: FicheEntite) -> int:
 	var plus_grande := _portee_de(combattant)
 	if combattant == null:
 		return plus_grande
+	# ⚠️⚠️ ON MESURE LA PORTÉE **ZONE COMPRISE** (17 déc. 2026, règle de l'auteur : « on prend le range + 0.5*zone
+	# pour une attaque de zone en général sauf pour un cone/blast où on prend la zone et range = 0 ») : un cône de 4
+	# menace donc à 4, même si on ne le vise qu'à une case. La règle vit dans
+	# `ReglesTactiques.portee_effective_d_une_capacite`, et c'est elle seule qu'on interroge.
+	# ⭐ ET SEULEMENT LES CAPACITÉS UTILISABLES : `get_capacites_a_proposer_en_combat` écarte déjà celles qu'on ne
+	# peut pas lancer (épuisées, sans mana, hors règles) — demande de l'auteur du 17 déc. 2026.
 	for capacite in combattant.get_capacites_a_proposer_en_combat():
-		plus_grande = maxi(plus_grande, _portee_d_un_pouvoir(capacite))
+		plus_grande = maxi(plus_grande, ReglesTactiques.portee_effective_d_une_capacite(capacite))
 	return plus_grande
 
 
@@ -493,8 +529,13 @@ func _la_plus_grande_portee_de(combattant: FicheEntite) -> int:
 ## qui est juste : une fois qu'on a choisi ce qu'on fait, la question n'est plus « que peut-il me faire » mais « où
 ## est-ce que je frappe », et deux nappes concurrentes se brouilleraient l'une l'autre.
 ##
-## ⚠️⚠️ ET ELLE NE PARLE QUE D'UN ADVERSAIRE VIVANT : survoler un cadavre, un allié, le sol ou le hors-carte ne
-## montre rien. La menace d'un mort n'existe pas, et le déplacement d'un allié est déjà l'affaire du bleu.
+## ⚠️⚠️ ET ELLE NE PARLE QUE D'UN VIVANT AUTRE QUE L'UNITÉ ACTIVE : survoler un cadavre, le sol ou le hors-carte ne
+## montre rien — la menace d'un mort n'existe pas.
+## ⭐⭐⭐ ELLE PARLE AUSSI D'UN ALLIÉ (17 déc. 2026, retour de l'auteur : « mes héros n'ont pas de zone de menace
+## dessinée (mineur) »). Elle se taisait sur tout ce qui était du même camp que l'unité active : au tour d'un héros,
+## survoler un autre héros ne disait donc rien, alors que c'est justement là qu'on se demande « jusqu'où celui-là
+## peut-il aller frapper ce tour-ci ». ⚠️ SEULE L'UNITÉ ACTIVE RESTE EXCLUE : elle a déjà sa nappe à elle et son bleu
+## sous la souris, et sa propre menace doublerait les deux.
 func _la_menace_survolee() -> Dictionary:
 	if attaque_armee or not pouvoir_choisi.is_empty():
 		return {}
@@ -503,18 +544,112 @@ func _la_menace_survolee() -> Dictionary:
 	var menace := _le_combattant_sur(case_survolee)
 	if menace == null or not menace.est_vivant() or menace == unite_active:
 		return {}
-	if plateau.camp_de(menace) == plateau.camp_de(unite_active):
-		return {}
 	# ⚠️ cases_accessibles rend un DICTIONNAIRE — la case où l'on peut s'arrêter, et le chemin qui y mène. Une nappe
 	# n'a que faire du chemin, et l'ordre n'a aucune importance pour un dessin : on prend les cases.
 	var vert: Dictionary = plateau.cases_accessibles(
 		plateau.origine_de(menace), ReglesTactiques.points_de_mouvement(menace),
 		[] as Array[Vector2i], menace
 	)
+	# ⭐⭐⭐ LA NAPPE JAUNE EST SA ZONE DE MENACE, et elle se calcule dans `_la_zone_de_menace_depuis` — la MÊME
+	# fonction que celle de l'unité active, pour qu'il n'existe qu'une règle de menace dans cet écran.
+	var jaune := _la_zone_de_menace_depuis(menace, vert.keys())
 	return {
 		"deplacement": vert.keys(),
-		"portee": _cases_a_portee_de(menace, _la_plus_grande_portee_de(menace)),
+		"portee": jaune,
+		# ⭐⭐⭐ QUI ELLE DÉCRIT (17 déc. 2026) : le dessin en a besoin pour peindre LE CORPS et non son coin (voir
+		# `_les_cases_du_ployage`). Un dictionnaire qui dit « voilà une zone » sans dire de QUI est une zone
+		# incomplète — et c'est cette clé qui distinguera les nappes le jour où deux cohabiteront.
+		"qui": menace,
 	}
+
+
+## ⭐⭐⭐ LA ZONE DE MENACE DE N'IMPORTE QUELLE CRÉATURE, DEPUIS SES CASES D'ARRÊT : la couronne de sa plus grande
+## attaque tirée de CHAQUE arrêt possible, PLUS les arrêts eux-mêmes.
+##
+## Demande de l'auteur (17 déc. 2026) : « à quelle distance ce monstre peut-il attaquer au maximum ce tour-ci s'il se
+## déplace à fond et utilise son attaque ayant le plus d'allonge ». ⭐ ELLE SERT AUX DEUX NAPPES — celle de l'adversaire
+## survolé (`_la_menace_survolee`) et celle de l'unité active (`_la_menace_de_l_unite_active`) : une seule fonction,
+## donc une seule règle, et le jour où l'une change, l'autre suit.
+##
+## ⚠️⚠️ ON S'ARRÊTE POUR ATTAQUER : chaque couronne part d'une case d'ARRÊT (celles que `cases_accessibles` accorde),
+## jamais d'un point du trajet — et les arrêts font eux-mêmes partie du résultat, ce qui garantit que le jaune CONTIENT
+## toujours le vert.
+## ⚠️⚠️ ET ON NE PARCOURT QUE LA FENÊTRE AUTOUR DE CHAQUE ARRÊT, jamais toute la grille : plus de cent arrêts × la
+## grille entière, à CHAQUE dessin, se paieraient en saccades au survol.
+func _la_zone_de_menace_depuis(qui: FicheEntite, arrets: Array) -> Array[Vector2i]:
+	var jaune: Array[Vector2i] = []
+	if qui == null or plateau == null or arrets.is_empty():
+		return jaune
+	var portee := _la_plus_grande_portee_de(qui)
+	var taille := plateau.taille_de(qui)
+	var marge := portee + maxi(0, taille.x - 1)
+	var marge_y := portee + maxi(0, taille.y - 1)
+	var vu: Dictionary = {}
+	for arret: Vector2i in arrets:
+		if not vu.has(arret):
+			vu[arret] = true
+			jaune.append(arret)
+		for y in range(maxi(0, arret.y - marge_y), mini(plateau.hauteur - 1, arret.y + marge_y) + 1):
+			for x in range(maxi(0, arret.x - marge), mini(plateau.largeur - 1, arret.x + marge) + 1):
+				var case_visee := Vector2i(x, y)
+				if vu.has(case_visee) or plateau.obstacles.has(case_visee):
+					continue
+				var ecart := plateau.distance_des_corps(arret, taille, case_visee, Vector2i(1, 1))
+				if ecart >= 1 and ecart <= portee:
+					vu[case_visee] = true
+					jaune.append(case_visee)
+	return jaune
+
+
+## ⭐⭐⭐ LA MENACE DE L'UNITÉ ACTIVE, POUR CHOISIR OÙ SE METTRE (17 déc. 2026, demande de l'auteur : « pour le héros
+## ACTIF en cours on peut afficher en plus de son déplacement ses cases potentielles de menaces ? Ca peut aider à
+## juger lors de son déplacement où on se met »).
+##
+## ⚠️ ELLE SE TAIT COMME L'AUTRE dès qu'une option est armée : c'est alors la nappe jaune du JOUEUR qui parle, et elle
+## dit déjà où il peut frapper depuis sa case.
+## ⚠️⚠️ ELLE NE PARLE QUE D'UN HÉROS, ET SEULEMENT QUAND SON DÉPLACEMENT EST OUVERT : sans cases bleues il n'y a pas
+## de « où se mettre », et un monstre n'a pas de déplacement à préparer — son tour se joue tout seul.
+## ⚠️ ON NE REND QUE LE JAUNE : son vert est déjà son déplacement bleu (`positions_atteignables`), le repeindre
+## n'apprendrait rien.
+func _la_menace_de_l_unite_active() -> Array[Vector2i]:
+	if attaque_armee or not pouvoir_choisi.is_empty():
+		return [] as Array[Vector2i]
+	if unite_active == null or plateau == null or not _est_un_heros(unite_active):
+		return [] as Array[Vector2i]
+	if positions_atteignables.is_empty():
+		return [] as Array[Vector2i]
+	return _la_zone_de_menace_depuis(unite_active, positions_atteignables.keys())
+
+
+## ⭐⭐⭐ LES CASES QU'UN CORPS PEUT OCCUPER DEPUIS SES ARRÊTS — SA CARCASSE ENTIÈRE, MOINS CE QU'ELLE OCCUPE DÉJÀ
+## (17 déc. 2026, retour de l'auteur : « de même sa zone de déplacement est buggée (mais ça à mon avis toutes les
+## créatures qui font plus d'une case doivent être dans le même cas) -> on dirait qu'elle ne part pas bien de sa
+## base (normalement les cases sous ses pieds 3x3 aucune ne devrait être en vert) »). L'auteur a raison sur les deux
+## points.
+##
+## ⚠️⚠️ ON PEIGNAIT LE COIN, PAS LE CORPS : la zone bleue du joueur et la nappe verte d'un ennemi se dessinaient sur
+## la CASE D'ORIGINE de chaque arrêt — le coin haut-gauche d'un 3×3. Un combattant d'une case ne voyait donc aucune
+## différence (sa zone EST son origine), mais un patron de 3×3 montrait un bloc de coins qui ne ressemblait ni à lui
+## ni à l'espace qu'il peut gagner. On peint maintenant TOUTES les cases que sa carcasse recouvrirait, et l'on
+## retire celles qu'elle occupe DÉJÀ : le vert dit l'espace qu'il peut GAGNER, et ses propres pieds n'en sont pas.
+##
+## ⚠️ Le dictionnaire de retour évite de repeindre deux fois la même case (les carcasses voisines se recouvrent).
+func _les_cases_du_ployage(arrets: Array, qui: FicheEntite) -> Array[Vector2i]:
+	var peintes: Array[Vector2i] = []
+	if qui == null or arrets.is_empty() or plateau == null:
+		return peintes
+	var taille := plateau.taille_de(qui)
+	var ses_pieds := {}
+	for cellule in plateau.cellules_du_corps(plateau.origine_de(qui), taille):
+		ses_pieds[cellule] = true
+	var deja: Dictionary = {}
+	for arret: Vector2i in arrets:
+		for cellule in plateau.cellules_du_corps(arret, taille):
+			if ses_pieds.has(cellule) or deja.has(cellule):
+				continue
+			deja[cellule] = true
+			peintes.append(cellule)
+	return peintes
 
 
 ## Qui est posé sur cette case, ou null. Les occupants se lisent par la même porte que partout ailleurs
@@ -938,37 +1073,59 @@ func _placer_la_carte() -> void:
 
 
 ## UNE IMAGE PAR CRÉATURE, à la taille de son corps, et son étiquette au-dessus.
+##
+## ⭐⭐⭐ ET ELLE S'ANIME QUAND LA CRÉATURE APPORTE SA SÉRIE (17 déc. 2026) : une fiche qui déclare
+## `animations_tactiques` fait naître un `AnimatedSprite2D` — c'est ce que l'auteur attendait du champ depuis le 16
+## (« on a aucun moyen d'assigner potentiellement une série d'animations au sprite2D »), et rien ne le lisait.
+## ⚠️⚠️ SANS SÉRIE, RIEN NE CHANGE : le `Sprite2D` d'aujourd'hui, exactement comme avant — aucun `.tres` existant
+## n'a à être touché, et une créature sans animations ne perd rien.
 func _creer_les_images() -> void:
 	for combattant in _tous_les_combattants():
 		if not plateau.est_posee(combattant):
 			continue
+		# ⭐⭐⭐ ON NE REDESSINE PAS CEUX QUI SONT DÉJÀ LÀ (17 déc. 2026) : cette fonction est rappelée quand une créature
+		# NAÎT ou CHANGE DE FORME (voir `faire_naitre_pres_de` / `remplacer_par`), et sans ce garde elle reposerait une
+		# image ET une étiquette par-dessus les anciennes — les vieilles restant dans l'arbre, visibles, orphelines.
+		if sprites.has(combattant):
+			continue
 		var taille := plateau.taille_de(combattant)
 		var image := ReglesTactiques.image_de(combattant)
 
-		var sprite := Sprite2D.new()
+		var sprite: Node2D = null
+		var serie := AnimationsDeCreature.serie_de(combattant, true)
+		if serie != null:
+			var anime := AnimatedSprite2D.new()
+			anime.sprite_frames = serie
+			# ⚠️ L'ÉTAT AVANT L'ÉCHELLE : c'est le clip en cours qui donne la taille de l'image à poser.
+			AnimationsDeCreature.jouer_sur(anime, AnimationsDeCreature.REPOS)
+			etats_animes[combattant] = AnimationsDeCreature.REPOS
+			anime.animation_finished.connect(_sur_animation_terminee.bind(combattant))
+			sprite = anime
+		else:
+			var fixe := Sprite2D.new()
+			fixe.texture = image
+			sprite = fixe
+
 		sprite.name = "Creature%s" % str(plateau.origine_de(combattant))
-		sprite.texture = image
 		sprite.position = plateau.centre_du_corps_en_pixels(plateau.origine_de(combattant), taille)
-		if image != null:
-			# ⭐ L'IMAGE TIENT ENTIÈRE DANS LE CORPS, sans jamais le dépasser : un monstre de 114×162 se pose
-			# donc entièrement dans sa case (ou dans ses quatre, s'il est grand), sans recouvrir ses voisins.
-			var rectangle := Vector2(taille) * GameConstants.PIXELS_PAR_CASE
-			var sienne := image.get_size()
-			sprite.scale = Vector2.ONE * minf(rectangle.x / maxf(1.0, sienne.x), rectangle.y / maxf(1.0, sienne.y))
 		carte.add_child(sprite)
 		sprites[combattant] = sprite
+		_ajuster_l_echelle(combattant)
 
 		var etiquette := Label.new()
 		etiquette.name = "Etiquette%s" % str(plateau.origine_de(combattant))
 		etiquette.add_theme_font_size_override("font_size", 17)
+		# ⭐ LES COULEURS VIENNENT DE GameConstants (17 déc. 2026) : la vignette d'un personnage les lit aussi, et
+		# c'est la même ligne qui règle les deux écrans. ⚠️ Ce sont celles des ÉTIQUETTES POSÉES SUR LE DÉCOR, pas
+		# celles du journal (COULEUR_NOM_JOUEUR / COULEUR_NOM_ENNEMI).
 		etiquette.add_theme_color_override(
 			"font_color",
-			Color(0.55, 1.0, 0.6, 1) if _est_un_heros(combattant) else Color(1.0, 0.62, 0.55, 1)
+			GameConstants.COULEUR_ETIQUETTE_HEROS if _est_un_heros(combattant) else GameConstants.COULEUR_ETIQUETTE_ENNEMI
 		)
 		# ⭐ LE CONTOUR EST CE QUI REND UN NOM LISIBLE SUR UN DÉCOR : les fonds de combat sont des images
 		# chargées, et un texte vert sur du métal vert ne se lit pas.
 		etiquette.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		etiquette.add_theme_constant_override("outline_size", 4)
+		etiquette.add_theme_constant_override("outline_size", GameConstants.CONTOUR_DES_ETIQUETTES)
 		# ⚠️ Une étiquette de créature est un Control posé juste au-dessus d'elle : sans cela, elle avalerait le
 		# clic destiné à la case (voir le commentaire du filtre de souris dans _construire_l_ecran).
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -979,6 +1136,56 @@ func _creer_les_images() -> void:
 		etiquettes[combattant] = etiquette
 
 	_rafraichir_les_etiquettes()
+
+
+## ⭐⭐⭐ METTRE UNE CRÉATURE DANS UN ÉTAT D'ANIMATION (17 déc. 2026) : LA porte du plateau, et la seule — marcher,
+## frapper, encaisser, tomber, lancer passent tous par ici. Une créature sans série n'a rien à y faire : elle est
+## dessinée par un `Sprite2D`, qui ne sait pas animer, et `AnimationsDeCreature.jouer_sur` rend alors faux.
+##
+## ⚠️⚠️ CHANGER DE CLIP RECALCULE L'ÉCHELLE, et c'est nécessaire : deux clips d'une même série n'ont pas forcément
+## la même taille d'image, et un clip d'attaque plus large que le repos déborderait de la case sans ce réglage.
+## ⚠️ Même état déjà en cours : on le NOTE quand même (c'est lui qui décide de la retombée au repos, voir
+## `_sur_animation_terminee`), mais on ne relance pas le clip — deux coups encaissés coup sur coup ne font pas
+## repartir la douleur de zéro.
+func _animer(combattant: FicheEntite, etat: StringName) -> void:
+	if not sprites.has(combattant) or not (sprites[combattant] is AnimatedSprite2D):
+		return
+	var anime := sprites[combattant] as AnimatedSprite2D
+	var changee := AnimationsDeCreature.jouer_sur(anime, etat)
+	etats_animes[combattant] = etat
+	if changee:
+		_ajuster_l_echelle(combattant)
+
+
+## ⭐⭐ LA TAILLE À LAQUELLE POSER L'IMAGE D'UNE CRÉATURE : elle tient ENTIÈRE dans son corps, sans jamais le
+## dépasser (un monstre de 114×162 se pose donc entièrement dans sa case — ou dans ses quatre, s'il est grand,
+## sans recouvrir ses voisins).
+##
+## ⚠️ L'IMAGE LUE EST CELLE QUI SE MONTRE EN CE MOMENT (voir `AnimationsDeCreature.image_courante`) : la texture
+## d'un `Sprite2D`, la première image du clip en cours d'un `AnimatedSprite2D`. Rien à montrer : l'échelle reste
+## celle d'avant, exactement comme le faisait la création des images.
+func _ajuster_l_echelle(combattant: FicheEntite) -> void:
+	if not sprites.has(combattant):
+		return
+	var image := AnimationsDeCreature.image_courante(sprites[combattant])
+	if image == null:
+		return
+	var rectangle := Vector2(plateau.taille_de(combattant)) * GameConstants.PIXELS_PAR_CASE
+	var sienne := image.get_size()
+	var echelle := minf(rectangle.x / maxf(1.0, sienne.x), rectangle.y / maxf(1.0, sienne.y))
+	(sprites[combattant] as Node2D).scale = Vector2.ONE * echelle
+
+
+## ⚠️⚠️ UNE CRÉATURE NE RESTE PAS FIGÉE DANS SA POSTURE : quand un clip PASSAGER s'achève — un coup porté, un coup
+## encaissé, un sort lancé — elle revient d'elle-même au repos. C'est `AnimationsDeCreature.est_passager` qui le dit,
+## et rien ne remonte ici pour une MARCHE (c'est la fin du trajet qui la ramène au repos) ni pour une MORT (un mort
+## reste tombé, sur la dernière image de son clip).
+func _sur_animation_terminee(combattant: FicheEntite) -> void:
+	if not etats_animes.has(combattant):
+		return
+	if not AnimationsDeCreature.est_passager(etats_animes[combattant]):
+		return
+	_animer(combattant, AnimationsDeCreature.REPOS)
 
 
 ## OÙ SE POSE L'ÉTIQUETTE D'UNE CRÉATURE : centrée au-dessus de son corps. ⚠️ UNE SEULE FORMULE, parce que
@@ -1056,8 +1263,27 @@ func _rafraichir_les_etiquettes() -> void:
 ## déplacement sans le retirer de la grille).
 func _laisser_le_corps(combattant: FicheEntite) -> void:
 	if sprites.has(combattant):
-		var sprite: Sprite2D = sprites[combattant]
+		var sprite: Node2D = sprites[combattant]
 		sprite.modulate = Color(0.45, 0.45, 0.5, 0.75)
+	# ⭐⭐ ET SON CLIP DE MORT, QUAND ELLE EN A UN (17 déc. 2026) : le corps reste sur sa case, grisé, et s'arrête sur
+	# la dernière image de son clip — un mort ne remonte jamais au repos (voir `_sur_animation_terminee`).
+	_animer(combattant, &"die")
+	_rafraichir_les_etiquettes()
+
+
+## ⭐⭐⭐ LE PENDANT DE `_laisser_le_corps`, ET IL MANQUAIT (17 déc. 2026) : un corps RELEVÉ reprend son image.
+##
+## ⚠️⚠️ TANT QU'UN POUVOIR NE POUVAIT PAS VISER UN MORT, CE CAS N'EXISTAIT PAS : aucune créature ne revenait à la
+## vie dans une grille, et rien n'avait donc à défaire le gris posé par `_laisser_le_corps`. Depuis que « Regen »,
+## « Rever » et les autres relèvent un cadavre, un héros remis debout restait GRIS et affaissé sur sa dernière
+## image, à terre — il se battait de nouveau, mais le pion racontait toujours sa mort.
+##
+## ⚠️ ET ON LE DIT (la phrase est celle du camp, voir `LancementsDeCamp.lancer`) : sans elle, le pion se relèverait
+## tout seul, et le joueur n'aurait que la ligne des PV pour comprendre.
+func _reprendre_le_corps(combattant: FicheEntite) -> void:
+	if sprites.has(combattant):
+		(sprites[combattant] as Node2D).modulate = Color.WHITE
+	_animer(combattant, AnimationsDeCreature.REPOS)
 	_rafraichir_les_etiquettes()
 
 
@@ -1435,12 +1661,9 @@ func _portee_de_visee_d_une_zone(cap: FicheCapacite) -> int:
 	var portee := _portee_d_un_pouvoir(cap)
 	if cap == null or not _le_pouvoir_vise_une_zone(cap):
 		return portee
-	var directionnelle := (
-		cap.forme_de_zone == GameConstants.FormeDeZone.CONE
-		or cap.forme_de_zone == GameConstants.FormeDeZone.LINE
-		or cap.forme_de_zone == GameConstants.FormeDeZone.BLAST
-	)
-	return maxi(2, portee) if directionnelle else portee
+	# ⚠️ LES TROIS FORMES DIRECTIONNELLES VIVENT MAINTENANT DANS LA RÈGLE (17 déc. 2026, voir
+	# `ReglesTactiques.est_directionnelle`) : la même liste servait ici et manquait à la zone de menace.
+	return maxi(2, portee) if ReglesTactiques.est_directionnelle(cap.forme_de_zone) else portee
 
 
 ## ⭐⭐⭐ QUI CE POUVOIR PEUT PRENDRE : c'est le CIBLAGE de la capacité, et c'est ici — et nulle part ailleurs —
@@ -1908,6 +2131,19 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 	# `_poser_les_effets`, qui porte la règle et le pourquoi.
 	# ⚠️⚠️ APRÈS LE GARDE, JAMAIS AVANT : un pouvoir refusé ne paie rien et ne doit donc rien jouer.
 	# ⚠️ Et la zone lui passe ses CASES (`cases`) : c'est d'elles que se déduit la taille d'un impact global.
+	# ⭐⭐ LE LANCEUR ET SES PRISES S'ANIMENT AUSSI (17 déc. 2026) : une incantation se voit, et chaque créature
+	# touchée encaisse la sienne. ⚠️⚠️ ON SE SERT DE `vivaient_avant`, noté AVANT le pouvoir : un pouvoir qui
+	# RELÈVE un mort lui rend la vie, et lui jouer une mort serait un mensonge (c'est la même lecture que la boucle
+	# qui annonce les chutes, un peu plus bas).
+	# ⚠️ APRÈS LE GARDE, comme les effets : un pouvoir refusé ne paie rien et ne joue donc rien.
+	_animer(unite_active, &"cast")
+	for prise in prises:
+		if prise == null:
+			continue
+		if prise.est_vivant():
+			_animer(prise, &"hurt")
+		elif vivaient_avant.has(prise):
+			_animer(prise, &"die")
 	_poser_les_effets(cap, prises, cases, unite_active)
 
 	# ⭐⭐⭐ LE JET N'EST PLUS ÉCRIT À PART (16 déc. 2026, demande de l'auteur : « les détails de l'attaque entre
@@ -1955,9 +2191,21 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 	# ⚠️⚠️ ET SEULEMENT CELLES QUI VIENNENT DE TOMBER (voir `vivaient_avant`) : un pouvoir peut viser un corps déjà à
 	# terre, et le plateau annonçait alors « s'effondre » pour un cadavre.
 	for prise in prises:
-		if prise != null and not prise.est_vivant() and vivaient_avant.has(prise):
+		if prise == null:
+			continue
+		if not prise.est_vivant() and vivaient_avant.has(prise):
 			_dire("%s s'effondre." % _nom_colore(prise))
 			_laisser_le_corps(prise)
+		elif prise.est_vivant() and not vivaient_avant.has(prise):
+			# ⭐⭐⭐ UN CORPS RELEVÉ REPREND SON IMAGE (17 déc. 2026, le pendant de `_laisser_le_corps`) : tant qu'un
+			# pouvoir ne pouvait pas viser un mort, ce cas n'existait pas — un corps relevé restait donc GRIS et
+			# affaissé sur sa dernière image, à terre, alors qu'il se battait de nouveau.
+			# ⚠️ LA PHRASE EST CELLE DU CAMP (« revient à lui ! », voir LancementsDeCamp.lancer) : un réveil se dit
+			# pareil partout, et sans elle le pion se relèverait tout seul, sans que le joueur comprenne pourquoi.
+			# ⚠️ LA CONDITION EST CELLE DES CHUTES, À L'ENVERS : `vivaient_avant` a été noté AVANT le pouvoir, donc
+			# ce qui n'y figure pas et qui vit maintenant est bien un corps qui vient de se relever.
+			_dire("%s revient à lui !" % _nom_colore(prise))
+			_reprendre_le_corps(prise)
 	_rafraichir_les_etiquettes()
 	_depenser_l_action()
 	_verifier_la_fin()
@@ -2144,6 +2392,242 @@ func plateaux_occupants() -> Array[FicheEntite]:
 	return poses
 
 
+## ==============================================================================
+## LES PORTES DES IA SPÉCIFIQUES (17 déc. 2026)
+## ==============================================================================
+##
+## Ce que les patrons de `Engine/ia_specifiques.gd` ont le droit d'appeler sur CET écran : les trois mêmes portes que
+## le couloir (`dire`, `lancer_et_annoncer`, `rafraichir_l_affichage`), les deux yeux qu'un patron lit, et le tir de
+## cible au poids. C'est le pendant de la section « 1bis » de `Scenes/Battle/combat.gd` : deux écrans, deux tables
+## de portes, et une seule liste de patrons.
+##
+## ⚠️⚠️ SANS ELLES, UN MONSTRE À PATRON JOUE SUR LE PLATEAU L'IA DE TOUT LE MONDE — c'est le bug que l'auteur a vu
+## (« l'IA de Lashiec est vraiment buggée ! en classique hier il fonctionnait nickel ») : le carrefour de l'IA
+## spécifique n'était appelé NULLE PART ici (voir `_jouer_le_monstre`).
+
+## Une phrase dans le journal, qu'on attend d'avoir lue : le clic du joueur, comme partout sur le plateau.
+## ⚠️ `_dire` n'attend rien (il écrit la ligne) : c'est `_attendre_le_clic` qui donne à un patron le même rythme
+## qu'au couloir, où `dire` attend la validation ligne par ligne.
+func dire(texte: String) -> void:
+	_dire(texte)
+	await _attendre_le_clic()
+
+
+## Lancer une capacité ET l'annoncer : c'est le geste d'un patron, et il passe par LE CHEMIN DU JOUEUR
+## (`pouvoir_choisi` puis `_lancer_sur`) — donc par la même garde, les mêmes phrases, la même dépense d'action.
+## ⚠️ `unite_active` est déjà le monstre pendant son tour (c'est le contrat de `_lancer_sur`, qui lance POUR lui) ;
+## on le pose quand même, parce qu'un patron peut aussi être appelé hors d'un tour (un essai, un futur écran).
+func lancer_et_annoncer(monstre: FicheEntite, capacite: FicheCapacite, cibles: Array,
+		_verbe: String = "lance") -> Array[String]:
+	var bilans: Array[String] = [] as Array[String]
+	if monstre == null or capacite == null or cibles.is_empty():
+		return bilans
+	var visees: Array[FicheEntite] = [] as Array[FicheEntite]
+	visees.assign(cibles)
+	var avant := unite_active
+	unite_active = monstre
+	pouvoir_choisi = { "capacite": capacite }
+	_lancer_sur(visees)
+	pouvoir_choisi = {}
+	unite_active = avant if avant != null else monstre
+	return bilans
+
+
+## Les PV, les réserves et les morts, tout de suite : un patron qui tue, transforme ou fait naître doit se voir sans
+## attendre la fin de son tour.
+func rafraichir_l_affichage() -> void:
+	_rafraichir_les_etiquettes()
+	if carte != null:
+		carte.queue_redraw()
+
+
+## Les groupes de la rencontre — le « champ de bataille » qu'un patron lit (`les_monstres_vivants`,
+## `le_vivant_apres`, `_est_en_tete`, `_la_bande_est_commande`). ⚠️ Le nom diffère de celui du couloir
+## (`groupes_ennemis`) : c'est pourquoi `IaSpecifiques` passe par cette porte au lieu de lire un champ.
+func les_groupes_ennemis() -> Array[GroupeEnnemis]:
+	return groupes
+
+
+## La troupe du joueur, sous le nom que les patrons attendent (`IaSpecifiques.les_joueurs`, `cible_du_groupe`).
+func les_joueurs_du_combat() -> Array[FicheEntite]:
+	return equipe
+
+
+## La cible tirée au poids dans l'équipe — la règle partagée par les deux écrans (voir
+## `IaDeMonstre.cible_ponderee_dans`).
+func choisir_cible_equipe_ponderee(equipe_visee: Array[FicheEntite],
+		type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT) -> FicheEntite:
+	return IaDeMonstre.cible_ponderee_dans(equipe_visee, type_degat)
+
+
+## ⭐⭐⭐ LES PORTES DE PLACEMENT DES PATRONS D'IA, EN VERSION GRILLE (17 déc. 2026) — et les règles sont de l'auteur :
+## « une case LIBRE à une distance de 2-3 cases de l'invocateur », « pour les fusions de créatures, on l'exécute si
+## elles sont dans un rayon de déplacement (6 cases) l'une de l'autre ? ».
+##
+## Les dix-neuf patrons du classeur jouent donc leur tour ICI comme dans le couloir, chacun à la façon de son terrain
+## (voir `Combat`, qui a les mêmes portes écrites pour la ligne de cinq emplacements).
+
+## LA CASE OÙ L'ON N'A RIEN TROUVÉ : hors de toute carte, la grille commençant à zéro (voir `la_case_d_invocation`).
+const AUCUNE_CASE := Vector2i(-1, -1)
+
+
+## OÙ POSER UNE CRÉATURE INVOQUÉE : une case LIBRE à 2 ou 3 cases de l'invocateur.
+##
+## ⚠️ ON CHERCHE AU PLUS PRÈS D'ABORD — distance 2, puis 3 — et l'on prend la PREMIÈRE case libre rencontrée dans
+## l'ordre de lecture : l'invocation tombe donc toujours au même endroit pour la même situation. Un patron qui poserait
+## au hasard rendrait l'écran imprévisible, et son essai impossible à écrire.
+## ⚠️ « CASE LIBRE » VEUT DIRE LIBRE POUR UN CORPS D'UNE CASE : les créatures qu'un patron fait naître sont petites
+## (une algue, une mine, un satminion), et c'est la seule taille que cette porte sache poser.
+## ⚠️ LA DISTANCE SE MESURE DU CORPS, PAS DU COIN : `distance_des_corps` compte les cases entre les deux CARCASSES,
+## donc un invocateur de 3×3 pose bien à 2-3 cases de son corps.
+## ⚠️ ET LA FENÊTRE EST BORNÉE AUTOUR DE L'INVOCATEUR : on ne balaie pas le plateau entier pour poser une algue.
+func la_case_d_invocation(monstre: FicheEntite) -> Vector2i:
+	if monstre == null or not plateau.est_posee(monstre):
+		return AUCUNE_CASE
+	var origine := plateau.origine_de(monstre)
+	var taille := plateau.taille_de(monstre)
+	for distance in [2, 3]:
+		var marge := Vector2i(distance + taille.x - 1, distance + taille.y - 1)
+		for y in range(origine.y - marge.y, origine.y + marge.y + 1):
+			for x in range(origine.x - marge.x, origine.x + marge.x + 1):
+				var case := Vector2i(x, y)
+				if plateau.distance_des_corps(origine, taille, case, Vector2i.ONE) != distance:
+					continue
+				if plateau.est_libre_pour(case, Vector2i.ONE, null, [] as Array[Vector2i]):
+					return case
+	return AUCUNE_CASE
+
+
+## FAIRE NAÎTRE UNE CRÉATURE À CÔTÉ DE SON INVOCATEUR (voir `la_case_d_invocation`). Rend null — et ne pose rien —
+## quand il n'y a aucune case libre à 2 ou 3 cases : le patron dit alors son faux, comme le classeur quand ses deux
+## places étaient prises (c'est le « j'ai mes deux mines » du Commandball).
+func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
+	if modele == null:
+		return null
+	var case := la_case_d_invocation(monstre)
+	var groupe := IaSpecifiques.le_groupe_de(self, monstre)
+	if case == AUCUNE_CASE or groupe == null:
+		return null
+	# ⭐ LA CRÉATURE ENTRE EN SCÈNE DUPLIQUÉE, avec ses PV à elle (voir `GroupeEnnemis.accueillir`) : elle est ajoutée à
+	# la FIN du groupe de son invocateur, et c'est cet ordre que les patrons relisent (`_la_bande_est_commande`).
+	var bete := groupe.accueillir(modele)
+	if bete == null:
+		return null
+	if not plateau.poser(bete, case, plateau.camp_de(monstre), ReglesTactiques.taille(bete)):
+		# ⚠️ Un corps qui ne tient pas là où on croyait : on la sort du groupe plutôt que de la laisser membre d'une
+		# bande sans être sur le plateau — les deux écrans ne diraient plus la même chose.
+		groupe.membres.erase(bete)
+		return null
+	# ⭐ ELLE JOUE SON TOUR, ELLE AUSSI : une créature née en plein combat ne peut pas être dans la file d'initiative
+	# (elle n'a pas été déployée), on l'y ajoute donc À LA FIN. Un renfort qui regarderait le combat sans jamais agir ne
+	# serait qu'un décor — et les mines du Commandball ont justement besoin de leur tour pour exploser.
+	ordre.append(bete)
+	_creer_les_images()
+	_rafraichir_les_etiquettes()
+	return bete
+
+
+## LA MÉTAMORPHOSE ET LA FUSION : la nouvelle forme prend LES CASES de l'ancienne (elle ne se téléporte pas au bout du
+## plateau en changeant de forme), et l'ancienne quitte le terrain, image et étiquette comprises.
+##
+## ⚠️ ON RETIRE L'ANCIENNE AVANT DE POSER LA NOUVELLE : `plateau.retirer` efface TOUTES ses cases, corps entier — le
+## faire après coup effacerait celles de la forme obtenue, qui sont exactement les mêmes.
+## ⚠️ SI LA NOUVELLE FORME NE TIENT PAS LÀ (un ver plus gros qu'un asticot), on essaie de la CENTRER sur la carcasse
+## d'avant ; si elle ne tient toujours pas, on remet tout en place et l'on rend null : le patron laisse alors tomber sa
+## métamorphose, ce qui vaut mieux qu'un monstre perdu dans un mur.
+func remplacer_par(monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
+	if modele == null:
+		return null
+	var groupe := IaSpecifiques.le_groupe_de(self, monstre)
+	if groupe == null:
+		return null
+	var index := groupe.membres.find(monstre)
+	if index < 0:
+		return null
+	var posee := plateau.est_posee(monstre)
+	var avant := plateau.origine_de(monstre) if posee else AUCUNE_CASE
+	var taille_avant := plateau.taille_de(monstre)
+	var camp := plateau.camp_de(monstre)
+	var nouvelle := groupe.remplacer(index, modele)
+	if nouvelle == null:
+		return null
+	var taille := ReglesTactiques.taille(nouvelle)
+	if posee:
+		plateau.retirer(monstre)
+		var centre := avant + (taille_avant - taille) / 2
+		if not plateau.poser(nouvelle, avant, camp, taille) \
+				and not plateau.poser(nouvelle, centre, camp, taille):
+			plateau.poser(monstre, avant, camp, taille_avant)
+			groupe.membres[index] = monstre
+			push_warning("Métamorphose impossible : « %s » ne tient pas là où « %s » se trouvait." % [
+				nouvelle.nom, monstre.nom
+			])
+			return null
+	_effacer_le_corps(monstre)
+	var place := ordre.find(monstre)
+	if place >= 0:
+		ordre[place] = nouvelle
+	else:
+		ordre.append(nouvelle)
+	_creer_les_images()
+	_rafraichir_les_etiquettes()
+	return nouvelle
+
+
+## DEUX PENDANTS PEUVENT-ILS SE REJOINDRE POUR FUSIONNER ? Règle de l'auteur (17 déc. 2026) : « on l'exécute si elles
+## sont dans un rayon de déplacement (6 cases) l'une de l'autre ».
+##
+## ⚠️ LE RAYON SE LIT SUR LA FICHE (`ReglesTactiques.points_de_mouvement`) et n'est donc PAS un 6 écrit ici : le jour où
+## la vitesse d'un Zol Slug change, la fusion suit. On lit celle du PREMIER des deux — c'est son tour qui se joue.
+## ⚠️ LA DISTANCE EST CELLE DES CARCASSES (`distance_des_corps`), comme partout sur ce plateau : deux créatures de 3×3
+## qui se touchent sont à 1, pas à 3.
+func les_deux_peuvent_fusionner(premier: FicheEntite, second: FicheEntite) -> bool:
+	if premier == null or second == null:
+		return false
+	if not plateau.est_posee(premier) or not plateau.est_posee(second):
+		return false
+	var ecart := plateau.distance_des_corps(
+		plateau.origine_de(premier), plateau.taille_de(premier),
+		plateau.origine_de(second), plateau.taille_de(second)
+	)
+	return ecart <= ReglesTactiques.points_de_mouvement(premier)
+
+
+## UNE CRÉATURE CONSOMMÉE QUITTE LE TERRAIN (une mine qui explose, un pendant absorbé par une fusion) : ses CASES se
+## rouvrent, son image et son étiquette s'en vont.
+##
+## ⚠️ À NE PAS CONFONDRE AVEC UNE CRÉATURE QUI TOMBE AU COMBAT (voir `_laisser_le_corps`) : celle-là RESTE sur ses
+## cases, grisée, parce qu'un sort doit pouvoir la viser (demande de l'auteur, 16 déc. 2026). Ici la créature n'est pas
+## tombée au champ d'honneur, elle a été consommée : elle libère la place.
+func enlever_du_champ(monstre: FicheEntite) -> void:
+	if monstre == null:
+		return
+	_effacer_le_corps(monstre)
+
+
+## ⭐⭐⭐ EFFACER LE CORPS ET L'IMAGE D'UNE CRÉATURE : ses cases se libèrent, son image et son étiquette s'en vont.
+##
+## ⚠️ ON RETIRE LE CORPS ET L'IMAGE ENSEMBLE, jamais l'un sans l'autre : une image sans corps laisserait une créature
+## qu'on voit sans pouvoir la toucher, et un corps sans image une case qui bloque sans qu'on sache pourquoi.
+## ⚠️ `remove_child` AVANT `queue_free` : c'est la règle du projet, et elle évite qu'un nœud encore dans l'arbre soit
+## retrouvé par le dessin ou par une boucle pendant la frame de sa destruction.
+func _effacer_le_corps(monstre: FicheEntite) -> void:
+	plateau.retirer(monstre)
+	if sprites.has(monstre):
+		var sprite: Node2D = sprites[monstre]
+		sprites.erase(monstre)
+		if sprite.get_parent() != null:
+			sprite.get_parent().remove_child(sprite)
+		sprite.queue_free()
+	if etiquettes.has(monstre):
+		var etiquette: Label = etiquettes[monstre]
+		etiquettes.erase(monstre)
+		if etiquette.get_parent() != null:
+			etiquette.get_parent().remove_child(etiquette)
+		etiquette.queue_free()
+	etats_animes.erase(monstre)
+
+
 ## LE TOUR D'UN MONSTRE : ⭐⭐⭐ IL JOUE COMME UN HÉROS (16 déc. 2026, demande de l'auteur : « l'ia des ennemis
 ## n'est pas implémentée pour leurs capacités spéciales… en classique ils les utilisent mais en tactique ils se
 ## contentent juste d'avancer et d'attaquer »).
@@ -2168,6 +2652,21 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		return
 	unite_active = monstre
 
+	# ⭐⭐⭐ L'IA SPÉCIFIQUE D'ABORD, COMME DANS LE COULOIR (17 déc. 2026, retour de l'auteur : « L'IA de Lashiec est
+	# vraiment buggée ! Peut être checker ia_specifique en mode tactique il doit y avoir un problème (en classique hier
+	# il fonctionnait nickel) »).
+	# ⚠️⚠️ ELLE N'ÉTAIT PAS APPELÉE ICI DU TOUT : un monstre à patron — Lashiec, Profound Darkness, les Xe-A-Thoul…
+	# — jouait donc sur le plateau l'IA PAR DÉFAUT, celle de tout le monde, alors que le couloir lui donnait son
+	# script. C'est exactement ce que l'auteur a vu : le même boss, bien vivant en classique, amorphe sur la grille.
+	# ⚠️⚠️ LE `await` EST VOULU : un patron est une COROUTINE — il parle au journal, et cette porte attend le joueur.
+	# Vrai = le tour est CONSOMMÉ, et c'est le patron qui l'a joué : c'est le même contrat que
+	# `Combat._resoudre_action_monstre`. Faux = rien, ou rien de plus, et l'IA normale joue — le cas de tout monstre
+	# sans script.
+	if await IaSpecifiques.a_joue(self, monstre):
+		if is_instance_valid(self) and not combat_fini:
+			_tour_suivant()
+		return
+
 	var cible := _cible_la_plus_proche(monstre)
 	if cible == null:
 		_tour_suivant()
@@ -2184,7 +2683,35 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 
 	var points := ReglesTactiques.points_de_mouvement(monstre)
 	var voulue := PosturesDeCombat.portee_voulue(monstre)
-	var ou := IaTactique.case_pour_attaquer(plateau, monstre, cible, portee_utilisable, voulue, points)
+	# ⭐⭐⭐ LA POSTURE HYBRIDE SE PLACE POUR COUVRIR, PAS POUR S'ÉLOIGNER (17 déc. 2026, règle de l'auteur : « comme
+	# lashiec, elle ne cherche pas forcément à reculer mais cherche à se placer pour inclure le maximum d'adversaire
+	# dans ses attaques de zone »). ⚠️ ELLE SEULE : un corps à corps se rapproche et un ranged reste loin, et c'est
+	# `case_pour_attaquer` qui les sert, avec la portée voulue de leur posture.
+	# ⚠️⚠️ ET SI ELLE NE COUVRE RIEN DE MIEUX, ELLE N'EST PAS PLACÉE DU TOUT : `case_qui_couvre_le_plus` rend
+	# `(-1, -1)`, et c'est le placement ordinaire qui reprend la main — sinon un hybride au contact cesserait
+	# d'avancer pour frapper, ce qui serait un autre défaut.
+	var ou := Vector2i(-1, -1)
+	if PosturesDeCombat.posture_de(monstre) == PosturesDeCombat.Posture.HYBRIDE:
+		var ses_zones := _les_zones_d_attaque_de(monstre, choix)
+		ou = IaTactique.case_qui_couvre_le_plus(
+			plateau, monstre, points, Callable(self, "_couverture_depuis").bind(monstre, ses_zones)
+		)
+		# ⭐⭐⭐ ET ON LE DIT (leçon du 13 déc., redite pour l'IA : un choix silencieux fait croire à un jeu bloqué).
+		# C'est aussi la ligne qui permet de VÉRIFIER la règle en regardant jouer : elle donne la case de départ, la
+		# case d'arrivée et ce que chacune couvre.
+		if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
+			print(
+				"[IA] %s (HYBRIDE) : se place de %s en %s pour couvrir %d adversaire(s) au lieu de %d."
+				% [
+					monstre.nom,
+					str(plateau.origine_de(monstre)),
+					str(ou),
+					_couverture_depuis(ou, monstre, ses_zones),
+					_couverture_depuis(plateau.origine_de(monstre), monstre, ses_zones),
+				]
+			)
+	if ou == Vector2i(-1, -1):
+		ou = IaTactique.case_pour_attaquer(plateau, monstre, cible, portee_utilisable, voulue, points)
 	if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
 		_deplacer(monstre, ou)
 		carte.queue_redraw()
@@ -2257,8 +2784,20 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			# sur un adversaire, se faisait refuser par la garde du pouvoir, et la créature perdait son tour — la
 			# règle du couloir (« un monstre qui ne lance rien peut quand même sauver un allié mourant ») ne pouvait
 			# pas s'appliquer ici.
+			# ⭐⭐⭐ ON VISE CE QUE LE CHOIX A RETENU, ET PAS « L'ENNEMI LE PLUS PROCHE » (17 déc. 2026 — retour de
+			# l'auteur : « lashiec a tenté encore une fois un deathspell sur wren alors que celui-ci est immunisé
+			# (l'IA est censé tester les résistances pour choisir ses cibles) »).
+			# ⚠️⚠️ LE MAILLON MANQUANT ÉTAIT ICI, ET NULLE PART AILLEURS : `_cibles_a_portee_par_le_pouvoir` écarte
+			# DÉJÀ ce qui ne répond pas au pouvoir (`ReglesCombat.la_cible_repond_au_pouvoir`, la règle du classeur
+			# sur l'ÉLÉMENT DE TOUCHE) — le CHOIX était donc juste, et c'est l'ÉCRAN qui le défaisait en re-ciblant
+			# sur le plus proche. Un pouvoir choisi pour un héros qui répond partait ainsi sur celui qui n'y répond
+			# pas, dès qu'il était un peu plus près.
+			# ⭐ La règle de rechange ne sert plus que si le choix n'a rien donné du tout (une cible morte entre
+			# le choix et le tir) : elle garde l'écran vivant là où il n'y aurait plus rien à lancer.
+			# ⚠️ Et c'est EXACTEMENT ce que fait l'écran classique : il applique `choix["cibles"]` tel quel
+			# (voir combat.gd, `calculer_action_ia`). Une règle, deux écrans.
 			var vise: Array[FicheEntite] = choix.get("cibles", [])
-			parti = _lancer_sur(vise if bool(choix.get("sur_allie", false)) else ([cible] as Array[FicheEntite]))
+			parti = _lancer_sur(vise if not vise.is_empty() else ([cible] as Array[FicheEntite]))
 		pouvoir_choisi = {}
 		if parti:
 			# ⭐⭐⭐ SON POUVOIR VIENT D'ÊTRE LANCÉ ET SA LIGNE EST AU JOURNAL : l'attente laisse au joueur le temps de
@@ -2464,6 +3003,75 @@ func _vivants_du_camp_de(monstre: FicheEntite) -> Array[FicheEntite]:
 ##     voir `_direction_du_mur`), parce qu'il se POSE.
 ## ⚠️ C'est pour ça que cette fonction passait avant par `_est_une_zone_centree` et écartait les formes
 ## directionnelles : l'IA n'avait pas de viseur pour elles. Elle en a un maintenant, et c'est cette même boucle.
+## ⭐⭐⭐ LES ATTAQUES DE ZONE DONT CETTE CRÉATURE DISPOSE CE TOUR : celle que le choix du tour lui a donnée, ET ses
+## attaques de base. ⚠️⚠️ LES ATTAQUES DE BASE NE SONT PAS UN DÉTAIL : Lashiec ne frappe qu'avec son Thunder halbert,
+## qui est un cône — sans elles, sa posture hybride n'aurait RIEN à couvrir les tours où son tirage ne lui donne aucun
+## pouvoir. C'est la même source que `_portee_de` (le maximum de l'arme et des attaques de base).
+func _les_zones_d_attaque_de(monstre: FicheEntite, choix: Dictionary) -> Array:
+	var zones: Array = []
+	var choisie: FicheCapacite = choix.get("capacite")
+	if choisie != null and _le_pouvoir_vise_une_zone(choisie):
+		zones.append(choisie)
+	for attaque in monstre.get_attaques_de_base():
+		if attaque != null and _le_pouvoir_vise_une_zone(attaque) and not zones.has(attaque):
+			zones.append(attaque)
+	return zones
+
+
+## ⭐⭐⭐ COMBIEN D'ADVERSAIRES CETTE CASE PERMETTRAIT DE COUVRIR — LA NOTE QUE DEMANDE LA POSTURE HYBRIDE (17 déc.
+## 2026). C'est l'écran qui répond, parce que lui seul sait ce qu'une attaque touche : `IaTactique` ne connaît que
+## la géométrie du déplacement.
+##
+## ⚠️⚠️ LA CASE EST LE PREMIER PARAMÈTRE, ET CE N'EST PAS UN HASARD : cette porte est passée à `IaTactique` en
+## `Callable.bind(monstre, zones)`, et `bind` ajoute ses arguments APRÈS ceux de l'appel (`note.call(cellule)`) —
+## la case doit donc être celle qui vient de l'appel, c'est-à-dire la première.
+##
+## ⚠️⚠️ CHAQUE ENNEMI EST VISÉ À SA CASE, avec la MÊME forme que celle que le lanceur poserait (`ReglesTactiques.
+## cases_d_une_forme`) : « combien d'adversaires ma meilleure attaque de zone attrape-t-elle si je me tiens là ? ».
+## C'est la question de l'auteur (« inclure le maximum d'adversaire dans ses attaques de zone »), et elle se mesure
+## avec l'outil du jeu, jamais avec une formule inventée.
+func _couverture_depuis(cellule: Vector2i, monstre: FicheEntite, zones: Array) -> int:
+	var couverts := 0
+	for brut in zones:
+		var cap: FicheCapacite = brut
+		if cap == null:
+			continue
+		var portee := _portee_de_visee_d_une_zone(cap)
+		for autre in plateaux_occupants():
+			if autre == null or autre == monstre or not autre.est_vivant():
+				continue
+			if plateau.camp_de(autre) == plateau.camp_de(monstre):
+				continue
+			var ancre := plateau.origine_de(autre)
+			if ancre == Vector2i(-1, -1) or PlateauTactique.distance(cellule, ancre) > portee:
+				continue
+			couverts = maxi(couverts, _ennemis_touches_par(cap, monstre, cellule, ancre))
+	return couverts
+
+
+## Combien d'adversaires une zone visant `ancre` toucherait-elle si la créature se tenait sur `cellule` ?
+## ⚠️ On compte par CASE D'ORIGINE du corps, comme `_placement_de_zone` : la même mesure sert au choix du
+## placement et à celui de la zone, sinon les deux se contrediraient.
+func _ennemis_touches_par(
+	cap: FicheCapacite, monstre: FicheEntite, cellule: Vector2i, ancre: Vector2i
+) -> int:
+	var cases := ReglesTactiques.cases_d_une_forme(
+		cap.forme_de_zone, cap.taille_de_zone, ancre, cellule, _direction_du_mur()
+	)
+	var touches := 0
+	for case_visee in cases:
+		if not plateau.est_dans_la_carte(case_visee):
+			continue
+		for autre in plateaux_occupants():
+			if autre == null or autre == monstre or not autre.est_vivant():
+				continue
+			if plateau.camp_de(autre) == plateau.camp_de(monstre):
+				continue
+			if plateau.origine_de(autre) == case_visee:
+				touches += 1
+	return touches
+
+
 func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 	if cap == null or not _le_pouvoir_vise_une_zone(cap):
 		return Vector2i(-1, -1)
@@ -2556,7 +3164,7 @@ func _deplacer(combattant: FicheEntite, ou: Vector2i) -> void:
 func _deplacer_l_image(combattant: FicheEntite) -> void:
 	if not sprites.has(combattant):
 		return
-	var sprite: Sprite2D = sprites[combattant]
+	var sprite: Node2D = sprites[combattant]
 	var etiquette: Label = null
 	if etiquettes.has(combattant):
 		etiquette = etiquettes[combattant]
@@ -2571,6 +3179,10 @@ func _deplacer_l_image(combattant: FicheEntite) -> void:
 		return
 
 	mouvement_en_cours = true
+	# ⭐⭐ LA MARCHE SE VOIT (17 déc. 2026) : la créature joue son clip de marche pendant le trajet, et c'est la fin
+	# du trajet — pas la fin du clip — qui la ramène au repos (voir `_on_mouvement_termine`).
+	_creature_en_mouvement = combattant
+	_animer(combattant, &"walk")
 	var tween := create_tween()
 	for i in range(1, dernier_chemin.size()):
 		var etape: Vector2i = dernier_chemin[i]
@@ -2587,6 +3199,12 @@ func _deplacer_l_image(combattant: FicheEntite) -> void:
 
 func _on_mouvement_termine() -> void:
 	mouvement_en_cours = false
+	# ⭐ LE TRAJET FINI, LA CRÉATURE RETOMBE AU REPOS : une marche n'est pas un état où l'on reste, et c'est le
+	# mouvement qui décide — un clip de marche qui s'achève au milieu du trajet laisserait la créature figée en
+	# pleine foulée (voir `AnimationsDeCreature.est_passager`, qui exclut `walk`).
+	if _creature_en_mouvement != null:
+		_animer(_creature_en_mouvement, AnimationsDeCreature.REPOS)
+		_creature_en_mouvement = null
 	# La marche terminée, les boutons du tour redeviennent vivants (voir _mettre_les_boutons_a_jour).
 	_mettre_les_boutons_a_jour()
 
@@ -2759,21 +3377,20 @@ func _cote_des_cases(cases: Array[Vector2i]) -> int:
 	return maxi(coin_max.x - coin_min.x, coin_max.y - coin_min.y) + 1
 
 
-## ⭐⭐⭐ LA VITESSE DES ANIMATIONS PENDANT LE TOUR D'UN MONSTRE (16 déc. 2026, demande de l'auteur : « quand un
-## ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) »).
+## ⭐⭐⭐ LA VITESSE DES ANIMATIONS DE LA GRILLE — EFFETS, PROJECTILES ET COUPS PORTÉS, POUR TOUT LE MONDE (16 déc.
+## 2026, demande de l'auteur : « quand un ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations
+## (projectiles) » ; ⚠️ ÉTENDUE AUX HÉROS LE 17 déc. 2026 : « inclus les animations des joueurs également stp je ne
+## sais pas pourquoi on a séparé »).
 ##
-## ⚠️⚠️ UN SEUL ENDROIT, LU PAR LES TROIS PORTES QUI POSENT UN EFFET : le pouvoir (avec ou sans zone), le coup
-## porté, et le projectile qui part du lanceur. C'est `unite_active` qui répond — pendant le tour d'un monstre c'est
-## LUI qui agit — donc les trois chemins qu'il partage avec le joueur (le même `_lancer_sur`, la même
-## `_poser_la_zone`, le même `_frapper`) ralentissent sans qu'aucun n'ait à le savoir. Un MONSTRE dont le pouvoir
-## frappe un autre monstre ralentit donc aussi : c'est son geste qu'on regarde, pas celui de la victime.
+## ⚠️⚠️ UN SEUL ENDROIT, LU PAR LES DEUX PORTES QUI POSENT UN EFFET : le pouvoir (avec ou sans zone, projectile
+## compris) et le coup porté. Les trois chemins que les deux camps partagent (le même `_lancer_sur`, la même
+## `_poser_la_zone`, le même `_frapper`) ralentissent donc sans qu'aucun n'ait à le savoir.
 ##
-## ⚠️ LE JOUEUR, LUI, GARDE LA VITESSE DE L'ÉCRAN CLASSIQUE : son effet est un geste qu'il a déclenché, il sait ce
-## qu'il regarde, et le faire attendre serait un temps mort de plus.
+## ⚠️⚠️ ELLE NE TOUCHE QUE LES VFX : la marche d'un sprite se paie en `DUREE_PAR_CASE` (voir `_deplacer_l_image`), et
+## la vitesse d'une créature en cases (`FicheEntite.get_pixels_par_seconde`) est une statistique de fiche. Aucune des
+## deux ne lit cette constante — c'est `VITESSE_DES_ANIMATIONS_EN_CLASSIQUE` et elle qui ne règlent QUE des effets.
 func _vitesse_des_effets() -> float:
-	if unite_active != null and not _est_un_heros(unite_active):
-		return GameConstants.VITESSE_DES_EFFETS_DE_L_IA
-	return 1.0
+	return GameConstants.VITESSE_DES_ANIMATIONS_EN_TACTIQUE
 
 
 ## ⭐⭐⭐ LE CLIC DROIT SUR UN COMBATTANT OUVRE SA FICHE, COMME DANS LE COMBAT CLASSIQUE (16 déc. 2026, demande de
@@ -2984,6 +3601,12 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		_dire("%s ne peut rien faire à %s." % [_nom_colore(attaquant), _nom_colore(defenseur)])
 		return
 
+	# ⭐⭐ LES DEUX GESTES SE VOIENT AVANT DE SE LIRE (17 déc. 2026) : l'attaquant joue son clip d'attaque, la cible
+	# encaisse le sien — et si elle vient de tomber, c'est son clip de mort. ⚠️ APRÈS LA RÉSOLUTION, jamais avant :
+	# c'est elle qui dit qui tombe (`coup["tombe"]`), et un coup refusé ne joue rien du tout.
+	_animer(attaquant, &"attack")
+	_animer(defenseur, &"die" if bool(coup["tombe"]) else &"hurt")
+
 	# ⭐⭐⭐ LE COUP SE VOIT AVANT DE SE LIRE (16 déc. 2026, demande de l'auteur : « j'ai branché une animation sur
 	# le hunt knife que Chaz utilise »). L'effet se pose SUR LE DÉFENSEUR — c'est là qu'un coup porte — et il est
 	# ORIENTÉ vers lui, de l'attaquant au défenseur : un coup d'épée ne balaie pas dans le vide.
@@ -3107,6 +3730,18 @@ func _expliquer_le_refus(vise: FicheEntite) -> void:
 ## ne fait pas attendre un clic sur un combat fini, sinon l'écran de fin resterait avec son « clic pour continuer ».
 func _attendre_le_clic() -> void:
 	if combat_fini or not is_instance_valid(self):
+		return
+	# ⭐⭐⭐ LE CLIC ENTRE LES LIGNES EST UN RÉGLAGE, PAS UNE OBLIGATION (17 déc. 2026 — demande de l'auteur : « mettre
+	# une option dans constants.gd pour activer/désactiver le clic à chaque action » et « mettre une constante en
+	# secondes lorsque le clic est désactivé pour séparer les actions de chacun »).
+	# ⚠️⚠️ C'EST LA RÈGLE DE L'ÉCRAN CLASSIQUE, MOT POUR MOT (voir combat.gd::_log_et_attendre) : les deux écrans
+	# obéissent au même réglage, et il n'en existe qu'un.
+	# ⚠️⚠️ ÉTEINT, ON NE DEMANDE RIEN : ni clic, ni indicateur — une attente fantôme ferait clignoter l'écran pour un
+	# clic que personne n'attend. Un battement de `PAUSE_ENTRE_LES_ACTIONS` sépare alors les lignes.
+	# ⚠️ CE QUI NE CHANGE PAS : les CHOIX du joueur sur la grille (déplacer, viser, lancer) restent des clics — ce
+	# réglage ne porte que sur l'attente ENTRE DEUX LIGNES de journal, comme dans le couloir.
+	if not GameConstants.CLIC_A_CHAQUE_ACTION:
+		await get_tree().create_timer(GameConstants.PAUSE_ENTRE_LES_ACTIONS).timeout
 		return
 	await get_tree().process_frame
 	if combat_fini or not is_instance_valid(self):
@@ -3301,26 +3936,6 @@ func _dessiner_la_carte() -> void:
 			Color(0.08, 0.08, 0.1, 0.9)
 		)
 
-	# ⭐⭐⭐ LA ZONE DE MENACE DE L'ADVERSAIRE SURVOLÉ (16 déc. 2026, troisième demande de l'auteur) : VERTE pour son
-	# déplacement, JAUNE pour la portée de sa plus grande attaque ou capacité. Elle se montre quand rien n'est armé,
-	# et elle se tait dès qu'une option l'est — voir _la_menace_survolee, qui décide seule.
-	#
-	# ⚠️⚠️ ELLE SE POSE TOUT EN BAS DE LA PILE, avant la portée du joueur, avant son bleu, avant sa forme : quand
-	# les deux se recouvrent, ce que le joueur s'apprête à faire compte plus que ce que l'adversaire pourrait faire.
-	# Les trois couches du joueur restent donc au-dessus, dans l'ordre où elles étaient.
-	# ⚠️ Le jaune passe AVANT le vert, comme le jaune du joueur passe avant son bleu : là où les deux se
-	# recouvrent, c'est le déplacement qui compte — la même règle de lecture des deux côtés de l'écran.
-	var menace := _la_menace_survolee()
-	if not menace.is_empty():
-		for case_menacee: Vector2i in menace["portee"]:
-			var boite_menacee := Rect2(Vector2(case_menacee) * cote, Vector2(cote, cote))
-			carte.draw_rect(boite_menacee, Color(1.0, 0.88, 0.2, 0.30))
-			carte.draw_rect(boite_menacee, Color(0.4, 0.32, 0.0, 0.65), false, 1.0)
-		for case_de_menace: Vector2i in menace["deplacement"]:
-			var boite_menace := Rect2(Vector2(case_de_menace) * cote, Vector2(cote, cote))
-			carte.draw_rect(boite_menace, Color(0.25, 0.85, 0.35, 0.30))
-			carte.draw_rect(boite_menace, Color(0.02, 0.25, 0.08, 0.75), false, 1.0)
-
 	# ⭐⭐ LA NAPPE DES CASES À PORTÉE, en jaune/orangé clair (demande de l'auteur, 14 déc. 2026) : le rouge dit
 	# QUI l'unité peut frapper, la nappe dit OÙ elle peut agir — et c'est cette seconde réponse qui manquait pour
 	# comprendre une arme longue, un arc ou un sort.
@@ -3340,10 +3955,59 @@ func _dessiner_la_carte() -> void:
 	# disparaissait sur une image claire (une montagne enneigée) — et l'auteur veut justement des fonds
 	# différents selon les combats. Le remplissage est donc franc, et chaque case porte son liseré sombre :
 	# c'est ce qui fait voir la zone atteignable même par-dessus une image blanche.
-	for case_atteignable in positions_atteignables:
+	# ⭐⭐⭐ ON PEINT LE CORPS, PAS SON COIN (17 déc. 2026, retour de l'auteur : « on dirait qu'elle ne part pas bien de
+	# sa base (normalement les cases sous ses pieds 3x3 aucune ne devrait être en vert) ») : voir
+	# `_les_cases_du_ployage`, qui rend toutes les cases qu'une carcasse peut occuper, MOINS celles de ses pieds.
+	for case_atteignable in _les_cases_du_ployage(positions_atteignables.keys(), unite_active):
 		var boite := Rect2(Vector2(case_atteignable) * cote, Vector2(cote, cote))
 		carte.draw_rect(boite, Color(0.15, 0.4, 1.0, 0.42))
 		carte.draw_rect(boite, Color(0.05, 0.12, 0.35, 0.85), false, 2.0)
+
+	# ⭐⭐⭐ LA MENACE DE L'UNITÉ ACTIVE (17 déc. 2026, demande de l'auteur : « pour le héros ACTIF en cours on peut
+	# afficher en plus de son déplacement ses cases potentielles de menaces ? Ca peut aider à juger lors de son
+	# déplacement où on se met »). Elle se peint APRÈS son bleu et AVANT celle de l'adversaire survolé : le héros qui
+	# prépare son déplacement voit d'un même coup d'œil où son corps peut aller (le bleu) ET d'où il pourrait frapper
+	# (le jaune). ⚠️ Ce sont les MÊMES COULEURS que la nappe d'un adversaire, et c'est voulu : c'est la même
+	# information. ⚠️ Seulement le jaune — son vert est déjà son bleu.
+	# ⚠️⚠️ ON NE PEINT PAS SES PROPRES CASES BLEUES (mesuré à l'écran : un héros à longue portée menaçait 150 cases,
+	# dont tout son déplacement — le bleu virait à l'olive et l'on ne voyait plus où l'on pouvait se poser, c'est-à-dire
+	# exactement ce que cette nappe est censée aider à choisir). La menace ne se peint donc QUE là où elle déborde du
+	# déplacement : le bleu reste bleu, et la zone que l'on gagne en s'arrêtant là se voit autour.
+	for case_de_sa_menace in _la_menace_de_l_unite_active():
+		if positions_atteignables.has(case_de_sa_menace):
+			continue
+		var boite_sienne := Rect2(Vector2(case_de_sa_menace) * cote, Vector2(cote, cote))
+		carte.draw_rect(boite_sienne, Color(1.0, 0.88, 0.2, 0.30))
+		carte.draw_rect(boite_sienne, Color(0.4, 0.32, 0.0, 0.65), false, 1.0)
+
+	# ⭐⭐⭐ LA ZONE DE MENACE DE L'ADVERSAIRE SURVOLÉ (16 déc. 2026, troisième demande de l'auteur) : VERTE pour son
+	# déplacement, JAUNE pour sa zone de menace — jusqu'où il peut me toucher ce tour-ci (voir `_la_menace_survolee`,
+	# qui décide seule, et qui se tait dès qu'une option est armée).
+	#
+	# ⚠️⚠️ ELLE PASSE **AU-DESSUS DU BLEU** depuis le 17 déc. 2026 (demande de l'auteur : « Oui tu peux faire pareil
+	# pour un héros actif »). Elle était tout en bas de la pile, et le bleu du déplacement du héros la recouvrait
+	# largement — or c'est justement au tour d'un héros, quand son bleu est ouvert, qu'on veut savoir où l'ennemi
+	# peut frapper. Les deux sont translucides : le bleu reste lisible sous elle.
+	# ⚠️ ELLE RESTE SOUS la forme visée (magenta) et sous le rouge des cibles : celles-là disent ce que le JOUEUR est
+	# en train de faire, et elles passent avant ce que l'adversaire pourrait faire.
+	#
+	# ⚠️⚠️ LE JAUNE PASSE AVANT LE VERT : le jaune n'est pas la portée depuis la case du monstre, mais sa ZONE DE
+	# MENACE, qui s'étend AU-DELÀ de son déplacement — le vert ne le cache donc plus, il le COMPLÈTE. Là où les deux
+	# se croisent, c'est le déplacement qui compte (« je peux m'arrêter là » avant « je peux te toucher de là »),
+	# exactement comme le bleu du joueur passe devant son propre jaune.
+	var menace := _la_menace_survolee()
+	if not menace.is_empty():
+		for case_menacee: Vector2i in menace["portee"]:
+			var boite_menacee := Rect2(Vector2(case_menacee) * cote, Vector2(cote, cote))
+			carte.draw_rect(boite_menacee, Color(1.0, 0.88, 0.2, 0.30))
+			carte.draw_rect(boite_menacee, Color(0.4, 0.32, 0.0, 0.65), false, 1.0)
+		for case_de_menace: Vector2i in _les_cases_du_ployage(
+			menace["deplacement"], menace.get("qui", null)
+		):
+			var boite_menace := Rect2(Vector2(case_de_menace) * cote, Vector2(cote, cote))
+			carte.draw_rect(boite_menace, Color(0.25, 0.85, 0.35, 0.30))
+			carte.draw_rect(boite_menace, Color(0.02, 0.25, 0.08, 0.75), false, 1.0)
+
 	# ⭐⭐⭐ LA FORME DE LA ZONE VISÉE (14 déc. 2026, quatrième demande de l'auteur), en rouge/magenta clair, comme
 	# il l'a choisi. Elle se montre pendant qu'on VISE — un pouvoir de zone choisi, et une case survolée — et elle
 	# passe APRÈS le bleu : c'est alors l'information la plus importante, celle qui dit qui va être pris.
@@ -3522,13 +4186,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var vise: Variant = plateau.unite_sur(case_visee)
+	# ⭐⭐⭐ OÙ CE CLIC DÉPLACERAIT LE CORPS (17 déc. 2026) : un corps de PLUSIEURS cases se clique n'importe où dans la
+	# zone que sa carcasse peut occuper, pas seulement sur le coin haut-gauche qui la représente (voir
+	# `PlateauTactique.arrivee_pour_case`). Un corps d'UNE case rend exactement la case cliquée : rien ne change donc
+	# pour les héros, qui sont tous d'une case aujourd'hui.
+	var arrivee := plateau.arrivee_pour_case(case_visee, positions_atteignables, unite_active)
 	# ⭐⭐⭐ APRÈS UNE ACTION, LE DÉPLACEMENT RESTE OUVERT — ET LUI SEUL (décision de l'auteur, 16 déc. 2026 : « on
 	# peut agir et se déplacer ensuite, ou se déplacer en partie, agir et terminer son déplacement »).
 	# ⚠️⚠️ LE REFUS VIVAIT PLUS HAUT ET NE DISTINGUAIT RIEN : il renvoyait le clic dès que l'action était prise,
 	# donc une case bleue aussi. C'est ce que l'auteur a vu en jouant — « je ne peux pas me déplacer de nouveau
 	# après avoir agi, mais la zone bleue m'indique bien un déplacement restant ». ⭐ Et le refus S'EXPLIQUE au lieu
 	# de laisser cliquer dans le vide : dans cet écran, un refus muet est un défaut d'écran.
-	if action_prise and not positions_atteignables.has(case_visee):
+	if action_prise and arrivee == Vector2i(-1, -1):
 		if vise == null:
 			_dire("L'action est prise pour ce tour ; il vous reste le déplacement.")
 		else:
@@ -3576,8 +4245,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_expliquer_le_refus(vise)
 		return
 
-	if positions_atteignables.has(case_visee):
-		_deplacer(unite_active, case_visee)
+	if arrivee != Vector2i(-1, -1) and (vise == null or vise == unite_active):
+		_deplacer(unite_active, arrivee)
 		# ⭐⭐ LE RESTE DU DÉPLACEMENT RESTE DISPONIBLE (14 déc. 2026, demande de l'auteur). On ne vide donc plus
 		# la zone : on la RECALCULE depuis la case d'arrivée avec ce qui n'a pas été dépensé. La zone bleue se
 		# dessine déjà à partir de cette liste, donc elle rétrécit toute seule, sans une ligne de dessin de plus.

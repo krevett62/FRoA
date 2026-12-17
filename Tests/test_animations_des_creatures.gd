@@ -1,0 +1,485 @@
+extends Node
+
+## ⭐⭐⭐ LES CRÉATURES QUI S'ANIMENT (17 déc. 2026) — le branchement du champ `animations`.
+##
+## L'auteur a créé le champ le 16 déc. (« on a aucun moyen d'assigner potentiellement une série d'animations au
+## sprite2D »), puis le 17 : « je pensais que ça avait été branché quand les animations (le champ) avait été
+## créé… ». Il ne l'était pas : rien ne lisait la série. Ce fichier éprouve les DEUX faces du branchement —
+## la RÈGLE (quel clip pour quel état, `AnimationsDeCreature`) et les DEUX ÉCRANS qui la consomment.
+##
+## ⚠️ AUCUNE DONNÉE DE L'AUTEUR N'EST RECOPIÉE : les séries de l'essai sont FABRIQUÉES ici (quelques clips, des
+## images unies), et les attendues se DÉDUISENT — la taille d'une case vient de `GameConstants`, jamais d'un « 64 »
+## écrit à la main. Une créature de ces tests n'a ni fiche du catalogue ni portrait : elle est montée en code.
+
+const COMBAT_TACTICAL: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const COMBAT_CLASSIQUE: String = "res://Scenes/Battle/combat.tscn"
+
+## La graine du déploiement de l'essai : le plateau mélange ses cases au hasard (voir le harnais
+## `Tests/vue_combat_tactical.gd`), et sans elle deux montages ne posent pas la troupe aux mêmes endroits.
+const GRAINE_DU_DEPLOIEMENT: int = 20261217
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(nom_test: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % nom_test)
+
+
+func _fin(nom_test: String) -> void:
+	if echecs.is_empty():
+		print("OK : ", nom_test)
+		return
+	for message in echecs:
+		push_error("%s -> %s" % [nom_test, message])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom_test, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	if valeur != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
+
+
+## UNE SÉRIE DE L'ESSAI : les clips demandés, une image unie de `cote` pixels chacun.
+## ⚠️⚠️ UN `SpriteFrames` NEUF PORTE DÉJÀ UNE ANIMATION « default » VIDE (voir Tests/test_vitesse_des_effets.gd) :
+## on la retire, sinon « la première animation de la série » serait la sienne et le test mentirait.
+func _une_serie(clips: Array[StringName], cote: int = 32) -> SpriteFrames:
+	var serie := SpriteFrames.new()
+	serie.remove_animation(&"default")
+	for clip in clips:
+		serie.add_animation(clip)
+		serie.add_frame(clip, _une_image(cote))
+	return serie
+
+
+func _une_image(cote: int) -> ImageTexture:
+	var image := Image.create_empty(cote, cote, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.8, 0.3, 0.3, 1.0))
+	return ImageTexture.create_from_image(image)
+
+
+func _une_creature(nom: String, pv: int = 40) -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = nom
+	fiche.pv_max = pv
+	fiche.pv_actuels = pv
+	return fiche
+
+
+## ==============================================================================
+## 1. QUEL CLIP POUR QUEL ÉTAT — LES TROIS MARCHES DE LA RÈGLE
+## ==============================================================================
+
+func test_le_choix_du_clip_d_un_etat() -> void:
+	var nom := "Le clip d'un état : le nom de base, puis une variante au hasard, puis la première de la série"
+	_debut(nom)
+
+	# 1. LE NOM DE BASE PASSE AVANT TOUTE VARIANTE : c'est ce qui laisse un auteur écrire « le clip de l'attaque ».
+	var exacte := _une_serie([&"idle", &"attack", &"attack2", &"attack_griffes"])
+	_egal(
+		AnimationsDeCreature.nom_de(exacte, &"attack"),
+		&"attack",
+		"Un clip nommé exactement comme l'état passe avant ses variantes"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(exacte, &"idle"),
+		&"idle",
+		"…et le repos se trouve de la même façon"
+	)
+
+	# ⭐ LES SYNONYMES FRANÇAIS DE L'AUTEUR : « attaque », « blesse », « marche » — sans quoi une série écrite en
+	# français ne s'animerait jamais.
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"attaque"]), &"attack"),
+		&"attaque",
+		"« attaque » est le synonyme français de « attack »"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"blesse"]), &"hurt"),
+		&"blesse",
+		"« blesse » est un synonyme de « hurt »"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"marche_lente"]), &"walk"),
+		&"marche_lente",
+		"Une variante française (« marche_lente ») est trouvée par son préfixe"
+	)
+
+	# ⭐⭐ LE NOM DE BASE GAGNE SUR SES SYNONYMES, quel que soit l'ordre dans la série : `hurt` avant `blesse`.
+	var deux_synonymes := _une_serie([&"blesse", &"hurt"])
+	_egal(
+		AnimationsDeCreature.nom_de(deux_synonymes, &"hurt"),
+		&"hurt",
+		"Le nom de base de la famille passe avant ses synonymes"
+	)
+
+	# 2. AUCUN NOM EXACT : une VARIANTE de la famille, tirée au hasard à chaque coup. ⚠️ On ne vérifie pas « laquelle »
+	# — ce serait éprouver le hasard — mais que TOUTES sortent, et que rien d'autre ne sort.
+	var variantes := _une_serie([&"attack2", &"attack_griffes"])
+	var tirees: Dictionary = {}
+	for _i in range(60):
+		tirees[AnimationsDeCreature.nom_de(variantes, &"attack")] = true
+	_egal(tirees.size(), 2, "Les deux variantes d'attaque sortent, aucune n'est ignorée")
+	_verifier(tirees.has(&"attack2"), "…la première variante en fait partie")
+	_verifier(tirees.has(&"attack_griffes"), "…et la seconde aussi")
+
+	# 3. RIEN DE LA FAMILLE : la PREMIÈRE animation de la série — une créature à un seul clip s'anime quand même.
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"saut"]), &"attack"),
+		&"saut",
+		"À défaut de tout, la première animation de la série se joue"
+	)
+
+	# ⭐⭐ MAIS LE REPOS DE LA SÉRIE PASSE AVANT ELLE (17 déc. 2026) : « la première de la série » ne veut PAS dire la
+	# première du fichier — cette API rend les noms TRIÉS, donc c'était le classement alphabétique qui choisissait la
+	# pose. Mesuré sur la planche d'Alys (dos, face, idle, walk) : c'est « dos » qui jouait un `die`, c'est-à-dire la
+	# marche arrière. Le repos est la pose la moins fausse quand la famille demandée n'existe pas.
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"dos", &"idle", &"walk"]), &"die"),
+		&"idle",
+		"⭐⭐ Sans la famille demandée, c'est le REPOS de la série qui se joue"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"dos", &"walk"]), &"die"),
+		&"dos",
+		"…et quand la série n'en a pas, la première animation, comme avant"
+	)
+
+	# ⭐⭐⭐ L'ÉTAT SE DIT AUSSI EN FRANÇAIS (17 déc. 2026) : `FAMILLES` est rangé par famille anglaise, et l'auteur
+	# écrit « marche » — sans la table des synonymes, demander « marche » ne trouvait RIEN et jouait n'importe quoi.
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"walk"]), &"marche"),
+		&"walk",
+		"⭐⭐ L'état français trouve le clip anglais"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"marche"]), &"walk"),
+		&"marche",
+		"…et le clip français répond à l'état anglais"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"repos"]), &"idle"),
+		&"repos",
+		"Le repos français aussi"
+	)
+
+	# ⚠️ RIEN DU TOUT : une série absente ne rend PAS un nom — l'écran laisse alors son image tranquille. Et une
+	# série NEUVE non plus : elle porte une animation « default » SANS AUCUNE IMAGE, qui ne compte pas (c'est le
+	# piège noté par Tests/test_vitesse_des_effets.gd, et il ferait « jouer » le vide).
+	_egal(AnimationsDeCreature.nom_de(null, &"idle"), &"", "Une série nulle ne donne aucun clip")
+	_egal(
+		AnimationsDeCreature.nom_de(SpriteFrames.new(), &"idle"),
+		&"",
+		"Une série sans la moindre image non plus (son animation « default » est vide)"
+	)
+
+	_fin(nom)
+
+
+## ==============================================================================
+## 2. LES DEUX SÉRIES NE SE REMPLACENT PAS
+## ==============================================================================
+
+func test_les_deux_series_ne_se_remplacent_pas() -> void:
+	var nom := "Chaque écran lit sa propre série, et il n'y a AUCUN repli de l'une vers l'autre"
+	_debut(nom)
+
+	var tactique := _une_serie([&"idle"], 16)
+	var classique := _une_serie([&"idle"], 24)
+
+	var creature := _une_creature("Deux faces")
+	creature.animations_tactiques = tactique
+	creature.animations = classique
+
+	_egal(AnimationsDeCreature.serie_de(creature, true), tactique, "Le plateau lit la série tactique")
+	_egal(AnimationsDeCreature.serie_de(creature, false), classique, "Le combat classique lit la sienne")
+
+	# ⚠️⚠️ LE POINT QUI COMPTE : une créature qui n'a QUE sa série de profil ne s'anime PAS sur le plateau, et
+	# inversement — une vue de dessus jouée de profil serait un mensonge (le même que pour les sprites).
+	var seulement_profil := _une_creature("Seulement de profil")
+	seulement_profil.animations = classique
+	_egal(
+		AnimationsDeCreature.serie_de(seulement_profil, true),
+		null,
+		"⚠️ Une série de profil ne se joue PAS sur le plateau : elles ne se remplacent pas"
+	)
+
+	var seulement_dessus := _une_creature("Seulement de dessus")
+	seulement_dessus.animations_tactiques = tactique
+	_egal(
+		AnimationsDeCreature.serie_de(seulement_dessus, false),
+		null,
+		"⚠️ …et une série vue de dessus ne se joue pas de profil"
+	)
+
+	_egal(AnimationsDeCreature.serie_de(null, true), null, "Une créature nulle n'apporte rien")
+
+	_fin(nom)
+
+
+## ==============================================================================
+## 3. CE QU'UN NŒUD MONTRE, ET COMMENT ON L'Y MET
+## ==============================================================================
+
+func test_l_image_qu_un_noeud_montre() -> void:
+	var nom := "L'image d'un nœud : la texture d'un Sprite2D, la première image du clip d'un AnimatedSprite2D"
+	_debut(nom)
+
+	var fixe := Sprite2D.new()
+	var texture := _une_image(40)
+	fixe.texture = texture
+	_egal(AnimationsDeCreature.image_courante(fixe), texture, "Un Sprite2D montre sa texture")
+
+	var serie := _une_serie([&"idle"], 32)
+	var anime := AnimatedSprite2D.new()
+	anime.sprite_frames = serie
+	anime.play(&"idle")
+	_egal(
+		AnimationsDeCreature.image_courante(anime),
+		serie.get_frame_texture(&"idle", 0),
+		"Un AnimatedSprite2D montre la première image de son clip en cours"
+	)
+
+	# ⚠️ LES CAS QUI NE DOIVENT RIEN CASSER : un nœud sans série, un AnimatedSprite2D sans clip choisi, un nœud
+	# qui n'est ni l'un ni l'autre — et un nœud nul. L'écran qui demande l'échelle reçoit alors null, et laisse
+	# l'échelle d'avant (c'est exactement ce que faisait la création des images du plateau).
+	var vide := AnimatedSprite2D.new()
+	_egal(AnimationsDeCreature.image_courante(vide), null, "Un AnimatedSprite2D sans série ne montre rien")
+	_egal(AnimationsDeCreature.image_courante(Sprite2D.new()), null, "Un Sprite2D sans texture non plus")
+	_egal(AnimationsDeCreature.image_courante(Node2D.new()), null, "Un nœud qui n'affiche pas d'image non plus")
+	_egal(AnimationsDeCreature.image_courante(null), null, "Et un nœud nul, rien du tout")
+
+	fixe.free()
+	anime.free()
+	vide.free()
+
+	_fin(nom)
+
+
+func test_jouer_sur_ne_relance_pas_un_geste_en_cours() -> void:
+	var nom := "On ne relance pas un clip déjà en cours, et un geste passager retombe au repos"
+	_debut(nom)
+
+	var anime := AnimatedSprite2D.new()
+	anime.sprite_frames = _une_serie([&"idle", &"attack", &"die"])
+
+	_verifier(AnimationsDeCreature.jouer_sur(anime, &"idle"), "Le premier état se pose")
+	_egal(anime.animation, &"idle", "…et c'est bien le clip demandé")
+
+	# ⚠️⚠️ C'EST LA RÈGLE QUI ÉVITE LE SURSAUT : un état déjà en cours n'est PAS relancé. Sans elle, chaque
+	# rafraîchissement d'écran (et chaque second coup encaissé) ferait repartir le clip de zéro.
+	_verifier(
+		not AnimationsDeCreature.jouer_sur(anime, &"idle"),
+		"Reposer le même état ne relance pas son clip"
+	)
+	_egal(anime.animation, &"idle", "…et l'état ne change pas")
+
+	_verifier(AnimationsDeCreature.jouer_sur(anime, &"attack"), "Un autre état se pose")
+	_egal(anime.animation, &"attack", "…et c'est bien lui qui joue")
+
+	# ⚠️ ET RIEN DU TOUT QUAND IL N'Y A RIEN À JOUER (une créature sans série) : les écrans ne s'en aperçoivent même
+	# pas, ils poursuivent leur tour.
+	_verifier(not AnimationsDeCreature.jouer_sur(AnimatedSprite2D.new(), &"idle"), "Sans série, rien ne se joue")
+
+	# ⭐⭐ LA RETOMBÉE AU REPOS : un geste PASSAGER y retourne tout seul, une mort et une marche non — la mort reste
+	# tombée, et c'est la fin du trajet qui ramène la marche au repos (voir les deux écrans).
+	_verifier(AnimationsDeCreature.est_passager(&"attack"), "Une attaque est passagère")
+	_verifier(AnimationsDeCreature.est_passager(&"hurt"), "Une douleur aussi")
+	_verifier(AnimationsDeCreature.est_passager(&"cast"), "Une incantation aussi")
+	_verifier(not AnimationsDeCreature.est_passager(&"die"), "⚠️ Une mort, JAMAIS : un mort reste tombé")
+	_verifier(not AnimationsDeCreature.est_passager(&"walk"), "⚠️ Une marche non plus : c'est le trajet qui décide")
+	_verifier(not AnimationsDeCreature.est_passager(&"idle"), "Et le repos n'a pas à retomber sur lui-même")
+
+	anime.free()
+	_fin(nom)
+
+
+## ==============================================================================
+## 4. LE PLATEAU : LA CRÉATURE QUI APPORTE UNE SÉRIE S'ANIME
+## ==============================================================================
+
+func test_le_plateau_anime_ses_creatures() -> void:
+	var nom := "Le plateau pose un AnimatedSprite2D pour une créature qui apporte une série tactique"
+	_debut(nom)
+
+	# ⚠️ On rend à GameState ce qu'on lui a pris : ces essais montent une partie dans le processus du test.
+	var avant := {
+		"equipe": GameState.equipe_active,
+		"etage": GameState.etage_combat,
+		"rencontre": GameState.rencontre_en_cours,
+		"fonds": GameState.fonds_combat_niveau,
+	}
+
+	var animee := _une_creature("Animee")
+	animee.animations_tactiques = _une_serie([&"idle", &"walk"], 32)
+	animee.sprite = _une_image(16)
+	var fixe := _une_creature("Fixe")
+	fixe.sprite = _une_image(16)
+
+	var equipe := PartyData.new()
+	equipe.nom_equipe = "Les deux de l'essai"
+	var membres: Array[FicheEntite] = [_une_creature("Alpha", 500), _une_creature("Beta", 500)]
+	equipe.membres = membres
+	GameState.equipe_active = equipe
+
+	var etage := DonjonEtage.new()
+	etage.id_etage = "essai_animations_des_creatures"
+	GameState.etage_combat = etage
+	GameState.fonds_combat_niveau = [] as Array[Texture2D]
+	GameState.rencontre_en_cours = [
+		{ "fiche": animee, "quantite": 1, "distance": GameConstants.Distance.CLOSE },
+		{ "fiche": fixe, "quantite": 1, "distance": GameConstants.Distance.LONG },
+	]
+
+	var ecran: Variant = (load(COMBAT_TACTICAL) as PackedScene).instantiate()
+	# ⚠️ LA GRAINE AVANT `add_child` : le déploiement se fait dans le `_ready`.
+	ecran.graine_du_deploiement = GRAINE_DU_DEPLOIEMENT
+	add_child(ecran)
+
+	var posee: FicheEntite = null
+	var sans_serie: FicheEntite = null
+	for combattant in ecran._tous_les_combattants():
+		if ecran._est_un_heros(combattant):
+			continue
+		if combattant.animations_tactiques != null:
+			posee = combattant
+		else:
+			sans_serie = combattant
+
+	_verifier(posee != null, "La créature qui apporte une série est sur le plateau")
+	_verifier(sans_serie != null, "…et celle qui n'en apporte pas aussi")
+	if posee != null:
+		var sprite: Node2D = ecran.sprites.get(posee, null)
+		_verifier(sprite is AnimatedSprite2D, "⭐ Une créature qui apporte une série s'anime sur le plateau")
+		if sprite is AnimatedSprite2D:
+			var image := sprite as AnimatedSprite2D
+			# ⭐ ELLE COMMENCE AU REPOS, par un clip qui existe dans sa série.
+			_verifier(
+				image.animation == &"idle",
+				"Elle commence au repos (obtenu : %s)" % str(image.animation)
+			)
+			_verifier(image.is_playing(), "…et son clip joue")
+			# ⭐⭐ L'ÉCHELLE : l'image tient dans UNE case (son gabarit par défaut est « Moyenne »), sans la
+			# dépasser. La taille d'une case se LIT dans GameConstants — jamais recopiée.
+			var attendue := float(GameConstants.PIXELS_PAR_CASE) / 32.0
+			_verifier(
+				is_equal_approx(image.scale.x, attendue),
+				"L'image est mise à l'échelle de sa case (attendu : %f, obtenu : %f)" % [attendue, image.scale.x]
+			)
+			# ⭐ LE GESTE : marcher se demande comme partout ailleurs, et l'image suit.
+			ecran._animer(posee, &"walk")
+			_egal(image.animation, &"walk", "Demander la marche pose le clip de marche")
+			# ⚠️ ET UNE CRÉATURE SANS SÉRIE N'EST PAS TOUCHÉE : elle reste un Sprite2D, et rien ne casse quand on
+			# lui demande un état (c'est le cas de tout le catalogue d'aujourd'hui).
+			_verifier(ecran.sprites.get(sans_serie, null) is Sprite2D, "Sans série, la créature reste un Sprite2D")
+			ecran._animer(sans_serie, &"walk")
+			_verifier(
+				not (ecran.sprites.get(sans_serie, null) is AnimatedSprite2D),
+				"⚠️ Lui demander un état ne la transforme pas"
+			)
+
+	ecran.queue_free()
+	await get_tree().process_frame
+
+	GameState.equipe_active = avant["equipe"]
+	GameState.etage_combat = avant["etage"]
+	GameState.rencontre_en_cours = avant["rencontre"]
+	GameState.fonds_combat_niveau = avant["fonds"]
+
+	_fin(nom)
+
+
+## ==============================================================================
+## 5. LE COMBAT CLASSIQUE : L'ANIMATION SE POSE PAR-DESSUS LA VIGNETTE
+## ==============================================================================
+
+func test_le_combat_classique_anime_ses_monstres() -> void:
+	var nom := "L'emplacement d'un monstre reçoit une animation, posée sur le rectangle de sa vignette"
+	_debut(nom)
+
+	var scene: PackedScene = load(COMBAT_CLASSIQUE)
+	_verifier(scene != null, "La scène de combat classique se charge")
+	if scene == null:
+		_fin(nom)
+		return
+
+	# ⚠️ ON N'AJOUTE PAS LA SCÈNE À L'ARBRE (voir Tests/test_slots_monstres.gd) : un combat monté dans un arbre
+	# d'essai attend des clics et bloque l'essai. On ne fait ici que vérifier ce qu'un emplacement devient.
+	var combat: Node = scene.instantiate()
+	var slot: Control = combat.get_node_or_null("ZoneMonstres/SlotMonstre0") as Control
+	var vignette: TextureRect = slot.get_node_or_null("SpriteMonstre") as TextureRect
+	_verifier(slot != null and vignette != null, "Le premier emplacement et sa vignette existent")
+	if slot == null or vignette == null:
+		combat.free()
+		_fin(nom)
+		return
+
+	var modele := _une_creature("Anime")
+	modele.animations = _une_serie([&"idle", &"attack"], 32)
+	modele.sprite = _une_image(24)
+	var groupe := GroupeEnnemis.new(0, modele, 1, GameConstants.Distance.CLOSE)
+	var premier := groupe.get_premier_vivant()
+	_verifier(premier != null, "Le groupe de l'essai a un vivant")
+	if premier == null:
+		combat.free()
+		_fin(nom)
+		return
+
+	# Ce que le combat pose lui-même avant d'accorder l'animation (voir Combat._maj_des_emplacements) : l'image de
+	# la créature, et les deux listes qui la relient à son emplacement.
+	vignette.texture = premier.get_sprite_classique()
+	var slots: Array[Control] = [slot]
+	var groupes: Array[GroupeEnnemis] = [groupe]
+	combat.slots_visuels = slots
+	combat.slot_vers_groupe = groupes
+
+	combat._accorder_l_animation_du_slot(slot, groupe)
+	var anime := slot.get_node_or_null("AnimMonstre") as AnimatedSprite2D
+	_verifier(anime != null, "⭐ Un monstre qui apporte une série reçoit une animation")
+	if anime == null:
+		combat.free()
+		_fin(nom)
+		return
+
+	# ⚠️⚠️ LA VIGNETTE RESTE VISIBLE, ET GARDE SA TEXTURE VIDE : c'est elle qui réserve la place du sprite dans la
+	# boîte (un Control caché ne réserve plus rien), et c'est exactement ce que `Tests/test_slots_monstres.gd`
+	# surveille. On lui RETIRE sa texture, on ne la cache pas.
+	_verifier(vignette.visible, "⚠️ La vignette reste visible : elle garde la place de l'image")
+	_egal(vignette.texture, null, "…mais elle rend sa texture à l'animation, qui la remplace")
+	_verifier(anime.visible, "L'animation se montre")
+	_egal(anime.animation, &"idle", "Elle commence au repos")
+
+	# ⭐⭐ LA PLACE : au centre du rectangle que DispositionCombat a donné au sprite, à l'échelle qui l'y fait tenir
+	# sans le déformer (la règle de la vignette qu'elle remplace, STRETCH_KEEP_ASPECT_CENTERED).
+	var rect := Rect2(100.0, 100.0, 200.0, 200.0)
+	var rect_sprite := Rect2(150.0, 160.0, 100.0, 80.0)
+	combat.places_des_slots[slot] = { "rect": rect, "rect_sprite": rect_sprite }
+	combat._placer_l_animation_du_slot(slot)
+	_egal(
+		anime.position,
+		rect_sprite.get_center() - rect.position,
+		"L'animation se pose au centre du rectangle de sa vignette, dans l'emplacement"
+	)
+	# 100/32 = 3,125 en largeur, 80/32 = 2,5 en hauteur : c'est la PLUS PETITE qui tient, donc 2,5.
+	_verifier(
+		is_equal_approx(anime.scale.y, 2.5) and is_equal_approx(anime.scale.x, 2.5),
+		"…et à l'échelle qui la fait tenir entière sans la déformer (obtenu : %s)" % str(anime.scale)
+	)
+
+	# ⭐ LE GESTE PASSE PAR LA MÊME PORTE QUE LES EFFETS : on retrouve l'emplacement par la créature (c'est ce que
+	# fait `_animer_l_entite`), donc un HÉROS n'a rien à animer — sa vignette est un portrait.
+	combat._animer_l_entite(premier, &"attack")
+	_egal(anime.animation, &"attack", "Le coup porté par la créature joue son clip d'attaque")
+	_egal(combat.etats_des_slots.get(slot, &""), &"attack", "…et l'état de l'emplacement le retient")
+
+	combat.free()
+	_fin(nom)

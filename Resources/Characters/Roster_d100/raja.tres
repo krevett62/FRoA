@@ -1,20 +1,22 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://c0x0ye3qlw5h7"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_eu3pr"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_dfth3"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/blessing.tres" id="2_e7saw"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_4jnah"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_eu3pr"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_dfth3"]
+[ext_resource type="Resource" uid="uid://cy1r8xmnw0e0w" path="res://Resources/Powers/d100_ps4/blessing.tres" id="2_e7saw"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_4jnah"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/wood_cane_2h.tres" id="3_hsnye"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/cotton_robe.tres" id="4_o4x1k"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/head_band.tres" id="5_sohvn"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="6_d7yuo"]
-[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Raja_mini.png" id="7_hsnye"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="10_o4x1k"]
+[ext_resource type="Resource" uid="uid://bwhl2fwh3yfr0" path="res://Resources/Powers/d100_ps4/res.tres" id="6_d7yuo"]
+[ext_resource type="Texture2D" uid="uid://cr4b3etdkepgw" path="res://Assets/Portraits/PSIV/Raja_large.png" id="7_sohvn"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="10_o4x1k"]
+[ext_resource type="Texture2D" uid="uid://lu5t6kmu5rbs" path="res://Assets/Sprites/Characters/PSIV/Raja-sprite.png" id="10_sohvn"]
 
 [resource]
 script = ExtResource("3_4jnah")
 nom = "Raja"
-icon = ExtResource("7_hsnye")
+icon = ExtResource("7_sohvn")
+sprite = ExtResource("10_sohvn")
 classe = 21
 race = 19
 force = 5
@@ -24,6 +26,7 @@ agilite = 4
 mental = 11
 classe_armure = 0
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 pv_actuels = 16
 pv_max = 16
 mp_actuels = 30

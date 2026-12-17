@@ -90,8 +90,12 @@ func test_tomber_pose_la_mort() -> void:
 	perso.subir_degats(10)
 	_egal(perso.get_statuts_actifs().size(), 1, "Frapper un corps n'ajoute rien")
 
-	# ⭐ LES RENFORTS SUIVENT LEUR PROPRE ÉCHÉANCE : le VBA ne remet à zéro que le masque d'ÉTATS, pas
-	# ses colonnes « M-<stat> » — un renfort à durée tient donc même sur un personnage à terre.
+	# ⭐⭐⭐ LA MORT EMPORTE LE RENFORT AUSSI (17 déc. 2026 — retour de l'auteur : « un personnage mort est censé
+	# perdre tous ses boosts/malus qui sont temporaires », sa fiche montrait encore SAN/BAR/BLE/SHI).
+	# ⚠️⚠️ CE BLOC AFFIRMAIT L'INVERSE, et c'était fidèle au CLASSEUR : le VBA ne remet à zéro que son masque
+	# d'ÉTATS, pas ses colonnes « M-<stat> » — un renfort à durée tenait donc sur un personnage à terre. L'auteur a
+	# tranché autrement, et le renfort du classeur n'ayant aucun identifiant d'état, il fallait bien que la mort
+	# l'emporte LUI AUSSI (voir FicheEntite.tomber_si_mort, qui vide les entrées).
 	var beni := _sujet("Béni", 10, 10)
 	beni.pv_max = 20
 	beni.pv_actuels = 5
@@ -109,8 +113,8 @@ func test_tomber_pose_la_mort() -> void:
 	_verifier(not beni.est_vivant(), "Il tombe à son tour")
 	_verifier(beni.a_le_statut("dead"), "…et porte « Mort »")
 	_egal(
-		beni.get_stat_totale("force"), force_avant + 2,
-		"…sans perdre son renfort : ce n'est pas un ÉTAT (le VBA ne zérait que le masque d'états)"
+		beni.get_stat_totale("force"), force_avant,
+		"…et son renfort ne le suit pas : le corps ne garde rien de la bataille"
 	)
 
 	_fin("Un personnage qui tombe porte « Mort », et ses états se dissipent")

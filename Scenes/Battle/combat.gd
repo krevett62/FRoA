@@ -88,6 +88,17 @@ var fuite_enabled: bool = GameState.fuite_enabled
 var equipe_joueurs: Array[FicheEntite] = []
 var groupes_ennemis: Array[GroupeEnnemis] = []
 var slot_vers_groupe: Array[GroupeEnnemis] = [null, null, null, null, null]
+## ⭐⭐ L'ANIMATION DE CHAQUE EMPLACEMENT DE MONSTRE, et l'état où elle est (17 déc. 2026). Les deux dictionnaires
+## sont indexés par le Control de l'emplacement, et un emplacement n'y entre qu'à la première créature qui apporte
+## une série — un combat sans créature animée ne voit donc pas la différence (voir `_accorder_l_animation_du_slot`).
+var animations_des_slots: Dictionary = {}
+var etats_des_slots: Dictionary = {}
+## ⭐⭐ LA CRÉATURE QUE CHAQUE EMPLACEMENT MONTRE EN CE MOMENT (le premier vivant de son groupe) : c'est à son
+## CHANGEMENT qu'on repart du repos — un monstre qui remplace un mort n'a pas à garder la posture du précédent.
+var creatures_des_slots: Dictionary = {}
+## ⭐ LA PLACE QUE `DispositionCombat` A DONNÉE à chaque emplacement (rect de l'emplacement ET rect du sprite) :
+## gardée à chaque pose, parce que l'animation s'y replace à chaque CHANGEMENT D'ÉTAT, pas seulement à la pose.
+var places_des_slots: Dictionary = {}
 ## ⭐⭐⭐ LA PETITE FICHE D'UN ADVERSAIRE (voir PopupFicheAdversaire) : bâtie à la première demande, puis
 ## réutilisée — c'est la règle de tous les panneaux de ce jeu (voir popup_fiche_perso). Elle prend rang
 ## 100, comme la fiche de personnage : les deux restent lisibles par-dessus tout le reste.
@@ -193,6 +204,12 @@ func _ready() -> void:
 	# les porte déjà. Voir `_poser_les_icones_des_actions` pour quels boutons, et `IconesDesActionsDeCombat`
 	# pour l'unique endroit où vivent les chemins des fichiers.
 	_poser_les_icones_des_actions()
+	# ⭐⭐⭐ LA TROUPE SE CENTRE À GAUCHE DU PANNEAU (voir `_placer_la_troupe`). ⚠️ Le rectangle du panneau n'existe
+	# qu'APRÈS la mise en page : c'est donc lui qui donne le signal, et l'appel différé ne sert qu'au cas où son
+	# rectangle serait déjà fini avant qu'on s'abonne.
+	if panneau_actions != null:
+		panneau_actions.item_rect_changed.connect(_placer_la_troupe)
+		_placer_la_troupe.call_deferred()
 	if indicateur_attente != null:
 		# Le "clic pour continuer" clignote doucement tant qu'on attend la validation du joueur
 		var tween_attente := create_tween().set_loops()
@@ -405,6 +422,18 @@ func lancer_et_annoncer(monstre: FicheEntite, cap: FicheCapacite, cibles: Array,
 	rafraichir_l_affichage()
 	await dire(_ligne_de_capacite(monstre, cap, bilans, verbe, _cibles_effectives(cap, cibles, null)))
 	return bilans
+
+
+## Les groupes de la rencontre, sous un nom que les DEUX écrans peuvent porter (17 déc. 2026) : ici le champ
+## s'appelle `groupes_ennemis`, sur le plateau `groupes`. Les patrons d'IA spécifiques lisent donc cette porte
+## plutôt qu'un champ, et l'un des deux écrans peut changer de structure sans les casser.
+func les_groupes_ennemis() -> Array[GroupeEnnemis]:
+	return groupes_ennemis
+
+
+## La troupe du joueur, même raison : `equipe_joueurs` ici, `equipe` sur le plateau.
+func les_joueurs_du_combat() -> Array[FicheEntite]:
+	return equipe_joueurs
 
 
 func demarrer_phase_planification() -> void:
@@ -1678,7 +1707,12 @@ func _mettre_a_jour_affichage_monstres() -> void:
 				_poser_le_slot(slot, places[i], glisse)
 			var sprite_node := slot.get_node_or_null("SpriteMonstre")
 			if sprite_node != null:
-				sprite_node.texture = groupe.get_premier_vivant().sprite
+				# ⭐⭐ L'IMAGE DE L'ÉCRAN CLASSIQUE PASSE PAR LA FICHE (17 déc. 2026) : `sprite` d'abord, le
+				# portrait à défaut — la chaîne est sur `FicheEntite.get_sprite_classique()`, jamais recopiée ici.
+				sprite_node.texture = groupe.get_premier_vivant().get_sprite_classique()
+			# ⭐⭐ ET SON ANIMATION, QUAND LA FICHE APPORTE UNE SÉRIE (17 déc. 2026) : elle se pose PAR-DESSUS la
+			# vignette, qui garde sa place et sa taille (voir `_accorder_l_animation_du_slot`).
+			_accorder_l_animation_du_slot(slot, groupe)
 			var label_node := slot.get_node_or_null("LabelInfo")
 			if label_node != null:
 				label_node.text = groupe.get_texte_affichage()
@@ -1734,7 +1768,9 @@ func _calculer_les_places(vivants: Array[GroupeEnnemis]) -> Array[Dictionary]:
 			continue
 		distances.append(groupe.distance)
 		gabarits.append(premier.gabarit)
-		var image: Texture2D = premier.sprite
+		# ⚠️ LA MÊME CHAÎNE QUE L'IMAGE POSÉE (`get_sprite_classique()`) : la place se calcule sur ce qui se
+		# verra, sinon un groupe sans sprite se poserait à la taille d'une image qu'il n'affiche pas.
+		var image: Texture2D = premier.get_sprite_classique()
 		tailles.append(image.get_size() if image != null else Vector2(114, 162))
 
 	if zone_pose == null:
@@ -1744,6 +1780,37 @@ func _calculer_les_places(vivants: Array[GroupeEnnemis]) -> Array[Dictionary]:
 		reserve = Rect2(panneau_actions.global_position, panneau_actions.size)
 	return DispositionCombat.calculer(zone_pose, distances, tailles, get_viewport_rect().size,
 		DispositionCombat.ECHELLE_REFERENCE, reserve, HAUTEUR_ETIQUETTE, gabarits)
+
+
+## ⭐⭐⭐ LA TROUPE SE CENTRE DANS LA PLACE QUE LE PANNEAU LAISSE (17 déc. 2026, demande de l'auteur : « redécale le
+## groupe un peu vers la gauche pour que le dernier portrait ne passe pas sous le journal/menu (mieux centré dans
+## l'écran de combat) »).
+##
+## ⚠️⚠️ C'EST LE MÊME REPÈRE QUE LA GRILLE DES MONSTRES : le panneau des actions et son journal occupent une bande
+## RÉSERVÉE (voir `_rect_reserve`, que `DispositionCombat` lit pour arrêter les colonnes), et la troupe doit, elle
+## aussi, tenir à gauche de cette bande. Elle était centrée sur l'ÉCRAN ENTIER — ce sont les ancres de la scène — et
+## ses six vignettes finissaient donc sous le panneau. On ne touche ni à sa taille ni à ses enfants : on la DÉPLACE,
+## et elle se centre dans ce qui reste à sa gauche.
+##
+## ⚠️⚠️ ON ÉCRIT DES OFFSETS, ET PAS UNE POSITION : des ancres en 0.5/0.5 recalculent `position` à chaque mise en
+## page — c'est même ce qui la remettait au centre de l'écran — et une position écrite à la main serait effacée au
+## moment même où on l'écrit. On lit donc la LARGEUR déclarée par la scène (ses deux offsets) et on repose les deux.
+##
+## ⚠️ ET ON ATTEND QUE LE PANNEAU AIT UN VRAI RECTANGLE : dans `_ready`, la mise en page n'a pas encore eu lieu, le
+## panneau est encore en (0, 0) et la troupe irait se coller au bord gauche. C'est `item_rect_changed` qui parle
+## (même piège que la vignette de héros), avec l'appel différé de `_ready` en secours.
+##
+## ⚠️ ON NE REGARDE PAS SI LE PANNEAU EST VISIBLE : sa bande est celle de l'ÉCRAN, pas celle de l'instant — un
+## panneau caché le temps d'une action ne doit pas faire sauter la troupe d'un bord à l'autre.
+func _placer_la_troupe() -> void:
+	var troupe := get_node_or_null("ZoneEquipe") as Control
+	if troupe == null or panneau_actions == null or panneau_actions.size.x <= 0.0:
+		return
+	var largeur := troupe.offset_right - troupe.offset_left
+	var ecran := get_viewport_rect().size.x
+	var place := minf(ecran, panneau_actions.global_position.x)
+	troupe.offset_left = (place - largeur) * 0.5 - ecran * 0.5
+	troupe.offset_right = troupe.offset_left + largeur
 
 
 ## Donne à un emplacement le rectangle calculé par DispositionCombat : l'emplacement entier (son
@@ -1765,9 +1832,13 @@ func _poser_le_slot(slot: Control, place: Dictionary, glisse: Tween = null) -> v
 	else:
 		glisse.tween_property(slot, "position", rect.position, DUREE_GLISSEMENT)
 		glisse.tween_property(slot, "size", rect.size, DUREE_GLISSEMENT)
+	# ⭐ LA PLACE EST GARDÉE POUR L'ANIMATION (17 déc. 2026) : elle se pose au centre du rectangle du sprite, et il
+	# faut la connaître à chaque CHANGEMENT D'ÉTAT aussi — pas seulement ici (voir `_placer_l_animation_du_slot`).
+	places_des_slots[slot] = place
 	if sprite_node == null:
 		return
 	configurer_le_sprite(sprite_node, taille_sprite, glisse)
+	_placer_l_animation_du_slot(slot, glisse)
 
 
 ## La configuration d'un sprite de monstre, en UN seul endroit : sa taille et ses modes d'affichage.
@@ -1792,38 +1863,228 @@ static func configurer_le_sprite(sprite: TextureRect, taille: Vector2, glisse: T
 
 
 ## ==============================================================================
+## 5 bis. LES ANIMATIONS DES MONSTRES (17 déc. 2026)
+## ==============================================================================
+##
+## ⭐⭐⭐ UNE FICHE QUI APPORTE UNE SÉRIE FAIT ANIMER SON MONSTRE (17 déc. 2026, demande de l'auteur : « je pensais
+## que ça avait été branché quand les animations (le champ) avait été créé… »). C'est le champ `animations` — celui
+## de CET écran, vu de profil (`FicheEntite.get_animations_classiques()`) — et c'est `AnimationsDeCreature` qui dit
+## quel clip jouer pour un état (`idle`, `attack`, `hurt`, `die`).
+##
+## ⚠️⚠️ LA VIGNETTE DE L'EMPLACEMENT (`SpriteMonstre`, un `TextureRect`) RESTE EN PLACE, et elle garde sa taille et
+## sa place dans la boîte : l'animation se pose PAR-DESSUS, et on lui RETIRE sa texture. Jamais on ne la CACHE —
+## un Control invisible ne réserve plus sa place dans un conteneur, et l'emplacement perdrait sa géométrie (c'est
+## exactement ce que `Tests/test_slots_monstres.gd` surveille).
+##
+## ⭐ LE NŒUD EST CRÉÉ À LA PREMIÈRE CRÉATURE QUI EN A BESOIN, comme le plateau crée ses images : aucun emplacement
+## de `combat.tscn` n'a été touché, et un combat sans créature animée ne voit pas la différence.
+
+
+## METTRE L'ANIMATION D'UN EMPLACEMENT AU POINT, à chaque rafraîchissement des emplacements.
+##
+## ⭐⭐ ELLE SUIT LE PREMIER VIVANT DU GROUPE (`groupe.get_premier_vivant()`) : c'est lui qu'on voit, c'est donc
+## lui qui s'anime — et quand il tombe, c'est la série du suivant qui prend sa place, comme sa vignette.
+func _accorder_l_animation_du_slot(slot: Control, groupe: GroupeEnnemis) -> void:
+	var premier: FicheEntite = null if groupe == null else groupe.get_premier_vivant()
+	var serie := AnimationsDeCreature.serie_de(premier, false)
+	var anime: AnimatedSprite2D = animations_des_slots.get(slot, null)
+	if serie == null:
+		# Une créature sans série (ou un groupe éliminé) : la vignette se suffit à elle-même, l'animation s'efface.
+		if anime != null:
+			anime.sprite_frames = null
+			anime.visible = false
+		creatures_des_slots.erase(slot)
+		return
+	if anime == null:
+		anime = AnimatedSprite2D.new()
+		anime.name = "AnimMonstre"
+		# ⭐ Un Node2D ne prend JAMAIS les clics tout seul (rien à voir avec un Control, dont le `mouse_filter`
+		# décide) : la vignette d'un monstre reste donc cliquable — c'est le ciblage, et l'animation ne l'avale pas.
+		anime.animation_finished.connect(_sur_animation_du_slot_terminee.bind(slot))
+		slot.add_child(anime)
+		animations_des_slots[slot] = anime
+		etats_des_slots[slot] = AnimationsDeCreature.REPOS
+	# ⚠️ L'AUTRE CRÉATURE : c'est elle qui commande la remise au repos, plus bas.
+	var autre: bool = creatures_des_slots.get(slot, null) != premier
+	creatures_des_slots[slot] = premier
+	anime.sprite_frames = serie
+	anime.visible = true
+	# ⚠️ ON RETIRE SA TEXTURE À LA VIGNETTE, on ne la cache pas (voir l'en-tête de cette section) : le rectangle
+	# qu'elle occupe est celui que l'animation prend, au pixel près.
+	var vignette := slot.get_node_or_null("SpriteMonstre") as TextureRect
+	if vignette != null:
+		vignette.texture = null
+	# ⚠️⚠️ ON N'INTERROMPT PAS UN GESTE EN COURS (`attack`, `hurt`…) : ce rafraîchissement suit souvent l'action de
+	# très près, et un repos forcé tuerait le clip avant qu'on le voie. C'est `animation_finished` qui l'y ramène
+	# (voir `_sur_animation_du_slot_terminee`) — sauf quand l'emplacement change de créature, qui repart du repos.
+	var etat_du_slot: StringName = etats_des_slots.get(slot, AnimationsDeCreature.REPOS)
+	if autre or not AnimationsDeCreature.est_passager(etat_du_slot):
+		_animer_le_slot(slot, AnimationsDeCreature.REPOS)
+	_placer_l_animation_du_slot(slot)
+
+
+## ⭐⭐ METTRE UNE CRÉATURE DE CET ÉCRAN DANS UN ÉTAT D'ANIMATION : on retrouve son support comme les effets le font
+## (`_trouver_control_pour_entite`) — l'emplacement d'un groupe de monstres, ou la VIGNETTE d'un héros (voir
+## `HeroBattleCard.animer`). Les deux suivent la même règle, chacune avec sa propre série.
+##
+## ⚠️ RIEN À ANIMER NE CASSE RIEN : un support sans série ne fait rien du tout, et c'est le cas de tout le
+## catalogue d'aujourd'hui.
+func _animer_l_entite(entite: FicheEntite, etat: StringName) -> void:
+	if entite == null:
+		return
+	var support := _trouver_control_pour_entite(entite)
+	if support == null:
+		return
+	if slots_visuels.has(support):
+		_animer_le_slot(support, etat)
+		return
+	if support.has_method("animer"):
+		support.call("animer", etat)
+
+
+## ⭐⭐ METTRE L'EMPLACEMENT D'UN MONSTRE DANS UN ÉTAT, et dire si on l'a fait. ⚠️ MARCHER N'EXISTE PAS ICI : les
+## monstres du couloir ne se déplacent pas, ils frappent, encaissent et tombent.
+##
+## ⚠️ Même état déjà en cours : on le NOTE quand même (c'est lui qui décide de la retombée au repos, voir
+## `_sur_animation_du_slot_terminee`), mais le clip n'est pas relancé — deux coups encaissés coup sur coup ne font
+## pas repartir la douleur de zéro. `AnimationsDeCreature.jouer_sur` porte cette règle pour les deux écrans.
+func _animer_le_slot(slot: Control, etat: StringName) -> bool:
+	var anime: AnimatedSprite2D = animations_des_slots.get(slot, null)
+	if anime == null or anime.sprite_frames == null:
+		return false
+	var changee := AnimationsDeCreature.jouer_sur(anime, etat)
+	etats_des_slots[slot] = etat
+	if changee:
+		_placer_l_animation_du_slot(slot)
+	return true
+
+
+## ⭐⭐ OÙ SE POSE L'ANIMATION D'UN EMPLACEMENT : au CENTRE du rectangle que `DispositionCombat` a donné au sprite,
+## et à l'échelle qui l'y fait tenir EN GARDANT SES PROPORTIONS — c'est-à-dire exactement ce que fait la vignette
+## qu'elle remplace (`STRETCH_KEEP_ASPECT_CENTERED`).
+##
+## ⚠️⚠️ TOUT VIENT DE `place`, gardé à chaque pose (`places_des_slots`) : pendant un glissement, l'emplacement bouge
+## encore, et c'est la place VISÉE qui doit servir — l'animation, elle, est posée DANS l'emplacement et le suit.
+func _placer_l_animation_du_slot(slot: Control, glisse: Tween = null) -> void:
+	var anime: AnimatedSprite2D = animations_des_slots.get(slot, null)
+	if anime == null or not anime.visible:
+		return
+	var place: Dictionary = places_des_slots.get(slot, {})
+	if place.is_empty():
+		return
+	var rect: Rect2 = place["rect"]
+	var rect_sprite: Rect2 = place["rect_sprite"]
+	anime.position = rect_sprite.get_center() - rect.position
+	var image := AnimationsDeCreature.image_courante(anime)
+	if image == null:
+		return
+	var sienne := image.get_size()
+	var echelle := Vector2.ONE * minf(
+		rect_sprite.size.x / maxf(1.0, sienne.x), rect_sprite.size.y / maxf(1.0, sienne.y)
+	)
+	if glisse == null:
+		anime.scale = echelle
+	else:
+		glisse.tween_property(anime, "scale", echelle, DUREE_GLISSEMENT)
+
+
+## ⚠️ UN MONSTRE NE RESTE PAS FIGÉ DANS SA POSTURE : le clip passager fini (un coup porté, un coup encaissé), il
+## revient au repos — c'est `AnimationsDeCreature.est_passager` qui le dit. Un mort, lui, reste tombé : son clip
+## s'arrête sur sa dernière image.
+func _sur_animation_du_slot_terminee(slot: Control) -> void:
+	if not etats_des_slots.has(slot):
+		return
+	if not AnimationsDeCreature.est_passager(etats_des_slots[slot]):
+		return
+	_animer_le_slot(slot, AnimationsDeCreature.REPOS)
+
+
+## ==============================================================================
 ## 6. IA DES MONSTRES & CIBLAGE PONDÉRÉ
 ## ==============================================================================
 
 func choisir_cible_equipe_ponderee(equipe: Array[FicheEntite], type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT) -> FicheEntite:
-	var candidats: Array[FicheEntite] = []
-	var poids: Array[int] = []
-	var total_poids: int = 0
-	
-	for i in range(equipe.size()):
-		var perso := equipe[i]
-		if perso == null or not perso.est_vivant():
-			continue
-		if perso.get_resistance_totale(type_degat) >= 100:
-			continue
-			
-		var p: int = maxi(1, GameConstants.MAX_EQUIPES - i)
-		candidats.append(perso)
-		poids.append(p)
-		total_poids += p
-		
-	if candidats.is_empty():
-		var vivants := equipe.filter(func(e): return e != null and e.est_vivant())
-		return vivants.pick_random() if not vivants.is_empty() else null
-		
-	var rand := DiceUtils.random_int(1, total_poids)
-	var cumul: int = 0
-	for i in range(candidats.size()):
-		cumul += poids[i]
-		if rand <= cumul:
-			return candidats[i]
-			
-	return candidats[0]
+	# ⭐⭐⭐ LA RÈGLE ELLE-MÊME VIT DANS `Engine/combat/ia_de_monstre.gd` (17 déc. 2026) : les patrons d'IA
+	# spécifiques l'appellent sur LES DEUX écrans (voir `IaSpecifiques.cible_du_groupe`), et une règle écrite deux
+	# fois finit toujours par diverger. Ici, on ne fait que la porter.
+	return IaDeMonstre.cible_ponderee_dans(equipe, type_degat)
+
+
+## ⭐⭐⭐ LES PORTES DE PLACEMENT DES PATRONS D'IA — CE QUE CET ÉCRAN SAIT DE SON TERRAIN (17 déc. 2026)
+##
+## Les patrons de `Engine/combat/ia_specifiques.gd` invoquent, fusionnent et transforment des créatures : il leur faut
+## un endroit où poser le nouveau venu, et une distance à respecter entre deux pendants. Le COULOIR répond comme le
+## classeur : « la place 1 ou 2 DERRIÈRE l'invocateur », une LIGNE de cinq emplacements. ⭐ La GRILLE du plateau a la
+## sienne (voir `CombatTactique`), et c'est l'auteur qui l'a dictée : une case LIBRE à 2-3 cases de l'invocateur, et
+## deux pendants à portée de déplacement l'un de l'autre. C'est pour cela que ces questions sont posées à l'ÉCRAN.
+
+## OÙ LA CRÉATURE INVOCATRICE PEUT-ELLE FAIRE NAÎTRE QUELQU'UN — la place 1, puis la 2, sinon -1. C'est le
+## « Cells(i + 1, k).Value2 = 0 » puis « Cells(i + 2, k).Value2 = 0 » du classeur : les deux places de DERRIÈRE elle,
+## et seulement celles-là (jamais une place libre ailleurs dans la bande).
+##
+## ⚠️ UNE PLACE EST LIBRE QUAND ELLE N'EXISTE PAS ENCORE ou quand un CADAVRE l'occupe. Le classeur écrit par-dessus le
+## mort sans hésiter, et c'est ce qui fait qu'une invocation se pose là où il la veut — y compris sur une algue qu'on
+## vient de tuer, ce qui est tout l'intérêt du patron.
+func place_libre_derriere(monstre: FicheEntite) -> int:
+	var groupe := IaSpecifiques.le_groupe_de(self, monstre)
+	if groupe == null:
+		return -1
+	for place in [1, 2]:
+		if place >= groupe.membres.size() or not groupe.membres[place].est_vivant():
+			return place
+	return -1
+
+
+## FAIRE NAÎTRE UNE CRÉATURE DERRIÈRE SON INVOCATEUR (voir `place_libre_derriere`). Rend null — et ne pose rien —
+## quand ses deux places sont prises : c'est ce faux que le Commandball et la Craytube lisent comme « j'ai déjà mes
+## deux créatures ».
+##
+## ⚠️ La créature entre en scène DUPLIQUÉE et ses PV sont les siens : `GroupeEnnemis.accueillir` s'en charge, et c'est
+## la seule façon de faire naître quelqu'un dans ce jeu.
+func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
+	if modele == null:
+		return null
+	var place := place_libre_derriere(monstre)
+	var groupe := IaSpecifiques.le_groupe_de(self, monstre)
+	if place < 0 or groupe == null:
+		return null
+	var bete := groupe.accueillir(modele, place)
+	rafraichir_l_affichage()
+	return bete
+
+
+## LA MÉTAMORPHOSE ET LA FUSION : la nouvelle forme prend LA PLACE de l'ancienne — l'infant worm devenu ver des sables,
+## Profound Darkness I devenue II, les deux Zol Slug devenus Meta Slug. Elle arrive avec ses PV pleins (classeur :
+## « recopie la ligne du monstre neuf »), et l'ancienne QUITTE le groupe : elle ne rapportera donc rien, ce qui est
+## exactement le zéro d'XP que le classeur écrit à la main.
+func remplacer_par(monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
+	if modele == null:
+		return null
+	var groupe := IaSpecifiques.le_groupe_de(self, monstre)
+	if groupe == null:
+		return null
+	var index := groupe.membres.find(monstre)
+	if index < 0:
+		return null
+	var nouvelle := groupe.remplacer(index, modele)
+	rafraichir_l_affichage()
+	return nouvelle
+
+
+## DEUX PENDANTS PEUVENT-ILS SE REJOINDRE POUR FUSIONNER ? Dans le COULOIR, la question ne se pose pas : la règle du
+## classeur est « le vivant qui SUIT » (voir `IaSpecifiques._fusion`), et deux voisins de la bande sont, par
+## définition, côte à côte. ⭐ C'est sur une GRILLE que la distance compte — l'auteur y a mis un rayon de déplacement.
+func les_deux_peuvent_fusionner(_premier: FicheEntite, _second: FicheEntite) -> bool:
+	return true
+
+
+## UNE CRÉATURE CONSOMMÉE QUITTE LE CHAMP (une mine qui explose, un pendant absorbé par une fusion) : elle meurt.
+##
+## ⚠️ DANS LE COULOIR, IL N'Y A RIEN DE PLUS À FAIRE, ET C'EST LA RÈGLE DU CLASSEUR : le cadavre garde sa place, la
+## sienne est déjà libre pour la prochaine invocation (voir `place_libre_derriere`, qui accepte d'écrire par-dessus),
+## et son image reste là où elle est tombée. Le plateau, lui, doit libérer ses CASES (voir `CombatTactique`).
+func enlever_du_champ(_monstre: FicheEntite) -> void:
+	pass
 
 ## ⭐ LE TIRAGE D'UN POUVOIR PAR SON POIDS, ET LA MÉMOIRE D'UN RENFORT DÉJÀ POSÉ, VIVENT MAINTENANT DANS
 ## `Engine/combat/ia_de_monstre.gd` (16 déc. 2026) : les DEUX écrans jouent la même IA, il ne peut donc plus y avoir
@@ -2121,6 +2382,15 @@ func jouer_une_animation(cible: FicheEntite, scene: PackedScene, vers: FicheEnti
 		# une taille garde donc la sienne, proportionnellement.
 		if not is_equal_approx(GameConstants.ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE, 1.0):
 			(animation as CanvasItem).scale *= Vector2.ONE * GameConstants.ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE
+
+	# ⭐⭐⭐ LA VITESSE (17 déc. 2026, demande de l'auteur : « allonger un peu les animations (elles le sont déjà en
+	# tactique je crois) »). ⚠️⚠️ ON PASSE PAR LA RÈGLE PARTAGÉE (`EffetsVisuels.regler_la_vitesse`) : c'est celle du
+	# plateau, et elle sait ralentir une animation d'images, un lecteur d'animations et des particules — l'écrire ici
+	# à nouveau, ce serait deux règles à faire diverger. Le réglage vit dans GameConstants.
+	# ⚠️ AVANT DE JOUER (`play`, plus bas) : la vitesse se pose sur l'animation, et l'ordre inverse laisserait la
+	# première trame à l'ancienne cadence.
+	var vitesse := GameConstants.VITESSE_DES_ANIMATIONS_EN_CLASSIQUE
+	EffetsVisuels.regler_la_vitesse(animation, vitesse)
 	var centre := support_visuel.global_position + (support_visuel.size / 2.0)
 	if animation is Node2D:
 		(animation as Node2D).global_position = centre
@@ -2155,6 +2425,16 @@ func jouer_une_animation(cible: FicheEntite, scene: PackedScene, vers: FicheEnti
 		var animations := lecteur.get_animation_list()
 		if animations.size() > 0 and not lecteur.is_playing():
 			lecteur.play(animations[0])
+
+	# ⭐⭐⭐ LES GESTES SE VOIENT AUSSI CHEZ LES CRÉATURES (17 déc. 2026) : cette porte reçoit TOUTES les animations
+	# posées sur une créature — le coup d'arme (`vers` = l'attaquant, voir `executer_attaque_arme`) comme le pouvoir
+	# (`cible` = la victime, voir `jouer_effet_visuel`). On s'en sert donc AUSSI pour l'état : celle qui encaisse joue
+	# sa douleur (ou sa mort, si l'appelant sait déjà qu'elle est tombée), et celui qui frappe joue son attaque.
+	# ⚠️ UNE VIGNETTE DE HÉROS SUIT LA MÊME RÈGLE QUE LES EMPLACEMENTS : elle EST l'image de combat d'un héros
+	# (voir `_animer_l_entite`), et hors combat — le bandeau du donjon — elle ne joue jamais rien.
+	_animer_l_entite(cible, &"die" if not cible.est_vivant() else &"hurt")
+	if vers != null:
+		_animer_l_entite(vers, &"attack")
 
 	# Un effet visuel n'est PAS un état : il ne laisse rien derrière lui.
 	var fin := get_tree().create_timer(DUREE_EFFET_VISUEL)
@@ -2958,13 +3238,25 @@ func _mettre_a_jour_affichage_equipe() -> void:
 		var card := portraits_joueurs[i]
 		if i < equipe_joueurs.size() and equipe_joueurs[i] != null:
 			card.visible = true
+			# ⭐⭐⭐ `true` = NOUS SOMMES EN COMBAT (17 déc. 2026) : la vignette montre alors la CHAÎNE DE COMBAT
+			# (`sprite` puis portrait), et non le seul portrait comme dans le bandeau du donjon — c'est la règle
+			# de l'auteur, et la même vignette sert aux deux écrans (voir HeroBattleCard.actualiser).
 			if card.has_method("actualiser"):
-				card.actualiser(equipe_joueurs[i], i + 1)
+				card.actualiser(equipe_joueurs[i], i + 1, true)
 		else:
 			card.visible = false
 
 func _log_et_attendre(msg: String, couleur: Color = Color.WHITE) -> void:
 	_log(msg, couleur)
+	# ⭐⭐⭐ LE CLIC N'EST PLUS UNE OBLIGATION, C'EST UN RÉGLAGE (17 déc. 2026 — demande de l'auteur : « mettre une
+	# option dans constants.gd pour activer/désactiver le clic à chaque action » et « mettre une constante en
+	# secondes lorsque le clic est désactivé pour séparer les actions de chacun »).
+	# ⚠️⚠️ À `false`, ON NE DEMANDE RIEN AU JOUEUR : les actions s'enchaînent, séparées par
+	# `PAUSE_ENTRE_LES_ACTIONS`. On n'arme donc NI `en_attente_validation` NI l'indicateur — une attente fantôme
+	# ferait clignoter l'écran pour un clic que personne n'attend.
+	if not GameConstants.CLIC_A_CHAQUE_ACTION:
+		await get_tree().create_timer(GameConstants.PAUSE_ENTRE_LES_ACTIONS).timeout
+		return
 	# Petite sécurité d'une frame pour éviter qu'un même clic valide 2 messages d'un coup
 	await get_tree().process_frame
 	en_attente_validation = true

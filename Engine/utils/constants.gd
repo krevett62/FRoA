@@ -121,24 +121,82 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
+## ⭐⭐⭐ LES ÉTIQUETTES DES COMBATTANTS SUR UN DÉCOR DE COMBAT (17 déc. 2026, demande de l'auteur : « changer la
+## couleur, le blanc se voit plutôt mal »). Un nom se lit sur un décor de pierre, sur une forêt, ou par-dessus le
+## portrait d'un personnage : il lui faut donc SA couleur ET UN CONTOUR SOMBRE — sans quoi « un texte vert sur du
+## métal vert » ne se lit pas.
+##
+## ⭐⭐ ELLES VIVENT ICI, avec le reste des réglages : les étiquettes du plateau tactique ET la vignette d'un
+## personnage les LISENT — une seule ligne règle donc les deux écrans.
+##
+## ⚠️⚠️ À NE PAS CONFONDRE avec les couleurs du JOURNAL, un peu plus bas (`COULEUR_NOM_JOUEUR`, `COULEUR_NOM_ENNEMI`,
+## `COULEUR_NOM_CAPACITE`) : celles-ci colorent un NOM DANS UN TEXTE, celles-là une ÉTIQUETTE POSÉE SUR LE DÉCOR du
+## combat. Les deux familles ne se règlent pas ensemble.
+const COULEUR_ETIQUETTE_HEROS: Color = Color(0.55, 1.0, 0.6)
+const COULEUR_ETIQUETTE_ENNEMI: Color = Color(1.0, 0.62, 0.55)
+## L'ÉPAISSEUR DU CONTOUR NOIR d'un nom posé sur un décor (voir les deux couleurs ci-dessus).
+const CONTOUR_DES_ETIQUETTES: int = 4
+
 ## ⭐⭐⭐ LE RYTHME DU TOUR D'UN MONSTRE SUR LE PLATEAU TACTIQUE (16 déc. 2026, demande de l'auteur, mot pour mot :
 ## « quand un ennemi agit, j'aimerais qu'on ralentisse un peu la vitesse des animations (projectiles) et j'aimerais
 ## qu'on ait besoin de cliquer entre chaque action (quand le log affiche le texte de l'action) comme en mode
 ## classique, pour le moment les ennemis enchaînent leurs actions sans repos »).
 ##
-## ⚠️⚠️ LE CLIC N'EST PAS UN RÉGLAGE, C'EST LA RÈGLE : le tour d'un monstre s'arrête après chacune de ses actions et
-## attend le clic du joueur — même signal, même indicateur que l'écran classique (voir
-## combat_tactical.gd::_attendre_le_clic). Les deux nombres ci-dessous, eux, sont faits pour être tournés.
+## ⚠️⚠️ LE CLIC QUI SÉPARE SES ACTIONS EST DEVENU UN RÉGLAGE (17 déc. 2026, voir `CLIC_A_CHAQUE_ACTION` plus bas) :
+## quand il est allumé — le défaut — le tour d'un monstre s'arrête après son ACTION et attend le clic du joueur,
+## même signal, même indicateur que l'écran classique (voir combat_tactical.gd::_attendre_le_repos). ⚠️ À lui seul,
+## ce clic est le SEUL de son tour : son déplacement n'en demande plus, il laisse seulement passer
+## `PAUSE_ENTRE_LES_ACTIONS`.
 ##
 ## Le SEUL temps qui reste écrit : le battement avant qu'un monstre se mette à jouer, pour qu'on ait le temps de
 ## lire « Au tour de X ». Tout le reste de son tour attend un clic.
 const PAUSE_DE_L_IA: float = 0.45
 
-## ⭐⭐⭐ LA VITESSE DE SES ANIMATIONS — effets de pouvoir, projectiles ET coups portés : 1 est la vitesse d'origine,
-## plus petit est plus lent. ⚠️⚠️ ELLE NE VAUT QUE POUR LE TOUR D'UN MONSTRE : le geste du joueur, lui, garde la
-## vitesse de l'écran classique — c'est lui qui l'a déclenché, il sait ce qu'il regarde, et l'attendre serait un
-## temps mort de plus. Mettre 1 ici rend la vitesse d'origine aux monstres aussi.
-const VITESSE_DES_EFFETS_DE_L_IA: float = 0.65
+## ⭐⭐⭐ LE CLIC ENTRE LES ACTIONS, ET CE QUI LE REMPLACE (17 déc. 2026 — demande de l'auteur, mot pour mot : « mettre
+## une option dans constants.gd pour activer/désactiver le clic à chaque action » et « mettre une constante en
+## secondes lorsque le clic est désactivé pour séparer les actions de chacun »).
+##
+##   • `CLIC_A_CHAQUE_ACTION` à `true` — LE DÉFAUT, ET RIEN NE CHANGE : chaque action attend le clic du joueur, dans
+##     le couloir comme sur la grille ;
+##   • à `false` : les actions s'enchaînent toutes seules, séparées par `PAUSE_ENTRE_LES_ACTIONS` secondes.
+##
+## ⚠️⚠️ SUR LA GRILLE, LE TOUR D'UN HÉROS N'EST JAMAIS AUTOMATISÉ (ses mots : « A la différence du classique le tour
+## des personnages est en séquentiel donc on n'automatise que le tour des adversaires ») : le joueur y mène son
+## personnage — déplacement, action, « Fin du tour ». Seuls les ADVERSAIRES jouent seuls, et seulement quand cette
+## constante est éteinte.
+## ⚠️ Dans le COULOIR, il n'y a pas cette distinction : c'est un seul flux, joueurs et créatures mêlés, et l'option
+## vaut donc pour tout le monde.
+const CLIC_A_CHAQUE_ACTION: bool = false
+
+## ⭐⭐⭐ CE QUI SÉPARE DEUX ACTIONS QUAND LE CLIC EST ÉTEINT (voir ci-dessus), en SECONDES.
+##
+## ⚠️ ELLE SERT AUSSI SUR LA GRILLE QUAND LE CLIC EST ALLUMÉ : c'est le battement qui sépare le DÉPLACEMENT d'un
+## adversaire de son action — le tour d'un adversaire ne demande plus qu'UN clic, à la fin (demande de l'auteur :
+## « pour le tour d'un adversaire on doit cliquer après leur déplacement et après leur action -> possible de mettre
+## un seul clic à la fin de son tour »).
+const PAUSE_ENTRE_LES_ACTIONS: float = 0.75
+
+## ⭐⭐⭐ LES DEUX VITESSES DES ANIMATIONS DE COMBAT, CÔTE À CÔTE (17 déc. 2026 — demande de l'auteur : « tu peux
+## regarder s'il y a une valeur qui gère aussi la vitesse des animations en tactique ? Si oui tu peux la mettre avec
+## VITESSE_DES_ANIMATIONS_EN_CLASSIQUE ? », puis « renomme en "tactique" et inclus les animations des joueurs
+## également »).
+##
+## ⚠️⚠️ ELLES SE RÈGLENT SÉPARÉMENT PARCE QUE CE SONT DEUX ÉCRANS, PAS DEUX CAMPS : chacune ralentit TOUT LE MONDE
+## chez elle — les créatures comme les héros. C'était l'inverse avant le 17 déc. 2026 : le plateau ne ralentissait
+## que le tour des MONSTRES, et l'auteur a tranché — il ne voyait pas pourquoi on avait séparé.
+##   • `VITESSE_DES_ANIMATIONS_EN_TACTIQUE` — SUR LA GRILLE : effets de pouvoir, projectiles ET coups portés.
+##   • `VITESSE_DES_ANIMATIONS_EN_CLASSIQUE` — DANS LE COULOIR : les mêmes effets, posés par l'autre écran.
+##
+## 1 est la vitesse d'origine, PLUS PETIT EST PLUS LENT ; mettre 1 rend la vitesse d'origine à l'écran concerné.
+##
+## ⚠️⚠️ ELLES NE TOUCHENT QUE LES EFFETS ET LES PROJECTILES (les VFX), JAMAIS LE DÉPLACEMENT : la marche d'un
+## sprite se paie en `DUREE_PAR_CASE` (combat_tactical.gd), et la vitesse d'une créature en cases
+## (`FicheEntite.get_pixels_par_seconde`) est une statistique de fiche — aucune des deux ne lit ces constantes.
+##
+## ⚠️⚠️ LES DEUX RALLONGENT AUSSI LA VIE DE LEUR EFFET, par la règle partagée `EffetsVisuels.duree_a_vitesse` : un
+## effet ralenti qui disparaîtrait à l'heure d'avant se ferait couper au milieu.
+const VITESSE_DES_ANIMATIONS_EN_TACTIQUE: float = 0.70
+const VITESSE_DES_ANIMATIONS_EN_CLASSIQUE: float = 0.75
 
 ## ⭐⭐⭐ CE QUI REND UNE CIBLE INDIGNE D'UN POUVOIR, POUR L'IA : sa résistance à l'ÉLÉMENT DE TOUCHE du pouvoir, en
 ## POUR CENT. Le classeur écrit la même règle dans ses fonctions de ciblage (`GameScripts.bas` : GetDamageTarget,

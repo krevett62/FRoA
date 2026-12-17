@@ -1,18 +1,20 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://b8q2sdgbpurkb"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f2q5g"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/recover.tres" id="2_cw5ad"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_rqwbs"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_f2q5g"]
+[ext_resource type="Resource" uid="uid://haada2nv35f3" path="res://Resources/Powers/d100_ps4/recover.tres" id="2_cw5ad"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_rqwbs"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/shotgun_2h.tres" id="3_0rk6j"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_us26h"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_us26h"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/body_armor.tres" id="4_ingg8"]
-[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Demi_mini.png" id="5_0rk6j"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="8_ingg8"]
+[ext_resource type="Texture2D" uid="uid://ca4ijsn0k3rv0" path="res://Assets/Portraits/PSIV/Demi_large.png" id="5_ak6o4"]
+[ext_resource type="Texture2D" uid="uid://gepbmi0cghbu" path="res://Assets/Sprites/Characters/PSIV/Demi-sprite.png" id="8_ak6o4"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="8_ingg8"]
 
 [resource]
 script = ExtResource("3_us26h")
 nom = "Demi"
-icon = ExtResource("5_0rk6j")
+icon = ExtResource("5_ak6o4")
+sprite = ExtResource("8_ak6o4")
 classe = 25
 race = 20
 force = 9
@@ -23,6 +25,7 @@ agilite = 6
 mental = 0
 classe_armure = 0
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 pv_actuels = 34
 pv_max = 34
 mp_actuels = 3

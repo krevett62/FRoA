@@ -35,6 +35,42 @@ class CombatDeLaboratoire extends Node:
 	var equipe_joueurs: Array[FicheEntite] = []
 	var groupes_ennemis: Array[GroupeEnnemis] = []
 
+	## LES YEUX D'UN PATRON : le champ de bataille et la troupe du joueur, SOUS LE NOM QUE LE COULOIR LEUR DONNE
+	## (voir `IaSpecifiques.les_monstres_vivants`, qui passe par ces portes au lieu de lire un champ).
+	func les_groupes_ennemis() -> Array[GroupeEnnemis]:
+		return groupes_ennemis
+
+	func les_joueurs_du_combat() -> Array[FicheEntite]:
+		return equipe_joueurs
+
+	## LES PORTES DE PLACEMENT (17 déc. 2026), écrites COMME LE COULOIR LES ÉCRIT : « la place 1 ou 2 derrière
+	## l'invocateur », le terrain pour lequel les patrons du classeur ont été écrits.
+	##
+	## ⚠️ CE N'EST PAS ICI QUE LA RÈGLE EST VÉRIFIÉE : le faux combat ne fait que fournir à l'essai un terrain qui
+	## répond comme le couloir, et c'est `Combat.faire_naitre_pres_de` — le vrai — qui est éprouvé directement par
+	## `Tests/test_ia_specifiques.gd`. Recopier la règle ici ne la prouve pas, ça la met en scène.
+	func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
+		var groupe := IaSpecifiques.le_groupe_de(self, monstre)
+		if groupe == null or modele == null:
+			return null
+		for place in [1, 2]:
+			if place >= groupe.membres.size() or not groupe.membres[place].est_vivant():
+				return groupe.accueillir(modele, place)
+		return null
+
+	func remplacer_par(monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
+		var groupe := IaSpecifiques.le_groupe_de(self, monstre)
+		if groupe == null or modele == null:
+			return null
+		var index := groupe.membres.find(monstre)
+		return null if index < 0 else groupe.remplacer(index, modele)
+
+	func les_deux_peuvent_fusionner(_premier: FicheEntite, _second: FicheEntite) -> bool:
+		return true
+
+	func enlever_du_champ(_monstre: FicheEntite) -> void:
+		pass
+
 	## La porte du journal, celle qui bloque un vrai combat en attendant le clic du joueur.
 	func dire(texte: String) -> void:
 		journal.append(texte)

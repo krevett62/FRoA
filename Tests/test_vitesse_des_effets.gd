@@ -6,7 +6,8 @@ extends Node
 ## ⚠️⚠️ CE QU'ON ÉPROUVE ICI, C'EST LE MÉCANISME, PAS LE RÉGLAGE : qu'une vitesse plus lente ralentisse VRAIMENT
 ## l'animation ET ALLONGE d'autant la vie de l'effet. Les deux vont ensemble — un effet dont on n'allonge que le
 ## temps de vol se fige en route, et un effet dont on n'allonge que la vie traîne après son geste. Le NOMBRE, lui,
-## vit dans GameConstants (VITESSE_DES_EFFETS_DE_L_IA) et cet essai ne le recopie pas : il lit celui de l'écran
+## vit dans GameConstants (VITESSE_DES_ANIMATIONS_EN_TACTIQUE / VITESSE_DES_ANIMATIONS_EN_CLASSIQUE) et cet essai ne
+## le recopie pas : il lit celui de l'écran
 ## (voir test_combat_tactical, qui demande à l'écran ce qu'il passerait).
 ##
 ## ⚠️ AUCUN FICHIER DE L'AUTEUR N'EST OUVERT : la scène d'effet est FABRIQUÉE ici, en quelques lignes, et sa durée

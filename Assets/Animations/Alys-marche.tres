@@ -1,0 +1,101 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cr7g88nl1mq8c"]
+
+[ext_resource type="Texture2D" uid="uid://46s2xpxpceap" path="res://Assets/Animations/Alys-marche.png" id="1_alysmarche"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dos0"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(60, 0, 20, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dos1"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(80, 0, 20, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dos2"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(100, 0, 20, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_face0"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(0, 0, 20, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_face1"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(20, 0, 20, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_face2"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(40, 0, 20, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk1"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(140, 0, 20, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk0"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(120, 0, 20, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk2"]
+atlas = ExtResource("1_alysmarche")
+region = Rect2(160, 0, 20, 30)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dos0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dos1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dos2")
+}],
+"loop": 1,
+"name": &"dos",
+"speed": 33.333333333333336
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_face0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_face1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_face2")
+}],
+"loop": 1,
+"name": &"face",
+"speed": 33.333333333333336
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk1")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk2")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 33.333333333333336
+}]

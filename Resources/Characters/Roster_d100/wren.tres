@@ -6,13 +6,15 @@
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_0nppa"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/shotgun_2h.tres" id="3_7eswu"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/body_armor.tres" id="4_h3q8c"]
-[ext_resource type="Texture2D" uid="uid://cbq1amdwdn6wq" path="res://Assets/Portraits/PSIV/Wren_mini.png" id="5_7eswu"]
+[ext_resource type="Texture2D" uid="uid://doy0rx84ah4r1" path="res://Assets/Portraits/PSIV/Wren_large.png" id="5_53wa6"]
+[ext_resource type="Texture2D" uid="uid://2cjfiivlrm2o" path="res://Assets/Sprites/Characters/PSIV/Wren-sprite.png" id="8_53wa6"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="8_h3q8c"]
 
 [resource]
 script = ExtResource("3_0nppa")
 nom = "Wren"
-icon = ExtResource("5_7eswu")
+icon = ExtResource("5_53wa6")
+sprite = ExtResource("8_53wa6")
 classe = 24
 race = 20
 dexterite = 7
@@ -22,6 +24,7 @@ agilite = 5
 mental = 0
 classe_armure = 0
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 pv_actuels = 42
 pv_max = 42
 systeme = 1

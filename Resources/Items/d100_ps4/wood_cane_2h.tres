@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="FicheItem" format=3]
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://r4qheq44yo1f"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_22w8f"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/woodcane.tres" id="2_7x1bw"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_n36gc"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_22w8f"]
+[ext_resource type="Resource" uid="uid://bfdetjfluhc2i" path="res://Resources/Powers/d100_ps4/woodcane.tres" id="2_7x1bw"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_n36gc"]
 
 [resource]
 script = ExtResource("3_n36gc")
@@ -22,3 +22,4 @@ capacites_octroyees = Array[ExtResource("1_22w8f")]([ExtResource("2_7x1bw")])
 power_charges = Array[int]([-1])
 power_daily_recharge = Array[String]([""])
 power_break_chance_on_use = Array[int]([0])
+range_squares = 1

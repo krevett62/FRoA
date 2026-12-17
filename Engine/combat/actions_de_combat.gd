@@ -483,7 +483,20 @@ static func lancer_une_capacite(
 	var phrases: Array[String] = []
 	var par_cible: Array[Dictionary] = []
 	for cible in cibles:
-		if cible == null or not cible.est_vivant():
+		if cible == null:
+			continue
+		# ⭐⭐⭐ UN MORT SE RELÈVE QUAND LE POUVOIR LE VISE (17 déc. 2026 — retour de l'auteur : « j'ai toujours un
+		# problème avec les sorts qui peuvent viser les morts ils ne font rien ! »).
+		# ⚠️⚠️ LA GARDE ÉTAIT ICI, ET C'EST ELLE QUI AVAIT LE DERNIER MOT : le ciblage acceptait le cadavre (voir
+		# `LancementsDeCamp.peut_viser_un_mort`), l'effet savait le relever (voir ApplicationEffets, la branche
+		# HEAL), et cette boucle jetait TOUT mort avant même d'y arriver. MESURÉ le 17 déc. 2026, sur les six
+		# pouvoirs du classeur qui portent `affecte_les_morts` — Rever, MoonDew, Regen, SolDew, MedicPower,
+		# RepairKit : la résolution était valide (Rever : 26 PV annoncés), l'effet construit, et la fiche ne
+		# bougeait pas d'un point de vie.
+		# ⚠️ LA RÈGLE EST CELLE DE PARTOUT — le ciblage, `ReglesD100.resoudre_capacite`, `ApplicationEffets` : un
+		# mort n'entre que si la capacité DÉCLARE le viser. Le même `peut_viser_un_mort`, jamais une seconde
+		# version écrite ici.
+		if not cible.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(cap):
 			continue
 		var detail := {
 			"cible": cible,

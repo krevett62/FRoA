@@ -25,6 +25,43 @@ extends RefCounted
 ## appelée À L'ENDROIT EXACT où l'écran classique l'appelait — jamais plus tôt, jamais deux fois : le blessé se cherche
 ## après le test « je me soigne », et les cibles d'un pouvoir se tirent UNE seule fois, celle qu'on garde.
 
+## ⭐⭐⭐ LA CIBLE TIRÉE AU POIDS DANS L'ÉQUIPE DU JOUEUR (17 déc. 2026) — la règle du combat classique
+## (`Combat.choisir_cible_equipe_ponderee`), déplacée ici parce que les PATRONS D'IA SPÉCIFIQUES l'appellent
+## maintenant depuis les DEUX écrans (voir `IaSpecifiques.cible_du_groupe`) : une règle écrite deux fois finit
+## toujours par diverger.
+##
+## Le premier de l'équipe a le plus gros poids (`MAX_EQUIPES - i`), comme dans le classeur — celui de devant attire
+## les coups. ⚠️ Ce qui est INSENSIBLE au type de dégâts (résistance >= 100) ne compte pas comme cible ; s'il ne
+## reste QUE des insensibles, on en tire un au hasard (le combat doit continuer, comme avant).
+static func cible_ponderee_dans(
+	equipe: Array[FicheEntite],
+	type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+) -> FicheEntite:
+	var candidats: Array[FicheEntite] = []
+	var poids: Array[int] = []
+	var total_poids: int = 0
+	for i in range(equipe.size()):
+		var perso := equipe[i]
+		if perso == null or not perso.est_vivant():
+			continue
+		if perso.get_resistance_totale(type_degat) >= 100:
+			continue
+		var p: int = maxi(1, GameConstants.MAX_EQUIPES - i)
+		candidats.append(perso)
+		poids.append(p)
+		total_poids += p
+	if candidats.is_empty():
+		var vivants := equipe.filter(func(e): return e != null and e.est_vivant())
+		return vivants.pick_random() if not vivants.is_empty() else null
+	var rand := DiceUtils.random_int(1, total_poids)
+	var cumul: int = 0
+	for i in range(candidats.size()):
+		cumul += poids[i]
+		if rand <= cumul:
+			return candidats[i]
+	return candidats[0]
+
+
 ## LE POUVOIR QUE LA CRÉATURE LANCE CE TOUR, et sur qui. Un dictionnaire VIDE veut dire « aucun pouvoir » — la
 ## créature frappera, ou avancera (voir le point 4 du repli, qui appartient aux écrans).
 ##

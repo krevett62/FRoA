@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://c1ogccemfgp0j"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_njw03"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/crash.tres" id="2_5p2at"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_kpyta"]
-[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/hunt_knife.tres" id="3_ewp30"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_j2021"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_njw03"]
+[ext_resource type="Resource" uid="uid://bsotip8pye3sp" path="res://Resources/Powers/d100_ps4/crash.tres" id="2_5p2at"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_kpyta"]
+[ext_resource type="Resource" uid="uid://snm4upmvfhuj" path="res://Resources/Items/d100_ps4/hunt_knife.tres" id="3_ewp30"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_j2021"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="4_ou66d"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_helm.tres" id="5_ueqvt"]
-[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Gryz_mini.png" id="6_ewp30"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_ou66d"]
+[ext_resource type="Texture2D" uid="uid://rurfff6vwtxr" path="res://Assets/Portraits/PSIV/Gryz_large.png" id="6_ueqvt"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_ou66d"]
+[ext_resource type="Texture2D" uid="uid://736ee6ebutn5" path="res://Assets/Sprites/Characters/PSIV/Gryz-sprite.png" id="9_ueqvt"]
 
 [resource]
 script = ExtResource("3_j2021")
 nom = "Gryz"
-icon = ExtResource("6_ewp30")
+icon = ExtResource("6_ueqvt")
+sprite = ExtResource("9_ueqvt")
 classe = 19
 race = 18
 force = 11
@@ -24,6 +26,7 @@ agilite = 5
 mental = 3
 classe_armure = 0
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 pv_actuels = 36
 pv_max = 36
 mp_actuels = 6

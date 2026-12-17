@@ -318,9 +318,27 @@ static func _appliquer_un_effet(
 		verdict: Dictionary = {}
 	) -> Array[String]:
 	var logs: Array[String] = []
-	if effet == null or membre == null or not membre.est_vivant():
+	# ⭐⭐⭐ UN MORT SE SOIGNE QUAND LE POUVOIR A LE DROIT DE LE VISER (17 déc. 2026 — retour de l'auteur : « regen
+	# j'ai pu cibler un mort mais le sort ne l'a pas soigné il était toujours mort »).
+	# ⚠️⚠️ LA RÈGLE EXISTAIT DÉJÀ DES DEUX CÔTÉS, ET LE MAILLON MANQUAIT ENTRE EUX :
+	#   • le CIBLAGE la respecte — `LancementsDeCamp.peut_viser_un_mort` lit le bit `P_DEAD` du classeur
+	#     (`Docs/VBA/SpecificFunctions.bas:43`), et SIX de ses pouvoirs le portent (regen, rever, moondew, soldew,
+	#     medicpower, repairkit) : c'est ce qui permet de cliquer un cadavre du tout ;
+	#   • la RELÈVE aussi — `FicheEntite.rendre_pv` appelle `revenir_si_releve` (voir la branche HEAL plus bas) :
+	#     un mort qui remonte au-dessus de zéro revient. Le classeur ne connaît d'ailleurs que les PV (« HP <= 0 »
+	#     est sa mort, `GameScripts.bas:507`), et soigner un cadavre, chez lui, c'est le relever.
+	# ⇒ Il ne restait que CETTE garde, qui écartait tout effet sur un non-vivant sans demander à personne : le
+	# pouvoir partait, la cible était bonne, et il ne se passait rien.
+	# ⚠️ SEUL UN EFFET QUI REND DES POINTS DE VIE ROUVRE LES YEUX — on n'empoisonne pas un cadavre et on ne le
+	# renforce pas : le classeur ne fait qu'une chose d'un mort, et ses six pouvoirs sont tous des soins.
+	if effet == null or membre == null:
 		return logs
-
+	if not membre.est_vivant():
+		var releve: bool = (
+			effet.type == GameConstants.Effect.HEAL and LancementsDeCamp.peut_viser_un_mort(capacite)
+		)
+		if not releve:
+			return logs
 	# 0. ⭐⭐⭐ SES CHANCES (voir EffetCapacite.chance) : le SEUL endroit où un effet de tout le moteur
 	#    décide s'il a lieu — un sort, un pouvoir du classeur, un piège, un événement et un coup d'arme
 	#    passent tous par ici. C'est ce qui permet à un coup de porter trois états à 30 %, 15 % et 5 %.

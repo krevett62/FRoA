@@ -24,7 +24,7 @@ extends RefCounted
 ## 1 est la vitesse d'origine, plus petit est plus lent — et il se pose sur L'ANIMATION ELLE-MÊME (les images, un
 ## AnimationPlayer, des particules) COMME sur la durée pendant laquelle l'effet vit : un effet ralenti ne se fige
 ## donc jamais au milieu de son geste. ⚠️ Les écrans DÉSIGNENT, cette porte POSE : le plateau tactique s'en sert
-## pour le tour d'un monstre (voir GameConstants.VITESSE_DES_EFFETS_DE_L_IA), et l'écran classique ne passe rien —
+## pour le tour d'un monstre (voir GameConstants.VITESSE_DES_ANIMATIONS_EN_TACTIQUE), et l'écran classique ne passe rien —
 ## il garde donc sa vitesse, à la seconde près, comme avant.
 ##
 ## Rend l'effet joué, ou `null` si l'écran ou la scène manquait.
@@ -288,6 +288,21 @@ static func _regler_la_vitesse(animation: Node, vitesse: float) -> void:
 		(animation as CPUParticles2D).time_scale *= vitesse
 	elif animation is GPUParticles2D:
 		(animation as GPUParticles2D).time_scale *= vitesse
+
+
+## ⭐⭐⭐ LA VITESSE ET LA DURÉE D'UNE ANIMATION, OUVERTES À L'AUTRE ÉCRAN (17 déc. 2026, demande de l'auteur :
+## « allonger un peu les animations (elles le sont déjà en tactique je crois) »).
+##
+## ⚠️⚠️ LE COMBAT CLASSIQUE POSE SES EFFETS LUI-MÊME (voir combat.gd, `jouer_une_animation`) : il lui faut donc la
+## MÊME règle que le plateau, et pas une réécrite. Ces deux passages publics SONT cette règle — le ralentissement
+## d'une animation, et l'allongement de sa durée qui va avec (« un effet ralenti vit exactement le temps de son
+## geste — ni plus, ni moins »).
+static func regler_la_vitesse(animation: Node, vitesse: float) -> void:
+	_regler_la_vitesse(animation, vitesse)
+
+
+static func duree_a_vitesse(duree: float, vitesse: float) -> float:
+	return _duree_a_vitesse(duree, vitesse)
 
 
 ## ⭐⭐ LA DURÉE D'UNE ANIMATION RALENTIE : jouée à `vitesse`, la même animation dure `durée / vitesse`. C'est ce qui

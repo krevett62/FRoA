@@ -314,3 +314,73 @@ func test_poser_un_etat_reserve_aux_morts_fait_tomber() -> void:
 	_verifier(corps.a_le_statut(mort.id), "Sur un corps, l'état se pose sans rien casser")
 
 	_fin("Poser un état réservé aux morts sur un vivant le fait tomber")
+
+
+## ⭐⭐⭐ MOURIR EMPORTE CE QUE LA BATAILLE AVAIT POSÉ (17 déc. 2026 — retour de l'auteur : « un personnage mort est
+## censé perdre tous ses boosts/malus qui sont temporaires » ; sa fiche montrait encore SAN/BAR/BLE/SHI).
+##
+## ⚠️⚠️ DEUX FORMES, UNE SEULE RÈGLE : l'état du CATALOGUE, et le RENFORT qu'un pouvoir a posé — un BOOST sans
+## identifiant d'état, qui est la forme de TOUS les renforts du classeur (voir ParametresD100.effet_du_classeur).
+## Avant ce jour, seule la première était retirée : le renfort restait sur le corps, et remontait avec lui.
+##
+## ⚠️⚠️ C'EST UNE DÉCISION QUI REVIENT SUR LE CLASSEUR, et elle est assumée : le VBA ne remet à zéro que son masque
+## d'états et garde ses colonnes de renforts. L'essai garde donc les DEUX faces — debout, le renfort COMPTE, et
+## c'est précisément ce que la mort lui retire.
+##
+## ⚠️ L'ÉTAT DU CATALOGUE EST CHERCHÉ PAR SA PROPRIÉTÉ (`Statuts`), jamais nommé en dur : l'auteur ajoute et
+## renomme ses états comme il veut.
+func test_mourir_emporte_les_renforts_de_la_bataille() -> void:
+	_debut("Mourir emporte les renforts de la bataille, quelle que soit leur forme")
+	_isoler()
+
+	var heros := FicheEntite.new()
+	heros.nom = "Un héros de test"
+	heros.pv_max = 30
+	heros.pv_actuels = 30
+	var force_de_base := heros.get_stat_totale("force")
+
+	# LE RENFORT, tel que le pose un pouvoir du classeur : un BOOST, sans identifiant d'état.
+	var renfort := EffetCapacite.new()
+	renfort.type = GameConstants.Effect.BOOST
+	renfort.cible_stat = GameConstants.EffectTarget.FOR
+	renfort.formule = "5"
+	renfort.duree_type = GameConstants.EffectDuration.PERMANENT
+	heros.poser_un_effet_durable("Un renfort de l'essai", renfort, 5)
+	_egal(
+		heros.get_stat_totale("force"), force_de_base + 5,
+		"DEBOUT, le renfort compte : c'est exactement ce que la mort doit lui retirer"
+	)
+
+	# ET UN ÉTAT DU CATALOGUE, pour que les deux formes soient jugées ensemble.
+	var un_etat: Statut = null
+	for statut in Statuts.get_tous():
+		if statut != null and not statut.reserve_aux_morts:
+			un_etat = statut
+			break
+	_verifier(un_etat != null, "Le catalogue a un état ordinaire à poser (sinon l'essai ne prouve rien)")
+	if un_etat != null:
+		heros.appliquer_statut(un_etat.id, 3)
+	_verifier(
+		heros.etats_actifs.size() >= 2,
+		"La fiche porte les deux formes avant la chute (obtenu : %d entrée(s))" % heros.etats_actifs.size()
+	)
+
+	# LA CHUTE.
+	heros.subir_degats(heros.pv_actuels + 100)
+	_verifier(not heros.est_vivant(), "Le héros est tombé")
+	_egal(
+		heros.get_stat_totale("force"), force_de_base,
+		"…et son renfort ne le suit pas : sa Force est revenue à son total de base"
+	)
+	_egal(
+		heros.get_statuts_actifs().size(), 1,
+		"Le corps ne porte plus qu'un seul état (obtenu : %s)" % str(heros.get_statuts_actifs())
+	)
+	var porte_la_mort := false
+	for reserve in Statuts.get_reserves_aux_morts():
+		if reserve != null and heros.a_le_statut(reserve.id):
+			porte_la_mort = true
+	_verifier(porte_la_mort, "…et c'est celui que le catalogue réserve aux morts")
+	_egal(heros.etats_actifs.size(), 1, "Aucun renfort ne traîne dans les entrées non plus")
+
+	_fin("Mourir emporte les renforts de la bataille, quelle que soit leur forme")

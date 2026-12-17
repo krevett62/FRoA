@@ -389,6 +389,29 @@ func cases_accessibles(
 	return arrets
 
 
+## ⭐⭐⭐ OÙ LE CORPS ARRIVE QUAND ON CLIQUE UNE CASE DE SA ZONE (17 déc. 2026, retour de l'auteur : « lashiec
+## (taille 3x3) recouvre une zone étrange et apparemment ne se déplace que de 2 cases… étrange ! » puis « on dirait
+## qu'elle ne part pas bien de sa base »).
+##
+## Un corps d'UNE case rend la case cliquée : c'est le cas de tous les héros, et rien ne change pour eux. Un corps
+## de PLUSIEURS cases occupe tout un BLOC : sa zone est celle des blocs qu'il peut occuper, et le joueur clique
+## naturellement le bloc, pas le coin haut-gauche qui le représente. On cherche donc l'arrêt LE MOINS CHER dont le
+## corps couvre la case cliquée — le prix vient de `cases_accessibles`, et l'ordre de parcours n'y change rien
+## puisqu'on COMPARE. Rend (-1, -1) quand aucun arrêt ne couvre cette case : ce n'est pas un déplacement.
+func arrivee_pour_case(case_visee: Vector2i, arrets: Dictionary, meneur: Variant = null) -> Vector2i:
+	var taille := taille_de(meneur)
+	var meilleure := Vector2i(-1, -1)
+	var meilleur_prix: int = -1
+	for arret: Vector2i in arrets:
+		if not cellules_du_corps(arret, taille).has(case_visee):
+			continue
+		var prix := int(arrets[arret])
+		if meilleur_prix < 0 or prix < meilleur_prix:
+			meilleur_prix = prix
+			meilleure = arret
+	return meilleure
+
+
 ## LE PARCOURS BRUT : toutes les positions qu'on peut ATTEINDRE, y compris celles où l'on ne fait que passer
 ## (la case d'un allié).
 ##
@@ -598,9 +621,9 @@ func _peut_occuper(
 	return true
 
 
-## Le prix d'un pas : les cases que le corps GAGNE en passant de `ancienne` à `nouvelle`. Pour une créature
-## d'une case, c'est le prix de la case où elle entre — et pour un corps de 2×2 qui avance, c'est le prix des
-## deux cases qu'il ajoute, jamais celui des deux qu'il occupait déjà.
+## Le prix d'un pas : ce que le SOL coûte au corps qui avance. Pour une créature d'une case, c'est le prix de la
+## case où elle entre — et pour un corps de 2×2 ou de 3×3, c'est le prix de la PLUS CHÈRE des cases qu'il ajoute :
+## le prix d'un pas ne dépend donc jamais de la taille du corps (17 déc. 2026).
 ## ⭐⭐⭐ LE PRIX RÉEL D'UN CHEMIN, DANS L'UNITÉ DU DÉPLACEMENT (16 déc. 2026, bug signalé par l'auteur : « si je me
 ## déplace au maximum dans ma diagonale, une fois arrivé le calcul me laisse encore une case »).
 ##
@@ -624,10 +647,19 @@ func prix_du_chemin(chemin: Array[Vector2i], meneur: Variant = null) -> int:
 
 func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) -> int:
 	var deja_occupées := cellules_du_corps(ancienne, taille)
-	var total: int = 0
+	# ⭐⭐⭐ LE TERRAIN LE PLUS CHER QUE LE CORPS AJOUTE DÉCIDE, ET NON LA SOMME DE CE QU'IL AJOUTE (17 déc. 2026,
+	# retour de l'auteur : « lashiec (taille 3x3) recouvre une zone étrange et apparemment ne se déplace que de 2
+	# cases… étrange ! »). La SOMME faisait payer à un 3×3 trois points un pas droit et cinq et demi une diagonale :
+	# un patron de six cases de mouvement n'en parcourait donc que DEUX, et sa nappe verte prenait une forme en croix
+	# qu'aucune règle ne dessinait. Le prix d'un pas ne dépend maintenant que DU SOL — 1 case, 1,5 en diagonale, le
+	# prix de la boue quand on y met les pieds — pour un 1×1 comme pour un 4×4.
+	# ⚠️ C'est la règle de la 4e édition, et elle rend son sens à `vitesse_cases` : six cases veulent dire six cases.
+	# Le corps recouvre toujours sa propre place en marchant (voir _peut_occuper) ; il ne la paie simplement plus
+	# plusieurs fois parce qu'il est large.
+	var pire_du_terrain: int = COUT_PAR_DEFAUT
 	for cellule in cellules_du_corps(nouvelle, taille):
 		if not deja_occupées.has(cellule):
-			total += cout_de(cellule)
+			pire_du_terrain = maxi(pire_du_terrain, cout_de(cellule))
 	# ⭐⭐⭐ UNE DIAGONALE COÛTE UNE CASE ET DEMIE, ET C'EST ICI QUE ÇA SE PAIE (15 déc. 2026, demande de l'auteur :
 	# « compter les cases en diagonale comme 1.5 case en DÉPLACEMENT/range »). Le déplacement comptait chaque
 	# diagonale comme un pas, alors que les portées la comptaient 1,5 : la zone bleue et les portées ne parlaient
@@ -640,7 +672,7 @@ func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) ->
 	# ni un arrondi de machine dans une boucle de chemin. Et `floor(total / 2)` redonne EXACTEMENT l'alternance
 	# 1-2-1-2 demandée : pour k diagonales, il vaut (2·k + k) / 2 = k + k/2, arrondi vers le bas.
 	# ⭐ Elle vaut pour TOUT, détours compris, parce que l'identité tient quels que soient les nombres de pas.
-	var double_du_terrain := total * 2
+	var double_du_terrain := pire_du_terrain * 2
 	if ancienne.x != nouvelle.x and ancienne.y != nouvelle.y:
 		return double_du_terrain + 1
 	return double_du_terrain

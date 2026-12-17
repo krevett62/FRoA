@@ -13,17 +13,64 @@ extends Button
 @onready var valeur_mp: Label = find_child("ValeurMP", true, false)
 @onready var hbox_effets: HBoxContainer = find_child("HBoxEffets", true, false)
 
+## ⭐⭐ L'IMAGE DE LA VIGNETTE (17 déc. 2026) : un nœud POSÉ — un `Sprite2D` pour une image fixe, un
+## `AnimatedSprite2D` quand la fiche apporte une série — au lieu de la texture de la vignette elle-même.
+##
+## ⚠️⚠️ C'EST CE QUI PERMET DE LA PLACER : un `TextureRect` dessine sa texture dans SON rectangle, et ce rectangle
+## est TOUTE la vignette, barres comprises. Le nœud, lui, se pose où on veut (voir `_placer_l_image`) — c'est ce
+## qui fait qu'une image ne disparaît plus derrière les barres de PV et de MP.
+var _image: Node2D = null
+var _etat: StringName = AnimationsDeCreature.REPOS
+
+
+## ⭐⭐ SANS CADRE (17 déc. 2026, demande de l'auteur : « on peut masquer le cadre / le rendre transparent »).
+## Le cadre vient du THÈME du projet (`Assets/Themes/theme_osr.tres`, la case « normal » d'un `Button`) : on la
+## remplace par du VIDE pour TOUS ses états — sans quoi le survol, le clic ou le focus le faisaient réapparaître.
+## ⚠️ La vignette reste un BOUTON (on la clique : le ciblage du combat en dépend) : c'est son DESSIN qui disparaît,
+## pas elle.
+func _ready() -> void:
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	# ⚠️⚠️ ET ELLE SE REPLACE QUAND LA MISE EN PAGE BOUGE (17 déc. 2026) : ce n'est pas qu'une question de TAILLE —
+	# les barres et les pastilles sont PLACÉES par leur conteneur, et leur POSITION change sans que la vignette
+	# change de taille. C'est `item_rect_changed` qui le dit (il couvre la position ET la taille), là où `resized`
+	# ne verrait rien : sans lui, une image posée avant la première mise en page restait ajustée à une place de
+	# rien du tout (mesuré : un pixel de haut).
+	for noeud in [portrait, bar_pv, bar_mp, hbox_effets]:
+		var suivi := noeud as Control
+		if suivi != null:
+			suivi.item_rect_changed.connect(_placer_l_image)
+	# ⭐⭐⭐ LE NOM ET LA POSITION SE LISENT SUR LE DÉCOR (17 déc. 2026, demande de l'auteur : « changer la couleur,
+	# le blanc se voit plutôt mal »). ⚠️⚠️ UNE COULEUR SEULE NE SUFFIT PAS : c'est le CONTOUR sombre qui fait lire un
+	# nom clair par-dessus un portrait ou une pierre — la règle des étiquettes du plateau tactique, et les MÊMES
+	# réglages (`GameConstants.COULEUR_ETIQUETTE_HEROS`, `CONTOUR_DES_ETIQUETTES`).
+	for etiquette in [label_nom, label_pos]:
+		var texte := etiquette as Label
+		if texte == null:
+			continue
+		texte.add_theme_color_override("font_color", GameConstants.COULEUR_ETIQUETTE_HEROS)
+		texte.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		texte.add_theme_constant_override("outline_size", GameConstants.CONTOUR_DES_ETIQUETTES)
+
 const COULEUR_POSITIF := Color(0.45, 0.9, 0.5)
 const COULEUR_NEGATIF := Color(1.0, 0.45, 0.4)
 const COULEUR_AUTRE := Color(0.78, 0.78, 0.85)
 ## Au-delà, on compte les états au lieu de les énumérer : une vignette fait 200 px.
 const NB_EFFETS_MAX := 4
 
-func actualiser(fiche: FicheEntite, rang: int) -> void:
+## ⭐⭐⭐ CE QUE LA VIGNETTE MONTRE, ET C'EST LE MODE QUI DÉCIDE (17 déc. 2026, standardisation demandée par
+## l'auteur : « on utilisera les règles suivantes en combat […] pour le reste du jeu les personnages utilisent
+## uniquement leur portrait »).
+##   • EN COMBAT (`en_combat = true`) : la CHAÎNE DE COMBAT (`get_sprite_classique()` — le sprite, et le portrait
+##     en dernier recours). C'est ce que l'auteur attendait en écrivant « j'ai mis un sprite à chaz » : dans cet
+##     écran, la vignette EST l'image du personnage — il n'y a pas d'autre endroit où un héros se voie.
+##   • PARTOUT AILLEURS (le bandeau du donjon, la taverne) : son PORTRAIT, et rien d'autre.
+## ⚠️ C'est l'APPELANT qui le dit, parce que la MÊME vignette sert aux deux : l'écran de combat passe `true`,
+## les autres se taisent — et personne n'a à deviner dans quel écran il se trouve.
+func actualiser(fiche: FicheEntite, rang: int, en_combat: bool = false) -> void:
 	if label_nom != null: label_nom.text = fiche.nom
 	if label_pos != null: label_pos.text = "#%d" % rang
-	if portrait != null:
-		portrait.texture = fiche.icon if fiche.icon != null else fiche.sprite
+	_accorder_l_image(fiche, en_combat)
 	if bar_pv != null:
 		bar_pv.max_value = fiche.get_pv_max_totale()
 		bar_pv.value = fiche.pv_actuels
@@ -45,6 +92,10 @@ func actualiser(fiche: FicheEntite, rang: int) -> void:
 		valeur_mp.modulate.a = 1.0 if fiche.get_mp_max_totale() > 0 else 0.0
 		#valeur_mp.visible = (fiche.get_mp_max_totale() > 0)
 	_rafraichir_effets(fiche)
+	# ⚠️⚠️ APRÈS LES PASTILLES, JAMAIS AVANT (17 déc. 2026) : elles occupent une bande au-dessus des barres, et
+	# l'image doit s'arrêter au-dessus de ce qui est RÉELLEMENT DESSINÉ — l'ordre compte donc (voir
+	# `_place_de_l_image`). C'est aussi le moment où une vignette qui grandit se replace.
+	_placer_l_image()
 	rappeler_la_teinte(fiche)
 
 
@@ -169,3 +220,143 @@ func _creer_pastille(texte: String, couleur: Color, infobulle: String) -> PanelC
 	pastille.add_child(label)
 
 	return pastille
+
+
+## ==============================================================================
+## L'IMAGE DE LA VIGNETTE : CE QU'ELLE MONTRE, ET OÙ ELLE SE POSE (17 déc. 2026)
+## ==============================================================================
+##
+## ⭐⭐ LA VIGNETTE EST L'IMAGE DE COMBAT D'UN HÉROS dans l'écran de combat — elle suit donc la même règle que les
+## emplacements des monstres (voir `Combat._accorder_l_animation_du_slot`) : une image fixe se pose telle quelle, et
+## une FICHE QUI APPORTE UNE SÉRIE fait naître un `AnimatedSprite2D` qui joue ses clips.
+##
+## ⚠️⚠️ ON RETIRE SA TEXTURE À LA VIGNETTE, ON NE LA CACHE JAMAIS : un Control caché ne réserve plus sa place dans
+## son conteneur, et la vignette se réduirait à ses marges. C'est la règle des deux écrans, et la raison est la même.
+##
+## ⚠️ HORS COMBAT, RIEN NE SE JOUE : le bandeau du donjon montre le portrait, et une série n'y a rien à faire
+## (même règle que pour l'image, voir `actualiser`).
+func _accorder_l_image(fiche: FicheEntite, en_combat: bool) -> void:
+	if portrait == null or fiche == null:
+		return
+	var image := fiche.get_sprite_classique() if en_combat else fiche.get_portrait()
+	var serie := AnimationsDeCreature.serie_de(fiche, false) if en_combat else null
+	var animee := serie != null
+	# ⚠️ LE TYPE DU NŒUD SUIT LA FICHE : une vignette qui montre un personnage animé, puis un autre qui ne l'est
+	# pas (ou l'inverse), change de nœud — un `AnimatedSprite2D` sans série ne dessine rien, et un `Sprite2D` ne
+	# joue aucun clip.
+	if _image != null and (_image is AnimatedSprite2D) != animee:
+		# ⚠️⚠️ ON LE RETIRE DE L'ARBRE TOUT DE SUITE (il porte le nom « ImagePerso ») : laissé en place jusqu'à la
+		# fin de la frame, il serait trouvé À LA PLACE DU NOUVEAU, et la vignette montrerait encore l'ancien.
+		portrait.remove_child(_image)
+		_image.queue_free()
+		_image = null
+	if _image == null:
+		if animee:
+			var animee_node := AnimatedSprite2D.new()
+			animee_node.animation_finished.connect(_sur_animation_terminee)
+			_image = animee_node
+		else:
+			_image = Sprite2D.new()
+		_image.name = "ImagePerso"
+		portrait.add_child(_image)
+	if animee:
+		var sprites := _image as AnimatedSprite2D
+		sprites.sprite_frames = serie
+		sprites.visible = true
+		_animer(AnimationsDeCreature.REPOS)
+	elif _image is Sprite2D:
+		(_image as Sprite2D).texture = image
+	portrait.texture = null
+	_placer_l_image()
+
+
+## ==============================================================================
+## OÙ SE POSE L'IMAGE : AU-DESSUS DES BARRES, ET CENTRÉE
+## ==============================================================================
+
+## ⭐⭐⭐ LA PLACE DE L'IMAGE DANS LA VIGNETTE (17 déc. 2026, demandes de l'auteur : « relever le sprite/cadre juste
+## au-dessus des barres », « tout bien recentrer (il y a toujours eu ce décalage même avec les portraits) » et
+## « mettre le nom #position au dessus du sprite »).
+##
+## L'image prend TOUTE LA LARGEUR et vit ENTRE DEUX REPÈRES : le BAS du nom (et de la position, qui sont posés
+## au-dessus d'elle) et le HAUT de ce qui est dessiné en bas — les deux barres, et les pastilles d'état quand il y en
+## a. C'est ensuite `_placer_l_image` qui la centre dans ce rectangle.
+##
+## ⚠️⚠️ D'OÙ VENAIT LE DÉCALAGE : les barres et les pastilles sont des OVERLAYS posés PAR-DESSUS l'image (il faut
+## qu'elles restent lisibles sur n'importe quel dessin), et une image ajustée à la vignette ENTIÈRE disparaissait
+## donc derrière elles — elle paraissait trop basse. Le défaut valait aussi pour les portraits, et l'auteur le
+## voyait « même avec les portraits ».
+##
+## ⚠️ ON LIT LEUR POSITION RÉELLE, en coordonnées d'écran : le conteneur seul sait où ils tombent.
+## ⚠️ Les pastilles ne comptent QUE si elles existent : sinon elles réserveraient une bande vide, et l'image
+## remonterait plus haut que « juste au-dessus des barres ».
+func _place_de_l_image() -> Rect2:
+	var haut := portrait.global_position.y
+	# ⭐ LE NOM EST AU-DESSUS : l'image commence SOUS lui, et ne le traverse plus.
+	var dessus := 0.0
+	if label_nom != null and label_nom.visible:
+		dessus = label_nom.global_position.y + label_nom.size.y - haut
+	var bas := portrait.size.y
+	var barres: Array[Control] = [bar_pv, bar_mp]
+	for barre in barres:
+		if barre != null and barre.visible:
+			bas = minf(bas, barre.global_position.y - haut)
+	if hbox_effets != null and hbox_effets.get_child_count() > 0:
+		bas = minf(bas, hbox_effets.global_position.y - haut)
+	return Rect2(
+		Vector2(0.0, dessus),
+		Vector2(portrait.size.x, maxf(1.0, bas - dessus))
+	)
+
+
+## ⭐⭐ OÙ SE POSE L'IMAGE : au CENTRE de la place qui lui revient (voir `_place_de_l_image`), à l'échelle qui l'y
+## fait tenir SANS LA DÉFORMER — c'est-à-dire ce que faisait la vignette qu'elle remplace
+## (`stretch_mode = STRETCH_KEEP_ASPECT_CENTERED`, réglé dans la scène).
+##
+## ⚠️ ICI LE RECTANGLE SE DÉDUIT DE LA VIGNETTE ; un emplacement de monstre, lui, reçoit le sien de
+## `DispositionCombat` (voir `Combat._placer_l_animation_du_slot`). C'est la seule différence entre les deux —
+## l'un est POSÉ sur l'écran du combat, l'autre vit dans un conteneur.
+func _placer_l_image() -> void:
+	if _image == null or portrait == null or not _image.visible:
+		return
+	var place := _place_de_l_image()
+	_image.position = place.get_center()
+	var image := AnimationsDeCreature.image_courante(_image)
+	if image == null:
+		return
+	var sienne := image.get_size()
+	if sienne.x <= 0.0 or sienne.y <= 0.0:
+		return
+	_image.scale = Vector2.ONE * minf(place.size.x / sienne.x, place.size.y / sienne.y)
+
+
+## ⭐⭐ METTRE LA VIGNETTE DANS UN ÉTAT : « attaque » quand le personnage frappe, « douleur » quand il encaisse —
+## c'est le combat qui le demande, exactement comme pour les monstres (`Combat._animer_l_entite`, qui trouve la
+## vignette d'un héros par la même porte que celle d'un groupe).
+##
+## ⚠️ SANS SÉRIE, RIEN NE SE PASSE : c'est le cas de tout le catalogue d'aujourd'hui, et un personnage sans
+## animation ne perd rien.
+func animer(etat: StringName) -> void:
+	_animer(etat)
+
+
+func _animer(etat: StringName) -> void:
+	if not (_image is AnimatedSprite2D):
+		return
+	var animee_node := _image as AnimatedSprite2D
+	if animee_node.sprite_frames == null:
+		return
+	# ⚠️ Même état déjà en cours : on le note quand même (c'est lui qui décide de la retombée au repos), mais le
+	# clip n'est pas relancé — voir AnimationsDeCreature.jouer_sur, la règle commune aux deux écrans.
+	var changee := AnimationsDeCreature.jouer_sur(animee_node, etat)
+	_etat = etat
+	if changee:
+		_placer_l_image()
+
+
+## ⚠️ UN GESTE PASSAGER RETOMBE AU REPOS TOUT SEUL (voir AnimationsDeCreature.est_passager) : un coup porté ou
+## encaissé ne laisse pas le personnage figé dans sa posture. Un état qui n'est pas passager y reste.
+func _sur_animation_terminee() -> void:
+	if not AnimationsDeCreature.est_passager(_etat):
+		return
+	_animer(AnimationsDeCreature.REPOS)

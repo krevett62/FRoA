@@ -73,6 +73,61 @@ static func case_pour_attaquer(
 	return meilleure
 
 
+## ⭐⭐⭐ OÙ SE PLACER POUR COUVRIR LE PLUS D'ADVERSAIRES — LA POSTURE HYBRIDE (règle de l'auteur, 17 déc. 2026 :
+## « comme lashiec, elle ne cherche pas forcément à reculer mais cherche à se placer pour inclure le maximum
+## d'adversaire dans ses attaques de zone »).
+##
+## `note` est une fonction de L'ÉCRAN — `func(cellule: Vector2i) -> int` — qui répond « combien de mes adversaires
+## ma meilleure attaque de zone couvrirait-elle depuis cette case ? ». ⚠️⚠️ CE FICHIER NE CONNAÎT QUE LA GÉOMÉTRIE DU
+## DÉPLACEMENT (`PlateauTactique`) : ce qu'une attaque touche ne le regarde pas, et c'est pourquoi la note lui est
+## DONNÉE plutôt que devinée (l'écran la calcule avec `ReglesTactiques.cases_d_une_forme`, voir son `_couverture_depuis`).
+##
+## ⚠️⚠️ ELLE NE SE DÉPLACE QUE POUR FAIRE STRICTEMENT MIEUX : la case où elle se tient est la championne au départ,
+## et il faut une couverture SUPÉRIEURE pour la déloger. C'est le « elle ne cherche pas forcément à reculer » de
+## l'auteur, au pied de la lettre — un hybride qui bougerait à couverture égale bougerait pour rien.
+## À couverture égale entre plusieurs cases qui font mieux, la MOINS CHÈRE ; puis la première dans l'ordre fixe.
+## Rend `Vector2i(-1, -1)` quand rien ne vaut un déplacement : l'appelant garde alors son propre choix de place.
+static func case_qui_couvre_le_plus(
+	plateau: PlateauTactique,
+	meneur: Variant,
+	points_de_mouvement: int,
+	note: Callable
+) -> Vector2i:
+	var depart := plateau.origine_de(meneur)
+	if depart == Vector2i(-1, -1) or not note.is_valid():
+		return Vector2i(-1, -1)
+	var atteignables := plateau.cases_accessibles(depart, points_de_mouvement, [] as Array[Vector2i], meneur)
+	if not atteignables.has(depart):
+		return Vector2i(-1, -1)
+
+	# ⚠️ L'ORDRE D'EXAMEN EST FIXE, comme dans `case_pour_attaquer` : deux situations identiques donnent la même case.
+	var positions: Array[Vector2i] = []
+	for position in atteignables:
+		positions.append(position)
+	positions.sort_custom(_avant)
+
+	var meilleure := depart
+	var meilleure_couverture := int(note.call(depart))
+	var meilleur_cout := 0
+	for position in positions:
+		if position == depart:
+			continue
+		var couverture := int(note.call(position))
+		if couverture < meilleure_couverture:
+			continue
+		var cout := int(atteignables[position])
+		if couverture == meilleure_couverture and cout >= meilleur_cout:
+			continue
+		meilleure = position
+		meilleure_couverture = couverture
+		meilleur_cout = cout
+
+	# Rien à couvrir, ou rien de mieux qu'ici : ce n'est pas à cette règle de décider où se tenir.
+	if meilleure_couverture <= 0:
+		return Vector2i(-1, -1)
+	return meilleure
+
+
 ## Cette position vaut-elle mieux que celle qu'on tient déjà ? (les trois idées, en tête de ce fichier)
 static func _est_meilleure(
 	ecart: int, cout: int, a_portee: bool,

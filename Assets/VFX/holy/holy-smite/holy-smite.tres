@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://c0cbx3jbbomxe"]
 
-[ext_resource type="Texture2D" path="res://Assets/VFX/holy/holy-smite/sprite-sheet.png" id="1_uvk6j"]
+[ext_resource type="Texture2D" uid="uid://b0ybi6n2cbqnf" path="res://Assets/VFX/holy/holy-smite/sprite-sheet.png" id="1_uvk6j"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8d1by"]
 atlas = ExtResource("1_uvk6j")

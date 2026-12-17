@@ -182,6 +182,11 @@ func _jouer_la_salve_en_cliquant(ecran: Variant, attaquant: FicheEntite,
 	var cliquer := func() -> void:
 		while not fini[0]:
 			await get_tree().process_frame
+			# ⚠️⚠️ L'ÉCRAN PEUT AVOIR ÉTÉ LIBÉRÉ ENTRE DEUX FRAMES (la mesure qui vient de finir l'a rendu) : on
+			# ne lit alors plus rien de lui, sinon le témoin lève une erreur sur un objet « previously freed »
+			# — et cette erreur fait rougir un essai dont toutes les vérifications sont passées.
+			if not is_instance_valid(ecran):
+				break
 			var allume: bool = ecran.indicateur_attente != null and ecran.indicateur_attente.visible
 			if allume:
 				if _derniere_ligne(ecran).contains(motif):
@@ -305,9 +310,16 @@ func test_une_attaque_de_groupe_s_ecrit_en_une_seule_ligne() -> void:
 	var pour_une: int = await _mesurer_une_volee(1, cap, cap.nom)
 	var pour_trois: int = await _mesurer_une_volee(3, cap, cap.nom)
 
-	_egal(pour_une, 1, "Une volée sur UNE cible demande UN arrêt")
+	# ⭐⭐⭐ LE NOMBRE D'ARRÊTS SE LIT DANS LA CONSTANTE, il ne se recopie pas (convention du projet) : à
+	# `CLIC_A_CHAQUE_ACTION` FAUX (17 déc. 2026), l'écran n'attend RIEN — il enchaîne après
+	# `PAUSE_ENTRE_LES_ACTIONS` — et n'allume donc aucun indicateur. L'essai suit le réglage ; c'est l'auteur qui
+	# le règle, et un essai qui exigerait un clic le ferait rougir pour rien.
+	# ⚠️ CE QUI RESTE VRAI DANS LES DEUX MODES, ET C'EST L'INVARIANT QUI COMPTE : UNE cible et TROIS cibles
+	# demandent AUTANT d'arrêts l'une que l'autre — c'est exactement ce que l'auteur demandait.
+	var attendu := 1 if GameConstants.CLIC_A_CHAQUE_ACTION else 0
+	_egal(pour_une, attendu, "Une volée sur UNE cible demande %d arrêt(s), comme le réglage du clic le dit" % attendu)
 	_egal(
-		pour_trois, 1,
+		pour_trois, pour_une,
 		"Deux cibles de plus ne demandent AUCUN arrêt de plus (une cible : %d, trois : %d)" % [
 			pour_une, pour_trois
 		]
@@ -357,9 +369,10 @@ func test_une_volee_d_arme_de_groupe_ne_demande_qu_un_clic() -> void:
 	var pour_une: int = await _mesurer_une_volee(1, null, marque)
 	var pour_trois: int = await _mesurer_une_volee(3, null, marque)
 
-	_egal(pour_une, 1, "Une volée d'arme sur UNE cible demande UN arrêt")
+	var attendu := 1 if GameConstants.CLIC_A_CHAQUE_ACTION else 0
+	_egal(pour_une, attendu, "Une volée d'arme sur UNE cible demande %d arrêt(s), comme le réglage le dit" % attendu)
 	_egal(
-		pour_trois, 1,
+		pour_trois, pour_une,
 		"Deux cibles de plus ne demandent AUCUN arrêt de plus (une cible : %d, trois : %d)" % [
 			pour_une, pour_trois
 		]

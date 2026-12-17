@@ -45,6 +45,26 @@ extends RefCounted
 ## remplir le journal d'un avertissement à chaque tour (voir a_joue).
 static var _signales := {}
 
+## ⭐⭐⭐ OÙ POSER UNE CRÉATURE INVOQUÉE — ET QUI EN DÉCIDE (17 déc. 2026).
+##
+## Le classeur posait ses invocations, ses fusions et ses métamorphoses « à la place 1 ou 2 DERRIÈRE la créature » :
+## une LIGNE de cinq emplacements, celle du couloir du combat classique — et il n'y a pas de « derrière » sur une
+## grille. ⭐⭐⭐ C'EST L'AUTEUR QUI A TRANCHÉ (17 déc. 2026) : « une case LIBRE à une distance de 2-3 cases de
+## l'invocateur », et pour les fusions « on l'exécute si elles sont dans un rayon de déplacement (6 cases) l'une de
+## l'autre ? ».
+##
+## Ces trois questions — je fais naître où ? je remplace à quelle place ? les deux pendants sont-ils à portée ? — sont
+## donc posées à l'ÉCRAN, par trois portes que chaque écran écrit à sa géométrie :
+##   • `faire_naitre_pres_de(monstre, modele)` — où poser une créature invoquée (rend null s'il n'y a pas de place) ;
+##   • `remplacer_par(monstre, modele)` — la métamorphose, qui se pose À LA PLACE de l'ancienne ;
+##   • `les_deux_peuvent_fusionner(a, b)` — deux pendants peuvent-ils se rejoindre ?
+##   • le COULOIR (`Scenes/Battle/combat.gd`) : la place 1 ou 2 derrière l'invocateur, la règle du classeur ;
+##   • la GRILLE (`Scenes/Battle/Tactical/combat_tactical.gd`) : une case libre à 2 ou 3 cases de l'invocateur, la
+##     forme obtenue sur les mêmes cases, et deux pendants à portée de déplacement.
+## ⚠️ AUCUN PATRON NE SE TAIT PLUS FAUTE DE GRILLE : les dix-neuf jouent leur tour sur les deux écrans, chacun à la
+## façon de son terrain. C'était la demande de l'auteur, et c'est le classeur qui y gagne — ses patrons ne
+## connaissaient qu'une ligne, ils connaissent maintenant les deux terrains.
+
 ## Le dossier où un patron va chercher une créature PAR SON NOM (voir `_monstre`) : c'est celui du
 ## classeur, puisque les patrons sont ceux de son bestiaire.
 const DOSSIER_DES_MONSTRES := "res://Resources/Monsters"
@@ -68,6 +88,10 @@ static func a_joue(combat: Node, monstre: FicheEntite) -> bool:
 	var script := monstre.script_ia.strip_edges()
 	if script.is_empty():
 		return false
+	# ⚠️ PLUS AUCUNE BARRIÈRE DE TERRAIN ICI (17 déc. 2026) : les patrons qui POSENT une créature demandent à
+	# l'écran OÙ la poser (voir l'en-tête, et `faire_naitre_pres_de` / `remplacer_par` / `les_deux_peuvent_fusionner`).
+	# Le couloir répond « la place 1 ou 2 derrière », la grille « une case libre à 2-3 cases » : les dix-neuf patrons
+	# jouent donc leur tour PARTOUT.
 	match script:
 		# ---------------------------------------------------------------------------------------
 		# LES DIX-NEUF PATRONS DU CLASSEUR — dans l'ordre de `Docs/VBA/GameScripts.bas`, la ligne du
@@ -163,41 +187,29 @@ static func lancer_pouvoir(combat: Node, monstre: FicheEntite, nom: String,
 	return true
 
 
-## FAIRE NAÎTRE une créature dans un emplacement du champ de bataille (0…4, le même index que celui
-## des groupes). `position` négative l'ajoute à la fin du groupe. Rend l'instance créée — un DOUBLON
-## du modèle, jamais la ressource du catalogue.
-static func faire_naitre(combat: Node, modele: FicheEntite, index_slot: int,
-		position: int = -1) -> FicheEntite:
-	var groupe := groupe_du_slot(combat, index_slot)
-	if groupe == null:
-		return null
-	var bete := groupe.accueillir(modele, position)
-	combat.rafraichir_l_affichage()
-	return bete
+## ⚠️ FAIRE NAÎTRE UNE CRÉATURE NE SE DÉCIDE PLUS ICI (17 déc. 2026) : l'écran sait où poser, et la règle vit chez
+## lui — `Combat.faire_naitre_pres_de` pour le couloir (la place 1 ou 2 derrière l'invocateur), la même porte sur le
+## plateau (une case libre à 2-3 cases). Les patrons l'appellent DIRECTEMENT, il n'y a pas de relais.
 
 
-## REMPLACER une créature par une autre, À SA PLACE : la métamorphose du classeur (l'infant worm qui
-## devient un ver des sables, Profound Darkness I qui devient II). La nouvelle forme arrive avec ses
-## PV pleins — c'est ce que fait le classeur, qui recopie la ligne du monstre neuf.
-static func remplacer_par(combat: Node, monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
-	var groupe := le_groupe_de(combat, monstre)
-	if groupe == null:
-		return null
-	var index := groupe.membres.find(monstre)
-	if index < 0:
-		return null
-	var nouvelle := groupe.remplacer(index, modele)
-	combat.rafraichir_l_affichage()
-	return nouvelle
+## ⚠️ LA MÉTAMORPHOSE NE SE DÉCIDE PLUS ICI (17 déc. 2026) : les patrons empruntent directement la porte de l'écran
+## (`Combat.remplacer_par` / sur le plateau la même), qui sait poser la nouvelle forme À LA PLACE de l'ancienne —
+## sur une place de la ligne comme sur les cases d'un corps.
 
 
-## RETIRER une créature du plateau (une mine qui explose et disparaît). ⚠️ Elle tombe simplement à
-## zéro PV : le combat constate la mort juste après l'action (`_verifier_fin_combat`, appelé à la fin
+## RETIRER une créature du champ (une mine qui explose, un pendant absorbé par une fusion). ⚠️ Elle tombe simplement
+## à zéro PV : le combat constate la mort juste après l'action (`_verifier_fin_combat`, appelé à la fin
 ## de chaque tour d'acteur) — on n'invente pas une seconde façon de mourir.
+##
+## ⭐⭐⭐ ET ELLE QUITTE VRAIMENT LE TERRAIN (17 déc. 2026) : sur une LIGNE, il n'y a rien à libérer (le classeur écrit
+## par-dessus un cadavre, voir `Combat.place_libre_derriere`) ; sur une GRILLE, ses CASES se rouvrent et son image
+## s'en va — sinon une mine qui a explosé continuerait de bloquer le passage. C'est l'écran qui sait lequel des deux
+## il est (voir `enlever_du_champ`).
 static func retirer_du_plateau(combat: Node, monstre: FicheEntite) -> void:
 	if monstre == null:
 		return
 	monstre.pv_actuels = 0
+	combat.enlever_du_champ(monstre)
 	combat.rafraichir_l_affichage()
 
 
@@ -261,13 +273,13 @@ static func _consommer(combat: Node, monstre: FicheEntite) -> void:
 ## tous les patrons, ce qui consommait un tirage même quand le script s'en moquait.
 static func cible_du_groupe(combat: Node,
 		element: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT) -> FicheEntite:
-	return combat.choisir_cible_equipe_ponderee(combat.equipe_joueurs, element)
+	return combat.choisir_cible_equipe_ponderee(combat.les_joueurs_du_combat(), element)
 
 
 ## Les membres VIVANTS de l'équipe du joueur (le « on frappe tout le monde » du classeur).
 static func les_joueurs(combat: Node) -> Array[FicheEntite]:
 	var vivants: Array[FicheEntite] = []
-	for membre in combat.equipe_joueurs:
+	for membre in combat.les_joueurs_du_combat():
 		if membre != null and membre.est_vivant():
 			vivants.append(membre)
 	return vivants
@@ -278,7 +290,7 @@ static func les_joueurs(combat: Node) -> Array[FicheEntite]:
 ## sont bien trois).
 static func les_monstres_vivants(combat: Node) -> Array[FicheEntite]:
 	var vivants: Array[FicheEntite] = []
-	for groupe: GroupeEnnemis in combat.groupes_ennemis:
+	for groupe: GroupeEnnemis in combat.les_groupes_ennemis():
 		vivants.append_array(groupe.get_vivants())
 	return vivants
 
@@ -312,7 +324,7 @@ static func vivants_du_groupe(combat: Node, monstre: FicheEntite) -> int:
 
 ## Le groupe auquel appartient cette créature (ou null si elle n'est plus sur le plateau).
 static func le_groupe_de(combat: Node, monstre: FicheEntite) -> GroupeEnnemis:
-	for groupe: GroupeEnnemis in combat.groupes_ennemis:
+	for groupe: GroupeEnnemis in combat.les_groupes_ennemis():
 		if groupe.membres.has(monstre):
 			return groupe
 	return null
@@ -320,7 +332,7 @@ static func le_groupe_de(combat: Node, monstre: FicheEntite) -> GroupeEnnemis:
 
 ## L'emplacement d'un groupe, par son index (0…4).
 static func groupe_du_slot(combat: Node, index_slot: int) -> GroupeEnnemis:
-	for groupe: GroupeEnnemis in combat.groupes_ennemis:
+	for groupe: GroupeEnnemis in combat.les_groupes_ennemis():
 		if groupe.index_slot == index_slot:
 			return groupe
 	return null
@@ -405,49 +417,22 @@ static func _est_en_tete(combat: Node, monstre: FicheEntite) -> bool:
 	return not vivants.is_empty() and vivants[0] == monstre
 
 
-## LA PREMIÈRE PLACE LIBRE DERRIÈRE LA CRÉATURE — la 1, puis la 2, sinon -1. C'est le
-## « Cells(i + 1, k).Value2 = 0 » puis « Cells(i + 2, k).Value2 = 0 » du classeur : les deux cases de
-## derrière elle, et seulement celles-là (jamais une place libre ailleurs dans la bande).
+## ⚠️ LA « PREMIÈRE PLACE LIBRE DERRIÈRE » A QUITTÉ CE FICHIER (17 déc. 2026) : elle est la réponse du COULOIR à la
+## porte `faire_naitre_pres_de`, et elle vit donc chez lui (`Combat.place_libre_derriere`). Sur une grille, la même
+## question se pose autrement : une case libre à 2 ou 3 cases de l'invocateur.
+
+
+## ⚠️ POSER UNE CRÉATURE À LA PLACE CHOISIE A QUITTÉ CE FICHIER (17 déc. 2026) : voir la porte
+## `faire_naitre_pres_de`. Ce qui la portait reste vrai et vaut pour les deux terrains :
 ##
-## ⚠️ UNE PLACE EST LIBRE QUAND ELLE N'EXISTE PAS ENCORE ou quand un CADAVRE l'occupe. Le classeur écrit
-## par-dessus le mort sans hésiter, et c'est ce qui fait qu'une invocation se pose là où il la veut — y
-## compris sur une algue qu'on vient de tuer, ce qui est tout l'intérêt du patron.
-static func _place_libre(combat: Node, monstre: FicheEntite) -> int:
-	var groupe := le_groupe_de(combat, monstre)
-	if groupe == null:
-		return -1
-	for place in [1, 2]:
-		if place >= groupe.membres.size() or not groupe.membres[place].est_vivant():
-			return place
-	return -1
-
-
-## POSER UNE CRÉATURE à la place choisie, et rien de plus. Elle arrive NEUVE — PV pleins, sa propre XP —
-## que la place soit vide ou qu'un cadavre l'occupe : c'est le dernier paramètre `True` du
-## `CopyDataObject(...)` du classeur, « réinitialise la copie ».
+## ⚠️ LA CRÉATURE ARRIVE NEUVE — PV pleins, sa propre XP, `GroupeEnnemis.accueillir` s'en charge — que la place soit
+## vide ou qu'un CADAVRE l'occupe : c'est le dernier paramètre `True` du `CopyDataObject(...)` du classeur,
+## « réinitialise la copie ».
 ##
 ## ⚠️ L'XP DU CADAVRE ÉCRASÉ N'EST PAS PERDUE, ELLE EST DÉJÀ COMPTÉE. Le classeur la reprend à la main
 ## (`Label1.Caption + wksheet.Cells(...).Value2`) parce que son pot d'XP vivait dans une étiquette ; chez
 ## nous, un mort a versé la sienne à sa mort. Il n'y a donc rien à rattraper — et surtout pas un second
 ## versement, qui doublerait la récompense.
-##
-## Rend faux si le catalogue ne connaît pas ce nom (voir `_monstre`) : un patron ne fait pas naître une
-## créature imaginaire, il laisse la place telle quelle et son tour revient à l'IA normale.
-static func _poser_a_la_place(combat: Node, monstre: FicheEntite, nom_de_la_creature: String,
-		place: int) -> bool:
-	if place < 0:
-		return false
-	var groupe := le_groupe_de(combat, monstre)
-	if groupe == null:
-		return false
-	var creature := _monstre(nom_de_la_creature)
-	if creature == null:
-		return false
-	if place >= groupe.membres.size():
-		faire_naitre(combat, creature, groupe.index_slot, place)
-	else:
-		remplacer_par(combat, groupe.membres[place], creature)
-	return true
 
 
 ## L'INVOCATION PAR HASARD — les deux algues, qui ne poussent que sur un tirage.
@@ -481,8 +466,12 @@ static func _invoquer_par_hasard(combat: Node, monstre: FicheEntite, nom_de_la_c
 	var tirage := DiceUtils.random_int(1, 100)
 	if not _est_en_tete(combat, monstre) or tirage > chance:
 		return false
-	var place := _place_libre(combat, monstre)
-	if place < 0 or not _poser_a_la_place(combat, monstre, nom_de_la_creature, place):
+	# ⭐⭐⭐ OÙ ELLE POUSSE, C'EST L'ÉCRAN QUI LE SAIT (17 déc. 2026, règle de l'auteur) : « la place 1 ou 2 derrière
+	# moi » dans le couloir, « une case LIBRE à une distance de 2-3 cases de moi » sur la grille. La porte rend null
+	# quand il n'y a pas de place — et le patron dit alors FAUX, Exactement comme le classeur quand ses deux places
+	# étaient prises : c'est ce faux que le Commandball lit comme « j'ai mes deux mines ».
+	var creature := _monstre(nom_de_la_creature)
+	if creature == null or combat.faire_naitre_pres_de(monstre, creature) == null:
 		return false
 	await dire(combat, message % monstre.nom)
 	return true
@@ -507,8 +496,10 @@ static func _invoquer_sans_hasard(combat: Node, monstre: FicheEntite, nom_de_la_
 		message: String) -> bool:
 	if not _est_en_tete(combat, monstre):
 		return false
-	var place := _place_libre(combat, monstre)
-	if place < 0 or not _poser_a_la_place(combat, monstre, nom_de_la_creature, place):
+	# ⭐⭐⭐ OÙ ELLE SE POSE EST LA RÉPONSE DE L'ÉCRAN (voir `_invoquer_par_hasard`) — et son « pas de place » garde sa
+	# seconde lecture, celle du classeur : le Commandball et la Craytube y voient « j'ai déjà mes deux créatures ».
+	var creature := _monstre(nom_de_la_creature)
+	if creature == null or combat.faire_naitre_pres_de(monstre, creature) == null:
 		return false
 	await dire(combat, message % monstre.nom)
 	return true
@@ -561,6 +552,13 @@ static func _fusion(combat: Node, monstre: FicheEntite, script_du_pendant: Strin
 	var pendant := le_vivant_apres(combat, monstre)
 	if pendant == null or pendant.script_ia.strip_edges() != script_du_pendant:
 		return false
+	# ⭐⭐⭐ ET IL FAUT QU'ILS PUISSENT SE REJOINDRE (17 déc. 2026) — la question de l'auteur : « Pour les fusions de
+	# créatures, on l'exécute si elles sont dans un rayon de déplacement (6 cases) l'une de l'autre ? ». C'est la même
+	# division du travail que pour les invocations : la DISTANCE appartient au terrain (le couloir n'en connaît pas,
+	# ses places se suivent ; la grille compte les cases), c'est donc l'écran qui répond, et il répond toujours VRAI
+	# dans le couloir — la fusion du classeur y garde sa règle, « le vivant qui suit ».
+	if not combat.les_deux_peuvent_fusionner(monstre, pendant):
+		return false
 	var forme := _monstre(nom_de_la_forme)
 	if forme == null:
 		# ⚠️ Une donnée manquante ne doit pas tuer les deux parents pour rien : on ne fusionne pas, et le
@@ -570,8 +568,9 @@ static func _fusion(combat: Node, monstre: FicheEntite, script_du_pendant: Strin
 	_consommer(combat, monstre)
 	_consommer(combat, pendant)
 	# ⭐ La forme obtenue prend la place du premier des deux — le « GetLine("Enemy") + 1 » du classeur,
-	# c'est-à-dire la première place du champ de bataille, que le premier parent occupe.
-	remplacer_par(combat, monstre, forme)
+	# c'est-à-dire la première place du champ de bataille, que le premier parent occupe. Sur une grille, elle
+	# prend SES CASES : une fusion ne déplace pas la créature obtenue.
+	combat.remplacer_par(monstre, forme)
 	return true
 
 
@@ -643,8 +642,9 @@ static func _infant_worm(combat: Node, monstre: FicheEntite) -> bool:
 		return false
 	await dire(combat, "%s se transforme en ver des sables !" % monstre.nom)
 	_consommer(combat, monstre)
-	# ⭐ La première place, qui est la sienne puisqu'il est le dernier vivant.
-	remplacer_par(combat, monstre, ver)
+	# ⭐ La première place, qui est la sienne puisqu'il est le dernier vivant : la métamorphose se pose À SA PLACE —
+	# sa place de la ligne, ou ses cases sur une grille (voir la porte de l'écran).
+	combat.remplacer_par(monstre, ver)
 	return true
 
 
@@ -1017,7 +1017,9 @@ static func _prendre_une_nouvelle_forme(combat: Node, monstre: FicheEntite,
 	if forme == null:
 		return false
 	await dire(combat, "%s prend une nouvelle forme !" % monstre.nom)
-	remplacer_par(combat, monstre, forme)
+	# ⭐ LA NOUVELLE FORME SE POSE À SA PLACE (17 déc. 2026) : sur la ligne, la sienne ; sur la grille, ses cases
+	# — la bête ne se téléporte pas au bout du plateau en changeant de forme.
+	combat.remplacer_par(monstre, forme)
 	return true
 
 

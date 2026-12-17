@@ -191,15 +191,60 @@ func _construire_interface() -> void:
 	# ⚠️ Elle vaut pour L'ESSAI, pas pour la partie : le drapeau est posé sur la configuration ACTIVE, en mémoire,
 	# et rendu en quittant l'arène (voir `_mettre_de_cote` / `_restituer`).
 	_case_plateau = CheckBox.new()
-	_case_plateau.text = "Mode tactique — le prochain combat s'ouvre sur le plateau"
-	_case_plateau.tooltip_text = (
-		"Cochée : le combat de l'essai s'ouvre sur le PLATEAU TACTIQUE.\n"
-		+ "Décochée : il s'ouvre sur l'écran CLASSIQUE (le couloir).\n\n"
-		+ "Réglage d'ESSAI : aucun fichier de configuration n'est modifié, et le choix de la partie est rendu "
-		+ "en quittant l'arène."
-	)
+	# ⚠️⚠️ ÉTIQUETTE COURTE, INFOBULLE D'UNE SEULE LIGNE (17 déc. 2026, retour de l'auteur : « quand on clique sur
+	# tactique le texte se décale au dessous de la case à cocher »). L'étiquette d'origine faisait 58 caractères et
+	# l'infobulle quatre lignes : celle-ci s'ouvrait juste sous la case et recouvrait la ligne « RENCONTRE » — c'est
+	# ce texte-là qu'on voyait descendre sous la coche. Les deux sont maintenant courts, et une étiquette courte ne
+	# peut plus glisser sous sa propre coche, quelle que soit la largeur de la fenêtre.
+	_case_plateau.text = "Mode tactique (prochain combat)"
+	# ⚠️⚠️ LE LIBELLÉ EST ANCRÉ À GAUCHE, ET C'EST LA VRAIE CAUSE DU BUG (17 déc. 2026, retour de l'auteur : « le
+	# texte bouge au dessus de la case à cocher quand le curseur de la souris passe sur le bouton »). Mesuré à
+	# l'écran : la coche est dessinée à la marge du style, mais le LIBELLÉ, lui, se centrait dans le bouton — les deux
+	# se recouvraient donc de quelques pixels (la coche par-dessus le « M » de « Mode »), et le décalage changeait
+	# avec la longueur du texte et l'état du bouton. Le texte du bouton suit maintenant l'ancrage de la coche.
+	_case_plateau.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# ⚠️ ET UN ÉCART FRANC ENTRE LA COCHE ET LE TEXTE : l'écart par défaut du thème (quelques pixels) collait presque
+	# le libellé à la case. Un peu d'air, et la ligne se lit.
+	_case_plateau.add_theme_constant_override("h_separation", 12)
+	# ⚠️⚠️ ET LA CASE SE RÉDUIT À SON CONTENU (17 déc. 2026, la vraie correction) : dans une colonne, un bouton
+	# occupe TOUTE la largeur qu'on lui donne, et la coche comme le libellé se placent dans ce grand cadre — la
+	# coche à la marge, le libellé selon son ancrage, d'où le recouvrement de quelques pixels que l'auteur a
+	# photographié (« le texte bouge au dessus de la case à cocher »). En la faisant tenir à son contenu
+	# (`SIZE_SHRINK_BEGIN`), les deux se suivent sans jeu : la coche, puis son texte.
+	_case_plateau.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_case_plateau.custom_minimum_size = Vector2(0, 32)
 	gauche.add_child(_case_plateau)
+	# ⚠️⚠️ AUCUNE INFOBULLE, ET LES MARGES DE CONTENU DE TOUS LES ÉTATS ÉPINGLÉES SUR CELLES DU STYLE NORMAL
+	# (17 déc. 2026, retour de l'auteur : « le texte bouge au dessus de la case à cocher quand le curseur de la
+	# souris passe sur le bouton… si la case n'est pas cochée pas de problème »).
+	# ⚠️⚠️⚠️ LA VRAIE CAUSE, MESURÉE (17 déc. 2026) : une `CheckBox` porte DEUX styles de plus que les autres boutons,
+	# et ce sont eux qui ont des marges de contenu de **4 px** là où le style normal du projet en donne **30/12**
+	# (relevé à l'écran dans les quatre états, marges gauches lues sur place) :
+	#   • `hover_pressed`  -> 4/4  ⚠️ c'est LUI : il s'applique quand le bouton est appuyé ET survolé, et une case
+	#     cochée EST « appuyée » — le défaut n'apparaissait donc QUE cochée, et SEULEMENT la souris sur le bouton,
+	#     exactement les deux conditions de l'auteur : « ça arrive dès que je coche la case + la souris est au-dessus
+	#     du bouton. Si la case n'est pas cochée pas de problème » ;
+	#   • `hover_checked`  -> 4/4  ⚠️ le même état sous son autre nom, selon la version.
+	# Godot prend les marges du style de l'état COURANT : coche et libellé se décalaient alors de 26 px vers la
+	# gauche et de 8 px vers le haut, et la coche venait mordre la première lettre du texte.
+	# On impose donc à TOUS les états les marges du style normal — les deux états « survolé + appuyé » compris : la
+	# ligne ne bouge plus d'un pixel, cochée ou non, survolée ou non.
+	# ⚠️ APRÈS `add_child` : avant, le nœud n'est pas encore dans l'arbre et le thème du projet ne le coiffe pas
+	# encore — on épinglerait alors les marges du thème par défaut.
+	var marges: StyleBox = _case_plateau.get_theme_stylebox("normal")
+	if marges != null:
+		for etat in [
+			"hover", "pressed", "hover_pressed", "hover_checked", "focus", "disabled",
+			"checked", "checked_disabled",
+		]:
+			var style := (_case_plateau.get_theme_stylebox(etat) as StyleBox).duplicate() as StyleBox
+			if style == null:
+				continue
+			style.content_margin_left = marges.content_margin_left
+			style.content_margin_top = marges.content_margin_top
+			style.content_margin_right = marges.content_margin_right
+			style.content_margin_bottom = marges.content_margin_bottom
+			_case_plateau.add_theme_stylebox_override(etat, style)
 
 	_titre(gauche, "RENCONTRE (garnit les cinq emplacements d'un coup)")
 	var ligne_rencontre := HBoxContainer.new()

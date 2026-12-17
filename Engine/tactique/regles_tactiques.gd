@@ -279,15 +279,50 @@ const PAS_DES_HUIT_DIRECTIONS: Array[Vector2i] = [
 ]
 
 
-## L'IMAGE QUI LA REPRÉSENTE SUR LE PLATEAU : son sprite de carte d'abord (`FicheEntite.sprite`, celui des
-## monstres), son portrait à défaut (`get_portrait()`, celui des héros et des créatures sans sprite de carte).
-## Nulle quand la fiche n'a ni l'un ni l'autre — et un écran affiche alors son vide, comme partout.
+## L'IMAGE QUI LA REPRÉSENTE SUR LE PLATEAU : sa vue de dessus d'abord (`FicheEntite.sprite_tactique`), le
+## sprite classique à défaut (`sprite`, celui des monstres du classeur), son portrait en dernier recours
+## (`get_portrait()`, celui des héros et des créatures sans sprite).
+##
+## ⚠️ LA CHAÎNE VIT SUR LA FICHE (`FicheEntite.get_sprite_tactique()`), pas ici : ce relais existe pour que
+## l'écran du plateau n'ait qu'un nom à connaître. La règle se change donc à un seul endroit.
+## Nulle quand la fiche n'a rien — et un écran affiche alors son vide, comme partout.
+## ⭐⭐⭐ LES TROIS FORMES QUI PARTENT DU LANCEUR — cône, ligne et blast (17 déc. 2026). Leur case visée ne donne
+## qu'une DIRECTION : leur `range_squares` ne dit donc rien de la distance à laquelle elles touchent (voir
+## `cases_d_une_forme` et `portee_effective_d_une_capacite`).
+static func est_directionnelle(forme: GameConstants.FormeDeZone) -> bool:
+	return (
+		forme == GameConstants.FormeDeZone.CONE
+		or forme == GameConstants.FormeDeZone.LINE
+		or forme == GameConstants.FormeDeZone.BLAST
+	)
+
+
+## ⭐⭐⭐ JUSQU'OÙ PORTE UNE CAPACITÉ, ZONE COMPRISE (17 déc. 2026). Règle de l'auteur, mot pour mot : « on prend le
+## range + 0.5*zone pour une attaque de zone en général sauf pour un cone/blast où on prend la zone et range = 0 ».
+##
+## ⚠️⚠️ LES FORMES DIRECTIONNELLES (cône, ligne, blast) sont à `taille_de_zone` : un cône de 4 menace à 4, quel que
+## soit son `range_squares` — parce qu'il part du lanceur, comme le dit `cases_d_une_forme`.
+## ⚠️ LES AUTRES ZONES se posent AUTOUR d'une case visée : elles débordent donc d'environ la moitié de leur côté
+## (3 de côté débordent d'une case — la moitié, arrondie vers le bas).
+## ⚠️ SINGLE n'a pas de zone : c'est sa portée en cases, et rien d'autre. Comme partout, une portée restée à 0
+## (« je ne dis rien ») retombe sur la bande du combat classique, avec un minimum d'une case.
+static func portee_effective_d_une_capacite(cap: FicheCapacite) -> int:
+	if cap == null:
+		return 0
+	if est_directionnelle(cap.forme_de_zone):
+		return maxi(0, cap.taille_de_zone)
+	var portee := cap.range_squares
+	if portee <= 0:
+		portee = maxi(1, int(cap.portee))
+	if cap.forme_de_zone == GameConstants.FormeDeZone.SINGLE:
+		return portee
+	return portee + int(cap.taille_de_zone / 2.0)
+
+
 static func image_de(creature: FicheEntite) -> Texture2D:
 	if creature == null:
 		return null
-	if creature.sprite != null:
-		return creature.sprite
-	return creature.get_portrait()
+	return creature.get_sprite_tactique()
 
 
 ## ==============================================================================

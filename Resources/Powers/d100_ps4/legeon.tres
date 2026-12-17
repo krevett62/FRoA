@@ -38,6 +38,7 @@ effet_visuel = ExtResource("1_j3neo")
 nombre_d_impacts = 3
 anim_tactical = ExtResource("1_j3neo")
 effet_de_projectile = ExtResource("1_2yaom")
+projectiles_par_cible = 2
 range_squares = 12
 forme_de_zone = 5
 taille_de_zone = 6

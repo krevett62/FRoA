@@ -1,20 +1,22 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://bkap5y4utt4h7"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_8avol"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_j0xht"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/earth.tres" id="2_mvm10"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_0df3v"]
-[ext_resource type="Resource" path="res://Resources/Items/d100_ps4/hunt_knife.tres" id="3_ut0e5"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_8avol"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_j0xht"]
+[ext_resource type="Resource" uid="uid://j1i2rx6u6fm6" path="res://Resources/Powers/d100_ps4/earth.tres" id="2_mvm10"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_0df3v"]
+[ext_resource type="Resource" uid="uid://snm4upmvfhuj" path="res://Resources/Items/d100_ps4/hunt_knife.tres" id="3_ut0e5"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="4_1d8h4"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_helm.tres" id="5_wwj8r"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="6_qchsi"]
-[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Chaz_mini.png" id="7_ut0e5"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="10_1d8h4"]
+[ext_resource type="Resource" uid="uid://bwhl2fwh3yfr0" path="res://Resources/Powers/d100_ps4/res.tres" id="6_qchsi"]
+[ext_resource type="Texture2D" uid="uid://c6ivjogda7ngl" path="res://Assets/Portraits/PSIV/Chaz_large.png" id="7_wwj8r"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="10_1d8h4"]
+[ext_resource type="Texture2D" uid="uid://b1psnvtsllwjs" path="res://Assets/Sprites/Characters/PSIV/Chaz-sprite.png" id="10_wwj8r"]
 
 [resource]
 script = ExtResource("3_0df3v")
 nom = "Chaz"
-icon = ExtResource("7_ut0e5")
+icon = ExtResource("7_wwj8r")
+sprite = ExtResource("10_wwj8r")
 classe = 16
 race = 17
 force = 9
@@ -25,6 +27,7 @@ agilite = 6
 mental = 6
 classe_armure = 0
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 pv_actuels = 25
 pv_max = 25
 mp_actuels = 10

@@ -67,6 +67,64 @@ func _combat() -> Node:
 ## 1. LE CARREFOUR
 ## ==============================================================================
 
+## Un écran de laboratoire QUI N'A PAS DE PLACE où poser une créature : c'est ce que répond le couloir quand ses deux
+## places derrière l'invocateur sont prises, et la grille quand aucune case libre ne se trouve à 2 ou 3 cases. Un patron
+## parle au journal, et un essai n'a pas de joueur pour valider ses lignes (voir l'avertissement de l'en-tête).
+class EcranSansPlace extends Node:
+	var groupes: Array[GroupeEnnemis] = []
+
+	func les_groupes_ennemis() -> Array[GroupeEnnemis]:
+		return groupes
+
+	func faire_naitre_pres_de(_monstre: FicheEntite, _modele: FicheEntite) -> FicheEntite:
+		return null
+
+	func dire(_texte: String) -> void:
+		pass
+
+
+## ⭐⭐⭐ C'EST L'ÉCRAN QUI SAIT OÙ POSER UNE CRÉATURE (17 déc. 2026, règles dictées par l'auteur)
+##
+## Une invocation ne sait pas où elle pousse : « la place 1 ou 2 derrière moi » dans le couloir, « une case LIBRE à
+## 2-3 cases de moi » sur la grille. Quand l'écran répond qu'il n'a pas de place, le patron rend FAUX — il ne consomme
+## pas son tour, et il n'invente pas une créature dans le vide.
+func test_une_invocation_sans_place_ne_consomme_pas_son_tour() -> void:
+	_debut("Sans place où poser sa créature, une invocation se tait — et Lashiec, lui, est bien consulté")
+
+	# ⚠️ SC_Tower, et pas une des deux algues : son invocation ne dépend d'aucun tirage, l'essai ne peut donc pas
+	# rougir selon le dé du jour.
+	var ecran := EcranSansPlace.new()
+	var machine := _bete("Tower", 40)
+	machine.script_ia = "SC_Tower"
+	var groupe := GroupeEnnemis.new(0, machine, 1, GameConstants.Distance.CLOSE)
+	groupe.membres[0] = machine
+	ecran.groupes.append(groupe)
+
+	_egal(
+		await IaSpecifiques.a_joue(ecran, machine), false,
+		"Elle est bien la première de l'ordre, et l'écran n'a pas de place : son tour n'est pas consommé"
+	)
+	_egal(groupe.membres.size(), 1, "…et aucune créature n'est née dans le vide")
+
+	# ⭐⭐⭐ ET LASHIEC EST CONSULTÉ PARTOUT : c'est LE bug que l'auteur a vu (« en classique hier il fonctionnait
+	# nickel »). À PV pleins il ne fait rien (son patron se renforce sous 25 %), mais c'est bien SON PATRON qui a
+	# répondu — pas l'IA de tout le monde.
+	IaSpecifiques._signales.clear()
+	var lashiec := _bete("Lashiec", 100)
+	lashiec.script_ia = "SC_Lashiec"
+	_egal(
+		await IaSpecifiques.a_joue(ecran, lashiec), false,
+		"À PV pleins, Lashiec ne se renforce pas encore : c'est son patron qui l'a dit"
+	)
+	_verifier(
+		not IaSpecifiques._signales.has("SC_Lashiec"),
+		"…et son patron n'a pas été signalé comme inconnu"
+	)
+
+	ecran.free()
+	_fin("Sans place où poser sa créature, une invocation se tait — et Lashiec, lui, est bien consulté")
+
+
 func test_sans_patron_l_ia_normale_joue() -> void:
 	_debut("Une créature sans script ne consomme pas son tour : l'IA normale garde la main")
 
@@ -197,26 +255,37 @@ func test_les_drapeaux_et_leur_remise_a_zero() -> void:
 ## 4. LES PORTES
 ## ==============================================================================
 
-func test_faire_naitre_n_utilise_jamais_la_ressource_du_catalogue() -> void:
-	_debut("Une naissance crée un DOUBLON du modèle, à la place demandée")
+## ⭐⭐⭐ LA PORTE DU COULOIR, ÉPROUVÉE SUR LE VRAI ÉCRAN (17 déc. 2026) : « la place 1 ou 2 DERRIÈRE l'invocateur »,
+## et seulement celles-là. C'est la règle du classeur — le test la lit dans le comportement de `Combat`, jamais en
+## recopiant une place : c'est lui qui place, ici comme en jeu.
+func test_le_couloir_fait_naitre_derriere_l_invocateur() -> void:
+	_debut("Dans le couloir, la créature naît derrière son invocateur — doublon, à ses PV pleins")
 
 	var combat := _combat()
-	var modele := _bete("Mine", 20)
-	var groupe := GroupeEnnemis.new(0, modele, 1, GameConstants.Distance.CLOSE)
+	var invocateur := _bete("Xanafalgue", 40)
+	var groupe := GroupeEnnemis.new(0, invocateur, 1, GameConstants.Distance.CLOSE)
+	groupe.membres[0] = invocateur
 	combat.groupes_ennemis.append(groupe)
-	_egal(groupe.membres.size(), 1, "Le groupe part avec un membre")
+	_egal(groupe.membres.size(), 1, "La bande part avec un seul membre")
 
-	var nee := IaSpecifiques.faire_naitre(combat, modele, 0)
-	_verifier(nee != null, "Une créature naît dans l'emplacement 0")
-	_egal(groupe.membres.size(), 2, "…et le groupe en compte deux")
+	var modele := _bete("Mine", 20)
+	var nee: FicheEntite = combat.faire_naitre_pres_de(invocateur, modele)
+	_verifier(nee != null, "Une créature naît près de son invocateur")
+	_egal(groupe.membres.size(), 2, "…la bande en compte deux")
+	_egal(groupe.membres[1], nee, "…et elle est À SA PLACE, juste derrière lui")
 	_verifier(nee != modele, "⚠️ Ce n'est PAS la ressource du catalogue : c'est un doublon")
 	_verifier(nee.est_vivant(), "…il entre en scène vivant")
-	_egal(modele.pv_actuels, 20, "…et le modèle n'a pas été abîmé par le combat")
-	# La place demandée compte : un patron installe ses créatures à des places précises.
-	var premiere := IaSpecifiques.faire_naitre(combat, _bete("Éclaireur", 10), 0, 0)
-	_verifier(premiere != null and groupe.membres[0] == premiere, "…et il se place où on le demande")
+	_egal(nee.pv_actuels, 20, "…à ses PV pleins")
+	_egal(modele.pv_actuels, 20, "…et le modèle du catalogue n'a pas été abîmé")
+
+	# ⚠️ Les DEUX places prises : la porte refuse, elle ne pose rien ailleurs dans la bande.
+	var seconde: FicheEntite = combat.faire_naitre_pres_de(invocateur, _bete("Éclaireur", 10))
+	_verifier(seconde != null, "La deuxième place est libre elle aussi")
+	_egal(combat.faire_naitre_pres_de(invocateur, _bete("Troisième", 10)), null,
+		"Les deux places prises, la porte refuse")
+	_egal(groupe.membres.size(), 3, "…et la bande n'a pas grandi pour autant")
 	combat.free()
-	_fin("Une naissance crée un DOUBLON du modèle, à la place demandée")
+	_fin("Dans le couloir, la créature naît derrière son invocateur — doublon, à ses PV pleins")
 
 
 func test_remplacer_par_met_la_nouvelle_forme_a_la_place() -> void:
@@ -229,7 +298,7 @@ func test_remplacer_par_met_la_nouvelle_forme_a_la_place() -> void:
 	ancienne.pv_actuels = 3
 
 	var ver := _bete("Ver des sables", 60)
-	var nouvelle := IaSpecifiques.remplacer_par(combat, groupe.membres[0], ver)
+	var nouvelle: FicheEntite = combat.remplacer_par(groupe.membres[0], ver)
 	_verifier(nouvelle != null, "La métamorphose a lieu")
 	_egal(groupe.membres.size(), 1, "…le groupe garde sa taille")
 	_egal(groupe.membres[0].nom, "Ver des sables", "…et la nouvelle forme est à la place")

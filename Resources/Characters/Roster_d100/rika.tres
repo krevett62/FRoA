@@ -1,20 +1,22 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dnkqlc48reyeb"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_st47i"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_a21d0"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/illusion.tres" id="2_csv15"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_0mn5q"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_st47i"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_a21d0"]
+[ext_resource type="Resource" uid="uid://d1kfi7sm4ycq" path="res://Resources/Powers/d100_ps4/illusion.tres" id="2_csv15"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_0mn5q"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/claw.tres" id="3_7wlbq"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_suit.tres" id="4_v0qs8"]
 [ext_resource type="Resource" path="res://Resources/Items/d100_ps4/leather_helm.tres" id="5_ttw6d"]
-[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/res.tres" id="6_3kmv3"]
-[ext_resource type="Texture2D" path="res://Assets/Portraits/PSIV/Rika_mini.png" id="7_7wlbq"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="10_v0qs8"]
+[ext_resource type="Resource" uid="uid://bwhl2fwh3yfr0" path="res://Resources/Powers/d100_ps4/res.tres" id="6_3kmv3"]
+[ext_resource type="Texture2D" uid="uid://bwafjxesdn534" path="res://Assets/Portraits/PSIV/Rika_large.png" id="7_ttw6d"]
+[ext_resource type="Texture2D" uid="uid://bj0mcgdbedvhk" path="res://Assets/Sprites/Characters/PSIV/Rika-sprite.png" id="10_ttw6d"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="10_v0qs8"]
 
 [resource]
 script = ExtResource("3_0mn5q")
 nom = "Rika"
-icon = ExtResource("7_7wlbq")
+icon = ExtResource("7_ttw6d")
+sprite = ExtResource("10_ttw6d")
 classe = 18
 race = 16
 force = 7
@@ -23,6 +25,7 @@ intelligence = 5
 mental = 4
 classe_armure = 0
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 pv_actuels = 26
 pv_max = 26
 mp_actuels = 15

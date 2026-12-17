@@ -6,8 +6,10 @@ extends Node
 ## ⚠️⚠️ CE QUE CE FICHIER ÉPROUVE, ET RIEN DE PLUS :
 ##   • c'est le POIDS qui tranche, jamais le NOMBRE de capacités (trois attaques de contact à poids 1 comptent
 ##     moins qu'UN sort à distance à poids 30) ;
-##   • le seuil est un vrai seuil : trois quarts du poids pour être « à distance » ou « au corps à corps »,
-##     sinon la créature est MÉLANGÉE ;
+##   • le seuil est un vrai seuil : il se lit sur `SEUIL_DE_MAJORITE`, et de part et d'autre la créature est
+##     HYBRIDE — les trois postures de l'auteur (17 déc. 2026 : corps à corps, ranged, hybride) ;
+##   • ce que chaque posture VEUT, quand elle se place : le corps à corps se rapproche, le ranged reste le plus
+##     loin possible, l'hybride ne recule pas (c'est son PLACEMENT qui le distingue, pas sa distance) ;
 ##   • la PORTÉE seule parle : une zone à portée 0 est du corps à corps, et une capacité dont l'auteur n'a rien
 ##     renseigné (range_squares = 0) compte comme du contact — c'est ce qu'il a annoncé.
 ##
@@ -78,8 +80,8 @@ func test_les_trois_postures_et_leurs_bords() -> void:
 	_egal(PosturesDeCombat.posture_des_poids(100.0 - seuil, seuil), PosturesDeCombat.Posture.A_DISTANCE,
 		"pile au seuil (%.0f %% de distance), elle est à distance" % seuil)
 	_egal(PosturesDeCombat.posture_des_poids(100.0 - seuil + 0.1, seuil - 0.1),
-		PosturesDeCombat.Posture.MELANGEE,
-		"un cheveu en deçà du seuil, elle est mêlée")
+		PosturesDeCombat.Posture.HYBRIDE,
+		"un cheveu en deçà du seuil, elle est hybride")
 	_egal(PosturesDeCombat.posture_des_poids(seuil, 100.0 - seuil), PosturesDeCombat.Posture.AU_CORPS,
 		"pile au seuil de l'autre côté, au corps à corps")
 	_egal(PosturesDeCombat.posture_des_poids(0.0, 100.0), PosturesDeCombat.Posture.A_DISTANCE,
@@ -89,6 +91,36 @@ func test_les_trois_postures_et_leurs_bords() -> void:
 	_egal(PosturesDeCombat.posture_des_poids(0.0, 0.0), PosturesDeCombat.Posture.AU_CORPS,
 		"aucun poids : au corps à corps (elle n'a que ses mains)")
 	_fin("les trois postures et leurs bords")
+
+
+## ⭐⭐⭐ CE QUE CHAQUE POSTURE VEUT, QUAND ELLE SE PLACE (règle de l'auteur, 17 déc. 2026) :
+##   • CORPS À CORPS : « la créature cherche toujours à se rapprocher de ses cibles » ⇒ une case ;
+##   • RANGED : « la créature reste le plus loin possible de ses cibles » ⇒ la PLUS GRANDE portée qu'elle sait
+##     utiliser, jamais la plus petite ;
+##   • HYBRIDE : « elle ne cherche pas forcément à reculer » ⇒ une case aussi, et c'est son PLACEMENT qui la
+##     distingue (`IaTactique.case_qui_couvre_le_plus`, éprouvé dans test_combat_tactical).
+func test_ce_que_chaque_posture_veut() -> void:
+	_debut("ce que chaque posture veut")
+	var portees: Array[int] = [3, 7]
+	_egal(PosturesDeCombat.portee_voulue_des_portees(PosturesDeCombat.Posture.AU_CORPS, portees), 1,
+		"au corps à corps, elle vient à la case voisine")
+	_egal(PosturesDeCombat.portee_voulue_des_portees(PosturesDeCombat.Posture.HYBRIDE, portees), 1,
+		"hybride : elle ne recule pas — elle se place pour couvrir, ce qui est une autre règle")
+	_egal(PosturesDeCombat.portee_voulue_des_portees(PosturesDeCombat.Posture.A_DISTANCE, portees), 7,
+		"ranged : le PLUS LOIN possible, donc sa plus grande portée (7), pas la plus petite (3)")
+	# ⚠️⚠️ LE RANGED VOULAIT LA PLUS PETITE (3) JUSQU'AU 17 DÉC. 2026 — « assez loin pour porter sans se coller » —
+	# c'est-à-dire l'exact contraire de ce que l'auteur demande. Le cas est donc épinglé DEUX fois : ici la valeur
+	# attendue, et juste après l'inégalité qui dit le sens de la règle.
+	_verifier(
+		PosturesDeCombat.portee_voulue_des_portees(PosturesDeCombat.Posture.A_DISTANCE, portees)
+			> PosturesDeCombat.portee_voulue_des_portees(PosturesDeCombat.Posture.AU_CORPS, portees),
+		"et elle tient plus loin que le corps à corps"
+	)
+	_egal(PosturesDeCombat.portee_voulue_des_portees(PosturesDeCombat.Posture.A_DISTANCE, [] as Array[int]), 2,
+		"sans aucune portée déclarée, un lanceur ne se met pas DANS la case voisine : deux cases")
+	_egal(PosturesDeCombat.portee_voulue_des_portees(PosturesDeCombat.Posture.A_DISTANCE, [2] as Array[int]), 2,
+		"sa plus petite portée utile reste tenue telle quelle quand c'est la seule")
+	_fin("ce que chaque posture veut")
 
 
 ## ⭐⭐⭐ LA PORTÉE SEULE PARLE, JAMAIS LA FORME : une zone dont la portée de lancement est 0 (un cône qui part
