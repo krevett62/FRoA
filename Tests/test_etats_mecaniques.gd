@@ -755,3 +755,72 @@ func test_une_capacite_passive_pose_son_etat_en_permanence() -> void:
 	)
 
 	_fin("Une capacité passive applique son état en permanence, et ne se rejoue pas chaque tour")
+
+
+## ⭐⭐⭐ CE QU'UN ÉTAT RÉDUIT VRAIMENT — écrite après DEUX ERREURS DE MESURE de ma part (17 déc. 2026), et c'est
+## exactement ce qu'un test doit empêcher de refaire :
+##   • j'interrogeais `get_stat_totale` avec des noms INVENTÉS (« ac », « vig », « ref », « vol ») et j'en
+##     concluais « un drain ne touche pas les sauvegardes » — alors qu'il les touche : l'auteur l'a relevé, et il
+##     avait raison. Les noms du moteur sont **classe_armure**, **vigueur**, **reflexe**, **volonte** ;
+##   • je lisais le CHAMP `pv_max` pour juger un effet `PV_MAX`, alors que le seul point de lecture des PV
+##     maximum est **`get_pv_max_totale()`** — le champ n'en est que la base.
+##
+## Le test MONTE son état : deux effets CURSE cumulables, comme le drain de l'auteur, mais sans dépendre du
+## contenu de sa fiche (il la règle entre deux essais).
+func test_un_etat_reduit_les_jets_et_les_pv_maximum() -> void:
+	_debut("Un état qui vise les jets touche les sauvegardes, et PV_MAX change le maximum de PV")
+
+	var etat := Statut.new()
+	etat.id = "essai_de_drain"
+	etat.nom = "Drain d'essai"
+	etat.sigle = "ESD"
+	etat.positif = false
+	etat.cumulable = true
+	var sur_les_jets := EffetCapacite.new()
+	sur_les_jets.type = GameConstants.Effect.CURSE
+	sur_les_jets.cible_stat = GameConstants.EffectTarget.TOUS_JETS
+	sur_les_jets.formule = "1"
+	# ⚠️⚠️ C'EST LE `cumul` DE L'**EFFET** QUI EMPILE (mesuré en écrivant ce test) : un effet laissé au
+	# défaut REMPLACE l'entrée précédente, si bien qu'une seconde pose ne s'additionnait pas. Le `cumulable`
+	# de l'ÉTAT ne suffit pas — les deux existent, et c'est celui-ci qui décide.
+	sur_les_jets.cumul = GameConstants.Cumul.CUMULABLE
+	etat.effets.append(sur_les_jets)
+	var sur_les_pv := EffetCapacite.new()
+	sur_les_pv.type = GameConstants.Effect.CURSE
+	sur_les_pv.cible_stat = GameConstants.EffectTarget.PV_MAX
+	sur_les_pv.formule = "5"
+	sur_les_pv.cumul = GameConstants.Cumul.CUMULABLE
+	etat.effets.append(sur_les_pv)
+	Statuts._ajouter(etat)
+
+	var bete := FicheEntite.new()
+	bete.nom = "Cobaye du drain"
+	bete.pv_max = 100
+	bete.pv_actuels = 100
+
+	var sauvegardes := ["vigueur", "reflexe", "volonte"]
+	var avant: Dictionary = {}
+	for nom_stat in sauvegardes:
+		avant[nom_stat] = bete.get_stat_totale(nom_stat)
+	var avant_defense: int = bete.get_stat_totale("classe_armure")
+	var avant_pv_max := bete.get_pv_max_totale()
+
+	bete.appliquer_statut(etat.id, -1, "une morsure", null, true, 0, false)
+	for nom_stat in sauvegardes:
+		_egal(
+			bete.get_stat_totale(nom_stat), int(avant[nom_stat]) - 1,
+			"Une cible TOUS_JETS touche aussi « %s » : le catalogue dit ce qui est un jet" % nom_stat
+		)
+	_egal(bete.get_stat_totale("classe_armure"), avant_defense - 1, "…et la CA en fait partie")
+	_egal(
+		bete.get_pv_max_totale(), avant_pv_max - 5,
+		"Une cible PV_MAX réduit le MAXIMUM — lu par get_pv_max_totale, jamais par le champ"
+	)
+
+	# ⭐ ET UNE SECONDE POSE S'ADDITIONNE — c'est ce qui fait le « −3 » d'une créature qui frappe trois fois :
+	# l'état est cumulable, donc trois poses valent trois fois la perte.
+	bete.appliquer_statut(etat.id, -1, "une morsure", null, true, 0, false)
+	_egal(bete.get_pv_max_totale(), avant_pv_max - 10, "Deux poses cumulées font deux fois la perte")
+	_egal(bete.get_stat_totale("vigueur"), int(avant["vigueur"]) - 2, "…et deux fois sur les sauvegardes")
+
+	_fin("Un état qui vise les jets touche les sauvegardes, et PV_MAX change le maximum de PV")
