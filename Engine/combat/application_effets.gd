@@ -107,6 +107,43 @@ static func appliquer_et_rendre(
 			continue
 		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet):
 			resultat.phrases.append(phrase)
+
+	# ⭐⭐⭐ LA RIPOSTE — CE QU'UNE PASSIVE REND QUAND SON PORTEUR EST TOUCHÉ (décision de l'auteur, 17 déc. 2026 :
+	# « c'est uniquement sur une capacité passive qu'on a une riposte et sur une capacité active qu'on a un effet
+	# en touchant »). Le contrat vaut donc pour toute capacité, et il tient en deux lignes :
+	#   • une capacité ACTIVE qui touche : ses `effets_hit` tombent sur la CIBLE — c'est le cas depuis toujours,
+	#     et c'est la boucle ci-dessus qui vient de le faire, avec ses chances et ses sauvegardes ;
+	#   • une capacité PASSIVE : ses `effets_hit` sont une RIPOSTE — ils tombent sur L'ATTAQUANT quand son
+	#     porteur encaisse. C'est ce bloc.
+	#
+	# ⚠️⚠️ LES EFFETS QUI POSENT UN ÉTAT SONT IGNORÉS ICI, ET CE N'EST PAS UN OUBLI : une passive qui déclare un
+	# ÉTAT dans `effets_hit` l'applique DÉJÀ en permanence sur elle-même (voir FicheEntite.traiter_debut_tour —
+	# le cas de la « Regeneration » du Dark Lord de l'auteur, que l'import du bestiaire a rangée là). Le rejouer
+	# sur l'attaquant serait un contresens : ce n'est pas une riposte, c'est une Forme que la donnée a prise.
+	# Un effet d'ÉTAT n'a donc rien à faire dans une riposte — la riposte, c'est ce qu'on REND, pas ce qu'on a.
+	#
+	# ⚠️ RIEN SANS LANCEUR : un piège, un autel ou une statue n'attaquent personne — il n'y a personne à qui
+	# riposter. ⚠️ Et on ne riposte ni sur soi-même (un soin qui se vise), ni sur un mort.
+	if lanceur != null and lanceur.est_vivant():
+		for membre in cibles:
+			if membre == null or membre == lanceur or not membre.est_vivant():
+				continue
+			for passive in membre.get_capacites_passives():
+				if passive == null:
+					continue
+				for element in passive.effets_hit:
+					var riposte: EffetCapacite = element
+					if riposte == null or not riposte.statut_inflige.strip_edges().is_empty():
+						continue
+					resultat.phrases.append("Riposte de %s !" % passive.nom)
+					var avant_riposte := resultat._instantane(lanceur)
+					var ici_riposte: Array[String] = _appliquer_un_effet(
+							riposte, lanceur, regles, false, 0,
+							GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE,
+							passive.nom, riposte.niveau_effet, lanceur, 0, les_heros, passive, {})
+					resultat.ajouter(
+							lanceur, riposte, ici_riposte, avant_riposte,
+							resultat._instantane(lanceur), false)
 	return resultat
 
 

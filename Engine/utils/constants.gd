@@ -2020,7 +2020,7 @@ enum States {
 	SLEEP, # d100/d20: Ne peut pas agir, effectue un jet de sauvegarde à chaque tour et si réussi se réveille (attention en d100 revoir la formule des jets de sauvegarde dans le classeur!) - Disparaît à la fin du combat
 	POISON, # d100/d20: Subit get_value("poison_strength") à chaque début de tour ou pas en déplacement dans le donjon (à régler aussi pour les déplacements sur la carte!)
 	PARALYSIS, # d100/d20: Ne peut pas agir, jet de sauvegarde à chaque début de tour (d100). En d20 ne peut agir et offre un bonus aux attaquants (avantage qui est un paramètre de formule dans DiceUtils) - Ne disparaît pas à la fin du combat
-	DEFENSE, # d100/d20: En mode défense jusqu'au début du prochain tour: d100: dégâts réduits, d20: +2 aux défenses (AC et jets de sauvegarde) et dégâts réduits si touché
+	DEFENSE, # d100/d20: En mode défense jusqu'au début du prochain tour. ⚠️ La réduction des dégâts n'est PAS dans l'état, et elle n'est PAS la même selon le système (vérifié le 17 déc. 2026) : en d100 le moteur la calcule au moment des dégâts (se_defend, facteur 0,75, et seulement sur des dégâts de PV) ; en d20 il n'y en a AUCUNE — la posture n'y donne que des défenses. Le commentaire d'origine promettait « dégâts réduits si touché » dans les deux systèmes : c'était faux.
 	HASTE, # d100/d20: Effectue une action supplémentaire (un tour supplémentaire), en d20 fatigue +50 à la fin de l'effet
 	SLOW, # d20: -5 en initiative, cappé à une attaque maximum par tour même si capable de plus
 	STUN, # d20: Similaire à paralysie (offre un avantage), s'arrête automatiquement à la fin du tour suivant/fin du combat

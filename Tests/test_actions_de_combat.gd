@@ -261,8 +261,12 @@ func test_la_defense_pose_un_etat() -> void:
 	var avant := heros.etats_actifs.size()
 	var phrases := ActionsDeCombat.poser_la_defense(heros)
 
-	_egal(
-		heros.etats_actifs.size(), avant + 1,
+	# ⚠️⚠️ LA LISTE COMPTE DES ENTRÉES, PAS DES ÉTATS (17 déc. 2026) : `etats_actifs` écrit une entrée PAR EFFET,
+	# donc un état à deux effets en ajoute deux d'un coup — et la posture de défense en a maintenant deux (la CA
+	# ET les jets de sauvegarde, voir son .tres). L'ancien « + 1 » mesurait donc le nombre d'effets de l'état,
+	# pas le fait qu'il soit posé, qui est la seule chose que ce test veut savoir.
+	_verifier(
+		heros.etats_actifs.size() > avant,
 		"L'état de défense est posé sur la fiche (l'écran actuel le fait, le plateau en fera autant)"
 	)
 	_verifier(not phrases.is_empty(), "…et la fiche a dit quelque chose à son sujet, que l'écran dira à sa façon")

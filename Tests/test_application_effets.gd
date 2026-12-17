@@ -652,3 +652,91 @@ func test_un_systeme_qui_ne_detaille_pas_ses_sauvegardes_est_encore_juge() -> vo
 	)
 
 	_fin("Un système qui ne détaille pas sa sauvegarde garde la sienne (la porte de secours)")
+
+
+## ⭐⭐⭐ LA RIPOSTE : CE QU'UNE PASSIVE REND QUAND SON PORTEUR EST TOUCHÉ (décision de l'auteur, 17 déc. 2026 :
+## « c'est uniquement sur une capacité passive qu'on a une riposte et sur une capacité active qu'on a un effet en
+## touchant »).
+##
+## Le contrat, et c'est ce que ce test éprouve :
+##   • une capacité ACTIVE qui touche applique ses effets à la CIBLE — c'est le cas depuis toujours, il n'a pas
+##     bougé (voir les autres essais de ce fichier) ;
+##   • une capacité PASSIVE porte une RIPOSTE : ses `effets_hit` tombent sur L'ATTAQUANT quand son porteur encaisse ;
+##   • ⚠️ et un effet qui POSE UN ÉTAT n'est PAS une riposte : la passive l'applique déjà en permanence sur
+##     elle-même (voir FicheEntite.traiter_debut_tour). Les 25 seules passives du catalogue qui portent des
+##     `effets_hit` — les régénérations importées du bestiaire — sont exactement dans cette forme : aucune ne doit
+##     se mettre à soigner celui qui frappe.
+##
+## ⚠️ Le test monte ses fiches, sa passive et ses effets : aucun fichier du catalogue n'est ouvert, et l'état
+## qu'il pose dans le second cas n'existe même pas au catalogue — puisqu'il n'est jamais appliqué.
+func test_la_riposte_d_une_passive_tombe_sur_l_attaquant() -> void:
+	_debut("Une passive rend ce qu'elle porte quand son porteur encaisse — et un effet d'état n'en est pas une")
+
+	var regles := GameState.get_regles()
+	var coup: Array[EffetCapacite] = [
+		_un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "5")
+	]
+
+	# --- 1. LA RIPOSTE : un effet ordinaire dans les effets_hit d'une PASSIVE -----------------------------
+	var epines := FicheCapacite.new()
+	epines.nom = "Épines"
+	epines.type = GameConstants.TypeCapacite.PASSIF
+	epines.effets_hit.append(_un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "6"))
+
+	var herisson := _une_fiche("Le hérisson", 40)
+	herisson.capacites_innées.append(epines)
+	var frappeur := _une_fiche("Le frappeur", 40)
+	var cibles: Array[FicheEntite] = [herisson]
+	var riposte := ApplicationEffets.appliquer_et_rendre(
+		coup, cibles, regles, false, 0, "", "une lame",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, frappeur
+	)
+
+	_egal(herisson.pv_actuels, 35, "Le coup a bien atteint le porteur de la passive")
+	_egal(frappeur.pv_actuels, 34, "…et la passive lui a rendu SES dégâts : c'est la riposte")
+	var dit_la_riposte := false
+	for phrase in riposte.phrases:
+		if str(phrase).contains("Riposte"):
+			dit_la_riposte = true
+	_verifier(dit_la_riposte, "Le journal le dit, et le nomme : la riposte a sa phrase")
+
+	# --- 2. UN EFFET D'ÉTAT N'EST PAS UNE RIPOSTE --------------------------------------------------------
+	var regeneration := _un_effet(GameConstants.Effect.HEAL, GameConstants.EffectTarget.HP, "10")
+	regeneration.statut_inflige = "un_etat_d_essai"
+	var passive := FicheCapacite.new()
+	passive.nom = "Régénération d'essai"
+	passive.type = GameConstants.TypeCapacite.PASSIF
+	passive.effets_hit.append(regeneration)
+
+	var bete := _une_fiche("La bête", 40)
+	bete.capacites_innées.append(passive)
+	bete.subir_degats(20)
+	var autre_frappeur := _une_fiche("L'autre frappeur", 40)
+	var blessee: Array[FicheEntite] = [bete]
+	ApplicationEffets.appliquer_et_rendre(
+		coup, blessee, regles, false, 0, "", "une lame",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, autre_frappeur
+	)
+
+	_egal(
+		autre_frappeur.pv_actuels, 40,
+		"Un effet qui POSE UN ÉTAT n'est pas une riposte : la passive l'applique déjà sur elle-même, "
+		+ "et l'attaquant n'en reçoit rien"
+	)
+	_egal(bete.pv_actuels, 40 - 20 - 5, "…et seul le coup encaissé compte pour la bête")
+
+	# --- 3. SANS LANCEUR, IL N'Y A PERSONNE À QUI RIPOSTER -----------------------------------------------
+	var piege := ApplicationEffets.appliquer_et_rendre(
+		coup, cibles, regles, false, 0, "", "des dards",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0
+	)
+	var dit_encore := false
+	for phrase in piege.phrases:
+		if str(phrase).contains("Riposte"):
+			dit_encore = true
+	_verifier(
+		not dit_encore,
+		"Un piège, un autel, une statue : personne n'attaque, donc personne ne riposte"
+	)
+
+	_fin("Une passive rend ce qu'elle porte quand son porteur encaisse")
