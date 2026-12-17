@@ -168,8 +168,40 @@ static func avantage_de_l_attaquant(perso: FicheEntite) -> int:
 ## plus le seuil est bas plus c'est facile en d100 (si c'est le cas fait −10) »). C'est le cas : le d100
 ## touche quand `val >= seuil`, donc on ABaisse le seuil du coup. Même rôle que l'avantage du d20, dont
 ## la mécanique (relancer un dé) n'a pas de sens ici — il n'y a pas de dé de touche à relancer.
-static func malus_de_seuil_d100(perso: FicheEntite) -> int:
-	return GameConstants.DISCRETION_MALUS_SEUIL_D100 if est_cache(perso) else 0
+##
+## ⚠️ LE SIGNE EST CELUI DE LA MAISON, ET IL PORTE À CONFUSION : la valeur rendue est de combien le seuil est
+## ABaissé (le d100 fait `seuil = seuil_touche - malus_seuil`). Un AVANTAGE rend donc un nombre POSITIF, un
+## DÉSAVANTAGE un nombre NÉGATIF — mesuré après l'avoir écrit à l'envers une première fois, ce que le test
+## historique de la cachette a attrapé (Tests/test_discretion.gd).
+##
+## ⚠️ IL PART DU MÊME TOTAL QUE LE d20 (voir `avantage_total`) : la cachette, ce que l'attaquant porte et ce
+## que sa cible offre.
+static func malus_de_seuil_d100(perso: FicheEntite, defenseur: FicheEntite = null) -> int:
+	return avantage_total(perso, defenseur) * GameConstants.DISCRETION_MALUS_SEUIL_D100
+
+
+## ⭐⭐⭐ L'AVANTAGE TOTAL D'UN COUP, EN UN SEUL ENDROIT (17 déc. 2026 — les deux variables de l'auteur portées
+## par les états : `Statut.avantage_attaque` et `Statut.avantage_adversaire`) : la CACHETTE (voir
+## `avantage_de_l_attaquant`), ce que L'ATTAQUANT porte, et ce que la CIBLE offre à qui la vise.
+##
+## ⚠️ UN POINT UNIQUE, PARCE QUE LES DEUX SYSTÈMES DOIVENT DIRE LA MÊME CHOSE : le d20 s'en sert comme nombre
+## de dés à garder (`DiceUtils.random_roll`), le d100 comme un décalage de seuil (`malus_de_seuil_d100`). Une
+## règle ajoutée d'un seul côté serait oubliée de l'autre — c'est exactement ainsi que « la paralysie offre
+## l'avantage à ses attaquants » et « l'aveuglement désavantage son jet » sont restés sans effet pendant que
+## leurs états se rabattaient sur des pénalités chiffrées.
+##
+## ⚠️ RAMENÉ À ±1, ET C'EST LA RÈGLE DU d20 : deux avantages ne font pas deux dés de plus, et un désavantage
+## ANNULE un avantage au lieu de composer avec lui. Un total de 0 (« on ne dit rien ») laisse le jet simple —
+## c'est le cas de tout ce qui existe, tant qu'aucune donnée ne remplit ces deux champs.
+static func avantage_total(attaquant: FicheEntite, defenseur: FicheEntite = null) -> int:
+	if attaquant == null:
+		return 0
+	return clampi(
+		avantage_de_l_attaquant(attaquant)
+			+ attaquant.get_avantage_attaque()
+			+ (defenseur.get_avantage_adversaire() if defenseur != null else 0),
+		-1, 1
+	)
 
 
 ## ==============================================================================

@@ -393,11 +393,13 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 		resultat.issue = ResultatAttaque.Issue.RATE
 		return resultat
 
-	# ⭐⭐⭐ L'AVANTAGE DE LA CACHETTE (voir Discretion) : un attaquant qui sort de l'ombre lance DEUX dés
-	# et garde le meilleur — c'est exactement ce que fait DiceUtils.random_roll avec son paramètre
-	# `advantage`, et cette ligne est la SEULE du d20 qui décide du jet de touche. Hors cachette, on
-	# garde le jet simple : la question n'a pas de raison d'être posée à chaque coup.
-	var avantage := Discretion.avantage_de_l_attaquant(attaquant)
+	# ⭐⭐⭐ L'AVANTAGE DU COUP, EN UN SEUL TOTAL (17 déc. 2026) : la CACHETTE (voir Discretion), ce que
+	# L'ATTAQUANT porte (`Statut.avantage_attaque` — un aveugle frappe avec désavantage) et ce que la CIBLE
+	# offre à qui la vise (`Statut.avantage_adversaire` — une créature paralysée ou étourdie « offre l'avantage
+	# à ses attaquants », comme le disent les commentaires de GameConstants.States).
+	# ⚠️ `DiceUtils.random_roll` reçoit ce total RAMENÉ À ±1 et lance d'autant de dés qu'il en faut : 1 = deux
+	# dés en gardant le meilleur, -1 = deux dés en gardant le pire, 0 = un seul dé, le jet simple d'avant.
+	var avantage := Discretion.avantage_total(attaquant, defenseur)
 	resultat.jet = (
 		DiceUtils.random_roll(1, DE_TOUCHE, 0, avantage) if avantage != 0
 		else DiceUtils.random_int(1, DE_TOUCHE)

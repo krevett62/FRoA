@@ -90,6 +90,27 @@ extends Resource
 ## aux morts » (`FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS`) sans nommer ces états en dur : en
 ## ajouter un se ferait donc ICI, dans le catalogue, et nulle part ailleurs.
 @export var reserve_aux_morts: bool = false
+## ⭐⭐⭐ L'AVANTAGE ET LE DÉSAVANTAGE DES JETS DE TOUCHE (demande de l'auteur, 17 déc. 2026, ses mots :
+## « 2 variables donc int (positif: avantage, négatif: désavantage) :
+##   • avantage_attaque: avantage/désavantage à l'attaque pour le personnage
+##   • avantage_adversaire: avantage/désavantage pour une attaque visant le personnage »).
+##
+## ⚠️⚠️ C'EST LA MÉCANIQUE QUE LES COMMENTAIRES DE `GameConstants.States` DEMANDENT DEPUIS LE DÉBUT, ET QUI
+## N'EXISTAIT PAS : « la paralysie offre l'avantage à ses attaquants », « l'aveuglement fait lancer le dé
+## avec DÉSAVANTAGE ». Faute de pouvoir l'écrire, ces états s'étaient rabattus sur des pénalités chiffrées
+## (la paralysie −3 partout, le sommeil −4 en CA, l'étourdissement −2) — que l'auteur peut donc maintenant
+## retirer de sa donnée, et l'aveuglement, qui n'avait AUCUN effet, en a enfin un.
+##
+##   • POSITIF = avantage, NÉGATIF = désavantage. 0 — le défaut — ne dit rien du tout.
+##   • `avantage_attaque` suit le PERSONNAGE QUI FRAPPE (l'aveuglement : −1).
+##   • `avantage_adversaire` suit la CIBLE : c'est ce qu'elle offre à qui la vise (paralysie, étourdissement : 1).
+##
+## ⚠️ LES DEUX S'ADDITIONNENT sur les instances portées (un drain cumulé trois fois pèse trois fois), et le
+## total est RAMENÉ À ±1 au moment du jet : c'est la règle du d20 — deux avantages ne font pas deux dés, et un
+## désavantage annule un avantage au lieu de composer avec lui. Voir FicheEntite.get_avantage_attaque et
+## Discretion.avantage_total, le point unique que lisent les deux systèmes.
+@export var avantage_attaque: int = 0
+@export var avantage_adversaire: int = 0
 ## ⭐⭐ PLUSIEURS EXEMPLAIRES DE CET ÉTAT PEUVENT COEXISTER (demande de l'auteur, 7 déc. 2026).
 ##
 ## Faux — le défaut — un état déjà posé est REMPLACÉ : « trois morsures d'araignée ne font pas trois

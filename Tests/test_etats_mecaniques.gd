@@ -824,3 +824,132 @@ func test_un_etat_reduit_les_jets_et_les_pv_maximum() -> void:
 	_egal(bete.get_stat_totale("vigueur"), int(avant["vigueur"]) - 2, "…et deux fois sur les sauvegardes")
 
 	_fin("Un état qui vise les jets touche les sauvegardes, et PV_MAX change le maximum de PV")
+
+
+## ==============================================================================
+## 7. L'AVANTAGE ET LE DÉSAVANTAGE DES JETS DE TOUCHE (17 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR, SES MOTS : « 2 variables donc int (positif: avantage, négatif: désavantage) :
+## avantage_attaque — avantage/désavantage à l'attaque pour le personnage ; avantage_adversaire — avantage/
+## désavantage pour une attaque visant le personnage ». C'est la mécanique que les commentaires de ses états
+## réclamaient depuis le début (« la paralysie offre l'avantage à ses attaquants », « l'aveuglement fait
+## lancer le dé avec désavantage ») et qui n'existait PAS : faute d'elle, ses états s'étaient rabattus sur des
+## pénalités chiffrées — et l'aveuglement n'avait aucun effet du tout.
+##
+## ⚠️ Le test MONTE ses états (aucun identifiant, aucune valeur de sa donnée) et va jusqu'au BOUT de la
+## chaîne : il fait frapper un vrai coup d20, trois cents fois, et regarde la MOYENNE du dé de touche. Un
+## avantage garde le meilleur de deux dés (≈ 13,8), un désavantage le pire (≈ 7,2) et sans rien le dé reste
+## simple (≈ 10,5) : trois moyennes bien trop éloignées pour qu'un tirage les confonde.
+func test_l_avantage_des_etats_passe_jusqu_au_jet_de_touche() -> void:
+	_debut("Un état peut donner l'avantage — à ses attaques, ou à celles qui le visent")
+
+	# ⚠️⚠️ LE CATALOGUE SE CONSTRUIT UNE SEULE FOIS, ET CETTE CONSTRUCTION COMMENCE PAR UN `clear()` (voir
+	# Statuts._construire) : un état monté par `_ajouter` AVANT elle serait effacé, et `get_statut` rendrait
+	# null. On la déclenche donc d'abord — un run complet la déclenche par le premier test venu, mais celui-ci
+	# doit tenir tout seul, filtré sur son nom.
+	Statuts.get_tous()
+
+	var entrave := Statut.new()
+	entrave.id = "essai_avantage_offert"
+	entrave.nom = "Entravé (essai)"
+	entrave.sigle = "ENT"
+	entrave.avantage_adversaire = 1
+	# ⚠️ DEUX EFFETS, EXPRÈS : une pose écrit une entrée PAR EFFET, donc compter les entrées compterait cet
+	# état deux fois. C'est `instances` qui compte les POSES (voir FicheEntite._avantage_du_aux_etats) — la
+	# vérification plus bas ne le sait pas, elle exige simplement que le total reste celui de l'état.
+	var un_effet := EffetCapacite.new()
+	un_effet.type = GameConstants.Effect.CURSE
+	un_effet.cible_stat = GameConstants.EffectTarget.ALL_STATS
+	un_effet.formule = "1"
+	entrave.effets.append(un_effet)
+	var un_autre := EffetCapacite.new()
+	un_autre.type = GameConstants.Effect.CURSE
+	un_autre.cible_stat = GameConstants.EffectTarget.AC
+	un_autre.formule = "1"
+	entrave.effets.append(un_autre)
+	Statuts._ajouter(entrave)
+
+	var borgne := Statut.new()
+	borgne.id = "essai_desavantage_subi"
+	borgne.nom = "Œil crevé (essai)"
+	borgne.sigle = "OEU"
+	borgne.avantage_attaque = -1
+	Statuts._ajouter(borgne)
+
+	# --- 1. LA FICHE PORTE CE QUE SES ÉTATS DISENT, ET SEULEMENT ÇA -------------------------------------
+	var cible := _vivante()
+	_egal(cible.get_avantage_adversaire(), 0, "Sans état, une fiche n'offre rien à qui la vise")
+	_egal(cible.get_avantage_attaque(), 0, "…et ne demande rien pour ses propres attaques")
+	cible.appliquer_statut(entrave.id, -1, "un filet", null, true, 0, false)
+	_egal(
+		cible.get_avantage_adversaire(), entrave.avantage_adversaire,
+		"L'état posé offre son avantage à qui la vise — UNE fois, malgré ses deux effets"
+	)
+	_egal(cible.get_avantage_attaque(), 0, "…et ne touche pas à ses propres attaques")
+
+	var attaquant_borgne := _vivante()
+	attaquant_borgne.appliquer_statut(borgne.id, -1, "une flèche", null, true, 0, false)
+	_egal(attaquant_borgne.get_avantage_attaque(), -1, "L'état négatif DÉSAVANTAGE ses propres attaques")
+	_egal(attaquant_borgne.get_avantage_adversaire(), 0, "…et ne dit rien de celles qui le visent")
+
+	# --- 2. LE TOTAL QUE LISENT LES DEUX SYSTÈMES : BORNÉ, ET UN DÉSAVANTAGE ANNULE UN AVANTAGE --------
+	_egal(Discretion.avantage_total(cible, _vivante()), 0, "Une cible intacte n'apporte rien de plus")
+	_egal(
+		Discretion.avantage_total(attaquant_borgne, cible), 0,
+		"Désavantage d'un côté, avantage de l'autre : il ne reste RIEN — c'est la règle du d20, et c'est"
+		+ " elle qui empêche deux avantages de faire deux dés"
+	)
+
+	# --- 3. LE JET DE TOUCHE POUR DE VRAI : la moyenne du dé, sur trois cents coups ---------------------
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	var regles := ReglesD20.new()
+
+	var neutre_d_attaque := _vivante()
+	var neutre_qui_encaisse := _vivante()
+	var avantage_a_l_attaque := _vivante()
+	var avantage_qui_encaisse := _vivante()
+	avantage_qui_encaisse.appliquer_statut(entrave.id, -1, "un filet", null, true, 0, false)
+	var desavantage_a_l_attaque := _vivante()
+	desavantage_a_l_attaque.appliquer_statut(borgne.id, -1, "une flèche", null, true, 0, false)
+
+	var moyenne_neutre := _moyenne_du_de(regles, neutre_d_attaque, neutre_qui_encaisse)
+	var moyenne_avantage := _moyenne_du_de(regles, avantage_a_l_attaque, avantage_qui_encaisse)
+	var moyenne_desavantage := _moyenne_du_de(regles, desavantage_a_l_attaque, _vivante())
+	print(
+		"   le dé de touche, moyenne sur %d vrais coups : neutre %.2f | avantage %.2f | désavantage %.2f"
+		% [COUPS_MESURES, moyenne_neutre, moyenne_avantage, moyenne_desavantage]
+	)
+
+	_verifier(
+		moyenne_avantage > moyenne_neutre + 2.0,
+		"AVANTAGE : le dé de touche monte (%.2f, contre %.2f sans rien)" % [moyenne_avantage, moyenne_neutre]
+	)
+	_verifier(
+		moyenne_desavantage < moyenne_neutre - 2.0,
+		"DÉSAVANTAGE : le dé de touche descend (%.2f, contre %.2f sans rien)"
+		% [moyenne_desavantage, moyenne_neutre]
+	)
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("Un état donne l'avantage à ses attaques, ou à celles qui le visent")
+
+
+## Le nombre de coups d'une mesure. 300 : l'écart entre deux de ces moyennes vaut plus de trois points, et
+## l'erreur d'échantillonnage sur 300 dés vaut un tiers de point — la marge est d'un facteur dix.
+const COUPS_MESURES = 300
+
+
+## La moyenne du dé de touche d'un VRAI coup d20, jeté par les règles elles-mêmes — et non par DiceUtils :
+## ce qui est mesuré ici, c'est le câblage de bout en bout, pas la mécanique du dé (qui a ses propres tests).
+func _moyenne_du_de(regles: ReglesD20, attaquant: FicheEntite, cible: FicheEntite) -> float:
+	var somme := 0.0
+	var coups := 0
+	for i in COUPS_MESURES:
+		var resultat := regles.resoudre_attaque_contre(attaquant, cible)
+		if not resultat.valide:
+			continue
+		somme += resultat.jet
+		coups += 1
+	return somme / maxi(coups, 1)

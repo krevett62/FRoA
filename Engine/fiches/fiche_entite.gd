@@ -2998,9 +2998,6 @@ const CIBLES_DE_JET := {
 	GameConstants.EffectTarget.MEDECINE: true,
 	GameConstants.EffectTarget.SURVIE: true,
 	GameConstants.EffectTarget.PERSONNALITE: true,
-	# ⭐ LE DD DES SORTS ET DES CAPACITÉS VIENDRA ICI : sa formule n'existe pas encore (elle reste à
-	# écrire). Quand elle aura sa statistique, ajouter son EffectTarget à cette table suffira — et le
-	# malus de fatigue s'y appliquera comme à tous les autres jets.
 }
 
 
@@ -5464,6 +5461,39 @@ func get_effets_actifs() -> Array[Dictionary]:
 		entree["texte"] = _texte_etat(entree)
 		liste.append(entree)
 	return liste
+
+
+## ⭐⭐⭐ L'AVANTAGE QUE LA FICHE DONNE AUX JETS DE TOUCHE (voir Statut.avantage_attaque et
+## Statut.avantage_adversaire) — les deux variables de l'auteur, lues sur les ÉTATS PORTÉS.
+##
+##   • `get_avantage_attaque()`     : ce que la fiche accorde à SES PROPRES attaques (un aveugle : −1) ;
+##   • `get_avantage_adversaire()`  : ce qu'elle offre à QUI LA VISE (paralysée, étourdie : +1).
+##
+## ⚠️⚠️ ON COMPTE UNE FOIS PAR POSE, ET C'EST `instances` QUI LE DIT : une pose écrit une entrée par effet de
+## l'état, donc compter les entrées multiplierait la valeur par le nombre d'effets (un drain à deux effets
+## pèserait double). `instances`, lui, compte les POSES (voir get_effets_actifs).
+##
+## ⚠️ LE TOTAL N'EST PAS BORNÉ ICI : c'est la règle du jet de touche qui le ramène à ±1, en un seul endroit
+## pour les deux systèmes (voir Discretion.avantage_total). On peut donc lire un total de +3 sur une fiche
+## paralysée trois fois — c'est ce qu'elle porte — et c'est le jet qui tranche.
+func get_avantage_attaque() -> int:
+	return _avantage_du_aux_etats(true)
+
+
+func get_avantage_adversaire() -> int:
+	return _avantage_du_aux_etats(false)
+
+
+func _avantage_du_aux_etats(pour_mes_propres_attaques: bool) -> int:
+	var total := 0
+	for entree in get_effets_actifs():
+		var statut := Statuts.get_statut(str(entree.get("statut", "")))
+		if statut == null:
+			continue
+		var valeur := statut.avantage_attaque if pour_mes_propres_attaques else statut.avantage_adversaire
+		if valeur != 0:
+			total += valeur * int(entree.get("instances", 1))
+	return total
 
 
 ## « Poison (3 tours) », « Bénédiction (24 h) », ou juste le nom pour un effet de longue durée
