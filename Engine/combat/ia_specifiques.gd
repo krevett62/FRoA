@@ -69,6 +69,11 @@ static var _signales := {}
 ## classeur, puisque les patrons sont ceux de son bestiaire.
 const DOSSIER_DES_MONSTRES := "res://Resources/Monsters"
 
+## LE NOM DU POUVOIR DES DRAGONS, ÉCRIT UNE SEULE FOIS : c'est celui que leurs fiches portent, celui que
+## leur `ai_block` écarte du tirage de l'IA, et celui que le patron va chercher. Trois lectures d'un même
+## mot — elles doivent nommer la même chose (voir `_frightful_presence`).
+const NOM_DE_LA_PRESENCE := "Frightful Presence"
+
 ## L'index des créatures, par leur nom en minuscules — construit une fois, gardé (voir `_monstre`).
 static var _catalogue := {}
 
@@ -145,6 +150,13 @@ static func a_joue(combat: Node, monstre: FicheEntite) -> bool:
 			return await _p_darkness_i(combat, monstre)
 		"SC_PDarknessII":
 			return await _p_darkness_ii(combat, monstre)
+		# ---------------------------------------------------------------------------------------
+		# ⭐⭐⭐ ET UN PATRON QUI N'EST PAS DU CLASSEUR : la présence terrifiante des dragons de 5e
+		# (demande de l'auteur, 21 déc. 2026). Il suit EXACTEMENT le même contrat que les dix-neuf
+		# autres — c'est tout l'intérêt d'avoir écrit ce carrefour une fois pour toutes.
+		# ---------------------------------------------------------------------------------------
+		"SC_FrightfulPresence":
+			return await _frightful_presence(combat, monstre)
 		_:
 			if not _signales.has(script):
 				_signales[script] = true
@@ -1031,3 +1043,55 @@ static func _p_darkness_i(combat: Node, monstre: FicheEntite) -> bool:
 ## GameScripts.bas:1342 — Profound Darkness II : la même chose, et sa forme suivante est la dernière.
 static func _p_darkness_ii(combat: Node, monstre: FicheEntite) -> bool:
 	return await _prendre_une_nouvelle_forme(combat, monstre, "Profound Darkness III")
+
+
+## ==============================================================================
+## 5. LES PATRONS QUI NE SONT PAS DU CLASSEUR
+## ==============================================================================
+
+## LE POUVOIR QUE LA FICHE PORTE, PAR SON NOM — « Frightful Presence » est une capacité INNÉE du dragon
+## (c'est sa fiche qui la lui donne), et non un pouvoir du catalogue partagé : on la cherche donc SUR LA
+## CRÉATURE, jamais par le catalogue des sorts.
+## Un nom absent rend null ET le dit : un patron muet serait pire qu'un avertissement (même règle que
+## `_monstre`).
+static func _capacite_de_la_fiche(monstre: FicheEntite, nom: String) -> FicheCapacite:
+	if monstre == null:
+		return null
+	for capacite in monstre.get_capacites_connues():
+		if capacite != null and capacite.nom.strip_edges() == nom:
+			return capacite
+	push_warning("Patron d'IA : la fiche de « %s » ne porte aucun pouvoir nommé « %s »." % [monstre.nom, nom])
+	return null
+
+
+## ⭐⭐⭐ LA PRÉSENCE TERRIBLE DES DRAGONS DE 5e — le patron qui n'est PAS dans le classeur VBA (demande de
+## l'auteur, 21 déc. 2026) : « utilise sa frightful presence en supplément de soit une attaque / soit un
+## souffle et mets state_script 1 sur true (à ne faire qu'au premier tour) ».
+##
+## ⚠️⚠️ CE QUI FAIT TOUT MARCHER, C'EST QU'IL REND FAUX : le contrat du carrefour est celui du classeur —
+## « vrai = j'ai joué, le tour est consommé ; faux = rien, OU QUELQUE CHOSE DE PLUS, et l'IA par défaut joue
+## ensuite » (voir l'en-tête de ce fichier). Le dragon annonce donc sa présence terrifiante PUIS mord ou
+## souffle DANS LE MÊME TOUR. Rendre vrai ici lui ferait perdre son tour — exactement ce que l'auteur
+## refuse, et c'est la seule raison pour laquelle ce patron n'a rien d'autre à faire.
+##
+## ⚠️ LE DRAPEAU N°1 (le STATE_SCRIPT_1 du classeur) EST CE QUI LA LIMITE AU PREMIER TOUR : il est posé ici
+## et remis à zéro au début de chaque rencontre (voir Combat.remettre_les_usages_a_neuf), pas à chaque
+## manche — la présence part donc UNE FOIS PAR COMBAT, et jamais deux.
+##
+## ⚠️ LE SOUFFLE RESTE L'AFFAIRE DE L'IA NORMALE, et ce n'est pas un oubli : c'est `recharge_rate`, sur sa
+## fiche, qui dit s'il est disponible. L'IA par défaut le prend quand il est rechargé, et frappe sinon.
+##
+## ⚠️⚠️ ET ELLE N'A AUCUN INTÉRÊT À SORTIR SEULE : une présence terrifiante ne fait aucun dégât, et
+## l'auteur l'a dit — « il n'a aucun intérêt à la rejouer seule sinon il perd un tour ». C'est pourquoi les
+## fiches des dragons la portent dans `ai_block` avec un poids de 0, qui l'écarte du tirage de l'IA (voir
+## FicheEntite.get_poids_ia) : elle ne sort QUE d'ici, et elle sort une seule fois.
+static func _frightful_presence(combat: Node, monstre: FicheEntite) -> bool:
+	if a_le_drapeau(monstre, 1):
+		return false
+	var pouvoir := _capacite_de_la_fiche(monstre, NOM_DE_LA_PRESENCE)
+	if pouvoir == null:
+		return false
+	poser_le_drapeau(monstre, 1)
+	await dire(combat, "%s dévoile sa présence terrifiante !" % monstre.nom)
+	await combat.lancer_et_annoncer(monstre, pouvoir, les_joueurs(combat))
+	return false

@@ -10,7 +10,14 @@
 [sub_resource type="Resource" id="Resource_poqhd"]
 script = ExtResource("2_hlfx7")
 type_degats = 1
-formule = "2d10+6+2d6"
+formule = "2d10+6"
+stat_effet = 5
+
+
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_hlfx7")
+type_degats = 12
+formule = "2d6"
 stat_effet = 5
 
 [sub_resource type="Resource" id="Resource_qgqwo"]
@@ -21,7 +28,7 @@ description = "Melee Weapon Attack: +11 to hit, reach 10 ft., one target. Hit: 1
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_hlfx7")]([SubResource("Resource_poqhd")])
+effets_hit = Array[ExtResource("2_hlfx7")]([SubResource("Resource_poqhd"), SubResource("Resource_ziva_element")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
@@ -226,3 +233,5 @@ type_effet = 1
 "capacites_innées" = Array[ExtResource("1_tqx8f")]([SubResource("Resource_qgqwo"), SubResource("Resource_7ic35"), SubResource("Resource_wr2ox"), SubResource("Resource_2hnqg"), SubResource("Resource_h3by5"), SubResource("Resource_hlvtf"), SubResource("Resource_lt8px"), SubResource("Resource_v2uho"), SubResource("Resource_8covu"), SubResource("Resource_rek3t"), SubResource("Resource_qkhe2"), SubResource("Resource_jhtme")])
 goldvalue = "0"
 xp_donnee = 13000
+script_ia = "SC_FrightfulPresence"
+ai_block = [["Frightful Presence", 0]]

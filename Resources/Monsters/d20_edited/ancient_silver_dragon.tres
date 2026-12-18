@@ -215,3 +215,5 @@ type_effet = 1
 "capacites_innées" = Array[ExtResource("1_aoixa")]([SubResource("Resource_qmwwi"), SubResource("Resource_6aw2a"), SubResource("Resource_tqkmw"), SubResource("Resource_yo6mu"), SubResource("Resource_tbx6w"), SubResource("Resource_m67t7"), SubResource("Resource_8mavb"), SubResource("Resource_87eqs"), SubResource("Resource_03esv"), SubResource("Resource_mui1o"), SubResource("Resource_03a1j")])
 goldvalue = "0"
 xp_donnee = 50000
+script_ia = "SC_FrightfulPresence"
+ai_block = [["Frightful Presence", 0]]

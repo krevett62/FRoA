@@ -15,7 +15,14 @@
 [sub_resource type="Resource" id="Resource_fiqgg"]
 script = ExtResource("2_khsuf")
 type_degats = 1
-formule = "2d10+9+2d10"
+formule = "2d10+9"
+stat_effet = 5
+
+
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_khsuf")
+type_degats = 6
+formule = "2d10"
 stat_effet = 5
 
 [sub_resource type="Resource" id="Resource_2mded"]
@@ -26,7 +33,7 @@ description = "Melee Weapon Attack: +16 to hit, reach 15 ft., one target. Hit: 2
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_khsuf")]([SubResource("Resource_fiqgg")])
+effets_hit = Array[ExtResource("2_khsuf")]([SubResource("Resource_fiqgg"), SubResource("Resource_ziva_element")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
@@ -234,3 +241,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 50000
+script_ia = "SC_FrightfulPresence"
+ai_block = [["Frightful Presence", 0]]
