@@ -83,8 +83,32 @@ func est_soin(cap: FicheCapacite) -> bool:
 	return _selon_le_classeur(cap, GameConstants.Effect.HEAL) or super(cap)
 
 
+## ⭐⭐⭐ L'ÉTAT DU CLASSEUR EST AUSSI UNE FAÇON DE SE RENFORCER (18 déc. 2026 — décision de l'auteur : « oui on
+## prend les états que le catalogue dit favorable »). La ligne du classeur reste première (« Boost » + une
+## statistique, mot pour mot), et le socle suit : il connaît les protections et les états qu'un EFFET pose.
+##
+## ⚠️⚠️ MAIS L'ÉTAT DU d100 N'EST PAS DANS LES EFFETS : la colonne « Target » d'un pouvoir « Effect » se pose à
+## la main dans `parametres_d100.statut_principal` (celle du d20 vit, elle, dans `effet.statut_inflige`), et le
+## socle ne saurait donc pas la lire. On la lui ajoute ici, jugée par le même arbitre : le CATALOGUE.
+##
+## ⚠️ UN POUVOIR QUI FRAPPE RESTE DEHORS, comme dans le socle : un « Damage » qui pose en chemin un état
+## favorable est une attaque, pas une manière de se renforcer.
 func est_renfort(cap: FicheCapacite) -> bool:
-	return _selon_le_classeur(cap, GameConstants.Effect.BOOST) or super(cap)
+	return _selon_le_classeur(cap, GameConstants.Effect.BOOST) or super(cap) \
+		or (not est_offensive(cap) and pose_un_etat_favorable_du_classeur(cap))
+
+
+## L'état de la colonne « Target » d'un pouvoir du classeur, quand le CATALOGUE dit qu'il aide — la même règle
+## que `ReglesCombat.pose_un_etat_favorable`, appliquée au champ du d100. Un état sans fichier (`NONE`, un
+## membre prévu) ne produit aucun identifiant, et « inconnu » n'est pas « favorable ».
+func pose_un_etat_favorable_du_classeur(cap: FicheCapacite) -> bool:
+	if cap == null or cap.parametres_d100 == null:
+		return false
+	var identifiant := Statuts.id_de_l_effet_du_classeur(cap.parametres_d100.statut_principal)
+	if identifiant.is_empty():
+		return false
+	var statut := Statuts.get_statut(identifiant)
+	return statut != null and statut.positif
 
 
 ## ⭐⭐⭐ CE QUE LE POUVOIR A À FAIRE, VU DU CLASSEUR : ses colonnes ne sont pas des EFFETS (voir

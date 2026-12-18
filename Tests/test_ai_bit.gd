@@ -99,6 +99,15 @@ func _un_statut_favorable() -> Statut:
 	return null
 
 
+## Le premier état que le catalogue dit NUISIBLE, ou null — le contrôle de la règle du dessus : c'est bien la
+## polarité du catalogue qui décide, et un pouvoir qui pose un état qui nuit n'est pas un renfort.
+func _un_statut_nuisible() -> Statut:
+	for statut: Statut in Statuts.get_tous():
+		if not statut.positif:
+			return statut
+	return null
+
+
 ## Une bête à un seul pouvoir offensif, sauf indication contraire.
 func _monstre(chance: int, pouvoirs: Array[FicheCapacite] = []) -> FicheEntite:
 	var fiche := FicheEntite.new()
@@ -220,6 +229,29 @@ func test_l_ia_nomme_les_pouvoirs_qu_elle_ecarte() -> void:
 	garde.effets[0].type_statuts = "fear"
 	_verifier(combat.regles.est_renfort(garde), "une protection compte comme un renfort")
 	_verifier(not combat.regles.est_hostile(garde), "…et elle n'est pas hostile")
+
+	# ⭐⭐⭐ UN ÉTAT QUE LE CATALOGUE DIT FAVORABLE COMPTE AUSSI (18 déc. 2026, décision de l'auteur : « oui on
+	# prend les états que le catalogue dit favorable »). C'est la famille de « Haste », « Shield » et
+	# « Mirror Image » : ils ne touchent à aucune statistique, ils POSENT un état. L'état est trouvé PAR SA
+	# PROPRIÉTÉ dans le catalogue — un identifiant écrit ici ferait tomber ce test à chaque renommage.
+	var aidee: Statut = _un_statut_favorable()
+	if aidee == null:
+		_verifier(false, "Le catalogue ne porte aucun état favorable")
+	else:
+		var hatee := _pouvoir("Hâte d'essai", GameConstants.Effect.STATUT)
+		hatee.cible = GameConstants.Target.SELF
+		hatee.effets[0].statut_inflige = aidee.id
+		_verifier(combat.regles.est_renfort(hatee), "un pouvoir qui pose un état favorable est un renfort")
+		_verifier(not combat.regles.est_hostile(hatee), "…et il n'est pas hostile")
+
+		# ⚠️ LE MÊME POUVOIR AVEC UN ÉTAT QUI NUIT RESTE DEHORS : c'est le CATALOGUE qui tranche, pas le fait
+		# qu'un pouvoir « pose quelque chose ». Sans ce contrôle, la règle ne dirait rien.
+		var nuisible: Statut = _un_statut_nuisible()
+		if nuisible != null:
+			var poisse := _pouvoir("Maléfice d'essai", GameConstants.Effect.STATUT)
+			poisse.cible = GameConstants.Target.SELF
+			poisse.effets[0].statut_inflige = nuisible.id
+			_verifier(not combat.regles.est_renfort(poisse), "…un état qui nuit, non")
 	var protegee := _monstre(0, [garde, _pouvoir("Coup de tête", GameConstants.Effect.DAMAGE)])
 	protegee.capacites_innées[1].basic_attack = true
 	var action_protegee: Dictionary = combat.calculer_action_ia(protegee, GameConstants.Distance.CLOSE)

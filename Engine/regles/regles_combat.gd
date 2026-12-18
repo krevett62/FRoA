@@ -159,18 +159,10 @@ func est_soin(cap: FicheCapacite) -> bool:
 	return contient_un_effet(cap, GameConstants.Effect.HEAL)
 
 
-## ⭐⭐⭐ UNE PROTECTION EST UN RENFORT (18 déc. 2026, retour de l'auteur devant un Cacodaemon dont
-## « Healing Word », « Heroism » et « Mass Healing Word » ne partaient pas).
-##
-## « Heroism » ne porte ni dégât, ni soin, ni hausse de statistique : son effet est une IMMUNITÉ — le
-## classeur a quatre façons de protéger (un type de dégâts, un état, une capacité, un niveau de sort),
-## et aucune n'était reconnue comme un renfort. La créature la gardait donc pour toujours, et le journal
-## la comptait parmi les pouvoirs impossibles.
-##
-## ⚠️ LA LISTE EST ÉCRITE ICI, ET ELLE EST COURTE À DESSEIN : on n'ajoute que les PROTECTIONS. Un pouvoir
-## qui se contente de POSER un état (« Lumière », « Détection ») reste en dehors, sinon une créature
-## passerait ses tours à s'éclairer — la règle du projet est qu'une porte qui répond « oui » à tort fait
-## perdre un tour.
+## LES QUATRE FAÇONS DE PROTÉGER DU CLASSEUR (18 déc. 2026) : immunité à un type de dégâts, à un état, à une
+## capacité nommée, ou aux sorts d'un niveau d'emplacement. Aucune ne touche une statistique ni ne rend des
+## points de vie — sans cette liste, « Heroism » n'était ni un soin ni un renfort, et l'IA la gardait pour
+## toujours (voir est_renfort).
 const PROTECTIONS: Array[int] = [
 	GameConstants.Effect.IMMUNITE_TYPE_DEGATS,
 	GameConstants.Effect.IMMUNITE_STATUTS,
@@ -178,17 +170,53 @@ const PROTECTIONS: Array[int] = [
 	GameConstants.Effect.IMMUNITE_SORT_NIVEAU,
 ]
 
+
+## ⭐⭐⭐ CE QUI COMPTE COMME UN RENFORT, POUR L'IA QUI SE LANCE UN POUVOIR SUR ELLE-MÊME.
+##
+## Trois familles, grandies par retours successifs de l'auteur :
+##   • UNE HAUSSE DE STATISTIQUE (`Effect.BOOST`) — la règle du classeur, depuis toujours ;
+##   • UNE PROTECTION (18 déc. 2026, devant un Cacodaemon dont « Heroism » ne partait jamais) : le classeur a
+##     quatre façons de protéger (un type de dégâts, un état, une capacité, un niveau de sort — voir
+##     PROTECTIONS). Heroism ne porte ni dégât, ni soin, ni hausse de statistique : la créature la gardait pour
+##     toujours, et le journal la comptait parmi les pouvoirs impossibles ;
+##   • L'ÉTAT QU'UN EFFET POSE, QUAND LE CATALOGUE DIT QU'IL AIDE (même jour : « oui on prend les états que le
+##     catalogue dit favorable ») — la famille de « Haste », « Shield » et « Mirror Image », qui posent un état
+##     sans toucher à une statistique. C'est `Statut.positif` qui tranche, et jamais un nom écrit ici.
+##
+## ⚠️⚠️ UN POUVOIR QUI FRAPPE N'EST PAS UN RENFORT, MÊME S'IL S'ÉCLAIRE EN CHEMIN : on demande `est_offensive`
+## AVANT de lire les états. Sans cela, une attaque qui se pose un état favorable ne serait ni hostile (est_hostile
+## s'arrête sur un renfort) ni renfort (la priorité ne prend que les pouvoirs bienveillants) : inutilisable, la
+## pire des trois réponses.
+##
+## ⚠️ LE NOMBRE D'ÉTATS POSÉS NE COMPTE PAS : un seul état favorable suffit.
 func est_renfort(cap: FicheCapacite) -> bool:
 	if contient_un_effet(cap, GameConstants.Effect.BOOST):
 		return true
-	if cap == null:
+	if cap == null or est_offensive(cap):
 		return false
 	for liste in [cap.effets, cap.effets_hit, cap.effets_miss]:
 		for element in liste:
 			var effet: EffetCapacite = element
-			if effet != null and effet.type in PROTECTIONS:
+			if effet == null:
+				continue
+			if effet.type in PROTECTIONS:
+				return true
+			if pose_un_etat_favorable(effet):
 				return true
 	return false
+
+
+## ⭐⭐⭐ CET EFFET POSE-T-IL UN ÉTAT QUE LE CATALOGUE DIT FAVORABLE (18 déc. 2026) ? La polarité se lit toujours
+## au même endroit — `Statut.positif` — jamais sur un nom d'état écrit dans le moteur : le catalogue est seul
+## juge de ce qui aide (voir aussi `est_bienveillant`, qui s'en sert pour la polarité inverse).
+##
+## ⚠️ UN ÉTAT QUE LE CATALOGUE NE CONNAÎT PAS NE COMPTE PAS : une règle d'essai sans fichier rend null, et
+## « inconnu » n'est pas « favorable ».
+func pose_un_etat_favorable(effet: EffetCapacite) -> bool:
+	if effet == null or effet.statut_inflige.is_empty():
+		return false
+	var statut := Statuts.get_statut(effet.statut_inflige)
+	return statut != null and statut.positif
 
 
 ## ⭐⭐⭐ CE POUVOIR EST-IL BIENVEILLANT — ce qu'une créature peut se lancer À ELLE-MÊME (16 déc. 2026) ?
