@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_xhibr"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_vm7qp"]
-[ext_resource type="Resource" uid="uid://cygm02gblr1jq" path="res://Resources/Spells/d20_custom/arms_of_hadar.tres" id="3_13ehm"]
-[ext_resource type="Resource" uid="uid://6ntg6y2mks2o" path="res://Resources/Spells/d20_custom/burning_hands.tres" id="4_7l37y"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="3_13ehm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="4_7l37y"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_opc68"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_rkw60"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_3s4bo"]

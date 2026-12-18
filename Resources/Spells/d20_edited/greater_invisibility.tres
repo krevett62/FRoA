@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_gpjxb"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_nou6b"]
+
+[sub_resource type="Resource" id="Resource_ziva_etat"]
+script = ExtResource("1_gpjxb")
+type = 7
+formule = "0"
+statut_inflige = "concealed"
+duree_type = 1
+duree_tours = 10
+
+
+[resource]
+script = ExtResource("2_nou6b")
+id = "greater_invisibility"
+nom = "Greater Invisibility"
+description = "École : Illusion   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+You or a creature you touch becomes invisible until the spell ends. Anything the target is wearing or carrying is invisible as long as it is on the target's person."
+niveau_slot = 4
+statuts_immunises = PackedStringArray()
+
+cible = 1
+effets = Array[ExtResource("1_gpjxb")]([SubResource("Resource_ziva_etat")])

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_52r55"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_6y247"]
-[ext_resource type="Resource" uid="uid://3olnqm82id2b" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="3_uytrx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blade_barrier.tres" id="3_uytrx"]
 [ext_resource type="Resource" uid="uid://5e8if4bitry1" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="4_l1rwa"]
 [ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="5_6y247"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_ifbio"]

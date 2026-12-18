@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_mc7ov"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ahx7w"]
+
+[sub_resource type="Resource" id="Resource_ziva_etat"]
+script = ExtResource("1_mc7ov")
+type = 7
+formule = "0"
+statut_inflige = "charmed"
+duree_type = 2
+duree_tours = 24
+
+sauvegarde = 3
+si_reussite = 1
+
+
+[resource]
+script = ExtResource("2_ahx7w")
+id = "animal_friendship"
+nom = "Animal Friendship"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 24 hours   —   Composantes : V, S, M (a morsel of food)
+
+This spell lets you convince a beast that you mean it no harm. Choose a beast that you can see within range. It must see and hear you. If the beast's Intelligence is 4 or higher, the spell fails. Otherwise, the beast must succeed on a Wisdom saving throw or be charmed by you for the spell's duration. If you or one of your companions harms the target, the spell ends.
+
+At Higher Levels: When you cast this spell using a 2nd level spell slot or higher, you can affect one additional beast for each slot level above 1st."
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+cible = 2
+no_attack = true
+effets = Array[ExtResource("1_mc7ov")]([SubResource("Resource_ziva_etat")])

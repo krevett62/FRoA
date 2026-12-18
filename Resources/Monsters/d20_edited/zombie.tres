@@ -38,6 +38,7 @@ unused_placeholder = true
 script = ExtResource("1_uhev3")
 nom = "Immunités"
 description = "Insensible à ces états : Poison."
+statuts_immunises = PackedStringArray("poison")
 categorie = "Compétence"
 type = 1
 cost = 0

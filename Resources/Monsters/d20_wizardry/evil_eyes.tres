@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4rjxq"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_nchda"]
-[ext_resource type="Resource" uid="uid://3olnqm82id2b" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="3_byi2a"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blade_barrier.tres" id="3_byi2a"]
 [ext_resource type="Resource" uid="uid://5e8if4bitry1" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="4_eqd6t"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/circle_of_death.tres" id="5_s7vo5"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/disintegrate.tres" id="6_ftjkw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/circle_of_death.tres" id="5_s7vo5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/disintegrate.tres" id="6_ftjkw"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_fnqfy"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_tuduw"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_ogixt"]

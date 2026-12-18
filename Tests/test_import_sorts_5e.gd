@@ -3,7 +3,6 @@ extends Node
 ##
 ## `Outils/sorts_5e_vers_tres.gd` lit `Docs/XML/DD5_Spell.xml` et écrit une `FicheCapacite` par sort
 ## dans `res://Resources/Spells/d20_custom/`. Ce fichier surveille les deux moitiés :
-##
 ##  • les CONVERSIONS, sur des extraits du compendium écrits ici — c'est là que vivent les pièges
 ##    (le « +SPELL » de Soins, une durée en minutes, la phrase de surclassement, un dé qui n'est
 ##    pas un dé), et un test qui n'interroge que le disque ne les verrait jamais ;
@@ -16,8 +15,25 @@ extends Node
 var echecs: Array[String] = []
 
 const OUTIL := preload("res://Outils/sorts_5e_vers_tres.gd")
-const DOSSIER := "res://Resources/Spells/d20_custom"
+## ⚠️⚠️ LES DEUX DOSSIERS, comme pour les monstres (voir test_capacites_hors_regles) : l'import écrit
+## dans `d20_custom`, et tout sort RETOUCHÉ À LA MAIN — rendu jouable, corrigé — part dans
+## `d20_edited` pour survivre à un ré-import. Un test qui ne lirait qu'un dossier croirait à un import
+## raté dès le premier sort retouché.
+const DOSSIERS: Array[String] = [
+	"res://Resources/Spells/d20_custom",
+	"res://Resources/Spells/d20_edited",
+]
 const MANIFESTE := "res://Docs/XML/sorts_5e_importes.txt"
+
+
+## Le chemin de la fiche, dans les DEUX dossiers du catalogue (voir DOSSIERS) : un sort vit là où
+## l'auteur l'a laissé, pas là où l'import l'a écrit.
+func _chemin(identifiant: String) -> String:
+	for dossier in DOSSIERS:
+		var chemin := "%s/%s.tres" % [dossier, identifiant]
+		if FileAccess.file_exists(chemin):
+			return chemin
+	return ""
 
 
 ## ==============================================================================
@@ -160,9 +176,22 @@ func test_les_sorts_releves() -> void:
 	if immobilisation == null:
 		return
 	_egal(immobilisation.niveau_slot, 2, "Immobilisation est de niveau 2")
-	_egal(immobilisation.effets.size(), 0, "Aucun dé : elle ne fait pas de dégâts")
 	_egal(immobilisation.no_attack, true, "Elle demande un jet de sauvegarde")
-	_egal(immobilisation.statut_inflige, "", "Aucun état posé : le vocabulaire n'est pas figé")
+	# ⭐ ELLE A ÉTÉ TRADUITE depuis que le vocabulaire des états est figé : son effet EST l'état du
+	# catalogue (le mot de sa prose), et c'est le CATALOGUE qui dit lequel — ce test se contente de
+	# vérifier que l'identifiant écrit est un état QUI EXISTE, il ne le recopie pas.
+	var etats := PackedStringArray()
+	for effet in immobilisation.effets:
+		if effet == null:
+			continue
+		_verifier(effet.type != GameConstants.Effect.DAMAGE, "Aucun de ses effets ne fait de dégâts")
+		if not effet.statut_inflige.is_empty():
+			etats.append(effet.statut_inflige)
+	_egal(etats.size(), 1, "Elle pose UN état, et un seul")
+	if etats.size() == 1:
+		_verifier(Statuts.existe(etats[0]), "« %s » est un état du catalogue" % etats[0])
+		_verifier(immobilisation.description.to_lower().contains("paralyz"),
+			"…et c'est celui que sa prose annonce")
 
 	var soins := _charger("cure_wounds")
 	if soins == null:
@@ -217,11 +246,22 @@ func test_tout_le_manifeste_est_sain() -> void:
 		if not sort.effets.is_empty():
 			avec_effet += 1
 		for effet in sort.effets:
+			# ⚠️ UN EFFET SANS VALEUR N'A AUCUN DÉ À LIRE, et ce n'est pas une formule ratée : l'état
+			# (« 0 », voir GameConstants.Effect.STATUT), l'immunité et le renfort écrit « 0 » le
+			# disent noir sur blanc. On ne leur demande donc pas de formule.
+			if effet.formule == "0":
+				continue
 			_verifier(
 				OUTIL.est_une_formule(effet.formule),
 				"%s : une formule lisible (« %s »)" % [identifiant, effet.formule]
 			)
-			_verifier(effet.formule.contains("d"), "%s : la formule a un dé" % identifiant)
+			# ⚠️ UNE FORMULE PEUT N'AVOIR AUCUN DÉ, et ce n'est pas une formule ratée : un renfort
+			# écrit « 3 » (l'armure du mage, +3 de CA) est une VALEUR FIXE, pas un mot. Ce que ce test
+			# refuse, c'est un mot resté dans la formule (« 1d8+SPELL »), jamais un nombre.
+			_verifier(
+				effet.formule.contains("d") or effet.formule.strip_edges().is_valid_int(),
+				"%s : la formule a un dé ou un nombre (« %s »)" % [identifiant, effet.formule]
+			)
 			if effet.slot_scaling > 0:
 				surclassables += 1
 				_verifier(
@@ -236,9 +276,9 @@ func test_tout_le_manifeste_est_sain() -> void:
 ## ==============================================================================
 
 func _charger(identifiant: String) -> FicheCapacite:
-	var chemin := "%s/%s.tres" % [DOSSIER, identifiant]
-	if not FileAccess.file_exists(chemin):
-		_verifier(false, "Fiche absente : %s" % chemin)
+	var chemin := _chemin(identifiant)
+	if chemin.is_empty():
+		_verifier(false, "Fiche absente : %s (dans %s)" % [identifiant, str(DOSSIERS)])
 		return null
 	var sort: FicheCapacite = load(chemin)
 	if sort == null:
@@ -254,7 +294,10 @@ func _premier_niveau_zero() -> FicheCapacite:
 		var identifiant := ligne.strip_edges()
 		if identifiant.is_empty():
 			continue
-		var sort: FicheCapacite = load("%s/%s.tres" % [DOSSIER, identifiant])
+		var chemin := _chemin(identifiant)
+		if chemin.is_empty():
+			continue
+		var sort: FicheCapacite = load(chemin)
 		if sort != null and sort.niveau_slot == 0:
 			return sort
 	return null

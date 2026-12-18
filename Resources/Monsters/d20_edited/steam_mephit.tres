@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tstx5"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_eiyui"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blur.tres" id="3_pt30j"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blur.tres" id="3_pt30j"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_hf67u"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_t7iba"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_lvn6e"]

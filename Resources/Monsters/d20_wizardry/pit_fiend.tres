@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_wupav"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_h68hn"]
-[ext_resource type="Resource" uid="uid://7kncoi61wqav" path="res://Resources/Spells/d20_custom/banishing_smite.tres" id="3_d2shl"]
-[ext_resource type="Resource" uid="uid://clgq0ibcv3rbb" path="res://Resources/Spells/d20_custom/bigby_s_hand.tres" id="4_gtfvr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/banishing_smite.tres" id="3_d2shl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="4_gtfvr"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_f5uvi"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_4mkux"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_b7p3k"]

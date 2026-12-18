@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_vrqv0"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4xuut"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/chill_touch.tres" id="3_oq2ay"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="3_oq2ay"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="4_rpami"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_undead.tres" id="5_ancl2"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dispel_magic.tres" id="6_d33nd"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="6_d33nd"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/time_stop.tres" id="7_cg0hj"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_eacl2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_mas4r"]

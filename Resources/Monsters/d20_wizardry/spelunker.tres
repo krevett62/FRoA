@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_upoac"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qaw3d"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aganazzar_s_scorcher.tres" id="3_187lg"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="4_nh5jh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="3_187lg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="4_nh5jh"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_5h5l7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_57kgs"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_6g87i"]

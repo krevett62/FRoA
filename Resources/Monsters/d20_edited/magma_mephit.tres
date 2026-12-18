@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_5ft7k"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qqdv5"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heat_metal.tres" id="3_dclm8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heat_metal.tres" id="3_dclm8"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="4_ck5pg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="5_w1w76"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="6_h31u5"]

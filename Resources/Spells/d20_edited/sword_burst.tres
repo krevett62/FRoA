@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_2hf4l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_h5bbn"]
+
+[sub_resource type="Resource" id="Resource_v11rg"]
+script = ExtResource("1_2hf4l")
+sauvegarde = 2
+si_reussite = 1
+type_degats = 7
+level_scaling = 6
+scaling_strength = "1d6"
+level_scaling_offset = 5
+stat_effet = 5
+
+[resource]
+script = ExtResource("2_h5bbn")
+id = "sword_burst"
+nom = "Sword Burst"
+description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 5 feet   —   Durée : Instantaneous   —   Composantes : V
+
+You create a momentary circle of spectral blades that sweep around you. Each creature within range, other than you, must succeed on a Dexterity saving throw or take 1d6 force damage.
+
+The spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6)."
+cost = 4
+niveau_slot = 0
+effets = Array[ExtResource("1_2hf4l")]([SubResource("Resource_v11rg")])
+statuts_immunises = PackedStringArray()
+no_attack = true

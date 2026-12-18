@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_126bk"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gvcnj"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/color_spray.tres" id="3_pyolx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/color_spray.tres" id="3_pyolx"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="4_qh5l0"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mage_hand.tres" id="5_vrdgo"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/minor_illusion.tres" id="6_6m1k5"]

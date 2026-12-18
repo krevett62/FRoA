@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0g02e"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_bvfly"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="3_r6p6d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="3_r6p6d"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="4_j1j06"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="5_h4f0p"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/plane_shift.tres" id="6_qkah0"]

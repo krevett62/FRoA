@@ -4,8 +4,8 @@
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_awekv"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_magic.tres" id="3_smvjq"]
 [ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="4_1iisj"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hold_monster.tres" id="5_fd311"]
-[ext_resource type="Resource" uid="uid://dergoboedxkmq" path="res://Resources/Spells/d20_custom/wall_of_fire.tres" id="6_r8qpp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="5_fd311"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="6_r8qpp"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_d4d78"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_0babi"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_kn01t"]
@@ -150,6 +150,7 @@ unused_placeholder = true
 script = ExtResource("1_ph5wn")
 nom = "Immunités"
 description = "Insensible à ces états : Poison."
+statuts_immunises = PackedStringArray("poison")
 categorie = "Compétence"
 type = 1
 cost = 0

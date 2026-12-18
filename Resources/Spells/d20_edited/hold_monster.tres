@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_tthvy"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_16h44"]
+
+[sub_resource type="Resource" id="Resource_ziva_etat"]
+script = ExtResource("1_tthvy")
+type = 7
+formule = "0"
+statut_inflige = "paralysis"
+duree_type = 1
+duree_tours = 10
+
+sauvegarde = 3
+si_reussite = 1
+
+
+[resource]
+script = ExtResource("2_16h44")
+id = "hold_monster"
+nom = "Hold Monster"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a small, straight piece of iron)
+
+Choose a creature that you can see within range. The target must succeed on a Wisdom saving throw or be paralyzed for the duration. This spell has no effect on undead. At the end of each of its turns, the target can make another Wisdom saving throw. On a success, the spell ends on the target.
+
+At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, you can target on additional creature for each slot level above 5th. The creatures must be within 30 feet of each other when you target them."
+niveau_slot = 5
+statuts_immunises = PackedStringArray()
+no_attack = true
+
+cible = 2
+no_attack = true
+effets = Array[ExtResource("1_tthvy")]([SubResource("Resource_ziva_etat")])

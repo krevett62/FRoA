@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7mjdb"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8eikg"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="3_migvp"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/poison_spray.tres" id="4_ap5dm"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="5_k05hu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="3_migvp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="4_ap5dm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="5_k05hu"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_6kmc6"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_q4fsm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_iahno"]

@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d1f4m"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wipao"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/abi_dalzim_s_horrid_wilting.tres" id="3_wosrn"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/earthquake.tres" id="4_v0j8n"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/abi_dalzim_s_horrid_wilting.tres" id="3_wosrn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earthquake.tres" id="4_v0j8n"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_10bqr"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_aduhj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_11cdj"]

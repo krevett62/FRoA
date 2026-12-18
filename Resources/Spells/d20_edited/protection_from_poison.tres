@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_na15k"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_2yym6"]
+
+[sub_resource type="Resource" id="Resource_ziva_immunite_poison"]
+script = ExtResource("1_na15k")
+type = 10
+type_statuts = "poison"
+formule = "0"
+duree_type = 2
+duree_tours = 1
+
+[sub_resource type="Resource" id="Resource_ziva_immunite_degats"]
+script = ExtResource("1_na15k")
+type = 9
+type_degats = 13
+formule = "0"
+duree_type = 2
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_2yym6")
+id = "protection_from_poison"
+nom = "Protection from Poison"
+description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S
+
+You touch a creature. If it is poisoned, you neutralize the poison. If more than one poison afflicts the target, you neutralize on poison that you know is present, or you neutralize one at random.
+
+For the duration, the target has advantage on saving throws against being poisoned, and it has resistance to poison damage."
+niveau_slot = 2
+no_attack = true
+cible = 1
+statuts_soignes = PackedStringArray("poison")
+effets = Array[ExtResource("1_na15k")]([SubResource("Resource_ziva_immunite_poison"), SubResource("Resource_ziva_immunite_degats")])

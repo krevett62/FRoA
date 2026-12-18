@@ -8,7 +8,7 @@
 [ext_resource type="Resource" uid="uid://cgk1esxe6q6xn" path="res://Resources/Spells/d20_edited/bless.tres" id="6_rherf"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/command.tres" id="7_8hdib"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/augury.tres" id="8_rp5jx"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/spiritual_weapon.tres" id="9_8bcgr"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spiritual_weapon.tres" id="9_8bcgr"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="10_q0fr0"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="11_t41aj"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="12_0p6gx"]

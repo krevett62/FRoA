@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_soc73"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_dvsnn"]
+
+[sub_resource type="Resource" id="Resource_ziva_immunite_fear"]
+script = ExtResource("1_soc73")
+type = 10
+type_statuts = "fear"
+formule = "0"
+duree_type = 1
+duree_tours = 10
+
+
+
+[resource]
+script = ExtResource("2_dvsnn")
+id = "heroism"
+nom = "Heroism"
+description = "École : Enchantment   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
+
+A willing creature you touch is imbued with bravery. Until the spell ends, the creature is immune to being frightened and gains temporary hit points equal to your spellcasting ability modifier at the start of each of its turns. When the spell ends, the target loses any remaining temporary hit points from this spell.
+
+At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each slot level above 1st."
+statuts_immunises = PackedStringArray()
+
+cible = 1
+effets = Array[ExtResource("1_soc73")]([SubResource("Resource_ziva_immunite_fear")])

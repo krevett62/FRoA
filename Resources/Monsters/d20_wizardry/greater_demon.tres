@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_8fpvn"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_1aj34"]
-[ext_resource type="Resource" uid="uid://cairuwtuw3ltr" path="res://Resources/Spells/d20_custom/delayed_blast_fireball.tres" id="3_dcqt2"]
-[ext_resource type="Resource" uid="uid://b2yk1rx1iby2v" path="res://Resources/Spells/d20_custom/finger_of_death.tres" id="4_ew2vn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/delayed_blast_fireball.tres" id="3_dcqt2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/finger_of_death.tres" id="4_ew2vn"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_6h4qd"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_5chnv"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_n33r2"]

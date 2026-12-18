@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ixskk"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_s6ave"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aura_of_vitality.tres" id="3_4yyhu"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blinding_smite.tres" id="4_lbnxv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aura_of_vitality.tres" id="3_4yyhu"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="4_lbnxv"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_gxdbg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_fijeu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_ig8dq"]

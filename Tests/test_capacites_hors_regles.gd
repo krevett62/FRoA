@@ -79,6 +79,24 @@ func _fichiers_des_monstres_5e() -> PackedStringArray:
 	return trouve
 
 
+## ⚠️⚠️ LES SORTS DE 5e VIVENT EUX AUSSI DANS DEUX DOSSIERS, et c'est le même partage que pour les
+## monstres : l'import écrit dans `d20_custom`, et tout sort RETOUCHÉ À LA MAIN — rendu jouable,
+## corrigé — part dans `d20_edited` pour survivre à un ré-import. Un test qui ne lirait qu'un dossier
+## ne verrait plus que la moitié du catalogue des sorts et croirait à un import raté.
+const DOSSIERS_DES_SORTS_5E: Array[String] = [
+	"res://Resources/Spells/d20_custom",
+	"res://Resources/Spells/d20_edited",
+]
+
+
+## Les sorts de 5e des deux dossiers (voir DOSSIERS_DES_SORTS_5E).
+func _fichiers_des_sorts_5e() -> PackedStringArray:
+	var trouve := PackedStringArray()
+	for dossier in DOSSIERS_DES_SORTS_5E:
+		trouve.append_array(_fichiers(dossier))
+	return trouve
+
+
 ## ==============================================================================
 ## 1. LE VERROU
 ## ==============================================================================
@@ -244,8 +262,7 @@ func _capacite_de(monstre: FicheEntite, nom: String) -> FicheCapacite:
 func test_les_sorts_muets_du_catalogue() -> void:
 	_debut("Un sort que le moteur ne sait pas jouer est marqué hors règles")
 
-	var dossier := "res://Resources/Spells/d20_custom"
-	var fichiers := _fichiers(dossier)
+	var fichiers := _fichiers_des_sorts_5e()
 	_verifier(fichiers.size() > 300, "Le catalogue des sorts de 5e est là (%d)" % fichiers.size())
 
 	var muets := 0

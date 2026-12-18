@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_6t7qm"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="2_wiqut"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/crown_of_madness.tres" id="3_2485q"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/hypnotic_pattern.tres" id="4_fhgx5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crown_of_madness.tres" id="3_2485q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hypnotic_pattern.tres" id="4_fhgx5"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/telekinesis.tres" id="5_o8ifp"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="6_1fbn5"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_r1avv"]

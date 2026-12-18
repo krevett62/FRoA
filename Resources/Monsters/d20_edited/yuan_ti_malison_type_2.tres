@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_0wdy7"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_xn22w"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="3_bfw56"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="4_naav7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="3_bfw56"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="4_naav7"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_r8awb"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_fkwer"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_jkk54"]

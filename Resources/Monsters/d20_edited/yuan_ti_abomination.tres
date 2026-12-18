@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7kajr"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ik4nq"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animal_friendship.tres" id="3_gsbdf"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/suggestion.tres" id="4_npugl"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/fear.tres" id="5_8d3uq"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="3_gsbdf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="4_npugl"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="5_8d3uq"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_nvwgl"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_pr2ft"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_n53mb"]

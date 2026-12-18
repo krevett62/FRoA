@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_t01o8"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pjtnp"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_ice.tres" id="3_00xkc"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/ice_storm.tres" id="4_2h6ia"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/storm_of_vengeance.tres" id="5_2de74"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_ice.tres" id="3_00xkc"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="4_2h6ia"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_of_vengeance.tres" id="5_2de74"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_lacuf"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_y5wst"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_8k35f"]

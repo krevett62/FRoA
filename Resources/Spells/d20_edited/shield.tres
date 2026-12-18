@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ww27y"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_uclnv"]
+
+[sub_resource type="Resource" id="Resource_ziva_etat"]
+script = ExtResource("1_ww27y")
+type = 7
+formule = "0"
+statut_inflige = "shield"
+duree_type = 1
+duree_tours = 1
+
+
+[resource]
+script = ExtResource("2_uclnv")
+id = "shield"
+nom = "Shield"
+description = "École : Abjuration   —   Incantation : 1 reaction   —   Portée : Self   —   Durée : 1 round   —   Composantes : V, S
+
+An invisible barrier of magical force appears and protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from magic missile."
+statuts_immunises = PackedStringArray()
+
+cible = 6
+effets = Array[ExtResource("1_ww27y")]([SubResource("Resource_ziva_etat")])

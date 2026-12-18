@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_lt2g0"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_shog4"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blight.tres" id="3_m7sle"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/control_water.tres" id="4_vulr2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="3_m7sle"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/control_water.tres" id="4_vulr2"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_60vo0"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_b66e7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_yc4km"]
