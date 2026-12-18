@@ -1,0 +1,1059 @@
+[gd_resource type="Resource" script_class="TableDonjon" format=3]
+
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_greater_healing.tres" id="1_87r5g"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_superior_healing.tres" id="2_yu8yy"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/spell_scroll_3rd_level_fireball.tres" id="3_rh732"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/goblin.tres" id="4_6wipm"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/kobold.tres" id="5_402m6"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/winged_kobold.tres" id="6_tyg6e"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/orc.tres" id="7_x0w15"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/goblin_boss.tres" id="8_ji3kq"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/wolf.tres" id="9_3lg4a"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/dire_wolf.tres" id="10_ofhnp"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/bandit.tres" id="11_oecfk"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/bandit_captain.tres" id="12_7f5c7"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/skeleton.tres" id="13_qj85h"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ghoul.tres" id="14_uryqn"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ogre.tres" id="15_tw1te"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/bugbear.tres" id="16_mg3kk"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/hobgoblin.tres" id="17_62qbi"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/owlbear.tres" id="18_p8aes"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/gnoll.tres" id="19_2w67m"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/wight.tres" id="20_3sdt1"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/gargoyle.tres" id="21_yj7nc"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/hell_hound.tres" id="22_yb517"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ettin.tres" id="23_4ucad"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/troll.tres" id="24_bs5j1"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/mummy.tres" id="25_8oqk5"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/minotaur.tres" id="26_xs6kv"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/vampire_spawn.tres" id="27_kl0n3"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/stone_giant.tres" id="28_pi1q7"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/young_black_dragon.tres" id="29_u6hm4"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/lizardfolk.tres" id="30_04qlr"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/mind_flayer.tres" id="31_2ktbx"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/githyanki_warrior.tres" id="32_0vlkq"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/hydra.tres" id="33_sf2sv"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/treant.tres" id="34_h8qhm"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/awakened_tree.tres" id="35_fndpv"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/fire_giant.tres" id="36_aq3ww"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/frost_giant.tres" id="37_351ki"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/winter_wolf.tres" id="38_ymtk2"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/young_red_dragon.tres" id="39_ymh1g"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/guardian_naga.tres" id="40_0jqrl"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/yuan_ti_pureblood.tres" id="41_nk5xi"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/stone_golem.tres" id="42_fgfy6"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/djinni.tres" id="43_4xfx0"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/air_elemental.tres" id="44_gqus8"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/efreeti.tres" id="45_d4ogb"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/fire_elemental.tres" id="46_osj7y"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/behir.tres" id="47_fh6cr"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/roc.tres" id="48_rg2bb"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/giant_eagle.tres" id="49_bu5of"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/vampire.tres" id="50_h6440"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/beholder.tres" id="51_2igu3"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/cultist.tres" id="52_tqy1d"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/rakshasa.tres" id="53_muwoe"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/cult_fanatic.tres" id="54_pjynt"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/adult_white_dragon.tres" id="55_hw5ii"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/storm_giant.tres" id="56_sorej"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/hill_giant.tres" id="57_j0r3c"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/mummy_lord.tres" id="58_y8kim"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/purple_worm.tres" id="59_6qjjd"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/iron_golem.tres" id="60_yk3k2"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/marilith.tres" id="61_ficfm"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/dretch.tres" id="62_wa3fx"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/androsphinx.tres" id="63_oxv8u"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/adult_red_dragon.tres" id="64_tfbyb"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/death_knight.tres" id="65_fve13"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/dragon_turtle.tres" id="66_60o2p"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/sahuagin.tres" id="67_2abav"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/planetar.tres" id="68_6kemi"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/deva.tres" id="69_qj4nx"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/adult_gold_dragon.tres" id="70_k3x22"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/balor.tres" id="71_5htve"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/lich.tres" id="72_jkqgq"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ancient_white_dragon.tres" id="73_t44rl"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ancient_black_dragon.tres" id="74_q4bhu"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/pit_fiend.tres" id="75_4dicc"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/imp.tres" id="76_tlene"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/solar.tres" id="77_ploqn"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ancient_brass_dragon.tres" id="78_nblxr"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ancient_green_dragon.tres" id="79_05443"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ancient_blue_dragon.tres" id="80_ve2lr"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ancient_silver_dragon.tres" id="81_i8p21"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/kraken.tres" id="82_usts7"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/empyrean.tres" id="83_rpeqm"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ancient_red_dragon.tres" id="84_2holh"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/ancient_gold_dragon.tres" id="85_qdtja"]
+[ext_resource type="Script" path="res://Engine/region/table_donjon.gd" id="86_cyl3f"]
+
+[resource]
+script = ExtResource("86_cyl3f")
+rencontres_possibles = Array[Dictionary]([{
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("4_6wipm"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-1",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("5_402m6"),
+"max": 5,
+"min": 5
+}, {
+"distance": 3,
+"fiche": ExtResource("6_tyg6e"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-2",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("7_x0w15"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("8_ji3kq"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-3",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("9_3lg4a"),
+"max": 4,
+"min": 4
+}, {
+"distance": 1,
+"fiche": ExtResource("10_ofhnp"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-4",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("11_oecfk"),
+"max": 4,
+"min": 4
+}, {
+"distance": 2,
+"fiche": ExtResource("12_7f5c7"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-5",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("13_qj85h"),
+"max": 4,
+"min": 4
+}, {
+"distance": 1,
+"fiche": ExtResource("14_uryqn"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-6",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("15_tw1te"),
+"max": 1,
+"min": 1
+}, {
+"distance": 2,
+"fiche": ExtResource("4_6wipm"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-7",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("16_mg3kk"),
+"max": 2,
+"min": 2
+}, {
+"distance": 2,
+"fiche": ExtResource("17_62qbi"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-8",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("18_p8aes"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 3,
+"minlvl": 1,
+"niveau": 2,
+"nom": "d20-niv1-3-9",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("14_uryqn"),
+"max": 4,
+"min": 4
+}, {
+"distance": 1,
+"fiche": ExtResource("13_qj85h"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 6,
+"minlvl": 4,
+"niveau": 5,
+"nom": "d20-niv4-6-1",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("15_tw1te"),
+"max": 3,
+"min": 3
+}, {
+"distance": 2,
+"fiche": ExtResource("19_2w67m"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 6,
+"minlvl": 4,
+"niveau": 5,
+"nom": "d20-niv4-6-2",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("20_3sdt1"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("14_uryqn"),
+"max": 3,
+"min": 3
+}]),
+"maxlvl": 6,
+"minlvl": 4,
+"niveau": 5,
+"nom": "d20-niv4-6-3",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("21_yj7nc"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("22_yb517"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 6,
+"minlvl": 4,
+"niveau": 5,
+"nom": "d20-niv4-6-4",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("23_4ucad"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("18_p8aes"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("16_mg3kk"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 6,
+"minlvl": 4,
+"niveau": 5,
+"nom": "d20-niv4-6-5",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("24_bs5j1"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("16_mg3kk"),
+"max": 2,
+"min": 2
+}, {
+"distance": 2,
+"fiche": ExtResource("4_6wipm"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 6,
+"minlvl": 4,
+"niveau": 5,
+"nom": "d20-niv4-6-6",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("25_8oqk5"),
+"max": 2,
+"min": 2
+}, {
+"distance": 1,
+"fiche": ExtResource("26_xs6kv"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("14_uryqn"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 6,
+"minlvl": 4,
+"niveau": 5,
+"nom": "d20-niv4-6-7",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("27_kl0n3"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("14_uryqn"),
+"max": 4,
+"min": 4
+}, {
+"distance": 1,
+"fiche": ExtResource("20_3sdt1"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 6,
+"minlvl": 4,
+"niveau": 5,
+"nom": "d20-niv4-6-8",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("28_pi1q7"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("15_tw1te"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 9,
+"minlvl": 7,
+"niveau": 8,
+"nom": "d20-niv7-9-1",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("29_u6hm4"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("30_04qlr"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 9,
+"minlvl": 7,
+"niveau": 8,
+"nom": "d20-niv7-9-2",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("31_2ktbx"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("32_0vlkq"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 9,
+"minlvl": 7,
+"niveau": 8,
+"nom": "d20-niv7-9-3",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("33_sf2sv"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("30_04qlr"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 9,
+"minlvl": 7,
+"niveau": 8,
+"nom": "d20-niv7-9-4",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("34_h8qhm"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("35_fndpv"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 9,
+"minlvl": 7,
+"niveau": 8,
+"nom": "d20-niv7-9-5",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("36_aq3ww"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("22_yb517"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 9,
+"minlvl": 7,
+"niveau": 8,
+"nom": "d20-niv7-9-6",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("37_351ki"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("38_ymtk2"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 9,
+"minlvl": 7,
+"niveau": 8,
+"nom": "d20-niv7-9-7",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("39_ymh1g"),
+"max": 1,
+"min": 1
+}, {
+"distance": 2,
+"fiche": ExtResource("5_402m6"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 12,
+"minlvl": 10,
+"niveau": 11,
+"nom": "d20-niv10-12-1",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("40_0jqrl"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("41_nk5xi"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 12,
+"minlvl": 10,
+"niveau": 11,
+"nom": "d20-niv10-12-2",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("42_fgfy6"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("21_yj7nc"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 12,
+"minlvl": 10,
+"niveau": 11,
+"nom": "d20-niv10-12-3",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("43_4xfx0"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("44_gqus8"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 12,
+"minlvl": 10,
+"niveau": 11,
+"nom": "d20-niv10-12-4",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("45_d4ogb"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("46_osj7y"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 12,
+"minlvl": 10,
+"niveau": 11,
+"nom": "d20-niv10-12-5",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("47_fh6cr"),
+"max": 1,
+"min": 1
+}, {
+"distance": 2,
+"fiche": ExtResource("5_402m6"),
+"max": 6,
+"min": 6
+}]),
+"maxlvl": 12,
+"minlvl": 10,
+"niveau": 11,
+"nom": "d20-niv10-12-6",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("48_rg2bb"),
+"max": 1,
+"min": 1
+}, {
+"distance": 3,
+"fiche": ExtResource("49_bu5of"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 12,
+"minlvl": 10,
+"niveau": 11,
+"nom": "d20-niv10-12-7",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("50_h6440"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 15,
+"minlvl": 13,
+"niveau": 14,
+"nom": "d20-niv13-15-1",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("51_2igu3"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("52_tqy1d"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 15,
+"minlvl": 13,
+"niveau": 14,
+"nom": "d20-niv13-15-2",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("53_muwoe"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("54_pjynt"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 15,
+"minlvl": 13,
+"niveau": 14,
+"nom": "d20-niv13-15-3",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("55_hw5ii"),
+"max": 1,
+"min": 1
+}, {
+"distance": 2,
+"fiche": ExtResource("5_402m6"),
+"max": 6,
+"min": 6
+}]),
+"maxlvl": 15,
+"minlvl": 13,
+"niveau": 14,
+"nom": "d20-niv13-15-4",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("56_sorej"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("57_j0r3c"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("15_tw1te"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 15,
+"minlvl": 13,
+"niveau": 14,
+"nom": "d20-niv13-15-5",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("58_y8kim"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("25_8oqk5"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 15,
+"minlvl": 13,
+"niveau": 14,
+"nom": "d20-niv13-15-6",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("59_6qjjd"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 15,
+"minlvl": 13,
+"niveau": 14,
+"nom": "d20-niv13-15-7",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("60_yk3k2"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 18,
+"minlvl": 16,
+"niveau": 17,
+"nom": "d20-niv16-18-1",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("61_ficfm"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("62_wa3fx"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 18,
+"minlvl": 16,
+"niveau": 17,
+"nom": "d20-niv16-18-2",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("63_oxv8u"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 18,
+"minlvl": 16,
+"niveau": 17,
+"nom": "d20-niv16-18-3",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("64_tfbyb"),
+"max": 1,
+"min": 1
+}, {
+"distance": 2,
+"fiche": ExtResource("5_402m6"),
+"max": 6,
+"min": 6
+}]),
+"maxlvl": 18,
+"minlvl": 16,
+"niveau": 17,
+"nom": "d20-niv16-18-4",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("65_fve13"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("13_qj85h"),
+"max": 6,
+"min": 6
+}]),
+"maxlvl": 18,
+"minlvl": 16,
+"niveau": 17,
+"nom": "d20-niv16-18-5",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("66_60o2p"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("67_2abav"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 18,
+"minlvl": 16,
+"niveau": 17,
+"nom": "d20-niv16-18-6",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("68_6kemi"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("69_qj4nx"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 18,
+"minlvl": 16,
+"niveau": 17,
+"nom": "d20-niv16-18-7",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("70_k3x22"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 18,
+"minlvl": 16,
+"niveau": 17,
+"nom": "d20-niv16-18-8",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("71_5htve"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 21,
+"minlvl": 19,
+"niveau": 20,
+"nom": "d20-niv19-21-1",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("72_jkqgq"),
+"max": 1,
+"min": 1
+}, {
+"distance": 1,
+"fiche": ExtResource("13_qj85h"),
+"max": 4,
+"min": 4
+}]),
+"maxlvl": 21,
+"minlvl": 19,
+"niveau": 20,
+"nom": "d20-niv19-21-2",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("73_t44rl"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 21,
+"minlvl": 19,
+"niveau": 20,
+"nom": "d20-niv19-21-3",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("74_q4bhu"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 21,
+"minlvl": 19,
+"niveau": 20,
+"nom": "d20-niv19-21-4",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("75_4dicc"),
+"max": 1,
+"min": 1
+}, {
+"distance": 3,
+"fiche": ExtResource("76_tlene"),
+"max": 2,
+"min": 2
+}]),
+"maxlvl": 21,
+"minlvl": 19,
+"niveau": 20,
+"nom": "d20-niv19-21-5",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 2,
+"fiche": ExtResource("77_ploqn"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 21,
+"minlvl": 19,
+"niveau": 20,
+"nom": "d20-niv19-21-6",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("78_nblxr"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 21,
+"minlvl": 19,
+"niveau": 20,
+"nom": "d20-niv19-21-7",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("79_05443"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 24,
+"minlvl": 22,
+"niveau": 23,
+"nom": "d20-niv22-24-1",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("80_ve2lr"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 24,
+"minlvl": 22,
+"niveau": 23,
+"nom": "d20-niv22-24-2",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("81_i8p21"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 24,
+"minlvl": 22,
+"niveau": 23,
+"nom": "d20-niv22-24-3",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("82_usts7"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 24,
+"minlvl": 22,
+"niveau": 23,
+"nom": "d20-niv22-24-4",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("83_rpeqm"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 24,
+"minlvl": 22,
+"niveau": 23,
+"nom": "d20-niv22-24-5",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("84_2holh"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 24,
+"minlvl": 22,
+"niveau": 23,
+"nom": "d20-niv22-24-6",
+"poids": 10
+}, {
+"groupes": Array[Dictionary]([{
+"distance": 3,
+"fiche": ExtResource("85_qdtja"),
+"max": 1,
+"min": 1
+}]),
+"maxlvl": 24,
+"minlvl": 22,
+"niveau": 23,
+"nom": "d20-niv22-24-7",
+"poids": 10
+}])
+groupes_monstres = "1d1"
+or_min = 120
+or_max = 720
+or_des = "(6d6)*20"
+objets_possibles = Array[Dictionary]([{
+"item": ExtResource("1_87r5g"),
+"poids": 45,
+"qte": "1"
+}, {
+"item": ExtResource("2_yu8yy"),
+"poids": 30,
+"qte": "1"
+}, {
+"item": ExtResource("3_rh732"),
+"poids": 15,
+"qte": "1"
+}])

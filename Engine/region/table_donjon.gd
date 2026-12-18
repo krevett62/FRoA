@@ -24,6 +24,11 @@ extends Resource
 @export_group("Tables de Trésors")
 @export var or_min: int = 10
 @export var or_max: int = 50
+## ⭐ L'OR EN DÉS (18 déc. 2026, demande de l'auteur : « essaye de mettre des tirages variables pour
+## l'or en dés ») : une FORMULE (« 3d6*10 »), et elle a la PRIORITÉ sur la fourchette `or_min`/`or_max`.
+## ⚠️ La fourchette reste lue quand la formule est vide : les tables qui n'en portent pas — et le
+## classeur, qui écrit deux nombres — ne changent pas de comportement.
+@export var or_des: String = ""
 # Chaque entrée : { "item": FicheItem, "poids": 30, "qte": "1" } (compatible aussi avec les anciennes clés "chance" et "qté")
 # ⭐ FORME (une entrée par objet possible) :
 #    `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`
@@ -87,8 +92,11 @@ func get_entrees_pour_niveau(niveau: int) -> Array[Dictionary]:
 
 ## Tire un butin aléatoire pondéré (Or + nombre_items tirages dans objets_possibles)
 func tirer_butin() -> Dictionary:
+	# ⭐ L'or en DÉS quand la table donne une formule, la fourchette sinon (voir `or_des`).
+	var or_tire: int = DiceUtils.get_value(or_des) if not or_des.strip_edges().is_empty() \
+		else DiceUtils.random_int(or_min, or_max)
 	var loot := {
-		"gold": DiceUtils.random_int(or_min, or_max),
+		"gold": maxi(0, or_tire),
 		"items": [] as Array[FicheItem]
 	}
 	
