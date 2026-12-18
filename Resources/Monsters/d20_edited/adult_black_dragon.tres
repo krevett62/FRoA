@@ -109,6 +109,9 @@ cible = 2
 effets = Array[ExtResource("2_vgfrq")]([SubResource("Resource_ov68c")])
 statut_inflige = "fear"
 no_attack = true
+forme_de_zone = 5
+taille_de_zone = 24
+range_squares = 0
 
 [sub_resource type="Resource" id="Resource_cpb72"]
 script = ExtResource("2_vgfrq")

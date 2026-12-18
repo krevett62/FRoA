@@ -46,7 +46,7 @@ basic_attack = true
 [sub_resource type="Resource" id="Resource_50j38"]
 script = ExtResource("2_ep7u0")
 type_degats = 1
-formule = "1d8+3+3d8"
+formule = "1d8+3"
 stat_effet = 5
 
 [sub_resource type="Resource" id="Resource_gtkq5"]
@@ -59,6 +59,13 @@ si_reussite = 1
 stat_dd = 2
 dd_fixe = 14
 
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_ep7u0")
+type_degats = 12
+formule = "3d8"
+stat_effet = 5
+
+
 [sub_resource type="Resource" id="Resource_uv3hc"]
 script = ExtResource("1_08hms")
 nom = "Longbow"
@@ -67,7 +74,7 @@ description = "Ranged Weapon Attack: +7 to hit, range 150/600 ft., one target. H
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_ep7u0")]([SubResource("Resource_50j38"), SubResource("Resource_gtkq5")])
+effets_hit = Array[ExtResource("2_ep7u0")]([SubResource("Resource_50j38"), SubResource("Resource_ziva_element"), SubResource("Resource_gtkq5")])
 statut_inflige = "poison"
 statuts_immunises = PackedStringArray()
 basic_attack = true

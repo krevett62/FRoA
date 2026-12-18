@@ -13,7 +13,7 @@
 [sub_resource type="Resource" id="Resource_qlvj3"]
 script = ExtResource("2_87pme")
 type_degats = 2
-formule = "3d8+8+3d8"
+formule = "3d8+8"
 stat_effet = 5
 
 [sub_resource type="Resource" id="Resource_vksdf"]
@@ -26,6 +26,13 @@ si_reussite = 1
 stat_dd = 0
 dd_fixe = 18
 
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_87pme")
+type_degats = 20
+formule = "3d8"
+stat_effet = 5
+
+
 [sub_resource type="Resource" id="Resource_6uc1m"]
 script = ExtResource("1_sflfg")
 nom = "Tentacles"
@@ -34,7 +41,7 @@ description = "Melee Weapon Attack: +13 to hit, reach 15 ft., one target. Hit: 2
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_87pme")]([SubResource("Resource_qlvj3"), SubResource("Resource_vksdf")])
+effets_hit = Array[ExtResource("2_87pme")]([SubResource("Resource_qlvj3"), SubResource("Resource_ziva_element"), SubResource("Resource_vksdf")])
 statut_inflige = "blind"
 statuts_immunises = PackedStringArray()
 basic_attack = true

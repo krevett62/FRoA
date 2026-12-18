@@ -14,8 +14,15 @@
 [sub_resource type="Resource" id="Resource_lpe1y"]
 script = ExtResource("2_is1dl")
 type_degats = 1
-formule = "1d6+4+3d6"
+formule = "1d6+4"
 stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_is1dl")
+type_degats = 12
+formule = "3d6"
+stat_effet = 5
+
 
 [sub_resource type="Resource" id="Resource_eghg3"]
 script = ExtResource("1_ex1qf")
@@ -25,7 +32,7 @@ description = "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 7 (
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_is1dl")]([SubResource("Resource_lpe1y")])
+effets_hit = Array[ExtResource("2_is1dl")]([SubResource("Resource_lpe1y"), SubResource("Resource_ziva_element")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 

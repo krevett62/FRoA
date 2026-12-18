@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Resource_pvv5a"]
 script = ExtResource("2_blxke")
 type_degats = 1
-formule = "1d4+1+2d6"
+formule = "1d4+1"
 stat_effet = 5
 
 [sub_resource type="Resource" id="Resource_y0c8b"]
@@ -24,6 +24,13 @@ dd_fixe = 10
 sauvegarde_par_tour = true
 duree_tours = 10
 
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_blxke")
+type_degats = 12
+formule = "2d6"
+stat_effet = 5
+
+
 [sub_resource type="Resource" id="Resource_w7lf6"]
 script = ExtResource("1_2p48w")
 nom = "Bite"
@@ -32,7 +39,7 @@ description = "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_blxke")]([SubResource("Resource_pvv5a"), SubResource("Resource_y0c8b")])
+effets_hit = Array[ExtResource("2_blxke")]([SubResource("Resource_pvv5a"), SubResource("Resource_ziva_element"), SubResource("Resource_y0c8b")])
 statut_inflige = "poison"
 statuts_immunises = PackedStringArray()
 basic_attack = true

@@ -66,6 +66,9 @@ effets = Array[ExtResource("2_pkju4")]([SubResource("Resource_stybf")])
 statut_inflige = "fear"
 statuts_immunises = PackedStringArray()
 no_attack = true
+forme_de_zone = 5
+taille_de_zone = 48
+range_squares = 0
 
 [sub_resource type="Resource" id="Resource_76dsq"]
 script = ExtResource("1_nbewx")
@@ -273,3 +276,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 155000
+script_ia = "SC_FrightfulPresence"
+ai_block = [["Frightful Presence", 0]]

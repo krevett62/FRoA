@@ -10,7 +10,7 @@
 [sub_resource type="Resource" id="Resource_p36k6"]
 script = ExtResource("2_20y86")
 type_degats = 1
-formule = "1d4+2+1d4"
+formule = "1d4+2"
 stat_effet = 5
 
 [sub_resource type="Resource" id="Resource_wqkc6"]

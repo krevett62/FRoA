@@ -107,6 +107,9 @@ effets = Array[ExtResource("2_6ngnw")]([SubResource("Resource_d5l7a")])
 statut_inflige = "fear"
 statuts_immunises = PackedStringArray()
 no_attack = true
+forme_de_zone = 5
+taille_de_zone = 24
+range_squares = 0
 
 [sub_resource type="Resource" id="Resource_wguqp"]
 script = ExtResource("2_6ngnw")

@@ -102,6 +102,9 @@ effets = Array[ExtResource("2_n548n")]([SubResource("Resource_k51hc")])
 statut_inflige = "fear"
 statuts_immunises = PackedStringArray()
 no_attack = true
+forme_de_zone = 5
+taille_de_zone = 24
+range_squares = 0
 
 [sub_resource type="Resource" id="Resource_s3i1o"]
 script = ExtResource("1_s3xv3")
@@ -246,3 +249,5 @@ type_effet = 1
 "capacites_innées" = Array[ExtResource("1_s3xv3")]([SubResource("Resource_86kcj"), SubResource("Resource_6pad6"), SubResource("Resource_jueba"), SubResource("Resource_bd4vq"), SubResource("Resource_770y3"), SubResource("Resource_s3i1o"), SubResource("Resource_a0vah"), SubResource("Resource_wxo6n"), SubResource("Resource_vtsrr"), SubResource("Resource_ecgfl"), SubResource("Resource_4qnt7"), SubResource("Resource_pqbrv"), SubResource("Resource_vk0wt"), SubResource("Resource_waauy"), SubResource("Resource_0iw44")])
 goldvalue = "0"
 xp_donnee = 155000
+script_ia = "SC_FrightfulPresence"
+ai_block = [["Frightful Presence", 0]]

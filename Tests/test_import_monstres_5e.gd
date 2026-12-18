@@ -621,8 +621,14 @@ func test_les_fiches_ecrites() -> void:
 		_egal(attaque.defense_ciblee, "classe_armure", "Elle attaque la classe d'armure")
 		_egal(attaque.no_attack, false, "Elle fait un jet de touche")
 		_egal(attaque.effets.size(), 0, "Aucun effet inconditionnel")
-		_egal(attaque.effets_hit.size(), 1, "Les dégâts sont conditionnés au coup porté")
-		if attaque.effets_hit.size() == 1:
+		# ⭐⭐⭐ LES DÉGÂTS SONT CONDITIONNÉS AU COUP PORTÉ : c'est le sujet de cette ligne, et tous les
+		# effets de touche y sont. ⚠️ ILS PEUVENT ÊTRE PLUSIEURS depuis que le supplément élémentaire
+		# d'une attaque (« … piercing damage PLUS 5 (1d10) lightning damage ») s'écrit dans SON PROPRE
+		# effet — c'est ce qui fait qu'une résistance ou une immunité à l'élément le voit enfin. Le
+		# premier reste le coup de l'arme, les suivants sont les éléments.
+		_verifier(attaque.effets_hit.size() >= 1,
+			"Les dégâts sont conditionnés au coup porté (au moins un effet, %d ici)" % attaque.effets_hit.size())
+		if attaque.effets_hit.size() >= 1:
 			var effet: EffetCapacite = attaque.effets_hit[0]
 			_egal(effet.type, GameConstants.Effect.DAMAGE, "Un effet de dégâts")
 			_egal(effet.type_degats, GameConstants.TypeDegats.PERFORANT, "Perforants")

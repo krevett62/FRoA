@@ -26,8 +26,15 @@
 [sub_resource type="Resource" id="Resource_ucmnv"]
 script = ExtResource("2_1rneo")
 type_degats = 2
-formule = "1d8+4+4d6"
+formule = "1d8+4"
 stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_1rneo")
+type_degats = 10
+formule = "4d6"
+stat_effet = 5
+
 
 [sub_resource type="Resource" id="Resource_ynppg"]
 script = ExtResource("1_ot1yb")
@@ -37,15 +44,22 @@ description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one creature. Hit: 8
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_1rneo")]([SubResource("Resource_ucmnv")])
+effets_hit = Array[ExtResource("2_1rneo")]([SubResource("Resource_ucmnv"), SubResource("Resource_ziva_element")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_1dp28"]
 script = ExtResource("2_1rneo")
 type_degats = 1
-formule = "1d6+4+3d6"
+formule = "1d6+4"
 stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ziva_element2"]
+script = ExtResource("2_1rneo")
+type_degats = 10
+formule = "3d6"
+stat_effet = 5
+
 
 [sub_resource type="Resource" id="Resource_7tfla"]
 script = ExtResource("1_ot1yb")
@@ -55,7 +69,7 @@ description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one willing creature
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_1rneo")]([SubResource("Resource_1dp28")])
+effets_hit = Array[ExtResource("2_1rneo")]([SubResource("Resource_1dp28"), SubResource("Resource_ziva_element2")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 

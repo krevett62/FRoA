@@ -21,8 +21,15 @@
 [sub_resource type="Resource" id="Resource_c6gpx"]
 script = ExtResource("2_4uxgu")
 type_degats = 1
-formule = "1d8+5+2d6"
+formule = "1d8+5"
 stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_4uxgu")
+type_degats = 10
+formule = "2d6"
+stat_effet = 5
+
 
 [sub_resource type="Resource" id="Resource_4tatl"]
 script = ExtResource("1_nmhu3")
@@ -32,15 +39,22 @@ description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 9 (
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_c6gpx")])
+effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_c6gpx"), SubResource("Resource_ziva_element")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_su6uq"]
 script = ExtResource("2_4uxgu")
 type_degats = 0
-formule = "1d10+5+2d6"
+formule = "1d10+5"
 stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ziva_element2"]
+script = ExtResource("2_4uxgu")
+type_degats = 10
+formule = "2d6"
+stat_effet = 5
+
 
 [sub_resource type="Resource" id="Resource_iwu43"]
 script = ExtResource("1_nmhu3")
@@ -50,15 +64,22 @@ description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 10 
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_su6uq")])
+effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_su6uq"), SubResource("Resource_ziva_element2")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_rherc"]
 script = ExtResource("2_4uxgu")
 type_degats = 0
-formule = "2d6+5+2d6"
+formule = "2d6+5"
 stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ziva_element3"]
+script = ExtResource("2_4uxgu")
+type_degats = 10
+formule = "2d6"
+stat_effet = 5
+
 
 [sub_resource type="Resource" id="Resource_e8enm"]
 script = ExtResource("1_nmhu3")
@@ -68,7 +89,7 @@ description = "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 12 
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_rherc")])
+effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_rherc"), SubResource("Resource_ziva_element3")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 

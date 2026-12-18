@@ -31,8 +31,15 @@ basic_attack = true
 [sub_resource type="Resource" id="Resource_smk5q"]
 script = ExtResource("2_j033p")
 type_degats = 1
-formule = "1d4+6+2d4"
+formule = "1d4+6"
 stat_effet = 5
+
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_j033p")
+type_degats = 12
+formule = "2d4"
+stat_effet = 5
+
 
 [sub_resource type="Resource" id="Resource_ef6fx"]
 script = ExtResource("1_wxuem")
@@ -42,7 +49,7 @@ description = "Ranged Weapon Attack: +10 to hit, range 20/60 ft., one target. Hi
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_j033p")]([SubResource("Resource_smk5q")])
+effets_hit = Array[ExtResource("2_j033p")]([SubResource("Resource_smk5q"), SubResource("Resource_ziva_element")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
