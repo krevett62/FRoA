@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mht1l"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_22n5p"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_h17bf"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Shade.png" id="6_3ovti"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Netherman.png" id="6_3ovti"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_mlboe"]
 
 [sub_resource type="Resource" id="Resource_pjws3"]

@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_f3ekj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_etmi8"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_x54v3"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Murphy's_Ghost.png" id="6_cfetp"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Manfrettis_Ghost.png" id="6_cfetp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_rx3vp"]
 
 [sub_resource type="Resource" id="Resource_fe1ji"]

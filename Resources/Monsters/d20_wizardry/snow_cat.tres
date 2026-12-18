@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_mb7pi"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3brfh"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fmngx"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Weretiger.png" id="6_p72k3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Snow_Cat.png" id="6_p72k3"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_sregu"]
 
 [sub_resource type="Resource" id="Resource_mf6xr"]

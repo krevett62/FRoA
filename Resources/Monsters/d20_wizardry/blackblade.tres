@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_x1q8q"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_hrgx3"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fjpvd"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Swordsman.png" id="6_62bmb"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Blackblade.png" id="6_62bmb"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_rqwp1"]
 
 [sub_resource type="Resource" id="Resource_74idh"]

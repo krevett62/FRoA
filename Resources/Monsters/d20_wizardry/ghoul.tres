@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_h6prg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_3k8m7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hdpnj"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Zombie.png" id="6_a61v1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Ghoul.png" id="6_a61v1"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_3xlwa"]
 
 [sub_resource type="Resource" id="Resource_2y7ym"]

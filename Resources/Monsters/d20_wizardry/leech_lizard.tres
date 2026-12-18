@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ve2r3"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_h0ahp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0c0s1"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Medusalizard.png" id="6_7kxtb"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Leech_Lizard.png" id="6_7kxtb"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_lfrjt"]
 
 [sub_resource type="Resource" id="Resource_14f4o"]

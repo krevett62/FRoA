@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_l5dep"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6ggae"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fajo4"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Snake.png" id="6_rem63"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Sea_Cobra.png" id="6_rem63"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_ehg2k"]
 
 [sub_resource type="Resource" id="Resource_gusnm"]

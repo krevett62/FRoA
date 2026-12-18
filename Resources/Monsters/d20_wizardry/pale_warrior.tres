@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ch26y"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6xe0r"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kugwm"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Skeleton.png" id="6_4ocnv"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Pale_Warrior.png" id="6_4ocnv"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_r5scy"]
 
 [sub_resource type="Resource" id="Resource_y0233"]
