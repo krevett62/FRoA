@@ -382,7 +382,7 @@ static func _appliquer_un_effet(
 		var dd := dd_sauvegarde
 		if capacite != null and lanceur != null:
 			dd = effet.get_dd(lanceur, capacite.niveau_slot, capacite)
-		var details_sauvegarde: Dictionary = regles.details_jet_de_sauvegarde(membre, pour_le_jet, dd)
+		var details_sauvegarde: Dictionary = regles.details_jet_de_sauvegarde(membre, pour_le_jet, dd, capacite)
 		detail_sauvegarde = JournalDeCombat.detail_de_la_sauvegarde(details_sauvegarde)
 		# ⭐⭐⭐ LE VERDICT, ET LA PORTE DE SECOURS (16 déc. 2026). Un système qui ne DÉTAILLE pas ses
 		# sauvegardes est jugé par SA fonction, exactement comme avant : le d100 a la sienne, et elle roule

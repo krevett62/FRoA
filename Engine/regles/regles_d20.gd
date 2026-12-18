@@ -213,12 +213,19 @@ func difficulte_d_attaque(base: int, bonus_de_caracteristique: int) -> int:
 ## ATTEIGNANT la difficulté (≥), comme pour un test de compétence — un 20 naturel n'accorde rien
 ## de particulier, c'est une défense et pas une attaque.
 ## Rend true quand la cible ÉCHAPPE à l'attaque.
-func jet_de_sauvegarde_contre(defenseur: FicheEntite, nom: String, difficulte: int) -> bool:
+func jet_de_sauvegarde_contre(defenseur: FicheEntite, nom: String, difficulte: int,
+		effet: EffetCapacite = null, source: FicheCapacite = null) -> bool:
 	var sauvegarde := nom if nom in DEFENSES_DE_SAUVEGARDE else "vigueur"
 	if defenseur == null:
 		return false
 	var jet := DiceUtils.random_int(1, 20)
-	return jet + defenseur.get_stat_totale(sauvegarde) >= difficulte
+	# ⭐ LE BONUS CONDITIONNEL A BESOIN DE SAVOIR CONTRE QUOI ON SAUVEGARDE (18 déc. 2026) : un appelant qui a
+	# l'effet sous la main le passe. ⚠️ Les deux derniers arguments sont FACULTATIFS, donc la forme d'origine —
+	# un simple nom de sauvegarde, sans effet — joue exactement comme avant, sans le moindre dé en plus.
+	var valeur := defenseur.get_stat_totale(sauvegarde)
+	if effet != null:
+		valeur += int(bonus_de_sauvegarde_contre(defenseur, effet, source).get("valeur", 0))
+	return jet + valeur >= difficulte
 
 
 ## Résistance aux sorts (d20 SEULEMENT) : l'attaquant oppose son niveau et sa pénétration de sorts
@@ -286,10 +293,15 @@ const NOMS_DE_SAUVEGARDE: Dictionary = {
 ## d'abord (replié sur « vigueur » s'il est inconnu — c'est ce que fait la voie ordinaire), puis le dé, puis
 ## le total de la fiche. Un effet qui ne demande AUCUNE sauvegarde, ou une cible absente, ne tire donc
 ## TOUJOURS RIEN : l'ordre des dés du jeu ne bouge pas d'un iota.
-func details_jet_de_sauvegarde(cible: FicheEntite, effet: EffetCapacite, difficulte: int) -> Dictionary:
+func details_jet_de_sauvegarde(cible: FicheEntite, effet: EffetCapacite, difficulte: int,
+		source: FicheCapacite = null) -> Dictionary:
 	var details := {
 		"a_sauvegarde": false, "tire": false, "jet": 0, "valeur": 0,
 		"dd": difficulte, "stat": "", "reussi": false,
+		# ⭐⭐⭐ LE BONUS CONDITIONNEL (18 déc. 2026) : la part de `valeur` qui vient d'un effet visant
+		# `SAUVEGARDES_CONTRE_TYPES`, et les types de l'effet SUBI qui l'ont déclenché. Le journal s'en sert
+		# pour l'écrire, et un test peut le lire sans rien deviner.
+		"bonus": 0, "bonus_types": [],
 	}
 	if effet == null or effet.sauvegarde == GameConstants.TypeSauvegarde.AUCUNE:
 		return details
@@ -302,17 +314,82 @@ func details_jet_de_sauvegarde(cible: FicheEntite, effet: EffetCapacite, difficu
 		# Aucun dé : la voie ordinaire refuse un défenseur absent (`jet_de_sauvegarde_contre`).
 		return details
 	var jet := DiceUtils.random_int(1, 20)
-	var valeur := cible.get_stat_totale(sauvegarde)
+	# ⚠️ LE DÉ EST TIRÉ AVANT LE BONUS, et c'est l'ordre d'origine : le bonus ne consomme rien pour une formule
+	# sans dé (« 2 »), et il ne se calcule que si un effet correspond — un combat sans ces bonus tire donc
+	# exactement ses dés comme avant.
+	var conditionnel := bonus_de_sauvegarde_contre(cible, effet, source)
+	var bonus := int(conditionnel.get("valeur", 0))
+	var valeur := cible.get_stat_totale(sauvegarde) + bonus
 	details["jet"] = jet
 	details["valeur"] = valeur
+	details["bonus"] = bonus
+	details["bonus_types"] = conditionnel.get("types", [])
 	details["tire"] = true
 	details["reussi"] = jet + valeur >= difficulte
 	return details
 
 
-func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int) -> bool:
+func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int,
+		source: FicheCapacite = null) -> bool:
 	# ⭐ UNE SEULE PORTE, UN SEUL DÉ : la forme courte ne fait que LIRE ce que la longue a mesuré.
-	return bool(details_jet_de_sauvegarde(cible, effet, difficulte).get("reussi", false))
+	return bool(details_jet_de_sauvegarde(cible, effet, difficulte, source).get("reussi", false))
+
+
+## ⭐⭐⭐ LE BONUS CONDITIONNEL D'UNE SAUVEGARDE (18 déc. 2026 — demande de l'auteur : « un système de bonus
+## spécifique aux jets de sauvegarde, quels qu'ils soient, contre certains types »).
+##
+## LA RÈGLE : on additionne, sur la CIBLE, les effets qui visent `SAUVEGARDES_CONTRE_TYPES` et dont la liste de
+## types recoupe celle de l'effet SUBI (voir `ReglesCombat.types_de_l_effet`). Leur formule EST leur valeur —
+## « 2 » pour +2, « -2 » pour un malus : c'est la convention du projet, un effet n'écrit jamais son signe
+## autrement.
+##
+## ⚠️⚠️ UNE LISTE VIDE VAUT « TOUS LES TYPES » : c'est l'ancien `ALL_SAVES` écrit avec la cible conditionnelle,
+## et il n'y a donc qu'une seule façon d'écrire un bonus à toutes les sauvegardes.
+##
+## ⚠️ À QUOI ELLE NE SERT PAS : rien ne déduit « objet ». Les bonus d'un objet vivent dans ses effets, et c'est
+## là que le mot s'écrit si l'auteur le veut (« +2 contre les objets »). « spell », lui, est déduit de la
+## catégorie de la capacité source.
+##
+## ⚠️ AUCUN DÉ N'EST CONSOMMÉ QUAND RIEN NE CORRESPOND : la formule n'est évaluée que pour un effet qui recoupe,
+## et une formule sans dé (« 2 ») n'en tire aucun — l'ordre des tirages d'un combat ne bouge donc pas.
+##
+## Rend `{ "valeur": int, "types": Array[String] }`, les types rendus étant ceux de l'EFFET SUBI qui ont
+## déclenché le bonus : c'est ce que le journal écrit, et ce qu'un test peut lire.
+func bonus_de_sauvegarde_contre(cible: FicheEntite, effet: EffetCapacite,
+		source: FicheCapacite = null) -> Dictionary:
+	var resultat := { "valeur": 0, "types": [] }
+	if cible == null or effet == null:
+		return resultat
+	var subis: Array[String] = ReglesCombat.types_de_l_effet(effet, source)
+	var total := 0
+	var declencheurs: Array[String] = []
+	for entree in cible.etats_actifs:
+		var porte: EffetCapacite = entree.get("effet")
+		if porte == null or porte.cible_stat != GameConstants.EffectTarget.SAUVEGARDES_CONTRE_TYPES:
+			continue
+		var communs := _types_communs(porte.types, subis)
+		if communs.is_empty():
+			continue
+		total += DiceUtils.get_value(porte.formule)
+		for mot in communs:
+			if not declencheurs.has(mot):
+				declencheurs.append(mot)
+	resultat["valeur"] = total
+	resultat["types"] = declencheurs
+	return resultat
+
+
+## Les types d'un BONUS qui recoupent ceux de l'effet SUBI. ⚠️ La liste vide du bonus vaut « tous les types »,
+## donc elle recoupe toujours — et les mots se comparent en minuscules, sans espaces autour.
+static func _types_communs(liste_du_bonus: Array[String], types_subis: Array[String]) -> Array[String]:
+	var communs: Array[String] = []
+	if liste_du_bonus.is_empty():
+		return types_subis.duplicate()
+	for mot in liste_du_bonus:
+		var propre := mot.strip_edges().to_lower()
+		if not propre.is_empty() and types_subis.has(propre) and not communs.has(propre):
+			communs.append(propre)
+	return communs
 
 
 ## ⭐ LA MARGE DE SÉCURITÉ du désamorçage, en POINTS de d20 : cinq. Un échec de cinq points ou moins

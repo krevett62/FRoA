@@ -2106,7 +2106,21 @@ enum EffectTarget {
 	## modificateur de la caractéristique en d20, voir GameConstants.BONUS_DEGATS_MAIN_SECONDAIRE).
 	## ⚠️ AJOUTÉE EN FIN D'ÉNUMÉRATION COMME TOUTES LES AUTRES, et pour la même raison : les .tres et les
 	## parties sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
-	PENALITE_MAIN_SECONDAIRE
+	PENALITE_MAIN_SECONDAIRE,
+	## ⭐⭐⭐ LES SAUVEGARDES CONTRE CERTAINS TYPES (18 déc. 2026 — demande de l'auteur : un bonus « spécifique
+	## aux jets de sauvegarde, quels qu'ils soient, contre certains types »).
+	##
+	## C'est le pendant CIBLÉ de `ALL_SAVES` : un effet qui la vise n'entre PAS dans le total ordinaire d'une
+	## sauvegarde (`FicheEntite.get_stat_totale` ne le voit jamais — donc aucune addition en double), et c'est
+	## la porte du jet qui l'ajoute, quand et seulement quand le type correspond (voir
+	## `ReglesD20.bonus_de_sauvegarde_contre`).
+	##
+	## ⚠️ ELLE NE SERT À RIEN SANS SA LISTE DE TYPES (`EffetCapacite.types`, et celle de la capacité par
+	## défaut) : une liste VIDE vaut « tous les types », c'est-à-dire exactement l'ancien `ALL_SAVES`.
+	##
+	## ⚠️⚠️ AJOUTÉE APRÈS `PENALITE_MAIN_SECONDAIRE`, donc à la toute fin, comme toutes les précédentes : les
+	## .tres et les parties sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
+	SAUVEGARDES_CONTRE_TYPES
 }
 
 ## ==============================================================================
@@ -3106,6 +3120,7 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 		EffectTarget.DD: return "DD des sorts"
 		EffectTarget.ATTAQUE_SORT: return "attaque des sorts"
 		EffectTarget.ALL_SAVES: return "toutes les sauvegardes"
+		EffectTarget.SAUVEGARDES_CONTRE_TYPES: return "sauvegardes contre certains types"
 		EffectTarget.ALL_RESISTANCES: return "toutes les résistances"
 		EffectTarget.FOR: return "Force"
 		EffectTarget.DEX: return "Dextérité"

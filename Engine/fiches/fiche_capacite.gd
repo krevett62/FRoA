@@ -210,6 +210,16 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## d'armure, ou une défense de sauvegarde — les règles d20 valent « 10 + la sauvegarde ».
 ## Sans objet pour une capacité en no_attack : là, ce sont les effets qui portent leur sauvegarde.
 @export_enum("classe_armure", "vigueur", "reflexe", "volonte") var defense_ciblee: String = "classe_armure"
+## ⭐⭐⭐ LES TYPES DE CETTE CAPACITÉ, pour tous ses effets qui n'en déclarent pas (18 déc. 2026 — décision de
+## l'auteur : « les deux, l'effet l'emporte s'il en a une »). C'est la commodité d'un sort qui n'a qu'un effet :
+## on écrit « psychique » une fois ici plutôt que de le répéter effet par effet.
+##
+## ⚠️ UN EFFET QUI A SA PROPRE LISTE L'EMPORTE ENTIÈREMENT (voir `EffetCapacite.types`) : on ne FUSIONNE pas les
+## deux, sinon un effet ne pourrait plus jamais RETIRER un mot donné par sa capacité.
+##
+## Voir `EffetCapacite.types` pour le vocabulaire (états du catalogue, mots des types de dégâts, mots libres), et
+## `ReglesCombat.types_de_l_effet` pour ce que le moteur en déduit tout seul.
+@export var types: Array[String] = []
 ## ⭐ LE SORT DEMANDE UN JET D'ATTAQUE (le « Firebolt », un rayon de givre) : il vise alors une
 ## DÉFENSE (`defense_ciblee`, la classe d'armure le plus souvent) comme n'importe quelle arme, et
 ## son bonus d'attaque ne vient PAS de l'arme tenue mais du sort lui-même — voir

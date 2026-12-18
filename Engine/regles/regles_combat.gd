@@ -219,6 +219,63 @@ func pose_un_etat_favorable(effet: EffetCapacite) -> bool:
 	return statut != null and statut.positif
 
 
+## ⭐⭐⭐ LES TYPES D'UN EFFET, TOUS ENSEMBLE (18 déc. 2026 — la pièce qui fait marcher les bonus de sauvegarde
+## contre certains types).
+##
+## DEUX SOURCES, ET LA PREMIÈRE SEULE S'ÉCRIT :
+##   • LES MOTS ÉCRITS PAR L'AUTEUR : `EffetCapacite.types`, ou ceux de sa CAPACITÉ quand l'effet n'en déclare
+##     aucun — ⚠️ l'effet l'emporte ENTIÈREMENT (on ne fusionne pas, sinon un effet ne pourrait plus jamais
+##     retirer un mot que sa capacité lui donne) ;
+##   • CE QUE LE MOTEUR SAIT DÉJÀ, et qui n'a donc pas à être recopié : le TYPE DE DÉGÂTS de l'effet (« feu »,
+##     « froid » — le nom de l'énumération en minuscules), l'ÉTAT qu'il inflige (« poison ») et sa FAMILLE
+##     (`type_statuts`, « fear »), et « spell » quand la capacité d'où il vient est de catégorie « Sort ».
+##
+## ⭐ C'EST CE QUI REND L'EXEMPLE DE L'AUTEUR VRAI SANS DONNÉE SUPPLÉMENTAIRE : un sort de feu est « feu » (son
+## type de dégâts) ET « spell » (sa catégorie), donc un objet donnant « +2 contre le feu » ou « +2 contre les
+## sorts » l'attrape ; et un sort étiqueté « psychique » à la main, qui ne fait aucun dégât psychique, ne l'est
+## que parce que l'auteur l'a écrit.
+##
+## ⚠️ TOUT EST RAMENÉ EN MINUSCULES, SANS ESPACES AUTOUR : « Feu », « feu » et « FEU » sont le même type. C'est
+## nécessaire, parce que les types de dégâts sont des INDEX là où les états sont des CHAÎNES — la comparaison,
+## elle, ne voit que des mots.
+## ⚠️ « AUCUN » N'EST PAS UN TYPE : un effet sans type de dégâts ne reçoit pas le mot « aucun », sinon tous les
+## sorts sans élément se ressembleraient.
+## ⚠️ AUCUN DÉ N'EST CONSOMMÉ ICI : la fonction ne fait que lire une fiche (l'ordre des tirages d'un tour est
+## sacré, voir l'avertissement en tête de IaDeMonstre).
+static func types_de_l_effet(effet: EffetCapacite, source: FicheCapacite = null) -> Array[String]:
+	var mots: Array[String] = []
+	if effet == null:
+		return mots
+	var ecrits: Array[String] = effet.types
+	if ecrits.is_empty() and source != null:
+		ecrits = source.types
+	for mot in ecrits:
+		_ajouter_un_type(mots, mot)
+	# LE TYPE DE DÉGÂTS : le nom du membre de l'énumération, en minuscules (« FEU » → « feu »).
+	if effet.type_degats != GameConstants.TypeDegats.AUCUN:
+		var noms := GameConstants.TypeDegats.keys()
+		var index := int(effet.type_degats)
+		if index >= 0 and index < noms.size():
+			_ajouter_un_type(mots, str(noms[index]))
+	# L'ÉTAT QU'IL POSE, ET SA FAMILLE (les deux sont déjà des mots du catalogue).
+	_ajouter_un_type(mots, effet.statut_inflige)
+	_ajouter_un_type(mots, effet.type_statuts)
+	# « SPELL » : la catégorie de la capacité d'origine. Le mot est celui de l'auteur, et il s'écrit tel quel
+	# dans une liste de types. (Rien ne déduit « objet » : les bonus d'un objet vivent dans ses effets, et c'est
+	# là que le mot s'écrit si l'auteur le veut — voir la note de FicheCapacite.types.)
+	if source != null and source.categorie == "Sort":
+		_ajouter_un_type(mots, "spell")
+	return mots
+
+
+## Ajoute un mot de type s'il dit quelque chose : les espaces autour et la casse ne comptent pas, et un mot
+## déjà présent ne se répète pas.
+static func _ajouter_un_type(mots: Array[String], mot: String) -> void:
+	var propre := mot.strip_edges().to_lower()
+	if not propre.is_empty() and not mots.has(propre):
+		mots.append(propre)
+
+
 ## ⭐⭐⭐ CE POUVOIR EST-IL BIENVEILLANT — ce qu'une créature peut se lancer À ELLE-MÊME (16 déc. 2026) ?
 ## C'est la question des DEUX PREMIÈRES PRIORITÉS de l'IA d'un monstre (le soin et le renfort), qui visent
 ## sa propre personne : un pouvoir qui soigne EN FAISANT MAL — une morsure vampirique, des DÉGÂTS et un
@@ -502,7 +559,12 @@ func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _diff
 ## ⚠️ LA BASE NE SAUVEGARDE RIEN : un système qui n'a pas cette mécanique — le d100 juge ses effets
 ## autrement, par son « effet secondaire » — laisse `a_sauvegarde` faux, et le journal ne dit donc rien de
 ## plus qu'avant. Seul le d20 la surcharge.
-func details_jet_de_sauvegarde(_cible: FicheEntite, _effet: EffetCapacite, difficulte: int) -> Dictionary:
+##
+## ⚠️ `source` EST LA CAPACITÉ D'OÙ VIENT L'EFFET, quand l'appelant la connaît : le d20 s'en sert pour les
+## BONUS CONDITIONNELS (les types d'un effet se lisent aussi sur sa capacité — voir `types_de_l_effet`). La
+## base l'ignore, et elle est facultative pour que rien ne casse chez ceux qui ne l'ont pas.
+func details_jet_de_sauvegarde(_cible: FicheEntite, _effet: EffetCapacite, difficulte: int,
+		_source: FicheCapacite = null) -> Dictionary:
 	return {
 		"a_sauvegarde": false, "tire": false, "jet": 0, "valeur": 0,
 		"dd": difficulte, "stat": "", "reussi": false,

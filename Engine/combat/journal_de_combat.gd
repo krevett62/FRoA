@@ -453,12 +453,15 @@ static func detail_de_la_sauvegarde(details: Dictionary) -> String:
 	if details.is_empty() or not bool(details.get("a_sauvegarde", false)) \
 			or not bool(details.get("tire", false)):
 		return ""
-	var bloc := "%s %d | %s %s | DD %d" % [
+	var bloc := "%s %d | %s %s%s | DD %d" % [
 		MOT_DU_JET, int(details.get("jet", 0)),
 		# ⭐ LE SIGNE : une sauvegarde du d20 est un BONUS (« Vigueur +3 »), pas un total — c'est le
 		# vocabulaire de la fiche (voir FicheEntite.get_modificateur_de_sauvegarde), et le signe le dit
 		# d'un coup d'œil. Un modificateur négatif s'écrit donc « Vigueur −1 », comme partout ailleurs.
 		str(details.get("stat", "")).capitalize(), GameConstants.formater_modificateur(int(details.get("valeur", 0))),
+		# ⭐⭐⭐ ET LE BONUS CONDITIONNEL SE DIT (18 déc. 2026 — décision de l'auteur : « montrer le bonus et
+		# son type ») : le total seul ne dirait jamais qu'un anneau a aidé. « (dont +2 contre feu) ».
+		_mention_du_bonus(details),
 		int(details.get("dd", 0)),
 	]
 	var reussi := bool(details.get("reussi", false))
@@ -467,6 +470,23 @@ static func detail_de_la_sauvegarde(details: Dictionary) -> String:
 		GameConstants.COULEUR_SOIN if reussi else GameConstants.COULEUR_MISS
 	)
 	return "%s : %s" % [bloc, verdict]
+
+
+## ⭐⭐⭐ LA MENTION D'UN BONUS CONDITIONNEL (18 déc. 2026) : « (dont +2 contre feu) ». Elle ne paraît QUE
+## quand un bonus a joué — un jet ordinaire s'écrit donc exactement comme avant, et le d100, qui ne détaille
+## pas ses sauvegardes, n'est pas concerné.
+##
+## ⚠️ LE BONUS EST DÉJÀ DANS LE TOTAL (`valeur`) : c'est la RÈGLE qui l'y a mis, et le journal ne fait que
+## dire d'où il vient. S'il n'était pas compté, un anneau protecteur n'aurait l'air de rien.
+static func _mention_du_bonus(details: Dictionary) -> String:
+	var bonus := int(details.get("bonus", 0))
+	if bonus == 0:
+		return ""
+	var mots := PackedStringArray()
+	for mot in (details.get("bonus_types", []) as Array):
+		mots.append(str(mot))
+	var contre := " contre %s" % "/".join(mots) if not mots.is_empty() else ""
+	return " (dont %s%s)" % [GameConstants.formater_modificateur(bonus), contre]
 
 
 ## LA FORMULE DES DÉGÂTS, telle que le classeur l'écrit : la stat qui donne les dégâts ET SA VALEUR, ce que le

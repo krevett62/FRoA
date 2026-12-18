@@ -466,7 +466,7 @@ class ReglesQuiNotentLaDifficulte extends ReglesCombat:
 	## doublerait que l'ancienne fonction ne serait plus appelé du tout — et l'essai ne prouverait plus
 	## rien, tout en restant vert. C'est le piège des doubles : ils doivent suivre la porte.
 	func details_jet_de_sauvegarde(
-		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int
+		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int, _source: FicheCapacite = null
 	) -> Dictionary:
 		difficulte_vue = difficulte
 		return {
@@ -522,7 +522,7 @@ class ReglesOuLaCibleResiste extends ReglesCombat:
 	## ⭐⭐ La même porte que l'espion ci-dessus : elle répond « oui, elle a résisté » — avec des nombres,
 	## pour que la phrase du journal ait de quoi s'écrire (voir JournalDeCombat.detail_de_la_sauvegarde).
 	func details_jet_de_sauvegarde(
-		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int
+		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int, _source: FicheCapacite = null
 	) -> Dictionary:
 		return {
 			"a_sauvegarde": true, "tire": true, "jet": 20, "valeur": 0,

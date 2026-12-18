@@ -191,6 +191,23 @@ extends Resource
 ## ANNULE = rien du tout, DEMI_DEGATS = la moitié. Laisser AUCUN tant que l'effet n'a pas de
 ## raison de s'annuler.
 @export var si_reussite: GameConstants.EffetSauvegarde = GameConstants.EffetSauvegarde.AUCUN
+## ⭐⭐⭐ LES TYPES DE CET EFFET (18 déc. 2026 — demande de l'auteur : « ajouter un array aux capacités/effets
+## contenant les types en string »). Ils servent DEUX FOIS, et c'est voulu :
+##   • ce que cet effet EST — « psychique », « feu », « spell », « objet »… : un sort peut être étiqueté
+##     psychique sans infliger un seul point de dégâts psychiques, et c'est alors cette étiquette qui compte ;
+##   • ce contre quoi un BONUS de sauvegarde s'applique, quand son effet vise `SAUVEGARDES_CONTRE_TYPES`
+##     (voir ReglesD20.bonus_de_sauvegarde_contre).
+##
+## Le vocabulaire est celui du CATALOGUE DU PROJET : les identifiants d'états (« poison », « fear »), les mots
+## des types de dégâts (« feu », « froid ») et les mots libres qu'on veut bien écrire. La comparaison ignore la
+## casse et les espaces autour — « Feu » et « feu » sont le même type.
+##
+## ⚠️ EN PLUS DE CES MOTS, LE MOTEUR EN DÉDUIT TOUT SEUL (voir ReglesCombat.types_de_l_effet) : le type de
+## dégâts de l'effet, l'état qu'il inflige et sa famille, et « spell » quand la capacité d'où il vient est de
+## catégorie « Sort ». Un sort de feu est donc « feu » ET « spell » sans que rien ne soit écrit ici.
+##
+## ⚠️ LA LISTE DE L'EFFET L'EMPORTE SUR CELLE DE SA CAPACITÉ (décision de l'auteur) : voir FicheCapacite.types.
+@export var types: Array[String] = []
 ## ⭐⭐ LA CARACTÉRISTIQUE QUI CALCULE LE DD DE CET EFFET. `NONE` (le défaut) = « comme ma CAPACITÉ,
 ## puis comme ma CLASSE » : le SPÉCIFIQUE l'emporte sur le général, et le cas normal est de ne rien
 ## écrire ici — voir FicheCapacite.caracteristique_incantation et DefinitionClasse.
