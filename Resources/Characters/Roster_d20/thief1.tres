@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_3f08l"]
 [ext_resource type="Resource" uid="uid://bajkbtdp31j6h" path="res://Resources/Items/d20_edited/shortbow.tres" id="2_3f08l"]
 [ext_resource type="Resource" uid="uid://buyegk48v5dit" path="res://Resources/Items/d20_edited/leather_armor.tres" id="3_3wt44"]
-[ext_resource type="Texture2D" uid="uid://bua0odslptwma" path="res://Assets/Portraits/Characters/cdyft2l.bmp" id="4_xa6fb"]
+[ext_resource type="Texture2D" uid="uid://ci1x3uav8daw2" path="res://Assets/Portraits/Characters/cdyft2l.png" id="4_3wt44"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_dnyjt"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_415e7"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_3wt44"]
@@ -11,7 +11,7 @@
 [resource]
 script = ExtResource("6_415e7")
 nom = "Thief1"
-icon = ExtResource("4_xa6fb")
+icon = ExtResource("4_3wt44")
 classe = 1
 race = 3
 dexterite = 16

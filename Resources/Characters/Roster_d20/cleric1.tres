@@ -2,17 +2,17 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_1rjy1"]
 [ext_resource type="Resource" uid="uid://in7ecxk0p0bt" path="res://Resources/Items/d20_edited/mace.tres" id="2_lghcv"]
-[ext_resource type="Texture2D" uid="uid://bpwycg7lkw06x" path="res://Assets/Portraits/Characters/cdymcl.bmp" id="3_0t2wm"]
 [ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="3_ri3sc"]
 [ext_resource type="Resource" uid="uid://dtqyhxurvqp4j" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="4_3nqw3"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_jgbuw"]
+[ext_resource type="Texture2D" uid="uid://bapslapwtjsyp" path="res://Assets/Portraits/Characters/cdymcl.png" id="5_ri3sc"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_u7m40"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="8_ri3sc"]
 
 [resource]
 script = ExtResource("6_u7m40")
 nom = "Cleric1"
-icon = ExtResource("3_0t2wm")
+icon = ExtResource("5_ri3sc")
 classe = 3
 race = 0
 alignement = 1

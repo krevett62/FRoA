@@ -12,14 +12,12 @@
 [ext_resource type="Texture2D" uid="uid://cx537qvyjby5u" path="res://Assets/Portraits/PSIV/Alys_large.png" id="9_gix3j"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_1tpp6"]
 [ext_resource type="Texture2D" uid="uid://ddu2sxh7femyx" path="res://Assets/Sprites/Characters/PSIV/Alys-sprite.png" id="11_geumk"]
-[ext_resource type="SpriteFrames" uid="uid://cr7g88nl1mq8c" path="res://Assets/Animations/Alys-marche.tres" id="12_marche"]
 
 [resource]
 script = ExtResource("3_spljm")
 nom = "Alys"
 icon = ExtResource("9_gix3j")
 sprite = ExtResource("11_geumk")
-animations_tactiques = ExtResource("12_marche")
 classe = 17
 race = 17
 alignement = 1

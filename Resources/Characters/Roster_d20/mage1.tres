@@ -5,15 +5,15 @@
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_oybgp"]
 [ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="3_wr52r"]
 [ext_resource type="Resource" uid="uid://ccwsblt7qf2yq" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="4_74txx"]
-[ext_resource type="Texture2D" uid="uid://dmxj6h1x5vuvp" path="res://Assets/Portraits/Characters/cdyfwl.bmp" id="4_oybgp"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="4_rhx54"]
 [ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="5_4tkyy"]
+[ext_resource type="Texture2D" uid="uid://ddqlaj8y3hqgd" path="res://Assets/Portraits/Characters/cdyfwl.png" id="6_wr52r"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_wr52r"]
 
 [resource]
 script = ExtResource("4_rhx54")
 nom = "Mage1"
-icon = ExtResource("4_oybgp")
+icon = ExtResource("6_wr52r")
 classe = 2
 race = 2
 alignement = 1

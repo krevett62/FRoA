@@ -4,15 +4,15 @@
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_01xwf"]
 [ext_resource type="Resource" uid="uid://beha1k30boc71" path="res://Resources/Items/d20_edited/longsword.tres" id="2_a64r1"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="2_tnytg"]
-[ext_resource type="Texture2D" uid="uid://b3pyda5ijs3d3" path="res://Assets/Portraits/Characters/cdymf2l.bmp" id="3_ejeod"]
 [ext_resource type="Resource" uid="uid://jv5r1xipt2lt" path="res://Resources/Items/d20_edited/smallshield.tres" id="3_vb0ax"]
 [ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="4_8iuuh"]
+[ext_resource type="Texture2D" uid="uid://cs528gyq35km3" path="res://Assets/Portraits/Characters/cdymf2l.png" id="5_vb0ax"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="8_vb0ax"]
 
 [resource]
 script = ExtResource("2_tnytg")
 nom = "Guerrier2"
-icon = ExtResource("3_ejeod")
+icon = ExtResource("5_vb0ax")
 classe = 0
 race = 0
 force = 15
