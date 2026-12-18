@@ -50,3 +50,4 @@ choix_sorts = {
 }
 croissance = SubResource("Resource_1qsot")
 caracteristique_incantation = 4
+scaling_dd = 3

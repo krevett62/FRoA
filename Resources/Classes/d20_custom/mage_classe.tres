@@ -40,4 +40,5 @@ equipement_de_depart = Array[Dictionary]([{
 pv_bonus_constitution = true
 croissance = SubResource("Resource_b8nai")
 caracteristique_incantation = 3
+scaling_dd = 3
 cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

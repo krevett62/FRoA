@@ -9,7 +9,7 @@ type_degats = 3
 formule = "1d10"
 level_scaling = 6
 scaling_strength = "1d10"
-level_scaling_offset = 4
+level_scaling_offset = 5
 categories_dispel = null
 
 [resource]
