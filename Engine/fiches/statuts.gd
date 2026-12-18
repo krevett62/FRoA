@@ -503,17 +503,16 @@ static func _charger_le_dossier() -> void:
 		push_error("Catalogue des états introuvable : %s" % DOSSIER_STATUTS)
 		return
 	var charges: Array[Statut] = []
-	dossier.list_dir_begin()
-	var nom := dossier.get_next()
-	while nom != "":
-		if not dossier.current_is_dir() and nom.ends_with(".tres"):
-			var statut := load(DOSSIER_STATUTS.path_join(nom)) as Statut
-			if statut == null:
-				push_error("État illisible : %s" % nom)
-			else:
-				charges.append(statut)
-		nom = dossier.get_next()
-	dossier.list_dir_end()
+	# ⚠️⚠️ ON PASSE PAR LE LISTER DE `FileUtils`, ET PLUS PAR UN FILTRE « .tres » (18 déc. 2026) : dans un
+	# build, Godot range `poison.tres` sous `poison.tres.remap` (mesuré sur un paquet réel) — un
+	# `ends_with(".tres")` ne trouvait donc RIEN, et le jeu partait sans un seul état. C'est le même piège
+	# que les classes et les races, et le même remède.
+	for chemin in FileUtils.get_files_in_dir(DOSSIER_STATUTS, ["tres"]):
+		var statut := load(chemin) as Statut
+		if statut == null:
+			push_error("État illisible : %s" % chemin)
+		else:
+			charges.append(statut)
 	if charges.is_empty():
 		push_error("Catalogue des états vide : aucun .tres dans %s" % DOSSIER_STATUTS)
 		return

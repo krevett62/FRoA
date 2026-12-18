@@ -26,15 +26,14 @@ class_name SignesDeChance
 ## savoir ce qui est offert sans lire le dossier deux fois de la même façon. Vide si le dossier n'existe pas.
 static func get_les_signes() -> Array[FicheCapacite]:
 	var signes: Array[FicheCapacite] = []
-	var dossier := DirAccess.open(GameConstants.DOSSIER_SIGNES_DE_CHANCE)
-	if dossier == null:
-		return signes
-	var fichiers := dossier.get_files()
+	# ⚠️⚠️ LE LISTER DE `FileUtils`, POUR LA MÊME RAISON QUE PARTOUT AILLEURS (18 déc. 2026) : dans un build,
+	# Godot range `signe.tres` sous `signe.tres.remap` (mesuré sur un paquet réel) — un filtre « .tres » ne
+	# trouvait donc RIEN, et plus un seul personnage ne recevait son signe, sans un mot. L'ordre du dossier
+	# ne suffit pas : on trie par nom de fichier.
+	var fichiers: Array[String] = FileUtils.get_files_in_dir(GameConstants.DOSSIER_SIGNES_DE_CHANCE, ["tres"])
 	fichiers.sort()
-	for nom in fichiers:
-		if not nom.ends_with(".tres"):
-			continue
-		var signe: FicheCapacite = load(GameConstants.DOSSIER_SIGNES_DE_CHANCE.path_join(nom))
+	for chemin in fichiers:
+		var signe: FicheCapacite = load(chemin) as FicheCapacite
 		if signe != null:
 			signes.append(signe)
 	return signes

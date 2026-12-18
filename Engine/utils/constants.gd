@@ -166,7 +166,7 @@ const PAUSE_DE_L_IA: float = 0.45
 ## constante est éteinte.
 ## ⚠️ Dans le COULOIR, il n'y a pas cette distinction : c'est un seul flux, joueurs et créatures mêlés, et l'option
 ## vaut donc pour tout le monde.
-const CLIC_A_CHAQUE_ACTION: bool = false
+const CLIC_A_CHAQUE_ACTION: bool = true
 
 ## ⭐⭐⭐ CE QUI SÉPARE DEUX ACTIONS QUAND LE CLIC EST ÉTEINT (voir ci-dessus), en SECONDES.
 ##
@@ -174,7 +174,7 @@ const CLIC_A_CHAQUE_ACTION: bool = false
 ## adversaire de son action — le tour d'un adversaire ne demande plus qu'UN clic, à la fin (demande de l'auteur :
 ## « pour le tour d'un adversaire on doit cliquer après leur déplacement et après leur action -> possible de mettre
 ## un seul clic à la fin de son tour »).
-const PAUSE_ENTRE_LES_ACTIONS: float = 0.75
+const PAUSE_ENTRE_LES_ACTIONS: float = 1.5
 
 ## ⭐⭐⭐ LES DEUX VITESSES DES ANIMATIONS DE COMBAT, CÔTE À CÔTE (17 déc. 2026 — demande de l'auteur : « tu peux
 ## regarder s'il y a une valeur qui gère aussi la vitesse des animations en tactique ? Si oui tu peux la mettre avec
@@ -195,8 +195,8 @@ const PAUSE_ENTRE_LES_ACTIONS: float = 0.75
 ##
 ## ⚠️⚠️ LES DEUX RALLONGENT AUSSI LA VIE DE LEUR EFFET, par la règle partagée `EffetsVisuels.duree_a_vitesse` : un
 ## effet ralenti qui disparaîtrait à l'heure d'avant se ferait couper au milieu.
-const VITESSE_DES_ANIMATIONS_EN_TACTIQUE: float = 0.70
-const VITESSE_DES_ANIMATIONS_EN_CLASSIQUE: float = 0.75
+const VITESSE_DES_ANIMATIONS_EN_TACTIQUE: float = 0.65
+const VITESSE_DES_ANIMATIONS_EN_CLASSIQUE: float = 0.65
 
 ## ⭐⭐⭐ CE QUI REND UNE CIBLE INDIGNE D'UN POUVOIR, POUR L'IA : sa résistance à l'ÉLÉMENT DE TOUCHE du pouvoir, en
 ## POUR CENT. Le classeur écrit la même règle dans ses fonctions de ciblage (`GameScripts.bas` : GetDamageTarget,
@@ -2788,13 +2788,21 @@ static func systeme_du_chemin(chemin: String) -> int:
 ## Tous les `.tres` d'un dossier, SOUS-DOSSIERS COMPRIS : c'est ainsi qu'un catalogue se lit sans
 ## qu'aucune liste n'ait à être tenue à jour — l'arène voit un dossier de travail dès qu'on le crée.
 ## L'ordre est celui du disque, les appelants trient.
+##
+## ⚠️⚠️ LA LECTURE EST CELLE DE `FileUtils.get_files_in_dir`, ET C'EST INDISPENSABLE À L'EXPORT (mesuré le
+## 18 déc. 2026, sur un paquet qui vient d'être écrit) : dans un build, Godot ne range pas
+## `guerrier_classe.tres` dans son dossier mais `guerrier_classe.tres.remap`, et met le contenu binaire
+## dans `.godot/exported/`. Un filtre sur « finit par .tres » ne trouve donc PLUS RIEN — mesuré :
+## « aucune classe », « aucune race », puis « CONFIGURATION IMPOSSIBLE À JOUER » et le jeu s'arrête.
+## ⚠️ ET IL N'Y A PAS DEUX FAÇONS DE LIRE UN DOSSIER : `FileUtils.get_files_in_dir` est le seul lister
+## qui connaisse cette règle (il est déjà utilisé par le roster, l'arène, les régions, le marché…), et
+## c'est lui que tous les catalogues prennent désormais — y compris cet appel-ci.
 static func fichiers_de(dossier: String) -> PackedStringArray:
 	var trouves := PackedStringArray()
 	if not DirAccess.dir_exists_absolute(dossier):
 		return trouves
-	for fichier in DirAccess.get_files_at(dossier):
-		if fichier.ends_with(".tres"):
-			trouves.append("%s/%s" % [dossier, fichier])
+	for chemin in FileUtils.get_files_in_dir(dossier, ["tres"]):
+		trouves.append(chemin)
 	for sous_dossier in DirAccess.get_directories_at(dossier):
 		trouves.append_array(fichiers_de("%s/%s" % [dossier, sous_dossier]))
 	return trouves
