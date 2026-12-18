@@ -15,10 +15,10 @@
 
 [resource]
 script = ExtResource("1_nmv66")
-id = "cendregarde_marchand"
-nom = "Marché de Cendregarde"
-description = "L'étal du marchand de Cendregarde."
-site_id = "cendregarde"
+id = "hautcol_marchand"
+nom = "Le Marché du Haut-Col"
+description = "L'étal du marchand du Haut-Col."
+site_id = "le_haut_col"
 stock_initial = Array[Dictionary]([{
 "item": ExtResource("2_ivle4"),
 "quantite": -1
@@ -52,6 +52,6 @@ stock_initial = Array[Dictionary]([{
 }, {
 "item": ExtResource("12_7jm13"),
 "quantite": -1
-}, {}])
+}])
 majoration_prix = 1.15
 taux_rachat = 1.05

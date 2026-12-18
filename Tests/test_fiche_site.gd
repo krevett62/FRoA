@@ -221,7 +221,11 @@ func test_marchand_du_lieu() -> void:
 
 	# Le marchand de Cendregarde est maintenant une BOUTIQUE : un .tres de res://Resources/Shops.
 	var boutiques := Marche.get_boutiques(ville)
-	_egal(boutiques.size(), 1, "Cendregarde a une boutique déclarée")
+	# ⚠️⚠️ LE NOMBRE N'EST PAS VERROUILLÉ (18 déc. 2026) : un lieu peut déclarer PLUSIEURS marchands —
+	# Cendregarde en a quatre depuis que l'auteur s'y est fait un marché, une épicerie, un apothicaire
+	# et un bazar. Ce qui compte ici est le MÉCANISME : le lieu DÉCLARE ses boutiques (et non plus un
+	# assortiment fabriqué), et la première de la liste est le marché de la ville.
+	_verifier(boutiques.size() >= 1, "Cendregarde déclare ses boutiques (%d)" % boutiques.size())
 	var marchand := boutiques[0]
 	_verifier(marchand.id == "cendregarde_marchand", "…celle de son marchand (%s)" % marchand.id)
 	_egal(marchand.site_id, "cendregarde", "…qui sait de quel lieu il vient")
