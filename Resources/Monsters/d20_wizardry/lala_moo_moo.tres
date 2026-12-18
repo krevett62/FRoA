@@ -100,14 +100,23 @@ type_degats = 12
 formule = "1d10+10"
 categories_dispel = PackedStringArray()
 
+
+[sub_resource type="Resource" id="Resource_etat_souffle"]
+script = ExtResource("2_e2oj0")
+type = 7
+formule = "0"
+chance = 40
+statut_inflige = "poison"
+categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_8dtfy"]
 script = ExtResource("1_fayrm")
 nom = "Souffle (poison)"
 description = "Souffle de poison.
-(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)
+Inflige l'état : Poison."
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_i04jq")])
+effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_i04jq"), SubResource("Resource_etat_souffle")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true

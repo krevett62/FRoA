@@ -76,14 +76,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_g4ln1"]
 script = ExtResource("2_3odc1")
-formule = "2d12+12"
+formule = "10d6"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_batnm"]
 script = ExtResource("1_r40cn")
 nom = "Souffle (air et mort)"
 description = "Souffle de air et mort.
-(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+(import Wizardry : le fichier ne donne pas les dégâts du souffle — il frappe 10d6, la moitié de son niveau)"
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_g4ln1")])

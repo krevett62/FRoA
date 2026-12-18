@@ -30,14 +30,14 @@ basic_attack = true
 [sub_resource type="Resource" id="Resource_u6jiv"]
 script = ExtResource("2_di56f")
 type_degats = 4
-formule = "5d30+0"
+formule = "6d6"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_s7dxm"]
 script = ExtResource("1_sj2t1")
 nom = "Souffle (froid)"
 description = "Souffle de froid.
-(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+(import Wizardry : le fichier ne donne pas les dégâts du souffle — il frappe 6d6, la moitié de son niveau)"
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_di56f")]([SubResource("Resource_u6jiv")])

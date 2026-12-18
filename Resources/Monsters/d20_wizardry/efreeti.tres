@@ -63,14 +63,14 @@ basic_attack = true
 [sub_resource type="Resource" id="Resource_jeqbu"]
 script = ExtResource("2_5piok")
 type_degats = 3
-formule = "2d8+0"
+formule = "6d6"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_0htks"]
 script = ExtResource("1_e476f")
 nom = "Souffle (feu)"
 description = "Souffle de feu.
-(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+(import Wizardry : le fichier ne donne pas les dégâts du souffle — il frappe 6d6, la moitié de son niveau)"
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_5piok")]([SubResource("Resource_jeqbu")])

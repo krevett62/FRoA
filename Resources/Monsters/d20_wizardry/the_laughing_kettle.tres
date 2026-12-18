@@ -104,14 +104,23 @@ type_degats = 2
 formule = "1d1+1"
 categories_dispel = PackedStringArray()
 
+
+[sub_resource type="Resource" id="Resource_etat_souffle"]
+script = ExtResource("2_alpt5")
+type = 7
+formule = "0"
+chance = 1
+statut_inflige = "petrified"
+categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_pebyo"]
 script = ExtResource("1_2nwoy")
 nom = "Souffle (terre et pierre)"
 description = "Souffle de terre et pierre.
-(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
+(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)
+Inflige l'état : Pétrifié."
 categorie = "Compétence"
 cost = 4
-effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_o7sc7")])
+effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_o7sc7"), SubResource("Resource_etat_souffle")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true

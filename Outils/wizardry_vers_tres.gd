@@ -147,6 +147,10 @@ const CHANCES_DES_ETATS: Dictionary = {
 	"paralysis": 30,
 	"level_drained": 15,
 	"dead": 1,
+	# ⭐ « Terre et pierre » (le souffle du gorgon, des seigneurs, du Laughing Kettle et d'Evil Eyes) :
+	# PETRIFIED, à la chance de la MORT SUBITE — les deux retirent définitivement du combat, et l'auteur
+	# vient de descendre la mort de 5 % à 1 % (voir ETATS_DES_SOUFFLES).
+	"petrified": 1,
 }
 
 ## Les DRAINS de caractéristique, et « armor destroyed » (qui devient un drain de DÉFENSE) : 20 %, le
@@ -186,6 +190,18 @@ const NOMS_DES_SOUFFLES: Dictionary = {
 	"Earth/Stone": "terre et pierre",
 	"Sleep": "sommeil",
 	"Air/Death": "air et mort",
+}
+
+## ⭐⭐⭐ LES ÉTATS DES SOUFFLES (demande de l'auteur, 18 déc. 2026 : « poison est un élément en tant que
+## type de dégâts mais représente aussi un statut, donc normalement ces souffles peuvent poser un état ;
+## pour terre/pierre en théorie on devrait utiliser PETRIFIED »).
+##
+## ⚠️ DEUX PORTES, ET ELLES NE S'EXCLUENT PAS : un mot du fichier peut être un ÉLÉMENT (le type de
+## dégâts, voir ELEMENTS_DES_SOUFFLES) ET un ÉTAT (ce qu'il pose). « Poison » est les deux — le contrôle
+## générique de `_souffle` le trouve donc tout seul, sans table à tenir. Cette table-ci ne sert qu'à ce
+## que le catalogue NOMME AUTREMENT : le fichier écrit « Earth/Stone », le moteur dit `petrified`.
+const ETATS_DES_SOUFFLES: Dictionary = {
+	"Earth/Stone": "petrified",
 }
 
 ## Le type de créature vers la CLASSE du moteur, quand elle en est une — et pas par son nom :
@@ -727,8 +743,17 @@ static func _nom_du_souffle(mot: String) -> String:
 	return str(NOMS_DES_SOUFFLES.get(mot, mot.to_lower()))
 
 
-## Le souffle : une capacité SANS jet de touche, de l'élément annoncé. ⚠️ Le fichier ne donne PAS
-## les dégâts du souffle : on reprend ceux de sa première attaque, et c'est signalé.
+## Le souffle : une capacité SANS jet de touche, de l'élément annoncé. ⚠️ Le fichier ne donne PAS les
+## dégâts du souffle : un souffle qui n'annonce AUCUN élément de dégâts frappe donc « Xd6 », X = la
+## moitié du niveau de la créature (demande de l'auteur, 18 déc. 2026). L'ancien repli — les dégâts de
+## sa première attaque — donnait des absurdités, un élémentaire d'eau à 5d30.
+##
+## ⭐⭐⭐ UN MOT DU FICHIER PEUT ÊTRE UN ÉLÉMENT **ET** UN ÉTAT : « Poison » est les deux. L'élément et
+## l'état se lisent donc SÉPARÉMENT, et les deux peuvent tomber sur la même fiche :
+##   • l'ÉLÉMENT → le type de dégâts (ELEMENTS_DES_SOUFFLES), le magique quand il n'a pas d'équivalent ;
+##   • l'ÉTAT    → `ETATS_DES_SOUFFLES` pour ce que le catalogue nomme autrement (« Earth/Stone » dit
+##                 `petrified`), sinon le mot lui-même quand c'est un identifiant du catalogue
+##                 (« Poison » → poison, « Sleep » → sleep).
 static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
 	notes: PackedStringArray) -> void:
 	var re_element := RegEx.create_from_string("\\(\\s*\\d+%\\s*,\\s*(?<element>[^)]+)\\)")
@@ -736,22 +761,29 @@ static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
 	var nom_element := "Feu"
 	var type_degats: GameConstants.TypeDegats = GameConstants.TypeDegats.FEU
 	var etat_du_souffle := ""
+	var element_connu := false
 	if trouve == null:
 		notes.append("« %s » : souffle sans élément lisible : %s" % [monstre.nom, texte])
 	else:
 		nom_element = trouve.get_string("element").strip_edges()
 		if ELEMENTS_DES_SOUFFLES.has(nom_element):
 			type_degats = ELEMENTS_DES_SOUFFLES[nom_element]
+			element_connu = true
+		if ETATS_DES_SOUFFLES.has(nom_element):
+			etat_du_souffle = str(ETATS_DES_SOUFFLES[nom_element])
 		elif _etat_existe(nom_element.to_lower()):
-			# ⭐ CERTAINS SOUFFLES N'INFLIGENT PAS DE DÉGÂTS ÉLÉMENTAIRES MAIS UN ÉTAT : « Breath
-			# attack(50%, Sleep) » endort. L'état existe au catalogue, on le pose — et le souffle
-			# garde ses dégâts, comme la morsure empoisonnée du pit fiend qui empoisonne ET blesse.
+			# ⭐ « Poison » est les DEUX : un élément (le type de dégâts, ci-dessus) ET un état. Le mot
+			# « Sleep », lui, n'est qu'un état. L'un n'empêche pas l'autre.
 			etat_du_souffle = nom_element.to_lower()
-		else:
+		if not element_connu and etat_du_souffle.is_empty():
 			# ⚠️ Un élément que le moteur ne connaît pas (« Air/Death ») : on ne le perd pas en
 			# silence, on le DIT et on retombe sur le magique — la seule valeur qui ne mente pas.
 			notes.append("« %s » : élément de souffle « %s » sans équivalent, écrit en magique" % [
 				monstre.nom, nom_element])
+		# ⭐ Un élément qui n'est QU'un état (le sommeil) n'a AUCUN élément de dégâts : c'est le magique,
+		# comme le repli ci-dessus — jamais le FEU par défaut, qui faisait cracher du feu à un
+		# élémentaire d'air endormeur.
+		if not element_connu:
 			type_degats = GameConstants.TypeDegats.MAGIQUE
 
 	var capacite := FicheCapacite.new()
@@ -760,12 +792,22 @@ static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
 	capacite.cost = GameConstants.AbilityCost.ATWILL
 	capacite.cible = GameConstants.Target.ENEMY_GROUP
 	capacite.no_attack = true
-	capacite.description = "Souffle de %s.\n(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)" % _nom_du_souffle(nom_element)
+	# ⭐ LES DÉGÂTS : Xd6 quand le souffle ne porte AUCUN état (le feu, le froid, l'air et mort) ; les
+	# dégâts de sa première attaque quand un état est le sujet du souffle (le poison, la terre et pierre,
+	# le sommeil). ⚠️ C'est bien l'ÉTAT qui décide, pas l'élément : « Poison » EST un élément, et il
+	# garde pourtant les dégâts de l'attaque parce qu'il empoisonne.
+	var formule := str(c["degats"]).split(" ")[0]
+	var note_degats := "on reprend ceux de l'attaque"
+	if etat_du_souffle.is_empty():
+		formule = "%dd6" % maxi(1, monstre.level / 2)
+		note_degats = "il frappe %s, la moitié de son niveau" % formule
+	capacite.description = "Souffle de %s.\n(import Wizardry : le fichier ne donne pas les dégâts du souffle — %s)" % [
+		_nom_du_souffle(nom_element), note_degats]
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.DAMAGE
 	effet.cible_stat = GameConstants.EffectTarget.HP
 	effet.type_degats = type_degats
-	effet.formule = str(c["degats"]).split(" ")[0]
+	effet.formule = formule
 	capacite.effets_hit = [effet]
 	if not etat_du_souffle.is_empty():
 		# ⭐⭐⭐ L'ÉTAT DU SOUFFLE VIT DANS UN EFFET, lui aussi (18 déc. 2026). ⚠️⚠️ L'ancien champ le posait

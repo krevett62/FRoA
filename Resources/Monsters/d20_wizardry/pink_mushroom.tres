@@ -29,7 +29,7 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_vpn8a"]
 script = ExtResource("2_u82g0")
-type_degats = 3
+type_degats = 8
 formule = "1d1+0"
 categories_dispel = PackedStringArray()
 
