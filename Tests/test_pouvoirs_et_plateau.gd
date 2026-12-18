@@ -20,6 +20,7 @@ extends Node
 ## (règle des tests du projet : ils ne dépendent pas d'une ressource de contenu).
 
 const DOSSIER := "res://Resources/Powers/d100_ps4"
+const CLASSEUR := "res://Docs/VBA/power_data.tsv"
 
 var echecs: Array[String] = []
 
@@ -56,6 +57,31 @@ func _les_fiches() -> Array[Dictionary]:
 		var chemin := "%s/%s" % [DOSSIER, f]
 		var pouvoir: FicheCapacite = ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE)
 		sortie.append({ "fichier": f, "pouvoir": pouvoir, "texte": FileAccess.get_file_as_string(chemin) })
+	return sortie
+
+
+## ⚠️ LES POUVOIRS QUI APPARTIENNENT À UN OBJET (Dimate, WoodCane…), LUS dans le classeur et JAMAIS
+## recopiés : leur description le dit. L'auteur n'a demandé de régler que les pouvoirs du dossier ;
+## un pouvoir d'objet garde donc les défauts du plateau, et ce test ne doit pas le lui reprocher.
+## Si le classeur n'est pas là, on ne saute personne (mieux vaut un faux rouge qu'un vrai silence).
+func _les_pouvoirs_d_objets() -> Dictionary:
+	var sortie := {}
+	var texte := FileAccess.get_file_as_string(CLASSEUR)
+	if texte.is_empty():
+		return sortie
+	var lignes := texte.split("\n")
+	var colonnes := lignes[0].split("\t")
+	var i_nom := colonnes.find("Power")
+	var i_aide := colonnes.find("Tooltip")
+	if i_nom < 0 or i_aide < 0:
+		return sortie
+	for i in range(1, lignes.size()):
+		var champs := lignes[i].split("\t")
+		var dernier := maxi(i_nom, i_aide)
+		if champs.size() <= dernier:
+			continue
+		if str(champs[i_aide]).to_lower().contains("item"):
+			sortie[str(champs[i_nom]).to_lower()] = true
 	return sortie
 
 
@@ -111,6 +137,8 @@ func test_un_soutien_vise_son_camp_sur_le_plateau() -> void:
 
 	var fautifs: Array[String] = []
 	var soutiens := 0
+	var objets := _les_pouvoirs_d_objets()
+	var ecartes := 0
 	for entree: Dictionary in _les_fiches():
 		var c: FicheCapacite = entree["pouvoir"]
 		if c == null:
@@ -119,6 +147,9 @@ func test_un_soutien_vise_son_camp_sur_le_plateau() -> void:
 			GameConstants.Target.ALLY, GameConstants.Target.ALL_ALLY, GameConstants.Target.SELF]
 		if not pour_un_allie:
 			continue
+		if objets.has(c.id):
+			ecartes += 1        # un pouvoir d'objet n'a pas à être réglé pour le plateau
+			continue
 		soutiens += 1
 		# ⚠️ On ne juge que les fiches qui PARLENT du plateau : celles qui n'ont jamais été réglées
 		# gardent le défaut, et c'est justement ce que ce test attrape.
@@ -126,5 +157,5 @@ func test_un_soutien_vise_son_camp_sur_le_plateau() -> void:
 			fautifs.append("%s (cible %s)" % [c.id, GameConstants.Target.keys()[int(c.cible)]])
 	_verifier(soutiens > 0, "le dossier porte des pouvoirs de soutien")
 	_verifier(fautifs.is_empty(), "un soutien ne vise pas son propre camp par défaut : %s" % ", ".join(fautifs))
-	print("  %d pouvoir(s) de soutien" % soutiens)
+	print("  %d pouvoir(s) de soutien, %d pouvoir(s) d'objet écarté(s)" % [soutiens, ecartes])
 	_fin("Un soutien vise son camp sur le plateau")

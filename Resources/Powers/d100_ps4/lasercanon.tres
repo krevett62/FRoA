@@ -34,5 +34,3 @@ poids_ia = 3
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_cw68e")
 range_squares = 8
-forme_de_zone = 5
-taille_de_zone = 2

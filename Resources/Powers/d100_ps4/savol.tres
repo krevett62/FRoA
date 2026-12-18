@@ -39,3 +39,5 @@ effets = Array[ExtResource("1_h76kh")]([SubResource("Resource_h8sf4")])
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_yn0lr")
 range_squares = 8
+forme_de_zone = 5
+taille_de_zone = 3

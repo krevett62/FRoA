@@ -41,3 +41,5 @@ poids_ia = 2
 effets = Array[ExtResource("1_lxvww")]([SubResource("Resource_evp6n")])
 parametres_d100 = SubResource("Resource_dmjva")
 range_squares = 8
+forme_de_zone = 5
+taille_de_zone = 3

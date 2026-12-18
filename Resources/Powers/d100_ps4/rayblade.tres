@@ -33,5 +33,3 @@ cout_mana = 0
 cible = 2
 parametres_d100 = SubResource("Resource_kk2v3")
 range_squares = 1
-forme_de_zone = 5
-taille_de_zone = 2

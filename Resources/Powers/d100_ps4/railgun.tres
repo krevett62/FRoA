@@ -32,5 +32,3 @@ cout_mana = 0
 cible = 2
 parametres_d100 = SubResource("Resource_3l64i")
 range_squares = 8
-forme_de_zone = 5
-taille_de_zone = 1

@@ -37,5 +37,3 @@ cible_les_morts = true
 statuts_immunises = PackedStringArray()
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_of7ak")
-range_squares = 1
-cible_plateau = 1

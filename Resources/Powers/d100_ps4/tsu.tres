@@ -36,5 +36,3 @@ effet_visuel = ExtResource("1_044vn")
 anim_tactical = ExtResource("1_044vn")
 effet_de_projectile = ExtResource("1_044vn")
 range_squares = 8
-forme_de_zone = 5
-taille_de_zone = 1

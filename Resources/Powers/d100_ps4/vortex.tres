@@ -31,5 +31,3 @@ cout_mana = 0
 cible = 2
 parametres_d100 = SubResource("Resource_ew3yk")
 range_squares = 0
-forme_de_zone = 2
-taille_de_zone = 5
