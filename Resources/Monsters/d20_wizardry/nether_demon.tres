@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hvpha"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_aruit"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4g7dr"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Greater_Demon.png" id="6_0fuwm"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Nether_Demon.png" id="6_0fuwm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_sy06t"]
 
 [sub_resource type="Resource" id="Resource_gfsho"]

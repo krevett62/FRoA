@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_t0fn0"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0r4f5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_srqxt"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Gaze_Hound.png" id="6_4kgi0"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Horbule.png" id="6_4kgi0"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_7t7qh"]
 
 [sub_resource type="Resource" id="Resource_47tl6"]

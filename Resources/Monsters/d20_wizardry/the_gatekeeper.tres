@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_4usfl"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_waffr"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_agix1"]
-[ext_resource type="Texture2D" uid="uid://dqx12cyoyn05g" path="res://Assets/Sprites/Monsters/Wizardry/High_Priest.png" id="10_7icto"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/The_Gatekeeper.png" id="10_7icto"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_tp1v5"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="100_poison_spray"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/produce_flame.tres" id="101_produce_flame"]
