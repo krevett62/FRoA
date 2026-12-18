@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_lure.tres" id="100_lightning_lure"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="101_magic_stone"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="102_sleep"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="103_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="103_cure_wounds"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderous_smite.tres" id="104_thunderous_smite"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="105_ray_of_enfeeblement"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="106_scorching_ray"]
@@ -67,12 +67,12 @@ pv_max = 30
 bonus_attaque = 5
 nb_attaques = 2
 degats = "1d4+1"
-"capacites_innées" = Array[ExtResource("1_ict05")]([SubResource("Resource_o42i7"), ExtResource("3_lfd0n"), ExtResource("4_gml4n"), ExtResource("100_lightning_lure"), ExtResource("101_magic_stone"), ExtResource("102_sleep"), ExtResource("103_soins_légers"), ExtResource("104_thunderous_smite"), ExtResource("105_ray_of_enfeeblement"), ExtResource("106_scorching_ray"), ExtResource("107_shatter"), ExtResource("108_flame_arrows"), ExtResource("109_glyph_of_warding"), ExtResource("110_haste"), ExtResource("111_vitriolic_sphere"), ExtResource("112_wall_of_fire"), ExtResource("113_blight"), ExtResource("114_contagion")])
+"capacites_innées" = Array[ExtResource("1_ict05")]([SubResource("Resource_o42i7"), ExtResource("3_lfd0n"), ExtResource("4_gml4n"), ExtResource("100_lightning_lure"), ExtResource("101_magic_stone"), ExtResource("102_sleep"), ExtResource("103_cure_wounds"), ExtResource("104_thunderous_smite"), ExtResource("105_ray_of_enfeeblement"), ExtResource("106_scorching_ray"), ExtResource("107_shatter"), ExtResource("108_flame_arrows"), ExtResource("109_glyph_of_warding"), ExtResource("110_haste"), ExtResource("111_vitriolic_sphere"), ExtResource("112_wall_of_fire"), ExtResource("113_blight"), ExtResource("114_contagion")])
 usages_max_capacites = {
 "banishing_smite": 1,
 "bigby_s_hand": 1,
 "sleep": 1,
-"soins_légers": 1,
+"cure_wounds": 1,
 "thunderous_smite": 1,
 "ray_of_enfeeblement": 1,
 "scorching_ray": 1,
@@ -91,7 +91,7 @@ cout_capacites = {
 "lightning_lure": 4,
 "magic_stone": 4,
 "sleep": 6,
-"soins_légers": 6,
+"cure_wounds": 6,
 "thunderous_smite": 6,
 "ray_of_enfeeblement": 6,
 "scorching_ray": 6,

@@ -13,7 +13,7 @@
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_fm5pw"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/frostbite.tres" id="100_frostbite"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/green_flame_blade.tres" id="101_green_flame_blade"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="102_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="102_cure_wounds"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderous_smite.tres" id="103_thunderous_smite"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="104_thunderwave"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="105_blindness_deafness"]
@@ -166,13 +166,13 @@ pv_max = 636
 bonus_attaque = 22
 nb_attaques = 4
 degats = "3d18+18"
-"capacites_innées" = Array[ExtResource("1_y0pkl")]([SubResource("Resource_q4mky"), SubResource("Resource_2lyp5"), SubResource("Resource_j12ca"), ExtResource("3_5o7d1"), ExtResource("4_i7txi"), ExtResource("5_3dvox"), ExtResource("6_bv40k"), SubResource("Resource_qe04p"), ExtResource("100_frostbite"), ExtResource("101_green_flame_blade"), ExtResource("102_soins_légers"), ExtResource("103_thunderous_smite"), ExtResource("104_thunderwave"), ExtResource("105_blindness_deafness"), ExtResource("106_blur"), ExtResource("107_branding_smite"), ExtResource("108_flame_arrows"), ExtResource("109_glyph_of_warding"), ExtResource("110_haste"), ExtResource("111_wall_of_fire"), ExtResource("112_blight"), ExtResource("113_compulsion"), ExtResource("114_destructive_wave"), ExtResource("115_dominate_person"), ExtResource("116_dream"), ExtResource("117_wall_of_ice"), ExtResource("118_wall_of_thorns"), ExtResource("119_blade_barrier"), ExtResource("120_regenerate"), ExtResource("121_incendiary_cloud")])
+"capacites_innées" = Array[ExtResource("1_y0pkl")]([SubResource("Resource_q4mky"), SubResource("Resource_2lyp5"), SubResource("Resource_j12ca"), ExtResource("3_5o7d1"), ExtResource("4_i7txi"), ExtResource("5_3dvox"), ExtResource("6_bv40k"), SubResource("Resource_qe04p"), ExtResource("100_frostbite"), ExtResource("101_green_flame_blade"), ExtResource("102_cure_wounds"), ExtResource("103_thunderous_smite"), ExtResource("104_thunderwave"), ExtResource("105_blindness_deafness"), ExtResource("106_blur"), ExtResource("107_branding_smite"), ExtResource("108_flame_arrows"), ExtResource("109_glyph_of_warding"), ExtResource("110_haste"), ExtResource("111_wall_of_fire"), ExtResource("112_blight"), ExtResource("113_compulsion"), ExtResource("114_destructive_wave"), ExtResource("115_dominate_person"), ExtResource("116_dream"), ExtResource("117_wall_of_ice"), ExtResource("118_wall_of_thorns"), ExtResource("119_blade_barrier"), ExtResource("120_regenerate"), ExtResource("121_incendiary_cloud")])
 usages_max_capacites = {
 "delayed_blast_fireball": 1,
 "finger_of_death": 1,
 "abi_dalzim_s_horrid_wilting": 1,
 "earthquake": 1,
-"soins_légers": 1,
+"cure_wounds": 1,
 "thunderous_smite": 1,
 "thunderwave": 1,
 "blindness_deafness": 1,
@@ -200,7 +200,7 @@ cout_capacites = {
 "earthquake": 6,
 "frostbite": 4,
 "green_flame_blade": 4,
-"soins_légers": 6,
+"cure_wounds": 6,
 "thunderous_smite": 6,
 "thunderwave": 6,
 "blindness_deafness": 6,

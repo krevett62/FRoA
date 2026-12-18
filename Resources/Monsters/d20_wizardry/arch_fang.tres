@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_p067k"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="100_acid_splash"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="101_booming_blade"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="102_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="102_cure_wounds"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderous_smite.tres" id="103_thunderous_smite"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="104_thunderwave"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="105_scorching_ray"]
@@ -71,11 +71,11 @@ pv_max = 64
 bonus_attaque = 9
 nb_attaques = 2
 degats = "1d4+2"
-"capacites_innées" = Array[ExtResource("1_yo6qb")]([SubResource("Resource_q4rr6"), ExtResource("3_vwweo"), ExtResource("4_eipqo"), ExtResource("100_acid_splash"), ExtResource("101_booming_blade"), ExtResource("102_soins_légers"), ExtResource("103_thunderous_smite"), ExtResource("104_thunderwave"), ExtResource("105_scorching_ray"), ExtResource("106_shatter"), ExtResource("107_silence"), ExtResource("108_stinking_cloud"), ExtResource("109_tidal_wave"), ExtResource("110_vampiric_touch"), ExtResource("111_wall_of_fire"), ExtResource("112_blight"), ExtResource("113_compulsion"), ExtResource("114_destructive_wave"), ExtResource("115_dominate_person"), ExtResource("116_dream"), ExtResource("117_flesh_to_stone"), ExtResource("118_forbiddance"), ExtResource("119_harm"), ExtResource("120_mordenkainen_s_sword")])
+"capacites_innées" = Array[ExtResource("1_yo6qb")]([SubResource("Resource_q4rr6"), ExtResource("3_vwweo"), ExtResource("4_eipqo"), ExtResource("100_acid_splash"), ExtResource("101_booming_blade"), ExtResource("102_cure_wounds"), ExtResource("103_thunderous_smite"), ExtResource("104_thunderwave"), ExtResource("105_scorching_ray"), ExtResource("106_shatter"), ExtResource("107_silence"), ExtResource("108_stinking_cloud"), ExtResource("109_tidal_wave"), ExtResource("110_vampiric_touch"), ExtResource("111_wall_of_fire"), ExtResource("112_blight"), ExtResource("113_compulsion"), ExtResource("114_destructive_wave"), ExtResource("115_dominate_person"), ExtResource("116_dream"), ExtResource("117_flesh_to_stone"), ExtResource("118_forbiddance"), ExtResource("119_harm"), ExtResource("120_mordenkainen_s_sword")])
 usages_max_capacites = {
 "delayed_blast_fireball": 1,
 "finger_of_death": 1,
-"soins_légers": 1,
+"cure_wounds": 1,
 "thunderous_smite": 1,
 "thunderwave": 1,
 "scorching_ray": 1,
@@ -100,7 +100,7 @@ cout_capacites = {
 "finger_of_death": 6,
 "acid_splash": 4,
 "booming_blade": 4,
-"soins_légers": 6,
+"cure_wounds": 6,
 "thunderous_smite": 6,
 "thunderwave": 6,
 "scorching_ray": 6,
