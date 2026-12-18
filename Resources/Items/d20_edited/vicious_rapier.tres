@@ -16,3 +16,5 @@ emplacement = 1
 effet_type = 1
 effet_value = "1d8"
 proprietes = Array[int]([1])
+portee = 1
+range_squares = 1

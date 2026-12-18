@@ -21,3 +21,5 @@ poids = 0.91
 emplacement = 1
 effet_type = 1
 proprietes = Array[int]([1, 2])
+portee = 1
+range_squares = 1

@@ -26,3 +26,5 @@ emplacement = 1
 effet_value = "1d6+1"
 proprietes = Array[int]([1, 2])
 bonus_attaque = 1
+portee = 1
+range_squares = 1

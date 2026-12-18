@@ -16,3 +16,5 @@ valeur_or = 5000
 poids = 1.82
 emplacement = 1
 effet_type = 2
+portee = 1
+range_squares = 1

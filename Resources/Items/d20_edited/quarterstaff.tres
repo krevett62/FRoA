@@ -14,5 +14,6 @@ valeur_or = 1
 poids = 1.82
 emplacement = 1
 effet_type = 2
-portee = 2
+portee = 1
 proprietes = Array[int]([0])
+range_squares = 1

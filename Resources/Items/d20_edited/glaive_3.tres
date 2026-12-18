@@ -19,3 +19,5 @@ poids = 2.73
 emplacement = 3
 effet_value = "1d10+3"
 bonus_attaque = 3
+portee = 2
+range_squares = 2

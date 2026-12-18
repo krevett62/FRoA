@@ -195,10 +195,26 @@ func test_les_objets_releves() -> void:
 	_verifier(dague.proprietes.has(GameConstants.ProprieteArme.FINESSE), "Elle est de finesse")
 	_verifier(dague.proprietes.has(GameConstants.ProprieteArme.LEGERE), "…et légère : elle va dans la main gauche")
 	_egal(dague.proprietes.size(), 2, "…et ce sont ses deux propriétés connues du moteur")
-	# La dague se LANCE (20/60 pieds) : elle peut donc frapper de loin.
-	_egal(dague.portee, 2, "Une arme de jet frappe à distance")
+	# ⭐⭐⭐ LES DEUX PORTÉES SONT SÉPARÉES (règle de l'auteur, 19 déc. 2026) : `portee` est la BANDE du combat
+	# classique — 1 = corps à corps, 2 = allonge, 3 = à distance — et une arme de JET reste une arme de corps
+	# à corps : la dague se tient en main, elle ne se tire pas. C'est `range_squares` qui chiffre le jet en
+	# cases — 20 pieds = 4 cases (5 pieds par case, et la PREMIÈRE des deux distances du compendium, celle
+	# qui porte sans malus).
+	_egal(dague.portee, 1, "Une arme de jet est une arme de corps à corps")
+	_egal(dague.range_squares, 4, "…et son jet porte à 4 cases (20 pieds)")
 	_verifier(not dague.description.is_empty(), "Elle a sa description")
 	_verifier(not dague.description.contains("Source:"), "…sans la ligne de source du compendium")
+
+	# ⭐⭐ ET UNE ARME QUI SE TIRE est de la bande des armes à distance (3), chiffrée en cases par sa première
+	# distance (l'arc long : 150 pieds = 30 cases). Elle porte la propriété DISTANCE — la SEULE donnée que le
+	# moteur croie pour séparer ce qui se tire de ce qui se frappe — sans quoi un arc, tenu à deux mains,
+	# touchait la majoration de dégâts d'une arme de mêlée.
+	var arc := _charger("longbow")
+	if arc != null:
+		_egal(arc.portee, 3, "L'arc long se tire : bande des armes à distance")
+		_egal(arc.range_squares, 30, "150 pieds = 30 cases (la première distance)")
+		_verifier(arc.possede_propriete(GameConstants.ProprieteArme.DISTANCE), "…et il porte la propriété DISTANCE")
+		_verifier(not arc.est_de_melange(), "…donc il n'est pas une arme de mêlée")
 
 	var cotte := _charger("chain_mail")
 	if cotte == null:

@@ -22,3 +22,5 @@ valeur_or = 50000
 poids = 2.73
 emplacement = 3
 effet_value = "2d6"
+portee = 1
+range_squares = 1

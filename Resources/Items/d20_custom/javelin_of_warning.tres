@@ -18,4 +18,5 @@ valeur_or = 500
 poids = 0.91
 emplacement = 1
 effet_type = 1
-portee = 2
+portee = 1
+range_squares = 6

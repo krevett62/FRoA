@@ -20,3 +20,5 @@ valeur_or = 5000
 poids = 1.36
 emplacement = 1
 proprietes = Array[int]([1, 2])
+portee = 1
+range_squares = 1

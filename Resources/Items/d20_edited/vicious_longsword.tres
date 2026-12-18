@@ -17,3 +17,5 @@ poids = 1.36
 emplacement = 1
 effet_value = "1d8"
 proprietes = Array[int]([0])
+portee = 1
+range_squares = 1

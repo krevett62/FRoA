@@ -29,3 +29,5 @@ effet_type = 2
 effet_value = "1d4+3"
 proprietes = Array[int]([2])
 bonus_attaque = 3
+portee = 1
+range_squares = 1

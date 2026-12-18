@@ -21,3 +21,5 @@ restriction_groupe = 12
 effet_type = 1
 effet_ability = 1
 portee = 3
+range_squares = 16
+proprietes = Array[int]([3])

@@ -19,5 +19,6 @@ poids = 0.45
 emplacement = 1
 effet_type = 1
 effet_value = "1d4"
-portee = 2
+portee = 1
 proprietes = Array[int]([1, 2])
+range_squares = 4

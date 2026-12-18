@@ -18,4 +18,6 @@ valeur_or = 500
 poids = 1.36
 emplacement = 1
 effet_value = "0"
-portee = 2
+portee = 3
+range_squares = 1
+proprietes = Array[int]([3])

@@ -15,3 +15,5 @@ emplacement = 1
 restriction_groupe = 6
 effet_value = "1d8"
 proprietes = Array[int]([0])
+portee = 1
+range_squares = 1

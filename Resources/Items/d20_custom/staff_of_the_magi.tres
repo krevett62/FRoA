@@ -34,3 +34,5 @@ valeur_or = 500000
 poids = 1.82
 emplacement = 1
 effet_value = "1d4"
+portee = 1
+range_squares = 1

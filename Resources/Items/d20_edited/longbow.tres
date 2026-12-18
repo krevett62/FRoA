@@ -23,4 +23,5 @@ restriction_groupe = 3
 effet_type = 1
 effet_value = "1d8"
 portee = 3
-proprietes = Array[int]([0])
+proprietes = Array[int]([0, 3])
+range_squares = 30

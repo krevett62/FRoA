@@ -19,5 +19,6 @@ poids = 1.36
 emplacement = 1
 restriction_groupe = 5
 effet_type = 1
-portee = 2
+portee = 1
 proprietes = Array[int]([0])
+range_squares = 4

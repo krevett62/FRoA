@@ -18,3 +18,5 @@ valeur_or = 0
 poids = 2.73
 emplacement = 1
 effet_value = "1d4"
+portee = 1
+range_squares = 1

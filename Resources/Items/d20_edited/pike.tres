@@ -19,3 +19,4 @@ restriction_groupe = 6
 effet_type = 1
 effet_value = "1d10"
 portee = 2
+range_squares = 2

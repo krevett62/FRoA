@@ -16,4 +16,6 @@ valeur_or = 1
 poids = 1.36
 emplacement = 1
 effet_value = "1d4"
-portee = 2
+portee = 3
+range_squares = 1
+proprietes = Array[int]([3])

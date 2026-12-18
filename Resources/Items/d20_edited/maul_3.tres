@@ -18,3 +18,5 @@ emplacement = 3
 effet_type = 2
 effet_value = "2d6+3"
 bonus_attaque = 3
+portee = 1
+range_squares = 1
