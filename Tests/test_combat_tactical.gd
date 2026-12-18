@@ -4972,3 +4972,99 @@ func test_le_bilan_d_un_pouvoir_dit_le_jet_et_l_element() -> void:
 
 	ecran.queue_free()
 	_fin(nom)
+
+
+## ⭐⭐⭐ L'ATTAQUE ARMÉE D'UNE ARME À CÔNE (19 déc. 2026). Retour de l'auteur, après avoir essayé : « en mode
+## tactique si j'utilise attaque cela touche une seule cible, en revanche si je l'utilise en mode objet j'ai bien
+## un beau cône comme il faut … juste dommage que l'attaque normale se trouve sans cône ».
+##
+## CE QUI EST ÉPROUVÉ : le bouton « Attaquer » ARME la ZONE quand l'unité a une attaque de base de zone (le tir en
+## cône d'une arme), et l'ORDINAIRE ne bouge pas quand elle n'en a pas. C'est la règle du moteur appliquée au
+## bouton : une créature qui déclare une attaque de base frappe AVEC ELLE (voir FicheEntite.get_attaques_de_base).
+##
+## ⚠️ L'ARME DE L'ESSAI EST MONTÉE À LA MAIN, et c'est voulu : aucun identifiant du catalogue n'est écrit ici, donc
+## l'auteur peut régler ses armes — les trois « pulse » comprises — sans faire tomber cet essai.
+func test_l_attaque_d_une_arme_a_cone_se_vise_en_zone() -> void:
+	var nom := "L'attaque d'une arme à cône se vise comme une zone, et l'ordinaire ne bouge pas"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	_verifier(ecran.unite_active == heros, "L'essai a bien le héros au tour")
+	_verifier(not ecran.action_prise, "…et son action est libre")
+
+	# 1. SANS ARME À CÔNE : le bouton arme le coup ordinaire, exactement comme avant.
+	ecran._on_attaquer()
+	_verifier(ecran.attaque_armee, "Sans attaque de base de zone, « Attaquer » arme le coup ordinaire")
+	_verifier(ecran.pouvoir_choisi.is_empty(), "…et ne choisit aucun pouvoir")
+
+	# 2. L'ARME À CÔNE : un pouvoir marqué `basic_attack`, de forme CONE — le montage des trois armes « pulse ».
+	var cone := FicheCapacite.new()
+	cone.nom = "Tir en cône de l'essai"
+	cone.cost = GameConstants.AbilityCost.ATWILL
+	cone.cible = GameConstants.Target.ENEMY_GROUP
+	cone.basic_attack = true
+	cone.forme_de_zone = GameConstants.FormeDeZone.CONE
+	cone.taille_de_zone = 10
+	cone.range_squares = 0
+
+	var capacites: Array[FicheCapacite] = [cone]
+	var regime: Array[String] = ["-1"]
+	var arme := FicheItem.new()
+	arme.nom = "Arme à cône de l'essai"
+	arme.type = GameConstants.TypeItem.ARME
+	arme.capacites_octroyees = capacites
+	arme.power_use = regime
+	for cle in heros.equipement.keys():
+		if heros.equipement[cle] == null:
+			arme.emplacement = cle
+			break
+	heros.equipement[arme.emplacement] = arme
+	_verifier(
+		arme.emplacement != GameConstants.SlotType.AUCUN,
+		"L'arme de l'essai a trouvé un emplacement libre sur son porteur"
+	)
+
+	# 3. LE BOUTON ARME LA ZONE. ⚠️ On demande d'abord à quelle entrée le choix correspond : l'écran doit prendre
+	# celle qui PORTE L'OBJET quand il en existe une — c'est celle du menu objets, celle que l'auteur a essayée.
+	var entree_avec_objet := false
+	for action in ActionsDeCombat.actions_possibles(heros):
+		if action.get("capacite", null) == cone and action.get("objet", null) != null:
+			entree_avec_objet = true
+
+	ecran.action_prise = false
+	ecran._on_attaquer()
+	_egal(ecran.attaque_armee, false, "Avec une attaque de base de zone, le coup ordinaire n'est plus armé")
+	var choisi: FicheCapacite = ecran.pouvoir_choisi.get("capacite", null)
+	_verifier(choisi == cone, "…c'est la ZONE qui est armée (obtenu : %s)" % str(choisi))
+	_verifier(
+		ecran.cibles_possibles.is_empty(),
+		"…et aucune créature n'est surlignée : c'est la CASE qui décide des cibles"
+	)
+	_verifier(
+		ecran.label_aide.text.contains("CASE"),
+		"La phrase annonce une case à viser : « %s »" % ecran.label_aide.text
+	)
+	_egal(
+		ecran.pouvoir_choisi.get("objet", null) != null, entree_avec_objet,
+		"L'entrée choisie est celle qui porte l'objet, quand il en existe une"
+	)
+	_verifier(
+		ReglesTactiques.est_directionnelle(choisi.forme_de_zone),
+		"Une attaque de base de zone est DIRECTIONNELLE : sa portée est sa taille, jamais un range_squares"
+	)
+	_egal(
+		ReglesTactiques.portee_effective_d_une_capacite(choisi), cone.taille_de_zone,
+		"…et elle porte exactement ce que la fiche déclare"
+	)
+
+	# 4. L'ACTION EST BIEN CELLE DU TOUR : sans zone, le même bouton rend la main au coup ordinaire — la
+	#    vérification qui empêche de croire que le bouton a changé pour tout le monde.
+	heros.equipement.erase(arme.emplacement)
+	ecran.pouvoir_choisi = {}
+	ecran._on_attaquer()
+	_verifier(ecran.attaque_armee, "Arme retirée, « Attaquer » redevient le coup ordinaire")
+
+	ecran.queue_free()
+	_fin(nom)

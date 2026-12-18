@@ -2053,10 +2053,52 @@ func _on_attaquer() -> void:
 	# ⭐ L'aperçu de zone s'efface tout seul avec lui : il se DÉDUIT du pouvoir choisi, rien à éteindre ici.
 	pouvoir_choisi = {}
 	rotation_du_mur = 0
+	# ⭐⭐⭐ L'ATTAQUE À CÔNE DE L'ARME TENUE (19 déc. 2026, retour de l'auteur : « en mode tactique si j'utilise
+	# attaque cela touche une seule cible, en revanche si je l'utilise en mode objet j'ai bien un beau cône …
+	# juste dommage que l'attaque normale se trouve sans cône »). Quand l'unité a une ATTAQUE DE BASE DE ZONE —
+	# le tir en cône des armes « pulse », dont le pouvoir est marqué `basic_attack` —, « Attaquer » l'ARME comme
+	# une ZONE et non comme une créature : on passe par le MÊME chemin que les pouvoirs de zone (l'aperçu de la
+	# forme, le clic sur une case, les cibles, la dépense de l'action), et il n'y a rien de plus à écrire.
+	# ⚠️ C'est la règle du moteur, pas une invention : une créature qui déclare une attaque de base frappe AVEC
+	# ELLE (voir FicheEntite.get_attaques_de_base), l'épée ne passant plus que par défaut.
+	# ⚠️ On prend l'entrée d'actions_possibles qui PORTE L'OBJET quand il y en a une : c'est celle du menu objets,
+	# celle que l'auteur a essayée, et c'est elle qui passe l'objet à la résolution.
+	# ⚠️ Sans attaque de base de zone, RIEN ne change : le coup reste celui d'avant, sur une créature.
+	var attaque_de_zone: Dictionary = _attaque_de_base_de_zone(unite_active)
+	if not attaque_de_zone.is_empty():
+		_choisir_un_pouvoir(attaque_de_zone)
+		return
 	attaque_armee = true
 	cibles_possibles = _cibles_a_portee(unite_active)
 	_dire("%s se prépare à frapper : cliquez une créature à portée." % _nom_colore(unite_active))
 	carte.queue_redraw()
+
+
+## ⭐⭐⭐ L'ATTAQUE DE BASE DE ZONE de cette unité, prête à être CHOISIE — vide quand elle n'en a pas, ce qui est
+## le cas ordinaire (une épée frappe une créature, et rien ne change).
+##
+## Elle cherche dans `ActionsDeCombat.actions_possibles()` — la liste que l'écran met en boutons — parce que
+## c'est la SEULE qui sache qu'un pouvoir peut être servi PAR UN OBJET (`objet` renseigné, voir
+## get_utilisations_disponibles) : le même tir part donc avec l'objet qu'il a été essayé avec, et la résolution
+## le reçoit. Une attaque de base que l'unité tient de sa propre fiche passe aussi, mais seulement si aucune
+## entrée portant un objet ne répond.
+##
+## ⚠️ DEUX CONDITIONS, ET LES DEUX COMPTENT : la capacité doit être UNE ATTAQUE DE BASE DE CETTE UNITÉ (voir
+## FicheEntite.est_attaque_de_base — un sort de zone lancé depuis la même fiche n'a rien à faire ici) et sa
+## forme doit être autre chose que SINGLE (une attaque à une seule cible n'est pas une zone).
+func _attaque_de_base_de_zone(qui: FicheEntite) -> Dictionary:
+	var repli: Dictionary = {}
+	for action in ActionsDeCombat.actions_possibles(qui):
+		var cap: FicheCapacite = action.get("capacite", null)
+		if cap == null or cap.forme_de_zone == GameConstants.FormeDeZone.SINGLE:
+			continue
+		if not qui.est_attaque_de_base(cap):
+			continue
+		if action.get("objet", null) != null:
+			return action
+		if repli.is_empty():
+			repli = action
+	return repli
 
 
 func _on_pouvoirs() -> void:
