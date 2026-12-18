@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_7wbnv"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_02mop"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_to2n3"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Gargoyle.png" id="6_5sbnx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Golem.png" id="6_5sbnx"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_exylo"]
 
 [sub_resource type="Resource" id="Resource_ykd6u"]
