@@ -10,8 +10,9 @@ extends Node
 ##
 ## ⭐ Le SOIN et les RENFORTS ne passent pas par ce nombre : c'est la règle du classeur
 ## (GameScripts.bas:689-719, les deux priorités ont leurs propres seuils : 90 % pour soi sous 45 % de
-## PV, 70 % pour un allié sous 40 %, 70 % pour un renfort). Une créature à 0 % peut donc encore
-## sauver un allié mourant — et c'est voulu.
+## PV, 70 % pour un allié sous 40 %, 70 % pour un renfort — seuil que l'auteur fait désormais baisser
+## de 20 par effet FAVORABLE DÉJÀ PORTÉ, voir GameConstants.SEUIL_DE_RENFORT). Une créature à 0 % peut
+## donc encore sauver un allié mourant — et c'est voulu.
 ##
 ## Mesures sur des tours d'IA, sans écran : `calculer_action_ia` est une fonction de calcul.
 
@@ -77,6 +78,25 @@ func _heros() -> FicheEntite:
 	fiche.pv_max = 30
 	fiche.pv_actuels = 30
 	return fiche
+
+
+## Un effet de laboratoire qui ne porte qu'un TYPE : la polarité d'un état se lit là-dessus (un BOOST ou un SOIN
+## est favorable, une CURSE ne l'est pas), et c'est tout ce que ces tests-ci lui demandent.
+func _effet(type_effet: GameConstants.Effect) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = type_effet
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "5"
+	return effet
+
+
+## Le premier état FAVORABLE du catalogue, ou null — trouvé PAR SA PROPRIÉTÉ, jamais par un identifiant écrit ici :
+## les données sont amenées à changer, et un état renommé ferait tomber ce test pour rien.
+func _un_statut_favorable() -> Statut:
+	for statut: Statut in Statuts.get_tous():
+		if statut.positif:
+			return statut
+	return null
 
 
 ## Une bête à un seul pouvoir offensif, sauf indication contraire.
@@ -434,3 +454,73 @@ func test_l_ia_ne_se_soigne_pas_avec_un_pouvoir_hostile() -> void:
 	_egal(lance, 0, "Elle ne se mord jamais pour se soigner")
 
 	_fin("Elle ne prend pas une morsure vampirique pour un soin")
+
+
+## ==============================================================================
+## 7. LE SEUIL D'UN RENFORT BAISSE AVEC CE QUE LA CRÉATURE PORTE DÉJÀ
+## ==============================================================================
+
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (18 déc. 2026), ses mots : « on peut passer le seuil à 70 - 20 par effet positif
+## déjà sur la créature, ce qui réduit les chances d'un deuxième puis d'un troisième, mais la priorité revient
+## à 70 % si elle subit un dispel ».
+##
+## ⚠️ ON ÉPROUVE LE SEUIL, PAS LA CHANCE : les autres tests de ce fichier mesurent des fréquences parce que
+## leurs règles SONT des fréquences ; ici la règle est un calcul, et huit cents tours n'en diraient pas plus long
+## qu'une addition. La fin du test, elle, est bien mesurée — à partir de quatre effets favorables le seuil tombe
+## à zéro, et un seuil nul est un résultat certain : aucun d100 ne fait 0.
+func test_le_renfort_est_plus_rare_si_la_creature_est_deja_aidee() -> void:
+	_debut("Le seuil d'un renfort baisse avec les effets favorables déjà portés")
+
+	var bete := _monstre(100)
+	_egal(IaDeMonstre.effets_positifs_en_cours(bete), 0, "Elle ne porte rien au départ")
+	_egal(IaDeMonstre.seuil_de_renfort(bete), GameConstants.SEUIL_DE_RENFORT,
+		"Sans rien porter, elle garde le seuil plein")
+
+	# ⭐ UN ÉTAT FAVORABLE, TROUVÉ PAR SA PROPRIÉTÉ dans le catalogue — jamais par un identifiant écrit ici.
+	var favorable: Statut = _un_statut_favorable()
+	if favorable == null:
+		_verifier(false, "Le catalogue ne porte aucun état favorable")
+	else:
+		bete.appliquer_statut(favorable.id, 5, "Essai")
+		_egal(IaDeMonstre.effets_positifs_en_cours(bete), 1, "Un état favorable se compte")
+		_egal(IaDeMonstre.seuil_de_renfort(bete),
+			GameConstants.SEUIL_DE_RENFORT - GameConstants.ECART_PAR_EFFET_POSITIF,
+			"…et il fait baisser le seuil d'un cran")
+
+		# ⭐⭐⭐ LE DISPEL REND SES 70 % : c'est toute la raison d'un seuil COMPTÉ plutôt que d'un plafond écrit.
+		_verifier(bete.retirer_statut(favorable.id) > 0, "Un dispel retire ses entrées")
+		_egal(IaDeMonstre.effets_positifs_en_cours(bete), 0, "…le compte revient à zéro")
+		_egal(IaDeMonstre.seuil_de_renfort(bete), GameConstants.SEUIL_DE_RENFORT,
+			"…donc la priorité revient au seuil plein")
+
+	# Un effet FAVORABLE monté ici, et un effet qui NUIT : le second ne se compte pas.
+	bete.etats_actifs.append({
+		"nom": "Renfort d'essai", "statut": "", "tours_restants": 5,
+		"effet": _effet(GameConstants.Effect.BOOST),
+	})
+	bete.etats_actifs.append({
+		"nom": "Malédiction d'essai", "statut": "", "tours_restants": 5,
+		"effet": _effet(GameConstants.Effect.CURSE),
+	})
+	_egal(IaDeMonstre.effets_positifs_en_cours(bete), 1, "Un renfort se compte, une malédiction non")
+	_egal(IaDeMonstre.seuil_de_renfort(bete),
+		GameConstants.SEUIL_DE_RENFORT - GameConstants.ECART_PAR_EFFET_POSITIF,
+		"…le seuil n'a donc baissé que d'un cran")
+
+	# ⭐⭐ ET LA CONSÉQUENCE, MESURÉE : à quatre effets favorables le seuil est à zéro, et une bête qui ne peut
+	# QUE renforcer n'en lance plus aucun. C'est cet « à zéro » qui rend la mesure certaine.
+	var renfort := _pouvoir("Marche hâtive", GameConstants.Effect.BOOST)
+	renfort.cible = GameConstants.Target.SELF
+	var comblee := _monstre(100, [renfort])
+	for i in range(4):
+		comblee.etats_actifs.append({
+			"nom": "Aide %d d'essai" % i, "statut": "", "tours_restants": 5,
+			"effet": _effet(GameConstants.Effect.BOOST),
+		})
+	_egal(IaDeMonstre.seuil_de_renfort(comblee), 0, "Quatre effets favorables mettent le seuil à zéro")
+	var compte := _mesurer(comblee, 40)
+	var lance := int(compte.get("capacite:Marche hâtive", 0))
+	print("  déjà quatre fois aidée, 100 %% de pouvoirs, sur 40 tours : %d renfort(s)" % lance)
+	_egal(lance, 0, "…elle n'en tente donc plus un seul")
+
+	_fin("Le seuil d'un renfort baisse avec les effets favorables déjà portés")

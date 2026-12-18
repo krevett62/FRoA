@@ -118,6 +118,11 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 	# ---------------------------------------------------------------------------------------------
 	# 2. RENFORT — un buff pour soi, une fois, et seulement s'il n'est pas déjà posé. Comme le soin, il ne passe pas
 	# par l'ai_bit.
+	# ⭐⭐⭐ SON SEUIL BAISSE AVEC CE QUE LA CRÉATURE PORTE DÉJÀ (18 déc. 2026 — la règle et ses raisons sont écrites
+	# dans GameConstants.SEUIL_DE_RENFORT) : 70 % quand rien ne l'aide encore, puis 50, 30, 10, 0. Une deuxième aide
+	# est donc plus rare qu'une première, et un dispel lui rend ses 70 % au tour suivant.
+	# ⚠️ Cela ne dit PAS « ce renfort-ci est déjà posé » (c'est a_deja_ce_renfort, juste en dessous) : cela dit
+	# « elle est déjà aidée », quelle que soit la source de l'aide.
 	# ---------------------------------------------------------------------------------------------
 	var sorts_renfort: Array[FicheCapacite] = []
 	for c: FicheCapacite in caps_dispo:
@@ -125,7 +130,7 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 		# un renfort pour soi.
 		if c != null and regles.est_renfort(c) and regles.est_bienveillant(c):
 			sorts_renfort.append(c)
-	if not sorts_renfort.is_empty() and DiceUtils.random_int(1, 100) <= 70:
+	if not sorts_renfort.is_empty() and DiceUtils.random_int(1, 100) <= seuil_de_renfort(monstre):
 		var sort_renfort := tirer_selon_poids(sorts_renfort, monstre)
 		if sort_renfort != null and not a_deja_ce_renfort(monstre, sort_renfort):
 			return { "capacite": sort_renfort, "cibles": [monstre], "sur_allie": true }
@@ -222,6 +227,38 @@ static func a_deja_ce_renfort(monstre: FicheEntite, cap: FicheCapacite) -> bool:
 			if effet.type == GameConstants.Effect.BOOST and effet.cible_stat == eff.cible_stat:
 				return true
 	return false
+
+
+## ⭐⭐⭐ COMBIEN D'EFFETS FAVORABLES LA CRÉATURE PORTE-T-ELLE DÉJÀ ? (18 déc. 2026 — la question que pose la
+## nouvelle règle de l'auteur : « on peut passer le seuil à 70 - 20 par effet positif déjà sur la créature ».)
+##
+## ⚠️⚠️ LA POLARITÉ NE SE JUGE PAS ICI : elle se lit sur la FICHE (`FicheEntite.get_effets_actifs`), qui la lit
+## elle-même sur l'effet — un BOOST ou un SOIN est favorable — et, pour un état qui n'a pas d'effet, sur le
+## CATALOGUE (`Statut.positif`). Une liste de « bons » états écrite dans ce fichier divergerait du catalogue au
+## premier état ajouté.
+##
+## ⚠️ ON COMPTE LES ENTRÉES, PAS LES POSES : une entrée = un état, ses effets fusionnés (c'est ce que le joueur
+## voit en pastilles). Deux sorts différents posés font donc deux entrées ; le même sort posé deux fois n'en fait
+## qu'une — et c'est bien « elle est déjà aidée » que la règle mesure, pas « combien de fois on l'a aidée ».
+static func effets_positifs_en_cours(monstre: FicheEntite) -> int:
+	if monstre == null:
+		return 0
+	var compte := 0
+	for entree: Dictionary in monstre.get_effets_actifs():
+		if bool(entree.get("positif", false)):
+			compte += 1
+	return compte
+
+
+## LE SEUIL D'UN RENFORT, calculé : 70 moins 20 par effet favorable déjà porté, jamais sous zéro (un seuil
+## négatif voudrait dire la même chose, autant l'écrire). La règle et ses raisons : voir
+## `GameConstants.SEUIL_DE_RENFORT`.
+##
+## ⚠️ AUCUN DÉ N'EST CONSOMMÉ ICI — la fonction ne fait que lire la fiche. C'est ce qui permet de l'appeler dans
+## la comparaison sans décaler la suite des tirages d'un tour (voir l'avertissement en tête de ce fichier).
+static func seuil_de_renfort(monstre: FicheEntite) -> int:
+	return maxi(0, GameConstants.SEUIL_DE_RENFORT
+		- GameConstants.ECART_PAR_EFFET_POSITIF * effets_positifs_en_cours(monstre))
 
 ## LE PLUS BLESSÉ D'UN CAMP, sous un seuil de PV donné — ou null. C'est le `_trouver_monstre_blesse` du couloir, ici
 ## pour que le plateau soigne ses alliés de la même façon.

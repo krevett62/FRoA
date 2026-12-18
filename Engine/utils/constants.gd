@@ -210,6 +210,25 @@ const VITESSE_DES_ANIMATIONS_EN_CLASSIQUE: float = 0.65
 ## 100 elle ne refuserait plus que les immunités franches, ce que le classeur ne fait pas.
 const RESISTANCE_QUI_ECARTE_UNE_CIBLE: int = 50
 
+## ⭐⭐⭐ LE SEUIL D'UN RENFORT POUR L'IA, ET CE QUI LE FAIT BAISSER (18 déc. 2026 — demande de l'auteur, ses mots :
+## « on peut passer le seuil à 70 - 20 par effet positif déjà sur la créature, ce qui réduit les chances d'un
+## deuxième puis d'un troisième, mais la priorité revient à 70 % si elle subit un dispel »).
+##
+## La règle : le seuil vaut SEUIL_DE_RENFORT moins ECART_PAR_EFFET_POSITIF par effet FAVORABLE DÉJÀ PORTÉ — donc
+## 70, 50, 30, 10, puis 0 (plus aucun renfort). L'IA continue de tirer AU POIDS lequel de ses renforts elle tente
+## (voir IaDeMonstre.tirer_selon_poids) : ces deux nombres décident SI elle tente, pas lequel — et c'est voulu,
+## l'auteur augmente le poids des sorts qu'il juge importants plutôt que de leur donner un tour de faveur.
+##
+## ⭐⭐ UN SEUIL COMPTÉ VIVANT VAUT MIEUX QU'UN PLAFOND ÉCRIT : la créature dépouillée par un dispel retrouve ses
+## 70 % au tour suivant, parce que le compte se refait à chaque tour et que rien n'en est gardé en mémoire
+## (IaDeMonstre.effets_positifs_en_cours). Un « deux renforts par combat » l'aurait laissée épuisée pour de bon.
+##
+## ⚠️ CE QUI COMPTE COMME « EFFET FAVORABLE » SE LIT SUR LA FICHE, jamais ici (FicheEntite.get_effets_actifs : un
+## effet de BOOST ou de SOIN est favorable, et pour un état c'est le CATALOGUE qui tranche — Statut.positif). Le
+## SOIN garde ses seuils à lui (45 % pour soi, 40 % pour un allié) : cette règle-ci ne concerne que les renforts.
+const SEUIL_DE_RENFORT: int = 70
+const ECART_PAR_EFFET_POSITIF: int = 20
+
 # ==============================================================================
 # LES FORMES DE ZONE — DE COMBIEN L'EXPLOSION SE RESSERRE
 # ==============================================================================
