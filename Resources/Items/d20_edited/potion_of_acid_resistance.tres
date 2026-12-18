@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fj68g"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_8d2l6"]
+[ext_resource type="Resource" path="res://Resources/Powers/d20_custom/potion_of_acid_resistance.tres" id="9_p0"]
+
+[resource]
+script = ExtResource("2_8d2l6")
+id = "potion_of_acid_resistance"
+nom = "Potion of Acid Resistance"
+description = "When you drink this potion, you gain resistance to acid damage for 1 hour."
+type = 4
+valeur_or = 500
+poids = 0.23
+effet_value = "0"
+
+capacite_utilisation = Array[ExtResource("1_fj68g")]([ExtResource("9_p0")])

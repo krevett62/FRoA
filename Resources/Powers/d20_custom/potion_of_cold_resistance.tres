@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_eff"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+
+[sub_resource type="Resource" id="Resource_eff"]
+script = ExtResource("1_eff")
+type = 2
+cible_stat = 57
+type_degats = 4
+formule = "50"
+duree_type = 2
+duree_tours = 1
+
+[resource]
+script = ExtResource("2_cap")
+id = "potion_of_cold_resistance"
+nom = "Potion of Cold Resistance"
+description = "Pouvoir d'usage de « Potion of Cold Resistance » (d20)."
+cost = 4
+cible = 6
+effets = Array[ExtResource("1_eff")]([SubResource("Resource_eff")])
+sort_de_camp = true
