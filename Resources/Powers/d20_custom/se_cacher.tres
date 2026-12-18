@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_4jj0l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_0p8di"]
+
+[resource]
+script = ExtResource("2_0p8di")
+id = "se_cacher"
+nom = "Se cacher"
+description = "Se dérober aux regards : un jet d'adresse contre la perception du meilleur adversaire. L'action du tour y passe."
+categorie = "Aptitude"
+patron = "se_cacher"
+cost = 4
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()

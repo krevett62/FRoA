@@ -576,7 +576,11 @@ func _selecteur_de_niveau(parent: Node) -> SpinBox:
 
 	var niveau := SpinBox.new()
 	niveau.min_value = 1
-	niveau.max_value = 100
+	# ⚠️⚠️ LE PLAFOND EST `MAX_LEVEL`, PAS 100 (18 déc. 2026 — l'auteur : « le niveau semble cappé à 100,
+	# alors qu'on a une constante MAX_LEVEL »). Le 100 était écrit EN CLAIR ici, et c'était le seul endroit
+	# du projet à le faire : la boîte de l'atelier lisait déjà la constante, et les deux écrans se
+	# contredisaient donc sur ce qu'un combattant peut atteindre.
+	niveau.max_value = GameConstants.MAX_LEVEL
 	niveau.value = 1
 	niveau.custom_minimum_size = Vector2(58, 0)
 	niveau.tooltip_text = "Niveau visé : l'arène y amène le combattant (jamais vers le bas)"

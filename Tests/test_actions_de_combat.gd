@@ -436,6 +436,64 @@ func test_lancer_une_capacite_marque_sa_cible() -> void:
 	_fin("Un sort lancé marque sa cible et laisse son lanceur intact")
 
 
+## ⭐⭐⭐ LE CONTRAT DU PATRON, LES DEUX FACES (18 déc. 2026 — question de l'auteur : « Et si on veut créer un sort
+## vraiment spécifique qui n'est pas codable avec les fonctions génériques d'effet qu'on a actuellement ? Impossible
+## de passer par un système de patron ? […] "vrai" on a terminé l'exécution du sort/capacité et on arrête là ;
+## "faux" le spécifique s'est exécuté et en plus on exécute le générique s'il y en a »).
+##
+## ⚠️⚠️ CE QUE CET ESSAI PREND DE FRONT : la capacité d'essai PORTE UN PATRON **ET** UN EFFET DE DÉGÂTS. Face « vrai »,
+## la cible ne doit RIEN perdre — l'effet générique n'a pas suivi ; face « faux », elle doit encaisser — le générique
+## a joué seul. Un crochet qui se contenterait de laisser passer le patron, ou un patron qui rendrait vrai sans rien
+## faire, tombent tous les deux ici (et pas dans l'essai voisin, qui n'a aucun patron à éprouver).
+##
+## ⚠️ LA CAPACITÉ EST MONTÉE ICI, ET LE PATRON EST CELUI DU MOTEUR : l'auteur réorganise son catalogue quand il veut,
+## et ce contrat doit tenir sans qu'aucune de ses fiches n'existe.
+func test_le_patron_decide_si_le_generique_suit() -> void:
+	_debut("Un patron qui rend vrai arrête tout ; un patron inconnu laisse jouer le générique")
+
+	var regles: ReglesCombat = GameState.get_regles()
+
+	# ① FACE « VRAI » : le patron existe, il rend VRAI, et l'effet de dégâts de la MÊME capacité ne s'applique pas.
+	var lanceur := _un_combattant("La voleuse", 20)
+	var adversaire := _un_combattant("Le guetteur", 40)
+	var pv_avant := adversaire.pv_actuels
+	var scriptee := _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite])
+	scriptee.nom = "La cachette de l'essai"
+	scriptee.patron = PatronsDeCapacite.PATRON_CACHETTE
+
+	var fait := ActionsDeCombat.lancer_une_capacite(regles, lanceur, scriptee, [adversaire])
+
+	_verifier(fait["valide"], "La capacité scriptée est allée jusqu'au bout")
+	_egal(
+		adversaire.pv_actuels, pv_avant,
+		"…et son effet générique n'a PAS suivi : le patron a tout fait, la couche s'est arrêtée"
+	)
+	_verifier(
+		fait.has("cachette_reussie"),
+		"…c'est le patron qui a parlé : il écrit dans le MÊME rapport que le générique"
+	)
+	_verifier(
+		not (fait["phrases"] as Array).is_empty(),
+		"…et il dit ce qu'il a fait, plutôt que de laisser le joueur devant un clic muet"
+	)
+
+	# ② FACE « FAUX » : le même montage avec un patron que le moteur n'écrit pas, donc le générique joue SEUL —
+	#    exactement comme avant que cette porte existe.
+	var victime := _un_combattant("La victime", 40)
+	var pv_victime_avant := victime.pv_actuels
+	var inconnue := _une_capacite([_un_effet_de_degats("1d6")] as Array[EffetCapacite])
+	inconnue.nom = "La capacité de l'essai"
+	inconnue.patron = "patron_que_le_moteur_n_ecrit_pas"
+
+	var ordinaire := ActionsDeCombat.lancer_une_capacite(regles, lanceur, inconnue, [victime])
+
+	_verifier(ordinaire["valide"], "Avec un patron inconnu, la capacité part quand même")
+	_verifier(victime.pv_actuels < pv_victime_avant, "…et le générique s'applique : la victime encaisse")
+	_verifier(not ordinaire.has("cachette_reussie"), "…sans que le patron s'en mêle, et sans que rien ne se taise")
+
+	_fin("Un patron qui rend vrai arrête tout ; un patron inconnu laisse jouer le générique")
+
+
 ## ⭐⭐ UNE CIBLE DÉJÀ MORTE N'EST PAS PRISE : c'est la règle de tous les pouvoirs du jeu, et elle se vérifie
 ## en mettant DEUX cibles devant le même sort — sans quoi le test passerait aussi bien si le sort ne faisait
 ## rien du tout.

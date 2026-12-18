@@ -25,6 +25,9 @@ style_magie = 1
 attaque_sournoise = "1d6+(niveau-1)*1d6"
 attaque = []
 attaques = [1, 1, 1, 1, 1, 1, 1, 2, 2, 2]
+capacites = {
+1: Array[String](["se_cacher"])
+}
 competences = {
 "crochetage": 2,
 "desamorcage": 2,

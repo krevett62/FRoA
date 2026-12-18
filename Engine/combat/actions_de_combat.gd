@@ -45,6 +45,15 @@ const ATTENDRE: String = "ATTENDRE"
 ## plateau fait de même : elles ne dépendent d'aucun objet ni d'aucune capacité.
 const ACTIONS_DE_BASE: Array[String] = [ATTAQUE, DEFENSE, CACHETTE]
 
+## ⭐⭐⭐ LES COMPÉTENCES & APTITUDES (demande de l'auteur, 18 déc. 2026 : « Compétences & Aptitudes » dans la liste
+## des commandes, avec « Se cacher » dedans) : ce qu'un personnage SAIT FAIRE, et qui ne se lance sur personne.
+##
+## ⚠️ CE N'EST PAS UN TYPE D'ORDRE : un ordre reste une ATTAQUE, une CACHETTE ou une CAPACITÉ — le vocabulaire
+## ci-dessus n'a pas bougé. « Aptitudes » est un REGROUPEMENT D'AFFICHAGE : le menu demande cette famille-là et reçoit
+## des entrées qui portent leur type habituel. C'est ce qui fait entrer « Se cacher » dans ce menu sans que les deux
+## écrans changent UNE ligne de ce qu'ils en font.
+const APTITUDES: String = "APTITUDES"
+
 
 ## ==============================================================================
 ## CONSTRUIRE UN ORDRE
@@ -107,6 +116,58 @@ static func actions_possibles(acteur: FicheEntite) -> Array[Dictionary]:
 			"utilisable": true,
 		})
 	return actions
+
+
+## ⭐⭐⭐ CE QUE LE MENU « COMPÉTENCES & APTITUDES » PROPOSE : les aptitudes du personnage — celles que sa CLASSE lui
+## a données (`DefinitionClasse.capacites`), un don, une origine, ou un objet qui les octroie. Aujourd'hui une seule
+## existe dans le catalogue du jeu : « Se cacher », donnée au Voleur.
+##
+## ⚠️⚠️ « SE CACHER » N'EST PLUS UNE ACTION DE BASE (18 déc. 2026, décision de l'auteur : « tout le monde ne pourra
+## pas se cacher ») : elle était proposée à TOUT LE MONDE parce qu'elle figurait dans `ACTIONS_DE_BASE`, et c'est
+## justement ce que les aptitudes viennent corriger. ⭐ Le vocabulaire d'un ordre n'a pas bougé pour autant
+## (`CACHETTE` reste un type d'ordre, voir le haut de ce fichier) : ce qui a changé, c'est QUI la propose.
+##
+## ⭐⭐⭐ CHAQUE ENTRÉE PORTE SON TYPE (`APTITUDES`) ET SA CAPACITÉ : c'est ce que l'écran route — il demande à
+## `PatronsDeCapacite` ce que le patron produit, et appelle SON propre gestionnaire (voir les deux écrans). Une
+## aptitude sans patron connu reste listée, et l'écran le dit franchement plutôt que de ne rien faire.
+##
+## ⚠️ ON PASSE PAR LA FICHE ET NON PAR UNE LISTE À PART : une aptitude listée ici est donc exactement celle que le
+## personnage possède — même filtre, mêmes objets. La seule question qu'on lui pose est « est-elle une aptitude ? »,
+## et elle y répond elle-même (`FicheCapacite.est_une_aptitude`).
+static func aptitudes_possibles(acteur: FicheEntite) -> Array[Dictionary]:
+	var aptitudes: Array[Dictionary] = []
+	if acteur == null:
+		return aptitudes
+	for capacite in acteur.get_capacites_connues():
+		if capacite == null or not capacite.est_une_aptitude():
+			continue
+		aptitudes.append({
+			"type": APTITUDES,
+			"capacite": capacite,
+			"objet": null,
+			"utilisable": acteur.peut_lancer(capacite),
+		})
+	return aptitudes
+
+
+## ⭐⭐⭐ L'IMAGE D'UNE ENTRÉE D'ACTION (demande de l'auteur, 18 déc. 2026 : « si on veut attribuer une icône dans les
+## sous-menus on ajoute un champ icon dans la ficheCapacite exactement comme pour la ficheItem »).
+##
+## ⚠️ ELLE VIT ICI, ET PAS DANS UN ÉCRAN : les deux sous-menus posent exactement la même question, et une image
+## écrite deux fois ferait deux vérités qui divergeraient au premier ajout — c'est la raison d'être d'IconesDesActions
+## DeCombat, écrite pour les quatre icônes de boutons.
+##
+## ⭐ NULLE QUAND NI LA CAPACITÉ NI L'OBJET N'EN PORTENT : c'est le cas ORDINAIRE tant que le catalogue est vide de ce
+## côté, et l'entrée s'affiche alors avec son seul mot — jamais avec une case vide. `FicheItem.icon` existait déjà
+## sans lecteur : c'est celui-ci.
+static func icone_de(action: Dictionary) -> Texture2D:
+	var capacite: FicheCapacite = action.get("capacite", null)
+	if capacite != null and capacite.icon != null:
+		return capacite.icon
+	var objet: FicheItem = action.get("objet", null)
+	if objet != null and objet.icon != null:
+		return objet.icon
+	return null
 
 
 ## ==============================================================================
@@ -445,6 +506,18 @@ static func lancer_une_capacite(
 	}
 	if regles == null or lanceur == null or cap == null:
 		rapport["raison"] = "rien à lancer"
+		return rapport
+
+	# ⭐⭐⭐ LE PATRON DE LA CAPACITÉ PASSE EN PREMIER (18 déc. 2026, contrat de l'auteur : « "vrai" on a terminé
+	# l'exécution du sort/capacité et on arrête là ; "faux" le spécifique s'est exécuté et EN PLUS on exécute le
+	# générique s'il y en a »). ⚠️ C'est le contrat du CLASSEUR, que le moteur applique déjà pour les IA de monstre
+	# (`If Application.Run(script, …) Then GoTo NextActor`, voir Engine/combat/ia_specifiques.gd) — les deux écrans
+	# en héritent ICI, gratuitement, parce que les capacités se lancent par cette seule porte.
+	#
+	# ⚠️ LA PORTE EST ICI, ET PAS DANS UN ÉCRAN : le couloir et le plateau exécutent par cette fonction (le couloir
+	# pendant la résolution de la manche), donc une capacité scriptée se comporte pareil des deux côtés. Et sans
+	# patron — tout le catalogue aujourd'hui —, elle ne fait que traverser : le générique suit, à l'identique.
+	if PatronsDeCapacite.executer(cap, lanceur, cibles, regles, rapport):
 		return rapport
 	# ⭐⭐⭐ LE d100 PASSE PAR LA MÊME VOIE QUE LE d20 DEPUIS LE 16 déc. 2026, et ce refus est ce qui l'en empêchait.
 	# Demande de l'auteur : « je ne parviens pas à lancer des pouvoirs en d100, ça bloque […] il faut laisser la

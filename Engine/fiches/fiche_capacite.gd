@@ -5,7 +5,39 @@ extends Resource
 @export var id: String = ""
 @export var nom: String = "Boule de feu"
 @export_multiline var description: String = "Inflige des dégâts de feu à un groupe d'ennemis."
-@export_enum("Sort", "Compétence", "Don") var categorie: String = "Sort"
+## ⭐⭐⭐ LES APTITUDES (décision de l'auteur, 18 déc. 2026 : « oui on peut essayer comme ça, mais je pense que
+## certaines capacités devront être codées en dur, peut-être en utilisant le champ de script comme pour les IA
+## spécifiques »). Une aptitude est une CAPACITÉ DU CATALOGUE comme les autres : elle se donne par la classe
+## (`DefinitionClasse.capacites`) ou par un don, elle a un nom, un coût — et sa CATÉGORIE la range dans le menu
+## « Compétences & Aptitudes » au lieu de la liste des sorts.
+##
+## ⭐⭐⭐ TOUT SE JOUE SUR CE MOT : `categorie` = « Aptitude », et le reste du jeu suit — l'entrée n'apparaît plus
+## dans les sorts (voir FicheEntite.get_capacites_a_proposer_en_combat), elle apparaît dans les aptitudes (voir
+## ActionsDeCombat.aptitudes_possibles). ⚠️ La valeur s'ajoute EN FIN : c'est une chaîne, donc rien à convertir,
+## mais on garde l'ordre pour que le menu de l'inspecteur ne bouge pas sous les doigts de l'auteur.
+const CATEGORIE_APTITUDE: String = "Aptitude"
+
+@export_enum("Sort", "Compétence", "Don", "Aptitude") var categorie: String = "Sort"
+## ⭐⭐⭐ LE PATRON D'UNE CAPACITÉ CODÉE EN DUR (18 déc. 2026) : le NOM du comportement que le moteur connaît,
+## exactement comme `FicheEntite.script_ia` porte « SC_Zio » pour l'IA d'un monstre. Le carrefour est
+## `Engine/patrons_de_capacite.gd` — c'est lui qui dit ce que chaque patron produit, et les deux écrans l'interrogent.
+##
+## ⭐⭐⭐ SON CONTRAT EST CELUI DU CLASSEUR, mot pour mot (voir `Engine/combat/ia_specifiques.gd`, qui le cite) :
+##     • VRAI  = le patron a TOUT fait — l'exécution s'arrête là (le coût, les résistances et les effets génériques
+##       ne s'ajoutent pas) ;
+##     • FAUX  = le patron a fait SA part — ou rien —, et le générique continue EN PLUS (les effets de la fiche, une
+##       IA normale, ce qu'un objet porte…).
+## C'est ce qui permet à un sort vraiment particulier de n'être que du code, à une capacité ordinaire de mélanger
+## les deux, et à un objet d'être « scripté » en lui donnant une capacité à patron.
+##
+## ⚠️ VIDE = CAPACITÉ PUREMENT DE DONNÉES (le cas de tout le catalogue aujourd'hui), et ce champ NE PEUT PAS
+## s'appeler « script » : Godot le réserve sur toute Resource, et `@export var script: String` REFUSE de compiler.
+@export var patron: String = ""
+## ⭐⭐⭐ L'ICÔNE DE LA CAPACITÉ (demande de l'auteur, 18 déc. 2026 : « si on veut attribuer une icône dans les
+## sous-menus on ajoute un champ icon dans la ficheCapacite exactement comme pour la ficheItem »). ⚠️ ELLE EST
+## FACULTATIVE ET VIDE PARTOUT AUJOURD'HUI : une capacité sans image s'affiche comme avant, avec son seul mot.
+## Le pendant exact est `FicheItem.icon`, et les deux sont lus au même endroit — les entrées du menu des pouvoirs.
+@export var icon: Texture2D
 @export var type: GameConstants.TypeCapacite = GameConstants.TypeCapacite.ACTIF
 ## Système de coût de la capacité. C'est LUI qui choisit la mécanique :
 ## MP (mana), SP (stamina), SLOT (emplacement de sort, à la D&D/Wizardry),
@@ -528,6 +560,14 @@ func est_utilisable_au_camp() -> bool:
 ## (Combat._remplir_liste_sorts), les pouvoirs d'un monstre et le choix de l'IA
 ## (FicheEntite.get_capacites_utilisables) ? Un rituel n'en est pas une : c'est ici, et nulle part
 ## ailleurs, que `rituel` se lit. La fiche, elle, continue de la MONTRER.
+## ⭐⭐ CETTE CAPACITÉ EST-ELLE UNE APTITUDE ? ⚠️ La question se pose ICI, et une seule fois : la fiche, les deux
+## écrans et le carrefour des patrons la lisent par cette porte (voir FicheEntite.get_capacites_a_proposer_en_combat
+## et ActionsDeCombat.aptitudes_possibles). Comparer la chaîne à la main dans trois fichiers ferait trois vérités,
+## et la première fiche mal orthographiée passerait entre les mailles sans que rien ne le dise.
+func est_une_aptitude() -> bool:
+	return categorie == CATEGORIE_APTITUDE
+
+
 func est_utilisable_en_combat() -> bool:
 	return not rituel
 

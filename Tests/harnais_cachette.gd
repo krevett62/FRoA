@@ -5,8 +5,11 @@ extends Node
 ## ⚠️ POURQUOI CE FICHIER EXISTE : le banc d'essai (`Scenes/Debug/combat_debug.tscn`) est un écran de
 ## PRÉPARATION, et les items de ses menus vivent dans des POPUPS — qu'aucun outil ne peut viser par
 ## leur texte. Ce harnais court-circuite la préparation : il monte le combat LUI-MÊME, avec un voleur
-## et deux monstres, donc l'écran de combat s'ouvre immédiatement et son bouton « Se cacher » est un
-## vrai contrôle, cliquable (à la main comme par un outil).
+## et deux monstres, donc l'écran de combat s'ouvre immédiatement.
+##
+## ⚠️⚠️ « SE CACHER » N'EST PLUS UN BOUTON DE LA COLONNE (18 déc. 2026, demande de l'auteur) : l'action a
+## déménagé dans le menu « Compétences & Aptitudes », et c'est CE bouton-là qu'on clique — il porte son mot, donc
+## un outil le vise par son texte comme avant. Le geste est donc le même, un cran plus bas.
 ##
 ## Ce qu'on vient y vérifier : le clic commande l'ordre, le jet se joue à la RÉSOLUTION, le journal
 ## l'écrit, et une attaque ensuite DÉCOUVRE le personnage (voir Discretion et combat.gd).
@@ -56,6 +59,13 @@ func _le_voleur() -> FicheEntite:
 	fiche.pv_max = maxi(fiche.pv_max, 30)
 	fiche.pv_actuels = fiche.pv_max
 	fiche.attaque_sournoise = "5"
+	# ⭐⭐⭐ SON APTITUDE (18 déc. 2026) : « se cacher » ne se donne plus à tout le monde — c'est une aptitude du
+	# CATALOGUE, que la CLASSE accorde (le Voleur, au niveau 1). ⚠️ Une fiche de roster écrite AVANT ce rattachement
+	# ne la porte pas dans son grimoire : on la lui apprend ici, exactement comme le fait la naissance
+	# (voir FicheEntite, « LES CAPACITÉS DU NIVEAU 1 »). Et si le catalogue ne la connaît pas, on le DIT : un menu
+	# vide sans explication ferait croire que le harnais est cassé.
+	if fiche.apprendre_capacite("se_cacher") == null:
+		print("[HARNAIS] ⚠️ l'aptitude « se_cacher » est introuvable au catalogue : le menu ne la proposera pas.")
 	return fiche
 
 

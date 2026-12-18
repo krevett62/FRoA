@@ -22,6 +22,7 @@ const DUNGEON_SCENE: String = "res://Scenes/Dungeon/dungeon.tscn"
 const MAX_EQUIPES: int = 4
 const MAX_CHARACTERS: int = 20
 const MAX_LEVEL: int = 500
+const MAX_ATTRIBUTES: int = 100
 const BASE_CRIT_MULTIPLIER: float = 1.5
 ## Majoration du modificateur de dégâts d'une arme tenue à DEUX MAINS : le personnage y ajoute
 ## 1,5 × le modificateur de la caractéristique de l'arme (« une fois et demie »).
@@ -1044,17 +1045,33 @@ const DD_BASE: int = 10
 ## ⭐ LA CROISSANCE DU DD PAR LE NIVEAU : certaines éditions font monter la difficulté des sorts avec
 ## celui qui les lance — et c'est la seule façon de donner un DD à un pouvoir qui n'en a pas d'écrit
 ## et que rien ne caractéristique (un monstre du compendium, un souffle).
-##   • AUCUNE       — la difficulté ne suit pas le niveau : le cas par défaut, et celui de la 3e ;
-##   • DEMI_NIVEAU  — la moitié du niveau, arrondie vers le bas (la 4e édition) ;
-##   • NIVEAU       — le niveau entier.
+##   • AUCUNE             — la difficulté ne suit pas le niveau : le cas par défaut, et celui de la 3e ;
+##   • DEMI_NIVEAU        — la moitié du niveau, arrondie vers le bas (la 4e édition) ;
+##   • NIVEAU             — le niveau entier ;
+##   • BONUS_DE_MAITRISE  — le bonus de maîtrise de la 5e édition : +2, puis +1 tous les quatre niveaux.
+##                          C'est LUI que la 5e ajoute au DD d'un sort, et non le niveau entier.
 ##
 ## ⚠️ Un `dd_fixe` écrit sur l'effet (« DC 18 » du compendium) l'emporte sur tout cela : une
 ## difficulté ÉCRITE ne se calcule pas.
+##
+## ⚠️⚠️ L'OPTION S'AJOUTE EN FIN D'ÉNUMÉRATION, JAMAIS AU MILIEU : `scaling_dd` est écrit dans les .tres et
+## dans les parties par son INDEX. Une classe ou un effet qui déclarait DEMI_NIVEAU doit continuer de le lire
+## — un décalage mettrait « niveau entier » là où l'auteur a écrit « demi-niveau ».
 enum ScalingDD {
 	AUCUNE,
 	DEMI_NIVEAU,
-	NIVEAU
+	NIVEAU,
+	BONUS_DE_MAITRISE
 }
+
+## ⭐⭐⭐ LA FORMULE DU BONUS DE MAÎTRISE (5e édition), ÉCRITE EN FORMULE COMME LE RESTE : c'est ici qu'on la
+## règle entre deux essais, sans toucher au code, et `niveau` est celui du LANCEUR. La progression de la 5e :
+## +2 du niveau 1 au 4, puis +1 tous les quatre niveaux (+3 au 5, +4 au 9, +5 au 13, +6 au 17) — et au-delà
+## elle continue de monter, parce qu'un plafond de campagne n'a rien à faire dans une formule.
+##
+## ⚠️ ELLE VIT ICI ET NULLE PART AILLEURS : `FicheEntite.get_dd_de_base` la LIT (comme IDENTIFICATION_SEUILS
+## l'est par son propre lecteur), et personne ne recopie « 2 + niveau / 4 » en clair.
+const DD_BONUS_DE_MAITRISE: String = "2 + (niveau - 1) / 4"
 
 # ⭐⭐ LA CUMULABILITÉ D'UN MODIFICATEUR — quand DEUX sources touchent la MÊME valeur, s'ajoutent-elles,
 ## ou une seule compte-t-elle ? C'est la question que pose chaque lecture de statistique (voir
@@ -2055,7 +2072,22 @@ enum EffectTarget {
 	## FicheEntite.get_resistance_totale), et la seule différence est le mot qu'on écrit dans la donnée.
 	##
 	## ⚠️ AJOUTÉE EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
-	RESISTANCE
+	RESISTANCE,
+	## ⭐⭐⭐ LA PÉNALITÉ DU JET DE LA MAIN SECONDAIRE (18 déc. 2026 — demande de l'auteur : « j'aimerais qu'on
+	## définisse également un “Pénalité attaque main secondaire” — ça permet par la suite des dons améliorant
+	## ce style de combat »). C'est ce qu'un combattant SUBIT quand il frappe de la gauche : le jet de cette
+	## main la SOUSTRAIT (voir FicheEntite.get_bonus_attaque_arme(true)).
+	##
+	## C'est une statistique comme les autres, et c'est là tout son intérêt : le champ de la fiche est la base
+	## (0 par défaut, donc RIEN ne change pour l'existant), et un DON, un OBJET ou un ÉTAT s'y ajoute — une
+	## valeur NÉGATIVE est donc un bonus. Un don qui améliore ce style de combat n'est ainsi qu'une ligne de
+	## donnée, jamais une ligne de code de plus.
+	##
+	## ⚠️ Elle ne touche QUE la touche, jamais les dégâts : ceux-ci ont leur propre règle (la moitié du
+	## modificateur de la caractéristique en d20, voir GameConstants.BONUS_DEGATS_MAIN_SECONDAIRE).
+	## ⚠️ AJOUTÉE EN FIN D'ÉNUMÉRATION COMME TOUTES LES AUTRES, et pour la même raison : les .tres et les
+	## parties sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
+	PENALITE_MAIN_SECONDAIRE
 }
 
 ## ==============================================================================
@@ -3049,6 +3081,9 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 		EffectTarget.ABSORPTION: return "absorption"
 		EffectTarget.ALL_STATS: return "toutes les caractéristiques"
 		EffectTarget.TOUS_JETS: return "tous les jets"
+		# ⭐ LA PÉNALITÉ DE LA MAIN SECONDAIRE (18 déc. 2026) : un MALUS, et son résumé doit se lire comme tel
+		# (« pénalité main secondaire 4 »). Un don qui l'annule écrit une valeur négative, et le résumé suit.
+		EffectTarget.PENALITE_MAIN_SECONDAIRE: return "pénalité main secondaire"
 		EffectTarget.DD: return "DD des sorts"
 		EffectTarget.ATTAQUE_SORT: return "attaque des sorts"
 		EffectTarget.ALL_SAVES: return "toutes les sauvegardes"

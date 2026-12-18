@@ -350,6 +350,16 @@ func get_animations_tactiques() -> SpriteFrames:
 ## augmente — il se lit comme n'importe quelle statistique (« attaques_main_secondaire », donc
 ## EffectTarget.ATTAQUES_MAIN_SECONDAIRE), et pas directement : un don ou un état s'y ajoute.
 @export var attaques_main_secondaire: int = 1
+## ⭐⭐⭐ LA PÉNALITÉ DU JET DE LA MAIN SECONDAIRE (18 déc. 2026, demande de l'auteur : « j'aimerais qu'on
+## définisse également un “Pénalité attaque main secondaire” — ça permet par la suite des dons améliorant ce
+## style de combat »). Elle se lit comme n'importe quelle statistique (« penalite_main_secondaire », donc
+## `EffectTarget.PENALITE_MAIN_SECONDAIRE`), et pas directement : un don, un objet ou un état S'Y AJOUTE —
+## une valeur négative est donc un bonus, et c'est exactement ainsi qu'un don améliore ce style.
+##
+## ⚠️⚠️ ELLE N'EST SOUSTRAITE QUE DU JET DE LA GAUCHE (voir get_bonus_attaque_arme) et vaut 0 par défaut : le
+## d20 de la 5e ne connaît pas de pénalité à deux armes, donc RIEN ne change pour les fiches existantes. La 3e
+## frappait à −4 (sa variante à −2) : c'est une classe ou une édition qui l'écrira, jamais le moteur.
+@export var penalite_main_secondaire: int = 0
 
 @export_group("Système")
 ## À quel SYSTÈME DE RÈGLES cette fiche appartient : les PV, les dégâts et les caractéristiques
@@ -1909,6 +1919,12 @@ func get_dd_de_base(
 			dd += int(float(level) / 2.0)
 		GameConstants.ScalingDD.NIVEAU:
 			dd += level
+		GameConstants.ScalingDD.BONUS_DE_MAITRISE:
+			# ⭐⭐⭐ LE BONUS DE MAÎTRISE DE LA 5e (18 déc. 2026, demande de l'auteur) : c'est LUI que la 5e
+			# ajoute au DD d'un sort, et non le niveau entier — « +2, puis +1 tous les quatre niveaux ».
+			# La formule est une CONSTANTE (voir GameConstants.DD_BONUS_DE_MAITRISE) : on la règle là-bas,
+			# et c'est ici, et nulle part ailleurs, qu'on la lit.
+			dd += Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, level, false)
 	return dd
 
 
@@ -2634,6 +2650,10 @@ func get_stat_totale(nom_stat: String) -> int:
 		"initiative": total = initiative
 		"nb_attaques": total = nb_attaques
 		"attaques_main_secondaire": total = attaques_main_secondaire
+		# ⭐⭐⭐ LA PÉNALITÉ DE LA MAIN SECONDAIRE (18 déc. 2026) : son champ est la BASE, comme les deux du
+		# dessus — c'est ce qui permet à un DON de la RÉDUIRE sans qu'on touche jamais à la fiche, et c'est
+		# toute la raison d'en avoir fait une statistique (voir EffectTarget.PENALITE_MAIN_SECONDAIRE).
+		"penalite_main_secondaire": total = penalite_main_secondaire
 		# ⭐⭐⭐ LES PV : le champ est la BASE (la somme de TOUS les dés de vie), et le reste s'y ajoute À LA
 		# LECTURE — « niveau × modificateur » de Constitution (voir get_pv_de_constitution) et le bonus de
 		# PV par niveau de la race (voir get_pv_bonus_de_race). C'est ce qui rend un changement de
@@ -3096,6 +3116,7 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		"initiative": return GameConstants.EffectTarget.INITIATIVE
 		"nb_attaques": return GameConstants.EffectTarget.NB_ATTAQUES
 		"attaques_main_secondaire": return GameConstants.EffectTarget.ATTAQUES_MAIN_SECONDAIRE
+		"penalite_main_secondaire": return GameConstants.EffectTarget.PENALITE_MAIN_SECONDAIRE
 		"pv_max": return GameConstants.EffectTarget.PV_MAX
 		"mp_max": return GameConstants.EffectTarget.MP_MAX
 		"sp_max": return GameConstants.EffectTarget.SP_MAX
@@ -3438,6 +3459,12 @@ func get_capacites_a_proposer_en_combat(sans_les_objets: bool = false) -> Array[
 	var propres: Array[FicheCapacite] = get_capacites_propres()
 	for cap in get_capacites_connues():
 		if cap.type != GameConstants.TypeCapacite.ACTIF or not cap.est_utilisable_en_combat():
+			continue
+		# ⭐⭐⭐ LES APTITUDES ONT LEUR PROPRE MENU (18 déc. 2026, décision de l'auteur : « Se cacher » devient une
+		# aptitude du catalogue). ⚠️ L'EXCLUSION EST ICI, ET PAS DANS UN ÉCRAN : cette fonction est ce que les DEUX
+		# écrans lisent pour leurs sorts (la liste du classique, le menu du plateau), et une aptitude y ferait
+		# doublon avec le menu « Compétences & Aptitudes ». La même règle écrite deux fois finirait par diverger.
+		if cap.est_une_aptitude():
 			continue
 		if sans_les_objets and not propres.has(cap):
 			continue
@@ -4913,8 +4940,18 @@ func get_modificateur_degats_arme(main_secondaire: bool = false) -> int:
 ## l'arme. `main_secondaire` lit l'arme de la GAUCHE : le jet de la main secondaire suit la
 ## caractéristique de SON arme, à sa valeur pleine — c'est aux DÉGÂTS que la moitié s'applique (voir
 ## get_modificateur_degats_arme).
+## ⭐⭐⭐ LA PÉNALITÉ DE LA MAIN SECONDAIRE ENTRE DANS CE TOTAL (18 déc. 2026, demande de l'auteur) : elle est
+## SOUSTRAITE du seul jet de la GAUCHE, et vaut 0 par défaut — donc rien ne bouge tant que rien ne l'écrit.
+## C'est une statistique comme les autres, si bien qu'un don peut la RÉDUIRE (une valeur négative l'inverse en
+## bonus) : c'est ainsi qu'on améliore ce style de combat, sans une ligne de code de plus.
+##
+## ⚠️ Les DÉGÂTS ont leur propre règle (voir get_modificateur_degats_arme, et BONUS_DEGATS_MAIN_SECONDAIRE) :
+## c'est bien la TOUCHE que celle-ci corrige, pas l'appui du coup.
 func get_bonus_attaque_arme(main_secondaire: bool = false) -> int:
-	return get_stat_totale("attaque") + get_modificateur_attaque(main_secondaire)
+	var bonus := get_stat_totale("attaque") + get_modificateur_attaque(main_secondaire)
+	if main_secondaire:
+		bonus -= get_stat_totale("penalite_main_secondaire")
+	return bonus
 
 ## Vrai si l'arme est utilisée à deux mains : arme à deux mains, ou arme versatile
 ## pour laquelle la prise à deux mains a été choisie (voir definir_tenue_deux_mains)

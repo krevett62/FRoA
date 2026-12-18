@@ -210,7 +210,11 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 	# d'icône »). ⚠️ Le fichier `icon-equip.png` EXISTAIT et la table des icônes connaissait l'action : c'est cet
 	# écran-ci qui oubliait de la POSER, et aucune icône posée à la main ne le lui aurait appris — cet essai-là,
 	# si : il exigeait seulement que le bouton ne soit pas MUET, et son mot « Équiper » le sauvaient.
-	var habitues := ["BtnAttaquer", "BtnDefense", "BtnCacher", "BtnMagie", "BtnEquiper"]
+	# ⭐⭐⭐ ET LA CACHETTE A LAISSÉ SA PLACE À LA CATÉGORIE (18 déc. 2026, décision de l'auteur : « utilise l'icône pour
+	# la catégorie du coup, en renommant l'icône de façon appropriée ») : « Se cacher » n'est plus un bouton de la
+	# colonne, c'est « Compétences & Aptitudes » qui porte l'image (l'ancienne, renommée `icon-aptitudes.png`). Le
+	# compte des cinq fichiers distincts ne bouge donc pas — c'est bien le MÊME mécanisme qu'on éprouve.
+	var habitues := ["BtnAttaquer", "BtnDefense", "BtnAptitudes", "BtnMagie", "BtnEquiper"]
 	var image_annoncee := ["BtnObjet", "BtnFuir"]
 	var sans_icone := ["BtnRetour"]
 

@@ -75,6 +75,11 @@ const HAUTEUR_JOURNAL: float = 240.0
 ## petit — les fichiers d'icônes portent eux-mêmes des marges transparentes autour du motif — et les quatre
 ## actions ressemblaient à des bandeaux. ⭐ C'est LE SEUL nombre à tourner pour agrandir ou rétrécir les icônes.
 const HAUTEUR_BOUTON_D_ACTION: float = 72.0
+## ⭐⭐⭐ LE MOT DE LA CACHETTE (demande de l'auteur, 18 déc. 2026 : « Compétences & Aptitudes », « Se cacher » dedans).
+## ⚠️ ÉCRIT UNE SEULE FOIS, ET SERVI AUX DEUX ENDROITS QUI EN ONT BESOIN : l'infobulle du bouton qui porte l'action
+## (voir `_poser_les_icones_des_actions`) et l'entrée du menu qui l'appelle (voir `_libelle_du_pouvoir`). L'écran
+## classique fait le même partage, avec le mot de SON bouton.
+const LIBELLE_CACHER: String = "Se cacher"
 ## ⭐⭐⭐ L'ÉCHELLE DES EFFETS SUR CE PLATEAU (16 déc. 2026, retour de l'auteur : « l'animation part bien mais est
 ## un poil petite, x2 je pense qu'on y serait »). ⚠️ ELLE EST ICI, ET PAS DANS LES SCÈNES D'EFFET : c'est la règle
 ## que les fiches écrivent elles-mêmes — « une même morsure ne se pose ni au même endroit, ni à la même échelle »
@@ -216,6 +221,10 @@ var label_aide: Label = null
 var label_journal: RichTextLabel = null
 ## Les boutons du tour, mis à jour à chaque changement d'unité active (voir _mettre_les_boutons_a_jour).
 var bouton_defense: Button = null
+## ⚠️⚠️ LE BOUTON DE LA CACHETTE A QUITTÉ LA COLONNE LE 18 DÉC. 2026 (demande de l'auteur : « Se cacher » devient
+## une option du menu « Compétences & Aptitudes ») — IL N'EST PAS SUPPRIMÉ POUR AUTANT : c'est lui qui porte le mot de
+## l'action et son icône, et c'est son gestionnaire (`_on_cacher`) que l'entrée du menu appelle. Rien d'autre n'a
+## bougé : ni ses conditions, ni son jet, ni la façon dont les essais le lisent.
 var bouton_cacher: Button = null
 ## ⭐⭐ LE BOUTON D'ATTAQUE, gardé pour pouvoir S'ÉTEINDRE comme les autres (15 déc. 2026 : « le bouton attaque
 ## ne se grise jamais même après avoir attaqué »). Il était le SEUL des quatre sans membre, donc le seul que
@@ -286,6 +295,11 @@ var bouton_objet: Button = null
 ## déplacement sont deux ressources séparées, `_depenser_l_action()` paie l'action SANS toucher aux cases bleues.
 ## Équiper en profite comme les autres actions — c'est exactement ce qu'on veut d'une règle bien placée.
 var bouton_equiper: Button = null
+## ⭐⭐⭐ LE BOUTON « COMPÉTENCES & APTITUDES » (demande de l'auteur, 18 déc. 2026), posé juste après « Sorts &
+## Capacités » — c'est la place que la même action tient dans le combat classique, et les deux écrans doivent offrir
+## les mêmes actions DANS LE MÊME ORDRE. ⚠️ Il n'a PAS d'icône : l'auteur n'en a fourni aucune pour cette action-là,
+## et on n'en invente pas (voir IconesDesActionsDeCombat) — il garde donc son mot, comme « Fin du tour ».
+var bouton_aptitudes: Button = null
 ## ⭐⭐⭐ LA FICHE DE PERSONNAGE, MONTÉE DANS CET ÉCRAN (décision de l'auteur : « on réutilise toujours le même
 ## écran d'inventaire »). C'est LA fiche de la taverne et du combat classique (Scenes/Hub/popup_fiche_perso.gd),
 ## ouverte en mode « équipement seul » : on paie son tour pour changer son matériel, jamais pour monter de niveau
@@ -813,18 +827,26 @@ func _construire_le_panneau_de_droite() -> void:
 	ligne_actions.add_theme_constant_override("separation", 8)
 	colonne.add_child(ligne_actions)
 
-	bouton_attaquer = _ajouter_un_bouton_d_action(ligne_actions, "Attaquer", _on_attaquer)
-	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Pouvoirs", _on_pouvoirs)
-	# ⭐⭐⭐ « OBJET » SUIT « POUVOIRS », COMME DANS LE COMBAT CLASSIQUE (Attaquer, Magie, Objet, Équiper, Défense,
-	# Se cacher) : harmoniser les options, c'est aussi les proposer DANS LE MÊME ORDRE — deux écrans qui listent la
-	# même chose dans deux ordres différents se lisent comme deux jeux différents.
-	bouton_objet = _ajouter_un_bouton_d_action(ligne_actions, "Objet", _on_objet)
-	# ⭐⭐⭐ « ÉQUIPER » GARDE SA PLACE DU COMBAT CLASSIQUE (Attaquer, Magie, Objet, Équiper, Défense, Se cacher) :
-	# harmoniser les options, c'est aussi les proposer dans le même ordre — deux écrans qui listent la même chose
-	# dans deux ordres différents se lisent comme deux jeux différents.
+	bouton_attaquer = _ajouter_un_bouton_d_action(ligne_actions, "Attaque", _on_attaquer)
+	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Sorts & Capacités", _on_pouvoirs)
+	# ⭐⭐⭐ « COMPÉTENCES & APTITUDES » SE POSE ICI (demande de l'auteur, 18 déc. 2026), ENTRE les sorts et les objets :
+	# c'est la place que la même action tient dans le combat classique, et les deux écrans doivent offrir les mêmes
+	# actions DANS LE MÊME ORDRE — deux écrans qui listent la même chose dans deux ordres différents se lisent comme
+	# deux jeux différents.
+	bouton_aptitudes = _ajouter_un_bouton_d_action(ligne_actions, "Compétences & Aptitudes", _on_aptitudes)
+	# ⭐⭐⭐ « OBJET » SUIT « POUVOIRS », COMME DANS LE COMBAT CLASSIQUE (Attaque, Sorts & Capacités, Compétences &
+	# Aptitudes, Objets, Équiper, Défense) : harmoniser les options, c'est aussi les proposer DANS LE MÊME ORDRE.
+	bouton_objet = _ajouter_un_bouton_d_action(ligne_actions, "Objets", _on_objet)
+	# ⭐⭐⭐ « ÉQUIPER » GARDE SA PLACE DU COMBAT CLASSIQUE : harmoniser les options, c'est aussi les proposer dans le
+	# même ordre — deux écrans qui listent la même chose dans deux ordres différents se lisent comme deux jeux
+	# différents.
 	bouton_equiper = _ajouter_un_bouton_d_action(ligne_actions, "Équiper", _on_equiper)
 	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
-	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, "Se cacher", _on_cacher)
+	# ⚠️ LA CACHETTE A DÉMÉNAGÉ DANS « COMPÉTENCES & APTITUDES » (18 déc. 2026) : son bouton est toujours construit —
+	# c'est lui qui porte le mot et l'icône de l'action (voir sa déclaration) —, mais il n'occupe plus la colonne. Un
+	# enfant invisible est ignoré par le conteneur : la colonne ne bouge pas d'un pixel pour autant.
+	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, LIBELLE_CACHER, _on_cacher)
+	bouton_cacher.visible = false
 
 	# ⭐⭐ « FIN DU TOUR » GARDE SON TEXTE : l'auteur n'a fourni que QUATRE icônes (voir
 	# `_poser_les_icones_des_actions`), il n'y en a pas pour cette action-là — on n'en invente pas une, et on ne
@@ -960,7 +982,11 @@ func _poser_les_icones_des_actions() -> void:
 	_habiller_une_action(bouton_objet, "objet", "Objet")
 	_habiller_une_action(bouton_equiper, "equiper", "Équiper")
 	_habiller_une_action(bouton_defense, "defense", "Défense")
-	_habiller_une_action(bouton_cacher, "cacher", "Se cacher")
+	# ⭐⭐⭐ LA CATÉGORIE PORTE L'ICÔNE, PAS L'ACTION (18 déc. 2026, décision de l'auteur) : l'image de la cachette,
+	# renommée `icon-aptitudes.png`, habille le bouton qui ouvre le menu — c'est lui la porte de « Se cacher », et le
+	# pendant exact du combat classique. ⚠️ Le bouton caché de la cachette, lui, garde seulement son mot (en infobulle).
+	_habiller_une_action(bouton_aptitudes, "aptitudes", "Compétences & Aptitudes")
+	_habiller_une_action(bouton_cacher, "cacher", LIBELLE_CACHER)
 
 
 ## ⭐⭐⭐ UNE ACTION EN ICÔNE SEULE, ET SON LIBELLÉ EN INFOBULLE (décision de l'auteur : « juste les icônes pour
@@ -1528,6 +1554,13 @@ func _mettre_les_boutons_a_jour() -> void:
 	# vide — auquel cas la fiche s'ouvre quand même et montre le sac vide, ce qui n'est pas une promesse en l'air.
 	if bouton_equiper != null:
 		bouton_equiper.disabled = not peut_agir
+	# ⭐⭐⭐ ET LE BOUTON DES COMPÉTENCES & APTITUDES (18 déc. 2026) : il suit EXACTEMENT la promesse des autres — allumé
+	# tant que l'unité peut agir, et seulement s'il y a quelque chose dedans. ⚠️ Il ne se compte PAS comme les pouvoirs :
+	# ses entrées existent même quand elles ne portent aucune capacité (se cacher), donc il interroge la même porte que
+	# son menu (`ActionsDeCombat.aptitudes_possibles`) au lieu du filtre par type — qui, lui, écarte justement les
+	# actions sans pouvoir.
+	if bouton_aptitudes != null:
+		bouton_aptitudes.disabled = not peut_agir or not _a_une_aptitude_utilisable(unite_active)
 
 
 ## ⭐⭐⭐ LA POSTURE DÉFENSIVE PAR LA COUCHE PARTAGÉE (ActionsDeCombat) : on ne calcule rien ici, on pose l'état
@@ -1748,6 +1781,17 @@ func _a_une_entree_utilisable(acteur: FicheEntite, type_voulu: String) -> bool:
 	return false
 
 
+## ⭐⭐⭐ LA MÊME QUESTION POUR LES COMPÉTENCES & APTITUDES (18 déc. 2026), et elle ne peut PAS emprunter la fonction
+## ci-dessus : `_les_entrees_du_type` écarte les entrées sans pouvoir — c'est ce qui la rend juste pour les sorts et
+## les objets —, alors que « se cacher » EST une action sans pouvoir. La question se pose donc à la porte du menu
+## lui-même, pour que le bouton et sa liste ne puissent pas se contredire.
+func _a_une_aptitude_utilisable(acteur: FicheEntite) -> bool:
+	for entree in ActionsDeCombat.aptitudes_possibles(acteur):
+		if bool(entree["utilisable"]):
+			return true
+	return false
+
+
 ## ⭐⭐ CE QU'ON LIT DANS LA LISTE : le nom, et la provenance quand c'est un OBJET — un parchemin qui porte une
 ## boule de feu se lit mieux avec le nom du parchemin.
 ## ⚠️ AUCUN CHIFFRE DE COÛT N'EST RECOPIÉ ICI : l'écran ne refait pas les règles, et le jour où l'auteur écrit
@@ -1814,15 +1858,46 @@ func _infobulle_du_pouvoir(action: Dictionary) -> String:
 func _remplir_le_menu_des_pouvoirs(
 	type_voulu: String = ActionsDeCombat.CAPACITE
 ) -> Array:
+	if unite_active == null:
+		entrees_du_menu.clear()
+		if menu_pouvoirs != null:
+			menu_pouvoirs.clear()
+		return entrees_du_menu
+	return _poser_dans_le_menu(
+		_les_entrees_du_type(ActionsDeCombat.actions_possibles(unite_active), type_voulu)
+	)
+
+
+## ⭐⭐⭐ LE MENU DES COMPÉTENCES & APTITUDES (18 déc. 2026) : la même fenêtre, une autre famille. ⚠️ ELLE PASSE PAR
+## `ActionsDeCombat.aptitudes_possibles` — la porte que l'écran classique interroge aussi —, donc les deux écrans ne
+## se poseront jamais deux fois la question « qu'y a-t-il dans ce menu ».
+func _remplir_le_menu_des_aptitudes() -> Array:
+	if unite_active == null:
+		entrees_du_menu.clear()
+		if menu_pouvoirs != null:
+			menu_pouvoirs.clear()
+		return entrees_du_menu
+	return _poser_dans_le_menu(ActionsDeCombat.aptitudes_possibles(unite_active))
+
+
+## ⭐⭐ CE QUE LA FENÊTRE AFFICHE, ÉCRIT UNE SEULE FOIS POUR SES TROIS BOUTONS : les entrées reçues, dans l'ordre, avec
+## leur libellé, ce qu'il reste en infobulle, et l'état que la RÈGLE leur a donné (`utilisable`). L'écran ne juge
+## rien lui-même — c'est ce qui lui permet de servir aussi bien un sort, un parchemin qu'un « se cacher ».
+func _poser_dans_le_menu(actions: Array) -> Array:
 	entrees_du_menu.clear()
 	if menu_pouvoirs != null:
 		menu_pouvoirs.clear()
-	if unite_active == null:
-		return entrees_du_menu
-	for action in _les_entrees_du_type(ActionsDeCombat.actions_possibles(unite_active), type_voulu):
+	for action in actions:
 		var index := entrees_du_menu.size()
 		if menu_pouvoirs != null:
 			menu_pouvoirs.add_item(_libelle_du_pouvoir(action), index)
+			# ⭐⭐⭐ L'ICÔNE DE L'ENTRÉE, QUAND LA FICHE EN PORTE UNE (demande de l'auteur, 18 déc. 2026 : « si on veut
+			# attribuer une icône dans les sous-menus on ajoute un champ icon dans la ficheCapacite exactement comme
+			# pour la ficheItem »). ⚠️ L'écran ne décide rien : il lit le champ et le pose s'il existe — vide (le cas
+			# de TOUT le catalogue aujourd'hui, « Se cacher » compris), l'entrée reste un mot, comme les sorts.
+			var icone: Texture2D = ActionsDeCombat.icone_de(action)
+			if icone != null:
+				menu_pouvoirs.set_item_icon(index, icone)
 			menu_pouvoirs.set_item_disabled(index, not bool(action["utilisable"]))
 			# ⚠️ L'INFOBULLE PORTE CE QU'IL RESTE (voir `_infobulle_du_pouvoir`) : c'est le second mot de l'écran
 			# classique, et sans lui le joueur ne sait pas s'il lui reste un lancer ou dix.
@@ -1997,6 +2072,25 @@ func _on_pouvoirs() -> void:
 		menu_pouvoirs.popup()
 
 
+## ⭐⭐⭐ LES COMPÉTENCES & APTITUDES (demande de l'auteur, 18 déc. 2026) : le MÊME geste que « Sorts & Capacités » — la
+## même fenêtre, le même choix, la même résolution — à une chose près : on demande à la liste les APTITUDES au lieu des
+## CAPACITÉS. L'écran ne tient donc aucune liste d'aptitudes à lui : il n'a pas deux façons de se cacher, il en a une,
+## servie par deux portes.
+## ⚠️ « Se cacher » n'est PAS réécrit ici : l'entrée porte son type d'origine (CACHETTE) et c'est le gestionnaire
+## d'origine qui répond (voir `_on_pouvoir_selectionne`).
+func _on_aptitudes() -> void:
+	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+		return
+	if _remplir_le_menu_des_aptitudes().is_empty():
+		_dire("%s n'a aucune compétence à mettre en œuvre." % _nom_colore(unite_active))
+		return
+	if menu_pouvoirs != null:
+		menu_pouvoirs.position = (
+			Vector2i(bouton_aptitudes.global_position) + Vector2i(0, int(bouton_aptitudes.size.y) + 4)
+		)
+		menu_pouvoirs.popup()
+
+
 ## ⭐⭐⭐ UTILISER UN OBJET (demande de l'auteur : « un bouton Objet à part »). C'est le MÊME geste que « Pouvoirs » —
 ## la même fenêtre, le même choix, la même résolution — à UNE chose près : on demande à la liste les entrées
 ## OBJET au lieu des CAPACITÉS (voir `_remplir_le_menu_des_pouvoirs`). L'écran ne tient donc aucune liste d'objets
@@ -2020,7 +2114,23 @@ func _on_objet() -> void:
 func _on_pouvoir_selectionne(index: int) -> void:
 	if index < 0 or index >= entrees_du_menu.size():
 		return
-	_choisir_un_pouvoir(entrees_du_menu[index])
+	var action: Dictionary = entrees_du_menu[index]
+	# ⭐⭐⭐ UNE APTITUDE N'EST PAS UN POUVOIR À LANCER (18 déc. 2026) : elle a son propre menu, et ce qui la met en
+	# œuvre est le GESTIONNAIRE DE L'ÉCRAN pour le type d'ordre que son patron produit (voir `PatronsDeCapacite`).
+	# ⭐ Le plateau garde donc sa façon de faire — jouer tout de suite, et payer l'action —, c'est le couloir qui
+	# enregistre un ordre : la différence appartient aux écrans, pas à la règle.
+	# ⚠️⚠️ ET SI LE PATRON N'EST PAS ÉCRIT, ON LE DIT : un clic qui ne produit rien se lit comme un jeu bloqué.
+	if str(action["type"]) == ActionsDeCombat.APTITUDES:
+		var aptitude: FicheCapacite = action["capacite"]
+		if PatronsDeCapacite.type_d_ordre(aptitude) == ActionsDeCombat.CACHETTE:
+			_on_cacher()
+			return
+		_dire(
+			"« %s » reste sans effet : son patron n'est pas encore écrit."
+			% (aptitude.nom if aptitude != null else "cette aptitude")
+		)
+		return
+	_choisir_un_pouvoir(action)
 
 
 ## ⭐⭐⭐ CHOISIR UN POUVOIR, C'EST CHOISIR CE QU'ON FAIT DE SON TOUR : l'écran montre alors les créatures que CE

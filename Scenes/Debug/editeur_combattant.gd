@@ -235,7 +235,7 @@ func _section_points_de_vie() -> void:
 	# test, qui tourne alors le VRAI contrôle au lieu de recopier ce que le code est censé faire.
 	boite_max.name = "PvMax"
 	boite_max.min_value = 1
-	boite_max.max_value = 9999
+	boite_max.max_value = 999999999999
 	# ⭐⭐⭐ CE CONTRÔLE PARLE DU TOTAL, PAS DE LA BASE (règle de l'auteur, 9 déc. 2026 : le champ `pv_max`
 	# porte la somme des dés, et la Constitution s'ajoute à la lecture). On montre donc ce que le JEU
 	# montre (get_pv_max_totale), et on écrit la base correspondante — pour une créature sans classe la
@@ -321,7 +321,7 @@ func _section_niveau() -> void:
 	# dans un test, qui tourne alors le VRAI contrôle au lieu de recopier ce que le code est censé faire.
 	boite.name = "Niveau"
 	boite.min_value = 1
-	boite.max_value = 100
+	boite.max_value = GameConstants.MAX_LEVEL
 	boite.value = _fiche.level
 	boite.custom_minimum_size = Vector2(110, 0)
 	boite.tooltip_text = "Niveau visé : la fiche y monte (jamais vers le bas)"
@@ -864,10 +864,29 @@ func _section_etats() -> void:
 	if liste.item_count == 0:
 		liste.add_item("— rien dans le catalogue —")
 
+	# ⭐⭐⭐ LE NIVEAU DE L'ÉTAT POSÉ (18 déc. 2026 — demande de l'auteur : « on peut mettre un statut, mais pas
+	# régler un niveau pour les statuts cumulables »). Un état CUMULABLE vit en PLUSIEURS exemplaires, chacun
+	# avec SON niveau (voir FicheEntite.appliquer_statut, qui le prend en paramètre) : on pose donc ici le
+	# nombre qu'on veut — trois poisons de niveaux différents vivent ensemble.
+	## ⚠️ 0 = AUCUN niveau, et c'est le cas de TOUT ce qui existe : un état qui ne s'en sert pas ne change pas
+	# d'un pouce, et son résumé ne mentionne rien.
+	var etiquette_niveau := Label.new()
+	etiquette_niveau.text = "Niv"
+	ligne.add_child(etiquette_niveau)
+	var niveau := SpinBox.new()
+	niveau.name = "NiveauEtat"
+	niveau.min_value = 0
+	# ⚠️ Le même plafond que partout ailleurs (MAX_LEVEL) : on n'invente pas une borne pour les états.
+	niveau.max_value = GameConstants.MAX_LEVEL
+	niveau.value = 0
+	niveau.custom_minimum_size = Vector2(70, 0)
+	niveau.tooltip_text = "Niveau de l'état posé — 0 = aucun (les états qui ne s'en servent pas l'ignorent)"
+	ligne.add_child(niveau)
+
 	var poser := Button.new()
 	poser.text = "Poser"
 	poser.focus_mode = Control.FOCUS_NONE
-	poser.pressed.connect(_sur_pose_d_etat.bind(liste))
+	poser.pressed.connect(_sur_pose_d_etat.bind(liste, niveau))
 	ligne.add_child(poser)
 
 	var ligne_des_actifs := HBoxContainer.new()
@@ -886,7 +905,16 @@ func _section_etats() -> void:
 		liste_des_actifs.add_item("— aucun —")
 	else:
 		for id in actifs:
-			liste_des_actifs.add_item(Statuts.get_nom(id))
+			# ⭐ LE NIVEAU DE L'ÉTAT, QUAND IL EN A UN (18 déc. 2026) : un état CUMULABLE vit en plusieurs
+			# exemplaires, chacun avec le sien — c'est le PLUS HAUT qui se lit ici. Les états qui ne s'en
+			# servent pas n'affichent rien, exactement comme la pastille d'une fiche en combat.
+			var cran := 0
+			for entree in _fiche.etats_actifs:
+				if str(entree.get("statut", "")) == id:
+					cran = maxi(cran, int(entree.get("niveau", 0)))
+			liste_des_actifs.add_item(
+				Statuts.get_nom(id) if cran <= 0 else "%s (niveau %d)" % [Statuts.get_nom(id), cran]
+			)
 	var oter := Button.new()
 	oter.text = "Retirer"
 	oter.focus_mode = Control.FOCUS_NONE
@@ -903,14 +931,17 @@ func _libelle_etat(statut: Statut) -> String:
 ## ⚠️ Le message vient de la FICHE (appliquer_statut) : une immunité rend « insensible à … », et
 ## c'est elle qui a raison — l'atelier ne force jamais rien. Le verdict se lit sur la fiche, pas sur
 ## les phrases.
-func _sur_pose_d_etat(liste: OptionButton) -> void:
+func _sur_pose_d_etat(liste: OptionButton, niveau: SpinBox = null) -> void:
 	if liste.item_count == 0:
 		return
 	var id := str(liste.get_item_metadata(liste.selected))
 	if id.is_empty():
 		return
 	var phrase := ""
-	for message in _fiche.appliquer_statut(id):
+	# ⚠️ Le niveau vient du contrôle de la ligne (voir _section_etats), et la FICHE reste seule juge : elle
+	# l'ignore pour un état qui ne sait pas s'en servir, exactement comme elle ignore une immunité.
+	var cran := int(niveau.value) if niveau != null else 0
+	for message in _fiche.appliquer_statut(id, -1, "", null, false, cran):
 		phrase = str(message) if phrase.is_empty() else "%s %s" % [phrase, str(message)]
 	_dire(phrase, _fiche.a_le_statut(id))
 	_rafraichir()

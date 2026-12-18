@@ -35,7 +35,11 @@ const DOSSIER: String = "res://Assets/Icons/UI/Battle/"
 const FICHIERS: Dictionary = {
 	"attaquer": "icon-attack.png",
 	"defense": "icon-defense.png",
-	"cacher": "icon-hide.png",
+	## ⭐⭐⭐ L'ICÔNE DE LA CATÉGORIE « COMPÉTENCES & APTITUDES » (décision de l'auteur, 18 déc. 2026 : « utilise
+	## l'icône pour la catégorie du coup, en renommant l'icône de façon appropriée ») : c'est l'ancienne image de la
+	## cachette, renommée — la catégorie EST ce que la cachette est devenue dans le menu. ⚠️ « Se cacher » lui-même
+	## n'a donc plus d'icône à lui : dans le sous-menu il s'affiche comme les sorts et les capacités, sans image.
+	"aptitudes": "icon-aptitudes.png",
 	"pouvoirs": "icon-powers.png",
 	"objet": "icon-item.png",
 	"equiper": "icon-equip.png",

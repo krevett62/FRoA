@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://k6maaxu4iv1t"
-path="res://.godot/imported/icon-hide.png-2bcf184a8193bb742b142fbc71f7c4a9.ctex"
+path="res://.godot/imported/icon-aptitudes.png-f0b8e83490e6912e755fc503d79d0e1e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Icons/UI/Battle/icon-hide.png"
-dest_files=["res://.godot/imported/icon-hide.png-2bcf184a8193bb742b142fbc71f7c4a9.ctex"]
+source_file="res://Assets/Icons/UI/Battle/icon-aptitudes.png"
+dest_files=["res://.godot/imported/icon-aptitudes.png-f0b8e83490e6912e755fc503d79d0e1e.ctex"]
 
 [params]
 

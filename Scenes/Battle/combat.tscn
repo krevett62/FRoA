@@ -230,11 +230,15 @@ size_flags_vertical = 0
 
 [node name="BtnAttaquer" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=427027433]
 layout_mode = 2
-text = "Attaquer"
+text = "Attaque"
 
 [node name="BtnMagie" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=1735656184]
 layout_mode = 2
-text = "Sorts et Capacités"
+text = "Sorts & Capacités"
+
+[node name="BtnAptitudes" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
+layout_mode = 2
+text = "Compétences & Aptitudes"
 
 [node name="BtnObjet" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=934443320]
 layout_mode = 2
@@ -249,6 +253,7 @@ layout_mode = 2
 text = "Défense"
 
 [node name="BtnCacher" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
+visible = false
 layout_mode = 2
 text = "Se cacher"
 

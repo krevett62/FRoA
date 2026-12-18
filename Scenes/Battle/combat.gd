@@ -44,10 +44,17 @@ const DUREE_EFFET_VISUEL := 1.2
 @onready var menu_commandes: Control = find_child("MenuCommandes", true, false)
 @onready var btn_attaquer: Button = find_child("BtnAttaquer", true, false)
 @onready var btn_magie: Button = find_child("BtnMagie", true, false)
+## ⭐⭐⭐ LE BOUTON « COMPÉTENCES & APTITUDES » (demande de l'auteur, 18 déc. 2026), posé ENTRE les sorts et les objets :
+## c'est la même place que sur le plateau tactique. ⚠️ Il n'a PAS d'icône : l'auteur n'en a fourni aucune pour cette
+## action, et on n'en invente pas (voir IconesDesActionsDeCombat) — son mot le porte, comme « Retour ».
+@onready var btn_aptitudes: Button = find_child("BtnAptitudes", true, false)
 @onready var btn_objet: Button = find_child("BtnObjet", true, false)
 @onready var btn_equiper: Button = find_child("BtnEquiper", true, false)
 @onready var btn_defense: Button = find_child("BtnDefense", true, false)
 ## ⭐⭐⭐ SE CACHER (voir Discretion) : l'action ajoutée à la liste des commandes du tour.
+## ⚠️⚠️ IL A QUITTÉ LA COLONNE LE 18 DÉC. 2026 (demande de l'auteur : « Se cacher » devient une option du menu
+## « Compétences & Aptitudes ») — IL N'EST PAS SUPPRIMÉ POUR AUTANT : la scène le cache, mais c'est lui qui porte le
+## MOT de l'action et son icône, et c'est son gestionnaire que l'entrée du menu appelle. Rien d'autre n'a bougé.
 @onready var btn_cacher: Button = find_child("BtnCacher", true, false)
 @onready var btn_retour: Button = find_child("BtnRetour", true, false)
 @onready var btn_fuir: Button = find_child("BtnFuir", true, false)
@@ -103,6 +110,12 @@ var places_des_slots: Dictionary = {}
 ## réutilisée — c'est la règle de tous les panneaux de ce jeu (voir popup_fiche_perso). Elle prend rang
 ## 100, comme la fiche de personnage : les deux restent lisibles par-dessus tout le reste.
 var _fiche_adversaire: PopupFicheAdversaire = null
+## ⭐⭐⭐ LE MENU « COMPÉTENCES & APTITUDES » (demande de l'auteur, 18 déc. 2026) et ce qu'il propose. ⚠️ IL EST
+## CONSTRUIT EN CODE, comme celui du plateau tactique — la fenêtre n'est donc pas un nœud de la scène, et l'auteur
+## peut renommer ses boutons sans la casser. Il se remplit À CHAQUE OUVERTURE : c'est ce qui garantit qu'il dit la
+## vérité du tour en cours (voir `_remplir_le_menu_des_aptitudes`).
+var menu_aptitudes: PopupMenu = null
+var _entrees_des_aptitudes: Array = []
 
 ## Gestion de la phase de planification (Wizardry style)
 var index_joueur_en_saisie: int = 0
@@ -204,6 +217,9 @@ func _ready() -> void:
 	# les porte déjà. Voir `_poser_les_icones_des_actions` pour quels boutons, et `IconesDesActionsDeCombat`
 	# pour l'unique endroit où vivent les chemins des fichiers.
 	_poser_les_icones_des_actions()
+	# ⭐⭐⭐ LA FENÊTRE DES COMPÉTENCES & APTITUDES (18 déc. 2026) : bâtie ici, une fois, comme les icônes — elle n'est
+	# qu'un menu à remplir, donc il n'y a rien à lui poser avant la première ouverture.
+	_preparer_le_menu_des_aptitudes()
 	# ⭐⭐⭐ LA TROUPE SE CENTRE À GAUCHE DU PANNEAU (voir `_placer_la_troupe`). ⚠️ Le rectangle du panneau n'existe
 	# qu'APRÈS la mise en page : c'est donc lui qui donne le signal, et l'appel différé ne sert qu'au cas où son
 	# rectangle serait déjà fini avant qu'on s'abonne.
@@ -232,6 +248,7 @@ func _ready() -> void:
 func _connecter_boutons_ui() -> void:
 	if btn_attaquer != null: btn_attaquer.pressed.connect(_on_btn_attaquer_pressed)
 	if btn_magie != null: btn_magie.pressed.connect(_on_btn_magie_pressed)
+	if btn_aptitudes != null: btn_aptitudes.pressed.connect(_on_btn_aptitudes_pressed)
 	if btn_objet != null: btn_objet.pressed.connect(_on_btn_objet_pressed)
 	if btn_equiper != null: btn_equiper.pressed.connect(_on_btn_equiper_pressed)
 	if btn_defense != null: btn_defense.pressed.connect(_on_btn_defense_pressed)
@@ -255,7 +272,10 @@ func _connecter_boutons_ui() -> void:
 func _poser_les_icones_des_actions() -> void:
 	IconesDesActionsDeCombat.poser_sur(btn_attaquer, "attaquer")
 	IconesDesActionsDeCombat.poser_sur(btn_defense, "defense")
-	IconesDesActionsDeCombat.poser_sur(btn_cacher, "cacher")
+	# ⭐⭐⭐ LA CATÉGORIE PORTE L'ICÔNE, PAS L'ACTION (18 déc. 2026, décision de l'auteur : « utilise l'icône pour la
+	# catégorie du coup, en renommant l'icône de façon appropriée »). C'est l'image de la cachette — renommée
+	# `icon-aptitudes.png` —, posée sur le bouton qui ouvre le menu : c'est lui, désormais, la porte de « Se cacher ».
+	IconesDesActionsDeCombat.poser_sur(btn_aptitudes, "aptitudes")
 	IconesDesActionsDeCombat.poser_sur(btn_magie, "pouvoirs")
 	# ⭐⭐⭐ LES OBJETS, COMME LE PLATEAU TACTIQUE (16 déc. 2026 : « l'image sera pour les deux boutons »).
 	# ⚠️ Tant que l'auteur n'a pas posé icon-item.png, `poser_sur` ne trouve rien et laisse le bouton tel quel :
@@ -2701,6 +2721,94 @@ func _on_btn_magie_pressed() -> void:
 	_changer_mode_ui(ModeUI.CHOIX_SORT)
 
 
+## ⭐⭐⭐ LE MENU « COMPÉTENCES & APTITUDES » (demande de l'auteur, 18 déc. 2026 : « Compétences & Aptitudes » entre les
+## sorts et les objets, et « Se cacher » devient une option de ce menu-là).
+##
+## ⚠️⚠️ LE BOUTON DE LA CACHETTE N'EST PAS SUPPRIMÉ, IL A DÉMÉNAGÉ : il garde son mot, son icône et son gestionnaire
+## (`_on_btn_cacher_pressed`), et c'est l'entrée du menu qui l'appelle. Rien d'autre n'a bougé dans « se cacher » — ni
+## ses conditions, ni son jet, ni sa résolution en fin de manche.
+##
+## ⭐ LA FENÊTRE EST CONSTRUITE EN CODE, COMME CELLE DU PLATEAU TACTIQUE : elle ne vit pas dans la scène, donc l'auteur
+## peut renommer ses boutons sans la casser, et il n'y a qu'une ligne à changer pour la déplacer.
+func _preparer_le_menu_des_aptitudes() -> void:
+	menu_aptitudes = PopupMenu.new()
+	menu_aptitudes.name = "MenuAptitudes"
+	menu_aptitudes.id_pressed.connect(_on_aptitude_selectionnee)
+	add_child(menu_aptitudes)
+
+
+## ⭐⭐⭐ CE QUE LE MENU CONTIENT : l'écran ne le décide pas, il le DEMANDE à la règle partagée
+## (`ActionsDeCombat.aptitudes_possibles`), exactement comme le plateau tactique. Aujourd'hui une seule entrée — se
+## cacher. ⚠️ Le jour où les aptitudes de classe arriveront, elles se rangeront là sans que cette fonction change.
+func _remplir_le_menu_des_aptitudes(perso: FicheEntite) -> Array:
+	_entrees_des_aptitudes.clear()
+	if menu_aptitudes != null:
+		menu_aptitudes.clear()
+	for action in ActionsDeCombat.aptitudes_possibles(perso):
+		var index := _entrees_des_aptitudes.size()
+		if menu_aptitudes != null:
+			menu_aptitudes.add_item(_libelle_d_une_aptitude(action, perso), index)
+			# ⭐⭐⭐ L'ICÔNE DE L'ENTRÉE, QUAND LA FICHE EN PORTE UNE (demande de l'auteur, 18 déc. 2026) : la question
+			# se pose à LA RÈGLE PARTAGÉE, comme sur le plateau tactique — les deux sous-menus ne peuvent donc pas
+			# répondre deux choses différentes. Vide = pas d'image, et l'entrée reste un mot, comme les sorts.
+			var icone: Texture2D = ActionsDeCombat.icone_de(action)
+			if icone != null:
+				menu_aptitudes.set_item_icon(index, icone)
+			# ⚠️ « indisponible » plutôt que RIEN : c'est le partage du plateau tactique, et l'auteur voit ainsi que
+			# l'action existe mais que le moment ne s'y prête pas — il ne se demande pas si le menu l'a oubliée.
+			menu_aptitudes.set_item_disabled(index, not bool(action["utilisable"]))
+		_entrees_des_aptitudes.append(action)
+	return _entrees_des_aptitudes
+
+
+## Le mot d'une aptitude : celui de SA FICHE (`FicheCapacite.nom`) — depuis qu'elle vient du catalogue (18 déc. 2026),
+## c'est la donnée qui nomme l'action, et non plus le bouton qui la portait.
+##
+## ⭐⭐⭐ ET LE COÛT DANS LE LIBELLÉ, COMME PARTOUT AILLEURS DANS CE PROJET : c'est la porte partagée
+## (`FicheEntite.get_cout_texte`) qui répond — la même que celle du plateau tactique et de la liste des sorts d'ici.
+## Les deux écrans habillent donc une aptitude du même mot, et l'auteur lit « Se cacher (à volonté) » des deux côtés.
+func _libelle_d_une_aptitude(action: Dictionary, perso: FicheEntite) -> String:
+	var cap: FicheCapacite = action["capacite"]
+	if cap == null:
+		return ""
+	var cout: String = perso.get_cout_texte(cap) if perso != null else ""
+	return cap.nom if cout.is_empty() else "%s (%s)" % [cap.nom, cout]
+
+
+func _on_btn_aptitudes_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION: return
+	if index_joueur_en_saisie >= equipe_joueurs.size(): return
+	var perso := equipe_joueurs[index_joueur_en_saisie]
+	if perso == null or menu_aptitudes == null:
+		return
+	if _remplir_le_menu_des_aptitudes(perso).is_empty():
+		_log("%s n'a aucune compétence à mettre en œuvre." % _nom_colore(perso))
+		return
+	menu_aptitudes.position = (
+		Vector2i(btn_aptitudes.global_position) + Vector2i(0, int(btn_aptitudes.size.y) + 4)
+	)
+	menu_aptitudes.popup()
+
+
+## Ce que le joueur a désigné : `id_pressed` rend l'INDEX posé en remplissant la liste. ⚠️ ON NE REFAIT PAS ICI CE QUE
+## L'ACTION SAIT FAIRE : on demande au CARREFOUR ce que le patron de l'aptitude produit (`PatronsDeCapacite`), puis
+## on appelle le gestionnaire de l'écran pour ce type-là — celui-là même que son bouton appelait avant. ⭐ Le couloir
+## garde donc sa façon de faire (il enregistre un ordre, résolu en fin de manche) et le plateau la sienne : c'est la
+## seule chose qui appartient vraiment à un écran.
+##
+## ⚠️⚠️ UN PATRON QUE LE MOTEUR NE CONNAÎT PAS LE DIT, il ne fait pas semblant : le joueur lit pourquoi rien ne part.
+## Un clic accepté qui ne produit rien se lit comme un jeu cassé (la leçon du 13 déc. 2026).
+func _on_aptitude_selectionnee(index: int) -> void:
+	if index < 0 or index >= _entrees_des_aptitudes.size(): return
+	var capacite: FicheCapacite = _entrees_des_aptitudes[index]["capacite"]
+	if capacite == null:
+		return
+	if PatronsDeCapacite.type_d_ordre(capacite) == ActionsDeCombat.CACHETTE:
+		_on_btn_cacher_pressed()
+		return
+	_log("« %s » reste sans effet : son patron n'est pas encore écrit." % capacite.nom)
+
+
 ## ⭐ LES OBJETS DU SAC : ce que le personnage peut SERVIR — la potion, la dynamite, l'antidote
 ## (voir FicheEntite.get_utilisations_disponibles). Même liste et même ciblage que les sorts ; seul le
 ## paiement change, puisque c'est l'OBJET qui paie, et qu'il disparaît en servant.
@@ -2779,6 +2887,8 @@ func _on_btn_defense_pressed() -> void:
 ## ⭐⭐⭐ SE CACHER (voir Discretion) : le clic ne fait que COMMANDER le geste ; le jet, lui, se joue à
 ## la résolution du tour, comme la fuite et les autres actions. Un personnage déjà dans l'ombre n'a
 ## rien à refaire — il perdrait son tour pour rien.
+## ⭐ ET C'EST LUI QUE L'ENTRÉE « SE CACHER » DU MENU APPELLE (18 déc. 2026) : la cachette a une seule façon de se
+## commander, son bouton a seulement quitté la colonne (voir `_on_aptitude_selectionnee`).
 func _on_btn_cacher_pressed() -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION: return
 	var perso := equipe_joueurs[index_joueur_en_saisie]
@@ -2956,6 +3066,14 @@ func _remplir_liste_sorts(perso: FicheEntite) -> void:
 		var btn := Button.new()
 		var cout := perso.get_cout_texte(cap)
 		btn.text = cap.nom if cout.is_empty() else "%s (%s)" % [cap.nom, cout]
+		# ⭐⭐⭐ L'ICÔNE DE LA CAPACITÉ, QUAND SA FICHE EN PORTE UNE (demande de l'auteur, 18 déc. 2026 : « si on veut
+		# attribuer une icône dans les sous-menus on ajoute un champ icon dans la ficheCapacite exactement comme pour
+		# la ficheItem »). ⚠️ L'écran ne décide rien : il lit le champ. Vide — le cas de tout le catalogue aujourd'hui
+		# —, le bouton garde son mot seul. `expand_icon` borne l'image sur la hauteur du bouton, la même règle que les
+		# icônes d'action (voir IconesDesActionsDeCombat.poser_sur).
+		if cap.icon != null:
+			btn.icon = cap.icon
+			btn.expand_icon = true
 		btn.tooltip_text = "%s\n%s" % [cap.description, perso.get_reserve_texte(cap)]
 		btn.disabled = not perso.peut_lancer(cap)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL

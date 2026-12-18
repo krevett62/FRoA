@@ -3329,11 +3329,14 @@ func test_les_boutons_d_action_portent_leurs_icones() -> void:
 
 	# ⚠️ LES QUATRE BOUTONS QUE L'AUTEUR A HABILLÉS, et EUX SEULS : « Fin du tour », le cinquième de la ligne,
 	# n'a pas d'icône fournie — la table ne doit pas s'étendre toute seule au-delà des quatre images posées.
+	# ⭐⭐⭐ ET LA CACHETTE A LAISSÉ SA PLACE À LA CATÉGORIE (18 déc. 2026, décision de l'auteur) : « Se cacher » n'est
+	# plus un bouton de la colonne, c'est « Compétences & Aptitudes » qui porte l'image de la cachette, renommée. Ce
+	# sont donc toujours quatre boutons et quatre fichiers distincts — le mécanisme éprouvé n'a pas changé.
 	var boutons: Array[Button] = [
 		ecran.bouton_attaquer,
 		ecran.bouton_pouvoirs,
 		ecran.bouton_defense,
-		ecran.bouton_cacher,
+		ecran.bouton_aptitudes,
 	]
 	var fichiers := {}
 	for indice in range(boutons.size()):
@@ -4018,14 +4021,24 @@ func test_un_adversaire_ne_demande_qu_un_clic_par_tour() -> void:
 	ecran.plateau.poser(monstre, Vector2i(1, 5), camp_du_monstre, une_case)
 	ecran.plateau.poser(cible, Vector2i(7, 5), camp_de_l_equipe, une_case)
 	monstre.vitesse_cases = 6
-	# ⭐ ON LANCE VRAIMENT SON TOUR, comme l'essai voisin : poser `unite_active` ne fait rien jouer du tout — c'est
-	# `_commencer_le_tour` qui ouvre la main et appelle l'IA.
+	# ⚠️⚠️ ON GÈLE D'ABORD LE DÉROULÉ DE L'ÉCRAN (18 déc. 2026), PUIS ON FORCE SON TOUR. L'écran JOUE TOUT SEUL : il
+	# est en attente de clic, et c'est l'essai lui-même qui libère cette attente en émettant `validation_log_recue`.
+	# Sans gel, forcer un tour faisait tourner LE MÊME MONSTRE DEUX FOIS DANS LA MÊME MANCHE — mesuré à la trace
+	# (`_jouer_le_monstre` ligne 2922, `unite=Griffu tour=2`, deux fois) — et le compte dépendait alors de
+	# l'entrelacement : VERT seul, ROUGE dans la suite entière, sur un code identique. Un essai qui change de verdict
+	# selon qui l'entoure ne prouve rien.
+	# ⭐ `combat_fini` EST la porte du gel : chaque attente la consulte et rend la main, et `_tour_suivant` ne passe plus
+	# la main. On laisse donc les attentes DÉJÀ ouvertes se vider, puis on rouvre le jeu : il ne reste QUE le tour qu'on
+	# vient de forcer, et son compte devient une vérité.
+	ecran.combat_fini = true
+	for _trame in range(120):
+		await get_tree().process_frame
+		if ecran.en_attente_validation:
+			ecran.validation_log_recue.emit()
+	ecran.combat_fini = false
+
 	var index: int = ecran.ordre.find(monstre)
 	_verifier(index >= 0, "Le monstre est bien dans l'ordre du tour")
-	if index < 0:
-		ecran.queue_free()
-		_fin(nom)
-		return
 	ecran.index_du_tour = index
 	ecran._commencer_le_tour()
 
@@ -4033,11 +4046,20 @@ func test_un_adversaire_ne_demande_qu_un_clic_par_tour() -> void:
 	# n'a pas cliqué — la compter à chaque trame donnerait des dizaines.
 	var attentes := 0
 	var attendait := false
+	var son_tour_a_commence := false
 	for _trame in range(900):
 		await get_tree().process_frame
-		if not is_instance_valid(ecran) or ecran.combat_fini or ecran.unite_active != monstre:
+		if not is_instance_valid(ecran) or ecran.combat_fini:
 			break
-		if ecran.en_attente_validation and not attendait:
+		if ecran.unite_active == monstre:
+			if not son_tour_a_commence:
+				son_tour_a_commence = true
+				# ⚠️ L'attente ouverte pour la main PRÉCÉDENTE (celle d'un héros) n'appartient pas à ce tour-ci : on
+				# repart d'une base propre, sinon son ouverture compterait comme un clic de ce monstre.
+				attendait = ecran.en_attente_validation
+		elif son_tour_a_commence:
+			break
+		if son_tour_a_commence and ecran.en_attente_validation and not attendait:
 			attentes += 1
 		attendait = ecran.en_attente_validation
 		if ecran.en_attente_validation:
@@ -4051,6 +4073,22 @@ func test_un_adversaire_ne_demande_qu_un_clic_par_tour() -> void:
 		]
 	)
 	_verifier(attentes <= 1, "…et jamais un clic après son déplacement ET un après son action")
+
+	# ⭐⭐ LA RÈGLE ELLE-MÊME, MESURÉE SANS DÉROULÉ (18 déc. 2026). ⚠️ Le compte ci-dessus ne suffisait pas : le monstre
+	# de ce scénario MARCHE mais n'arrive pas au contact, donc sa salve n'est jamais tirée et la ligne qui demande un
+	# clic sur ses propres lignes n'était jamais atteinte — sabotée exprès, elle laissait l'essai VERT. ⭐ On pose donc
+	# la question à la porte qui décide (`_attendre_le_repos`) : pour un adversaire, elle doit rendre la main TOUT DE
+	# SUITE. ⚠️ ON NE L'ATTEND PAS exprès : s'il s'arrête, c'est exactement le défaut qu'on traque, et la trame
+	# suivante le dira.
+	ecran.en_attente_validation = false
+	ecran.unite_active = monstre
+	ecran._attendre_le_repos()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(
+		not ecran.en_attente_validation,
+		"Les lignes d'un adversaire ne demandent aucun clic : `_attendre_le_repos` rend la main tout de suite"
+	)
 
 	ecran.queue_free()
 	_fin(nom)

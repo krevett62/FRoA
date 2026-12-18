@@ -219,6 +219,30 @@ func test_la_croissance_du_dd() -> void:
 	effet.scaling_dd = GameConstants.ScalingDD.NIVEAU
 	_egal(effet.get_dd(lanceur), 22, "Niveau entier : +9 (13 + 9)")
 
+	# ⭐⭐⭐ LE BONUS DE MAÎTRISE (5e édition, ajouté le 18 déc. 2026 — demande de l'auteur : « il faut rajouter
+	# l'option “proficiency bonus” … et rajouter cette option dans le calcul »). C'est LUI que la 5e ajoute au
+	# DD d'un sort, et non le niveau entier.
+	# ⚠️⚠️ L'ATTENDU N'EST PAS RECOPIÉ : il vient de la MÊME FORMULE que le moteur lit (la constante
+	# `DD_BONUS_DE_MAITRISE`), sinon cet essai deviendrait faux le jour où l'auteur retouche la progression —
+	# et c'est justement lui qui la règle entre deux essais.
+	effet.scaling_dd = GameConstants.ScalingDD.AUCUNE
+	var sans_croissance := effet.get_dd(lanceur)
+	effet.scaling_dd = GameConstants.ScalingDD.BONUS_DE_MAITRISE
+	_egal(
+		effet.get_dd(lanceur),
+		sans_croissance + Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, lanceur.level, false),
+		"Bonus de maîtrise : le DD gagne exactement ce que la formule annonce au niveau %d" % lanceur.level
+	)
+
+	# ⚠️ ET IL SUIT LE NIVEAU : une croissance qui ne bougerait pas passerait la ligne du dessus sans rien faire.
+	lanceur.level = 17
+	_egal(
+		effet.get_dd(lanceur),
+		sans_croissance + Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, 17, false),
+		"…et il grandit avec le niveau (mesuré au niveau 17)"
+	)
+	lanceur.level = 9
+
 	# ⭐⭐ UNE DIFFICULTÉ ÉCRITE NE SE CALCULE PAS : le « DC 18 » d'un compendium l'emporte sur tout,
 	# croissance comprise — c'est ce qui permet de jouer un monstre tel qu'il est écrit.
 	effet.dd_fixe = 18

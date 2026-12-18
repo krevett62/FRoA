@@ -645,6 +645,67 @@ func test_attaques_de_la_main_secondaire() -> void:
 	_fin("La main secondaire frappe en plus, à moitié modificateur")
 
 
+## ⭐⭐⭐ LA PÉNALITÉ DE LA MAIN SECONDAIRE (18 déc. 2026 — demande de l'auteur : « j'aimerais qu'on définisse
+## également un “Pénalité attaque main secondaire” — ça permet par la suite des dons améliorant ce style de
+## combat »).
+##
+## Elle se lit comme n'importe quelle STATISTIQUE : la fiche porte la BASE (0 par défaut, donc RIEN ne bouge pour
+## tout ce qui existe), et un don, un objet ou un état S'Y AJOUTE — une valeur NÉGATIVE est donc un bonus, et
+## c'est exactement ainsi qu'un don améliore ce style, sans une ligne de code de plus.
+##
+## ⚠️ ELLE NE TOUCHE QUE LE JET DE LA GAUCHE : la droite et les DÉGÂTS servent de témoins dans cet essai, sans
+## quoi on ne saurait pas ce qu'on a modifié.
+func test_la_penalite_de_la_main_secondaire_ne_touche_que_la_gauche() -> void:
+	_debut("La pénalité de la main secondaire ne touche que le jet de la gauche")
+
+	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
+		_fin("La pénalité de la main secondaire ne touche que le jet de la gauche")
+		return
+
+	var perso := _creer_entite(12, 12)
+	var droite := _creer_arme(GameConstants.Abilities.STRENGTH, "1d1")
+	var gauche := _creer_arme(GameConstants.Abilities.DEXTERITY, "1d1")
+	gauche.emplacement = GameConstants.SlotType.MAIN_G
+	perso.inventaire.append(droite)
+	perso.inventaire.append(gauche)
+	_verifier(perso.equiper_item(droite).succes, "L'arme de droite s'équipe")
+	_verifier(perso.equiper_item(gauche, GameConstants.SlotType.MAIN_G).succes, "L'arme de gauche s'équipe")
+
+	# 1. RIEN N'EST ÉCRIT : les deux mains touchent pareil. C'est l'état de TOUT ce qui existe aujourd'hui.
+	var droite_avant := perso.get_bonus_attaque_arme()
+	var gauche_avant := perso.get_bonus_attaque_arme(true)
+	_egal(gauche_avant, droite_avant, "Sans pénalité écrite, les deux mains touchent pareil")
+	var degats_avant := perso.get_modificateur_degats_arme(true)
+
+	# 2. UNE PÉNALITÉ DEVIENT UN MALUS DE LA SEULE GAUCHE.
+	# ⚠️ Les nombres sont ceux de l'ESSAI, pas du jeu : la valeur écrite sur la fiche est justement ce que
+	# l'auteur règlera (une classe de la 3e frappait à quatre, sa variante à deux).
+	perso.penalite_main_secondaire = 4
+	_egal(perso.get_bonus_attaque_arme(true), gauche_avant - 4, "La pénalité se retire du jet de la gauche")
+	_egal(perso.get_bonus_attaque_arme(), droite_avant, "…et la droite ne bouge pas d'un point")
+	_egal(
+		perso.get_modificateur_degats_arme(true), degats_avant,
+		"…ni les DÉGÂTS de la gauche : c'est la TOUCHE que la pénalité corrige"
+	)
+
+	# 3. UN DON LA RÉDUIT — c'est tout l'intérêt d'en avoir fait une statistique.
+	var don := FicheCapacite.new()
+	don.nom = "Combat à deux armes"
+	don.type = GameConstants.TypeCapacite.PASSIF
+	var effet := _creer_effet_de_stat(GameConstants.EffectTarget.PENALITE_MAIN_SECONDAIRE, "-2")
+	var effets: Array[EffetCapacite] = [effet]
+	don.effets = effets
+	var dons: Array[FicheCapacite] = [don]
+	perso.dons = dons
+	_egal(
+		perso.get_bonus_attaque_arme(true), gauche_avant - 2,
+		"Un don qui vise PENALITE_MAIN_SECONDAIRE réduit la pénalité de ce qu'il annonce"
+	)
+	_egal(perso.get_bonus_attaque_arme(), droite_avant, "…et la droite reste témoin")
+
+	_fin("La pénalité de la main secondaire ne touche que le jet de la gauche")
+
+
 ## ⭐⭐⭐ DEUX BOUCLIERS, UN DANS CHAQUE MAIN — tout est monté ici, aucune entrée du catalogue. La règle est celle
 ## du CLASSEUR, donc on met la partie en d100 le temps de l'essai et on la rend.
 ##
