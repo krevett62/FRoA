@@ -804,11 +804,15 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 	
 	match action.type:
 		"ATTAQUE":
-			# ⭐⭐⭐ ELLE FRAPPE FAUTE DE POUVOIR : on LE DIT, une fois par créature (voir _pouvoirs_ecartes).
-			# ⚠️ LES TROIS RAISONS, dans l'ordre où l'IA les applique : le pouvoir ne vise pas l'ennemi (il
-			# faudrait que son système lui donne de quoi le faire — voir ReglesCombat.est_hostile), ou il ne
-			# porte pas jusqu'ici. C'est ce que l'auteur cherchait le 16 déc. 2026 devant un Lashiec qui ne
-			# sortait que sa hallebarde : sans cette ligne, on regarde le journal et on ne voit rien.
+			# ⭐⭐⭐ ELLE FRAPPE FAUTE DE POUVOIR : on LE DIT, une fois par créature (voir la liste
+			# `pouvoirs_ecartes`, construite dans calculer_action_ia).
+			# ⚠️ LES DEUX RAISONS QUI SE DISENT, dans l'ordre où l'IA les applique : le pouvoir ne vise pas
+			# l'ennemi (il faudrait que son système lui donne de quoi le faire — voir ReglesCombat.est_hostile),
+			# ou il ne porte pas jusqu'ici. C'est ce que l'auteur cherchait le 16 déc. 2026 devant un Lashiec
+			# qui ne sortait que sa hallebarde : sans cette ligne, on regarde le journal et on ne voit rien.
+			# ⚠️⚠️ ET UN RENFORT LANÇABLE N'EST PAS UNE TROISIÈME RAISON (18 déc. 2026, retour de l'auteur
+			# devant un « Mage Armor » annoncé comme impossible) : il part sur SOI, sans viser personne, et
+			# c'est la deuxième priorité de l'IA. Quand le tirage ne le choisit pas, la liste le taît.
 			var ecartes: Array = action.get("pouvoirs_ecartes", [])
 			if not ecartes.is_empty() and not _pouvoirs_signales.has(monstre.get_instance_id()):
 				_pouvoirs_signales[monstre.get_instance_id()] = true
@@ -2181,8 +2185,19 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 	for c: FicheCapacite in caps_dispo:
 		if monstre.est_attaque_de_base(c):
 			continue
-		if not regles.est_hostile(c) or not c.atteint(distance_monstre):
-			pouvoirs_ecartes.append(c.nom)
+		if regles.est_hostile(c) and c.atteint(distance_monstre):
+			continue
+		# ⭐⭐⭐ UN RENFORT LISIBLE PAR L'IA N'EST PAS « ÉCARTÉ » (18 déc. 2026, retour de l'auteur : le
+		# journal annonçait « « Mage Armor », « Mirror Image », « Greater Invisibility » ne peuvent pas
+		# partir d'ici — il faut viser l'ennemi et être à portée » d'un Mage Armor qui venait de partir).
+		# ⚠️⚠️ CE N'EST PAS LA MÊME CHOSE QU'UN POUVOIR IMPOSSIBLE : un renfort part sur SOI, sans viser
+		# personne, et c'est la DEUXIÈME PRIORITÉ de l'IA (voir IaDeMonstre.pouvoir_du_tour). Quand le
+		# tirage ne le choisit pas, c'est le tirage qui a décidé — pas une portée. La règle est celle de
+		# `test_ai_bit` : « on ne signale QUE ce qui ne pouvait pas partir ».
+		if regles.est_renfort(c) and regles.est_bienveillant(c) \
+				and not IaDeMonstre.a_deja_ce_renfort(monstre, c):
+			continue
+		pouvoirs_ecartes.append(c.nom)
 	var attaques_de_base: Array[FicheCapacite] = []
 	if arme == null:
 		var qui_portent: Array[FicheCapacite] = monstre.get_attaques_de_base()

@@ -6246,6 +6246,13 @@ func traiter_debut_tour() -> Array[String]:
 			logs.append("La riposte de %s s'éteint" % str(riposte.nom))
 			ripostes_actives.remove_at(i)
 
+	# ⭐⭐⭐ UNE SEULE LIGNE PAR ÉTAT (18 déc. 2026, retour de l'auteur : « quand un personnage sort de sa
+	# posture défensive la ligne de texte est écrite deux fois »).
+	# ⚠️⚠️ LA CAUSE EST LA FORME MÊME DE `etats_actifs` : la liste porte UNE ENTRÉE PAR EFFET, et l'état
+	# « Défense » en a DEUX (+2 en CA, +2 aux sauvegardes). Chacune se décomptait, chacune s'annonçait —
+	# mot pour mot la même phrase. On continue de décompter ENTRÉE PAR ENTRÉE (elles vivent et tombent
+	# ensemble), mais le JOURNAL ne répète pas ce qu'il vient de dire.
+	var deja_dits := {}
 	for i in range(etats_actifs.size() - 1, -1, -1):
 		var etat: Dictionary = etats_actifs[i]
 		var eff: EffetCapacite = etat.effet
@@ -6264,7 +6271,10 @@ func traiter_debut_tour() -> Array[String]:
 		if etat.tours_restants != PERMANENT:
 			etat.tours_restants -= 1
 			if etat.tours_restants <= 0:
-				logs.append("L'effet %s sur %s se dissipe." % [etat.nom, nom])
+				var phrase := "L'effet %s sur %s se dissipe." % [etat.nom, nom]
+				if not deja_dits.has(phrase):
+					deja_dits[phrase] = true
+					logs.append(phrase)
 				# ⚠️ LA FICHE A PU MOURIR PENDANT CE TIC (`_tic_d_un_etat` l'appelle) : sa chute a VIDÉ la liste
 				# (voir tomber_si_mort), et elle ne contient plus que sa mort — une entrée de plus n'y a donc
 				# plus sa place. Sans cette garde, l'index i désignerait la mort elle-même.
