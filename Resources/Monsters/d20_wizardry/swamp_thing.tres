@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tw8b7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_of4qc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r2o30"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Boring_Beetle.png" id="6_oowlw"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Swamp_Thing.png" id="6_oowlw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_qmdlp"]
 
 [sub_resource type="Resource" id="Resource_umo8d"]
